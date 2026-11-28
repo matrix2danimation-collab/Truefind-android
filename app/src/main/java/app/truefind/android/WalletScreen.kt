@@ -821,8 +821,8 @@ class WalletScreen(
             }
             body.addView(packagesHead(!offerOn), WV.lp(WV.MATCH, WV.WRAP, l = 4f, t = if (offerOn) 30f else 0f))
             body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
-            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
-            body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
+            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 36f))
+            body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
             noteBox()?.let { section(it) }
         }
         if (coinsView && secret) secretSections()
@@ -837,7 +837,7 @@ class WalletScreen(
                 f.addView(WSpinner(ctx, 30f, t.accent).apply { layoutParams = LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER) })
                 section(f.also { it.minimumHeight = Ui.dpi(120f) })
             }
-            section(helpBlock())
+            // 28 Nov night (owner): "Payment help" no longer at the bottom of the Wallet
         }
     }
 
@@ -1142,11 +1142,11 @@ class WalletScreen(
                 val cell = WV.box(ctx, false, Gravity.TOP)
                 cell.contentDescription = "$t. $sub"
                 val dot = android.widget.FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E7F8EE")) }
-                dot.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#16A34A"), 15f, 2.3f)) }, android.widget.FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
-                cell.addView(dot, WV.lp(Ui.dpi(30f), Ui.dpi(30f)))
+                dot.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#16A34A"), 14f, 2.4f)) }, android.widget.FrameLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(14f), Gravity.CENTER))
+                cell.addView(dot, WV.lp(Ui.dpi(28f), Ui.dpi(28f)))
                 val col = WV.box(ctx, true)
-                col.addView(WV.text(ctx, t, 14f, Ui.c("#111111"), true, 18f).apply { maxLines = 1 }, WV.lp(WV.MATCH, WV.WRAP))
-                col.addView(WV.text(ctx, sub, 12f, Ui.c("#6B6880"), false, 16f).apply { maxLines = 2 }, WV.lp(WV.MATCH, WV.WRAP, t = 1f))
+                col.addView(WV.text(ctx, t, 13.5f, Ui.c("#111111"), true, 17f).apply { maxLines = 1 }, WV.lp(WV.MATCH, WV.WRAP))
+                col.addView(WV.text(ctx, sub, 11.5f, Ui.c("#6B6880"), false, 15f).apply { maxLines = 2 }, WV.lp(WV.MATCH, WV.WRAP, t = 1f))
                 cell.addView(col, WV.lp(0, WV.WRAP, l = 10f, weight = 1f))
                 row.addView(cell, WV.lp(0, WV.WRAP, l = if (ci == 1) 10f else 0f, weight = 1f))
             }
@@ -1157,14 +1157,15 @@ class WalletScreen(
     }
 
     private fun termsLine(): View {
-        val sb = android.text.SpannableStringBuilder("By continuing you agree to the ")
-        fun bold(w: String) {
+        // 28 Nov night (owner): written and sized as in the picture he picked (3.3.4)
+        val sb = android.text.SpannableStringBuilder("By buying coins you agree to our ")
+        fun link(w: String) {
             val a = sb.length; sb.append(w)
-            sb.setSpan(android.text.style.ForegroundColorSpan(Ui.c("#4C1D95")), a, sb.length, 0)
-            sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD_ITALIC), a, sb.length, 0)
+            sb.setSpan(android.text.style.ForegroundColorSpan(Ui.c("#5B21B6")), a, sb.length, 0)
+            sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
         }
-        bold("Terms of Service"); sb.append("\nand "); bold("Privacy Policy")
-        return WV.text(context, sb, 12f, Ui.c("#111111"), false, 18f).apply { gravity = Gravity.CENTER }
+        link("Terms"); sb.append(" and "); link("Refund policy"); sb.append(".\nCoins can be used only inside True Find.")
+        return WV.text(context, sb, 11.5f, Ui.c("#8A8599"), false, 17f).apply { gravity = Gravity.CENTER }
     }
 
     private fun secureLine(): View {
