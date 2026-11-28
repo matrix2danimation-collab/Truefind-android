@@ -821,7 +821,7 @@ class WalletScreen(
             }
             body.addView(packagesHead(!offerOn), WV.lp(WV.MATCH, WV.WRAP, l = 4f, t = if (offerOn) 30f else 0f))
             body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
-            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 36f))
+            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 56f))
             body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
             noteBox()?.let { section(it) }
         }
@@ -1955,6 +1955,10 @@ class WalletScreen(
         val t = T
         val opening = flow?.step == "opening"
         val show = (!loading || secret) && coinsView && (flow == null || opening) && txOpen == null && !historyOpen && (if (secret) planPicked != null else picked != null)
+        // 28 Nov night (owner): the "100% secure …" lines sit at the very end of the screen — no big empty room
+        // under them; the room for the Pay bar is kept only while the bar shows
+        val room = Ui.dpi(if (show) 170f else 28f)
+        if (body.paddingBottom != room) body.setPadding(body.paddingLeft, body.paddingTop, body.paddingRight, room)
         if (!show) {
             payBar?.let { payHost.removeView(it) }
             payBar = null; payKey = ""
