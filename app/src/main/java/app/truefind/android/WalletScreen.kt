@@ -821,8 +821,13 @@ class WalletScreen(
             }
             body.addView(packagesHead(!offerOn), WV.lp(WV.MATCH, WV.WRAP, l = 4f, t = if (offerOn) 30f else 0f))
             body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
-            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 56f))
-            body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
+            // 29 Nov (owner): the good parts of FRND's Wallet ending added to ours — what coins give, sharing the app
+            // (the real Refer & Earn reward), Help Center — then our secure lines and the terms
+            body.addView(benefits(), WV.lp(WV.MATCH, WV.WRAP, t = 56f))
+            body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 34f))
+            shareCard()?.let { body.addView(it, WV.lp(WV.MATCH, WV.WRAP, t = 28f)) }
+            body.addView(helpRow(), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
+            body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
             noteBox()?.let { section(it) }
         }
         if (coinsView && secret) secretSections()
@@ -1126,6 +1131,80 @@ class WalletScreen(
     }
 
     /** "By continuing you agree to the Terms of Service and Privacy Policy" — the two names in dark purple. */
+    /** "Benefits of TF Coins": 3 signs in soft amber circles (FRND's ending, owner 29 Nov) */
+    private fun benefits(): View {
+        val ctx = context
+        val col = WV.box(ctx, true, Gravity.CENTER_HORIZONTAL)
+        col.addView(WV.text(ctx, "Benefits of TF Coins", 16.5f, Ui.c("#111111"), true, 22f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP))
+        val row = WV.box(ctx, false)
+        for ((ic, label) in listOf(Lu.Video to "Voice & video\ncalls", Lu.Gift to "Send gifts", Lu.Crown to "Profile\nframes")) {
+            val c = WV.box(ctx, true, Gravity.CENTER_HORIZONTAL)
+            val dot = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#FFF3DC")) }
+            dot.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#D97706"), 26f, 1.9f)) }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
+            c.addView(dot, WV.lp(Ui.dpi(56f), Ui.dpi(56f)))
+            c.addView(WV.text(ctx, label, 13f, Ui.c("#4A4560"), false, 17f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+            c.contentDescription = label.replace("\n", " ")
+            row.addView(c, WV.lp(0, WV.WRAP, weight = 1f))
+        }
+        col.addView(row, WV.lp(WV.MATCH, WV.WRAP, t = 16f))
+        return col
+    }
+
+    /** Refer & Earn from the server (same reward and message as Profile → Share the app); hidden if it is off */
+    private var refer: JSONObject? = null
+    private var referAsked = false
+    private fun shareCard(): View? {
+        if (!referAsked) {
+            referAsked = true
+            Api.invoke("referral", JSONObject().put("action", "mine")) { r -> if (r.ok) { refer = r.data; renderBody() } }
+        }
+        val d = refer ?: return null
+        if (d.opt("enabled") != true) return null
+        val reward = d.optInt("reward", 0); val code = d.optString("code")
+        if (reward <= 0 || code.isEmpty()) return null
+        val ctx = context
+        val c = WV.box(ctx, true)
+        c.background = WV.round(Ui.c("#F7F4FE"), 18f, Ui.c("#EAE2FB"))
+        c.setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
+        c.addView(WV.text(ctx, "Share True Find on WhatsApp", 17f, Ui.c("#111111"), true, 22f), WV.lp(WV.MATCH, WV.WRAP))
+        val line = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
+        line.addView(WV.text(ctx, "Earn FREE ", 14f, Ui.c("#4A4560"), false, 19f))
+        line.addView(android.widget.ImageView(ctx).apply { setImageResource(R.drawable.wallet_coin) }, WV.lp(Ui.dpi(16f), Ui.dpi(16f)))
+        line.addView(WV.text(ctx, " $reward when a friend makes a first recharge", 14f, Ui.c("#4A4560"), false, 19f).apply { maxLines = 2 }, WV.lp(0, WV.WRAP, weight = 1f))
+        c.addView(line, WV.lp(WV.MATCH, WV.WRAP, t = 4f))
+        val msg = "Join me on True Find — talk to real people on voice and video calls. Use my invite code $code and we both get $reward free coins after your first recharge: ${Api.origin}/?ref=${android.net.Uri.encode(code)}"
+        c.addView(WV.button(ctx, "Share True Find", Ui.c("#1F8A3B"), Color.WHITE, 50f, 25f, 16f).apply {
+            contentDescription = "Share True Find on WhatsApp"
+            setOnClickListener {
+                try {
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; setPackage("com.whatsapp"); putExtra(android.content.Intent.EXTRA_TEXT, msg) })
+                } catch (e: Exception) {
+                    try { ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, msg) }, null)) } catch (e2: Exception) { }
+                }
+            }
+            WV.press(this)
+        }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 14f))
+        return c
+    }
+
+    /** Help Center → Profile's Help & support */
+    private fun helpRow(): View {
+        val ctx = context
+        val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
+        r.background = WV.round(Color.WHITE, 16f, Ui.c("#EEEAF5"))
+        r.setPadding(Ui.dpi(16f), 0, Ui.dpi(14f), 0)
+        r.minimumHeight = Ui.dpi(56f)
+        r.contentDescription = "Help Center"
+        val q = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#6C2BD9")) }
+        q.addView(WV.text(ctx, "?", 16f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-1, -1))
+        r.addView(q, WV.lp(Ui.dpi(30f), Ui.dpi(30f)))
+        r.addView(WV.text(ctx, "Help Center", 15.5f, Ui.c("#4C1D95"), true, 20f), WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
+        r.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ChevronRight, Ui.c("#111111"), 20f, 2f)) }, WV.lp(Ui.dpi(20f), Ui.dpi(20f)))
+        r.setOnClickListener { go("/profile?open=help", null) }
+        WV.press(r)
+        return r
+    }
+
     /** under the packs (owner's pick 3.3.4, 28 Nov): 2 × 2 — a green sign in a soft green circle, a bold line, a small grey line */
     private fun trustGrid(): View {
         val ctx = context

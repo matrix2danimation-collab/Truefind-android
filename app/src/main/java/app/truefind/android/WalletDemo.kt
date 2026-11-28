@@ -77,6 +77,7 @@ class WalletDemo(private val scene: String) : WalletSource {
                     ok(JSONObject().put("wallet", JSONObject().put("coins", coins)).put("transaction_id", "tx_demo_77a1b2c3d4e5"))
                 }
                 "claimIntroOffer" -> ok(JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", coins - 1)))
+                "referral" -> ok(JSONObject().put("enabled", true).put("reward", 50).put("code", "TFDEMO7").put("min_recharge", 49))
                 "createPremiumCheckout" -> Api.Result(503, JSONObject().put("error", "Payments are not configured yet."), "Payments are not configured yet.")
                 "updateMyProfile" -> ok(JSONObject().put("ok", true).put("payout_request_amount", body.optJSONObject("withdraw")?.optInt("amount") ?: 0).put("payout_requested_at", iso(0.0)))
                 else -> Api.Result(404, JSONObject().put("error", "Not found"), "Not found")
