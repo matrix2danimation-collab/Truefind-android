@@ -1156,7 +1156,7 @@ class WalletScreen(
     private fun shareCard(): View? {
         if (!referAsked) {
             referAsked = true
-            Api.invoke("referral", JSONObject().put("action", "mine")) { r -> if (r.ok) { refer = r.data; renderBody() } }
+            source.fn("referral", JSONObject().put("action", "mine")) { r -> if (r.ok) { refer = r.data; renderBody() } }
         }
         val d = refer ?: return null
         if (d.opt("enabled") != true) return null
