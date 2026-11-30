@@ -14,84 +14,26 @@ import android.view.View
 import androidx.core.graphics.PathParser
 
 /**
- * The Wallet top's coin picture (owner's design 1, 27 Nov): the 3D TF coin standing up in front of two TF coins
- * lying flat, a soft light behind them and four white sparkles. Drawn from the owner's own coin pictures.
+ * The Wallet top's coin picture (owner's final design, 30 Nov): the 3D TF coin standing on two TF coins lying flat
+ * (all three the same coin, the lying ones with the same edge as the standing one) and six white sparkles around them.
+ * One ready-made picture (res/drawable-nodpi/wallet_header_coins.png, transparent background), shown whole in its box.
  */
 class WalletHeaderCoins(ctx: Context) : View(ctx) {
-    private val coin3d: Bitmap? = WCoins.big3d(ctx)
-    private val flat: Bitmap? = try { BitmapFactory.decodeResource(resources, R.drawable.wallet_coin) } catch (e: Exception) { null }
+    private val art: Bitmap? = try { BitmapFactory.decodeResource(resources, R.drawable.wallet_header_coins) } catch (e: Throwable) { null }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val star = Path()
+    private val dst = RectF()
 
     init { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     override fun onDraw(c: Canvas) {
+        val b = art ?: return
         val w = width.toFloat(); val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
-        // soft light behind the coins
-        // (kept inside the picture's box so no square edge shows)
-        val gr = Math.min(w * 0.44f, h * 0.5f)
-        p.shader = RadialGradient(w * 0.56f, h * 0.5f, gr, Color.argb(60, 220, 200, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-        c.drawCircle(w * 0.56f, h * 0.5f, gr, p)
-        p.shader = null
-        // shadow on the ground
-        p.shader = RadialGradient(w * 0.55f, h * 0.9f, w * 0.44f, Color.argb(80, 30, 5, 70), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-        c.save(); c.scale(1f, 0.2f, w * 0.55f, h * 0.9f); c.drawCircle(w * 0.55f, h * 0.9f, w * 0.44f, p); c.restore()
-        p.shader = null
-        // two coins lying flat (back right, then front left)
-        lying(c, w * 0.75f, h * 0.66f, w * 0.44f, h * 0.24f, h * 0.10f)
-        lying(c, w * 0.30f, h * 0.71f, w * 0.50f, h * 0.27f, h * 0.11f)
-        // the 3D coin standing in front, leaning a little
-        coin3d?.let { b ->
-            val ch = h * 0.76f
-            val cw = ch * b.width / b.height
-            val cx = w * 0.56f; val cy = h * 0.45f
-            c.save()
-            c.rotate(-8f, cx, cy)
-            val dst = RectF(cx - cw / 2f, cy - ch / 2f, cx + cw / 2f, cy + ch / 2f)
-            c.drawBitmap(WCoins.sharp(b, dst.width().toInt().coerceAtLeast(1), dst.height().toInt().coerceAtLeast(1)), null, dst, p)
-            c.restore()
-        }
-        // sparkles
-        sparkle(c, w * 0.20f, h * 0.17f, h * 0.085f)
-        sparkle(c, w * 0.10f, h * 0.36f, h * 0.07f)
-        sparkle(c, w * 0.31f, h * 0.05f, h * 0.06f)
-        sparkle(c, w * 0.93f, h * 0.78f, h * 0.065f)
-    }
-
-    /** A coin lying flat: its gold side, then the coin's own face squashed into an oval on top. */
-    private fun lying(c: Canvas, cx: Float, cy: Float, cw: Float, faceH: Float, thick: Float) {
-        val face = RectF(cx - cw / 2f, cy - faceH / 2f, cx + cw / 2f, cy + faceH / 2f)
-        // the side (edge): an oval under the face, filled between them
-        p.shader = android.graphics.LinearGradient(face.left, 0f, face.right, 0f,
-            intArrayOf(Color.parseColor("#9A5B05"), Color.parseColor("#D89A1E"), Color.parseColor("#A86A08")), null, Shader.TileMode.CLAMP)
-        val side = Path().apply {
-            addOval(RectF(face.left, face.top + thick, face.right, face.bottom + thick), Path.Direction.CW)
-            addRect(RectF(face.left, cy, face.right, cy + thick), Path.Direction.CW)
-        }
-        c.drawPath(side, p)
-        p.shader = null
-        val b = flat
-        if (b != null) {
-            c.drawBitmap(b, null, face, p)
-        } else {
-            p.color = Color.parseColor("#F2B734"); c.drawOval(face, p)
-        }
-    }
-
-    private fun sparkle(c: Canvas, x: Float, y: Float, r: Float) {
-        val k = r * 0.22f
-        star.reset()
-        star.moveTo(x, y - r)
-        star.quadTo(x + k, y - k, x + r, y)
-        star.quadTo(x + k, y + k, x, y + r)
-        star.quadTo(x - k, y + k, x - r, y)
-        star.quadTo(x - k, y - k, x, y - r)
-        star.close()
-        p.color = Color.WHITE
-        p.setShadowLayer(r * 0.5f, 0f, 0f, Color.argb(150, 255, 255, 255))
-        c.drawPath(star, p)
-        p.clearShadowLayer()
+        if (w <= 0f || h <= 0f || b.width <= 0 || b.height <= 0) return
+        // whole picture, as big as the box allows, never stretched
+        val s = Math.min(w / b.width, h / b.height)
+        val dw = b.width * s; val dh = b.height * s
+        dst.set((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f)
+        c.drawBitmap(b, null, dst, p)
     }
 }
 
