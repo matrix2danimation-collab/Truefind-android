@@ -33,6 +33,7 @@ shot d03-chat-calls 16 $C --ez tf_premium true
 shot d04-chat-sending-failed 18 $C --ez tf_premium true --es tf_open outbox
 shot d05-chat-sent 18 $C --ez tf_premium true --es tf_open say
 shot d06-wallet-reconnect 14 --es tf_wallet secret
+shot d06b-wallet-reconnect-starter-tapped 16 --es tf_wallet secret --es tf_open plan
 shot d07-wallet-reconnect-elite 16 --es tf_wallet secret --es tf_open pickelite
 shot d08-wallet-reconnect-plan 14 --es tf_wallet secret-plan
 shot d09-wallet-reconnect-gives 16 --es tf_wallet secret --es tf_open gives

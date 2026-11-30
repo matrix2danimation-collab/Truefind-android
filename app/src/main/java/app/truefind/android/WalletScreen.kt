@@ -865,7 +865,8 @@ class WalletScreen(
     }
 
     private fun section(v: View) {
-        body.addView(v, WV.lp(WV.MATCH, WV.WRAP, t = if (body.childCount > 0) 28f else 0f))
+        val first = body.childCount == 0 || (body.childCount == 1 && body.getChildAt(0) === switchBox)
+        body.addView(v, WV.lp(WV.MATCH, WV.WRAP, t = if (first) 0f else 28f))
     }
 
     private fun noteBox(): View? {
@@ -1343,8 +1344,7 @@ class WalletScreen(
         // the first-time offer (1 True Find coin → 1 day · 3 Reconnects), while it is open for this member
         if (sdOffer) section(rcOfferBox())
 
-        // the plans (Starter, "Most popular", is picked to begin with — as on the plan card)
-        if (planSel == null) planSel = "starter"
+        // the plans: tap one → it turns green and the Pay button comes up below (owner: "क्लिक करने पर ग्रीन आ रहा है, नीचे ये आ रहा है")
         val plans = WV.box(ctx, true)
         val head = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
         head.addView(WV.text(ctx, "Choose a Reconnect plan", 18f, t.ink, true, 24f), WV.lp(0, WV.WRAP, weight = 1f))

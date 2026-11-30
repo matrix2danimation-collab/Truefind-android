@@ -1375,7 +1375,7 @@ class ChatRoom(
             addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, Color.WHITE, 18f, 2.2f)) }, LayoutParams(dpi(18f), dpi(18f), Gravity.CENTER))
         }, lp(dpi(38f), dpi(38f)))
         val words = vbox(context)
-        words.addView(sdText(context, title, 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE).oneLine())
+        words.addView(sdText(context, title, 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE).oneLine(), lp(WRAP, WRAP))
         words.addView(sdText(context, sub, 13.5f, if (mine) col[1] else col[2]).oneLine(), lp(WRAP, WRAP, t = 1f))
         b.addView(words, lp(WRAP, WRAP))
         val out = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
