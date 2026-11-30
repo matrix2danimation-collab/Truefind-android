@@ -74,6 +74,15 @@ object Api {
     fun invokeOnce(name: String, payload: JSONObject, timeoutMs: Int = 30000, done: (Result) -> Unit) {
         pool.execute { val r = call(name, payload, timeoutMs); main.post { done(r) } }
     }
+    /**
+     * Chat messages' own lane (owner, 30 Nov: "send should go the moment I tap, like Instagram"): on the 3 shared
+     * lanes a message waited in the queue behind the pages' reads and the background work (up to 30 s each when
+     * the server answered slowly). Asked once, like [invokeOnce]: the chat asks again itself, with the message's key.
+     */
+    private val sendPool = Executors.newFixedThreadPool(2)
+    fun invokeSend(name: String, payload: JSONObject, timeoutMs: Int = 20000, done: (Result) -> Unit) {
+        sendPool.execute { val r = call(name, payload, timeoutMs); main.post { done(r) } }
+    }
 
     // ── a busy platform (20 Nov) ──
     // Base44 answers 429 "Rate limit exceeded … after N s" when the app's server calls together go over their

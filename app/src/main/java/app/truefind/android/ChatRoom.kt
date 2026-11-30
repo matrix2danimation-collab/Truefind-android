@@ -89,7 +89,6 @@ class ChatRoom(
     private val pending = ArrayList<Pending>()
     private var held = ArrayList<JSONObject>()
     private var loading = true
-    private var sending = false
     private var error = ""
     private var sendFailed = false
     private var balance: Int? = null
@@ -340,7 +339,6 @@ class ChatRoom(
         val g = gen
         other = null; otherPhotoRaw = ""; messages.clear(); pending.clear(); held = readHeld(id)
         loading = true; error = ""; sendFailed = false; balance = null; lowCoins = false; chatApp = "secret"; otherTyping = false
-        failedKey = ""; failedText = ""
         blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList()
         listCol.removeAllViews(); tailCol.removeAllViews()
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
@@ -358,6 +356,7 @@ class ChatRoom(
         // does not flash Reconnect's maroon first
         if (ChatCache.chat(id) == null && prefs.getString("chat_app_$id", "") == "truefind") chatApp = "truefind"
         ChatCache.messages(id)?.let { list -> messages.addAll(list); loading = false }
+        restoreLocals()
         ChatCache.me().takeIf { it.isNotEmpty() }?.let { meId = it }
         shownNow = true
         emojiOpen = false
@@ -368,6 +367,7 @@ class ChatRoom(
         // a demo person's chat (testing only): said once each time the app is opened
         if (SdDemoChat.owns(id) && !demoTold) { demoTold = true; main.postDelayed({ if (shownNow && matchId == id) say("Demo chat, for testing: messages stay on this phone.") }, 700) }
         unsubMsg = Realtime.subscribe("Message") { ev -> onMessageEvent(ev) }
+        unsubOut = ChatOutbox.watch { it -> onOutbox(it) }
         unsubMatch = Realtime.subscribe("Match") { ev -> onMatchEvent(ev) }
         unsubTyping = Realtime.subscribe("Typing") { ev -> onTypingEvent(ev) }
         conn.state(Realtime.connected, android.os.SystemClock.elapsedRealtime())
@@ -381,6 +381,8 @@ class ChatRoom(
     // if the live connection is down, look for new messages every few seconds instead
     // (every 8 s, not 4: each look is a read from the platform's shared allowance, and too many of them made sending "busy")
     private val fallback = object : Runnable { override fun run() { main.postDelayed(this, 8000); if (shownNow && appVisible && !loading && error.isEmpty() && !Realtime.connected && !Demo.on) refreshLatest() } }
+    /** by time; my messages still on their way stay at the end (the phone's clock may differ from the server's) */
+    private fun sortMessages() { messages.sortWith(compareBy<JSONObject>({ if (it.has("_local")) 1 else 0 }, { SdRules.ms(it.optString("created_date")) })) }
     private fun refreshLatest() {
         val g = gen
         Api.filter("Message", JSONObject().put("match_id", matchId), "-created_date", 30) { m ->
@@ -390,12 +392,15 @@ class ChatRoom(
             for (i in items.length() - 1 downTo 0) {
                 val x = items.optJSONObject(i) ?: continue
                 val ix = messages.indexOfFirst { it.optString("id") == x.optString("id") }
-                if (ix < 0) { messages.add(x); added = true } else if (messages[ix].optBoolean("read") != x.optBoolean("read")) { messages[ix].put("read", x.optBoolean("read")); changed = true }
+                val lx = if (ix < 0) localIndex(x.optString("client_key")) else -1
+                if (lx >= 0) { takeSaved(lx, x); changed = true }
+                else if (ix < 0) { messages.add(x); added = true } else if (messages[ix].optBoolean("read") != x.optBoolean("read")) { messages[ix].put("read", x.optBoolean("read")); changed = true }
             }
-            if (added) { messages.sortBy { SdRules.ms(it.optString("created_date")) }; renderAll(); scrollToEnd(true); markRead() } else if (changed) renderList()
+            if (added) { sortMessages(); renderAll(); scrollToEnd(true); markRead() } else if (changed) renderList()
         }
     }
     private var unsubMsg: (() -> Unit)? = null
+    private var unsubOut: (() -> Unit)? = null
     private var unsubMatch: (() -> Unit)? = null
     private var unsubTyping: (() -> Unit)? = null
 
@@ -403,8 +408,9 @@ class ChatRoom(
         if (!shownNow) return
         shownNow = false
         // what is on screen now is what shows first next time
-        if (matchId.isNotEmpty() && !loading && error.isEmpty()) ChatCache.putMessages(matchId, messages)
+        if (matchId.isNotEmpty() && !loading && error.isEmpty()) ChatCache.putMessages(matchId, messages.filter { !it.has("_local") })
         gen++
+        unsubOut?.invoke(); unsubOut = null
         unsubMsg?.invoke(); unsubMsg = null; unsubMatch?.invoke(); unsubMatch = null; unsubTyping?.invoke(); unsubTyping = null
         unsubConn?.invoke(); unsubConn = null; main.removeCallbacks(connCheck); connBar.visibility = GONE
         main.removeCallbacks(presence); main.removeCallbacks(fallback); main.removeCallbacks(typingOff); main.removeCallbacks(typingHide); main.removeCallbacks(fxEnd)
@@ -439,6 +445,15 @@ class ChatRoom(
             "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
             "held" -> { input.setText("Mera number 98765 43210 hai"); send() }
             "say" -> { input.setText("Hello! Kaise ho?"); send() }
+            // test shot only: one message that did not go (red, tap to try again) and one on its way (the clock)
+            "outbox" -> {
+                val now = System.currentTimeMillis()
+                fun local(key: String, text: String, state: String, ago: Long) = JSONObject().put("id", "local-$key").put("client_key", key).put("match_id", matchId)
+                    .put("from_user_id", meId).put("kind", "text").put("text", text).put("created_date", isoOut.format(java.util.Date(now - ago))).put("read", false).put("_local", state)
+                messages.add(local("pv-failed", "Kal shaam free ho?", "failed", 40_000).put("_why", "Message didn't send. Check your internet and tap to try again."))
+                messages.add(local("pv-sending", "Coffee pe chalein? ☕", "sending", 2_000))
+                renderAll(); scrollToEnd(false)
+            }
             "saygif" -> gifOf("rose")?.let { sendGifNow(it) }
             "profile" -> profilePage()
             "typing" -> { otherTyping = true; renderHeader(); renderTail(); scrollToEnd(false) }
@@ -473,6 +488,7 @@ class ChatRoom(
             if (!same) {
                 val wasLoading = loading
                 messages.clear(); messages.addAll(fresh)
+                restoreLocals()
                 loading = false
                 renderAll(); if (wasLoading) scrollToEnd(false) else scrollToEnd(true)
             } else if (loading) { loading = false; renderAll() }
@@ -556,13 +572,29 @@ class ChatRoom(
         return ""
     }
     /** a message of mine (in a demo chat, testing only, my lines carry SdDemoChat.SELF instead of my id) */
-    private fun isMine(m: JSONObject): Boolean = m.optString("from_user_id").let { it == meId || it == SdDemoChat.SELF }
+    private fun isMine(m: JSONObject): Boolean = m.has("_local") || m.optString("from_user_id").let { it == meId || it == SdDemoChat.SELF }
+    /** a message's place in the list: its one-time key when it has one — the same place while it is on its way and
+     *  after the saved copy took its place (no flash, no second fade-in) */
+    private fun keyOf(m: JSONObject): String = m.optString("client_key").ifEmpty { m.optString("id") }
+    /** the local copy (still on its way / not sent) of the message with this one-time key */
+    private fun localIndex(key: String): Int = if (key.isEmpty()) -1 else messages.indexOfFirst { it.has("_local") && it.optString("client_key") == key }
+    /** the saved message takes the place of its local copy (a "Not sent" note after it follows it) */
+    private fun takeSaved(ix: Int, saved: JSONObject) {
+        val was = messages[ix].optString("id")
+        messages[ix] = saved
+        var moved = false
+        for (h in held) if (h.optString("after") == was) { h.put("after", saved.optString("id")); moved = true }
+        if (moved) writeHeld()
+    }
 
     // live: new / changed / deleted messages, and "typing…"
     private fun onMessageEvent(ev: Realtime.Event) {
         val d = ev.data
         if (ev.type == "create" && d?.optString("match_id") == matchId) {
-            if (messages.none { it.optString("id") == d.optString("id") }) messages.add(d)
+            if (messages.none { it.optString("id") == d.optString("id") }) {
+                val ix = localIndex(d.optString("client_key"))
+                if (ix >= 0) takeSaved(ix, d) else messages.add(d)
+            }
             if (d.optString("to_user_id") == meId) markRead()
             renderAll(); scrollToEnd(true)
         }
@@ -745,17 +777,13 @@ class ChatRoom(
         val t0 = android.os.SystemClock.elapsedRealtime()
         deliverTry(payload, price, 0) { r -> AppHealth.message(r, android.os.SystemClock.elapsedRealtime() - t0, payload.optString("kind")); done(r) }
     }
-    private fun newKey() = "m" + java.util.UUID.randomUUID().toString().replace("-", "")
-    /** the message that did not send (its words are back in the box): "tap to try again" sends it as the same message */
-    private var failedKey = ""
-    private var failedText = ""
-    private fun passingFailure(r: Api.Result): Boolean = !r.ok && (r.status == 0 || r.status == 408 || r.status in 500..599 ||
-        (r.status == 429 && (r.data.optBoolean("server_busy") || r.data.optString("error").let { it == "busy" || it == "rate_limited" || it.isEmpty() })))
+    private fun newKey() = ChatOutbox.newKey()
+    private fun passingFailure(r: Api.Result): Boolean = ChatOutbox.passing(r)
     private fun deliverTry(payload: JSONObject, price: Int, attempt: Int, done: (Api.Result) -> Unit) {
         val forMatch = matchId
         val body = JSONObject(payload.toString()).put("match_id", forMatch)
         if (attempt > 0) body.put("retry", true)
-        Api.invokeOnce("sendMessage", body) { r ->
+        Api.invokeSend("sendMessage", body) { r ->
             // owner, 23 Nov: "Message didn't send — the chat was busy for a moment" came up although the next tries
             // worked: a busy moment is now waited out longer by itself (up to 6 tries, ~30 s at most) before the
             // red note shows — the same message every time (its one-time key), never a second copy
@@ -771,9 +799,9 @@ class ChatRoom(
                     else -> 5000L
                 }
                 main.postDelayed({ if (forMatch == matchId) deliverTry(payload, price, attempt + 1, done) else done(r) }, wait)
-                return@invokeOnce
+                return@invokeSend
             }
-            if (forMatch != matchId) { done(r); return@invokeOnce }
+            if (forMatch != matchId) { done(r); return@invokeSend }
             if (r.ok) {
                 val w = r.data.optJSONObject("wallet")
                 if (w != null) balance = w.optInt("coins") else if (price > 0) balance = balance?.let { max(0, it - price) }
@@ -793,29 +821,72 @@ class ChatRoom(
         r.status >= 500 -> "Message didn't send — something went wrong on our side. Tap to try again. (${r.status})"
         else -> "Message didn't send. Tap to try again." + (if (r.status > 0) " (${r.status})" else "")
     }
+    /**
+     * Send (owner, 30 Nov: "क्लिक किया सेंड पर तो तभी सेंड हो जाए, इंस्टाग्राम की तरह इतनी फास्ट"): the message shows in
+     * the chat at once, with a small clock, and the box is free for the next one straight away — no round spinner
+     * on the button, nothing waits. It goes to the server from [ChatOutbox] (in order, asked again by itself when
+     * the internet or the server is gone for a moment); the clock turns into the two ticks when it is saved.
+     */
     private fun send() {
         if (locked) { openUnlock(); return }
         val t = input.text.toString().trim()
-        if (t.isEmpty() || other == null || sending || blockRow != null) return
+        if (t.isEmpty() || other == null || blockRow != null) return
         main.removeCallbacks(typingOff); setTyping(false)
         input.setText("")
         val problem = ChatSafety.problem(t)
         if (problem.isNotEmpty()) { holdBack(t, problem); return }
-        sending = true; renderSendState()
-        val again = failedKey.isNotEmpty() && t == failedText
-        val key = if (again) failedKey else newKey()
-        failedKey = ""; failedText = ""
-        val forMatch = matchId
-        deliver(JSONObject().put("text", t).put("kind", "text"), 0, key, again) { r ->
-            sending = false
-            if (!r.ok) {
-                if (isPrivacyError(r.data)) holdBack(t, r.data.optString("reason").ifEmpty { r.data.optString("message") }.ifEmpty { "Numbers, links, IDs and abusive words aren't allowed." })
-                else {
-                    handleSendError(r, true); input.setText(t); input.setSelection(t.length)
-                    if (forMatch == matchId) { failedKey = key; failedText = t }
+        val item = ChatOutbox.add(matchId, t)
+        messages.add(localOf(item))
+        renderAll(); scrollToEnd(true)
+    }
+    private val isoOut = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+    /** the message as it shows while on its way (its "_local": sending / failed) */
+    private fun localOf(it: ChatOutbox.Item): JSONObject = JSONObject().put("id", "local-${it.key}").put("client_key", it.key).put("match_id", it.matchId)
+        .put("from_user_id", meId).put("to_user_id", other?.optString("user_id").orEmpty()).put("kind", "text").put("text", it.text)
+        .put("created_date", isoOut.format(java.util.Date(it.at))).put("read", false)
+        .put("_local", it.state).apply { val r = it.result; if (it.state == "failed" && r != null) put("_why", failText(r)) }
+    /** my messages still on their way / not sent (ChatOutbox), at the end as they were; one already saved is let go */
+    private fun restoreLocals() {
+        for (it in ChatOutbox.of(matchId)) {
+            if (messages.any { m -> !m.has("_local") && m.optString("client_key") == it.key }) { ChatOutbox.drop(it.key); continue }
+            if (localIndex(it.key) < 0) messages.add(localOf(it))
+        }
+    }
+    /** a message of mine on its way changed (ChatOutbox) */
+    private fun onOutbox(it: ChatOutbox.Item) {
+        if (it.matchId != matchId || !shownNow) return
+        val ix = localIndex(it.key)
+        when (it.state) {
+            "sent" -> {
+                val saved = it.saved
+                val have = saved != null && messages.any { m -> m.optString("id") == saved.optString("id") }
+                when {
+                    ix < 0 -> if (saved != null && saved.optString("id").isNotEmpty() && !have) { messages.add(saved); sortMessages() } else return
+                    saved == null || saved.optString("id").isEmpty() || have -> messages.removeAt(ix)
+                    else -> takeSaved(ix, saved)
                 }
+                renderAll()
             }
-            renderSendState()
+            "failed" -> {
+                val r = it.result ?: return
+                if (ix < 0) return // its saved copy is already here (it came live): nothing failed for the member
+                val d = r.data
+                if (isPrivacyError(d)) {
+                    messages.removeAt(ix); ChatOutbox.drop(it.key)
+                    holdBack(it.text, d.optString("reason").ifEmpty { d.optString("message") }.ifEmpty { "Numbers, links, IDs and abusive words aren't allowed." })
+                    return
+                }
+                if (!ChatOutbox.passing(r)) {
+                    // refused for a reason the member must see (the chat locked again, blocked, …): the words go back in the box
+                    messages.removeAt(ix); ChatOutbox.drop(it.key)
+                    if (input.text.isEmpty()) { input.setText(it.text); input.setSelection(it.text.length) }
+                    handleSendError(r, false); renderAll()
+                    return
+                }
+                messages[ix].put("_local", "failed").put("_why", failText(r))
+                renderAll()
+            }
+            "sending" -> if (ix >= 0) { messages[ix].put("_local", "sending").remove("_why"); renderAll() }
         }
     }
     private fun sendGifNow(g: Gif) {
@@ -860,14 +931,16 @@ class ChatRoom(
         row.addView(menuBtn, lp(dpi(44f), dpi(44f)))
         return row
     }
-    /** the notch's two round buttons (owner's picture, 30 Nov): video call · voice call */
+    /** the notch's two buttons (owner, 30 Nov): voice call first (white), then video call (black) — rounded squares,
+     *  no longer circles */
+    private val callOrder get() = listOf(phoneBtn to "voice", videoBtn to "video")
     private fun buildCallBox(): View {
         callBox.orientation = LinearLayout.HORIZONTAL; callBox.gravity = Gravity.CENTER_VERTICAL
-        for ((b, type) in listOf(videoBtn to "video", phoneBtn to "voice")) {
-            b.background = oval(Color.WHITE, 1.5f, Ui.c("#E4DEF0"))
+        for ((b, type) in callOrder) {
+            b.background = if (type == "video") rounded(VIDEO_BLACK, CALL_RADIUS) else rounded(Color.WHITE, CALL_RADIUS, 1.5f, Ui.c("#E4DEF0"))
             b.contentDescription = if (type == "video") "Video call" else "Voice call"
             b.press().onTap { tapCall(type) }
-            callBox.addView(b, lp(dpi(ChatPanel.BTN), dpi(ChatPanel.BTN), l = if (type == "video") 0f else 10f))
+            callBox.addView(b, lp(dpi(ChatPanel.BTN), dpi(ChatPanel.BTN), l = if (type == "voice") 0f else 10f))
         }
         callBox.layoutParams = LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
             topMargin = dpi(ChatPanel.BTN_TOP); rightMargin = dpi((ChatPanel.NOTCH_W - ChatPanel.BTN * 2 - 10f) / 2f)
@@ -876,12 +949,13 @@ class ChatRoom(
         return callBox
     }
     private fun renderCallBtns() {
-        for ((b, type) in listOf(videoBtn to "video", phoneBtn to "voice")) {
+        for ((b, type) in callOrder) {
             b.removeAllViews()
-            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(VIOLET) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
+            val ink = if (type == "video") Color.WHITE else ChatPanel.PURPLE
+            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(if (type == "video") Color.WHITE else VIOLET) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
             else {
                 val size = if (type == "video") 21f else 19f
-                b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ChatPanel.PURPLE, size, 1.9f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
+                b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ink, size, 1.9f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
             }
             b.alpha = if (callBusy.isNotEmpty() && callBusy != type) .5f else 1f
         }
@@ -1069,7 +1143,8 @@ class ChatRoom(
         var lastDay = ""
         for ((i, sp) in spots.withIndex()) {
             val c = sp.call
-            val key0 = sp.msg?.optString("id") ?: "c-${c?.optString("id")}"
+            val id0 = sp.msg?.optString("id").orEmpty()
+            val key0 = sp.msg?.let { keyOf(it) } ?: "c-${c?.optString("id")}"
             val d = dayOf(sp.at)
             if (d.isNotEmpty() && d != lastDay) { out.add("d-$key0" to { divider(d) }); lastDay = d }
             if (c != null) { out.add(key0 to { callView(c) }); continue }
@@ -1078,8 +1153,9 @@ class ChatRoom(
             val nx = spots.getOrNull(i + 1)
             val nm = nx?.msg
             val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d
-            out.add((if (sdLook && last) "$key0|t" else key0) to { bubble(m, last) })
-            for (h in after[key0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
+            val failed = m.optString("_local") == "failed"
+            out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") to { bubble(m, last) })
+            for (h in after[id0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
         }
         for (h in atEnd) out.add(h.optString("id") to { heldView(h) })
         return out
@@ -1099,11 +1175,18 @@ class ChatRoom(
                 listCol.addView(v, lp(MATCH, WRAP))
                 if (e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
             }
-            if (keys.size > shownKeys.size && keys.subList(0, shownKeys.size) == shownKeys) for (e in es.drop(shownKeys.size)) add(e)
-            else { listCol.removeAllViews(); ticks.clear(); for (e in es) add(e) }
+            // (owner, 30 Nov — sending must feel instant: a new message used to draw the whole chat again, every
+            // bubble, because the time moved from the last bubble to the new one; now only from the first change on)
+            var same = 0
+            val most = minOf(keys.size, shownKeys.size, listCol.childCount)
+            while (same < most && keys[same] == shownKeys[same]) same++
+            if (listCol.childCount != shownKeys.size) same = 0
+            for (k in shownKeys.drop(same)) ticks.remove(k.substringBefore('|'))
+            if (same < listCol.childCount) listCol.removeViews(same, listCol.childCount - same)
+            for (e in es.drop(same)) add(e)
             shownKeys = keys
         }
-        for (m in messages) ticks[m.optString("id")]?.let { paintTick(it, m) }
+        for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
     }
     private fun renderEmpty(show: Boolean) {
         emptyBox.removeAllViews()
@@ -1210,17 +1293,25 @@ class ChatRoom(
             if (last) {
                 val meta = hbox(context, 4f, Gravity.CENTER_VERTICAL)
                 meta.addView(sdText(context, timeOf(SdRules.ms(m.optString("created_date"))), 11.5f, TIME_LAV, bold = false))
-                if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[m.optString("id")] = tick; tick.tag = false; paintTick(tick, m) }
+                if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = false; paintTick(tick, m) }
                 col.addView(meta, lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
             }
+            notSent(m, col)
             return col
         }
         val meta = hbox(context, 4f, Gravity.END or Gravity.CENTER_VERTICAL)
         if (k == "photo") meta.setPadding(dpi(6f), 0, dpi(6f), dpi(2f))
         val metaColor = if (mine && !bare && k != "photo") pa(217, 255, 255, 255) else pk.soft
         meta.addView(sdText(context, timeOf(SdRules.ms(m.optString("created_date"))), 11.5f, metaColor, bold = false))
-        if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[m.optString("id")] = tick; tick.tag = (bare || k == "photo"); paintTick(tick, m) }
+        if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = (bare || k == "photo"); paintTick(tick, m) }
         b.addView(meta, lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
+        if (m.optString("_local") == "failed") {
+            val col = vbox(context, 0f, Gravity.END)
+            col.addView(b, lp(WRAP, WRAP))
+            notSent(m, col)
+            wrap.addView(col, LayoutParams(-2, -2, Gravity.END))
+            return wrap
+        }
         wrap.addView(b, LayoutParams(-2, -2, if (mine) Gravity.END else Gravity.START))
         return wrap
     }
@@ -1248,29 +1339,88 @@ class ChatRoom(
         row.contentDescription = (if (mine) "You sent a gift: " else "Sent you a gift: ") + g.label
         return row
     }
-    /** one of our calls, between the messages: "You called · Voice · 12 min · 9:30 PM" (missed: red) */
+    /**
+     * One of our calls, between the messages (owner, 30 Nov — "एग्जैक्ट इंस्टाग्राम वाली"): a bubble on the side of the
+     * one who called (I called: right, in my white; they called: left, in theirs), a round icon and two lines, the
+     * time under it like a message. The colour tells how it went:
+     *  green — we talked (any length, 1 sec to 1 hr: the exact time) · red — no answer, or declined ·
+     *  amber — they called and I didn't pick up (a missed call: shown apart from the rest) · purple — on right now.
+     * (Not tappable on purpose: calls cost coins, so a call never starts from an old call's bubble by mistake.)
+     */
     private fun callView(c: JSONObject): View {
-        val (words, bad) = RecentScreen.callLine(c)
+        val mine = c.optBoolean("mine")
         val video = c.optString("type") == "video"
+        val kind = if (video) "Video" else "Voice"
+        val sec = c.optInt("seconds")
         val at = SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") })
-        val pill = hbox(context, 8f).apply { background = rounded(Color.argb(31, 255, 255, 255), 99f, 1f, Color.argb(36, 255, 255, 255)); setPadding(dpi(6f), dpi(5f), dpi(14f), dpi(5f)) }
-        pill.addView(FrameLayout(context).apply {
-            background = oval(if (bad) Color.argb(60, 248, 113, 113) else Color.argb(46, 255, 255, 255))
-            addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, if (bad) Ui.c("#FCA5A5") else Color.WHITE, 14f, 2.1f)) }, LayoutParams(dpi(14f), dpi(14f), Gravity.CENTER))
-        }, lp(dpi(28f), dpi(28f)))
-        pill.addView(sdText(context, words, 13.5f, if (bad) Ui.c("#FECACA") else Color.WHITE).oneLine())
-        if (at > 0) pill.addView(sdText(context, timeOf(at), 12f, TIME_LAV, bold = false))
-        pill.contentDescription = words + (if (at > 0) ", " + timeOf(at) else "")
-        return FrameLayout(context).apply { addView(pill, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(6f); bottomMargin = dpi(6f) }) }
+        // (title, second line, circle colour, second line on my white bubble, second line on their see-through one)
+        val green = arrayOf(Ui.c("#22C55E"), Ui.c("#15803D"), Ui.c("#86EFAC"))
+        val red = arrayOf(Ui.c("#EF4444"), Ui.c("#DC2626"), Ui.c("#FCA5A5"))
+        val amber = arrayOf(Ui.c("#F59E0B"), Ui.c("#B45309"), Ui.c("#FCD34D"))
+        val live = arrayOf(VIOLET, Ui.c("#6B6880"), LAV)
+        val (title, sub, col) = when (c.optString("status")) {
+            "ringing" -> Triple("$kind call", "Calling…", live)
+            "active" -> Triple("$kind call", "On call now", live)
+            "declined" -> Triple("$kind call", if (mine) "Declined" else "You declined", red)
+            "missed" -> if (mine) Triple("$kind call", "No answer", red) else Triple("Missed ${kind.lowercase(Locale.US)} call", "Not picked up", amber)
+            else -> when {
+                sec > 0 -> Triple("$kind call", callLength(sec), green)
+                mine -> Triple("$kind call", "No answer", red)
+                else -> Triple("Missed ${kind.lowercase(Locale.US)} call", "Not picked up", amber)
+            }
+        }
+        val b = hbox(context, 11f).apply { background = bubbleBg(mine, false); setPadding(dpi(9f), dpi(9f), dpi(18f), dpi(9f)) }
+        b.addView(FrameLayout(context).apply {
+            background = oval(col[0])
+            addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, Color.WHITE, 18f, 2.2f)) }, LayoutParams(dpi(18f), dpi(18f), Gravity.CENTER))
+        }, lp(dpi(38f), dpi(38f)))
+        val words = vbox(context)
+        words.addView(sdText(context, title, 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE).oneLine())
+        words.addView(sdText(context, sub, 13.5f, if (mine) col[1] else col[2]).oneLine(), lp(WRAP, WRAP, t = 1f))
+        b.addView(words, lp(WRAP, WRAP))
+        val out = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
+        out.addView(b, lp(WRAP, WRAP))
+        if (at > 0) out.addView(sdText(context, timeOf(at), 11.5f, TIME_LAV, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
+        out.contentDescription = "$title, $sub" + (if (at > 0) ", " + timeOf(at) else "")
+        return out
+    }
+    /** a call's exact length: "36 sec", "2 min 5 sec", "1 hr 2 min" */
+    private fun callLength(sec: Int): String = when {
+        sec < 60 -> "$sec sec"
+        sec < 3600 -> (sec / 60).let { m -> if (sec % 60 == 0) "$m min" else "$m min ${sec % 60} sec" }
+        else -> "${sec / 3600} hr ${(sec % 3600) / 60} min"
     }
     private fun paintTick(v: ImageView, m: JSONObject) {
         val onWhite = v.tag == true
+        when (m.optString("_local")) {
+            "sending" -> { v.setImageDrawable(Icon(Lucide.Clock, if (sdLook && !onWhite) TIME_LAV else if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(204, 255, 255, 255), 13f, 2.2f)); v.contentDescription = "Sending"; return }
+            "failed" -> { v.setImageDrawable(Icon(ALERT, if (sdLook && !onWhite) Ui.c("#FCA5A5") else CK.red, 14f, 2.4f)); v.contentDescription = "Not sent"; return }
+        }
         val read = m.optBoolean("read")
         // same as the web (ChatRoom.jsx): two ticks always — blue when read, grey / soft white when only sent.
         // Reconnect: under the bubble on the purple — lavender when sent, sky blue when read
         if (sdLook && !onWhite) v.setImageDrawable(Icon(Lucide.CheckCheck, if (read) Ui.c("#7DD3FC") else TIME_LAV, 14f))
         else v.setImageDrawable(if (read) Icon(Lucide.CheckCheck, Ui.c("#3B82F6"), 14f) else Icon(Lucide.CheckCheck, if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(179, 255, 255, 255), 14f))
         v.contentDescription = if (read) "Read" else "Sent"
+    }
+    /**
+     * Under a message of mine that did not go (no internet / the server busy, even after asking again by itself):
+     * "Not sent · Tap to try again" in red, as on Instagram — the bubble and the line both send it again (the same
+     * message: its one-time key, never a second copy).
+     */
+    private fun notSent(m: JSONObject, col: LinearLayout) {
+        if (m.optString("_local") != "failed") return
+        val key = m.optString("client_key")
+        val why = m.optString("_why")
+        val tryAgain = { ChatOutbox.retry(key) }
+        val line = sdText(context, "Not sent · Tap to try again", 12.5f, if (sdLook) Ui.c("#FECACA") else CK.red)
+            .icon(Icon(ALERT, if (sdLook) Ui.c("#FCA5A5") else CK.red, 14f, 2.4f), 5f)
+        line.gravity = Gravity.CENTER_VERTICAL
+        line.contentDescription = "Not sent. Tap to try again." + if (why.isNotEmpty()) " $why" else ""
+        line.setPadding(dpi(4f), dpi(3f), dpi(4f), dpi(5f))
+        line.onTap { tryAgain() }
+        col.addView(line, lp(WRAP, WRAP, t = 4f, b = 4f))
+        col.getChildAt(0)?.let { b -> b.alpha = 0.72f; b.isClickable = true; b.setOnClickListener { tryAgain() } }
     }
     private fun heldView(h: JSONObject): View {
         val col = vbox(context, 0f, Gravity.END)
@@ -1601,11 +1751,11 @@ class ChatRoom(
     }
     private fun renderSendState() {
         val t = input.text.toString()
-        val can = t.trim().isNotEmpty() && !sending
+        val can = t.trim().isNotEmpty()
         // Reconnect: the round white button stays white; only its plane is faint while there is nothing to send
         if (sdLook) { sendBtn.alpha = 1f; sendBtn.elevation = 0f; sendIcon.alpha = if (can || locked) 1f else 0.5f }
         else { sendBtn.alpha = if (can) 1f else 0.45f; sendBtn.elevation = if (can) Ui.dp(6f) else 0f; sendIcon.alpha = 1f }
-        sendIcon.visibility = if (sending) GONE else VISIBLE; sendSpin.visibility = if (sending) VISIBLE else GONE
+        sendIcon.visibility = VISIBLE; sendSpin.visibility = GONE
         counter.visibility = if (t.length > 400) VISIBLE else GONE; counter.text = "${t.length}/500"
     }
     private fun hideKeyboard() {
@@ -2058,6 +2208,11 @@ class ChatRoom(
         val VIOLET = Ui.c("#6C2BD9")
         val LAV = Ui.c("#D9CCF6")
         val TIME_LAV = Color.argb(215, 214, 200, 245)
+        /** the notch's video call button (owner, 30 Nov: black) and both buttons' corners (rounded squares) */
+        val VIDEO_BLACK = Ui.c("#111111")
+        const val CALL_RADIUS = 14f
+        /** a round "!" (lucide circle-alert): a message that did not go */
+        const val ALERT = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z M12 8v4 M12 16h.01"
         /** the send button's solid paper plane (lucide send-horizontal, its outline only) */
         const val SEND_SOLID = "M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
         fun kindOf(m: JSONObject): String {
