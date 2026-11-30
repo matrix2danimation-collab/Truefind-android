@@ -79,7 +79,6 @@ class ExploreScreen(
     private val header = LinearLayout(ctx)
     private val coinText: TextView
     private val myName: TextView
-    private var nameAsked = false
     private val chipViews = ArrayList<TextView>()
     private val actions = LinearLayout(ctx)
     private val voiceRate: TextView
@@ -102,21 +101,22 @@ class ExploreScreen(
 
         // ── header: True Find · coins, then the filter chips ──
         header.orientation = LinearLayout.VERTICAL
-        // 20 Nov (owner): the top box is dark purple with a soft white light, like a neon lamp — as the old Explore
-        // background had, but without doodles ([TopLight]); its words and chips are light on it
+        // 30 Nov (owner): colour plate 28 "Night Sky" — the top box runs from indigo at its top to violet at its
+        // foot ([ExploreArt.NIGHT_TOP] → [ExploreArt.NIGHT_FOOT]), a clean run with only the thin line of light
+        // along its rounded foot ([TopLight]); its words and chips are light on it. (20 Nov: dark purple.)
         header.background = LayerDrawable(arrayOf(
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#4C1D95"), Ui.c("#3F1487"), Ui.c("#2F0B6B"))).apply {
+            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ExploreArt.NIGHT_TOP, ExploreArt.NIGHT_FOOT)).apply {
                 cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))
             },
             TopLight(22f),
         ))
         header.elevation = Ui.dp(10f)
         header.isClickable = true // touches on the bar stay on the bar (pull to refresh)
-        header.outlineSpotShadowColorCompat(Ui.c("#18043C"))
+        header.outlineSpotShadowColorCompat(Ui.c("#120F33"))
         header.setPadding(Ui.dpi(14f), Ui.dpi(32f), Ui.dpi(14f), Ui.dpi(13f))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        // 20 Nov (owner): the signed-in person's name in place of "True Find" ([showMyName])
-        myName = Ui.text(ctx, "", 18f, Color.WHITE).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+        // 30 Nov (owner): the page's own name, "Explore", for everyone (20 Nov – 30 Nov: the signed-in person's name)
+        myName = Ui.text(ctx, "Explore", 18f, Color.WHITE).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         row.addView(myName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dpi(8f) })
         val coin = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -128,7 +128,7 @@ class ExploreScreen(
         coin.addView(ImageView(ctx).apply { setImageDrawable(CoinDrawable(20f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)))
         coinText = Ui.text(ctx, "–", 13f, Color.WHITE).apply { setPadding(Ui.dpi(5f), 0, Ui.dpi(5f), 0) }
         coin.addView(coinText)
-        coin.addView(Ui.text(ctx, "+", 12f, Ui.c("#6C04CB")).apply {
+        coin.addView(Ui.text(ctx, "+", 12f, ExploreArt.NIGHT_TOP).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
         }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { leftMargin = Ui.dpi(2f) })
@@ -152,10 +152,10 @@ class ExploreScreen(
 
         // ── Voice / Video / Random ──
         actions.orientation = LinearLayout.HORIZONTAL
-        // 20 Nov (owner): the panel is dark purple with a soft white light, like the top box; the bottom bar's Explore
-        // tab is the same purple and joins it (NavBar), so the two read as one piece. The buttons stay as they were.
+        // 30 Nov (owner): plate 28 "Night Sky" — the panel runs indigo → violet like the top box; the bottom bar's
+        // Explore tab is the violet the panel ends in and joins it (NavBar), so the two read as one piece.
         actions.background = LayerDrawable(arrayOf(
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#4C1D95"), Ui.c("#3F1487"))).apply {
+            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ExploreArt.NIGHT_TOP, ExploreArt.NIGHT_FOOT)).apply {
                 cornerRadii = floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)
             },
             PanelLight(22f),
@@ -167,14 +167,17 @@ class ExploreScreen(
         // 20 Nov, design #19 "Glass Chips" (owner's pick): Voice and Random are see-through glass on the purple panel
         // with white words; Video in the middle is solid white with purple words. Doodles only on Random (owner, 20 Nov)
         // (20 Nov, owner: the three buttons 25 % smaller — 74 → 56 high, words 18.5 → 14, icons 18 → 13.5)
-        val glass = { Ui.round(Color.argb(36, 255, 255, 255), 14f, Color.argb(115, 255, 255, 255), 1.5f) }
-        val lilac = Ui.c("#E9DDFF")
-        val (vb, vr) = actionButton(ctx, "Voice", PathIcon(PathIcon.PHONE, Color.WHITE, 13.5f), Color.WHITE, lilac, glass(),
+        // 30 Nov (owner): the same colours as the call buttons in Call Back — Video black with a white camera (no
+        // outline: the black fills the box to its edge, so it reads as big as the other two), Voice and Random white
+        // with a purple icon and black words; Random keeps its doodles, very faint purple now. All three one size.
+        val white = { Ui.round(Color.WHITE, 14f, Color.argb(115, 255, 255, 255), 1.5f) }
+        val ink = Ui.c("#111111"); val purple = Ui.c("#6C2BD9"); val soft = Ui.c("#6D4BB0")
+        val (vb, vr) = actionButton(ctx, "Voice", PathIcon(PathIcon.PHONE, purple, 13.5f), ink, soft, white(),
             art = "" to 0f) { startRandom("voice") }
-        val (db, dr) = actionButton(ctx, "Video", PathIcon(PathIcon.VIDEO, Ui.c("#4C1D95"), 14f), Ui.c("#4C1D95"), Ui.c("#6D4BB0"),
-            Ui.round(Color.WHITE, 14f, Color.argb(115, 255, 255, 255), 1.5f), art = "" to 0f) { startRandom("video") }
-        val (rb, _) = actionButton(ctx, "Random", PathIcon(PathIcon.RANDOM, Color.WHITE, 13.5f, 2.4f), Color.WHITE, lilac,
-            glass(), smallText = "match now", coin = false, art = ExploreArt.RANDOM.replace("#6C04CB", "#FFFFFF") to 0.20f) { startRandom(if (Math.random() < 0.5) "voice" else "video") }
+        val (db, dr) = actionButton(ctx, "Video", PathIcon(PathIcon.VIDEO, Color.WHITE, 14f), Color.WHITE, Ui.c("#D4D4D8"),
+            Ui.round(ink, 14f), art = "" to 0f) { startRandom("video") }
+        val (rb, _) = actionButton(ctx, "Random", PathIcon(PathIcon.RANDOM, purple, 13.5f, 2.4f), ink, soft,
+            white(), smallText = "match now", coin = false, art = ExploreArt.RANDOM to 0.10f) { startRandom(if (Math.random() < 0.5) "voice" else "video") }
         voiceRate = vr; videoRate = dr
         listOf(vb, db, rb).forEachIndexed { i, b ->
             actions.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) leftMargin = Ui.dpi(9f) })
@@ -199,7 +202,7 @@ class ExploreScreen(
         addView(empty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(24f); rightMargin = Ui.dpi(24f) })
 
         toast = Ui.text(ctx, "", 12f, Color.WHITE).apply {
-            background = Ui.round(Ui.c("#2E0A63"), 18f, Color.argb(56, 255, 255, 255))
+            background = Ui.round(ExploreArt.NIGHT_TOP, 18f, Color.argb(56, 255, 255, 255))
             setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
             visibility = View.GONE
             elevation = Ui.dp(12f)
@@ -279,8 +282,8 @@ class ExploreScreen(
     private fun paintChips() {
         for (tv in chipViews) {
             val on = tv.tag == filter
-            // on the dark purple top box: the chosen chip is white with purple words, the others are see-through with light words
-            tv.setTextColor(if (on) Ui.c("#4C1D95") else Ui.c("#F1E7FF"))
+            // on the dark top box: the chosen chip is white with the box's own indigo words, the others are see-through with light words
+            tv.setTextColor(if (on) ExploreArt.NIGHT_TOP else Ui.c("#F1E7FF"))
             tv.background = if (on) Ui.round(Color.WHITE, 16f) else Ui.round(Color.argb(28, 255, 255, 255), 16f, Color.argb(54, 255, 255, 255))
         }
     }
@@ -449,7 +452,6 @@ class ExploreScreen(
                 pollMs = if (pm > 0) pm.coerceIn(POLL_MIN, POLL_MAX) else POLL_MS
             } else pollMs = 30000L
             d.optJSONObject("me")?.let { me = it }
-            showMyName()
             // photos of the first people the feed shows: fetched straight away
             fresh.take(24).forEach { if (it.photoUrls.isNotEmpty()) Photos.load(it.photoUrls, feed.faceSize) { } }
             profiles = fresh
@@ -458,15 +460,6 @@ class ExploreScreen(
             pushToFeed()
             done?.invoke()
         }
-    }
-
-    /** The top box's name: from the online list's "me"; if that has none, asked once from the account. */
-    private fun showMyName() {
-        val n = me?.let { it.optString("name").ifBlank { it.optString("full_name") } }.orEmpty().trim()
-        if (n.isNotEmpty()) { if (myName.text.toString() != n) myName.text = n; return }
-        if (nameAsked || !Api.ready) return
-        nameAsked = true
-        Api.me { r -> val f = r.data.optString("full_name").trim(); if (r.ok && f.isNotEmpty() && myName.text.isEmpty()) myName.text = f }
     }
 
     private fun myGender(): String = Person.genderOf(me?.optString("gender", "") ?: "")
