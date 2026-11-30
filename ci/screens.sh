@@ -340,6 +340,10 @@ tshot() {
   [ -s "$OUT/$name.crash.txt" ] || rm -f "$OUT/$name.crash.txt"
   { echo "== $name"; adb logcat -d -s TFDBG:I | grep TFDBG; } >> "$OUT/debug.txt"
 }
+if [ "$SET" = explore ]; then
+# Explore alone (30 Nov, colour plate 28 "Night Sky"): the page with the bottom bar under it
+shot 01-explore home --es tf_preview explore
+fi
 # the Home card's two sizes (owner's second picture, 23 Nov): exactly the picture's (the page scrolls; the one in the app) · as
 # tall as the first screen allows
 if [ "$SET" = card ]; then

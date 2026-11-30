@@ -147,7 +147,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     // ── paints ──
     private val INK = Ui.c("#2B0B57")
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = INK }
-    private val pAge = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.regular; textSize = Ui.dp(14f); color = INK }
     private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5B3E8C") }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -168,8 +167,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
-    private val vfStar: Path = PathParser.createPathFromPathData("m12 1 2.6 2.1 3.3-.3.9 3.2 2.9 1.6-1 3.2 1 3.2-2.9 1.6-.9 3.2-3.3-.3L12 23l-2.6-2.1-3.3.3-.9-3.2-2.9-1.6 1-3.2-1-3.2 2.9-1.6.9-3.2 3.3.3z")
-    private val vfTick: Path = PathParser.createPathFromPathData("m8 12 3 3 5-6")
 
     // ── slots ──
     private fun slotX(v: Int) = SLOT_X[Math.floorMod(v, 3)] * width
@@ -305,7 +302,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val p = assigned[u]?.let { byId[it] } ?: return 0f
         val full = nameWidths[p] ?: run {
             if (nameWidths.size > 600) nameWidths.clear()
-            val w = pText.measureText(p.firstName.ifBlank { "Someone" }) + (if (p.age > 0) pAge.measureText(", ${p.age}") else 0f) + DOT_GAP + DOT + 2 * PILL_PAD + Ui.dp(2f)
+            // (no age after the name any more: owner, 30 Nov)
+            val w = pText.measureText(p.firstName.ifBlank { "Someone" }) + DOT_GAP + DOT + 2 * PILL_PAD + Ui.dp(2f)
             nameWidths[p] = w
             w
         }
@@ -392,32 +390,20 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         c.drawPath(if (video) camPath else phonePath, pFill)
         c.restore()
 
-        // verified mark
-        if (p.verified) {
-            val s = Ui.dp(21f)
-            c.save()
-            c.translate(r + Ui.dp(2f) - s, r - Ui.dp(12f) - s)
-            c.scale(s / 24f, s / 24f)
-            pFill.color = Ui.c("#3b82f6"); c.drawPath(vfStar, pFill)
-            pStroke.color = Color.WHITE; pStroke.alpha = 255; pStroke.strokeWidth = 2.4f; pStroke.strokeCap = Paint.Cap.ROUND
-            c.drawPath(vfTick, pStroke)
-            pStroke.strokeCap = Paint.Cap.BUTT
-            c.restore()
-        }
+        // (no blue verified tick on the photo any more: owner, 30 Nov)
         c.restore()
 
-        // ── name, age and the blinking dot, in the pill under the photo (owner, 20 Nov: where the city was) ──
+        // ── name and the blinking dot, in the pill under the photo (owner, 20 Nov: where the city was; 30 Nov: no age) ──
         val name = p.firstName.ifBlank { "Someone" }
-        val age = if (p.age > 0) ", ${p.age}" else ""
         val dot = DOT; val gap = DOT_GAP
-        var nw = pText.measureText(name); val aw = pAge.measureText(age)
+        var nw = pText.measureText(name)
         val maxText = pillWidthAt(v).takeIf { it > 0f }?.let { it - 2 * PILL_PAD - Ui.dp(2f) - dot - gap } ?: (BLOCK_W - 2 * PILL_PAD)
         var shown = name
-        if (nw + aw > maxText) {
-            while (shown.length > 1 && pText.measureText("$shown…") + aw > maxText) shown = shown.dropLast(1)
+        if (nw > maxText) {
+            while (shown.length > 1 && pText.measureText("$shown…") > maxText) shown = shown.dropLast(1)
             shown = "$shown…"; nw = pText.measureText(shown)
         }
-        val tw = nw + aw + gap + dot
+        val tw = nw + gap + dot
         val pillTop = NAME_H + AVA + Ui.dp(18f); val pillH = Ui.dp(25f)
         tmpRect.set(-tw / 2f - PILL_PAD - Ui.dp(1f), pillTop, tw / 2f + PILL_PAD + Ui.dp(1f), pillTop + pillH)
         pFill.color = PILL
@@ -428,7 +414,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         var x = -tw / 2f
         val base = pillTop + Ui.dp(17.3f)
         c.drawText(shown, x, base, pText); x += nw
-        if (age.isNotEmpty()) { c.drawText(age, x, base, pAge); x += aw }
         x += gap
         pFill.color = if (gone) DOT_OFF else GREEN
         if (!gone) pFill.alpha = (255 * blink(now)).roundToInt()
@@ -490,12 +475,25 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         return true
     }
 
+    // Only the round photo calls (owner, 30 Nov): a tap on the name, the city or the space around them does nothing.
+    // The circle is the photo with its white ring and the call mark at its foot, as drawn (smaller near the top).
     private fun hit(px: Float, py: Float) {
         for (v in visibleSlots()) {
             val id = assigned[v] ?: continue
             val p = byId[id] ?: continue
             val cx = slotX(v); val top = slotY(v) - y
-            if (px >= cx - BLOCK_W / 2 && px <= cx + BLOCK_W / 2 && py >= top && py <= top + BLOCK_H) {
+            val k = fade(top)
+            if (k <= 0f) continue
+            val sc = 0.72f + 0.28f * k
+            val pivot = top + BLOCK_H * 0.4f
+            val cy = pivot + (NAME_H + AVA / 2f - BLOCK_H * 0.4f) * sc
+            val r = AVA / 2f * sc
+            val dx = px - cx; val dyC = py - cy
+            val inPhoto = dx * dx + dyC * dyC <= r * r
+            // the call mark (radius 15) sits on the photo's foot, its middle r - 2 below the photo's middle
+            val bR = Ui.dp(15f) * sc; val bY = cy + (AVA / 2f - Ui.dp(2f)) * sc
+            val inMark = dx * dx + (py - bY) * (py - bY) <= bR * bR
+            if (inPhoto || inMark) {
                 tapAt[v] = SystemClock.uptimeMillis()
                 invalidate()
                 onTap(p)
@@ -513,6 +511,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 object Wallpaper {
     val GROUND: Int = Ui.c("#F8F4FC")
     private const val FILE = "explore/moti-dil.svg"
+    /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
+    private const val DOODLE_ALPHA = 36
 
     /** the repeating picture; null until it has been drawn (the plain ground colour shows meanwhile) */
     var paint: Paint? = null
@@ -534,7 +534,10 @@ object Wallpaper {
                 val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val c = Canvas(tile)
                 c.drawColor(GROUND)
+                // the doodles very faint (owner, 30 Nov): seen only when you look closely
+                val layer = c.saveLayerAlpha(0f, 0f, w.toFloat(), h.toFloat(), DOODLE_ALPHA)
                 Svg.once(xml).draw(c, 0f, 0f, w.toFloat(), h.toFloat(), meet = false)
+                c.restoreToCount(layer)
                 tile.setHasAlpha(false)   // nothing shows through it: the phone draws it without blending
                 Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
             } catch (e: Throwable) {
