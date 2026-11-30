@@ -4,6 +4,8 @@
 # card, delete), one chat in the owner's purple design (open, locked, the plan card over it), the Home card,
 # Get Started screen 2 and the chat during a call. Output: $2/*.png (+ crash logs if any)
 APK="$1"; OUT="${2:?}"
+# $3 (optional): only these pictures — the starts of their names, e.g. "a05 b01 c0"
+PICK="${3:-}"
 PKG=app.truefind.android
 mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
@@ -14,6 +16,7 @@ waitlog() { local t=0; while [ $t -lt "$2" ]; do adb logcat -d -s TFDBG:I | grep
 # shot <name> <seconds after it opened> <how: open = wait for the test step | plain> <the app's test switches…>
 shot() {
   local name="$1" wait="$2" how="$3"; shift 3
+  if [ -n "$PICK" ]; then local hit=0 p; for p in $PICK; do [[ "$name" == $p* ]] && hit=1; done; [ $hit = 1 ] || return 0; fi
   adb shell am force-stop $PKG
   adb shell pm clear $PKG > /dev/null
   sleep 1

@@ -70,6 +70,8 @@ shot() {
 if [ "$SET" = misc ] || [ "$SET" = admin ] || [ "$SET" = health ] || [ "$SET" = cc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the new Reconnect (owner, 30 Nov): its tab, the purple chat, the plan card (ci/rc-screens.sh)
 if [ "$SET" = rc ]; then bash ci/rc-screens.sh "$APK" "$OUT"; exit 0; fi
+# … and a quick look at a few of them (the ones changed after the first look, and the rest of the set)
+if [ "$SET" = rc2 ]; then bash ci/rc-screens.sh "$APK" "$OUT" "a05 b01 b02 b11 c0"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
 if [ "$SET" = recent ] || [ "$SET" = homeq ]; then
 R="--es tf_preview recent"

@@ -77,6 +77,7 @@ object ReconnectSheet {
         // ✕ at the top right
         val x = FrameLayout(ctx).apply {
             background = Tf.circle(Ui.c("#F4F2F9")); contentDescription = "Close"; isClickable = true
+            elevation = Ui.dp(22f)   // over the card (it has its own shadow, 20)
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, SOFT, 16f, 2.4f)) }, FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
             setOnClickListener { if (!busy) close() }
         }

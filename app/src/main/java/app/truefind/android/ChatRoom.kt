@@ -1004,7 +1004,7 @@ class ChatRoom(
             else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#F7569F"), Ui.c("#C7105F"))).apply { shape = GradientDrawable.OVAL }
         headDot.visibility = if (isOnline && !loading) VISIBLE else GONE
         headDot.background = if (sdLook) oval(Ui.c("#22C55E"), 2.5f, ChatPanel.PURPLE) else oval(pk.green, 2.5f, Color.WHITE)
-        headName.text = SdRules.s(o, "name").ifEmpty { if (loading) "" else "Chat" }
+        headName.text = (if (sdLook) firstName else SdRules.s(o, "name")).ifEmpty { if (loading) "" else "Chat" }
         headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else if (sdLook) Seal(18f, Color.WHITE, ChatPanel.PURPLE) else Seal(19f, Color.WHITE, pk.rose), null); headName.compoundDrawablePadding = dpi(6f)
         headStatus.removeAllViews()
         if (!loading) {
@@ -1111,8 +1111,8 @@ class ChatRoom(
         emptyBox.setPadding(dpi(10f), dpi(if (sdLook && calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
         val glow = if (sdLook) Color.TRANSPARENT else pa(71, 160, 20, 80)
         val who = firstName.ifEmpty { "them" }
-        val wave = sdText(context, if (locked) "🔒" else "👋", 50f, Color.BLACK, bold = false)
-        emptyBox.addView(wave); if (!locked) Emoji.animate(wave, "wave")
+        val wave = sdText(context, if (locked) "🔒" else "👋", 50f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER }
+        emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!locked) Emoji.animate(wave, "wave")
         emptyBox.addView(sdText(context, if (locked) "Reconnect with $who" else "Say hi to $who", 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
         emptyBox.addView(sdText(context, if (locked) "Unlock the chat to message, voice call and video call $who again." else "Send a message or a GIF.", 16f, if (sdLook) LAV else Color.WHITE, bold = !sdLook)
             .shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
@@ -1224,17 +1224,26 @@ class ChatRoom(
         wrap.addView(b, LayoutParams(-2, -2, if (mine) Gravity.END else Gravity.START))
         return wrap
     }
-    /** a gift in Reconnect's chat (the picture): its picture in a soft tile · "Sent you a gift" · its name */
+    /** a gift in Reconnect's chat (the picture): its picture in a soft tile · "Sent you a gift" · its name.
+     *  The words are one text (its lines in their own sizes and colours), so no line can be cut off. */
     private fun giftCard(g: Gif, mine: Boolean): View {
         val row = hbox(context, 12f)
         val tile = FrameLayout(context).apply { background = rounded(if (mine) Ui.c("#F1EAFF") else Color.argb(46, 255, 255, 255), 12f) }
         val e = sdText(context, g.e, 25f, Color.BLACK, bold = false)
         tile.addView(e, LayoutParams(-2, -2, Gravity.CENTER)); Emoji.animate(e, g.cls)
         row.addView(tile, lp(dpi(48f), dpi(48f)))
-        val t = vbox(context)
-        t.addView(sdText(context, if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE))
-        t.addView(sdText(context, if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) Ui.c("#6B6880") else LAV, bold = false), lp(WRAP, WRAP, t = 3f))
-        if (!mine) t.addView(sdText(context, "You earned ${fmtHalf(g.price)}", 12f, Ui.c("#A7F3C8")).icon(Icon(Lucide.CoinsIcon, Ui.c("#A7F3C8"), 12f), 4f), lp(WRAP, WRAP, t = 3f))
+        val sb = android.text.SpannableStringBuilder()
+        fun part(s: String, sizeDp: Float, color: Int, bold: Boolean) {
+            val a0 = sb.length; sb.append(s)
+            sb.setSpan(android.text.style.AbsoluteSizeSpan(dpi(sizeDp)), a0, sb.length, 0)
+            sb.setSpan(android.text.style.ForegroundColorSpan(color), a0, sb.length, 0)
+            if (bold) sb.setSpan(Compat.typefaceSpan(Ui.bold), a0, sb.length, 0)
+        }
+        part(if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE, true)
+        sb.append("\n")
+        part(if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) Ui.c("#6B6880") else LAV, false)
+        if (!mine) { sb.append("\n"); part("You earned ${fmtHalf(g.price)}", 12.5f, Ui.c("#A7F3C8"), true) }
+        val t = sdText(context, sb, 13.5f, Color.WHITE, bold = false).apply { setLineSpacing(Ui.dp(2.5f), 1f) }
         row.addView(t, lp(WRAP, WRAP))
         row.contentDescription = (if (mine) "You sent a gift: " else "Sent you a gift: ") + g.label
         return row
