@@ -1,0 +1,61 @@
+    NotificationRecord(0x01231731: pkg=app.truefind.android user=UserHandle{0} id=2 tag=chat-MT1 importance=4 key=0|app.truefind.android|2|chat-MT1|10209: Notification(channel=tf_messages shortcut=chat-MT1 contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 category=msg groupKey=tf_alerts actions=1 vis=PRIVATE publicVersion=Notification(channel=tf_messages shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 category=msg vis=PRIVATE) locusId=LocusId[8_chars]))
+      uid=10209 userId=0
+      opPkg=app.truefind.android
+      icon=Icon(typ=RESOURCE pkg=app.truefind.android id=0x7f070079)
+      flags=AUTO_CANCEL
+      originalFlags=AUTO_CANCEL
+      pri=1
+      key=0|app.truefind.android|2|chat-MT1|10209
+      seen=false
+      groupKey=0|app.truefind.android|g:tf_alerts
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{de7fe16: PendingIntentRecord{88541ff app.truefind.android startActivity (allowlist: 409500b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=PendingIntent{6361397: PendingIntentRecord{512fbcc app.truefind.android broadcastIntent (allowlist: 409500b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            number=0
+            groupAlertBehavior=2
+            when=1796075108294/1796075108294
+            tickerText=null
+            vis=0
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0x00000000
+            timeout=PT0S
+            actions={
+                [0] "Reply" -> PendingIntent{cc88984: PendingIntentRecord{d958e15 app.truefind.android broadcastIntent (allowlist: 409500b:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
+            extras={
+                android.title=String (Priya)
+                android.hiddenConversationTitle=null
+                android.reduced.images=Boolean (true)
+                android.subText=null
+                tf_msg_ids=String[] (1)
+                  [0] mt1a
+                android.template=String (android.app.Notification$MessagingStyle)
+                android.showChronometer=Boolean (false)
+                android.people.list=ArrayList ([android.app.Person@7dc0c975])
+                android.text=String (Kal coffee pe milte hain?)
+                android.progress=Integer (0)
+                androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$MessagingStyle)
+                android.progressMax=Integer (0)
+                android.selfDisplayName=String (You)
+                tf_mid=String (MT1)
+                android.conversationUnreadMessageCount=Integer (0)
+                android.appInfo=ApplicationInfo (ApplicationInfo{25de5a2 app.truefind.android})
+                android.messages=Parcelable[] (1)
+                  [0] Bundle[{extras=Bundle[{}], sender_person=android.app.Person@6276533b, sender=Priya, text=Kal coffee pe milte hain?, time=1796075108294}]
+                android.showWhen=Boolean (true)
+                android.largeIcon=Icon (Icon(typ=BITMAP size=126x126))
+                android.messagingStyleUser=Bundle (Bundle[mParcelledData.dataSize=164])
+                android.messagingUser=Person (android.app.Person@b2b87355)
+                android.infoText=null
+                android.progressIndeterminate=Boolean (false)
+                android.remoteInputHistory=null
+                android.isGroupConversation=Boolean (false)
+            }
+      publicNotification=
+            fullscreenIntent=null
+            contentIntent=null
+            deleteIntent=null
+            number=0
