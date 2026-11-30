@@ -14,7 +14,7 @@ import android.view.View
 
 /**
  * True Find bottom bar — native copy of components/BottomNav.jsx:
- * Home · Explore · Games · Expert Talk · Reconnect (owner, 1 Dec: Reconnect moved to the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
+ * Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
  * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours and the .94 press.
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
@@ -30,10 +30,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     class Item(val key: String, val label: String, val path: String)
     // Reconnect keeps Recent's key and address (/chats): the Back steps Wallet → Reconnect → Explore → Home stay as they were
-    // owner, 1 Dec: Home · Explore · Games · Expert Talk · Reconnect (Reconnect last, at the right) — the Wallet tab is gone (the Wallet still opens
+    // owner, 1 Dec: Home · Explore · Expert Talk · Games · Reconnect (Expert Talk in the centre, Reconnect last at the right) — the Wallet tab is gone (the Wallet still opens
     // from Home's coin balance at the top, Explore's coins and Settings → Wallet)
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("games", "Games", "/games"), Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
+        Item("expert", "Expert Talk", "/expert-talk"), Item("games", "Games", "/games"), Item("recent", "Reconnect", "/chats"))
 
     private val ON = Ui.c("#6c0fd6"); private val OFF = Ui.c("#7c7594")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
