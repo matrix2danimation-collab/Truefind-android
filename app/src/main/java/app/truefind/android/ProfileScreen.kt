@@ -578,10 +578,16 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     fun doLogout() {
-        PConfirm(pages.layer, "Log out?", "You can log in again anytime with your mobile number.", "Log out", onConfirm = { _ ->
+        PConfirm(pages.layer, "Log out?", "You can log in again anytime with your mobile number.", "Log out", danger = true, onConfirm = { _ ->
             // off Explore at once, and this phone stops getting this account's notifications; then the web logs out
             pages.logout()
         })
+    }
+
+    /** Terms, Privacy, Refund, Community Guidelines, Child Safety: the public pages on the website, in the phone's browser
+     *  (owner, 30 Nov: "Terms & policies" and "Log out" on Profile opened an empty page — they went to a Settings screen that does not exist) */
+    fun openLegal() {
+        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Api.origin.trimEnd('/') + "/legal"))) } catch (e: Exception) { say("Could not open the page. Please try again.", true) }
     }
 
     fun doDelete() {
@@ -821,6 +827,12 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         val bar = FrameLayout(ctx)
         bar.addView(roundBack(), FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
+        // Settings in the top-right corner (owner, 30 Nov)
+        bar.addView(FrameLayout(ctx).apply {
+            contentDescription = "Settings"   // just the icon, no white circle behind it (owner, 30 Nov)
+            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Settings, INK, 24f, 1.8f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            setOnClickListener { openDrawer(null) }; Ui.pressable(this, .94f)
+        }, FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
         top.addView(bar, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
 
         val av = FrameLayout(ctx).apply { contentDescription = "Profile photo"; clipChildren = false }
@@ -864,7 +876,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (bioText.isNotEmpty()) bc.addView(Tf.t(ctx, bioText, 13.5f, Ui.c("#4A4560"), false).lineH(18f).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         bc.addView(Tf.t(ctx, if (bioText.isEmpty()) "Write a few words ▸" else "Edit ▸", 13.5f, PC.head).lineH(18f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
         ban.addView(bc, LinearLayout.LayoutParams(0, -2, 1f))
-        ban.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Pencil, Ui.c("#8B5CF6"), 34f, 1.5f, "#EDE5FE")) }, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { leftMargin = Ui.dpi(10f) })
+        ban.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Pencil, Ui.c("#8B5CF6"), 20f, 1.8f, "#EDE5FE")) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { leftMargin = Ui.dpi(10f) })  // small (owner, 30 Nov: the big one looked bad)
         body.addView(ban, LinearLayout.LayoutParams(-1, -2))
 
         // ── three tiles: Edit Profile, Share Profile, Dashboard ──
@@ -887,14 +899,14 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val fr = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = Tf.box(Color.WHITE, 16f) }
         listOf(Triple("followers", "Followers", fol), Triple("following", "Following", fwg)).forEachIndexed { i, (id, text, n) ->
             if (i == 1) fr.addView(View(ctx).apply { setBackgroundColor(Ui.c("#F0EDF6")) }, LinearLayout.LayoutParams(Ui.dpi(1f), -1).apply { topMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(12f) })
-            val c = listRow(if (i == 0) Lu.Users else Lu.User, text, n.toString(), PC.head) { openPeople(id) }
+            val c = listRow(if (i == 0) Lu.Users else Lu.User, text, n.toString(), PC.head, arrow = false) { openPeople(id) }
             fr.addView(c, LinearLayout.LayoutParams(0, -1, 1f))
         }
         body.addView(fr, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(12f) })
         val tpl = listRow(Lu.Crown, "Templates") { openShopAll("template") }
         tpl.background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#6C2BD9"))
-        tpl.addView(Tf.t(ctx, "NEW", 11.5f, Color.WHITE).apply { gravity = Gravity.CENTER; background = Tf.box(PC.head, 6f); setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) },
-            tpl.childCount - 1, LinearLayout.LayoutParams(-2, Ui.dpi(22f)).apply { rightMargin = Ui.dpi(8f) })
+        tpl.clipChildren = false
+        tpl.addView(neonNew(), tpl.childCount - 1, LinearLayout.LayoutParams(-2, Ui.dpi(22f)).apply { rightMargin = Ui.dpi(8f) })
         body.addView(tpl, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(12f) })
 
         // ── Your information ──
@@ -908,20 +920,20 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             listRow(Lu.Heart, "Interests", if (mine.isEmpty()) "" else mine.size.toString()) { interestSheet() },
             listRow(Lu.MapPin, "Location", loc) { openEdit() },
             listRow(Lu.CalendarDays, "Joined", PR.fmtDate(joinedAt).ifEmpty { "—" }, arrow = false),
-            listRow(Lu.ShieldCheck, "Verification", vt, vfg) { openDrawer("verification") },
+            listRow(Lu.ShieldCheck, "Verification", vt, vfg) { openPanel("verification") },
             listRow(Lu.Settings, "Settings") { openDrawer(null) },
         )), gap(12f))
 
         // ── Other information (owner's second Blinkit picture) ──
         body.addView(listBox("Other information", listOf(
             listRow(Lu.Share2, "Share the app") { openPanel("refer") },
-            listRow(Lu.Star, "Become a creator") { openPanel("apply") },
+            listRow(Lu.Star, if (applyKind == "creator") "Become a Creator" else "Become a Host") { openPanel("apply") },
             listRow(Lu.Lock, "Account privacy") { openPanel("privacy") },
             listRow(Lu.Bell, "Notification preferences") { openPanel("notifications") },
             listRow(Lu.HelpCircle, "Help & support") { openPanel("help") },
-            listRow(Lu.FileText, "Terms & policies") { openPanel("legal") },
+            listRow(Lu.FileText, "Terms & policies") { openLegal() },
         )), gap(12f))
-        body.addView(listBox("", listOf(listRow(Lu.LogOut, "Log out") { openPanel("logout") })), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f) })
+        body.addView(listBox("", listOf(listRow(Lu.LogOut, "Log out") { doLogout() })), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f) })
 
         // ── True Find + the version, grey, at the very bottom ──
         val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -936,6 +948,49 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun gap(dp: Float) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(dp) }
+
+    /**
+     * "NEW" on Templates with a neon shine, seen from far (owner, 30 Nov): the same purple tag and words, a soft purple glow
+     * that pulses out from it, and a white gleam that runs across it every 2.4 s. Runs only while it is on screen.
+     */
+    private fun neonNew(): View {
+        val ctx = context
+        val frame = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false; contentDescription = "New" }
+        val halo = View(ctx).apply { background = Tf.box(Ui.c("#A78BFA"), 8f); alpha = 0f }
+        frame.addView(halo, FrameLayout.LayoutParams(-1, -1))
+        val tag = FrameLayout(ctx).apply {
+            background = Tf.box(PC.head, 6f); clipToOutline = true
+            elevation = Ui.dp(4f)
+            if (android.os.Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Ui.c("#8B5CF6"); outlineAmbientShadowColor = Ui.c("#8B5CF6") }
+        }
+        tag.addView(Tf.t(ctx, "NEW", 11.5f, Color.WHITE).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        val gleam = View(ctx).apply {
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(190, 255, 255, 255), Color.argb(0, 255, 255, 255)))
+            rotation = 20f; translationX = -Ui.dp(30f)
+        }
+        tag.addView(gleam, FrameLayout.LayoutParams(Ui.dpi(12f), Ui.dpi(40f), Gravity.CENTER_VERTICAL))
+        frame.addView(tag, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        val run = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 2400; repeatCount = android.animation.ValueAnimator.INFINITE
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener { a ->
+                val p = a.animatedValue as Float
+                // the glow: grows out of the tag and fades (first 60 % of the lap)
+                val g = (p / 0.6f).coerceIn(0f, 1f)
+                halo.alpha = if (p < 0.6f) 0.75f * (1f - g) else 0f
+                halo.scaleX = 1f + 0.25f * g; halo.scaleY = 1f + 0.55f * g
+                // the gleam: crosses the tag once per lap
+                val x = ((p - 0.1f) / 0.4f).coerceIn(0f, 1f)
+                gleam.translationX = -Ui.dp(20f) + (tag.width + Ui.dp(28f)) * x
+            }
+        }
+        frame.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) { if (!run.isStarted) run.start() }
+            override fun onViewDetachedFromWindow(v: View) { run.cancel() }
+        })
+        return frame
+    }
 
     /** Photos (1 big + 4 small, the "only real photos" note) — now in a sheet from the "Photos" line */
     private fun photoSheet() {
