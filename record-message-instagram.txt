@@ -1,0 +1,61 @@
+    NotificationRecord(0x01df5e7d: pkg=app.truefind.android user=UserHandle{0} id=2 tag=chat-MT1 importance=4 key=0|app.truefind.android|2|chat-MT1|10146appImportanceLocked=false: Notification(channel=tf_messages pri=1 contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0x00000000 category=msg groupKey=tf_alerts actions=1 vis=PRIVATE publicVersion=Notification(channel=tf_messages pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x0 color=0x00000000 category=msg vis=PRIVATE)))
+      uid=10146 userId=0
+      opPkg=app.truefind.android
+      icon=Icon(typ=RESOURCE pkg=app.truefind.android id=0x7f070079) / app.truefind.android:drawable/ic_stat_tf
+      flags=0x10
+      pri=1
+      key=0|app.truefind.android|2|chat-MT1|10146
+      seen=false
+      groupKey=0|app.truefind.android|g:tf_alerts
+      fullscreenIntent=null
+      contentIntent=PendingIntent{c938172: PendingIntentRecord{a7d5c4b app.truefind.android startActivity (whitelist: edbfb41:+30s0ms)}}
+      deleteIntent=PendingIntent{c6b09c3: PendingIntentRecord{8420f41 app.truefind.android broadcastIntent (whitelist: edbfb41:+30s0ms)}}
+      number=0
+      groupAlertBehavior=2
+      tickerText=null
+      contentView=null
+      bigContentView=null
+      headsUpContentView=null
+      color=0x00000000      timeout=unknown
+      actions={
+          [0] "Reply" -> PendingIntent{65ec240: PendingIntentRecord{6815628 app.truefind.android broadcastIntent (whitelist: edbfb41:+30s0ms)}}
+        }
+      extras={
+          android.title=String (Priya)
+          android.hiddenConversationTitle=null
+          android.reduced.images=Boolean (true)
+          android.subText=null
+          tf_msg_ids=String[] (1)
+            [0] mt1a
+          android.template=String (android.app.Notification$MessagingStyle)
+          android.showChronometer=Boolean (false)
+          android.people.list=ArrayList ([android.app.Person@74d95381])
+          android.text=String (Kal coffee pe milte hain?)
+          android.progress=Integer (0)
+          androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$MessagingStyle)
+          android.progressMax=Integer (0)
+          android.selfDisplayName=String (You)
+          tf_mid=String (MT1)
+          android.appInfo=ApplicationInfo (ApplicationInfo{78efa9c app.truefind.android})
+          android.messages=Parcelable[] (1)
+            [0] Bundle[{extras=Bundle[{}], sender_person=android.app.Person@307b0646, sender=Priya, text=Kal coffee pe milte hain?, time=1796075117735}]
+          android.showWhen=Boolean (true)
+          android.largeIcon=Icon (Icon(typ=BITMAP size=95x95))
+          android.messagingStyleUser=Bundle (Bundle[mParcelledData.dataSize=164])
+          android.messagingUser=Person (android.app.Person@b2b87355)
+          android.infoText=null
+          android.progressIndeterminate=Boolean (false)
+          android.remoteInputHistory=null
+          android.isGroupConversation=Boolean (false)
+      }
+      stats=SingleNotificationStats{posttimeElapsedMs=-1, posttimeToFirstClickMs=-1, posttimeToDismissMs=-1, airtimeCount=0, airtimeMs=0, currentAirtimeStartElapsedMs=-1, airtimeExpandedMs=0, posttimeToFirstVisibleExpansionMs=-1, currentAirtimeExpandedStartElapsedMs=-1, requestedImportance=4, naturalImportance=4, isNoisy=true}
+      mContactAffinity=0.0
+      mRecentlyIntrusive=false
+      mPackagePriority=0
+      mPackageVisibility=0
+      mSystemImportance=UNSPECIFIED
+      mAsstImportance=UNSPECIFIED
+      mImportance=HIGH
+      mImportanceExplanation=app
+      mIsAppImportanceLocked=false
+      mIntercept=false
