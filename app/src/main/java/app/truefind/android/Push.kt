@@ -42,7 +42,7 @@ object Push {
     const val EXTRA_CALL = "tf_push_call"
     const val EXTRA_ACT = "tf_push_act"
     private const val CH_CALL = "tf_calls"
-    private const val CH_MSG = "tf_messages"
+    internal const val CH_MSG = "tf_messages"
     private const val CH_INFO = "tf_info"
     /** App Health (25 Nov): the owner's alerts (admins only) — loud, like a message */
     private const val CH_ALERT = "tf_admin_alerts"
@@ -56,7 +56,7 @@ object Push {
      *  - messages, missed calls and the rest go into True Find's own group (with a summary), which
      *    Android leaves alone, so each new one still pops up and sounds.
      */
-    private const val GROUP = "tf_alerts"
+    internal const val GROUP = "tf_alerts"
     private const val SUMMARY_TAG = "tf-summary"
     private const val SUMMARY_ID = 9
 
@@ -135,6 +135,7 @@ object Push {
 
     /** log out: this phone stops getting this account's notifications */
     fun unregister(ctx: Context) {
+        MsgNotify.clearAll(ctx)
         val t = token(ctx)
         prefs(ctx).edit().remove("sent").remove("auth").apply()
         if (t.isNotEmpty() && Api.ready) Api.invoke("pushSubscribe", JSONObject().put("action", "native_remove").put("token", t), 1500) { }
@@ -159,7 +160,7 @@ object Push {
     }
 
     // ═════════════════ the notifications ═════════════════
-    private fun channels(ctx: Context) {
+    internal fun channels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CH_CALL) == null) nm.createNotificationChannel(NotificationChannel(CH_CALL, "Incoming calls", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -185,7 +186,7 @@ object Push {
         })
     }
 
-    private fun open(ctx: Context, req: Int, url: String, call: String = "", act: String = ""): PendingIntent {
+    internal fun open(ctx: Context, req: Int, url: String, call: String = "", act: String = ""): PendingIntent {
         val i = Intent(ctx, MainActivity::class.java).apply {
             action = "app.truefind.android.PUSH.$req"
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -206,7 +207,7 @@ object Push {
     private fun callTag(id: String) = "call-$id"
 
     /** the caller's photo, if it comes within PHOTO_WAIT_MS — else the call rings without it */
-    private fun quickPhoto(url: String): Bitmap? {
+    internal fun quickPhoto(url: String): Bitmap? {
         if (!url.startsWith("https://")) return null
         val f = io.submit<Bitmap?> { photo(url) }
         return try { f.get(PHOTO_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Throwable) { f.cancel(true); null }
@@ -224,6 +225,9 @@ object Push {
         }
         val nm = NotificationManagerCompat.from(ctx)
         if (!nm.areNotificationsEnabled()) { android.util.Log.i("TFDBG", "push blocked t=$t (notifications off)"); return }
+        // a chat message with its details (name, words, the chat): Instagram's look, with Reply (MsgNotify, 1 Dec).
+        // (an older server sends only title / body: shown as before, below)
+        if (t == "msg" && d["mid"].orEmpty().isNotEmpty() && MsgNotify.show(ctx, d)) return
         val title = d["title"].orEmpty().ifEmpty { "True Find" }
         val body = d["body"].orEmpty()
         val callId = d["call_id"].orEmpty()
@@ -308,7 +312,7 @@ object Push {
     }
 
     /** True Find's own group summary (posted before each of its notifications; it never sounds itself) */
-    private fun summary(ctx: Context, nm: NotificationManagerCompat) {
+    internal fun summary(ctx: Context, nm: NotificationManagerCompat) {
         val n = NotificationCompat.Builder(ctx, CH_MSG)
             .setSmallIcon(R.drawable.ic_stat_tf)
             .setContentTitle("True Find")

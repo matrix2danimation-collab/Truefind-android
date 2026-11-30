@@ -68,6 +68,8 @@ shot() {
 }
 # the native Control Center and status screens (their own list, from the misc-admin-native work)
 if [ "$SET" = misc ] || [ "$SET" = admin ] || [ "$SET" = health ] || [ "$SET" = cc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
+# the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
+if [ "$SET" = msgx ]; then bash ci/msg-screens.sh "$APK" "$OUT"; exit 0; fi
 # the new Reconnect (owner, 30 Nov): its tab, the purple chat, the plan card (ci/rc-screens.sh)
 if [ "$SET" = rc ]; then bash ci/rc-screens.sh "$APK" "$OUT"; exit 0; fi
 # … and a quick look at a few of them (the ones changed after the first look, and the rest of the set)

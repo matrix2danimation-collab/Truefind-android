@@ -133,6 +133,48 @@ if wait_active m-T3b 30; then
   sleep 1; shot 03b-two-messages
 else fail "3b the second message did not show"; fi
 
+# ── 3m. a chat message like Instagram (owner, 1 Dec): their photo, their name, the words; a second one stacks in
+#        the same notification; the same message twice shows once; Reply right in the notification ──
+close_app
+adb logcat -c
+msg() { send t=msg "title=Priya" "body=$1" "text=$1" name=Priya mid=MT1 from=u-priya pid=p-priya gender=female "msg_id=$2" tag=chat-MT1 url=/chat/MT1 ${3:+"icon=$3"}; }
+msg "Kal coffee pe milte hain?" mt1a "https://picsum.photos/id/64/360/360"
+if wait_active chat-MT1 30; then
+  pass "3m chat message shown with the app closed"
+  rm3=$(record chat-MT1); echo "$rm3" > "$OUT/record-message-instagram.txt"
+  echo "$rm3" | grep -q "MessagingStyle" && pass "3m1 messaging look (name + words, like Instagram)" || fail "3m1 not the messaging look"
+  echo "$rm3" | grep -qi "Reply" && pass "3m2 Reply button in the notification" || info "3m2 Reply not seen in the record"
+  tfdbg | grep -o "push shown t=msg.*" | tail -1 | grep -q "face=true" && pass "3m3 their photo / face on it" || info "3m3 $(tfdbg | grep -o 'push shown t=msg.*' | tail -1)"
+  info "3m4 $(tfdbg | grep -o 'push shown t=msg.*' | tail -1)"
+  sleep 1; shot 03m-message-like-instagram
+else fail "3m chat message NOT shown with the app closed"; tfdbg | tail -20 >> "$R"; fi
+msg "5 baje theek rahega" mt1b
+if wait_log "push shown t=msg style=messaging n=2" 30; then pass "3n a second message stacks in the same notification (2 messages)"; else fail "3n the second message did not stack ($(tfdbg | grep -o 'push shown t=msg.*' | tail -1))"; fi
+r3n=$(record chat-MT1); echo "$r3n" | grep -oE "flags=[A-Za-z0-9_|]+" | head -1 | grep -q "SILENT" && fail "3n1 the second message was SILENCED" || pass "3n1 the second message pops up and sounds"
+msg "5 baje theek rahega" mt1b
+sleep 4
+tfdbg | grep -q "push shown t=msg style=messaging n=3" && fail "3o the same message twice showed twice" || pass "3o the same message twice shows once"
+# the shade, opened: the conversation with its Reply
+adb shell cmd statusbar expand-notifications > /dev/null 2>&1 || adb shell service call statusbar 1 > /dev/null 2>&1; sleep 2
+shot 03n-message-shade
+# Reply: tap it, type, send — this test phone isn't signed in, so it must say so (and keep the words for the chat)
+dump_ui; at=$(python3 ci/ui-find.py "$OUT/ui.xml" "Reply" "Priya")
+if echo "$at" | grep -q EXPAND; then set -- $at; adb shell input tap $2 $3; sleep 2; dump_ui; at=$(python3 ci/ui-find.py "$OUT/ui.xml" "Reply"); fi
+if [ -n "$at" ]; then
+  adb shell input tap $at; sleep 2
+  adb shell input text "Haan%spakka"; sleep 1
+  shot 03p-reply-typing
+  dump_ui; snd=$(python3 ci/ui-find.py "$OUT/ui.xml" "Send")
+  if [ -n "$snd" ]; then adb shell input tap $snd; else adb shell input keyevent 66; fi
+  if wait_log "push reply" 20; then
+    pass "3p Reply from the notification reached the app (app closed)"
+    wait_log "push reply not sent" 20 && pass "3q not signed in: the reply says so in the notification" || info "3q $(tfdbg | grep -o 'push reply.*' | tail -1)"
+    sleep 2; shot 03q-reply-result
+  else fail "3p the typed reply did not reach the app"; fi
+else info "3p the Reply button was not found on this Android version's shade"; shot 03p-no-reply-button; fi
+adb shell cmd statusbar collapse > /dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME
+
 # ── 4. a voice call on the LOCKED phone, screen off: the screen wakes and the call screen opens ──
 close_app
 adb shell input keyevent KEYCODE_SLEEP; sleep 3

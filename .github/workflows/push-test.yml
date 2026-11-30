@@ -6,7 +6,7 @@ name: Push test (calls and messages with the app closed)
 # Work branch only; main never runs it (nothing here reaches the phone's Update button).
 on:
   push:
-    branches: ["fcm-fix"]
+    branches: ["fcm-fix", "chat-insta"]
   workflow_dispatch:
     inputs:
       apis:

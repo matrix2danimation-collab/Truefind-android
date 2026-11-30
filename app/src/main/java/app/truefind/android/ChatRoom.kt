@@ -109,6 +109,19 @@ class ChatRoom(
     private var callHandle: CallStart.Handle? = null
     /** a Reconnect chat that is not open yet: its message box, gifts and calls ask for a Reconnect first */
     private val locked get() = sdLook && !open
+    // ── like Instagram (owner, 1 Dec) ──
+    /** the message whose small Edit · Copy shows (a tap on my message), by its key */
+    private var actionsFor = ""
+    /** swipe to reply: the message being answered (its box shows over the message box) */
+    private var replyTo: JSONObject? = null
+    /** Edit: my message whose words are being changed (they are in the message box) */
+    private var editing: JSONObject? = null
+    /** each message's row on screen, by the message's id (a reply's quote scrolls up to it) */
+    private val rowViews = HashMap<String, View>()
+    /** the long press's row of emojis, over the chat */
+    private var reactLayer: View? = null
+    /** the box's words are being set by the app (a draft, an edit): no "typing…" for that */
+    private var quietText = false
 
     // ── the look: a Reconnect chat wears the maroon and blush of the owner's picture (23 Nov);
     //    True Find's own chats keep the pink they had. Every colour below asks which one it is. ──
@@ -164,6 +177,11 @@ class ChatRoom(
     private val sendSpin = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }
     private val inputBox = LinearLayout(ctx)
     private val blockedBar = LinearLayout(ctx)
+    /** "Replying to Priya" / "Edit message" with the words, over the message box (✕ takes it away) */
+    private val replyBar = LinearLayout(ctx)
+    private val replyIcon = ImageView(ctx)
+    private val replyTitle = sdText(ctx, "", 13.5f, VIOLET)
+    private val replyBody = sdText(ctx, "", 14f, Ui.c("#6B6880"), bold = false).oneLine()
     private val blockedText = sdText(ctx, "", 15.5f, pk.ink2, bold = false)
     private var fx: GiftFxView? = null
     // the purple page, and the notch's two round buttons: video call · voice call (owner's picture, 30 Nov)
@@ -224,7 +242,11 @@ class ChatRoom(
         scroll.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y }
-                MotionEvent.ACTION_UP -> if (gifOpen && abs(e.x - downX) < slop && abs(e.y - downY) < slop) { gifOpen = false; renderTray() }
+                MotionEvent.ACTION_UP -> if (abs(e.x - downX) < slop && abs(e.y - downY) < slop) {
+                    if (gifOpen) { gifOpen = false; renderTray() }
+                    // (and a message's Edit · Copy / emojis — owner, 1 Dec)
+                    if (actionsFor.isNotEmpty() || reactLayer != null) closeExtras()
+                }
             }
             false
         }
@@ -295,8 +317,7 @@ class ChatRoom(
         counter.setTextColor(pk.soft)
         (sendBtn.layoutParams as? LinearLayout.LayoutParams)?.let { p -> p.width = dpi(if (rose) 54f else 52f); p.height = p.width; sendBtn.layoutParams = p }
         sendBtn.background = if (rose) oval(Color.WHITE) else ckOval()
-        sendIcon.setImageDrawable(if (rose) Icon(SEND_SOLID, VIOLET, 23f, 1.2f, VIOLET) else Icon(Lucide.Send, Color.WHITE, 21f))
-        sendIcon.translationX = if (rose) Ui.dp(1.5f) else -Ui.dp(2f)
+        paintSendIcon()
         sendSpin.indeterminateTintList = android.content.res.ColorStateList.valueOf(if (rose) VIOLET else Color.WHITE)
         composer.setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(if (rose) 14f else 12f))
         blockedBar.background = rounded(Color.WHITE, 20f, 1f, pk.line); blockedBar.elevation = if (rose) 0f else Ui.dp(3f)
@@ -340,6 +361,7 @@ class ChatRoom(
         other = null; otherPhotoRaw = ""; messages.clear(); pending.clear(); held = readHeld(id)
         loading = true; error = ""; sendFailed = false; balance = null; lowCoins = false; chatApp = "secret"; otherTyping = false
         blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList()
+        closeReactions(); actionsFor = ""; replyTo = null; editing = null; rowViews.clear(); renderReplyBar()
         listCol.removeAllViews(); tailCol.removeAllViews()
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
         // follows quietly (owner, 20 Nov: the chat took half a minute to show anything)
@@ -360,6 +382,12 @@ class ChatRoom(
         ChatCache.me().takeIf { it.isNotEmpty() }?.let { meId = it }
         shownNow = true
         emojiOpen = false
+        // its message notifications go (MsgNotify); a Reply that could not go from one waits in the message box
+        MsgNotify.clear(context, id)
+        prefs.getString("chat_draft_$id", null)?.takeIf { it.isNotEmpty() }?.let { d ->
+            quietText = true; input.setText(d); input.setSelection(d.length); quietText = false
+            prefs.edit().remove("chat_draft_$id").apply()
+        }
         applyLook()
         renderAll()
         if (!loading) scrollToEnd(false)
@@ -394,7 +422,9 @@ class ChatRoom(
                 val ix = messages.indexOfFirst { it.optString("id") == x.optString("id") }
                 val lx = if (ix < 0) localIndex(x.optString("client_key")) else -1
                 if (lx >= 0) { takeSaved(lx, x); changed = true }
-                else if (ix < 0) { messages.add(x); added = true } else if (messages[ix].optBoolean("read") != x.optBoolean("read")) { messages[ix].put("read", x.optBoolean("read")); changed = true }
+                else if (ix < 0) { messages.add(x); added = true } else if (messages[ix].optBoolean("read") != x.optBoolean("read") || ChatExtras.version(messages[ix]) != ChatExtras.version(x)) {
+                    val m0 = messages[ix]; x.keys().forEach { k -> m0.put(k, x.get(k)) }; changed = true
+                }
             }
             if (added) { sortMessages(); renderAll(); scrollToEnd(true); markRead() } else if (changed) renderList()
         }
@@ -415,6 +445,7 @@ class ChatRoom(
         unsubConn?.invoke(); unsubConn = null; main.removeCallbacks(connCheck); connBar.visibility = GONE
         main.removeCallbacks(presence); main.removeCallbacks(fallback); main.removeCallbacks(typingOff); main.removeCallbacks(typingHide); main.removeCallbacks(fxEnd)
         layer.closeAll()
+        closeReactions(); actionsFor = ""
         fx?.let { (it.parent as? ViewGroup)?.removeView(it) }; fx = null
         hideKeyboard()
         Voice.stop()
@@ -422,12 +453,17 @@ class ChatRoom(
         callHandle?.cancel(); callHandle = null; callBusy = ""
     }
 
-    fun back(): Boolean = layer.back()
+    fun back(): Boolean {
+        if (reactLayer != null) { closeReactions(); return true }
+        if (actionsFor.isNotEmpty()) { actionsFor = ""; renderList(); return true }
+        return layer.back()
+    }
 
     /** the app went to the background / came back: like the web's document.hidden, the minute checks wait */
     private var appVisible = true
     fun onAppVisible(v: Boolean) {
         appVisible = v
+        if (v && shownNow) MsgNotify.clear(context, matchId)
         if (!v) { main.removeCallbacks(typingOff); if (input.text.isNotEmpty() && shownNow) setTyping(false) }
     }
 
@@ -465,6 +501,14 @@ class ChatRoom(
             "locked" -> { open = false; renderAll() }
             "unlock" -> { open = false; renderAll(); openUnlock() }
             "calling" -> { callBusy = "voice"; renderCallBtns() }
+            // like Instagram (owner, 1 Dec): a tap on my message (Edit · Copy), the long press's emojis, swipe to reply, Edit
+            "msgtap" -> messages.lastOrNull { isMine(it) && kindOf(it) == "text" && !it.has("_local") && ChatExtras.emojiCount(it.optString("text")) == 0 }?.let { toggleActions(it); scrollToEnd(false) }
+            "react" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" && ChatExtras.emojiCount(it.optString("text")) == 0 }?.let { m ->
+                rowViews[m.optString("id")]?.let { row -> scroll.scrollTo(0, (row.top + listCol.top - dpi(260f)).coerceAtLeast(0)); postDelayed({ openReactions(m, (row as ViewGroup).getChildAt(row.childCount - 1).let { c -> (c as? ViewGroup)?.getChildAt(if (m.optJSONObject("reply_to") != null) 1 else 0) ?: c }) }, 400) }
+            }
+            "reply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); hideKeyboard() }
+            "editing" -> messages.lastOrNull { isMine(it) && kindOf(it) == "text" && !it.has("_local") && ChatExtras.emojiCount(it.optString("text")) == 0 }?.let { startEdit(it); hideKeyboard() }
+            "sayreply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); input.setText("5 baje theek hai 👍"); send(); hideKeyboard() }
         }
         android.util.Log.i("TFDBG", "preview open $what")
     }
@@ -483,7 +527,7 @@ class ChatRoom(
             items = null
             val fresh = ArrayList<JSONObject>()
             for (i in a.length() - 1 downTo 0) a.optJSONObject(i)?.let { fresh.add(it) }
-            val same = !loading && fresh.size == messages.size && fresh.indices.all { fresh[it].optString("id") == messages[it].optString("id") && fresh[it].optBoolean("read") == messages[it].optBoolean("read") }
+            val same = !loading && fresh.size == messages.size && fresh.indices.all { fresh[it].optString("id") == messages[it].optString("id") && fresh[it].optBoolean("read") == messages[it].optBoolean("read") && ChatExtras.version(fresh[it]) == ChatExtras.version(messages[it]) }
             ChatCache.putMessages(matchId, fresh)
             if (!same) {
                 val wasLoading = loading
@@ -714,6 +758,7 @@ class ChatRoom(
     }
     private fun typingByServer(id: String, flag: Boolean) { if (id.isNotEmpty()) Api.invoke("setTyping", JSONObject().put("match_id", id).put("typing", flag)) { } }
     private fun onType(v: String) {
+        if (quietText) { renderSendState(); return }
         val now = System.currentTimeMillis()
         if (v.trim().isNotEmpty() && now - typingPing > 4000) { typingPing = now; setTyping(true) }
         main.removeCallbacks(typingOff); main.postDelayed(typingOff, 3500)
@@ -829,13 +874,17 @@ class ChatRoom(
      */
     private fun send() {
         if (locked) { openUnlock(); return }
+        if (editing != null) { saveEdit(); return }
         val t = input.text.toString().trim()
         if (t.isEmpty() || other == null || blockRow != null) return
         main.removeCallbacks(typingOff); setTyping(false)
         input.setText("")
         val problem = ChatSafety.problem(t)
         if (problem.isNotEmpty()) { holdBack(t, problem); return }
-        val item = ChatOutbox.add(matchId, t)
+        // swipe to reply: the message goes with the one it answers (owner, 1 Dec)
+        val answering = replyTo?.let { ChatExtras.snapshot(it) }
+        if (replyTo != null) { replyTo = null; renderReplyBar() }
+        val item = ChatOutbox.add(matchId, t, answering)
         messages.add(localOf(item))
         renderAll(); scrollToEnd(true)
     }
@@ -844,7 +893,7 @@ class ChatRoom(
     private fun localOf(it: ChatOutbox.Item): JSONObject = JSONObject().put("id", "local-${it.key}").put("client_key", it.key).put("match_id", it.matchId)
         .put("from_user_id", meId).put("to_user_id", other?.optString("user_id").orEmpty()).put("kind", "text").put("text", it.text)
         .put("created_date", isoOut.format(java.util.Date(it.at))).put("read", false)
-        .put("_local", it.state).apply { val r = it.result; if (it.state == "failed" && r != null) put("_why", failText(r)) }
+        .put("_local", it.state).apply { val r = it.result; if (it.state == "failed" && r != null) put("_why", failText(r)); it.reply?.let { q -> put("reply_to", q) } }
     /** my messages still on their way / not sent (ChatOutbox), at the end as they were; one already saved is let go */
     private fun restoreLocals() {
         for (it in ChatOutbox.of(matchId)) {
@@ -894,7 +943,10 @@ class ChatRoom(
         if (other == null || blockRow != null) return
         val p = Pending("tmp-${System.currentTimeMillis()}", g)
         pending.add(p); renderTail(); main.postDelayed({ scrollToEnd(true) }, 60)
-        deliver(JSONObject().put("kind", "gif").put("text", "").put("gif_id", g.id), g.price) { r ->
+        // a gift sent while answering a message answers it (swipe to reply)
+        val answering = replyTo?.optString("id").orEmpty()
+        if (replyTo != null) { replyTo = null; renderReplyBar() }
+        deliver(JSONObject().put("kind", "gif").put("text", "").put("gif_id", g.id).apply { if (answering.isNotEmpty()) put("reply_to_id", answering) }, g.price) { r ->
             if (!r.ok) {
                 val d = r.data; val st = r.status
                 val known = d.optString("error") in listOf("insufficient_coins", "privacy_blocked", "blocked", "content_blocked", "user_blocked", "blocked_user")
@@ -902,6 +954,215 @@ class ChatRoom(
             }
             pending.remove(p); renderTail(); renderTray()
         }
+    }
+
+    // ═════════════ like Instagram (owner, 1 Dec): Edit · Copy, reactions, reply ═════════════
+    /** a tap on my message: Edit · Copy under it (a second tap, or a tap anywhere else, takes it away) */
+    private fun toggleActions(m: JSONObject) {
+        if (reactLayer != null) { closeReactions(); return }
+        val k = keyOf(m)
+        actionsFor = if (actionsFor == k) "" else k
+        if (gifOpen) { gifOpen = false; renderTray() }
+        renderList()
+    }
+    /** a tap on the chat's empty part: whatever was open over a message closes */
+    private fun closeExtras() {
+        var redraw = false
+        if (actionsFor.isNotEmpty()) { actionsFor = ""; redraw = true }
+        if (gifOpen) { gifOpen = false; renderTray() }
+        closeReactions()
+        if (redraw) renderList()
+    }
+    private fun copyMessage(m: JSONObject) {
+        actionsFor = ""; renderList()
+        try {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Message", m.optString("text")))
+            // (Android 13+ shows its own "Copied" note)
+            if (android.os.Build.VERSION.SDK_INT < 33) say("Copied")
+        } catch (e: Exception) { say("Couldn't copy.", "err") }
+    }
+
+    /** Edit: my message's words go into the message box, "Edit message" over it; Send saves the new words */
+    private fun startEdit(m: JSONObject) {
+        if (locked) { openUnlock(); return }
+        if (blockRow != null) return
+        actionsFor = ""; closeReactions(); renderList()
+        replyTo = null
+        editing = m
+        val t = m.optString("text")
+        quietText = true; input.setText(t); input.setSelection(t.length); quietText = false
+        renderReplyBar()
+        showKeyboard()
+    }
+    /** swipe to reply: "Replying to …" over the message box; the next message (or gift) answers this one */
+    private fun startReply(m: JSONObject) {
+        if (locked) { openUnlock(); return }
+        if (blockRow != null) return
+        closeReactions()
+        if (actionsFor.isNotEmpty()) { actionsFor = ""; renderList() }
+        // (an edit in progress gives way to the reply: its words leave the box)
+        if (editing != null) { editing = null; quietText = true; input.setText(""); quietText = false }
+        replyTo = m
+        renderReplyBar()
+        showKeyboard()
+    }
+    /** ✕ on the box: no reply / the edit is dropped (its words leave the box) */
+    private fun cancelBar() {
+        if (editing != null) { editing = null; quietText = true; input.setText(""); quietText = false }
+        replyTo = null
+        renderReplyBar()
+    }
+    /** the send button: the paper plane — a tick while editing (Instagram's "save") */
+    private fun paintSendIcon() {
+        val rose = sdLook
+        val e = editing != null
+        sendIcon.setImageDrawable(if (e) Icon(Lucide.Check, if (rose) VIOLET else Color.WHITE, 24f, 2.6f) else if (rose) Icon(SEND_SOLID, VIOLET, 23f, 1.2f, VIOLET) else Icon(Lucide.Send, Color.WHITE, 21f))
+        sendIcon.translationX = if (e) 0f else if (rose) Ui.dp(1.5f) else -Ui.dp(2f)
+        sendBtn.contentDescription = if (e) "Save" else "Send"
+    }
+    private fun renderReplyBar() {
+        paintSendIcon()
+        val e = editing; val r = replyTo
+        if (e == null && r == null) { replyBar.visibility = GONE; return }
+        replyBar.visibility = VISIBLE
+        if (e != null) {
+            replyIcon.setImageDrawable(Icon(Lucide.Pencil, VIOLET, 17f, 2.2f))
+            replyTitle.text = "Edit message"
+            replyBody.text = e.optString("text").replace(Regex("\\s+"), " ")
+        } else if (r != null) {
+            replyIcon.setImageDrawable(Icon(ChatExtras.REPLY_ICON, VIOLET, 17f, 2.2f))
+            replyTitle.text = if (isMine(r)) "Replying to yourself" else "Replying to ${firstName.ifEmpty { "them" }}"
+            replyBody.text = ChatExtras.shortText(r) { id -> gifOf(id)?.let { g -> "${g.e} ${g.label}" } }
+        }
+        replyBar.contentDescription = "${replyTitle.text}: ${replyBody.text}"
+    }
+    private fun showKeyboard() {
+        if (locked) return
+        input.requestFocus()
+        main.postDelayed({ (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }, 60)
+    }
+
+    /** Send while editing: the new words show at once; if the server refuses, the old ones come back */
+    private fun saveEdit() {
+        val m = editing ?: return
+        val t = input.text.toString().trim()
+        if (t.isEmpty()) return
+        // the same check as a new message (the server checks again)
+        val problem = ChatSafety.problem(t)
+        if (problem.isNotEmpty()) { say(problem, "err"); return }
+        editing = null
+        quietText = true; input.setText(""); quietText = false
+        renderReplyBar()
+        main.removeCallbacks(typingOff); setTyping(false)
+        val id = m.optString("id")
+        val before = m.optString("text"); val beforeAt = m.optString("edited_at")
+        if (t == before) return
+        m.put("text", t).put("edited_at", isoOut.format(java.util.Date()))
+        renderList()
+        Api.invokeSend("messageAction", JSONObject().put("action", "edit").put("message_id", id).put("match_id", matchId).put("text", t)) { r ->
+            val now = messages.firstOrNull { it.optString("id") == id }
+            if (r.ok) {
+                r.data.optJSONObject("message")?.optString("edited_at")?.takeIf { it.isNotEmpty() }?.let { at -> now?.put("edited_at", at) }
+                return@invokeSend
+            }
+            // not saved: the old words again (only if nothing newer came meanwhile)
+            if (now != null && now.optString("text") == t) { now.put("text", before).put("edited_at", beforeAt); if (shownNow) renderList() }
+            if (!shownNow || matchId != m.optString("match_id", matchId)) return@invokeSend
+            val d = r.data
+            when {
+                isPrivacyError(d) -> say(d.optString("reason").ifEmpty { "Numbers, links, IDs and abusive words aren't allowed." }, "err")
+                d.optString("error") == "reconnect_required" -> { open = false; renderAll(); openUnlock() }
+                d.optString("error") in listOf("user_blocked", "blocked_user") -> say("You can't message this person.", "err")
+                r.status == 0 -> say("Couldn't edit. Check your internet and try again.", "err")
+                else -> say(d.optString("message").ifEmpty { "Couldn't edit. Please try again." }, "err")
+            }
+        }
+    }
+
+    /** my emoji on a message (the same one again takes it off) — shows at once, both phones see it live */
+    private fun react(m: JSONObject, emoji: String) {
+        val field = if (isMine(m)) "sender_reaction" else "receiver_reaction"
+        val before = m.optString(field)
+        val next = if (before == emoji) "" else emoji
+        m.put(field, next)
+        renderList()
+        val id = m.optString("id")
+        Api.invokeSend("messageAction", JSONObject().put("action", "react").put("message_id", id).put("match_id", matchId).put("emoji", next)) { r ->
+            if (r.ok) return@invokeSend
+            val now = messages.firstOrNull { it.optString("id") == id }
+            if (now != null && now.optString(field) == next) { now.put(field, before); if (shownNow) renderList() }
+            if (!shownNow) return@invokeSend
+            when (r.data.optString("error")) {
+                "reconnect_required" -> { open = false; renderAll(); openUnlock() }
+                "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
+                else -> say(if (r.status == 0) "Couldn't react. Check your internet and try again." else "Couldn't react. Please try again.", "err")
+            }
+        }
+    }
+
+    /** long press on a message: the six emojis over it (the chat dims a little); a tap on one reacts */
+    private fun openReactions(m: JSONObject, anchor: View) {
+        closeReactions()
+        if (locked) { openUnlock(); return }
+        if (blockRow != null) return
+        if (actionsFor.isNotEmpty()) { actionsFor = ""; renderList() }
+        if (gifOpen) { gifOpen = false; renderTray() }
+        hideKeyboard()
+        val mine = isMine(m)
+        val current = m.optString(if (mine) "sender_reaction" else "receiver_reaction")
+        val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(64, 12, 4, 30)); isClickable = true; elevation = Ui.dp(40f) }
+        dim.setOnClickListener { closeReactions() }
+        val bar = hbox(context, 2f).apply {
+            background = rounded(Color.WHITE, 99f); elevation = Ui.dp(12f); setPadding(dpi(8f), dpi(5f), dpi(8f), dpi(5f)); isClickable = true
+            contentDescription = "React to this message"
+        }
+        for (e in ChatExtras.REACTIONS) {
+            val v = sdText(context, e, 27f, Color.BLACK, bold = false).apply {
+                gravity = Gravity.CENTER; includeFontPadding = true
+                if (e == current) background = oval(Ui.c("#EDE4FF"))
+                contentDescription = if (e == current) "Remove $e" else "React $e"
+            }
+            v.press(0.85f).onTap { closeReactions(); react(m, e) }
+            bar.addView(v, lp(dpi(46f), dpi(46f)))
+        }
+        // over the message (under it when there is no room above, under the header)
+        val a = IntArray(2); val o = IntArray(2)
+        anchor.getLocationInWindow(a); getLocationInWindow(o)
+        val top = a[1] - o[1]
+        val barH = dpi(56f)
+        val headBottom = headBand.bottom + dpi(8f)
+        var y = top - barH - dpi(8f)
+        if (y < headBottom) y = top + anchor.height + dpi(8f)
+        y = y.coerceIn(headBottom, (height - barH - dpi(90f)).coerceAtLeast(headBottom))
+        dim.addView(bar, LayoutParams(-2, -2, Gravity.TOP or (if (mine) Gravity.END else Gravity.START)).apply { topMargin = y; leftMargin = dpi(14f); rightMargin = dpi(14f) })
+        addView(dim, LayoutParams(-1, -1))
+        reactLayer = dim
+        if (!Lite.reducedMotion) {
+            dim.alpha = 0f; dim.animate().alpha(1f).setDuration(140).start()
+            bar.pivotX = if (mine) Ui.dp(300f) else 0f; bar.pivotY = Ui.dp(28f)
+            bar.scaleX = .7f; bar.scaleY = .7f; bar.animate().scaleX(1f).scaleY(1f).setDuration(190).setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+        }
+    }
+    private fun closeReactions() {
+        val v = reactLayer ?: return
+        reactLayer = null
+        removeView(v)
+    }
+
+    /** a tap on a reply's quote: up to the message it answers, which lights up a moment */
+    private fun jumpTo(id: String) {
+        closeExtras()
+        val v = rowViews[id]
+        if (v == null || v.parent == null || !v.isAttachedToWindow) { say("That message is further up in the chat."); return }
+        val y = (v.top + listCol.top - dpi(90f)).coerceAtLeast(0)
+        scroll.smoothScrollTo(0, y)
+        if (Lite.reducedMotion) return
+        main.postDelayed({
+            v.animate().scaleX(1.04f).scaleY(1.04f).alpha(.55f).setDuration(160).withEndAction {
+                v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220).start()
+            }.start()
+        }, 320)
     }
 
     // ═════════════ header ═════════════
@@ -1154,7 +1415,8 @@ class ChatRoom(
             val nm = nx?.msg
             val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d
             val failed = m.optString("_local") == "failed"
-            out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") to { bubble(m, last) })
+            val ver = ChatExtras.version(m) + (if (actionsFor.isNotEmpty() && actionsFor == key0) ".a" else "")
+            out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") + "|v$ver" to { bubble(m, last) })
             for (h in after[id0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
         }
         for (h in atEnd) out.add(h.optString("id") to { heldView(h) })
@@ -1251,17 +1513,26 @@ class ChatRoom(
         else GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = radii; setStroke(dpi(1f), pk.line2) }
     }
     /** one message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person */
+    /**
+     * One message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person.
+     * Like Instagram (owner, 1 Dec): a message of only emojis (up to 5) shows big, without a bubble; a reply shows the
+     * message it answers over it; reactions sit on its lower edge; "Edited" under an edited one. A tap on my message:
+     * Edit · Copy; a long press on any: a row of emojis; a swipe to the right: reply to it.
+     */
     private fun bubble(m: JSONObject, last: Boolean = true): View {
         val mine = isMine(m)
         val k = kindOf(m)
+        val local = m.has("_local")
         val g0 = if (k == "gif") gifOf(m.optString("gif_id")) else null
+        // only emojis, up to 5 (owner: "पाँच तक बिना background के, उससे ज़्यादा पर text वाला background")
+        val bigN = if (k == "text") ChatExtras.emojiCount(m.optString("text")).takeIf { it in 1..ChatExtras.BIG_MAX } ?: 0 else 0
         // a gift: the pink look shows it bare; Reconnect in a bubble, as a card (the picture's "Sent you a gift")
-        val bare = k == "gif" && SdRules.s(m, "gif_url").isEmpty() && !(sdLook && g0 != null)
-        val wrap = FrameLayout(context)
+        val bare = (k == "gif" && SdRules.s(m, "gif_url").isEmpty() && !(sdLook && g0 != null)) || bigN > 0
         val b = vbox(context)
         b.background = bubbleBg(mine, bare)
         if (!bare && !sdLook) { b.elevation = Ui.dp(2f); b.outlineSpotShadowColorCompat(if (mine) Color.argb(178, 200, 9, 98) else Color.argb(89, 150, 0, 60)) }
         when {
+            bigN > 0 -> b.setPadding(dpi(2f), 0, dpi(2f), dpi(if (sdLook) 0f else 2f))
             k == "photo" -> b.setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f))
             sdLook && k == "gif" && g0 != null -> b.setPadding(dpi(10f), dpi(10f), dpi(16f), dpi(10f))
             sdLook -> b.setPadding(dpi(15f), dpi(10f), dpi(15f), dpi(10f))
@@ -1284,36 +1555,104 @@ class ChatRoom(
                     if (!mine) b.addView(sdText(context, "You earned ${fmtHalf(g.price)}", 12f, pc("#17803A")).icon(Icon(Lucide.CoinsIcon, pc("#17803A"), 12f), 4f).apply { gravity = Gravity.CENTER }, lp(WRAP, WRAP, t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
                 }
             }
-            else -> b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(30f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
+            else -> if (bigN > 0) {
+                // big emojis, nothing behind them (the phone's own emoji pictures)
+                b.addView(sdText(context, m.optString("text").trim(), ChatExtras.bigSize(bigN), Color.BLACK, bold = false).apply { includeFontPadding = true; setTextIsSelectable(false) }, lp(WRAP, WRAP))
+            } else b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(30f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
         }
+        val edited = k == "text" && m.optString("edited_at").isNotEmpty() && !local
+        val col = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
+        // a reply: the message it answers, over it
+        quoteView(m, mine)?.let { col.addView(it, lp(WRAP, WRAP, b = 3f)) }
+        col.addView(b, lp(WRAP, WRAP))
+        // the reactions on its lower edge
+        reactionPill(m)?.let { col.addView(it, lp(WRAP, WRAP, l = if (mine) 0f else 12f, r = if (mine) 12f else 0f, t = -7f)) }
+        val timeText = (if (edited) "Edited · " else "") + timeOf(SdRules.ms(m.optString("created_date")))
         if (sdLook) {
             // the time under the bubble, outside it (and my two ticks)
-            val col = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
-            col.addView(b, lp(WRAP, WRAP))
             if (last) {
                 val meta = hbox(context, 4f, Gravity.CENTER_VERTICAL)
-                meta.addView(sdText(context, timeOf(SdRules.ms(m.optString("created_date"))), 11.5f, TIME_LAV, bold = false))
+                meta.addView(sdText(context, timeText, 11.5f, TIME_LAV, bold = false))
                 if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = false; paintTick(tick, m) }
                 col.addView(meta, lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
-            }
-            notSent(m, col)
-            return col
+            } else if (edited) col.addView(sdText(context, "Edited", 11.5f, TIME_LAV, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 4f, b = 2f))
+        } else {
+            val meta = hbox(context, 4f, Gravity.END or Gravity.CENTER_VERTICAL)
+            if (k == "photo") meta.setPadding(dpi(6f), 0, dpi(6f), dpi(2f))
+            val metaColor = if (mine && !bare && k != "photo") pa(217, 255, 255, 255) else pk.soft
+            meta.addView(sdText(context, timeText, 11.5f, metaColor, bold = false))
+            if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = (bare || k == "photo"); paintTick(tick, m) }
+            b.addView(meta, lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
         }
-        val meta = hbox(context, 4f, Gravity.END or Gravity.CENTER_VERTICAL)
-        if (k == "photo") meta.setPadding(dpi(6f), 0, dpi(6f), dpi(2f))
-        val metaColor = if (mine && !bare && k != "photo") pa(217, 255, 255, 255) else pk.soft
-        meta.addView(sdText(context, timeOf(SdRules.ms(m.optString("created_date"))), 11.5f, metaColor, bold = false))
-        if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = (bare || k == "photo"); paintTick(tick, m) }
-        b.addView(meta, lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
-        if (m.optString("_local") == "failed") {
-            val col = vbox(context, 0f, Gravity.END)
-            col.addView(b, lp(WRAP, WRAP))
-            notSent(m, col)
-            wrap.addView(col, LayoutParams(-2, -2, Gravity.END))
-            return wrap
+        // a tap on my message: Edit · Copy under it
+        if (actionsFor.isNotEmpty() && actionsFor == keyOf(m)) col.addView(actionsRow(m), lp(WRAP, WRAP, t = 4f, b = 6f))
+        if (mine && k == "text" && !local) b.setOnClickListener { toggleActions(m) }
+        notSent(m, col, b)
+        // long press: the emojis; swipe to the right: reply (a message still on its way can't be answered yet)
+        val id = m.optString("id")
+        val canAct = !local && id.isNotEmpty() && !id.startsWith("local-")
+        val row = SwipeRow(context, col, if (canAct) replyArrow() else null, canAct && !locked && blockRow == null,
+            onReply = { startReply(m) }, onLong = if (canAct) ({ openReactions(m, b) }) else null, onEmptyTap = { closeExtras() })
+        if (id.isNotEmpty()) rowViews[id] = row
+        return row
+    }
+    /** the arrow that grows in behind a message while it is swiped (reply) */
+    private fun replyArrow(): View = ImageView(context).apply {
+        setImageDrawable(Icon(ChatExtras.REPLY_ICON, if (sdLook) Color.WHITE else pk.rose, 17f, 2.3f))
+        scaleType = ImageView.ScaleType.CENTER
+        background = oval(if (sdLook) Color.argb(46, 255, 255, 255) else pk.tint)
+        contentDescription = "Reply"
+    }
+    /** a reply's quote: "You replied to Priya" and the message it answers (a tap goes up to it) */
+    private fun quoteView(m: JSONObject, mine: Boolean): View? {
+        val q = m.optJSONObject("reply_to") ?: return null
+        val qid = q.optString("id")
+        val orig = messages.firstOrNull { it.optString("id") == qid }
+        val toMe = orig?.let { isMine(it) } ?: q.optString("from_user_id").let { it.isNotEmpty() && (it == meId || it == SdDemoChat.SELF) }
+        val who = firstName.ifEmpty { "They" }
+        val caption = when {
+            mine && toMe -> "You replied to yourself"
+            mine -> "You replied to ${firstName.ifEmpty { "them" }}"
+            toMe -> "$who replied to you"
+            else -> "$who replied"
         }
-        wrap.addView(b, LayoutParams(-2, -2, if (mine) Gravity.END else Gravity.START))
-        return wrap
+        val words = ChatExtras.shortText(orig ?: q) { id -> gifOf(id)?.let { g -> "${g.e} ${g.label}" } }.ifEmpty { "Message" }
+        val box = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
+        box.addView(sdText(context, caption, 12f, if (sdLook) TIME_LAV else pk.sub, bold = false)
+            .icon(Icon(ChatExtras.REPLY_ICON, if (sdLook) TIME_LAV else pk.sub, 12f, 2.2f), 4f).apply { gravity = Gravity.CENTER_VERTICAL }, lp(WRAP, WRAP, l = 4f, r = 4f, b = 3f))
+        val qb = sdText(context, words, 14f, if (sdLook) LAV else pk.ink2, bold = false).apply {
+            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; lineHeight(1.1f)
+            maxWidth = (maxBubble * 0.86f).toInt()
+            background = if (sdLook) rounded(Color.argb(38, 255, 255, 255), 16f, 1f, Color.argb(56, 255, 255, 255)) else rounded(Color.argb(200, 255, 255, 255), 16f, 1f, pk.line2)
+            setPadding(dpi(13f), dpi(8f), dpi(13f), dpi(8f))
+            contentDescription = "$caption: $words"
+        }
+        qb.setOnClickListener { jumpTo(qid) }
+        box.addView(qb, lp(WRAP, WRAP))
+        return box
+    }
+    /** the reactions on a message: each person's emoji (the same one twice: "❤️ 2") */
+    private fun reactionPill(m: JSONObject): View? {
+        val list = listOf(m.optString("sender_reaction"), m.optString("receiver_reaction")).filter { it.isNotEmpty() }
+        if (list.isEmpty()) return null
+        val t = if (list.size == 2 && list[0] == list[1]) "${list[0]} 2" else list.joinToString(" ")
+        return sdText(context, t, 14f, Ui.c("#1E1433"), bold = false).apply {
+            includeFontPadding = true
+            background = rounded(Color.WHITE, 99f, 1.5f, if (sdLook) ChatPanel.PURPLE else pk.line2)
+            setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)); elevation = Ui.dp(3f)
+            contentDescription = "Reactions: $t"
+        }
+    }
+    /** a tap on my message: a small Edit · Copy under it */
+    private fun actionsRow(m: JSONObject): View {
+        val row = hbox(context, 0f).apply { background = rounded(Color.WHITE, 99f, 1f, Ui.c("#E6E0F2")); elevation = Ui.dp(4f); setPadding(dpi(3f), 0, dpi(3f), 0) }
+        fun item(icon: Drawable, label: String, desc: String, f: () -> Unit) = sdText(context, label, 13.5f, Ui.c("#1E1433")).icon(icon, 6f).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(8f)); contentDescription = desc
+        }.press().onTap(f)
+        row.addView(item(Icon(Lucide.Pencil, VIOLET, 15f, 2.2f), "Edit", "Edit this message") { startEdit(m) })
+        row.addView(View(context).apply { setBackgroundColor(Ui.c("#E6E0F2")) }, lp(dpi(1f), dpi(18f)))
+        row.addView(item(Tf.lu(Lu.Copy, VIOLET, 15f, 2.2f), "Copy", "Copy this message") { copyMessage(m) })
+        return row
     }
     /** a gift in Reconnect's chat (the picture): its picture in a soft tile · "Sent you a gift" · its name.
      *  The words are one text (its lines in their own sizes and colours), so no line can be cut off. */
@@ -1408,7 +1747,7 @@ class ChatRoom(
      * "Not sent · Tap to try again" in red, as on Instagram — the bubble and the line both send it again (the same
      * message: its one-time key, never a second copy).
      */
-    private fun notSent(m: JSONObject, col: LinearLayout) {
+    private fun notSent(m: JSONObject, col: LinearLayout, bubbleView: View) {
         if (m.optString("_local") != "failed") return
         val key = m.optString("client_key")
         val why = m.optString("_why")
@@ -1420,7 +1759,7 @@ class ChatRoom(
         line.setPadding(dpi(4f), dpi(3f), dpi(4f), dpi(5f))
         line.onTap { tryAgain() }
         col.addView(line, lp(WRAP, WRAP, t = 4f, b = 4f))
-        col.getChildAt(0)?.let { b -> b.alpha = 0.72f; b.isClickable = true; b.setOnClickListener { tryAgain() } }
+        bubbleView.alpha = 0.72f; bubbleView.isClickable = true; bubbleView.setOnClickListener { tryAgain() }
     }
     private fun heldView(h: JSONObject): View {
         val col = vbox(context, 0f, Gravity.END)
@@ -1724,7 +2063,24 @@ class ChatRoom(
         sendBtn.contentDescription = "Send"
         sendBtn.press().onTap { send() }
         row.addView(sendBtn, lp(dpi(52f), dpi(52f)))
-        composer.addView(row, LayoutParams(-1, -2))
+        // swipe to reply / Edit (owner, 1 Dec): "Replying to Priya" · the words · ✕, over the message box
+        replyBar.orientation = LinearLayout.HORIZONTAL; replyBar.gravity = Gravity.CENTER_VERTICAL
+        replyBar.background = rounded(Color.WHITE, 18f); replyBar.setPadding(dpi(12f), dpi(8f), dpi(4f), dpi(8f))
+        replyIcon.scaleType = ImageView.ScaleType.CENTER
+        replyIcon.background = rounded(Ui.c("#F1EAFF"), 10f)
+        replyBar.addView(replyIcon, lp(dpi(34f), dpi(34f), r = 10f))
+        val replyWords = vbox(context)
+        replyWords.addView(replyTitle.oneLine(), lp(WRAP, WRAP))
+        replyWords.addView(replyBody, lp(MATCH, WRAP, t = 2f))
+        replyBar.addView(replyWords, lp(0, WRAP, 1f))
+        replyBar.addView(ImageView(context).apply {
+            setImageDrawable(Icon(Lucide.X, Ui.c("#6B6880"), 18f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel"
+        }.onTap { cancelBar() }, lp(dpi(44f), dpi(44f)))
+        replyBar.visibility = GONE
+        val stack = vbox(context)
+        stack.addView(replyBar, lp(MATCH, WRAP, b = 8f))
+        stack.addView(row, lp(MATCH, WRAP))
+        composer.addView(stack, LayoutParams(-1, -2))
         // blocked: "You blocked Priya." · Unblock
         blockedBar.orientation = LinearLayout.HORIZONTAL; blockedBar.gravity = Gravity.CENTER_VERTICAL
         blockedBar.background = rounded(Color.WHITE, 20f, 1f, pk.line); blockedBar.elevation = Ui.dp(3f)
@@ -1739,6 +2095,8 @@ class ChatRoom(
     private fun renderComposer() {
         val blocked = blockRow != null
         (inputBox.parent as View).visibility = if (blocked) GONE else VISIBLE
+        if ((blocked || locked) && (replyTo != null || editing != null)) { replyTo = null; if (editing != null) { editing = null; quietText = true; input.setText(""); quietText = false } }
+        renderReplyBar()
         blockedBar.visibility = if (blocked) VISIBLE else GONE
         blockedText.text = "You blocked ${firstName.ifEmpty { "this person" }}."
         if (blocked && emojiOpen) emojiOpen = false

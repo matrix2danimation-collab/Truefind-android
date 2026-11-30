@@ -91,6 +91,10 @@
         <receiver
             android:name=".PushGoneReceiver"
             android:exported="false" />
+        <!-- "Reply" in a chat message notification: the typed words are sent without opening the app (MsgNotify.kt) -->
+        <receiver
+            android:name=".ReplyReceiver"
+            android:exported="false" />
         <!-- "Voice call in progress": a call keeps its microphone / camera while True Find is in the background (CallService.kt) -->
         <service
             android:name=".CallService"

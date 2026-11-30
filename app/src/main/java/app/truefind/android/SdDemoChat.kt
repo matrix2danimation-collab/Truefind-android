@@ -21,7 +21,13 @@ object SdDemoChat {
     /** the member's gender ("f": she sees the demo boys; anything else: the demo girls) — set where the demo people are made */
     @Volatile var viewer = ""
 
-    class Line(val id: String, val mine: Boolean, val text: String, val at: Long)
+    class Line(val id: String, val mine: Boolean, var text: String, val at: Long) {
+        /** like Instagram (1 Dec): edited (when), my / their reaction, the message it answers */
+        var edited = 0L
+        var myR = ""
+        var theirR = ""
+        var reply: JSONObject? = null
+    }
 
     private val lines = HashMap<String, ArrayList<Line>>()
     private val pinned = HashSet<String>()
@@ -64,6 +70,8 @@ object SdDemoChat {
         val other = userOf(chat)
         return JSONObject().put("id", l.id).put("match_id", chat).put("from_user_id", if (l.mine) SELF else other).put("to_user_id", if (l.mine) other else SELF)
             .put("kind", "text").put("text", l.text).put("gif_id", "").put("created_date", iso(l.at)).put("read", true)
+            .put("sender_reaction", if (l.mine) l.myR else l.theirR).put("receiver_reaction", if (l.mine) l.theirR else l.myR)
+            .apply { if (l.edited > 0) put("edited_at", iso(l.edited)); l.reply?.let { put("reply_to", it) } }
     }
     /** the chat's lines, the oldest first */
     @Synchronized fun messages(id: String, now: Long = System.currentTimeMillis()): List<JSONObject> = linesOf(id, now).map { json(id, it) }
@@ -103,10 +111,25 @@ object SdDemoChat {
                 val text = payload.optString("text").trim()
                 if (text.isEmpty()) return no("Write a message first.")
                 val l = Line("demo-msg-${index(id)}-n${++seq}", true, text, now)
+                val rid = payload.optString("reply_to_id")
+                linesOf(id, now).firstOrNull { it.id == rid }?.let { q -> l.reply = ChatExtras.snapshot(json(id, q)) }
                 linesOf(id, now).add(l); touched.add(id)
                 return ok(JSONObject().put("ok", true).put("message", json(id, l).put("read", false)))
             }
             "setTyping" -> if (owns(id)) return ok(JSONObject().put("ok", true))
+            // Edit / a reaction in a demo chat: kept on the phone, like its messages
+            "messageAction" -> if (owns(id)) {
+                val l = linesOf(id, now).firstOrNull { it.id == payload.optString("message_id") } ?: return no("Message not found.")
+                if (payload.optString("action") == "edit") {
+                    if (!l.mine) return no("You can edit only your own messages.")
+                    val t = payload.optString("text").trim()
+                    if (t.isEmpty()) return no("Write a message first.")
+                    l.text = t; l.edited = now
+                    return ok(JSONObject().put("ok", true).put("message", JSONObject().put("id", l.id).put("text", t).put("edited_at", iso(now))))
+                }
+                l.myR = payload.optString("emoji")   // (always mine: the member is the one reacting)
+                return ok(JSONObject().put("ok", true))
+            }
             "pinChat" -> if (owns(id)) {
                 val on = payload.optBoolean("pin")
                 if (on) pinned.add(id) else pinned.remove(id)

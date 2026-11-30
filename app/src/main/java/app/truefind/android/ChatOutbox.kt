@@ -20,7 +20,7 @@ import org.json.JSONObject
  * Its own lane to the server ([Api.invokeSend]): a message never waits behind the pages' reads.
  */
 object ChatOutbox {
-    class Item(val matchId: String, val key: String, val text: String, val at: Long) {
+    class Item(val matchId: String, val key: String, val text: String, val at: Long, val reply: JSONObject? = null) {
         /** "sending" (waiting or on its way) · "failed" (tap to try again) · "sent" (only in the last notice) */
         var state = "sending"
         /** the server's answer that ended it (failed: why) */
@@ -42,9 +42,10 @@ object ChatOutbox {
 
     fun newKey() = "m" + java.util.UUID.randomUUID().toString().replace("-", "")
 
-    /** a new text message for [matchId]: on its way at once (or right after the ones before it) */
-    fun add(matchId: String, text: String): Item {
-        val it = Item(matchId, newKey(), text, System.currentTimeMillis())
+    /** a new text message for [matchId]: on its way at once (or right after the ones before it). [reply]: the small
+     *  copy of the message it answers (swipe to reply, owner 1 Dec) — the server makes its own from the id */
+    fun add(matchId: String, text: String, reply: JSONObject? = null): Item {
+        val it = Item(matchId, newKey(), text, System.currentTimeMillis(), reply)
         items.add(it)
         pump()
         return it
@@ -109,6 +110,7 @@ object ChatOutbox {
 
     private fun deliver(it: Item, attempt: Int, done: (Api.Result) -> Unit) {
         val body = JSONObject().put("match_id", it.matchId).put("kind", "text").put("text", it.text).put("client_key", it.key)
+        it.reply?.optString("id")?.takeIf { id -> id.isNotEmpty() }?.let { id -> body.put("reply_to_id", id) }
         if (attempt > 0 || it.again) body.put("retry", true)
         Api.invokeSend("sendMessage", body) { r ->
             if (!r.ok && attempt < 5 && passing(r)) {

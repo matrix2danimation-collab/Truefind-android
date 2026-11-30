@@ -95,15 +95,19 @@ object Demo {
     }
 
     // ── chats ──
-    private class Line(val minAgo: Long, val mine: Boolean, val text: String = "", val gif: String = "")
+    /** [mineR] / [theirR]: my / their reaction on it; [edited]; [reply]: the index of the line it answers (1 Dec) */
+    private class Line(val minAgo: Long, val mine: Boolean, val text: String = "", val gif: String = "", val mineR: String = "", val theirR: String = "",
+                       val edited: Boolean = false, val reply: Int = -1)
     private fun chatOther(id: String): JSONObject? = when (id) {
         "m1" -> person(1, !girl); "m2" -> far(0, !girl); "m3" -> person(2, !girl); "m4" -> far(4, !girl); "m5" -> person(4, !girl); "m6" -> person(3, !girl); else -> null
     }
     private fun lines(id: String, first: String): List<Line> = when (id) {
+        // (1 Dec, like Instagram: big emojis without a bubble — up to 5; more than 5 in a bubble; reactions; a reply; an edit)
         "m1" -> listOf(Line(1560, false, "Hi! 👋"), Line(1555, true, "Hey $first! Kaise ho?"), Line(1550, false, "Main theek hoon. Aap kahan se ho?"),
             Line(1546, true, "Rohtak se. Weekend pe Delhi aata hoon 🙂"), Line(1540, true, gif = "rose"), Line(1538, false, "Aww, thank you 🌻"),
-            Line(50, false, "Aaj ka din kaisa tha?"), Line(45, true, "Achha tha! Office ke baad gym gaya"), Line(44, false, gif = "hug"),
-            Line(6, false, "Kal coffee pe milte hain? ☕"), Line(2, true, "Haan, pakka! 😊"))
+            Line(50, false, "Aaj ka din kaisa tha?"), Line(45, true, "Achha tha! Office ke baad gym gaya", theirR = "👍"), Line(44, false, gif = "hug"),
+            Line(9, true, "😂😂"), Line(8, false, "❤️"), Line(7, false, "🌸🌸🌸🌸🌸🌸🌸"),
+            Line(6, false, "Kal coffee pe milte hain? ☕", mineR = "❤️"), Line(2, true, "Haan, pakka! 😊 5 baje?", edited = true, reply = 12))
         "m3" -> listOf(Line(200, true, "Hi $first"), Line(185, false, "Good night 🌙"))
         else -> emptyList()
     }
@@ -113,7 +117,13 @@ object Demo {
         val all = lines(id, first)
         val a = JSONArray()
         for ((k, l) in all.withIndex()) a.put(JSONObject().put("id", "msg-$id-$k").put("match_id", id).put("from_user_id", if (l.mine) "demo-me" else ou).put("to_user_id", if (l.mine) ou else "demo-me")
-            .put("kind", if (l.gif.isNotEmpty()) "gif" else "text").put("text", l.text).put("gif_id", l.gif).put("created_date", iso(l.minAgo)).put("read", !l.mine || k < all.size - 1))
+            .put("kind", if (l.gif.isNotEmpty()) "gif" else "text").put("text", l.text).put("gif_id", l.gif).put("created_date", iso(l.minAgo)).put("read", !l.mine || k < all.size - 1)
+            .put("sender_reaction", if (l.mine) l.mineR else l.theirR).put("receiver_reaction", if (l.mine) l.theirR else l.mineR)
+            .apply {
+                if (l.edited) put("edited_at", iso(l.minAgo - 1))
+                all.getOrNull(l.reply)?.let { q -> put("reply_to", JSONObject().put("id", "msg-$id-${l.reply}").put("from_user_id", if (q.mine) "demo-me" else ou)
+                    .put("kind", if (q.gif.isNotEmpty()) "gif" else "text").put("text", q.text.take(140)).put("gif_id", q.gif)) }
+            })
         return a
     }
     // ── Reconnect (owner, 30 Nov): the people you talked to on calls — open chats, locked ones, and one you only called ──
@@ -241,9 +251,12 @@ object Demo {
                 val gif = gifOf(payload.optString("gif_id"))
                 JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", 120 - (gif?.price ?: 0)))
                     .put("message", JSONObject().put("id", "msg-$mid-new-${System.currentTimeMillis()}").put("match_id", mid).put("from_user_id", "demo-me").put("to_user_id", o?.optString("user_id"))
-                        .put("kind", payload.optString("kind", "text")).put("text", payload.optString("text")).put("gif_id", payload.optString("gif_id")).put("created_date", iso(0)).put("read", false))
+                        .put("kind", payload.optString("kind", "text")).put("text", payload.optString("text")).put("gif_id", payload.optString("gif_id")).put("created_date", iso(0)).put("read", false)
+                        .put("sender_reaction", "").put("receiver_reaction", "")
+                        .apply { val rid = payload.optString("reply_to_id"); val ms = messages(mid); (0 until ms.length()).map { ms.getJSONObject(it) }.firstOrNull { it.optString("id") == rid }?.let { q -> put("reply_to", ChatExtras.snapshot(q)) } })
             }
             "sendInvitation" -> JSONObject().put("ok", true).put("credits_left", 4)
+            "messageAction" -> JSONObject().put("ok", true).put("message", JSONObject().put("id", payload.optString("message_id")).put("text", payload.optString("text")).put("edited_at", iso(0)))
             "updateMyProfile" -> JSONObject().put("ok", true).put("profile", myProfile.also { m -> payload.optJSONObject("updates")?.let { u -> u.keys().forEach { k -> m.put(k, u.get(k)) } } })
             else -> JSONObject().put("ok", true)
         }
