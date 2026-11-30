@@ -918,16 +918,17 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             listRow(Lu.Image, "Photos", "${ph.size} / ${PR.MAX_PHOTOS}") { photoSheet() },
             listRow(Lu.User, "Avatar") { openShopAll("avatar") },
             listRow(Lu.Heart, "Interests", if (mine.isEmpty()) "" else mine.size.toString()) { interestSheet() },
-            listRow(Lu.MapPin, "Location", loc) { openEdit() },
             listRow(Lu.CalendarDays, "Joined", PR.fmtDate(joinedAt).ifEmpty { "—" }, arrow = false),
             listRow(Lu.ShieldCheck, "Verification", vt, vfg) { openPanel("verification") },
             listRow(Lu.Settings, "Settings") { openDrawer(null) },
         )), gap(12f))
 
         // ── Other information (owner's second Blinkit picture) ──
-        body.addView(listBox("Other information", listOf(
+        // owner, 30 Nov: Location row and "Become a Host" removed from Profile (location stays in Edit Profile;
+        // men still reach Become a Host from Home's Verification bar and the Verification screen)
+        body.addView(listBox("Other information", listOfNotNull(
             listRow(Lu.Share2, "Share the app") { openPanel("refer") },
-            listRow(Lu.Star, if (applyKind == "creator") "Become a Creator" else "Become a Host") { openPanel("apply") },
+            if (applyKind == "creator") listRow(Lu.Star, "Become a Creator") { openPanel("apply") } else null,
             listRow(Lu.Lock, "Account privacy") { openPanel("privacy") },
             listRow(Lu.Bell, "Notification preferences") { openPanel("notifications") },
             listRow(Lu.HelpCircle, "Help & support") { openPanel("help") },
@@ -956,12 +957,20 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun neonNew(): View {
         val ctx = context
         val frame = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false; contentDescription = "New" }
-        val halo = View(ctx).apply { background = Tf.box(Ui.c("#A78BFA"), 8f); alpha = 0f }
-        frame.addView(halo, FrameLayout.LayoutParams(-1, -1))
+        // the glow gets the tag's exact size after layout (a full-size child made the badge fill the whole row and hid
+        // the word "Templates" — owner's recording, 30 Nov)
+        val halo = View(ctx).apply { background = Tf.box(Ui.c("#4ADE80"), 8f); alpha = 0f }
+        frame.addView(halo, FrameLayout.LayoutParams(0, 0, Gravity.CENTER))
         val tag = FrameLayout(ctx).apply {
-            background = Tf.box(PC.head, 6f); clipToOutline = true
+            background = Tf.box(Ui.c("#16A34A"), 6f); clipToOutline = true   // green (owner, 30 Nov)
             elevation = Ui.dp(4f)
-            if (android.os.Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Ui.c("#8B5CF6"); outlineAmbientShadowColor = Ui.c("#8B5CF6") }
+            if (android.os.Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Ui.c("#22C55E"); outlineAmbientShadowColor = Ui.c("#22C55E") }
+        }
+        tag.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, orr, ob ->
+            if (r - l != orr - ol || b - t != ob - ot) {
+                val lp = halo.layoutParams as FrameLayout.LayoutParams
+                lp.width = r - l; lp.height = b - t; halo.layoutParams = lp
+            }
         }
         tag.addView(Tf.t(ctx, "NEW", 11.5f, Color.WHITE).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
         val gleam = View(ctx).apply {
