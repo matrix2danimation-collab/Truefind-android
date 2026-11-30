@@ -4,6 +4,7 @@
 # no login, no web page. Output: $2/*.png (+ crash logs if any).
 APK="$1"; OUT="$2"
 PKG=app.truefind.android
+ONLY=${ONLY:-0}
 mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
 adb shell settings put system screen_off_timeout 600000
@@ -24,7 +25,10 @@ shot() {
   adb logcat -d -s TFWALLET:I | grep "asked" > "$OUT/$name.asked.txt"
   [ -s "$OUT/$name.asked.txt" ] || rm -f "$OUT/$name.asked.txt"
 }
+shot 02-first-offer 7 --es tf_wallet tf-new
+shot 04-offer-tapped 8 --es tf_wallet tf-new --es tf_open pick
 shot 01-truefind 7 --es tf_wallet tf
+adb logcat -d > "$OUT/logcat-last.txt"; exit 0
 shot 02-first-offer 7 --es tf_wallet tf-new
 shot 01b-bottom 10 --es tf_wallet tf --es tf_open bottom
 shot 03-pack-tapped 8 --es tf_wallet tf --es tf_open pick

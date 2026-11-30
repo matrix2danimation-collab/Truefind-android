@@ -1114,7 +1114,7 @@ class WalletScreen(
         box.addView(head, WV.lp(WV.MATCH, WV.WRAP))
         box.addView(packGrid(WData.OFFERS, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
         // 30 Nov (owner, from his screen recording): the light that runs round the box's outer edge, as it is there
-        BorderBeam.attach(box, 24f)
+        // (test) no beam
         return box
     }
 
