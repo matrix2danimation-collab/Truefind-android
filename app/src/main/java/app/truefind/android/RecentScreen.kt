@@ -87,7 +87,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val pull = PullHost(ctx)
     private val scroll = ScrollView(ctx)
     private val column = RecentMaxWidth(ctx, 480f)
-    private val planBox = FrameLayout(ctx)
+    /** "⚡ 2 left" at the top right (owner, 30 Nov: the big purple plan card is gone; a tap opens the plans in the Wallet) */
+    private val leftChip = LinearLayout(ctx)
     private val promptBox = FrameLayout(ctx)
     private val seg = LinearLayout(ctx)
     private val listBox = LinearLayout(ctx)
@@ -111,24 +112,34 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         column.setPadding(0, 0, 0, Ui.dpi(120f))
         content.addView(column, LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
 
-        // "Reconnect", its line
+        // "Reconnect" with the bottom bar's Reconnect mark before it, its line; on the right, small, "⚡ 2 left"
+        // (owner, 30 Nov: "टॉप कॉर्नर राइट में छोटा सा दिखना चाहिए कि वन लेफ्ट, टू लेफ्ट … छोटा सा लोगो … उसके साथ")
         val top = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dpi(20f), Ui.dpi(30f), Ui.dpi(20f), 0)
-            contentDescription = "Reconnect"
         }
-        top.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(-2, -2))
+        val titleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; contentDescription = "Reconnect" }
+        titleRow.addView(ImageView(ctx).apply { setImageDrawable(RcMark.drawable(27f)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(Ui.dpi(27f), Ui.dpi(27f)))
+        titleRow.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(9f) })
+        leftChip.orientation = LinearLayout.HORIZONTAL; leftChip.gravity = Gravity.CENTER_VERTICAL
+        leftChip.background = Tf.box(Color.WHITE, 99f, 1f, Ui.c("#E3D3FB"))
+        leftChip.elevation = Ui.dp(2f)
+        leftChip.setPadding(Ui.dpi(11f), 0, Ui.dpi(13f), 0)
+        leftChip.isClickable = true
+        leftChip.setOnClickListener { pages.go("/wallet?app=secret") }
+        Ui.pressable(leftChip, .95f)
+        leftChip.visibility = View.INVISIBLE
+        titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { leftMargin = Ui.dpi(10f) })
+        top.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
         top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#5F5673"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
         column.addView(top, LinearLayout.LayoutParams(-1, -2))
-        // the plan card (the Wallet's purple, with a soft lavender layer under it)
-        column.addView(planBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(16f) })
         // "Reconnect with Riya?" right after a call
         column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
         // All / Unread on a light track
         seg.orientation = LinearLayout.HORIZONTAL
         seg.background = Tf.box(Ui.c("#ECE8F4"), 12f)
         seg.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
-        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(14f) })
+        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(20f) })
         listBox.orientation = LinearLayout.VERTICAL
         listBox.clipChildren = false; listBox.clipToPadding = false
         column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
@@ -352,54 +363,17 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL })
     }
 
-    /** the plan card: "Starter plan · 4 Reconnects left · Ends 7 Dec · Get more" — or the plans when there is none */
+    /** the chip at the top right: the green bolt and "2 left" (Reconnects left in the plan; 0 without one) */
     private fun drawPlan() {
         val ctx = context
-        planBox.removeAllViews()
+        leftChip.removeAllViews()
         val d = credits
-        if (d == null) { planBox.visibility = GONE; return }
-        planBox.visibility = VISIBLE
-        val plan = d.optJSONObject("plan")
-        val active = plan?.optBoolean("active") == true
+        if (d == null) { leftChip.visibility = View.INVISIBLE; return }
+        leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
-        // a soft lavender layer peeking out under the purple card (the Wallet's top)
-        planBox.addView(View(ctx).apply { background = Tf.box(Color.argb(150, 196, 173, 240), 16f, 1f, Color.argb(153, 255, 255, 255)) },
-            LayoutParams(-1, Ui.dpi(50f), Gravity.BOTTOM).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f) })
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#5B21B6"), Ui.c("#4C1D95"), Ui.c("#43188A"))).apply { cornerRadius = Ui.dp(20f) }
-            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(120, 76, 29, 149))
-            setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f))
-            isClickable = true; contentDescription = if (active) "Reconnect plan, $left Reconnects left" else "Reconnect plans"
-            setOnClickListener { openPlans() }
-        }
-        val c = Tf.col(ctx)
-        if (active) {
-            c.addView(Tf.t(ctx, "${plan?.optString("name").orEmpty().ifEmpty { "Reconnect" }} plan", 13f, Ui.c("#DCCFF5")))
-            val n = Tf.row(ctx, Gravity.BOTTOM)
-            n.addView(Tf.t(ctx, "$left", 26f, Color.WHITE))
-            n.addView(Tf.t(ctx, if (left == 1) "Reconnect left" else "Reconnects left", 15f, Ui.c("#E9DDFB")), Tf.ll(l = 6f, b = 3f))
-            c.addView(n, Tf.ll(t = 2f))
-            val until = dateText(plan?.optString("until").orEmpty())
-            if (until.isNotEmpty()) c.addView(Tf.t(ctx, "Ends $until", 12f, Ui.c("#E9DDFB"), false).apply {
-                background = Tf.box(Ui.c("#3A1478"), 8f); setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
-            }, Tf.ll(t = 7f))
-        } else {
-            c.addView(Tf.t(ctx, "Reconnect plan", 13f, Ui.c("#DCCFF5")))
-            c.addView(Tf.t(ctx, "Chat & call again", 20f, Color.WHITE), Tf.ll(t = 3f))
-            c.addView(Tf.t(ctx, "Same plans for everyone", 12f, Ui.c("#E9DDFB"), false).apply {
-                background = Tf.box(Ui.c("#3A1478"), 8f); setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
-            }, Tf.ll(t = 7f))
-        }
-        card.addView(c, Tf.ll(0, Tf.W, 1f))
-        val btn = Tf.row(ctx, Gravity.CENTER).apply {
-            background = Tf.box(Color.WHITE, 12f); setPadding(Ui.dpi(12f), 0, Ui.dpi(14f), 0)
-        }
-        btn.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(if (active) Lu.Plus else Lu.Crown, Ui.c("#4C1D95"), 15f, 2.6f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
-        btn.addView(Tf.t(ctx, if (active) "Get more" else "See plans", 14f, Ui.c("#4C1D95")))
-        card.addView(btn, Tf.ll(Tf.W, Ui.dpi(38f), l = 8f))
-        Ui.pressable(card, .98f)
-        planBox.addView(card, LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
+        leftChip.addView(RcBolt.view(ctx, 19f))
+        leftChip.addView(Tf.t(ctx, "$left left", 14f, RC.ink), Tf.ll(l = 5f))
+        leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 
     /** "Reconnect with Riya?" — the person of a call that just ended (10 minutes), until "Not now" */

@@ -11,8 +11,8 @@ mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
 adb shell settings put system screen_off_timeout 600000
 adb shell settings put global hide_error_dialogs 1 || true
-on_top() { adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | grep -q "$PKG"; }
-waitlog() { local t=0; while [ $t -lt "$2" ]; do adb logcat -d -s TFDBG:I | grep -q "$1" && return 0; sleep 1; t=$((t+1)); done; echo "  (no '$1' after $2 s)" >> "$OUT/start.txt"; }
+on_top() { timeout 20 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | grep -q "$PKG"; }
+waitlog() { local t=0; while [ $t -lt "$2" ]; do timeout 10 adb logcat -d -s TFDBG:I | grep -q "$1" && return 0; sleep 1; t=$((t+1)); done; echo "  (no '$1' after $2 s)" >> "$OUT/start.txt"; }
 # shot <name> <seconds after it opened> <how: open = wait for the test step | plain> <the app's test switches…>
 shot() {
   local name="$1" wait="$2" how="$3"; shift 3
@@ -27,18 +27,18 @@ shot() {
   timeout 15 adb logcat -c
   echo "== $name $(date +%T)" >> "$OUT/start.txt"
   timeout 60 adb shell am start -W -n $PKG/.MainActivity "$@" >> "$OUT/start.txt" 2>&1
-  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+  timeout 15 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
   if [ "$how" = open ]; then waitlog "preview open" 45; else waitlog "frames so far" 45; fi
   sleep "$wait"
   if ! on_top; then
     { echo "== $name: app not on top"; adb logcat -d -b main,system,crash | grep -iE "truefind|FATAL|ANR in|has died" | tail -40; } > "$OUT/$name.why.txt"
-    adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null 2>&1; sleep $((wait + 6))
+    timeout 60 adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null 2>&1; sleep $((wait + 6))
   fi
-  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+  timeout 15 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
   timeout 60 adb exec-out screencap -p > "$OUT/$name.png"
-  adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$name.crash.txt"
+  timeout 20 adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$name.crash.txt"
   [ -s "$OUT/$name.crash.txt" ] || rm -f "$OUT/$name.crash.txt"
-  { echo "== $name"; adb logcat -d -s TFDBG:I | grep TFDBG | tail -12; } >> "$OUT/debug.txt"
+  { echo "== $name"; timeout 20 adb logcat -d -s TFDBG:I | grep TFDBG | tail -12; } >> "$OUT/debug.txt"
 }
 R="--es tf_preview recent"
 # ── the Reconnect tab ──

@@ -119,7 +119,10 @@ object Demo {
     // ── Reconnect (owner, 30 Nov): the people you talked to on calls — open chats, locked ones, and one you only called ──
     private class RcCall(val minAgo: Long, val type: String, val status: String, val sec: Int, val mine: Boolean)
     private fun rcCalls(id: String): List<RcCall> = when (id) {
-        "m1" -> listOf(RcCall(180, "voice", "ended", 720, true), RcCall(1530, "video", "ended", 310, false))
+        // (newest first) every way a call can end, for the chat's call bubbles (owner, 30 Nov): talked — green;
+        // no answer, declined — red; their call not picked up — amber
+        "m1" -> listOf(RcCall(4, "voice", "ended", 125, true), RcCall(12, "voice", "ended", 36, false), RcCall(26, "video", "missed", 0, false),
+            RcCall(33, "voice", "declined", 0, true), RcCall(38, "voice", "missed", 0, true), RcCall(180, "voice", "ended", 720, true), RcCall(1530, "video", "ended", 310, false))
         "m6" -> listOf(RcCall(1, "voice", "ended", 720, true), RcCall(2900, "video", "ended", 190, false))
         "m2" -> listOf(RcCall(120, "voice", "missed", 0, false))
         "m3" -> listOf(RcCall(1500, "video", "ended", 240, false))
