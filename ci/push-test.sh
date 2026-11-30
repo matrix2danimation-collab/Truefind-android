@@ -146,6 +146,9 @@ if wait_active chat-MT1 30; then
   echo "$rm3" | grep -qi "Reply" && pass "3m2 Reply button in the notification" || info "3m2 Reply not seen in the record"
   tfdbg | grep -o "push shown t=msg.*" | tail -1 | grep -q "face=true" && pass "3m3 their photo / face on it" || info "3m3 $(tfdbg | grep -o 'push shown t=msg.*' | tail -1)"
   info "3m4 $(tfdbg | grep -o 'push shown t=msg.*' | tail -1)"
+  # Android 11+: a real "conversation" (their photo on the left, like Instagram) needs the chat's shortcut
+  conv=$(adb shell dumpsys notification --noredact 2> /dev/null | grep -A400 "tag=chat-MT1" | grep -oiE "(isConversation|mIsConversation|isConversation\(\))[=: ]*[a-z]+|shortcutInfo=[^ ]{0,60}|mShortcutInfo=[^ ]{0,60}" | sort -u | tr '\n' ' ')
+  info "3m5 conversation: ${conv:-no conversation fields in the dump}"
   sleep 1; shot 03m-message-like-instagram
 else fail "3m chat message NOT shown with the app closed"; tfdbg | tail -20 >> "$R"; fi
 msg "5 baje theek rahega" mt1b

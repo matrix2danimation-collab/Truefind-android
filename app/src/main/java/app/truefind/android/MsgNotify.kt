@@ -34,8 +34,9 @@ import java.util.concurrent.TimeUnit
  *    shows under their messages ("You: …"). A reply that could not go says why in the notification's top line and
  *    waits in the chat's message box for the next time the chat is opened (it is never lost);
  *  - a tap opens that chat; opening the chat in the app takes the notification away.
- * On Android 13 and newer it is a "conversation" (their photo big on the left, like Instagram / WhatsApp), kept out
- * of the launcher's long-press menu so nobody sees chat names there.
+ * On Android 11 and newer it is a "conversation" (their photo big on the left, like Instagram / WhatsApp). Android
+ * makes that a rule: the chat must also be one of the app's shortcuts — so, as on Instagram and WhatsApp, a long press
+ * on the True Find icon shows the latest chats too (signing out takes them all away).
  * The server sends: name · text · mid (the chat) · from · msg_id · icon (their photo) · pid + gender (their drawn
  * face when they have no photo) — base44/shared/push.ts notifyNewMessage.
  */
@@ -172,12 +173,13 @@ object MsgNotify {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     /**
-     * Android 13+: the chat as a "conversation" (their photo big on the left, like Instagram). It needs a shortcut
-     * for the chat; it is kept out of the launcher's long-press menu (only 13+ can do that — older phones get the
-     * normal message look, so chat names never show on the app icon).
+     * Android 11+: the chat as a "conversation" (their photo big on the left, like Instagram). Android needs a
+     * long-lived shortcut for the chat for that. (A shortcut kept out of the launcher does NOT work: Android keeps it
+     * apart, the notification can't find it and shows the plain look — seen on the Android 14 test phone, 1 Dec.)
+     * Older phones have no conversations: no shortcut there.
      */
     private fun shortcut(ctx: Context, mid: String, sender: Person, face: Bitmap?): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return false
+        if (Build.VERSION.SDK_INT < 30) return false
         return try {
             val sc = ShortcutInfoCompat.Builder(ctx, tagOf(mid))
                 .setShortLabel(sender.name?.toString().orEmpty().ifEmpty { "Chat" })
@@ -186,7 +188,6 @@ object MsgNotify {
                 .setIcon(if (face != null) IconCompat.createWithBitmap(face) else IconCompat.createWithResource(ctx, R.mipmap.ic_launcher))
                 .setIntent(Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(Push.EXTRA_URL, "/chat/$mid"))
                 .setLocusId(LocusIdCompat(tagOf(mid)))
-                .setExcludedFromSurfaces(ShortcutInfoCompat.SURFACE_LAUNCHER)
                 .build()
             ShortcutManagerCompat.pushDynamicShortcut(ctx, sc)
             val p = prefs(ctx)

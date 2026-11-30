@@ -251,6 +251,15 @@ class ChatRoom(
             false
         }
         colv.addView(scroll, lp(MATCH, 0, 1f))
+        // the keyboard opening (swipe to reply, Edit, a tap on the box) makes the list shorter: when the newest messages
+        // were in view, they stay in view (owner, 1 Dec — the message being answered went under the keyboard)
+        scroll.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            val h = bottom - top; val oh = oldBottom - oldTop
+            if (oh > 0 && h in 1 until oh) {
+                val content = scroll.getChildAt(0)?.height ?: 0
+                if (content - scroll.scrollY - oh < dpi(240f)) scroll.post { scroll.scrollTo(0, max(0, content - scroll.height)) }
+            }
+        }
         failBtn.gravity = Gravity.CENTER; failBtn.background = rounded(pc("#FFF1F3"), 16f, 1f, pc("#F8B4C2")); failBtn.setPadding(dpi(11f), dpi(11f), dpi(11f), dpi(11f))
         failBtn.visibility = GONE; failBtn.onTap { send() }
         colv.addView(failBtn, lp(MATCH, WRAP, l = 12f, r = 12f, t = 4f))
@@ -964,6 +973,14 @@ class ChatRoom(
         actionsFor = if (actionsFor == k) "" else k
         if (gifOpen) { gifOpen = false; renderTray() }
         renderList()
+        // (under the last message it would be under the message box: the list moves up a little to show it)
+        if (actionsFor.isNotEmpty()) rowViews[m.optString("id")]?.let { v ->
+            main.postDelayed({
+                if (v.parent == null) return@postDelayed
+                val below = v.bottom + listCol.top + dpi(10f) - (scroll.scrollY + scroll.height)
+                if (below > 0) scroll.smoothScrollBy(0, below)
+            }, 60)
+        }
     }
     /** a tap on the chat's empty part: whatever was open over a message closes */
     private fun closeExtras() {
@@ -1415,7 +1432,7 @@ class ChatRoom(
             val nm = nx?.msg
             val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d
             val failed = m.optString("_local") == "failed"
-            val ver = ChatExtras.version(m) + (if (actionsFor.isNotEmpty() && actionsFor == key0) ".a" else "")
+            val ver = ChatExtras.version(m) + (if (actionsFor.isNotEmpty() && actionsFor == key0) ".a" else "") + (if (m.has("reply_to")) ".$firstName" else "")
             out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") + "|v$ver" to { bubble(m, last) })
             for (h in after[id0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
         }
