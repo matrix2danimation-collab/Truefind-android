@@ -351,9 +351,12 @@ class HeartTokenDrawable(private val sizeDp: Float, private val bg: Int, private
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
+/** the Reconnect token: a round [bg] badge with a chat mark (was a heart; owner, 30 Nov) */
 fun heartToken(ctx: Context, sizeDp: Float, bg: Int, fg: Int = android.graphics.Color.WHITE): ImageView =
     ImageView(ctx).apply {
-        setImageDrawable(HeartTokenDrawable(sizeDp, bg, fg))
+        background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(bg) }
+        setImageDrawable(Tf.lu(Lu.MessagesSquare, fg, sizeDp * 0.56f, 2.3f))
+        scaleType = ImageView.ScaleType.CENTER
         layoutParams = LinearLayout.LayoutParams(Ui.dpi(sizeDp), Ui.dpi(sizeDp))
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }

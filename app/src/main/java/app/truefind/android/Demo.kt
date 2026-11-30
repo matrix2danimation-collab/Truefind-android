@@ -29,7 +29,7 @@ object Demo {
         val (n, c) = (if (g) girls else boys)[i % (if (g) girls else boys).size]
         return JSONObject().put("id", "demo-${if (g) "g" else "b"}$i").put("user_id", "demo-u$i").put("name", "$n Sharma").put("age", 20 + (i * 3) % 8)
             .put("gender", if (g) "female" else "male").put("city", c).put("state", stateOf[c]).put("online", i % 5 != 4).put("verified", true)
-            .put("last_active", iso((i * 7).toLong())).put("bio", "Love long drives, chai and good music. Looking for someone genuine.")
+            .put("last_active", iso((i * 7).toLong())).put("bio", "Love long drives, chai and good music. Here for good conversations.")
             .put("interests", JSONArray(listOf("Music", "Travel", "Movies"))).put("profession", "Teacher").put("height", "5'4\"")
     }
     private fun people(): JSONArray { val a = JSONArray(); for (i in 0 until if (girl) 5 else 7) a.put(person(i, !girl)); return a }
@@ -97,17 +97,14 @@ object Demo {
     // ── chats ──
     private class Line(val minAgo: Long, val mine: Boolean, val text: String = "", val gif: String = "")
     private fun chatOther(id: String): JSONObject? = when (id) {
-        "m1" -> person(1, !girl); "m2" -> far(0, !girl); "m3" -> person(2, !girl); "m4" -> far(4, !girl); "m5" -> person(4, !girl); else -> null
+        "m1" -> person(1, !girl); "m2" -> far(0, !girl); "m3" -> person(2, !girl); "m4" -> far(4, !girl); "m5" -> person(4, !girl); "m6" -> person(3, !girl); else -> null
     }
     private fun lines(id: String, first: String): List<Line> = when (id) {
         "m1" -> listOf(Line(1560, false, "Hi! 👋"), Line(1555, true, "Hey $first! Kaise ho?"), Line(1550, false, "Main theek hoon. Aap kahan se ho?"),
-            Line(1546, true, "Rohtak se. Weekend pe Delhi aata hoon 🙂"), Line(1540, true, gif = "rose"), Line(1538, false, "Aww, thank you 🌹"),
+            Line(1546, true, "Rohtak se. Weekend pe Delhi aata hoon 🙂"), Line(1540, true, gif = "rose"), Line(1538, false, "Aww, thank you 🌻"),
             Line(50, false, "Aaj ka din kaisa tha?"), Line(45, true, "Achha tha! Office ke baad gym gaya"), Line(44, false, gif = "hug"),
             Line(6, false, "Kal coffee pe milte hain? ☕"), Line(2, true, "Haan, pakka! 😊"))
-        "m2" -> listOf(Line(300, false, "Hello 🙂"), Line(290, true, "Hi $first, nice to meet you"), Line(42, true, gif = "bouquet"))
         "m3" -> listOf(Line(200, true, "Hi $first"), Line(185, false, "Good night 🌙"))
-        "m4" -> listOf(Line(1700, true, gif = "rose"), Line(1650, false, "Thank you for the rose 🌹"))
-        "m5" -> listOf(Line(4400, true, "Hi! How are you?"))
         else -> emptyList()
     }
     private fun messages(id: String): JSONArray {
@@ -119,14 +116,77 @@ object Demo {
             .put("kind", if (l.gif.isNotEmpty()) "gif" else "text").put("text", l.text).put("gif_id", l.gif).put("created_date", iso(l.minAgo)).put("read", !l.mine || k < all.size - 1))
         return a
     }
+    // ── Reconnect (owner, 30 Nov): the people you talked to on calls — open chats, locked ones, and one you only called ──
+    private class RcCall(val minAgo: Long, val type: String, val status: String, val sec: Int, val mine: Boolean)
+    private fun rcCalls(id: String): List<RcCall> = when (id) {
+        "m1" -> listOf(RcCall(180, "voice", "ended", 720, true), RcCall(1530, "video", "ended", 310, false))
+        "m6" -> listOf(RcCall(1, "voice", "ended", 720, true), RcCall(2900, "video", "ended", 190, false))
+        "m2" -> listOf(RcCall(120, "voice", "missed", 0, false))
+        "m3" -> listOf(RcCall(1500, "video", "ended", 240, false))
+        "m4" -> listOf(RcCall(1450, "video", "missed", 0, true))
+        "m5" -> listOf(RcCall(4300, "voice", "ended", 260, true))
+        else -> emptyList()
+    }
+    private fun rcCallJson(id: String, c: RcCall, k: Int) = JSONObject().put("id", "call-$id-$k").put("type", c.type).put("status", c.status).put("seconds", c.sec)
+        .put("at", iso(c.minAgo)).put("started_at", if (c.sec > 0) iso(c.minAgo + c.sec / 60) else "").put("mine", c.mine)
+    /** test runs only: the chats opened (reconnected) here, the ones deleted from the list, and whether Riya's chat was made yet */
+    private val rcOpened = HashSet<String>()
+    private val rcHidden = HashSet<String>()
+    @Volatile private var rcMade = false
+    private fun rcOpen(id: String) = id in rcOpened || id == "m1" || id == "m3"
     private fun chat(id: String): JSONObject? {
         val o = chatOther(id) ?: return null
         val m = messages(id); val last = m.optJSONObject(m.length() - 1)
         val unread = when (id) { "m1" -> 0; "m3" -> 1; else -> 0 }
+        val call = rcCalls(id).firstOrNull()?.let { rcCallJson(id, it, 0) }
+        val msgAt = last?.optString("created_date").orEmpty()
+        val at = listOfNotNull(msgAt.takeIf { it.isNotEmpty() }, call?.optString("at")).maxOrNull() ?: iso(5000)
         return JSONObject().put("match_id", id).put("app", if (tfChat) "truefind" else "secret")
-            .put("other", JSONObject().put("name", o.optString("name")).put("photo", "").put("profile_id", o.optString("id")).put("user_id", o.optString("user_id"))
+            .put("other", JSONObject().put("name", o.optString("name")).put("photo", "").put("photo_thumb", "").put("profile_id", o.optString("id")).put("user_id", o.optString("user_id"))
                 .put("verified", true).put("online", o.optBoolean("online")).put("last_active", o.optString("last_active")).put("age", o.optInt("age")).put("gender", o.optString("gender")))
-            .put("last_message", last).put("last_message_at", last?.optString("created_date")).put("unread_count", unread)
+            .put("last_message", last).put("last_message_at", at).put("unread_count", unread).put("unread", unread)
+            .put("last", if (last == null) JSONObject.NULL else JSONObject().put("text", if (last.optString("kind") == "gif") "🎁 Gift" else last.optString("text"))
+                .put("mine", last.optString("from_user_id") == "demo-me").put("at", msgAt).put("read", last.optBoolean("read")))
+            .put("open", rcOpen(id)).put("opened_by", when { id == "m3" -> "them"; rcOpen(id) -> "me"; else -> "" })
+            .put("last_call", call ?: JSONObject.NULL).put("pinned", false).put("typing", false)
+    }
+    /** Reconnect's own answers (getChats with our calls, reconnect, the plan) — also while the Home test answers are on */
+    fun reconnectAnswer(name: String, payload: JSONObject): Api.Result? {
+        fun ok(d: JSONObject) = Api.Result(200, d, null)
+        return when (name) {
+            "getChats" -> {
+                val only = payload.optString("match_id")
+                val ids = if (noChats) emptyList() else listOf("m6", "m1", "m2", "m3", "m4", "m5").filter { it !in rcHidden }
+                val rows = ids.filter { only.isEmpty() || it == only }.mapNotNull { id ->
+                    val c = chat(id) ?: return@mapNotNull null
+                    // Riya: only our call so far — no chat yet (until it is opened)
+                    if (id == "m6" && !rcMade) { if (only.isNotEmpty() || !payload.optBoolean("with_calls")) null else c.put("match_id", "") } else c
+                }.sortedByDescending { it.optString("last_message_at") }
+                ok(JSONObject().put("chats", JSONArray(rows)))
+            }
+            "getRequestCredits" -> {
+                val left = if (premium) maxOf(0, 5 - rcOpened.size) else 0
+                ok(JSONObject().put("credits", JSONObject().put("available_request_credits", left))
+                    .put("plan", if (premium) JSONObject().put("active", true).put("key", "starter").put("name", "Starter").put("until", iso(-5 * 24 * 60)) else JSONObject().put("active", false))
+                    .put("member", JSONObject().put("verified", true).put("free", false).put("gender", if (girl) "f" else "m")).put("intro", JSONObject().put("available", !premium)))
+            }
+            "reconnect" -> {
+                val action = payload.optString("action")
+                val id = payload.optString("match_id").ifEmpty { if (payload.optString("other_user_id") == person(3, !girl).optString("user_id")) "m6" else "" }
+                when (action) {
+                    "open" -> { if (id == "m6") rcMade = true; ok(JSONObject().put("ok", true).put("match_id", id).put("open", rcOpen(id))) }
+                    "unlock" -> when {
+                        rcOpen(id) -> ok(JSONObject().put("ok", true).put("match_id", id).put("open", true).put("already", true))
+                        !premium -> Api.Result(402, JSONObject().put("error", "plan_required").put("message", "Take a Reconnect plan to reconnect.").put("match_id", id), "plan_required")
+                        else -> { rcOpened.add(id); if (id == "m6") rcMade = true; ok(JSONObject().put("ok", true).put("match_id", id).put("open", true).put("credits", maxOf(0, 5 - rcOpened.size))) }
+                    }
+                    "hide" -> { rcHidden.add(id.ifEmpty { "m6" }); ok(JSONObject().put("ok", true)) }
+                    "calls" -> ok(JSONObject().put("calls", JSONArray(rcCalls(id).mapIndexed { k, c -> rcCallJson(id, c, k) })))
+                    else -> null
+                }
+            }
+            else -> null
+        }
     }
 
     fun me(): Api.Result = DemoHome.me() ?: Api.Result(200, JSONObject().put("id", "demo-me").put("full_name", if (girl) "Neha Verma" else "Aman Verma").put("gender", if (girl) "female" else "male"), null)
@@ -146,6 +206,7 @@ object Demo {
 
     fun function(name: String, payload: JSONObject): Api.Result {
         EtDemo.function(name, payload)?.let { return it }
+        reconnectAnswer(name, payload)?.let { return it }
         DemoHome.function(name, payload)?.let { return it }
         val d = when (name) {
             "getOnlineNow" -> JSONObject().put("me", JSONObject().put("gender", if (girl) "female" else "male").put("city", "Rohtak").put("state", "Haryana")).put("profiles", JSONArray()).put("online", 0).put("poll_ms", 15000)

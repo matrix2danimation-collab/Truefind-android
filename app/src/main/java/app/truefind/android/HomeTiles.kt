@@ -118,15 +118,14 @@ object HomeTiles {
     }
     private fun cell(m: Zm, i: Int) = LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) leftMargin = m.pi(10f) }
 
-    /** Serious Single (opens Reconnect) */
+    /** The Reconnect card (opens Reconnect; owner, 30 Nov: no photo and no hearts — chat and call back again) */
     fun serious(ctx: Context, m: Zm, open: () -> Unit): View {
         val card = FrameLayout(ctx).apply {
             background = Tf.boxPx(Ui.c("#3A1A70"), m.px(20f)); clipToOutline = true
             setOnClickListener { open() }
         }
         card.addView(View(ctx).apply { background = TileFill(Svg.of(HomeArt.PLUS_TILE), 22f * m.z, "plus") }, FrameLayout.LayoutParams(-1, -1))
-        card.addView(SvgView(ctx, Svg.of(HomeArt.SS_HEARTS), meet = false), FrameLayout.LayoutParams(m.pi(202f), m.pi(110f), Gravity.END).apply { topMargin = m.pi(14f) })
-        card.addView(CoverPicFit(ctx, "home/ss_girl.webp"), FrameLayout.LayoutParams(m.pi(104f), m.pi(112f), Gravity.END).apply { topMargin = m.pi(12f); rightMargin = m.pi(22f) })
+        card.addView(SvgView(ctx, Svg.of(HomeArt.RC_BUBBLES), meet = false), FrameLayout.LayoutParams(m.pi(202f), m.pi(110f), Gravity.END).apply { topMargin = m.pi(16f); rightMargin = m.pi(2f) })
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(m.pi(16f), m.pi(16f), m.pi(16f), 0) }
         top.addView(Tf.tpx(ctx, "PREMIUM", m.px(10f), Color.WHITE).apply {
@@ -137,10 +136,10 @@ object HomeTiles {
             setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.CROWN_GOLD11), 11f * m.z), null, null, null)
         }, LinearLayout.LayoutParams(-2, m.pi(20f)))
         top.addView(Tf.tpx(ctx, "Reconnect", m.px(22f), Color.WHITE).apply { letterSpacing = -0.2f / 22f; setPadding(0, m.pi(2f), 0, m.pi(2f)) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(8f) })
-        top.addView(Tf.tpx(ctx, "Talk privately.\nYour identity stays yours.", m.px(13f), Color.argb(217, 255, 255, 255), false).apply { setLineSpacing(m.px(13f) * 0.38f - 0f, 1f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
+        top.addView(Tf.tpx(ctx, "Talked to someone great?\nChat and call them again.", m.px(13f), Color.argb(217, 255, 255, 255), false).apply { setLineSpacing(m.px(13f) * 0.38f - 0f, 1f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
         col.addView(top)
         val feats = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, m.pi(12f), 0, 0) }
-        for ((svg, text) in listOf(HomeArt.MASK to "Anonymous", HomeArt.EYE_OFF to "Hidden", HomeArt.LOCK to "Private", HomeArt.INFINITY to "No Limits")) {
+        for ((svg, text) in listOf(HomeArt.RC_CHAT to "Chat", HomeArt.RC_CALL to "Call back", HomeArt.RC_VIDEO to "Video call", HomeArt.LOCK to "Private")) {
             val f = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
             f.addView(SvgView(ctx, Svg.of(svg)), LinearLayout.LayoutParams(m.pi(20f), m.pi(20f)))
             f.addView(Tf.tpx(ctx, text, m.px(11.5f), Color.argb(235, 255, 255, 255)), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
@@ -154,7 +153,7 @@ object HomeTiles {
             setOnClickListener { open() }
         }
         btn.addView(SvgView(ctx, Svg.of(HomeArt.CROWN_PURPLE15)), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { rightMargin = m.pi(6f) })
-        btn.addView(Tf.tpx(ctx, "Explore Premium", m.px(14.5f), Ui.c("#4A1D96")))
+        btn.addView(Tf.tpx(ctx, "Open Reconnect", m.px(14.5f), Ui.c("#4A1D96")))
         btn.addView(SvgView(ctx, Svg.of(HomeArt.ARROW_PURPLE15)), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { leftMargin = m.pi(6f) })
         Ui.pressable(btn, 0.97f)
         col.addView(btn, LinearLayout.LayoutParams(-1, m.pi(44f)).apply { leftMargin = m.pi(14f); rightMargin = m.pi(14f); bottomMargin = m.pi(14f) })

@@ -53,10 +53,16 @@ import kotlin.math.sin
 
 /**
  * Reconnect chat room for one match (/chat/:matchId) — the web's src/pages/ChatRoom.jsx, native.
+ * The owner's picture (30 Nov): a white page with a deep purple panel ([ChatPanel]); the video call and voice call
+ * buttons sit in the white notch at its top right; their messages are soft see-through bubbles, mine white; the
+ * message box is a white pill (smiley · GIF) with a round white send button.
+ * Reconnect: the chat is locked until one of the two reconnects ([open]). A locked chat still opens and shows
+ * everything, but its message box, gifts and call buttons bring up the Reconnect plan card for this person
+ * (ReconnectSheet). Our calls with them show between the messages ("You called · Voice · 12 min").
  * Messages stream in live. A message with a phone number, ID, email, link or abusive words is NOT sent:
  * it stays only on your side with a red ✕ "Not sent". Text and GIFs only (voice notes and photos sent
  * earlier still show). Tap the photo or the name at the top to open their full profile.
- * Back always returns to the Reconnect chat list.
+ * Back always returns to Reconnect.
  */
 @SuppressLint("ViewConstructor")
 class ChatRoom(
@@ -95,6 +101,15 @@ class ChatRoom(
     private var gifTab = "sweet"
     private var meId = ""
     private var gen = 0
+    /** Reconnect (owner, 30 Nov): this chat is open — one of the two reconnected (getChats "open") */
+    private var open = true
+    /** our calls with this person, newest first (reconnect "calls"): shown between the messages */
+    private val calls = ArrayList<JSONObject>()
+    /** "voice" / "video" while a call from the notch is being started */
+    private var callBusy = ""
+    private var callHandle: CallStart.Handle? = null
+    /** a Reconnect chat that is not open yet: its message box, gifts and calls ask for a Reconnect first */
+    private val locked get() = sdLook && !open
 
     // ── the look: a Reconnect chat wears the maroon and blush of the owner's picture (23 Nov);
     //    True Find's own chats keep the pink they had. Every colour below asks which one it is. ──
@@ -107,10 +122,11 @@ class ChatRoom(
     private fun ckBtn(radiusDp: Float, ring: Int? = null): GradientDrawable = if (sdLook) K.btn(radiusDp).apply { if (ring != null) setStroke(Ui.dpi(2f), ring) } else CK.btn(radiusDp, ring)
     private fun ckOval(): GradientDrawable = if (sdLook) K.badge() else CK.btnOval()
     private fun ckPill(radiusDp: Float): GradientDrawable = if (sdLook) K.btn(radiusDp) else CK.pill(radiusDp)
-    /** the phone's strips around this chat: maroon behind the clock (blush while a page is open over the chat),
-     *  blush over the phone's buttons; True Find's own chats: white as before (null) */
-    val stripTop: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_TOP else Rs.M
-    val stripBottom: Int? get() = if (sdLook) Rs.BG_END else null
+    /** the phone's strips around this chat: white behind the clock (the page's own white over the panel), the
+     *  panel's purple over the phone's buttons (a page open over the chat: its off-white); True Find's own chats:
+     *  white as before (null) */
+    val stripTop: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE
+    val stripBottom: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_END else ChatPanel.PURPLE
     var onStrip: (() -> Unit)? = null
 
     // ── views ──
@@ -151,6 +167,14 @@ class ChatRoom(
     private val blockedBar = LinearLayout(ctx)
     private val blockedText = sdText(ctx, "", 15.5f, pk.ink2, bold = false)
     private var fx: GiftFxView? = null
+    // the purple page, and the notch's two round buttons: video call · voice call (owner's picture, 30 Nov)
+    private val panel = ChatPanel(ctx)
+    private lateinit var headRow: LinearLayout
+    private val callBox = LinearLayout(ctx)
+    private val videoBtn = FrameLayout(ctx)
+    private val phoneBtn = FrameLayout(ctx)
+    /** a locked chat: "Chat locked · Reconnect with Priya…" · Unlock, over the message box */
+    private val lockBar = LinearLayout(ctx)
     // "Connecting…" / "No internet" under the header, only while the live connection is down (ConnWatch)
     private val conn = ConnWatch()
     private val connBar = sdText(ctx, "", 13.5f, pk.ink2).apply {
@@ -177,9 +201,11 @@ class ChatRoom(
     init {
         isClickable = true
         addView(backdrop, LayoutParams(-1, -1))
+        addView(panel, LayoutParams(-1, -1))
         val colv = vbox(ctx)
         addView(colv, LayoutParams(-1, -1))
         headBand.addView(buildHeader(), LayoutParams(-1, -2))
+        headBand.addView(buildCallBox())
         colv.addView(headBand, lp(MATCH, WRAP))
         colv.addView(connBar, lp(WRAP, WRAP, t = 8f, gravity = Gravity.CENTER_HORIZONTAL))
         errorBox.background = rounded(pc("#FFF1F3"), 16f, 1f, pc("#F8B4C2"))
@@ -189,8 +215,8 @@ class ChatRoom(
         listWrap.setPadding(dpi(12f), dpi(12f), dpi(12f), dpi(8f))
         listWrap.addView(infoBox, lp(MATCH, WRAP))
         listWrap.addView(spinner, lp(dpi(30f), dpi(30f), t = 64f, b = 64f, gravity = Gravity.CENTER_HORIZONTAL))
-        listWrap.addView(emptyBox, lp(MATCH, WRAP))
         listWrap.addView(listCol, lp(MATCH, WRAP))
+        listWrap.addView(emptyBox, lp(MATCH, WRAP))
         listWrap.addView(tailCol, lp(MATCH, WRAP))
         scroll.addView(listWrap, LayoutParams(-1, -2))
         // a tap on the messages (not a scroll) closes the GIFs — the web's onClick on the list
@@ -211,6 +237,8 @@ class ChatRoom(
         colv.addView(tray, lp(MATCH, WRAP, l = 10f, r = 10f))
         buildEmojiBar()
         colv.addView(emojiBar, lp(MATCH, dpi(46f), l = 12f, r = 12f, t = 4f))
+        buildLockBar()
+        colv.addView(lockBar, lp(MATCH, WRAP, l = 12f, r = 12f, t = 6f))
         colv.addView(buildComposer(), lp(MATCH, WRAP))
         // a page over the chat (their profile) has the blush behind the clock; back in the chat, the maroon again
         layer.onChange = { onStrip?.invoke() }
@@ -224,22 +252,54 @@ class ChatRoom(
         // bubbles already drawn in the other look are drawn again (the next renderList builds them afresh)
         if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList() }
         lookNow = rose
-        backdrop.rose = rose
-        backdrop.dense = rose
-        // the top: a flat maroon band with round lower corners (the picture's chat); the pink look has none
-        headBand.background = if (rose) GradientDrawable().apply { setColor(Rs.M); cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(24f), Ui.dp(24f), Ui.dp(24f), Ui.dp(24f)) } else null
-        headBand.setPadding(0, 0, 0, dpi(if (rose) 6f else 0f))
+        // Reconnect (owner's picture, 30 Nov): the white page with the purple panel; True Find's own chats: the pink
+        panel.visibility = if (rose) VISIBLE else GONE
+        backdrop.visibility = if (rose) GONE else VISIBLE
+        backdrop.rose = false
+        backdrop.dense = false
+        headBand.background = null
+        headBand.setPadding(0, 0, 0, dpi(if (rose) 9f else 0f))
+        // the header on the panel, left of the notch (photo, name) — and the notch's call buttons
+        (headRow.layoutParams as? LayoutParams)?.let { p ->
+            if (rose) { p.height = dpi(50f); p.topMargin = dpi(ChatPanel.TOP + 15f); p.rightMargin = dpi(ChatPanel.NOTCH_W + 2f) }
+            else { p.height = LayoutParams.WRAP_CONTENT; p.topMargin = 0; p.rightMargin = 0 }
+            headRow.layoutParams = p
+        }
+        headRow.setPadding(dpi(2f), dpi(if (rose) 0f else 8f), dpi(4f), dpi(if (rose) 0f else 8f))
+        callBox.visibility = if (rose) VISIBLE else GONE
         headWhite.background = oval(pk.tint, 2f, Color.WHITE)
-        spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(pk.rose)
-        giftBtn.visibility = if (rose) VISIBLE else GONE
+        spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(if (rose) Color.WHITE else pk.rose)
+        // no round gift button any more: the GIF chip in the message box opens the gifts (the picture)
+        giftBtn.visibility = GONE
         emojiBtn.visibility = if (rose) VISIBLE else GONE
-        gifBtn.visibility = if (rose) GONE else VISIBLE
-        inputBox.background = rounded(Color.WHITE, 26f, if (rose) 1f else 1.5f, pk.line)
+        gifBtn.visibility = VISIBLE
+        // the message box: (smiley) message … GIF in Reconnect; GIF message … in the pink
+        inputBox.removeAllViews()
+        if (rose) {
+            inputBox.addView(emojiBtn, lp(dpi(40f), dpi(44f)))
+            inputBox.addView(input, lp(0, dpi(48f), 1f))
+            inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
+            inputBox.addView(gifBtn, lp(WRAP, dpi(26f), r = 8f))
+        } else {
+            inputBox.addView(gifBtn, lp(WRAP, dpi(36f)))
+            inputBox.addView(input, lp(0, dpi(48f), 1f))
+            inputBox.addView(emojiBtn, lp(dpi(38f), dpi(44f)))
+            inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
+        }
+        inputBox.background = rounded(Color.WHITE, 28f, if (rose) 0f else 1.5f, pk.line)
         inputBox.elevation = if (rose) 0f else Ui.dp(3f)
-        inputBox.setPadding(dpi(if (rose) 10f else 6f), 0, dpi(6f), 0)
-        input.setTextColor(pk.ink); input.setHintTextColor(pc("#A8909C"))
+        inputBox.setPadding(dpi(if (rose) 6f else 6f), 0, dpi(6f), 0)
+        inputBox.minimumHeight = dpi(if (rose) 54f else 52f)
+        gifBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (rose) 12.5f else 14f))
+        gifBtn.setPadding(dpi(if (rose) 7f else 11f), 0, dpi(if (rose) 7f else 11f), 0)
+        input.setTextColor(if (rose) Ui.c("#1E1433") else pk.ink); input.setHintTextColor(if (rose) Ui.c("#9A93AE") else pc("#A8909C"))
         counter.setTextColor(pk.soft)
-        sendBtn.background = ckOval()
+        (sendBtn.layoutParams as? LinearLayout.LayoutParams)?.let { p -> p.width = dpi(if (rose) 54f else 52f); p.height = p.width; sendBtn.layoutParams = p }
+        sendBtn.background = if (rose) oval(Color.WHITE) else ckOval()
+        sendIcon.setImageDrawable(if (rose) Icon(SEND_SOLID, VIOLET, 23f, 1.2f, VIOLET) else Icon(Lucide.Send, Color.WHITE, 21f))
+        sendIcon.translationX = if (rose) Ui.dp(1.5f) else -Ui.dp(2f)
+        sendSpin.indeterminateTintList = android.content.res.ColorStateList.valueOf(if (rose) VIOLET else Color.WHITE)
+        composer.setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(if (rose) 14f else 12f))
         blockedBar.background = rounded(Color.WHITE, 20f, 1f, pk.line); blockedBar.elevation = if (rose) 0f else Ui.dp(3f)
         blockedText.setTextColor(pk.ink2)
         unblockBtn.background = ckPill(19f)
@@ -286,8 +346,10 @@ class ChatRoom(
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
         // follows quietly (owner, 20 Nov: the chat took half a minute to show anything)
         pinned = false; pinBusy = false
+        open = true; calls.clear(); callBusy = ""; callHandle = null
         ChatCache.chat(id)?.let { c ->
             pinned = c.optBoolean("pinned", false)
+            open = c.optBoolean("open", true)
             other = JSONObject((c.optJSONObject("other") ?: JSONObject()).toString())
             chatApp = if (c.optString("app") == "truefind") "truefind" else "secret"
             otherPhotoRaw = SdRules.s(other, "photo")
@@ -351,6 +413,7 @@ class ChatRoom(
         hideKeyboard()
         Voice.stop()
         if (input.text.isNotEmpty() || otherTyping) setTyping(false)
+        callHandle?.cancel(); callHandle = null; callBusy = ""
     }
 
     fun back(): Boolean = layer.back()
@@ -384,6 +447,9 @@ class ChatRoom(
             "sendgif" -> gifOf("bouquet")?.let { sendGifNow(it) }
             "toast" -> say("Message sent.")
             "error" -> { }
+            "locked" -> { open = false; renderAll() }
+            "unlock" -> { open = false; renderAll(); openUnlock() }
+            "calling" -> { callBusy = "voice"; renderCallBtns() }
         }
         android.util.Log.i("TFDBG", "preview open $what")
     }
@@ -432,6 +498,7 @@ class ChatRoom(
                 val chat = (0 until (list?.length() ?: 0)).mapNotNull { list!!.optJSONObject(it) }.firstOrNull { it.optString("match_id") == matchId }
                 if (chat == null) { error = "Chat not found."; loading = false; renderAll(); return@invoke }
                 ChatCache.putChat(chat)
+                open = chat.optBoolean("open", true)
                 other = chat.optJSONObject("other") ?: JSONObject()
                 chatApp = if (chat.optString("app") == "truefind") "truefind" else "secret"
                 if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit().putString("chat_app_$matchId", "truefind").apply()
@@ -444,6 +511,7 @@ class ChatRoom(
             }
         }
         page(0)
+        loadCalls(g)
         if (meReady) chats(0)
         else Api.me { u ->
             if (g != gen) return@me
@@ -452,6 +520,19 @@ class ChatRoom(
             meReady = true
             showMessages()
             chats(0)
+        }
+    }
+    /** our calls with this person (the newest 60): they show between the messages */
+    private fun loadCalls(g: Int) {
+        if (chatApp == "truefind") return
+        Api.invoke("reconnect", JSONObject().put("action", "calls").put("match_id", matchId)) { r ->
+            if (g != gen || !r.ok) return@invoke
+            val a = r.data.optJSONArray("calls") ?: return@invoke
+            val near = (scroll.getChildAt(0)?.height ?: 0) - scroll.scrollY - scroll.height < dpi(220f)
+            calls.clear()
+            for (i in 0 until a.length()) a.optJSONObject(i)?.let { calls.add(it) }
+            renderList()
+            if (near || loading) scrollToEnd(false)
         }
     }
     private fun markRead() {
@@ -498,6 +579,13 @@ class ChatRoom(
     private fun onMatchEvent(ev: Realtime.Event) {
         val d = ev.data ?: return
         if (ev.type != "update" || d.optString("id") != matchId) return
+        // Reconnect: one of the two reconnected → the chat opens here too, at once
+        if (!open) d.optJSONArray("open_for")?.let { a ->
+            val ua = d.optString("user_a_id"); val ub = d.optString("user_b_id")
+            if ((0 until a.length()).any { i -> a.optString(i).let { x -> x.isNotEmpty() && (ua.isEmpty() || x == ua || x == ub) } }) {
+                open = true; ChatCache.chat(matchId)?.put("open", true); renderAll()
+            }
+        }
         val who = d.optString("typing_user_id"); val at = SdRules.ms(d.optString("typing_at"))
         val fresh = meId.isNotEmpty() && who.isNotEmpty() && who != meId && at > 0 && System.currentTimeMillis() - at < 5000
         otherTyping = fresh
@@ -536,7 +624,8 @@ class ChatRoom(
                 val c = (0 until (list?.length() ?: 0)).mapNotNull { list!!.optJSONObject(it) }.firstOrNull { it.optString("match_id") == matchId }
                 val o2 = c?.optJSONObject("other") ?: return@invoke
                 other?.let { o -> o.put("online", o2.opt("online")); if (o2.optString("last_active").isNotEmpty()) o.put("last_active", o2.optString("last_active")) }
-                renderHeader()
+                // reconnected meanwhile (by them, or on another phone): the chat opens here too
+                if (c.has("open") && c.optBoolean("open") != open) { open = c.optBoolean("open"); ChatCache.putChat(c); renderAll() } else renderHeader()
             }
         }
     }
@@ -629,7 +718,8 @@ class ChatRoom(
         when (d.optString("error")) {
             "insufficient_coins" -> { error = "Not enough balance. This chat costs ₹${d.opt("rate")} per message and you have ₹${d.opt("balance")}."; lowCoins = true; renderError() }
             "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
-            "verify_required" -> say(d.optString("message").ifEmpty { "Verify your profile to chat — it's free for verified girls." }, "verify")
+            "reconnect_required" -> { open = false; ChatCache.chat(matchId)?.put("open", false); renderAll(); openUnlock() }
+            "verify_required" -> say(d.optString("message").ifEmpty { "Verify your profile to chat." }, "verify")
             "premium_required" -> say(d.optString("message").ifEmpty { "Chat is for Premium members." }, "premium")
             "profile_incomplete" -> say(d.optString("message").ifEmpty { "Add your name, age, state and city to chat." }, "err")
             else -> when {
@@ -704,6 +794,7 @@ class ChatRoom(
         else -> "Message didn't send. Tap to try again." + (if (r.status > 0) " (${r.status})" else "")
     }
     private fun send() {
+        if (locked) { openUnlock(); return }
         val t = input.text.toString().trim()
         if (t.isEmpty() || other == null || sending || blockRow != null) return
         main.removeCallbacks(typingOff); setTyping(false)
@@ -728,6 +819,7 @@ class ChatRoom(
         }
     }
     private fun sendGifNow(g: Gif) {
+        if (locked) { openUnlock(); return }
         if (other == null || blockRow != null) return
         val p = Pending("tmp-${System.currentTimeMillis()}", g)
         pending.add(p); renderTail(); main.postDelayed({ scrollToEnd(true) }, 60)
@@ -744,6 +836,7 @@ class ChatRoom(
     // ═════════════ header ═════════════
     private fun buildHeader(): View {
         val row = hbox(context, 8f).apply { setPadding(dpi(2f), dpi(8f), dpi(4f), dpi(8f)) }
+        headRow = row
         row.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.ArrowLeft, Color.WHITE, 26f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Back to chats" }
             .press().onTap { goBack() }, lp(dpi(44f), dpi(44f)))
         val ph = FrameLayout(context)
@@ -767,6 +860,139 @@ class ChatRoom(
         row.addView(menuBtn, lp(dpi(44f), dpi(44f)))
         return row
     }
+    /** the notch's two round buttons (owner's picture, 30 Nov): video call · voice call */
+    private fun buildCallBox(): View {
+        callBox.orientation = LinearLayout.HORIZONTAL; callBox.gravity = Gravity.CENTER_VERTICAL
+        for ((b, type) in listOf(videoBtn to "video", phoneBtn to "voice")) {
+            b.background = oval(Color.WHITE, 1.5f, Ui.c("#E4DEF0"))
+            b.contentDescription = if (type == "video") "Video call" else "Voice call"
+            b.press().onTap { tapCall(type) }
+            callBox.addView(b, lp(dpi(ChatPanel.BTN), dpi(ChatPanel.BTN), l = if (type == "video") 0f else 10f))
+        }
+        callBox.layoutParams = LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+            topMargin = dpi(ChatPanel.BTN_TOP); rightMargin = dpi((ChatPanel.NOTCH_W - ChatPanel.BTN * 2 - 10f) / 2f)
+        }
+        renderCallBtns()
+        return callBox
+    }
+    private fun renderCallBtns() {
+        for ((b, type) in listOf(videoBtn to "video", phoneBtn to "voice")) {
+            b.removeAllViews()
+            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(VIOLET) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
+            else {
+                val size = if (type == "video") 21f else 19f
+                b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ChatPanel.PURPLE, size, 1.9f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
+            }
+            b.alpha = if (callBusy.isNotEmpty() && callBusy != type) .5f else 1f
+        }
+    }
+    /** a call button: a locked chat asks for a Reconnect first; an open one rings them */
+    private fun tapCall(type: String) {
+        if (other == null || callBusy.isNotEmpty()) return
+        if (gifOpen) { gifOpen = false; renderTray() }
+        if (locked) { openUnlock(); return }
+        if (blockRow != null) { say("You blocked ${firstName.ifEmpty { "this person" }}. Unblock to call.", "err"); return }
+        if (Demo.on) { say("Test mode: calls ring only in the real app."); return }
+        startCall(type)
+    }
+    /** an open chat's call: it rings their phone (paid by the minute, as every call), then the call screen opens */
+    private fun startCall(type: String) {
+        val to = otherUserId
+        if (to.isEmpty()) return
+        hideKeyboard()
+        callBusy = type; renderCallBtns()
+        val name = SdRules.s(other, "name")
+        val photo = otherPhotoRaw
+        callHandle = CallStart.start(to, type) { res ->
+            callHandle = null
+            callBusy = ""; renderCallBtns()
+            if (!shownNow) return@start
+            val d = res.data
+            val id = d.optJSONObject("call")?.optString("id").orEmpty().ifEmpty { d.optString("call_id") }
+            if (res.ok && id.isNotEmpty()) {
+                go("/call/$id", JSONObject().put("type", type).put("peer", JSONObject().put("name", name).put("photo", photo)))
+                return@start
+            }
+            val st = res.status
+            val err = d.optString("error")
+            val who = firstName.ifEmpty { "They" }
+            when {
+                CallRules.busyKind(st, err, d.optString("code")) == CallRules.Busy.PEER -> ask("$who is on another call", "Try again in a few minutes, or send $who a message.")
+                st == 402 || err == "insufficient_coins" || err == "insufficient_balance" -> {
+                    val rate = d.optInt("rate", 0)
+                    ask("Add coins to call", if (rate > 0) "${if (type == "video") "Video" else "Voice"} calls cost $rate coins per minute." else "You need coins in your wallet to make this call.", "Add coins") { go("/wallet", null) }
+                }
+                st == 409 -> CallStart.busyDialog(res, firstName)?.let { (t, x) -> ask(t, x) } ?: ask("Couldn't connect", err.ifEmpty { "Could not start the call. Please try again." })
+                st == 403 || st == 404 -> ask("Can't call right now", if (err == "banned") "Your account can't make calls." else err.ifEmpty { d.optString("message") }.ifEmpty { "This person is not available." })
+                else -> ask("Couldn't connect", d.optString("message").ifEmpty { err }.ifEmpty { res.error ?: "Something went wrong. Please try again." })
+            }
+        }
+    }
+    /** a box in the middle: title, text and OK — or Not now / [action] */
+    private fun ask(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
+        val box = FrameLayout(context).apply { setBackgroundColor(Color.argb(115, 28, 6, 60)); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)); contentDescription = title }
+        val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { background = rounded(Color.WHITE, 24f); setPadding(dpi(18f), dpi(22f), dpi(18f), dpi(16f)); elevation = Ui.dp(16f); isClickable = true }
+        card.addView(sdText(context, title, 20f, pk.ink).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
+        card.addView(sdText(context, text, 15f, pk.sub, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, t = 8f, b = 18f))
+        var close: () -> Unit = {}
+        val two = hbox(context, 10f)
+        if (action != null) {
+            two.addView(sdText(context, "Not now", 16f, pk.ink2).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 14f, 1f, pk.line) }.press().onTap { close() }, lp(0, dpi(48f), 1f))
+            two.addView(sdText(context, action, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(VIOLET, 14f) }.press().onTap { close(); onAction() }, lp(0, dpi(48f), 1f))
+        } else two.addView(sdText(context, "OK", 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(VIOLET, 14f) }.press().onTap { close() }, lp(0, dpi(48f), 1f))
+        card.addView(two, lp(MATCH, WRAP))
+        box.addView(card, LayoutParams(dpi(340f).coerceAtMost(resources.displayMetrics.widthPixels - dpi(48f)), -2, Gravity.CENTER))
+        box.setOnClickListener { close() }
+        close = layer.fade(box, z = 85f)
+    }
+
+    /** a locked chat, over the message box: 🔒 "Chat locked · Reconnect with Priya to chat…" · Unlock */
+    private fun buildLockBar() {
+        lockBar.orientation = LinearLayout.HORIZONTAL; lockBar.gravity = Gravity.CENTER_VERTICAL
+        lockBar.background = rounded(Color.argb(38, 255, 255, 255), 18f, 1f, Color.argb(46, 255, 255, 255))
+        lockBar.setPadding(dpi(12f), dpi(10f), dpi(10f), dpi(10f))
+        lockBar.visibility = GONE
+        lockBar.isClickable = true
+        lockBar.setOnClickListener { openUnlock() }
+    }
+    private fun renderLock() {
+        val show = locked && other != null && !loading && error.isEmpty() && blockRow == null
+        lockBar.visibility = if (show) VISIBLE else GONE
+        if (!show) return
+        lockBar.removeAllViews()
+        lockBar.addView(FrameLayout(context).apply {
+            background = oval(Color.WHITE)
+            addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Lock, ChatPanel.PURPLE, 16f, 2.2f)) }, LayoutParams(dpi(16f), dpi(16f), Gravity.CENTER))
+        }, lp(dpi(34f), dpi(34f)))
+        val t = vbox(context)
+        t.addView(sdText(context, "Chat locked", 14.5f, Color.WHITE))
+        t.addView(sdText(context, "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 12.5f, LAV, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
+        lockBar.addView(t, lp(0, WRAP, 1f, l = 10f, r = 8f))
+        lockBar.addView(sdText(context, "Unlock", 14f, ChatPanel.PURPLE).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 12f); setPadding(dpi(14f), 0, dpi(14f), 0); contentDescription = "Unlock chat" }
+            .press().onTap { openUnlock() }, lp(WRAP, dpi(36f)))
+        lockBar.contentDescription = "Chat locked. Reconnect to chat and call again"
+    }
+    /** a locked chat's message box, gifts or call buttons: the Reconnect plan card for this person */
+    private fun openUnlock() {
+        val o = other ?: return
+        val uid = otherUserId
+        if (uid.isEmpty()) return
+        if (gifOpen) { gifOpen = false; renderTray() }
+        if (emojiOpen) { emojiOpen = false; renderEmoji() }
+        hideKeyboard()
+        val id = matchId
+        val w = host.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = host.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        ReconnectSheet.show(context, w, h, ReconnectSheet.Person(uid, id, SdRules.s(o, "name"), otherPhotoRaw, calls.firstOrNull()?.let { RecentScreen.talkedLine(it) }.orEmpty()),
+            { v -> layer.fade(v, z = 86f) },
+            onOpen = { got ->
+                if (got == id && shownNow && matchId == id) {
+                    open = true; ChatCache.chat(id)?.put("open", true); renderAll()
+                    say("Chat unlocked. Say hi to ${firstName.ifEmpty { "them" }} 👋")
+                }
+            })
+    }
+
     private val firstName get() = SdRules.s(other, "name").trim().split(Regex("\\s+")).firstOrNull().orEmpty()
     private val isOnline get() = onlineOf(other)
     private val isVerified get() = other?.let { it.optBoolean("verified") || it.optBoolean("is_verified") } == true
@@ -777,19 +1003,22 @@ class ChatRoom(
         headRing.background = if (sdLook) oval(Color.WHITE)
             else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#F7569F"), Ui.c("#C7105F"))).apply { shape = GradientDrawable.OVAL }
         headDot.visibility = if (isOnline && !loading) VISIBLE else GONE
+        headDot.background = if (sdLook) oval(Ui.c("#22C55E"), 2.5f, ChatPanel.PURPLE) else oval(pk.green, 2.5f, Color.WHITE)
         headName.text = SdRules.s(o, "name").ifEmpty { if (loading) "" else "Chat" }
-        headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else if (sdLook) Seal(19f, Rs.SEAL, Color.WHITE) else Seal(19f, Color.WHITE, pk.rose), null); headName.compoundDrawablePadding = dpi(6f)
+        headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else if (sdLook) Seal(18f, Color.WHITE, ChatPanel.PURPLE) else Seal(19f, Color.WHITE, pk.rose), null); headName.compoundDrawablePadding = dpi(6f)
         headStatus.removeAllViews()
         if (!loading) {
             when {
+                sdLook -> headStatus.addView(sdText(context, if (otherTyping) "typing…" else if (isOnline) "Online" else lastSeenOf(o), 14f, LAV, bold = otherTyping).oneLine(), lp(0, WRAP, 1f))
                 otherTyping -> headStatus.addView(sdText(context, "typing…", 13.5f, Color.WHITE))
                 isOnline -> { headStatus.addView(View(context).apply { background = oval(pk.green) }, lp(dpi(8f), dpi(8f), r = 5f)); headStatus.addView(sdText(context, "Online now", 13.5f, Color.WHITE, bold = false)) }
                 else -> headStatus.addView(sdText(context, lastSeenOf(o), 13.5f, Color.WHITE, bold = false))
             }
-            if (!otherTyping) headStatus.addView(sdText(context, " · tap for profile", 13.5f, pa(217, 255, 255, 255), bold = false).oneLine(), lp(0, WRAP, 1f))
+            if (!otherTyping && !sdLook) headStatus.addView(sdText(context, " · tap for profile", 13.5f, pa(217, 255, 255, 255), bold = false).oneLine(), lp(0, WRAP, 1f))
         }
         menuBtn.visibility = if (SdRules.s(o, "profile_id").isNotEmpty()) VISIBLE else GONE
         (headPhoto.parent?.parent?.parent as? View)?.contentDescription = "Open ${SdRules.s(o, "name").ifEmpty { "user" }}'s profile"
+        renderCallBtns()
     }
 
     private fun renderError() {
@@ -797,13 +1026,13 @@ class ChatRoom(
         errorBox.visibility = if (error.isEmpty()) GONE else VISIBLE
         if (error.isEmpty()) return
         errorBox.addView(sdText(context, error, 15f, CK.red, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
-        if (other == null && !lowCoins) errorBox.addView(btn("Open your chats") { replace("/secret-app?tab=chat") }, lp(MATCH, dpi(44f), t = 10f))
+        if (other == null && !lowCoins) errorBox.addView(btn("Open Reconnect") { replace("/chats") }, lp(MATCH, dpi(44f), t = 10f))
         if (lowCoins) errorBox.addView(btn("Top up in Wallet") { go("/wallet?app=$chatApp", null) }, lp(MATCH, dpi(44f), t = 10f))
     }
     private fun btn(t: String, onClick: () -> Unit) = sdText(context, t, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = ckBtn(22f) }.press().onTap { onClick() }
 
     // ═════════════ the list ═════════════
-    private fun renderAll() { renderHeader(); renderError(); renderInfo(); renderList(); renderTail(); renderTray(); renderComposer(); refreshFx() }
+    private fun renderAll() { renderHeader(); renderError(); renderInfo(); renderList(); renderTail(); renderTray(); renderComposer(); renderLock(); refreshFx() }
 
     private fun renderInfo() {
         infoBox.removeAllViews()
@@ -811,13 +1040,16 @@ class ChatRoom(
         // (no "Chat open till … · … left" any more: a chat once opened stays open — owner, 20 Nov)
         infoBox.addView(infoPill("Numbers, links, IDs, email & abusive words are not sent", Lucide.ShieldCheck, pk.sub, false), lp(WRAP, WRAP, t = 2f, b = 8f))
     }
-    private fun infoPill(t: String, icon: String, color: Int, bold: Boolean) = sdText(context, t, if (bold) 13.5f else 13f, color, bold = bold).icon(Icon(icon, pk.rose, 15f), 7f).apply {
-        gravity = Gravity.CENTER_VERTICAL; background = rounded(Color.WHITE, 99f, 1f, pk.line2); setPadding(dpi(13f), dpi(7f), dpi(13f), dpi(7f)); lineHeight(1.1f)
+    private fun infoPill(t: String, icon: String, color: Int, bold: Boolean) = sdText(context, t, if (bold) 13.5f else 13f, if (sdLook) LAV else color, bold = bold).icon(Icon(icon, if (sdLook) LAV else pk.rose, 15f), 7f).apply {
+        gravity = Gravity.CENTER_VERTICAL; background = if (sdLook) rounded(Color.argb(31, 255, 255, 255), 99f) else rounded(Color.WHITE, 99f, 1f, pk.line2)
+        setPadding(dpi(13f), dpi(7f), dpi(13f), dpi(7f)); lineHeight(1.1f)
     }
 
     private var shownKeys: List<String> = emptyList()
     private val ticks = HashMap<String, ImageView>()
     private fun myHeld() = held.filter { it.optString("by").isEmpty() || meId.isEmpty() || it.optString("by") == meId }
+    /** one place in the chat: a message, or (Reconnect) one of our calls */
+    private class Spot(val at: Long, val msg: JSONObject?, val call: JSONObject?)
     private fun entries(): List<Pair<String, () -> View>> {
         val out = ArrayList<Pair<String, () -> View>>()
         val ids = messages.map { it.optString("id") }.toHashSet()
@@ -827,28 +1059,45 @@ class ChatRoom(
             if (a.isEmpty()) out.add(h.optString("id") to { heldView(h) })
             else if (a in ids) after.getOrPut(a) { ArrayList() }.add(h) else atEnd.add(h)
         }
+        // the messages and our calls, by time: a call shows between the messages it came between
+        val spots = ArrayList<Spot>(messages.size + calls.size)
+        for (m in messages) spots.add(Spot(SdRules.ms(m.optString("created_date")), m, null))
+        if (sdLook && calls.isNotEmpty()) {
+            for (c in calls) spots.add(Spot(SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") }), null, c))
+            spots.sortBy { it.at }
+        }
         var lastDay = ""
-        for (m in messages) {
-            val d = dayOf(SdRules.ms(m.optString("created_date")))
-            if (d.isNotEmpty() && d != lastDay) { out.add("d-${m.optString("id")}" to { divider(d) }); lastDay = d }
-            out.add(m.optString("id") to { bubble(m) })
-            for (h in after[m.optString("id")] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
+        for ((i, sp) in spots.withIndex()) {
+            val c = sp.call
+            val key0 = sp.msg?.optString("id") ?: "c-${c?.optString("id")}"
+            val d = dayOf(sp.at)
+            if (d.isNotEmpty() && d != lastDay) { out.add("d-$key0" to { divider(d) }); lastDay = d }
+            if (c != null) { out.add(key0 to { callView(c) }); continue }
+            val m = sp.msg ?: continue
+            // Reconnect (the picture): the time shows once, under the last bubble of a run from the same person
+            val nx = spots.getOrNull(i + 1)
+            val nm = nx?.msg
+            val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d
+            out.add((if (sdLook && last) "$key0|t" else key0) to { bubble(m, last) })
+            for (h in after[key0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
         }
         for (h in atEnd) out.add(h.optString("id") to { heldView(h) })
         return out
     }
     private fun renderList() {
-        val showEmpty = !loading && messages.isEmpty() && pending.isEmpty() && myHeld().isEmpty()
+        val noMsgs = !loading && messages.isEmpty() && pending.isEmpty() && myHeld().isEmpty()
         spinner.visibility = if (loading) VISIBLE else GONE
-        renderEmpty(showEmpty && error.isEmpty())
-        if (loading || showEmpty) { listCol.removeAllViews(); shownKeys = emptyList(); return }
+        renderEmpty(noMsgs && error.isEmpty())
+        // (a chat with no messages yet still shows our calls)
+        if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
         val es = entries(); val keys = es.map { it.first }
         if (keys != shownKeys) {
-            val before = shownKeys.toHashSet()
+            // a bubble whose time moved on to the next one is the same bubble (only its key's "|t" changed): no fade
+            val before = shownKeys.map { it.substringBefore('|') }.toHashSet()
             fun add(e: Pair<String, () -> View>) {
                 val v = e.second()
                 listCol.addView(v, lp(MATCH, WRAP))
-                if (e.first !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
+                if (e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
             }
             if (keys.size > shownKeys.size && keys.subList(0, shownKeys.size) == shownKeys) for (e in es.drop(shownKeys.size)) add(e)
             else { listCol.removeAllViews(); ticks.clear(); for (e in es) add(e) }
@@ -859,12 +1108,15 @@ class ChatRoom(
     private fun renderEmpty(show: Boolean) {
         emptyBox.removeAllViews()
         if (!show) return
-        emptyBox.setPadding(dpi(10f), dpi(44f), dpi(10f), dpi(44f))
-        val wave = sdText(context, "👋", 50f, Color.BLACK, bold = false)
-        emptyBox.addView(wave); Emoji.animate(wave, "wave")
-        emptyBox.addView(sdText(context, "Say hi to ${firstName.ifEmpty { "them" }}", 26f, Color.WHITE).shadow(2f, 1f, pa(71, 160, 20, 80)).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
-        emptyBox.addView(sdText(context, "Send a message or a GIF.", 16f, Color.WHITE).shadow(2f, 1f, pa(71, 160, 20, 80)).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
-        if (blockRow == null) {
+        emptyBox.setPadding(dpi(10f), dpi(if (sdLook && calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
+        val glow = if (sdLook) Color.TRANSPARENT else pa(71, 160, 20, 80)
+        val who = firstName.ifEmpty { "them" }
+        val wave = sdText(context, if (locked) "🔒" else "👋", 50f, Color.BLACK, bold = false)
+        emptyBox.addView(wave); if (!locked) Emoji.animate(wave, "wave")
+        emptyBox.addView(sdText(context, if (locked) "Reconnect with $who" else "Say hi to $who", 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
+        emptyBox.addView(sdText(context, if (locked) "Unlock the chat to message, voice call and video call $who again." else "Send a message or a GIF.", 16f, if (sdLook) LAV else Color.WHITE, bold = !sdLook)
+            .shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
+        if (blockRow == null && !locked) {
             val r = hbox(context, 10f, Gravity.CENTER)
             for (g in GIFS.take(3)) {
                 val b = FrameLayout(context).apply { background = rounded(Color.WHITE, 20f, 1f, pk.line); elevation = Ui.dp(3f); contentDescription = "Send ${g.label} GIF" }
@@ -879,7 +1131,8 @@ class ChatRoom(
         tailCol.removeAllViews()
         for (p in pending) {
             val f = FrameLayout(context).apply { alpha = 0.85f; setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(22f)) }
-            f.addView(gifView(p.gif, big = false, showPrice = false, onPink = false), LayoutParams(-2, -2))
+            if (sdLook) f.addView(FrameLayout(context).apply { background = bubbleBg(true, false); setPadding(dpi(12f), dpi(10f), dpi(16f), dpi(10f)); addView(giftCard(p.gif, true)) }, LayoutParams(-2, -2))
+            else f.addView(gifView(p.gif, big = false, showPrice = false, onPink = false), LayoutParams(-2, -2))
             val tag = hbox(context, 4f).apply { background = rounded(Color.WHITE, 9f, 1f, pk.line2); setPadding(dpi(8f), dpi(2f), dpi(8f), dpi(2f)) }
             tag.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(pk.sub) }, lp(dpi(12f), dpi(12f)))
             tag.addView(sdText(context, "Sending", 11.5f, pk.sub, bold = false))
@@ -889,7 +1142,7 @@ class ChatRoom(
         if (otherTyping) {
             val b = hbox(context, 4f).apply { background = bubbleBg(false, false); setPadding(dpi(15f), dpi(12f), dpi(15f), dpi(12f)) }
             b.contentDescription = "${firstName.ifEmpty { "They" }} is typing"
-            for (i in 0 until 3) { val d = View(context).apply { background = oval(pk.rose) }; b.addView(d, lp(dpi(7f), dpi(7f))); Emoji.typingDot(d, i) }
+            for (i in 0 until 3) { val d = View(context).apply { background = oval(if (sdLook) Color.WHITE else pk.rose) }; b.addView(d, lp(dpi(7f), dpi(7f))); Emoji.typingDot(d, i) }
             tailCol.addView(b, lp(WRAP, WRAP))
         }
     }
@@ -898,47 +1151,69 @@ class ChatRoom(
     }
 
     private fun divider(t: String) = FrameLayout(context).apply {
-        addView(sdText(context, t, 12.5f, pk.sub).apply { letterSpacing = .03f; background = rounded(Color.WHITE, 99f, 1f, pk.line2); setPadding(dpi(13f), dpi(4f), dpi(13f), dpi(4f)) },
-            LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(8f); bottomMargin = dpi(4f) })
+        val pill = if (sdLook) sdText(context, t, 12f, Color.argb(235, 255, 255, 255)).apply { letterSpacing = .03f; background = rounded(Color.argb(38, 255, 255, 255), 99f); setPadding(dpi(12f), dpi(4f), dpi(12f), dpi(4f)) }
+            else sdText(context, t, 12.5f, pk.sub).apply { letterSpacing = .03f; background = rounded(Color.WHITE, 99f, 1f, pk.line2); setPadding(dpi(13f), dpi(4f), dpi(13f), dpi(4f)) }
+        addView(pill, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(8f); bottomMargin = dpi(4f) })
     }
 
     private val maxBubble get() = ((resources.displayMetrics.widthPixels - dpi(24f)) * 0.8f).toInt()
     private fun bubbleBg(mine: Boolean, bare: Boolean): Drawable? {
         if (bare) return null
+        // Reconnect (the picture): mine white; theirs see-through white on the purple, a little brighter on the left
+        if (sdLook) return if (mine) rounded(Color.WHITE, 18f)
+            else GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.argb(92, 255, 255, 255), Color.argb(58, 255, 255, 255))).apply { cornerRadius = Ui.dp(18f) }
         val r = Ui.dp(18f); val s = Ui.dp(6f)
         val radii = if (mine) floatArrayOf(r, r, r, r, s, s, r, r) else floatArrayOf(r, r, r, r, r, r, s, s)
-        if (sdLook) return GradientDrawable().apply { setColor(if (mine) Rs.M else Color.WHITE); cornerRadii = radii; if (!mine) setStroke(dpi(1f), Rs.LINE) }
         return if (mine) CssGradient(160f, intArrayOf(Ui.c("#F43D95"), Ui.c("#E3086C"), Ui.c("#C80962")), floatArrayOf(0f, .55f, 1f), radii, Ui.dp(1.5f), Color.WHITE)
         else GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = radii; setStroke(dpi(1f), pk.line2) }
     }
-    private fun bubble(m: JSONObject): View {
+    /** one message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person */
+    private fun bubble(m: JSONObject, last: Boolean = true): View {
         val mine = isMine(m)
         val k = kindOf(m)
-        val bare = k == "gif" && SdRules.s(m, "gif_url").isEmpty()
+        val g0 = if (k == "gif") gifOf(m.optString("gif_id")) else null
+        // a gift: the pink look shows it bare; Reconnect in a bubble, as a card (the picture's "Sent you a gift")
+        val bare = k == "gif" && SdRules.s(m, "gif_url").isEmpty() && !(sdLook && g0 != null)
         val wrap = FrameLayout(context)
         val b = vbox(context)
         b.background = bubbleBg(mine, bare)
         if (!bare && !sdLook) { b.elevation = Ui.dp(2f); b.outlineSpotShadowColorCompat(if (mine) Color.argb(178, 200, 9, 98) else Color.argb(89, 150, 0, 60)) }
-        when (k) {
-            "photo" -> b.setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f))
-            "gif" -> if (bare) b.setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(4f)) else b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
+        when {
+            k == "photo" -> b.setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f))
+            sdLook && k == "gif" && g0 != null -> b.setPadding(dpi(10f), dpi(10f), dpi(16f), dpi(10f))
+            sdLook -> b.setPadding(dpi(15f), dpi(10f), dpi(15f), dpi(10f))
+            k == "gif" -> if (bare) b.setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(4f)) else b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
             else -> b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
         }
-        val inkOnBubble = if (mine) Color.WHITE else pk.ink
+        val inkOnBubble = if (sdLook) (if (mine) Ui.c("#1E1433") else Color.WHITE) else if (mine) Color.WHITE else pk.ink
         when (k) {
             "photo" -> b.addView(photoBubble(SdRules.s(m, "media_uri", "media_url")), lp(dpi(210f).coerceAtMost(maxBubble), (dpi(210f).coerceAtMost(maxBubble) * 5 / 4)))
-            "voice" -> b.addView(voiceBubble(SdRules.s(m, "media_uri", "media_url"), m.optDouble("duration_sec", 0.0), mine), lp(WRAP, WRAP))
+            // (a voice note's colours go with its bubble: white parts on a coloured one)
+            "voice" -> b.addView(voiceBubble(SdRules.s(m, "media_uri", "media_url"), m.optDouble("duration_sec", 0.0), if (sdLook) !mine else mine), lp(WRAP, WRAP))
             "gif" -> {
-                val g = gifOf(m.optString("gif_id"))
+                val g = g0
                 val url = SdRules.s(m, "gif_url")
                 if (url.startsWith("https://")) b.addView(ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; clipToOutline = true; outlineProvider = roundOutline(14f); Photos.loadFull(url, 600) { bm -> if (bm != null) setImageBitmap(bm) } }, lp(dpi(170f), dpi(170f)))
                 else if (g == null) b.addView(sdText(context, "GIF", 13f, inkOnBubble, bold = false).apply { alpha = 0.7f }, lp(WRAP, WRAP))
+                else if (sdLook) b.addView(giftCard(g, mine), lp(WRAP, WRAP))
                 else {
                     b.addView(gifView(g, big = false, showPrice = mine, onPink = false), lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL))
                     if (!mine) b.addView(sdText(context, "You earned ${fmtHalf(g.price)}", 12f, pc("#17803A")).icon(Icon(Lucide.CoinsIcon, pc("#17803A"), 12f), 4f).apply { gravity = Gravity.CENTER }, lp(WRAP, WRAP, t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
                 }
             }
-            else -> b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(26f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
+            else -> b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(30f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
+        }
+        if (sdLook) {
+            // the time under the bubble, outside it (and my two ticks)
+            val col = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
+            col.addView(b, lp(WRAP, WRAP))
+            if (last) {
+                val meta = hbox(context, 4f, Gravity.CENTER_VERTICAL)
+                meta.addView(sdText(context, timeOf(SdRules.ms(m.optString("created_date"))), 11.5f, TIME_LAV, bold = false))
+                if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[m.optString("id")] = tick; tick.tag = false; paintTick(tick, m) }
+                col.addView(meta, lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
+            }
+            return col
         }
         val meta = hbox(context, 4f, Gravity.END or Gravity.CENTER_VERTICAL)
         if (k == "photo") meta.setPadding(dpi(6f), 0, dpi(6f), dpi(2f))
@@ -949,12 +1224,43 @@ class ChatRoom(
         wrap.addView(b, LayoutParams(-2, -2, if (mine) Gravity.END else Gravity.START))
         return wrap
     }
+    /** a gift in Reconnect's chat (the picture): its picture in a soft tile · "Sent you a gift" · its name */
+    private fun giftCard(g: Gif, mine: Boolean): View {
+        val row = hbox(context, 12f)
+        val tile = FrameLayout(context).apply { background = rounded(if (mine) Ui.c("#F1EAFF") else Color.argb(46, 255, 255, 255), 12f) }
+        val e = sdText(context, g.e, 25f, Color.BLACK, bold = false)
+        tile.addView(e, LayoutParams(-2, -2, Gravity.CENTER)); Emoji.animate(e, g.cls)
+        row.addView(tile, lp(dpi(48f), dpi(48f)))
+        val t = vbox(context)
+        t.addView(sdText(context, if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE))
+        t.addView(sdText(context, if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) Ui.c("#6B6880") else LAV, bold = false), lp(WRAP, WRAP, t = 3f))
+        if (!mine) t.addView(sdText(context, "You earned ${fmtHalf(g.price)}", 12f, Ui.c("#A7F3C8")).icon(Icon(Lucide.CoinsIcon, Ui.c("#A7F3C8"), 12f), 4f), lp(WRAP, WRAP, t = 3f))
+        row.addView(t, lp(WRAP, WRAP))
+        row.contentDescription = (if (mine) "You sent a gift: " else "Sent you a gift: ") + g.label
+        return row
+    }
+    /** one of our calls, between the messages: "You called · Voice · 12 min · 9:30 PM" (missed: red) */
+    private fun callView(c: JSONObject): View {
+        val (words, bad) = RecentScreen.callLine(c)
+        val video = c.optString("type") == "video"
+        val at = SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") })
+        val pill = hbox(context, 8f).apply { background = rounded(Color.argb(31, 255, 255, 255), 99f, 1f, Color.argb(36, 255, 255, 255)); setPadding(dpi(6f), dpi(5f), dpi(14f), dpi(5f)) }
+        pill.addView(FrameLayout(context).apply {
+            background = oval(if (bad) Color.argb(60, 248, 113, 113) else Color.argb(46, 255, 255, 255))
+            addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, if (bad) Ui.c("#FCA5A5") else Color.WHITE, 14f, 2.1f)) }, LayoutParams(dpi(14f), dpi(14f), Gravity.CENTER))
+        }, lp(dpi(28f), dpi(28f)))
+        pill.addView(sdText(context, words, 13.5f, if (bad) Ui.c("#FECACA") else Color.WHITE).oneLine())
+        if (at > 0) pill.addView(sdText(context, timeOf(at), 12f, TIME_LAV, bold = false))
+        pill.contentDescription = words + (if (at > 0) ", " + timeOf(at) else "")
+        return FrameLayout(context).apply { addView(pill, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(6f); bottomMargin = dpi(6f) }) }
+    }
     private fun paintTick(v: ImageView, m: JSONObject) {
         val onWhite = v.tag == true
         val read = m.optBoolean("read")
-        // same as the web (ChatRoom.jsx): two ticks always — blue when read, grey / soft white when only sent
-        // (on the maroon bubble a lighter blue, so "read" can be told from "sent")
-        v.setImageDrawable(if (read) Icon(Lucide.CheckCheck, if (sdLook && !onWhite) Ui.c("#8FD3FF") else Ui.c("#3B82F6"), 14f) else Icon(Lucide.CheckCheck, if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(179, 255, 255, 255), 14f))
+        // same as the web (ChatRoom.jsx): two ticks always — blue when read, grey / soft white when only sent.
+        // Reconnect: under the bubble on the purple — lavender when sent, sky blue when read
+        if (sdLook && !onWhite) v.setImageDrawable(Icon(Lucide.CheckCheck, if (read) Ui.c("#7DD3FC") else TIME_LAV, 14f))
+        else v.setImageDrawable(if (read) Icon(Lucide.CheckCheck, Ui.c("#3B82F6"), 14f) else Icon(Lucide.CheckCheck, if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(179, 255, 255, 255), 14f))
         v.contentDescription = if (read) "Read" else "Sent"
     }
     private fun heldView(h: JSONObject): View {
@@ -1127,14 +1433,15 @@ class ChatRoom(
         companion object { val EASE = android.view.animation.AccelerateDecelerateInterpolator() }
     }
 
-    private fun pickGif(g: Gif) { if (System.currentTimeMillis() - swipedAt < 350) return; giftSheet(g) }
+    private fun pickGif(g: Gif) { if (System.currentTimeMillis() - swipedAt < 350) return; if (locked) { openUnlock(); return }; giftSheet(g) }
     private var swipedAt = 0L
 
     private fun renderTray() {
         tray.removeAllViews()
         tray.visibility = if (gifOpen && blockRow == null) VISIBLE else GONE
         if (tray.visibility == GONE) tray.tag = null
-        gifBtn.background = rounded(if (gifOpen) pk.pill else pk.tint, 18f); gifBtn.setTextColor(if (gifOpen) Color.WHITE else pk.hot)
+        if (sdLook) { gifBtn.background = rounded(if (gifOpen) VIOLET else Color.WHITE, 7f, 1.6f, VIOLET); gifBtn.setTextColor(if (gifOpen) Color.WHITE else VIOLET) }
+        else { gifBtn.background = rounded(if (gifOpen) pk.pill else pk.tint, 18f); gifBtn.setTextColor(if (gifOpen) Color.WHITE else pk.hot) }
         giftBtn.background = if (gifOpen) oval(Rs.M) else oval(Color.WHITE, 1f, Rs.LINE)
         giftBtn.setImageDrawable(Icon(Lucide.Gift, if (gifOpen) Color.WHITE else Rs.M, 24f, 1.9f))
         if (!gifOpen || blockRow != null) return
@@ -1228,12 +1535,13 @@ class ChatRoom(
         inputBox.elevation = Ui.dp(3f); inputBox.outlineSpotShadowColorCompat(pa(115, 150, 0, 60))
         inputBox.setPadding(dpi(6f), 0, dpi(6f), 0); inputBox.minimumHeight = dpi(52f)
         gifBtn.gravity = Gravity.CENTER; gifBtn.letterSpacing = .05f; gifBtn.setPadding(dpi(11f), 0, dpi(11f), 0); gifBtn.contentDescription = "GIFs"
-        gifBtn.press().onTap { gifOpen = !gifOpen; if (gifOpen) hideKeyboard(); renderTray() }
+        gifBtn.press().onTap { if (locked) { openUnlock(); return@onTap }; gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); if (emojiOpen) { emojiOpen = false; renderEmoji() } }; renderTray() }
         inputBox.addView(gifBtn, lp(WRAP, dpi(36f)))
         input.background = null; input.setTextColor(pk.ink); input.setHintTextColor(pc("#A8909C")); input.typeface = Ui.regular
         input.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f)); input.isSingleLine = true; input.filters = arrayOf(InputFilter.LengthFilter(500))
         input.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI; input.setPadding(dpi(6f), 0, dpi(6f), 0)
         input.contentDescription = "Message"
+        input.setOnClickListener { if (locked) openUnlock() }
         input.setOnEditorActionListener { _, a, ev -> if (a == EditorInfo.IME_ACTION_SEND || (ev?.keyCode == KeyEvent.KEYCODE_ENTER && ev.action == KeyEvent.ACTION_DOWN)) { send(); true } else false }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -1246,7 +1554,7 @@ class ChatRoom(
         }
         inputBox.addView(input, lp(0, dpi(48f), 1f))
         emojiBtn.scaleType = ImageView.ScaleType.CENTER; emojiBtn.contentDescription = "Emojis"
-        emojiBtn.press().onTap { emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
+        emojiBtn.press().onTap { if (locked) { openUnlock(); return@onTap }; emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
         inputBox.addView(emojiBtn, lp(dpi(38f), dpi(44f)))
         counter.visibility = GONE
         inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
@@ -1276,14 +1584,18 @@ class ChatRoom(
         blockedText.text = "You blocked ${firstName.ifEmpty { "this person" }}."
         if (blocked && emojiOpen) emojiOpen = false
         renderEmoji()
-        input.hint = "Message $firstName…"
+        input.hint = if (locked) "Unlock to chat with ${firstName.ifEmpty { "them" }}" else "Message $firstName…"
+        // locked: the box takes no typing; a tap on it brings up the Reconnect card
+        input.isFocusable = !locked; input.isFocusableInTouchMode = !locked
+        if (locked && input.hasFocus()) hideKeyboard()
         renderSendState()
     }
     private fun renderSendState() {
         val t = input.text.toString()
         val can = t.trim().isNotEmpty() && !sending
-        sendBtn.alpha = if (can) 1f else 0.45f
-        sendBtn.elevation = if (can) Ui.dp(6f) else 0f
+        // Reconnect: the round white button stays white; only its plane is faint while there is nothing to send
+        if (sdLook) { sendBtn.alpha = 1f; sendBtn.elevation = 0f; sendIcon.alpha = if (can || locked) 1f else 0.5f }
+        else { sendBtn.alpha = if (can) 1f else 0.45f; sendBtn.elevation = if (can) Ui.dp(6f) else 0f; sendIcon.alpha = 1f }
         sendIcon.visibility = if (sending) GONE else VISIBLE; sendSpin.visibility = if (sending) VISIBLE else GONE
         counter.visibility = if (t.length > 400) VISIBLE else GONE; counter.text = "${t.length}/500"
     }
@@ -1328,7 +1640,7 @@ class ChatRoom(
     private fun profilePage() {
         val o = other ?: return
         val root = FrameLayout(context)
-        root.addView(PinkBackdrop(context).apply { rose = sdLook }, LayoutParams(-1, -1))
+        if (sdLook) root.setBackgroundColor(Rs.BG_TOP) else root.addView(PinkBackdrop(context).apply { rose = false }, LayoutParams(-1, -1))
         val sc = ScrollView(context).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS }
         root.addView(sc, LayoutParams(-1, -1))
         val col = vbox(context)
@@ -1382,12 +1694,12 @@ class ChatRoom(
             val sec = vbox(context).apply { setPadding(dpi(24f), 0, dpi(24f), 0) }
             if (about.isNotEmpty()) {
                 sec.addView(sdText(context, "About Me", 21f, pc("#A1144A")))
-                sec.addView(sdText(context, about, 17f, pc("#161216"), bold = false).lineHeight(1.2f).inlineIcon(Icon(Lucide.Heart, pk.rose, 16f, 2.2f), 4f, atEnd = true), lp(MATCH, WRAP, t = 8f))
+                sec.addView(sdText(context, about, 17f, pc("#161216"), bold = false).lineHeight(1.2f), lp(MATCH, WRAP, t = 8f))
             }
             val g = SdRules.sexOf(d)
             val job = SdRules.s(d, "profession", "job", "work", "occupation")
             val chips = listOfNotNull(age?.let { Lucide.Calendar to "$it Years" }, g.takeIf { it.isNotEmpty() }?.let { Lucide.User to if (it == "f") "Female" else "Male" },
-                SdRules.s(d, "height").takeIf { it.isNotEmpty() }?.let { Lucide.Ruler to it }, job.takeIf { it.isNotEmpty() }?.let { Lucide.Briefcase to it },
+                job.takeIf { it.isNotEmpty() }?.let { Lucide.Briefcase to it },
                 SdRules.s(d, "education").takeIf { it.isNotEmpty() }?.let { Lucide.Sparkles to it }).take(5)
             if (chips.isNotEmpty()) sec.addView(SdProfileView.Flow(context, 6f).apply {
                 for ((ic, t) in chips) addView(sdText(context, t, 14.5f, pk.ink, bold = false).icon(Icon(ic, pc("#97294B"), 16f, 2f), 5f).apply { gravity = Gravity.CENTER_VERTICAL; background = rounded(Color.WHITE, 999f, 1f, pc("#EED6E2")); setPadding(dpi(9f), 0, dpi(11f), 0); minHeight = dpi(36f) })
@@ -1732,7 +2044,13 @@ class ChatRoom(
     // ═════════════ helpers (same as the web) ═════════════
     companion object {
         /** the row of quick emojis (Reconnect's chat) */
-        val EMOJIS = listOf("😊", "😂", "❤️", "😍", "😘", "🥰", "😉", "👍", "🙏", "😎", "🤗", "🔥", "🌹", "💕", "🎉", "👋", "😇", "🤔", "😋", "😢")
+        val EMOJIS = listOf("😊", "😂", "❤️", "😍", "🙂", "🥰", "😉", "👍", "🙏", "😎", "🤗", "🔥", "👏", "✨", "🎉", "👋", "😇", "🤔", "😋", "😢")
+        /** Reconnect's chat (the owner's picture, 30 Nov): its buttons' purple, the lavender of the small words on the panel */
+        val VIOLET = Ui.c("#6C2BD9")
+        val LAV = Ui.c("#D9CCF6")
+        val TIME_LAV = Color.argb(215, 214, 200, 245)
+        /** the send button's solid paper plane (lucide send-horizontal, its outline only) */
+        const val SEND_SOLID = "M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
         fun kindOf(m: JSONObject): String {
             val k = (listOf("kind", "type", "message_type").map { m.optString(it) }.firstOrNull { it.isNotEmpty() } ?: "").lowercase()
             if (Regex("voice|audio").containsMatchIn(k)) return "voice"
@@ -1846,18 +2164,18 @@ class DashedRect : Drawable() {
 
 // ───────── GIF gifts (animated). price = coins the sender pays; the receiver earns half ─────────
 class Gif(val id: String, val e: String, val label: String, val cls: String, val price: Int, val g: String, val vip: Boolean = false, val many: Boolean = false)
-val GIF_GROUPS = listOf("sweet" to "Sweet", "love" to "Love", "choco" to "Chocolates", "night" to "Good night", "toys" to "Toys", "premium" to "Premium")
+val GIF_GROUPS = listOf("sweet" to "Sweet", "love" to "Care", "choco" to "Chocolates", "night" to "Good night", "toys" to "Toys", "premium" to "Premium")
 val GIFS = listOf(
     Gif("hi", "👋", "Hi!", "wave", 1, "sweet"), Gif("tea", "🍵", "Chai?", "float", 1, "sweet"), Gif("coffee", "☕", "Coffee?", "float", 1, "sweet"),
     Gif("blush", "🥰", "Aww", "float", 1, "sweet"), Gif("lol", "😂", "Haha", "shake", 1, "sweet"),
-    Gif("rose", "🌹", "For you", "sway", 2, "love"), Gif("hug", "🤗", "Hug", "pop", 2, "love"), Gif("missyou", "🥺", "Miss you", "float", 2, "love"),
-    Gif("heart", "❤️", "Love it", "beat", 2, "love"), Gif("kiss", "💋", "Kiss", "pop", 2, "love"),
+    Gif("rose", "🌻", "For you", "sway", 2, "love"), Gif("hug", "🤗", "Hug", "pop", 2, "love"), Gif("missyou", "🥺", "Miss you", "float", 2, "love"),
+    Gif("heart", "❤️", "Love it", "beat", 2, "love"), Gif("kiss", "💋", "Kiss", "pop", 2, ""),
     Gif("choco", "🍫", "Chocolate", "pop", 2, "choco"), Gif("candy", "🍬", "Candy", "shake", 2, "choco"), Gif("cupcake", "🧁", "Cupcake", "float", 2, "choco"), Gif("donut", "🍩", "Donut", "pop", 2, "choco"),
     Gif("night", "🌙", "Good night", "tw", 1, "night"), Gif("dreams", "💤", "Sweet dreams", "float", 1, "night"), Gif("morning", "🌅", "Good morning", "glow", 1, "night"),
     Gif("teddy", "🧸", "Teddy", "pop", 5, "toys"), Gif("balloons", "🎈", "Balloons", "float", 5, "toys"), Gif("unicorn", "🦄", "Unicorn", "float", 5, "toys"),
     Gif("bouquet", "💐", "Bouquet", "sway", 10, "premium", vip = true), Gif("cake", "🎂", "Cake", "pop", 10, "premium", vip = true), Gif("champagne", "🍾", "Champagne", "shake", 10, "premium", vip = true),
-    Gif("crown", "👑", "Queen", "float", 15, "premium", vip = true), Gif("roses100", "🌹", "100 Roses", "beat", 15, "premium", vip = true, many = true),
-    Gif("ring", "💍", "Ring", "glow", 15, "premium", vip = true), Gif("diamond", "💎", "Diamond", "glow", 15, "premium", vip = true), Gif("car", "🏎️", "Dream car", "shake", 15, "premium", vip = true),
+    Gif("crown", "👑", "Queen", "float", 15, "premium", vip = true), Gif("roses100", "🌹", "100 Roses", "beat", 15, "", vip = true, many = true),
+    Gif("ring", "💍", "Ring", "glow", 15, "", vip = true), Gif("diamond", "💎", "Diamond", "glow", 15, "premium", vip = true), Gif("car", "🏎️", "Dream car", "shake", 15, "premium", vip = true),
 )
 fun gifOf(id: String): Gif? = GIFS.firstOrNull { it.id == id }
 
@@ -1968,7 +2286,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
             "cake" to (listOf("🎂", "🎉", "✨") to 10), "champagne" to (listOf("🍾", "🥂", "🎉") to 10), "balloons" to (listOf("🎈") to 10), "heart" to (listOf("❤️", "💖") to 8),
         )
         private val GIFT_NAME = mapOf(
-            "hi" to "a Hi", "tea" to "Chai", "coffee" to "Coffee", "blush" to "an Aww", "lol" to "a Haha", "rose" to "a Rose", "hug" to "a Hug", "missyou" to "Miss you",
+            "hi" to "a Hi", "tea" to "Chai", "coffee" to "Coffee", "blush" to "an Aww", "lol" to "a Haha", "rose" to "a Flower", "hug" to "a Hug", "missyou" to "Miss you",
             "heart" to "Love", "kiss" to "a Kiss", "choco" to "a Chocolate", "candy" to "a Candy", "cupcake" to "a Cupcake", "donut" to "a Donut",
             "night" to "Good night", "dreams" to "Sweet dreams", "morning" to "Good morning", "teddy" to "a Teddy", "balloons" to "Balloons", "unicorn" to "a Unicorn",
             "bouquet" to "a Bouquet", "cake" to "a Cake", "champagne" to "Champagne", "crown" to "a Queen crown", "roses100" to "100 Roses", "ring" to "a Ring",

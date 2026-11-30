@@ -85,15 +85,17 @@ object DK {
 
     // ── gifts (LR_GIFTS; Live Dance keeps its own Heart price: 30) ──
     class Gift(val id: String, val e: String, val name: String, val price: Int, val g: String)
-    val GIFT_GROUPS = listOf(Triple("popular", "Popular", "🔥"), Triple("love", "Love", "❤️"), Triple("luxury", "Luxury", "👑"), Triple("festive", "Festive", "✨"))
+    val GIFT_GROUPS = listOf(Triple("popular", "Popular", "🔥"), Triple("love", "Sweet", "🍫"), Triple("luxury", "Luxury", "👑"), Triple("festive", "Festive", "✨"))
     val GIFT_COUNTS = listOf(1, 5, 10, 20)
     val GIFTS = listOf(
         Gift("rose", "🌹", "Rose", 10, "popular"), Gift("heart", "💖", "Heart", 30, "popular"), Gift("teddy", "🧸", "Teddy", 50, "popular"),
         Gift("cake", "🎂", "Cake", 100, "popular"), Gift("crown", "👑", "Crown", 200, "popular"), Gift("ring", "💍", "Ring", 300, "popular"),
         Gift("car", "🚗", "Car", 500, "popular"), Gift("castle", "🏰", "Castle", 1000, "popular"),
-        Gift("kiss", "💋", "Kiss", 20, "love"), Gift("letter", "💌", "Love Letter", 40, "love"), Gift("chocolates", "🍫", "Chocolates", 60, "love"),
-        Gift("bouquet", "💐", "Bouquet", 150, "love"), Gift("cupid", "💘", "Cupid", 250, "love"), Gift("doves", "🕊️", "Love Doves", 400, "love"),
-        Gift("couple", "💑", "Couple", 600, "love"), Gift("forever", "💞", "Forever", 800, "love"),
+        // (owner, 30 Nov: no romantic gifts any more — Kiss, Love Letter, Cupid, Love Doves, Couple and Forever are not
+        //  offered; their group "" keeps them only so that one sent before still shows)
+        Gift("kiss", "💋", "Kiss", 20, ""), Gift("letter", "💌", "Love Letter", 40, ""), Gift("chocolates", "🍫", "Chocolates", 60, "love"),
+        Gift("bouquet", "💐", "Bouquet", 150, "love"), Gift("cupid", "💘", "Cupid", 250, ""), Gift("doves", "🕊️", "Love Doves", 400, ""),
+        Gift("couple", "💑", "Couple", 600, ""), Gift("forever", "💞", "Forever", 800, ""),
         Gift("champagne", "🍾", "Champagne", 350, "luxury"), Gift("watch", "⌚", "Watch", 450, "luxury"), Gift("diamond", "💎", "Diamond", 700, "luxury"),
         Gift("supercar", "🏎️", "Supercar", 900, "luxury"), Gift("yacht", "🛥️", "Yacht", 1500, "luxury"), Gift("jet", "🛩️", "Private Jet", 2000, "luxury"),
         Gift("rocket", "🚀", "Rocket", 3000, "luxury"), Gift("island", "🏝️", "Island", 5000, "luxury"),

@@ -3,22 +3,20 @@ package app.truefind.android
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
-import android.text.SpannableString
-import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -26,67 +24,81 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * True Find · RECENT (the bottom-bar tab "Recent", address /chats) — native copy of pages/Chats.jsx.
- * Only your recent voice and video calls: one row per person (getRecentActivity), each with
- * what the last call was and when, and Voice / Video buttons that call again at once (no
- * Online / Offline on the rows: owner, 19 Nov). Tap a person → the small profile card (Follow, Voice / Video Call);
- * tap its round photo → the full profile (RecentPerson). The last tapped row keeps a purple outline.
- * Calls start with startCall and open the web's call screen (/call/:id); no coins → "Add coins" (Wallet),
- * busy / not available / failed → the same messages as the web. "Couldn't load" → Try again.
- * Fresh every time the tab opens, every 45 s while it is on screen, and when you pull down at the top.
+ * True Find · RECONNECT — the bottom bar's tab (address /chats; owner, 30 Nov: it takes the place of Call Back, and of
+ * the old Reconnect pages with the map). Everyone you talked to on a call is here, newest first: their chat when you
+ * have one, or just your last call with them ("You called · Voice · 12 min", "12 min ago"). A chat is locked until
+ * one of the two reconnects (1 Reconnect from a plan, the same plans for boys and girls); a locked row shows
+ * "Unlock". A tap opens the chat — locked or not; inside, text, voice and video calls ask for the plan
+ * (ReconnectSheet). Press and hold a row: delete it from your list (only for you; a new call brings it back).
+ * The plan card on top shows the running plan and its Reconnects left ("Get more"); All / Unread below it.
+ * Data: getChats { app: "secret", with_calls: true }, getRequestCredits, reconnect { open | hide }.
+ * Fresh every time the tab opens, every 45 s while it is on screen, when a message comes, and when you pull down.
  */
 @SuppressLint("ViewConstructor")
 class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
-    /** one row: the person and their last call with you (rowsFrom of Chats.jsx) */
-    class Row(
-        val otherId: String, val name: String, val age: String, val photo: String, val full: String, val verified: Boolean,
-        val online: Boolean, val busy: Boolean, val lastSeen: String, val type: String, val out: Boolean, val status: String, val time: String,
-        val duration: Int = 0,
-    ) {
-        val sig: String get() = listOf(otherId, name, photo, online, busy, lastSeen, time, status, type, out, duration).joinToString("|")
+    /** one person: their chat (or none yet) and our last call */
+    class Item(val raw: JSONObject) {
+        val matchId: String = raw.optString("match_id")
+        private val o: JSONObject = raw.optJSONObject("other") ?: JSONObject()
+        val otherId: String = o.optString("user_id")
+        val name: String = o.optString("name").ifEmpty { "Member" }
+        val first: String get() = name.trim().split(Regex("\\s+")).firstOrNull().orEmpty().ifEmpty { "them" }
+        val photo: String = o.optString("photo_thumb").ifEmpty { o.optString("photo") }
+        val full: String = o.optString("photo")
+        val verified: Boolean = o.optBoolean("verified")
+        val open: Boolean = raw.optBoolean("open")
+        val openedBy: String = raw.optString("opened_by")
+        val unread: Int = raw.optInt("unread")
+        val typing: Boolean = raw.optBoolean("typing")
+        private val last: JSONObject? = raw.optJSONObject("last")
+        val lastText: String = last?.optString("text").orEmpty()
+        val lastMine: Boolean = last?.optBoolean("mine") == true
+        val lastRead: Boolean = last?.optBoolean("read") == true
+        val lastAt: String = last?.optString("at").orEmpty()
+        val call: JSONObject? = raw.optJSONObject("last_call")
+        val activityAt: String = raw.optString("last_message_at")
+        val pinned: Boolean = raw.optBoolean("pinned")
+        val key: String get() = matchId.ifEmpty { "u:$otherId" }
+        val sig: String get() = raw.toString()
     }
 
     private val main = Handler(Looper.getMainLooper())
 
     // ── data ──
-    private var calls: List<Row>? = null
+    private var items: List<Item>? = null
+    private var credits: JSONObject? = null
     private var failed = false
     private var sig = ""
     private var loaded = false
     private var loadSeq = 0
     /** the sign-in the list belongs to (someone else signs in → the list starts again) */
     private var dataToken = ""
-    /** the person whose box keeps the purple outline (the last one tapped) */
-    private var picked = ""
-    /** "<id>-voice" / "<id>-video" while that call is starting */
-    var calling = ""; private set
     private var shown = false
     private var appVisible = true
+    /** All / Unread */
+    private var filter = "all"
+    /** the person whose chat is being opened (their row shows the loader) */
+    private var opening = ""
+    /** "Reconnect with Riya?" after a call: the calls already answered with "Not now" (this phone) */
+    private val prefs = ctx.getSharedPreferences("reconnect", 0)
 
     // ── views ──
-    private val backdrop = RecentBackdrop(ctx)
     private val pull = PullHost(ctx)
     private val scroll = ScrollView(ctx)
     private val column = RecentMaxWidth(ctx, 480f)
-    private val listBox = LinearLayout(ctx)
+    private val planBox = FrameLayout(ctx)
+    private val promptBox = FrameLayout(ctx)
     private val seg = LinearLayout(ctx)
-    /** All / Voice / Video */
-    private var filter = "all"
+    private val listBox = LinearLayout(ctx)
     private val spinner = PullSpinner(ctx)
-    private val rows = HashMap<String, RowView>()
-    private val callBtns = ArrayList<Pair<String, RecentCallBtn>>()
-
-    // ── what is open on top (the small card, the full profile, a message) ──
-    var person: RecentPerson? = null; private set
     private var closeDialog: (() -> Unit)? = null
+    private var unsubMsg: (() -> Unit)? = null
+    private var unsubMatch: (() -> Unit)? = null
 
     init {
-        // 27 Nov (owner): a plain off-white page — no light purple wash or pattern behind the list
         setBackgroundColor(Ui.c("#F7F7FB"))
         clipChildren = false
-        backdrop.visibility = View.GONE
-        addView(backdrop, LayoutParams(-1, -1))
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
         scroll.isFillViewport = true
@@ -96,29 +108,30 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val content = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         scroll.addView(content, LayoutParams(-1, -2))
         column.clipChildren = false; column.clipToPadding = false
-        // the web's padding: 18 above (in the first line's margin), 14 at the sides, 120 under the list (the bar sits over the page)
-        // (26 Nov: no side padding on the column — the purple top runs edge to edge; the list keeps its 14 at the sides)
         column.setPadding(0, 0, 0, Ui.dpi(120f))
         content.addView(column, LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
 
-        // 27 Nov (owner): no purple behind the title any more — "Call Back" and its small line in black on the page
-        // 27 Nov (owner's "Recent" design): "Recent", its line, then All / Voice / Video on a light track
+        // "Reconnect", its line
         val top = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dpi(20f), Ui.dpi(30f), Ui.dpi(20f), 0)
-            contentDescription = "Recent"
+            contentDescription = "Reconnect"
         }
-        top.addView(Tf.t(ctx, "Recent", 21f, Ui.c("#111111")), LinearLayout.LayoutParams(-2, -2))
-        top.addView(Tf.t(ctx, "Your voice and video calls", 12f, Ui.c("#5F5673"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
-        seg.orientation = LinearLayout.HORIZONTAL
-        seg.background = Tf.box(Ui.c("#ECE8F4"), 12f, 0f, Color.TRANSPARENT)
-        seg.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
-        top.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { topMargin = Ui.dpi(16f) })
-        drawSeg()
+        top.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(-2, -2))
+        top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#5F5673"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
         column.addView(top, LinearLayout.LayoutParams(-1, -2))
+        // the plan card (the Wallet's purple, with a soft lavender layer under it)
+        column.addView(planBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(16f) })
+        // "Reconnect with Riya?" right after a call
+        column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
+        // All / Unread on a light track
+        seg.orientation = LinearLayout.HORIZONTAL
+        seg.background = Tf.box(Ui.c("#ECE8F4"), 12f)
+        seg.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
+        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(14f) })
         listBox.orientation = LinearLayout.VERTICAL
         listBox.clipChildren = false; listBox.clipToPadding = false
-        column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
+        column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
 
         // pull down at the top: the list loads again (five-dot True Find loader)
         spinner.elevation = Ui.dp(20f)
@@ -136,12 +149,13 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (on) {
             visibility = VISIBLE
             checkToken()
-            // fresh each time you open Recent (Online / Busy / last seen stay fresh while it is on screen)
             load()
             schedulePoll()
+            listen(true)
         } else {
             visibility = GONE
             main.removeCallbacks(poll)
+            listen(false)
             closeAll()
         }
     }
@@ -155,10 +169,19 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val poll = Runnable { if (shown && appVisible) load(); schedulePoll() }
     private fun schedulePoll() { main.removeCallbacks(poll); if (shown) main.postDelayed(poll, 45_000) }
 
-    /** The app has opened: the list is loaded once in the background, so the first visit shows the calls at once (as the web does). */
+    /** a new message or a chat opened somewhere: the list is read again a moment later (once for many) */
+    private val soon = Runnable { if (shown && appVisible) load() }
+    private fun listen(on: Boolean) {
+        unsubMsg?.invoke(); unsubMsg = null; unsubMatch?.invoke(); unsubMatch = null
+        if (!on || Demo.on) return
+        unsubMsg = Realtime.subscribe("Message") { _ -> main.removeCallbacks(soon); main.postDelayed(soon, 900) }
+        unsubMatch = Realtime.subscribe("Match") { _ -> main.removeCallbacks(soon); main.postDelayed(soon, 900) }
+    }
+
+    /** The app has opened: the list is loaded once in the background, so the first visit shows it at once. */
     fun warm() {
         checkToken()
-        if (loaded || calls != null || warming) return
+        if (loaded || items != null || warming) return
         warming = true
         main.postDelayed({ warming = false; if (!loaded && !shown && pages.signedIn) load() }, 4000)
     }
@@ -167,7 +190,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** another account signed in on this phone: nothing of the last one is shown */
     private fun checkToken() {
         if (dataToken.isEmpty() || dataToken == Api.token) return
-        dataToken = ""; calls = null; loaded = false; sig = ""; failed = false; picked = ""
+        dataToken = ""; items = null; credits = null; loaded = false; sig = ""; failed = false; opening = ""
         loadSeq++
         closeAll()
         render()
@@ -175,76 +198,44 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     fun onBack(): Boolean = false
 
-    /** the bottom bar's Recent tapped while Recent is open: back to the top */
+    /** the bottom bar's Reconnect tapped while Reconnect is open: back to the top */
     fun scrollTop() { scroll.smoothScrollTo(0, 0) }
 
-    private fun closeAll() {
-        closeDialog?.invoke(); closeDialog = null
-        person?.closeAll(); person = null
-    }
+    private fun closeAll() { closeDialog?.invoke(); closeDialog = null }
 
     // ═════════════════ data ═════════════════
-    /** getRecentActivity → one row per person (only people you called or who called you) */
     fun load(done: (() -> Unit)? = null) {
         if (!Api.ready) { if (shown) main.postDelayed({ if (shown) load() }, 700); done?.invoke(); return }
         val seq = ++loadSeq
         val tok = Api.token
-        Api.invoke("getRecentActivity", JSONObject()) { r ->
-            if (seq != loadSeq || tok != Api.token) { done?.invoke(); return@invoke }
-            if (!r.ok) {
+        var left = 2
+        var chats: Api.Result? = null
+        fun finish() {
+            if (--left > 0) return
+            if (seq != loadSeq || tok != Api.token) { done?.invoke(); return }
+            val r = chats
+            if (r == null || !r.ok) {
                 failed = true
-                if (calls == null) { calls = emptyList(); render() } else if (calls!!.isEmpty()) render()
-                done?.invoke()
-                return@invoke
+                if (items == null) items = emptyList()
+                render(); done?.invoke(); return
             }
-            val list = rowsFrom(r.data)
-            val s = list.joinToString("~") { it.sig }
+            val arr = r.data.optJSONArray("chats") ?: JSONArray()
+            val list = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { Item(it) }.filter { it.otherId.isNotEmpty() }
+            // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
+            for (it in list) if (it.matchId.isNotEmpty()) ChatCache.putChat(it.raw)
+            val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
             val wasFailed = failed
             failed = false
-            if (loaded && s == sig && !wasFailed) { done?.invoke(); return@invoke } // nothing changed
             loaded = true
             dataToken = tok
+            if (s == sig && !wasFailed && items != null) { done?.invoke(); return }
             sig = s
-            calls = list
+            items = list
             render()
             done?.invoke()
         }
-    }
-
-    private fun rowsFrom(d: JSONObject): List<Row> {
-        val me = d.optString("me")
-        val out = ArrayList<Row>()
-        val arr = d.optJSONArray("entries") ?: return out
-        for (i in 0 until arr.length()) {
-            val e = arr.optJSONObject(i) ?: continue
-            val uid = e.optString("user_id")
-            val c = e.optJSONObject("last_call") ?: continue
-            if (uid.isEmpty() || uid == me) continue
-            val at = Tf.ms(c.optString("at"), plainUtc = true)
-            val status0 = PR.str(c.opt("status")).ifEmpty { "ended" }
-            // a call still "ringing" after 2 minutes never connected
-            val stale = status0 == "ringing" && at > 0L && System.currentTimeMillis() - at > 2 * 60 * 1000
-            val nm = PR.str(e.opt("name"))
-            val age = e.opt("age").let { if (it == null || it == JSONObject.NULL) "" else it.toString() }
-            out.add(Row(
-                otherId = uid,
-                name = if (nm.isNotEmpty() && nm != "Member") nm else "Member",
-                age = age,
-                // the small list copy when there is one; the full photo if it can't load
-                photo = PR.str(e.opt("photo_thumb")).ifEmpty { PR.str(e.opt("photo")) },
-                full = PR.str(e.opt("photo")),
-                verified = PR.truthy(e.opt("verified")),
-                online = PR.truthy(e.opt("online")),
-                busy = PR.truthy(e.opt("busy")),
-                lastSeen = PR.str(e.opt("last_active")),
-                type = if (c.optString("type") == "video") "video" else "voice",
-                out = PR.truthy(c.opt("mine")),
-                status = if (stale) "missed" else status0,
-                time = PR.str(c.opt("at")),
-                duration = c.optInt("duration", 0),
-            ))
-        }
-        return out
+        Api.invoke("getChats", JSONObject().put("app", "secret").put("with_calls", true)) { r -> chats = r; finish() }
+        Api.invoke("getRequestCredits", JSONObject()) { r -> if (r.ok) credits = r.data; finish() }
     }
 
     /** pull down at the top: load again; the loader turns at least 0.65 s (at most 8 s) */
@@ -261,319 +252,352 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     // ═════════════════ the words on screen ═════════════════
-    class Status(val label: String, val color: Int, val dot: Int)
-    class Kind(val icon: String, val text: String, val full: String, val color: Int)
-
     companion object {
         private val IN = Locale("en", "IN")
+        private val INK = Ui.c("#111111")
+        private val SUB = Ui.c("#5F5673")
+        private val SOFT = Ui.c("#8E8BA0")
+        private val PURPLE = Ui.c("#6C2BD9")
+        private val RED = Ui.c("#DC2626")
 
-        /** just now · 5m ago · 3h ago · 2d ago (Base44 times without a zone are UTC) */
+        private fun ms(t: String?): Long = Tf.ms(t, plainUtc = true)
+        /** two ticks (lucide check-check) */
+        private const val CHECKS = "<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>"
+
+        /** Just now · 12 min ago · 3 h ago · Yesterday · 27 Nov (owner, 30 Nov: "इतने मिनट पहले") */
         fun agoText(t: String?): String {
-            val at = Tf.ms(t, plainUtc = true)
+            val at = ms(t)
             if (at <= 0L) return ""
-            val ms = System.currentTimeMillis() - at
-            if (ms < 0) return ""
-            val m = ms / 60000
-            if (m < 1) return "just now"
-            if (m < 60) return "${m}m ago"
+            val d = System.currentTimeMillis() - at
+            val m = d / 60000
+            if (m < 1) return "Just now"
+            if (m < 60) return "$m min ago"
             val h = m / 60
-            if (h < 24) return "${h}h ago"
-            return "${h / 24}d ago"
-        }
-
-        /** today: 3:05 PM · yesterday: Yesterday · else: 15 Nov */
-        fun timeText(t: String?): String {
-            val at = Tf.ms(t, plainUtc = true)
-            if (at <= 0L) return ""
-            val d = Calendar.getInstance().apply { timeInMillis = at }
-            val now = Calendar.getInstance()
-            fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-            if (same(d, now)) return SimpleDateFormat("h:mm a", IN).format(Date(at)).uppercase(IN)
+            if (h < 24) return "$h h ago"
+            val c = Calendar.getInstance().apply { timeInMillis = at }
             val y = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-            if (same(d, y)) return "Yesterday"
+            if (c.get(Calendar.YEAR) == y.get(Calendar.YEAR) && c.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)) return "Yesterday"
             return SimpleDateFormat("d MMM", IN).format(Date(at))
         }
 
-        /** TODAY / YESTERDAY / 25 NOV */
-        fun dayLabel(t: String?): String {
-            val at = Tf.ms(t, plainUtc = true)
-            if (at <= 0L) return "EARLIER"
-            val d = Calendar.getInstance().apply { timeInMillis = at }
-            val now = Calendar.getInstance()
-            fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-            if (same(d, now)) return "TODAY"
-            if (same(d, Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) })) return "YESTERDAY"
-            return SimpleDateFormat("d MMM yyyy", IN).format(Date(at)).uppercase(IN)
+        /** 12 min · 45 sec */
+        fun lengthText(sec: Int): String = if (sec < 60) "$sec sec" else "${(sec + 30) / 60} min"
+
+        /** "You called · Voice · 12 min", "Called you · Video · 4 min", "Missed voice call", "No answer · Voice call" */
+        fun callLine(c: JSONObject): Pair<String, Boolean> {
+            val video = c.optString("type") == "video"
+            val kind = if (video) "Video" else "Voice"
+            val mine = c.optBoolean("mine")
+            val sec = c.optInt("seconds")
+            return when (c.optString("status")) {
+                "missed" -> if (mine) "No answer · $kind call" to true else "Missed ${kind.lowercase(IN)} call" to true
+                "declined" -> if (mine) "Declined · $kind call" to true else "You declined · $kind call" to false
+                "ringing", "active" -> "$kind call" to false
+                else -> if (sec > 0) (if (mine) "You called · $kind · ${lengthText(sec)}" else "Called you · $kind · ${lengthText(sec)}") to false
+                    else (if (mine) "You called · $kind" else "Called you · $kind") to false
+            }
         }
 
-        /** 9:40 pm */
-        fun clock(t: String?): String {
-            val at = Tf.ms(t, plainUtc = true)
-            return if (at <= 0L) "" else SimpleDateFormat("h:mm a", IN).format(Date(at)).lowercase(IN)
+        /** the Reconnect card's line: "You talked 12 min ago · Voice · 12 min" (a call that was not picked up:
+         *  "Voice call yesterday") */
+        fun talkedLine(c: JSONObject): String {
+            val ago = agoText(c.optString("at"))
+            val whenTxt = when { ago.isEmpty() -> ""; ago == "Just now" -> " just now"; ago == "Yesterday" -> " yesterday"; ago.endsWith("ago") -> " $ago"; else -> " on $ago" }
+            val kind = if (c.optString("type") == "video") "Video" else "Voice"
+            val sec = c.optInt("seconds")
+            return if (sec > 0) "You talked$whenTxt · $kind · ${lengthText(sec)}" else "$kind call$whenTxt"
         }
 
-        /** "seen 2 h ago", "seen yesterday", "seen 3 days ago" */
-        fun seenText(t: String?): String {
-            val at = Tf.ms(t, plainUtc = true)
-            if (at <= 0L) return ""
-            val m = (System.currentTimeMillis() - at) / 60000
-            if (m < 1) return "seen just now"
-            if (m < 60) return "seen $m min ago"
-            val h = m / 60
-            if (h < 24) return "seen $h h ago"
-            val dd = h / 24
-            return if (dd == 1L) "seen yesterday" else "seen $dd days ago"
-        }
-
-        /** Online / Offline · 3h ago — never Busy / Free (owner, 23 Nov evening) */
-        @Suppress("UNUSED_PARAMETER")
-        fun statusOf(online: Boolean, busy: Boolean, lastSeen: String): Status =
-            if (online) Status("Online", RC.green, Ui.c("#22C55E"))
-            else { val a = agoText(lastSeen); Status(if (lastSeen.isNotEmpty() && a.isNotEmpty()) "Offline · $a" else "Offline", RC.gray, Ui.c("#C3BDD0")) }
-
-        /** short words on screen; the icon shows voice or video */
-        fun kindOf(r: Row): Kind {
-            val v = r.type == "video"
-            val kind = if (v) "video call" else "voice call"
-            if (r.status == "missed") return if (r.out) Kind(if (v) Lu.Video else RC.ARROW_UP_RIGHT, "No answer", "Outgoing $kind, no answer", RC.red)
-                else Kind(if (v) Lu.Video else RC.PHONE_MISSED, "Missed", "Missed $kind", RC.red)
-            if (r.status == "declined") return if (r.out) Kind(if (v) Lu.Video else RC.ARROW_UP_RIGHT, "Declined", "Outgoing $kind, declined", RC.red)
-                else Kind(if (v) Lu.Video else RC.ARROW_DOWN_LEFT, "You declined", "Incoming $kind, you declined", RC.gray)
-            if (v) return Kind(Lu.Video, if (r.out) "Outgoing" else "Incoming", "${if (r.out) "Outgoing" else "Incoming"} $kind", RC.purple)
-            return if (r.out) Kind(RC.ARROW_UP_RIGHT, "Outgoing", "Outgoing $kind", RC.purple) else Kind(RC.ARROW_DOWN_LEFT, "Incoming", "Incoming $kind", RC.green)
-        }
+        /** "7 Dec" */
+        fun dateText(iso: String): String { val t = Tf.ms(iso); return if (t <= 0L) "" else SimpleDateFormat("d MMM", IN).format(Date(t)) }
     }
 
-    // ═════════════════ drawing the list ═════════════════
+    // ═════════════════ drawing ═════════════════
     private fun drawSeg() {
         val ctx = context
         seg.removeAllViews()
-        for ((k, label) in listOf("all" to "All", "voice" to "Voice", "video" to "Video")) {
+        val unread = items.orEmpty().count { it.unread > 0 }
+        for ((k, label) in listOf("all" to "All", "unread" to if (unread > 0) "Unread ($unread)" else "Unread")) {
             val on = filter == k
-            seg.addView(Tf.t(ctx, label, 12.5f, if (on) Ui.c("#111111") else Ui.c("#6B6880")).apply {
+            seg.addView(Tf.t(ctx, label, 13f, if (on) INK else Ui.c("#6B6880")).apply {
                 gravity = Gravity.CENTER
-                background = if (on) Tf.box(Color.WHITE, 9f, 0f, Color.TRANSPARENT) else null
+                background = if (on) Tf.box(Color.WHITE, 9f) else null
                 elevation = if (on) Ui.dp(2f) else 0f
                 isClickable = true; isSelected = on
-                contentDescription = "$label calls"
-                setOnClickListener { if (filter != k) { filter = k; drawSeg(); render() } }
+                contentDescription = label
+                setOnClickListener { if (filter != k) { filter = k; render() } }
             }, LinearLayout.LayoutParams(0, -1, 1f))
         }
     }
 
-    // ═════════════════ drawing the list ═════════════════
     private fun render() {
+        drawSeg()
+        drawPlan()
+        drawPrompt()
         val ctx = context
         listBox.removeAllViews()
-        rows.clear(); callBtns.clear()
-        listBox.background = null
-        listBox.setPadding(0, 0, 0, 0)
-        val all = calls
-        val list = all?.filter { filter == "all" || it.type == filter }
+        val all = items
+        val list = all?.filter { filter == "all" || it.unread > 0 }
         when {
-            all == null -> for (i in 0 until 5) listBox.addView(RecentShimmer(ctx, 16f, Ui.c("#EFEDF5"), Ui.c("#F9F8FC")), LinearLayout.LayoutParams(-1, Ui.dpi(72f)).apply { topMargin = Ui.dpi(if (i == 0) 20f else 8f) })
-            failed && all.isEmpty() -> listBox.addView(errorCard(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f) })
-            all.isEmpty() -> listBox.addView(emptyCard(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f) })
-            list!!.isEmpty() -> listBox.addView(Tf.t(ctx, if (filter == "voice") "No voice calls yet" else "No video calls yet", 14f, Ui.c("#6B6880"), false).apply { gravity = Gravity.CENTER },
+            all == null -> for (i in 0 until 5) listBox.addView(RecentShimmer(ctx, 14f, Ui.c("#EFEDF5"), Ui.c("#F9F8FC")), LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) })
+            failed && all.isEmpty() -> listBox.addView(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+            all.isEmpty() -> listBox.addView(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+            list!!.isEmpty() -> listBox.addView(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#6B6880"), false).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
-            else -> {
-                // 27 Nov (owner): calls grouped by day — TODAY, YESTERDAY, then the date — each day in ONE white box,
-                // no lines between people; a new call simply joins its day's box
-                var day = ""
-                var card: LinearLayout? = null
-                for (r in list) {
-                    val d = dayLabel(r.time)
-                    if (d != day || card == null) {
-                        day = d
-                        listBox.addView(Tf.t(ctx, d, 10.5f, Ui.c("#6B6880")).apply { letterSpacing = 0.04f },
-                            LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(8f); leftMargin = Ui.dpi(2f) })
-                        card = LinearLayout(ctx).apply {
-                            orientation = LinearLayout.VERTICAL
-                            background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#EEEAF5"))
-                            setPadding(0, Ui.dpi(4f), 0, Ui.dpi(4f))
-                        }
-                        listBox.addView(card, LinearLayout.LayoutParams(-1, -2))
-                    }
-                    val v = RowView(ctx, r)
-                    rows[r.otherId] = v
-                    card.addView(v, LinearLayout.LayoutParams(-1, -2))
-                }
+            else -> for (it in list) listBox.addView(rowView(it), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+        }
+        if (all != null && all.isNotEmpty()) listBox.addView(Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#6B6880"), false).apply {
+            gravity = Gravity.CENTER
+            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, Ui.c("#6B6880"), 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
+        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL })
+    }
+
+    /** the plan card: "Starter plan · 4 Reconnects left · Ends 7 Dec · Get more" — or the plans when there is none */
+    private fun drawPlan() {
+        val ctx = context
+        planBox.removeAllViews()
+        val d = credits
+        if (d == null) { planBox.visibility = GONE; return }
+        planBox.visibility = VISIBLE
+        val plan = d.optJSONObject("plan")
+        val active = plan?.optBoolean("active") == true
+        val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
+        // a soft lavender layer peeking out under the purple card (the Wallet's top)
+        planBox.addView(View(ctx).apply { background = Tf.box(Color.argb(150, 196, 173, 240), 16f, 1f, Color.argb(153, 255, 255, 255)) },
+            LayoutParams(-1, Ui.dpi(50f), Gravity.BOTTOM).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f) })
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#5B21B6"), Ui.c("#4C1D95"), Ui.c("#43188A"))).apply { cornerRadius = Ui.dp(20f) }
+            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(120, 76, 29, 149))
+            setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f))
+            isClickable = true; contentDescription = if (active) "Reconnect plan, $left Reconnects left" else "Reconnect plans"
+            setOnClickListener { openPlans() }
+        }
+        val c = Tf.col(ctx)
+        if (active) {
+            c.addView(Tf.t(ctx, "${plan?.optString("name").orEmpty().ifEmpty { "Reconnect" }} plan", 13f, Ui.c("#DCCFF5")))
+            val n = Tf.row(ctx, Gravity.BOTTOM)
+            n.addView(Tf.t(ctx, "$left", 26f, Color.WHITE))
+            n.addView(Tf.t(ctx, if (left == 1) "Reconnect left" else "Reconnects left", 15f, Ui.c("#E9DDFB")), Tf.ll(l = 6f, b = 3f))
+            c.addView(n, Tf.ll(t = 2f))
+            val until = dateText(plan?.optString("until").orEmpty())
+            if (until.isNotEmpty()) c.addView(Tf.t(ctx, "Ends $until", 12f, Ui.c("#E9DDFB"), false).apply {
+                background = Tf.box(Ui.c("#3A1478"), 8f); setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
+            }, Tf.ll(t = 7f))
+        } else {
+            c.addView(Tf.t(ctx, "Reconnect plan", 13f, Ui.c("#DCCFF5")))
+            c.addView(Tf.t(ctx, "Chat & call again", 20f, Color.WHITE), Tf.ll(t = 3f))
+            c.addView(Tf.t(ctx, "Same plans for everyone", 12f, Ui.c("#E9DDFB"), false).apply {
+                background = Tf.box(Ui.c("#3A1478"), 8f); setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
+            }, Tf.ll(t = 7f))
+        }
+        card.addView(c, Tf.ll(0, Tf.W, 1f))
+        val btn = Tf.row(ctx, Gravity.CENTER).apply {
+            background = Tf.box(Color.WHITE, 12f); setPadding(Ui.dpi(12f), 0, Ui.dpi(14f), 0)
+        }
+        btn.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(if (active) Lu.Plus else Lu.Crown, Ui.c("#4C1D95"), 15f, 2.6f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
+        btn.addView(Tf.t(ctx, if (active) "Get more" else "See plans", 14f, Ui.c("#4C1D95")))
+        card.addView(btn, Tf.ll(Tf.W, Ui.dpi(38f), l = 8f))
+        Ui.pressable(card, .98f)
+        planBox.addView(card, LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
+    }
+
+    /** "Reconnect with Riya?" — the person of a call that just ended (10 minutes), until "Not now" */
+    private fun drawPrompt() {
+        val ctx = context
+        promptBox.removeAllViews()
+        val it = items?.firstOrNull() ?: run { promptBox.visibility = GONE; return }
+        val c = it.call
+        val fresh = c != null && !it.open && c.optInt("seconds") > 0 && c.optString("status") == "ended" &&
+            System.currentTimeMillis() - ms(c.optString("at")) < 10 * 60_000 && !prefs.getBoolean("no_${c.optString("id")}", false)
+        if (!fresh) { promptBox.visibility = GONE; return }
+        promptBox.visibility = VISIBLE
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Tf.box(Color.WHITE, 18f, 1.5f, Ui.c("#D9C8FA"))
+            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(90, 108, 43, 217))
+            setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(12f))
+        }
+        val top = Tf.row(ctx)
+        top.addView(RecentFace(ctx, 46f).apply { setPhoto(listOf(it.photo, it.full)) }, Tf.ll(Ui.dpi(46f), Ui.dpi(46f)))
+        val t = Tf.col(ctx)
+        t.addView(Tf.t(ctx, "Reconnect with ${it.first}?", 16.5f, INK).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+        t.addView(Tf.t(ctx, "You talked ${lengthText(c!!.optInt("seconds"))} · chat and call again anytime", 12.5f, SUB, false).apply { maxLines = 2 }, Tf.ll(t = 3f))
+        top.addView(t, Tf.ll(0, Tf.W, 1f, l = 12f))
+        card.addView(top)
+        val btns = Tf.row(ctx)
+        btns.addView(Tf.t(ctx, "Not now", 14.5f, SUB).apply {
+            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E6DCFB")); isClickable = true
+            setOnClickListener { prefs.edit().putBoolean("no_${c.optString("id")}", true).apply(); drawPrompt() }
+            Ui.pressable(this, .96f)
+        }, Tf.ll(0, Ui.dpi(42f), 1f, r = 10f))
+        btns.addView(Tf.row(ctx, Gravity.CENTER).apply {
+            background = Tf.box(PURPLE, 12f); isClickable = true; contentDescription = "Reconnect with ${it.first}"
+            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
+            addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
+            setOnClickListener { _ -> openUnlock(it) }
+            Ui.pressable(this, .96f)
+        }, Tf.ll(0, Ui.dpi(42f), 1.4f))
+        card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
+        promptBox.addView(card, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
+    }
+
+    /** one person: photo, name, when; what happened last (a message, or our call), Unlock / the unread count */
+    private fun rowView(it: Item): View {
+        val ctx = context
+        val r = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#F3F1F8"))
+            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(70, 160, 140, 230))
+            setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
+            isClickable = true; isLongClickable = true
+        }
+        val face = FrameLayout(ctx)
+        face.addView(RecentFace(ctx, 48f).apply { setPhoto(listOf(it.photo, it.full)) }, LayoutParams(Ui.dpi(48f), Ui.dpi(48f)))
+        if (opening == it.key) face.addView(ProgressBar(ctx).apply {
+            indeterminateTintList = android.content.res.ColorStateList.valueOf(PURPLE); background = Tf.circle(Color.argb(200, 255, 255, 255))
+        }, LayoutParams(Ui.dpi(48f), Ui.dpi(48f)))
+        r.addView(face, Tf.ll(Ui.dpi(48f), Ui.dpi(48f)))
+
+        val col = Tf.col(ctx)
+        // name (+ tick) ........ when
+        val when0 = agoText(it.activityAt)
+        val l1 = RecentLine(ctx, Ui.dpi(21f)).add(Tf.t(ctx, it.name, 15f, INK).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }, shrinks = true)
+        if (it.verified) l1.add(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.BadgeCheck, PURPLE, 14f, 2.2f)) }, 4f, Ui.dpi(14f), Ui.dpi(14f))
+        val hot = it.unread > 0 || (!it.open && it.openedBy == "them")
+        l1.add(Tf.t(ctx, when0, 11.5f, if (hot) PURPLE else SOFT, hot), 8f, atEnd = true)
+        col.addView(l1, LinearLayout.LayoutParams(-1, Ui.dpi(21f)))
+
+        // the second line: typing · their message · "Sana reconnected with you" · our last call
+        val line = Tf.row(ctx)
+        val msgAt = ms(it.lastAt)
+        val callAt = ms(it.call?.optString("at"))
+        val showMsg = it.lastText.isNotEmpty() && (it.call == null || msgAt >= callAt)
+        val txt: TextView
+        when {
+            it.typing && it.open -> txt = Tf.t(ctx, "typing…", 13f, PURPLE, true)
+            showMsg -> txt = Tf.t(ctx, (if (it.lastMine) "You: " else "") + it.lastText, 13f, if (it.unread > 0) Ui.c("#1E1433") else SUB, it.unread > 0)
+            it.open && it.openedBy == "them" -> txt = Tf.t(ctx, "${it.first} reconnected with you · Say hi 👋", 13f, PURPLE, true)
+            it.open && it.call == null -> txt = Tf.t(ctx, "Reconnected · Say hi 👋", 13f, PURPLE, true)
+            it.call != null -> {
+                val (words, bad) = callLine(it.call)
+                val video = it.call.optString("type") == "video"
+                line.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, if (bad) RED else PURPLE, 14f, 2.1f)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
+                txt = Tf.t(ctx, words, 13f, if (bad) RED else SUB, false)
             }
+            else -> txt = Tf.t(ctx, "Say hi 👋", 13f, SUB, false)
         }
-        refreshRowCalls()
+        txt.maxLines = 1; txt.isSingleLine = true; txt.ellipsize = TextUtils.TruncateAt.END
+        line.addView(txt, Tf.ll(0, Tf.W, 1f))
+        when {
+            !it.open -> line.addView(Tf.row(ctx, Gravity.CENTER).apply {
+                background = Tf.box(Ui.c("#F1EAFF"), 99f, 1f, Ui.c("#E3D3FB")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+                addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Lock, PURPLE, 12f, 2.4f)) }, Tf.ll(Ui.dpi(12f), Ui.dpi(12f), r = 5f))
+                addView(Tf.t(ctx, "Unlock", 12f, PURPLE))
+                contentDescription = "Locked. Unlock chat"
+            }, Tf.ll(Tf.W, Ui.dpi(24f), l = 8f))
+            it.unread > 0 -> line.addView(Tf.t(ctx, if (it.unread > 99) "99+" else "${it.unread}", 11.5f, Color.WHITE).apply {
+                gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); minWidth = Ui.dpi(20f); setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
+            }, Tf.ll(Tf.W, Ui.dpi(20f), l = 8f))
+            showMsg && it.lastMine -> line.addView(ImageView(ctx).apply {
+                setImageDrawable(Tf.lu(CHECKS, if (it.lastRead) Ui.c("#16A34A") else Ui.c("#B9B4C8"), 16f, 2.2f))
+                contentDescription = if (it.lastRead) "Seen" else "Sent"
+            }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), l = 8f))
+        }
+        col.addView(line, Tf.ll(Tf.M, Tf.W, t = 4f))
+        r.addView(col, Tf.ll(0, Tf.W, 1f, l = 12f))
+        r.contentDescription = "${it.name}. ${if (it.open) "" else "Locked. "}${txt.text}. $when0"
+        r.setOnClickListener { _ -> openItem(it) }
+        r.setOnLongClickListener { _ -> askDelete(it); true }
+        Ui.pressable(r, .985f)
+        return r
     }
 
-    private fun gapLp(i: Int, h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply { if (i > 0) topMargin = Ui.dpi(8f) }
-
-    /** "Couldn't load your calls" + Try again */
-    private fun errorCard(): View {
+    /** "No one here yet" / "Couldn't load" */
+    private fun messageCard(title: String, text: String, button: String?, onTap: () -> Unit): View {
         val ctx = context
         val c = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = Tf.box(RC.card, 16f, 1f, RC.line)
-            setPadding(Ui.dpi(19f), Ui.dpi(27f), Ui.dpi(19f), Ui.dpi(27f))
-        }
-        val t = Tf.t(ctx, "Couldn't load your calls", 17f, RC.ink).apply { gravity = Gravity.CENTER }
-        c.addView(t, RC.line(t, 25.5f, LinearLayout.LayoutParams.MATCH_PARENT))
-        val s = Tf.t(ctx, "Check your internet and try again.", 14f, RC.sub, false).apply { gravity = Gravity.CENTER }
-        c.addView(s, RC.line(s, 21f, LinearLayout.LayoutParams.MATCH_PARENT, topDp = 4f))
-        val b = Tf.t(ctx, "Try again", 15f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = RC.btn(12f); setPadding(Ui.dpi(22f), 0, Ui.dpi(22f), 0)
-            setOnClickListener { calls = null; render(); load() }
-        }
-        Ui.pressable(b, 0.95f)
-        c.addView(b, LinearLayout.LayoutParams(-2, Ui.dpi(42f)).apply { topMargin = Ui.dpi(14f) })
-        return c
-    }
-
-    /** "No recent calls" */
-    private fun emptyCard(): View {
-        val ctx = context
-        val c = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = Tf.box(RC.card, 16f, 1f, RC.line)
-            setPadding(Ui.dpi(21f), Ui.dpi(35f), Ui.dpi(21f), Ui.dpi(35f))
+            background = Tf.box(Color.WHITE, 16f, 1f, RC.line)
+            setPadding(Ui.dpi(21f), Ui.dpi(30f), Ui.dpi(21f), Ui.dpi(30f))
         }
         val ic = FrameLayout(ctx).apply { background = Tf.circle(RC.soft) }
-        ic.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(RC.PHONE, RC.purple, 26f)) }, LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
+        ic.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, RC.purple, 26f)) }, LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
         c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(58f)))
-        val t = Tf.t(ctx, "No recent calls", 18f, RC.ink).apply { gravity = Gravity.CENTER }
-        c.addView(t, RC.line(t, 27f, LinearLayout.LayoutParams.MATCH_PARENT, topDp = 12f))
-        val s = Tf.t(ctx, "Your voice and video calls will show here.", 14.5f, RC.sub, false).apply { gravity = Gravity.CENTER }
-        c.addView(s, RC.line(s, 21.75f, LinearLayout.LayoutParams.MATCH_PARENT, topDp = 4f))
+        c.addView(Tf.t(ctx, title, 18f, RC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
+        c.addView(Tf.t(ctx, text, 14f, RC.sub, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(3f), 1f) }, Tf.ll(Tf.M, Tf.W, t = 6f))
+        if (button != null) {
+            val b = Tf.t(ctx, button, 15f, Color.WHITE).apply {
+                gravity = Gravity.CENTER; background = RC.btn(12f); setPadding(Ui.dpi(22f), 0, Ui.dpi(22f), 0)
+                setOnClickListener { onTap() }
+            }
+            Ui.pressable(b, 0.95f)
+            c.addView(b, LinearLayout.LayoutParams(-2, Ui.dpi(42f)).apply { topMargin = Ui.dpi(14f) })
+        }
         return c
     }
 
-    /** One person: photo with the status dot, name (+ tick), what the last call was, status · time, Voice, Video. */
-    @SuppressLint("ViewConstructor")
-    inner class RowView(ctx: Context, val r: Row) : LinearLayout(ctx) {
-        val box = RowBox()
-
-        init {
-            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            clipChildren = false; clipToPadding = false
-            background = box
-            box.setPicked(picked == r.otherId, false)
-            setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
-            val k = kindOf(r)
-            val nm = r.name.ifEmpty { "Someone" }
-            // 27 Nov (owner's Recent design): photo (or the first letter on a soft colour) with the status dot,
-            // name, "Voice · 12 min · 9:40 pm", and Online · Free / Online · Busy / Offline · seen …
-            // 27 Nov night (owner): Recent never shows Online / Offline / Busy — no status line, no status dot
-            val kindWord = if (r.type == "video") "Video" else "Voice"
-            val mid = if (r.duration > 0 && r.status != "missed" && r.status != "declined") "${Math.max(1, (r.duration + 59) / 60)} min" else k.text
-            val line2 = listOf(kindWord, mid, clock(r.time)).filter { it.isNotEmpty() }.joinToString(" · ")
-            contentDescription = "$nm. $line2. Tap to see profile"
-
-            val face = FrameLayout(ctx).apply { clipChildren = false }
-            if (r.photo.isNotEmpty() || r.full.isNotEmpty()) {
-                face.addView(RecentFace(ctx, 44f).apply { setPhoto(listOf(r.photo, r.full)) }, FrameLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
-            } else {
-                val soft = intArrayOf(Ui.c("#E6DDFB"), Ui.c("#FBDDE6"), Ui.c("#DCE7FB"), Ui.c("#DDF3E4"), Ui.c("#FCE8D2"))
-                face.addView(Tf.t(ctx, nm.take(1).uppercase(), 14f, Ui.c("#3B2A5C")).apply {
-                    gravity = Gravity.CENTER
-                    background = Tf.circle(soft[Math.abs(r.otherId.hashCode()) % soft.size])
-                }, FrameLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
-            }
-            addView(face, LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
-
-            val col = LinearLayout(ctx).apply { orientation = VERTICAL }
-            val l1 = RecentLine(ctx, Ui.dpi(20f)).add(Tf.t(ctx, nm, 14f, Ui.c("#111111")).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }, shrinks = true)
-            if (r.verified) l1.add(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.BadgeCheck, RC.purple, 14f, 2.2f)) }, 4f, Ui.dpi(14f), Ui.dpi(14f))
-            col.addView(l1, LayoutParams(-1, Ui.dpi(20f)))
-            col.addView(Tf.t(ctx, line2, 12f, if (k.color == RC.red && r.duration <= 0) RC.red else Ui.c("#5F5673"), false).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END },
-                LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
-            addView(col, LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
-
-            for (type in listOf("voice", "video")) {
-                val b = RecentCallBtn(ctx, type == "video").apply {
-                    contentDescription = "${if (type == "video") "Video" else "Voice"} call $nm"
-                    setOnClickListener { startCall(r, type) }
-                }
-                callBtns.add("${r.otherId}-$type" to b)
-                addView(b, LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { leftMargin = Ui.dpi(if (type == "voice") 8f else 6f) })
-            }
-            setOnClickListener { pick(r) }
-        }
-
-        // a finger anywhere on the row (its buttons too) gives the light purple line, as :active does on the web
-        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> box.setPressed(true)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> box.setPressed(false)
-            }
-            return super.dispatchTouchEvent(e)
+    // ═════════════════ taps ═════════════════
+    /** a row: their chat (made first when there is none yet — nothing is paid) */
+    private fun openItem(it: Item) {
+        if (opening.isNotEmpty()) return
+        if (it.matchId.isNotEmpty()) { ChatCache.putChat(it.raw); pages.go("/chat/${it.matchId}"); return }
+        opening = it.key; render()
+        withChat(it) { id, err ->
+            opening = ""; render()
+            if (id.isNotEmpty()) pages.go("/chat/$id") else dialog("Can't open the chat", err)
         }
     }
 
-    /** 1st tap on a person → the small profile card (their box keeps a purple outline) */
-    private fun pick(r: Row) {
-        if (picked != r.otherId) {
-            rows[picked]?.box?.setPicked(false, true)
-            picked = r.otherId
-            rows[picked]?.box?.setPicked(true, true)
+    /** the chat with this person: its id (made on the server when there is none yet) */
+    private fun withChat(it: Item, done: (String, String) -> Unit) {
+        if (it.matchId.isNotEmpty()) { done(it.matchId, ""); return }
+        Api.invoke("reconnect", JSONObject().put("action", "open").put("other_user_id", it.otherId)) { r ->
+            val id = r.data.optString("match_id")
+            if (r.ok && id.isNotEmpty()) {
+                // the chat screen knows the person at once (and that it is locked)
+                ChatCache.putChat(JSONObject(it.raw.toString()).put("match_id", id).put("open", r.data.optBoolean("open")))
+                done(id, "")
+            } else done("", r.data.optString("message").ifEmpty { r.data.optString("error") }.ifEmpty { "Please try again." })
         }
-        person?.closeAll()
-        person = RecentPerson(this, r).also { it.openCard() }
     }
 
-    /** the card / full profile closed itself */
-    fun personClosed(p: RecentPerson) { if (person === p) person = null }
-
-    // ═════════════════ calls ═════════════════
-    /** the row buttons: the one whose call is starting turns, the others wait at 60 % */
-    private fun refreshRowCalls() {
-        for ((key, b) in callBtns) b.state(calling == key, calling.isNotEmpty() && calling != key)
-    }
-    private fun refreshCalls() {
-        refreshRowCalls()
-        person?.refresh()
+    /** the plan card */
+    private fun openPlans() {
+        val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        ReconnectSheet.show(context, w, h, null, { v -> pages.layer.fade(v, 40f) }, onChanged = { load() })
     }
 
-    fun startCall(r: Row, type: String) {
-        if (calling.isNotEmpty() || r.otherId.isEmpty()) return
-        calling = "${r.otherId}-$type"
-        refreshCalls()
-        // one tap = one call: a lost / busy answer is asked again by itself, and a start that never got through is
-        // closed on the server (CallStart, 23 Nov)
-        CallStart.start(r.otherId, type) { res ->
-            val d = res.data
-            val id = d.optJSONObject("call")?.optString("id").orEmpty().ifEmpty { d.optString("call_id") }
-            calling = ""
-            refreshCalls()
-            if (res.ok && id.isNotEmpty()) {
-                person?.closeAll(); person = null
-                // the call screen knows at once who is being called and whether it is a video call
-                pages.go("/call/$id", JSONObject().put("type", type).put("peer", JSONObject().put("name", r.name).put("photo", r.photo.ifEmpty { r.full })))
-                return@start
-            }
-            val st = res.status
-            val err = d.optString("error")
-            // they are on another call: never "<name> is busy" (owner, 23 Nov evening) — the call goes to someone else
-            // by itself, the same way as Random Match ("Finding someone for you…" over the whole screen, one at a time,
-            // until someone picks up or Cancel / Back)
-            if (CallRules.busyKind(st, err, d.optString("code")) == CallRules.Busy.PEER) {
-                person?.closeAll(); person = null
-                pages.home.startRandom(type, insteadOf = r.otherId)
-                return@start
-            }
-            when {
-                res.ok -> dialog("Couldn't connect", "Could not start the call. Please try again.")
-                st == 402 || err == "insufficient_coins" || err == "insufficient_balance" -> {
-                    val rate = d.opt("rate")?.takeIf { it != JSONObject.NULL && PR.truthy(it) }
-                    dialog("Add coins to call", if (rate != null) "${if (type == "video") "Video" else "Voice"} calls cost $rate coins per minute." else "You need coins in your wallet to make this call.", coins = true)
-                }
-                // I am on another call myself (my other call is still on)
-                st == 409 -> CallStart.busyDialog(res, r.name)?.let { (t, x) -> dialog(t, x) } ?: dialog("Couldn't connect", err.ifEmpty { "Could not start the call. Please try again." })
-                st == 403 || st == 404 -> dialog("Can't call right now", if (err == "banned") "Your account can't make calls." else err.ifEmpty { d.optString("message") }.ifEmpty { "This person is not available." })
-                else -> dialog("Couldn't connect", d.optString("message").ifEmpty { err }.ifEmpty { res.error ?: "Something went wrong. Please try again." })
+    /** "Reconnect with Riya" (after a call): the plan card for her; the chat opens once she is reconnected */
+    private fun openUnlock(it: Item) {
+        val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        val line = it.call?.let { c -> talkedLine(c) }.orEmpty()
+        ReconnectSheet.show(context, w, h, ReconnectSheet.Person(it.otherId, it.matchId, it.name, it.photo.ifEmpty { it.full }, line),
+            { v -> pages.layer.fade(v, 40f) },
+            onOpen = { id -> load(); pages.go("/chat/$id") },
+            onChanged = { load() })
+    }
+
+    /** press and hold: delete this chat from my list (only for me) */
+    private fun askDelete(it: Item) {
+        dialog("Delete chat with ${it.first}?", "It goes from your Reconnect list only. ${it.first} still sees it. Talk on a call again and ${it.first} comes back.", "Delete") {
+            val body = JSONObject().put("action", "hide")
+            if (it.matchId.isNotEmpty()) body.put("match_id", it.matchId) else body.put("other_user_id", it.otherId)
+            // gone at once; the server's answer follows
+            items = items?.filter { x -> x.key != it.key }
+            render()
+            Api.invoke("reconnect", body) { r ->
+                if (!r.ok) { pages.toast.show(r.data.optString("message").ifEmpty { "Could not delete. Please try again." }, bad = true); load() }
+                else pages.toast.show("Chat deleted")
             }
         }
     }
 
     // ═════════════════ the message box ═════════════════
-    /** The Recent message box: title, text and OK — or Not now / Add coins (→ Wallet). Tap outside closes it. */
-    private fun dialog(title: String, text: String, coins: Boolean = false) {
+    /** a box in the middle: title, text and OK — or Cancel / [action] */
+    private fun dialog(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
         closeDialog?.invoke()
         val ctx = context
         val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(107, 28, 6, 60)); contentDescription = title }
@@ -583,26 +607,20 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(16f))
             isClickable = true
         }
-        val t = Tf.t(ctx, title, 20f, RC.ink).apply { gravity = Gravity.CENTER }
-        card.addView(t, RC.line(t, 30f, LinearLayout.LayoutParams.MATCH_PARENT))
-        val s = Tf.t(ctx, text, 15f, RC.sub, false).apply { gravity = Gravity.CENTER }
-        val sh = RC.half(s, 21.75f)
-        s.lineH(21.75f)
-        card.addView(s, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) + sh; bottomMargin = Ui.dpi(18f) + sh })
+        card.addView(Tf.t(ctx, title, 19f, RC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
+        card.addView(Tf.t(ctx, text, 14.5f, RC.sub, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(3f), 1f) }, Tf.ll(Tf.M, Tf.W, t = 8f, b = 18f))
         var close: () -> Unit = {}
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        fun btn(label: String, filled: Boolean, onTap: () -> Unit): TextView = Tf.t(ctx, label, 15.5f, if (filled) Color.WHITE else RC.sub).apply {
+        fun btn(label: String, fill: Int?, color: Int, onTap: () -> Unit): TextView = Tf.t(ctx, label, 15.5f, color).apply {
             gravity = Gravity.CENTER
-            background = if (filled) RC.btn(12f) else Tf.box(Color.WHITE, 12f, 1f, RC.line)
+            background = if (fill != null) Tf.box(fill, 12f) else Tf.box(Color.WHITE, 12f, 1f, RC.line)
             setOnClickListener { onTap() }
             Ui.pressable(this, 0.95f)
         }
-        if (coins) {
-            row.addView(btn("Not now", false) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { rightMargin = Ui.dpi(10f) })
-            row.addView(btn("Add coins", true) { close(); person?.closeAll(); person = null; pages.go("/wallet") }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
-        } else {
-            row.addView(btn("OK", true) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
-        }
+        if (action != null) {
+            row.addView(btn("Cancel", null, RC.sub) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { rightMargin = Ui.dpi(10f) })
+            row.addView(btn(action, RED, Color.WHITE) { close(); onAction() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
+        } else row.addView(btn("OK", PURPLE, Color.WHITE) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
         card.addView(row, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
         val hostW = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         box.addView(card, LayoutParams(minOf(Ui.dpi(340f), hostW - Ui.dpi(48f)), -2, Gravity.CENTER))
@@ -613,29 +631,16 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ test screens (emulator only, made-up data) ═════════════════
     fun previewOpen(what: String) {
-        val list = calls.orEmpty()
+        val list = items.orEmpty()
         when (what) {
-            "card" -> list.firstOrNull()?.let { pick(it) }
-            // test runs: the card with its profile already there (no loading blocks); "cardplain" also without the lavender panel
-            "cardready", "cardplain" -> list.firstOrNull()?.let { r ->
-                RecentPerson.testPlain = what == "cardplain"
-                Api.invoke("follow", JSONObject().put("action", "profile").put("user_id", r.otherId)) { res ->
-                    res.data.optJSONObject("profile")?.let { RecentPerson.keep(r.otherId, it) }
-                    pick(r)
-                }
-            }
-            "cardbusy" -> list.firstOrNull { it.busy }?.let { pick(it) }
-            // test runs: just the dim + a plain white panel (is it the sheet itself the test phone can't draw?)
-            "sheetonly" -> pages.layer.sheet(View(context).apply { setBackgroundColor(Color.WHITE); minimumHeight = Ui.dpi(240f) }, Color.argb(107, 28, 6, 60), 0.88f, 20f)
-            "full" -> list.firstOrNull()?.let { pick(it); main.postDelayed({ person?.openFull() }, 700) }
-            "fullscroll" -> list.firstOrNull()?.let { pick(it); main.postDelayed({ person?.openFull(); main.postDelayed({ person?.scrollFullToEnd() }, 900) }, 700) }
-            "viewer" -> list.firstOrNull()?.let { pick(it); main.postDelayed({ person?.openFull(); main.postDelayed({ person?.openViewer(0) }, 900) }, 700) }
-            "coins" -> list.firstOrNull()?.let { startCall(it, "video") }
-            "busy" -> list.firstOrNull()?.let { startCall(it, "voice") }
-            "unfollow" -> list.getOrNull(1)?.let { pick(it); main.postDelayed({ person?.askUnfollow() }, 900) }
-            "follow" -> list.firstOrNull()?.let { pick(it); main.postDelayed({ person?.toggleFollow() }, 900) }
-            "picked" -> list.getOrNull(2)?.let { r -> rows[picked]?.box?.setPicked(false, false); picked = r.otherId; rows[picked]?.box?.setPicked(true, false) }
+            "plans" -> openPlans()
+            "unlock" -> list.firstOrNull { !it.open }?.let { openUnlock(it) }
+            "delete" -> list.firstOrNull()?.let { askDelete(it) }
+            "open" -> list.firstOrNull { it.open }?.let { openItem(it) }
+            "openlocked" -> list.firstOrNull { !it.open && it.matchId.isNotEmpty() }?.let { openItem(it) }
+            "unread" -> { filter = "unread"; render() }
             "scroll" -> scroll.scrollTo(0, listBox.height)
         }
+        android.util.Log.i("TFDBG", "preview open $what")
     }
 }

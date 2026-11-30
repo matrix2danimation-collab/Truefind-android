@@ -20,7 +20,7 @@ import android.widget.TextView
 import app.truefind.android.rupees
 import org.json.JSONObject
 
-/** "More games coming soon" (Crush · Flirty · Deep) is hidden until these games are made — a store
+/** "More games coming soon" (Quiz · Banter · Deep) is hidden until these games are made — a store
  *  build should not show games that can't be played. true = show it again (same switch as Games.jsx). */
 private const val SHOW_SOON_GAMES = false
 
@@ -119,8 +119,8 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         if (SHOW_SOON_GAMES) {
             col.addView(sectionTitle(ctx, G.icon(ctx, "Hourglass", TG.vivid, 19f, 2.3f), 19f, 19f, "More games coming soon"), G.lp(G.MATCH, G.WRAP).m(18f, 24f, 18f, 0f))
             val soon = G.hbox(ctx, 10f, Gravity.TOP)
-            listOf(Triple("Crush", "Sweet first-call questions", HubArt.soonCrush to (34f to 30f)),
-                Triple("Flirty", "Playful, never pushy", HubArt.soonFlirty to (26f to 32f)),
+            listOf(Triple("Quiz", "Fun first-call questions", HubArt.soonCrush to (34f to 30f)),
+                Triple("Banter", "Playful and friendly", HubArt.soonFlirty to (26f to 32f)),
                 Triple("Deep", "Real talk, real you", HubArt.soonDeep to (32f to 32f))).forEachIndexed { i, (t, s, art) ->
                 soon.addView(soonTile(ctx, t, s, art.first, art.second.first, art.second.second, i), G.lpw(1f))
             }

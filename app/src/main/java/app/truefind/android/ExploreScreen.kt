@@ -45,8 +45,8 @@ class ExploreScreen(
         val CHIPS = listOf(
             "all" to "For You", "near" to "Nearby", "ver" to "Verified",
             "t:Hindi" to "Hindi", "t:English" to "English", "t:Punjabi" to "Punjabi", "t:Haryanvi" to "Haryanvi",
-            "t:Love" to "Love", "t:Relationship" to "Relationship", "t:Breakup" to "Breakup", "t:Friendship" to "Friendship",
-            "t:Romantic Talk" to "Romantic Talk", "t:Just Talking" to "Just Talking", "t:Loneliness" to "Loneliness", "t:Stress" to "Stress",
+            "t:Relationship" to "Relationship", "t:Breakup" to "Breakup", "t:Friendship" to "Friendship",
+            "t:Just Talking" to "Just Talking", "t:Loneliness" to "Loneliness", "t:Stress" to "Stress",
             "t:Singing" to "Singing", "t:Movies" to "Movies", "t:Shayari" to "Shayari",
         )
     }

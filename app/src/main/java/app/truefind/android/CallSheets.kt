@@ -450,9 +450,10 @@ class CallFlow(ctx: Context, private val gapX: Int, private val gapY: Int, priva
 
 /**
  * "Go to Chat" during a call: the other person's Reconnect card with a small chat, drawn over the call
- * (the call keeps going; the purple bar on top goes back to it). Same as PeerPage in DateCallScreen.jsx:
- * callDate "peer" (her card + chat state), "chat" (opens the chat, 5 free messages without a plan),
- * the messages of that chat live, sendMessage; free messages used up → Go Premium (₹19/day).
+ * (the call keeps going; the purple bar on top goes back to it). callDate "peer" (their card + the chat's state),
+ * "chat" (the Reconnect chat with them, made if needed), the messages of that chat live, sendMessage.
+ * Reconnect (owner, 30 Nov): no free messages — the chat is locked until one of the two reconnects; "Reconnect"
+ * opens the plan card for this person over this page (ReconnectSheet), and the call keeps going.
  */
 @SuppressLint("ViewConstructor")
 class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () -> Unit) : FrameLayout(ctx) {
@@ -500,6 +501,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
     private val input = EditText(ctx)
     private val sendBtn = FrameLayout(ctx)
     private val lockedBox = LinearLayout(ctx)
+    private val lockText = CallKit.t(ctx, "", 13f, Color.WHITE, 400)
     private val spacer = View(ctx)
 
     init {
@@ -614,19 +616,16 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         lockedBox.orientation = LinearLayout.VERTICAL
         lockedBox.background = Tf.box(Color.argb(77, 123, 47, 247), 16f)
         lockedBox.setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
-        lockedBox.addView(CallKit.t(ctx, "Free messages used up", 13f, Color.WHITE, 400).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
-        val go = Tf.row(ctx).apply {
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(CallKit.PINK_A, CallKit.PINK_B)).apply { cornerRadius = Ui.dp(16f) }
-            setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
-            minimumHeight = Ui.dpi(52f)
-            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(160, 225, 48, 108))
-            setOnClickListener { if (demo) s.endAndGo("/wallet?app=secret") else premiumAsk() }
+        lockedBox.addView(lockText.apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
+        val go = Tf.row(ctx, Gravity.CENTER).apply {
+            background = Tf.box(Color.WHITE, 16f)
+            minimumHeight = Ui.dpi(48f)
+            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(160, 108, 43, 217))
+            contentDescription = "Reconnect"
+            setOnClickListener { reconnect() }
         }
-        val gc = Tf.col(ctx)
-        gc.addView(CallKit.t(ctx, "Go Premium", 16f, Color.WHITE, 800))
-        gc.addView(CallKit.t(ctx, "₹19/day · Unlimited chat", 12.5f, Color.argb(242, 255, 255, 255), 600), Tf.ll(t = 2f))
-        go.addView(gc, Tf.ll(0, Tf.W, 1f))
-        go.addView(CallKit.t(ctx, "Buy", 13f, CallKit.PINK_B, 800).apply { background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(12f), Ui.dpi(7f), Ui.dpi(12f), Ui.dpi(7f)) })
+        go.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(18f)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 8f))
+        go.addView(CallKit.t(ctx, "Reconnect", 16f, CallKit.PURPLE, 800))
         Ui.pressable(go, .98f)
         lockedBox.addView(go, Tf.ll(Tf.M, Tf.W, t = 8f))
         chatBox.addView(lockedBox, Tf.ll(Tf.M, Tf.W, t = 10f))
@@ -639,7 +638,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         if (demo) {
             meId = "me"
             val p = JSONObject().put("name", s.otherName)
-            info = JSONObject().put("peer", p).put("premium", false).put("free_left", 5).put("match_id", JSONObject.NULL)
+            info = JSONObject().put("peer", p).put("premium", false).put("open", false).put("match_id", JSONObject.NULL)
             return
         }
         Api.me { r -> if (!dead) { meId = Tf.s(r.data, "id"); render() } }
@@ -698,7 +697,6 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         if (demo) {
             msgs.add(JSONObject().put("id", "d${System.currentTimeMillis()}").put("from_user_id", "me").put("kind", "text").put("text", t))
             input.setText("")
-            inf.put("free_left", maxOf(0, inf.optInt("free_left") - 1))
             render(); renderMsgs(true); return
         }
         busy = true; sendErr = ""; render()
@@ -709,29 +707,25 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
                 input.setText("")
                 val msg = r.data.optJSONObject("message")
                 if (msg != null && Tf.s(msg, "id").isNotEmpty() && msgs.none { Tf.s(it, "id") == Tf.s(msg, "id") }) msgs.add(msg)
-                if (!inf.optBoolean("premium")) inf.put("free_left", maxOf(0, inf.optInt("free_left") - 1))
                 renderMsgs(true)
-            } else sendErr = Tf.s(r.data, "reason", "message", "error").ifEmpty { "Message not sent." }
+            } else if (Tf.s(r.data, "error") == "reconnect_required") { inf.put("open", false); sendErr = "" }
+            else sendErr = Tf.s(r.data, "reason", "message", "error").ifEmpty { "Message not sent." }
             render()
         }
     }
 
-    private fun premiumAsk() {
-        val ctx = context
-        val p = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = Tf.topRound(Color.WHITE, 22f)
-            setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f))
-            isClickable = true
-        }
-        p.addView(CallKit.t(ctx, "Go Premium", 18f, CallKit.INK, 800))
-        p.addView(CallKit.t(ctx, "The Reconnect wallet opens on its own page, so this call will end. Open it now?", 14f, CallKit.SUB, 400).apply { setLineSpacing(0f, 1.2f) }, Tf.ll(t = 4f))
-        val row = Tf.row(ctx)
-        val keep = CallKit.t(ctx, "Keep talking", 15f, CallKit.INK, 700).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#E9E6EE")); setOnClickListener { premiumClose?.invoke() } }
-        val buy = CallKit.t(ctx, "End call & buy", 15f, Color.WHITE, 700).apply { gravity = Gravity.CENTER; background = Tf.box(CallKit.PINK_B, 14f); setOnClickListener { premiumClose?.invoke(); s.endAndGo("/wallet?app=secret") } }
-        row.addView(keep, Tf.ll(0, Ui.dpi(46f), 1f, r = 10f)); row.addView(buy, Tf.ll(0, Ui.dpi(46f), 1f))
-        p.addView(row, Tf.ll(Tf.M, Tf.W, t = 16f))
-        premiumClose = layer.sheet(p, Color.argb(140, 10, 6, 18), onClose = { premiumClose = null })
+    /** a locked chat: the Reconnect plan card for this person, over this page (the call keeps going) */
+    private fun reconnect(force: Boolean = false) {
+        val inf = info ?: return
+        val p = inf.optJSONObject("peer") ?: JSONObject()
+        val uid = Tf.s(p, "user_id")
+        // a practice call: nothing to buy — the chat just opens ([force]: the test picture of the card)
+        if (!force && (demo || uid.isEmpty())) { inf.put("open", true); render(); return }
+        val w = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        ReconnectSheet.show(context, w, h, ReconnectSheet.Person(uid.ifEmpty { "demo-u1" }, matchId(), Tf.s(p, "name").ifEmpty { s.otherName }, photoRaw, "You're on a call now"),
+            { v -> premiumClose = layer.fade(v, 40f) { premiumClose = null }; premiumClose!! },
+            onOpen = { id -> if (!dead) { inf.put("open", true); if (matchId().isEmpty()) inf.put("match_id", id); watchChat(); render() } })
     }
 
     /** the phone's Back on this page: a sheet first, then back to the call */
@@ -759,22 +753,21 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         loading.visibility = if (inf == null && err.isEmpty()) View.VISIBLE else View.GONE
         val m = matchId()
         val chatOpen = m.isNotEmpty()
-        val premium = inf?.optBoolean("premium") == true
-        val freeLeft = inf?.optInt("free_left") ?: 0
-        val locked = inf != null && !premium && freeLeft <= 0
+        val locked = inf != null && !inf.optBoolean("open")
         // the card shrinks to 150 when the chat opens (flex-basis 300 → 150)
         (card.layoutParams as LinearLayout.LayoutParams).let { lp -> val h = Ui.dpi(if (chatOpen) 150f else 300f); if (lp.height != h) { lp.height = h; card.layoutParams = lp } }
         startBox.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE
         spacer.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE
         chatBox.visibility = if (chatOpen) View.VISIBLE else View.GONE
         startTitle.text = "Chat with $name"
-        startFree.text = "$freeLeft free chats"
-        startFree.visibility = if (premium) View.GONE else View.VISIBLE
-        startBtnText.text = if (premium) "Start Chat" else "Start Free Chat"
+        startFree.text = "Locked"
+        startFree.visibility = if (locked) View.VISIBLE else View.GONE
+        startBtnText.text = "Open Chat"
         startBox.alpha = if (busy && !chatOpen) .6f else 1f
         chatTitle.text = "Chat with $name"
-        chatFree.text = "${if (demo) "Demo · not sent · " else ""}$freeLeft free left"
-        chatFree.visibility = if (premium) View.GONE else View.VISIBLE
+        chatFree.text = "Demo · not sent"
+        chatFree.visibility = if (demo && !locked) View.VISIBLE else View.GONE
+        lockText.text = "Chat is locked. Reconnect with $name to chat and call again — the call keeps going."
         sendErrText.text = sendErr; sendErrText.visibility = if (sendErr.isEmpty()) View.GONE else View.VISIBLE
         inputRow.visibility = if (locked) View.GONE else View.VISIBLE
         lockedBox.visibility = if (locked) View.VISIBLE else View.GONE
@@ -819,7 +812,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
 
     fun dispose() { dead = true; unsub?.invoke(); unsub = null; main.removeCallbacksAndMessages(null); layer.closeAll() }
 
-    /** test pictures: the chat open with a few messages, the free messages used up, the Go Premium question */
+    /** test pictures: the chat open with a few messages, the chat locked, the Reconnect card */
     fun preview(what: String) {
         val inf = info ?: return
         inf.put("match_id", "demo")
@@ -827,9 +820,9 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         msgs.add(JSONObject().put("id", "1").put("from_user_id", "me").put("kind", "text").put("text", "Hi Riya! Loved talking to you 😊"))
         msgs.add(JSONObject().put("id", "2").put("from_user_id", "her").put("kind", "text").put("text", "Same here! Your voice is so calm"))
         msgs.add(JSONObject().put("id", "3").put("from_user_id", "me").put("kind", "text").put("text", "Coffee this weekend?"))
-        inf.put("free_left", if (what == "chat") 2 else 0)
+        inf.put("open", what == "chat")
         render(); renderMsgs(true)
-        if (what == "premium") premiumAsk()
+        if (what == "premium") reconnect(force = true)
     }
 }
 

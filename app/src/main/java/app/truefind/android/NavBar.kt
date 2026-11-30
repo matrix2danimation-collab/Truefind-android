@@ -16,14 +16,14 @@ import android.view.View
 
 /**
  * True Find bottom bar — native copy of components/BottomNav.jsx:
- * Home · Explore · Find (Reconnect, purple heart with a white T and the
- * red count of new Reconnect notifications) · Recent · Wallet.
- * Same sizes (the web's f(n, min) on a 853 design), colours, icons, the lit
- * tab's soft glow and underline, and the .94 press.
- * It shows on Home, Explore and Recent only (NativePages decides).
+ * Home · Explore · Reconnect · Wallet (owner, 30 Nov: the Call Back tab and the heart "Find" tab are gone —
+ * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
+ * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours, the lit tab's soft glow and
+ * underline, and the .94 press.
+ * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [shadowPx] taller than the bar: that top strip only draws the
  * bar's soft shadow and lets touches through.
- * Owner's rules (19 Nov): a tap on the bar never vibrates the phone; the count on Find is only the
+ * Owner's rules (19 Nov): a tap on the bar never vibrates the phone; the count is only the
  * number in its red badge (no growing "live" ring, no blinking); on Explore the bar has no top line or
  * shadow, so Explore's Voice / Video / Random panel and the bar read as one piece ([seamless]).
  */
@@ -31,9 +31,9 @@ import android.view.View
 class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Unit) : View(ctx) {
 
     class Item(val key: String, val label: String, val path: String)
-    private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"), Item("find", "Find", "/secret-app"),
-        // the Recent tab reads "Call Back" (owner, 20 Nov: same icon, only its name changes)
-        Item("recent", "Call Back", "/chats"), Item("wallet", "Wallet", "/wallet"))
+    // Reconnect keeps Recent's key and address (/chats): the Back steps Wallet → Reconnect → Explore → Home stay as they were
+    private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
+        Item("recent", "Reconnect", "/chats"), Item("wallet", "Wallet", "/wallet"))
 
     private val ON = Ui.c("#6c0fd6"); private val OFF = Ui.c("#7c7594")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
@@ -59,16 +59,18 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
     private val homeOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
     private val search = Svg.lucide(Lu.Search, 2.1f)
-    private val find = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs><path d=\"M12 21.4 10.5 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.5L12 21.4z\" fill=\"url(#g)\"/><path d=\"M8.4 8.2h7.2M12 8.2v8.2\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>")
-    private val findShadow = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M12 21.4 10.5 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.5L12 21.4z\" fill=\"#6c0fd6\"/></svg>")
-    private val recentOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"url(#g)\" stroke=\"none\"/><path d=\"M12 7.2v5.1l3.4 2.1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-    private val recentOff = Svg.of("<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\"/><path d=\"M12 7.2v5.1l3.4 2.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
+    // Reconnect: two chat bubbles (lucide messages-square) — filled purple when lit, an outline otherwise
+    private val reconnectOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs>" +
+        "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"url(#g)\" stroke=\"url(#g)\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>" +
+        "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
+    private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/>" +
+        "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
     private val wallet = Svg.lucide(Lu.Wallet, 2.1f)
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    private var scale = FloatArray(5) { 1f }
+    private var scale = FloatArray(items.size) { 1f }
     private var badgePop = 1f   // the count pops in once when it first appears (.32 s); nothing else moves
 
     init {
@@ -132,15 +134,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             when (it.key) {
                 "home" -> (if (isOn) homeOn else homeOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "explore" -> search.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
-                "find" -> {
-                    // drop-shadow(0 2px 4px rgba(108,15,214,.35)): a soft copy under the heart
-                    c.save(); c.translate(0f, Ui.dp(2f))
-                    for (k in 0 until 3) { val e = Ui.dp(1f + k); findShadow.draw(c, cx - iconPx / 2f - e, iy - e, iconPx + 2 * e, iconPx + 2 * e, ON, 0.06f) }
-                    c.restore()
-                    find.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                "recent" -> {
+                    (if (isOn) reconnectOn else reconnectOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
-                "recent" -> (if (isOn) recentOn else recentOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "wallet" -> wallet.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
             }
             text.color = col
@@ -231,7 +228,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         return true
     }
 
-    private val pressAnims = arrayOfNulls<ValueAnimator>(5)
+    private val pressAnims = arrayOfNulls<ValueAnimator>(items.size)
     private fun press(i: Int, down: Boolean) {
         pressAnims[i]?.cancel()
         pressAnims[i] = ValueAnimator.ofFloat(scale[i], if (down) .94f else 1f).apply {

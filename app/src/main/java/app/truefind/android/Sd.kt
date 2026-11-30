@@ -67,19 +67,20 @@ object KP : SdPal {
     override fun badge() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#F43D95"), Ui.c("#C80962"))).apply { shape = GradientDrawable.OVAL }
 }
 
-/** Reconnect now (owner's picture, 23 Nov): maroon on blush, flat buttons. The same names as the pink had. */
+/** Reconnect now (owner, 30 Nov): the Wallet's purple on white, flat buttons (was maroon on blush, 23 Nov).
+ *  The same names as the pink had. */
 object K : SdPal {
-    override val wine = Ui.c("#6D1328"); override val wine2 = Ui.c("#77152C"); override val rose = Ui.c("#931A39"); override val hot = Ui.c("#931A39"); override val deep = Ui.c("#671226")
-    override val ink = Ui.c("#161214"); override val ink2 = Ui.c("#2A1F22"); override val sub = Ui.c("#6A6061"); override val soft = Ui.c("#8C878B")
-    override val tint = Ui.c("#FAE8E6"); override val tint2 = Ui.c("#FDF4F3"); override val line = Ui.c("#F0C9C8"); override val line2 = Ui.c("#F7DEDC")
-    override val green = Ui.c("#3DD62A"); override val pill = Ui.c("#931A39")
-    /** the main button: flat maroon */
+    override val wine = Ui.c("#4C1D95"); override val wine2 = Ui.c("#5B21B6"); override val rose = Ui.c("#6C2BD9"); override val hot = Ui.c("#6C2BD9"); override val deep = Ui.c("#3B0F7A")
+    override val ink = Ui.c("#161225"); override val ink2 = Ui.c("#241B35"); override val sub = Ui.c("#5F5673"); override val soft = Ui.c("#8E8BA0")
+    override val tint = Ui.c("#F1EAFF"); override val tint2 = Ui.c("#F8F5FF"); override val line = Ui.c("#E3D3FB"); override val line2 = Ui.c("#EEE6FB")
+    override val green = Ui.c("#22C55E"); override val pill = Ui.c("#6C2BD9")
+    /** the main button: flat purple */
     override fun btn(radiusDp: Float) = GradientDrawable().apply { setColor(Rs.M); cornerRadius = Ui.dp(radiusDp) }
-    /** a bottom sheet: a breath of blush at its top, then white */
-    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#FBE3E1"), Color.WHITE, Color.WHITE)).apply {
+    /** a bottom sheet: a breath of lavender at its top, then white */
+    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#EFE7FD"), Color.WHITE, Color.WHITE)).apply {
         cornerRadii = floatArrayOf(Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), 0f, 0f, 0f, 0f)
     }
-    /** the round icon box: flat maroon */
+    /** the round icon box: flat purple */
     override fun badge() = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Rs.M) }
 }
 

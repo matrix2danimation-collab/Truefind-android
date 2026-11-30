@@ -755,8 +755,10 @@ class MainActivity : ComponentActivity() {
             p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings" || p == "/admin"
     /** where [target] really leads: an unknown address is Home; an expert account stays in Expert Talk */
     private fun guard(target: String): String {
-        val p = pathOnly(target)
-        var t = if (known(p)) target else "/"
+        var p = pathOnly(target)
+        // Reconnect's own pages (home, map, chat list) are gone (owner, 30 Nov): Reconnect is the bar's tab (/chats)
+        if (p == "/secret-app" || p == "/reconnect-map") p = "/chats"
+        var t = if (p != pathOnly(target)) p else if (known(p)) target else "/"
         if (::work.isInitialized && work.isExpert && !expertAllowed(pathOnly(t))) t = "/expert-talk"
         return t
     }
@@ -822,7 +824,7 @@ class MainActivity : ComponentActivity() {
         return router.back(n)
     }
     /** a chat's Back: the page you came from, or the Reconnect chats (the web's goBack in ChatRoom.jsx) */
-    private fun chatBack() { if (!goBack()) navigate("/secret-app?tab=chat", null, true) }
+    private fun chatBack() { if (!goBack()) navigate("/chats", null, true) }
     private fun room(): ChatRoom = chatRoom ?: ChatRoom(this, root, go = { p, st -> navigate(p, st) }, goBack = { chatBack() }, replace = { navigate(it, null, true) }).also {
         it.visibility = View.GONE
         // a Reconnect chat has a maroon top and a blush page: the phone's strips follow (True Find's own chats: white as before)
@@ -839,6 +841,8 @@ class MainActivity : ComponentActivity() {
         val e = router.current
         // an expert account is Expert Talk only (ExpertGate.jsx): any other page is her panel instead
         if (::work.isInitialized && work.isExpert && !expertAllowed(pathOnly(e.path))) { router.go("/expert-talk", null, true); return }
+        // Reconnect's old pages (home, map, chat list), however they were reached: the Reconnect tab (owner, 30 Nov)
+        if (pathOnly(e.path) == "/secret-app" || pathOnly(e.path) == "/reconnect-map") { router.go("/chats", null, true); return }
         path = e.path; search = e.search
         routeIdx = router.idx
         Perf.page(e.path, e.search)
@@ -881,7 +885,7 @@ class MainActivity : ComponentActivity() {
         .maxByOrNull { root.indexOfChild(it) }
     /** pages of the bottom bar that slide side by side (Find and Wallet open over it, with their own back arrow) */
     private fun tabIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
-        "/" -> 0; "/explore" -> 1; "/chats" -> 3; else -> -1
+        "/" -> 0; "/explore" -> 1; "/chats" -> 2; else -> -1   // the bar: Home · Explore · Reconnect · Wallet (owner, 30 Nov)
     }
     private fun uptime() = android.os.SystemClock.uptimeMillis()
 
@@ -932,7 +936,7 @@ class MainActivity : ComponentActivity() {
         when (kind) {
             PageFx.Kind.TAB -> PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
-                between = if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 3 && explore.parked) listOf(explore) else emptyList(),
+                between = if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && explore.parked) listOf(explore) else emptyList(),
                 onEnd = { settle() })
             PageFx.Kind.PUSH -> PageFx.run(root, kind, fromV, toV,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
@@ -1290,6 +1294,8 @@ class MainActivity : ComponentActivity() {
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
+            Demo.premium = intent.getBooleanExtra("tf_premium", false)
+            Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             watchFrames()
             root.post { pages.startPreview(preview, intent.getStringExtra("tf_open").orEmpty()); if (preview.startsWith("home")) pageStrip(HOME_TOP) }
             return

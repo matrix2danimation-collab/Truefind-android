@@ -462,11 +462,11 @@ class PMemberships(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val t2 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         t2.addView(Tf.t(ctx, "Reconnect", 15f, PC.ink))
         val until = PR.s(ps.premium, "until")
-        t2.addView(Tf.t(ctx, if (ps.premiumActive) "Premium active${if (until.isNotEmpty()) " until ${PR.fmtDate(until)}" else ""}" else if (joined) "Joined · free plan" else "Not joined yet", 12.5f, PC.sub, false), lp(2f))
+        t2.addView(Tf.t(ctx, if (ps.premiumActive) "Reconnect plan active${if (until.isNotEmpty()) " until ${PR.fmtDate(until)}" else ""}" else if (joined) "Joined · no plan yet" else "Not joined yet", 12.5f, PC.sub, false), lp(2f))
         r2.addView(t2, LinearLayout.LayoutParams(0, -2, 1f))
         c2.addView(r2)
         if (!joined && !ps.premiumActive) c2.addView(PUi.btn(ctx, "Join Reconnect", "light") { ps.joinSecret { } }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(14f) })
-        c2.addView(PUi.btn(ctx, "Open Reconnect") { ps.leaveTo("/secret-app") }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
+        c2.addView(PUi.btn(ctx, "Open Reconnect") { ps.leaveTo("/chats") }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
         view.addView(c2, lp(12f))
     }
 }

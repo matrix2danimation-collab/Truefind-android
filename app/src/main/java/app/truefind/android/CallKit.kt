@@ -34,15 +34,18 @@ import android.widget.TextView
 object CallKit {
     val INK = Ui.c("#15101E"); val SUB = Ui.c("#4A4458"); val PURPLE = Ui.c("#6A1FD0"); val VIOLET = Ui.c("#7B2FF7")
     val LAV = Ui.c("#F1EAFE"); val LAV2 = Ui.c("#EDE2FF"); val LILAC = Ui.c("#B794FF"); val LILAC_TEXT = Ui.c("#E4D4FF")
-    val PINK_A = Ui.c("#FF6FA8"); val PINK_B = Ui.c("#E1306C"); val PINK_TEXT = Ui.c("#C2185B"); val PINK_BG = Ui.c("#FFF0F6")
+    // the Reconnect colours (were pink; owner, 30 Nov: Reconnect is purple — the names stay)
+    val PINK_A = Ui.c("#A78BFA"); val PINK_B = Ui.c("#6C2BD9"); val PINK_TEXT = Ui.c("#6C2BD9"); val PINK_BG = Ui.c("#F1EAFF")
     val GREEN = Ui.c("#1B9E4B"); val RED = Ui.c("#FF2D3D"); val PANEL = Ui.c("#4B1396")
     val BLUE = Ui.c("#5664EF"); val BLUE_LIGHT = Ui.c("#7C86F6")
 
     const val HEART_PATH = "M12 21c-6.5-4.4-10-8-10-12a5 5 0 0 1 10-1.6A5 5 0 0 1 22 9c0 4-3.5 7.6-10 12z"
     const val PHONE_PATH = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
 
-    /** the pink "Reconnect" heart (linear gradient #FF6FA8 → #E1306C) */
-    val PINK_HEART = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FF6FA8\"/><stop offset=\"1\" stop-color=\"#E1306C\"/></linearGradient></defs><path d=\"$HEART_PATH\" fill=\"url(#g)\"/></svg>"
+    /** the "Reconnect" mark (owner, 30 Nov: a purple chat bubble instead of the pink heart) */
+    val PINK_HEART = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#A78BFA\"/><stop offset=\"1\" stop-color=\"#6C2BD9\"/></linearGradient></defs>" +
+        "<path d=\"M21.5 11.5a9 9 0 0 1-13.2 8L2.5 21.5l2-5.9A9 9 0 1 1 21.5 11.5z\" fill=\"url(#g)\"/>" +
+        "<circle cx=\"8.2\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/><circle cx=\"12.5\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/><circle cx=\"16.8\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/></svg>"
     val PHONE = "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"$PHONE_PATH\"/></svg>"
     private fun stroke(w: Float, inner: String) =
         "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"$w\" stroke-linecap=\"round\" stroke-linejoin=\"round\">$inner</svg>"
@@ -276,12 +279,12 @@ class CallFace(ctx: Context, private val sizeDp: Float, borderDp: Float, private
     }
 }
 
-/** The small white circle with the pink heart on a photo (HeartBadge), popping in (dcsPop .45 s). */
+/** The small white circle with the Reconnect mark on a photo (HeartBadge), popping in (dcsPop .45 s). */
 class HeartBadge(ctx: Context, label: String) : FrameLayout(ctx) {
     init {
         background = Tf.circle(Color.WHITE)
         elevation = Ui.dp(5f)
-        outlineSpotShadowColorCompat(Color.argb(90, 225, 48, 108))
+        outlineSpotShadowColorCompat(Color.argb(90, 108, 43, 217))
         addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(20f)) }, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         contentDescription = label
     }

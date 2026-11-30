@@ -29,6 +29,8 @@ import kotlin.math.roundToInt
 object DashK {
     val INK = Ui.c("#1F1235"); val SUB = Ui.c("#6B6478"); val BODY = Ui.c("#4B4458"); val PURPLE = Ui.c("#6C2BD9"); val DEEP = Ui.c("#4A1D96")
     val LINE = Ui.c("#E9E0FB"); val SOFT = Ui.c("#EEE9F5"); val TINT = Ui.c("#F4EFFC"); val PAGE = Ui.c("#FAF8FD")
+    /** Reconnect's purple and lavender (owner, 30 Nov: no pink) */
+    val RC = Ui.c("#6C2BD9"); val RC_BG = Ui.c("#F1EAFF")
     val PINK = Ui.c("#DB2777"); val PINK_BG = Ui.c("#FCE7F3"); val GREEN = Ui.c("#047857"); val GREEN_BG = Ui.c("#D1FAE5"); val AMBER = Ui.c("#92400E"); val AMBER_BG = Ui.c("#FEF3C7")
 
     fun num(v: Any?): Double = when (v) { is Number -> v.toDouble().takeIf { it.isFinite() } ?: 0.0; is String -> v.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0; else -> 0.0 }
@@ -362,19 +364,20 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val on = sec?.optBoolean("active") == true
         val c = DashK.row(ctx, m, 12f).apply {
             background = DashK.box(m, Color.WHITE, 18f, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
-            setOnClickListener { go("/secret-app") }
+            setOnClickListener { go("/chats") }
             Ui.pressable(this, .98f)
         }
-        val color = if (on) "#047857" else "#DB2777"
-        c.addView(FrameLayout(ctx).apply { background = DashK.circ(if (on) DashK.GREEN_BG else DashK.PINK_BG); addView(DashK.svg(ctx, m, heart(color), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
+        val color = if (on) "#047857" else "#6C2BD9"
+        c.addView(FrameLayout(ctx).apply { background = DashK.circ(if (on) DashK.GREEN_BG else DashK.RC_BG); addView(DashK.svg(ctx, m, heart(color), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect plan", 16f, DashK.INK, true))
             addView(DashK.t(ctx, m, if (on) "Active till ${planUntil(Et.s(sec, "until"))}" else "No active plan", 12.5f, DashK.SUB))
         }, DashK.lp(m, 0f, -2f, 1f))
-        c.addView(pill(if (on) "Active" else "Get plan", if (on) DashK.GREEN_BG else DashK.PINK_BG, if (on) DashK.GREEN else DashK.PINK).apply { layoutParams = LinearLayout.LayoutParams(-2, m.pi(24f)); background = DashK.box(m, if (on) DashK.GREEN_BG else DashK.PINK_BG, 12f); setPadding(m.pi(10f), 0, m.pi(10f), 0) })
+        c.addView(pill(if (on) "Active" else "Get plan", if (on) DashK.GREEN_BG else DashK.RC_BG, if (on) DashK.GREEN else DashK.RC).apply { layoutParams = LinearLayout.LayoutParams(-2, m.pi(24f)); background = DashK.box(m, if (on) DashK.GREEN_BG else DashK.RC_BG, 12f); setPadding(m.pi(10f), 0, m.pi(10f), 0) })
         return c
     }
-    private fun heart(c: String) = "<svg viewBox=\"0 0 24 24\"><path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\" fill=\"none\" stroke=\"$c\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>"
+    /** the Reconnect mark: two chat bubbles (was a heart; owner, 30 Nov) */
+    private fun heart(c: String) = "<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"$c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 
     private fun moneyCard(data: JSONObject?, loading: Boolean, creator: Boolean): View {
         val ctx = context
@@ -404,7 +407,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             setOnClickListener { go("/secret-earnings") }
             Ui.pressable(this, .98f)
         }
-        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.PINK_BG); addView(DashK.svg(ctx, m, heart("#DB2777"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
+        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.RC_BG); addView(DashK.svg(ctx, m, heart("#6C2BD9"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect Earning", 16f, DashK.INK, true))
             addView(DashK.t(ctx, m, "Reconnect bonus, renewals, gifts", 12.5f, DashK.SUB))
@@ -572,7 +575,7 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
     }
 
     private fun icon(kind: String, c: String) = "<svg viewBox=\"0 0 24 24\">" + when (kind) {
-        "heart" -> "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\" stroke=\"$c\" ${DashK.SE}/>"
+        "heart" -> "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" stroke=\"$c\" ${DashK.SE}/>"
         "renew" -> "<path d=\"M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1\" stroke=\"$c\" ${DashK.SE}/><path d=\"M17.5 3.5v3.5H14M6.5 20.5V17H10\" stroke=\"$c\" ${DashK.SE}/>"
         "gift" -> "<rect x=\"4\" y=\"10.5\" width=\"16\" height=\"9.5\" rx=\"1.5\" stroke=\"$c\" ${DashK.SE}/><path d=\"M3 7.5h18v3H3zM12 7.5V20M12 7.5c-1.5-4-6-3.5-5-1 .5 1 2.5 1 5 1zm0 0c1.5-4 6-3.5 5-1-.5 1-2.5 1-5 1z\" stroke=\"$c\" ${DashK.SE}/>"
         else -> "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"9.5\" rx=\"2\" stroke=\"$c\" ${DashK.SE}/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5\" stroke=\"$c\" ${DashK.SE}/>"
@@ -605,10 +608,10 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
         if (loading) tc.addView(DashK.skel(ctx, true), DashK.lp(m, 150f, 40f).apply { topMargin = m.pi(2f) })
         else tc.addView(DashK.t(ctx, m, DashK.inr(total?.opt("month")), 32f, Color.WHITE, true, 40f), DashK.lp(m, -2f, -2f).apply { topMargin = m.pi(2f) })
         tc.addView(DashK.three(ctx, m, listOf("This Week" to DashK.inr(total?.opt("week")), "This Month" to DashK.inr(total?.opt("month")), "All Time" to DashK.inr(total?.opt("all"))), loading, labelOneLine = false), DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(12f) })
-        tc.addView(DashK.t(ctx, m, "Tap Reconnect on calls you enjoyed — earn more ❤", 12.5f, Ui.c("#E4D9F7")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(10f) })
+        tc.addView(DashK.t(ctx, m, "Tap Reconnect on calls you enjoyed — earn more", 12.5f, Ui.c("#E4D9F7")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(10f) })
         column.addView(tc, DashK.lp(m, -1f, -2f))
         val lb = data?.optJSONObject("like_bonus"); val rb = data?.optJSONObject("renewal_bonus"); val gf = data?.optJSONObject("gifts"); val lm = data?.optJSONObject("locked_messages"); val rates = data?.optJSONObject("rates")
-        column.addView(part("heart", DashK.PINK, DashK.PINK_BG, "Reconnect bonus", data?.let { DashK.inr(lb?.opt("inr_month")) },
+        column.addView(part("heart", DashK.RC, DashK.RC_BG, "Reconnect bonus", data?.let { DashK.inr(lb?.opt("inr_month")) },
             listOf("Reconnects sent" to "${lb?.optInt("likes_month") ?: 0}", "Bought a plan" to "${lb?.optInt("count_month") ?: 0}", "All time" to DashK.inr(lb?.opt("inr_all"))), loading), DashK.lp(m, -1f, -2f))
         column.addView(part("renew", DashK.GREEN, DashK.GREEN_BG, "Renewal bonus", data?.let { DashK.inr(rb?.opt("inr_month")) },
             listOf("Renewed" to "${rb?.optInt("count_month") ?: 0}", "From your message" to "${rb?.optInt("messages_renewed") ?: 0}", "All time" to DashK.inr(rb?.opt("inr_all"))), loading), DashK.lp(m, -1f, -2f))

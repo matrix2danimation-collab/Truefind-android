@@ -182,8 +182,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (no "All rooms ›" at the end of the line: owner, 20 Nov — the tiles below open the rooms)
         addBody(sectionHead(ctx, "Live Rooms", liveDot(ctx), null) { }, m.pi(24f))
         addBody(HomeTiles.grid(ctx, m, { p -> pages.go(p) }, { goEarn() }), m.pi(202f))
-        // ── Serious Single ──
-        addBody(HomeTiles.serious(ctx, m) { pages.go("/secret-app") }, m.pi(236f))
+        // ── Reconnect (the card that was Serious Single; it opens the Reconnect tab) ──
+        addBody(HomeTiles.serious(ctx, m) { pages.go("/chats") }, m.pi(236f))
         // ── Random Match (owner, 21 Nov: moved down from under Daily Free Coins to under Serious Single) ──
         addBody(randomMatch(ctx))
         // ── Weekly Top Creators ──

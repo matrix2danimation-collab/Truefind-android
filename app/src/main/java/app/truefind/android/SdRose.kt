@@ -23,57 +23,43 @@ import androidx.core.graphics.PathParser
  * the change of the earlier pinks into this look.
  */
 object Rs {
-    /** maroon: buttons, the open tab, my own chat bubbles */
-    val M = Ui.c("#931A39")
-    val M_DARK = Ui.c("#7A1230")
+    /** purple: buttons, the open tab (owner, 30 Nov: Reconnect wears the Wallet's purple; it was maroon) */
+    val M = Ui.c("#6C2BD9")
+    val M_DARK = Ui.c("#5B21B6")
     /** big titles ("Chats") */
-    val M_INK = Ui.c("#521420")
+    val M_INK = Ui.c("#2E1065")
     /** line icons and the words on white chips */
-    val ICON = Ui.c("#74122A")
-    val LOGO = Ui.c("#7D0F28")
-    val INK = Ui.c("#161214")
-    val SUB = Ui.c("#6A6061")
-    val SOFT = Ui.c("#93888A")
-    val TIME = Ui.c("#8A4350")
-    /** the page: blush, a little lighter at the bottom */
-    val BG_TOP = Ui.c("#FCE7E6")
-    val BG_END = Ui.c("#FDF1EF")
-    val LINE = Ui.c("#F1D8D7")
-    val CHIP = Ui.c("#FFFAF8")
-    val TINT = Ui.c("#FBDEDD")
-    val DECO = Ui.c("#F1C5C7")
-    /** the verified seal stays bright pink, as in the picture */
-    val SEAL = Ui.c("#F0127A")
+    val ICON = Ui.c("#4C1D95")
+    val LOGO = Ui.c("#4C1D95")
+    val INK = Ui.c("#161225")
+    val SUB = Ui.c("#5F5673")
+    val SOFT = Ui.c("#8E8BA0")
+    val TIME = Ui.c("#6B5A8E")
+    /** the page: the app's off-white (Wallet, Transactions) */
+    val BG_TOP = Ui.c("#F7F7FB")
+    val BG_END = Ui.c("#F7F7FB")
+    val LINE = Ui.c("#E9E3F5")
+    val CHIP = Ui.c("#FBFAFF")
+    val TINT = Ui.c("#F1EAFF")
+    val DECO = Ui.c("#E4DAF7")
+    /** the verified seal */
+    val SEAL = Ui.c("#7C3AED")
     val RED = Ui.c("#F03A4C")
 
-    /** headings: the phone's own serif, bold (like the picture's "Stories", "Chats") */
-    val serif: Typeface by lazy { Typeface.create(Typeface.SERIF, Typeface.BOLD) }
-    val serifItalic: Typeface by lazy { Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC) }
+    /** headings: the app's own bold font (was the phone's serif with the maroon look) */
+    val serif: Typeface get() = Ui.bold
+    val serifItalic: Typeface get() = Ui.boldItalic
 
-    // ── the earlier pinks → this look (same lightness order: dark pink → deep maroon, pale pink → blush) ──
+    // ── the earlier pinks → this look (the same lightness: dark pink → deep purple, pale pink → lavender) ──
     private val cache = HashMap<Int, Int>()
-    private val LX = floatArrayOf(0f, .27f, .31f, .46f, .59f, .67f, .75f, .85f, .94f, 1f)
-    private val LY = floatArrayOf(0f, .21f, .25f, .34f, .46f, .58f, .70f, .86f, .945f, 1f)
-    private fun curve(l: Float): Float {
-        for (i in 1 until LX.size) if (l <= LX[i]) { val t = (l - LX[i - 1]) / (LX[i] - LX[i - 1]); return LY[i - 1] + (LY[i] - LY[i - 1]) * t }
-        return 1f
-    }
-    /** a pink (magenta … rose) becomes its maroon / blush; reds, greens, golds, greys and whites stay as they are */
+    /** a pink (magenta … rose) becomes its purple / lavender; reds, greens, golds, greys and whites stay as they are */
     fun map(col: Int): Int {
         cache[col]?.let { return it }
         val hsl = FloatArray(3)
         ColorUtils.colorToHSL(col or (0xFF shl 24), hsl)
         val h = hsl[0]; val s = hsl[1]; val l = hsl[2]
         val out = if (h < 300f || h > 342f || s < 0.2f) col else {
-            val nl = curve(l)
-            val nh = if (nl <= 0.6f) 346f else 346f + (minOf(nl, 0.92f) - 0.6f) / 0.32f * 18f
-            val ns = when {
-                nl <= 0.4f -> 0.70f
-                nl <= 0.62f -> 0.70f - (nl - 0.4f) / 0.22f * 0.22f
-                nl <= 0.85f -> 0.48f + (nl - 0.62f) / 0.23f * 0.07f
-                else -> 0.55f + (nl - 0.85f) / 0.15f * 0.20f
-            } * minOf(1f, s / 0.6f)
-            val m = ColorUtils.HSLToColor(floatArrayOf(nh % 360f, ns, nl))
+            val m = ColorUtils.HSLToColor(floatArrayOf(263f, minOf(s, 0.78f), l))
             Color.argb(Color.alpha(col), Color.red(m), Color.green(m), Color.blue(m))
         }
         cache[col] = out

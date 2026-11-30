@@ -92,7 +92,7 @@ object DemoHome {
         if (r.face.isNotEmpty()) for (f in listOf(r.face, "g09", "g10")) photos.put(JSONObject().put("uri", "asset:home/faces/$f.jpg").put("thumb", ""))
         return JSONObject().put("user_id", r.id).put("name", r.name).put("age", r.age).put("gender", "female").put("city", "Rohtak").put("state", "Haryana")
             .put("photo", if (r.face.isEmpty()) "" else "asset:home/faces/${r.face}.jpg").put("photo_thumb", "").put("photos", photos)
-            .put("bio", "Simple girl, family first. Love long drives, chai and old songs.").put("interests", JSONArray(listOf("Music", "Travel", "Movies", "Romantic Talk")))
+            .put("bio", "Simple girl, family first. Love long drives, chai and old songs.").put("interests", JSONArray(listOf("Music", "Travel", "Movies", "Shayari")))
             .put("verified", r.verified).put("creator", true).put("host", false).put("online", r.online).put("busy", r.busy)
             .put("last_active", if (r.seenMin < 0) "" else iso(r.seenMin)).put("joined", "2026-11-02T10:15:00.000")
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
@@ -100,6 +100,7 @@ object DemoHome {
 
     fun function(name: String, payload: JSONObject): Api.Result? {
         if (!on) return null
+        Demo.reconnectAnswer(name, payload)?.let { return it }
         val d: JSONObject = when (name) {
             "getRecentActivity" -> when (recentScene) {
                 "skeleton" -> { try { Thread.sleep(60_000) } catch (e: InterruptedException) { }; JSONObject().put("me", "demo-me").put("entries", JSONArray()) }

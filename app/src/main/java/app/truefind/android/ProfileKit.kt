@@ -56,8 +56,8 @@ object PR {
     const val VIDEO_SECONDS = 7
 
     const val DANCE = "<circle cx=\"14.5\" cy=\"3.8\" r=\"2\"/><path d=\"M13.8 7.4 11.6 13.8\"/><path d=\"M13.3 9.2 16.6 8.6 19.4 5\"/><path d=\"M12.8 10.2 8.9 10.4 5.6 7.6\"/><path d=\"M11.6 13.8 8.6 17.2 5.2 18.8\"/><path d=\"M11.6 13.8 14.6 16.8 14.2 21.4\"/>"
-    /** the 10 ready-made interests & hobbies */
-    val INTERESTS = listOf("Singing" to Lu.Mic, "Movies" to Lu.Clapperboard, "Romantic Talk" to Lu.Heart, "Dancing" to DANCE, "Talking" to Lu.MessagesSquare,
+    /** the 9 ready-made interests & hobbies ("Romantic Talk" taken out, owner 30 Nov) */
+    val INTERESTS = listOf("Singing" to Lu.Mic, "Movies" to Lu.Clapperboard, "Dancing" to DANCE, "Talking" to Lu.MessagesSquare,
         "Music" to Lu.Headphones, "Travel" to Lu.Plane, "Cooking" to Lu.ChefHat, "Shayari" to Lu.Feather, "Gaming" to Lu.Gamepad2)
 
     val STATES = listOf("Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",

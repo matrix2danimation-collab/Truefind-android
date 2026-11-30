@@ -89,7 +89,7 @@ class Person(
         private val DEMO_BOYS = listOf("Aarav", "Rohan", "Kabir", "Arjun", "Vivaan", "Karan", "Rahul", "Aman", "Yash", "Dev", "Harsh", "Nikhil", "Sahil", "Varun", "Mohit", "Ankit", "Rohit", "Tushar", "Gaurav", "Deepak", "Manav", "Ishaan", "Pranav", "Kunal", "Lakshya", "Raghav", "Sameer", "Tarun", "Vikas", "Ajay", "Jatin", "Naveen", "Parth", "Ritesh", "Shivam", "Uday")
         private val DEMO_CITIES = listOf("Rohtak" to "Haryana", "Delhi" to "Delhi", "Jaipur" to "Rajasthan", "Pune" to "Maharashtra", "Ludhiana" to "Punjab", "Lucknow" to "Uttar Pradesh", "Indore" to "Madhya Pradesh", "Chandigarh" to "Chandigarh", "Hisar" to "Haryana", "Noida" to "Uttar Pradesh", "Amritsar" to "Punjab", "Bhopal" to "Madhya Pradesh")
         private val DEMO_LANG = listOf("Hindi", "Hindi", "English", "Punjabi", "Haryanvi", "Hindi")
-        private val DEMO_TOPIC = listOf("Love", "Relationship", "Breakup", "Friendship", "Romantic Talk", "Just Talking", "Loneliness", "Stress", "Singing", "Movies", "Shayari")
+        private val DEMO_TOPIC = listOf("Relationship", "Breakup", "Friendship", "Just Talking", "Loneliness", "Stress", "Singing", "Movies", "Shayari")
 
         fun demoPeople(myGender: String): List<Person> {
             val girls = myGender != "female"

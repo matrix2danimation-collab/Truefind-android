@@ -657,7 +657,8 @@ class WalletScreen(
     // the Coins / Earnings switch is gone (owner, 27 Nov): the Wallet shows coins only
     private val showEarnings get() = false
     private val coinsView get() = !showEarnings || tab == "coins"
-    private val sdGirl get() = sdMember.str("gender") == "female"
+    // Reconnect (owner, 30 Nov): the same plans for boys and girls — no free chat for anyone
+    private val sdGirl get() = false
     private val sdMustVerify get() = sdGirl && sdMember?.opt("free") != true
     private val offerOn get() = !secret && firstOffer
     private val sdOffer get() = sdIntro != null && !truthy(sdIntro?.opt("used")) && !truthy(sdIntro?.opt("had_plan"))
@@ -707,18 +708,18 @@ class WalletScreen(
         balanceBox.removeAllViews()
         val col = WV.box(context, true)
         if (secret) {
-            col.addView(WV.text(context, "Request credits", 14f, t.sub, false, 20f))
+            col.addView(WV.text(context, "Reconnects left", 14f, t.sub, false, 20f))
             val row = WV.box(context, false, Gravity.CENTER_VERTICAL)
             row.addView(heartToken(context, 34f, Color.WHITE, t.hdr))
             val c = credits
             row.addView(bigNumber(if (c != null) wRupees(c.num("available_request_credits")) else "–"), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
-            row.addView(WV.text(context, "credits", 16f, t.sub), WV.lp(WV.WRAP, WV.WRAP, l = 10f).apply { gravity = Gravity.BOTTOM; bottomMargin = Ui.dpi(8f) })
+            row.addView(WV.text(context, "Reconnects", 16f, t.sub), WV.lp(WV.WRAP, WV.WRAP, l = 10f).apply { gravity = Gravity.BOTTOM; bottomMargin = Ui.dpi(8f) })
             col.addView(row, WV.lp(WV.WRAP, Ui.dpi(48f), t = 6f))
             val until = if (sdPlan?.opt("active") == true && sdPlan.str("until").isNotEmpty()) wDate(sdPlan.str("until")) else ""
             val status = when {
-                c == null && creditsFailed -> "Couldn't load credits · pull down to try again"
-                sdPlan?.opt("active") == true -> "${sdPlan.str("name").ifEmpty { "Premium" }} · ends $until"
-                sdGirl && !sdMustVerify -> "Chat is free for you · a plan adds credits"
+                c == null && creditsFailed -> "Couldn't load your Reconnects · pull down to try again"
+                sdPlan?.opt("active") == true -> "${sdPlan.str("name").ifEmpty { "Reconnect" }} plan · ends $until"
+                sdGirl && !sdMustVerify -> "A plan adds Reconnects"
                 else -> "No active plan"
             }
             col.addView(WV.text(context, status, 13f, t.off, false, 18f).apply {
@@ -1314,7 +1315,7 @@ class WalletScreen(
                 setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             }
             r.addView(WIcons.view(ctx, WIcons.SHIELD_CHECK, t.accent, 24f))
-            r.addView(WV.text(ctx, "Verify your profile first (Creator verification). Then Reconnect is free for you, and a plan only adds request credits.", 14f, t.ink, false, 19f),
+            r.addView(WV.text(ctx, "Verify your profile first (Creator verification) to take a Reconnect plan.", 14f, t.ink, false, 19f),
                 WV.lp(0, WV.WRAP, l = 10f, weight = 1f))
             r.addView(WV.button(ctx, "Verify now", t.accent, Color.WHITE, 40f, 12f, 14f).apply {
                 setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
@@ -1325,7 +1326,7 @@ class WalletScreen(
 
         // first-time offer: 1 True Find coin → 1 day + 3 credits (once, after verification)
         if (sdOffer && !sdMustVerify) {
-            val box = offerBox("FIRST TIME", "Try Reconnect for 1 coin", "1 day${if (sdGirl) "" else " of unlimited chat"} + 3 request credits.")
+            val box = offerBox("FIRST TIME", "Try Reconnect for 1 coin", "1 day · 3 Reconnects.")
             if (sdIntro?.opt("available") == true) {
                 val off = claimingIntro || tfCoins == 0.0
                 val lead: View? = if (claimingIntro) WSpinner(ctx, 18f, Color.WHITE) else null
@@ -1349,7 +1350,7 @@ class WalletScreen(
 
         // plans
         val plans = WV.box(ctx, true)
-        plans.addView(titleRow("Choose a plan", muted("Tap a plan · credits end with it")), WV.lp(WV.MATCH, WV.WRAP))
+        plans.addView(titleRow("Choose a plan", muted("Tap a plan · Reconnects end with it")), WV.lp(WV.MATCH, WV.WRAP))
         val listBox = WV.box(ctx, true)
         WData.PLANS.forEachIndexed { i, p ->
             val row = PlanRow(p)
@@ -1358,7 +1359,7 @@ class WalletScreen(
         }
         plans.addView(listBox, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
         plans.addView(secureLine(), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
-        plans.addView(WV.text(ctx, "A plan bought while one is running adds its days and its credits.", 13f, t.muted, false, 19f).apply { gravity = Gravity.CENTER },
+        plans.addView(WV.text(ctx, "A plan bought while one is running adds its days and its Reconnects.", 13f, t.muted, false, 19f).apply { gravity = Gravity.CENTER },
             WV.lp(WV.MATCH, WV.WRAP, t = 10f))
         section(plans)
 
@@ -1370,9 +1371,9 @@ class WalletScreen(
             setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
         }
         val items = listOf(
-            WIcons.MESSAGE to (if (sdGirl) "Chat is free for verified girls" else "Unlimited chat with your matches"),
-            WIcons.SEND to "Send requests — 1 credit each",
-            WIcons.CIRCLE_DOT to "Post and watch nearby Stories",
+            WIcons.MESSAGE to "Chat with people you talked to on calls",
+            WIcons.SEND to "1 Reconnect opens one chat, for both of you",
+            WIcons.CIRCLE_DOT to "Voice & video call back from the chat",
         )
         items.forEachIndexed { i, (icon, text) ->
             val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply { minimumHeight = Ui.dpi(44f) }
@@ -1381,7 +1382,7 @@ class WalletScreen(
             incBox.addView(if (i < items.size - 1) WV.withBottomLine(ctx, r, t.line) else r, WV.lp(WV.MATCH, WV.WRAP))
         }
         inc.addView(incBox, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        inc.addView(muted("Requests sent so far: ${wRupees(credits.num("total_requests_sent"))}"), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
+        inc.addView(muted("Reconnects used so far: ${wRupees(credits.num("total_requests_sent"))}"), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
         section(inc)
 
         // plan history
@@ -1401,7 +1402,7 @@ class WalletScreen(
                 c.addView(WV.text(ctx, wDate(p.str("created_date")), 13f, t.muted))
                 r.addView(c, WV.lp(0, WV.WRAP, weight = 1f))
                 val added = p.num("credits_added").takeIf { it != 0.0 } ?: p.num("credits_purchased")
-                r.addView(WV.text(ctx, "+${jsNum(added)} credits", 15f, t.accent, true).apply { maxLines = 1 }, WV.lp(WV.WRAP, WV.WRAP, l = 10f))
+                r.addView(WV.text(ctx, "+${jsNum(added)} Reconnects", 15f, t.accent, true).apply { maxLines = 1 }, WV.lp(WV.WRAP, WV.WRAP, l = 10f))
                 lb.addView(if (i < creditsPurchases.size - 1) WV.withBottomLine(ctx, r, t.line) else r, WV.lp(WV.MATCH, WV.WRAP))
             }
             hist.addView(lb, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
@@ -1449,7 +1450,7 @@ class WalletScreen(
             isClickable = true
             setOnClickListener { pickPlan(p.key) }
             WV.press(this)
-            contentDescription = "${p.name}, ${p.days}, ${p.credits} request credits, ₹${p.price}"
+            contentDescription = "${p.name}, ${p.days}, ${p.credits} Reconnects, ₹${p.price}"
             ringV.addView(dot, FrameLayout.LayoutParams(Ui.dpi(10f), Ui.dpi(10f), Gravity.CENTER))
             addView(ringV, WV.lp(Ui.dpi(20f), Ui.dpi(20f)))
             val c = WV.box(context, true)
@@ -1463,10 +1464,10 @@ class WalletScreen(
                 }, WV.lp(WV.WRAP, WV.WRAP, l = 8f))
             }
             c.addView(nameRow)
-            c.addView(WV.text(context, "${p.days}${if (sdGirl) "" else " · Unlimited chat"}", 13f, t.muted, false, 18f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
+            c.addView(WV.text(context, p.days, 13f, t.muted, false, 18f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             val cr = WV.box(context, false, Gravity.CENTER_VERTICAL)
             cr.addView(heartToken(context, 16f, t.accent))
-            cr.addView(WV.text(context, "${p.credits} request credits", 13f, t.accent, true, 18f), WV.lp(WV.WRAP, WV.WRAP, l = 5f))
+            cr.addView(WV.text(context, "${p.credits} Reconnects", 13f, t.accent, true, 18f), WV.lp(WV.WRAP, WV.WRAP, l = 5f))
             c.addView(cr, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             addView(c, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
             addView(WV.text(context, "₹${p.price}", 20f, t.ink, true), WV.lp(WV.WRAP, WV.WRAP, l = 12f))
@@ -1978,7 +1979,7 @@ class WalletScreen(
             // never see-through (owner, 19 Nov: the plans showed through it): a bar that can't be tapped yet is a
             // solid lighter shade of the same colour instead of a faded one
             val fill = if (off) androidx.core.graphics.ColorUtils.blendARGB(t.accent, Color.WHITE, 0.3f) else t.accent
-            bar = WV.button(ctx, "${if (sdPlan?.opt("active") == true) "Add" else "Get"} ${p.name} · ₹${p.price} · ${p.credits} credits", fill, Color.WHITE, 56f, 16f, 17f, lead)
+            bar = WV.button(ctx, "${if (sdPlan?.opt("active") == true) "Add" else "Get"} ${p.name} · ₹${p.price} · ${p.credits} Reconnects", fill, Color.WHITE, 56f, 16f, 17f, lead)
             bar.alpha = 1f
             bar.setOnClickListener { if (!off) buyPlan(p.key) }
         } else {
@@ -2420,7 +2421,7 @@ class WalletScreen(
             if (r.ok) {
                 if (d.opt("ok") == true) {
                     d.optJSONObject("wallet")?.let { tfCoins = it.num("coins") }
-                    note = "Done — Reconnect Premium is on for 1 day with 3 request credits."
+                    note = "Done — Reconnect is on for 1 day with 3 Reconnects."
                     loadCredits { claimingIntro = false; renderBody() }
                     return@fn
                 }
