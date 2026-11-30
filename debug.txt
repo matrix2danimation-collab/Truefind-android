@@ -1,0 +1,264 @@
+== a01-reconnect-no-plan
+11-30 10:36:44.359  3924  4193 I TFDBG   : slow frame #1 total=1970ms anim=0 layout=263 draw=0 sync=2 issue=74 swap=82 gpu=78
+11-30 10:36:44.371  3924  3924 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:36:45.952  3924  4193 I TFDBG   : slow frame #2 total=1900ms anim=0 layout=6 draw=15 sync=0 issue=1419 swap=49 gpu=50
+11-30 10:36:46.026  3924  4193 I TFDBG   : slow frame #3 total=1483ms anim=0 layout=0 draw=4 sync=5 issue=27 swap=34 gpu=51
+11-30 10:36:46.669  3924  3924 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1970ms)
+11-30 10:36:47.139  3924  4193 I TFDBG   : slow frame #4 total=1069ms anim=0 layout=72 draw=23 sync=0 issue=264 swap=79 gpu=79
+11-30 10:36:47.871  3924  3924 I TFDBG   : preview open 
+11-30 10:36:48.683  3924  3924 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1970ms)
+11-30 10:36:50.687  3924  3924 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1970ms)
+11-30 10:36:52.687  3924  3924 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1970ms)
+11-30 10:36:54.687  3924  3924 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1970ms)
+== a02-reconnect-with-plan
+11-30 10:37:00.336  4779  4779 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:37:00.348  4779  4867 I TFDBG   : slow frame #1 total=1716ms anim=0 layout=190 draw=1 sync=0 issue=31 swap=134 gpu=143
+11-30 10:37:01.843  4779  4867 I TFDBG   : slow frame #2 total=1733ms anim=0 layout=4 draw=8 sync=4 issue=1333 swap=47 gpu=56
+11-30 10:37:01.878  4779  4867 I TFDBG   : slow frame #3 total=1388ms anim=0 layout=4 draw=0 sync=0 issue=2 swap=77 gpu=77
+11-30 10:37:02.042  4779  4779 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1733ms)
+11-30 10:37:02.399  4779  4867 I TFDBG   : slow frame #4 total=582ms anim=0 layout=22 draw=5 sync=0 issue=256 swap=86 gpu=86
+11-30 10:37:03.837  4779  4779 I TFDBG   : preview open 
+11-30 10:37:04.043  4779  4779 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1733ms)
+11-30 10:37:06.044  4779  4779 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1733ms)
+11-30 10:37:08.044  4779  4779 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1733ms)
+11-30 10:37:10.045  4779  4779 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1733ms)
+== a03-reconnect-unread
+11-30 10:37:16.552  5305  5305 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:37:16.563  5305  5598 I TFDBG   : slow frame #1 total=1674ms anim=0 layout=289 draw=1 sync=2 issue=17 swap=120 gpu=120
+11-30 10:37:17.963  5305  5598 I TFDBG   : slow frame #2 total=1687ms anim=0 layout=7 draw=9 sync=0 issue=1247 swap=47 gpu=47
+11-30 10:37:18.370  5305  5305 I TFDBG   : frames so far 2 (slow >100ms: 2, worst 1687ms)
+11-30 10:37:18.724  5305  5598 I TFDBG   : slow frame #3 total=766ms anim=0 layout=57 draw=15 sync=0 issue=278 swap=85 gpu=96
+11-30 10:37:20.052  5305  5305 I TFDBG   : preview open unread
+11-30 10:37:20.142  5305  5305 I TFDBG   : preview open unread
+11-30 10:37:20.262  5305  5598 I TFDBG   : slow frame #4 total=187ms anim=0 layout=37 draw=12 sync=0 issue=11 swap=42 gpu=52
+11-30 10:37:20.371  5305  5305 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1687ms)
+11-30 10:37:22.372  5305  5305 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1687ms)
+11-30 10:37:24.373  5305  5305 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1687ms)
+== a04-plans-card
+11-30 10:37:29.973  6077  6148 I TFDBG   : slow frame #1 total=913ms anim=0 layout=146 draw=1 sync=4 issue=7 swap=107 gpu=107
+11-30 10:37:30.283  6077  6077 I TFDBG   : frames so far 1 (slow >100ms: 1, worst 913ms)
+11-30 10:37:30.294  6077  6148 I TFDBG   : slow frame #2 total=1750ms anim=0 layout=7 draw=10 sync=2 issue=1405 swap=80 gpu=79
+11-30 10:37:30.388  6077  6148 I TFDBG   : slow frame #3 total=1428ms anim=0 layout=19 draw=11 sync=1 issue=239 swap=53 gpu=53
+11-30 10:37:32.041  6077  6077 I TFDBG   : preview open plans
+11-30 10:37:32.060  6077  6077 I TFDBG   : preview open plans
+11-30 10:37:32.771  6077  6148 I TFDBG   : slow frame #4 total=516ms anim=0 layout=10 draw=2 sync=0 issue=341 swap=140 gpu=154
+11-30 10:37:32.935  6077  6077 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1750ms)
+11-30 10:37:32.955  6077  6148 I TFDBG   : slow frame #5 total=814ms anim=0 layout=31 draw=15 sync=0 issue=214 swap=162 gpu=162
+11-30 10:37:33.092  6077  6148 I TFDBG   : slow frame #6 total=883ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=119 gpu=131
+11-30 10:37:34.935  6077  6077 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1750ms)
+11-30 10:37:36.936  6077  6077 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1750ms)
+== a05-unlock-no-plan
+11-30 10:37:41.278  6774  6774 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:37:42.950  6774  6774 I TFDBG   : frames so far 1 (slow >100ms: 1, worst 933ms)
+11-30 10:37:42.998  6774  6847 I TFDBG   : slow frame #2 total=1791ms anim=0 layout=69 draw=13 sync=0 issue=1269 swap=75 gpu=75
+11-30 10:37:43.063  6774  6847 I TFDBG   : slow frame #3 total=1616ms anim=0 layout=24 draw=5 sync=2 issue=232 swap=54 gpu=57
+11-30 10:37:44.778  6774  6774 I TFDBG   : preview open unlock
+11-30 10:37:44.803  6774  6774 I TFDBG   : preview open unlock
+11-30 10:37:45.526  6774  6847 I TFDBG   : slow frame #4 total=517ms anim=0 layout=4 draw=2 sync=0 issue=326 swap=176 gpu=183
+11-30 10:37:45.689  6774  6774 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1791ms)
+11-30 10:37:45.813  6774  6847 I TFDBG   : slow frame #5 total=866ms anim=0 layout=14 draw=12 sync=0 issue=210 swap=163 gpu=178
+11-30 10:37:45.830  6774  6847 I TFDBG   : slow frame #6 total=950ms anim=0 layout=0 draw=0 sync=0 issue=11 swap=109 gpu=119
+11-30 10:37:47.690  6774  6774 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1791ms)
+11-30 10:37:49.690  6774  6774 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1791ms)
+== a06-unlock-with-plan
+11-30 10:37:55.396  7037  7037 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:37:56.962  7037  7104 I TFDBG   : slow frame #2 total=1816ms anim=0 layout=27 draw=13 sync=0 issue=1378 swap=78 gpu=87
+11-30 10:37:57.163  7037  7037 I TFDBG   : frames so far 2 (slow >100ms: 2, worst 1816ms)
+11-30 10:37:57.515  7037  7104 I TFDBG   : slow frame #3 total=516ms anim=0 layout=48 draw=6 sync=0 issue=254 swap=79 gpu=86
+11-30 10:37:58.886  7037  7037 I TFDBG   : preview open unlock
+11-30 10:37:58.913  7037  7037 I TFDBG   : preview open unlock
+11-30 10:37:59.415  7037  7104 I TFDBG   : slow frame #4 total=433ms anim=0 layout=8 draw=2 sync=0 issue=291 swap=104 gpu=121
+11-30 10:37:59.417  7037  7037 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1816ms)
+11-30 10:37:59.456  7037  7104 I TFDBG   : slow frame #5 total=446ms anim=0 layout=2 draw=5 sync=3 issue=4 swap=87 gpu=81
+11-30 10:37:59.519  7037  7104 I TFDBG   : slow frame #6 total=516ms anim=0 layout=3 draw=0 sync=0 issue=4 swap=81 gpu=81
+11-30 10:38:01.417  7037  7037 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1816ms)
+11-30 10:38:03.417  7037  7037 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1816ms)
+== a07-delete-chat
+11-30 10:38:07.219  7356  7356 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:38:07.226  7356  7414 I TFDBG   : slow frame #1 total=666ms anim=0 layout=120 draw=1 sync=1 issue=14 swap=113 gpu=124
+11-30 10:38:08.482  7356  7414 I TFDBG   : slow frame #2 total=1433ms anim=0 layout=5 draw=41 sync=0 issue=1100 swap=44 gpu=55
+11-30 10:38:08.500  7356  7414 I TFDBG   : slow frame #3 total=1165ms anim=0 layout=0 draw=0 sync=1 issue=3 swap=53 gpu=43
+11-30 10:38:08.878  7356  7414 I TFDBG   : slow frame #4 total=402ms anim=0 layout=18 draw=5 sync=0 issue=189 swap=67 gpu=71
+11-30 10:38:08.972  7356  7356 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1433ms)
+11-30 10:38:10.718  7356  7356 I TFDBG   : preview open delete
+11-30 10:38:10.722  7356  7356 I TFDBG   : preview open delete
+11-30 10:38:10.972  7356  7356 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1433ms)
+11-30 10:38:12.972  7356  7356 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1433ms)
+== a08-reconnect-empty
+11-30 10:38:17.589  7521  7582 I TFDBG   : slow frame #1 total=666ms anim=0 layout=118 draw=5 sync=1 issue=11 swap=98 gpu=109
+11-30 10:38:17.597  7521  7521 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:38:18.697  7521  7582 I TFDBG   : slow frame #2 total=1266ms anim=0 layout=3 draw=3 sync=2 issue=982 swap=43 gpu=50
+11-30 10:38:18.765  7521  7582 I TFDBG   : slow frame #3 total=1103ms anim=0 layout=0 draw=0 sync=1 issue=5 swap=69 gpu=69
+11-30 10:38:18.775  7521  7582 I TFDBG   : slow frame #4 total=117ms anim=0 layout=7 draw=9 sync=3 issue=6 swap=31 gpu=37
+11-30 10:38:19.347  7521  7521 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1266ms)
+11-30 10:38:21.097  7521  7521 I TFDBG   : preview open 
+11-30 10:38:21.347  7521  7521 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1266ms)
+11-30 10:38:23.348  7521  7521 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1266ms)
+11-30 10:38:25.349  7521  7521 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1266ms)
+11-30 10:38:27.348  7521  7521 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1266ms)
+== a09-tap-locked-row
+11-30 10:38:30.832  7678  7740 I TFDBG   : slow frame #1 total=666ms anim=0 layout=123 draw=1 sync=0 issue=7 swap=96 gpu=109
+11-30 10:38:31.995  7678  7740 I TFDBG   : slow frame #2 total=1347ms anim=0 layout=10 draw=3 sync=2 issue=1058 swap=44 gpu=44
+11-30 10:38:32.032  7678  7740 I TFDBG   : slow frame #3 total=1160ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=60 gpu=59
+11-30 10:38:32.377  7678  7740 I TFDBG   : slow frame #4 total=400ms anim=0 layout=25 draw=5 sync=0 issue=156 swap=59 gpu=65
+11-30 10:38:32.568  7678  7678 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1347ms)
+11-30 10:38:34.308  7678  7678 I TFDBG   : preview open openlocked
+11-30 10:38:34.310  7678  7678 I TFDBG   : preview open openlocked
+11-30 10:38:34.569  7678  7678 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1347ms)
+11-30 10:38:36.570  7678  7678 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1347ms)
+11-30 10:38:38.570  7678  7678 I TFDBG   : frames so far 6 (slow >100ms: 4, worst 1347ms)
+11-30 10:38:40.570  7678  7678 I TFDBG   : frames so far 6 (slow >100ms: 4, worst 1347ms)
+11-30 10:38:42.571  7678  7678 I TFDBG   : frames so far 6 (slow >100ms: 4, worst 1347ms)
+== a10-reconnect-scrolled
+11-30 10:38:46.057  7923  7923 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:38:46.077  7923  7985 I TFDBG   : slow frame #1 total=650ms anim=0 layout=92 draw=2 sync=0 issue=13 swap=111 gpu=113
+11-30 10:38:47.177  7923  7985 I TFDBG   : slow frame #2 total=1302ms anim=0 layout=10 draw=6 sync=30 issue=958 swap=49 gpu=66
+11-30 10:38:47.191  7923  7985 I TFDBG   : slow frame #3 total=1084ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=34 gpu=44
+11-30 10:38:47.743  7923  7985 I TFDBG   : slow frame #4 total=539ms anim=0 layout=34 draw=7 sync=0 issue=208 swap=95 gpu=95
+11-30 10:38:47.823  7923  7923 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1302ms)
+11-30 10:38:49.554  7923  7923 I TFDBG   : preview open scroll
+11-30 10:38:49.554  7923  7923 I TFDBG   : preview open scroll
+11-30 10:38:49.800  7923  7985 I TFDBG   : slow frame #5 total=220ms anim=0 layout=0 draw=0 sync=0 issue=54 swap=159 gpu=165
+11-30 10:38:49.824  7923  7923 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1302ms)
+11-30 10:38:51.825  7923  7923 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1302ms)
+11-30 10:38:53.824  7923  7923 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1302ms)
+== b01-chat-open
+11-30 10:38:58.041  8103  8164 I TFDBG   : slow frame #1 total=1383ms anim=0 layout=130 draw=6 sync=1 issue=639 swap=85 gpu=98
+11-30 10:38:58.291  8103  8103 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:38:58.604  8103  8164 I TFDBG   : slow frame #2 total=1369ms anim=0 layout=14 draw=5 sync=0 issue=199 swap=34 gpu=39
+11-30 10:38:58.723  8103  8164 I TFDBG   : slow frame #3 total=367ms anim=0 layout=2 draw=1 sync=3 issue=49 swap=71 gpu=82
+11-30 10:38:58.745  8103  8164 I TFDBG   : slow frame #4 total=153ms anim=0 layout=1 draw=0 sync=0 issue=7 swap=39 gpu=39
+11-30 10:38:59.135  8103  8103 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:39:01.135  8103  8103 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:39:03.135  8103  8103 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:39:05.135  8103  8103 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:39:07.135  8103  8103 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+== b02-chat-locked
+11-30 10:39:10.945  8254  8313 I TFDBG   : slow frame #1 total=1416ms anim=0 layout=145 draw=5 sync=1 issue=675 swap=92 gpu=109
+11-30 10:39:10.997  8254  8254 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:39:11.398  8254  8313 I TFDBG   : slow frame #2 total=1333ms anim=0 layout=13 draw=4 sync=0 issue=250 swap=50 gpu=68
+11-30 10:39:11.547  8254  8313 I TFDBG   : slow frame #3 total=422ms anim=0 layout=15 draw=5 sync=4 issue=56 swap=79 gpu=79
+11-30 10:39:12.000  8254  8254 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1416ms)
+11-30 10:39:14.001  8254  8254 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1416ms)
+11-30 10:39:16.001  8254  8254 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1416ms)
+11-30 10:39:18.001  8254  8254 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1416ms)
+11-30 10:39:20.001  8254  8254 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1416ms)
+== b03-chat-locked-plans
+11-30 10:39:23.784  8405  8467 I TFDBG   : slow frame #1 total=1374ms anim=0 layout=128 draw=6 sync=0 issue=684 swap=93 gpu=93
+11-30 10:39:23.840  8405  8405 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:39:24.231  8405  8467 I TFDBG   : slow frame #2 total=1316ms anim=0 layout=20 draw=3 sync=0 issue=226 swap=61 gpu=74
+11-30 10:39:24.354  8405  8467 I TFDBG   : slow frame #3 total=383ms anim=0 layout=8 draw=5 sync=1 issue=54 swap=66 gpu=73
+11-30 10:39:24.846  8405  8405 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1374ms)
+11-30 10:39:25.343  8405  8405 I TFDBG   : preview open unlock
+11-30 10:39:25.713  8405  8467 I TFDBG   : slow frame #4 total=320ms anim=0 layout=8 draw=3 sync=0 issue=116 swap=92 gpu=101
+11-30 10:39:25.902  8405  8467 I TFDBG   : slow frame #5 total=452ms anim=0 layout=11 draw=3 sync=0 issue=147 swap=103 gpu=110
+11-30 10:39:25.927  8405  8467 I TFDBG   : slow frame #6 total=523ms anim=0 layout=0 draw=0 sync=0 issue=18 swap=75 gpu=75
+11-30 10:39:26.846  8405  8405 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1374ms)
+11-30 10:39:28.847  8405  8405 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1374ms)
+11-30 10:39:30.846  8405  8405 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1374ms)
+== b04-chat-locked-with-plan
+11-30 10:39:35.953  8571  8633 I TFDBG   : slow frame #1 total=1386ms anim=0 layout=107 draw=7 sync=0 issue=692 swap=87 gpu=86
+11-30 10:39:36.431  8571  8633 I TFDBG   : slow frame #2 total=1466ms anim=0 layout=34 draw=11 sync=0 issue=284 swap=74 gpu=88
+11-30 10:39:36.557  8571  8633 I TFDBG   : slow frame #3 total=467ms anim=0 layout=9 draw=3 sync=6 issue=49 swap=66 gpu=75
+11-30 10:39:36.557  8571  8633 I TFDBG   : slow frame #4 total=170ms anim=0 layout=0 draw=2 sync=1 issue=2 swap=57 gpu=40
+11-30 10:39:36.898  8571  8571 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1466ms)
+11-30 10:39:37.481  8571  8571 I TFDBG   : preview open unlock
+11-30 10:39:37.787  8571  8633 I TFDBG   : slow frame #5 total=300ms anim=0 layout=8 draw=3 sync=0 issue=112 swap=86 gpu=98
+11-30 10:39:37.849  8571  8633 I TFDBG   : slow frame #6 total=300ms anim=0 layout=2 draw=1 sync=0 issue=4 swap=90 gpu=106
+11-30 10:39:37.871  8571  8633 I TFDBG   : slow frame #7 total=334ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=54 gpu=59
+11-30 10:39:38.898  8571  8571 I TFDBG   : frames so far 7 (slow >100ms: 7, worst 1466ms)
+11-30 10:39:40.898  8571  8571 I TFDBG   : frames so far 7 (slow >100ms: 7, worst 1466ms)
+11-30 10:39:42.899  8571  8571 I TFDBG   : frames so far 7 (slow >100ms: 7, worst 1466ms)
+== b05-chat-gifts
+11-30 10:39:48.373  8737  8798 I TFDBG   : slow frame #3 total=400ms anim=0 layout=5 draw=3 sync=1 issue=54 swap=109 gpu=113
+11-30 10:39:48.392  8737  8798 I TFDBG   : slow frame #4 total=221ms anim=0 layout=0 draw=2 sync=2 issue=16 swap=38 gpu=38
+11-30 10:39:48.741  8737  8737 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:39:49.232  8737  8737 I TFDBG   : preview open gif
+11-30 10:39:49.381  8737  8798 I TFDBG   : slow frame #5 total=136ms anim=0 layout=8 draw=3 sync=0 issue=40 swap=67 gpu=70
+11-30 10:39:49.398  8737  8798 I TFDBG   : slow frame #6 total=134ms anim=0 layout=0 draw=0 sync=1 issue=7 swap=8 gpu=22
+11-30 10:39:49.421  8737  8798 I TFDBG   : slow frame #7 total=137ms anim=0 layout=0 draw=0 sync=0 issue=8 swap=13 gpu=24
+11-30 10:39:49.625  8737  8798 I TFDBG   : slow frame #13 total=121ms anim=0 layout=0 draw=0 sync=0 issue=10 swap=11 gpu=44
+11-30 10:39:49.640  8737  8798 I TFDBG   : slow frame #14 total=104ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=42 gpu=25
+11-30 10:39:50.741  8737  8737 I TFDBG   : frames so far 14 (slow >100ms: 9, worst 1383ms)
+11-30 10:39:52.742  8737  8737 I TFDBG   : frames so far 14 (slow >100ms: 9, worst 1383ms)
+11-30 10:39:54.743  8737  8737 I TFDBG   : frames so far 14 (slow >100ms: 9, worst 1383ms)
+== b06-chat-emoji
+11-30 10:39:58.427  8892  8954 I TFDBG   : slow frame #1 total=1500ms anim=0 layout=136 draw=4 sync=0 issue=777 swap=91 gpu=111
+11-30 10:39:58.673  8892  8892 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:39:59.072  8892  8954 I TFDBG   : slow frame #2 total=1564ms anim=0 layout=14 draw=5 sync=0 issue=259 swap=43 gpu=43
+11-30 10:39:59.170  8892  8954 I TFDBG   : slow frame #3 total=451ms anim=0 layout=2 draw=1 sync=12 issue=58 swap=75 gpu=83
+11-30 10:39:59.234  8892  8954 I TFDBG   : slow frame #4 total=200ms anim=0 layout=1 draw=1 sync=2 issue=21 swap=34 gpu=49
+11-30 10:39:59.406  8892  8892 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1564ms)
+11-30 10:39:59.911  8892  8892 I TFDBG   : preview open emoji
+11-30 10:40:01.407  8892  8892 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1564ms)
+11-30 10:40:03.408  8892  8892 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1564ms)
+== b07-chat-typing
+11-30 10:40:08.085  9051  9112 I TFDBG   : slow frame #1 total=1383ms anim=0 layout=141 draw=9 sync=0 issue=629 swap=95 gpu=103
+11-30 10:40:08.310  9051  9051 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:40:08.648  9051  9112 I TFDBG   : slow frame #2 total=1366ms anim=0 layout=14 draw=5 sync=0 issue=208 swap=35 gpu=43
+11-30 10:40:08.777  9051  9112 I TFDBG   : slow frame #3 total=386ms anim=0 layout=4 draw=2 sync=4 issue=64 swap=75 gpu=75
+11-30 10:40:08.782  9051  9112 I TFDBG   : slow frame #4 total=189ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=45 gpu=47
+11-30 10:40:09.191  9051  9051 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1383ms)
+11-30 10:40:09.636  9051  9051 I TFDBG   : preview open typing
+11-30 10:40:09.844  9051  9112 I TFDBG   : slow frame #6 total=133ms anim=0 layout=0 draw=0 sync=0 issue=51 swap=55 gpu=70
+11-30 10:40:11.192  9051  9051 I TFDBG   : frames so far 6 (slow >100ms: 5, worst 1383ms)
+11-30 10:40:13.193  9051  9051 I TFDBG   : frames so far 6 (slow >100ms: 5, worst 1383ms)
+== b08-chat-menu
+11-30 10:40:17.747  9204  9264 I TFDBG   : slow frame #1 total=1383ms anim=0 layout=129 draw=5 sync=0 issue=684 swap=82 gpu=93
+11-30 10:40:17.998  9204  9204 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:40:18.314  9204  9264 I TFDBG   : slow frame #2 total=1400ms anim=0 layout=14 draw=4 sync=0 issue=186 swap=48 gpu=62
+11-30 10:40:18.421  9204  9264 I TFDBG   : slow frame #3 total=350ms anim=0 layout=2 draw=1 sync=1 issue=53 swap=61 gpu=76
+11-30 10:40:18.429  9204  9264 I TFDBG   : slow frame #4 total=151ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=46 gpu=46
+11-30 10:40:18.839  9204  9204 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1400ms)
+11-30 10:40:19.293  9204  9204 I TFDBG   : preview open menu
+11-30 10:40:19.651  9204  9264 I TFDBG   : slow frame #5 total=332ms anim=0 layout=3 draw=1 sync=0 issue=174 swap=151 gpu=151
+11-30 10:40:20.840  9204  9204 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1400ms)
+11-30 10:40:22.839  9204  9204 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1400ms)
+== b09-chat-profile
+11-30 10:40:27.367  9355  9417 I TFDBG   : slow frame #1 total=1266ms anim=0 layout=129 draw=5 sync=0 issue=562 swap=82 gpu=99
+11-30 10:40:27.598  9355  9355 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:40:27.887  9355  9417 I TFDBG   : slow frame #2 total=1266ms anim=0 layout=14 draw=4 sync=0 issue=177 swap=30 gpu=38
+11-30 10:40:28.045  9355  9417 I TFDBG   : slow frame #3 total=328ms anim=0 layout=2 draw=1 sync=14 issue=41 swap=80 gpu=80
+11-30 10:40:28.549  9355  9355 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1266ms)
+11-30 10:40:28.965  9355  9355 I TFDBG   : preview open profile
+11-30 10:40:29.355  9355  9417 I TFDBG   : slow frame #4 total=316ms anim=0 layout=5 draw=2 sync=0 issue=185 swap=108 gpu=122
+11-30 10:40:29.366  9355  9417 I TFDBG   : slow frame #5 total=368ms anim=0 layout=8 draw=3 sync=0 issue=7 swap=74 gpu=74
+11-30 10:40:30.550  9355  9355 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1266ms)
+11-30 10:40:32.551  9355  9355 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1266ms)
+11-30 10:40:34.550  9355  9355 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1266ms)
+== b10-chat-calling
+11-30 10:40:38.050  9524  9585 I TFDBG   : slow frame #1 total=1366ms anim=0 layout=113 draw=15 sync=0 issue=645 swap=112 gpu=128
+11-30 10:40:38.286  9524  9524 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:40:38.631  9524  9585 I TFDBG   : slow frame #2 total=1450ms anim=0 layout=14 draw=4 sync=0 issue=225 swap=38 gpu=51
+11-30 10:40:38.754  9524  9585 I TFDBG   : slow frame #3 total=383ms anim=0 layout=2 draw=1 sync=4 issue=53 swap=62 gpu=72
+11-30 10:40:38.759  9524  9585 I TFDBG   : slow frame #4 total=168ms anim=0 layout=0 draw=1 sync=0 issue=3 swap=57 gpu=36
+11-30 10:40:39.110  9524  9524 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1450ms)
+11-30 10:40:39.597  9524  9524 I TFDBG   : preview open calling
+11-30 10:40:39.804  9524  9585 I TFDBG   : slow frame #5 total=133ms anim=0 layout=0 draw=0 sync=0 issue=69 swap=53 gpu=61
+11-30 10:40:39.806  9524  9585 I TFDBG   : slow frame #6 total=183ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=70 gpu=53
+11-30 10:40:41.110  9524  9524 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1450ms)
+11-30 10:40:43.111  9524  9524 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1450ms)
+== b11-chat-short
+11-30 10:40:46.848  9680  9741 I TFDBG   : slow frame #1 total=1366ms anim=0 layout=166 draw=6 sync=0 issue=610 swap=91 gpu=105
+11-30 10:40:46.952  9680  9680 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+11-30 10:40:47.285  9680  9741 I TFDBG   : slow frame #2 total=1224ms anim=0 layout=15 draw=4 sync=0 issue=189 swap=45 gpu=57
+11-30 10:40:47.401  9680  9741 I TFDBG   : slow frame #3 total=360ms anim=0 layout=21 draw=1 sync=3 issue=66 swap=61 gpu=61
+11-30 10:40:47.412  9680  9741 I TFDBG   : slow frame #4 total=164ms anim=0 layout=0 draw=1 sync=2 issue=6 swap=44 gpu=44
+11-30 10:40:47.971  9680  9680 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1366ms)
+11-30 10:40:49.972  9680  9680 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1366ms)
+11-30 10:40:51.973  9680  9680 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1366ms)
+11-30 10:40:53.974  9680  9680 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1366ms)
+11-30 10:40:55.974  9680  9680 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1366ms)
+== b12-chat-sent
+11-30 10:41:00.852  9831  9831 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1416ms)
+11-30 10:41:01.352  9831  9831 I TFDBG   : preview open say
+11-30 10:41:01.627  9831  9892 I TFDBG   : slow frame #6 total=116ms anim=0 layout=11 draw=5 sync=0 issue=1 swap=24 gpu=33
+11-30 10:41:01.901  9831  9892 I TFDBG   : slow frame #10 total=116ms anim=0 layout=29 draw=3 sync=6 issue=7 swap=48 gpu=53
+11-30 10:41:01.929  9831  9892 I TFDBG   : slow frame #11 total=119ms anim=0 layout=0 draw=3 sync=1 issue=2 swap=42 gpu=52
+11-30 10:41:02.010  9831  9892 I TFDBG   : slow frame #12 total=166ms anim=0 layout=1 draw=0 sync=2 issue=4 swap=55 gpu=68
+11-30 10:41:02.068  9831  9892 I TFDBG   : slow frame #13 total=159ms anim=0 layout=0 draw=0 sync=1 issue=5 swap=46 gpu=48
+11-30 10:41:02.099  9831  9892 I TFDBG   : slow frame #14 total=183ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=49 gpu=68
+11-30 10:41:02.111  9831  9892 I TFDBG   : slow frame #15 total=133ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=26 gpu=31
+11-30 10:41:02.852  9831  9831 I TFDBG   : frames so far 15 (slow >100ms: 11, worst 1416ms)
+11-30 10:41:04.853  9831  9831 I TFDBG   : frames so far 15 (slow >100ms: 11, worst 1416ms)
+11-30 10:41:06.853  9831  9831 I TFDBG   : frames so far 15 (slow >100ms: 11, worst 1416ms)
