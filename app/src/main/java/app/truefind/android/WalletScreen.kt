@@ -1081,17 +1081,21 @@ class WalletScreen(
         renderPayBar()
     }
 
-    /** New user offer (design 1, owner 27 Nov): a light lavender box with a soft glow, "New user offer" in deep
-     *  purple, a solid purple countdown pill, the three offer packs in white cards. */
+    /** New user offer (design 1, owner 27 Nov; 30 Nov: the box of his screen recording): an almost black box with a
+     *  violet glow from its bottom edge and a light running round its edge, "New user offer" in white, a solid
+     *  purple countdown pill, the three offer packs in white cards. */
     private fun offerCard(): View {
         val box = WV.box(context, true).apply {
-            background = WV.round(Ui.c("#EFE4FD"), 24f, Ui.c("#E6D8FB"))
+            // 30 Nov evening (owner): the box as in his screen recording — almost black, with the violet glow that
+            // rises from its bottom edge and never goes out (OfferGlow), under the packs
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                WV.round(OfferGlow.BOX, 24f, OfferGlow.BOX_LINE), OfferGlow(24f)))
             elevation = Ui.dp(5f)
             outlineSpotShadowColorCompat(Color.argb(90, 150, 110, 230))
             setPadding(Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(14f))
         }
         val head = WV.box(context, false, Gravity.CENTER_VERTICAL)
-        head.addView(WV.text(context, "New user offer", 21f, Ui.c("#550AA9"), true, 27f).apply { maxLines = 1 },
+        head.addView(WV.text(context, "New user offer", 21f, Color.WHITE, true, 27f).apply { maxLines = 1 },
             WV.lp(0, WV.WRAP, l = 6f, weight = 1f))
         main.removeCallbacks(offerTick)
         offerClock = null
@@ -1109,7 +1113,7 @@ class WalletScreen(
         }
         box.addView(head, WV.lp(WV.MATCH, WV.WRAP))
         box.addView(packGrid(WData.OFFERS, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
-        // 30 Nov (owner, from his screen recording): a thin line runs slowly round the box's outer edge
+        // 30 Nov (owner, from his screen recording): the light that runs round the box's outer edge, as it is there
         BorderBeam.attach(box, 24f)
         return box
     }
