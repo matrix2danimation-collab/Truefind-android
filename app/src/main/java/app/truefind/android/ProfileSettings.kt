@@ -35,7 +35,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 
     private val ease = PathInterpolator(.25f, .6f, .3f, 1f)
     private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 20, 10, 30)) }
-    private val aside = FrameLayout(ctx).apply { setBackgroundColor(PC.ground) }
+    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F4F2FA")) }
     private val listScroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val listCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private var panelView: View? = null
@@ -48,6 +48,13 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private var meHolder: FrameLayout? = null
     private var groupsCol: LinearLayout? = null
     private val notWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+    // ── the look of Profile (owner, 30 Nov): light purple top, round white back button, white boxes on a pale page ──
+    // (set before init: init draws the list at once)
+    private val TOP = Ui.c("#D9CCFA")
+    private val PAGE = Ui.c("#F4F2FA")
+    private val INK = Ui.c("#111111")
+    private val GREY = Ui.c("#6B6880")
+    private val SEP = Ui.c("#F0EDF6")
     /** other words people look for, per setting: what is inside its screen (its title and the line under it are searched too) */
     private val words = mapOf(
         "admin" to "admin owner manage members",
@@ -102,64 +109,94 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     }
 
     // ── the list ──
+    /**
+     * Only what is not already on Profile (owner, 30 Nov: no option in two places). Notifications, Share the app
+     * (Refer & Earn), Become a Creator / Host, Verification, Account privacy, Help & support, Terms & policies and
+     * Log out live on Profile now; their screens still open from there.
+     */
     private fun items(): List<List<Item>> {
-        val unread = ps.unread
         val coins = ps.coins
-        val vi = ps.vInfo
-        val st = ps.applyStatus
         val g1 = ArrayList<Item>()
         // only the owner (admin) sees this: the Control Center
         if (PR.s(ps.me, "role") == "admin") g1.add(Item("admin", "Control Center", "Only you can see this", Lu.LayoutDashboard, Ui.c("#17121F"), go = "/admin"))
-        g1.add(Item("notifications", "Notifications", if (unread > 0) "$unread new" else "You're all caught up", Lu.Bell, PC.tNotifications))
         g1.add(Item("wallet", "Wallet", if (coins != null) "${jsNum(coins)} coins · top-ups and history" else "Balance, top-ups and history", Lu.Wallet, PC.tWallet, go = "/wallet"))
-        g1.add(Item("refer", "Refer & Earn", "Invite friends · you both get free coins", Lu.Gift, PC.tRefer))
-        g1.add(Item("apply", if (ps.applyKind == "creator") "Become a Creator" else "Become a Host",
-            when (st) { "approved" -> "Approved"; "pending" -> "Under review"; "rejected" -> "Rejected · apply again"; else -> "Not applied" }, Lu.Radio, PC.tHost))
-        g1.add(Item("verification", "Verification", if (vi.verified) "Verified" else if (vi.pending) "Under review" else "Identity and age status", Lu.ShieldCheck, PC.tVerification))
         g1.add(Item("memberships", "Memberships & premium", if (ps.premiumActive) "Reconnect premium active" else "True Find, Reconnect", Lu.Crown, PC.tMemberships))
-        val g2 = listOfNotNull(
+        val g2 = listOf(
+            Item("blocked", "Blocked users", "${ps.blocked.size} blocked", Lu.Ban, PC.tBlocked),
+            Item("security", "Security & guidelines", "Stay safe on the app", Lu.Lock, PC.tSecurity))
+        val g3 = listOfNotNull(
             // the app's own updates (test builds from GitHub): ask now instead of waiting for the box
             if (BuildConfig.SELF_UPDATE) Item("update", "Check for update", "Version ${BuildConfig.VERSION_NAME} · tap to look for a new one", Lu.RefreshCw, PC.tHelp, action = { ps.pages.checkUpdate() }) else null,
             // test builds: how smoothly the pages really move on this phone (numbers to copy)
             if (BuildConfig.SELF_UPDATE && Perf.on) Item("speed", "Page speed report", "Test build · how smoothly pages move on this phone", Lu.Clock, PC.tHelp, action = { ps.pages.speedReport() }) else null,
             // test builds: how long page moves take, to try on the phone
-            if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND and Claude" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null,
-            Item("privacy", "Privacy", if (ps.profile?.opt("location_visible") == false) "Location hidden" else "Location visible", Lu.Eye, PC.tPrivacy),
-            Item("blocked", "Blocked users", "${ps.blocked.size} blocked", Lu.Ban, PC.tBlocked),
-            Item("security", "Security & guidelines", "Stay safe on the app", Lu.Lock, PC.tSecurity),
-            Item("help", "Help & support", "Reports and account help", Lu.HelpCircle, PC.tHelp),
-            // Terms, Privacy, Refund, Community Guidelines, Child Safety: the public pages on the
-            // website (web pages/Legal.jsx), opened in the phone's browser. Google Play needs them in the app.
-            Item("legal", "Terms & policies", "Privacy, terms, refunds, child safety", Lu.FileText, Ui.c("#475569"), action = { openLegal() }))
-        val g3 = listOf(
-            Item("logout", "Log out", null, Lu.LogOut, PC.tLogout, action = { ps.doLogout() }),
-            Item("delete", "Delete account", "Permanently remove your account", Lu.Trash2, PC.tDelete, action = { ps.doDelete() }, danger = true))
-        return listOf(g1, g2, g3)
+            if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND and Claude" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null)
+        val g4 = listOf(Item("delete", "Delete account", "Permanently remove your account", Lu.Trash2, PC.tDelete, action = { ps.doDelete() }, danger = true))
+        return listOf(g1, g2, g3, g4).filter { it.isNotEmpty() }
+    }
+    /** the box titles, in the order of [items] (the test-build box has its own) */
+    private fun groupTitle(g: List<Item>): String = when (g.firstOrNull()?.id) {
+        "admin", "wallet" -> "Your account"
+        "blocked" -> "Safety"
+        "update", "speed", "fxspeed" -> "Test build"
+        else -> ""
     }
     /** a number as JS prints it (12, 12.5) */
     private fun jsNum(v: Double): String = if (v == Math.floor(v) && !v.isInfinite() && Math.abs(v) < 1e15) v.toLong().toString() else v.toString()
-    private fun titleOf(id: String?): String = items().flatten().firstOrNull { it.id == id }?.title ?: ""
+    /** a screen's title — also for the screens opened from Profile (their rows left this list) */
+    private fun titleOf(id: String?): String = when (id) {
+        null -> ""
+        "notifications" -> "Notifications"
+        "refer" -> "Share the app"
+        "apply" -> if (ps.applyKind == "creator") "Become a Creator" else "Become a Host"
+        "verification" -> "Verification"
+        "memberships" -> "Memberships & premium"
+        "privacy" -> "Account privacy"
+        "blocked" -> "Blocked users"
+        "security" -> "Security & guidelines"
+        "help" -> "Help & support"
+        else -> items().flatten().firstOrNull { it.id == id }?.title ?: ""
+    }
+
+    private fun roundBack(desc: String, onClick: () -> Unit): View = FrameLayout(context).apply {
+        background = Tf.circle(Color.WHITE); elevation = Ui.dp(1.5f); contentDescription = desc
+        addView(ImageView(context).apply { setImageDrawable(PUi.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", INK, 20f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
+        setOnClickListener { onClick() }; Ui.pressable(this, .94f)
+    }
+    /** the top of Settings and of each screen: light purple, back button, title (the clock's strip above it is the same
+     *  light purple — MainActivity's pageStrip, like Profile) */
+    private fun topBar(title: String, back: View, tagName: String? = null): LinearLayout {
+        val ctx = context
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#E9E1FC")))
+            setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(14f))
+        }
+        bar.addView(back, LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(14f) })
+        bar.addView(Tf.t(ctx, title, 20f, INK).lineH(26f).ell().apply { if (tagName != null) tag = tagName }, LinearLayout.LayoutParams(0, -2, 1f))
+        return bar
+    }
 
     private fun renderList() {
         val ctx = context
         if (groupsCol == null) {
             // the frame, once: the head, the search box, my card, the list, the wordmark
             listCol.removeAllViews()
-            val head = PUi.pageHead(ctx, "Settings", null, PUi.headBtn(ctx, "Close settings", PUi.lu(Lu.X, Color.WHITE, 20f, 2.2f)) { ps.closeDrawer() })
-            listCol.addView(head, LinearLayout.LayoutParams(-1, -2))
+            listCol.setBackgroundColor(PAGE)
+            listCol.addView(topBar("Settings", roundBack("Close settings") { ps.closeDrawer() }), LinearLayout.LayoutParams(-1, -2))
             val body = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL; background = Tf.topRound(PC.ground, 28f)
-                setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(22f))
+                orientation = LinearLayout.VERTICAL; setBackgroundColor(PAGE)
+                setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(22f))
             }
             body.addView(searchBox(), LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
             val holder = FrameLayout(ctx); meHolder = holder
-            body.addView(holder, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
+            body.addView(holder, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
             val groups = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }; groupsCol = groups
             body.addView(groups, LinearLayout.LayoutParams(-1, -2))
             val wm = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(4f), 0, 0) }
             wm.addView(PUi.wordmark(ctx, 14f), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
             body.addView(wm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
-            listCol.addView(body, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = -Ui.dpi(28f) })
+            listCol.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         meHolder?.let { it.removeAllViews(); it.addView(meCard(), FrameLayout.LayoutParams(-1, -2)) }
         renderGroups()
@@ -170,7 +207,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val ctx = context
         val me = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(68f)
-            setPadding(Ui.dpi(12f), 0, Ui.dpi(10f), 0); background = Tf.box(Color.WHITE, 16f, 1f, PC.line)
+            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); background = Tf.box(Color.WHITE, 16f)
             contentDescription = "Back to my profile"; setOnClickListener { ps.closeDrawer() }; Ui.pressable(this, .97f)
         }
         val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E9DDFB"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
@@ -179,10 +216,10 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         face.set(ps.avatarRaws)
         me.addView(fw, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
         val mc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        mc.addView(Tf.t(ctx, ps.name.ifEmpty { "Your name" }, 15f, PC.ink).lineH(20f).ell())
-        mc.addView(Tf.t(ctx, "Joined ${PR.fmtDate(ps.joinedAt).ifEmpty { "—" }}", 12.5f, PC.sub, false).lineH(16f))
+        mc.addView(Tf.t(ctx, ps.name.ifEmpty { "Your name" }, 15.5f, INK).lineH(20f).ell())
+        mc.addView(Tf.t(ctx, "Joined ${PR.fmtDate(ps.joinedAt).ifEmpty { "—" }}", 13f, GREY, false).lineH(17f))
         me.addView(mc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
-        me.addView(PUi.icon(ctx, PUi.lu(Lu.ChevronRight, PC.sub, 16f, 2.2f), 16f))
+        me.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#9C98A8"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
         return me
     }
 
@@ -196,7 +233,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 
     private fun searchBox(): View {
         val ctx = context
-        fun edge(on: Boolean) = Tf.box(Color.WHITE, 16f, if (on) 1.5f else 1f, if (on) PC.head else PC.line)
+        fun edge(on: Boolean) = if (on) Tf.box(Color.WHITE, 16f, 1.5f, PC.head) else Tf.box(Color.WHITE, 16f)
         val box = FrameLayout(ctx).apply {
             background = edge(false)
             // when the cursor leaves the box it rests here (on old phones it would jump straight back into the box)
@@ -254,7 +291,6 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val searching = query.isNotBlank()
         // (my card is not a setting: it steps aside while a word is being looked for)
         meHolder?.visibility = if (searching) View.GONE else View.VISIBLE
-        val unread = ps.unread
         val groups = if (!searching) items() else wordsOf(query).let { q -> listOf(items().flatten().filter { matches(it, q) }) }.filter { it.isNotEmpty() }
         // (test screens only: what the search found, as a line to read back)
         if (searching && Demo.on) android.util.Log.i("TFDBG", "settings search \"${query.trim()}\": " + groups.flatten().joinToString(",") { it.id }.ifEmpty { "nothing" })
@@ -267,32 +303,28 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             return
         }
         for (group in groups) {
-            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f, 1f, PC.line); clipToOutline = true }
+            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); clipToOutline = true }
+            val title = if (searching) "" else groupTitle(group)
+            if (title.isNotEmpty()) box.addView(Tf.t(ctx, title, 17f, INK).lineH(22f), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(10f) })
             group.forEachIndexed { i, it ->
-                if (i > 0) box.addView(View(ctx).apply { setBackgroundColor(PC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+                if (i > 0 || title.isNotEmpty()) box.addView(View(ctx).apply { setBackgroundColor(SEP) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+                val red = Ui.c("#B42318")
                 val row = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(56f)
-                    setPadding(Ui.dpi(12f), 0, Ui.dpi(10f), 0)
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(58f)
+                    setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
+                    contentDescription = it.title
                     setOnClickListener { _ -> hideKeyboard(); onItem(it) }; Ui.pressable(this, .97f)
                 }
-                row.addView(PUi.tile(ctx, it.color, it.icon, 34f), LinearLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f)).apply { rightMargin = Ui.dpi(12f) })
+                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(it.icon, if (it.danger) red else INK, 21f, 1.7f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
                 val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-                tc.addView(Tf.t(ctx, it.title, 14.5f, if (it.danger) Ui.c("#B42318") else PC.ink).lineH(19f))
-                if (!it.sub.isNullOrEmpty()) tc.addView(Tf.t(ctx, it.sub, 12.5f, PC.sub, false).lineH(16f).ell())
-                row.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
-                if (it.id == "notifications" && unread > 0) row.addView(Tf.t(ctx, unread.toString(), 11.5f, Color.WHITE).apply {
-                    gravity = Gravity.CENTER; background = Tf.box(PC.head, 7f); minWidth = Ui.dpi(20f); setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
-                }, LinearLayout.LayoutParams(-2, Ui.dpi(20f)).apply { rightMargin = Ui.dpi(12f) })
-                row.addView(PUi.icon(ctx, PUi.lu(Lu.ChevronRight, PC.sub, 16f, 2.2f), 16f))
+                tc.addView(Tf.t(ctx, it.title, 15f, if (it.danger) red else INK, false).lineH(20f))
+                if (!it.sub.isNullOrEmpty()) tc.addView(Tf.t(ctx, it.sub, 12.5f, GREY, false).lineH(16f).ell())
+                row.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
+                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#9C98A8"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
                 box.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
-            col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
+            col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
         }
-    }
-
-    /** the public policy pages (/legal on the website) in the phone's browser */
-    private fun openLegal() {
-        try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Api.origin.trimEnd('/') + "/legal"))) } catch (e: Exception) { }
     }
 
     private fun onItem(it: Item) {
@@ -317,10 +349,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         listScroll.animate().translationX(-aside.width * 0.25f).alpha(0f).setDuration(260).setInterpolator(ease).start()
         val ctx = context
         val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE); isClickable = true }
-        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(PC.head); setPadding(Ui.dpi(16f), Ui.dpi(52f), Ui.dpi(16f), Ui.dpi(14f)) }
-        bar.addView(PUi.headBtn(ctx, "Back to settings", PUi.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.2f)) { ps.panelBack() }, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
-        bar.addView(Tf.t(ctx, titleOf(id), 17f, Color.WHITE).lineH(22f).ell().apply { tag = "ptitle" }, LinearLayout.LayoutParams(0, -2, 1f))
-        page.addView(bar, LinearLayout.LayoutParams(-1, -2))
+        page.addView(topBar(titleOf(id), roundBack("Back") { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
         val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(24f)) }
         sc.addView(content, LayoutParams(-1, -2))
@@ -530,11 +559,11 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
         else {
             val f = ps.isFemale
             infoList(view, listOf(
-                "How do I add coins?" to "Open Settings → Wallet and choose a top-up.",
+                "How do I add coins?" to "Open Wallet from the bottom bar and choose a top-up.",
                 "How do I report someone?" to "Open their profile or chat, tap the menu and choose Report.",
                 "Why is my photo “In review”?" to "Every new photo is checked by our team. It shows to others after approval.",
-                (if (f) "How do I become a Creator?" else "How do I become a Host?") to "Open Settings → " + (if (f) "Become a Creator" else "Become a Host") + " and follow the steps.",
-                "How do I delete my account?" to "Open Settings → Delete account. This removes your data forever."))
+                (if (f) "How do I become a Creator?" else "How do I become a Host?") to "Open Profile → " + (if (f) "Become a Creator" else "Become a Host") + " and follow the steps.",
+                "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever."))
             val s = PSupport(ctx, ps)
             support = s
             view.addView(s.view, lp(18f))
