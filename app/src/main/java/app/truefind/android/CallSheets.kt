@@ -133,7 +133,7 @@ object CallSheets {
         p.addView(head)
 
         // the stars
-        val starRow = Tf.row(ctx, Gravity.CENTER)
+        val starRow = Tf.row(ctx, Gravity.CENTER).apply { clipChildren = false; clipToPadding = false }
         val starViews = ArrayList<ImageView>()
         val word = CallKit.t(ctx, "Tap a star", 13.5f, FAINT, 700).apply { gravity = Gravity.CENTER; minHeight = Ui.dpi(18f) }
         val tagBox = FrameLayout(ctx)
@@ -177,7 +177,19 @@ object CallSheets {
             val b = ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.CENTER
                 contentDescription = "$n star${if (n > 1) "s" else ""}"
-                setOnClickListener { stars = n; tags.clear(); if (n > 2) report = ""; refresh() }
+                setOnClickListener {
+                    stars = n; tags.clear(); if (n > 2) report = ""; refresh()
+                    // 30 Nov (owner): the chosen stars pop in one by one
+                    starViews.forEachIndexed { i, v ->
+                        v.animate().cancel(); v.scaleX = 1f; v.scaleY = 1f; v.alpha = 1f
+                        if (i < n) {
+                            v.scaleX = 0.6f; v.scaleY = 0.6f; v.alpha = 0.35f
+                            v.animate().setStartDelay(i * 90L).alpha(1f).scaleX(1.4f).scaleY(1.4f).setDuration(140).withEndAction {
+                                v.animate().setStartDelay(0).scaleX(1f).scaleY(1f).setDuration(170).start()
+                            }.start()
+                        }
+                    }
+                }
             }
             starViews.add(b)
             starRow.addView(b, Tf.ll(Ui.dpi(48f), Ui.dpi(48f), l = if (n > 1) 6f else 0f))

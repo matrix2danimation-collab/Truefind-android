@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.ColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -20,38 +21,46 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 
 /**
- * Owner, 30 Nov — the box light of his reference screen recording, measured from it frame by frame and rebuilt
- * as it is (a rebuilt copy differs from the recording by about 1% on the edge pixels):
+ * Owner, 30 Nov — the New user offer box's light show (the last version he settled on in the previews). One lap, 4.2 s:
  *
- *  1. a light that runs round the box's outer edge, clockwise, one lap in 6 s: almost standing still on the left
- *     side, fastest on the right side (the measured curve is the table LAP below, close to cubic-bezier(.65,0,.35,1));
- *  2. the light is a round soft spot (brightest in the middle, fading the same way to both sides, no tail) that
- *     shows only on the edge: a sharp line and a soft band just inside it at 30%. Because the spot is round,
- *     at a corner it lights both edges at once;
- *  3. see [OfferGlow] for the glow that never goes out.
+ *  1. 0 – 2.1 s: two lights set off from the box's bottom-right corner — one up the right side and along the top,
+ *     one along the bottom and up the left side — slow at first, faster towards the end, and meet in the top-left corner;
+ *  2. 2.1 – 2.55 s: where they meet, a flash;
+ *  3. half a second's wait, then 2.6 – 3.7 s: a slanted white gleam (as on Templates' "NEW") leaves that corner and
+ *     crosses the whole box to the bottom-right corner; each offer card rises a little as the gleam reaches it and
+ *     settles back as it leaves;
+ *  4. half a second's wait in the starting corner, then again.
  *
- * Later 30 Nov (owner, after seeing it on his phone: too thin and too short to catch): 2.5 times bigger — the line
- * 5dp (was 2dp, as in the recording), the band 7dp (was 5dp; line + band = the box's 12dp side padding, so the
- * light never runs over the packs), the spot 2.5 times as long. The spot's size follows the length of the box's edge. It is drawn in the box's overlay: nothing inside the box moves, taps go through.
- * The animation runs only while the box is on screen.
+ * Each light is the round soft spot measured from his screen recording, showing only on the edge (a sharp 5dp line and
+ * a soft 7dp band inside it), 40% brighter than there and, in the end, about as long as in the recording (1.04 times).
+ * Drawn in the box's overlay; taps go through. Runs only while the box is on screen. See [OfferGlow] for the still glow.
  */
-class BorderBeam private constructor(private val radiusPx: Float, private val color: Int) : Drawable() {
+class BorderBeam private constructor(private val radiusPx: Float, private val color: Int, private val cards: List<View>, private val host: View) : Drawable() {
 
     private val edge = Path()
+    private val clip = Path()
     private val pm = PathMeasure()
     private var len = 0f
-    private var t = 0f                       // 0..1 through the lap
+    private var t = 0f                       // ms into the lap
     private val xy = FloatArray(2)
+    private val tl = FloatArray(2)           // where the lights meet: the middle of the top-left corner
+    private val br = FloatArray(2)           // where they start: the middle of the bottom-right corner
+    private var sTl = 0f
     private val box = RectF()
     private val m = Matrix()
     private var spot: RadialGradient? = null
+    private var flash: RadialGradient? = null
+    private var gleam: LinearGradient? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tmp = IntArray(2)
+    private val tmp2 = IntArray(2)
 
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = LAP_MS
         repeatCount = ValueAnimator.INFINITE
         interpolator = LinearInterpolator()
-        addUpdateListener { t = it.animatedValue as Float; invalidateSelf() }
+        addUpdateListener { t = (it.animatedValue as Float) * LAP_MS; lift(); invalidateSelf() }
     }
 
     override fun onBoundsChange(b: Rect) {
@@ -72,48 +81,122 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
         edge.close()
         pm.setPath(edge, true)
         len = pm.length
-        // the spot: its reach is 220 px on the recording's 2585 px edge → that share of this box's edge, times 2.5
-        val reach = (len * SPOT_REACH).coerceAtLeast(1f)
-        val cols = IntArray(SPOT_A.size) { i ->
-            Color.argb((SPOT_A[i] * 255f + 0.5f).toInt(), Color.red(color), Color.green(color), Color.blue(color))
-        }
-        val stops = FloatArray(SPOT_A.size) { i -> i.toFloat() / (SPOT_A.size - 1) }
-        spot = RadialGradient(0f, 0f, reach, cols, stops, Shader.TileMode.CLAMP)
-        paint.shader = spot
-    }
-
-    /** how far round the edge the light is at time [u] (0..1): the measured table, joined by straight pieces */
-    private fun lap(u: Float): Float {
-        val x = u.coerceIn(0f, 1f) * (LAP.size - 1)
-        val i = x.toInt().coerceAtMost(LAP.size - 2)
-        return LAP[i] + (LAP[i + 1] - LAP[i]) * (x - i)
-    }
-
-    override fun draw(c: Canvas) {
-        val sh = spot ?: return
+        clip.reset()
+        clip.addRoundRect(r, rad, rad, Path.Direction.CW)
         if (len <= 0f) return
-        // the slowest point is on the left side, a little below the middle
-        var d = (START + lap(t)) % 1f
-        if (d < 0f) d += 1f
-        pm.getPosTan(d * len, xy, null)
-        m.setTranslate(xy[0], xy[1])
-        sh.setLocalMatrix(m)
+        sTl = (r.height() / 2f - rad) + (Math.PI * rad / 4.0).toFloat()
+        pm.getPosTan(sTl.coerceIn(0f, len), tl, null)
+        pm.getPosTan((sTl + len / 2f) % len, br, null)
+        val rgb = color and 0x00FFFFFF
+        val reach = (len * SPOT_REACH).coerceAtLeast(1f)
+        spot = RadialGradient(0f, 0f, reach, IntArray(SPOT_A.size) { i -> ((SPOT_A[i] * 255f + 0.5f).toInt() shl 24) or rgb },
+            FloatArray(SPOT_A.size) { i -> i.toFloat() / (SPOT_A.size - 1) }, Shader.TileMode.CLAMP)
+        // the flash: white, strongest in the middle; drawn at radius 1 and stretched to its size of the moment
+        flash = RadialGradient(0f, 0f, 1f, IntArray(FLASH_A.size) { i -> ((FLASH_A[i] * 255f + 0.5f).toInt() shl 24) or 0x00FFFFFF },
+            FloatArray(FLASH_A.size) { i -> i.toFloat() / (FLASH_A.size - 1) }, Shader.TileMode.CLAMP)
+        // the gleam: a soft white bar with a bright middle, GLEAM_HALF dp to each side
+        val half = Ui.dp(GLEAM_HALF)
+        gleam = LinearGradient(-half, 0f, half, 0f, IntArray(GLEAM_A.size) { i -> ((GLEAM_A[i] * 255f + 0.5f).toInt() shl 24) or 0x00FFFFFF },
+            GLEAM_AT, Shader.TileMode.CLAMP)
+    }
+
+    /** where the gleam is along the corner-to-corner line (px from the meeting corner), or NaN when there is none */
+    private fun gleamPos(): Float {
+        if (t < T_GLEAM0 || t > T_GLEAM1) return Float.NaN
+        var f = (t - T_GLEAM0) / (T_GLEAM1 - T_GLEAM0)
+        f = f * f * (3f - 2f * f)
+        val half = Ui.dp(GLEAM_HALF)
+        val d = Math.hypot((br[0] - tl[0]).toDouble(), (br[1] - tl[1]).toDouble()).toFloat()
+        return -half + f * (d + 2f * half)
+    }
+
+    /** each offer card rises as the gleam reaches it and settles as it leaves */
+    private fun lift() {
+        if (cards.isEmpty() || len <= 0f) return
+        val pos = gleamPos()
+        val d = Math.hypot((br[0] - tl[0]).toDouble(), (br[1] - tl[1]).toDouble()).toFloat()
+        if (pos.isNaN() || d <= 0f) { for (c in cards) if (c.translationY != 0f) c.translationY = 0f; return }
+        val dx = (br[0] - tl[0]) / d; val dy = (br[1] - tl[1]) / d
+        host.getLocationInWindow(tmp)
+        for (c in cards) {
+            if (c.width == 0) continue
+            c.getLocationInWindow(tmp2)
+            val cx = tmp2[0] - tmp[0] + c.width / 2f
+            val cy = tmp2[1] - tmp[1] - c.translationY + c.height / 2f
+            val along = (cx - tl[0]) * dx + (cy - tl[1]) * dy
+            val x = (Math.abs(pos - along) / Ui.dp(LIFT_REACH)).coerceIn(0f, 1f)
+            c.translationY = -Ui.dp(LIFT_DP) * (0.5f + 0.5f * Math.cos(Math.PI * x).toFloat())
+        }
+    }
+
+    /** the edge (line + band) painted through the shader now on [paint], at [strength] */
+    private fun strokeEdge(c: Canvas, strength: Float) {
         val b = bounds
-        // the sharp line, on the very edge
         val lw = Ui.dp(LINE_DP)
         paint.strokeWidth = lw
-        paint.alpha = 255
+        paint.alpha = (strength.coerceIn(0f, 1f) * 255f + 0.5f).toInt()
         box.set(b.left + lw / 2f, b.top + lw / 2f, b.right - lw / 2f, b.bottom - lw / 2f)
         var rr = (radiusPx - lw / 2f).coerceAtLeast(0f)
         c.drawRoundRect(box, rr, rr, paint)
-        // the soft band just inside it, at 30%
         val bw = Ui.dp(BAND_DP)
         val inset = lw + bw / 2f
         paint.strokeWidth = bw
-        paint.alpha = (BAND_ALPHA * 255f + 0.5f).toInt()
+        paint.alpha = (strength.coerceIn(0f, 1f) * BAND_ALPHA * 255f + 0.5f).toInt()
         box.set(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset)
         rr = (radiusPx - inset).coerceAtLeast(0f)
         c.drawRoundRect(box, rr, rr, paint)
+    }
+
+    override fun draw(c: Canvas) {
+        val sp = spot ?: return
+        val fl = flash ?: return
+        val gl = gleam ?: return
+        if (len <= 0f) return
+        // 1. the two lights
+        val k = (t / 250f).coerceIn(0f, 1f) * (1f - ((t - T_LINES) / 200f).coerceIn(0f, 1f))
+        if (k > 0f) {
+            val u = (t / T_LINES).coerceIn(0f, 1f)
+            val p = Math.pow(u.toDouble(), 1.6).toFloat()
+            val sBr = sTl + len / 2f
+            paint.shader = sp
+            for (dir in 0..1) {
+                var d = (if (dir == 0) sBr - p * len / 2f else sBr + p * len / 2f) % len
+                if (d < 0f) d += len
+                pm.getPosTan(d, xy, null)
+                m.setTranslate(xy[0], xy[1]); sp.setLocalMatrix(m)
+                strokeEdge(c, k)
+            }
+        }
+        // 2. the flash where they meet
+        if (t >= T_LINES && t <= T_FLASH1) {
+            val f = (t - T_LINES) / (T_FLASH1 - T_LINES)
+            val rad = Ui.dp(26f + 95f * Math.pow(f.toDouble(), 0.6).toFloat())
+            val amp = (f / 0.12f).coerceAtMost(1f) * Math.pow((1f - f).toDouble(), 1.5).toFloat()
+            m.setScale(rad, rad); m.postTranslate(tl[0], tl[1]); fl.setLocalMatrix(m)
+            fill.shader = fl
+            fill.alpha = (amp * 0.95f * 255f + 0.5f).toInt()
+            c.save(); c.clipPath(clip)
+            c.drawCircle(tl[0], tl[1], rad, fill)
+            c.restore()
+            m.setScale(rad * 1.8f, rad * 1.8f); m.postTranslate(tl[0], tl[1]); fl.setLocalMatrix(m)
+            paint.shader = fl
+            strokeEdge(c, amp)
+        }
+        // 3. the gleam across the box
+        val pos = gleamPos()
+        if (!pos.isNaN()) {
+            val d = Math.hypot((br[0] - tl[0]).toDouble(), (br[1] - tl[1]).toDouble()).toFloat()
+            if (d > 0f) {
+                val ang = Math.toDegrees(Math.atan2((br[1] - tl[1]).toDouble(), (br[0] - tl[0]).toDouble())).toFloat()
+                val half = Ui.dp(GLEAM_HALF)
+                fill.shader = gl
+                fill.alpha = 255
+                c.save(); c.clipPath(clip)
+                c.translate(tl[0], tl[1]); c.rotate(ang); c.translate(pos, 0f)
+                c.drawRect(-half, -2f * d, half, 2f * d, fill)
+                c.restore()
+            }
+        }
     }
 
     override fun setAlpha(alpha: Int) {}
@@ -122,33 +205,36 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        /** the light of the recording: a very light lavender */
-        val LIGHT = Color.rgb(206, 188, 252)
-        private const val LAP_MS = 6000L
+        /** the light: the recording's very light lavender (206, 188, 252), made 40% whiter (owner, 30 Nov: more shine) */
+        val LIGHT = Color.rgb(226, 215, 253)
+        private const val T_LINES = 2100f
+        private const val T_FLASH1 = 2550f
+        private const val GAP = 500f
+        private const val T_GLEAM0 = T_LINES + GAP
+        private const val T_GLEAM1 = T_GLEAM0 + 1100f
+        private const val LAP_MS = 4200L                 // T_GLEAM1 + GAP
         private const val LINE_DP = 5f
         private const val BAND_DP = 7f
-        private const val BAND_ALPHA = 0.30f
-        private const val SPOT_REACH = 2.5f * 220f / 2584.8f
-        private const val START = 1f - 10f / 2584.8f
-        /** the spot's strength from its middle (first) to its rim (last), in 12 equal steps — measured */
-        private val SPOT_A = floatArrayOf(1f, 0.90f, 0.80f, 0.685f, 0.535f, 0.385f, 0.255f, 0.165f, 0.10f, 0.045f, 0.02f, 0f)
-        /** share of the lap done after each 0.1 s of the 6 s — measured over three laps of the recording */
-        private val LAP = floatArrayOf(
-            0.0f, 0.0003f, 0.0012f, 0.0027f, 0.0047f, 0.0071f, 0.01f, 0.0136f, 0.018f, 0.0229f, 0.0287f, 0.0356f, 0.0437f,
-            0.0523f, 0.0621f, 0.0735f, 0.0861f, 0.1f, 0.1158f, 0.1335f, 0.1537f, 0.1762f, 0.2013f, 0.2293f, 0.2605f, 0.2949f,
-            0.3332f, 0.3745f, 0.4183f, 0.4637f, 0.5113f, 0.5593f, 0.6052f, 0.6477f, 0.6869f, 0.7228f, 0.755f, 0.7843f, 0.811f,
-            0.8349f, 0.8557f, 0.8742f, 0.8906f, 0.9053f, 0.9186f, 0.9311f, 0.9421f, 0.9518f, 0.9595f, 0.9662f, 0.9728f,
-            0.9787f, 0.9838f, 0.9879f, 0.9911f, 0.994f, 0.9963f, 0.998f, 0.999f, 0.9997f, 1.0f,
-        )
+        private const val BAND_ALPHA = 0.42f
+        private const val SPOT_REACH = 1.04f * 220f / 2584.8f
+        private const val GLEAM_HALF = 34f
+        private const val LIFT_DP = 7f
+        private const val LIFT_REACH = 95f
+        /** the spot's strength from its middle (first) to its rim (last), in 12 equal steps — measured from the recording
+         *  (1, .90, .80, .685, .535, .385, .255, .165, .10, .045, .02, 0), then 40% stronger, full at most */
+        private val SPOT_A = floatArrayOf(1f, 1f, 1f, 0.959f, 0.749f, 0.539f, 0.357f, 0.231f, 0.14f, 0.063f, 0.028f, 0f)
+        private val FLASH_A = floatArrayOf(1f, 0.70f, 0.44f, 0.23f, 0.076f, 0f)
+        private val GLEAM_AT = floatArrayOf(0f, 0.25f, 0.39f, 0.5f, 0.61f, 0.75f, 1f)
+        private val GLEAM_A = floatArrayOf(0f, 0.149f, 0.289f, 0.72f, 0.289f, 0.149f, 0f)
 
-        /** Puts the running light on [box] (corner radius in dp, same as the box's own corners). */
-        fun attach(box: View, radiusDp: Float, color: Int = LIGHT) {
-            val beam = BorderBeam(Ui.dp(radiusDp), color)
+        /** Puts the light show on [box] (corner radius in dp, same as the box's own corners); [cards] rise with the gleam. */
+        fun attach(box: View, radiusDp: Float, cards: List<View> = emptyList(), color: Int = LIGHT) {
+            val beam = BorderBeam(Ui.dp(radiusDp), color, cards, box)
             box.overlay.add(beam)
             box.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> beam.setBounds(0, 0, v.width, v.height) }
             box.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) { if (!beam.anim.isStarted) beam.anim.start() }
-                override fun onViewDetachedFromWindow(v: View) { beam.anim.cancel() }
+                override fun onViewDetachedFromWindow(v: View) { beam.anim.cancel(); for (c in cards) c.translationY = 0f }
             })
             if (box.isAttachedToWindow) beam.anim.start()
         }

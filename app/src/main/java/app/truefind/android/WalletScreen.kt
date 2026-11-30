@@ -134,7 +134,7 @@ class WalletScreen(
     private var rate = 0.0
     private var rateDraft = "0"
     private var firstOffer = false
-    /** when the new user offer ends (the member's first 7 days; from the server), 0 = not known */
+    /** when the new user offer ends (from the server), 0 = not known */
     private var offerUntilMs = 0L
     private var offerClock: TextView? = null
     private val offerTick = object : Runnable {
@@ -1114,7 +1114,7 @@ class WalletScreen(
         box.addView(head, WV.lp(WV.MATCH, WV.WRAP))
         box.addView(packGrid(WData.OFFERS, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
         // 30 Nov (owner, from his screen recording): the light that runs round the box's outer edge, as it is there
-        BorderBeam.attach(box, 24f)
+        BorderBeam.attach(box, 24f, WData.OFFERS.mapNotNull { packTiles[it.id] })
         return box
     }
 
@@ -2148,10 +2148,59 @@ class WalletScreen(
     }
 
     private fun closeFlow() {
+        val was = flow
         flow = null
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
         renderPayBar()
+        if (was != null && was.step == "done") coinsFly(was.pack.id, if (was.coins >= 0) was.coins else was.pack.coins)
+    }
+
+    /** 30 Nov (owner): after "Payment successful" → Done, coins fly from the bought pack up to the balance and "+N" rises there. */
+    private fun coinsFly(packId: String, added: Long) {
+        if (secret || width == 0 || !isAttachedToWindow) return
+        val me = IntArray(2); getLocationInWindow(me)
+        fun centre(v: View): FloatArray {
+            val p = IntArray(2); v.getLocationInWindow(p)
+            return floatArrayOf(p[0] - me[0] + v.width / 2f, p[1] - me[1] + v.height / 2f)
+        }
+        val tile = packTiles[packId]
+        val from = if (tile != null && tile.isShown) centre(tile) else floatArrayOf(width / 2f, height * 0.6f)
+        from[1] = from[1].coerceIn(0f, height.toFloat())
+        val to = centre(balanceBox)
+        val size = Ui.dpi(18f)
+        val arc = Ui.dp(90f)
+        for (k in 0 until 8) {
+            val c = WCoins.flat(context, 18f)
+            c.alpha = 0f
+            addView(c, LayoutParams(size, size))
+            val side = (k % 3 - 1) * Ui.dp(10f)
+            android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 900; startDelay = 150L + k * 90L
+                addUpdateListener {
+                    val s = it.animatedValue as Float
+                    val e = s * s * (3f - 2f * s)
+                    c.alpha = 1f
+                    c.translationX = from[0] + (to[0] - from[0]) * e + side * (1f - e) - size / 2f
+                    c.translationY = from[1] + (to[1] - from[1]) * e - arc * Math.sin(Math.PI * e).toFloat() - size / 2f
+                    val sc = 1f - 0.3f * e
+                    c.scaleX = sc; c.scaleY = sc
+                }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(a: android.animation.Animator) { removeView(c) }
+                })
+                start()
+            }
+        }
+        val plus = WV.text(context, "+${wRupees(added)}", 20f, Ui.c("#7CFFAA"), true).apply { alpha = 0f }
+        addView(plus, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        plus.translationX = to[0] + Ui.dp(40f); plus.translationY = to[1] - Ui.dp(10f)
+        plus.animate().setStartDelay(1000).alpha(1f).setDuration(150).withEndAction {
+            plus.animate().setStartDelay(0).alpha(0f).translationYBy(-Ui.dp(26f)).setDuration(800).withEndAction { removeView(plus) }.start()
+        }.start()
+        balanceBox.animate().setStartDelay(1000).scaleX(1.08f).scaleY(1.08f).setDuration(160).withEndAction {
+            balanceBox.animate().setStartDelay(0).scaleX(1f).scaleY(1f).setDuration(220).start()
+        }.start()
     }
 
     private fun showFlow() {
