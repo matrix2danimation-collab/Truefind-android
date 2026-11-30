@@ -174,8 +174,7 @@ object AppHealth {
         val p = path.substringBefore('?').trimEnd('/').ifEmpty { "/" }
         val q = if (search.isEmpty() && path.contains('?')) path.substringAfter('?') else search
         val known = Perf.pageName(p, q)
-        // (the Recent tab is "Call Back" since 20 Nov; a call is one screen whatever its id)
-        if (known == "Recent") return "Call Back"
+        // (the Recent tab was "Call Back" from 20 Nov and is "Reconnect" since 30 Nov; a call is one screen whatever its id)
         if (p.startsWith("/call/") || p == "/demo-call") return "Call screen"
         if (known != p) return known
         // other pages: the address without ids (long letters-and-digits parts)

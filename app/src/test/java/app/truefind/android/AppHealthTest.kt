@@ -21,7 +21,8 @@ class AppHealthTest {
     @Test fun pageNamesWithoutIds() {
         assertEquals("Home", AppHealth.nameOf("/"))
         assertEquals("Explore", AppHealth.nameOf("/explore"))
-        assertEquals("Call Back", AppHealth.nameOf("/chats"))
+        assertEquals("Reconnect", AppHealth.nameOf("/chats"))
+        assertEquals("Reconnect (old address)", AppHealth.nameOf("/secret-app", "?tab=chat"))
         assertEquals("Chat room", AppHealth.nameOf("/chat/abc123def456ghi"))
         assertEquals("Call screen", AppHealth.nameOf("/call/0f1e2d3c4b5a69788"))
         assertEquals("Wallet (Reconnect)", AppHealth.nameOf("/wallet", "?app=secret"))
