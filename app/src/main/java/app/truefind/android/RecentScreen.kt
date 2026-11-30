@@ -124,7 +124,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         leftChip.orientation = LinearLayout.HORIZONTAL; leftChip.gravity = Gravity.CENTER_VERTICAL
         leftChip.background = Tf.box(Color.WHITE, 99f, 1f, Ui.c("#E3D3FB"))
         leftChip.elevation = Ui.dp(2f)
-        leftChip.setPadding(Ui.dpi(11f), 0, Ui.dpi(13f), 0)
+        leftChip.setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0)
         leftChip.isClickable = true
         leftChip.setOnClickListener { pages.go("/wallet?app=secret") }
         Ui.pressable(leftChip, .95f)
@@ -371,8 +371,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (d == null) { leftChip.visibility = View.INVISIBLE; return }
         leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
-        leftChip.addView(RcBolt.view(ctx, 19f))
-        leftChip.addView(Tf.t(ctx, "$left left", 14f, RC.ink), Tf.ll(l = 5f))
+        leftChip.addView(Tf.t(ctx, "$left", 15f, RC.ink))
+        leftChip.addView(RcBolt.view(ctx, 19f), Tf.ll(Ui.dpi(19f * RcBolt.ASPECT), Ui.dpi(19f), l = 3f))
+        leftChip.addView(Tf.t(ctx, "left", 14f, RC.ink), Tf.ll(l = 4f))
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 

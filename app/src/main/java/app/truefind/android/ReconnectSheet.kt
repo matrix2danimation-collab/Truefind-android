@@ -236,7 +236,7 @@ object ReconnectSheet {
                 background = Tf.box(Ui.c("#EF4444"), 6f); setPadding(Ui.dpi(6f), Ui.dpi(2f), Ui.dpi(6f), Ui.dpi(2f))
             }, Tf.ll(l = 7f))
             left.addView(name)
-            left.addView(Tf.t(ctx, "${p.days} · ${p.credits} Reconnects", 12.5f, SUB, false), Tf.ll(t = 3f))
+            left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits} Reconnects", 14f, 3f) }, Tf.ll(t = 3f))
             r.addView(left, Tf.ll(0, Tf.W, 1f))
             val price = FrameLayout(ctx).apply {
                 background = GradientDrawable().apply {
@@ -283,7 +283,7 @@ object ReconnectSheet {
                 }
                 val t = Tf.col(ctx)
                 t.addView(Tf.t(ctx, "First time? Try it for 1 coin", 14f, Ui.c("#4C1D95")))
-                t.addView(Tf.t(ctx, "1 day · 3 Reconnects", 12.5f, SUB, false), Tf.ll(t = 2f))
+                t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "1 day · 3 Reconnects", 14f, 3f) }, Tf.ll(t = 2f))
                 offer.addView(t, Tf.ll(0, Tf.W, 1f))
                 offer.addView(Tf.t(ctx, "Try", 14f, Color.WHITE).apply {
                     gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
