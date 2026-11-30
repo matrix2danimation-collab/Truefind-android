@@ -18,10 +18,8 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.widget.OverScroller
 import androidx.core.graphics.PathParser
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -57,8 +55,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val BLOCK_H = Ui.dp(150f)
     private val TAG_GAP = Ui.dp(5f)    // a city never comes closer than this to the name pill beside it
     private val HALO_R = Ui.dp(88f)    // the soft patch behind a bubble
-    private val DOT = Ui.dp(7f)        // the blinking dot after the name…
-    private val DOT_GAP = Ui.dp(6f)    // …and its gap
     private val WARM_AHEAD = 14
     val faceSize = Ui.dpi(76f)
 
@@ -159,7 +155,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         shader = RadialGradient(0f, 0f, HALO_R, intArrayOf(full, full, clear), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP)
     }
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#9A8FB8")
-    private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B9AED3")
+    private val VIOLET = Ui.c("#7C3AED")
     private val RING_LINE = Color.argb(77, 91, 33, 182)   // the hairline around the photo's white ring: rgba(91,33,182,.30)
     private val RING_GLOW = Color.argb(18, 91, 33, 182)   // …and the soft glow outside it: rgba(91,33,182,.07)
     private val PILL = Color.argb(209, 255, 255, 255)     // the city tag: rgba(255,255,255,.82)
@@ -303,7 +299,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val full = nameWidths[p] ?: run {
             if (nameWidths.size > 600) nameWidths.clear()
             // (no age after the name any more: owner, 30 Nov)
-            val w = pText.measureText(p.firstName.ifBlank { "Someone" }) + DOT_GAP + DOT + 2 * PILL_PAD + Ui.dp(2f)
+            val w = pText.measureText(p.firstName.ifBlank { "Someone" }) + 2 * PILL_PAD + Ui.dp(2f)
             nameWidths[p] = w
             w
         }
@@ -393,17 +389,17 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (no blue verified tick on the photo any more: owner, 30 Nov)
         c.restore()
 
-        // ── name and the blinking dot, in the pill under the photo (owner, 20 Nov: where the city was; 30 Nov: no age) ──
+        // ── the name alone, in the pill under the photo (owner, 20 Nov: where the city was; 30 Nov: no age, and in the
+        // evening no green dot after it either — everyone on Explore is online anyway) ──
         val name = p.firstName.ifBlank { "Someone" }
-        val dot = DOT; val gap = DOT_GAP
         var nw = pText.measureText(name)
-        val maxText = pillWidthAt(v).takeIf { it > 0f }?.let { it - 2 * PILL_PAD - Ui.dp(2f) - dot - gap } ?: (BLOCK_W - 2 * PILL_PAD)
+        val maxText = pillWidthAt(v).takeIf { it > 0f }?.let { it - 2 * PILL_PAD - Ui.dp(2f) } ?: (BLOCK_W - 2 * PILL_PAD)
         var shown = name
         if (nw > maxText) {
             while (shown.length > 1 && pText.measureText("$shown…") > maxText) shown = shown.dropLast(1)
             shown = "$shown…"; nw = pText.measureText(shown)
         }
-        val tw = nw + gap + dot
+        val tw = nw
         val pillTop = NAME_H + AVA + Ui.dp(18f); val pillH = Ui.dp(25f)
         tmpRect.set(-tw / 2f - PILL_PAD - Ui.dp(1f), pillTop, tw / 2f + PILL_PAD + Ui.dp(1f), pillTop + pillH)
         pFill.color = PILL
@@ -411,14 +407,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         pStroke.color = PILL_LINE; pStroke.strokeWidth = Ui.dp(1f)
         tmpRect.inset(Ui.dp(0.5f), Ui.dp(0.5f))
         c.drawRoundRect(tmpRect, pillH / 2f, pillH / 2f, pStroke)
-        var x = -tw / 2f
-        val base = pillTop + Ui.dp(17.3f)
-        c.drawText(shown, x, base, pText); x += nw
-        x += gap
-        pFill.color = if (gone) DOT_OFF else GREEN
-        if (!gone) pFill.alpha = (255 * blink(now)).roundToInt()
-        c.drawCircle(x + dot / 2f, pillTop + pillH / 2f, dot / 2f, pFill)
-        pFill.alpha = 255
+        c.drawText(shown, -tw / 2f, pillTop + Ui.dp(17.3f), pText)
 
         c.restoreToCount(save)
     }
@@ -427,12 +416,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // the wallpaper's picture is drawn in the background the first time; the feed shows it as soon as it is there
     init { Wallpaper.load(ctx) { invalidate() } }
-
-    private fun blink(now: Long): Float {
-        // opacity 1 → .25 → 1 every 1.1 s (ease-in-out)
-        val f = (now % 1100L) / 1100f
-        return (0.625f + 0.375f * cos(2 * PI * f)).toFloat()
-    }
 
     // ── touch: drag, fling, tap ──
     @SuppressLint("ClickableViewAccessibility")
@@ -511,8 +494,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 object Wallpaper {
     val GROUND: Int = Ui.c("#F8F4FC")
     private const val FILE = "explore/moti-dil.svg"
-    /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
-    private const val DOODLE_ALPHA = 36
+    /** how strongly the doodles show (of 255): 60 ≈ 24 % (owner, 30 Nov evening: a little more than the 14 % of the
+     *  afternoon, which was too little to see on his phone — still very light; before 30 Nov: 100 %) */
+    private const val DOODLE_ALPHA = 60
 
     /** the repeating picture; null until it has been drawn (the plain ground colour shows meanwhile) */
     var paint: Paint? = null

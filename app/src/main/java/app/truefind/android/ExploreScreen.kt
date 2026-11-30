@@ -39,6 +39,9 @@ class ExploreScreen(
 ) : KeepPage(ctx) {
 
     companion object {
+        /** how far (dp) the white of Voice and Random is drawn in from its box's edge, so the black Video box beside
+         *  them looks the same size to the eye (owner, 30 Nov evening) */
+        const val EVEN = 1.5f
         const val POLL_MS = 15000L
         const val POLL_MIN = 12000L
         const val POLL_MAX = 60000L
@@ -168,20 +171,26 @@ class ExploreScreen(
         // with white words; Video in the middle is solid white with purple words. Doodles only on Random (owner, 20 Nov)
         // (20 Nov, owner: the three buttons 25 % smaller — 74 → 56 high, words 18.5 → 14, icons 18 → 13.5)
         // 30 Nov (owner): the same colours as the call buttons in Call Back — Video black with a white camera (no
-        // outline: the black fills the box to its edge, so it reads as big as the other two), Voice and Random white
-        // with a purple icon and black words; Random keeps its doodles, very faint purple now. All three one size.
+        // outline: the black fills the box to its edge), Voice and Random white with a purple icon and black words;
+        // Random keeps its doodles, very faint purple now.
+        // 30 Nov evening (owner: "Video is really smaller than the other two"): the three boxes were one size to the
+        // pixel, but a black box on the dark panel reads smaller than a white one beside it (white spreads to the
+        // eye, and the black's edge is hard to tell from the panel). So the three now look the same size: the white
+        // of Voice and Random is drawn [EVEN] in from its box's edge on every side, Video's black right up to it;
+        // and all three boxes are one height whatever the phone's letter size (the row gives each the tallest's).
         val white = { Ui.round(Color.WHITE, 14f, Color.argb(115, 255, 255, 255), 1.5f) }
         val ink = Ui.c("#111111"); val purple = Ui.c("#6C2BD9"); val soft = Ui.c("#6D4BB0")
         val (vb, vr) = actionButton(ctx, "Voice", PathIcon(PathIcon.PHONE, purple, 13.5f), ink, soft, white(),
-            art = "" to 0f) { startRandom("voice") }
+            art = "" to 0f, shrinkDp = EVEN) { startRandom("voice") }
         val (db, dr) = actionButton(ctx, "Video", PathIcon(PathIcon.VIDEO, Color.WHITE, 14f), Color.WHITE, Ui.c("#D4D4D8"),
             Ui.round(ink, 14f), art = "" to 0f) { startRandom("video") }
         val (rb, _) = actionButton(ctx, "Random", PathIcon(PathIcon.RANDOM, purple, 13.5f, 2.4f), ink, soft,
-            white(), smallText = "match now", coin = false, art = ExploreArt.RANDOM to 0.10f) { startRandom(if (Math.random() < 0.5) "voice" else "video") }
+            white(), smallText = "match now", coin = false, art = ExploreArt.RANDOM to 0.10f, shrinkDp = EVEN) { startRandom(if (Math.random() < 0.5) "voice" else "video") }
         voiceRate = vr; videoRate = dr
         listOf(vb, db, rb).forEachIndexed { i, b ->
-            actions.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) leftMargin = Ui.dpi(9f) })
+            actions.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) leftMargin = Ui.dpi(9f) })
         }
+        actions.isBaselineAligned = false
         addView(actions, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         showRates()
 
@@ -242,14 +251,19 @@ class ExploreScreen(
      */
     private fun actionButton(
         ctx: Context, label: String, icon: PathIcon, color: Int, smallColor: Int, bg: GradientDrawable,
-        smallText: String? = null, coin: Boolean = true, art: Pair<String, Float>? = null, onClick: () -> Unit,
+        smallText: String? = null, coin: Boolean = true, art: Pair<String, Float>? = null, shrinkDp: Float = 0f, onClick: () -> Unit,
     ): Pair<View, TextView> {
         val big = art != null
         val b = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            background = if (art == null || art.first.isEmpty()) bg else LayerDrawable(arrayOf(bg, ButtonDoodles(Svg.of(art.first), art.second, 13f))).apply {
+            // [shrinkDp]: the box's colour is drawn that far in from the box's edge on every side (the bar's white boxes)
+            val sh = Ui.dpi(shrinkDp)
+            background = if (art == null || art.first.isEmpty()) {
+                if (sh > 0) LayerDrawable(arrayOf(bg)).apply { setLayerInset(0, sh, sh, sh, sh) } else bg
+            } else LayerDrawable(arrayOf(bg, ButtonDoodles(Svg.of(art.first), art.second, 13f))).apply {
                 val line = Ui.dpi(1f)   // the doodles stay inside the button's outline
-                setLayerInset(1, line, line, line, line)
+                if (sh > 0) setLayerInset(0, sh, sh, sh, sh)
+                setLayerInset(1, line + sh, line + sh, line + sh, line + sh)
             }
             // (big: almost no side padding — the words are centred anyway, and on a narrow phone "Random" needs the room)
             setPadding(Ui.dpi(if (big) 2f else 6f), Ui.dpi(8f), Ui.dpi(if (big) 2f else 6f), Ui.dpi(8f))
