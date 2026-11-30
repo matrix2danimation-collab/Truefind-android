@@ -1,0 +1,61 @@
+    NotificationRecord(0x08b3d6b4: pkg=app.truefind.android user=UserHandle{0} id=2 tag=m-T3b importance=4 key=0|app.truefind.android|2|m-T3b|10216: Notification(channel=tf_messages shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 category=msg groupKey=tf_alerts vis=PRIVATE))
+      uid=10216 userId=0
+      opPkg=app.truefind.android
+      icon=Icon(typ=RESOURCE pkg=app.truefind.android id=0x7f070079)
+      flags=AUTO_CANCEL
+      originalFlags=AUTO_CANCEL
+      pri=1
+      key=0|app.truefind.android|2|m-T3b|10216
+      seen=false
+      groupKey=0|app.truefind.android|g:tf_alerts
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{33572dd: PendingIntentRecord{ace1389 app.truefind.android startActivity (allowlist: 8304d9c:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=PendingIntent{aaf6e52: PendingIntentRecord{a0075f app.truefind.android broadcastIntent (allowlist: 8304d9c:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            number=0
+            groupAlertBehavior=2
+            when=1796075139539/1796075139539
+            tickerText=null
+            vis=0
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0x00000000
+            timeout=PT72H
+            extras={
+                android.title=String (New message)
+                android.reduced.images=Boolean (true)
+                android.subText=null
+                android.template=String (android.app.Notification$BigTextStyle)
+                android.showChronometer=Boolean (false)
+                android.text=String (Someone else sent you a message)
+                android.progress=Integer (0)
+                androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+                android.progressMax=Integer (0)
+                android.appInfo=ApplicationInfo (ApplicationInfo{211aa20 app.truefind.android})
+                android.showWhen=Boolean (true)
+                android.largeIcon=null
+                android.bigText=String (Someone else sent you a message)
+                android.infoText=null
+                android.progressIndeterminate=Boolean (false)
+                android.remoteInputHistory=null
+            }
+      publicNotification=
+            None
+      stats=SingleNotificationStats{posttimeElapsedMs=135474, posttimeToFirstClickMs=-1, posttimeToDismissMs=-1, airtimeCount=0, airtimeMs=0, currentAirtimeStartElapsedMs=-1, airtimeExpandedMs=0, posttimeToFirstVisibleExpansionMs=-1, currentAirtimeExpandedStartElapsedMs=-1, requestedImportance=4, naturalImportance=4, isNoisy=true}
+      mContactAffinity=0.0
+      mRecentlyIntrusive=true
+      mPackagePriority=0
+      mPackageVisibility=-1000
+      mSystemImportance=UNSPECIFIED
+      mAsstImportance=UNSPECIFIED
+      mImportance=HIGH
+      mImportanceExplanation=app
+      mProposedImportance=UNSPECIFIED
+      mIsAppImportanceLocked=false
+      mSensitiveContent=false
+      mCanceledAfterLifetimeExtension=false
+      mIntercept=false
+      mHidden==false
+      mGlobalSortKey=crtcl=0x0002:intrsv=2:grnk=0x0001:gsmry=1:nsk:rnk=0x0001
+      mRankingTimeMs=1796075139539
