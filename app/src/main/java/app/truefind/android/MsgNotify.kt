@@ -80,11 +80,12 @@ object MsgNotify {
 
     /**
      * Draws the chat's notification again: the messages it already shows (taken from it), then [incoming] from them
-     * or [mine] (a Reply), with [status] in its top line ("Sending…", "Not sent · …"). Nothing new and no status =
-     * the same notification, quietly (it ends the Reply button's spinner).
+     * or [mine] (a Reply). [lastMine]: new words for my last line — a reply that could not go says so right there
+     * ("✕ Not sent · …"), where it is seen (the conversation look shows no extra top line). Nothing new = the same
+     * notification, quietly (it ends the Reply button's spinner).
      */
     private fun post(ctx: Context, mid: String, w: Who, face: Bitmap?, incoming: String? = null, at: Long = System.currentTimeMillis(),
-                     msgId: String = "", mine: String? = null, status: String? = null, url: String = ""): Boolean {
+                     msgId: String = "", mine: String? = null, lastMine: String? = null, url: String = ""): Boolean {
         val nm = NotificationManagerCompat.from(ctx)
         if (!nm.areNotificationsEnabled()) { android.util.Log.i("TFDBG", "push blocked t=msg (notifications off)"); return true }
         Push.channels(ctx)
@@ -98,10 +99,12 @@ object MsgNotify {
         style.isGroupConversation = false
         val before = old?.let { try { NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(it) } catch (e: Throwable) { null } }?.messages.orEmpty()
         val adding = if (incoming != null || mine != null) 1 else 0
-        for (m in before.takeLast(KEEP - adding)) {
+        val kept = before.takeLast(KEEP - adding)
+        val lastMineAt = if (lastMine != null) kept.indexOfLast { it.person == null || it.person?.key == ME } else -1
+        for ((i, m) in kept.withIndex()) {
             val p = m.person
             val fromMe = p == null || p.key == ME
-            style.addMessage(NotificationCompat.MessagingStyle.Message(m.text, m.timestamp, if (fromMe) null else sender))
+            style.addMessage(NotificationCompat.MessagingStyle.Message(if (i == lastMineAt) lastMine else m.text, m.timestamp, if (fromMe) null else sender))
         }
         if (incoming != null) style.addMessage(NotificationCompat.MessagingStyle.Message(incoming, at, sender))
         if (mine != null) style.addMessage(NotificationCompat.MessagingStyle.Message(mine, System.currentTimeMillis(), null as Person?))
@@ -140,12 +143,11 @@ object MsgNotify {
             .setPublicVersion(NotificationCompat.Builder(ctx, Push.CH_MSG).setSmallIcon(R.drawable.ic_stat_tf)
                 .setContentTitle("True Find").setContentText("New message").setCategory(NotificationCompat.CATEGORY_MESSAGE).build())
             .addExtras(Bundle().apply { putStringArray(EXTRA_IDS, ids.toTypedArray()); putString(EXTRA_MID, mid) })
-        if (status != null) b.setSubText(status)
         if (shortcut) b.setShortcutId(tagOf(mid)).setLocusId(LocusIdCompat(tagOf(mid)))
         return try {
             Push.summary(ctx, nm)
             nm.notify(tagOf(mid), ID, b.build())
-            android.util.Log.i("TFDBG", "push shown t=msg style=messaging n=${style.messages.size} shortcut=$shortcut face=${face != null}${if (status != null) " status" else ""}")
+            android.util.Log.i("TFDBG", "push shown t=msg style=messaging n=${style.messages.size} shortcut=$shortcut face=${face != null}${if (lastMine != null) " not-sent" else ""}")
             true
         } catch (e: SecurityException) { android.util.Log.i("TFDBG", "push refused t=msg ${e.message}"); true }
     }
@@ -230,25 +232,27 @@ object MsgNotify {
                 val w = who(ctx, mid) ?: Who("", "", "", "")
                 val face = faceKept(ctx, w)
                 if (text.isEmpty()) { post(ctx, mid, w, face); return@execute }
+                val notSent = { why: String -> "✕ Not sent ($why) · $text" }
                 // the phone's own check first (the server checks again): a number, an ID, a link … never leaves the phone
                 val problem = ChatSafety.problem(text)
-                if (problem.isNotEmpty()) { post(ctx, mid, w, face, mine = text, status = "Not sent · $problem"); return@execute }
-                post(ctx, mid, w, face, mine = text, status = "Sending…")
+                if (problem.isNotEmpty()) { post(ctx, mid, w, face, mine = notSent(problem.trimEnd('.'))); android.util.Log.i("TFDBG", "push reply not sent (safety)"); return@execute }
+                // my words show under theirs at once (the Reply button's spinner stops), then they go
+                post(ctx, mid, w, face, mine = text)
                 val r = send(ctx, mid, text, start + REPLY_BUDGET_MS)
-                val status = when {
+                val why = when {
                     r.first in 200..299 -> null
-                    r.first == -1 -> "Not sent · Open True Find to reply"
-                    r.second.optString("error") == "reconnect_required" -> "Not sent · Reconnect to chat"
-                    r.second.optString("error") in listOf("user_blocked", "blocked_user", "banned") -> "Not sent · You can't message ${w.name.ifEmpty { "this person" }}"
-                    r.second.optString("error") in listOf("privacy_blocked", "blocked", "content_blocked") -> "Not sent · " + r.second.optString("reason").ifEmpty { "Numbers, links and IDs aren't allowed" }
-                    r.second.optString("error") == "profile_incomplete" -> "Not sent · Complete your profile to chat"
-                    else -> "Not sent · Tap to open the chat"
+                    r.first == -1 -> "open True Find to reply"
+                    r.second.optString("error") == "reconnect_required" -> "Reconnect to chat"
+                    r.second.optString("error") in listOf("user_blocked", "blocked_user", "banned") -> "you can't message ${w.name.ifEmpty { "this person" }}"
+                    r.second.optString("error") in listOf("privacy_blocked", "blocked", "content_blocked") -> r.second.optString("reason").ifEmpty { "numbers, links and IDs aren't allowed" }.trimEnd('.')
+                    r.second.optString("error") == "profile_incomplete" -> "complete your profile to chat"
+                    else -> "tap to open the chat"
                 }
                 // not sent for a passing reason (no internet, server busy): the words wait in the chat's message box
-                if (status != null && r.first !in listOf(402, 403, 422)) keepDraft(ctx, mid, text)
-                post(ctx, mid, w, face, status = status)
-                android.util.Log.i("TFDBG", "push reply ${if (status == null) "sent" else "not sent (${r.first})"}")
-                if (status == null) markRead(ctx, mid, start + REPLY_BUDGET_MS + 1000)
+                if (why != null && r.first !in listOf(402, 403, 422)) keepDraft(ctx, mid, text)
+                if (why != null) post(ctx, mid, w, face, lastMine = notSent(why))
+                android.util.Log.i("TFDBG", "push reply ${if (why == null) "sent" else "not sent (${r.first})"}")
+                if (why == null) markRead(ctx, mid, start + REPLY_BUDGET_MS + 1000)
             } catch (e: Throwable) {
                 android.util.Log.i("TFDBG", "push reply failed: ${e.message}")
             } finally { done() }
