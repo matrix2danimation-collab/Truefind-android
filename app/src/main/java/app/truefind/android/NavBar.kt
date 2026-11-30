@@ -14,7 +14,7 @@ import android.view.View
 
 /**
  * True Find bottom bar — native copy of components/BottomNav.jsx:
- * Home · Explore · Reconnect · Wallet (owner, 30 Nov: the Call Back tab and the heart "Find" tab are gone —
+ * Home · Explore · Reconnect · Games · Expert Talk (owner, 1 Dec: Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
  * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours and the .94 press.
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
@@ -30,8 +30,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     class Item(val key: String, val label: String, val path: String)
     // Reconnect keeps Recent's key and address (/chats): the Back steps Wallet → Reconnect → Explore → Home stay as they were
+    // owner, 1 Dec: Home · Explore · Reconnect · Games · Expert Talk — the Wallet tab is gone (the Wallet still opens
+    // from Home's coin balance at the top, Explore's coins and Settings → Wallet)
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("recent", "Reconnect", "/chats"), Item("wallet", "Wallet", "/wallet"))
+        Item("recent", "Reconnect", "/chats"), Item("games", "Games", "/games"), Item("expert", "Expert Talk", "/expert-talk"))
 
     private val ON = Ui.c("#6c0fd6"); private val OFF = Ui.c("#7c7594")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
@@ -61,7 +63,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val reconnectOn = Svg.of(RcMark.SVG)
     private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/>" +
         "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-    private val wallet = Svg.lucide(Lu.Wallet, 2.1f)
+    private val games = Svg.lucide(Lu.Gamepad2, 2.1f)
+    private val expert = Svg.lucide(Lu.Headphones, 2.1f)
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -127,7 +130,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                     (if (isOn) reconnectOn else reconnectOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
-                "wallet" -> wallet.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                "games" -> games.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
             }
             text.color = col
             text.typeface = if (isOn) Ui.bold else Ui.regular
