@@ -160,6 +160,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     private val boxPath = android.graphics.Path()
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val boxGlow = Paint(Paint.ANTI_ALIAS_FLAG)
     private val boxLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
 
     /**
@@ -178,10 +179,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         boxPath.lineTo(l + k, b); boxPath.quadTo(l, b, l, b - k)
         boxPath.lineTo(l, top + f); boxPath.quadTo(l, top, l - f, top)
         boxPath.close()
-        // the panel ends in its violet (plate 28 "Night Sky", owner 30 Nov); the box is that same violet all the way
-        // down, as on the plate — one piece with the panel, no glow inside it any more
-        boxPaint.shader = null; boxPaint.color = ExploreArt.NIGHT_FOOT
+        // the panel ends in #3F1487; the box carries on from there
+        boxPaint.shader = LinearGradient(0f, top, 0f, b, Ui.c("#3F1487"), Ui.c("#2F0B6B"), Shader.TileMode.CLAMP)
         c.drawPath(boxPath, boxPaint)
+        val cx = (l + r) / 2f
+        boxGlow.shader = RadialGradient(cx, b, (r - l) * 0.9f, Color.argb(120, 167, 139, 250), Color.argb(0, 167, 139, 250), Shader.TileMode.CLAMP)
+        c.save(); c.clipPath(boxPath); c.drawPaint(boxGlow); c.restore()
         boxLine.strokeWidth = Ui.dp(1.2f); boxLine.color = Color.argb(90, 255, 255, 255)
         c.drawLine(l + k, b - Ui.dp(0.6f), r - k, b - Ui.dp(0.6f), boxLine)
     }
