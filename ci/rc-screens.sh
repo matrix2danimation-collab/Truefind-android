@@ -17,12 +17,16 @@ waitlog() { local t=0; while [ $t -lt "$2" ]; do adb logcat -d -s TFDBG:I | grep
 shot() {
   local name="$1" wait="$2" how="$3"; shift 3
   if [ -n "$PICK" ]; then local hit=0 p; for p in $PICK; do [[ "$name" == $p* ]] && hit=1; done; [ $hit = 1 ] || return 0; fi
-  adb shell am force-stop $PKG
-  adb shell pm clear $PKG > /dev/null
+  # every phone command has a time limit (one stuck command must not hold up the rest)
+  timeout 30 adb shell am force-stop $PKG
+  timeout 30 adb shell pm clear $PKG > /dev/null
+  # the call screens need the microphone and the camera (a cleared app has lost them)
+  timeout 15 adb shell pm grant $PKG android.permission.RECORD_AUDIO 2>/dev/null || true
+  timeout 15 adb shell pm grant $PKG android.permission.CAMERA 2>/dev/null || true
   sleep 1
-  adb logcat -c
-  echo "== $name" >> "$OUT/start.txt"
-  adb shell am start -W -n $PKG/.MainActivity "$@" >> "$OUT/start.txt" 2>&1
+  timeout 15 adb logcat -c
+  echo "== $name $(date +%T)" >> "$OUT/start.txt"
+  timeout 60 adb shell am start -W -n $PKG/.MainActivity "$@" >> "$OUT/start.txt" 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
   if [ "$how" = open ]; then waitlog "preview open" 45; else waitlog "frames so far" 45; fi
   sleep "$wait"
@@ -31,7 +35,7 @@ shot() {
     adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null 2>&1; sleep $((wait + 6))
   fi
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
-  adb exec-out screencap -p > "$OUT/$name.png"
+  timeout 60 adb exec-out screencap -p > "$OUT/$name.png"
   adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$name.crash.txt"
   [ -s "$OUT/$name.crash.txt" ] || rm -f "$OUT/$name.crash.txt"
   { echo "== $name"; adb logcat -d -s TFDBG:I | grep TFDBG | tail -12; } >> "$OUT/debug.txt"
@@ -63,10 +67,10 @@ shot b10-chat-calling 3 open $C --ez tf_premium true --es tf_open calling
 shot b11-chat-short 8 plain $C --ez tf_premium true --es tf_chat m3
 shot b12-chat-sent 6 open $C --ez tf_premium true --es tf_open say
 # ── Home's Reconnect card, Get Started screen 2, the chat during a call ──
-shot c01-home 8 open --es tf_preview home --es tf_open scroll1
 shot c02-intro-2 5 open --es tf_login welcome-intro-2-still
 shot c03-call-go-to-chat 13 plain --es tf_call voice-liked --es tf_open peer
 shot c04-call-chat-locked 13 plain --es tf_call voice-liked --es tf_open peerlocked
 shot c05-call-reconnect-card 13 plain --es tf_call voice-liked --es tf_open premium
+shot c06-home 8 open --es tf_preview home --es tf_open scroll1
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"
