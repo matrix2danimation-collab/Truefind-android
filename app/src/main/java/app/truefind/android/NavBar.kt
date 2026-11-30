@@ -6,9 +6,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.view.MotionEvent
@@ -18,8 +16,8 @@ import android.view.View
  * True Find bottom bar — native copy of components/BottomNav.jsx:
  * Home · Explore · Reconnect · Wallet (owner, 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
- * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours, the lit tab's soft glow and
- * underline, and the .94 press.
+ * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours and the .94 press.
+ * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
  * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [shadowPx] taller than the bar: that top strip only draws the
  * bar's soft shadow and lets touches through.
@@ -119,14 +117,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             val s = scale[i]
             if (s != 1f) c.scale(s, s, cx, top + h / 2f)
             val box = exploreBox && it.key == "explore"
-            if (isOn && !box) {
-                // radial glow: 68 % × 80 % at 4 % from the top
-                val gw = cell * 0.68f; val gh = h * 0.80f; val gy = top + h * 0.04f
-                val g = RadialGradient(0f, 0f, 1f, Color.argb(51, 167, 121, 247), Color.argb(0, 167, 121, 247), Shader.TileMode.CLAMP)
-                g.setLocalMatrix(Matrix().apply { setScale(gw / 2f, gh / 2f); postTranslate(cx, gy + gh / 2f) })
-                p.shader = g; rect.set(cx - gw / 2f, gy, cx + gw / 2f, gy + gh)
-                val rr = Ui.dp(u(30f)); c.drawRoundRect(rect, rr, rr, p); p.shader = null
-            }
+            // (owner, 1 Dec: no purple glow behind the lit / tapped tab any more — the bar stays clean)
             val iy = top + (h - blockH) / 2f
             val col = if (box) Color.WHITE else if (isOn) ON else OFF
             when (it.key) {
@@ -147,11 +138,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             if (tw > fit) text.textSize = labelPx * fit / tw
             c.drawText(it.label, cx, ly + (labelPx - labelH) / 2f - fm.ascent, text)
             text.textSize = labelPx
-            if (isOn && !box) {
-                val uw = cell * 0.60f; val uh = Ui.dp(f(5f, 2.5f)); val by = top + h - Ui.dp(f(8f, 4f))
-                p.shader = LinearGradient(cx - uw / 2f, 0f, cx + uw / 2f, 0f, Ui.c("#6a06c4"), Ui.c("#8a2cf0"), Shader.TileMode.CLAMP)
-                rect.set(cx - uw / 2f, by - uh, cx + uw / 2f, by); val rr = Ui.dp(u(3f)); c.drawRoundRect(rect, rr, rr, p); p.shader = null
-            }
+            // (owner, 1 Dec: no underline under the lit tab any more)
             c.restore()
         }
     }
