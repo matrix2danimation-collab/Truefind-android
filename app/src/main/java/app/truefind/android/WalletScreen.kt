@@ -1088,8 +1088,7 @@ class WalletScreen(
         val box = WV.box(context, true).apply {
             // 30 Nov evening (owner): the box as in his screen recording — almost black, with the violet glow that
             // rises from its bottom edge and never goes out (OfferGlow), under the packs
-            background = android.graphics.drawable.LayerDrawable(arrayOf(
-                WV.round(OfferGlow.BOX, 24f, OfferGlow.BOX_LINE), OfferGlow(24f)))
+            background = WV.round(OfferGlow.BOX, 24f, OfferGlow.BOX_LINE)
             elevation = Ui.dp(5f)
             outlineSpotShadowColorCompat(Color.argb(90, 150, 110, 230))
             setPadding(Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(14f))
