@@ -48,7 +48,7 @@ object RcBolt {
  * the "Reconnect" title on its tab (owner, 30 Nov: "नेविगेशन बार में देखो ये लोगो रहा, ये लोगो यहाँ इसके साथ लिखना है").
  */
 object RcMark {
-    const val SVG = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs>" +
+    const val SVG = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a5cff\"/><stop offset=\"1\" stop-color=\"#5b3be8\"/></linearGradient></defs>" +
                 "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"url(#g)\" stroke=\"url(#g)\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>" +
                 "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 

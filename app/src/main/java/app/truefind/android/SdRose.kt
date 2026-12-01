@@ -24,26 +24,26 @@ import androidx.core.graphics.PathParser
  */
 object Rs {
     /** purple: buttons, the open tab (owner, 30 Nov: Reconnect wears the Wallet's purple; it was maroon) */
-    val M = Ui.c("#6C2BD9")
-    val M_DARK = Ui.c("#5B21B6")
+    val M = Ui.c("#6C4BFF")
+    val M_DARK = Ui.c("#5B3BE8")
     /** big titles ("Chats") */
-    val M_INK = Ui.c("#2E1065")
+    val M_INK = Ui.c("#322472")
     /** line icons and the words on white chips */
-    val ICON = Ui.c("#4C1D95")
-    val LOGO = Ui.c("#4C1D95")
-    val INK = Ui.c("#161225")
-    val SUB = Ui.c("#5F5673")
-    val SOFT = Ui.c("#8E8BA0")
-    val TIME = Ui.c("#6B5A8E")
+    val ICON = Ui.c("#4A2FC5")
+    val LOGO = Ui.c("#4A2FC5")
+    val INK = Ui.c("#0A142D")
+    val SUB = Ui.c("#525D77")
+    val SOFT = Ui.c("#8790A4")
+    val TIME = Ui.c("#566892")
     /** the page: the app's off-white (Wallet, Transactions) */
-    val BG_TOP = Ui.c("#F7F7FB")
-    val BG_END = Ui.c("#F7F7FB")
-    val LINE = Ui.c("#E9E3F5")
+    val BG_TOP = T36.BG
+    val BG_END = T36.BG
+    val LINE = Ui.c("#E2DBFF")
     val CHIP = Ui.c("#FBFAFF")
-    val TINT = Ui.c("#F1EAFF")
-    val DECO = Ui.c("#E4DAF7")
+    val TINT = Ui.c("#EEEAFF")
+    val DECO = Ui.c("#DDD6FF")
     /** the verified seal */
-    val SEAL = Ui.c("#7C3AED")
+    val SEAL = Ui.c("#7A5CFF")
     val RED = Ui.c("#F03A4C")
 
     /** headings: the app's own bold font (was the phone's serif with the maroon look) */
@@ -60,7 +60,8 @@ object Rs {
         val h = hsl[0]; val s = hsl[1]; val l = hsl[2]
         val out = if (h < 300f || h > 342f || s < 0.2f) col else {
             val m = ColorUtils.HSLToColor(floatArrayOf(263f, minOf(s, 0.78f), l))
-            Color.argb(Color.alpha(col), Color.red(m), Color.green(m), Color.blue(m))
+            // theme 36 (1 Dec 2026): that purple then takes its 36 colour, like the colours written in the pages
+            T36.remap(Color.argb(Color.alpha(col), Color.red(m), Color.green(m), Color.blue(m)))
         }
         cache[col] = out
         return out

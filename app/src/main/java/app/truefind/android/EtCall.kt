@@ -52,7 +52,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
 
     init {
         // the soft purple halo behind the top
-        addView(View(ctx).apply { background = Tf.circle(Ui.c("#F4EFFE")) }, 0, LayoutParams(Ui.dpi(540f), Ui.dpi(470f), Gravity.CENTER_HORIZONTAL).apply { topMargin = -Ui.dpi(130f) })
+        addView(View(ctx).apply { background = Tf.circle(Ui.c("#F1EEFF")) }, 0, LayoutParams(Ui.dpi(540f), Ui.dpi(470f), Gravity.CENTER_HORIZONTAL).apply { topMargin = -Ui.dpi(130f) })
         reportLink = et.ui.lnk("Report the expert", red = true) { userReportSheet() }
         poll()
         every(2000) { poll() }
@@ -246,12 +246,12 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         if (k == roundKey && muteBtn.childCount > 0) return
         roundKey = k
         muteBtn.removeAllViews()
-        muteBtn.background = Tf.circle(if (voice.muted) Et.P else Ui.c("#F3F0F8"))
+        muteBtn.background = Tf.circle(if (voice.muted) Et.P else Ui.c("#EDE9FF"))
         muteBtn.addView(etIcon(ctx, if (voice.muted) EtIcon.MicOff else EtIcon.Mic, 22f, if (voice.muted) Color.WHITE else Et.INK), FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
         muteBtn.contentDescription = if (voice.muted) "Unmute" else "Mute"
         muteLabel.text = if (voice.muted) "Muted" else "Mute"
         loudBtn.removeAllViews()
-        loudBtn.background = Tf.circle(if (voice.loud) Et.P else Ui.c("#F3F0F8"))
+        loudBtn.background = Tf.circle(if (voice.loud) Et.P else Ui.c("#EDE9FF"))
         loudBtn.addView(etIcon(ctx, if (voice.loud) EtIcon.Volume2 else EtIcon.Volume1, 22f, if (voice.loud) Color.WHITE else Et.INK), FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
     }
 
@@ -319,7 +319,7 @@ class EtPulse(ctx: Context) : View(ctx) {
         if (!on) return
         val e = ease.getInterpolation(t)
         val r = (width / 2f - Ui.dp(1f)) * (1f + .7f * e)
-        p.color = if (green) Ui.c("#86D3A6") else Ui.c("#B9A0F7")
+        p.color = if (green) Ui.c("#86D3A6") else Ui.c("#BAABFF")
         p.alpha = ((1f - e) * .6f * 255).toInt()
         c.drawCircle(width / 2f, height / 2f, r, p)
     }

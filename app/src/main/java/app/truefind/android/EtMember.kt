@@ -103,7 +103,7 @@ object EtM {
         return sp.build()
     }
 
-    const val HERO_BG_HEAD = "<svg viewBox=\"0 0 368 190\"><defs><linearGradient id=\"tfHeroBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#2B0F6B\"/><stop offset=\"1\" stop-color=\"#5E17EB\"/></linearGradient></defs>" +
+    const val HERO_BG_HEAD = "<svg viewBox=\"0 0 368 190\"><defs><linearGradient id=\"tfHeroBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#342578\"/><stop offset=\"1\" stop-color=\"#6D4CFF\"/></linearGradient></defs>" +
         "<rect width=\"368\" height=\"190\" fill=\"url(#tfHeroBg)\"/><circle cx=\"300\" cy=\"70\" r=\"104\" fill=\"#FFFFFF\" fill-opacity=\".08\"/><circle cx=\"300\" cy=\"70\" r=\"74\" fill=\"#FFFFFF\" fill-opacity=\".07\"/>" +
         "<path d=\"M0 128C62 112 122 142 192 127S318 110 368 122V190H0Z\" fill=\"#FFFFFF\" fill-opacity=\".05\"/><path d=\"M0 150C72 136 140 162 212 150S328 138 368 146V190H0Z\" fill=\"#FFFFFF\" fill-opacity=\".06\"/><path d=\"M0 170C80 160 150 180 232 170S330 162 368 168V190H0Z\" fill=\"#FFFFFF\" fill-opacity=\".07\"/>"
     private val HEARTS = listOf(
@@ -202,7 +202,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         r.put(ui.ib(EtIcon.ChevronLeft, 20f, pm = true, label = "Back to True Find") { et.pages.go("/home") }, 40f, 40f)
         val name = etCol(ctx)
         name.put(etT(ctx, "Expert Talk", 23f, Et.INK, true, 1.05f))
-        name.put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#4A12B8")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
+        name.put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#5430F4")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
         r.put(name, 0f, -2f, 1f)
         val coins = etRow(ctx, 6f).apply {
             background = Tf.box(Color.WHITE, 19f, 1f, Et.PM_LINE); etShadow(2f)
@@ -227,7 +227,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
 
     private fun nextStrip(nb: JSONObject): View {
         val c = etRow(ctx, 12f).apply {
-            background = Tf.box(Ui.c("#FBF9FF"), 20f, 1f, Ui.c("#D9CBFA")); etShadow(3f)
+            background = Tf.box(Ui.c("#FAF9FF"), 20f, 1f, Ui.c("#D6CCFF")); etShadow(3f)
             setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
             setOnClickListener { et.go("sessions") }
         }
@@ -252,14 +252,14 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     private fun hero(onlineCount: Int): View {
         val f = FrameLayout(ctx).apply {
             background = Tf.box(Et.DEEP, 24f); clipToOutline = true
-            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(190, 58, 20, 144))
+            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(190, 70, 46, 176))
         }
         f.put(EtSliceSvg(ctx, Svg.of(EtM.HERO_BG)), -1f, -1f)
         f.put(SvgView(ctx, Svg.of(EtM.HERO_GIRL)), 150f, 150f, Gravity.END or Gravity.BOTTOM)
         // chat bubbles: a white one with a heart, a dark one with three dots
         val b1 = FrameLayout(ctx).apply {
             background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(12f); val s = Ui.dp(4f); cornerRadii = floatArrayOf(r, r, r, r, r, r, s, s) }
-            addView(etIcon(ctx, EtIcon.Heart, 15f, Et.P, 2f, "#5E17EB"), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
+            addView(etIcon(ctx, EtIcon.Heart, 15f, Et.P, 2f, "#6D4CFF"), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
         }
         f.put(b1, 36f, 30f, Gravity.END or Gravity.TOP, r = 104f, t = 14f)
         val b2 = etRow(ctx, 3f, Gravity.CENTER).apply {
@@ -274,7 +274,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             put(etT(ctx, "PRIVATE · ANONYMOUS", 10.5f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
         }, -2f, 22f)
         tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 25f, Color.WHITE, true, 1.06f).apply { letterSpacing = -.01f })
-        tx.put(etT(ctx, "Connect with verified experts for real emotional support.", 13f, Ui.c("#DCD0F8")))
+        tx.put(etT(ctx, "Connect with verified experts for real emotional support.", 13f, Ui.c("#D8CFFF")))
         tx.put(etRow(ctx, 7f).apply {
             background = Tf.box(Color.WHITE, 14f); setPadding(Ui.dpi(10f), 0, Ui.dpi(12f), 0)
             put(EtDot(ctx, Et.GREEN))
@@ -292,7 +292,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val items = listOf(EtIcon.Lock to "Anonymous calls", EtIcon.ShieldCheck to "Verified experts", EtIcon.RefreshCw to "No-show refund")
         items.forEachIndexed { i, (ic, t) ->
             if (i > 0) { r.put(View(ctx), 0f, 1f, 1f); r.put(View(ctx).apply { setBackgroundColor(Et.PM_LINE) }, 1f, 16f); r.put(View(ctx), 0f, 1f, 1f) }
-            r.put(etRow(ctx, 5f).apply { put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, t, 12f, Ui.c("#3B3847"), true).etEll()) })
+            r.put(etRow(ctx, 5f).apply { put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, t, 12f, Ui.c("#353B4A"), true).etEll()) })
         }
         return r
     }
@@ -331,7 +331,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     private fun feelCard(f: EtM.Feel, variant: Int): View {
         val dark = variant == 1
         val c = etCol(ctx, 8f).apply {
-            background = when (variant) { 1 -> Tf.box(Et.DEEP, 22f, 1f, Et.DEEP); 2 -> Tf.box(Ui.c("#F3EDFE"), 22f, 1f, Ui.c("#E2D6FB")); else -> Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE) }
+            background = when (variant) { 1 -> Tf.box(Et.DEEP, 22f, 1f, Et.DEEP); 2 -> Tf.box(Ui.c("#EFECFF"), 22f, 1f, Ui.c("#DDD6FF")); else -> Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE) }
             etShadow(3f)
             setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
             minimumHeight = Ui.dpi(176f)
@@ -339,9 +339,9 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             setOnClickListener { et.go("experts") { cat = f.cat; chip = "All"; focus = false } }
             Ui.pressable(this, .98f)
         }
-        c.put(EtQuoteMark(ctx, if (dark) Ui.c("#C9B6F5") else Et.P), 30f, 20f)
+        c.put(EtQuoteMark(ctx, if (dark) Ui.c("#C5B8FF") else Et.P), 30f, 20f)
         c.put(etT(ctx, f.q, 16.5f, if (dark) Color.WHITE else Et.INK, true, 1.3f, italic = true), -1f, 0f, 1f)
-        val fa = if (dark) Ui.c("#DCD0F8") else Et.PTEXT
+        val fa = if (dark) Ui.c("#D8CFFF") else Et.PTEXT
         c.put(etRow(ctx, 6f).apply { put(etIcon(ctx, EtIcon.Heart, 13f, fa, 2f, "currentColor"), 13f, 13f); put(etT(ctx, f.a, 13f, fa, true)) })
         c.put(etRow(ctx, 3f).apply {
             background = Tf.box(if (dark) Color.WHITE else Et.DEEP, 16f)
@@ -381,7 +381,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             Ui.pressable(this, .97f)
         }
         val ico = FrameLayout(ctx).apply {
-            background = if (all) Tf.circle(Color.argb(41, 255, 255, 255)) else Tf.circle(Et.PM_TINT, 1f, Ui.c("#E2D6FB"))
+            background = if (all) Tf.circle(Color.argb(41, 255, 255, 255)) else Tf.circle(Et.PM_TINT, 1f, Ui.c("#DDD6FF"))
             addView(etIcon(ctx, icon, 21f, if (all) Color.WHITE else Et.P, 1.8f), FrameLayout.LayoutParams(Ui.dpi(21f), Ui.dpi(21f), Gravity.CENTER))
         }
         t.put(ico, 44f, 44f)
@@ -453,16 +453,16 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
         c.put(etIcon(ctx, EtIcon.Heart, 20f, Color.WHITE, 2f, "#FFFFFF"), 20f, 20f)
         c.put(etT(ctx, "You don't have to worry anymore.", 19f, Color.WHITE, true).apply { gravity = Gravity.CENTER; letterSpacing = -.01f })
-        c.put(etT(ctx, "We are here to listen, to support you and to stand by you, so you never have to feel alone. We will do everything we can to keep your hope alive.", 13.5f, Ui.c("#DCD0F8"), lh = 1.4f).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(290f) })
+        c.put(etT(ctx, "We are here to listen, to support you and to stand by you, so you never have to feel alone. We will do everything we can to keep your hope alive.", 13.5f, Ui.c("#D8CFFF"), lh = 1.4f).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(290f) })
         val ul = etCol(ctx, 9f).apply { background = Tf.box(Color.argb(26, 255, 255, 255), 16f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
         for ((ic, t) in listOf(EtIcon.Lock to "No name, phone number or ID needed", EtIcon.ShieldCheck to "Share only what you want to. Nothing personal is required", EtIcon.Heart to "No judgement, no restrictions. Just emotional support")) {
-            ul.put(etRow(ctx, 9f, Gravity.TOP).apply { put(etIcon(ctx, ic, 15f, Ui.c("#C9B6F5")), 15f, 15f, t = 1f); put(etT(ctx, t, 13.5f, Color.WHITE, true, 1.3f), 0f, -2f, 1f) })
+            ul.put(etRow(ctx, 9f, Gravity.TOP).apply { put(etIcon(ctx, ic, 15f, Ui.c("#C5B8FF")), 15f, 15f, t = 1f); put(etT(ctx, t, 13.5f, Color.WHITE, true, 1.3f), 0f, -2f, 1f) })
         }
         c.put(ul, -1f, -2f, t = 6f)
         c.put(etT(ctx, "Your loneliness gets lighter here. We are with you, always.", 15f, Color.WHITE, true, 1.3f).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(290f) }, t = 6f)
         val b = EtBtn(ctx, "Find someone to talk to", "whtp").apply { heightDp = 46f; radiusDp = 23f; refreshShape(); setOnClickListener { et.go("experts") { cat = ""; chip = "Available today"; focus = false } } }
         c.put(b, -1f, -2f, t = 8f)
-        c.put(etT(ctx, "Our experts are caring people with real life experience, not doctors.", 11.5f, Ui.c("#BFB0E8")).apply { gravity = Gravity.CENTER }, t = 2f)
+        c.put(etT(ctx, "Our experts are caring people with real life experience, not doctors.", 11.5f, Ui.c("#BBACFF")).apply { gravity = Gravity.CENTER }, t = 2f)
         return c
     }
 
@@ -480,9 +480,9 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             return c
         }
         val c = etCol(ctx, 14f).apply { background = Tf.box(Et.INK, 24f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
-        c.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.Sparkles, 18f, Ui.c("#C9B6F5")), 18f, 18f); put(etT(ctx, "Become an Expert", 17f, Color.WHITE, true)) })
+        c.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.Sparkles, 18f, Ui.c("#C5B8FF")), 18f, 18f); put(etT(ctx, "Become an Expert", 17f, Color.WHITE, true)) })
         val note = Et.s(app, "note")
-        c.put(etT(ctx, if (st == "rejected") "Your last application was not approved${if (note.isNotEmpty()) ": $note" else ""}. You can apply again." else "Verified creators can guide members in paid 1-on-1 sessions. Your account becomes Expert Talk only.", 12.5f, Ui.c("#CFC8DD")))
+        c.put(etT(ctx, if (st == "rejected") "Your last application was not approved${if (note.isNotEmpty()) ": $note" else ""}. You can apply again." else "Verified creators can guide members in paid 1-on-1 sessions. Your account becomes Expert Talk only.", 12.5f, Ui.c("#C4CDE1")))
         c.put(EtBtn(ctx, "Apply now", "wht").apply { setOnClickListener { et.go("apply") } }, -1f, -2f)
         return c
     }
@@ -546,7 +546,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             box.put(etIcon(ctx, EtIcon.Search, 19f, Et.MUT), 19f, 19f)
             val ed = EditText(ctx).apply {
                 background = null; setPadding(0, 0, 0, 0); includeFontPadding = false
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); typeface = Ui.regular; setTextColor(Et.INK); setHintTextColor(Ui.c("#9A97A3"))
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); typeface = Ui.regular; setTextColor(Et.INK); setHintTextColor(Ui.c("#9399A7"))
                 hint = "Search by name or topic"; isSingleLine = true
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER; imeOptions = EditorInfo.IME_ACTION_SEARCH
                 contentDescription = "Search experts"
@@ -631,7 +631,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
         val top = etRow(ctx, 12f, Gravity.TOP).apply { clipChildren = false; clipToPadding = false }
         c.clipToPadding = false
-        top.put(etRingPhoto(ctx, Et.s(e, "photo"), 62f, if (free) Et.GREEN else Ui.c("#B5B0C2"), Et.s(e, "id")), l = -2f, t = -2f, r = -2f, b = -2f)
+        top.put(etRingPhoto(ctx, Et.s(e, "photo"), 62f, if (free) Et.GREEN else Ui.c("#ADB4C5"), Et.s(e, "id")), l = -2f, t = -2f, r = -2f, b = -2f)
         val col = etCol(ctx, 4f)
         val nm = etRow(ctx, 5f)
         nm.put(etT(ctx, Et.s(e, "name"), 16f, Et.INK, true).etEll(), -2f, -2f)
@@ -715,8 +715,8 @@ object EtProfileBody {
                 background = GradientDrawable().apply { setColor(Et.TINT); val r = Ui.dp(30f); cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
                 clipToOutline = true
             }
-            head.put(View(ctx).apply { background = Tf.circle(Ui.c("#E8DFFD")) }, 170f, 170f, l = -60f, t = 120f)
-            head.put(View(ctx).apply { background = Tf.circle(Ui.c("#E8DFFD")) }, 150f, 150f, Gravity.END or Gravity.TOP, r = -50f, t = 20f)
+            head.put(View(ctx).apply { background = Tf.circle(Ui.c("#E5DFFF")) }, 170f, 170f, l = -60f, t = 120f)
+            head.put(View(ctx).apply { background = Tf.circle(Ui.c("#E5DFFF")) }, 150f, 150f, Gravity.END or Gravity.TOP, r = -50f, t = 20f)
             val hc = etCol(ctx, 10f, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(22f)) }
             val top = etRow(ctx, 0f)
             if (onBack != null) top.put(ui.ib(EtIcon.ChevronLeft, 20f, label = "Back") { onBack() }, 40f, 40f)
@@ -753,7 +753,7 @@ object EtProfileBody {
             val about = Et.s(e, "about")
             if (about.isNotEmpty()) sec("About", etT(ctx, about, 12.5f, Et.BODY))
             sec("Helps with", ui.chips(Et.strs(e.optJSONArray("specs")).map { x ->
-                etT(ctx, Et.topicName(x), 13.5f, Et.PTEXT, true, 1f).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#DCCFFB")); setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(32f)) }
+                etT(ctx, Et.topicName(x), 13.5f, Et.PTEXT, true, 1f).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#D9D0FF")); setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(32f)) }
             }))
             val life = etCol(ctx)
             val years = Et.i(e, "years")
@@ -780,7 +780,7 @@ object EtProfileBody {
             val wk = EtGrid(ctx, 7, Ui.dpi(6f))
             for (i in 0 until 7) {
                 val dd = Et.addDays(t0, i); val open = days.contains(Et.wdOf(dd)); val today = i == 0
-                val fg = if (today && open) Color.WHITE else if (open) Et.INK else Ui.c("#A29EAD")
+                val fg = if (today && open) Color.WHITE else if (open) Et.INK else Ui.c("#9AA1B1")
                 wk.addView(etCol(ctx, 2f, Gravity.CENTER).apply {
                     background = Tf.box(if (today && open) Et.P else if (open) Et.TINT else Et.PAGE, 13f)
                     put(etT(ctx, Et.WDN[Et.wdOf(dd)], 11.5f, fg))
@@ -840,14 +840,14 @@ fun etSteps(ctx: Context, n: Int): View = EtGrid(ctx, 3, Ui.dpi(6f)).apply {
 
 /** .opt with a round radio (session length) */
 fun etOpt(ctx: Context, on: Boolean, content: View, check: Boolean = false, onClick: () -> Unit): LinearLayout = etRow(ctx, 10f).apply {
-    background = Tf.box(if (on) Ui.c("#FBF9FF") else Color.WHITE, 14f, 1.5f, if (on) Et.P else Et.LINE)
+    background = Tf.box(if (on) Ui.c("#FAF9FF") else Color.WHITE, 14f, 1.5f, if (on) Et.P else Et.LINE)
     setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
     minimumHeight = Ui.dpi(44f)
     if (check) put(FrameLayout(ctx).apply {
-        background = if (on) Tf.box(Et.P, 6f) else Tf.box(Color.WHITE, 6f, 1.5f, Ui.c("#CFC8DD"))
+        background = if (on) Tf.box(Et.P, 6f) else Tf.box(Color.WHITE, 6f, 1.5f, Ui.c("#C4CDE1"))
         if (on) addView(etIcon(ctx, EtIcon.Check, 14f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(14f), Gravity.CENTER))
     }, 20f, 20f)
-    else put(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setStroke(Ui.dpi(if (on) 6f else 2f), if (on) Et.P else Ui.c("#CFC8DD")) } }, 20f, 20f)
+    else put(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setStroke(Ui.dpi(if (on) 6f else 2f), if (on) Et.P else Ui.c("#C4CDE1")) } }, 20f, 20f)
     put(content, 0f, -2f, 1f)
     isSelected = on
     setOnClickListener { onClick() }
@@ -1016,7 +1016,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
     }
 
     private fun legend(): View = etRow(ctx, 14f).apply {
-        for ((c, t) in listOf(Et.GREEN to "Slots open", Ui.c("#E5484D") to "Fully booked", Ui.c("#D6D0E2") to "Expert off"))
+        for ((c, t) in listOf(Et.GREEN to "Slots open", Ui.c("#E5484D") to "Fully booked", Ui.c("#CDD4E5") to "Expert off"))
             put(etRow(ctx, 5f).apply { put(View(ctx).apply { background = Tf.circle(c) }, 7f, 7f); put(etT(ctx, t, 11.5f, Et.MUT)) })
     }
 
@@ -1030,9 +1030,9 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         for (d in days) {
             val ds = Et.s(d, "date"); val on = ds == date; val works = Et.b(d, "works"); val open = Et.b(d, "open")
             if (ds != t0 && Et.dayOfMonth(ds) == 1) inner.put(etT(ctx, Et.MON[Et.monthOf(ds)], 11f, Et.PTEXT, true, 1f).apply { background = Tf.box(Et.TINT, 9f); setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(7f), Ui.dpi(5f)) }, g = Gravity.CENTER_VERTICAL)
-            val fg = if (on) Color.WHITE else if (!works) Ui.c("#B5B0C2") else Et.INK
+            val fg = if (on) Color.WHITE else if (!works) Ui.c("#ADB4C5") else Et.INK
             val v = etCol(ctx, 2f, Gravity.CENTER).apply {
-                background = if (on) Tf.box(Et.P, 15f, 1.5f, Et.P) else if (!works) Tf.box(Ui.c("#F6F4F9"), 15f, 1.5f, Et.LINE) else Tf.box(Color.WHITE, 15f, 1.5f, Et.LINE)
+                background = if (on) Tf.box(Et.P, 15f, 1.5f, Et.P) else if (!works) Tf.box(Ui.c("#F3F5FA"), 15f, 1.5f, Et.LINE) else Tf.box(Color.WHITE, 15f, 1.5f, Et.LINE)
                 put(etT(ctx, if (ds == t0) "Today" else Et.WDN[Et.wdOf(ds)], 11.5f, fg))
                 put(etT(ctx, "${Et.dayOfMonth(ds)}", 17f, fg, true))
                 put(View(ctx).apply { background = Tf.circle(if (on) Color.WHITE else if (works) (if (open) Et.GREEN else Ui.c("#E5484D")) else Color.TRANSPARENT) }, 5f, 5f)
@@ -1073,9 +1073,9 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             val t = Et.i(s, "t"); val taken = Et.b(s, "taken"); val full = Et.b(s, "full")
             val cur = isCur(t); val on = et.nav.t == t
             val (bg, line, fg, sub) = when {
-                cur -> listOf(Et.TINT, Ui.c("#D9CCF7"), Et.PTEXT, Et.PTEXT)
-                on -> listOf(Et.P, Et.P, Color.WHITE, Ui.c("#E4D8FE"))
-                taken -> listOf(Ui.c("#F6F4F9"), Ui.c("#F1EEF6"), Ui.c("#A29EAD"), Et.RED_TEXT)
+                cur -> listOf(Et.TINT, Ui.c("#D4CBFF"), Et.PTEXT, Et.PTEXT)
+                on -> listOf(Et.P, Et.P, Color.WHITE, Ui.c("#E1DAFF"))
+                taken -> listOf(Ui.c("#F3F5FA"), Ui.c("#EAE5FF"), Ui.c("#9AA1B1"), Et.RED_TEXT)
                 else -> listOf(Color.WHITE, Et.LINE, Et.INK, Et.MUT)
             }
             val v = etCol(ctx, 0f, Gravity.CENTER).apply {
@@ -1119,7 +1119,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             val n = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH); val lead = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1
             var open = 0
             val grid = EtGrid(ctx, 7, Ui.dpi(4f))
-            for (w in listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")) grid.addView(etT(ctx, w, 11.5f, Ui.c("#8A8696"), true).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, Ui.dpi(2f)) })
+            for (w in listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")) grid.addView(etT(ctx, w, 11.5f, Ui.c("#81899B"), true).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, Ui.dpi(2f)) })
             repeat(lead) { grid.addView(View(ctx), android.view.ViewGroup.LayoutParams(-1, Ui.dpi(44f))) }
             for (k in 1..n) {
                 val ds = "$y-${(m + 1).toString().padStart(2, '0')}-${k.toString().padStart(2, '0')}"
@@ -1127,10 +1127,10 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
                 val st = if (d == null) "out" else if (!Et.b(d, "works")) "off" else if (Et.b(d, "open")) "open" else "full"
                 if (st == "open") open++
                 val on = et.nav.date == ds
-                val fg = when { on -> Color.WHITE; st == "open" -> Et.INK; st == "full" -> Ui.c("#9C98A8"); st == "off" -> Ui.c("#B3AEC0"); else -> Ui.c("#D9D5E2") }
-                val dot = when { on -> Color.WHITE; st == "open" -> Et.GREEN; st == "full" -> Ui.c("#E5484D"); st == "off" -> Ui.c("#D6D0E2"); else -> Color.TRANSPARENT }
+                val fg = when { on -> Color.WHITE; st == "open" -> Et.INK; st == "full" -> Ui.c("#949BAC"); st == "off" -> Ui.c("#ABB2C3"); else -> Ui.c("#D1D7E6") }
+                val dot = when { on -> Color.WHITE; st == "open" -> Et.GREEN; st == "full" -> Ui.c("#E5484D"); st == "off" -> Ui.c("#CDD4E5"); else -> Color.TRANSPARENT }
                 val cell = etCol(ctx, 4f, Gravity.CENTER).apply {
-                    background = when { on -> Tf.box(Et.P, 12f); st == "open" -> Tf.box(Ui.c("#F4F0FD"), 12f, if (ds == t0) 1.5f else 0f, Ui.c("#B9A3F5")); ds == t0 -> Tf.box(Color.TRANSPARENT, 12f, 1.5f, Ui.c("#B9A3F5")); else -> null }
+                    background = when { on -> Tf.box(Et.P, 12f); st == "open" -> Tf.box(Ui.c("#F1EEFF"), 12f, if (ds == t0) 1.5f else 0f, Ui.c("#BBACFF")); ds == t0 -> Tf.box(Color.TRANSPARENT, 12f, 1.5f, Ui.c("#BBACFF")); else -> null }
                     put(etT(ctx, "$k", 15f, fg, st == "open" || on, 1f))
                     put(View(ctx).apply { background = Tf.circle(dot) }, 5f, 5f)
                     isEnabled = st == "open"
@@ -1155,7 +1155,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             body.put(etRow(ctx, 9f, Gravity.TOP).apply {
                 background = Tf.box(Et.TINT, 18f); setPadding(Ui.dpi(13f), Ui.dpi(10f), Ui.dpi(13f), Ui.dpi(10f))
                 put(etIcon(ctx, EtIcon.Info, 16f, Et.P), 16f, 16f, t = 1f)
-                put(etT(ctx, "Book any day up to 30 days ahead${if (last.isNotEmpty()) ", until ${Et.dateStr(last)}" else ""}. $first works ${Et.daysText(dt)}, 10 AM–6 PM and takes up to $perDay session${if (perDay == 1) "" else "s"} a day.", 12.5f, Ui.c("#3A3746")), 0f, -2f, 1f)
+                put(etT(ctx, "Book any day up to 30 days ahead${if (last.isNotEmpty()) ", until ${Et.dateStr(last)}" else ""}. $first works ${Et.daysText(dt)}, 10 AM–6 PM and takes up to $perDay session${if (perDay == 1) "" else "s"} a day.", 12.5f, Ui.c("#353A48")), 0f, -2f, 1f)
             }, -1f, -2f)
         }
         panel.put(ui.sheetHead(EtIcon.CalendarDays, "Choose a date", "Pick any day that suits you") { close() }, -1f, -2f)
@@ -1177,7 +1177,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
                     put(etT(ctx, "Booked", 11.5f, Et.MUT)); put(etT(ctx, "${Et.dayLabel(Et.s(m, "date"))} · ${Et.hm(Et.i(m, "start_min"))}", 13f, Et.MUT, true).apply { paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG }) }, 0f, -2f, 1f)
                 put(etIcon(ctx, EtIcon.ChevronRight, 18f, Et.P), 18f, 18f)
                 put(etCol(ctx).apply { background = Tf.box(Et.TINT, 12f); setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(10f), Ui.dpi(9f))
-                    put(etT(ctx, "New time", 11.5f, Ui.c("#57546A"))); put(etT(ctx, "${Et.dayLabel(date)} · ${Et.hm(t)}", 13f, Et.PTEXT, true)) }, 0f, -2f, 1f)
+                    put(etT(ctx, "New time", 11.5f, Ui.c("#50596E"))); put(etT(ctx, "${Et.dayLabel(date)} · ${Et.hm(t)}", 13f, Et.PTEXT, true)) }, 0f, -2f, 1f)
             }, -1f, -2f)
             val moveMax = rules?.optInt("move_max", 2) ?: 2
             val left = moveMax - Et.i(m, "moves") - 1
@@ -1293,9 +1293,9 @@ class EtBooked(et: ExpertTalkScreen) : EtPage(et, Color.WHITE) {
             col.put(st, -1f, -2f)
             val ring = FrameLayout(ctx).apply {
                 put(View(ctx).apply { background = Tf.circle(Et.TINT) }, -1f, -1f)
-                put(View(ctx).apply { background = Tf.circle(Ui.c("#E2D6FD")) }, -1f, -1f, l = 18f, t = 18f, r = 18f, b = 18f)
+                put(View(ctx).apply { background = Tf.circle(Ui.c("#DFD8FF")) }, -1f, -1f, l = 18f, t = 18f, r = 18f, b = 18f)
                 val c3 = FrameLayout(ctx).apply {
-                    background = Tf.circle(Et.P); elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(140, 94, 23, 235))
+                    background = Tf.circle(Et.P); elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(140, 109, 76, 255))
                     addView(etIcon(ctx, EtIcon.Check, 30f, Color.WHITE, 3f), FrameLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER))
                 }
                 put(c3, 62f, 62f, Gravity.CENTER)
@@ -1389,7 +1389,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             b.put(ui.hdr("My Sessions", false, { et.go("home") }), -1f, -2f)
             val st = ui.stack(14f)
             b.put(st, -1f, -2f)
-            val tabs = EtGrid(ctx, 3, Ui.dpi(4f)).apply { background = Tf.box(Ui.c("#EFEBF6"), 14f); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
+            val tabs = EtGrid(ctx, 3, Ui.dpi(4f)).apply { background = Tf.box(Ui.c("#E8E3FF"), 14f); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
             val upN = all.count { EtM.UPCOMING.contains(Et.s(it, "status")) }
             for ((k, l) in listOf("up" to "Upcoming", "done" to "Completed", "cancel" to "Cancelled")) {
                 val on = tab == k
@@ -1471,7 +1471,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
     }
 
     private fun mvRow(icon: String, text: String, right: View?, onClick: () -> Unit): View = etRow(ctx, 10f).apply {
-        background = Tf.box(Ui.c("#F8F5FF"), 12f, 1f, Ui.c("#E7DEFB"))
+        background = Tf.box(Ui.c("#F7F5FF"), 12f, 1f, Ui.c("#E3DCFF"))
         setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0); minimumHeight = Ui.dpi(42f)
         put(etIcon(ctx, icon, 17f, Et.P), 17f, 17f)
         put(etT(ctx, text, 14f, Et.PTEXT, true), 0f, -2f, 1f)
@@ -1494,7 +1494,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
                 put(etT(ctx, "Booked", 11.5f, Et.MUT)); put(etT(ctx, "${Et.dayLabel(Et.s(b, "date"))} · ${Et.hm(Et.i(b, "start_min"))}", 13f, Et.MUT, true).apply { paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG }) }, 0f, -2f, 1f)
             put(etIcon(ctx, EtIcon.ChevronRight, 18f, Et.P), 18f, 18f)
             put(etCol(ctx).apply { background = Tf.box(Et.TINT, 12f); setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(10f), Ui.dpi(9f))
-                put(etT(ctx, "New time", 11.5f, Ui.c("#57546A"))); put(etT(ctx, "${Et.dayLabel(Et.s(rs, "date"))} · ${Et.hm(Et.i(rs, "start_min"))}", 13f, Et.PTEXT, true)) }, 0f, -2f, 1f)
+                put(etT(ctx, "New time", 11.5f, Ui.c("#50596E"))); put(etT(ctx, "${Et.dayLabel(Et.s(rs, "date"))} · ${Et.hm(Et.i(rs, "start_min"))}", 13f, Et.PTEXT, true)) }, 0f, -2f, 1f)
         }, -1f, -2f)
         val g = EtGrid(ctx, 2, Ui.dpi(8f))
         val acc = EtBtn(ctx, "Accept new time", sm = true); val keep = EtBtn(ctx, "Keep original", "s2", sm = true)

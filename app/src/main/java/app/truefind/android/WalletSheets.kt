@@ -74,7 +74,7 @@ object WV {
     /** .tfw-press: shrinks a little while pressed. */
     fun press(v: View, scale: Float = 0.97f) = Ui.pressable(v, scale)
 
-    /** The white card: border 1px #E7E0F2, radius 20. */
+    /** The white card: border 1px #DED7FF, radius 20. */
     fun card(ctx: Context, padL: Float, padT: Float, padR: Float = padL, padB: Float = padT): LinearLayout = box(ctx, true).apply {
         background = round(Color.WHITE, 20f, WC.line)
         setPadding(Ui.dpi(padL), Ui.dpi(padT), Ui.dpi(padR), Ui.dpi(padB))
@@ -128,7 +128,7 @@ object WV {
         val inner: View = when (key) {
             "gpay" -> text(ctx, "G", 18f, Ui.c("#4285F4"), true)
             "phonepe" -> text(ctx, "पे", 13f, Color.WHITE, true).apply {
-                gravity = Gravity.CENTER; background = oval(Ui.c("#5F259F"))
+                gravity = Gravity.CENTER; background = oval(Ui.c("#502DEB"))
                 layoutParams = FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER)
             }
             "paytm" -> text(ctx, SpannableString("paytm").apply {
@@ -154,7 +154,7 @@ object WV {
             plus -> WIcons.ARROW_DOWN_LEFT
             else -> WIcons.ARROW_UP_RIGHT
         }
-        val f = FrameLayout(ctx).apply { background = round(if (plus) Ui.c("#EEFAF2") else Ui.c("#F4EEFD"), 14f) }
+        val f = FrameLayout(ctx).apply { background = round(if (plus) Ui.c("#EEFAF2") else Ui.c("#EFECFF"), 14f) }
         f.addView(WIcons.view(ctx, icon, if (plus) WC.green else WC.vivid, 19f, 2.3f).apply {
             layoutParams = FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER)
         })
@@ -210,7 +210,7 @@ class WSheet(private val host: FrameLayout, title: String, private val onClose: 
     val content: LinearLayout = WV.box(ctx, true)
 
     init {
-        root.setBackgroundColor(Color.argb(128, 28, 6, 58))
+        root.setBackgroundColor(Color.argb(128, 12, 23, 52))
         root.elevation = Ui.dp(25f) // above the pull-down circle
         root.isClickable = true
         root.setOnClickListener { onClose() }

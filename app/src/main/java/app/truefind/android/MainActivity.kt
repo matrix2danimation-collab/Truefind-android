@@ -516,6 +516,7 @@ class MainActivity : ComponentActivity() {
         if (loginScene.isNotEmpty() && BuildConfig.SELF_UPDATE) {
             preview = "login"
             watchFrames()
+            pageStrip(T36.BG); navStrip(T36.BG)   // the sign-in pages' ice blue under the clock and the phone's buttons (theme 36)
             login.startPreview(loginScene, intent?.getStringExtra("tf_open").orEmpty())
             return
         }
@@ -1128,10 +1129,10 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         window.navigationBarColor = col
     }
-    private val WALLET_TOP = Color.rgb(91, 33, 182) // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
+    private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
     private val PROFILE_TOP = Color.rgb(217, 204, 250) // Profile's light purple top, Blinkit-style (#D9CCFA, owner 28 Nov)
-    private val CALLBACK_TOP = Color.rgb(247, 247, 251) // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = Color.rgb(138, 76, 236) // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
+    private val CALLBACK_TOP = T36.BG  /* theme 36: the ice-blue page (was #F7F7FB) */ // Call Back's off-white page, on up under the clock (owner, 27 Nov)
+    private val HOME_TOP = Color.rgb(125, 97, 255)  /* theme 36 (was #8A4CEC) */ // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */
@@ -1220,8 +1221,8 @@ class MainActivity : ComponentActivity() {
         roomShown = showRoom
         if (showRoom) roomStrips() else {
             appBg.bottom = null
-            navStrip(if (showSecret) Rs.BG_END else Color.WHITE)   // the bar's blush (23 Nov)
-            pageStrip(if (show) null else if (showSecret) SD_TOP else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
+            navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else Color.WHITE)   // the bar's blush (23 Nov); the sign-in pages' ice blue (theme 36)
+            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
         }
         // native Wallet: full screen
         val showWallet = p == "/wallet" && inApp
@@ -1398,7 +1399,7 @@ class MainActivity : ComponentActivity() {
                     val gi = gamesIntroOver(window.decorView as ViewGroup, open = {
                         games.setRoute("/games", true, false); games.visibility = View.VISIBLE
                         pages.home.visibility = View.GONE; pages.nav.visibility = View.GONE
-                        pageStrip(null)
+                        pageStrip(T36.BG)
                     }, ended = { })
                     val c = pages.nav.gamesCentre()
                     val at = IntArray(2); root.getLocationInWindow(at)

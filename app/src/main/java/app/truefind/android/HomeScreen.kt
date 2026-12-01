@@ -81,7 +81,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val spinner = PullSpinner(ctx)
 
     init {
-        setBackgroundColor(Ui.c("#FAF8FD"))
+        setBackgroundColor(T36.BG)
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
@@ -102,22 +102,22 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val me = FrameLayout(ctx).apply { contentDescription = "My profile"; setOnClickListener { pages.go("/profile") } }
         avatar.bg = Ui.c("#DBEAFE")
         me.addView(avatar, LayoutParams(m.pi(40f), m.pi(40f)))
-        me.addView(View(ctx).apply { background = Tf.circle(Ui.c("#22C55E")).apply { setStroke(m.pi(2f), Ui.c("#FAF8FD")) } },
+        me.addView(View(ctx).apply { background = Tf.circle(Ui.c("#22C55E")).apply { setStroke(m.pi(2f), Ui.c("#F8F6FF")) } },
             LayoutParams(m.pi(11f), m.pi(11f), Gravity.END or Gravity.BOTTOM))
         Ui.pressable(me, 0.97f)
         header.addView(me, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)))
         header.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.boxPx(Color.WHITE, m.px(19f), max(1f, m.px(1f)), Ui.c("#EEE9F5"))
+            background = Tf.boxPx(Color.WHITE, m.px(19f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
             setPadding(m.pi(8f), 0, m.pi(6f), 0)
             setOnClickListener { pages.go("/wallet") }
         }
         wallet.addView(CoverPicFit(ctx, "home/tf_coin_sm.png"), LinearLayout.LayoutParams(m.pi(20f), m.pi(20f)).apply { rightMargin = m.pi(7f) })
-        coinText = Tf.tpx(ctx, "…", m.px(14f), Ui.c("#1F1235"))
+        coinText = Tf.tpx(ctx, "…", m.px(14f), Ui.c("#0E1B3D"))
         wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = m.pi(7f) })
         wallet.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#6C2BD9"))
+            background = Tf.circle(Ui.c("#6C4BFF"))
             addView(SvgView(ctx, Svg.of(HomeArt.PLUS_WHITE13)), LayoutParams(m.pi(13f), m.pi(13f), Gravity.CENTER))
         }, LinearLayout.LayoutParams(m.pi(24f), m.pi(24f)))
         Ui.pressable(wallet, 0.97f)
@@ -153,13 +153,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         pingWrap.addView(ping, LayoutParams(m.pi(36f), m.pi(36f), Gravity.CENTER))
         oh.addView(pingWrap, LinearLayout.LayoutParams(m.pi(10f), m.pi(10f)).apply { rightMargin = m.pi(8f) })
         oh.clipChildren = false
-        oh.addView(Tf.tpx(ctx, "Online", m.px(17f), Ui.c("#1F1235")).apply { letterSpacing = -0.1f / 17f })
+        oh.addView(Tf.tpx(ctx, "Online", m.px(17f), Ui.c("#0E1B3D")).apply { letterSpacing = -0.1f / 17f })
         onlineCount = Tf.tpx(ctx, "0", m.px(13f), Ui.c("#15803D")).apply {
             background = Tf.boxPx(Ui.c("#DCFCE7"), m.px(10f)); setPadding(m.pi(8f), m.pi(1f), m.pi(8f), m.pi(1f)); visibility = GONE
         }
         oh.addView(onlineCount, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(8f) })
         oh.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
-        val seeAll = Tf.tpx(ctx, "See all", m.px(13.5f), Ui.c("#5B21B6")).apply {
+        val seeAll = Tf.tpx(ctx, "See all", m.px(13.5f), Ui.c("#5B3BE8")).apply {
             gravity = Gravity.CENTER_VERTICAL
             compoundDrawablePadding = m.pi(2f)
             setCompoundDrawablesWithIntrinsicBounds(null, null, SvgDrawable(Svg.of(HomeArt.SEE_ALL_CHEV), 14f * m.z), null)
@@ -170,9 +170,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         onlineRow = CardRow(ctx, { m.pi(113f) + m.pi(10f) }, glide = true)
         onlineRow.setPadding(m.pi(16f), m.pi(2f), m.pi(16f), m.pi(4f))
         onlineBox.addView(onlineRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(14f); leftMargin = -m.pi(16f); rightMargin = -m.pi(16f) })
-        onlineEmpty = Tf.tpx(ctx, "No one is online right now. Check back in a minute!", m.px(13f), Ui.c("#6B6478"), false).apply {
+        onlineEmpty = Tf.tpx(ctx, "No one is online right now. Check back in a minute!", m.px(13f), Ui.c("#55658A"), false).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#EEE9F5"))
+            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
             setPadding(m.pi(14f), m.pi(18f), m.pi(14f), m.pi(18f))
             visibility = GONE
         }
@@ -192,9 +192,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         creatorsRow.setPadding(m.pi(16f), m.pi(2f), m.pi(16f), m.pi(4f))
         creatorsBox.clipChildren = false
         creatorsBox.addView(creatorsRow, LayoutParams(-1, -2).apply { leftMargin = -m.pi(16f); rightMargin = -m.pi(16f) })
-        creatorsEmpty = Tf.tpx(ctx, "No creators online yet. New people join every day!", m.px(13f), Ui.c("#6B6478"), false).apply {
+        creatorsEmpty = Tf.tpx(ctx, "No creators online yet. New people join every day!", m.px(13f), Ui.c("#55658A"), false).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#EEE9F5"))
+            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
             setPadding(m.pi(14f), m.pi(18f), m.pi(14f), m.pi(18f))
         }
         creatorsBox.addView(creatorsEmpty, LayoutParams(-1, -2))
@@ -226,9 +226,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun sectionHead(ctx: Context, title: String, icon: View, link: String?, onLink: () -> Unit): View {
         val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         r.addView(icon, LinearLayout.LayoutParams(m.pi(if (title == "Live Rooms") 16f else 18f), m.pi(if (title == "Live Rooms") 16f else 18f)).apply { rightMargin = m.pi(8f) })
-        r.addView(Tf.tpx(ctx, title, m.px(17f), Ui.c("#1F1235")).apply { letterSpacing = -0.1f / 17f })
-        r.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E9E0FB")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f).apply { leftMargin = m.pi(10f); rightMargin = m.pi(10f) })
-        if (link != null) r.addView(Tf.tpx(ctx, link, m.px(12.5f), Ui.c("#5B21B6")).apply {
+        r.addView(Tf.tpx(ctx, title, m.px(17f), Ui.c("#0E1B3D")).apply { letterSpacing = -0.1f / 17f })
+        r.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E4DEFF")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f).apply { leftMargin = m.pi(10f); rightMargin = m.pi(10f) })
+        if (link != null) r.addView(Tf.tpx(ctx, link, m.px(12.5f), Ui.c("#5B3BE8")).apply {
             gravity = Gravity.CENTER_VERTICAL
             compoundDrawablePadding = m.pi(2f)
             setCompoundDrawablesWithIntrinsicBounds(null, null, SvgDrawable(Svg.of(HomeArt.CHEV_13), 13f * m.z), null)
@@ -242,15 +242,15 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun randomMatch(ctx: Context): View {
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.boxPx(Ui.c("#F4EFFC"), m.px(22f))
+            background = Tf.boxPx(Ui.c("#EFECFF"), m.px(22f))
             setPadding(m.pi(14f), m.pi(14f), m.pi(14f), m.pi(14f))
             minimumHeight = m.pi(366f)
             clipToOutline = true
         }
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val tt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        tt.addView(Tf.tpx(ctx, "Random Match", m.px(19f), Ui.c("#1F1235")).apply { letterSpacing = -0.2f / 19f; setPadding(0, m.pi(2f), 0, m.pi(2f)) })
-        tt.addView(Tf.tpx(ctx, "Meet a new person instantly", m.px(13f), Ui.c("#4B4458"), false).apply { setPadding(0, m.pi(1f), 0, m.pi(2f)) })
+        tt.addView(Tf.tpx(ctx, "Random Match", m.px(19f), Ui.c("#0E1B3D")).apply { letterSpacing = -0.2f / 19f; setPadding(0, m.pi(2f), 0, m.pi(2f)) })
+        tt.addView(Tf.tpx(ctx, "Meet a new person instantly", m.px(13f), Ui.c("#41495B"), false).apply { setPadding(0, m.pi(1f), 0, m.pi(2f)) })
         top.addView(tt, LinearLayout.LayoutParams(0, -2, 1f))
         val on = Tf.tpx(ctx, "", m.px(12f), Ui.c("#166534")).apply {
             compoundDrawablePadding = m.pi(5f)
@@ -271,15 +271,15 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         box.addView(stage, LinearLayout.LayoutParams(-1, m.pi(156f)).apply { topMargin = m.pi(12f) })
         // Choose Match Mode
         val div = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        div.addView(View(ctx).apply { setBackgroundColor(Ui.c("#DDD0F7")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f))
-        div.addView(Tf.tpx(ctx, "Choose Match Mode", m.px(12.5f), Ui.c("#4B4458")).apply { setPadding(m.pi(10f), m.pi(1f), m.pi(10f), m.pi(1f)) })
-        div.addView(View(ctx).apply { setBackgroundColor(Ui.c("#DDD0F7")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f))
+        div.addView(View(ctx).apply { setBackgroundColor(Ui.c("#D7CEFF")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f))
+        div.addView(Tf.tpx(ctx, "Choose Match Mode", m.px(12.5f), Ui.c("#41495B")).apply { setPadding(m.pi(10f), m.pi(1f), m.pi(10f), m.pi(1f)) })
+        div.addView(View(ctx).apply { setBackgroundColor(Ui.c("#D7CEFF")) }, LinearLayout.LayoutParams(0, max(1, m.pi(1f)), 1f))
         box.addView(div, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         // Voice / Video
         val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val voice = Tf.tpx(ctx, "Voice Call", m.px(14.5f), Ui.c("#6C2BD9")).apply {
+        val voice = Tf.tpx(ctx, "Voice Call", m.px(14.5f), Ui.c("#6C4BFF")).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Color.WHITE, m.px(23f), m.px(1.5f), Ui.c("#6C2BD9"))
+            background = Tf.boxPx(Color.WHITE, m.px(23f), m.px(1.5f), Ui.c("#6C4BFF"))
             compoundDrawablePadding = m.pi(7f)
             setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.MIC_PURPLE16), 16f * m.z), null, null, null)
             // a tap starts the call straight away — no "Random Voice Call" pop-up first (owner, 19 Nov)
@@ -287,7 +287,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }
         val video = Tf.tpx(ctx, "Video Call", m.px(14.5f), Color.WHITE).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Ui.c("#6C2BD9"), m.px(23f))
+            background = Tf.boxPx(Ui.c("#6C4BFF"), m.px(23f))
             compoundDrawablePadding = m.pi(7f)
             setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.VIDEO_WHITE16), 16f * m.z), null, null, null)
             setOnClickListener { startRandom("video") }
@@ -322,14 +322,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         inner.addView(CoverPic(ctx, asset, m.px(17f)), LayoutParams(-1, -1))
         val tag = Tf.tpx(ctx, "Online", m.px(10f), Color.WHITE).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Tf.boxPx(Ui.c("#1F1235"), m.px(9f))
+            background = Tf.boxPx(Ui.c("#0E1B3D"), m.px(9f))
             setPadding(m.pi(6f), 0, m.pi(7f), 0)
             compoundDrawablePadding = m.pi(4f)
             setCompoundDrawablesWithIntrinsicBounds(DotDrawable(Ui.c("#22C55E"), 6f * m.z), null, null, null)
         }
         inner.addView(tag, LayoutParams(-2, m.pi(18f)).apply { leftMargin = m.pi(6f); topMargin = m.pi(6f) })
         val ok = FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#6C2BD9")).apply { setStroke(max(1, m.pi(1.5f)), Color.WHITE) }
+            background = Tf.circle(Ui.c("#6C4BFF")).apply { setStroke(max(1, m.pi(1.5f)), Color.WHITE) }
             addView(SvgView(ctx, Svg.of(HomeArt.CHECK_RM)), LayoutParams(m.pi(11f), m.pi(11f), Gravity.CENTER))
         }
         inner.addView(ok, LayoutParams(m.pi(20f), m.pi(20f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = m.pi(6f); bottomMargin = m.pi(6f) })
@@ -609,7 +609,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         for (i in 0 until row.childCount) {
             val c = row.getChildAt(i)
             // the border is the card's foreground (drawn over its doodle top, whole at the corners)
-            (c.foreground as? GradientDrawable)?.setStroke(m.pi(1.5f), if (c.tag == selCreator) Ui.c("#6C2BD9") else Ui.c("#EEE9F5"))
+            (c.foreground as? GradientDrawable)?.setStroke(m.pi(1.5f), if (c.tag == selCreator) Ui.c("#6C4BFF") else Ui.c("#E2E8F2"))
         }
     }
 
@@ -836,14 +836,14 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         icon.addView(ring, FrameLayout.LayoutParams(-1, -1)); icon.addView(seal, FrameLayout.LayoutParams(-1, -1))
         addView(icon, LayoutParams(m.pi(42f), m.pi(42f)).apply { rightMargin = m.pi(11f) })
         val mid = LinearLayout(ctx).apply { orientation = VERTICAL }
-        mid.addView(Tf.tpx(ctx, "VERIFICATION", m.px(10.5f), Ui.c("#5B21B6")).apply {
+        mid.addView(Tf.tpx(ctx, "VERIFICATION", m.px(10.5f), Ui.c("#5B3BE8")).apply {
             letterSpacing = 0.9f / 10.5f
             compoundDrawablePadding = m.pi(4f)
-            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(HomeGlyph.shield("#6C2BD9", true), 10f * m.z), null, null, null)
+            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(HomeGlyph.shield("#6C4BFF", true), 10f * m.z), null, null, null)
         })
-        main = Tf.tpx(ctx, "Checking…", m.px(16f), Ui.c("#1F1235")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        main = Tf.tpx(ctx, "Checking…", m.px(16f), Ui.c("#0E1B3D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         mid.addView(main, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
-        capText = Tf.tpx(ctx, "", m.px(12f), Ui.c("#6C2BD9")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        capText = Tf.tpx(ctx, "", m.px(12f), Ui.c("#6C4BFF")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         mid.addView(capText, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         capTicks.orientation = HORIZONTAL; capTicks.gravity = Gravity.CENTER_VERTICAL
         mid.addView(capTicks, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
@@ -861,17 +861,17 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         v = nv
         val st = nv?.state ?: ""
         val full = st == "full"; val tf = st == "tf"; val wait = nv?.waiting == true
-        background = if (full) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#F4EEFF"), Color.WHITE, Color.WHITE)).apply {
-            cornerRadius = m.px(18f); setStroke(max(1, m.pi(1f)), Ui.c("#E4D8FB"))
-        } else Tf.boxPx(Color.WHITE, m.px(18f), max(1f, m.px(1f)), Ui.c("#EEE9F5"))
+        background = if (full) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#F1EEFF"), Color.WHITE, Color.WHITE)).apply {
+            cornerRadius = m.px(18f); setStroke(max(1, m.pi(1f)), Ui.c("#DFD8FF"))
+        } else Tf.boxPx(Color.WHITE, m.px(18f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
         fun plural(n: Int) = "$n step${if (n == 1) "" else "s"} left"
         main.text = if (nv == null) "Checking…" else if (full) "Fully Verified" else if (tf) (if (wait) "Reconnect in review" else "Reconnect pending") else plural(nv.left)
-        main.setTextColor(if (full) Ui.c("#4A1D96") else Ui.c("#1F1235"))
+        main.setTextColor(if (full) Ui.c("#4C34B2") else Ui.c("#0E1B3D"))
         // icon
         seal.visibility = if (full) VISIBLE else GONE
         ring.visibility = if (full) GONE else VISIBLE
         ring.tf = nv?.tf ?: listOf("todo", "todo", "todo"); ring.sd = nv?.sd ?: listOf("todo")
-        ring.glyph = if (tf) HomeGlyph.shield("#16A34A", true) else HomeGlyph.shield(if (wait) "#B45309" else "#6C2BD9", false)
+        ring.glyph = if (tf) HomeGlyph.shield("#16A34A", true) else HomeGlyph.shield(if (wait) "#B45309" else "#6C4BFF", false)
         ring.invalidate()
         // caption
         capTicks.removeAllViews()
@@ -888,14 +888,14 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         } else {
             capTicks.visibility = GONE; capText.visibility = VISIBLE
             capText.text = if (wait) "${nv.step} · in review" else "Next: ${nv.step}"
-            capText.setTextColor(if (wait) Ui.c("#B45309") else Ui.c("#6C2BD9"))
+            capText.setTextColor(if (wait) Ui.c("#B45309") else Ui.c("#6C4BFF"))
         }
         // right side
         right.removeAllViews()
         if (nv == null) return
         when {
             full -> right.addView(FrameLayout(context).apply {
-                background = Tf.circle(Ui.c("#F1EAFE"))
+                background = Tf.circle(Ui.c("#EDE9FF"))
                 addView(SvgView(context, Svg.of(HomeArt.CHEV_PURPLE)), FrameLayout.LayoutParams(m.pi(14f), m.pi(14f), Gravity.CENTER))
             }, FrameLayout.LayoutParams(m.pi(30f), m.pi(30f)))
             wait -> right.addView(Tf.tpx(context, "In review", m.px(12f), Ui.c("#B45309")).apply {
@@ -906,7 +906,7 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
             }, FrameLayout.LayoutParams(-2, m.pi(28f)))
             else -> right.addView(Tf.tpx(context, if (tf) "Verify" else "Continue", m.px(14f), Color.WHITE).apply {
                 gravity = Gravity.CENTER
-                background = Tf.boxPx(if (tf) Ui.c("#DB2777") else Ui.c("#6C2BD9"), m.px(18f)); setPadding(m.pi(16f), 0, m.pi(16f), 0)
+                background = Tf.boxPx(if (tf) Ui.c("#DB2777") else Ui.c("#6C4BFF"), m.px(18f)); setPadding(m.pi(16f), 0, m.pi(16f), 0)
             }, FrameLayout.LayoutParams(-2, m.pi(36f)))
         }
     }

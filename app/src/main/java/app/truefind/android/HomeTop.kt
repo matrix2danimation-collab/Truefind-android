@@ -64,14 +64,14 @@ object TopRank {
 @SuppressLint("ViewConstructor")
 class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sheets: HomeSheets, private val close: () -> Unit) : FrameLayout(ctx) {
     companion object {
-        /** the page's purple: the same as Home's top strip under the clock (#8A4CEC), so the two meet without a line */
-        val TOP = Ui.c("#8A4CEC"); val LOW = Ui.c("#7A56EE")
+        /** the page's purple: the same as Home's top strip under the clock (#7D61FF), so the two meet without a line */
+        val TOP = Ui.c("#7D61FF"); val LOW = Ui.c("#8E74FF")
         val GOLD = intArrayOf(Ui.c("#FFC83D"), Ui.c("#F0A000"), Ui.c("#FFE596"))
         val SILVER = intArrayOf(Ui.c("#D9DDE4"), Ui.c("#A9B0BC"), Ui.c("#F2F4F7"))
         val BRONZE = intArrayOf(Ui.c("#F7A04A"), Ui.c("#DC6E12"), Ui.c("#FFCB96"))
         fun metal(rank: Int) = when (rank) { 1 -> GOLD; 2 -> SILVER; else -> BRONZE }
     }
-    private val PURPLE = Ui.c("#5B21B6"); private val DEEP = Ui.c("#3B0F86"); private val INK = Ui.c("#1F1235"); private val SUB = Ui.c("#6B6478")
+    private val PURPLE = Ui.c("#5B3BE8"); private val DEEP = Ui.c("#402C9A"); private val INK = Ui.c("#0E1B3D"); private val SUB = Ui.c("#55658A")
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER }
     private val col = Tf.col(ctx)
     private var data: JSONObject? = null
@@ -91,7 +91,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         }.also { Ui.pressable(it, 0.92f) }, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         val tcol = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
         tcol.addView(Tf.t(ctx, "Weekly Top Creators", 19f, Color.WHITE).apply { gravity = Gravity.CENTER })
-        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#E6DCFF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
+        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#E4DEFF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
         head.addView(tcol, Tf.ll(0, Tf.W, 1f))
         head.addView(View(ctx), Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         page.addView(head, Tf.ll(Tf.M, Tf.W))
@@ -148,7 +148,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         // the white part: "Your rank" first, then 4 … 30
         if (res.fromServer) col.addView(yourRank(ctx, res), Tf.ll(Tf.M, Tf.W, l = 14f, t = 14f, r = 14f, b = 4f))
         res.rest.forEachIndexed { i, row ->
-            if (i > 0) col.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EEEBF3")) }, Tf.ll(Tf.M, 1, l = 20f, r = 20f))
+            if (i > 0) col.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EAEDF4")) }, Tf.ll(Tf.M, 1, l = 20f, r = 20f))
             col.addView(rowView(ctx, row), Tf.ll(Tf.M, Tf.W))
         }
         if (!res.fromServer) col.addView(Tf.t(ctx, "Couldn't load this week's ranking. Pull down to try again.", 12.5f, SUB, false).apply { gravity = Gravity.CENTER },
@@ -191,7 +191,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
             }, Tf.ll(Tf.M, Tf.W, l = 4f, t = 4f, r = 4f))
             // the white pill with the talk time
-            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#6A45E6")).apply {
+            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#8266FF")).apply {
                 gravity = Gravity.CENTER; maxLines = 1
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
@@ -209,12 +209,12 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     // ── Your rank ──
     private fun yourRank(ctx: Context, res: TopRank.Result): View {
         val box = Tf.row(ctx).apply {
-            background = Tf.box(Ui.c("#F5F0FF"), 16f, 1f, Ui.c("#DCCEFB"))
+            background = Tf.box(Ui.c("#F3F0FF"), 16f, 1f, Ui.c("#D8CFFF"))
             setPadding(Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
         }
         box.addView(Tf.t(ctx, res.myRank?.let { "$it" } ?: "—", 16f, DEEP).apply { gravity = Gravity.CENTER; maxLines = 1 }, Tf.ll(Ui.dpi(40f), Tf.W))
         val raws = home.myPhotoRaws()
-        val ph = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#B79CF2")); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
+        val ph = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#B6A5FF")); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
         ph.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(raws) }, LayoutParams(-1, -1))
         box.addView(ph, Tf.ll(Ui.dpi(46f), Ui.dpi(46f), l = 4f, r = 12f))
         val t = Tf.col(ctx)
@@ -267,15 +267,15 @@ class PodiumBlock(ctx: Context, private val rank: Int, private val frontPx: Floa
         val insR = if (rank == 2) 0f else ins
         // top face
         p.style = android.graphics.Paint.Style.FILL
-        p.color = Ui.c("#C2B3FB")
+        p.color = Ui.c("#C7BAFF")
         path.reset(); path.moveTo(insL, 0f); path.lineTo(w - insR, 0f); path.lineTo(w, tf); path.lineTo(0f, tf); path.close()
         c.drawPath(path, p)
         // front
-        p.color = if (rank == 1) Ui.c("#A792F8") else Ui.c("#9D87F6")
+        p.color = if (rank == 1) Ui.c("#B3A2FF") else Ui.c("#AC99FF")
         c.drawRect(0f, tf, w, h, p)
         // a faint shade where a lower block meets the middle one
         if (rank != 1) {
-            p.color = Color.argb(26, 40, 10, 110)
+            p.color = Color.argb(26, 51, 36, 118)
             if (rank == 2) c.drawRect(w - Ui.dp(3f), tf, w, h, p) else c.drawRect(0f, tf, Ui.dp(3f), h, p)
         }
         // the medal and its ribbon
@@ -284,10 +284,10 @@ class PodiumBlock(ctx: Context, private val rank: Int, private val frontPx: Floa
         val my = tf + Ui.dp(22f) + d / 2f
         val a = d * 0.62f; val b = d * 0.20f
         val ribTop = tf; val ribBot = my - d * 0.36f
-        p.color = Ui.c("#6A4DEB")
+        p.color = Ui.c("#896EFF")
         path.reset(); path.moveTo(cx - a, ribTop); path.lineTo(cx - a + d * 0.42f, ribTop); path.lineTo(cx + b, ribBot); path.lineTo(cx - b, ribBot); path.close()
         c.drawPath(path, p)
-        p.color = Ui.c("#5A3CDB")
+        p.color = Ui.c("#7859FF")
         path.reset(); path.moveTo(cx + a, ribTop); path.lineTo(cx + a - d * 0.42f, ribTop); path.lineTo(cx - b, ribBot); path.lineTo(cx + b, ribBot); path.close()
         c.drawPath(path, p)
         // the small loop the medal hangs from

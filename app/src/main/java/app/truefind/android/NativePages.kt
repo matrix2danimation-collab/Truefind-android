@@ -271,6 +271,9 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
             what.startsWith("home") -> {
                 path = "/"; nav.visibility = View.VISIBLE; nav.current = "home"; nav.unread = 3
                 sizeTo(home, navTop); home.setShown(true)
+                // (then the same height as in the app: down to the bar's top — the test pictures showed the white
+                // behind the pages in the gap; theme 36's ice-blue page made that gap stand out)
+                root.post { val inner = root.height - root.paddingTop - root.paddingBottom; if (inner > 0) sizeTo(home, inner - nav.barPx) }
             }
             what.startsWith("nav") -> {
                 path = "/explore"; nav.visibility = View.VISIBLE; nav.current = what.removePrefix("nav-").ifEmpty { "explore" }; nav.unread = 12

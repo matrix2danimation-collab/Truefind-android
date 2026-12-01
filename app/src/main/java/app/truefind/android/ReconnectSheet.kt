@@ -32,11 +32,11 @@ object ReconnectSheet {
     class Person(val userId: String, val matchId: String, val name: String, val photo: String, val line: String)
 
     private val INK = Ui.c("#111111")
-    private val SUB = Ui.c("#5F5673")
-    private val SOFT = Ui.c("#6B6880")
-    private val PURPLE = Ui.c("#6C2BD9")
-    private val LAV = Ui.c("#F1EAFF")
-    private val LINE = Ui.c("#E7E0F2")
+    private val SUB = Ui.c("#525D77")
+    private val SOFT = Ui.c("#636D85")
+    private val PURPLE = Ui.c("#6C4BFF")
+    private val LAV = Ui.c("#EEEAFF")
+    private val LINE = Ui.c("#DED7FF")
     private val GREEN = Ui.c("#16B85C")
     private val RED = Ui.c("#DC2626")
 
@@ -60,12 +60,12 @@ object ReconnectSheet {
         var note = ""
         var noteBad = false
 
-        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(122, 28, 6, 60)); isClickable = true; contentDescription = "Reconnect" }
+        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(122, 12, 24, 54)); isClickable = true; contentDescription = "Reconnect" }
         val cardW = minOf(Ui.dpi(360f), hostWidth - Ui.dpi(32f))
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             background = Tf.box(Color.WHITE, 24f)
-            elevation = Ui.dp(20f); outlineSpotShadowColorCompat(Color.argb(150, 28, 6, 60))
+            elevation = Ui.dp(20f); outlineSpotShadowColorCompat(Color.argb(150, 12, 24, 54))
             setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(10f))
             isClickable = true
         }
@@ -76,7 +76,7 @@ object ReconnectSheet {
         frame.addView(card, FrameLayout.LayoutParams(-1, -2))
         // ✕ at the top right
         val x = FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#F4F2F9")); contentDescription = "Close"; isClickable = true
+            background = Tf.circle(Ui.c("#EFECFF")); contentDescription = "Close"; isClickable = true
             elevation = Ui.dp(22f)   // over the card (it has its own shadow, 20)
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, SOFT, 16f, 2.4f)) }, FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
             setOnClickListener { if (!busy) close() }
@@ -113,7 +113,7 @@ object ReconnectSheet {
                 background = Tf.box(LAV, 12f)
                 addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(icon, PURPLE, 19f, 2.1f)) }, FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
             }, Tf.ll(Ui.dpi(38f), Ui.dpi(38f)))
-            f.addView(Tf.t(ctx, label, 12f, Ui.c("#1E1433")).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 6f))
+            f.addView(Tf.t(ctx, label, 12f, Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 6f))
             feats.addView(f, Tf.ll(0, Tf.W, 1f, l = 2f, r = 2f))
         }
         card.addView(feats, Tf.ll(Tf.M, Tf.W, t = 16f))
@@ -231,7 +231,7 @@ object ReconnectSheet {
             }
             val left = Tf.col(ctx).apply { setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0) }
             val name = Tf.row(ctx)
-            name.addView(Tf.t(ctx, p.name, 15.5f, Ui.c("#1E1433")))
+            name.addView(Tf.t(ctx, p.name, 15.5f, Ui.c("#0D1A3A")))
             if (p.tag != null) name.addView(Tf.t(ctx, p.tag, 10.5f, Color.WHITE).apply {
                 background = Tf.box(Ui.c("#EF4444"), 6f); setPadding(Ui.dpi(6f), Ui.dpi(2f), Ui.dpi(6f), Ui.dpi(2f))
             }, Tf.ll(l = 7f))
@@ -241,10 +241,10 @@ object ReconnectSheet {
             r.addView(left, Tf.ll(0, Tf.W, 1f))
             val price = FrameLayout(ctx).apply {
                 background = GradientDrawable().apply {
-                    setColor(if (on) GREEN else Ui.c("#FAF8FE"))
+                    setColor(if (on) GREEN else Ui.c("#F8F7FF"))
                     val rr = Ui.dp(12.5f); cornerRadii = floatArrayOf(0f, 0f, rr, rr, rr, rr, 0f, 0f)
                 }
-                addView(Tf.t(ctx, "₹${p.price}", 17f, if (on) Color.WHITE else Ui.c("#1E1433")).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                addView(Tf.t(ctx, "₹${p.price}", 17f, if (on) Color.WHITE else Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             }
             r.addView(price, Tf.ll(Ui.dpi(82f), Tf.M))
             return r
@@ -283,10 +283,10 @@ object ReconnectSheet {
                 val given = intro.optInt("credits", 1).takeIf { it > 0 } ?: 1
                 val offer = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = Tf.box(LAV, 14f, 1f, Ui.c("#E3D3FB")); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
+                    background = Tf.box(LAV, 14f, 1f, Ui.c("#DBD4FF")); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
                 }
                 val t = Tf.col(ctx)
-                t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, Ui.c("#4C1D95")))
+                t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, Ui.c("#4A2FC5")))
                 t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "$given Reconnect${if (given == 1) "" else "s"}", 14f, 3f) }, Tf.ll(t = 2f))
                 offer.addView(t, Tf.ll(0, Tf.W, 1f))
                 offer.addView(Tf.t(ctx, "Try", 14f, Color.WHITE).apply {

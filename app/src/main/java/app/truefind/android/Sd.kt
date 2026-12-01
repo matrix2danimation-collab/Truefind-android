@@ -51,7 +51,7 @@ interface SdPal {
 /** The earlier pink (the web's K). True Find's own chats still wear it (ChatRoom); Reconnect moved to [K]. */
 object KP : SdPal {
     override val wine = Ui.c("#8E1243"); override val wine2 = Ui.c("#9E1447"); override val rose = Ui.c("#E3086C"); override val hot = Ui.c("#D80F6E"); override val deep = Ui.c("#8A0E3C")
-    override val ink = Ui.c("#1B1A1D"); override val ink2 = Ui.c("#2A1F25"); override val sub = Ui.c("#6E5562"); override val soft = Ui.c("#8C878B")
+    override val ink = Ui.c("#191A1E"); override val ink2 = Ui.c("#2A1F25"); override val sub = Ui.c("#6E5562"); override val soft = Ui.c("#8C878B")
     override val tint = Ui.c("#FDE1EF"); override val tint2 = Ui.c("#FFF0F7"); override val line = Ui.c("#F4BFD7"); override val line2 = Ui.c("#F6DAE7")
     override val green = Ui.c("#3DD62A"); override val pill = Ui.c("#D80F6E")
     /** every pink page: light pink at the top, white at the bottom */
@@ -70,14 +70,14 @@ object KP : SdPal {
 /** Reconnect now (owner, 30 Nov): the Wallet's purple on white, flat buttons (was maroon on blush, 23 Nov).
  *  The same names as the pink had. */
 object K : SdPal {
-    override val wine = Ui.c("#4C1D95"); override val wine2 = Ui.c("#5B21B6"); override val rose = Ui.c("#6C2BD9"); override val hot = Ui.c("#6C2BD9"); override val deep = Ui.c("#3B0F7A")
-    override val ink = Ui.c("#161225"); override val ink2 = Ui.c("#241B35"); override val sub = Ui.c("#5F5673"); override val soft = Ui.c("#8E8BA0")
-    override val tint = Ui.c("#F1EAFF"); override val tint2 = Ui.c("#F8F5FF"); override val line = Ui.c("#E3D3FB"); override val line2 = Ui.c("#EEE6FB")
-    override val green = Ui.c("#22C55E"); override val pill = Ui.c("#6C2BD9")
+    override val wine = Ui.c("#4A2FC5"); override val wine2 = Ui.c("#5B3BE8"); override val rose = Ui.c("#6C4BFF"); override val hot = Ui.c("#6C4BFF"); override val deep = Ui.c("#3B298B")
+    override val ink = Ui.c("#0A142D"); override val ink2 = Ui.c("#0F1D41"); override val sub = Ui.c("#525D77"); override val soft = Ui.c("#8790A4")
+    override val tint = Ui.c("#EEEAFF"); override val tint2 = Ui.c("#F7F5FF"); override val line = Ui.c("#DBD4FF"); override val line2 = Ui.c("#E8E3FF")
+    override val green = Ui.c("#22C55E"); override val pill = Ui.c("#6C4BFF")
     /** the main button: flat purple */
     override fun btn(radiusDp: Float) = GradientDrawable().apply { setColor(Rs.M); cornerRadius = Ui.dp(radiusDp) }
     /** a bottom sheet: a breath of lavender at its top, then white */
-    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#EFE7FD"), Color.WHITE, Color.WHITE)).apply {
+    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#EAE5FF"), Color.WHITE, Color.WHITE)).apply {
         cornerRadii = floatArrayOf(Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), 0f, 0f, 0f, 0f)
     }
     /** the round icon box: flat purple */

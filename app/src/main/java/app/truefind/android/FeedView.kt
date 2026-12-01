@@ -145,9 +145,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     }
 
     // ── paints ──
-    private val INK = Ui.c("#2B0B57")
+    private val INK = Ui.c("#122450")
     private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = INK }
-    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5B3E8C") }
+    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5430F4") }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -158,12 +158,12 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val full = clear or (179 shl 24)
         shader = RadialGradient(0f, 0f, HALO_R, intArrayOf(full, full, clear), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP)
     }
-    private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#9A8FB8")
-    private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B9AED3")
-    private val RING_LINE = Color.argb(77, 91, 33, 182)   // the hairline around the photo's white ring: rgba(91,33,182,.30)
-    private val RING_GLOW = Color.argb(18, 91, 33, 182)   // …and the soft glow outside it: rgba(91,33,182,.07)
+    private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
+    private val VIOLET = Ui.c("#7A5CFF"); private val DOT_OFF = Ui.c("#B0BAD1")
+    private val RING_LINE = Color.argb(77, 91, 59, 232)   // the hairline around the photo's white ring: rgba(91,33,182,.30)
+    private val RING_GLOW = Color.argb(18, 91, 59, 232)   // …and the soft glow outside it: rgba(91,33,182,.07)
     private val PILL = Color.argb(209, 255, 255, 255)     // the city tag: rgba(255,255,255,.82)
-    private val PILL_LINE = Color.argb(61, 91, 33, 182)   // …and its outline: rgba(91,33,182,.24)
+    private val PILL_LINE = Color.argb(61, 91, 59, 232)   // …and its outline: rgba(91,33,182,.24)
 
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
@@ -509,7 +509,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
  * 360 × 420 (assets/explore/moti-dil.svg), drawn once, off the main thread, and then repeated across the feed.
  */
 object Wallpaper {
-    val GROUND: Int = Ui.c("#F8F4FC")
+    val GROUND: Int = Ui.c("#F4F1FF")
     private const val FILE = "explore/moti-dil.svg"
     /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
     private const val DOODLE_ALPHA = 36

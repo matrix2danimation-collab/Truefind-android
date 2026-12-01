@@ -128,7 +128,7 @@ abstract class EtPage(val et: ExpertTalkScreen, bg: Int = Et.PAGE) : FrameLayout
         if (v == null) return
         val bar = FrameLayout(ctx).apply {
             setBackgroundColor(Color.WHITE)
-            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(40, 48, 22, 120))
+            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(40, 61, 42, 145))
             addView(View(ctx).apply { setBackgroundColor(Et.LINE) }, LayoutParams(-1, Ui.dpi(1f), Gravity.TOP))
             addView(v, LayoutParams(-1, -2).apply { setMargins(Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(16f)) })
         }
@@ -145,11 +145,11 @@ abstract class EtPage(val et: ExpertTalkScreen, bg: Int = Et.PAGE) : FrameLayout
             setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(20f))
             isClickable = true
         }
-        panel.put(View(ctx).apply { background = Tf.box(Ui.c("#DDD6EA"), 3f) }, 42f, 5f, g = Gravity.CENTER_HORIZONTAL)
+        panel.put(View(ctx).apply { background = Tf.box(Ui.c("#D2C8FF"), 3f) }, 42f, 5f, g = Gravity.CENTER_HORIZONTAL)
         var close: () -> Unit = {}
         val doClose: () -> Unit = { close() }
         build(panel, doClose)
-        close = et.pages.layer.sheet(panel, dim = Color.argb(128, 17, 12, 30), maxFrac = 0.94f, onClose = { if (sheetClose != null) sheetClose = null })
+        close = et.pages.layer.sheet(panel, dim = Color.argb(128, 8, 17, 37), maxFrac = 0.94f, onClose = { if (sheetClose != null) sheetClose = null })
         sheetClose = close
     }
     fun closeSheet() { val c = sheetClose; sheetClose = null; c?.invoke() }
@@ -206,7 +206,7 @@ class EtUi(val ctx: Context) {
     /** .card.empty: centred small grey text (pm: dashed line, lighter page) */
     fun empty(text: String, pm: Boolean = false): View = etT(ctx, text, 12.5f, Et.MUT).apply {
         gravity = Gravity.CENTER
-        background = if (pm) Tf.dashedBox(Ui.c("#FBFAFE"), 20f, 1f, Et.PM_LINE, 4f, 3f) else etCardBg()
+        background = if (pm) Tf.dashedBox(Ui.c("#FAF9FF"), 20f, 1f, Et.PM_LINE, 4f, 3f) else etCardBg()
         setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f))
     }
 

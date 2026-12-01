@@ -15,8 +15,8 @@ import android.view.View
  */
 class ChatPanel(ctx: Context) : View(ctx) {
     companion object {
-        /** the panel (#4D1D95, the picture's purple) */
-        val PURPLE = Ui.c("#4D1D95")
+        /** the panel: theme 36 (owner, 1 Dec 2026) — the 36 ice blue (was #4D1D95, the picture's purple) */
+        val PURPLE = T36.BG
         /** where the panel starts on the left, under the white strip at the top (dp) */
         const val TOP = 10f
         /** the notch: its width (the two round buttons and the room around them) and its depth (dp) */

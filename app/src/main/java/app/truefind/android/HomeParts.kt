@@ -172,7 +172,7 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
         // rings (scale 1 → 1.75, opacity .35 → 0, ease-out)
         for (d in floatArrayOf(0f, .5f)) {
             val f = (tRing + d) % 1f; val e = EASE_OUT.getInterpolation(f)
-            p.color = Ui.c("#6C2BD9"); p.alpha = (255 * .35f * (1f - e)).toInt()
+            p.color = Ui.c("#6C4BFF"); p.alpha = (255 * .35f * (1f - e)).toInt()
             c.drawCircle(cx, cy, r * (1f + .75f * e), p)
         }
         // dashed ring with the yellow dot, turning (76 box around the 64 box)
@@ -180,7 +180,7 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
         val s = m.px(76f); dashed.draw(c, cx - s / 2f, cy - s / 2f, s, s); c.restore()
         // purple circle with a white 3 px border
         p.alpha = 255; p.color = Color.WHITE; c.drawCircle(cx, cy, r, p)
-        p.color = Ui.c("#6C2BD9"); c.drawCircle(cx, cy, r - m.px(3f), p)
+        p.color = Ui.c("#6C4BFF"); c.drawCircle(cx, cy, r - m.px(3f), p)
         // swap arrows: translateX -2 → 2 → -2 (ease-in-out)
         val k = if (tSwap < .5f) tSwap / .5f else (1f - tSwap) / .5f
         val dx = m.px(-2f + 4f * EASE_IN_OUT.getInterpolation(k))
@@ -319,9 +319,9 @@ class EarnCoins(ctx: Context) : View(ctx) {
     }
 }
 
-/** The four little corner marks of the Live Rooms tiles (6 × 6, 1.5 px #C9B6F5, round 3). */
+/** The four little corner marks of the Live Rooms tiles (6 × 6, 1.5 px #C5B8FF, round 3). */
 class CornerMarks(ctx: Context, private val m: Zm) : View(ctx) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Ui.c("#C9B6F5") }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Ui.c("#C5B8FF") }
     private val path = Path()
     override fun onDraw(c: Canvas) {
         p.strokeWidth = m.px(1.5f)
@@ -346,12 +346,12 @@ class StepRing(ctx: Context) : View(ctx) {
     private val r = RectF()
     override fun onDraw(c: Canvas) {
         val k = width / 42f
-        val marks = tf.map { it to Ui.c("#6C2BD9") } + sd.map { it to Ui.c("#DB2777") }
+        val marks = tf.map { it to Ui.c("#6C4BFF") } + sd.map { it to Ui.c("#DB2777") }
         val n = max(1, marks.size); val gap = 10f; val seg = (360f - n * gap) / n
         p.strokeWidth = 3.5f * k
         r.set((21f - 18.5f) * k, (21f - 18.5f) * k, (21f + 18.5f) * k, (21f + 18.5f) * k)
         marks.forEachIndexed { i, (mk, col) ->
-            p.color = when (mk) { "done" -> col; "wait" -> Ui.c("#F59E0B"); else -> Ui.c("#E9E3F5") }
+            p.color = when (mk) { "done" -> col; "wait" -> Ui.c("#F59E0B"); else -> Ui.c("#E2DBFF") }
             c.drawArc(r, -90f + gap / 2f + i * (seg + gap), seg, false, p)
         }
         glyph?.let { g -> val s = 18f * k; g.draw(c, (width - s) / 2f, (height - s) / 2f, s, s) }
@@ -420,7 +420,7 @@ class DailyBox(ctx: Context, private val m: Zm, private val onClaim: () -> Unit)
         row.addView(mid, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = m.pi(11f) })
         // right
         claimBtn = Tf.tpx(ctx, "Claim", m.px(14.5f), Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = Tf.boxPx(Ui.c("#1F1235"), m.px(18f)); setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            gravity = Gravity.CENTER; background = Tf.boxPx(Ui.c("#0E1B3D"), m.px(18f)); setPadding(m.pi(18f), 0, m.pi(18f), 0)
             setOnClickListener { onClaim() }
         }
         Ui.pressable(claimBtn, 0.97f)
@@ -461,7 +461,7 @@ class DailyBox(ctx: Context, private val m: Zm, private val onClaim: () -> Unit)
             bars.visibility = VISIBLE
             for (i in 1..7) {
                 val filled = i <= shown; val isNext = !filled && i == next
-                bars.getChildAt(i - 1).background = Tf.boxPx(when { filled -> if (i == 7) Ui.c("#1F1235") else Ui.c("#D99A06"); isNext -> Ui.c("#F5C84C"); else -> Ui.c("#F2E3B6") }, m.px(3f))
+                bars.getChildAt(i - 1).background = Tf.boxPx(when { filled -> if (i == 7) Ui.c("#0E1B3D") else Ui.c("#D99A06"); isNext -> Ui.c("#F5C84C"); else -> Ui.c("#F2E3B6") }, m.px(3f))
             }
             bonus.text = "★ ${s.bonus}"
         } else bars.visibility = GONE

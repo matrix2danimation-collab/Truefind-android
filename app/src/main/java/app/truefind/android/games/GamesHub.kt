@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.truefind.android.GamePad
+import app.truefind.android.T36
 import app.truefind.android.rupees
 import org.json.JSONObject
 
@@ -35,18 +36,18 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean = (::pull.isInitialized && pull.touch(e)) || super.onTouchEvent(e)
 
     private object TG {
-        val ink = G.c("#1f0a3d"); val dark = G.c("#120a24"); val purple = G.c("#5c12b8"); val vivid = G.c("#6411c9")
-        val sub = G.c("#6b6380"); val soft = G.c("#857c99")
+        val ink = G.c("#0d1a3a"); val dark = G.c("#091125"); val purple = G.c("#5430f4"); val vivid = G.c("#5d3af9")
+        val sub = G.c("#5e6a85"); val soft = G.c("#77839e")
     }
-    private val btnGrad = listOf<CssBg.Layer>(CssBg.Linear(180f, intArrayOf(G.c("#7a0ad7"), G.c("#5806a3"))))
+    private val btnGrad = listOf<CssBg.Layer>(CssBg.Linear(180f, intArrayOf(G.c("#603efb"), G.c("#472eb7"))))
 
     private class Live(val key: String, val title: String, val sub: String, val tags: List<Pair<String, String>>, val art: String, val shadow: List<Svg.Shadow>, val bgFrom: String, val bgTo: String)
 
     private val live = listOf(
         Live("heart-chase", "Heart Chase Boxes", "4 secret boxes, dhoondo pehle", listOf("Users" to "1 vs 1", "Timer" to "15 sec turns"), HubArt.heart, HubArt.heartShadow, "#fff8fc", "#fbe9f6"),
-        Live("mood-changer", "Mood Changer", "Mood share karo, baat karo", listOf("Users" to "1 vs 1", "Mic" to "Voice call"), HubArt.mood, HubArt.moodShadow, "#fbf8ff", "#efe7fe"),
-        Live("clue-me", "ClueMe", "Clue do, naam bujhao", listOf("Users" to "1 vs 1", "Timer" to "${NameGuess.ROUND_SECONDS} sec rounds"), HubArt.clue, HubArt.clueShadow, "#fbf8ff", "#f3ebfe"),
-        Live("dress-code", "Dress Code", "Style battle", listOf("Users" to "1 vs 1", "Shirt" to DressData.designsLabel), HubArt.dress, HubArt.dressShadow, "#fdf9fe", "#f7ebfc"),
+        Live("mood-changer", "Mood Changer", "Mood share karo, baat karo", listOf("Users" to "1 vs 1", "Mic" to "Voice call"), HubArt.mood, HubArt.moodShadow, "#f9f8ff", "#ebe6ff"),
+        Live("clue-me", "ClueMe", "Clue do, naam bujhao", listOf("Users" to "1 vs 1", "Timer" to "${NameGuess.ROUND_SECONDS} sec rounds"), HubArt.clue, HubArt.clueShadow, "#f9f8ff", "#eeeaff"),
+        Live("dress-code", "Dress Code", "Style battle", listOf("Users" to "1 vs 1", "Shirt" to DressData.designsLabel), HubArt.dress, HubArt.dressShadow, "#f9f8ff", "#ece8ff"),
     )
 
     private val coinsText: TextView
@@ -62,18 +63,18 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private lateinit var topCardView: View
     private lateinit var padView: SvgView
     private val gameCards = ArrayList<View>()
-    private val cardPadShadow = listOf(Svg.Shadow(GamePad.CARD_SHADOW, 0f, 10f, 8.2f, G.c("#16003d"), 0.45f))
+    private val cardPadShadow = listOf(Svg.Shadow(GamePad.CARD_SHADOW, 0f, 10f, 8.2f, G.c("#0b1632"), 0.45f))
     private val cardAt = IntArray(2)
     private var anchored = false
 
 
     init {
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(T36.BG)
         // soft lavender light at the top, like Home
         val glow = View(ctx).apply {
             background = CssBg(0f, listOf(
-                CssBg.Radial(0f, 0f, 0.8f, 0.7f, intArrayOf(G.c("#f7f1ff"), G.ca("#f7f1ff", 0f)), floatArrayOf(0f, 0.7f)),
-                CssBg.Radial(1f, 0f, 1.2f, 0.9f, intArrayOf(G.c("#efe4fe"), G.ca("#efe4fe", 0f)), floatArrayOf(0f, 0.62f)),
+                CssBg.Radial(0f, 0f, 0.8f, 0.7f, intArrayOf(G.c("#f4f1ff"), G.ca("#f4f1ff", 0f)), floatArrayOf(0f, 0.7f)),
+                CssBg.Radial(1f, 0f, 1.2f, 0.9f, intArrayOf(G.c("#e9e3ff"), G.ca("#e9e3ff", 0f)), floatArrayOf(0f, 0.62f)),
             ))
         }
         addView(glow, FrameLayout.LayoutParams(G.MATCH, G.dpi(280f)))
@@ -89,8 +90,8 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val header = FrameLayout(ctx)
         header.pad(14f, 10f, 14f, 0f)
         val back = FrameLayout(ctx).apply {
-            background = G.oval(Color.WHITE, G.c("#e9dff8"), 1.5f)
-            G.shadow(this, 3f, G.ca("#5b21b6", 0.5f))
+            background = G.oval(Color.WHITE, G.c("#e1dbff"), 1.5f)
+            G.shadow(this, 3f, G.ca("#5b3be8", 0.5f))
             contentDescription = "Back"
             addView(G.icon(ctx, "ChevronLeft", TG.vivid, 23f, 2.4f), FrameLayout.LayoutParams(G.dpi(23f), G.dpi(23f), Gravity.CENTER))
         }
@@ -100,22 +101,22 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val logo = G.vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
         logo.addView(SvgView(ctx, HubArt.logo, 34.6f, 21.2f), LinearLayout.LayoutParams(G.dpi(31f), G.dpi(19f)))
         val brand = SpannableStringBuilder("True Find").apply {
-            setSpan(ForegroundColorSpan(G.c("#1d0838")), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(G.c("#0c1734")), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(ForegroundColorSpan(TG.purple), 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         logo.addView(G.text(ctx, brand, 23f, TG.ink).lineH(1f), G.lp(G.WRAP, G.WRAP).m(t = 4f))
         header.addView(logo, FrameLayout.LayoutParams(G.WRAP, G.WRAP, Gravity.CENTER))
 
         walletBtn = G.hbox(ctx, 7f, Gravity.CENTER).apply {
-            background = CssBg(12f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#faf7ff"), G.c("#f4effc")))), border = G.c("#efe8fa"), borderDp = 1.5f)
+            background = CssBg(12f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#f8f7ff"), G.c("#efecff")))), border = G.c("#e9e3ff"), borderDp = 1.5f)
             minimumWidth = G.dpi(82f)
             pad(11f, 0f, 8f, 0f)
             contentDescription = "Wallet"
         }
         walletBtn.addView(G.coin(ctx, 17f))
-        coinsText = G.text(ctx, "–", 15f, G.c("#5b4a7a"), bold = true).lineH(1f)
+        coinsText = G.text(ctx, "–", 15f, G.c("#49587b"), bold = true).lineH(1f)
         walletBtn.addView(coinsText)
-        walletBtn.addView(G.icon(ctx, "ChevronRight", G.c("#5b4a7a"), 12f, 2.6f))
+        walletBtn.addView(G.icon(ctx, "ChevronRight", G.c("#49587b"), 12f, 2.6f))
         G.click(walletBtn, 0.97f) { layer.openWeb("/wallet") }
         header.addView(walletBtn, FrameLayout.LayoutParams(G.WRAP, G.dpi(36f), Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(header, G.lp(G.MATCH, G.WRAP))
@@ -142,7 +143,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             col.addView(soon, G.lp(G.MATCH, G.WRAP).m(14f, 12f, 14f, 0f))
         }
 
-        toast = Toast(this, G.round(G.ca("#1e0a3c", 0.92f), 99f), Color.WHITE, 14.5f, false, 24f).padding(18f, 11f, 18f, 11f)
+        toast = Toast(this, G.round(G.ca("#0d1939", 0.92f), 99f), Color.WHITE, 14.5f, false, 24f).padding(18f, 11f, 18f, 11f)
 
         refreshWallet()
         pull = app.truefind.android.PagePull(this, canPull = { isShown && !scroll.canScrollVertically(-1) && sheet == null }) { done -> refreshWallet(done) }
@@ -280,10 +281,10 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun topCard(ctx: Context): View {
         val card = PctFrame(ctx)
         card.background = CssBg(24f, listOf(
-            CssBg.Linear(162f, intArrayOf(G.c("#9d22d2"), G.c("#7c10c6"), G.c("#5e06aa"), G.c("#45048c"), G.c("#33066f")), floatArrayOf(0f, 0.24f, 0.5f, 0.74f, 1f)),
-            CssBg.Radial(0.84f, 0.26f, 0f, 0f, intArrayOf(G.ca("#de6eff", 0.45f), G.ca("#de6eff", 0f)), floatArrayOf(0f, 0.46f), circle = true),
+            CssBg.Linear(162f, intArrayOf(G.c("#6846fd"), G.c("#5b37f9"), G.c("#4a2ec2"), G.c("#3e2b94"), G.c("#322472")), floatArrayOf(0f, 0.24f, 0.5f, 0.74f, 1f)),
+            CssBg.Radial(0.84f, 0.26f, 0f, 0f, intArrayOf(G.ca("#a38eff", 0.45f), G.ca("#a38eff", 0f)), floatArrayOf(0f, 0.46f), circle = true),
         ), border = G.ca("#ffffff", 0.12f), borderDp = 1.5f)
-        G.shadow(card, 14f, G.c("#4c0896"), 24f)
+        G.shadow(card, 14f, G.c("#442da7"), 24f)
         card.clipChildren = true
         card.clipToOutline = true
         card.pad(18f, 18f, 18f, 16f)
@@ -319,14 +320,14 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val title = G.text(ctx, "Top Games", 31f, Color.WHITE, bold = true, italic = true).lineH(1.05f).apply {
             letterSpacing = -0.01f
             setPadding(0, 0, G.dpi(4f), G.dpi(2f))
-            setShadowLayer(G.dp(10f), 0f, 0f, G.ca("#f0abfc", 0.35f))
+            setShadowLayer(G.dp(10f), 0f, 0f, G.ca("#c3b6ff", 0.35f))
         }
         title.addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
             val h = (bottom - top).toFloat()
-            (v as TextView).paint.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(Color.WHITE, Color.WHITE, G.c("#f0d9ff")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP)
+            (v as TextView).paint.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(Color.WHITE, Color.WHITE, G.c("#e2dbff")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP)
         }
         col.addView(title, G.lp(G.WRAP, G.WRAP).m(t = 11f))
-        col.addView(G.text(ctx, "Play together on call", 14.5f, G.c("#efe4ff"), bold = false).lineH(1.35f), G.lp(G.WRAP, G.WRAP).m(t = 6f))
+        col.addView(G.text(ctx, "Play together on call", 14.5f, G.c("#e9e4ff"), bold = false).lineH(1.35f), G.lp(G.WRAP, G.WRAP).m(t = 6f))
         card.place(col, PctFrame.Spec(widthFrac = 0.58f), FrameLayout.LayoutParams(G.dpi(100f), G.WRAP))
 
         // three feature chips (below the title block)
@@ -358,8 +359,8 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val card = PctFrame(ctx)
         card.minimumHeight = G.dpi(152f)
         card.background = CssBg(22f, listOf(CssBg.Linear(100f, intArrayOf(G.c(g.bgFrom), G.c(g.bgTo)))), border = Color.WHITE, borderDp = 3f)
-        card.foreground = CssBg(19f, emptyList(), border = G.c("#ece4fa"), borderDp = 1.5f).let { inset(it, 3f) }
-        G.shadow(card, 6f, G.c("#5b21b6"), 22f)
+        card.foreground = CssBg(19f, emptyList(), border = G.c("#e6e0ff"), borderDp = 1.5f).let { inset(it, 3f) }
+        G.shadow(card, 6f, G.c("#5b3be8"), 22f)
         card.clipToOutline = true
         card.contentDescription = "Play ${g.title}. ${g.sub}. ${g.tags.joinToString(", ") { it.second }}"
 
@@ -373,18 +374,18 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val tags = G.hbox(ctx, 6f)
         for ((ic, t) in g.tags) {
             val tag = G.hbox(ctx, 5f).apply {
-                background = G.round(Color.WHITE, 99f, G.c("#e6dbf7"), 1f)
+                background = G.round(Color.WHITE, 99f, G.c("#ded7ff"), 1f)
                 pad(7f, 0f, 9f, 0f)
             }
             tag.addView(G.icon(ctx, ic, TG.vivid, 13f, 2.3f))
-            tag.addView(G.text(ctx, t, 12f, G.c("#4a1a8c")).ellipsize1())
+            tag.addView(G.text(ctx, t, 12f, G.c("#462eb3")).ellipsize1())
             tags.addView(tag, LinearLayout.LayoutParams(G.WRAP, G.dpi(24f)))
         }
         col.addView(tags, G.lp(G.WRAP, G.WRAP).m(t = 10f))
         // Play now
         val play = FrameLayout(ctx).apply {
             background = CssBg(99f, btnGrad)
-            G.shadow(this, 6f, G.c("#5a06aa"), 99f)
+            G.shadow(this, 6f, G.c("#4a2ec2"), 99f)
             clipToOutline = true
         }
         val playRow = G.hbox(ctx, 8f)
@@ -405,9 +406,9 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     private fun soonTile(ctx: Context, title: String, sub: String, art: String, vbW: Float, vbH: Float, i: Int): View {
         val tile = FrameLayout(ctx)
-        tile.background = CssBg(18f, listOf(CssBg.Linear(165f, intArrayOf(G.c("#f8f5fe"), G.c("#f1ecfc")))), border = Color.WHITE, borderDp = 3f)
-        tile.foreground = inset(CssBg(15f, emptyList(), border = G.c("#ede6fa"), borderDp = 1.5f), 3f)
-        G.shadow(tile, 4f, G.c("#5b21b6"), 18f)
+        tile.background = CssBg(18f, listOf(CssBg.Linear(165f, intArrayOf(G.c("#f6f4ff"), G.c("#ede9ff")))), border = Color.WHITE, borderDp = 3f)
+        tile.foreground = inset(CssBg(15f, emptyList(), border = G.c("#e7e2ff"), borderDp = 1.5f), 3f)
+        G.shadow(tile, 4f, G.c("#5b3be8"), 18f)
         tile.contentDescription = "$title, coming soon. $sub"
         val col = G.vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
         col.pad(8f, 18f, 8f, 13f)
@@ -419,8 +420,8 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         col.addView(G.text(ctx, sub, 11.5f, TG.soft, bold = false).lineH(1.3f).apply { gravity = Gravity.CENTER }, G.lp(G.WRAP, G.WRAP).m(t = 4f))
         tile.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         val badge = G.hbox(ctx, 3f)
-        badge.addView(G.icon(ctx, "Lock", G.c("#a996cc"), 9f, 2.8f))
-        badge.addView(G.text(ctx, "SOON", 9.5f, G.c("#a996cc")).lineH(1f).apply { letterSpacing = 0.06f })
+        badge.addView(G.icon(ctx, "Lock", G.c("#9d87ff"), 9f, 2.8f))
+        badge.addView(G.text(ctx, "SOON", 9.5f, G.c("#9d87ff")).lineH(1f).apply { letterSpacing = 0.06f })
         tile.addView(badge, FrameLayout.LayoutParams(G.WRAP, G.WRAP, Gravity.TOP or Gravity.END).m(t = 7f, r = 8f))
         G.click(tile, 0.97f) { toast.show("$title is coming soon!", 2400) }
         rise(tile, 300L + i * 60L, 12f, 450)
@@ -440,7 +441,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun openClueSheet() {
         if (sheet?.isOpen == true) return
         val ctx = context
-        val s = Sheet(this, CssBg(floatArrayOf(26f, 26f, 0f, 0f), emptyList(), fill = Color.WHITE), G.ca("#180834", 0.45f), 18f, 10f, 18f, 20f, 0f)
+        val s = Sheet(this, CssBg(floatArrayOf(26f, 26f, 0f, 0f), emptyList(), fill = Color.WHITE), G.ca("#0B1631", 0.45f), 18f, 10f, 18f, 20f, 0f)
         sheet = s
         val p = s.panel
         // grip + title row, and the round close button 12 px from the sheet's top and right edge (web: absolute,
@@ -449,12 +450,12 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         p.clipToPadding = false
         val top = FrameLayout(ctx)
         val topCol = G.vbox(ctx).apply { pad(18f, 10f, 18f, 0f) }
-        topCol.addView(View(ctx).apply { background = G.round(G.c("#ddd2ee"), 2f) }, LinearLayout.LayoutParams(G.dpi(40f), G.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = G.dpi(14f) })
+        topCol.addView(View(ctx).apply { background = G.round(G.c("#d2c8ff"), 2f) }, LinearLayout.LayoutParams(G.dpi(40f), G.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = G.dpi(14f) })
         val row = G.hbox(ctx, 14f)
         row.pad(0f, 0f, 40f, 0f)
         val box = FrameLayout(ctx).apply {
-            background = CssBg(18f, listOf(CssBg.Linear(160f, intArrayOf(G.c("#9a3cf3"), G.c("#6411c9"), G.c("#4c0fa8")), floatArrayOf(0f, 0.55f, 1f))))
-            G.shadow(this, 6f, G.c("#5a06aa"), 18f)
+            background = CssBg(18f, listOf(CssBg.Linear(160f, intArrayOf(G.c("#8569ff"), G.c("#5d3af9"), G.c("#492ad4")), floatArrayOf(0f, 0.55f, 1f))))
+            G.shadow(this, 6f, G.c("#4a2ec2"), 18f)
             addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(HubArt.clueIcon, 34f)) }, FrameLayout.LayoutParams(G.dpi(34f), G.dpi(34f), Gravity.CENTER))
         }
         row.addView(box, LinearLayout.LayoutParams(G.dpi(62f), G.dpi(62f)))
@@ -465,16 +466,16 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         topCol.addView(row, G.lp(G.MATCH, G.WRAP))
         top.addView(topCol, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         val close = FrameLayout(ctx).apply {
-            background = G.oval(G.c("#f4effc"))
+            background = G.oval(G.c("#efecff"))
             contentDescription = "Close"
-            addView(G.icon(ctx, "X", G.c("#5b4a7a"), 18f, 2.2f), FrameLayout.LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER))
+            addView(G.icon(ctx, "X", G.c("#49587b"), 18f, 2.2f), FrameLayout.LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER))
         }
         G.click(close, 0.97f) { s.close() }
         top.addView(close, FrameLayout.LayoutParams(G.dpi(34f), G.dpi(34f), Gravity.END or Gravity.TOP).m(t = 12f, r = 12f))
         p.addView(top, G.lp(G.MATCH, G.WRAP).m(l = -18f, t = -10f, r = -18f))
 
         val ex = G.vbox(ctx).apply {
-            background = CssBg(16f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#faf7ff"), G.c("#f4eefd")))), border = G.c("#ece4fa"), borderDp = 1.5f)
+            background = CssBg(16f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#f8f7ff"), G.c("#efecff")))), border = G.c("#e6e0ff"), borderDp = 1.5f)
             pad(15f, 13f, 15f, 13f)
         }
         ex.addView(G.text(ctx, "EXAMPLE", 11.5f, TG.vivid).apply { letterSpacing = 0.1f })
@@ -484,22 +485,22 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         exText.append(" ")
         val a = exText.length; exText.append("→"); exText.setSpan(ForegroundColorSpan(TG.vivid), a, exText.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         exText.append(" Chhat par lagta hai, ghoomta rehta hai, garmi me sabse zaroori.")
-        ex.addView(G.text(ctx, exText, 15f, G.c("#4a4060"), bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP).m(t = 5f))
+        ex.addView(G.text(ctx, exText, 15f, G.c("#3d4863"), bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP).m(t = 5f))
         p.addView(ex, G.lp(G.MATCH, G.WRAP).m(t = 16f))
 
         p.addView(G.text(ctx, "Rules", 16.5f, TG.dark), G.lp(G.WRAP, G.WRAP).m(t = 18f, b = 10f))
         val rules = G.vbox(ctx, 10f)
         NameGuess.RULES.forEachIndexed { n, r ->
             val li = G.hbox(ctx, 10f, Gravity.TOP)
-            li.addView(G.text(ctx, "${n + 1}", 12.5f, TG.purple).apply { gravity = Gravity.CENTER; background = G.oval(G.c("#efe5fc")) }, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
-            li.addView(G.text(ctx, r, 14.5f, G.c("#4a4060"), bold = false).lineH(1.45f), G.lpw(1f))
+            li.addView(G.text(ctx, "${n + 1}", 12.5f, TG.purple).apply { gravity = Gravity.CENTER; background = G.oval(G.c("#e8e3ff")) }, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
+            li.addView(G.text(ctx, r, 14.5f, G.c("#3d4863"), bold = false).lineH(1.45f), G.lpw(1f))
             rules.addView(li, G.lp(G.MATCH, G.WRAP))
         }
         p.addView(rules, G.lp(G.MATCH, G.WRAP))
 
         val one = FrameLayout(ctx).apply {
             background = CssBg(16f, btnGrad)
-            G.shadow(this, 8f, G.c("#5a06aa"), 16f)
+            G.shadow(this, 8f, G.c("#4a2ec2"), 16f)
             clipToOutline = true
             val r1 = G.hbox(ctx, 9f, Gravity.CENTER)
             r1.addView(G.icon(ctx, "Smartphone", Color.WHITE, 19f, 2.2f))
@@ -509,9 +510,9 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         }
         G.click(one, 0.97f) { s.close(); layer.open("clue-local") }
         p.addView(one, G.lp(G.MATCH, G.dpi(52f)).m(t = 20f))
-        val two = G.hbox(ctx, 9f, Gravity.CENTER).apply { background = G.round(Color.WHITE, 16f, G.c("#e3d8f5"), 1.5f) }
+        val two = G.hbox(ctx, 9f, Gravity.CENTER).apply { background = G.round(Color.WHITE, 16f, G.c("#dbd3ff"), 1.5f) }
         two.addView(G.icon(ctx, "Users", TG.vivid, 18f, 2.2f))
-        two.addView(G.text(ctx, "Play on 2 phones (code)", 15f, G.c("#3d1a78")))
+        two.addView(G.text(ctx, "Play on 2 phones (code)", 15f, G.c("#3f2b96")))
         G.click(two, 0.97f) { s.close(); layer.open("clue-online") }
         p.addView(two, G.lp(G.MATCH, G.dpi(48f)).m(t = 10f))
     }

@@ -324,7 +324,7 @@ class EtPlaceholder(et: ExpertTalkScreen) : EtPage(et) {
             h.put(ui.ib(EtIcon.ChevronLeft, 20f, label = "Back to True Find") { et.pages.go("/home") }, 40f, 40f)
             h.put(etCol(ctx).apply {
                 put(etT(ctx, "Expert Talk", 22f, Et.INK, true, 1.05f))
-                put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#4A12B8")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
+                put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#5430F4")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
             }, 0f, -2f, 1f)
             h.put(EtSkel(ctx, 17f), 74f, 34f)
             h.put(EtSkel(ctx, 12f), 40f, 40f)
