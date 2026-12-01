@@ -218,6 +218,8 @@ class MainActivity : ComponentActivity() {
         Ui.init(this)
         Photos.assets = applicationContext.assets
         Lite.init(this)
+        // pages show their last answers at once (ReadCache, 1 Dec 2026)
+        ReadCache.init(this)
         // failed server answers are kept on the phone for the page speed report (20 Nov)
         Api.keepFailuresIn(this)
         // call ends that never reached the server (a lost answer, the app closed) are sent again (CallEnder, 23 Nov)
@@ -637,6 +639,7 @@ class MainActivity : ComponentActivity() {
         if (!leaving && native) return
         main.removeCallbacks(leaveTimeout)
         val old = Api.token
+        ReadCache.clear()   // the saved answers belong to the account that is leaving
         Session.clear(this)
         Api.token = ""
         // the server forgets this phone's sign-in too
@@ -1304,6 +1307,75 @@ class MainActivity : ComponentActivity() {
      * is a tap's call into the app's own history (Router), nothing else. The CI records the screen.
      */
     private var fxTest = false
+    /**
+     * Test builds only, test set "backtest" (1 Dec 2026, owner: "Back must work right everywhere"): the phone's Back on
+     * every page, with made-up data. For each case the app starts on Home, opens the case's pages one after another,
+     * then presses the phone's Back until it is on Home again (at most 4 times), and writes where every Back led
+     * ("TFBACK" lines). A Back that stays on the same page, or lands on a page that was never open, is a PROBLEM.
+     */
+    private fun startBackTest() {
+        fxTest = true
+        Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
+        Api.origin = "https://true-find.base44.app"; Api.appId = "demo"; Api.token = "demo"
+        preview = ""
+        native = true
+        calls.enabled = true
+        app.truefind.android.games.GameApi.demo = true
+        fun say(s: String) = android.util.Log.i("TFBACK", s)
+        fun here() = router.path + router.search
+        val cases: List<Pair<String, List<String>>> = listOf(
+            "Explore" to listOf("/explore"),
+            "Expert Talk" to listOf("/expert-talk"),
+            "Reconnect" to listOf("/chats"),
+            "Games" to listOf("/games"),
+            "Wallet" to listOf("/wallet"),
+            "Profile" to listOf("/profile"),
+            "Profile > Edit profile" to listOf("/profile", "/profile?edit=1"),
+            "Profile > Settings" to listOf("/profile", "/profile?settings=1"),
+            "Profile > Followers" to listOf("/profile", "/profile?people=followers"),
+            "Dashboard" to listOf("/dashboard"),
+            "Live Room" to listOf("/live"),
+            "Live Dance" to listOf("/dance"),
+            "Verification" to listOf("/register/verification"),
+            "Explore > Wallet" to listOf("/explore", "/wallet"),
+            "Reconnect > Wallet" to listOf("/chats", "/wallet"),
+            "Expert Talk > Wallet" to listOf("/expert-talk", "/wallet"),
+        )
+        val step = 3200L
+        var t = 6000L
+        root.postDelayed({ say("start"); router.reset("/") }, 1500)
+        cases.forEachIndexed { ci, (name, pages0) ->
+            val n = ci + 1
+            val seen = ArrayList<String>()
+            root.postDelayed({ router.reset("/"); PageFx.finish(); seen.clear(); seen.add("/"); say("case $n $name: start at ${here()}") }, t)
+            t += step
+            for (p in pages0) {
+                root.postDelayed({ navigate(p); root.postDelayed({ PageFx.finish(); seen.add(here()); say("case $n open $p -> at ${here()}") }, step - 400) }, t)
+                t += step
+            }
+            for (b in 1..4) {
+                root.postDelayed({
+                    val before = here()
+                    if (pathOnly(before) == "/" || pathOnly(before) == "/home") return@postDelayed
+                    onBackPressedDispatcher.onBackPressed()
+                    root.postDelayed({
+                        PageFx.finish()
+                        val after = here()
+                        val problem = when {
+                            isFinishing -> "PROBLEM the app closed"
+                            after == before -> "PROBLEM Back stayed on the same page"
+                            seen.none { it == after || pathOnly(it) == pathOnly(after) } -> "PROBLEM landed on a page that was never open"
+                            else -> "ok"
+                        }
+                        say("case $n back $b: $before -> $after  $problem")
+                    }, step - 400)
+                }, t)
+                t += step
+            }
+        }
+        root.postDelayed({ say("end") }, t + 1000)
+    }
+
     private fun startFxTest() {
         fxTest = true
         Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
@@ -1387,6 +1459,7 @@ class MainActivity : ComponentActivity() {
 
     private fun startPreview() {
         if (preview == "fx") { startFxTest(); return }
+        if (preview == "backtest") { startBackTest(); return }
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.girl = intent.getBooleanExtra("tf_girl", false)

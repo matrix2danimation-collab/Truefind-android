@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -196,6 +196,26 @@ if [ "$SET" = gamesfab ]; then
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
+# sizes (1 Dec 2026, professional): the main pages on a small phone (360 × 640 dp), with the phone's big text
+# (font size 130 %) and on a large phone — nothing may be cut off or overlap
+if [ "$SET" = sizes ]; then
+  for cfg in "small 720x1280 320 1.0" "bigtext 1080x2400 420 1.3" "large 1440x3200 480 1.0"; do
+    set -- $cfg; nm=$1
+    alive || restart "sizes $nm" || break
+    T 15 adb shell wm size $2; T 15 adb shell wm density $3; T 15 adb shell settings put system font_scale $4
+    sleep 2
+    R="--es tf_preview home"; rshot s-$nm-1-home 9
+    R="--es tf_preview home"; rshot s-$nm-2-home-down 10 --es tf_open scroll2
+    R="--es tf_preview explore"; rshot s-$nm-3-explore 12
+    R="--es tf_preview recent"; rshot s-$nm-4-reconnect 8
+    R="--es tf_preview et"; rshot s-$nm-5-expert 10
+    R="--es tf_preview profile"; rshot s-$nm-6-profile 9
+    R="--es tf_preview profile"; rshot s-$nm-7-settings 9 --es tf_open settings=1
+  done
+  T 15 adb shell wm size reset; T 15 adb shell wm density reset; T 15 adb shell settings put system font_scale 1.0
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 if [ "$SET" = homeq ]; then
   R="--es tf_preview home"
   rshot h01-home 9
@@ -257,6 +277,8 @@ if [ "$SET" = gamesfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 12 15; exit 0; fi
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)
 if [ "$SET" = login ]; then bash ci/login-screens.sh "$APK" "$OUT"; exit 0; fi
+# the phone's Back on every page (1 Dec 2026)
+if [ "$SET" = backtest ]; then bash ci/back-test.sh "$APK" "$OUT"; exit 0; fi
 # the app against the real Supabase server: sign in with a test number, pages, a live call, log out (ci/supa-test.sh)
 if [ "$SET" = supa ]; then bash ci/supa-test.sh "$APK" "$OUT" priya; exit 0; fi
 if [ "$SET" = supa2 ]; then bash ci/supa-test.sh "$APK" "$OUT" ravi; exit 0; fi
