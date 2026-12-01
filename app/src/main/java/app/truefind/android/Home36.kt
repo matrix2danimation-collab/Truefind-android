@@ -40,8 +40,8 @@ object Home36 {
     }
 
     /** the 36 glass card: see-through white, a white edge, a soft shadow */
-    fun glass(m: Zm, radius: Float): CssBox = CssBox(GLASS, radius * m.z, 1f, GLASS_EDGE, listOf(Sh(0f, 10f * m.z, 30f * m.z, 0f, SHADOW)))
-    fun shadow(m: Zm) = listOf(Sh(0f, 10f * m.z, 30f * m.z, 0f, SHADOW))
+    internal fun glass(m: Zm, radius: Float): CssBox = CssBox(GLASS, radius * m.z, 1f, GLASS_EDGE, listOf(Sh(0f, 10f * m.z, 30f * m.z, 0f, SHADOW)))
+    internal fun shadow(m: Zm) = listOf(Sh(0f, 10f * m.z, 30f * m.z, 0f, SHADOW))
 
     fun icon(ctx: Context, m: Zm, name: String, color: Int, size: Float, sw: Float = 2.2f): ImageView =
         WK.icoView(ctx, Art36.icon(name, sw), color, size * m.z).apply { layoutParams = LinearLayout.LayoutParams(m.pi(size), m.pi(size)) }

@@ -261,7 +261,7 @@ class GamesIntro(
         if (glowA > 0.01f) {
             val r2 = (220f * sc + 60f) * k
             val mid = ((110f * sc + 40f) / (220f * sc + 60f)).coerceIn(0.05f, 0.95f)
-            glowP.shader = RadialGradient(ax, ay, r2, intArrayOf(Color.argb((77 * glowA).toInt(), 163, 142, 255), Color.argb((31 * glowA).toInt(), 163, 142, 255), Color.argb(0, 167, 110, 255)),
+            glowP.shader = RadialGradient(ax, ay, r2, intArrayOf(Color.argb((77 * glowA).toInt(), 163, 142, 255), Color.argb((31 * glowA).toInt(), 163, 142, 255), Color.argb(0, 163, 142, 255)),
                 floatArrayOf(0f, mid, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(ax, ay, r2, glowP)
         }
@@ -295,7 +295,7 @@ class GamesIntro(
                 val rx = 0.8f * wp * lerp(0.7f, 1.25f, eo.getInterpolation(u))
                 val ry = 0.2f * wp * lerp(0.8f, 1.1f, eo.getInterpolation(u))
                 shadowP.shader = RadialGradient(0f, 0f, 1f,
-                    intArrayOf(Color.argb((140 * op).toInt(), 13, 25, 57), Color.argb((64 * op).toInt(), 13, 25, 57), Color.argb(0, 25, 0, 70)),
+                    intArrayOf(Color.argb((140 * op).toInt(), 13, 25, 57), Color.argb((64 * op).toInt(), 13, 25, 57), Color.argb(0, 13, 25, 57)),
                     floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
                 c.save()
                 c.translate(tgt[0], tgt[1] + dip + 0.42f * wp)

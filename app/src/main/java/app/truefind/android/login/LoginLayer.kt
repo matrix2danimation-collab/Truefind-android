@@ -258,7 +258,7 @@ class LoginLayer(ctx: Context, internal val host: Host) : FrameLayout(ctx) {
         toastV?.let { removeView(it) }
         val v = LK.t(context, text, 13.5f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = CssBox(Color.argb(235, 30, 10, 60), 999f)
+            background = CssBox(Color.argb(235, 13, 25, 57), 999f)
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f))
             elevation = Ui.dp(60f)
         }

@@ -108,7 +108,7 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         Glow({ _, _ -> -96f * d }, { _, _ -> -128f * d }, 0.70f, 0.45f, LK.ca("#F43F5E", 0.25f), 90f),
         Glow({ w, _ -> w + 96f * d - 0.65f * w }, { _, h -> 0.35f * h }, 0.65f, 0.40f, LK.ca("#22D3EE", 0.20f), 90f),
         Glow({ w, _ -> 0.10f * w }, { _, h -> h + 0.10f * h - 0.35f * h }, 0.60f, 0.35f, LK.ca("#FBBF24", 0.15f), 100f),
-        Glow({ _, _ -> -112f * d }, { _, h -> 0.55f * h }, 0.70f, 0.40f, LK.ca("#8B5CF6", 0.15f), 120f),
+        Glow({ _, _ -> -112f * d }, { _, h -> 0.55f * h }, 0.70f, 0.40f, LK.ca("#8C73FF", 0.15f), 120f),
         Glow({ w, _ -> w + 96f * d - 0.60f * w }, { _, h -> h - 0.05f * h - 0.35f * h }, 0.60f, 0.35f, LK.ca("#FB7185", 0.15f), 120f),
     )
     private var pulseBmp: Bitmap? = null

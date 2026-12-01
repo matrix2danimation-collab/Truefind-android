@@ -280,14 +280,14 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     private fun topCard(ctx: Context): View {
         val card = PctFrame(ctx)
-        card.background = CssBg(24f, listOf(
+        card.background = android.graphics.drawable.LayerDrawable(arrayOf(CssBg(24f, listOf(
             CssBg.Linear(162f, intArrayOf(G.c("#6846fd"), G.c("#5b37f9"), G.c("#4a2ec2"), G.c("#3e2b94"), G.c("#322472")), floatArrayOf(0f, 0.24f, 0.5f, 0.74f, 1f)),
             CssBg.Radial(0.84f, 0.26f, 0f, 0f, intArrayOf(G.ca("#a38eff", 0.45f), G.ca("#a38eff", 0f)), floatArrayOf(0f, 0.46f), circle = true),
-        ), border = G.ca("#ffffff", 0.12f), borderDp = 1.5f)
+        ), border = G.ca("#ffffff", 0.12f), borderDp = 1.5f),
+            T36.heroSnow(FloatArray(8) { G.dp(24f) })))   // theme 36: the white snow doodles of the purple parts
         G.shadow(card, 14f, G.c("#442da7"), 24f)
         card.clipChildren = true
         card.clipToOutline = true
-        card.addView(View(ctx).apply { background = T36.heroSnow() }, 0, FrameLayout.LayoutParams(-1, -1))   // theme 36: the white snow doodles
         card.pad(18f, 18f, 18f, 16f)
         rise(card, 0)
 
