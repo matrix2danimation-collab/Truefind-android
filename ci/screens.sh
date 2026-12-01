@@ -154,12 +154,12 @@ if [ "$SET" = gamesfab ]; then
   R="--es tf_preview explore"; rshot g02-explore 12
   R="--es tf_preview recent"; rshot g03-reconnect 8
   for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 1; done
-  R="--es tf_preview home"; rshot g04-intro-0300 3 --es tf_open games-intro-300
-  R="--es tf_preview home"; rshot g05-intro-0900 3 --es tf_open games-intro-900
-  R="--es tf_preview home"; rshot g06-intro-1250 3 --es tf_open games-intro-1250
-  R="--es tf_preview home"; rshot g07-intro-1750 3 --es tf_open games-intro-1750
-  R="--es tf_preview home"; rshot g08-intro-2100 3 --es tf_open games-intro-2100
-  R="--es tf_preview home"; rshot g09-intro-2600 4 --es tf_open games-intro-2600
+  R="--es tf_preview home"; rshot g04-intro-0300 8 --es tf_open games-intro-300
+  R="--es tf_preview home"; rshot g05-intro-0900 9 --es tf_open games-intro-900
+  R="--es tf_preview home"; rshot g06-intro-1250 9 --es tf_open games-intro-1250
+  R="--es tf_preview home"; rshot g07-intro-1750 9 --es tf_open games-intro-1750
+  R="--es tf_preview home"; rshot g08-intro-2100 9 --es tf_open games-intro-2100
+  R="--es tf_preview home"; rshot g09-intro-2600 10 --es tf_open games-intro-2600
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
