@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ]; then
+if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = gamesfabhome ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -182,6 +182,16 @@ if [ "$SET" = gamesfab ]; then
   R="--es tf_preview home"; rshot g02-intro-1000 10 --es tf_open games-intro-1000
   R="--es tf_preview home"; rshot g03-intro-2700 10 --es tf_open games-intro-2700
   film
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# (theme-36 branch only, taken out before main) Home, Explore and Reconnect on the GPU the Games button set uses
+if [ "$SET" = gamesfabhome ]; then
+  R="--es tf_preview home"; rshot h01-home 9
+  R="--es tf_preview home"; rshot h03-home-scroll1 10 --es tf_open scroll1
+  R="--es tf_preview home"; rshot h04-home-scroll2 10 --es tf_open scroll2
+  R="--es tf_preview explore"; rshot e01-explore 12
+  R="--es tf_preview recent"; rshot r01-reconnect 8
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
