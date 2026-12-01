@@ -949,8 +949,10 @@ class WalletScreen(
 
     /** "Transaction history" (owner, 27 Nov): the transactions open in a sheet of their own, never on the page. */
     private var historyOpen = false
-    /** theme 36: the transactions page is ice blue at its top, so the strip under the clock follows it (MainActivity) */
-    val historyShown: Boolean get() = historyOpen
+    /** theme 36: the transactions page and "Payment successful" are ice blue at their top, so the strip under the
+     *  clock follows them (MainActivity) */
+    val historyShown: Boolean get() = historyOpen || resultIce
+    private var resultIce = false
     var onHistory: (() -> Unit)? = null
     private var txPage: FrameLayout? = null
     private var txNewestFirst = true
@@ -2196,6 +2198,7 @@ class WalletScreen(
         flow = null
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
+        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         if (was != null && was.step == "done") coinsFly(was.pack.id, if (was.coins >= 0) was.coins else was.pack.coins)
     }
@@ -2308,6 +2311,7 @@ class WalletScreen(
         val f = flow ?: return closeFlow()
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
+        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         val ctx = context
         when (f.step) {
@@ -2405,7 +2409,7 @@ class WalletScreen(
         val done = f.step == "done"
         val coinsAdded = if (f.coins >= 0) f.coins else f.pack.coins.toLong()
         val layer = FrameLayout(ctx).apply {
-            setBackgroundColor(if (done) Color.WHITE else WC.head)
+            if (done) background = T36.page() else setBackgroundColor(WC.head)   // theme 36: "Payment successful" on the ice page (was white)
             isClickable = true
             alpha = 0f
         }
@@ -2478,6 +2482,7 @@ class WalletScreen(
         layer.elevation = Ui.dp(30f)
         layer.animate().alpha(1f).setDuration(200).start()
         resultLayer = layer
+        resultIce = done; onHistory?.invoke()
     }
 
     /** Runs the (admin demo) top-up and drives the Processing → Success / Failed screens. */
