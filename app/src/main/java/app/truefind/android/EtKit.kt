@@ -54,20 +54,20 @@ import kotlin.math.roundToLong
  */
 object Et {
     // ── colours (etStyles.js) ──
-    val P = Ui.c("#5E17EB")
-    val DEEP = Ui.c("#3A1490")          // .pm premium purple
-    val INK = Ui.c("#20202A")
-    val MUT = Ui.c("#6E6B78")
-    val BODY = Ui.c("#45424E")
-    val PTEXT = Ui.c("#4A16B8")
-    val LINE = Ui.c("#ECE8F4")
-    val PM_LINE = Ui.c("#E7E0F5")
-    val SOFT_LINE = Ui.c("#F2EFF7")
-    val FIELD_LINE = Ui.c("#E3DDF0")
-    val PAGE = Ui.c("#F8F7FB")
-    val PM_PAGE = Ui.c("#F6F3FC")
-    val TINT = Ui.c("#F0EAFE")
-    val PM_TINT = Ui.c("#EFE8FE")
+    val P = Ui.c("#6D4CFF")
+    val DEEP = Ui.c("#462EB0")          // .pm premium purple
+    val INK = Ui.c("#1F222B")
+    val MUT = Ui.c("#666D7D")
+    val BODY = Ui.c("#3F4451")
+    val PTEXT = Ui.c("#5733F7")
+    val LINE = Ui.c("#E5DFFF")
+    val PM_LINE = Ui.c("#E0D9FF")
+    val SOFT_LINE = Ui.c("#EBE7FF")
+    val FIELD_LINE = Ui.c("#DBD3FF")
+    val PAGE = T36.BG
+    val PM_PAGE = T36.BG
+    val TINT = Ui.c("#EDE9FF")
+    val PM_TINT = Ui.c("#EBE7FF")
     val GREEN = Ui.c("#1F9D55")
     val GOLD = Ui.c("#E8A317")
     val RED_TEXT = Ui.c("#B4232A")
@@ -274,7 +274,7 @@ fun etIcon(ctx: Context, inner: String, sizeDp: Float, color: Int, stroke: Float
 fun etIconD(inner: String, sizeDp: Float, color: Int, stroke: Float = 2f, fill: String = "none"): Drawable = Tf.lu(inner, color, sizeDp, stroke, fill)
 
 /** the verified tick (BadgeCheck, white on purple) */
-fun etVerified(ctx: Context, size: Float = 15f): ImageView = etIcon(ctx, EtIcon.BadgeCheck, size, Color.WHITE, 2f, "#5E17EB").apply { contentDescription = "Verified" }
+fun etVerified(ctx: Context, size: Float = 15f): ImageView = etIcon(ctx, EtIcon.BadgeCheck, size, Color.WHITE, 2f, "#6D4CFF").apply { contentDescription = "Verified" }
 
 /** the TF coin picture */
 fun etCoin(ctx: Context, size: Float = 16f): ImageView = ImageView(ctx).apply {
@@ -299,7 +299,7 @@ fun etPill(ctx: Context, s: CharSequence, kind: String, icon: String? = null, ic
         "pur" -> Et.TINT to Et.PTEXT
         "dark" -> Et.INK to Color.WHITE
         "solid" -> Et.P to Color.WHITE
-        else -> Ui.c("#F1EFF5") to Et.BODY
+        else -> Ui.c("#EEF0F6") to Et.BODY
     }
     return etT(ctx, s, 11.5f, fg, true, 1f).apply {
         gravity = Gravity.CENTER; maxLines = 1
@@ -317,7 +317,7 @@ class EtPhoto(ctx: Context, private val sizeDp: Float) : View(ctx) {
     private var raw = ""
     private val pb = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val dst = RectF()
-    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#E8DFFD") }
+    private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#E5DFFF") }
     var demoKey = ""
     fun set(src: String?): EtPhoto {
         // test mode: a drawn face for each made-up person (checked first: their photo is "")
@@ -345,7 +345,7 @@ class EtPhoto(ctx: Context, private val sizeDp: Float) : View(ctx) {
 }
 
 /** shimmering grey block (the loading outline, .etsk) */
-class EtSkel(ctx: Context, private val radiusDp: Float, private val base: Int = Ui.c("#EFEBF6"), private val hi: Int = Ui.c("#F7F4FC")) : View(ctx) {
+class EtSkel(ctx: Context, private val radiusDp: Float, private val base: Int = Ui.c("#E8E3FF"), private val hi: Int = Ui.c("#F4F1FF")) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
     private var t = 0f
@@ -379,7 +379,7 @@ class EtField(ctx: Context, hint: String, multi: Boolean = false, rows: Int = 4,
         setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f))
         typeface = Ui.regular
         setTextColor(Et.INK)
-        setHintTextColor(Ui.c("#9A97A3"))
+        setHintTextColor(Ui.c("#9399A7"))
         this.hint = hint
         includeFontPadding = false
         filters = arrayOf(InputFilter.LengthFilter(maxLen))
@@ -450,8 +450,8 @@ class EtBtn(ctx: Context, label: CharSequence, private val kind: String = "p", i
     fun textSize(sp: Float) { tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(sp)) }
     fun paint() {
         val (bg, fg, line) = when {
-            off && (kind == "s2" || kind == "redo") -> Triple(Ui.c("#F6F4F9"), Ui.c("#B5B0C2"), Et.LINE)
-            off -> Triple(Ui.c("#C9BDF0"), Color.WHITE, 0)
+            off && (kind == "s2" || kind == "redo") -> Triple(Ui.c("#F3F5FA"), Ui.c("#ADB4C5"), Et.LINE)
+            off -> Triple(Ui.c("#C6BAFF"), Color.WHITE, 0)
             kind == "s2" -> Triple(Color.WHITE, Et.INK, Et.FIELD_LINE)
             kind == "red" -> Triple(Ui.c("#C92F35"), Color.WHITE, 0)
             kind == "redo" -> Triple(Color.WHITE, Et.RED_TEXT, Ui.c("#F3C4C6"))
@@ -543,7 +543,7 @@ fun etCardBg(pm: Boolean = false, color: Int = Color.WHITE, line: Int = if (pm) 
     Tf.box(color, radius, 1f, line)
 
 /** a card's soft purple shadow (.shadow) */
-fun View.etShadow(dp: Float = 3f) { elevation = Ui.dp(dp); outlineSpotShadowColorCompat(Color.argb(150, 48, 22, 120)) }
+fun View.etShadow(dp: Float = 3f) { elevation = Ui.dp(dp); outlineSpotShadowColorCompat(Color.argb(150, 61, 42, 145)) }
 
 /** the 1 px line between rows */
 fun etLine(ctx: Context, color: Int = Et.SOFT_LINE): View = View(ctx).apply { setBackgroundColor(color) }

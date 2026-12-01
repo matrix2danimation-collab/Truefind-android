@@ -181,7 +181,7 @@ class ChatRoom(
     private val replyBar = LinearLayout(ctx)
     private val replyIcon = ImageView(ctx)
     private val replyTitle = sdText(ctx, "", 13.5f, VIOLET)
-    private val replyBody = sdText(ctx, "", 14f, Ui.c("#6B6880"), bold = false).oneLine()
+    private val replyBody = sdText(ctx, "", 14f, Ui.c("#636D85"), bold = false).oneLine()
     private val blockedText = sdText(ctx, "", 15.5f, pk.ink2, bold = false)
     private var fx: GiftFxView? = null
     // the purple page, and the notch's two round buttons: video call · voice call (owner's picture, 30 Nov)
@@ -322,7 +322,7 @@ class ChatRoom(
         inputBox.minimumHeight = dpi(if (rose) 54f else 52f)
         gifBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (rose) 12.5f else 14f))
         gifBtn.setPadding(dpi(if (rose) 7f else 11f), 0, dpi(if (rose) 7f else 11f), 0)
-        input.setTextColor(if (rose) Ui.c("#1E1433") else pk.ink); input.setHintTextColor(if (rose) Ui.c("#9A93AE") else pc("#A8909C"))
+        input.setTextColor(if (rose) Ui.c("#0D1A3A") else pk.ink); input.setHintTextColor(if (rose) Ui.c("#8F9AB2") else pc("#A8909C"))
         counter.setTextColor(pk.soft)
         (sendBtn.layoutParams as? LinearLayout.LayoutParams)?.let { p -> p.width = dpi(if (rose) 54f else 52f); p.height = p.width; sendBtn.layoutParams = p }
         sendBtn.background = if (rose) oval(Color.WHITE) else ckOval()
@@ -1137,7 +1137,7 @@ class ChatRoom(
         hideKeyboard()
         val mine = isMine(m)
         val current = ChatExtras.str(m, if (mine) "sender_reaction" else "receiver_reaction")
-        val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(64, 12, 4, 30)); isClickable = true; elevation = Ui.dp(40f) }
+        val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(64, 8, 17, 37)); isClickable = true; elevation = Ui.dp(40f) }
         dim.setOnClickListener { closeReactions() }
         val bar = hbox(context, 2f).apply {
             background = rounded(Color.WHITE, 99f); elevation = Ui.dp(12f); setPadding(dpi(8f), dpi(5f), dpi(8f), dpi(5f)); isClickable = true
@@ -1146,7 +1146,7 @@ class ChatRoom(
         for (e in ChatExtras.REACTIONS) {
             val v = sdText(context, e, 27f, Color.BLACK, bold = false).apply {
                 gravity = Gravity.CENTER; includeFontPadding = true
-                if (e == current) background = oval(Ui.c("#EDE4FF"))
+                if (e == current) background = oval(Ui.c("#E9E4FF"))
                 contentDescription = if (e == current) "Remove $e" else "React $e"
             }
             v.press(0.85f).onTap { closeReactions(); react(m, e) }
@@ -1224,7 +1224,7 @@ class ChatRoom(
     private fun buildCallBox(): View {
         callBox.orientation = LinearLayout.HORIZONTAL; callBox.gravity = Gravity.CENTER_VERTICAL
         for ((b, type) in callOrder) {
-            b.background = if (type == "video") rounded(VIDEO_BLACK, CALL_RADIUS) else rounded(Color.WHITE, CALL_RADIUS, 1.5f, Ui.c("#E4DEF0"))
+            b.background = if (type == "video") rounded(VIDEO_BLACK, CALL_RADIUS) else rounded(Color.WHITE, CALL_RADIUS, 1.5f, Ui.c("#DBD4FF"))
             b.contentDescription = if (type == "video") "Video call" else "Voice call"
             b.press().onTap { tapCall(type) }
             callBox.addView(b, lp(dpi(ChatPanel.BTN), dpi(ChatPanel.BTN), l = if (type == "voice") 0f else 10f))
@@ -1291,7 +1291,7 @@ class ChatRoom(
     }
     /** a box in the middle: title, text and OK — or Not now / [action] */
     private fun ask(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
-        val box = FrameLayout(context).apply { setBackgroundColor(Color.argb(115, 28, 6, 60)); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)); contentDescription = title }
+        val box = FrameLayout(context).apply { setBackgroundColor(Color.argb(115, 12, 24, 54)); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)); contentDescription = title }
         val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { background = rounded(Color.WHITE, 24f); setPadding(dpi(18f), dpi(22f), dpi(18f), dpi(16f)); elevation = Ui.dp(16f); isClickable = true }
         card.addView(sdText(context, title, 20f, pk.ink).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
         card.addView(sdText(context, text, 15f, pk.sub, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, t = 8f, b = 18f))
@@ -1565,7 +1565,7 @@ class ChatRoom(
             k == "gif" -> if (bare) b.setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(4f)) else b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
             else -> b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
         }
-        val inkOnBubble = if (sdLook) (if (mine) Ui.c("#1E1433") else Color.WHITE) else if (mine) Color.WHITE else pk.ink
+        val inkOnBubble = if (sdLook) (if (mine) Ui.c("#0D1A3A") else Color.WHITE) else if (mine) Color.WHITE else pk.ink
         when (k) {
             "photo" -> b.addView(photoBubble(SdRules.s(m, "media_uri", "media_url")), lp(dpi(210f).coerceAtMost(maxBubble), (dpi(210f).coerceAtMost(maxBubble) * 5 / 4)))
             // (a voice note's colours go with its bubble: white parts on a coloured one)
@@ -1665,7 +1665,7 @@ class ChatRoom(
         val list = listOf(ChatExtras.str(m, "sender_reaction"), ChatExtras.str(m, "receiver_reaction")).filter { it.isNotEmpty() }
         if (list.isEmpty()) return null
         val t = if (list.size == 2 && list[0] == list[1]) "${list[0]} 2" else list.joinToString(" ")
-        return sdText(context, t, 14f, Ui.c("#1E1433"), bold = false).apply {
+        return sdText(context, t, 14f, Ui.c("#0D1A3A"), bold = false).apply {
             includeFontPadding = true
             background = rounded(Color.WHITE, 99f, 1.5f, if (sdLook) ChatPanel.PURPLE else pk.line2)
             setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)); elevation = Ui.dp(3f)
@@ -1674,12 +1674,12 @@ class ChatRoom(
     }
     /** a tap on my message: a small Edit · Copy under it */
     private fun actionsRow(m: JSONObject): View {
-        val row = hbox(context, 0f).apply { background = rounded(Color.WHITE, 99f, 1f, Ui.c("#E6E0F2")); elevation = Ui.dp(4f); setPadding(dpi(3f), 0, dpi(3f), 0) }
-        fun item(icon: Drawable, label: String, desc: String, f: () -> Unit) = sdText(context, label, 13.5f, Ui.c("#1E1433")).icon(icon, 6f).apply {
+        val row = hbox(context, 0f).apply { background = rounded(Color.WHITE, 99f, 1f, Ui.c("#DED7FF")); elevation = Ui.dp(4f); setPadding(dpi(3f), 0, dpi(3f), 0) }
+        fun item(icon: Drawable, label: String, desc: String, f: () -> Unit) = sdText(context, label, 13.5f, Ui.c("#0D1A3A")).icon(icon, 6f).apply {
             gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(8f)); contentDescription = desc
         }.press().onTap(f)
         row.addView(item(Icon(Lucide.Pencil, VIOLET, 15f, 2.2f), "Edit", "Edit this message") { startEdit(m) })
-        row.addView(View(context).apply { setBackgroundColor(Ui.c("#E6E0F2")) }, lp(dpi(1f), dpi(18f)))
+        row.addView(View(context).apply { setBackgroundColor(Ui.c("#DED7FF")) }, lp(dpi(1f), dpi(18f)))
         row.addView(item(Tf.lu(Lu.Copy, VIOLET, 15f, 2.2f), "Copy", "Copy this message") { copyMessage(m) })
         return row
     }
@@ -1687,7 +1687,7 @@ class ChatRoom(
      *  The words are one text (its lines in their own sizes and colours), so no line can be cut off. */
     private fun giftCard(g: Gif, mine: Boolean): View {
         val row = hbox(context, 12f)
-        val tile = FrameLayout(context).apply { background = rounded(if (mine) Ui.c("#F1EAFF") else Color.argb(46, 255, 255, 255), 12f) }
+        val tile = FrameLayout(context).apply { background = rounded(if (mine) Ui.c("#EEEAFF") else Color.argb(46, 255, 255, 255), 12f) }
         val e = sdText(context, g.e, 25f, Color.BLACK, bold = false)
         tile.addView(e, LayoutParams(-2, -2, Gravity.CENTER)); Emoji.animate(e, g.cls)
         row.addView(tile, lp(dpi(48f), dpi(48f)))
@@ -1698,9 +1698,9 @@ class ChatRoom(
             sb.setSpan(android.text.style.ForegroundColorSpan(color), a0, sb.length, 0)
             if (bold) sb.setSpan(Compat.typefaceSpan(Ui.bold), a0, sb.length, 0)
         }
-        part(if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE, true)
+        part(if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Ui.c("#0D1A3A") else Color.WHITE, true)
         sb.append("\n")
-        part(if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) Ui.c("#6B6880") else LAV, false)
+        part(if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) Ui.c("#636D85") else LAV, false)
         if (!mine) { sb.append("\n"); part("You earned ${fmtHalf(g.price)}", 12.5f, Ui.c("#A7F3C8"), true) }
         val t = sdText(context, sb, 13.5f, Color.WHITE, bold = false).apply { setLineSpacing(Ui.dp(2.5f), 1f) }
         row.addView(t, lp(WRAP, WRAP))
@@ -1725,7 +1725,7 @@ class ChatRoom(
         val green = arrayOf(Ui.c("#22C55E"), Ui.c("#15803D"), Ui.c("#86EFAC"))
         val red = arrayOf(Ui.c("#EF4444"), Ui.c("#DC2626"), Ui.c("#FCA5A5"))
         val amber = arrayOf(Ui.c("#F59E0B"), Ui.c("#B45309"), Ui.c("#FCD34D"))
-        val live = arrayOf(VIOLET, Ui.c("#6B6880"), LAV)
+        val live = arrayOf(VIOLET, Ui.c("#636D85"), LAV)
         val (title, sub, col) = when (c.optString("status")) {
             "ringing" -> Triple("$kind call", "Calling…", live)
             "active" -> Triple("$kind call", "On call now", live)
@@ -1743,7 +1743,7 @@ class ChatRoom(
             addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, Color.WHITE, 18f, 2.2f)) }, LayoutParams(dpi(18f), dpi(18f), Gravity.CENTER))
         }, lp(dpi(38f), dpi(38f)))
         val words = vbox(context)
-        words.addView(sdText(context, title, 15.5f, if (mine) Ui.c("#1E1433") else Color.WHITE).oneLine(), lp(WRAP, WRAP))
+        words.addView(sdText(context, title, 15.5f, if (mine) Ui.c("#0D1A3A") else Color.WHITE).oneLine(), lp(WRAP, WRAP))
         words.addView(sdText(context, sub, 13.5f, if (mine) col[1] else col[2]).oneLine(), lp(WRAP, WRAP, t = 1f))
         b.addView(words, lp(WRAP, WRAP))
         val out = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
@@ -2111,14 +2111,14 @@ class ChatRoom(
         replyBar.orientation = LinearLayout.HORIZONTAL; replyBar.gravity = Gravity.CENTER_VERTICAL
         replyBar.background = rounded(Color.WHITE, 18f); replyBar.setPadding(dpi(12f), dpi(8f), dpi(4f), dpi(8f))
         replyIcon.scaleType = ImageView.ScaleType.CENTER
-        replyIcon.background = rounded(Ui.c("#F1EAFF"), 10f)
+        replyIcon.background = rounded(Ui.c("#EEEAFF"), 10f)
         replyBar.addView(replyIcon, lp(dpi(34f), dpi(34f), r = 10f))
         val replyWords = vbox(context)
         replyWords.addView(replyTitle.oneLine(), lp(WRAP, WRAP))
         replyWords.addView(replyBody, lp(MATCH, WRAP, t = 2f))
         replyBar.addView(replyWords, lp(0, WRAP, 1f))
         replyBar.addView(ImageView(context).apply {
-            setImageDrawable(Icon(Lucide.X, Ui.c("#6B6880"), 18f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel"
+            setImageDrawable(Icon(Lucide.X, Ui.c("#636D85"), 18f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel"
         }.onTap { cancelBar() }, lp(dpi(44f), dpi(44f)))
         replyBar.visibility = GONE
         val stack = vbox(context)
@@ -2607,9 +2607,9 @@ class ChatRoom(
         /** the row of quick emojis (Reconnect's chat) */
         val EMOJIS = listOf("😊", "😂", "❤️", "😍", "🙂", "🥰", "😉", "👍", "🙏", "😎", "🤗", "🔥", "👏", "✨", "🎉", "👋", "😇", "🤔", "😋", "😢")
         /** Reconnect's chat (the owner's picture, 30 Nov): its buttons' purple, the lavender of the small words on the panel */
-        val VIOLET = Ui.c("#6C2BD9")
-        val LAV = Ui.c("#D9CCF6")
-        val TIME_LAV = Color.argb(215, 214, 200, 245)
+        val VIOLET = Ui.c("#6C4BFF")
+        val LAV = Ui.c("#D4CAFF")
+        val TIME_LAV = Color.argb(215, 208, 198, 255)
         /** the notch's video call button (owner, 30 Nov: black) and both buttons' corners (rounded squares) */
         val VIDEO_BLACK = Ui.c("#111111")
         const val CALL_RADIUS = 14f

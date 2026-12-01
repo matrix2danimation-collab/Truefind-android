@@ -1129,10 +1129,10 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         window.navigationBarColor = col
     }
-    private val WALLET_TOP = Color.rgb(91, 33, 182) // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
+    private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
     private val PROFILE_TOP = Color.rgb(217, 204, 250) // Profile's light purple top, Blinkit-style (#D9CCFA, owner 28 Nov)
-    private val CALLBACK_TOP = Color.rgb(247, 247, 251) // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = Color.rgb(138, 76, 236) // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
+    private val CALLBACK_TOP = T36.BG  /* theme 36: the ice-blue page (was #F7F7FB) */ // Call Back's off-white page, on up under the clock (owner, 27 Nov)
+    private val HOME_TOP = Color.rgb(125, 97, 255)  /* theme 36 (was #8A4CEC) */ // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */

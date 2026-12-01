@@ -10,15 +10,15 @@ object HubArt {
     const val PAD = "M8.2 1.5h13.6c3.5 0 6 2.5 6.6 6l1 6.4c.5 3-2.9 5.1-5.3 3.2l-3.4-2.7H9.3l-3.4 2.7C3.5 19-.1 16.9.4 13.9l1-6.4c.6-3.5 3.1-6 6.8-6z"
     private const val SPARK = "M0-1C.12-.12.12-.12 1 0 .12.12.12.12 0 1-.12.12-.12.12-1 0-.12-.12-.12-.12 0-1Z"
     private const val NS = "xmlns=\"http://www.w3.org/2000/svg\""
-    private const val IC_G = "<linearGradient id=\"tgIcG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8a1fe6\"/><stop offset=\"1\" stop-color=\"#4c0fa8\"/></linearGradient>"
+    private const val IC_G = "<linearGradient id=\"tgIcG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6e4dff\"/><stop offset=\"1\" stop-color=\"#492ad4\"/></linearGradient>"
 
     private fun spark(x: Float, y: Float, r: Float, c: String, o: Float = 1f) =
         "<path d=\"$SPARK\" transform=\"translate($x $y) scale($r)\" fill=\"$c\" opacity=\"$o\"/>"
 
     // ── logo: two linked hearts ──
     val logo = """<svg $NS viewBox="3.2 3.2 34.6 21.2"><defs>
-<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47048a"/><stop offset="1" stop-color="#6c04cb"/></linearGradient>
-<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a12dc"/><stop offset="1" stop-color="#a24cf5"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d2a91"/><stop offset="1" stop-color="#5733f7"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6644fd"/><stop offset="1" stop-color="#8c73ff"/></linearGradient>
 <clipPath id="c"><rect x="14.5" y="14.2" width="13" height="12"/></clipPath></defs>
 <g fill="none" stroke-width="1.55" stroke-linejoin="round">
 <path d="$HEART" transform="translate(13.6 1.1) scale(1.08)" stroke="url(#b)"/>
@@ -35,24 +35,24 @@ object HubArt {
 
     // ── big glossy pad (top card) ──
     private const val PAD_DEFS = """<defs>
-<linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4d2fe"/></linearGradient>
-<linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98ff5"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>"""
+<linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ddd5ff"/></linearGradient>
+<linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b09eff"/><stop offset="1" stop-color="#6c4bff"/></linearGradient></defs>"""
     private val padBody = "<path d=\"$PAD\" fill=\"url(#pe)\" transform=\"translate(0 1.2)\"/><path d=\"$PAD\" fill=\"url(#pb)\"/>"
     val pad = """<svg $NS viewBox="-7 -9 44 36">$PAD_DEFS<g>$padBody</g>
 <path d="M4.6 4.1c.9-1.2 2.2-1.8 3.8-1.8h5.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" fill="none"/>
-<path d="M8.7 6.4v5.8M5.8 9.3h5.8" stroke="#5b16b0" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M8.7 6.4v5.8M5.8 9.3h5.8" stroke="#512eee" stroke-width="2.2" stroke-linecap="round"/>
 <circle cx="20.8" cy="6.8" r="1.5" fill="#ff5c9a"/><circle cx="23.9" cy="9.7" r="1.5" fill="#ffc44d"/>
-<circle cx="17.7" cy="9.7" r="1.5" fill="#22c3ee"/><circle cx="20.8" cy="12.6" r="1.5" fill="#8b5cf6"/>
-<rect x="12.6" y="5.4" width="2" height=".9" rx=".45" fill="#c9b4f1"/><rect x="15.4" y="5.4" width="2" height=".9" rx=".45" fill="#c9b4f1"/>
+<circle cx="17.7" cy="9.7" r="1.5" fill="#22c3ee"/><circle cx="20.8" cy="12.6" r="1.5" fill="#8c73ff"/>
+<rect x="12.6" y="5.4" width="2" height=".9" rx=".45" fill="#c2b4ff"/><rect x="15.4" y="5.4" width="2" height=".9" rx=".45" fill="#c2b4ff"/>
 <path d="$HEART" transform="translate(26.4 -4.6) scale(.27) rotate(14 12 12)" fill="#ff7ab0"/>
-${spark(-3.6f, -3.4f, 1.9f, "#ffd877")}${spark(33.4f, 17.6f, 1.4f, "#fff", 0.9f)}${spark(2.6f, 22.6f, 1f, "#f0abfc", 0.9f)}
+${spark(-3.6f, -3.4f, 1.9f, "#ffd877")}${spark(33.4f, 17.6f, 1.4f, "#fff", 0.9f)}${spark(2.6f, 22.6f, 1f, "#c3b6ff", 0.9f)}
 </svg>"""
-    val padShadow = listOf(Svg.Shadow("""<svg $NS viewBox="-7 -9 44 36">$PAD_DEFS<g>$padBody</g></svg>""", 0f, 2.2f, 1.8f, G.c("#16003d"), 0.45f))
+    val padShadow = listOf(Svg.Shadow("""<svg $NS viewBox="-7 -9 44 36">$PAD_DEFS<g>$padBody</g></svg>""", 0f, 2.2f, 1.8f, G.c("#0b1632"), 0.45f))
 
     // ── ClueMe ──
     private const val CLUE_DEFS = """<defs>
-<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e6d7fd"/><stop offset=".7" stop-color="#efe5fe" stop-opacity=".6"/><stop offset="1" stop-color="#f3ecfe" stop-opacity="0"/></radialGradient>
-<linearGradient id="cd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a04cf5"/><stop offset=".55" stop-color="#6c0fd6"/><stop offset="1" stop-color="#4c0fa8"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#dfd8ff"/><stop offset=".7" stop-color="#e9e4ff" stop-opacity=".6"/><stop offset="1" stop-color="#efebff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c73ff"/><stop offset=".55" stop-color="#6c4bff"/><stop offset="1" stop-color="#492ad4"/></linearGradient>
 <linearGradient id="hd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86b4"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>"""
     private const val CLUE_CARD = """<g transform="rotate(-8 62 66)">
 <rect x="34" y="28" width="56" height="76" rx="12" fill="url(#cd)"/>
@@ -60,25 +60,25 @@ ${spark(-3.6f, -3.4f, 1.9f, "#ffd877")}${spark(33.4f, 17.6f, 1.4f, "#fff", 0.9f)
 <path d="M53.6 56.4a8.6 8.6 0 1 1 12.4 7.7c-2.7 1.4-3.8 3.1-3.8 6v1.5" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="62.2" cy="82.4" r="3.5" fill="#fff"/></g>"""
     private const val CLUE_LENS = """<g><path d="m111.5 97.5 15 15" stroke="url(#hd)" stroke-width="9.5" stroke-linecap="round"/>
-<circle cx="99" cy="85" r="17" fill="#fff" fill-opacity=".72" stroke="#4c0fa8" stroke-width="5"/>
+<circle cx="99" cy="85" r="17" fill="#fff" fill-opacity=".72" stroke="#492ad4" stroke-width="5"/>
 <path d="M89.6 80.6a11 11 0 0 1 7.6-6.4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></g>"""
     val clue = """<svg $NS viewBox="0 0 150 130">$CLUE_DEFS
 <circle cx="78" cy="66" r="64" fill="url(#bg)"/>
 <g transform="rotate(12 94 60)">
-<rect x="68" y="24" width="52" height="70" rx="11" fill="#fff" stroke="#e4d6f9" stroke-width="1.5"/>
-<rect x="78" y="38" width="32" height="5" rx="2.5" fill="#eee4fc"/><rect x="78" y="49" width="24" height="5" rx="2.5" fill="#eee4fc"/><rect x="78" y="60" width="28" height="5" rx="2.5" fill="#eee4fc"/></g>
+<rect x="68" y="24" width="52" height="70" rx="11" fill="#fff" stroke="#dcd4ff" stroke-width="1.5"/>
+<rect x="78" y="38" width="32" height="5" rx="2.5" fill="#e7e2ff"/><rect x="78" y="49" width="24" height="5" rx="2.5" fill="#e7e2ff"/><rect x="78" y="60" width="28" height="5" rx="2.5" fill="#e7e2ff"/></g>
 $CLUE_CARD $CLUE_LENS
-<g transform="translate(96 7)"><path d="M12 0h20a12 12 0 0 1 0 24H18l-8.5 6.5 2-6.6A12 12 0 0 1 12 0z" fill="#fff" stroke="#e6d9fa" stroke-width="1.4" stroke-linejoin="round"/>
-<circle cx="13" cy="12" r="2.6" fill="#6c0fd6"/><circle cx="22" cy="12" r="2.6" fill="#6c0fd6" opacity=".7"/><circle cx="31" cy="12" r="2.6" fill="#6c0fd6" opacity=".4"/></g>
-${spark(24f, 30f, 6f, "#f5b301")}${spark(140f, 58f, 4f, "#ff5c9a")}${spark(30f, 110f, 3.4f, "#a78bfa")}
+<g transform="translate(96 7)"><path d="M12 0h20a12 12 0 0 1 0 24H18l-8.5 6.5 2-6.6A12 12 0 0 1 12 0z" fill="#fff" stroke="#dfd8ff" stroke-width="1.4" stroke-linejoin="round"/>
+<circle cx="13" cy="12" r="2.6" fill="#6c4bff"/><circle cx="22" cy="12" r="2.6" fill="#6c4bff" opacity=".7"/><circle cx="31" cy="12" r="2.6" fill="#6c4bff" opacity=".4"/></g>
+${spark(24f, 30f, 6f, "#f5b301")}${spark(140f, 58f, 4f, "#ff5c9a")}${spark(30f, 110f, 3.4f, "#a996ff")}
 </svg>"""
-    val clueShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$CLUE_DEFS$CLUE_CARD$CLUE_LENS</svg>""", 0f, 6f, 5f, G.c("#4c0fa8"), 0.28f))
+    val clueShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$CLUE_DEFS$CLUE_CARD$CLUE_LENS</svg>""", 0f, 6f, 5f, G.c("#492ad4"), 0.28f))
 
     // ── Dress Code ──
     private const val DRESS_DEFS = """<defs>
-<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dcf6"/><stop offset=".7" stop-color="#f6e8fb" stop-opacity=".6"/><stop offset="1" stop-color="#f7effc" stop-opacity="0"/></radialGradient>
+<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dcf6"/><stop offset=".7" stop-color="#e9e4ff" stop-opacity=".6"/><stop offset="1" stop-color="#efecff" stop-opacity="0"/></radialGradient>
 <linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef7cf3"/><stop offset="1" stop-color="#b01ec0"/></linearGradient>
-<linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d02ad6"/><stop offset=".55" stop-color="#7a0ad7"/><stop offset="1" stop-color="#4f06a0"/></linearGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d02ad6"/><stop offset=".55" stop-color="#603efb"/><stop offset="1" stop-color="#462eb3"/></linearGradient>
 <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28f"/><stop offset="1" stop-color="#d99a1e"/></linearGradient></defs>"""
     private val dressBody: String = run {
         val dots = listOf(52 to 100, 62 to 104, 74 to 106, 86 to 106, 98 to 104, 108 to 100, 70 to 86, 90 to 86, 80 to 96)
@@ -100,42 +100,42 @@ $dressBody
 <path d="M1.6 5.6 7.4 10 13 2.2 18.6 10l5.8-4.4-2 10.6H3.6z" fill="url(#gd)" stroke="#c98a14" stroke-width=".8" stroke-linejoin="round"/>
 <circle cx="1.6" cy="4.8" r="1.9" fill="url(#gd)"/><circle cx="13" cy="1.6" r="2" fill="url(#gd)"/><circle cx="24.4" cy="4.8" r="1.9" fill="url(#gd)"/>
 <rect x="3.4" y="17.4" width="19.2" height="2.6" rx="1.3" fill="url(#gd)"/></g>
-${spark(128f, 36f, 6f, "#f5b301")}${spark(138f, 92f, 3.6f, "#ff5c9a")}${spark(26f, 86f, 3.2f, "#a78bfa")}
+${spark(128f, 36f, 6f, "#f5b301")}${spark(138f, 92f, 3.6f, "#ff5c9a")}${spark(26f, 86f, 3.2f, "#a996ff")}
 </svg>"""
-    val dressShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$DRESS_DEFS$dressBody</svg>""", 0f, 7f, 5f, G.c("#7a0a9c"), 0.3f))
+    val dressShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$DRESS_DEFS$dressBody</svg>""", 0f, 7f, 5f, G.c("#462eb3"), 0.3f))
 
     // ── Mood Changer ──
     private const val MOOD_DEFS = """<defs>
-<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e4d8fd"/><stop offset=".7" stop-color="#eee6fe" stop-opacity=".6"/><stop offset="1" stop-color="#f3ecfe" stop-opacity="0"/></radialGradient>
-<linearGradient id="cd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a04cf5"/><stop offset=".55" stop-color="#6c0fd6"/><stop offset="1" stop-color="#4c0fa8"/></linearGradient>
-<linearGradient id="ar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>"""
-    private const val MOOD_LOW = """<g><path d="M18 52h40a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12H34l-9 7 1.6-7.4A12 12 0 0 1 18 82V64a12 12 0 0 1 0-12z" fill="#fff" stroke="#e4d6f9" stroke-width="1.5"/>
+<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0d9ff"/><stop offset=".7" stop-color="#eae5ff" stop-opacity=".6"/><stop offset="1" stop-color="#efebff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c73ff"/><stop offset=".55" stop-color="#6c4bff"/><stop offset="1" stop-color="#492ad4"/></linearGradient>
+<linearGradient id="ar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a996ff"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>"""
+    private const val MOOD_LOW = """<g><path d="M18 52h40a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12H34l-9 7 1.6-7.4A12 12 0 0 1 18 82V64a12 12 0 0 1 0-12z" fill="#fff" stroke="#dcd4ff" stroke-width="1.5"/>
 <circle cx="44" cy="73" r="14" fill="#A9C4FF"/>
-<circle cx="39" cy="70" r="1.8" fill="#2A1F3D"/><circle cx="49" cy="70" r="1.8" fill="#2A1F3D"/>
-<path d="M38.6 80.4Q44 76.2 49.4 80.4" fill="none" stroke="#2A1F3D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="39" cy="70" r="1.8" fill="#11214B"/><circle cx="49" cy="70" r="1.8" fill="#11214B"/>
+<path d="M38.6 80.4Q44 76.2 49.4 80.4" fill="none" stroke="#11214B" stroke-width="2" stroke-linecap="round"/>
 <path d="M51.6 72.6c0 0-2 2.5-2 3.8a2 2 0 0 0 4 0c0-1.3-2-3.8-2-3.8z" fill="#5B9BFF"/></g>"""
     private const val MOOD_HIGH = """<g><path d="M92 50h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12h-6.6l1.6 7.4-9-7.4H92a12 12 0 0 1-12-12V62a12 12 0 0 1 12-12z" fill="url(#cd)"/>
 <circle cx="112" cy="72" r="14.5" fill="#FFD66E"/>
-<path d="M105.6 69.4q2.4-2.6 4.8 0M113.6 69.4q2.4-2.6 4.8 0" fill="none" stroke="#2A1F3D" stroke-width="2" stroke-linecap="round"/>
-<path d="M105.2 75.4Q112 83.4 118.8 75.4Z" fill="#2A1F3D"/>
+<path d="M105.6 69.4q2.4-2.6 4.8 0M113.6 69.4q2.4-2.6 4.8 0" fill="none" stroke="#11214B" stroke-width="2" stroke-linecap="round"/>
+<path d="M105.2 75.4Q112 83.4 118.8 75.4Z" fill="#11214B"/>
 <ellipse cx="103.4" cy="76.4" rx="2.4" ry="1.5" fill="#FF6F96" opacity=".4"/><ellipse cx="120.6" cy="76.4" rx="2.4" ry="1.5" fill="#FF6F96" opacity=".4"/></g>"""
     val mood: String = run {
         val bars = listOf(Triple(66, 108, 6), Triple(72, 104, 14), Triple(78, 101, 20), Triple(84, 104, 14), Triple(90, 108, 6))
-            .joinToString("") { (x, y, h) -> "<rect x=\"${x - 2}\" y=\"${y - h / 2f}\" width=\"4\" height=\"$h\" rx=\"2\" fill=\"#7c10c6\" opacity=\".75\"/>" }
+            .joinToString("") { (x, y, h) -> "<rect x=\"${x - 2}\" y=\"${y - h / 2f}\" width=\"4\" height=\"$h\" rx=\"2\" fill=\"#5b37f9\" opacity=\".75\"/>" }
         """<svg $NS viewBox="0 0 150 130">$MOOD_DEFS
 <circle cx="78" cy="68" r="62" fill="url(#bg)"/>
 <path d="M44 40C58 16 96 14 112 36" fill="none" stroke="url(#ar)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="2 7"/>
 <path d="M105.5 30.5 113 37.2l-9.6 2.6" fill="none" stroke="#db2777" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
 $MOOD_LOW $MOOD_HIGH $bars
-${spark(22f, 30f, 5.4f, "#f5b301")}${spark(140f, 104f, 3.8f, "#ff5c9a")}${spark(30f, 114f, 3.2f, "#a78bfa")}
+${spark(22f, 30f, 5.4f, "#f5b301")}${spark(140f, 104f, 3.8f, "#ff5c9a")}${spark(30f, 114f, 3.2f, "#a996ff")}
 </svg>"""
     }
-    val moodShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$MOOD_DEFS$MOOD_LOW$MOOD_HIGH</svg>""", 0f, 6f, 5f, G.c("#4c0fa8"), 0.26f))
+    val moodShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$MOOD_DEFS$MOOD_LOW$MOOD_HIGH</svg>""", 0f, 6f, 5f, G.c("#492ad4"), 0.26f))
 
     // ── Heart Chase Boxes ──
     private const val HC_DEFS = """<defs>
-<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6d9ec"/><stop offset=".7" stop-color="#f6e6fb" stop-opacity=".6"/><stop offset="1" stop-color="#f7eefe" stop-opacity="0"/></radialGradient>
-<linearGradient id="op" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86c2"/><stop offset=".5" stop-color="#d43bb8"/><stop offset="1" stop-color="#7a22e0"/></linearGradient></defs>"""
+<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6d9ec"/><stop offset=".7" stop-color="#e8e3ff" stop-opacity=".6"/><stop offset="1" stop-color="#f0edff" stop-opacity="0"/></radialGradient>
+<linearGradient id="op" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff86c2"/><stop offset=".5" stop-color="#d43bb8"/><stop offset="1" stop-color="#6d4cff"/></linearGradient></defs>"""
     private val hcBoxes: String = run {
         val sb = StringBuilder("<g>")
         for (r in 0 until 3) for (c in 0 until 3) {
@@ -150,9 +150,9 @@ ${spark(22f, 30f, 5.4f, "#f5b301")}${spark(140f, 104f, 3.8f, "#ff5c9a")}${spark(
     }
     val heart = """<svg $NS viewBox="0 0 150 130">$HC_DEFS
 <circle cx="76" cy="66" r="62" fill="url(#bg)"/>$hcBoxes
-${spark(26f, 26f, 5f, "#ff5c9a")}${spark(126f, 40f, 3.6f, "#a78bfa")}${spark(120f, 104f, 4.4f, "#f5b301")}
+${spark(26f, 26f, 5f, "#ff5c9a")}${spark(126f, 40f, 3.6f, "#a996ff")}${spark(120f, 104f, 4.4f, "#f5b301")}
 </svg>"""
-    val heartShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$HC_DEFS$hcBoxes</svg>""", 0f, 5f, 4.5f, G.c("#5b0f9e"), 0.24f))
+    val heartShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$HC_DEFS$hcBoxes</svg>""", 0f, 5f, 4.5f, G.c("#492ebe"), 0.24f))
 
     // ── white magnifier with "?" (ClueMe sheet) ──
     const val clueIcon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
@@ -169,5 +169,5 @@ ${spark(30.4f, 4.6f, 3.4f, "#ff5c9a")}</svg>"""
 <path d="M13.1 17.2c2.7 2.2 4.5 4.3 4.5 7 0 2.6-2.1 4.5-4.7 4.5s-4.7-1.9-4.7-4.5c0-2.4 1.7-4.4 4.9-7z" fill="#fff" opacity=".5"/></svg>"""
     val soonDeep = """<svg $NS viewBox="0 0 32 32"><defs>$IC_G</defs>
 <path d="M19.6 2.6A13.4 13.4 0 1 0 29.6 22.4 11 11 0 0 1 19.6 2.6z" fill="url(#tgIcG)"/>
-${spark(26.4f, 6.4f, 3.2f, "#ff5c9a")}${spark(21.6f, 14.4f, 1.9f, "#a78bfa")}</svg>"""
+${spark(26.4f, 6.4f, 3.2f, "#ff5c9a")}${spark(21.6f, 14.4f, 1.9f, "#a996ff")}</svg>"""
 }

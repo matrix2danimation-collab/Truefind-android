@@ -127,7 +127,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                     put(etRow(ctx, 5f).apply { put(etT(ctx, "Hi, ${Et.firstName(Et.s(ex, "name"))}", 17f, Et.INK, true)); put(etVerified(ctx, 15f), 15f, 15f) })
                     put(etT(ctx, Et.s(ex, "title"), 11.5f, Et.MUT))
                 }, 0f, -2f, 1f)
-                put(etIcon(ctx, EtIcon.ChevronRight, 18f, Ui.c("#A29EAD")), 18f, 18f)
+                put(etIcon(ctx, EtIcon.ChevronRight, 18f, Ui.c("#9AA1B1")), 18f, 18f)
                 setOnClickListener { et.xgo("profile") }
             }, -1f, -2f)
             if (Et.b(ex, "admin_paused")) st.put(alert(EtSpan().add("Bookings switched off by True Find.", bold = true).add(" ${Et.s(ex, "paused_reason")}. Please contact True Find support.").build(), true), -1f, -2f)
@@ -187,16 +187,16 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                     setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)); if (i < items.size - 1) background = BottomLine(Et.SOFT_LINE)
                     put(etSq(ctx, ic, 16f, Et.P, Et.TINT, 32f, 10f), 32f, 32f)
                     put(etT(ctx, t, 12.5f, Et.INK, true), 0f, -2f, 1f)
-                    put(etIcon(ctx, EtIcon.ChevronRight, 17f, Ui.c("#A29EAD")), 17f, 17f)
+                    put(etIcon(ctx, EtIcon.ChevronRight, 17f, Ui.c("#9AA1B1")), 17f, 17f)
                     setOnClickListener { f() }
                 }, -1f, -2f)
             }
             st.put(menu, -1f, -2f)
             val rulesC = etCol(ctx, 8f).apply { background = Tf.box(Et.INK, 22f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
-            rulesC.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.ShieldCheck, 18f, Ui.c("#C9B6F5")), 18f, 18f); put(etT(ctx, "Expert rules", 15f, Color.WHITE, true)) })
+            rulesC.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.ShieldCheck, 18f, Ui.c("#C5B8FF")), 18f, 18f); put(etT(ctx, "Expert rules", 15f, Color.WHITE, true)) })
             for (t in listOf("Never ask for a member's phone number, address or social IDs.", "Pick up every booked call. You can't decline or end a call.",
                     "Rude member? Report once to warn them; a second report ends the call.", "Missed a session? Explain within 24 hours or you get warnings."))
-                rulesC.put(etT(ctx, "• $t", 12.5f, Ui.c("#CFC8DD")))
+                rulesC.put(etT(ctx, "• $t", 12.5f, Ui.c("#C4CDE1")))
             st.put(rulesC, -1f, -2f)
             st.put(etRow(ctx, 6f, Gravity.CENTER).apply { put(etIcon(ctx, EtIcon.Lock, 12f, Et.MUT), 12f, 12f); put(etT(ctx, "Members see only your profile, never your earnings or phone.", 11.5f, Et.MUT)) }, -1f, -2f)
         }
@@ -210,7 +210,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
         val c = ui.card(8f, pad = floatArrayOf(14f, 16f, 14f, 16f))
         val row = etRow(ctx, 10f)
         row.put(etCol(ctx).apply {
-            put(etRow(ctx, 8f).apply { put(View(ctx).apply { background = Tf.circle(if (on) Et.GREEN else Ui.c("#A29EAD")) }, 8f, 8f); put(etT(ctx, "Accepting bookings", 15f, Et.INK, true)) })
+            put(etRow(ctx, 8f).apply { put(View(ctx).apply { background = Tf.circle(if (on) Et.GREEN else Ui.c("#9AA1B1")) }, 8f, 8f); put(etT(ctx, "Accepting bookings", 15f, Et.INK, true)) })
             put(etT(ctx, if (on) "Members can find your profile and book you" else "Your profile is hidden from members", 12.5f, Et.MUT))
         }, 0f, -2f, 1f)
         val disabled = busy || Et.b(ex, "admin_paused") || Et.s(ex, "leave_status") == "pending"
@@ -272,7 +272,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
         upd(); tickers.add(upd)
         row.put(pill)
         c.put(row, -1f, -2f)
-        bk.optJSONObject("moved_from")?.let { mf -> if (Et.s(mf, "date").isNotEmpty()) c.put(etRow(ctx, 6f).apply { put(etIcon(ctx, EtIcon.RefreshCw, 13f, Et.P), 13f, 13f); put(etT(ctx, "The member moved this from ${Et.whenText(Et.s(mf, "date"), Et.i(mf, "start_min"))}", 11.5f, Ui.c("#57546A")), 0f, -2f, 1f) }, -1f, -2f) }
+        bk.optJSONObject("moved_from")?.let { mf -> if (Et.s(mf, "date").isNotEmpty()) c.put(etRow(ctx, 6f).apply { put(etIcon(ctx, EtIcon.RefreshCw, 13f, Et.P), 13f, 13f); put(etT(ctx, "The member moved this from ${Et.whenText(Et.s(mf, "date"), Et.i(mf, "start_min"))}", 11.5f, Ui.c("#50596E")), 0f, -2f, 1f) }, -1f, -2f) }
         if (resched != null) c.put(etPill(ctx, "Asked to move to ${Et.whenText(Et.s(resched, "date"), Et.i(resched, "start_min"))} · waiting for the member", "warn"), -2f, -2f)
         if (live) c.put(EtBtn(ctx, if (stt == "ringing") "Pick up" else "Return to call", "green", EtIcon.Phone, 16f, sm = true).apply { setOnClickListener { et.openExpertCall(Et.s(bk, "id")) } }, -1f, -2f)
         if (canAsk) c.put(EtBtn(ctx, "Request a new time", "s2", sm = true).apply { setOnClickListener { reschedSheet(bk) } }, -1f, -2f)
@@ -292,7 +292,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                     background = Tf.box(Color.WHITE, 14f, 1.5f, Et.LINE); setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f)); minimumHeight = Ui.dpi(44f)
                     put(etIcon(ctx, EtIcon.Clock, 17f, Et.P), 17f, 17f)
                     put(etT(ctx, l, 12.5f, Et.INK, true), 0f, -2f, 1f)
-                    put(etIcon(ctx, EtIcon.ChevronRight, 16f, Ui.c("#A29EAD")), 16f, 16f)
+                    put(etIcon(ctx, EtIcon.ChevronRight, 16f, Ui.c("#9AA1B1")), 16f, 16f)
                     setOnClickListener { if (!busy) act { fin -> Et.call("accepting", JSONObject().put("on", false).put("resume_hours", h)) { r -> if (r.ok) { toast("Bookings are off"); close() } else toast(r.error); fin() } } }
                 }, -1f, -2f)
             }
@@ -351,14 +351,14 @@ class EtDotsBg : android.graphics.drawable.Drawable() {
     private val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(51, 255, 255, 255) }
     private val path = android.graphics.Path()
     override fun onBoundsChange(b: android.graphics.Rect) {
-        // linear-gradient(160deg, #6A27F3 0%, #5E17EB 55%, #5612E2 100%)
+        // linear-gradient(160deg, #795BFF 0%, #6D4CFF 55%, #6846FD 100%)
         val w = b.width().toFloat(); val h = b.height().toFloat()
         val a = Math.toRadians(160.0 - 90.0)
         val dx = Math.cos(a).toFloat(); val dy = Math.sin(a).toFloat()
         val half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2f
         val cx = b.exactCenterX(); val cy = b.exactCenterY()
         p.shader = android.graphics.LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half,
-            intArrayOf(Ui.c("#6A27F3"), Ui.c("#5E17EB"), Ui.c("#5612E2")), floatArrayOf(0f, .55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            intArrayOf(Ui.c("#795BFF"), Ui.c("#6D4CFF"), Ui.c("#6846FD")), floatArrayOf(0f, .55f, 1f), android.graphics.Shader.TileMode.CLAMP)
         path.reset(); val r = Ui.dp(22f)
         path.addRoundRect(android.graphics.RectF(b), r, r, android.graphics.Path.Direction.CW)
     }
@@ -382,7 +382,7 @@ class EtSwitch(ctx: Context, private val on: Boolean) : View(ctx) {
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     init { isClickable = true; contentDescription = "switch" }
     override fun onDraw(c: android.graphics.Canvas) {
-        p.color = if (on) Ui.c("#157F44") else Ui.c("#D6D0E2")
+        p.color = if (on) Ui.c("#157F44") else Ui.c("#CDD4E5")
         c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), height / 2f, height / 2f, p)
         p.color = Color.WHITE
         val r = Ui.dp(12f)

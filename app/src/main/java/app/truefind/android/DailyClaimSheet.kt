@@ -45,7 +45,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             s.enter()
             pages.dailySheet = s
         }
-        private val COLORS = listOf("#6C2BD9", "#F5B921", "#E11D48", "#22C55E", "#3B82F6", "#FF8A3D", "#C084FC", "#FFFFFF").map { Ui.c(it) }
+        private val COLORS = listOf("#6C4BFF", "#F5B921", "#E11D48", "#22C55E", "#3B82F6", "#FF8A3D", "#AE9CFF", "#FFFFFF").map { Ui.c(it) }
     }
 
     private var phase = "ready"     // ready · busy · done · out
@@ -54,7 +54,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     private val amount = daily.amount
     private val day = daily.streak?.day ?: 1
 
-    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 20, 10, 40)) }
+    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 9, 18, 41)) }
     private val sheet = FrameLayout(ctx)
     private val title: TextView
     private val cong: TextView
@@ -90,14 +90,14 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         }
         title = Tf.t(ctx, "DAILY FREE COINS", 24f, Ui.c("#3D2A10")).apply { gravity = Gravity.CENTER; letterSpacing = 3f / 24f }
         sheet.addView(title, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
-        cong = Tf.t(ctx, "🎉 Congratulations!", 29f, Ui.c("#24123F")).apply { gravity = Gravity.CENTER; alpha = 0f; scaleX = .6f; scaleY = .6f }
+        cong = Tf.t(ctx, "🎉 Congratulations!", 29f, Ui.c("#0F1D42")).apply { gravity = Gravity.CENTER; alpha = 0f; scaleX = .6f; scaleY = .6f }
         sheet.addView(cong, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(34f) })
         coin.setImageBitmap(Tf.pic(ctx, "home/tf_coin.png")); coin.scaleType = ImageView.ScaleType.FIT_CENTER
         coinWrap.addView(coin, LayoutParams(-1, -1))
         sheet.addView(coinWrap, LayoutParams(Ui.dpi(150f), Ui.dpi(150f), Gravity.CENTER_HORIZONTAL).apply { topMargin = (sheetH * 0.20f).toInt() })
-        pill = Tf.t(ctx, "", 15f, Ui.c("#3A2E50")).apply {
+        pill = Tf.t(ctx, "", 15f, Ui.c("#2F384F")).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Ui.c("#F3EFF8"), 16f); setPadding(Ui.dpi(6f), 0, Ui.dpi(14f), 0)
+            background = Tf.box(Ui.c("#ECE8FF"), 16f); setPadding(Ui.dpi(6f), 0, Ui.dpi(14f), 0)
             compoundDrawablePadding = Ui.dpi(7f)
             setCompoundDrawablesWithIntrinsicBounds(StarChip(), null, null, null)
         }
@@ -268,7 +268,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     }
 
     private class StarChip : android.graphics.drawable.Drawable() {
-        private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#6C2BD9") }
+        private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#6C4BFF") }
         private val star = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z\" fill=\"#FFD24A\"/></svg>")
         override fun getIntrinsicWidth() = Ui.dpi(22f)
         override fun getIntrinsicHeight() = Ui.dpi(22f)
@@ -296,8 +296,8 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             setTextColor(Ui.c("#FFD983")); typeface = Ui.bold; textSize = 18f
             letterSpacing = 1f / 18f
             includeFontPadding = false
-            background = Tf.box(Ui.c("#24123F"), 26f)
-            elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#24123F"))
+            background = Tf.box(Ui.c("#0F1D42"), 26f)
+            elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#0F1D42"))
             Ui.pressable(this, .97f)
         }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); anim.start() }

@@ -98,7 +98,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var unsubMatch: (() -> Unit)? = null
 
     init {
-        setBackgroundColor(Ui.c("#F7F7FB"))
+        setBackgroundColor(T36.BG)
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
@@ -122,7 +122,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         titleRow.addView(ImageView(ctx).apply { setImageDrawable(RcMark.drawable(27f)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(Ui.dpi(27f), Ui.dpi(27f)))
         titleRow.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(9f) })
         leftChip.orientation = LinearLayout.HORIZONTAL; leftChip.gravity = Gravity.CENTER_VERTICAL
-        leftChip.background = Tf.box(Color.WHITE, 99f, 1f, Ui.c("#E3D3FB"))
+        leftChip.background = Tf.box(Color.WHITE, 99f, 1f, Ui.c("#DBD4FF"))
         leftChip.elevation = Ui.dp(2f)
         leftChip.setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0)
         leftChip.isClickable = true
@@ -131,13 +131,13 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         leftChip.visibility = View.INVISIBLE
         titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { leftMargin = Ui.dpi(10f) })
         top.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
-        top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#5F5673"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
+        top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#525D77"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
         column.addView(top, LinearLayout.LayoutParams(-1, -2))
         // "Reconnect with Riya?" right after a call
         column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
         // All / Unread on a light track
         seg.orientation = LinearLayout.HORIZONTAL
-        seg.background = Tf.box(Ui.c("#ECE8F4"), 12f)
+        seg.background = Tf.box(Ui.c("#E5DFFF"), 12f)
         seg.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
         column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(20f) })
         listBox.orientation = LinearLayout.VERTICAL
@@ -266,9 +266,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     companion object {
         private val IN = Locale("en", "IN")
         private val INK = Ui.c("#111111")
-        private val SUB = Ui.c("#5F5673")
-        private val SOFT = Ui.c("#8E8BA0")
-        private val PURPLE = Ui.c("#6C2BD9")
+        private val SUB = Ui.c("#525D77")
+        private val SOFT = Ui.c("#8790A4")
+        private val PURPLE = Ui.c("#6C4BFF")
         private val RED = Ui.c("#DC2626")
 
         private fun ms(t: String?): Long = Tf.ms(t, plainUtc = true)
@@ -330,7 +330,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val unread = items.orEmpty().count { it.unread > 0 }
         for ((k, label) in listOf("all" to "All", "unread" to if (unread > 0) "Unread ($unread)" else "Unread")) {
             val on = filter == k
-            seg.addView(Tf.t(ctx, label, 13f, if (on) INK else Ui.c("#6B6880")).apply {
+            seg.addView(Tf.t(ctx, label, 13f, if (on) INK else Ui.c("#636D85")).apply {
                 gravity = Gravity.CENTER
                 background = if (on) Tf.box(Color.WHITE, 9f) else null
                 elevation = if (on) Ui.dp(2f) else 0f
@@ -350,16 +350,16 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val all = items
         val list = all?.filter { filter == "all" || it.unread > 0 }
         when {
-            all == null -> for (i in 0 until 5) listBox.addView(RecentShimmer(ctx, 14f, Ui.c("#EFEDF5"), Ui.c("#F9F8FC")), LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) })
+            all == null -> for (i in 0 until 5) listBox.addView(RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")), LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) })
             failed && all.isEmpty() -> listBox.addView(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
             all.isEmpty() -> listBox.addView(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-            list!!.isEmpty() -> listBox.addView(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#6B6880"), false).apply { gravity = Gravity.CENTER },
+            list!!.isEmpty() -> listBox.addView(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
             else -> for (it in list) listBox.addView(rowView(it), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }
-        if (all != null && all.isNotEmpty()) listBox.addView(Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#6B6880"), false).apply {
+        if (all != null && all.isNotEmpty()) listBox.addView(Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#636D85"), false).apply {
             gravity = Gravity.CENTER
-            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, Ui.c("#6B6880"), 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
+            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, Ui.c("#636D85"), 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
         }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL })
     }
 
@@ -389,8 +389,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         promptBox.visibility = VISIBLE
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.box(Color.WHITE, 18f, 1.5f, Ui.c("#D9C8FA"))
-            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(90, 108, 43, 217))
+            background = Tf.box(Color.WHITE, 18f, 1.5f, Ui.c("#D4CAFF"))
+            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(90, 108, 75, 255))
             setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(12f))
         }
         val top = Tf.row(ctx)
@@ -402,7 +402,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         card.addView(top)
         val btns = Tf.row(ctx)
         btns.addView(Tf.t(ctx, "Not now", 14.5f, SUB).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E6DCFB")); isClickable = true
+            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E1DBFF")); isClickable = true
             setOnClickListener { prefs.edit().putBoolean("no_${c.optString("id")}", true).apply(); drawPrompt() }
             Ui.pressable(this, .96f)
         }, Tf.ll(0, Ui.dpi(42f), 1f, r = 10f))
@@ -422,8 +422,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#F3F1F8"))
-            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(70, 160, 140, 230))
+            background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#EEEAFF"))
+            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(70, 166, 146, 255))
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             isClickable = true; isLongClickable = true
         }
@@ -451,7 +451,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val txt: TextView
         when {
             it.typing && it.open -> txt = Tf.t(ctx, "typing…", 13f, PURPLE, true)
-            showMsg -> txt = Tf.t(ctx, (if (it.lastMine) "You: " else "") + it.lastText, 13f, if (it.unread > 0) Ui.c("#1E1433") else SUB, it.unread > 0)
+            showMsg -> txt = Tf.t(ctx, (if (it.lastMine) "You: " else "") + it.lastText, 13f, if (it.unread > 0) Ui.c("#0D1A3A") else SUB, it.unread > 0)
             it.open && it.openedBy == "them" -> txt = Tf.t(ctx, "${it.first} reconnected with you · Say hi 👋", 13f, PURPLE, true)
             it.open && it.call == null -> txt = Tf.t(ctx, "Reconnected · Say hi 👋", 13f, PURPLE, true)
             it.call != null -> {
@@ -466,7 +466,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         line.addView(txt, Tf.ll(0, Tf.W, 1f))
         when {
             !it.open -> line.addView(Tf.row(ctx, Gravity.CENTER).apply {
-                background = Tf.box(Ui.c("#F1EAFF"), 99f, 1f, Ui.c("#E3D3FB")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+                background = Tf.box(Ui.c("#EEEAFF"), 99f, 1f, Ui.c("#DBD4FF")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
                 addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Lock, PURPLE, 12f, 2.4f)) }, Tf.ll(Ui.dpi(12f), Ui.dpi(12f), r = 5f))
                 addView(Tf.t(ctx, "Unlock", 12f, PURPLE))
                 contentDescription = "Locked. Unlock chat"
@@ -475,7 +475,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); minWidth = Ui.dpi(20f); setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
             }, Tf.ll(Tf.W, Ui.dpi(20f), l = 8f))
             showMsg && it.lastMine -> line.addView(ImageView(ctx).apply {
-                setImageDrawable(Tf.lu(CHECKS, if (it.lastRead) Ui.c("#16A34A") else Ui.c("#B9B4C8"), 16f, 2.2f))
+                setImageDrawable(Tf.lu(CHECKS, if (it.lastRead) Ui.c("#16A34A") else Ui.c("#B1B9CB"), 16f, 2.2f))
                 contentDescription = if (it.lastRead) "Seen" else "Sent"
             }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), l = 8f))
         }
@@ -575,10 +575,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun dialog(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
         closeDialog?.invoke()
         val ctx = context
-        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(107, 28, 6, 60)); contentDescription = title }
+        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(107, 12, 24, 54)); contentDescription = title }
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = ShadowBox(Color.WHITE, 20f, 24f, 50f, -20f, Color.argb(128, 59, 7, 100))
+            background = ShadowBox(Color.WHITE, 20f, 24f, 50f, -20f, Color.argb(128, 20, 39, 87))
             setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(16f))
             isClickable = true
         }

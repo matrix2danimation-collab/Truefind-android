@@ -52,7 +52,7 @@ class ExploreScreen(
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val INK = Ui.c("#3B0764")
+    private val INK = Ui.c("#142757")
 
     // ── data ──
     private var profiles: List<Person> = emptyList()
@@ -95,7 +95,7 @@ class ExploreScreen(
     private var dialogLayer: View? = null
 
     init {
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(T36.BG)
         clipChildren = false
 
         // ── the feed (between the header and the buttons, under both) ──
@@ -114,7 +114,7 @@ class ExploreScreen(
         ))
         header.elevation = Ui.dp(10f)
         header.isClickable = true // touches on the bar stay on the bar (pull to refresh)
-        header.outlineSpotShadowColorCompat(Ui.c("#120F33"))
+        header.outlineSpotShadowColorCompat(Ui.c("#0C1836"))
         header.setPadding(Ui.dpi(14f), Ui.dpi(32f), Ui.dpi(14f), Ui.dpi(13f))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         // 30 Nov (owner): the page's own name, "Explore", for everyone (20 Nov – 30 Nov: the signed-in person's name)
@@ -139,7 +139,7 @@ class ExploreScreen(
         val chipsScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         CHIPS.forEachIndexed { i, (k, label) ->
-            val tv = Ui.text(ctx, label, 12.5f, Ui.c("#F1E7FF")).apply {
+            val tv = Ui.text(ctx, label, 12.5f, Ui.c("#EBE7FF")).apply {
                 setPadding(Ui.dpi(13f), Ui.dpi(6f), Ui.dpi(13f), Ui.dpi(6f))
                 setOnClickListener { setFilter(k) }
                 tag = k
@@ -173,10 +173,10 @@ class ExploreScreen(
         // outline: the black fills the box to its edge, so it reads as big as the other two), Voice and Random white
         // with a purple icon and black words; Random keeps its doodles, very faint purple now. All three one size.
         val white = { Ui.round(Color.WHITE, 14f, Color.argb(115, 255, 255, 255), 1.5f) }
-        val ink = Ui.c("#111111"); val purple = Ui.c("#6C2BD9"); val soft = Ui.c("#6D4BB0")
+        val ink = Ui.c("#111111"); val purple = Ui.c("#6C4BFF"); val soft = Ui.c("#6A49FE")
         val (vb, vr) = actionButton(ctx, "Voice", PathIcon(PathIcon.PHONE, purple, 13.5f), ink, soft, white(),
             art = "" to 0f) { startRandom("voice") }
-        val (db, dr) = actionButton(ctx, "Video", PathIcon(PathIcon.VIDEO, Color.WHITE, 14f), Color.WHITE, Ui.c("#D4D4D8"),
+        val (db, dr) = actionButton(ctx, "Video", PathIcon(PathIcon.VIDEO, Color.WHITE, 14f), Color.WHITE, Ui.c("#D0D4DC"),
             Ui.round(ink, 14f), art = "" to 0f) { startRandom("video") }
         val (rb, _) = actionButton(ctx, "Random", PathIcon(PathIcon.RANDOM, purple, 13.5f, 2.4f), ink, soft,
             white(), smallText = "match now", coin = false, art = ExploreArt.RANDOM to 0.10f) { startRandom(if (Math.random() < 0.5) "voice" else "video") }
@@ -193,10 +193,10 @@ class ExploreScreen(
         // a soft patch of the wallpaper's ground colour behind the note, so its words read cleanly over the doodles
         empty.background = SoftPatch(Wallpaper.GROUND, 0.92f, 0.58f)
         empty.setPadding(Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f))
-        emptyText = Ui.text(ctx, "", 13.5f, Ui.c("#3B0D7A"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f) }
+        emptyText = Ui.text(ctx, "", 13.5f, Ui.c("#3A2988"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f) }
         empty.addView(emptyText)
-        emptyBtn = Ui.text(ctx, "Retry", 13f, Ui.c("#4C1D95")).apply {
-            background = Ui.round(Color.WHITE, 12f, Color.argb(77, 91, 33, 182))
+        emptyBtn = Ui.text(ctx, "Retry", 13f, Ui.c("#4A2FC5")).apply {
+            background = Ui.round(Color.WHITE, 12f, Color.argb(77, 91, 59, 232))
             setPadding(Ui.dpi(16f), Ui.dpi(7f), Ui.dpi(16f), Ui.dpi(7f))
         }
         empty.addView(emptyBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(10f) })
@@ -285,7 +285,7 @@ class ExploreScreen(
         for (tv in chipViews) {
             val on = tv.tag == filter
             // on the dark top box: the chosen chip is white with the box's own indigo words, the others are see-through with light words
-            tv.setTextColor(if (on) ExploreArt.NIGHT_TOP else Ui.c("#F1E7FF"))
+            tv.setTextColor(if (on) ExploreArt.NIGHT_TOP else Ui.c("#EBE7FF"))
             tv.background = if (on) Ui.round(Color.WHITE, 16f) else Ui.round(Color.argb(28, 255, 255, 255), 16f, Color.argb(54, 255, 255, 255))
         }
     }
@@ -711,7 +711,7 @@ class ExploreScreen(
     }
 
     private fun dim(onTap: () -> Unit): View = View(context).apply {
-        setBackgroundColor(Color.argb(140, 5, 0, 10))
+        setBackgroundColor(Color.argb(140, 8, 17, 37))
         setOnClickListener { onTap() }
         alpha = 0f
         animate().alpha(1f).setDuration(250).start()
@@ -737,7 +737,7 @@ class ExploreScreen(
         val gone = profiles.none { it.id == p.id } && !p.demo
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val av = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (gone) Ui.c("#9A8FB8") else Ui.c("#C4B5FD")) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (gone) Ui.c("#8C9ABB") else Ui.c("#C4B5FD")) }
             setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f))
         }
         av.addView(ImageView(ctx).apply {
@@ -766,8 +766,8 @@ class ExploreScreen(
         if (p.bio.isNotBlank()) sheet.addView(Ui.text(ctx, p.bio, 12.5f, Ui.c("#4b5563"), false).apply { setLineSpacing(0f, 1.1f) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(12f) })
         val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val (vb, vr) = actionButton(ctx, "Voice Call", PathIcon(PathIcon.PHONE, Ui.c("#16a34a"), 15f), INK, Ui.c("#674A96"), Ui.round(Color.WHITE, 14f, Ui.c("#e5e7eb"))) { callPerson(p, "voice") }
-        val (db, dr) = actionButton(ctx, "Video Call", PathIcon(PathIcon.VIDEO, Color.WHITE, 16f), Color.WHITE, Ui.c("#E9D5FF"), Ui.vgrad(Ui.c("#7A0AD7"), Ui.c("#5806A3"), 14f)) { callPerson(p, "video") }
+        val (vb, vr) = actionButton(ctx, "Voice Call", PathIcon(PathIcon.PHONE, Ui.c("#16a34a"), 15f), INK, Ui.c("#603DFB"), Ui.round(Color.WHITE, 14f, Ui.c("#e5e7eb"))) { callPerson(p, "voice") }
+        val (db, dr) = actionButton(ctx, "Video Call", PathIcon(PathIcon.VIDEO, Color.WHITE, 16f), Color.WHITE, Ui.c("#DFD8FF"), Ui.vgrad(Ui.c("#603EFB"), Ui.c("#472EB7"), 14f)) { callPerson(p, "video") }
         vr.text = "${rates[0]} /min"; dr.text = "${rates[1]} /min"
         val off = gone
         listOf(vb, db).forEachIndexed { i, b ->
@@ -807,16 +807,16 @@ class ExploreScreen(
             setPadding(Ui.dpi(18f), Ui.dpi(20f), Ui.dpi(18f), Ui.dpi(16f))
             isClickable = true
         }
-        card.addView(Ui.text(ctx, title, 17f, Ui.c("#160636")).apply { gravity = Gravity.CENTER })
-        card.addView(Ui.text(ctx, text, 13.5f, Ui.c("#5C4C6E"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f) },
+        card.addView(Ui.text(ctx, title, 17f, Ui.c("#0B1631")).apply { gravity = Gravity.CENTER })
+        card.addView(Ui.text(ctx, text, 13.5f, Ui.c("#485572"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(6f) })
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         fun btn(label: String, bg: GradientDrawable, color: Int, click: () -> Unit) = Ui.text(ctx, label, 14f, color).apply {
             gravity = Gravity.CENTER; background = bg; setOnClickListener { click() }
         }
-        row.addView(btn(if (goLabel != null) "Not now" else "OK", Ui.round(Ui.c("#F5EFFC"), 14f), Ui.c("#160636")) { closeDialog() },
+        row.addView(btn(if (goLabel != null) "Not now" else "OK", Ui.round(Ui.c("#EFECFF"), 14f), Ui.c("#0B1631")) { closeDialog() },
             LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f))
-        if (goLabel != null) row.addView(btn(goLabel, Ui.vgrad(Ui.c("#7A0AD7"), Ui.c("#5806A3"), 14f), Color.WHITE) { closeDialog(); onGo?.invoke() },
+        if (goLabel != null) row.addView(btn(goLabel, Ui.vgrad(Ui.c("#603EFB"), Ui.c("#472EB7"), 14f), Color.WHITE) { closeDialog(); onGo?.invoke() },
             LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f).apply { leftMargin = Ui.dpi(10f) })
         card.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(16f) })
         layer.addView(card, LayoutParams(Ui.dpi(340f).coerceAtMost(resources.displayMetrics.widthPixels - Ui.dpi(48f)), LayoutParams.WRAP_CONTENT, Gravity.CENTER))

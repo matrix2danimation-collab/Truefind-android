@@ -59,7 +59,7 @@ object TopRank {
  */
 @SuppressLint("ViewConstructor")
 class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sheets: HomeSheets, private val close: () -> Unit) : FrameLayout(ctx) {
-    private val PURPLE = Ui.c("#5B21B6"); private val DEEP = Ui.c("#3B0F86"); private val INK = Ui.c("#1F1235"); private val SUB = Ui.c("#6B6478")
+    private val PURPLE = Ui.c("#5B3BE8"); private val DEEP = Ui.c("#402C9A"); private val INK = Ui.c("#0E1B3D"); private val SUB = Ui.c("#55658A")
     private val GOLD = Ui.c("#F5B301"); private val SILVER = Ui.c("#A7AFBD"); private val BRONZE = Ui.c("#C2763A")
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER }
     private val col = Tf.col(ctx)
@@ -69,14 +69,14 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     private val pull: PagePull
 
     init {
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#F4EEFF"), Color.WHITE, Color.WHITE))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#F1EEFF"), Color.WHITE, Color.WHITE))
         isClickable = true
         val page = Tf.col(ctx)
         // header: back · title
         val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(6f)) }
         head.addView(ImageView(ctx).apply {
             setImageDrawable(Tf.lu(Lu.ChevronLeft, INK, 26f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Back"
-            background = Tf.circle(Color.WHITE, 1f, Ui.c("#E9DFF8"))
+            background = Tf.circle(Color.WHITE, 1f, Ui.c("#E1DBFF"))
             setOnClickListener { close() }
         }.also { Ui.pressable(it, 0.95f) }, Tf.ll(Ui.dpi(42f), Ui.dpi(42f), r = 10f))
         val tcol = Tf.col(ctx)
@@ -136,7 +136,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val card = FrameLayout(ctx).apply {
             // the purple card with premium doodles: crowns (some gold), hearts, rings and sparkles (owner, 20 Nov)
             background = android.graphics.drawable.LayerDrawable(arrayOf(
-                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#6C2BD9"), DEEP)).apply { cornerRadius = Ui.dp(24f) },
+                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#6C4BFF"), DEEP)).apply { cornerRadius = Ui.dp(24f) },
                 CrownDoodles(24f)))
             elevation = Ui.dp(6f)
         }
@@ -174,7 +174,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         c.addView(Tf.t(ctx, "${HomeRules.firstName(r.p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", if (first) 15f else 13.5f, Color.WHITE).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
         }, Tf.ll(Tf.M, Tf.W, t = 6f))
-        c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12f, Ui.c("#E4D9F7"), false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 1f))
+        c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12f, Ui.c("#DDD5FF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 1f))
         // the step it stands on: the middle one is the tallest
         val step = TextView(ctx).apply {
             text = "${r.rank}"; textSize = if (first) 30f else 24f; setTextColor(Color.argb(150, 255, 255, 255)); typeface = Ui.bold; gravity = Gravity.CENTER
@@ -190,7 +190,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     // ── Your rank ──
     private fun yourRank(ctx: Context, res: TopRank.Result): View {
         val box = Tf.row(ctx).apply {
-            background = Tf.box(Ui.c("#F5F0FF"), 18f, 1.5f, Ui.c("#C9B3F5"))
+            background = Tf.box(Ui.c("#F3F0FF"), 18f, 1.5f, Ui.c("#C4B6FF"))
             setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         }
         val raws = home.myPhotoRaws()
@@ -209,17 +209,17 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     // ── 4 … 30 ──
     private fun rowView(ctx: Context, r: TopRank.Row): View {
         val row = Tf.row(ctx).apply {
-            background = Tf.box(Color.WHITE, 18f, 1f, Ui.c("#ECE4FA"))
+            background = Tf.box(Color.WHITE, 18f, 1f, Ui.c("#E6E0FF"))
             elevation = Ui.dp(1.5f)
             setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
             setOnClickListener { sheets.person(r.p) }
         }
         // the place: a small purple-tinted circle
-        row.addView(Tf.t(ctx, "${r.rank}", 14f, DEEP).apply { gravity = Gravity.CENTER; background = Tf.circle(Ui.c("#F1EAFE"), 1f, Ui.c("#DCCDFB")) },
+        row.addView(Tf.t(ctx, "${r.rank}", 14f, DEEP).apply { gravity = Gravity.CENTER; background = Tf.circle(Ui.c("#EDE9FF"), 1f, Ui.c("#D8CFFF")) },
             Tf.ll(Ui.dpi(30f), Ui.dpi(30f), r = 10f))
         // the photo with a thin purple ring
         val full = HomeRules.photoOf(r.p)
-        val ph = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#B79CF2")); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
+        val ph = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#B6A5FF")); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
         val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(1.5f), Ui.dpi(1.5f), Ui.dpi(1.5f), Ui.dpi(1.5f)) }
         inner.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(listOf(HomeRules.listPhoto(r.p, full), full)) }, LayoutParams(-1, -1))
         ph.addView(inner, LayoutParams(-1, -1))
@@ -235,14 +235,14 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val city = Tf.t(ctx, HomeRules.cityOf(r.p).ifEmpty { "India" }, 12.5f, SUB, false).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             compoundDrawablePadding = Ui.dpi(3f)
-            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.MapPin, Ui.c("#9B8AB8"), 12f, 2.2f), null, null, null)
+            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.MapPin, Ui.c("#8997B9"), 12f, 2.2f), null, null, null)
         }
         t.addView(city, Tf.ll(t = 2f))
         row.addView(t, Tf.ll(0, Tf.W, 1f))
         // minutes this week: a purple pill with a clock
         row.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, PURPLE).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Ui.c("#F5F0FF"), 14f, 1f, Ui.c("#E2D5FB"))
+            background = Tf.box(Ui.c("#F3F0FF"), 14f, 1f, Ui.c("#DDD5FF"))
             setPadding(Ui.dpi(9f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
             compoundDrawablePadding = Ui.dpi(4f)
             setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Clock, PURPLE, 13f, 2.2f), null, null, null)

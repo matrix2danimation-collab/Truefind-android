@@ -40,7 +40,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
         Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
 
-    private val ON = Ui.c("#6c0fd6"); private val OFF = Ui.c("#7c7594")
+    private val ON = Ui.c("#6c4bff"); private val OFF = Ui.c("#6b7a9c")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
     /** f(n, min): max(min px, min(100vw, 480px) / 853 * n) */
     private fun f(n: Float, min: Float) = maxOf(min, wDp / 853f * n)
@@ -89,7 +89,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         set(v) { if (field != v) { field = v; invalidate() } }
 
     // icons (SVG markup of the web)
-    private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7d0ade\"/><stop offset=\"1\" stop-color=\"#52049a\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
+    private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a5cff\"/><stop offset=\"1\" stop-color=\"#5b3be8\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
     private val homeOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
     private val search = Svg.lucide(Lu.Search, 2.1f)
     // Reconnect: two chat bubbles (lucide messages-square) — filled purple when lit, an outline otherwise
@@ -143,12 +143,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         val w = width.toFloat(); val h = barPx.toFloat()
         if (!seamless) {
             // soft shadow above the bar: 0 -4px 16px rgba(91,33,182,.06)
-            p.shader = LinearGradient(0f, fabRoomPx.toFloat(), 0f, top, Color.argb(0, 91, 33, 182), Color.argb(14, 91, 33, 182), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, fabRoomPx.toFloat(), 0f, top, Color.argb(0, 91, 59, 232), Color.argb(14, 91, 59, 232), Shader.TileMode.CLAMP)
             c.drawRect(0f, fabRoomPx.toFloat(), w, top, p); p.shader = null
         }
         p.color = Color.WHITE; c.drawRect(0f, top, w, top + h, p)
-        // top line: 1.5 (on the 853 design) #f1ebfc — not on Explore, where the white panel above flows into the bar
-        if (!seamless) { p.color = Ui.c("#f1ebfc"); c.drawRect(0f, top, w, top + maxOf(1f, Ui.dp(u(1.5f))), p) }
+        // top line: 1.5 (on the 853 design) #ece8ff — not on Explore, where the white panel above flows into the bar
+        if (!seamless) { p.color = Ui.c("#ece8ff"); c.drawRect(0f, top, w, top + maxOf(1f, Ui.dp(u(1.5f))), p) }
         val contentW = minOf(w, Ui.dp(480f)); val x0 = (w - contentW) / 2f
         val cell = contentW / items.size
         val iconPx = Ui.dp(f(40f, 22f)); val gap = Ui.dp(f(6f, 3f)); val labelPx = Ui.dp(f(27f, 12f))
@@ -196,11 +196,11 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     // the button's paints, made once around (0, 0): the canvas is moved to its centre
     private val fabFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = LinearGradient(0f, -fabD / 2f, 0f, fabD / 2f, Ui.c("#7d0ade"), Ui.c("#52049a"), Shader.TileMode.CLAMP)
+        shader = LinearGradient(0f, -fabD / 2f, 0f, fabD / 2f, Ui.c("#7a5cff"), Ui.c("#5b3be8"), Shader.TileMode.CLAMP)
     }
     private val fabShade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         val r = fabD / 2f + Ui.dp(10f)
-        shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(70, 82, 4, 154), Color.argb(34, 82, 4, 154), Color.argb(0, 82, 4, 154)),
+        shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(70, 91, 59, 232), Color.argb(34, 91, 59, 232), Color.argb(0, 91, 59, 232)),
             floatArrayOf(0f, (fabD / 2f) / r, 1f), Shader.TileMode.CLAMP)
     }
     private val padIcon = Svg.of(GamePad.ICON)

@@ -56,23 +56,23 @@ class TileFill(private val tile: Svg, private val tileDp: Float, private val key
 
 /** The Home boxes that are drawn once (Live Rooms tiles, Serious Single, Safe & Privacy, footer) and the person cards. */
 object HomeTiles {
-    private fun label(ctx: Context, m: Zm, s: String) = Tf.tpx(ctx, s, m.px(13.5f), Ui.c("#1F1235")).apply { maxLines = 1 }
+    private fun label(ctx: Context, m: Zm, s: String) = Tf.tpx(ctx, s, m.px(13.5f), Ui.c("#0E1B3D")).apply { maxLines = 1 }
 
     /** LIVE tag: lilac pill with a pulsing purple dot */
     private fun liveTag(ctx: Context, m: Zm, text: String = "LIVE", dot: Boolean = true): View {
         val tag = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.boxPx(Ui.c("#EBE2FD"), m.px(9f))
+            background = Tf.boxPx(Ui.c("#E7E1FF"), m.px(9f))
             setPadding(m.pi(if (dot) 6f else 7f), 0, m.pi(7f), 0)
             clipChildren = false; clipToPadding = false
         }
         if (dot) {
             val holder = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-            holder.addView(PingDot(ctx, Ui.c("#6C2BD9"), m.px(5f), 1600, 3.2f, .55f, .7f, blink = true),
+            holder.addView(PingDot(ctx, Ui.c("#6C4BFF"), m.px(5f), 1600, 3.2f, .55f, .7f, blink = true),
                 FrameLayout.LayoutParams(m.pi(18f), m.pi(18f)).apply { leftMargin = -m.pi(6.5f); topMargin = -m.pi(6.5f) })
             tag.addView(holder, LinearLayout.LayoutParams(m.pi(5f), m.pi(5f)).apply { rightMargin = m.pi(4f) })
         }
-        tag.addView(Tf.tpx(ctx, text, m.px(9.5f), Ui.c("#5B21B6")).apply { letterSpacing = 0.6f / 9.5f })
+        tag.addView(Tf.tpx(ctx, text, m.px(9.5f), Ui.c("#5B3BE8")).apply { letterSpacing = 0.6f / 9.5f })
         return tag
     }
 
@@ -93,7 +93,7 @@ object HomeTiles {
 
     /** Live Rooms: Live Dance · Live Room · Game | Expert Talk · Dashboard · Earn */
     fun grid(ctx: Context, m: Zm, go: (String) -> Unit, earnTap: () -> Unit): View {
-        val plain = { RingBox(Color.WHITE, m.px(18f), Ui.c("#E4D9F7"), max(1f, m.px(1f))) }
+        val plain = { RingBox(Color.WHITE, m.px(18f), Ui.c("#DDD5FF"), max(1f, m.px(1f))) }
         val g = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
         val r1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
         val r2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
@@ -121,7 +121,7 @@ object HomeTiles {
     /** The Reconnect card (opens Reconnect; owner, 30 Nov: no photo and no hearts — chat and call back again) */
     fun serious(ctx: Context, m: Zm, open: () -> Unit): View {
         val card = FrameLayout(ctx).apply {
-            background = Tf.boxPx(Ui.c("#3A1A70"), m.px(20f)); clipToOutline = true
+            background = Tf.boxPx(Ui.c("#3B298C"), m.px(20f)); clipToOutline = true
             setOnClickListener { open() }
         }
         card.addView(View(ctx).apply { background = TileFill(Svg.of(HomeArt.PLUS_TILE), 22f * m.z, "plus") }, FrameLayout.LayoutParams(-1, -1))
@@ -149,11 +149,11 @@ object HomeTiles {
         col.addView(View(ctx), LinearLayout.LayoutParams(-1, 0, 1f))
         val btn = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = Tf.boxPx(Ui.c("#EDE9FE"), m.px(14f))
+            background = Tf.boxPx(Ui.c("#EAE6FF"), m.px(14f))
             setOnClickListener { open() }
         }
         btn.addView(SvgView(ctx, Svg.of(HomeArt.CROWN_PURPLE15)), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { rightMargin = m.pi(6f) })
-        btn.addView(Tf.tpx(ctx, "Open Reconnect", m.px(14.5f), Ui.c("#4A1D96")))
+        btn.addView(Tf.tpx(ctx, "Open Reconnect", m.px(14.5f), Ui.c("#4C34B2")))
         btn.addView(SvgView(ctx, Svg.of(HomeArt.ARROW_PURPLE15)), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { leftMargin = m.pi(6f) })
         Ui.pressable(btn, 0.97f)
         col.addView(btn, LinearLayout.LayoutParams(-1, m.pi(44f)).apply { leftMargin = m.pi(14f); rightMargin = m.pi(14f); bottomMargin = m.pi(14f) })
@@ -167,12 +167,12 @@ object HomeTiles {
         listOf(Triple("verified", HomeArt.SAFE_VERIFIED, "Verified\nCreators"), Triple("payments", HomeArt.SAFE_PAY, "Secure\nPayments"), Triple("block", HomeArt.SAFE_BLOCK, "Block\nAnytime")).forEachIndexed { i, (k, svg, text) ->
             val t = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#EEE9F5"))
+                background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
                 setPadding(m.pi(4f), 0, m.pi(4f), 0)
                 setOnClickListener { open(k) }
             }
             t.addView(SvgView(ctx, Svg.of(svg)), LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)))
-            t.addView(Tf.tpx(ctx, text, m.px(12.5f), Ui.c("#1F1235")).apply { gravity = Gravity.CENTER; setLineSpacing(m.px(12.5f) * 0.2f - 0f, 1f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(6f) })
+            t.addView(Tf.tpx(ctx, text, m.px(12.5f), Ui.c("#0E1B3D")).apply { gravity = Gravity.CENTER; setLineSpacing(m.px(12.5f) * 0.2f - 0f, 1f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(6f) })
             Ui.pressable(t, 0.97f)
             row.addView(t, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) leftMargin = m.pi(10f) })
         }
@@ -182,25 +182,25 @@ object HomeTiles {
     fun footer(ctx: Context, m: Zm, year: Int): View {
         val f = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val brand = SpannableStringBuilder("True Find").apply {
-            setSpan(ForegroundColorSpan(Ui.c("#4A1D96")), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(Ui.c("#4C34B2")), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(ForegroundColorSpan(Ui.c("#B0306C")), 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        f.addView(Tf.tpx(ctx, brand, m.px(15f), Ui.c("#4A1D96")))
+        f.addView(Tf.tpx(ctx, brand, m.px(15f), Ui.c("#4C34B2")))
         // what keeps members safe — only what the app really does (owner, 19 Nov: no "100 % trusted", no © line)
         for ((i, line) in listOf(
             "Every new photo is checked by our team",
             "Phone numbers and links are blocked in chats",
             "Report or block anyone, anytime",
         ).withIndex()) {
-            f.addView(Tf.tpx(ctx, line, m.px(12f), Ui.c("#6B6478"), false).apply {
+            f.addView(Tf.tpx(ctx, line, m.px(12f), Ui.c("#55658A"), false).apply {
                 compoundDrawablePadding = m.pi(5f)
                 setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.SHIELD_GREEN13), 13f * m.z), null, null, null)
             }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(if (i == 0) 6f else 3f) })
         }
         val love = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        love.addView(Tf.tpx(ctx, "Made with", m.px(11.5f), Ui.c("#6B6478"), false))
+        love.addView(Tf.tpx(ctx, "Made with", m.px(11.5f), Ui.c("#55658A"), false))
         love.addView(SvgView(ctx, Svg.of(HomeArt.HEART_PURPLE11)).apply { contentDescription = "love" }, LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { leftMargin = m.pi(4f); rightMargin = m.pi(4f) })
-        love.addView(Tf.tpx(ctx, "in India", m.px(11.5f), Ui.c("#6B6478"), false))
+        love.addView(Tf.tpx(ctx, "in India", m.px(11.5f), Ui.c("#55658A"), false))
         f.addView(love, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
         return f
     }
@@ -216,7 +216,7 @@ object HomeTiles {
         val city = HomeRules.cityOf(p).ifEmpty { "India" }
         val card = FrameLayout(ctx).apply {
             background = Tf.boxPx(Color.WHITE, m.px(18f))
-            foreground = Tf.boxPx(Color.TRANSPARENT, m.px(18f), m.px(1.5f), Ui.c("#EEE9F5"))
+            foreground = Tf.boxPx(Color.TRANSPARENT, m.px(18f), m.px(1.5f), Ui.c("#E2E8F2"))
             clipToOutline = true
             contentDescription = "Open $name, $city, online"
             setOnClickListener { open() }
@@ -226,22 +226,22 @@ object HomeTiles {
         card.addView(doodleTop(ctx, m, bw), FrameLayout.LayoutParams(-1, m.pi(116f) - bw).apply { leftMargin = bw; topMargin = bw; rightMargin = bw })
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         val av = FrameLayout(ctx)
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#EDE7FB")).apply { setStroke(m.pi(3f), Ui.c("#86EFAC")) }; setPadding(m.pi(3f), m.pi(3f), m.pi(3f), m.pi(3f)) }
+        val ring = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E9E3FF")).apply { setStroke(m.pi(3f), Ui.c("#86EFAC")) }; setPadding(m.pi(3f), m.pi(3f), m.pi(3f), m.pi(3f)) }
         ring.addView(CoverPic(ctx, face, round = true), FrameLayout.LayoutParams(-1, -1))
         av.addView(ring, FrameLayout.LayoutParams(-1, -1))
         av.addView(View(ctx).apply { background = Tf.circle(Ui.c("#22C55E")).apply { setStroke(m.pi(2.5f), Color.WHITE) } },
             FrameLayout.LayoutParams(m.pi(14f), m.pi(14f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = m.pi(2f); bottomMargin = m.pi(2f) })
         col.addView(av, LinearLayout.LayoutParams(m.pi(68f), m.pi(68f)).apply { topMargin = m.pi(14f) })
-        col.addView(Tf.tpx(ctx, name, m.px(14f), Ui.c("#1F1235")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
+        col.addView(Tf.tpx(ctx, name, m.px(14f), Ui.c("#0E1B3D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(8f) })
-        col.addView(Tf.tpx(ctx, city, m.px(12f), Ui.c("#6B6478"), false).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
+        col.addView(Tf.tpx(ctx, city, m.px(12f), Ui.c("#55658A"), false).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
         col.addView(Tf.tpx(ctx, "Online", m.px(11f), Ui.c("#15803D")),
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         val btn = Tf.tpx(ctx, "Video Call", m.px(13f), Color.WHITE).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Ui.c("#6C2BD9"), m.px(12f))
+            background = Tf.boxPx(Ui.c("#6C4BFF"), m.px(12f))
             compoundDrawablePadding = m.pi(5f)
             setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.VIDEO_CUR), 14f * m.z, 14f * m.z, Color.WHITE), null, null, null)
             setPadding(m.pi(8f), 0, m.pi(8f), 0)
@@ -274,7 +274,7 @@ object HomeTiles {
             background = Tf.boxPx(Color.WHITE, m.px(18f))
             // the border is drawn over the card's insides: the doodle top used to cover it at the two top
             // corners (owner, 20 Nov: "white at the corners" on the chosen card)
-            foreground = Tf.boxPx(Color.TRANSPARENT, m.px(18f), m.px(1.5f), if (selected) Ui.c("#6C2BD9") else Ui.c("#EEE9F5"))
+            foreground = Tf.boxPx(Color.TRANSPARENT, m.px(18f), m.px(1.5f), if (selected) Ui.c("#6C4BFF") else Ui.c("#E2E8F2"))
             clipToOutline = true
             contentDescription = "Open $title, ${HomeRules.cityOf(p).ifEmpty { "India" }}, ${if (free) "online" else "offline"}${if (hours.isNotEmpty()) ", $hours" else ""}"
             setOnClickListener { call() }
@@ -285,7 +285,7 @@ object HomeTiles {
         card.addView(doodleTop(ctx, m, bw), FrameLayout.LayoutParams(-1, m.pi(116f) - bw).apply { leftMargin = bw; topMargin = bw; rightMargin = bw })
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
         val av = FrameLayout(ctx).apply { clipChildren = false }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE).apply { setStroke(m.pi(3f), Ui.c("#E4DAFA")) }; setPadding(m.pi(3f), m.pi(3f), m.pi(3f), m.pi(3f)) }
+        val ring = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE).apply { setStroke(m.pi(3f), Ui.c("#DFD8FF")) }; setPadding(m.pi(3f), m.pi(3f), m.pi(3f), m.pi(3f)) }
         ring.addView(CoverPic(ctx, face, round = true), FrameLayout.LayoutParams(-1, -1))
         av.addView(ring, FrameLayout.LayoutParams(-1, -1))
         if (free) av.addView(PingDot(ctx, Ui.c("#22C55E"), m.px(9f), 1600, 2.6f, .6f, .8f, ringOnly = true),
@@ -294,14 +294,14 @@ object HomeTiles {
             FrameLayout.LayoutParams(m.pi(13f), m.pi(13f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = m.pi(1f); bottomMargin = m.pi(1f) })
         col.addView(av, LinearLayout.LayoutParams(m.pi(64f), m.pi(64f)).apply { topMargin = m.pi(24f) })
         col.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
-        col.addView(Tf.tpx(ctx, title, m.px(14f), Ui.c("#1F1235")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
+        col.addView(Tf.tpx(ctx, title, m.px(14f), Ui.c("#0E1B3D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(101f) },
             LinearLayout.LayoutParams(-2, -2))
-        if (hours.isNotEmpty()) col.addView(Tf.tpx(ctx, hours, m.px(11f), Ui.c("#5B21B6")).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
+        if (hours.isNotEmpty()) col.addView(Tf.tpx(ctx, hours, m.px(11f), Ui.c("#5B3BE8")).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LinearLayout.LayoutParams(1, m.pi(52f)))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         val btn = Tf.tpx(ctx, "Video Call", m.px(13f), Color.WHITE).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Ui.c("#6C2BD9"), m.px(12f))
+            background = Tf.boxPx(Ui.c("#6C4BFF"), m.px(12f))
             compoundDrawablePadding = m.pi(5f)
             setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.VIDEO_WHITE14), 14f * m.z), null, null, null)
             setPadding(m.pi(8f), 0, m.pi(8f), 0)

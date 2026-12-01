@@ -19,8 +19,8 @@ import kotlin.math.min
 /** The pop-ups of Home.jsx: Random Match confirm, a person's sheet, all creators, dialogs, the matching screen. */
 class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     private val ctx: Context get() = home.context
-    private val C_INK = Ui.c("#1f0a3d"); private val C_SUB = Ui.c("#6a6280"); private val C_SOFT = Ui.c("#8e86a3"); private val C_DARK = Ui.c("#120a24")
-    private fun btnBg(r: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#7a0ad7"), Ui.c("#5806a3"))).apply { cornerRadius = Ui.dp(r) }
+    private val C_INK = Ui.c("#0d1a3a"); private val C_SUB = Ui.c("#5d6985"); private val C_SOFT = Ui.c("#828da7"); private val C_DARK = Ui.c("#091125")
+    private fun btnBg(r: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#603efb"), Ui.c("#472eb7"))).apply { cornerRadius = Ui.dp(r) }
 
     private var closeConfirmFn: (() -> Unit)? = null
     private var closePersonFn: (() -> Unit)? = null
@@ -51,17 +51,17 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     private fun sheet(label: String, content: View, onClose: () -> Unit = {}): () -> Unit {
         val panel = FrameLayout(ctx).apply { background = Tf.topRound(Color.WHITE, 24f); contentDescription = label }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(22f)) }
-        col.addView(View(ctx).apply { background = Tf.box(Ui.c("#ddd2ee"), 2f) }, Tf.ll(Ui.dpi(40f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
+        col.addView(View(ctx).apply { background = Tf.box(Ui.c("#d2c8ff"), 2f) }, Tf.ll(Ui.dpi(40f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
         col.addView(content, Tf.ll(Tf.M, Tf.W))
         panel.addView(col, FrameLayout.LayoutParams(-1, -2))
         var close: () -> Unit = {}
         val x = FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#f4effc")); contentDescription = "Close"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Ui.c("#5b4a7a"), 18f, 2.2f)) }, FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
+            background = Tf.circle(Ui.c("#efecff")); contentDescription = "Close"
+            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Ui.c("#49587b"), 18f, 2.2f)) }, FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
             setOnClickListener { close() }
         }
         panel.addView(x, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END).apply { topMargin = Ui.dpi(10f); rightMargin = Ui.dpi(12f) })
-        close = pages.layer.sheet(panel, Color.argb(115, 24, 8, 52), 0.88f, onClose = onClose)
+        close = pages.layer.sheet(panel, Color.argb(115, 11, 22, 49), 0.88f, onClose = onClose)
         return close
     }
 
@@ -73,7 +73,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         val coins = home.coins
         val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val top = Tf.row(ctx)
-        val ic = FrameLayout(ctx).apply { background = btnBg(16f); elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Ui.c("#5a06aa")) }
+        val ic = FrameLayout(ctx).apply { background = btnBg(16f); elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2")) }
         ic.addView(ImageView(ctx).apply {
             setImageDrawable(if (video) Tf.lu(Lu.Video, Color.WHITE, 26f, 1.6f, "#FFFFFF") else Tf.lu(Lu.Mic, Color.WHITE, 26f, 2.3f))
         }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
@@ -84,7 +84,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         top.addView(tt, Tf.ll(0, Tf.W, 1f))
         c.addView(top)
         fun line(k: String, v: String, t: Float) = Tf.row(ctx).apply {
-            background = Tf.box(Ui.c("#f8f4ff"), 16f, 1f, Ui.c("#ece4fa")); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+            background = Tf.box(Ui.c("#f6f4ff"), 16f, 1f, Ui.c("#e6e0ff")); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
             addView(Tf.t(ctx, k, 14.5f, C_SUB, false), Tf.ll(0, Tf.W, 1f))
             addView(Tf.t(ctx, v, 16f, C_INK))
         }.also { c.addView(it, Tf.ll(Tf.M, Tf.W, t = t)) }
@@ -94,13 +94,13 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
             Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
         val btns = Tf.row(ctx)
         if (coins != null && coins < rate) {
-            btns.addView(Tf.t(ctx, "Add coins", 15.5f, Ui.c("#5b12b8")).apply {
-                gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d9c6f7"))
+            btns.addView(Tf.t(ctx, "Add coins", 15.5f, Ui.c("#5430f4")).apply {
+                gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d0c6ff"))
                 setOnClickListener { closeConfirmFn?.invoke(); pages.go("/wallet") }
             }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(50f), 1f, r = 10f))
         }
         btns.addView(Tf.t(ctx, "Find someone", 15.5f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = btnBg(16f); elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#5a06aa"))
+            gravity = Gravity.CENTER; background = btnBg(16f); elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2"))
             setOnClickListener { home.startRandom(type) }
         }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(50f), 1.4f))
         c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 16f))
@@ -136,7 +136,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         val online = HomeRules.isOnline(p); val age = HomeRules.ageOf(p); val city = HomeRules.cityOf(p)
         val calling = home.callingType
         val top = Tf.row(ctx).apply { setPadding(0, 0, Ui.dpi(30f), 0) }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#e6dcf7")); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
+        val ring = FrameLayout(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#dfd8ff")); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         val full = HomeRules.photoOf(p)
         inner.addView(FacePic(ctx).apply { setPhoto(listOf(HomeRules.listPhoto(p, full), full)) }, FrameLayout.LayoutParams(-1, -1))
@@ -152,29 +152,29 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         })
         info.addView(nameRow)
         val st = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(2f))
-        st.addView(View(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#c4b5d9")) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
-        st.addView(Tf.t(ctx, if (online) "Online" else "Offline", 13.5f, if (online) Ui.c("#15803d") else Ui.c("#8b7bb0")))
+        st.addView(View(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#b6a5ff")) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
+        st.addView(Tf.t(ctx, if (online) "Online" else "Offline", 13.5f, if (online) Ui.c("#15803d") else Ui.c("#7a8bb1")))
         if (city.isNotEmpty()) st.addView(Tf.t(ctx, "· ", 13.5f, C_SUB, false).apply {
             text = "· "; compoundDrawablePadding = Ui.dpi(3f)
         }.let { dot -> Tf.row(ctx).apply { addView(dot); addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MapPin, C_SUB, 13f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f)); addView(Tf.t(ctx, city, 13.5f, C_SUB, false)) } })
         info.addView(st, Tf.ll(t = 4f))
         val wm = HomeRules.weekMins(p)
-        if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, Ui.c("#5c12b8")), Tf.ll(t = 3f))
+        if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, Ui.c("#5430f4")), Tf.ll(t = 3f))
         top.addView(info, Tf.ll(0, Tf.W, 1f))
         c.addView(top)
-        if (!online) c.addView(Tf.t(ctx, "Offline now. You can still try to call — they may not pick up.", 13f, Ui.c("#6b6380"), false).apply {
-            background = Tf.box(Ui.c("#f6f3fb"), 12f); setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
+        if (!online) c.addView(Tf.t(ctx, "Offline now. You can still try to call — they may not pick up.", 13f, Ui.c("#5e6a85"), false).apply {
+            background = Tf.box(Ui.c("#f2efff"), 12f); setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
         }, Tf.ll(Tf.M, Tf.W, t = 12f))
         val btns = Tf.row(ctx)
         for ((t, label) in listOf("voice" to "Voice Call", "video" to "Video Call")) {
             val voice = t == "voice"
             val b = Tf.col(ctx, Gravity.CENTER).apply {
-                background = if (voice) Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d9c6f7")) else btnBg(16f)
-                if (!voice) { elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#5a06aa")) }
+                background = if (voice) Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d0c6ff")) else btnBg(16f)
+                if (!voice) { elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2")) }
                 isEnabled = calling.isEmpty()
                 setOnClickListener { home.callPerson(p, t) }
             }
-            val fg = if (voice) Ui.c("#5b12b8") else Color.WHITE
+            val fg = if (voice) Ui.c("#5430f4") else Color.WHITE
             val r1 = Tf.row(ctx, Gravity.CENTER)
             if (calling == t) r1.addView(TfLoader(ctx, 17f, if (voice) Tf.BLUE else Color.WHITE), Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             else r1.addView(ImageView(ctx).apply { setImageDrawable(if (voice) Tf.lu(Lu.Mic, fg, 17f, 2.3f) else Tf.lu(Lu.Video, fg, 17f, 1.6f, "#FFFFFF")) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
@@ -194,7 +194,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         closeDialogFn?.invoke()
         val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
             background = Tf.box(Color.WHITE, 22f); setPadding(Ui.dpi(20f), Ui.dpi(22f), Ui.dpi(20f), Ui.dpi(18f))
-            elevation = Ui.dp(10f); outlineSpotShadowColorCompat(Ui.c("#1e083c"))
+            elevation = Ui.dp(10f); outlineSpotShadowColorCompat(Ui.c("#0d1937"))
         }
         if (icon != null) card.addView(icon, Tf.ll(Ui.dpi(58f), Ui.dpi(58f), b = 12f))
         card.addView(Tf.t(ctx, title, 19f, C_INK).apply { gravity = Gravity.CENTER })
@@ -204,11 +204,11 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         if (goLabel != null) row.addView(Tf.t(ctx, goLabel, 15f, Color.WHITE).apply {
             gravity = Gravity.CENTER; background = btnBg(14f); setOnClickListener { close(); closeAll(); onGo?.invoke() }
         }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
-        row.addView(Tf.t(ctx, if (goLabel != null) "Not now" else "OK", 15f, Ui.c("#4a1a8c")).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Ui.c("#f3eefc"), 14f); setOnClickListener { close() }
+        row.addView(Tf.t(ctx, if (goLabel != null) "Not now" else "OK", 15f, Ui.c("#462eb3")).apply {
+            gravity = Gravity.CENTER; background = Tf.box(Ui.c("#efebff"), 14f); setOnClickListener { close() }
         }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(44f), 1f))
         card.addView(row, Tf.ll(Tf.M, Tf.W, t = 18f))
-        close = pages.layer.dialog(card, Color.argb(128, 24, 8, 52)) { closeDialogFn = null }
+        close = pages.layer.dialog(card, Color.argb(128, 11, 22, 49)) { closeDialogFn = null }
         closeDialogFn = close
     }
 
@@ -248,7 +248,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         const val CROWN = "<svg viewBox=\"0 0 24 19\"><path d=\"M2.4 6.4 7.2 10.2 12 3.4l4.8 6.8 4.8-3.8-1.7 9.1H4.1z\" fill=\"currentColor\"/><circle cx=\"2.4\" cy=\"5.6\" r=\"1.7\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"2.4\" r=\"1.8\" fill=\"currentColor\"/><circle cx=\"21.6\" cy=\"5.6\" r=\"1.7\" fill=\"currentColor\"/><rect x=\"4\" y=\"16.6\" width=\"16\" height=\"2.2\" rx=\"1.1\" fill=\"currentColor\"/></svg>"
         const val SAFE_V = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"v\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#48b4ff\"/><stop offset=\"1\" stop-color=\"#1572e8\"/></linearGradient></defs><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" fill=\"url(#v)\"/><path d=\"m8.2 12.2 2.6 2.6 5-5.3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
         const val SAFE_L = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"l\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4ade80\"/><stop offset=\"1\" stop-color=\"#16a34a\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"11.4\" fill=\"url(#l)\"/><rect x=\"7.4\" y=\"10.8\" width=\"9.2\" height=\"7\" rx=\"1.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><path d=\"M9.3 10.8V9.1a2.7 2.7 0 0 1 5.4 0v1.7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\"/><circle cx=\"12\" cy=\"14.2\" r=\"1.1\" fill=\"#fff\"/></svg>"
-        const val SAFE_P = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"p\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c084fc\"/><stop offset=\"1\" stop-color=\"#7c3aed\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"11.4\" fill=\"url(#p)\"/><path d=\"M12 5.6 7.2 7.5v3.6c0 3.1 2 5.5 4.8 6.4 2.8-.9 4.8-3.3 4.8-6.4V7.5z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"m9.8 11.4 1.6 1.6 2.9-3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+        const val SAFE_P = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"p\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ae9cff\"/><stop offset=\"1\" stop-color=\"#7a5cff\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"11.4\" fill=\"url(#p)\"/><path d=\"M12 5.6 7.2 7.5v3.6c0 3.1 2 5.5 4.8 6.4 2.8-.9 4.8-3.3 4.8-6.4V7.5z\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"m9.8 11.4 1.6 1.6 2.9-3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
     }
 }
 
@@ -280,7 +280,7 @@ class RectPhoto(ctx: Context, private val radius: Float) : View(ctx) {
             c.drawRoundRect(r, radius, radius, p); p.shader = null
         } else {
             // the web's fallback: lavender gradient + the default avatar
-            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(), Ui.c("#ece2fd"), Ui.c("#dccdfa"), android.graphics.Shader.TileMode.CLAMP)
+            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(), Ui.c("#e7e1ff"), Ui.c("#d7ceff"), android.graphics.Shader.TileMode.CLAMP)
             c.drawRoundRect(r, radius, radius, p); p.shader = null
             val s = min(width, height) * 0.62f
             c.save(); c.translate((width - s) / 2f, (height - s) / 2f); DefaultAvatar.draw(c, s); c.restore()

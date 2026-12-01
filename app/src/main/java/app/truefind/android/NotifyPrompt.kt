@@ -62,31 +62,31 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
     // ── the card ──
     private val card = LinearLayout(act).apply {
         orientation = LinearLayout.VERTICAL
-        background = Tf.box(Color.WHITE, 20f, 1f, Ui.c("#EEE6FB"))
+        background = Tf.box(Color.WHITE, 20f, 1f, Ui.c("#E8E3FF"))
         setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(12f))
         elevation = Ui.dp(14f)
-        if (Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Color.argb(150, 59, 7, 100); outlineAmbientShadowColor = Color.argb(60, 59, 7, 100) }
+        if (Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Color.argb(150, 20, 39, 87); outlineAmbientShadowColor = Color.argb(60, 20, 39, 87) }
         isClickable = true
         visibility = View.GONE
         contentDescription = "Turn on notifications"
     }
     private val iconBox = FrameLayout(act)
     private val bell = ImageView(act).apply {
-        setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a6 6 0 0 0-6 6v3.6L4.4 15.5a1 1 0 0 0 .9 1.5h13.4a1 1 0 0 0 .9-1.5L18 12.6V9a6 6 0 0 0-6-6z\" fill=\"#6C2BD9\"/><path d=\"M9.8 19a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"#6C2BD9\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", 24f))
+        setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a6 6 0 0 0-6 6v3.6L4.4 15.5a1 1 0 0 0 .9 1.5h13.4a1 1 0 0 0 .9-1.5L18 12.6V9a6 6 0 0 0-6-6z\" fill=\"#6C4BFF\"/><path d=\"M9.8 19a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"#6C4BFF\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", 24f))
     }
     private val tick = ImageView(act).apply {
         setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"#16A34A\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 24f))
         visibility = View.GONE
     }
-    private val title = Tf.t(act, "Never miss a call", 16.5f, Ui.c("#1F1235")).apply { setLineSpacing(0f, 1.2f) }
-    private val sub = Tf.t(act, "Get calls and messages even when True Find is closed.", 13f, Ui.c("#6B6478"), false).apply { setLineSpacing(0f, 1.35f) }
+    private val title = Tf.t(act, "Never miss a call", 16.5f, Ui.c("#0E1B3D")).apply { setLineSpacing(0f, 1.2f) }
+    private val sub = Tf.t(act, "Get calls and messages even when True Find is closed.", 13f, Ui.c("#55658A"), false).apply { setLineSpacing(0f, 1.35f) }
     private val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-    private val later = Tf.t(act, "Not now", 14.5f, Ui.c("#5B21B6")).apply {
-        gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 13f, 1f, Ui.c("#E9E0FB"))
+    private val later = Tf.t(act, "Not now", 14.5f, Ui.c("#5B3BE8")).apply {
+        gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 13f, 1f, Ui.c("#E4DEFF"))
     }
     private val turnOn = Tf.t(act, "Turn on", 14.5f, Color.WHITE).apply {
         gravity = Gravity.CENTER
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#7A0AD7"), Ui.c("#5806A3"))).apply { cornerRadius = Ui.dp(13f) }
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#603EFB"), Ui.c("#472EB7"))).apply { cornerRadius = Ui.dp(13f) }
         elevation = Ui.dp(3f)
     }
     private var ring: ValueAnimator? = null
@@ -257,7 +257,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
     private fun draw() {
         val done = state == "on" || state == "bgdone"; val blocked = state == "blocked"; val failed = state == "failed"
         val bg = state == "bg"
-        iconBox.background = Tf.box(if (done) Ui.c("#DCFCE7") else Ui.c("#F1EAFE"), 14f)
+        iconBox.background = Tf.box(if (done) Ui.c("#DCFCE7") else Ui.c("#EDE9FF"), 14f)
         bell.visibility = if (done) View.GONE else View.VISIBLE
         tick.visibility = if (done) View.VISIBLE else View.GONE
         if (done) stopRing()

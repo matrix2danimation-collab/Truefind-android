@@ -520,7 +520,11 @@ internal class FlowRow(ctx: Context, private val gapX: Float, private val gapY: 
         lineOf.clear()
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            c.measure(MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            // each child's own size when it has one (the thin bars: 1 × 16), else as wide as its content
+            val lp = c.layoutParams
+            val ws = if (lp != null && lp.width > 0) MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST)
+            val hs = if (lp != null && lp.height > 0) MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            c.measure(ws, hs)
             val cw = c.measuredWidth
             if (x > 0 && x + gx + cw > maxW) { h += lineH + gy; line++; x = 0; lineH = 0 }
             x += (if (x > 0) gx else 0) + cw

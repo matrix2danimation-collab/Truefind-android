@@ -43,14 +43,14 @@ object RC {
     // pages/Chats.jsx C (the True Find Home colours)
     // 26 Nov (owner's templates): the same colours as Profile / Wallet — dark ink, the template's button purple,
     // light lavender chips and the thin lavender card line
-    val ink = Ui.c("#1E1433"); val purple = Ui.c("#6C2BD9"); val sub = Ui.c("#5F5673"); val gray = Ui.c("#7C7594")
-    val card = Ui.c("#FFFFFF"); val line = Ui.c("#E6DCFB"); val soft = Ui.c("#F1EAFF"); val softInk = Ui.c("#4C1D95")
+    val ink = Ui.c("#0D1A3A"); val purple = Ui.c("#6C4BFF"); val sub = Ui.c("#525D77"); val gray = Ui.c("#6B7A9C")
+    val card = Ui.c("#FFFFFF"); val line = Ui.c("#E1DBFF"); val soft = Ui.c("#EEEAFF"); val softInk = Ui.c("#4A2FC5")
     val burgundy = Ui.c("#A3154F"); val green = Ui.c("#16A34A"); val red = Ui.c("#DC2626")
-    val softLine = Ui.c("#E3D3FB")
+    val softLine = Ui.c("#DBD4FF")
 
-    /** the filled purple button: one flat purple, as in the templates (26 Nov; was a #7A0AD7 → #5806A3 gradient) */
+    /** the filled purple button: one flat purple, as in the templates (26 Nov; was a #603EFB → #472EB7 gradient) */
     fun btn(radiusDp: Float): GradientDrawable =
-        GradientDrawable().apply { setColor(Ui.c("#6C2BD9")); cornerRadius = Ui.dp(radiusDp) }
+        GradientDrawable().apply { setColor(Ui.c("#6C4BFF")); cornerRadius = Ui.dp(radiusDp) }
 
     // Lucide icons (lucide-react 0.475.0, the web's version) that the rest of the app did not need yet
     const val PHONE = "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>"
@@ -59,12 +59,12 @@ object RC {
     const val ARROW_DOWN_LEFT = "<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>"
 
     /** the faint background pattern: tiny hearts, rings and dots in light purple (a 120 × 120 tile) */
-    const val PATTERN = "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='#C9B0F2' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>" +
+    const val PATTERN = "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='#C0B2FF' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>" +
         "<path d='M22 26c-2.4-2.6-6.6-.4-5.6 3 .8 2.6 5.6 6 5.6 6s4.8-3.4 5.6-6c1-3.4-3.2-5.6-5.6-3z'/>" +
         "<circle cx='86' cy='22' r='3.2'/>" +
         "<path d='M80 84c-2-2.2-5.6-.3-4.7 2.5.7 2.2 4.7 5 4.7 5s4-2.8 4.7-5c.9-2.8-2.7-4.7-4.7-2.5z'/>" +
-        "<circle cx='30' cy='88' r='1.6' fill='#C9B0F2' stroke='none'/><circle cx='60' cy='56' r='1.4' fill='#D8C6F6' stroke='none'/>" +
-        "<circle cx='104' cy='60' r='1.6' fill='#D8C6F6' stroke='none'/><path d='M50 108l3 0M51.5 106.5l0 3'/>" +
+        "<circle cx='30' cy='88' r='1.6' fill='#C0B2FF' stroke='none'/><circle cx='60' cy='56' r='1.4' fill='#D0C5FF' stroke='none'/>" +
+        "<circle cx='104' cy='60' r='1.6' fill='#D0C5FF' stroke='none'/><path d='M50 108l3 0M51.5 106.5l0 3'/>" +
         "</svg>"
 
     /** mix of two colours (t = 0 → a, 1 → b), alpha included */
@@ -146,12 +146,12 @@ class RecentBackdrop(ctx: Context) : View(ctx) {
         super.onSizeChanged(w, h, ow, oh)
         if (w <= 0 || h <= 0) return
         val fw = w.toFloat(); val fh = h.toFloat()
-        wash = LinearGradient(0f, 0f, 0f, fh, intArrayOf(Ui.c("#F1E7FF"), Ui.c("#F8F3FF"), Ui.c("#FCFAFF"), Color.WHITE), floatArrayOf(0f, .34f, .62f, 1f), Shader.TileMode.CLAMP)
+        wash = LinearGradient(0f, 0f, 0f, fh, intArrayOf(Ui.c("#EBE7FF"), Ui.c("#F5F3FF"), Ui.c("#FBFAFF"), Color.WHITE), floatArrayOf(0f, .34f, .62f, 1f), Shader.TileMode.CLAMP)
         glows.clear()
         // radial-gradient(70% 40% at 100% 0%, rgba(167,112,245,.28) 0%, transparent 70%) and the other two
-        glows.add(ellipse(fw, 0f, .7f * fw, .4f * fh, Color.argb(71, 167, 112, 245), .70f))
-        glows.add(ellipse(0f, .06f * fh, .6f * fw, .34f * fh, Color.argb(77, 236, 190, 255), .72f))
-        glows.add(ellipse(.5f * fw, fh, .8f * fw, .3f * fh, Color.argb(56, 214, 190, 250), .70f))
+        glows.add(ellipse(fw, 0f, .7f * fw, .4f * fh, Color.argb(71, 158, 137, 255), .70f))
+        glows.add(ellipse(0f, .06f * fh, .6f * fw, .34f * fh, Color.argb(77, 208, 198, 255), .72f))
+        glows.add(ellipse(.5f * fw, fh, .8f * fw, .3f * fh, Color.argb(56, 205, 194, 255), .70f))
         // the pattern at 55 %, masked: fully there at the top, 45 % at 45 % of the height, 15 % at the bottom
         val tile = SvgPattern.paint(Svg.of(RC.PATTERN), 120f, 0f, "recent-bg").shader
         val mask = LinearGradient(0f, 0f, 0f, fh, intArrayOf(Color.BLACK, Color.argb(115, 0, 0, 0), Color.argb(38, 0, 0, 0)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
@@ -316,7 +316,7 @@ class RecentCallBtn(ctx: Context, val video: Boolean) : FrameLayout(ctx) {
         setWillNotDraw(false)
         // 26 Nov (owner): the video button is white with a black camera (was purple with a white camera)
         // 27 Nov (owner's Recent design): rounded squares — Voice light purple with a purple phone, Video black with a white camera
-        icon.setImageDrawable(if (video) Tf.lu(Lu.Video, Color.WHITE, 19f, 2.1f) else Tf.lu(RC.PHONE, Ui.c("#6C2BD9"), 18f, 2.1f))
+        icon.setImageDrawable(if (video) Tf.lu(Lu.Video, Color.WHITE, 19f, 2.1f) else Tf.lu(RC.PHONE, Ui.c("#6C4BFF"), 18f, 2.1f))
         addView(icon, LayoutParams(Ui.dpi(if (video) 19f else 18f), Ui.dpi(if (video) 19f else 18f), Gravity.CENTER))
         loader.visibility = GONE
         addView(loader, LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
@@ -341,7 +341,7 @@ class RecentCallBtn(ctx: Context, val video: Boolean) : FrameLayout(ctx) {
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        fill = if (video) LinearGradient(0f, 0f, 0f, h.toFloat(), Ui.c("#6C2BD9"), Ui.c("#6C2BD9"), Shader.TileMode.CLAMP) else null
+        fill = if (video) LinearGradient(0f, 0f, 0f, h.toFloat(), Ui.c("#6C4BFF"), Ui.c("#6C4BFF"), Shader.TileMode.CLAMP) else null
         if (video) {
             // box-shadow: 0 8px 16px -10px rgba(88,6,163,.8): a circle of radius 11, 8 lower, blurred (σ 8)
             val cols = IntArray(GLOW.size) { i -> Color.argb((GLOW[i] * 255).roundToInt().coerceIn(0, 255), 88, 6, 163) }
@@ -382,9 +382,9 @@ class RecentCallBtn(ctx: Context, val video: Boolean) : FrameLayout(ctx) {
         if (video) {
             p.color = Ui.c("#111111"); c.drawRoundRect(0f, 0f, w, h, r, r, p)
         } else {
-            p.color = Ui.c("#E6DCFB"); c.drawRoundRect(0f, 0f, w, h, r, r, p)
+            p.color = Ui.c("#E1DBFF"); c.drawRoundRect(0f, 0f, w, h, r, r, p)
             val e = Ui.dp(1f)
-            p.color = Ui.c("#F3EFFC"); c.drawRoundRect(e, e, w - e, h - e, r - e, r - e, p)
+            p.color = Ui.c("#EFECFF"); c.drawRoundRect(e, e, w - e, h - e, r - e, r - e, p)
         }
     }
 }
