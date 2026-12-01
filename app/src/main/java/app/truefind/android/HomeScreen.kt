@@ -420,6 +420,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 if (!pr.ok && me != null) { done?.invoke(); return@filter }
                 me = next
                 if (pr.ok && prof != null) ReadCache.put("home.me", next)
+                // a girl's Explore is her Go Online page (owner, 2 Dec 2026): the phone remembers who is signed in
+                if (prof != null && !Demo.on) GoOnlineMode.set(context, prof.optString("gender"))
                 render()
                 // Signed in but sign-up never finished (no profile, or one without name / gender / date of birth /
                 // state / city): nothing here works without a finished profile, so the sign-up carries on.

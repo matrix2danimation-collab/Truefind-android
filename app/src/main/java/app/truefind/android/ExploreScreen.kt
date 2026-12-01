@@ -456,7 +456,7 @@ class ExploreScreen(
                 val pm = d.optLong("poll_ms", 0L)
                 pollMs = if (pm > 0) pm.coerceIn(POLL_MIN, POLL_MAX) else POLL_MS
             } else pollMs = 30000L
-            d.optJSONObject("me")?.let { me = it }
+            d.optJSONObject("me")?.let { me = it; if (!Demo.on) GoOnlineMode.set(context, it.optString("gender")) }
             // photos of the first people the feed shows: fetched straight away
             fresh.take(24).forEach { if (it.photoUrls.isNotEmpty()) Photos.load(it.photoUrls, feed.faceSize) { } }
             profiles = fresh

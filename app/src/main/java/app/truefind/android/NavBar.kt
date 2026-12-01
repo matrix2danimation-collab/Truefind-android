@@ -75,7 +75,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                 field = v; pressed = null
                 // the button rises above Explore's panel and comes down again with the tab slide (200 ms, the same curve);
                 // a page without the bar ("") leaves it where it is, so it stays put while Games opens over it
-                if (v.isNotEmpty()) liftTo(if (v == "explore") 1f else 0f)
+                if (v.isNotEmpty()) liftTo(if (v == "explore" && !girlExplore) 1f else 0f)
                 invalidate()
             }
         }
@@ -87,6 +87,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     /** Explore: no top line and no shadow, so the panel above and the bar are one piece */
     var seamless = false
         set(v) { if (field != v) { field = v; invalidate() } }
+    /** a girl's Explore is her Go Online page (owner, 2 Dec 2026): no round Games button there */
+    var girlExplore = false
+        set(v) { if (field != v) { field = v; if (current == "explore") liftTo(if (v) 0f else 1f); invalidate() } }
+    private val fabHidden: Boolean get() = girlExplore && current == "explore"
 
     // icons (SVG markup of the web)
     private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a5cff\"/><stop offset=\"1\" stop-color=\"#5b3be8\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
@@ -208,6 +212,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     /** the round Games button: purple (the lit Home icon's purple), the white game pad, a soft purple shadow under it */
     private fun drawFab(c: Canvas) {
+        if (fabHidden) return
         val r = fabD / 2f
         c.save()
         c.translate(fabCx(), fabCy())
@@ -293,7 +298,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         // the round Games button (above the bar): it takes its own touches; everything else above the bar goes through
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) fabDown = inFab(e.x, e.y)
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) fabDown = !fabHidden && inFab(e.x, e.y)
         if (fabDown) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> pressFab(true)

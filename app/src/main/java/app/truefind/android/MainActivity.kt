@@ -84,6 +84,8 @@ class MainActivity : ComponentActivity() {
     /** the sign-in web page: only there while signing in or out (never while the app's own pages lead) */
     private var web: WebView? = null
     private lateinit var explore: ExploreScreen
+    /** a girl's Explore: her Go Online page (owner, 2 Dec 2026) — boys keep [explore] */
+    private lateinit var goOnline: GoOnlineScreen
     private lateinit var secret: SecretHome
     private lateinit var pages: NativePages
     private var chatRoom: ChatRoom? = null
@@ -295,6 +297,13 @@ class MainActivity : ComponentActivity() {
         explore.visibility = View.GONE
         root.addView(explore, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         boot("explore")
+        // a girl's Explore is her Go Online page (owner, 2 Dec 2026): green / carrot top under the clock, no Games button
+        goOnline = GoOnlineScreen(this, root) { p, state -> navigate(p, state) }
+        goOnline.visibility = View.GONE
+        root.addView(goOnline, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        goOnline.onTop = { c -> if (goOnline.isOn) pageStrip(c) }
+        // the member's gender became known (Home / Explore read the profile): the right Explore shows
+        GoOnlineMode.onChange = { root.post { if (!isDestroyed) update() } }
         secret = SecretHome(this, root) { p, state -> navigate(p, state) }
         secret.visibility = View.GONE
         root.addView(secret, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -504,6 +513,7 @@ class MainActivity : ComponentActivity() {
                 if (pages.onBack()) return
                 if (games.visibility == View.VISIBLE && games.onBack()) return
                 if (explore.visibility == View.VISIBLE && explore.onBack()) return
+                if (goOnline.visibility == View.VISIBLE && goOnline.onBack()) return
                 if (secret.visibility == View.VISIBLE && secret.back()) return
                 if (preview.isNotEmpty() || walletPreviewing || callPreview.isNotEmpty()) { finish(); return }
                 if (native) {
@@ -657,7 +667,8 @@ class MainActivity : ComponentActivity() {
         showBusy(true)
         note("signing out")
         Push.unregister(this)
-        work.stop(presence) { finishSignOut("/welcome") }
+        // (signing out: a girl's Go Online ends too — her phone no longer gets this account's calls)
+        work.stop(presence, signout = true) { finishSignOut("/welcome") }
         main.removeCallbacks(leaveTimeout); main.postDelayed(leaveTimeout, 6_000)
     }
     /** a sign-in page signs out (the number belongs to another account …): then [then] */
@@ -675,6 +686,7 @@ class MainActivity : ComponentActivity() {
         val old = Api.token
         ReadCache.clear()   // the saved answers belong to the account that is leaving
         Session.clear(this)
+        GoOnlineMode.clear(this)
         Api.token = ""
         // the server forgets this phone's sign-in too
         Auth.logout(old)
@@ -988,7 +1000,7 @@ class MainActivity : ComponentActivity() {
     private var moveHint: Router.Move? = null   // what the app's own history just did (read once by the next move check)
     private var lastMove: Router.Move? = null   // the same, kept: a page opened afresh starts at its top, a page gone back to stays where it was
     private fun pageViews(): List<View> = buildList {
-        add(explore); add(secret); add(wallet); add(games); add(dance); add(live)
+        add(explore); add(goOnline); add(secret); add(wallet); add(games); add(dance); add(live)
         if (::login.isInitialized) add(login)
         chatRoom?.let { add(it) }
         if (::admin.isInitialized) add(admin)
@@ -1055,7 +1067,7 @@ class MainActivity : ComponentActivity() {
         when (kind) {
             PageFx.Kind.TAB -> PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
-                between = if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && explore.parked) listOf(explore) else emptyList(),
+                between = (if (GoOnlineMode.isGirl(this)) goOnline else explore).let { mid -> if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && mid.parked) listOf(mid) else emptyList() },
                 onEnd = { settle() })
             PageFx.Kind.REVEAL -> PageFx.run(root, kind, fromV, toV,
                 // the bar (with the button) stays under the circle until Games covers it
@@ -1100,6 +1112,12 @@ class MainActivity : ComponentActivity() {
         if (tabsReadied || Api.token.isEmpty() || !(pages.onHome && pages.home.visibility == View.VISIBLE)) return
         tabsReadied = true
         whenQuiet(1500) {
+            if (GoOnlineMode.isGirl(this)) {
+                // a girl's Explore: her Go Online page, read once off the screen
+                goOnline.keepReady()
+                if (goOnline.parked) goOnline.load { if (goOnline.parked) root.invalidate() }
+                return@whenQuiet
+            }
             explore.keepReady()
             // (its bubbles are drawn once off the screen when the people have come)
             if (explore.parked) explore.load { if (explore.parked) root.invalidate() }
@@ -1107,7 +1125,7 @@ class MainActivity : ComponentActivity() {
         whenQuiet(2400) { pages.recent.keepReady() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
-    private fun keptPages(): List<KeepPage> = listOf(pages.home, explore, pages.recent, wallet, secret, pages.profile)
+    private fun keptPages(): List<KeepPage> = listOf(pages.home, explore, goOnline, pages.recent, wallet, secret, pages.profile)
     override fun onStop() {
         // (App Health: the screen time ends first, so the going-away heartbeat carries it)
         AppHealth.foreground(false)
@@ -1229,6 +1247,9 @@ class MainActivity : ComponentActivity() {
         }
 
         pages.freshOpen = lastMove != Router.Move.POP
+        // a girl's Explore is her Go Online page: the bar has no Games button there and no join with Explore's panel
+        val girl = GoOnlineMode.isGirl(this)
+        pages.nav.girlExplore = girl
         val navTop = pages.update(inApp)
         val p = path.trimEnd('/')
         val onExplore = p == "/explore"
@@ -1236,7 +1257,8 @@ class MainActivity : ComponentActivity() {
         val tab = try { Uri.parse("x://x$search").getQueryParameter("tab") } catch (e: Exception) { null }
         val secretView = when (p) { "/secret-app" -> if (tab == "chat") "chat" else "home"; "/reconnect-map" -> "map"; else -> "" }
         val chatId = Regex("^/chat/([^/]+)$").find(p)?.groupValues?.get(1).orEmpty()
-        val show = onExplore && inApp
+        val show = onExplore && inApp && !girl
+        val showGirl = onExplore && inApp && girl
         val showSecret = secretView.isNotEmpty() && inApp
         // one chat: over the whole screen (no bar on that page)
         val showRoom = chatId.isNotEmpty() && inApp
@@ -1244,11 +1266,13 @@ class MainActivity : ComponentActivity() {
         chatRoom?.let { r -> if (showRoom != (r.visibility == View.VISIBLE)) r.visibility = if (showRoom) View.VISIBLE else View.GONE }
         // Explore ends where the bottom bar starts; the Reconnect pages end where their own bar starts
         sizeTo(explore, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
+        sizeTo(goOnline, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
         sizeSecretPage()
         // (its own "open" state counts too: a page move may hold its view visible or hidden for a moment, and the
         // two must never be left disagreeing — that left Explore on screen with its bubbles stopped. While Explore
         // is open, every screen update also makes sure its bubbles are moving: setShown(true) again only checks that.)
         if (show || explore.visibility == View.VISIBLE || explore.isOn) explore.setShown(show)
+        if (showGirl || goOnline.visibility == View.VISIBLE || goOnline.isOn) goOnline.setShown(showGirl)
         exploreStatusBar(show)
         secret.setShown(showSecret, secretView.ifEmpty { secret.page }, search)
         if (secretView.isNotEmpty()) sdNav.current = secretView
@@ -1260,7 +1284,7 @@ class MainActivity : ComponentActivity() {
         if (showRoom) roomStrips() else {
             appBg.bottom = null
             navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
-            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
+            pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
         // native Wallet: full screen
         val showWallet = p == "/wallet" && inApp
@@ -1570,6 +1594,18 @@ class MainActivity : ComponentActivity() {
             if (open.isNotEmpty()) root.postDelayed({ r.preview(open) }, 1500)
             return
         }
+        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on · off · new · party · auto · gold · withdraw
+        if (preview == "goonline") {
+            Demo.girl = true
+            val scene = open.ifEmpty { "on" }
+            GoOnlineDemo.scene = if (scene == "withdraw") "on" else scene
+            pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
+            goOnline.startPreview(if (scene == "withdraw") "withdraw" else "")
+            root.post { val innerH = root.height - root.paddingTop - root.paddingBottom; if (innerH > 0) sizeTo(goOnline, innerH - pages.nav.barPx) }
+            pageStrip(goOnline.topColor)
+            root.postDelayed({ android.util.Log.i("TFDBG", "preview open goonline $scene") }, 3500)
+            return
+        }
         val screen = if (preview.startsWith("secret")) secret else explore
         val lp = screen.layoutParams as FrameLayout.LayoutParams
         lp.height = (resources.displayMetrics.heightPixels - 90 * resources.displayMetrics.density).toInt()
@@ -1716,6 +1752,7 @@ class MainActivity : ComponentActivity() {
         // a Google Play payment that finished while True Find was away (UPI confirmed later): the server adds it now
         if (!Demo.on && Auth.has(this)) PlayBilling.recover(this)
         explore.onAppVisible(true)
+        goOnline.onAppVisible(true)
         secret.onAppVisible(true)
         pages.onAppVisible(true)
         chatRoom?.onAppVisible(true)
@@ -1733,6 +1770,7 @@ class MainActivity : ComponentActivity() {
         Push.visible = false
         calls.onAppVisible(false)
         explore.onAppVisible(false)
+        goOnline.onAppVisible(false)
         secret.onAppVisible(false)
         pages.onAppVisible(false)
         chatRoom?.onAppVisible(false)
