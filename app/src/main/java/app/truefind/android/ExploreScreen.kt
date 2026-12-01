@@ -81,6 +81,8 @@ class ExploreScreen(
     private val myName: TextView
     private val chipViews = ArrayList<TextView>()
     private val actions = LinearLayout(ctx)
+    /** how high the Voice / Video / Random panel is (px): the round Games button sits above it (NavBar) */
+    val panelPx: Int get() = actions.height
     private val voiceRate: TextView
     private val videoRate: TextView
     private val empty = LinearLayout(ctx)

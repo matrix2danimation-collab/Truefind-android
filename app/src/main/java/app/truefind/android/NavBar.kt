@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.view.MotionEvent
@@ -14,13 +15,16 @@ import android.view.View
 
 /**
  * True Find bottom bar — native copy of components/BottomNav.jsx:
- * Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
+ * Home · Explore · Expert Talk · Reconnect (owner, 1 Dec later: the Games tab left the bar — Games is now the round
+ * purple button that floats above the bar at the bottom right, on every page that has the bar; on Explore it sits
+ * above the Voice / Video / Random panel. A tap on it opens Games with the circle reveal of the owner's recording
+ * (PageFx.Kind.REVEAL). Before that: Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
  * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours and the .94 press.
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
  * It shows on Home, Explore and Reconnect only (NativePages decides).
- * The view is [shadowPx] taller than the bar: that top strip only draws the
- * bar's soft shadow and lets touches through.
+ * The view is [fabRoomPx] + [shadowPx] taller than the bar: the strip right above the bar only draws the
+ * bar's soft shadow, the room above it holds the round Games button; both let every other touch through.
  * Owner's rules (19 Nov): a tap on the bar never vibrates the phone; the count is only the
  * number in its red badge (no growing "live" ring, no blinking); on Explore the bar has no top line or
  * shadow, so Explore's Voice / Video / Random panel and the bar read as one piece ([seamless]).
@@ -32,8 +36,9 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     // Reconnect keeps Recent's key and address (/chats): the Back steps Wallet → Reconnect → Explore → Home stay as they were
     // owner, 1 Dec: Home · Explore · Expert Talk · Games · Reconnect (Expert Talk in the centre, Reconnect last at the right) — the Wallet tab is gone (the Wallet still opens
     // from Home's coin balance at the top, Explore's coins and Settings → Wallet)
+    // owner, 1 Dec (later): Games is out of the bar (the round button above it): Home · Explore · Expert Talk · Reconnect
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("expert", "Expert Talk", "/expert-talk"), Item("games", "Games", "/games"), Item("recent", "Reconnect", "/chats"))
+        Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
 
     private val ON = Ui.c("#6c0fd6"); private val OFF = Ui.c("#7c7594")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
@@ -44,8 +49,36 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     val barPx: Int get() = Ui.dpi(barDp)
     val shadowPx = Ui.dpi(16f)
 
+    // ── the round Games button (owner, 1 Dec): above the bar at the bottom right ──
+    /** tapped: opens Games; x / y = the button's centre in the bar's parent (where the circle reveal starts) */
+    var onGames: (x: Float, y: Float) -> Unit = { _, _ -> }
+    /** Explore: how high its Voice / Video / Random panel is (px) — the button sits above it there */
+    var exploreLift: () -> Float = { 0f }
+    private val fabD = Ui.dp(56f)
+    private val fabGap = Ui.dp(16f)          // between the button and what is under it (the bar, Explore's panel)
+    private val fabSide = Ui.dp(16f)         // from the right edge
+    private val fabMaxLift = Ui.dp(160f)
+    /** the room above the bar's shadow strip that holds the button (it never grows: the view keeps one height) */
+    val fabRoomPx: Int = Ui.dpi(56f + 16f + 160f + 12f)
+    /** how far above the bar's top the button reaches on Home / Reconnect (the "Never miss a call" card goes above it) */
+    val fabAbovePx: Int get() = (fabGap + fabD + Ui.dp(8f)).toInt()
+    private val barTop: Float get() = (fabRoomPx + shadowPx).toFloat()
+    private var liftFrac = 0f                 // 0 on Home / Reconnect, 1 on Explore (moves with the tab slide)
+    private var liftAnim: ValueAnimator? = null
+    private var fabScale = 1f
+    private var fabAnim: ValueAnimator? = null
+    private var fabDown = false
+
     var current = "home"          // the tab of the page on screen
-        set(v) { if (field != v) { field = v; pressed = null; invalidate() } }
+        set(v) {
+            if (field != v) {
+                field = v; pressed = null
+                // the button rises above Explore's panel and comes down again with the tab slide (200 ms, the same curve);
+                // a page without the bar ("") leaves it where it is, so it stays put while Games opens over it
+                if (v.isNotEmpty()) liftTo(if (v == "explore") 1f else 0f)
+                invalidate()
+            }
+        }
     private var pressed: String? = null   // tapped, lit at once while its page opens
     private var pressedAt = 0L
     private var touched: String? = null   // a finger is on this tab: lit from the moment it touches (as FRND's bar answers a touch)
@@ -79,7 +112,22 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         isHapticFeedbackEnabled = false
     }
 
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx)
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx + fabRoomPx)
+
+    private fun liftTo(to: Float) {
+        liftAnim?.cancel(); liftAnim = null
+        if (!isShown || !isAttachedToWindow) { liftFrac = to; return }
+        val from = liftFrac
+        if (from == to) return
+        liftAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 200
+            interpolator = android.animation.TimeInterpolator { t -> val u = t - 1f; u * u * u * u * u + 1f }
+            addUpdateListener { liftFrac = from + (to - from) * (it.animatedValue as Float); invalidate() }
+            start()
+        }
+    }
+    private fun fabCx(): Float { val contentW = minOf(width.toFloat(), Ui.dp(480f)); val x0 = (width - contentW) / 2f; return x0 + contentW - fabSide - fabD / 2f }
+    private fun fabCy(): Float = barTop - fabGap - fabD / 2f - liftFrac * minOf(exploreLift(), fabMaxLift)
 
     private fun popBadge() {
         ValueAnimator.ofFloat(0f, 1f).apply {
@@ -92,12 +140,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private fun lit(): String = touched ?: pressed?.takeIf { System.currentTimeMillis() - pressedAt < 1500 } ?: current
 
     override fun onDraw(c: Canvas) {
-        val top = shadowPx.toFloat()
+        val top = barTop
         val w = width.toFloat(); val h = barPx.toFloat()
         if (!seamless) {
             // soft shadow above the bar: 0 -4px 16px rgba(91,33,182,.06)
-            p.shader = LinearGradient(0f, 0f, 0f, top, Color.argb(0, 91, 33, 182), Color.argb(14, 91, 33, 182), Shader.TileMode.CLAMP)
-            c.drawRect(0f, 0f, w, top, p); p.shader = null
+            p.shader = LinearGradient(0f, fabRoomPx.toFloat(), 0f, top, Color.argb(0, 91, 33, 182), Color.argb(14, 91, 33, 182), Shader.TileMode.CLAMP)
+            c.drawRect(0f, fabRoomPx.toFloat(), w, top, p); p.shader = null
         }
         p.color = Color.WHITE; c.drawRect(0f, top, w, top + h, p)
         // top line: 1.5 (on the 853 design) #f1ebfc — not on Explore, where the white panel above flows into the bar
@@ -130,7 +178,6 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                     (if (isOn) reconnectOn else reconnectOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
-                "games" -> games.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
             }
             text.color = col
@@ -145,6 +192,50 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             // (owner, 1 Dec: no underline under the lit tab any more)
             c.restore()
         }
+        drawFab(c)
+    }
+
+    // the button's paints, made once around (0, 0): the canvas is moved to its centre
+    private val fabFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = LinearGradient(0f, -fabD / 2f, 0f, fabD / 2f, Ui.c("#7d0ade"), Ui.c("#52049a"), Shader.TileMode.CLAMP)
+    }
+    private val fabShade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val r = fabD / 2f + Ui.dp(10f)
+        shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(70, 82, 4, 154), Color.argb(34, 82, 4, 154), Color.argb(0, 82, 4, 154)),
+            floatArrayOf(0f, (fabD / 2f) / r, 1f), Shader.TileMode.CLAMP)
+    }
+    private val fabEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = Color.argb(46, 255, 255, 255) }
+
+    /** the round Games button: purple (the lit Home icon's purple), a white controller, a soft purple shadow under it — flat */
+    private fun drawFab(c: Canvas) {
+        val r = fabD / 2f
+        c.save()
+        c.translate(fabCx(), fabCy())
+        if (fabScale != 1f) c.scale(fabScale, fabScale)
+        c.save(); c.translate(0f, Ui.dp(4f)); c.drawCircle(0f, 0f, r + Ui.dp(10f), fabShade); c.restore()
+        c.drawCircle(0f, 0f, r, fabFill)
+        c.drawCircle(0f, 0f, r - Ui.dp(0.5f), fabEdge)
+        val ic = Ui.dp(27f)
+        games.draw(c, -ic / 2f, -ic / 2f, ic, ic, Color.WHITE)
+        c.restore()
+    }
+    private fun inFab(x: Float, y: Float): Boolean {
+        val dx = x - fabCx(); val dy = y - fabCy(); val r = fabD / 2f + Ui.dp(6f)
+        return dx * dx + dy * dy <= r * r
+    }
+    private fun pressFab(down: Boolean) {
+        fabAnim?.cancel()
+        fabAnim = ValueAnimator.ofFloat(fabScale, if (down) .92f else 1f).apply {
+            duration = 150; addUpdateListener { fabScale = it.animatedValue as Float; invalidate() }; start()
+        }
+    }
+    private var fabTapAt = 0L
+    /** the same as a tap on the button (also the page-move test's tap) */
+    fun tapGames() {
+        val now = System.currentTimeMillis()
+        if (now - fabTapAt < 1500) return   // Games is already on its way
+        fabTapAt = now
+        onGames(left + translationX + fabCx(), top + translationY + fabCy())
     }
 
     private val boxPath = android.graphics.Path()
@@ -197,12 +288,23 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private var downIdx = -1
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN && e.y < shadowPx) return false
+        // the round Games button (above the bar): it takes its own touches; everything else above the bar goes through
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) fabDown = inFab(e.x, e.y)
+        if (fabDown) {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> pressFab(true)
+                MotionEvent.ACTION_MOVE -> if (!inFab(e.x, e.y)) { fabDown = false; pressFab(false) }
+                MotionEvent.ACTION_UP -> { fabDown = false; pressFab(false); tapGames() }
+                MotionEvent.ACTION_CANCEL -> { fabDown = false; pressFab(false) }
+            }
+            return true
+        }
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && e.y < barTop) return false
         val contentW = minOf(width.toFloat(), Ui.dp(480f)); val x0 = (width - contentW) / 2f
         val idx = ((e.x - x0) / (contentW / items.size)).toInt().coerceIn(0, items.size - 1)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downIdx = idx; touched = items[idx].key; press(idx, true) }
-            MotionEvent.ACTION_MOVE -> if (idx != downIdx || e.y < shadowPx - Ui.dp(20f)) { if (downIdx >= 0) press(downIdx, false); downIdx = -1; touched = null; invalidate() }
+            MotionEvent.ACTION_MOVE -> if (idx != downIdx || e.y < barTop - Ui.dp(20f)) { if (downIdx >= 0) press(downIdx, false); downIdx = -1; touched = null; invalidate() }
             MotionEvent.ACTION_UP -> {
                 val was = downIdx
                 downIdx = -1; touched = null

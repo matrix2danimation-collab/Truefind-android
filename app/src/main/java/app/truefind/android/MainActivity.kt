@@ -277,6 +277,10 @@ class MainActivity : ComponentActivity() {
         SdSheets.pickImage = { cb -> pickDone = cb; try { pickPhoto.launch("image/*") } catch (e: Exception) { pickDone = null; cb(null, "") } }
         // native Home, Profile, Recent … and the bottom bar
         pages = NativePages(this, root) { update() }
+        // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
+        // the button sits above the Voice / Video / Random panel
+        pages.nav.onGames = { x, y -> PageFx.revealFrom(x, y); pages.go("/games") }
+        pages.nav.exploreLift = { explore.panelPx.toFloat() }
         pages.host = object : NativePages.Host {
             override fun go(path: String, state: JSONObject?, replace: Boolean) = navigate(path, state, replace)
             override fun back(n: Int): Boolean = goBack(n)
@@ -364,7 +368,8 @@ class MainActivity : ComponentActivity() {
             override fun webLoad(url: String) { if (native && !leaving) navigate("/", null, true) }
             override fun retrySession() { if (::work.isInitialized) work.retry() }
         }, { p -> navigate(p) }, { signOut(true) })
-        notify.navPx = { if (pages.nav.visibility == View.VISIBLE) pages.nav.barPx else 0 }
+        // (the card sits above the round Games button too, owner 1 Dec)
+        notify.navPx = { if (pages.nav.visibility == View.VISIBLE) pages.nav.barPx + pages.nav.fabAbovePx else 0 }
         notify.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking || rules.open }
         rules.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking }
         CrashNote.install(this)
@@ -918,7 +923,11 @@ class MainActivity : ComponentActivity() {
         val tA = tabIndex(fromPath); val tB = tabIndex(toPath)
         // the app's own history says which way it went; on the sign-in pages: a Back a moment ago, or an earlier place in the history
         val goingBack = if (native && hint != null) hint == Router.Move.POP else (now - backAt < 1500 || (routeIdx >= 0 && fromIdx >= 0 && routeIdx < fromIdx))
+        // the round Games button (owner, 1 Dec): Games opens inside a circle growing out of the button
+        val toGames = pathOnly(toPath).let { it == "/games" || it.startsWith("/games/") }
+        val reveal = if (toGames && !goingBack && after != null) PageFx.takeReveal() else null
         val kind = when {
+            reveal != null -> PageFx.Kind.REVEAL
             // Back goes the Claude app's way everywhere, between the bar's pages too (owner, 19 Nov evening: Wallet →
             // Recent dissolved, but Recent → Explore → Home still slid sideways like a tab tap). A tab tap still slides.
             native && hint == Router.Move.POP -> PageFx.Kind.POP
@@ -938,6 +947,10 @@ class MainActivity : ComponentActivity() {
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
                 between = if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && explore.parked) listOf(explore) else emptyList(),
                 onEnd = { settle() })
+            PageFx.Kind.REVEAL -> PageFx.run(root, kind, fromV, toV,
+                // the bar (with the button) stays under the circle until Games covers it
+                lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
+                origin = reveal, onEnd = { settle() })
             PageFx.Kind.PUSH -> PageFx.run(root, kind, fromV, toV,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 // Reconnect's pink bar comes in with its page
@@ -1230,6 +1243,8 @@ class MainActivity : ComponentActivity() {
         // after ~4 minutes, so each half is short. Every step starts from Home.
         val from = intent.getIntExtra("tf_fx_from", 1)
         val to = intent.getIntExtra("tf_fx_to", 11)
+        // (the games list with made-up answers, for the Games button's steps)
+        if (to >= 12) app.truefind.android.games.GameApi.demo = true
         fun frozenStep(k: Int, what: String, act: () -> Unit) {
             say("$k $what")
             PageFx.freezeAt = 0.45f
@@ -1249,11 +1264,16 @@ class MainActivity : ComponentActivity() {
             "Recent -> Reconnect (open)" to { navigate("/secret-app") },
             "Reconnect Home -> Map (its own tab)" to { navigate("/reconnect-map") },
             "Reconnect -> Recent (back, two pages)" to { goBack(2) },
+            // test set "gamesfab" (12–15): the round Games button above the bar — its tap, the circle, Back, and on Explore
+            "Home -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
+            "Games -> Home (back)" to { goBack() },
+            "Home -> Explore (tab: the button rises above Voice / Video / Random)" to { navigate("/explore") },
+            "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
         )
         root.postDelayed({
             say("start"); router.reset("/")
             // the second half starts where the first half ends (on Recent), without a move
-            if (from >= 7 && !intent.getBooleanExtra("tf_fx_live", false)) { navigate("/chats"); PageFx.finish() }
+            if (from in 7..11 && !intent.getBooleanExtra("tf_fx_live", false)) { navigate("/chats"); PageFx.finish() }
         }, 1500)
         // test set "fx3": the moves running freely — each must end on the right page with the pages it left
         // kept ready ("parked"); the log gets one TFFX line per move and where the app's history stands

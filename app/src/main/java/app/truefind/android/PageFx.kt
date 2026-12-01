@@ -66,16 +66,23 @@ import android.widget.FrameLayout
  * - Answers from the server wait until the move has ended ([whenStill]): filling a page in the middle of a
  *   move made it stop half way.
  *
+ * - REVEAL (the round Games button above the bottom bar, owner 1 Dec): Games opens inside a circle that grows out of
+ *   the button until it covers the whole screen — the circle of the owner's recording of the Claude app's light / dark
+ *   switch, followed frame by frame (24 pictures a second): the circle's edge reached 31 · 48 · 65 · 73 · 82 · 87 · 92 ·
+ *   95 · 100 % of the way to the farthest corner, which is 440 ms on the "decelerate" curve cubic-bezier(0, 0, .2, 1)
+ *   (fitted: off by about a hundredth). The page under it does not move or darken; the circle has a clean edge.
+ *
  * The page you leave stays on screen until the move ends (the app hides it a moment later). A page that
  * isn't a view any more (a web page you went back from) is shown as the picture taken just before.
  * Phones with animations switched off get no movement.
  */
 object PageFx {
-    enum class Kind { TAB, PUSH, POP }
+    enum class Kind { TAB, PUSH, POP, REVEAL }
 
     private const val TAB_MS = 200f        // + 100 ms for each page in between (ViewPager)
     private const val PUSH_MS = 150f
     private const val POP_MS = 300f
+    private const val REVEAL_MS = 440f     // the circle out of the Games button (owner's recording, see above)
     // Back, the Claude app's way (ms on the move's clock; see the notes above)
     private const val POP_OLD_MS = 110f    // the page you leave: gone by then
     private const val POP_TURN_MS = 140f   // the page under it: faded in (small) until then, growing after
@@ -90,6 +97,8 @@ object PageFx {
     private fun outQuad(t: Float): Float { val u = 1f - t.coerceIn(0f, 1f); return 1f - u * u }
     /** Android's plain ease-in-out (AccelerateDecelerateInterpolator) */
     private fun inOut(t: Float): Float = (0.5 - 0.5 * Math.cos(Math.PI * t)).toFloat()
+    /** the circle's curve: cubic-bezier(0, 0, .2, 1) */
+    private val decel = android.view.animation.PathInterpolator(0f, 0f, 0.2f, 1f)
     /** ViewPager's curve */
     private fun pager(t: Float): Float { val u = t - 1f; return u * u * u * u * u + 1f }
 
@@ -101,6 +110,21 @@ object PageFx {
     private val clipped = ArrayList<View>()   // views drawn only where the upper page doesn't cover them
     private val faded = ArrayList<Look>()     // views whose size and see-through we change (Back)
     private val pictured = ArrayList<View>()  // pages that are one finished picture for the move (tabs, opening)
+    private val circled = ArrayList<Circle>() // pages shown only inside a growing circle (REVEAL)
+    private class Circle(val v: View, val provider: android.view.ViewOutlineProvider?, val clipTo: Boolean)
+
+    // the round Games button just asked for the circle (where it starts, in the page container); read once by the next move
+    private var revealX = 0f
+    private var revealY = 0f
+    private var revealAt = 0L
+    /** the next page move starts as a circle out of ([x], [y]) — if it comes within 1.5 s (the button's tap) */
+    fun revealFrom(x: Float, y: Float) { revealX = x; revealY = y; revealAt = android.os.SystemClock.uptimeMillis() }
+    /** the circle's start, once (null: no circle asked for, or asked too long ago) */
+    fun takeReveal(): android.graphics.PointF? {
+        val at = revealAt; revealAt = 0L
+        if (at == 0L || android.os.SystemClock.uptimeMillis() - at > 1500) return null
+        return android.graphics.PointF(revealX, revealY)
+    }
     /** test builds: every move takes this many times as long (Settings → Page move speed); 1 = as measured */
     @Volatile var slow = 1f
     private var overlayHost: ViewGroup? = null
@@ -180,6 +204,8 @@ object PageFx {
         clipped.clear()
         for (v in pictured) if (v.layerType == View.LAYER_TYPE_HARDWARE) v.setLayerType(View.LAYER_TYPE_NONE, null)
         pictured.clear()
+        for (k in circled) { k.v.clipToOutline = k.clipTo; k.v.outlineProvider = k.provider; k.v.invalidateOutline() }
+        circled.clear()
         for (k in faded) {
             val v = k.v
             v.alpha = k.alpha; v.scaleX = k.sx; v.scaleY = k.sy
@@ -207,11 +233,12 @@ object PageFx {
      * [snapshot]: for POP when the page you leave is already gone (a web page): its picture.
      * [moveLower]: false when the lower page is not one of the app's own (the sign-in web page): it is left alone.
      * [onEnd]: after the move (the app then hides the pages that should be hidden).
+     * [origin]: REVEAL only — where the circle starts (in [container]).
      */
     fun run(
         container: FrameLayout, kind: Kind, from: View?, to: View?, dir: Int = 1,
         lowerExtras: List<View> = emptyList(), upperExtras: List<View> = emptyList(), snapshot: Bitmap? = null, moveLower: Boolean = true,
-        between: List<View> = emptyList(), onEnd: (() -> Unit)? = null,
+        between: List<View> = emptyList(), onEnd: (() -> Unit)? = null, origin: android.graphics.PointF? = null,
     ) {
         finish()
         val w = container.width.toFloat()
@@ -302,6 +329,40 @@ object PageFx {
                     for (l in lowers) cut(l, edge)
                 }
             }
+            Kind.REVEAL -> {
+                ms = REVEAL_MS * slow
+                ease = { decel.getInterpolation(it.coerceIn(0f, 1f)) }
+                val upper = to
+                if (upper == null) { ended = null; onEnd?.invoke(); return }
+                // the old page (and the bar with the button) stays as it is under the circle
+                hold(from); lowerExtras.forEach { hold(it) }
+                listOfNotNull(from).plus(lowerExtras).forEach { picture(it) }
+                lift(upper, zUp)
+                // the circle, in the page's own place: from the button's centre to the farthest corner
+                val cx = (origin?.x ?: (container.width - Ui.dp(44f))) - upper.left - upper.translationX
+                val cy = (origin?.y ?: (container.height - Ui.dp(120f))) - upper.top - upper.translationY
+                val pw = (if (upper.width > 0) upper.width else container.width).toFloat()
+                val ph = (if (upper.height > 0) upper.height else container.height).toFloat()
+                val far = maxOf(Math.hypot(cx.toDouble(), cy.toDouble()), Math.hypot((pw - cx).toDouble(), cy.toDouble()),
+                    Math.hypot(cx.toDouble(), (ph - cy).toDouble()), Math.hypot((pw - cx).toDouble(), (ph - cy).toDouble())).toFloat() + 2f
+                var r = 0f
+                circled.add(Circle(upper, upper.outlineProvider, upper.clipToOutline))
+                upper.outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(v: View, o: android.graphics.Outline) {
+                        val rr = maxOf(r, 1f)
+                        o.setRoundRect((cx - rr).toInt(), (cy - rr).toInt(), Math.ceil((cx + rr).toDouble()).toInt(), Math.ceil((cy + rr).toDouble()).toInt(), rr)
+                        o.alpha = 0f   // no shadow around the circle (only its clean edge, as in the recording)
+                    }
+                }
+                upper.clipToOutline = true
+                var arrived = false
+                step = { t ->
+                    // (the page is a speck in the frame of the tap: it becomes one finished picture one frame later)
+                    if (!arrived && t > 0f) { arrived = true; picture(upper) }
+                    r = far * t
+                    upper.invalidateOutline()
+                }
+            }
             Kind.POP -> {
                 ms = POP_MS * slow
                 // (each part of this move has its own curve: the step gets the plain clock, 0..1 of POP_MS)
@@ -388,10 +449,10 @@ object PageFx {
         if (freezeAt in 0f..1f) {
             // test runs only: stay at this point of the way (0..1) until finish()
             // (a Back has most to show early: both pages are on screen for its first third only)
-            val at = if (kind == Kind.POP) freezeAt / 3f else freezeAt
+            val stop = if (kind == Kind.POP || kind == Kind.REVEAL) freezeAt / 3f else freezeAt
             freezeAt = -1f
             frozen = true
-            step(at)
+            step(if (kind == Kind.REVEAL) ease(stop) else stop)
             container.postInvalidate()
             return
         }
