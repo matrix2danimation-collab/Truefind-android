@@ -231,7 +231,7 @@ class WalletScreen(
     private val rateEdit: EditText by lazy { input("") }
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         isClickable = true // nothing reaches the web page underneath
         clipChildren = false
 
@@ -281,9 +281,11 @@ class WalletScreen(
         }
         headLeft.addView(balanceBox, WV.lp(WV.MATCH, WV.WRAP, t = 22f))
         header.addView(minuteChips, WV.lp(WV.MATCH, WV.WRAP, t = 16f))
-        headerStrip.background = android.graphics.drawable.GradientDrawable(
+        headerStrip.background = android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#5B3BE8"), Ui.c("#4A2FC5"), Ui.c("#452EAD")),
-        ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)) }
+        ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)) },
+            // theme 36: the white snow doodles of the Ice Glass purple parts
+            T36.heroSnow(floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)))))
         headerStrip.elevation = Ui.dp(8f)
         headerStrip.addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
         val headWrap = FrameLayout(ctx).apply { clipChildren = false }
@@ -299,7 +301,7 @@ class WalletScreen(
         page.addView(headWrap, WV.lp(WV.MATCH, WV.WRAP))
 
         // the white page under it
-        sheet.setBackgroundColor(T36.BG)
+        sheet.background = null   // theme 36: the page's ice blue and snow show through
         body.setPadding(Ui.dpi(12f), Ui.dpi(18f), Ui.dpi(12f), Ui.dpi(170f))
         sheet.addView(body, WV.lp(WV.MATCH, WV.WRAP))
         page.addView(sheet, WV.lp(WV.MATCH, 0, weight = 1f))
@@ -706,8 +708,8 @@ class WalletScreen(
 
     private fun renderHeader() {
         val t = T
-        setBackgroundColor(T36.BG)
-        scroll.setBackgroundColor(T36.BG)
+        background = T36.page()
+        scroll.background = T36.page()
         titleSub.text = "Wallet"
         backBtn.background = WV.round(t.btn, 12f)
         helpBtn.background = WV.round(t.btn, 12f)
@@ -958,7 +960,7 @@ class WalletScreen(
         txFilter = "all"
         val ctx = context
         val pg = FrameLayout(ctx).apply {
-            setBackgroundColor(T36.BG)
+            background = T36.page()
             isClickable = true
             elevation = Ui.dp(30f)
         }

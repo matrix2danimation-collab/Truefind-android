@@ -39,7 +39,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private val start: Draft
     private val d: Draft
     private var busy = false
-    private val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9DDFB") }
+    private val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
     private val avatarBtn: TextView
     private val avatarSpin = TfLoader(ctx, 16f, PC.head)
     private val topSave: FrameLayout
@@ -51,7 +51,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private var sheetClose: (() -> Unit)? = null
 
     init {
-        setBackgroundColor(PC.ground)
+        background = T36.page()
         isClickable = true
         val p = ps.profile
         start = Draft(PR.s(p, "full_name").ifEmpty { ps.name }, PR.s(p, "bio"), PR.s(p, "state"), PR.s(p, "city"), p?.opt("location_visible") != false)
@@ -72,7 +72,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val (scroll, _, body) = pageShell(ctx, head, PC.ground, 160f)
         // photo
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val fwrap = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E9DDFB"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
+        val fwrap = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
         fwrap.addView(face, FrameLayout.LayoutParams(-1, -1))
         row.addView(fwrap, LinearLayout.LayoutParams(Ui.dpi(64f), Ui.dpi(64f)).apply { rightMargin = Ui.dpi(14f) })
         val ab = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, PC.head); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); setOnClickListener { if (!ps.uploadingAvatar) ps.changeAvatar() }; Ui.pressable(this, .97f) }
@@ -194,7 +194,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
     private val body: LinearLayout
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true
         lists["followers"] = null; lists["following"] = null
         tabs.orientation = LinearLayout.HORIZONTAL
@@ -304,7 +304,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val nr = ShrinkRow(ctx, Ui.dpi(5f))
         nr.addView(Tf.t(ctx, name, 14.5f, PC.fHead).lineH(19f).ell())
-        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6D28D9")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
+        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
         mid.addView(nr, LinearLayout.LayoutParams(-2, -2))
         val place = listOf(PR.s(p, "city"), PR.s(p, "state")).filter { it.isNotEmpty() }.joinToString(", ")
         val iFollow = PR.truthy(p.opt("i_follow")); val followsMe = PR.truthy(p.opt("follows_me"))

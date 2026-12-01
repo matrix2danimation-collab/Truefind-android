@@ -207,7 +207,7 @@ class Toast(private val host: FrameLayout, bg: android.graphics.drawable.Drawabl
 }
 
 /** Round photo with a coloured ring; the lavender default picture when there is none. */
-class AvatarView(ctx: Context, sizeDp: Float, ring: Int, ringDp: Float = 2.5f, bgColor: Int = G.c("#2a1a55")) : FrameLayout(ctx) {
+class AvatarView(ctx: Context, sizeDp: Float, ring: Int, ringDp: Float = 2.5f, bgColor: Int = G.c("#15285a")) : FrameLayout(ctx) {
     private val img = android.widget.ImageView(ctx).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
     private var url = ""
     private val px = G.dpi(sizeDp)
@@ -240,7 +240,7 @@ class AvatarView(ctx: Context, sizeDp: Float, ring: Int, ringDp: Float = 2.5f, b
         }
     }
     companion object {
-        const val DEFAULT_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124"><defs><radialGradient id="a" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#F5F3FF"/><stop offset="1" stop-color="#C4B5FD"/></radialGradient></defs><rect width="124" height="124" fill="url(#a)"/><circle cx="62" cy="48" r="21" fill="#FFFFFF" opacity=".92"/><path d="M20 130C22 94 42 78 62 78S102 94 104 130Z" fill="#FFFFFF" opacity=".92"/></svg>"""
+        const val DEFAULT_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 124"><defs><radialGradient id="a" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#F0EDFF"/><stop offset="1" stop-color="#C4B5FD"/></radialGradient></defs><rect width="124" height="124" fill="url(#a)"/><circle cx="62" cy="48" r="21" fill="#FFFFFF" opacity=".92"/><path d="M20 130C22 94 42 78 62 78S102 94 104 130Z" fill="#FFFFFF" opacity=".92"/></svg>"""
     }
 }
 

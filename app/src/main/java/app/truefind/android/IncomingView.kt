@@ -50,10 +50,10 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         clipChildren = false
         val name = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
         contentDescription = "Incoming ${if (video) "video" else "voice"} call from $name"
-        addView(GradientView(ctx, intArrayOf(Ui.c("#3B0F7A"), Ui.c("#24074F"), Ui.c("#120428")), floatArrayOf(0f, .46f, 1f), 165f), LayoutParams(-1, -1))
+        addView(GradientView(ctx, intArrayOf(Ui.c("#3B298B"), Ui.c("#101F46"), Ui.c("#081125")), floatArrayOf(0f, .46f, 1f), 165f), LayoutParams(-1, -1))
         addView(blur, LayoutParams(-1, -1))
         addView(View(ctx).apply { background = PatternFill(CallKit.INCOMING_DOODLE, 132f, -8f, "incomingDoodle") }, LayoutParams(-1, -1))
-        addView(GradientView(ctx, intArrayOf(Color.argb(89, 18, 4, 40), Color.argb(0, 18, 4, 40), Color.argb(191, 12, 3, 28)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
+        addView(GradientView(ctx, intArrayOf(Color.argb(89, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(191, 8, 17, 37)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
 
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
@@ -84,7 +84,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         face.outlineSpotShadowColorCompat(Color.argb(160, 0, 0, 0))
         ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f)))
         val badge = FrameLayout(ctx).apply {
-            background = Tf.circle(if (video) Ui.c("#7B2FF7") else Ui.c("#16A34A"), 3f, Color.WHITE)
+            background = Tf.circle(if (video) Ui.c("#8063FF") else Ui.c("#16A34A"), 3f, Color.WHITE)
             elevation = Ui.dp(20f)
             outlineSpotShadowColorCompat(Color.argb(77, 0, 0, 0))
             addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.svg(CallKit.VIDEO_GLYPH, 19f) else CallKit.svg(CallKit.PHONE, 18f)) },

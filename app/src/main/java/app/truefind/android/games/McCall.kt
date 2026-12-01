@@ -236,7 +236,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         qzone.addView(qcol, LayoutParams(G.MATCH, G.WRAP))
         col.addView(qzone, G.lpw(1f, 0).apply { width = G.MATCH; height = 0 })
         qcard = G.vbox(ctx).apply { background = G.round(Color.WHITE, 22f); pad(if (compact) 14f else 16f) }
-        G.shadow(qcard, 10f, G.c("#0f0032"), 22f)
+        G.shadow(qcard, 10f, G.c("#091229"), 22f)
 
         // controls: mute · speaker · report · end
         val controls = G.hbox(ctx, 0f, Gravity.TOP)
@@ -245,7 +245,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         fun ctl(icon: String, label: String, end: Boolean, f: () -> Unit): Triple<LinearLayout, FrameLayout, TextView> {
             val b = G.vbox(ctx, 6f, Gravity.CENTER_HORIZONTAL)
             val c = FrameLayout(ctx).apply { background = G.oval(if (end) MC.danger else Color.WHITE) }
-            G.shadow(c, 8f, G.c("#0f0032"))
+            G.shadow(c, 8f, G.c("#091229"))
             c.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             c.addView(G.icon(ctx, icon, if (end) Color.WHITE else MC.accentDeep, if (icon == "Flag") 21f else 22f), LayoutParams(G.dpi(if (icon == "Flag") 21f else 22f), G.dpi(if (icon == "Flag") 21f else 22f), Gravity.CENTER))
             b.addView(c, LinearLayout.LayoutParams(G.dpi(cs), G.dpi(cs)))
@@ -372,7 +372,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
     }
 
     private fun paintCtl(c: FrameLayout, icon: String, pressed: Boolean, size: Float) {
-        c.background = G.oval(if (pressed) G.c("#24074F") else Color.WHITE)
+        c.background = G.oval(if (pressed) G.c("#101F46") else Color.WHITE)
         c.removeAllViews()
         c.addView(G.icon(context, icon, if (pressed) Color.WHITE else MC.accentDeep, size), LayoutParams(G.dpi(size), G.dpi(size), Gravity.CENTER))
     }
@@ -463,7 +463,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         depth.contentDescription = "Round $n of 7, ${McData.STAGE[n - 1].lowercase()}"
         val bars = G.hbox(ctx, 4f, Gravity.BOTTOM)
         for (l in McData.LEVELS) {
-            val c = when { l.n == n -> MC.accent; l.n < n -> G.c("#CDB2F7"); else -> G.c("#EADFFB") }
+            val c = when { l.n == n -> MC.accent; l.n < n -> G.c("#C4B7FF"); else -> G.c("#E3DDFF") }
             bars.addView(View(ctx).apply { background = G.round(c, 3f) }, LinearLayout.LayoutParams(G.dpi(10f), G.dpi(6f + l.depth * 5f)))
         }
         depth.addView(bars, LinearLayout.LayoutParams(G.WRAP, G.dpi(26f)))
@@ -488,7 +488,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         box.pad(0f, 8f, 0f, 4f)
         box.addView(riK(ctx, "A moment together"))
         val bs = if (compact) 92f else 116f
-        val circle = View(ctx).apply { background = CssBg.ovalOf(listOf(CssBg.Radial(0.5f, 0.42f, 1f, 1f, intArrayOf(G.c("#EFE4FF"), G.c("#CDB4FA")), null, true))) }
+        val circle = View(ctx).apply { background = CssBg.ovalOf(listOf(CssBg.Radial(0.5f, 0.42f, 1f, 1f, intArrayOf(G.c("#E9E4FF"), G.c("#C7BAFF")), null, true))) }
         // web: the circle starts with the "in" class already on, so it begins full size (no grow on the first breath)
         circle.scaleX = 1f; circle.scaleY = 1f
         box.addView(circle, LinearLayout.LayoutParams(G.dpi(bs), G.dpi(bs)).m(t = if (compact) 8f else 12f, b = if (compact) 8f else 10f))
@@ -566,9 +566,9 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         qcard.addView(head, G.lp(G.MATCH, G.WRAP))
         // who asks whom (and how the one answering feels)
         val fw = G.hbox(ctx, 8f)
-        fw.background = if (iAsk) G.round(MC.accentTint, 12f, G.c("#DCC7FA"), 1f) else G.round(G.c("#FBF8FF"), 12f, G.c("#EEE3FD"), 1f)
+        fw.background = if (iAsk) G.round(MC.accentTint, 12f, G.c("#D3C9FF"), 1f) else G.round(G.c("#F9F8FF"), 12f, G.c("#E7E2FF"), 1f)
         if (compact) fw.pad(8f, 6f, 8f, 6f) else fw.pad(10f, 8f, 10f, 8f)
-        fw.addView(AvatarView(ctx, 22f, Color.TRANSPARENT, 0f, G.c("#EDE2FF")).also { it.setPhoto(if (iAsk) sc.me.str("photo") else s.obj("partner").str("photo")) }, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
+        fw.addView(AvatarView(ctx, 22f, Color.TRANSPARENT, 0f, G.c("#E8E3FF")).also { it.setPhoto(if (iAsk) sc.me.str("photo") else s.obj("partner").str("photo")) }, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
         val who = SpannableStringBuilder(); boldName(who, if (iAsk) "You ask $pn" else "$pn asks you", MC.accentDeep)
         fw.addView(G.text(ctx, who, MC.SM, MC.inkSoft, false).lineH(1.5f), G.lpw(1f))
         val fm = G.hbox(ctx, 5f).apply { background = G.round(Color.WHITE, 99f, MC.line, 1f); pad(3f, 2f, 8f, 2f) }
@@ -588,7 +588,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         }
         val m = if (compact) 8f else 12f
         if (q.bool("hidden")) {
-            qcard.addView(qtext(if (hi) "$pn आपसे एक सवाल पूछेंगे — ध्यान से सुनिए।" else "$pn will ask you a question — just listen.", G.c("#5A4E78")), G.lp(G.MATCH, G.WRAP).m(t = m, b = m))
+            qcard.addView(qtext(if (hi) "$pn आपसे एक सवाल पूछेंगे — ध्यान से सुनिए।" else "$pn will ask you a question — just listen.", G.c("#4A597C")), G.lp(G.MATCH, G.WRAP).m(t = m, b = m))
             qcard.addView(turnLine(ctx, "Ear", SpannableStringBuilder(if (hi) "अपने शब्दों में जवाब दीजिए। उतना ही बताइए जितना सहज लगे — यहाँ कोई जवाब ग़लत नहीं।" else "Answer in your own words. Share only what feels right — there are no wrong answers.")), G.lp(G.MATCH, G.WRAP))
         } else {
             qcard.addView(qtext(if (hi) q.obj("text").str("hi") else q.obj("text").str("en"), MC.ink), G.lp(G.MATCH, G.WRAP).m(t = m, b = m))
@@ -599,18 +599,18 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
             val coach = q.obj("coach")
             val tip = q.obj("tip")
             if (coach != null) {
-                val cb = G.vbox(ctx).apply { background = G.round(G.c("#F3ECFF"), 14f, G.c("#E2D4FB"), 1f); pad(13f, 11f, 13f, 11f) }
+                val cb = G.vbox(ctx).apply { background = G.round(G.c("#EFECFF"), 14f, G.c("#DCD4FF"), 1f); pad(13f, 11f, 13f, 11f) }
                 val k = G.hbox(ctx, 6f)
                 k.addView(G.icon(ctx, "Sparkles", MC.accent, 15f))
-                k.addView(G.text(ctx, if (hi) "$pn का मूड अच्छा करने के लिए" else "To lift $pn’s mood", MC.XS, G.c("#6A3FC0"), true).lineH(1.5f), G.lpw(1f))
-                k.addView(G.text(ctx, if (hi) coach.obj("name").str("hi") else coach.obj("name").str("en"), MC.XS, G.c("#5B00BF"), true).lineH(1.5f).apply { background = G.round(Color.WHITE, 99f); pad(8f, 2f, 8f, 2f) })
+                k.addView(G.text(ctx, if (hi) "$pn का मूड अच्छा करने के लिए" else "To lift $pn’s mood", MC.XS, G.c("#6B4AFE"), true).lineH(1.5f), G.lpw(1f))
+                k.addView(G.text(ctx, if (hi) coach.obj("name").str("hi") else coach.obj("name").str("en"), MC.XS, G.c("#4D2BE3"), true).lineH(1.5f).apply { background = G.round(Color.WHITE, 99f); pad(8f, 2f, 8f, 2f) })
                 cb.addView(k, G.lp(G.MATCH, G.WRAP))
-                cb.addView(G.text(ctx, if (hi) coach.obj("how").str("hi") else coach.obj("how").str("en"), MC.SM, G.c("#3B2D5C"), false).lineH(if (hi) 1.65f else 1.45f), G.lp(G.MATCH, G.WRAP).m(t = 6f))
+                cb.addView(G.text(ctx, if (hi) coach.obj("how").str("hi") else coach.obj("how").str("en"), MC.SM, G.c("#3B298B"), false).lineH(if (hi) 1.65f else 1.45f), G.lp(G.MATCH, G.WRAP).m(t = 6f))
                 qcard.addView(cb, G.lp(G.MATCH, G.WRAP).m(t = 12f))
             } else if (tip != null) {
                 val tb = G.hbox(ctx, 8f, Gravity.TOP).apply { background = G.round(MC.wash, 12f); if (compact) pad(10f, 8f, 10f, 8f) else pad(12f, 10f, 12f, 10f) }
                 tb.addView(G.icon(ctx, "Sparkles", MC.accent, 15f), LinearLayout.LayoutParams(G.dpi(15f), G.dpi(15f)).m(t = 2f))
-                tb.addView(G.text(ctx, if (hi) tip.str("hi") else tip.str("en"), MC.SM, G.c("#463C61"), false).lineH(if (hi) 1.6f else 1.5f), G.lpw(1f))
+                tb.addView(G.text(ctx, if (hi) tip.str("hi") else tip.str("en"), MC.SM, G.c("#3A4663"), false).lineH(if (hi) 1.6f else 1.5f), G.lpw(1f))
                 qcard.addView(tb, G.lp(G.MATCH, G.WRAP).m(t = if (compact) 8f else 12f))
             }
         }
@@ -622,7 +622,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
             for ((kind, icon) in listOf("up" to "ThumbsUp", "down" to "ThumbsDown")) {
                 val on = ss.str("reaction") == kind
                 val r = FrameLayout(ctx).apply {
-                    background = if (on) G.round(MC.accentTint, 12f, G.c("#CDB2F7"), 1f) else G.round(Color.WHITE, 12f, MC.line, 1f)
+                    background = if (on) G.round(MC.accentTint, 12f, G.c("#C4B7FF"), 1f) else G.round(Color.WHITE, 12f, MC.line, 1f)
                     contentDescription = if (kind == "up") "Good question" else "Not for me"
                     addView(G.icon(ctx, icon, if (on) MC.accentDeep else MC.inkSoft, 16f), LayoutParams(G.dpi(16f), G.dpi(16f), Gravity.CENTER))
                 }

@@ -32,18 +32,18 @@ import android.widget.TextView
  * (sizes in dp = the web's CSS px, Calibri / Carlito text).
  */
 object CallKit {
-    val INK = Ui.c("#15101E"); val SUB = Ui.c("#4A4458"); val PURPLE = Ui.c("#6A1FD0"); val VIOLET = Ui.c("#7B2FF7")
-    val LAV = Ui.c("#F1EAFE"); val LAV2 = Ui.c("#EDE2FF"); val LILAC = Ui.c("#B794FF"); val LILAC_TEXT = Ui.c("#E4D4FF")
+    val INK = Ui.c("#091125"); val SUB = Ui.c("#41495B"); val PURPLE = Ui.c("#6644FD"); val VIOLET = Ui.c("#8063FF")
+    val LAV = Ui.c("#EDE9FF"); val LAV2 = Ui.c("#E8E3FF"); val LILAC = Ui.c("#B8A8FF"); val LILAC_TEXT = Ui.c("#DFD8FF")
     // the Reconnect colours (were pink; owner, 30 Nov: Reconnect is purple — the names stay)
-    val PINK_A = Ui.c("#A78BFA"); val PINK_B = Ui.c("#6C2BD9"); val PINK_TEXT = Ui.c("#6C2BD9"); val PINK_BG = Ui.c("#F1EAFF")
-    val GREEN = Ui.c("#1B9E4B"); val RED = Ui.c("#FF2D3D"); val PANEL = Ui.c("#4B1396")
-    val BLUE = Ui.c("#5664EF"); val BLUE_LIGHT = Ui.c("#7C86F6")
+    val PINK_A = Ui.c("#A996FF"); val PINK_B = Ui.c("#6C4BFF"); val PINK_TEXT = Ui.c("#6C4BFF"); val PINK_BG = Ui.c("#EEEAFF")
+    val GREEN = Ui.c("#1B9E4B"); val RED = Ui.c("#FF2D3D"); val PANEL = Ui.c("#472EB7")
+    val BLUE = Ui.c("#6C4BFF"); val BLUE_LIGHT = Ui.c("#8C73FF")
 
     const val HEART_PATH = "M12 21c-6.5-4.4-10-8-10-12a5 5 0 0 1 10-1.6A5 5 0 0 1 22 9c0 4-3.5 7.6-10 12z"
     const val PHONE_PATH = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
 
     /** the "Reconnect" mark (owner, 30 Nov: a purple chat bubble instead of the pink heart) */
-    val PINK_HEART = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#A78BFA\"/><stop offset=\"1\" stop-color=\"#6C2BD9\"/></linearGradient></defs>" +
+    val PINK_HEART = "<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#A996FF\"/><stop offset=\"1\" stop-color=\"#6C4BFF\"/></linearGradient></defs>" +
         "<path d=\"M21.5 11.5a9 9 0 0 1-13.2 8L2.5 21.5l2-5.9A9 9 0 1 1 21.5 11.5z\" fill=\"url(#g)\"/>" +
         "<circle cx=\"8.2\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/><circle cx=\"12.5\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/><circle cx=\"16.8\" cy=\"11.5\" r=\"1.4\" fill=\"#FFFFFF\"/></svg>"
     val PHONE = "<svg viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"$PHONE_PATH\"/></svg>"
@@ -103,7 +103,7 @@ object CallKit {
         addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 18f, LILAC)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { rightMargin = Ui.dpi(6f) })
         val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         st.addView(t(ctx, "100% Safe", 11.5f, Color.WHITE))
-        st.addView(t(ctx, "& Secure", 10f, Ui.c("#D9C8FF"), 400))
+        st.addView(t(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), 400))
         addView(st)
     }
 
@@ -207,7 +207,7 @@ class CallFace(ctx: Context, private val sizeDp: Float, borderDp: Float, private
         if (shadow) {
             pic.elevation = Ui.dp(8f)
             pic.outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setOval(0, 0, v.width, v.height) } }
-            pic.outlineSpotShadowColorCompat(Color.argb(90, 40, 10, 80))
+            pic.outlineSpotShadowColorCompat(Color.argb(90, 17, 33, 73))
         }
     }
 
@@ -284,7 +284,7 @@ class HeartBadge(ctx: Context, label: String) : FrameLayout(ctx) {
     init {
         background = Tf.circle(Color.WHITE)
         elevation = Ui.dp(5f)
-        outlineSpotShadowColorCompat(Color.argb(90, 108, 43, 217))
+        outlineSpotShadowColorCompat(Color.argb(90, 108, 75, 255))
         addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(20f)) }, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         contentDescription = label
     }

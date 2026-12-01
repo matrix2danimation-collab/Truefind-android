@@ -92,7 +92,7 @@ object PhotoPeek {
         fun show() {
             val whole = cache.get(key)
             val first = whole ?: thumb
-            dim.setBackgroundColor(Color.argb(168, 14, 6, 28))
+            dim.setBackgroundColor(Color.argb(168, 8, 17, 37))
             box.addView(dim, FrameLayout.LayoutParams(-1, -1))
             val (w, h) = fit(first)
             pic.set(first)

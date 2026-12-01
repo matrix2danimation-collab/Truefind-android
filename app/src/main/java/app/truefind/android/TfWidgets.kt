@@ -67,7 +67,7 @@ class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = T
 }
 
 /** The on / off switch of Profile (46 × 28). */
-class TfToggle(ctx: Context, private val onColor: Int = Ui.c("#4C1D95")) : View(ctx) {
+class TfToggle(ctx: Context, private val onColor: Int = Ui.c("#4A2FC5")) : View(ctx) {
     var on = false
         private set
     var onChange: ((Boolean) -> Unit)? = null
@@ -83,7 +83,7 @@ class TfToggle(ctx: Context, private val onColor: Int = Ui.c("#4C1D95")) : View(
     }
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(46f), Ui.dpi(28f))
     override fun onDraw(c: Canvas) {
-        p.color = blend(Ui.c("#D9D2E1"), onColor, k)
+        p.color = blend(Ui.c("#CED5E5"), onColor, k)
         r.set(0f, 0f, width.toFloat(), height.toFloat()); c.drawRoundRect(r, height / 2f, height / 2f, p)
         p.color = Color.WHITE
         val x = Ui.dp(3f) + (Ui.dp(21f) - Ui.dp(3f)) * k
@@ -108,10 +108,10 @@ class TfBtn(ctx: Context, label: CharSequence, val kind: String = "primary", ico
 
     init {
         val (bg, fg) = when (kind) {
-            "light" -> Tf.box(Color.WHITE, radiusDp, 1.5f, Ui.c("#E7E0F2")) to Ui.c("#3A1478")
+            "light" -> Tf.box(Color.WHITE, radiusDp, 1.5f, Ui.c("#DED7FF")) to Ui.c("#3C2A8F")
             "danger" -> Tf.box(Ui.c("#B91C1C"), radiusDp) to Color.WHITE
-            "dark" -> Tf.box(Ui.c("#17121F"), radiusDp) to Color.WHITE
-            else -> Tf.box(Ui.c("#4C1D95"), radiusDp) to Color.WHITE
+            "dark" -> Tf.box(Ui.c("#12161F"), radiusDp) to Color.WHITE
+            else -> Tf.box(Ui.c("#4A2FC5"), radiusDp) to Color.WHITE
         }
         background = bg
         text = Tf.t(ctx, label, sizeDp, fg).apply {
@@ -164,7 +164,7 @@ class TfLayer(private val host: FrameLayout) {
      * Bottom sheet: dim + panel (already filled), sliding up (.34 s, 70 ms late).
      * The panel scrolls when taller than [maxFrac] of the screen. Returns close().
      */
-    fun sheet(panel: View, dim: Int = Color.argb(115, 24, 8, 52), maxFrac: Float = 0.88f, z: Float = 20f,
+    fun sheet(panel: View, dim: Int = Color.argb(115, 11, 22, 49), maxFrac: Float = 0.88f, z: Float = 20f,
               locked: () -> Boolean = { false }, onClose: () -> Unit = {}): () -> Unit {
         val box = FrameLayout(ctx)
         val dimV = View(ctx).apply { setBackgroundColor(dim); alpha = 0f }
@@ -217,7 +217,7 @@ class TfLayer(private val host: FrameLayout) {
     }
 
     /** A centred dialog: dim + card popping in (scale .94 → 1). Tap on the dim closes unless locked. */
-    fun dialog(card: View, dim: Int = Color.argb(128, 24, 8, 52), widthDp: Float = 340f, z: Float = 40f,
+    fun dialog(card: View, dim: Int = Color.argb(128, 11, 22, 49), widthDp: Float = 340f, z: Float = 40f,
                locked: () -> Boolean = { false }, onClose: () -> Unit = {}): () -> Unit {
         val box = FrameLayout(ctx)
         val dimV = View(ctx).apply { setBackgroundColor(dim) }
@@ -266,10 +266,10 @@ class TfToast(private val host: FrameLayout) {
             gravity = Gravity.CENTER
             setLineSpacing(0f, 1.15f)
             if (style == "home") {
-                background = Tf.box(Color.argb(235, 30, 10, 60), 999f)
+                background = Tf.box(Color.argb(235, 13, 25, 57), 999f)
                 setPadding(Ui.dpi(18f), Ui.dpi(11f), Ui.dpi(18f), Ui.dpi(11f))
             } else {
-                background = Tf.box(if (bad) Ui.c("#7F1D1D") else Ui.c("#1E1433"), 14f)
+                background = Tf.box(if (bad) Ui.c("#7F1D1D") else Ui.c("#0D1A3A"), 14f)
                 setPadding(Ui.dpi(16f), Ui.dpi(11f), Ui.dpi(16f), Ui.dpi(11f))
             }
             maxWidth = (host.width * 0.88f).toInt().coerceAtLeast(Ui.dpi(200f))
@@ -289,14 +289,14 @@ class TfToast(private val host: FrameLayout) {
 
 /** One-line text input styled like .tfp-input (48 high, round 12, 1.5 line; purple line when focused). */
 @SuppressLint("ViewConstructor")
-class TfInput(ctx: Context, hint: String, multiLine: Boolean = false, lines: Int = 1, private val lineColor: Int = Ui.c("#E7E0F2"),
-              private val focusColor: Int = Ui.c("#4C1D95")) : EditText(ctx) {
+class TfInput(ctx: Context, hint: String, multiLine: Boolean = false, lines: Int = 1, private val lineColor: Int = Ui.c("#DED7FF"),
+              private val focusColor: Int = Ui.c("#4A2FC5")) : EditText(ctx) {
     var onText: ((String) -> Unit)? = null
     init {
         setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f))
         typeface = Ui.regular
-        setTextColor(Ui.c("#1E1433"))
-        setHintTextColor(Ui.c("#9A91AD"))
+        setTextColor(Ui.c("#0D1A3A"))
+        setHintTextColor(Ui.c("#8D98B1"))
         this.hint = hint
         includeFontPadding = false
         background = Tf.box(Color.WHITE, 12f, 1.5f, lineColor)

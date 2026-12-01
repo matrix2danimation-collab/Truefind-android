@@ -69,7 +69,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         // soft lavender light at the top, like Home
         val glow = View(ctx).apply {
             background = CssBg(0f, listOf(
@@ -287,6 +287,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         G.shadow(card, 14f, G.c("#442da7"), 24f)
         card.clipChildren = true
         card.clipToOutline = true
+        card.addView(View(ctx).apply { background = T36.heroSnow() }, 0, FrameLayout.LayoutParams(-1, -1))   // theme 36: the white snow doodles
         card.pad(18f, 18f, 18f, 16f)
         rise(card, 0)
 

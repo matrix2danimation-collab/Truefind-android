@@ -103,7 +103,7 @@ object ShopUi {
             val n = if (round) 5 else 4
             for (i in 0 until n) {
                 val cell = FrameLayout(ctx).apply {
-                    background = if (round) Tf.dashedBox(Ui.c("#FBF9FE"), 999f, 1.5f, PC.dashSoft) else Tf.dashedBox(Ui.c("#FBF9FE"), 12f, 1.5f, PC.dashSoft)
+                    background = if (round) Tf.dashedBox(Ui.c("#F9F8FF"), 999f, 1.5f, PC.dashSoft) else Tf.dashedBox(Ui.c("#F9F8FF"), 12f, 1.5f, PC.dashSoft)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 cell.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(if (round) Lu.User else Lu.Crown, PC.dash, 18f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -135,7 +135,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private val grid = Tf.col(ctx)
     private val coinText = Tf.t(ctx, "", 14f, Ui.c("#B45309"))
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true
         val page = Tf.col(ctx)
         val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(WC.head, 0f) }
@@ -208,7 +208,7 @@ object ShopBuySheet {
         }
         val round = ShopUi.isAvatar(item.kind)
         val frame = FrameLayout(ctx).apply {
-            background = if (round) Tf.circle(PC.faint, 3f, Ui.c("#C9B3F5")) else Tf.box(PC.faint, 20f, 3f, Ui.c("#C9B3F5"))
+            background = if (round) Tf.circle(PC.faint, 3f, Ui.c("#C4B6FF")) else Tf.box(PC.faint, 20f, 3f, Ui.c("#C4B6FF"))
             setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
         }
         frame.addView(ShopUi.art(ctx, item, item.kind), FrameLayout.LayoutParams(-1, -1))
@@ -263,7 +263,7 @@ object ShopBuySheet {
         }
         Ui.pressable(bar, 0.98f)
         paint()
-        close = layer.sheet(panel, Color.argb(128, 28, 6, 58), 0.92f, 22f, { busy })
+        close = layer.sheet(panel, Color.argb(128, 12, 23, 52), 0.92f, 22f, { busy })
         return close
     }
 }

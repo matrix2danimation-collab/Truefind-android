@@ -53,7 +53,11 @@ internal object Art36 {
     const val D_CL = "M15 18l-6-6 6-6"
     const val D_USER = "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
     const val D_CALENDAR = "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+    const val D_TROPHY = "M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"
+    const val D_PLUS = "M12 5v14M5 12h14"
+    const val D_CR = "M9 18l6-6-6-6"
+    const val D_CROWN = "M2 18h20M3 7l5 5 4-7 4 7 5-5-2 11H5z"
     fun icon(name: String, sw: Float = 2.2f): String = ic(D[name] ?: D_INFO, sw)
     fun iconFilled(name: String): String = icf(D[name] ?: D_INFO)
-    private val D = mapOf("star" to D_STAR, "coins" to D_COINS, "shuffle" to D_SHUFFLE, "bolt" to D_BOLT, "camera" to D_CAMERA, "image" to D_IMAGE, "ban" to D_BAN, "pin" to D_PIN, "check" to D_CHECK, "lock" to D_LOCK, "flag" to D_FLAG, "info" to D_INFO, "clock" to D_CLOCK, "phone" to D_PHONE, "video" to D_VIDEO, "game" to D_GAME, "radio" to D_RADIO, "music" to D_MUSIC, "chat" to D_CHAT, "ar" to D_AR, "users" to D_USERS, "heart" to D_HEART, "mic" to D_MIC, "cl" to D_CL, "user" to D_USER, "calendar" to D_CALENDAR)
+    private val D = mapOf("crown" to D_CROWN, "cr" to D_CR, "plus" to D_PLUS, "trophy" to D_TROPHY, "star" to D_STAR, "coins" to D_COINS, "shuffle" to D_SHUFFLE, "bolt" to D_BOLT, "camera" to D_CAMERA, "image" to D_IMAGE, "ban" to D_BAN, "pin" to D_PIN, "check" to D_CHECK, "lock" to D_LOCK, "flag" to D_FLAG, "info" to D_INFO, "clock" to D_CLOCK, "phone" to D_PHONE, "video" to D_VIDEO, "game" to D_GAME, "radio" to D_RADIO, "music" to D_MUSIC, "chat" to D_CHAT, "ar" to D_AR, "users" to D_USERS, "heart" to D_HEART, "mic" to D_MIC, "cl" to D_CL, "user" to D_USER, "calendar" to D_CALENDAR)
 }

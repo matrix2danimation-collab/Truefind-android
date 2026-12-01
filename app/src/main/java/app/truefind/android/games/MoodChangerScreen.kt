@@ -99,9 +99,9 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         isClickable = true
         addView(host, LayoutParams(G.MATCH, G.MATCH))
         toastV = G.hbox(ctx, 10f).apply {
-            background = G.round(G.c("#1F1535"), 14f); pad(14f, 12f, 14f, 12f); elevation = G.dp(12f); visibility = View.GONE
+            background = G.round(G.c("#0E1B3C"), 14f); pad(14f, 12f, 14f, 12f); elevation = G.dp(12f); visibility = View.GONE
         }
-        toastV.addView(G.icon(ctx, "Info", G.c("#C9A6FF"), 16f))
+        toastV.addView(G.icon(ctx, "Info", G.c("#C2B4FF"), 16f))
         toastT = G.text(ctx, "", MC.SM, Color.WHITE, false).lineH(1.4f)
         toastV.addView(toastT, G.lpw(1f))
         addView(toastV, LayoutParams(G.MATCH, G.WRAP, Gravity.TOP).m(16f, 62f, 16f, 0f))
@@ -571,10 +571,10 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         art.clipChildren = false
         val mid = G.hbox(ctx, 12f, Gravity.CENTER)
         mid.clipChildren = false; mid.clipToPadding = false
-        val meAv = McAvatar(ctx, 78f, G.c("#D9C4FF")).also { it.setPhoto(me.str("photo")) }
+        val meAv = McAvatar(ctx, 78f, G.c("#D4CBFF")).also { it.setPhoto(me.str("photo")) }
         mid.addView(meAv, LinearLayout.LayoutParams(meAv.boxPx(), meAv.boxPx()).m(-9f, -9f, -9f, -9f)) // the rings sit outside the 78 box
         mid.addView(Waveform(ctx, 12, false).also { it.active = true }, LinearLayout.LayoutParams(G.dpi(92f), G.dpi(34f)))
-        mid.addView(G.text(ctx, "?", 28f, MC.accent, true).apply { gravity = Gravity.CENTER; background = G.oval(Color.WHITE, G.c("#CDB2F7"), 2f).also { it.setStroke(G.dpi(2f), G.c("#CDB2F7"), G.dp(5f), G.dp(4f)) } }, LinearLayout.LayoutParams(G.dpi(78f), G.dpi(78f)))
+        mid.addView(G.text(ctx, "?", 28f, MC.accent, true).apply { gravity = Gravity.CENTER; background = G.oval(Color.WHITE, G.c("#C4B7FF"), 2f).also { it.setStroke(G.dpi(2f), G.c("#C4B7FF"), G.dp(5f), G.dp(4f)) } }, LinearLayout.LayoutParams(G.dpi(78f), G.dpi(78f)))
         art.addView(mid, LayoutParams(G.MATCH, G.MATCH, Gravity.CENTER))
         // f1 left 2% top 8 · f2 left 5% bottom 4 (−2 s) · f3 right 3% top 4 (−1 s) · f4 right 1% bottom 10 (−3 s)
         val faces = listOf(
@@ -650,9 +650,9 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
             txt.setSpan(android.text.style.AbsoluteSizeSpan(G.dpi(MC.MD)), 0, txt.length, 0) // <b> is 14 px, the rest 12.5
             txt.append("\nI’m okay sharing my mood with my match and joining a live voice call.")
             fun paint() {
-                row.background = if (agreed) G.round(G.c("#FBF8FF"), 16f, G.c("#CDB2F7"), 1f) else G.round(Color.WHITE, 16f, MC.line, 1f)
+                row.background = if (agreed) G.round(G.c("#F9F8FF"), 16f, G.c("#C4B7FF"), 1f) else G.round(Color.WHITE, 16f, MC.line, 1f)
                 box.removeAllViews()
-                box.background = if (agreed) G.round(MC.accent, 7f) else G.round(Color.WHITE, 7f, G.c("#C6B5E4"), 1.5f)
+                box.background = if (agreed) G.round(MC.accent, 7f) else G.round(Color.WHITE, 7f, G.c("#BCACFF"), 1.5f)
                 if (agreed) box.addView(G.icon(ctx, "Check", Color.WHITE, 14f, 3f), LayoutParams(G.dpi(14f), G.dpi(14f), Gravity.CENTER))
                 btn.isEnabled = agreed
             }
@@ -672,13 +672,13 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         val ctx = context
         val r = FrameLayout(ctx)
         r.clipChildren = false
-        fun ring(inset: Float, fill: Int?) = View(ctx).apply { background = G.oval(fill ?: Color.TRANSPARENT, G.c("#E6DAFA"), 1f) }.also {
+        fun ring(inset: Float, fill: Int?) = View(ctx).apply { background = G.oval(fill ?: Color.TRANSPARENT, G.c("#DFD8FF"), 1f) }.also {
             r.addView(it, LayoutParams(G.dpi(232f - inset * 2), G.dpi(232f - inset * 2), Gravity.CENTER))
         }
         ring(0f, null); ring(32f, null); ring(64f, MC.wash)
         if (withPulses) {
             for (i in 0..1) {
-                val p = View(ctx).apply { background = G.oval(Color.TRANSPARENT, G.ca("#7F00FF", 0.32f), 2f) }
+                val p = View(ctx).apply { background = G.oval(Color.TRANSPARENT, G.ca("#6B4AFE", 0.32f), 2f) }
                 r.addView(p, LayoutParams(G.dpi(104f), G.dpi(104f), Gravity.CENTER))
                 if (idle) p.alpha = 0.25f else pulse(p, i * 1300L)
             }
@@ -696,7 +696,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
                 if (idle) f.alpha = 0.25f else blip(f, longArrayOf(0, 1000, 2000, 500)[i])
             }
         }
-        val av = McAvatar(ctx, 84f, G.c("#D9C4FF")).also { it.setPhoto(person) }
+        val av = McAvatar(ctx, 84f, G.c("#D4CBFF")).also { it.setPhoto(person) }
         r.addView(av, LayoutParams(av.boxPx(), av.boxPx(), Gravity.CENTER))
         return r
     }
@@ -787,7 +787,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         // CSS margins between blocks collapse: h1 (6) / pair (8 … 16) / interests (14) / how (22)
         sc.body.addView(MC.h1(ctx, if (isHost) "You’re matched!" else "$n joined you", true), G.lp(G.MATCH, G.WRAP).m(t = 6f))
         val ints = interests(true)
-        sc.body.addView(pairView(G.c("#D9C4FF"), G.c("#D9C4FF")), G.lp(G.MATCH, G.WRAP).m(t = 8f, b = if (ints != null) 16f else 0f))
+        sc.body.addView(pairView(G.c("#D4CBFF"), G.c("#D4CBFF")), G.lp(G.MATCH, G.WRAP).m(t = 8f, b = if (ints != null) 16f else 0f))
         ints?.let { sc.body.addView(it, G.lp(G.MATCH, G.WRAP)) }
         sc.body.addView(MC.how(ctx, listOf(
             "Both of you share your mood" to "Three quick questions. $n answers at the same time.",
@@ -806,7 +806,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         val sb = SpannableStringBuilder()
         bold(sb, p.str("name")); sb.setSpan(ForegroundColorSpan(MC.ink), 0, sb.length, 0)
         sb.append(if (done) " has shared their mood" else " is answering their questions too")
-        val mini = AvatarView(ctx, 22f, Color.TRANSPARENT, 0f, G.c("#EDE2FF")).also { it.setPhoto(p.str("photo")); it.layoutParams = LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)) }
+        val mini = AvatarView(ctx, 22f, Color.TRANSPARENT, 0f, G.c("#E8E3FF")).also { it.setPhoto(p.str("photo")); it.layoutParams = LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)) }
         val tail: View = if (done) G.icon(ctx, "Check", MC.inkSoft, 14f, 2.6f) else TfSpinner(ctx, 12f).also { it.layoutParams = LinearLayout.LayoutParams(G.dpi(12f), G.dpi(12f)) }
         return packRow(ctx, 8f, listOf(mini, MC.t(ctx, sb, MC.SM, MC.inkSoft), tail), 1)
     }
@@ -822,7 +822,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
             if (i % 4 == 0) { row = G.hbox(ctx, gap, Gravity.TOP); col.addView(row, G.lp(G.MATCH, G.WRAP)) }
             val on = value == m.key
             val tile = FrameLayout(ctx)
-            tile.background = if (on) G.round(G.c("#F8F2FF"), 14f, MC.accent, 2f) else G.round(Color.WHITE, 14f, MC.line, 1f)
+            tile.background = if (on) G.round(G.c("#F4F2FF"), 14f, MC.accent, 2f) else G.round(Color.WHITE, 14f, MC.line, 1f)
             val c = G.vbox(ctx, if (compact) 3f else 5f, Gravity.CENTER_HORIZONTAL)
             c.pad(2f, if (compact) 8f else 10f, 2f, if (compact) 6f else 8f)
             c.addView(MC.face(ctx, m.key, if (compact) 30f else 34f))
@@ -921,9 +921,9 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         }
         sc.body.addView(opts, G.lp(G.MATCH, G.WRAP))
         if (myReason == "treated_badly") {
-            val sup = G.vbox(ctx).apply { background = G.round(G.c("#FBF7FF"), 18f, G.c("#E8DAFB"), 1f); pad(16f) }
+            val sup = G.vbox(ctx).apply { background = G.round(G.c("#F8F7FF"), 18f, G.c("#E0D9FF"), 1f); pad(16f) }
             sup.addView(G.text(ctx, "You don’t have to face this alone", MC.LG, MC.ink, true), G.lp(G.MATCH, G.WRAP).m(b = 4f))
-            sup.addView(MC.t(ctx, "If someone hurt you or you don’t feel safe, please talk to someone you trust. Tele-MANAS is free, private and open 24×7.", MC.SM, G.c("#463C61")), G.lp(G.MATCH, G.WRAP).m(b = 12f))
+            sup.addView(MC.t(ctx, "If someone hurt you or you don’t feel safe, please talk to someone you trust. Tele-MANAS is free, private and open 24×7.", MC.SM, G.c("#3A4663")), G.lp(G.MATCH, G.WRAP).m(b = 12f))
             sup.addView(MC.Btn(ctx, "primary", "Call Tele-MANAS (14416)", icon = "HeartHandshake", small = true) { dial() }, G.lp(G.MATCH, G.dpi(38f)))
             sc.body.addView(sup, G.lp(G.MATCH, G.WRAP).m(t = 16f))
         }
@@ -1045,7 +1045,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         val b = sc.body
         b.gravity = Gravity.CENTER_HORIZONTAL
         val art = FrameLayout(ctx)
-        art.addView(View(ctx).apply { background = G.oval(Color.TRANSPARENT, G.c("#EADFFB"), 1f) }, LayoutParams(G.dpi(184f), G.dpi(184f), Gravity.CENTER))
+        art.addView(View(ctx).apply { background = G.oval(Color.TRANSPARENT, G.c("#E3DDFF"), 1f) }, LayoutParams(G.dpi(184f), G.dpi(184f), Gravity.CENTER))
         art.addView(View(ctx).apply { background = G.oval(MC.wash) }, LayoutParams(G.dpi(156f), G.dpi(156f), Gravity.CENTER))
         art.addView(FrameLayout(ctx).apply {
             background = G.oval(MC.accentTint)
@@ -1220,9 +1220,9 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         bold(rf, McData.moodOf(fMood).label.lowercase()); rf.append(" (${McData.INTENSITY[fInt - 1].lowercase()}). ${changeLine[change] ?: ""}")
         sc.body.addView(MC.t(ctx, rf, MC.MD, MC.ink), G.lp(G.MATCH, G.WRAP).m(2f, 14f, 2f, 0f))
         if (support) {
-            val sup = G.vbox(ctx).apply { background = G.round(G.c("#FBF7FF"), 18f, G.c("#E8DAFB"), 1f); pad(16f) }
+            val sup = G.vbox(ctx).apply { background = G.round(G.c("#F8F7FF"), 18f, G.c("#E0D9FF"), 1f); pad(16f) }
             sup.addView(G.text(ctx, "Thanks for being honest", MC.LG, MC.ink, true), G.lp(G.MATCH, G.WRAP).m(b = 4f))
-            sup.addView(MC.t(ctx, "If things feel heavy, it can help to take a short break or talk to someone you trust.", MC.SM, G.c("#463C61")), G.lp(G.MATCH, G.WRAP).m(b = 12f))
+            sup.addView(MC.t(ctx, "If things feel heavy, it can help to take a short break or talk to someone you trust.", MC.SM, G.c("#3A4663")), G.lp(G.MATCH, G.WRAP).m(b = 12f))
             sup.addView(MC.Btn(ctx, "primary", "Talk to someone", icon = "HeartHandshake", small = true) { openSupport() }, G.lp(G.MATCH, G.dpi(38f)))
             sup.addView(MC.Btn(ctx, "secondary", "Take a break for now", icon = "Coffee", small = true) { if (!ended) endCall("ended_early"); backToGames() }, G.lp(G.MATCH, G.dpi(38f)).m(t = 8f))
             sc.body.addView(sup, G.lp(G.MATCH, G.WRAP).m(t = 16f))

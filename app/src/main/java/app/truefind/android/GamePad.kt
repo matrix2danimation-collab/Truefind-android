@@ -16,7 +16,7 @@ object GamePad {
     private const val DEFS = """<defs>
 <linearGradient id="gpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef0f5"/><stop offset="1" stop-color="#c9ccd6"/></linearGradient>
 <radialGradient id="gph" cx=".35" cy=".25" r=".6"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-<linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#0c0c0f"/></linearGradient>
+<linearGradient id="gpd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474b55"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
 <radialGradient id="gps" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd2db"/></radialGradient>
 <radialGradient id="gpG" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#7dff9a"/><stop offset="1" stop-color="#109a3a"/></radialGradient>
 <radialGradient id="gpY" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff38a"/><stop offset="1" stop-color="#d9a400"/></radialGradient>
@@ -33,7 +33,7 @@ object GamePad {
 <circle cx="155" cy="55" r="7" fill="url(#gpR)" stroke="#7a1010" stroke-width=".6"/>
 <circle cx="142" cy="68" r="7" fill="url(#gpG)" stroke="#0a5a22" stroke-width=".6"/>
 <circle cx="129" cy="55" r="7" fill="url(#gpW)" stroke="#8d929e" stroke-width=".8"/>
-<rect x="86" y="50" width="10" height="5" rx="2.5" fill="#3a3a42"/><rect x="104" y="50" width="10" height="5" rx="2.5" fill="#3a3a42"/>
+<rect x="86" y="50" width="10" height="5" rx="2.5" fill="#383b44"/><rect x="104" y="50" width="10" height="5" rx="2.5" fill="#383b44"/>
 <circle cx="100" cy="36" r="6" fill="url(#gps)" stroke="#a9adb8" stroke-width=".8"/>
 <circle cx="78" cy="82" r="14" fill="#9fa3ae"/><circle cx="78" cy="81" r="10.5" fill="url(#gps)" stroke="#8d929e" stroke-width=".8"/><circle cx="78" cy="81" r="5" fill="none" stroke="#c4c8d1" stroke-width="1"/>
 <circle cx="122" cy="82" r="14" fill="#9fa3ae"/><circle cx="122" cy="81" r="10.5" fill="url(#gps)" stroke="#8d929e" stroke-width=".8"/><circle cx="122" cy="81" r="5" fill="none" stroke="#c4c8d1" stroke-width="1"/>"""
@@ -61,7 +61,7 @@ object GamePad {
 <path d="$HEART" transform="translate(151.8 11) scale(1.23) rotate(14 12 12)" fill="#ff7ab0"/>
 <path d="$SPARK" transform="translate(15.5 16.5) scale(8.6)" fill="#ffd877"/>
 <path d="$SPARK" transform="translate(183.6 112) scale(6.4)" fill="#ffffff" opacity=".9"/>
-<path d="$SPARK" transform="translate(43.6 135) scale(4.5)" fill="#f0abfc" opacity=".9"/></svg>"""
+<path d="$SPARK" transform="translate(43.6 135) scale(4.5)" fill="#c3b6ff" opacity=".9"/></svg>"""
     /** the card pad's drop shadow (the body only) */
     const val CARD_SHADOW = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -9 200 164"><g transform="translate(24.2 22.9) scale(.756)"><path d="$BODY" fill="#000000"/></g></svg>"""
 

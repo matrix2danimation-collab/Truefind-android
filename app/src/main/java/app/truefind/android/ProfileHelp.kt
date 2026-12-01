@@ -17,8 +17,8 @@ import org.json.JSONObject
 import kotlin.math.max
 
 private object HC {
-    val ink = Ui.c("#1E1433"); val sub = Ui.c("#5F5673"); val soft = Ui.c("#8A829B"); val line = Ui.c("#E7E0F2"); val faint = Ui.c("#F6F3FB")
-    val purple = Ui.c("#4C1D95"); val purpleSoft = Ui.c("#F1EAFB"); val black = Ui.c("#17121F"); val red = Ui.c("#B91C1C")
+    val ink = Ui.c("#0D1A3A"); val sub = Ui.c("#525D77"); val soft = Ui.c("#7E88A0"); val line = Ui.c("#DED7FF"); val faint = Ui.c("#F2EFFF")
+    val purple = Ui.c("#4A2FC5"); val purpleSoft = Ui.c("#EBE6FF"); val black = Ui.c("#12161F"); val red = Ui.c("#B91C1C")
     val green = Ui.c("#0F6B3F"); val greenBg = Ui.c("#E3F5EA"); val amber = Ui.c("#7A4B00"); val amberBg = Ui.c("#FFF1D6")
 }
 
@@ -127,10 +127,10 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         r1.addView(gift, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(10f) })
         val t1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         t1.addView(Tf.t(ctx, "Invite friends, both get $reward coins", 17f, Color.WHITE))
-        t1.addView(Tf.t(ctx, "After your friend's first recharge of ₹$minR or more", 12.5f, Ui.c("#C9C0DA"), false), lp(1f))
+        t1.addView(Tf.t(ctx, "After your friend's first recharge of ₹$minR or more", 12.5f, Ui.c("#BDC7DD"), false), lp(1f))
         r1.addView(t1, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(r1)
-        top.addView(Tf.t(ctx, "YOUR INVITE CODE", 11.5f, Ui.c("#C9C0DA")).apply { letterSpacing = 1f / 11.5f }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(6f) })
+        top.addView(Tf.t(ctx, "YOUR INVITE CODE", 11.5f, Ui.c("#BDC7DD")).apply { letterSpacing = 1f / 11.5f }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(6f) })
         val r2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         r2.addView(Tf.t(ctx, myCode, 22f, HC.black).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 13f); letterSpacing = 3f / 22f; contentDescription = "Your invite code" },
             LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { rightMargin = Ui.dpi(8f) })
@@ -144,7 +144,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         }
         r2.addView(cp, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)))
         top.addView(r2)
-        top.addView(PUi.iconText(ctx, "Share invite", Lu.Share2, 15f, Color.WHITE, 18f, 8f, Tf.box(Ui.c("#7C3AED"), 13f)).apply {
+        top.addView(PUi.iconText(ctx, "Share invite", Lu.Share2, 15f, Color.WHITE, 18f, 8f, Tf.box(Ui.c("#7A5CFF"), 13f)).apply {
             setOnClickListener { share(message) }; Ui.pressable(this, .97f)
         }, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(10f) })
         view.addView(top, lp())
@@ -236,7 +236,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
 
     private fun statusPill(st: String): TextView = when (st) {
         "rewarded" -> pill(ctx, "Coins earned", HC.greenBg, HC.green)
-        "not_eligible" -> pill(ctx, "Not eligible", Ui.c("#EEEAF4"), HC.sub)
+        "not_eligible" -> pill(ctx, "Not eligible", Ui.c("#E6E0FF"), HC.sub)
         else -> pill(ctx, "Waiting for recharge", HC.amberBg, HC.amber)
     }
 
@@ -349,7 +349,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
 
     private fun statusPill(st: String): TextView = when (st) {
         "answered" -> pill(ctx, "Replied", HC.greenBg, HC.green)
-        "closed" -> pill(ctx, "Closed", Ui.c("#EEEAF4"), HC.sub)
+        "closed" -> pill(ctx, "Closed", Ui.c("#E6E0FF"), HC.sub)
         else -> pill(ctx, "Waiting for reply", HC.amberBg, HC.amber)
     }
 

@@ -674,7 +674,7 @@ class MainActivity : ComponentActivity() {
         main.removeCallbacks(busyShow)
         if (!on) { busyView?.let { root.removeView(it) }; busyView = null; return }
         if (busyView != null) return
-        val box = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE; elevation = Ui.dp(400f); outlineProvider = null; setBackgroundColor(Color.argb(40, 23, 18, 31)) }
+        val box = FrameLayout(this).apply { isClickable = true; visibility = View.INVISIBLE; elevation = Ui.dp(400f); outlineProvider = null; setBackgroundColor(Color.argb(40, 18, 22, 31)) }
         val card = FrameLayout(this).apply { background = Tf.box(Color.WHITE, 18f); elevation = Ui.dp(6f) }
         card.addView(TfLoader(this, 26f), FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), android.view.Gravity.CENTER))
         box.addView(card, FrameLayout.LayoutParams(Ui.dpi(84f), Ui.dpi(64f), android.view.Gravity.CENTER))
@@ -880,7 +880,7 @@ class MainActivity : ComponentActivity() {
     private fun exitTip() {
         val v = TextView(this).apply {
             text = "Tap again to exit"; setTextColor(Color.WHITE); textSize = 14f; typeface = Ui.bold; gravity = Gravity.CENTER
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#111114")); cornerRadius = Ui.dp(22f) }
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#101215")); cornerRadius = Ui.dp(22f) }
             setPadding(Ui.dpi(20f), Ui.dpi(11f), Ui.dpi(20f), Ui.dpi(11f)); elevation = Ui.dp(30f); alpha = 0f
         }
         root.addView(v, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dpi(96f) })
@@ -1130,9 +1130,9 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = col
     }
     private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
-    private val PROFILE_TOP = Color.rgb(217, 204, 250) // Profile's light purple top, Blinkit-style (#D9CCFA, owner 28 Nov)
+    private val PROFILE_TOP = Color.rgb(214, 205, 255) // Profile's light purple top, Blinkit-style (owner 28 Nov; theme 36: #D9CCFA → #D6CDFF)
     private val CALLBACK_TOP = T36.BG  /* theme 36: the ice-blue page (was #F7F7FB) */ // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = Color.rgb(125, 97, 255)  /* theme 36 (was #8A4CEC) */ // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
+    private val HOME_TOP = T36.BG  // theme 36 (owner, 1 Dec 2026): the Ice Glass Home is ice blue at its top too (was the purple header #8A4CEC)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */
@@ -1143,7 +1143,7 @@ class MainActivity : ComponentActivity() {
         appBg.top = col
         @Suppress("DEPRECATION")
         window.statusBarColor = col ?: Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != HOME_TOP && col != WALLET_TOP   // white clock and icons on a chat's maroon and on Home's purple
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != WALLET_TOP   // white clock and icons on a chat's maroon and on Home's purple
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on

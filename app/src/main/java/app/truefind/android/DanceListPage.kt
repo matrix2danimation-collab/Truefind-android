@@ -43,7 +43,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
     private val poll = Runnable { load(); schedule() }
 
     init {
-        background = DK.pageBg()
+        background = T36.page()
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         // ── top bar (TopHeader) ──
         val top = LinearLayout(ctx).apply {
@@ -298,7 +298,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT).apply { setMargins(Ui.dpi(6f), 0, Ui.dpi(6f), Ui.dpi(16f)) }
             background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(24f); setStroke(Ui.dpi(1f), DK.LINE) }
             elevation = Ui.dp(6f)
-            outlineSpotShadowColorCompat(Ui.c("#5a0fc2"))
+            outlineSpotShadowColorCompat(Ui.c("#5834f8"))
             DK.roundClip(this, 24f)
             isClickable = true
             Ui.pressable(this, 0.98f)
@@ -315,7 +315,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             topRow.addView(livePill, DK.llp(DK.WRAP, Ui.dpi(24f)))
             watch = Ui.text(ctx, "", 12.5f, Color.WHITE).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = DK.pill(Ui.ca("#140528", 0.35f))
+                background = DK.pill(Ui.ca("#081125", 0.35f))
                 setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.EYE, Color.WHITE, 14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
             }
@@ -400,12 +400,12 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             background = DK.stageBg()
             DK.roundClip(this, 20f)
             elevation = Ui.dp(5f)
-            outlineSpotShadowColorCompat(Ui.c("#3c0a8c"))
+            outlineSpotShadowColorCompat(Ui.c("#412c9b"))
             isClickable = true
             Ui.pressable(this, 0.97f)
             addView(photo, DK.flp())
-            left.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#6d28d9"), Ui.c("#3b0f74")))
-            right.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#db2777"), Ui.c("#5b0f74")))
+            left.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#6c4bff"), Ui.c("#382784")))
+            right.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#db2777"), Ui.c("#382784")))
             left.addView(pa, DK.flp()); right.addView(pb, DK.flp())
             addView(left, LayoutParams(0, 0)); addView(right, LayoutParams(0, 0))
             vs = Ui.text(ctx, "VS", 30f, DK.GOLD_TEXT).apply {
@@ -414,7 +414,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             }
             addView(vs, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.TOP))
             vs.vsWobble()
-            addView(ShadeView(ctx, intArrayOf(Ui.ca("#140528", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#140528", 0.88f)), floatArrayOf(0f, 0.3f, 0.5f, 1f)), DK.flp())
+            addView(ShadeView(ctx, intArrayOf(Ui.ca("#081125", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.88f)), floatArrayOf(0f, 0.3f, 0.5f, 1f)), DK.flp())
             val topRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val (live, v) = DK.livePill(ctx, small = true)
             viewers = v

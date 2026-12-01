@@ -86,14 +86,14 @@ object LK {
         tg(1, 4, "Bronze", listOf("#f0b27a", "#c26a2c", "#6e3510"), "#e39a5a", "laurel"),
         tg(5, 8, "Silver", listOf("#e3e8ef", "#9aa5b4", "#4f5a6b"), "#c7cfdb", "laurel"),
         tg(9, 12, "Gold", listOf("#ffe08a", "#f0a92b", "#9a5a05"), "#ffc93c", "laurel"),
-        tg(13, 16, "Platinum", listOf("#c9a8f5", "#8a55d8", "#3f1a86"), "#a87ef0", "laurel"),
-        tg(17, 20, "Crystal", listOf("#b9a3ff", "#7442f5", "#3412a8"), "#9c7dff", "laurel"),
+        tg(13, 16, "Platinum", listOf("#beafff", "#8368ff", "#442eaa"), "#a48fff", "laurel"),
+        tg(17, 20, "Crystal", listOf("#c0b2ff", "#886eff", "#4a29db"), "#ac99ff", "laurel"),
         tg(21, 24, "Diamond", listOf("#9fd0ff", "#2f86ee", "#0b3c96"), "#6fb4ff", "wings", listOf("#cfe7ff", "#4a9cf5")),
-        tg(25, 27, "Elite", listOf("#d4b0ff", "#9150f0", "#4b16a8"), "#b58af8", "wings", listOf("#ead9ff", "#9a62f2")),
+        tg(25, 27, "Elite", listOf("#c7bbff", "#8c72ff", "#4c2ae1"), "#af9dff", "wings", listOf("#e2dbff", "#957dff")),
         tg(28, 30, "Royal", listOf("#ffb3dc", "#e0429c", "#86124f"), "#ff7cc0", "wings", listOf("#ffd6ec", "#e65aa8")),
-        tg(31, 32, "Legendary", listOf("#cfa8ff", "#8a3ff0", "#3d1295"), "#b07cff", "wings", listOf("#e2ccff", "#8d4cf0")),
+        tg(31, 32, "Legendary", listOf("#c3b6ff", "#8569ff", "#472eb4"), "#ab98ff", "wings", listOf("#dad1ff", "#8a70ff")),
         tg(33, 34, "Titanium", listOf("#c3d3ec", "#5d80b8", "#233f6e"), "#a9bfe0", "wings", listOf("#e0e9f7", "#6f8fc2")),
-        tg(35, 37, "Mythic", listOf("#ffb8f4", "#d63fc6", "#6e0f6a"), "#ff86ea", "wings", listOf("#ffd9f8", "#d95ccb"), "#7c3aed"),
+        tg(35, 37, "Mythic", listOf("#ffb8f4", "#d63fc6", "#6e0f6a"), "#ff86ea", "wings", listOf("#ffd9f8", "#d95ccb"), "#7a5cff"),
         tg(38, 39, "Master", listOf("#ff9a9a", "#d0263a", "#6e0712"), "#ffd257", "gold", listOf("#fff0b8", "#e8a21a"), "#2563eb"),
         tg(40, 40, "Ultimate", listOf("#ff8f8f", "#c8162c", "#5e0410"), "#ffd84f", "gold", listOf("#fff3c4", "#eaa416"), "#2563eb"),
     )
@@ -184,7 +184,7 @@ object LK {
 
     /** the dark "glass" chips on the room (rgba(22,8,44,.48) + a thin white edge) */
     fun glass(radiusDp: Float = 999f, a: Float = 0.48f): GradientDrawable = GradientDrawable().apply {
-        setColor(Ui.ca("#16082c", a)); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f))
+        setColor(Ui.ca("#0a132a", a)); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f))
     }
 
     // ── Lucide icons the Live Room uses (the rest are in DIcon) ──
@@ -224,16 +224,16 @@ object LK {
 
     /** "👑 Host" / "👥 Co-Host" tag (HostTag) */
     fun hostTag(ctx: Context, co: Boolean, small: Boolean = false): TextView =
-        Ui.text(ctx, if (co) "👥 Co-Host" else "👑 Host", if (small) 11.5f else 13f, if (co) Ui.c("#4c1d95") else Color.WHITE).apply {
+        Ui.text(ctx, if (co) "👥 Co-Host" else "👑 Host", if (small) 11.5f else 13f, if (co) Ui.c("#4a2fc5") else Color.WHITE).apply {
             gravity = Gravity.CENTER; isSingleLine = true
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (co) intArrayOf(Ui.c("#e9d8ff"), Ui.c("#c9a8f7")) else intArrayOf(Ui.c("#a855f7"), Ui.c("#7a1fe4"))).apply { cornerRadius = Ui.dp(99f) }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (co) intArrayOf(Ui.c("#e1dbff"), Ui.c("#bfb0ff")) else intArrayOf(Ui.c("#9178ff"), Ui.c("#6d4cff"))).apply { cornerRadius = Ui.dp(99f) }
             setPadding(Ui.dpi(if (small) 7f else 10f), 0, Ui.dpi(if (small) 7f else 10f), 0)
             minHeight = Ui.dpi(if (small) 20f else 24f)
         }
 
     /** a round icon button on the dark room (roundBtn): dark glass, or white with a purple icon */
     fun roundBtn(ctx: Context, icon: Drawable, sizeDp: Float, light: Boolean, desc: String, bg: Drawable? = null): FrameLayout =
-        DK.iconButton(ctx, icon, sizeDp, bg ?: (if (light) DK.oval(Color.WHITE) else DK.oval(Ui.ca("#16082c", 0.5f))), desc).apply {
+        DK.iconButton(ctx, icon, sizeDp, bg ?: (if (light) DK.oval(Color.WHITE) else DK.oval(Ui.ca("#0a132a", 0.5f))), desc).apply {
             if (light) elevation = Ui.dp(4f)
         }
 
@@ -311,7 +311,7 @@ class MicBadgeView(ctx: Context, private val sizeDp: Float) : View(ctx) {
         val r = width / 2f
         c.drawCircle(r, r, r, ring)
         val inner = r - Ui.dp(2f)
-        fill.shader = if (off) null else LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), Ui.c("#a855f7"), Ui.c("#7c1fe4"), Shader.TileMode.CLAMP)
+        fill.shader = if (off) null else LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), Ui.c("#9178ff"), Ui.c("#6d4cff"), Shader.TileMode.CLAMP)
         fill.color = if (off) Ui.c("#ef4444") else Color.WHITE
         c.drawCircle(r, r, inner, fill)
         val iconPx = (width * 0.55f).toInt()
@@ -331,7 +331,7 @@ class WaveView(ctx: Context, private val flip: Boolean) : View(ctx) {
     var on = false
         set(v) { if (v != field) { field = v; start = SystemClock.uptimeMillis(); invalidate() } }
     override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(Ui.dpi(bars.size * 3.5f + (bars.size - 1) * 3f), Ui.dpi(44f)) }
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), Ui.c("#f0abfc"), Ui.c("#a855f7"), Shader.TileMode.CLAMP) }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), Ui.c("#c3b6ff"), Ui.c("#9178ff"), Shader.TileMode.CLAMP) }
     override fun onDraw(c: Canvas) {
         val moving = on && !Lite.reducedMotion
         p.alpha = if (on) 255 else (0.35f * 255).toInt()
@@ -371,13 +371,13 @@ class HostFace(ctx: Context, private val faceDp: Float) : FrameLayout(ctx) {
             val k = if (speaking && !Lite.reducedMotion) ((1f - cos(((SystemClock.uptimeMillis() % 2000L) / 2000f) * 2f * Math.PI.toFloat())) / 2f) else 0f
             val big = r + Ui.dp(40f)
             if (shaderR != big) {
-                halo.shader = RadialGradient(cx, cy, big, intArrayOf(Ui.ca("#a03cff", 0.55f), Ui.ca("#a03cff", 0.18f), Color.TRANSPARENT), floatArrayOf(r / big, (r + Ui.dp(16f)) / big, 1f), Shader.TileMode.CLAMP)
+                halo.shader = RadialGradient(cx, cy, big, intArrayOf(Ui.ca("#8a70ff", 0.55f), Ui.ca("#8a70ff", 0.18f), Color.TRANSPARENT), floatArrayOf(r / big, (r + Ui.dp(16f)) / big, 1f), Shader.TileMode.CLAMP)
                 shaderR = big
             }
             halo.alpha = (255 * (0.75f + 0.25f * k)).toInt()
             c.drawCircle(cx, cy, big, halo)
             ring.strokeWidth = Ui.dp(4f + 2f * k)
-            ring.color = if (k > 0f) Ui.ca("#ce8cff", 0.55f + 0.2f * k) else Ui.ca("#ba68ff", 0.55f)
+            ring.color = if (k > 0f) Ui.ca("#b4a3ff", 0.55f + 0.2f * k) else Ui.ca("#a08aff", 0.55f)
             c.drawCircle(cx, cy, r + ring.strokeWidth / 2f, ring)
             if (speaking && !Lite.reducedMotion && isShown) postInvalidateOnAnimation()
         }
@@ -410,9 +410,9 @@ class SeatFace(ctx: Context, private val faceDp: Float) : FrameLayout(ctx) {
             val cx = width / 2f; val cy = height / 2f; val r = Ui.dp(faceDp) / 2f
             if (speaking) {
                 val big = r + Ui.dp(16f)
-                glowP.shader = RadialGradient(cx, cy, big, intArrayOf(Ui.ca("#c084fc", 0.7f), Color.TRANSPARENT), floatArrayOf(r / big, 1f), Shader.TileMode.CLAMP)
+                glowP.shader = RadialGradient(cx, cy, big, intArrayOf(Ui.ca("#ae9cff", 0.7f), Color.TRANSPARENT), floatArrayOf(r / big, 1f), Shader.TileMode.CLAMP)
                 c.drawCircle(cx, cy, big, glowP)
-                p.color = Ui.c("#c084fc"); p.strokeWidth = Ui.dp(3f)
+                p.color = Ui.c("#ae9cff"); p.strokeWidth = Ui.dp(3f)
             } else { p.color = Ui.ca("#ffffff", 0.55f); p.strokeWidth = Ui.dp(2f) }
             c.drawCircle(cx, cy, r + p.strokeWidth / 2f, p)
         }
@@ -457,7 +457,7 @@ object LiveBg {
         private var shaderFor: android.graphics.Rect? = null
         override fun draw(c: Canvas) {
             val b = bounds
-            if (shaderFor != b) { p.shader = ellipse(b, 0.5f, 0.28f, 1f, 0.55f, intArrayOf(Ui.c("#6d28d9"), Ui.c("#3b0d7a"), Ui.c("#1a0636")), floatArrayOf(0f, 0.45f, 0.8f)); shaderFor = android.graphics.Rect(b) }
+            if (shaderFor != b) { p.shader = ellipse(b, 0.5f, 0.28f, 1f, 0.55f, intArrayOf(Ui.c("#6c4bff"), Ui.c("#3a2988"), Ui.c("#0b1631")), floatArrayOf(0f, 0.45f, 0.8f)); shaderFor = android.graphics.Rect(b) }
             c.drawRect(b, p)
         }
     }
@@ -467,7 +467,7 @@ object LiveBg {
         private var shaderFor: android.graphics.Rect? = null
         override fun draw(c: Canvas) {
             val b = bounds
-            if (shaderFor != b) { p.shader = ellipse(b, 0.5f, 0f, 1.2f, 0.4f, intArrayOf(Ui.c("#f1e6ff"), Ui.c("#faf7ff")), floatArrayOf(0f, 0.6f)); shaderFor = android.graphics.Rect(b) }
+            if (shaderFor != b) { p.shader = ellipse(b, 0.5f, 0f, 1.2f, 0.4f, intArrayOf(Ui.c("#ebe6ff"), Ui.c("#f8f7ff")), floatArrayOf(0f, 0.6f)); shaderFor = android.graphics.Rect(b) }
             c.drawRect(b, p)
         }
     }
@@ -476,7 +476,7 @@ object LiveBg {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         override fun draw(c: Canvas) {
             val b = bounds
-            p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), intArrayOf(Ui.c("#4f46e5"), Ui.c("#6d28d9"), Ui.c("#2a0f5c")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), intArrayOf(Ui.c("#8266ff"), Ui.c("#6c4bff"), Ui.c("#142757")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
             p.shader = ellipse(b, 0.85f, 0.1f, 0.7f, 0.8f, intArrayOf(Ui.ca("#78aaff", 0.5f), Color.TRANSPARENT), floatArrayOf(0f, 0.7f))
             c.drawRect(b, p)
@@ -485,7 +485,7 @@ object LiveBg {
     }
 
     /** the dark fade under the room's top bar */
-    fun topFade(): Drawable = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#0a0316", 0.62f), Ui.ca("#0a0316", 0f)))
+    fun topFade(): Drawable = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#081125", 0.62f), Ui.ca("#081125", 0f)))
 }
 
 /** an endless value 0 → 1 → 0 that only runs while [v] can be seen (for small glows and pulses) */

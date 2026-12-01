@@ -95,7 +95,7 @@ class ExploreScreen(
     private var dialogLayer: View? = null
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         clipChildren = false
 
         // ── the feed (between the header and the buttons, under both) ──
@@ -111,6 +111,8 @@ class ExploreScreen(
                 cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))
             },
             TopLight(22f),
+            // theme 36: the white snow doodles of the Ice Glass Explore top
+            T36.heroSnow(floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))),
         ))
         header.elevation = Ui.dp(10f)
         header.isClickable = true // touches on the bar stay on the bar (pull to refresh)
@@ -161,6 +163,7 @@ class ExploreScreen(
                 cornerRadii = floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)
             },
             PanelLight(22f),
+            T36.heroSnow(floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)),
         ))
         actions.elevation = Ui.dp(10f)
         actions.isClickable = true

@@ -23,9 +23,9 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class CallStageView(ctx: Context) : FrameLayout(ctx) {
-    private val INK = Ui.c("#15101E"); private val SUB = Ui.c("#4A4458"); private val PURPLE = Ui.c("#6A1FD0")
-    private val LILAC = Ui.c("#B794FF"); private val LILAC_TEXT = Ui.c("#E4D4FF"); private val GREEN = Ui.c("#1B9E4B")
-    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#4B1396"); private val LAV2 = Ui.c("#EDE2FF")
+    private val INK = Ui.c("#091125"); private val SUB = Ui.c("#41495B"); private val PURPLE = Ui.c("#6644FD")
+    private val LILAC = Ui.c("#B8A8FF"); private val LILAC_TEXT = Ui.c("#DFD8FF"); private val GREEN = Ui.c("#1B9E4B")
+    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#472EB7"); private val LAV2 = Ui.c("#E8E3FF")
 
     private val kind: TextView
     private val photo: ImageView
@@ -38,7 +38,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     var onCancel: (() -> Unit)? = null
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true // nothing under it can be tapped
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -55,11 +55,11 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             background = Ui.round(INK, 14f)
             setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
         }
-        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D9C8FF"), 16f)) },
+        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D7CEFF"), 16f)) },
             LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
         val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         st.addView(Ui.text(ctx, "100% Safe", 11.5f, Color.WHITE))
-        st.addView(Ui.text(ctx, "& Secure", 10f, Ui.c("#D9C8FF"), false))
+        st.addView(Ui.text(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), false))
         safe.addView(st)
         top.addView(safe, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(top)

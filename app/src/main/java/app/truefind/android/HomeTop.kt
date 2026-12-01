@@ -80,7 +80,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     private val pull: PagePull
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true
         val page = Tf.col(ctx)
         // header on the purple: X · title in the middle · (the same width empty, so the title stays in the middle)

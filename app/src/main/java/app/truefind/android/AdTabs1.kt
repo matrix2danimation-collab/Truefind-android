@@ -254,7 +254,7 @@ class AdGrowth(a: AdminScreen) : AdTab(a) {
             compoundDrawablePadding = Ui.dpi(5f)
             setCompoundDrawablesWithIntrinsicBounds(Tf.box(color, 3f).apply { setSize(Ui.dpi(10f), Ui.dpi(10f)) }, null, null, null)
         }
-        legend.addView(key(Ui.c("#C4B0EE"), "Sign-ups"))
+        legend.addView(key(Ui.c("#BEB0FF"), "Sign-ups"))
         legend.addView(key(AK.purple, "Of them, talked on a call"), AU.lp(-2, -2, l = 14f))
         c.addView(legend, AU.lp(-1, -2, t = 8f))
         return c
@@ -288,7 +288,7 @@ class AdGrowth(a: AdminScreen) : AdTab(a) {
                     if (s <= 0) return@forEachIndexed
                     val bh = maxOf(Ui.dp(3f), (s / max * h).toFloat())
                     val x = i * (bw + gap)
-                    p.color = if (sel == i) AK.deep else Ui.c("#C4B0EE")
+                    p.color = if (sel == i) AK.deep else Ui.c("#BEB0FF")
                     r.set(x, h - bh, x + bw, h)
                     c.save(); c.clipRect(r)
                     val rad = Ui.dp(4f)

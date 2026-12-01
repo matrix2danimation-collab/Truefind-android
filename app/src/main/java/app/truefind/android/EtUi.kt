@@ -33,7 +33,7 @@ abstract class EtPage(val et: ExpertTalkScreen, bg: Int = Et.PAGE) : FrameLayout
     var disposed = false; private set
 
     init {
-        setBackgroundColor(bg)
+        if (bg == Et.PAGE) background = T36.page() else setBackgroundColor(bg)
         isClickable = true
         scroll.addView(body, FrameLayout.LayoutParams(-1, -2))
         frame.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))

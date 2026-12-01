@@ -81,7 +81,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         mapBox.clipToOutline = true
         mapBox.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { if (fullOn) o.setRect(0, 0, v.width, v.height) else o.setRoundRect(0, 0, v.width, v.height, Ui.dp(26f)) } }
         // flat (no soft pink shadow under it: owner, 23 Nov night — clean between the map and the bar)
-        mapBox.setBackgroundColor(Rs.c("#06020f"))
+        mapBox.setBackgroundColor(Rs.c("#081125"))
         mapInner.addView(globe, LayoutParams(-1, -1))
         mapInner.addView(spin, LayoutParams(dpi(30f), dpi(30f), Gravity.CENTER))
         mapInner.addView(empty, LayoutParams(-1, -2, Gravity.TOP).apply { leftMargin = 0; rightMargin = 0 })
@@ -213,7 +213,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         peopleBtn.contentDescription = "${all.size} verified people across India, $onN online now. Show everyone"
         peopleDot.removeAllViews()
         if (onN > 0) peopleDot.addView(LiveDot(context, 13f, 2.5f, Rs.argb(217, 255, 255, 255)), LayoutParams(-2, -2, Gravity.CENTER))
-        else peopleDot.addView(View(context).apply { background = oval(Rs.c("#E9E4F2")) }, LayoutParams(dpi(13f), dpi(13f), Gravity.CENTER))
+        else peopleDot.addView(View(context).apply { background = oval(Rs.c("#E1DAFF")) }, LayoutParams(dpi(13f), dpi(13f), Gravity.CENTER))
         // the strip
         strip.visibility = if (all.isNotEmpty()) VISIBLE else GONE
         val first = shown.take(40)
@@ -263,7 +263,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         globe.full = on
         (mapInner.parent as? ViewGroup)?.removeView(mapInner)
         if (on) {
-            val f = FrameLayout(context).apply { setBackgroundColor(Rs.c("#06020f")); isClickable = true; elevation = Ui.dp(60f) }
+            val f = FrameLayout(context).apply { setBackgroundColor(Rs.c("#081125")); isClickable = true; elevation = Ui.dp(60f) }
             f.addView(mapInner, LayoutParams(-1, -1))
             h.hostRoot.addView(f, LayoutParams(-1, -1))
             fullHost = f
@@ -297,7 +297,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         ringV.addView(img, LayoutParams(-1, -1))
         photo.addView(ringV, LayoutParams(d, d, Gravity.CENTER_HORIZONTAL))
         card.addView(photo, lp(MATCH, d))
-        val dot = View(context).apply { background = oval(if (live) Rs.c("#34C759") else Rs.c("#A79FB8"), 2.5f, Color.WHITE); elevation = Ui.dp(3f); outlineProvider = null }
+        val dot = View(context).apply { background = oval(if (live) Rs.c("#34C759") else Rs.c("#9CA5BB"), 2.5f, Color.WHITE); elevation = Ui.dp(3f); outlineProvider = null }
         val texts = vbox(context, 1f, Gravity.CENTER_HORIZONTAL).apply { setPadding(dpi(3f), dpi(7f), dpi(3f), dpi(6f)) }
         texts.addView(sdText(context, shortName(SdRules.s(p, "name", "full_name")), 14f, K.wine2).oneLine().apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
         val city = SdRules.cityOf(p)
@@ -340,7 +340,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         val panel = vbox(context).apply { background = K.sheet(); setPadding(dpi(16f), dpi(10f), dpi(16f), dpi(22f)) }
         panel.addView(View(context).apply { background = rounded(Rs.c("#F2C3D8"), 3f) }, lp(dpi(44f), dpi(5f), b = 12f, gravity = Gravity.CENTER_HORIZONTAL))
         val head = hbox(context, 10f)
-        if (liveN > 0) head.addView(LiveDot(context, 10f)) else head.addView(View(context).apply { background = oval(Rs.c("#A79FB8")) }, lp(dpi(10f), dpi(10f)))
+        if (liveN > 0) head.addView(LiveDot(context, 10f)) else head.addView(View(context).apply { background = oval(Rs.c("#9CA5BB")) }, lp(dpi(10f), dpi(10f)))
         val t = vbox(context)
         t.addView(sdText(context, title ?: "${list.size} verified across India", 22f, K.wine, serif = true))
         t.addView(sdText(context, "$liveN online now · ${list.size - liveN} offline", 13.5f, K.sub, bold = false), lp(WRAP, WRAP, t = 2f))
@@ -378,7 +378,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         }, LayoutParams(-1, -1))
         val tx = vbox(context).apply { setPadding(dpi(4f), 0, dpi(3f), dpi(3f)) }
         val nameRow = hbox(context, 5f)
-        if (live) nameRow.addView(LiveDot(context, 7f)) else nameRow.addView(View(context).apply { background = oval(Rs.c("#CFC8DD")) }, lp(dpi(7f), dpi(7f)))
+        if (live) nameRow.addView(LiveDot(context, 7f)) else nameRow.addView(View(context).apply { background = oval(Rs.c("#C4CDE1")) }, lp(dpi(7f), dpi(7f)))
         nameRow.addView(sdText(context, SdRules.firstName(SdRules.s(p, "name", "full_name")) + SdRules.s(p, "age").let { if (it.isNotEmpty()) ", $it" else "" }, 15f, Color.WHITE).oneLine(), lp(0, WRAP, 1f))
         tx.addView(nameRow, lp(MATCH, WRAP))
         val city = SdRules.cityOf(p)

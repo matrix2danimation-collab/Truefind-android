@@ -18,14 +18,15 @@ import android.widget.TextView
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import app.truefind.android.T36
 
 /** Mood Changer look (mcStyles.js): white + violet, Calibri, flat 2D. */
 object MC {
     val bg = Color.WHITE
-    val wash = G.c("#F8F4FF"); val line = G.c("#ECE6F6"); val ink = G.c("#1B1530"); val inkSoft = G.c("#6B6482")
-    val accent = G.c("#7F00FF"); val accentDeep = G.c("#5B00B8"); val accentTint = G.c("#F1E6FF")
-    val danger = G.c("#E8364A"); val ok = G.c("#128F5C"); val plum = G.c("#3B0B72"); val berry = G.c("#A3164F")
-    val call1 = G.c("#2E0868"); val call2 = G.c("#5A12CC"); val call3 = G.c("#7A43E4")
+    val wash = G.c("#F6F4FF"); val line = G.c("#E5DFFF"); val ink = G.c("#0D1938"); val inkSoft = G.c("#5F6B87")
+    val accent = G.c("#6B4AFE"); val accentDeep = G.c("#4929D7"); val accentTint = G.c("#EBE6FF")
+    val danger = G.c("#E8364A"); val ok = G.c("#128F5C"); val plum = G.c("#36267C"); val berry = G.c("#A3164F")
+    val call1 = G.c("#15295B"); val call2 = G.c("#5F3CFA"); val call3 = G.c("#8064FF")
     const val XS = 11f; const val SM = 12.5f; const val MD = 14f; const val LG = 16f; const val XL = 19f; const val XXL = 23f
     /** CSS "ease" */
     val EASE = android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
@@ -69,13 +70,13 @@ object MC {
         private fun paint() {
             val r = if (small) 12f else 14f
             background = when (variant) {
-                "primary" -> G.round(if (isEnabled) accent else G.c("#DCCBF6"), r)
-                "secondary" -> G.round(Color.WHITE, r, G.c("#E0D3F5"), 1f)
+                "primary" -> G.round(if (isEnabled) accent else G.c("#D3C9FF"), r)
+                "secondary" -> G.round(Color.WHITE, r, G.c("#D8CFFF"), 1f)
                 "danger" -> G.round(danger, r)
                 "white" -> G.round(Color.WHITE, r)
                 else -> G.round(Color.TRANSPARENT, r)
             }
-            if (variant == "white") G.shadow(this, 8f, G.c("#14003c"), r)
+            if (variant == "white") G.shadow(this, 8f, G.c("#0b1631"), r)
         }
         override fun setEnabled(enabled: Boolean) {
             super.setEnabled(enabled)
@@ -97,7 +98,7 @@ object MC {
         val body = G.vbox(ctx)
         val foot = G.vbox(ctx, 8f)
         init {
-            root.setBackgroundColor(bg)
+            root.background = T36.page()
             top.pad(14f, 18f, 14f, 8f)
             root.addView(top, G.lp(G.MATCH, G.WRAP))
             val side = sidePad(ctx) // @media (max-width: 380px): 16 instead of 20
@@ -156,7 +157,7 @@ object MC {
     /** True Find wordmark (heart with a T) */
     fun wordmark(ctx: Context, light: Boolean, size: Float): View {
         val row = G.hbox(ctx, 0f)
-        val c = if (light) "#ffffff" else "#7F00FF"
+        val c = if (light) "#ffffff" else "#6B4AFE"
         val svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.6 2.6c0 5.5-7.6 10.1-7.6 10.1z" fill="none" stroke="$c" stroke-width="2.1" stroke-linejoin="round"/><path d="M9 11.4h6M12 11.4v5" stroke="$c" stroke-width="2" stroke-linecap="round"/></svg>"""
         row.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(svg, size + 3f)) }, LinearLayout.LayoutParams(G.dpi(size + 3f), G.dpi(size + 3f)).m(r = 5f))
         val txt = android.text.SpannableStringBuilder("True Find")
@@ -253,7 +254,7 @@ object MC {
     /** Strength bars (5 small bars) */
     fun strength(ctx: Context, n: Int): View {
         val row = G.hbox(ctx, 3f)
-        for (i in 1..5) row.addView(View(ctx).apply { background = G.round(if (i <= n) accent else G.c("#E8E0F5"), 2f) }, LinearLayout.LayoutParams(G.dpi(10f), G.dpi(4f)))
+        for (i in 1..5) row.addView(View(ctx).apply { background = G.round(if (i <= n) accent else G.c("#E0D9FF"), 2f) }, LinearLayout.LayoutParams(G.dpi(10f), G.dpi(4f)))
         return row
     }
 
@@ -266,7 +267,7 @@ object MC {
             else -> G.round(wash, 16f)
         }
         box.addView(G.icon(ctx, icon, if (kind == "note") G.c("#B26A00") else accent, 17f), LinearLayout.LayoutParams(G.dpi(17f), G.dpi(17f)).m(t = 2f))
-        box.addView(t(ctx, text, SM, if (kind == "note") ink else G.c("#463C61")), G.lpw(1f))
+        box.addView(t(ctx, text, SM, if (kind == "note") ink else G.c("#3A4663")), G.lpw(1f))
         return box
     }
 
@@ -277,7 +278,7 @@ object MC {
         fun add(text: String, done: Boolean, active: Boolean, extra: String? = null) {
             val row = G.hbox(ctx, 12f)
             row.pad(0f, 11f, 0f, 11f)
-            val st = FrameLayout(ctx).apply { background = G.oval(if (done) G.c("#E2F5EC") else G.c("#F3EEFA")) }
+            val st = FrameLayout(ctx).apply { background = G.oval(if (done) G.c("#E2F5EC") else G.c("#EDE9FF")) }
             if (done) st.addView(G.icon(ctx, "Check", ok, 13f, 3f), FrameLayout.LayoutParams(G.dpi(13f), G.dpi(13f), Gravity.CENTER))
             else if (active) st.addView(TfSpinner(ctx, 13f), FrameLayout.LayoutParams(G.dpi(13f), G.dpi(13f), Gravity.CENTER))
             row.addView(st, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
@@ -307,7 +308,7 @@ object MC {
                 val n = i + 1
                 when {
                     n == v -> { s.background = G.round(accent, 12f, accent, 1f); s.setTextColor(Color.WHITE) }
-                    n < v -> { s.background = G.round(accentTint, 12f, G.c("#DCC7FA"), 1f); s.setTextColor(accentDeep) }
+                    n < v -> { s.background = G.round(accentTint, 12f, G.c("#D3C9FF"), 1f); s.setTextColor(accentDeep) }
                     else -> { s.background = G.round(Color.WHITE, 12f, line, 1f); s.setTextColor(inkSoft) }
                 }
             }
@@ -326,7 +327,7 @@ object MC {
         val c = G.hbox(ctx, 6f, Gravity.CENTER)
         c.pad(14f, 6f, 14f, 6f)
         c.minimumHeight = G.dpi(minH)
-        c.background = if (on) G.round(accentTint, 99f, G.c("#CDB2F7"), 1f) else G.round(Color.WHITE, 99f, line, 1f)
+        c.background = if (on) G.round(accentTint, 99f, G.c("#C4B7FF"), 1f) else G.round(Color.WHITE, 99f, line, 1f)
         if (on && tick) c.addView(G.icon(ctx, "Check", accentDeep, 14f, 2.6f))
         else if (icon != null) c.addView(G.icon(ctx, icon, ink, 14f))
         c.addView(t(ctx, text, SM, if (on) accentDeep else ink))
@@ -339,7 +340,7 @@ object MC {
         val o = G.hbox(ctx, 12f)
         o.pad(14f, 12f, 14f, 12f)
         val on = radio == true
-        o.background = if (on) G.round(G.c("#FBF8FF"), 14f, accent, 1f) else G.round(Color.WHITE, 14f, line, 1f)
+        o.background = if (on) G.round(G.c("#F9F8FF"), 14f, accent, 1f) else G.round(Color.WHITE, 14f, line, 1f)
         if (icon != null) o.addView(FrameLayout(ctx).apply {
             background = G.round(if (danger) G.c("#FFEDEF") else wash, 11f)
             addView(G.icon(ctx, icon, if (danger) MC.danger else accent, 17f), FrameLayout.LayoutParams(G.dpi(17f), G.dpi(17f), Gravity.CENTER))
@@ -350,7 +351,7 @@ object MC {
         if (sub != null) col.addView(G.text(ctx, sub, XS, inkSoft, false).lineH(1.3f), G.lp(G.WRAP, G.WRAP).m(t = 2f))
         o.addView(col, G.lpw(1f))
         if (radio != null) {
-            val r = FrameLayout(ctx).apply { background = G.oval(Color.WHITE, if (on) accent else G.c("#C6B5E4"), 1.5f) }
+            val r = FrameLayout(ctx).apply { background = G.oval(Color.WHITE, if (on) accent else G.c("#BCACFF"), 1.5f) }
             if (on) r.addView(View(ctx).apply { background = G.oval(accent) }, FrameLayout.LayoutParams(G.dpi(10f), G.dpi(10f), Gravity.CENTER))
             o.addView(r, LinearLayout.LayoutParams(G.dpi(20f), G.dpi(20f)))
         }
@@ -360,9 +361,9 @@ object MC {
 
     /** white bottom sheet (grip, title, content) */
     fun sheet(host: FrameLayout, title: String?, onClosed: () -> Unit = {}): Sheet {
-        val s = Sheet(host, CssBg(floatArrayOf(24f, 24f, 0f, 0f), emptyList(), fill = Color.WHITE), G.ca("#120828", 0.46f), 20f, 10f, 20f, 20f, 0f, onClosed = onClosed, maxHeightFrac = 0.88f)
+        val s = Sheet(host, CssBg(floatArrayOf(24f, 24f, 0f, 0f), emptyList(), fill = Color.WHITE), G.ca("#091127", 0.46f), 20f, 10f, 20f, 20f, 0f, onClosed = onClosed, maxHeightFrac = 0.88f)
         val ctx = host.context
-        s.panel.addView(View(ctx).apply { background = G.round(G.c("#E2DAEE"), 2f) }, LinearLayout.LayoutParams(G.dpi(40f), G.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = G.dpi(12f) })
+        s.panel.addView(View(ctx).apply { background = G.round(G.c("#D8CFFF"), 2f) }, LinearLayout.LayoutParams(G.dpi(40f), G.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = G.dpi(12f) })
         if (title != null) s.panel.addView(G.text(ctx, title, XL, ink, true).apply { letterSpacing = -0.01f }, G.lp(G.MATCH, G.WRAP).m(t = 4f, b = 6f))
         return s
     }
@@ -448,7 +449,7 @@ class Flow(ctx: Context, private val gapX: Float, private val gapY: Float, priva
 
 /** Round photo with the web's double ring (white 3 px, then the mood colour 3 px), speaking ripple, muted badge. */
 class McAvatar(ctx: Context, private val sizeDp: Float, ring: Int?) : FrameLayout(ctx) {
-    private val photo = AvatarView(ctx, sizeDp, Color.TRANSPARENT, 0f, G.c("#EDE2FF"))
+    private val photo = AvatarView(ctx, sizeDp, Color.TRANSPARENT, 0f, G.c("#E8E3FF"))
     private val ringView = View(ctx)
     private val ripple = View(ctx)
     private var rippleAnim: ValueAnimator? = null

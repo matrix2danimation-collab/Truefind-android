@@ -206,7 +206,7 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
 
     companion object {
         /** the light: the recording's very light lavender (206, 188, 252), made 40% whiter (owner, 30 Nov: more shine) */
-        val LIGHT = Color.rgb(226, 215, 253)
+        val LIGHT = Color.rgb(223, 216, 255)
         private const val T_LINES = 2100f
         private const val T_FLASH1 = 2550f
         private const val GAP = 500f
@@ -321,10 +321,10 @@ class OfferGlow(private val radiusDp: Float, private val color: Int = GLOW) : Dr
 
     companion object {
         /** the glow of the recording: violet */
-        val GLOW = Color.rgb(111, 82, 199)
+        val GLOW = Color.rgb(121, 90, 255)
         /** the box under it in the recording: almost black, a touch of violet */
-        val BOX = Color.rgb(7, 5, 15)
-        val BOX_LINE = Color.rgb(21, 16, 43)
+        val BOX = Color.rgb(8, 17, 37)
+        val BOX_LINE = Color.rgb(11, 21, 48)
         private val V_D = floatArrayOf(0.5f, 1.5f, 5.5f, 9.5f, 13.5f, 17.5f, 21.5f, 25.5f, 29.5f, 33.5f, 37.5f, 41.5f, 45.5f, 49.5f,
             53.5f, 57.5f, 61.5f, 77.5f, 97.5f, 117.5f, 137f, 157f)
         private val V_A = floatArrayOf(1.0f, 0.97f, 0.79f, 0.63f, 0.51f, 0.43f, 0.38f, 0.34f, 0.29f, 0.26f, 0.22f, 0.20f, 0.175f, 0.15f,
