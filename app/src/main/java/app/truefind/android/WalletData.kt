@@ -78,10 +78,11 @@ object WData {
 
     // Reconnect plans (the server's shared/secretPlans.ts has the same list).
     val PLANS = listOf(
-        WPlan("daily", "Daily", 12, 3, "1 day"),
-        WPlan("starter", "Starter", 39, 5, "7 days", "Most popular"),
-        WPlan("pro", "Pro", 79, 8, "7 days"),
-        WPlan("elite", "Elite", 169, 10, "30 days"),
+        // (owner, 1 Dec: ₹19 a day, ₹79 a week, ₹179 a month — 3, 8 and 15 Reconnects; Google Play products
+        // sd_day / sd_week / sd_month)
+        WPlan("day", "Daily", 19, 3, "1 day"),
+        WPlan("week", "Weekly", 79, 8, "7 days", "Most popular"),
+        WPlan("month", "Monthly", 179, 15, "30 days"),
     )
 
     val FAQ = listOf(

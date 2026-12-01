@@ -75,7 +75,7 @@ object SdSheets {
         if (intro?.optBoolean("available") == true) {
             val r = hbox(h.context, 10f).apply { background = grad(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Rs.c("#FFF4D6"), Rs.c("#FFFBEF")), 16f, 1f, Rs.c("#F4D27A")); setPadding(dpi(12f), dpi(10f), dpi(12f), dpi(10f)) }
             r.addView(ImageView(h.context).apply { setImageDrawable(Icon(Lucide.Sparkles, Rs.c("#B45309"), 22f)) }, lp(dpi(22f), dpi(22f)))
-            val t = android.text.SpannableStringBuilder("First time?").apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0); append(" 1 day + 3 credits for just 1 True Find coin.") }
+            val t = android.text.SpannableStringBuilder("First time?").apply { setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, 0); append(" 1 Reconnect for just 5 True Find coins.") }
             r.addView(sdText(h.context, t, 14.5f, Rs.c("#7C3A06"), bold = false).lineHeight(1.1f), lp(0, WRAP, 1f))
             p.addView(r, lp(MATCH, WRAP, t = 14f))
         }
@@ -109,7 +109,7 @@ object SdSheets {
             when { pending -> "Our team is checking your video. Reconnect opens for you as soon as it's approved."
                 status == "rejected" -> "Your last video wasn't approved. Verify again with a short live video."
                 else -> "Reconnect is free for verified girls. Verify with a short live video, the same as Become a Creator." }))
-        p.addView(perks(h, listOf("Chat free — no plan needed", "Be seen on the map as verified", "First plan: 1 day + 3 credits for 1 True Find coin")), lp(MATCH, WRAP, t = 16f))
+        p.addView(perks(h, listOf("Chat free — no plan needed", "Be seen on the map as verified", "First time: 1 Reconnect for 5 True Find coins")), lp(MATCH, WRAP, t = 16f))
         if (!pending) p.addView(bigButton(h, if (status == "rejected") "Verify Again" else "Verify Now") { close(); onVerify() }, lp(MATCH, dpi(58f), t = 20f))
         p.addView(textButton(h, if (pending) "OK" else "Not now") { close() }, lp(MATCH, dpi(46f), t = if (pending) 18f else 6f))
         close = h.layer.sheet(p)

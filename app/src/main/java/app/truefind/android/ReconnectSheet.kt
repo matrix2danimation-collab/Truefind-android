@@ -22,9 +22,9 @@ import org.json.JSONObject
  * (messages, voice and video calls back) is locked until one of the two reconnects. This card opens in the middle
  * of the screen — from a locked chat (its message box, call buttons or gifts) or from Reconnect's "Get more":
  *   - with Reconnects left in a running plan: "Reconnect with Riya" uses 1 of them, and the chat opens at once;
- *   - without: the Reconnect plans (Daily ₹12 · Starter ₹39 · Pro ₹79 · Elite ₹169 — the same for boys and girls),
- *     paid on Google Play; the chat opens by itself once the plan is there. The first-time offer (1 day ·
- *     3 Reconnects for 1 coin) shows when it is still open for this member.
+ *   - without: the Reconnect plans (1 Dec: Daily ₹19 · 3, Weekly ₹79 · 8, Monthly ₹179 · 15 Reconnects — the same
+ *     for boys and girls), paid on Google Play; the chat opens by itself once the plan is there. The first-time
+ *     offer (1 Reconnect for 5 coins) shows when it is still open for this member.
  * [show] puts the card over the page (a layer's fade) and gives back its close function.
  */
 object ReconnectSheet {
@@ -55,7 +55,7 @@ object ReconnectSheet {
         val first = person?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty().ifEmpty { "them" }
         var close: () -> Unit = {}
         var busy = false
-        var planKey = "starter"
+        var planKey = "week"
         var data: JSONObject? = null
         var note = ""
         var noteBad = false
@@ -194,11 +194,11 @@ object ReconnectSheet {
                 if (r.ok && d.optBoolean("ok")) {
                     onChanged()
                     if (person != null) { say("", false); unlock(); return@invoke }
-                    say("Done — Reconnect is on for 1 day with 3 Reconnects.", false)
+                    say("Done — you have ${d.optInt("credits", 1)} Reconnect to use.", false)
                     load(); return@invoke
                 }
                 say(when (d.optString("error")) {
-                    "insufficient_coins" -> "You need 1 True Find coin. Add coins in your Wallet first."
+                    "insufficient_coins" -> d.optString("message").ifEmpty { "You need 5 True Find coins. Add coins in your Wallet first." }
                     "verify_first" -> d.optString("message").ifEmpty { "Complete your verification first to get this offer." }
                     "offer_used" -> "The first-time offer is for your first plan only."
                     else -> d.optString("message").ifEmpty { d.optString("error") }.ifEmpty { "Could not start the offer. Please try again." }
@@ -236,7 +236,8 @@ object ReconnectSheet {
                 background = Tf.box(Ui.c("#EF4444"), 6f); setPadding(Ui.dpi(6f), Ui.dpi(2f), Ui.dpi(6f), Ui.dpi(2f))
             }, Tf.ll(l = 7f))
             left.addView(name)
-            left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits} Reconnects", 14f, 3f) }, Tf.ll(t = 3f))
+            left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits} Reconnects", 14f, 3f) }, Tf.ll(t = 2f))
+            left.addView(Tf.t(ctx, "Unlimited chat · voice & video call back", 11f, Ui.c("#15803D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, Tf.ll(t = 1f))
             r.addView(left, Tf.ll(0, Tf.W, 1f))
             val price = FrameLayout(ctx).apply {
                 background = GradientDrawable().apply {
@@ -275,15 +276,18 @@ object ReconnectSheet {
             }
             if (active && credits < 1) body.addView(Tf.t(ctx, "Your $planName plan's Reconnects are used up.", 13f, Ui.c("#B45309"), false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
             else if (active) body.addView(Tf.t(ctx, "$planName plan · $credits Reconnects left${if (until.isNotEmpty()) " · ends ${dateText(until)}" else ""}", 13f, SOFT, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
-            // the first-time offer (1 coin), while it is open for this member
-            if (d.optJSONObject("intro")?.optBoolean("available") == true) {
+            // the first-time offer (5 coins → 1 Reconnect — owner, 1 Dec), while it is open for this member
+            val intro = d.optJSONObject("intro")
+            if (intro?.optBoolean("available") == true) {
+                val coins = intro.optInt("coins", 5).takeIf { it > 0 } ?: 5
+                val given = intro.optInt("credits", 1).takeIf { it > 0 } ?: 1
                 val offer = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     background = Tf.box(LAV, 14f, 1f, Ui.c("#E3D3FB")); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
                 }
                 val t = Tf.col(ctx)
-                t.addView(Tf.t(ctx, "First time? Try it for 1 coin", 14f, Ui.c("#4C1D95")))
-                t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "1 day · 3 Reconnects", 14f, 3f) }, Tf.ll(t = 2f))
+                t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, Ui.c("#4C1D95")))
+                t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "$given Reconnect${if (given == 1) "" else "s"}", 14f, 3f) }, Tf.ll(t = 2f))
                 offer.addView(t, Tf.ll(0, Tf.W, 1f))
                 offer.addView(Tf.t(ctx, "Try", 14f, Color.WHITE).apply {
                     gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
@@ -295,8 +299,8 @@ object ReconnectSheet {
             h.addView(Tf.t(ctx, "Choose a Reconnect plan", 15f, INK), Tf.ll(0, Tf.W, 1f))
             h.addView(Tf.t(ctx, "Same for everyone", 11.5f, SOFT, false))
             body.addView(h, Tf.ll(Tf.M, Tf.W, t = 16f))
-            for (p in WData.PLANS) body.addView(planRow(p), Tf.ll(Tf.M, Ui.dpi(56f), t = 8f))
-            body.addView(Tf.t(ctx, "1 Reconnect = 1 person. Once you reconnect, your chat and call back with them stay open.", 11.5f, SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
+            for (p in WData.PLANS) body.addView(planRow(p), Tf.ll(Tf.M, Ui.dpi(68f), t = 8f))
+            body.addView(Tf.t(ctx, "1 Reconnect = 1 person. Calls cost coins per minute, as always.", 11.5f, SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
                 Tf.ll(Tf.M, Tf.W, t = 10f))
             val plan2 = WData.PLANS.find { it.key == planKey }
             val payLabel = if (plan2 == null) "Pay" else if (person != null) "Pay ₹${plan2.price} · Reconnect with $first" else "Pay ₹${plan2.price}"
