@@ -65,12 +65,12 @@ class WalletDemo(private val scene: String) : WalletSource {
                     .put("chat_rate_coins", if (creator) 5 else 0))
                 "getRequestCredits" -> ok(JSONObject()
                     .put("credits", JSONObject().put("available_request_credits", if (plan) 5 else 0).put("total_requests_sent", 7))
-                    .put("plan", JSONObject().put("active", plan).put("until", if (plan) iso(-120.0) else "").put("name", if (plan) "Starter" else ""))
+                    .put("plan", JSONObject().put("active", plan).put("until", if (plan) iso(-120.0) else "").put("name", if (plan) "Weekly" else ""))
                     .put("member", JSONObject().put("verified", !girl).put("free", girl && false).put("gender", if (girl) "female" else "male"))
                     .put("intro", JSONObject().put("available", !girl).put("verified", !girl).put("used", plan).put("had_plan", plan))
                     .put("purchases", if (plan) JSONArray()
-                        .put(JSONObject().put("id", "p2").put("plan_name", "Starter").put("status", "succeeded").put("amount_inr", 39).put("credits_purchased", 5).put("credits_added", 5).put("created_date", iso(20.0)))
-                        .put(JSONObject().put("id", "p1").put("plan_name", "Daily").put("status", "succeeded").put("amount_inr", 12).put("credits_purchased", 3).put("credits_added", 3).put("created_date", iso(200.0)))
+                        .put(JSONObject().put("id", "p2").put("plan_name", "Weekly").put("status", "succeeded").put("amount_inr", 79).put("credits_purchased", 8).put("credits_added", 8).put("created_date", iso(20.0)))
+                        .put(JSONObject().put("id", "p1").put("plan_name", "Daily").put("status", "succeeded").put("amount_inr", 19).put("credits_purchased", 3).put("credits_added", 3).put("created_date", iso(200.0)))
                         else JSONArray()))
                 "topUpWallet" -> {
                     coins += 500

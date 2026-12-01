@@ -180,7 +180,7 @@ object Demo {
             "getRequestCredits" -> {
                 val left = if (premium) maxOf(0, 5 - rcOpened.size) else 0
                 ok(JSONObject().put("credits", JSONObject().put("available_request_credits", left))
-                    .put("plan", if (premium) JSONObject().put("active", true).put("key", "starter").put("name", "Starter").put("until", iso(-5 * 24 * 60)) else JSONObject().put("active", false))
+                    .put("plan", if (premium) JSONObject().put("active", true).put("key", "week").put("name", "Weekly").put("until", iso(-5 * 24 * 60)) else JSONObject().put("active", false))
                     .put("member", JSONObject().put("verified", true).put("free", false).put("gender", if (girl) "f" else "m")).put("intro", JSONObject().put("available", !premium)))
             }
             "reconnect" -> {

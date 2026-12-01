@@ -1347,7 +1347,7 @@ class WalletScreen(
         val ctx = context
         noteBox()?.let { section(it) }
 
-        // the first-time offer (1 True Find coin → 1 day · 3 Reconnects), while it is open for this member
+        // the first-time offer (5 True Find coins → 1 Reconnect), while it is open for this member
         if (sdOffer) section(rcOfferBox())
 
         // the plans: tap one → it turns green and the Pay button comes up below (owner: "क्लिक करने पर ग्रीन आ रहा है, नीचे ये आ रहा है")
@@ -1359,9 +1359,9 @@ class WalletScreen(
         WData.PLANS.forEachIndexed { i, p ->
             val row = PlanRow(p)
             planRows[p.key] = row
-            plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(74f), t = if (i == 0) 14f else 12f))
+            plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(90f), t = if (i == 0) 14f else 12f))
         }
-        plans.addView(WV.text(ctx, "1 Reconnect = 1 person. Once you reconnect, your chat and call back with them stay open.", 13.5f, t.muted, false, 20f).apply { gravity = Gravity.CENTER },
+        plans.addView(WV.text(ctx, "1 Reconnect = 1 person. Once you reconnect, chat and call back with them as much as you like. Calls cost coins per minute, as always.", 13.5f, t.muted, false, 20f).apply { gravity = Gravity.CENTER },
             WV.lp(WV.MATCH, WV.WRAP, t = 16f, l = 10f, r = 10f))
         plans.addView(secureLine(), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
         section(plans)
@@ -1370,7 +1370,7 @@ class WalletScreen(
         // gives, the plan history and Reconnect's own coins are gone; a bought plan shows in Transactions)
     }
 
-    /** "First time? Try it for 1 coin · 1 day · 3 Reconnects ⚡ · [Try]" — as on the plan card */
+    /** "First time? 1 Reconnect for 5 coins · [Try]" — as on the plan card (owner, 1 Dec) */
     private fun rcOfferBox(): View {
         val ctx = context
         val box = WV.box(ctx, true).apply {
@@ -1379,12 +1379,14 @@ class WalletScreen(
         }
         val row = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
         val words = WV.box(ctx, true)
-        words.addView(WV.text(ctx, "First time? Try it for 1 coin", 16f, Ui.c("#4C1D95"), true, 21f))
-        words.addView(WV.text(ctx, RcBolt.after(ctx, "1 day · 3 Reconnects", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 3f))
+        val need = introCoins
+        words.addView(WV.text(ctx, "First time? Try it for $need coins", 16f, Ui.c("#4C1D95"), true, 21f))
+        words.addView(WV.text(ctx, RcBolt.after(ctx, "${introCredits} Reconnect${if (introCredits == 1) "" else "s"}", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 3f))
+        words.addView(WV.text(ctx, "Unlimited chat · voice & video call back", 12.5f, Ui.c("#15803D"), true, 17f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
         row.addView(words, WV.lp(0, WV.WRAP, weight = 1f))
         val tc = tfCoins
         if (sdIntro?.opt("available") == true) {
-            val off = claimingIntro || tc == 0.0
+            val off = claimingIntro || (tc != null && tc < introCoins)
             val lead: View? = if (claimingIntro) WSpinner(ctx, 16f, Color.WHITE) else null
             val b = WV.button(ctx, "Try", Ui.c("#6C2BD9"), Color.WHITE, 40f, 12f, 15f, lead)
             b.setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0)
@@ -1397,7 +1399,7 @@ class WalletScreen(
             box.addView(row, WV.lp(WV.MATCH, WV.WRAP))
             box.addView(WV.text(ctx, "Add your photo, name, age, state and city in your profile to unlock this offer.", 13.5f, Ui.c("#4C1D95"), true, 19f), WV.lp(WV.MATCH, WV.WRAP, t = 8f))
         }
-        box.addView(muted("Your True Find coins: ${if (tc == null) "–" else wRupees(tc)}${if (tc == 0.0) " · add coins on the Coins side first" else ""}", 12.5f),
+        box.addView(muted("Your True Find coins: ${if (tc == null) "–" else wRupees(tc)}${if (tc != null && tc < introCoins) " · add coins on the Coins side first" else ""}", 12.5f),
             WV.lp(WV.MATCH, WV.WRAP, t = 8f))
         return box
     }
@@ -1431,7 +1433,9 @@ class WalletScreen(
                 }, WV.lp(WV.WRAP, WV.WRAP, l = 8f))
             }
             left.addView(name)
-            left.addView(WV.text(context, RcBolt.after(context, "${p.days} · ${p.credits} Reconnects", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 4f))
+            left.addView(WV.text(context, RcBolt.after(context, "${p.days} · ${p.credits} Reconnects", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 3f))
+            // (owner, 1 Dec: with each plan "अनलिमिटेड चैट एंड वॉइस एंड वीडियो कॉल")
+            left.addView(WV.text(context, "Unlimited chat · voice & video call back", 12.5f, Ui.c("#15803D"), true, 17f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             addView(left, WV.lp(0, WV.WRAP, weight = 1f))
             price = WV.text(context, "₹${p.price}", 19.5f, Ui.c("#1E1433"), true).apply { gravity = Gravity.CENTER }
             strip.addView(price, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -1479,7 +1483,7 @@ class WalletScreen(
     /**
      * Every coin row and every Reconnect plan bought, in one list (owner, 1 Dec: "कोइन ख़रीदे फिर रिकनेक्ट ख़रीदा, तो
      * उसके साथ ही … ये दोनों की पेमेंट दिखनी चाहिए साथ"): the True Find coins, the Reconnect chats' coins, and each
-     * plan paid in ₹ (marked "_plan"). The first-time offer is already a coin row (1 coin), so it is not added twice.
+     * plan paid in ₹ (marked "_plan"). The first-time offer is already a coin row (5 coins), so it is not added twice.
      */
     private val allTx: List<JSONObject>
         get() {
@@ -2523,7 +2527,9 @@ class WalletScreen(
         }
     }
 
-    /** First-time offer: 1 True Find coin → Premium for 1 day + 3 request credits (once). */
+    /** First-time offer (owner, 1 Dec): 5 True Find coins → 1 Reconnect (once). The numbers come from the server. */
+    private val introCoins: Int get() = sdIntro?.optInt("coins", 5)?.takeIf { it > 0 } ?: 5
+    private val introCredits: Int get() = sdIntro?.optInt("credits", 1)?.takeIf { it > 0 } ?: 1
     private fun claimIntro() {
         if (claimingIntro) return
         claimingIntro = true
@@ -2534,13 +2540,13 @@ class WalletScreen(
             if (r.ok) {
                 if (d.opt("ok") == true) {
                     d.optJSONObject("wallet")?.let { tfCoins = it.num("coins") }
-                    note = "Done — Reconnect is on for 1 day with 3 Reconnects."
-                    loadCredits { claimingIntro = false; renderBody(); post { boltsFly("", 3) } }
+                    note = "Done — you have $introCredits Reconnect${if (introCredits == 1) "" else "s"}. Open Reconnect to use it."
+                    loadCredits { claimingIntro = false; renderBody(); post { boltsFly("", introCredits) } }
                     return@fn
                 }
             } else {
                 note = when {
-                    d.str("error") == "insufficient_coins" -> "You need 1 True Find coin. Add coins to your True Find wallet first."
+                    d.str("error") == "insufficient_coins" -> "You need $introCoins True Find coins. Add coins on the Coins side first."
                     d.str("error") == "verify_first" -> "Complete your verification first to get this offer."
                     truthy(d.opt("needs_membership")) -> "Join Reconnect first, then come back for the offer."
                     else -> d.str("message").ifEmpty { d.str("error") }.ifEmpty { "Could not start the offer. Please try again." }
@@ -2679,13 +2685,13 @@ class WalletScreen(
             "pickbig" -> pick("c12999")
             "unpick" -> { pick("c399"); main.postDelayed({ pick("c399") }, 1500) }
             "bottom" -> main.postDelayed({ scroll.fullScroll(View.FOCUS_DOWN) }, 800)
-            "plan" -> pickPlan("starter")
-            "pickelite" -> pickPlan("elite")
+            "plan" -> pickPlan("week")
+            "pickelite" -> pickPlan("month")
             // test shots only: the bolts on their way to the balance (early / late in the flight)
-            "boltfly" -> main.postDelayed({ boltsFly("starter", 5, still = true) }, 1500)
+            "boltfly" -> main.postDelayed({ boltsFly("week", 8, still = true) }, 1500)
             // (the Reconnect side: down to "What you get with Reconnect")
             "gives" -> main.postDelayed({ scroll.scrollTo(0, Ui.dpi(760f)) }, 800)
-            "planpay" -> { pickPlan("starter"); main.postDelayed({ buyPlan("starter") }, 600) }   // the plan's button with no payment gateway yet
+            "planpay" -> { pickPlan("week"); main.postDelayed({ buyPlan("week") }, 600) }   // the plan's button with no payment gateway yet
             "soon" -> { isAdmin = false; openBuy(WData.findPack("c399")) }
             "method" -> { isAdmin = true; openBuy(WData.findPack("c399")) }
             "pack" -> { isAdmin = true; openBuy(null) }
@@ -2699,8 +2705,8 @@ class WalletScreen(
             "gpending" -> { flow = Flow("pending", WData.findPack("c399")!!, "gplay"); showFlow() }
             "gfailed" -> { flow = Flow("failed", WData.findPack("c399")!!, "gplay", error = "Google Play is not reachable right now. Check your internet and try again."); showFlow() }
             "gsoon-admin" -> { isAdmin = true; flow = Flow("soon", WData.findPack("c399")!!); showFlow() }
-            "gplan-done" -> { pickPlan("starter"); note = "Payment received — your Reconnect plan is active!"; renderBody(); renderPayBar() }
-            "gplan-pending" -> { pickPlan("starter"); note = "Payment pending — your plan starts as soon as Google confirms the payment."; renderBody(); renderPayBar() }
+            "gplan-done" -> { pickPlan("week"); note = "Payment received — your Reconnect plan is active!"; renderBody(); renderPayBar() }
+            "gplan-pending" -> { pickPlan("week"); note = "Payment pending — your plan starts as soon as Google confirms the payment."; renderBody(); renderPayBar() }
             "tx" -> transactions.firstOrNull()?.let { openTx(it) }
             "help" -> { faqOpen.clear(); faqOpen.add(0); renderBody(); goToHelp() }
             "earnings" -> setTab("earnings")

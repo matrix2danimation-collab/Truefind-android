@@ -177,7 +177,7 @@ class AdMemberSheet(private val a: AdminScreen, private val userId: String, priv
             "dress_buy" to "Dress Code", "dress_earn" to "Dress Code earning", "shop_buy" to "Avatar / Template", "game_entry" to "Game entry", "game_win" to "Game win", "game_earn" to "Game earning",
             "game_gift" to "Game gift", "game_gift_earn" to "Game gift earning", "admin_adjust" to "By admin", "admin_earn_adjust" to "Earnings by admin",
         )
-        val SD_PLANS = listOf(Triple("daily", "Daily", "1 day · 3 credits"), Triple("starter", "Starter", "7 days · 5 credits"), Triple("pro", "Pro", "7 days · 8 credits"), Triple("elite", "Elite", "30 days · 10 credits"))
+        val SD_PLANS = listOf(Triple("day", "Daily", "1 day · 3 Reconnects"), Triple("week", "Weekly", "7 days · 8 Reconnects"), Triple("month", "Monthly", "30 days · 15 Reconnects"))
     }
 
     fun open() {
@@ -474,7 +474,7 @@ class AdMemberSheet(private val a: AdminScreen, private val userId: String, priv
     }
     // ───────── free Reconnect plan ─────────
     private fun secretPlan(c: JSONObject) {
-        var plan = "elite"; var notify = true
+        var plan = "month"; var notify = true
         val sh = AdSheet(a.layer, "Reconnect plan for ${name(c).ifEmpty { "member" }}")
         val b = sh.body
         val grid = AdGrid(ctx, 0f, 8f, 2)
