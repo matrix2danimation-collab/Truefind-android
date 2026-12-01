@@ -129,6 +129,18 @@ class MainActivity : ComponentActivity() {
     private val updater by lazy { Updater(this) }
     // native Control Center (/admin), status screens (maintenance, announcement, blocked, errors) and the notifications card
     private lateinit var admin: AdminScreen
+    /** the Control Center, made on its first visit and put where it always was (just above Live Dance, under the status screens) */
+    private fun ensureAdmin(): AdminScreen {
+        if (::admin.isInitialized) return admin
+        admin = AdminScreen(this, object : AdminScreen.Nav {
+            override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
+            override fun back() { if (!goBack()) navigate("/home", null, true) }
+        })
+        admin.visibility = View.GONE
+        val at = root.indexOfChild(dance).let { if (it >= 0) it + 1 else -1 }
+        root.addView(admin, at, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        return admin
+    }
     private lateinit var status: AppStatus
     private lateinit var notify: NotifyPrompt
     private lateinit var rules: RulesReminder
@@ -377,12 +389,8 @@ class MainActivity : ComponentActivity() {
 
         // native Control Center (/admin), status screens and the "Never miss a call" card
         boot("dance")
-        admin = AdminScreen(this, object : AdminScreen.Nav {
-            override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
-            override fun back() { if (!goBack()) navigate("/home", null, true) }
-        })
-        admin.visibility = View.GONE
-        root.addView(admin, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // (the Control Center is made when it is first opened — ensureAdmin, 1 Dec 2026: only admins ever see it, and
+        // making it at every start cost 50–200 ms on the test phone)
         notify = NotifyPrompt(this, root)
         // the rules reminder every 3 months (its links open the website's policy pages in a browser tab)
         rules = RulesReminder(this, root) { p -> openBrowserTab(Api.origin.trimEnd('/') + p) }
@@ -492,7 +500,7 @@ class MainActivity : ComponentActivity() {
                 }
                 chatRoom?.let { r -> if (r.visibility == View.VISIBLE) { if (!r.back()) chatBack(); return } }
                 if (wallet.visibility == View.VISIBLE && wallet.onBack()) return
-                if (admin.visibility == View.VISIBLE && admin.onBack()) return
+                if (::admin.isInitialized && admin.visibility == View.VISIBLE && admin.onBack()) return
                 if (pages.onBack()) return
                 if (games.visibility == View.VISIBLE && games.onBack()) return
                 if (explore.visibility == View.VISIBLE && explore.onBack()) return
@@ -1260,8 +1268,9 @@ class MainActivity : ComponentActivity() {
         wallet.setShown(showWallet, search.removePrefix("?"), fresh = lastMove != Router.Move.POP)
         if (!previewing) games.setRoute(path, inApp, false)
         // the Control Center (/admin, admins only), maintenance / announcement / blocked / error screens, "Never miss a call"
-        if (::admin.isInitialized) {
-            admin.setShown(p == "/admin" && inApp, search)
+        val wantAdmin = p == "/admin" && inApp
+        if (wantAdmin || ::admin.isInitialized) ensureAdmin().setShown(wantAdmin, search)
+        if (::status.isInitialized && ::notify.isInitialized && ::rules.isInitialized) {
             status.update(path + search, Api.token.isNotEmpty(), covered)
             notify.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
             rules.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
@@ -1275,7 +1284,7 @@ class MainActivity : ComponentActivity() {
         val open = intent.getStringExtra("tf_open").orEmpty()
         val ready = Runnable { android.util.Log.i("TFDBG", "preview open $open") }
         if (scene.startsWith("admin")) {
-            admin.startPreview(scene.removePrefix("admin").removePrefix("-"))
+            ensureAdmin().startPreview(scene.removePrefix("admin").removePrefix("-"))
             root.postDelayed({ if (open.isNotEmpty()) admin.previewOpen(open); root.postDelayed(ready, if (open.isNotEmpty()) 1500L else 500L) }, 2500)
             return
         }
@@ -1713,7 +1722,7 @@ class MainActivity : ComponentActivity() {
         wallet.onAppVisible(true)
         // back from a plan's payment page in the phone's browser: the Wallet reads the plan again
         if (checkoutOpen) { checkoutOpen = false; wallet.checkoutClosed() }
-        admin.onAppVisible(true); status.onAppVisible(true); notify.onAppVisible(true)
+        if (::admin.isInitialized) admin.onAppVisible(true); status.onAppVisible(true); notify.onAppVisible(true)
         if (preview.isEmpty() && !walletPreviewing && !previewing && !fxTest && callPreview.isEmpty()) updater.check() // test builds: "Update available" when GitHub has a newer APK
         dance.onAppVisible(true)
         live.onAppVisible(true)
@@ -1728,7 +1737,7 @@ class MainActivity : ComponentActivity() {
         pages.onAppVisible(false)
         chatRoom?.onAppVisible(false)
         wallet.onAppVisible(false)
-        admin.onAppVisible(false); status.onAppVisible(false); notify.onAppVisible(false)
+        if (::admin.isInitialized) admin.onAppVisible(false); status.onAppVisible(false); notify.onAppVisible(false)
         dance.onAppVisible(false)
         live.onAppVisible(false)
         if (::login.isInitialized) login.onAppVisible(false)

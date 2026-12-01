@@ -54,15 +54,22 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     // ── the native screens ──
     val layer = TfLayer(root)
     val toast = TfToast(root)
-    val nav = NavBar(act) { key, p -> tab(key, p) }
-    val home = HomeScreen(act, this)
-    val profile = ProfileScreen(act, this)
-    val builder = BuilderScreen(act, this)
-    val verify = VerifyScreen(act, this)
-    val expert = ExpertTalkScreen(act, this)
-    val dash = DashboardScreen(act, this)
-    val earn = SecretEarningsScreen(act, this)
-    val recent = RecentScreen(act, this)
+    /** test builds: how long making each page takes at the app's start (TFDBG "boot page …", 1 Dec 2026) */
+    private inline fun <T> made(name: String, make: () -> T): T {
+        val t = android.os.SystemClock.uptimeMillis()
+        val v = make()
+        if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "boot page $name ${android.os.SystemClock.uptimeMillis() - t} ms")
+        return v
+    }
+    val nav = made("nav") { NavBar(act) { key, p -> tab(key, p) } }
+    val home = made("home") { HomeScreen(act, this) }
+    val profile = made("profile") { ProfileScreen(act, this) }
+    val builder = made("builder") { BuilderScreen(act, this) }
+    val verify = made("verify") { VerifyScreen(act, this) }
+    val expert = made("expert") { ExpertTalkScreen(act, this) }
+    val dash = made("dash") { DashboardScreen(act, this) }
+    val earn = made("earn") { SecretEarningsScreen(act, this) }
+    val recent = made("recent") { RecentScreen(act, this) }
     /** the native calls */
     var calls: CallManager? = null
     private val callPill = CallPill(act) { calls?.returnToCall() }
