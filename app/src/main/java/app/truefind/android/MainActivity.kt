@@ -279,7 +279,7 @@ class MainActivity : ComponentActivity() {
         pages = NativePages(this, root) { update() }
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
-        pages.nav.onGames = { x, y -> PageFx.revealFrom(x, y); pages.go("/games") }
+        pages.nav.onGames = { x, y -> openGamesIntro(x, y) }
         pages.nav.exploreLift = { explore.panelPx.toFloat() }
         pages.host = object : NativePages.Host {
             override fun go(path: String, state: JSONObject?, replace: Boolean) = navigate(path, state, replace)
@@ -447,6 +447,8 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // the Games button's opening: Back ends it at once (Games open, everything in place)
+                gamesIntro?.let { if (it.running) { it.skip(); return } }
                 backAt = uptime()
                 if (::login.isInitialized && login.shown && login.onBack()) return
                 if (status.onBack()) return
@@ -804,6 +806,26 @@ class MainActivity : ComponentActivity() {
         nativeNavAt = uptime()
         router.go(t, if (t == full) state else null, replace)
     }
+    // ═════════════════ the round Games button's opening (owner, 1 Dec) ═════════════════
+    private var gamesIntro: GamesIntro? = null
+    /**
+     * The round Games button: the white opening of the owner's approved preview ("D Premium", GamesIntro) — white out of the
+     * button, the white pad wiggles with "Games" under it, flies into the Games page's Top Games card and sticks there, then the
+     * game cards come up. [x] / [y]: the button's centre in [root]. Phones with animations off open Games straight away.
+     */
+    private fun openGamesIntro(x: Float, y: Float) {
+        if (gamesIntro != null) return
+        if (GamesIntro.animationsOff() || PageFx.off(this)) { pages.go("/games"); return }
+        val gi = GamesIntro(this,
+            open = { PageFx.instantNext(); pages.go("/games") },
+            hub = { if (::games.isInitialized) games.introHub() else null },
+            ended = { v -> root.removeView(v); if (gamesIntro === v) gamesIntro = null })
+        gi.elevation = Ui.dp(400f)
+        root.addView(gi, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        gamesIntro = gi
+        gi.start(x - root.paddingLeft, y - root.paddingTop)
+    }
+
     /** [n] pages back; false when there is no page behind */
     private var exitAskAt = 0L
     private fun exitTip() {
@@ -915,6 +937,7 @@ class MainActivity : ComponentActivity() {
         readyTabs()
         fxPath = toPath; fxIdx = routeIdx
         if (fromPath.isEmpty()) return                       // the app just opened: no move
+        if (PageFx.takeInstant()) { PageFx.finish(); return } // the Games button's white opening covers this change (GamesIntro)
         val now = uptime()
         val webToWeb = before == null && after == null
         if (webToWeb) return                                 // the sign-in web page moves its own pages
@@ -1319,6 +1342,32 @@ class MainActivity : ComponentActivity() {
             watchFrames()
             // test pictures of the round Games button's circle (owner, 1 Dec): Home, then Games growing out of the button,
             // stopped part of the way ("games-circle": 15 % of the time, "games-circle2": 30 %)
+            // test pictures of the Games button's opening (owner, 1 Dec): "games-intro-<ms>" = the opening stopped at that time
+            val intro = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-intro-") }
+            if (intro != null) {
+                val at = intro.removePrefix("games-intro-").toFloatOrNull() ?: 900f
+                root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }
+                root.postDelayed({
+                    GameApi.demo = true
+                    val gi = GamesIntro(this, open = {
+                        games.setRoute("/games", true, false); games.visibility = View.VISIBLE
+                        pages.home.visibility = View.GONE; pages.nav.visibility = View.GONE
+                    }, hub = { games.introHub() }, ended = { })
+                    gi.elevation = Ui.dp(400f)
+                    root.addView(gi, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                    val c = pages.nav.gamesCentre()
+                    // the page needs a moment to lay out after it opens: the steps before 480 ms first, the rest a little later
+                    gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, minOf(at, 470f))
+                    root.postDelayed({
+                        if (at > 470f) { gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, minOf(at, 1440f)) }
+                        root.postDelayed({
+                            if (at > 1440f) gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, at)
+                            android.util.Log.i("TFDBG", "preview open games intro $at")
+                        }, 1500)
+                    }, 2500)
+                }, 4000)
+                return
+            }
             val circle = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-circle") }
             if (circle != null) {
                 root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }

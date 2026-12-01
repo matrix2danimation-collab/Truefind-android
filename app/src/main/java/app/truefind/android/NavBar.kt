@@ -96,7 +96,6 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val reconnectOn = Svg.of(RcMark.SVG)
     private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/>" +
         "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-    private val games = Svg.lucide(Lu.Gamepad2, 2.1f)
     private val expert = Svg.lucide(Lu.Headphones, 2.1f)
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -204,9 +203,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(70, 82, 4, 154), Color.argb(34, 82, 4, 154), Color.argb(0, 82, 4, 154)),
             floatArrayOf(0f, (fabD / 2f) / r, 1f), Shader.TileMode.CLAMP)
     }
+    private val padIcon = Svg.of(GamePad.ICON)
     private val fabEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = Color.argb(46, 255, 255, 255) }
 
-    /** the round Games button: purple (the lit Home icon's purple), a white controller, a soft purple shadow under it — flat */
+    /** the round Games button: purple (the lit Home icon's purple), the white game pad, a soft purple shadow under it */
     private fun drawFab(c: Canvas) {
         val r = fabD / 2f
         c.save()
@@ -215,8 +215,9 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         c.save(); c.translate(0f, Ui.dp(4f)); c.drawCircle(0f, 0f, r + Ui.dp(10f), fabShade); c.restore()
         c.drawCircle(0f, 0f, r, fabFill)
         c.drawCircle(0f, 0f, r - Ui.dp(0.5f), fabEdge)
-        val ic = Ui.dp(27f)
-        games.draw(c, -ic / 2f, -ic / 2f, ic, ic, Color.WHITE)
+        // the white game pad (owner, 1 Dec: white like an Xbox pad, black +, green · yellow · red · white buttons)
+        val iw = Ui.dp(36f); val ih = iw * GamePad.VB_H / GamePad.VB_W
+        padIcon.draw(c, -iw / 2f, -ih / 2f + Ui.dp(1f), iw, ih)
         c.restore()
     }
     private fun inFab(x: Float, y: Float): Boolean {

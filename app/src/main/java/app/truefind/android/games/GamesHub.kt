@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.truefind.android.GamePad
 import app.truefind.android.rupees
 import org.json.JSONObject
 
@@ -54,6 +55,18 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private var sheet: Sheet? = null
     private var shown = false
 
+    // ───────── the round Games button's opening (GamesIntro, owner 1 Dec) ─────────
+    // The white page covers this page while the pad wiggles; then the pad flies into the Top Games card and sticks where the
+    // card's own pad is, the card grows in around it, and the game cards come up from the bottom one by one.
+    private lateinit var scrollView: View
+    private lateinit var topCardView: View
+    private lateinit var padView: SvgView
+    private val gameCards = ArrayList<View>()
+    private val cardPadShadow = listOf(Svg.Shadow(GamePad.CARD_SHADOW, 0f, 10f, 8.2f, G.c("#16003d"), 0.45f))
+    private val cardAt = IntArray(2)
+    private var anchored = false
+
+
     init {
         setBackgroundColor(Color.WHITE)
         // soft lavender light at the top, like Home
@@ -66,6 +79,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         addView(glow, FrameLayout.LayoutParams(G.MATCH, G.dpi(280f)))
 
         val scroll = scrollPage(ctx)
+        scrollView = scroll
         val col = G.vbox(ctx)
         col.pad(0f, 0f, 0f, 34f)
         scroll.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
@@ -107,12 +121,13 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         col.addView(header, G.lp(G.MATCH, G.WRAP))
 
         // ── premium card: Top Games ──
-        col.addView(topCard(ctx), G.lp(G.MATCH, G.WRAP).m(14f, 16f, 14f, 0f))
+        topCardView = topCard(ctx)
+        col.addView(topCardView, G.lp(G.MATCH, G.WRAP).m(14f, 16f, 14f, 0f))
 
         // ── Play now ──
         col.addView(sectionTitle(ctx, SvgView(ctx, HubArt.miniPad(), 30f, 20f), 25f, 17f, "Play now"), G.lp(G.MATCH, G.WRAP).m(18f, 24f, 18f, 0f))
         val cards = G.vbox(ctx, 12f)
-        live.forEachIndexed { i, g -> cards.addView(gameCard(ctx, g, i), G.lp(G.MATCH, G.WRAP)) }
+        live.forEachIndexed { i, g -> cards.addView(gameCard(ctx, g, i).also { gameCards.add(it) }, G.lp(G.MATCH, G.WRAP)) }
         col.addView(cards, G.lp(G.MATCH, G.WRAP).m(14f, 12f, 14f, 0f))
 
         // ── More games coming soon (hidden for now: SHOW_SOON_GAMES) ──
@@ -131,6 +146,74 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
         refreshWallet()
         pull = app.truefind.android.PagePull(this, canPull = { isShown && !scroll.canScrollVertically(-1) && sheet == null }) { done -> refreshWallet(done) }
+    }
+
+    /** before the white page goes: the top of the page, the card and the game cards hidden (they come in with the pad) */
+    fun introPrepare() {
+        scrollView.scrollTo(0, 0)
+        anchored = false
+        topCardView.animate().cancel(); topCardView.alpha = 0f; topCardView.translationY = 0f; topCardView.scaleX = 1f; topCardView.scaleY = 1f
+        padView.alpha = 0f
+        for (c in gameCards) { c.animate().cancel(); c.alpha = 0f; c.translationY = 0f }
+    }
+
+    /**
+     * Where the card's pad is now, in the window: [out] = centre x, centre y, the pad's width (all px) and its turn (degrees).
+     * The card's place is read once (before the card grows in); the pad's own float is followed every frame.
+     */
+    fun introTarget(out: FloatArray): Boolean {
+        val v = padView
+        if (!v.isAttachedToWindow || v.width == 0 || v.height == 0) return false
+        if (!anchored) {
+            (v.parent as? View ?: return false).getLocationInWindow(cardAt)
+            anchored = true
+            // its picture is drawn now, while it is hidden, so it is there the moment the flying pad lands
+            Svg.bitmapAsync(GamePad.CARD, v.width, v.height, GamePad.CARD_VB_W, cardPadShadow) { }
+        }
+        val m = minOf(v.width / GamePad.CARD_VB_W, v.height / GamePad.CARD_VB_H)
+        val ox = (v.width - GamePad.CARD_VB_W * m) / 2f; val oy = (v.height - GamePad.CARD_VB_H * m) / 2f
+        // the pad's centre inside the picture (viewBox units → px), then turned with the view around its middle
+        val px = ox + (GamePad.CARD_PAD_X + GamePad.VB_W / 2f * GamePad.CARD_PAD_S - GamePad.CARD_VB_X) * m - v.width / 2f
+        val py = oy + (GamePad.CARD_PAD_Y + GamePad.VB_H / 2f * GamePad.CARD_PAD_S - GamePad.CARD_VB_Y) * m - v.height / 2f
+        val r = Math.toRadians(v.rotation.toDouble())
+        val rx = (px * Math.cos(r) - py * Math.sin(r)).toFloat(); val ry = (px * Math.sin(r) + py * Math.cos(r)).toFloat()
+        out[0] = cardAt[0] + v.left + v.width / 2f + v.translationX + rx
+        out[1] = cardAt[1] + v.top + v.height / 2f + v.translationY + ry
+        out[2] = GamePad.VB_W * GamePad.CARD_PAD_S * m
+        out[3] = v.rotation
+        return true
+    }
+
+    /** the card grows in around the landing pad: [p] 0..1 (it turns around the pad, so the pad's place never moves) */
+    fun introCard(p: Float) {
+        val c = topCardView
+        c.pivotX = padView.left + padView.width / 2f
+        c.pivotY = padView.top + padView.height / 2f
+        c.alpha = p
+        val s = 0.9f + 0.1f * p
+        c.scaleX = s; c.scaleY = s
+    }
+
+    /** the flying pad has landed: the card's own pad takes over (the same picture) */
+    fun introPadShow() { padView.alpha = 1f }
+
+    /** the game cards come up from the bottom one by one (130 ms apart, 600 ms each) */
+    fun introCards() {
+        val h = (rootView?.height ?: height).toFloat().takeIf { it > 0f } ?: G.dp(800f)
+        val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+        gameCards.forEachIndexed { i, c ->
+            c.animate().cancel()
+            c.alpha = 0f
+            c.translationY = h * (0.63f - 0.08f * minOf(i, 3))
+            c.animate().alpha(1f).translationY(0f).setStartDelay(130L * i).setDuration(600).setInterpolator(ease).start()
+        }
+    }
+
+    /** the opening was cut short (Back, the page left): everything as it normally is */
+    fun introReset() {
+        topCardView.alpha = 1f; topCardView.scaleX = 1f; topCardView.scaleY = 1f
+        padView.alpha = 1f
+        for (c in gameCards) { c.animate().cancel(); c.alpha = 1f; c.translationY = 0f }
     }
 
     fun onShown(v: Boolean) {
@@ -183,8 +266,10 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             card.place(dot, PctFrame.Spec(left = l, top = t), FrameLayout.LayoutParams(G.dpi(s), G.dpi(s)))
             twinkle(dot, n * 600L)
         }
-        // the floating game pad
-        val pad = SvgView(ctx, HubArt.pad, 44f, 36f).apply { shadows = HubArt.padShadow }
+        // the floating game pad — the white pad of the round Games button (owner, 1 Dec: the pad of the button's opening flies
+        // in and sticks right here, so this is the same pad; before: HubArt.pad, a purple-edged pad)
+        val pad = SvgView(ctx, GamePad.CARD, GamePad.CARD_VB_W, GamePad.CARD_VB_H).apply { shadows = cardPadShadow }
+        padView = pad
         card.place(pad, PctFrame.Spec(widthFrac = 0.43f, maxWdp = 186f, rightDp = 6f, topDp = 12f), FrameLayout.LayoutParams(G.dpi(100f), G.WRAP))
         float(pad)
 
