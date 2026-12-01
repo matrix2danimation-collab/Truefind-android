@@ -149,18 +149,17 @@ rshot() {
 # homeq: a quick look at Home (+ Profile) with this careful picture taker — every phone command has a time limit,
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
 # gamesfab: the round Games button above the bar (owner, 1 Dec) — on Home, Explore and Reconnect, and the circle that
-# opens Games out of it: its opening (GamesIntro) stopped at six moments
+# opens Games out of it: its circle (GamesReveal, like the Claude app's light / dark switch) stopped at five moments
 if [ "$SET" = gamesfab ]; then
   R="--es tf_preview home"; rshot g01-home 9
   R="--es tf_preview explore"; rshot g02-explore 12
   R="--es tf_preview recent"; rshot g03-reconnect 8
   for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 1; done
-  R="--es tf_preview home"; rshot g04-intro-0300 8 --es tf_open games-intro-300
-  R="--es tf_preview home"; rshot g05-intro-0900 9 --es tf_open games-intro-900
-  R="--es tf_preview home"; rshot g06-intro-1250 9 --es tf_open games-intro-1250
-  R="--es tf_preview home"; rshot g07-intro-1750 9 --es tf_open games-intro-1750
-  R="--es tf_preview home"; rshot g08-intro-2000 9 --es tf_open games-intro-2000
-  R="--es tf_preview home"; rshot g09-intro-2600 10 --es tf_open games-intro-2600
+  R="--es tf_preview home"; rshot g04-reveal-0060 8 --es tf_open games-reveal-60
+  R="--es tf_preview home"; rshot g05-reveal-0140 8 --es tf_open games-reveal-140
+  R="--es tf_preview home"; rshot g06-reveal-0220 8 --es tf_open games-reveal-220
+  R="--es tf_preview home"; rshot g07-reveal-0320 8 --es tf_open games-reveal-320
+  R="--es tf_preview home"; rshot g08-reveal-0430 8 --es tf_open games-reveal-430
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

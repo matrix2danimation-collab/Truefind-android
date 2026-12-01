@@ -279,7 +279,7 @@ class MainActivity : ComponentActivity() {
         pages = NativePages(this, root) { update() }
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
-        pages.nav.onGames = { x, y -> openGamesIntro(x, y) }
+        pages.nav.onGames = { x, y -> openGamesReveal(x, y) }
         pages.nav.exploreLift = { explore.panelPx.toFloat() }
         pages.host = object : NativePages.Host {
             override fun go(path: String, state: JSONObject?, replace: Boolean) = navigate(path, state, replace)
@@ -448,7 +448,7 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 // the Games button's opening: Back ends it at once (Games open, everything in place)
-                gamesIntro?.let { if (it.running) { it.skip(); return } }
+                gamesReveal?.let { if (it.running) { it.finish(); return } }
                 backAt = uptime()
                 if (::login.isInitialized && login.shown && login.onBack()) return
                 if (status.onBack()) return
@@ -807,23 +807,64 @@ class MainActivity : ComponentActivity() {
         router.go(t, if (t == full) state else null, replace)
     }
     // ═════════════════ the round Games button's opening (owner, 1 Dec) ═════════════════
-    private var gamesIntro: GamesIntro? = null
+    private var gamesReveal: GamesReveal? = null
+    private var revealTaking = false
     /**
-     * The round Games button: the white opening of the owner's approved preview ("D Premium", GamesIntro) — white out of the
-     * button, the white pad wiggles with "Games" under it, flies into the Games page's Top Games card and sticks there, then the
-     * game cards come up. [x] / [y]: the button's centre in [root]. Phones with animations off open Games straight away.
+     * The round Games button (owner, 1 Dec, later: "exactly like the Claude app's white switch, then Games as it is"): a
+     * picture of the whole screen is laid over the app, Games opens under it at once (no move, no rise of its cards), and
+     * the Games page grows out of the button inside a circle — GamesReveal. [x] / [y]: the button's centre in [root].
+     * Phones with animations off, or when no picture can be taken, open Games straight away.
      */
-    private fun openGamesIntro(x: Float, y: Float) {
-        if (gamesIntro != null) return
-        if (GamesIntro.animationsOff() || PageFx.off(this)) { pages.go("/games"); return }
-        val gi = GamesIntro(this,
-            open = { PageFx.instantNext(); pages.go("/games") },
-            hub = { if (::games.isInitialized) games.introHub() else null },
-            ended = { v -> root.removeView(v); if (gamesIntro === v) gamesIntro = null })
-        gi.elevation = Ui.dp(400f)
-        root.addView(gi, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        gamesIntro = gi
-        gi.start(x - root.paddingLeft, y - root.paddingTop)
+    private fun openGamesReveal(x: Float, y: Float) {
+        if (gamesReveal != null || revealTaking) return
+        val decor = window.decorView as? ViewGroup
+        if (decor == null || GamesReveal.animationsOff() || PageFx.off(this)) { pages.go("/games"); return }
+        val at = IntArray(2); root.getLocationInWindow(at)
+        val cx = at[0] + x; val cy = at[1] + y
+        revealTaking = true
+        GamesReveal.capture(this) { shot ->
+            revealTaking = false
+            if (isFinishing || isDestroyed) return@capture
+            if (shot == null) { pages.go("/games"); return@capture }
+            val rv = GamesReveal(this, shot, cx, cy, decor.width / 2f, (at[1] + root.paddingTop) / 2f)
+            // the clock and icons take the Games page's colour when the circle reaches them
+            rv.onTop = { holdStatusIcons(false) }
+            rv.onEnd = { v -> decor.removeView(v); if (gamesReveal === v) gamesReveal = null }
+            decor.addView(rv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            gamesReveal = rv
+            // Games opens under the picture: no page move (the circle is the move), its cards in place at once
+            holdStatusIcons(true)
+            PageFx.instantNext()
+            pages.go("/games")
+            if (::games.isInitialized) games.page()?.settleNow()
+            // the circle starts when the page is laid out and its pictures on the screen are drawn (nothing pops in inside
+            // it) — at the latest 450 ms after the tap's picture
+            val since = uptime()
+            rv.postOnAnimation(object : Runnable {
+                override fun run() {
+                    if (!rv.running) return
+                    val page = if (::games.isInitialized) games.page() else null
+                    page?.settleNow()
+                    val ready = page != null && page.isLaidOut && page.width > 0 && page.picturesReady()
+                    if (ready || uptime() - since > 450) rv.grow() else rv.postOnAnimation(this)
+                }
+            })
+        }
+    }
+
+    // the clock and icons' colour, held while the Games circle has not reached them yet
+    private var iconsHeld = false
+    private var iconsWanted: Boolean? = null
+    /** dark clock and icons ([dark]) or white ones — later, if the Games circle is still on its way to them */
+    private fun statusIcons(dark: Boolean) {
+        if (iconsHeld) { iconsWanted = dark; return }
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = dark
+    }
+    private fun holdStatusIcons(on: Boolean) {
+        if (on) { iconsHeld = true; return }
+        if (!iconsHeld) return
+        iconsHeld = false
+        iconsWanted?.let { iconsWanted = null; WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = it }
     }
 
     /** [n] pages back; false when there is no page behind */
@@ -937,7 +978,7 @@ class MainActivity : ComponentActivity() {
         readyTabs()
         fxPath = toPath; fxIdx = routeIdx
         if (fromPath.isEmpty()) return                       // the app just opened: no move
-        if (PageFx.takeInstant()) { PageFx.finish(); return } // the Games button's white opening covers this change (GamesIntro)
+        if (PageFx.takeInstant()) { PageFx.finish(); return } // the Games button's circle covers this change (GamesReveal)
         val now = uptime()
         val webToWeb = before == null && after == null
         if (webToWeb) return                                 // the sign-in web page moves its own pages
@@ -1056,7 +1097,7 @@ class MainActivity : ComponentActivity() {
         // the phone paints its status bar in the theme's white; on Explore it is see-through, so the purple strip shows
         @Suppress("DEPRECATION")
         window.statusBarColor = if (on) Color.TRANSPARENT else Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !on
+        statusIcons(!on)
     }
 
     /** Reconnect's bar is showing: the page's blush runs on under the phone's own button strip — the strip is
@@ -1094,7 +1135,7 @@ class MainActivity : ComponentActivity() {
         appBg.top = col
         @Suppress("DEPRECATION")
         window.statusBarColor = col ?: Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != HOME_TOP && col != WALLET_TOP   // white clock and icons on a chat's maroon and on Home's purple
+        statusIcons(col != Rs.M && col != HOME_TOP && col != WALLET_TOP)   // white clock and icons on a chat's maroon and on Home's purple
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on
@@ -1340,46 +1381,31 @@ class MainActivity : ComponentActivity() {
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             watchFrames()
-            // test pictures of the round Games button's circle (owner, 1 Dec): Home, then Games growing out of the button,
-            // stopped part of the way ("games-circle": 15 % of the time, "games-circle2": 30 %)
-            // test pictures of the Games button's opening (owner, 1 Dec): "games-intro-<ms>" = the opening stopped at that time
-            val intro = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-intro-") }
-            if (intro != null) {
-                val at = intro.removePrefix("games-intro-").toFloatOrNull() ?: 900f
+            // test pictures of the round Games button's circle (owner, 1 Dec): "games-reveal-<ms>" = Home, then the Games page
+            // grown out of the button for that long (the whole screen's picture with the circle cut out of it, GamesReveal)
+            val reveal = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-reveal-") }
+            if (reveal != null) {
+                val ms = reveal.removePrefix("games-reveal-").toFloatOrNull() ?: 150f
                 root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }
                 root.postDelayed({
                     GameApi.demo = true
-                    val gi = GamesIntro(this, open = {
+                    val c = pages.nav.gamesCentre()
+                    val at = IntArray(2); root.getLocationInWindow(at)
+                    GamesReveal.capture(this) { shot ->
+                        val decor = window.decorView as ViewGroup
+                        if (shot == null) { android.util.Log.i("TFDBG", "preview open games reveal: no picture"); return@capture }
+                        val rv = GamesReveal(this, shot, at[0] + c.x, at[1] + c.y, decor.width / 2f, (at[1] + root.paddingTop) / 2f)
+                        decor.addView(rv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                         games.setRoute("/games", true, false); games.visibility = View.VISIBLE
                         pages.home.visibility = View.GONE; pages.nav.visibility = View.GONE
-                    }, hub = { games.introHub() }, ended = { })
-                    gi.elevation = Ui.dp(400f)
-                    root.addView(gi, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                    val c = pages.nav.gamesCentre()
-                    // the page needs a moment to lay out after it opens: the steps before 480 ms first, the rest a little later
-                    gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, minOf(at, 470f))
-                    root.postDelayed({
-                        if (at > 470f) { gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, minOf(at, 1440f)) }
+                        pageStrip(null)
+                        games.page()?.settleNow()
                         root.postDelayed({
-                            if (at > 1440f) gi.seekTo(c.x - root.paddingLeft, c.y - root.paddingTop, at)
-                            android.util.Log.i("TFDBG", "preview open games intro $at")
-                        }, 1500)
-                    }, 2500)
-                }, 4000)
-                return
-            }
-            val circle = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-circle") }
-            if (circle != null) {
-                root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }
-                root.postDelayed({
-                    GameApi.demo = true
-                    games.setRoute("/games", true, false)
-                    games.visibility = View.VISIBLE
-                    root.postDelayed({
-                        PageFx.freezeAt = if (circle == "games-circle2") 0.9f else 0.45f
-                        PageFx.run(root, PageFx.Kind.REVEAL, pages.home, games, lowerExtras = listOf(pages.nav), origin = pages.nav.gamesCentre())
-                        android.util.Log.i("TFDBG", "preview open games circle")
-                    }, 2500)
+                            games.page()?.settleNow()
+                            rv.seek(ms)
+                            android.util.Log.i("TFDBG", "preview open games reveal $ms")
+                        }, 2500)
+                    }
                 }, 4000)
                 return
             }

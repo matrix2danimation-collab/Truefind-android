@@ -4,9 +4,8 @@ import android.graphics.Color
 
 /**
  * The white game pad (owner, 1 Dec): white body like an Xbox pad, black + (D-pad), two white sticks and four
- * face buttons green · yellow · red · white. The SAME drawing is the round Games button's icon (NavBar), the big
- * pad of the Games button's opening (GamesIntro) and the pad in the Games page's Top Games card (GamesHub), so the
- * pad that flies in looks like it sticks right where the card's pad is.
+ * face buttons green · yellow · red · white. The SAME drawing is the round Games button's icon (NavBar) and the pad in
+ * the Games page's Top Games card (GamesHub): one white pad everywhere.
  */
 object GamePad {
     /** the pad's own box (viewBox 0 0 200 145) */
@@ -38,7 +37,7 @@ object GamePad {
 <circle cx="78" cy="82" r="14" fill="#9fa3ae"/><circle cx="78" cy="81" r="10.5" fill="url(#gps)" stroke="#8d929e" stroke-width=".8"/><circle cx="78" cy="81" r="5" fill="none" stroke="#c4c8d1" stroke-width="1"/>
 <circle cx="122" cy="82" r="14" fill="#9fa3ae"/><circle cx="122" cy="81" r="10.5" fill="url(#gps)" stroke="#8d929e" stroke-width=".8"/><circle cx="122" cy="81" r="5" fill="none" stroke="#c4c8d1" stroke-width="1"/>"""
 
-    /** the pad with its soft ground shadow (the big pad of the opening) */
+    /** the pad with its soft ground shadow (a big pad standing on its own) */
     const val SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 145">$DEFS
 <ellipse cx="100" cy="138" rx="74" ry="6" fill="#000000" opacity=".14"/>$PARTS</svg>"""
 
