@@ -1222,7 +1222,7 @@ class MainActivity : ComponentActivity() {
         if (showRoom) roomStrips() else {
             appBg.bottom = null
             navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else Color.WHITE)   // the bar's blush (23 Nov); the sign-in pages' ice blue (theme 36)
-            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
+            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
         }
         // native Wallet: full screen
         val showWallet = p == "/wallet" && inApp
@@ -1399,7 +1399,7 @@ class MainActivity : ComponentActivity() {
                     val gi = gamesIntroOver(window.decorView as ViewGroup, open = {
                         games.setRoute("/games", true, false); games.visibility = View.VISIBLE
                         pages.home.visibility = View.GONE; pages.nav.visibility = View.GONE
-                        pageStrip(null)
+                        pageStrip(T36.BG)
                     }, ended = { })
                     val c = pages.nav.gamesCentre()
                     val at = IntArray(2); root.getLocationInWindow(at)

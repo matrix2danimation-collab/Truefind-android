@@ -101,7 +101,8 @@ class GamesIntro(
     // the middle of the clock's strip
     private var sX = 0f; private var sY = 0f
 
-    private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    // theme 36 (1 Dec 2026): the circle is the Games page's own ice blue, so it runs on into the page without a flash
+    private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = T36.BG }
     private val glowP = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lightP = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textP = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
@@ -260,7 +261,7 @@ class GamesIntro(
         if (glowA > 0.01f) {
             val r2 = (220f * sc + 60f) * k
             val mid = ((110f * sc + 40f) / (220f * sc + 60f)).coerceIn(0.05f, 0.95f)
-            glowP.shader = RadialGradient(ax, ay, r2, intArrayOf(Color.argb((77 * glowA).toInt(), 167, 110, 255), Color.argb((31 * glowA).toInt(), 167, 110, 255), Color.argb(0, 167, 110, 255)),
+            glowP.shader = RadialGradient(ax, ay, r2, intArrayOf(Color.argb((77 * glowA).toInt(), 163, 142, 255), Color.argb((31 * glowA).toInt(), 163, 142, 255), Color.argb(0, 167, 110, 255)),
                 floatArrayOf(0f, mid, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(ax, ay, r2, glowP)
         }
@@ -272,7 +273,7 @@ class GamesIntro(
             val tw = textP.measureText("Games")
             if (shineShader == null || shineW != tw) {
                 shineW = tw
-                val ink = Color.rgb(27, 16, 48); val lit = Color.rgb(183, 124, 255)
+                val ink = Color.rgb(12, 23, 52); val lit = Color.rgb(171, 152, 255)
                 shineShader = LinearGradient(0f, 0f, tw, 0f, intArrayOf(ink, ink, lit, ink, ink), floatArrayOf(0f, 0.4f, 0.5f, 0.6f, 1f), Shader.TileMode.CLAMP)
             }
             val dy = 16f * k * (1f - eo.getInterpolation(seg(t, 520f, 780f)))
@@ -294,7 +295,7 @@ class GamesIntro(
                 val rx = 0.8f * wp * lerp(0.7f, 1.25f, eo.getInterpolation(u))
                 val ry = 0.2f * wp * lerp(0.8f, 1.1f, eo.getInterpolation(u))
                 shadowP.shader = RadialGradient(0f, 0f, 1f,
-                    intArrayOf(Color.argb((140 * op).toInt(), 25, 0, 70), Color.argb((64 * op).toInt(), 25, 0, 70), Color.argb(0, 25, 0, 70)),
+                    intArrayOf(Color.argb((140 * op).toInt(), 13, 25, 57), Color.argb((64 * op).toInt(), 13, 25, 57), Color.argb(0, 25, 0, 70)),
                     floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
                 c.save()
                 c.translate(tgt[0], tgt[1] + dip + 0.42f * wp)
