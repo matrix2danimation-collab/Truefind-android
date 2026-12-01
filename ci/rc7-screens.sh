@@ -26,5 +26,5 @@ shot() {
 shot g01-plans-tickets 16 --es tf_wallet secret
 shot g02-plans-weekly-tapped 16 --es tf_wallet secret --es tf_open plan
 shot g03-plans-first-tapped 16 --es tf_wallet secret --es tf_open pickfirst
-shot g04-plans-with-active-plan 16 --es tf_wallet secret-plan
+shot g04-plans-with-active-plan 16 --es tf_wallet secret-plan --es tf_open pickelite
 ls -la "$OUT"

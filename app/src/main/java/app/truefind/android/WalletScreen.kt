@@ -1974,22 +1974,10 @@ class WalletScreen(
             // the first-time offer: paid with True Find coins, no Google Play (owner, 1 Dec)
             val tc = tfCoins
             val short = tc != null && tc < introCoins
-            val off = claimingIntro || short
-            val lead: View? = if (claimingIntro) WSpinner(ctx, 18f, Color.WHITE) else null
-            val fill = if (off) androidx.core.graphics.ColorUtils.blendARGB(WC.payGreen, Color.WHITE, 0.3f) else WC.payGreen
-            bar = WV.button(ctx, if (short) "You need $introCoins coins" else "Use $introCoins coins · First time", fill, Color.WHITE, 56f, 16f, 17f, lead)
-            bar.setOnClickListener { if (!off) claimIntro() }
+            bar = rcPayBar("First time · once", introCredits, if (short) "Need $introCoins coins" else "Pay $introCoins coins", claimingIntro, claimingIntro || short) { claimIntro() }
         } else if (secret) {
             val p = planPicked!!
-            val off = buyingCredits || sdMustVerify
-            val lead: View? = if (buyingCredits) WSpinner(ctx, 18f, Color.WHITE) else null
-            // never see-through (owner, 19 Nov: the plans showed through it): a bar that can't be tapped yet is a
-            // solid lighter shade of the same colour instead of a faded one
-            // green, as the plan card's Pay button (owner, 30 Nov)
-            val fill = if (off) androidx.core.graphics.ColorUtils.blendARGB(WC.payGreen, Color.WHITE, 0.3f) else WC.payGreen
-            bar = WV.button(ctx, "Pay ₹${p.price} · ${p.name} plan", fill, Color.WHITE, 56f, 16f, 17f, lead)
-            bar.alpha = 1f
-            bar.setOnClickListener { if (!off) buyPlan(p.key) }
+            bar = rcPayBar("${p.name} · ${p.days}", p.credits, "Pay ₹${p.price}", buyingCredits, buyingCredits || sdMustVerify) { buyPlan(p.key) }
         } else {
             val p = picked!!
             bar = coinPayBar(p, opening)
@@ -1997,7 +1985,7 @@ class WalletScreen(
         val w = Math.min(resources.displayMetrics.widthPixels - Ui.dpi(32f), Ui.dpi(448f))
         // (room under the bar: its shadow fades out there instead of being cut off — owner, 27 Nov: a grey box showed
         // at the bar's lower corners)
-        payHost.addView(bar, LayoutParams(w, Ui.dpi(if (secret) 56f else 72f), Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply {
+        payHost.addView(bar, LayoutParams(w, Ui.dpi(72f), Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply {
             bottomMargin = Ui.dpi(WData.PAY_SHADOW_ROOM)
         })
         val wasShown = payBar != null
@@ -2042,6 +2030,46 @@ class WalletScreen(
 
     /** The coin pack's Pay bar (design 1, owner 27 Nov): green, the TF coin, "24,375 coins · 20% OFF" and the
      *  new balance under it, a white Pay button. The % is the true discount; packs without one show just the coins. */
+    /**
+     * The Reconnect side's Pay bar, the same as the coins' one (owner, 1 Dec: "जैसे उसका पे बटन है वैसे ही रिकनेक्ट का
+     * बनाना है"): dark green, the green bolt on the left, "Weekly · 7 days" and "New balance: 13 ⚡", and a white
+     * "Pay ₹79" on the right. [busy]: a spinner in the button; [off]: can't be tapped (a lighter button).
+     */
+    private fun rcPayBar(title: String, adds: Int, payText: String, busy: Boolean, off: Boolean, go: () -> Unit): LinearLayout {
+        val ctx = context
+        val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#15803D"), Ui.c("#166534")),
+            ).apply { cornerRadius = Ui.dp(24f) }
+            elevation = Ui.dp(10f)
+            setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
+            isClickable = true
+        }
+        bar.addView(RcBolt.view(ctx, 38f), WV.lp(Ui.dpi(38f * RcBolt.ASPECT), Ui.dpi(38f), l = 4f, r = 4f))
+        val col = WV.box(ctx, true)
+        col.addView(WV.text(ctx, title, 15f, Color.WHITE, true, 20f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
+        val now = credits?.num("available_request_credits")?.toInt() ?: 0
+        col.addView(WV.text(ctx, RcBolt.after(ctx, "New balance: ${now + adds}", 15f, 3f), 12.5f, Color.argb(225, 255, 255, 255), true, 17f).apply {
+            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        }, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
+        bar.addView(col, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
+        val btn = WV.box(ctx, false, Gravity.CENTER).apply {
+            background = WV.round(Color.WHITE, 16f)
+            elevation = Ui.dp(2f)
+            setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
+            isClickable = true
+            alpha = if (off && !busy) 0.7f else 1f
+            setOnClickListener { if (!off) go() }
+            WV.press(this)
+        }
+        payBtn = btn
+        if (busy) btn.addView(WSpinner(ctx, 16f, Ui.c("#111111")), WV.lp(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
+        btn.addView(WV.text(ctx, payText, 16f, Ui.c("#111111"), true).apply { maxLines = 1 })
+        bar.addView(btn, WV.lp(WV.WRAP, Ui.dpi(48f), l = 8f))
+        bar.setOnClickListener { if (!off) go() }
+        return bar
+    }
+
     private fun coinPayBar(p: WPack, opening: Boolean): LinearLayout {
         val ctx = context
         val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
