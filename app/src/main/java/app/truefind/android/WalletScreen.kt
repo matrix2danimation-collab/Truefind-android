@@ -526,6 +526,8 @@ class WalletScreen(
             loading = false
             if (sig.isNotEmpty()) drawnFrom[forApp] = sig else drawnFrom.remove(forApp)
             if (!same) renderAll()
+            // the Transactions page, if open, shows the new rows too (owner, 1 Dec)
+            if (!same && txPage != null && forApp == app) fillTxPage()
             done?.invoke(true)
         }
     }
@@ -956,6 +958,7 @@ class WalletScreen(
         if (txPage != null) return
         historyOpen = true
         txFilter = "all"
+        txNewestFirst = true // (owner, 1 Dec) always opens newest on top, whatever was chosen the last time
         val ctx = context
         val pg = FrameLayout(ctx).apply {
             setBackgroundColor(Ui.c("#F7F7FB"))
@@ -987,9 +990,14 @@ class WalletScreen(
         col.addView(seg, WV.lp(WV.MATCH, Ui.dpi(40f), l = 20f, r = 20f, t = 14f))
         val list = WV.box(ctx, true).apply { setPadding(Ui.dpi(20f), Ui.dpi(6f), Ui.dpi(20f), Ui.dpi(30f)) }
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; addView(list) }
-        col.addView(sc, WV.lp(WV.MATCH, 0, t = 8f, weight = 1f))
+        // (owner, 1 Dec) scrolling down, the rows slid up over the back arrow, "Transactions" and All / Credits /
+        // Debits, which then showed through between them: the column lets its children draw outside themselves
+        // (WV.box), so the list was never cut at its own top edge. The list now sits in a holder that cuts it there.
+        val scHold = FrameLayout(ctx).apply { clipChildren = true; clipToPadding = true }
+        scHold.addView(sc, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        col.addView(scHold, WV.lp(WV.MATCH, 0, t = 8f, weight = 1f))
         pg.addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        txSeg = seg; txList = list
+        txSeg = seg; txList = list; txScroll = sc
         fillTxPage()
         loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -1002,6 +1010,7 @@ class WalletScreen(
         renderPayBar()
     }
     private var txSeg: LinearLayout? = null
+    private var txScroll: ScrollView? = null
     private var txList: LinearLayout? = null
 
     private fun fillTxPage() {
@@ -1021,7 +1030,10 @@ class WalletScreen(
             }, WV.lp(0, WV.MATCH, weight = 1f))
         }
         list.removeAllViews()
-        val items = filteredTx.sortedBy { wParseDate(it.str("created_date")) ?: 0L }.let { if (txNewestFirst) it.reversed() else it }
+        // newest on top (owner, 1 Dec): by date and time; rows with the same time keep the server's order
+        val items = filteredTx.withIndex().sortedWith(compareBy<IndexedValue<JSONObject>>(
+            { (wParseDate(it.value.str("created_date")) ?: 0L).let { t -> if (txNewestFirst) -t else t } }, { it.index }))
+            .map { it.value }
         if (items.isEmpty()) {
             list.addView(WV.text(ctx, if (txFilter == "all") "No transactions yet" else "Nothing here yet", 15f, Ui.c("#6B6880")).apply { gravity = Gravity.CENTER },
                 WV.lp(WV.MATCH, WV.WRAP, t = 60f))
@@ -1106,7 +1118,7 @@ class WalletScreen(
     private fun closeHistory() {
         val pg = txPage ?: return
         historyOpen = false
-        txPage = null; txSeg = null; txList = null
+        txPage = null; txSeg = null; txList = null; txScroll = null
         pg.animate().alpha(0f).translationY(Ui.dp(20f)).setDuration(200)
             .setInterpolator(android.view.animation.AccelerateInterpolator(1.4f)).withLayer().withEndAction { removeView(pg) }.start()
         renderPayBar()
@@ -2744,6 +2756,8 @@ class WalletScreen(
             "help" -> { faqOpen.clear(); faqOpen.add(0); renderBody(); goToHelp() }
             "earnings" -> setTab("earnings")
             "alltx" -> { showAllTx = true; openHistory() }
+            // test picture (1 Dec): the Transactions page scrolled down — the rows must go under the top, not over it
+            "alltxscroll" -> { showAllTx = true; openHistory(); main.postDelayed({ txScroll?.scrollTo(0, Ui.dpi(260f)) }, 1200) }
             "draft" -> { setTab("earnings"); main.postDelayed({ if (amountEditReady) amountEdit.setText("1500") }, 300) }
         }
     }
