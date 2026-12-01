@@ -71,7 +71,7 @@ object SdDemoChat {
         return JSONObject().put("id", l.id).put("match_id", chat).put("from_user_id", if (l.mine) SELF else other).put("to_user_id", if (l.mine) other else SELF)
             .put("kind", "text").put("text", l.text).put("gif_id", "").put("created_date", iso(l.at)).put("read", true)
             .put("sender_reaction", if (l.mine) l.myR else l.theirR).put("receiver_reaction", if (l.mine) l.theirR else l.myR)
-            .apply { if (l.edited > 0) put("edited_at", iso(l.edited)); l.reply?.let { put("reply_to", it) } }
+            .apply { put("edited_at", if (l.edited > 0) iso(l.edited) else JSONObject.NULL); l.reply?.let { put("reply_to", it) } }
     }
     /** the chat's lines, the oldest first */
     @Synchronized fun messages(id: String, now: Long = System.currentTimeMillis()): List<JSONObject> = linesOf(id, now).map { json(id, it) }

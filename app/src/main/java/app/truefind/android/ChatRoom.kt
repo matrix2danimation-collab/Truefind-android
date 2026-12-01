@@ -516,6 +516,7 @@ class ChatRoom(
                 rowViews[m.optString("id")]?.let { row -> scroll.scrollTo(0, (row.top + listCol.top - dpi(260f)).coerceAtLeast(0)); postDelayed({ openReactions(m, (row as ViewGroup).getChildAt(row.childCount - 1).let { c -> (c as? ViewGroup)?.getChildAt(if (m.optJSONObject("reply_to") != null) 1 else 0) ?: c }) }, 400) }
             }
             "reply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); hideKeyboard() }
+            "liketwice" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" && ChatExtras.str(it, "receiver_reaction").isEmpty() }?.let { likeTwice(it) }
             "editing" -> messages.lastOrNull { isMine(it) && kindOf(it) == "text" && !it.has("_local") && ChatExtras.emojiCount(it.optString("text")) == 0 }?.let { startEdit(it); hideKeyboard() }
             "sayreply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); input.setText("5 baje theek hai 👍"); send(); hideKeyboard() }
         }
@@ -1073,14 +1074,14 @@ class ChatRoom(
         renderReplyBar()
         main.removeCallbacks(typingOff); setTyping(false)
         val id = m.optString("id")
-        val before = m.optString("text"); val beforeAt = m.optString("edited_at")
+        val before = m.optString("text"); val beforeAt = ChatExtras.str(m, "edited_at")
         if (t == before) return
         m.put("text", t).put("edited_at", isoOut.format(java.util.Date()))
         renderList()
         Api.invokeSend("messageAction", JSONObject().put("action", "edit").put("message_id", id).put("match_id", matchId).put("text", t)) { r ->
             val now = messages.firstOrNull { it.optString("id") == id }
             if (r.ok) {
-                r.data.optJSONObject("message")?.optString("edited_at")?.takeIf { it.isNotEmpty() }?.let { at -> now?.put("edited_at", at) }
+                r.data.optJSONObject("message")?.let { ChatExtras.str(it, "edited_at") }?.takeIf { it.isNotEmpty() }?.let { at -> now?.put("edited_at", at) }
                 return@invokeSend
             }
             // not saved: the old words again (only if nothing newer came meanwhile)
@@ -1100,7 +1101,7 @@ class ChatRoom(
     /** my emoji on a message (the same one again takes it off) — shows at once, both phones see it live */
     private fun react(m: JSONObject, emoji: String) {
         val field = if (isMine(m)) "sender_reaction" else "receiver_reaction"
-        val before = m.optString(field)
+        val before = ChatExtras.str(m, field)
         val next = if (before == emoji) "" else emoji
         m.put(field, next)
         renderList()
@@ -1108,7 +1109,7 @@ class ChatRoom(
         Api.invokeSend("messageAction", JSONObject().put("action", "react").put("message_id", id).put("match_id", matchId).put("emoji", next)) { r ->
             if (r.ok) return@invokeSend
             val now = messages.firstOrNull { it.optString("id") == id }
-            if (now != null && now.optString(field) == next) { now.put(field, before); if (shownNow) renderList() }
+            if (now != null && ChatExtras.str(now, field) == next) { now.put(field, before); if (shownNow) renderList() }
             if (!shownNow) return@invokeSend
             when (r.data.optString("error")) {
                 "reconnect_required" -> { open = false; renderAll(); openUnlock() }
@@ -1116,6 +1117,14 @@ class ChatRoom(
                 else -> say(if (r.status == 0) "Couldn't react. Check your internet and try again." else "Couldn't react. Please try again.", "err")
             }
         }
+    }
+
+    /** two quick taps on a message: a ❤️ (like Instagram — two taps again leave it on; the long-press row takes it off) */
+    private fun likeTwice(m: JSONObject) {
+        closeReactions()
+        if (actionsFor.isNotEmpty()) { actionsFor = ""; renderList() }
+        val field = if (isMine(m)) "sender_reaction" else "receiver_reaction"
+        if (ChatExtras.str(m, field) != "❤️") react(m, "❤️")
     }
 
     /** long press on a message: the six emojis over it (the chat dims a little); a tap on one reacts */
@@ -1127,7 +1136,7 @@ class ChatRoom(
         if (gifOpen) { gifOpen = false; renderTray() }
         hideKeyboard()
         val mine = isMine(m)
-        val current = m.optString(if (mine) "sender_reaction" else "receiver_reaction")
+        val current = ChatExtras.str(m, if (mine) "sender_reaction" else "receiver_reaction")
         val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(64, 12, 4, 30)); isClickable = true; elevation = Ui.dp(40f) }
         dim.setOnClickListener { closeReactions() }
         val bar = hbox(context, 2f).apply {
@@ -1577,7 +1586,7 @@ class ChatRoom(
                 b.addView(sdText(context, m.optString("text").trim(), ChatExtras.bigSize(bigN), Color.BLACK, bold = false).apply { includeFontPadding = true; setTextIsSelectable(false) }, lp(WRAP, WRAP))
             } else b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(30f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
         }
-        val edited = k == "text" && m.optString("edited_at").isNotEmpty() && !local
+        val edited = k == "text" && ChatExtras.str(m, "edited_at").isNotEmpty() && !local
         val col = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
         // a reply: the message it answers, over it
         quoteView(m, mine)?.let { col.addView(it, lp(WRAP, WRAP, b = 3f)) }
@@ -1603,13 +1612,16 @@ class ChatRoom(
         }
         // a tap on my message: Edit · Copy under it
         if (actionsFor.isNotEmpty() && actionsFor == keyOf(m)) col.addView(actionsRow(m), lp(WRAP, WRAP, t = 4f, b = 6f))
-        if (mine && k == "text" && !local) b.setOnClickListener { toggleActions(m) }
         notSent(m, col, b)
-        // long press: the emojis; swipe to the right: reply (a message still on its way can't be answered yet)
+        // long press: the emojis; swipe to the right or the left: reply; two quick taps: ❤️ (a message still on its way
+        // can't be answered yet)
         val id = m.optString("id")
         val canAct = !local && id.isNotEmpty() && !id.startsWith("local-")
-        val row = SwipeRow(context, col, if (canAct) replyArrow() else null, canAct && !locked && blockRow == null,
-            onReply = { startReply(m) }, onLong = if (canAct) ({ openReactions(m, b) }) else null, onEmptyTap = { closeExtras() })
+        val row = SwipeRow(context, col, if (canAct) replyArrow() to replyArrow() else null, canAct && !locked && blockRow == null,
+            onReply = { startReply(m) }, onLong = if (canAct) ({ openReactions(m, b) }) else null, onEmptyTap = { closeExtras() },
+            key = id, target = b, onDouble = if (canAct && !locked && blockRow == null) ({ likeTwice(m) }) else null)
+        // a tap on my message: Edit · Copy (a moment later — it may be the first of two taps, a ❤️)
+        if (mine && k == "text" && !local) b.setOnClickListener { row.tapLater { if (shownNow) toggleActions(m) } }
         if (id.isNotEmpty()) rowViews[id] = row
         return row
     }
@@ -1650,7 +1662,7 @@ class ChatRoom(
     }
     /** the reactions on a message: each person's emoji (the same one twice: "❤️ 2") */
     private fun reactionPill(m: JSONObject): View? {
-        val list = listOf(m.optString("sender_reaction"), m.optString("receiver_reaction")).filter { it.isNotEmpty() }
+        val list = listOf(ChatExtras.str(m, "sender_reaction"), ChatExtras.str(m, "receiver_reaction")).filter { it.isNotEmpty() }
         if (list.isEmpty()) return null
         val t = if (list.size == 2 && list[0] == list[1]) "${list[0]} 2" else list.joinToString(" ")
         return sdText(context, t, 14f, Ui.c("#1E1433"), bold = false).apply {
@@ -1948,7 +1960,22 @@ class ChatRoom(
         companion object { val EASE = android.view.animation.AccelerateDecelerateInterpolator() }
     }
 
-    private fun pickGif(g: Gif) { if (System.currentTimeMillis() - swipedAt < 350) return; if (locked) { openUnlock(); return }; giftSheet(g) }
+    /**
+     * A tap on a gift sends it at once (owner, 1 Dec: "एक बार select करने पर ही send"); only when the coins are too few
+     * does the box with "Top up" open. (Two taps in a row on gifts send one: the second waits 0.7 s.)
+     */
+    private fun pickGif(g: Gif) {
+        val now = System.currentTimeMillis()
+        if (now - swipedAt < 350 || now - gifSentAt < 700) return
+        if (locked) { openUnlock(); return }
+        val bal = balance
+        if (bal != null && bal < g.price) { giftSheet(g); return }
+        gifSentAt = now
+        try { performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) } catch (e: Exception) { /* fine */ }
+        gifOpen = false; renderTray()
+        sendGifNow(g)
+    }
+    private var gifSentAt = 0L
     private var swipedAt = 0L
 
     private fun renderTray() {

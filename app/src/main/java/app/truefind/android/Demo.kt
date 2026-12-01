@@ -120,7 +120,8 @@ object Demo {
             .put("kind", if (l.gif.isNotEmpty()) "gif" else "text").put("text", l.text).put("gif_id", l.gif).put("created_date", iso(l.minAgo)).put("read", !l.mine || k < all.size - 1)
             .put("sender_reaction", if (l.mine) l.mineR else l.theirR).put("receiver_reaction", if (l.mine) l.theirR else l.mineR)
             .apply {
-                if (l.edited) put("edited_at", iso(l.minAgo - 1))
+                // (like the server: a message never edited has edited_at = null)
+                put("edited_at", if (l.edited) iso(l.minAgo - 1) else JSONObject.NULL)
                 all.getOrNull(l.reply)?.let { q -> put("reply_to", JSONObject().put("id", "msg-$id-${l.reply}").put("from_user_id", if (q.mine) "demo-me" else ou)
                     .put("kind", if (q.gif.isNotEmpty()) "gif" else "text").put("text", q.text.take(140)).put("gif_id", q.gif)) }
             })
@@ -252,7 +253,7 @@ object Demo {
                 JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", 120 - (gif?.price ?: 0)))
                     .put("message", JSONObject().put("id", "msg-$mid-new-${System.currentTimeMillis()}").put("match_id", mid).put("from_user_id", "demo-me").put("to_user_id", o?.optString("user_id"))
                         .put("kind", payload.optString("kind", "text")).put("text", payload.optString("text")).put("gif_id", payload.optString("gif_id")).put("created_date", iso(0)).put("read", false)
-                        .put("sender_reaction", "").put("receiver_reaction", "")
+                        .put("sender_reaction", "").put("receiver_reaction", "").put("edited_at", JSONObject.NULL)
                         .apply { val rid = payload.optString("reply_to_id"); val ms = messages(mid); (0 until ms.length()).map { ms.getJSONObject(it) }.firstOrNull { it.optString("id") == rid }?.let { q -> put("reply_to", ChatExtras.snapshot(q)) } })
             }
             "sendInvitation" -> JSONObject().put("ok", true).put("credits_left", 4)

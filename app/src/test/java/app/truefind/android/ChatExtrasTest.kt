@@ -66,6 +66,16 @@ class ChatExtrasTest {
         assertNotEquals(v0, ChatExtras.version(JSONObject(a.toString()).put("text", "Hello").put("edited_at", "2026-12-01T00:00:00Z")))
         assertNotEquals(v0, ChatExtras.version(JSONObject(a.toString()).put("reply_to", JSONObject().put("id", "m0"))))
     }
+    /** the server sends a message that was never edited with edited_at = null: that is not "Edited" (owner, 1 Dec) */
+    @Test fun anEmptyFieldFromTheServerIsEmpty() {
+        val m = JSONObject("""{"id":"m1","text":"Hi","edited_at":null,"sender_reaction":null,"receiver_reaction":""}""")
+        assertEquals("", ChatExtras.str(m, "edited_at"))
+        assertEquals("", ChatExtras.str(m, "sender_reaction"))
+        assertEquals("", ChatExtras.str(m, "missing"))
+        assertEquals("2026-12-01T00:00:00Z", ChatExtras.str(JSONObject().put("edited_at", "2026-12-01T00:00:00Z"), "edited_at"))
+        // a message that was never edited and one with no field at all draw the same
+        assertEquals(ChatExtras.version(JSONObject().put("text", "Hi")), ChatExtras.version(JSONObject().put("text", "Hi").put("edited_at", JSONObject.NULL)))
+    }
     @Test fun shortTextOfEachKind() {
         assertEquals("Hi there", ChatExtras.shortText(JSONObject().put("kind", "text").put("text", "Hi\n  there")) { null })
         assertEquals("🎁 Gift · 🌻 For you", ChatExtras.shortText(JSONObject().put("kind", "gif").put("gif_id", "rose")) { "🌻 For you" })

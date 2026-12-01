@@ -51,6 +51,9 @@ gesture() {
     tap)   adb shell input tap "$1" "$2" ;;
     long)  adb shell input swipe "$1" "$2" "$1" "$2" 900 ;;
     swipe) adb shell input swipe "$(( $1 - 120 ))" "$2" "$(( $1 + 330 ))" "$2" 320 ;;
+    swipeleft) adb shell input swipe "$(( $1 + 120 ))" "$2" "$(( $1 - 330 ))" "$2" 320 ;;
+    # two taps close together: both start at once on the phone, the second a little later
+    double) adb shell "input tap $1 $2 & sleep 0.12; input tap $1 $2; wait" ;;
   esac
   sleep 2
   snap "$name"
@@ -65,9 +68,29 @@ shot m04-swipe-reply-box 4 open $C --ez tf_premium true --es tf_open reply
 shot m05-edit-message 4 open $C --ez tf_premium true --es tf_open editing
 shot m06-reply-sent 6 open $C --ez tf_premium true --es tf_open sayreply
 shot m07-chat-pink 8 plain $C --ez tf_premium true --ez tf_tfchat true
+shot m08-double-tap-heart 5 open $C --ez tf_premium true --es tf_open liketwice
+shot m09-gift-tray 5 open $C --ez tf_premium true --es tf_open gif
 # ── the same with a real finger on the emulator ──
 gesture g01-real-tap-my-message "Haan, pakka! 😊 5 baje?" tap
 gesture g02-real-long-press "Kal coffee pe milte hain? ☕" long
 gesture g03-real-swipe-right "Kal coffee pe milte hain? ☕" swipe
+gesture g04-real-swipe-left "Kal coffee pe milte hain? ☕" swipeleft
+gesture g05-real-double-tap "Kal coffee pe milte hain? ☕" double
+gesture g06-real-double-tap-mine "Haan, pakka! 😊 5 baje?" double
+# a gift: the tray opens, one tap on a gift sends it (no "Send for N coins" box)
+echo "== g07 $(date +%T)" >> "$OUT/start.txt"
+start $C --ez tf_premium true --es tf_open gif
+waitlog "preview open" 45; sleep 5
+snap g07a-gift-tray
+at=$(where "rose gif, 1 coin") || at=$(where "rose gif, 2 coins") || at=""
+if [ -z "$at" ]; then at=$(python3 - "$OUT/ui.xml" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).getroot().iter("node"):
+    d=(n.get("content-desc") or "").lower()
+    if " gif, " in d and "coin" in d:
+        x1,y1,x2,y2=map(int,re.findall(r"\d+",n.get("bounds"))); print((x1+x2)//2,(y1+y2)//2); break
+PY
+); fi
+if [ -n "$at" ]; then set -- $at; adb shell input tap "$1" "$2"; sleep 3; snap g07b-gift-one-tap-sent; else echo "  g07: no gift tile found" >> "$OUT/start.txt"; fi
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"
