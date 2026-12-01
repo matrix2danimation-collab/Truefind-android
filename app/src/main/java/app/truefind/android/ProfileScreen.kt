@@ -79,7 +79,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     // ── views ──
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val pageCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(PC.ground) }
-    private val center = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(Color.WHITE); setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
+    private val center = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = T36.page(); setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
     private var edit: PEditPage? = null
     private var people: PPeoplePage? = null
     var drawer: PSettings? = null; private set

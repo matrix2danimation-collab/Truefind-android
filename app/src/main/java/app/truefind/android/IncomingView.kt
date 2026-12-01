@@ -52,7 +52,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         contentDescription = "Incoming ${if (video) "video" else "voice"} call from $name"
         addView(GradientView(ctx, intArrayOf(Ui.c("#3B298B"), Ui.c("#101F46"), Ui.c("#081125")), floatArrayOf(0f, .46f, 1f), 165f), LayoutParams(-1, -1))
         addView(blur, LayoutParams(-1, -1))
-        addView(View(ctx).apply { background = PatternFill(CallKit.INCOMING_DOODLE, 132f, -8f, "incomingDoodle") }, LayoutParams(-1, -1))
+        addView(View(ctx).apply { background = T36.heroSnow() }, LayoutParams(-1, -1))   // theme 36: the white snow doodles
         addView(GradientView(ctx, intArrayOf(Color.argb(89, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(191, 8, 17, 37)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
 
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }

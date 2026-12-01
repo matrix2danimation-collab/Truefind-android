@@ -42,8 +42,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     init {
         background = T36.page()
         isClickable = true
-        // doodles: 140 tiles turned -8°
-        addView(View(ctx).apply { background = PatternFill(DOODLE, 140f, -8f, "stageDoodle") }, LayoutParams(-1, -1))
+        // doodles: theme 36 — the page's own 36 snow (T36.page() above)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
         val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
@@ -73,7 +72,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
         val panel = FrameLayout(ctx).apply { background = Tf.topRound(PANEL, 34f); clipToOutline = true }
         // the doodles fill the panel; they never make it taller (its height comes from its content)
-        panel.addView(FillView(ctx).apply { background = PatternFill(PANEL_DOODLE, 120f, -8f, "panelDoodle") }, LayoutParams(-1, -1))
+        panel.addView(FillView(ctx).apply { background = T36.heroSnow() }, LayoutParams(-1, -1))   // theme 36: the white snow doodles
         val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
         status = Tf.t(ctx, "", 12.5f, LILAC_TEXT, false).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(7f) }
         val srow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }

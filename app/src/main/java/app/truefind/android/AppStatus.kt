@@ -325,7 +325,7 @@ class AppStatus(
 
     /** the centred column of the maintenance and error pages (max 340 wide) */
     private fun column(ctx: Context): Pair<FrameLayout, LinearLayout> {
-        val page = FrameLayout(ctx).apply { setBackgroundColor(Color.WHITE); isClickable = true }
+        val page = FrameLayout(ctx).apply { background = T36.page(); isClickable = true }
         val sc = ScrollView(ctx).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val holder = FrameLayout(ctx)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -518,7 +518,7 @@ class AppStatus(
             return page
         }
         // "No internet connection" (the web's OfflineScreen, or True Find could not load)
-        val page = FrameLayout(act).apply { setBackgroundColor(Color.WHITE); isClickable = true }
+        val page = FrameLayout(act).apply { background = T36.page(); isClickable = true }
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         col.addView(Tf.t(act, "No internet connection", 17f, Ui.c("#0E1B3D")).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(6f) })
         col.addView(Tf.t(act, if (kind == "offline") "You are still logged in. Check your internet and try again." else "Check your internet and try again.", 13f, Ui.c("#5D6985"), false).apply { gravity = Gravity.CENTER },

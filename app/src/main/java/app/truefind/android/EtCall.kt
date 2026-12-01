@@ -26,7 +26,7 @@ import org.json.JSONObject
  */
 @SuppressLint("ViewConstructor")
 class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private val role: String, private val other: String, private val otherPhoto: String,
-                 initial: JSONObject?, private val onDone: (JSONObject?) -> Unit) : EtPage(et, Color.WHITE), EtPreviewable {
+                 initial: JSONObject?, private val onDone: (JSONObject?) -> Unit) : EtPage(et), EtPreviewable {   // theme 36: the ice page (was white)
     override fun preview(what: String) { when (what) { "end" -> endSheet(); "report" -> reportSheet(); "ureport" -> userReportSheet() } }
     companion object { val OVER = listOf("completed", "user_no_show", "refunded", "expert_no_show", "expert_left", "cut_by_report") }
     override val pullable: Boolean get() = false

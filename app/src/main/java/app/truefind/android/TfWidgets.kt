@@ -138,6 +138,8 @@ class TfLayer(private val host: FrameLayout) {
     private val stack = ArrayList<Item>()
     val open: Boolean get() = stack.isNotEmpty()
     var onChange: (() -> Unit)? = null
+    /** the page on top (theme 36: the Weekly Top page asks for its purple under the clock) */
+    val top: View? get() = stack.lastOrNull()?.view
     val ctx: Context get() = host.context
 
     fun back(): Boolean { val top = stack.lastOrNull() ?: return false; if (!top.back()) top.close(); return true }

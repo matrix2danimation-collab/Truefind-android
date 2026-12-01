@@ -31,7 +31,7 @@ internal class DeletePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) {
     private var sent = false
     private lateinit var form: FrameLayout
 
-    init { setBackgroundColor(Color.WHITE) }
+    init { background = app.truefind.android.T36.page() }   // theme 36: the ice page with its snow
 
     override fun route(search: String) {
         if (built) return

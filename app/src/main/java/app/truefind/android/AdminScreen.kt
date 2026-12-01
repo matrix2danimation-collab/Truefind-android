@@ -161,7 +161,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
         addView(page, LayoutParams(-1, -1))
         addView(bottomSlot, LayoutParams(-1, -2, Gravity.BOTTOM))
         // until the role is checked: the white page with the loader (the web's gate)
-        gateView.setBackgroundColor(Color.WHITE)
+        gateView.background = T36.page()
         gateView.isClickable = true
         gateView.addView(TfLoader(act, 28f, AK.purple), LayoutParams(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
         addView(gateView, LayoutParams(-1, -1))

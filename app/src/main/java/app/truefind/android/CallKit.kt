@@ -92,8 +92,10 @@ object CallKit {
     fun fmtLeft(s0: Long): String { val s = maxOf(0L, s0); return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else fmt(s) }
 
     /** the doodles of the call page (140 tile, -8°) and of its purple panel (120 tile) */
-    fun doodles(ctx: Context): View = View(ctx).apply { background = PatternFill(MatchStage.DOODLE, 140f, -8f, "stageDoodle"); isClickable = false }
-    fun panelDoodles(ctx: Context): View = FillView(ctx).apply { background = PatternFill(MatchStage.PANEL_DOODLE, 120f, -8f, "panelDoodle") }
+    // theme 36 (owner, 1 Dec 2026: the 36 background and its small doodles everywhere): the call page shows the page's
+    // own 36 snow (its root is T36.page(), so this layer stays empty); the purple panel gets the 36 white snow
+    fun doodles(ctx: Context): View = View(ctx).apply { isClickable = false }
+    fun panelDoodles(ctx: Context): View = FillView(ctx).apply { background = T36.heroSnow() }
 
     /** "100% Safe & Secure" dark badge (top right of every call page) */
     fun safeBadge(ctx: Context): LinearLayout = LinearLayout(ctx).apply {

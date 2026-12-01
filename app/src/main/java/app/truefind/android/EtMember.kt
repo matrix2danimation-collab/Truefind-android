@@ -1282,7 +1282,7 @@ class EtConfirm(et: ExpertTalkScreen) : EtPage(et) {
 }
 
 @SuppressLint("ViewConstructor")
-class EtBooked(et: ExpertTalkScreen) : EtPage(et, Color.WHITE) {
+class EtBooked(et: ExpertTalkScreen) : EtPage(et) {   // theme 36: the ice page with its snow (was white)
     override val rank = 6
     override fun back(): Boolean { et.go("home"); return true }
     override fun render() {

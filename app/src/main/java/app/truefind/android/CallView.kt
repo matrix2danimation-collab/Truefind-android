@@ -510,7 +510,7 @@ class CallView(
             removeAllViews()
             // the buttons are made new below: their look is set again by bind() (muted, speaker on … stay right)
             lastMuted = null; lastSpeaker = null; lastCamOff = null; lastVideoAsk = null
-            setBackgroundColor(if (builtVideo) Color.BLACK else Color.WHITE)
+            if (builtVideo) setBackgroundColor(Color.BLACK) else background = T36.page()   // theme 36: the ice page with its snow (voice)
             if (builtVideo) {
                 videoLayer.removeAllViews()
                 videoLayer.addView(poster, LayoutParams(-1, -1))
