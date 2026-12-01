@@ -69,8 +69,8 @@ class WalletDemo(private val scene: String) : WalletSource {
                     .put("member", JSONObject().put("verified", !girl).put("free", girl && false).put("gender", if (girl) "female" else "male"))
                     .put("intro", JSONObject().put("available", !girl).put("verified", !girl).put("used", plan).put("had_plan", plan))
                     .put("purchases", if (plan) JSONArray()
-                        .put(JSONObject().put("id", "p2").put("plan_name", "Starter").put("status", "succeeded").put("credits_purchased", 5).put("created_date", iso(20.0)))
-                        .put(JSONObject().put("id", "p1").put("plan_name", "Daily").put("status", "succeeded").put("credits_purchased", 3).put("created_date", iso(200.0)))
+                        .put(JSONObject().put("id", "p2").put("plan_name", "Starter").put("status", "succeeded").put("amount_inr", 39).put("credits_purchased", 5).put("credits_added", 5).put("created_date", iso(20.0)))
+                        .put(JSONObject().put("id", "p1").put("plan_name", "Daily").put("status", "succeeded").put("amount_inr", 12).put("credits_purchased", 3).put("credits_added", 3).put("created_date", iso(200.0)))
                         else JSONArray()))
                 "topUpWallet" -> {
                     coins += 500

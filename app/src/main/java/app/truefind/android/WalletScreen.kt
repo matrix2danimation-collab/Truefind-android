@@ -643,7 +643,7 @@ class WalletScreen(
         planSel = null
         credits = null
         creditsFailed = false
-        creditsPurchases = emptyList()
+        creditsPurchases = emptyList(); plansAsked = false
         if (next == "secret") takeOfferedCredits()
         setAddress(next)
         renderAll()
@@ -989,6 +989,7 @@ class WalletScreen(
         pg.addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txSeg = seg; txList = list
         fillTxPage()
+        loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txPage = pg
         pg.alpha = 0f; pg.translationY = Ui.dp(28f); pg.scaleX = 0.985f; pg.scaleY = 0.985f
@@ -1056,8 +1057,8 @@ class WalletScreen(
             })
             if (t > 0) c.addView(WV.text(ctx, rowDate.format(java.util.Date(t)).replace("AM", "am").replace("PM", "pm"), 11.5f, Ui.c("#8E8BA0"), false, 16f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             r.addView(c, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
-            r.addView(WV.text(ctx, (if (plus) "+" else "−") + wRupees(Math.abs(tx.num("amount"))), 14.5f, if (plus) Ui.c("#16A34A") else Ui.c("#DC2626"), true),
-                WV.lp(WV.WRAP, WV.WRAP, l = 10f))
+            val money = if (tx.optBoolean("_plan")) "−₹" + wRupees(tx.num("amount_inr")) else (if (plus) "+" else "−") + wRupees(Math.abs(tx.num("amount")))
+            r.addView(WV.text(ctx, money, 14.5f, if (plus) Ui.c("#16A34A") else Ui.c("#DC2626"), true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
             list.addView(r, WV.lp(WV.MATCH, WV.WRAP, b = 10f))
         }
     }
@@ -1071,6 +1072,11 @@ class WalletScreen(
         val ctx = context
         val d = (tx.str("description") + " " + tx.str("type")).lowercase(java.util.Locale.ROOT)
         val f = FrameLayout(ctx)
+        if (tx.optBoolean("_plan")) {
+            f.background = WV.round(Ui.c("#F1EAFF"), 18f)
+            f.addView(RcBolt.view(ctx, 22f), LayoutParams(Ui.dpi(22f * RcBolt.ASPECT), Ui.dpi(22f), Gravity.CENTER))
+            return f
+        }
         fun arrow(path: String, color: Int, bg: String) {
             f.background = WV.round(Ui.c(bg), 18f)
             f.addView(WIcons.view(ctx, path, color, 16f), LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
@@ -1360,57 +1366,8 @@ class WalletScreen(
         plans.addView(secureLine(), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
         section(plans)
 
-        // what Reconnect gives, written out
-        section(rcGives())
-
-        // plan history
-        val hist = WV.box(ctx, true)
-        hist.addView(WV.h2(ctx, "Plan history", t.ink))
-        if (creditsPurchases.isEmpty()) {
-            hist.addView(emptyBox("No plans yet", "Your plan history will show here."), WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        } else {
-            val lb = WV.box(ctx, true).apply { background = WV.round(Color.WHITE, 16f, t.line) }
-            creditsPurchases.forEachIndexed { i, p ->
-                val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-                    minimumHeight = Ui.dpi(60f)
-                    setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f))
-                }
-                val c = WV.box(ctx, true)
-                c.addView(WV.text(ctx, "${p.str("plan_name").ifEmpty { "Plan" }} · ${p.str("status")}", 15f, t.ink, true))
-                c.addView(WV.text(ctx, wDate(p.str("created_date")), 13f, t.muted))
-                r.addView(c, WV.lp(0, WV.WRAP, weight = 1f))
-                val added = p.num("credits_added").takeIf { it != 0.0 } ?: p.num("credits_purchased")
-                r.addView(WV.text(ctx, RcBolt.after(ctx, "+${jsNum(added)} Reconnects", 16f), 15f, t.accent, true).apply { maxLines = 1 }, WV.lp(WV.WRAP, WV.WRAP, l = 10f))
-                lb.addView(if (i < creditsPurchases.size - 1) WV.withBottomLine(ctx, r, t.line) else r, WV.lp(WV.MATCH, WV.WRAP))
-            }
-            hist.addView(lb, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        }
-        hist.addView(muted("Reconnects used so far: ${wRupees(credits.num("total_requests_sent"))}"), WV.lp(WV.MATCH, WV.WRAP, t = 10f, l = 4f))
-        section(hist)
-
-        // Reconnect has its own coins too (gifts in its chats)
-        val sc = WV.box(ctx, true)
-        sc.addView(WV.h2(ctx, "Reconnect coins", t.ink))
-        val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            background = WV.round(Color.WHITE, 16f, t.line)
-            setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
-            minimumHeight = Ui.dpi(64f)
-        }
-        r.addView(WCoins.flat(ctx, 26f))
-        val amt = SpannableStringBuilder(if (wallet == null) "–" else wRupees(coins)).append(" ")
-        val s0 = amt.length
-        amt.append("coins")
-        amt.setSpan(AbsoluteSizeSpan(Ui.dpi(14f)), s0, amt.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        amt.setSpan(ForegroundColorSpan(t.muted), s0, amt.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        amt.setSpan(TypefaceSpanCompat(Ui.regular), s0, amt.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        r.addView(WV.text(ctx, amt, 20f, t.ink, true), WV.lp(0, WV.WRAP, l = 10f, weight = 1f))
-        r.addView(WV.button(ctx, "Add coins", Color.WHITE, t.accent, 40f, 12f, 14f).apply {
-            background = WV.round(Color.WHITE, 12f, t.tintLine)
-            setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
-            setOnClickListener { openBuy(null) }
-        }, WV.lp(WV.WRAP, Ui.dpi(40f), l = 10f))
-        sc.addView(r, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        section(sc)
+        // (owner, 1 Dec: "व्हाट यू गेट विद रिकनेक्ट, यहाँ से लेके नीचे तक जितना भी है सब कुछ हटाना है" — what Reconnect
+        // gives, the plan history and Reconnect's own coins are gone; a bought plan shows in Transactions)
     }
 
     /** "First time? Try it for 1 coin · 1 day · 3 Reconnects ⚡ · [Try]" — as on the plan card */
@@ -1443,38 +1400,6 @@ class WalletScreen(
         box.addView(muted("Your True Find coins: ${if (tc == null) "–" else wRupees(tc)}${if (tc == 0.0) " · add coins on the Coins side first" else ""}", 12.5f),
             WV.lp(WV.MATCH, WV.WRAP, t = 8f))
         return box
-    }
-
-    /** What Reconnect gives — each point with a line of what it means (owner, 30 Nov: "पूरी अच्छी तरह से इन्फॉर्मेशन") */
-    private fun rcGives(): View {
-        val ctx = context
-        val t = T
-        val out = WV.box(ctx, true)
-        out.addView(WV.text(ctx, "What you get with Reconnect", 18f, t.ink, true, 24f), WV.lp(WV.MATCH, WV.WRAP, l = 4f))
-        val card = WV.box(ctx, true).apply {
-            background = WV.round(Color.WHITE, 18f, t.line)
-            setPadding(Ui.dpi(16f), Ui.dpi(4f), Ui.dpi(16f), Ui.dpi(4f))
-        }
-        val items = listOf(
-            Triple(Lu.MessagesSquare, "Chat anytime", "Message the people you talked to on a call, whenever you like. Once one of you reconnects, the chat opens for both of you and stays open."),
-            Triple(RC.PHONE, "Voice & video call back", "Call them again straight from the chat, voice or video. Like every call on True Find, the one who calls pays per minute in coins."),
-            Triple(Lu.Lock, "Number stays private", "Your phone number is never shown. Numbers, links, IDs, emails and abusive words can't be sent in the chat."),
-            Triple("", "1 Reconnect = 1 person", "Each Reconnect opens one person's chat. Unused Reconnects end with the plan; a plan bought while one is running adds its days and its Reconnects."),
-        )
-        items.forEachIndexed { i, (icon, title, line) ->
-            val r = WV.box(ctx, false, Gravity.TOP).apply { setPadding(0, Ui.dpi(14f), 0, Ui.dpi(14f)) }
-            val tile = FrameLayout(ctx).apply { background = WV.round(Ui.c("#F1EAFF"), 13f) }
-            if (icon.isEmpty()) tile.addView(RcBolt.view(ctx, 24f), LayoutParams(Ui.dpi(24f * RcBolt.ASPECT), Ui.dpi(24f), Gravity.CENTER))
-            else tile.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(icon, Ui.c("#6C2BD9"), 21f, 2.1f)) }, LayoutParams(Ui.dpi(21f), Ui.dpi(21f), Gravity.CENTER))
-            r.addView(tile, WV.lp(Ui.dpi(44f), Ui.dpi(44f)))
-            val c = WV.box(ctx, true)
-            c.addView(WV.text(ctx, title, 16f, t.ink, true, 21f))
-            c.addView(WV.text(ctx, line, 13.5f, t.muted, false, 19.5f), WV.lp(WV.MATCH, WV.WRAP, t = 3f))
-            r.addView(c, WV.lp(0, WV.WRAP, l = 14f, weight = 1f))
-            card.addView(if (i < items.size - 1) WV.withBottomLine(ctx, r, t.line) else r, WV.lp(WV.MATCH, WV.WRAP))
-        }
-        out.addView(card, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        return out
     }
 
     /**
@@ -1551,8 +1476,44 @@ class WalletScreen(
 
     // ───────── Transactions (coins of this wallet) ─────────
 
+    /**
+     * Every coin row and every Reconnect plan bought, in one list (owner, 1 Dec: "कोइन ख़रीदे फिर रिकनेक्ट ख़रीदा, तो
+     * उसके साथ ही … ये दोनों की पेमेंट दिखनी चाहिए साथ"): the True Find coins, the Reconnect chats' coins, and each
+     * plan paid in ₹ (marked "_plan"). The first-time offer is already a coin row (1 coin), so it is not added twice.
+     */
+    private val allTx: List<JSONObject>
+        get() {
+            val seen = HashSet<String>()
+            val out = ArrayList<JSONObject>()
+            for (tx in (cache["truefind"]?.transactions.orEmpty() + cache["secret"]?.transactions.orEmpty() + transactions)) {
+                val id = tx.str("id")
+                if (id.isNotEmpty() && !seen.add(id)) continue
+                out.add(tx)
+            }
+            for (p in creditsPurchases) {
+                if (p.str("status") != "succeeded" || p.str("provider_ref").startsWith("intro:") || p.num("amount_inr") <= 0.0) continue
+                val added = p.num("credits_added").takeIf { it > 0.0 } ?: p.num("credits_purchased")
+                out.add(JSONObject().put("id", "plan-" + p.str("id")).put("_plan", true)
+                    .put("description", "Reconnect ${p.str("plan_name").ifEmpty { "plan" }} plan · +${jsNum(added)} Reconnects")
+                    .put("amount_inr", p.num("amount_inr")).put("amount", -p.num("amount_inr"))
+                    .put("created_date", p.str("created_date")).put("type", "reconnect_plan"))
+            }
+            return out
+        }
+    /** the plans bought, read once for the Transactions page when the Coins side is open (the Reconnect side reads them anyway) */
+    private var plansAsked = false
+    private fun loadPlansForHistory() {
+        if (plansAsked || credits != null) return
+        plansAsked = true
+        source.fn("getRequestCredits", JSONObject()) { r ->
+            if (!r.ok) { plansAsked = false; return@fn }
+            creditsPurchases = list(r.data.optJSONArray("purchases"))
+            if (txPage != null) fillTxPage()
+        }
+    }
+
     private val filteredTx: List<JSONObject>
-        get() = transactions.filter { tx ->
+        get() = allTx.filter { tx ->
             when (txFilter) {
                 "credit" -> tx.num("amount") >= 0
                 "debit" -> tx.num("amount") < 0
@@ -2603,11 +2564,12 @@ class WalletScreen(
         c.addView(WV.txIcon(ctx, WData.txKind(tx.str("description"), tx.str("type"), tx.num("amount")), plus))
         c.addView(WV.text(ctx, tx.str("description").ifEmpty { tx.str("type") }.ifEmpty { "Transaction" }, 17f, WC.ink, true).apply { gravity = Gravity.CENTER },
             WV.lp(WV.WRAP, WV.WRAP, t = 8f))
-        c.addView(WV.text(ctx, "${if (plus) "+" else "−"}${wRupees(Math.abs(tx.num("amount")))} coins", 34f, if (plus) WC.green else WC.ink, true).apply { gravity = Gravity.CENTER },
+        val plan = tx.optBoolean("_plan")
+        c.addView(WV.text(ctx, if (plan) "₹${wRupees(tx.num("amount_inr"))}" else "${if (plus) "+" else "−"}${wRupees(Math.abs(tx.num("amount")))} coins", 34f, if (plus) WC.green else WC.ink, true).apply { gravity = Gravity.CENTER },
             WV.lp(WV.WRAP, WV.WRAP, t = 4f))
         s.content.addView(c, WV.lp(WV.MATCH, WV.WRAP))
         val d = WV.card(ctx, 16f, 4f)
-        d.addView(WV.row(ctx, "Type", if (plus) "Added" else "Spent"))
+        d.addView(WV.row(ctx, "Type", if (plan) "Reconnect plan · paid" else if (plus) "Added" else "Spent"))
         d.addView(WV.row(ctx, "Date", wDate(tx.str("created_date")).ifEmpty { "—" }))
         if (truthy(tx.opt("status"))) d.addView(WV.row(ctx, "Status", tx.opt("status")?.toString().orEmpty()))
         d.addView(WV.row(ctx, "ID", tx.str("id").ifEmpty { "—" }.takeLast(12).uppercase(), last = true))
