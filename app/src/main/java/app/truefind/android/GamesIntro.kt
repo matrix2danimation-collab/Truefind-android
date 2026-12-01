@@ -40,7 +40,8 @@ import kotlin.math.sin
  *               (the same white pad); the white fades away (1500–1850 ms) and the card grows in around the pad (1550–1950 ms).
  *  1950–2400 ms the landing has weight (option "C"): the pad stretches a little as it comes down, squashes on touching
  *               down and springs back; the whole card dips under it and springs back; a soft shadow spreads under the pad
- *               and fades. No sparkles, no shine.
+ *               and fades. No sparkles, no shine. The phone gives one short, light buzz as it touches down (owner, 1 Dec:
+ *               "a small vibration when it sticks, so it feels real").
  *  2080 ms      the game cards come up from the bottom one by one (GamesHub.introCards).
  *  2350 ms      the card's own pad takes over from the flying one (the same picture, in the same place).
  *  2600 ms      the opening is gone; the page is the normal Games page.
@@ -92,6 +93,7 @@ class GamesIntro(
     private var swapped = false
     private var finished = false
     private var stripDone = false
+    private var buzzed = false
     private var filming = false
     private val tgt = FloatArray(4)
     private var hasTarget = false
@@ -179,11 +181,24 @@ class GamesIntro(
             if (t >= 1550f) h.introCard(emph.getInterpolation(seg(t, 1550f, 1950f)))
             // the card dips under the landing pad and springs back
             if (t >= LAND_AT) h.introDip(dipPx(t))
+            if (!buzzed && hasTarget && t >= LAND_AT) { buzzed = true; if (!filming) buzz() }
             if (!cardsGone && t >= CARDS_AT) { cardsGone = true; h.introCards(filming) }
             if (filming && cardsGone) h.introCardsAt(t - CARDS_AT)
             if (!swapped && t >= SWAP_AT) { swapped = true; h.introPadShow() }
         }
         invalidate()
+    }
+
+    /** one short, light buzz of the phone (the pad touching down on the card) */
+    private fun buzz() {
+        try {
+            val v = if (android.os.Build.VERSION.SDK_INT >= 31)
+                (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            else @Suppress("DEPRECATION") (context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)
+            if (v == null || !v.hasVibrator()) return
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(28, 110))
+            else @Suppress("DEPRECATION") v.vibrate(28)
+        } catch (e: Throwable) { }
     }
 
     /** how far the card is pushed down by the landing pad (px): down quickly, back up with a small spring, still by 2400 ms */

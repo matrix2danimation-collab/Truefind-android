@@ -46,8 +46,9 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private val live = listOf(
         Live("heart-chase", "Heart Chase Boxes", "4 secret boxes, dhoondo pehle", listOf("Users" to "1 vs 1", "Timer" to "15 sec turns"), HubArt.heart, HubArt.heartShadow, "#fff8fc", "#fbe9f6"),
         Live("mood-changer", "Mood Changer", "Mood share karo, baat karo", listOf("Users" to "1 vs 1", "Mic" to "Voice call"), HubArt.mood, HubArt.moodShadow, "#f9f8ff", "#ebe6ff"),
-        Live("clue-me", "ClueMe", "Clue do, naam bujhao", listOf("Users" to "1 vs 1", "Timer" to "${NameGuess.ROUND_SECONDS} sec rounds"), HubArt.clue, HubArt.clueShadow, "#f9f8ff", "#eeeaff"),
-        Live("dress-code", "Dress Code", "Style battle", listOf("Users" to "1 vs 1", "Shirt" to DressData.designsLabel), HubArt.dress, HubArt.dressShadow, "#f9f8ff", "#ece8ff"),
+        // ClueMe and Dress Code are off the Games page (owner, 1 Dec: only the first two games); their screens stay in the app
+        // Live("clue-me", "ClueMe", "Clue do, naam bujhao", listOf("Users" to "1 vs 1", "Timer" to "${NameGuess.ROUND_SECONDS} sec rounds"), HubArt.clue, HubArt.clueShadow, "#f9f8ff", "#eeeaff"),
+        // Live("dress-code", "Dress Code", "Style battle", listOf("Users" to "1 vs 1", "Shirt" to DressData.designsLabel), HubArt.dress, HubArt.dressShadow, "#f9f8ff", "#ece8ff"),
     )
 
     private val coinsText: TextView
