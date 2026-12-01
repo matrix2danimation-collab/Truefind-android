@@ -318,6 +318,7 @@ class MainActivity : ComponentActivity() {
         root.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ -> val h = bottom - top; if (h != lastH) { lastH = h; root.post { update() } } }
 
         wallet = WalletScreen(this, { p, state -> navigate(p, state) }, { walletBack() }, { url -> openCheckout(url) }, { app -> walletAddress(app) })
+        wallet.onHistory = { update() }   // theme 36: the strip under the clock follows the transactions page (ice) and back (purple)
         wallet.visibility = View.GONE
         root.addView(wallet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
@@ -1143,7 +1144,7 @@ class MainActivity : ComponentActivity() {
         appBg.top = col
         @Suppress("DEPRECATION")
         window.statusBarColor = col ?: Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != WALLET_TOP && col != TopCreatorsPage.TOP   // white clock and icons on a chat's maroon, the Wallet's and the Weekly Top's purple
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col == null || androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.4   // white clock and icons on every dark strip (purple, the chat's, Followers'), dark ones on light strips
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on
@@ -1222,7 +1223,7 @@ class MainActivity : ComponentActivity() {
         if (showRoom) roomStrips() else {
             appBg.bottom = null
             navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
-            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else T36.BG)   // theme 36: every other page is the ice page (was white)
+            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
         // native Wallet: full screen
         val showWallet = p == "/wallet" && inApp
@@ -1291,6 +1292,9 @@ class MainActivity : ComponentActivity() {
         walletPreviewing = true
         wallet.source = WalletDemo(scene)
         wallet.setShown(true, if (scene.startsWith("secret")) "app=secret" else "")
+        // (theme 36) the strips the real app shows: the Wallet's purple, the transactions page's ice blue
+        pageStrip(WALLET_TOP); navStrip(T36.BG)
+        wallet.onHistory = { pageStrip(if (wallet.historyShown) T36.BG else WALLET_TOP) }
         val open = intent.getStringExtra("tf_open").orEmpty()
         if (open.isNotEmpty()) root.postDelayed({ wallet.previewOpen(open) }, 2500)
     }
@@ -1418,7 +1422,23 @@ class MainActivity : ComponentActivity() {
                 }, 4000)
                 return
             }
-            root.post { pages.startPreview(preview, intent.getStringExtra("tf_open").orEmpty()); if (preview.startsWith("home")) pageStrip(HOME_TOP) }
+            // (theme 36) the strip the real app shows on that page: Home's ice (the Weekly Top's purple when it is open), the
+            // Profile's lavender, the purple / dark tops of the edit, verification and Followers pages, else the ice page
+            root.post {
+                val open = intent.getStringExtra("tf_open").orEmpty()
+                pages.startPreview(preview, open)
+                pageStrip(when {
+                    preview.startsWith("home") -> if (open == "all" || open == "all2") TopCreatorsPage.TOP else HOME_TOP   // (the Weekly Top opens a moment later)
+                    preview.startsWith("builder") || preview.startsWith("verify") -> PC.head
+                    preview.startsWith("profile") -> when {
+                        open.startsWith("edit=1") -> PC.head
+                        open.startsWith("people=") -> PC.fHead
+                        open.isEmpty() || open == "scroll" || open.startsWith("settings=") -> PROFILE_TOP
+                        else -> T36.BG
+                    }
+                    else -> T36.BG
+                })
+            }
             return
         }
         Demo.on = true

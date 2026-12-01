@@ -949,6 +949,9 @@ class WalletScreen(
 
     /** "Transaction history" (owner, 27 Nov): the transactions open in a sheet of their own, never on the page. */
     private var historyOpen = false
+    /** theme 36: the transactions page is ice blue at its top, so the strip under the clock follows it (MainActivity) */
+    val historyShown: Boolean get() = historyOpen
+    var onHistory: (() -> Unit)? = null
     private var txPage: FrameLayout? = null
     private var txNewestFirst = true
 
@@ -996,6 +999,7 @@ class WalletScreen(
         loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txPage = pg
+        onHistory?.invoke()
         pg.alpha = 0f; pg.translationY = Ui.dp(28f); pg.scaleX = 0.985f; pg.scaleY = 0.985f
         pg.post {
             pg.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320)
@@ -1108,6 +1112,7 @@ class WalletScreen(
     private fun closeHistory() {
         val pg = txPage ?: return
         historyOpen = false
+        onHistory?.invoke()
         txPage = null; txSeg = null; txList = null
         pg.animate().alpha(0f).translationY(Ui.dp(20f)).setDuration(200)
             .setInterpolator(android.view.animation.AccelerateInterpolator(1.4f)).withLayer().withEndAction { removeView(pg) }.start()
