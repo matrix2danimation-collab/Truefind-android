@@ -758,6 +758,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f)); isClickable = true
     }
     private var nameBottom = Ui.dpi(260f)
+    private var stickShown = false
 
     private fun roundBack(): View = FrameLayout(context).apply {
         background = Tf.circle(Color.WHITE)
@@ -773,10 +774,16 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         stickBar.addView(roundBack(), LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)))
         stickBar.addView(Tf.t(context, "Profile", 17f, INK), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(14f) })
         addView(stickBar, LayoutParams(-1, -2, Gravity.TOP))
+        // owner, 1 Dec: the top-right Settings did not open — after scrolling down and back up the bar could stay on the
+        // page invisible (its fade cut short) and catch every tap at the top. Now it follows one shown/hidden state and is
+        // always taken off the page once hidden.
         scroll.viewTreeObserver.addOnScrollChangedListener {
             val on = scroll.scrollY > nameBottom
-            if (on && stickBar.visibility != VISIBLE) { stickBar.visibility = VISIBLE; stickBar.animate().alpha(1f).setDuration(160).start() }
-            else if (!on && stickBar.visibility == VISIBLE && stickBar.alpha > 0f) stickBar.animate().alpha(0f).setDuration(140).withEndAction { if (scroll.scrollY <= nameBottom) stickBar.visibility = GONE }.start()
+            if (on == stickShown) return@addOnScrollChangedListener
+            stickShown = on
+            stickBar.animate().cancel()
+            if (on) { stickBar.visibility = VISIBLE; stickBar.animate().alpha(1f).setDuration(160).start() }
+            else stickBar.animate().alpha(0f).setDuration(140).withEndAction { if (!stickShown) stickBar.visibility = GONE }.start()
         }
     }
 
@@ -920,7 +927,6 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             listRow(Lu.Heart, "Interests", if (mine.isEmpty()) "" else mine.size.toString()) { interestSheet() },
             listRow(Lu.CalendarDays, "Joined", PR.fmtDate(joinedAt).ifEmpty { "—" }, arrow = false),
             listRow(Lu.ShieldCheck, "Verification", vt, vfg) { openPanel("verification") },
-            listRow(Lu.Settings, "Settings") { openDrawer(null) },
         )), gap(12f))
 
         // ── Other information (owner's second Blinkit picture) ──
