@@ -423,6 +423,22 @@ if [ "$SET" = explore ]; then
 # Explore alone (30 Nov, colour plate 28 "Night Sky"): the page with the bottom bar under it
 shot 01-explore home --es tf_preview explore
 fi
+# a girl's Explore: the Go Online page (owner, 2 Dec 2026) — online, offline, the 1st of the month's celebration, a new month,
+# put offline after 3 missed calls, the Withdraw sheet, Gold Star; then the same page on a narrow phone (360 wide)
+if [ "$SET" = goonline ]; then
+shot g01-online home --es tf_preview goonline --es tf_open on
+shot g02-offline home --es tf_preview goonline --es tf_open off
+shot g03-celebration home --es tf_preview goonline --es tf_open party
+shot g04-new-month home --es tf_preview goonline --es tf_open new
+shot g05-auto-offline home --es tf_preview goonline --es tf_open auto
+shot g06-withdraw home --es tf_preview goonline --es tf_open withdraw
+shot g07-gold home --es tf_preview goonline --es tf_open gold
+adb shell wm density 480 < /dev/null; sleep 4
+shot g08-online-360 home --es tf_preview goonline --es tf_open on
+shot g09-offline-360 home --es tf_preview goonline --es tf_open off
+adb shell wm density reset < /dev/null; sleep 3
+shot g10-boy-explore home --es tf_preview explore
+fi
 # the Home card's two sizes (owner's second picture, 23 Nov): exactly the picture's (the page scrolls; the one in the app) · as
 # tall as the first screen allows
 if [ "$SET" = card ]; then

@@ -1284,6 +1284,8 @@ class ChatRoom(
             val err = d.optString("error")
             val who = firstName.ifEmpty { "They" }
             when {
+                // she is offline (Go Online, 2 Dec): no ring — a message still reaches her
+                st == 409 && d.optString("code") == "peer_offline" -> ask("$who is offline right now", "Calls ring only while $who is online. Send $who a message — it reaches her.")
                 CallRules.busyKind(st, err, d.optString("code")) == CallRules.Busy.PEER -> ask("$who is on another call", "Try again in a few minutes, or send $who a message.")
                 st == 402 || err == "insufficient_coins" || err == "insufficient_balance" -> {
                     val rate = d.optInt("rate", 0)
