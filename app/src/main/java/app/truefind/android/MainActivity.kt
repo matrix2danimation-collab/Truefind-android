@@ -1047,7 +1047,7 @@ class MainActivity : ComponentActivity() {
     private val WALLET_TOP = Color.rgb(91, 33, 182) // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
     private val PROFILE_TOP = Color.rgb(217, 204, 250) // Profile's light purple top, Blinkit-style (#D9CCFA, owner 28 Nov)
     private val CALLBACK_TOP = Color.rgb(247, 247, 251) // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = Color.rgb(138, 76, 236) // True Find Home's purple header top (#8A4CEC, 23 Nov; was the light lilac #FAF8FD)
+    private val HOME_TOP = Color.rgb(250, 248, 253) // Home's light page colour #FAF8FD (owner, 1 Dec: purple doodle header taken off; was #8A4CEC)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */
@@ -1058,7 +1058,7 @@ class MainActivity : ComponentActivity() {
         appBg.top = col
         @Suppress("DEPRECATION")
         window.statusBarColor = col ?: Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != HOME_TOP && col != WALLET_TOP   // white clock and icons on a chat's maroon and on Home's purple
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col != Rs.M && col != WALLET_TOP   // white clock and icons on a chat's maroon and the Wallet's purple (Home is light now: dark icons)
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on
