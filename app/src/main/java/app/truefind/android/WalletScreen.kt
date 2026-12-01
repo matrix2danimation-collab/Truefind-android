@@ -2031,15 +2031,16 @@ class WalletScreen(
     /** The coin pack's Pay bar (design 1, owner 27 Nov): green, the TF coin, "24,375 coins · 20% OFF" and the
      *  new balance under it, a white Pay button. The % is the true discount; packs without one show just the coins. */
     /**
-     * The Reconnect side's Pay bar, the same as the coins' one (owner, 1 Dec: "जैसे उसका पे बटन है वैसे ही रिकनेक्ट का
-     * बनाना है"): dark green, the green bolt on the left, "Weekly · 7 days" and "New balance: 13 ⚡", and a white
+     * The Reconnect side's Pay bar, laid out like the coins' one (owner, 1 Dec: "जैसे उसका पे बटन है वैसे ही रिकनेक्ट का
+     * बनाना है"), in black (his pick of 8 colours): the green bolt on the left, "Weekly · 7 days" and "New balance: 13 ⚡", and a white
      * "Pay ₹79" on the right. [busy]: a spinner in the button; [off]: can't be tapped (a lighter button).
      */
     private fun rcPayBar(title: String, adds: Int, payText: String, busy: Boolean, off: Boolean, go: () -> Unit): LinearLayout {
         val ctx = context
+        // black, with the white Pay button (owner, 1 Dec: colour 6 of 8)
         val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
             background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#15803D"), Ui.c("#166534")),
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#17122A"), Ui.c("#0B0816")),
             ).apply { cornerRadius = Ui.dp(24f) }
             elevation = Ui.dp(10f)
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
