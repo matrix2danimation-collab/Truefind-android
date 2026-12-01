@@ -153,9 +153,19 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         scrollView.scrollTo(0, 0)
         anchored = false
         topCardView.animate().cancel(); topCardView.alpha = 0f; topCardView.translationY = 0f; topCardView.scaleX = 1f; topCardView.scaleY = 1f
+        // the card fades in as one finished picture: faded part by part, its glows and shines would show as pale boxes
+        topCardView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        cardLayered = true
         padView.alpha = 0f
-        for (c in gameCards) { c.animate().cancel(); c.alpha = 0f; c.translationY = 0f }
+        // the game cards wait below the screen (not faded: a fading card showed pale boxes behind its button and picture)
+        val far = (rootView?.height ?: 0).let { if (it > 0) it * 1.5f else G.dp(2000f) }
+        for (c in gameCards) { c.animate().cancel(); c.alpha = 1f; c.translationY = far }
     }
+    private var cardLayered = false
+    private val cardLoc = IntArray(2)
+
+    /** the landing pad pushes the card down by [px] (it springs back): GamesIntro moves its pad by the same */
+    fun introDip(px: Float) { topCardView.translationY = px }
 
     /**
      * Where the card's pad is now, in the window: [out] = centre x, centre y, the pad's width (all px) and its turn (degrees).
@@ -192,26 +202,31 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         c.alpha = p
         val s = 0.9f + 0.1f * p
         c.scaleX = s; c.scaleY = s
+        if (p >= 1f && cardLayered) { cardLayered = false; c.setLayerType(View.LAYER_TYPE_NONE, null) }
     }
 
     /** the flying pad has landed: the card's own pad takes over (the same picture) */
     fun introPadShow() { padView.alpha = 1f }
 
-    /** the game cards come up from the bottom one by one (130 ms apart, 600 ms each) */
+    /** the game cards come up from the bottom one by one (130 ms apart, 600 ms each), each from below the screen */
     fun introCards() {
         val h = (rootView?.height ?: height).toFloat().takeIf { it > 0f } ?: G.dp(800f)
         val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
         gameCards.forEachIndexed { i, c ->
             c.animate().cancel()
-            c.alpha = 0f
-            c.translationY = h * (0.63f - 0.08f * minOf(i, 3))
-            c.animate().alpha(1f).translationY(0f).setStartDelay(130L * i).setDuration(600).setInterpolator(ease).start()
+            c.alpha = 1f
+            // where its top is without the move (the page is at its top), so it starts just under the screen's bottom
+            c.getLocationInWindow(cardLoc)
+            val top = cardLoc[1] - c.translationY
+            c.translationY = maxOf(h * (0.63f - 0.08f * minOf(i, 3)), h - top + G.dp(8f))
+            c.animate().translationY(0f).setStartDelay(130L * i).setDuration(600).setInterpolator(ease).start()
         }
     }
 
     /** the opening was cut short (Back, the page left): everything as it normally is */
     fun introReset() {
-        topCardView.alpha = 1f; topCardView.scaleX = 1f; topCardView.scaleY = 1f
+        topCardView.alpha = 1f; topCardView.scaleX = 1f; topCardView.scaleY = 1f; topCardView.translationY = 0f
+        if (cardLayered) { cardLayered = false; topCardView.setLayerType(View.LAYER_TYPE_NONE, null) }
         padView.alpha = 1f
         for (c in gameCards) { c.animate().cancel(); c.alpha = 1f; c.translationY = 0f }
     }

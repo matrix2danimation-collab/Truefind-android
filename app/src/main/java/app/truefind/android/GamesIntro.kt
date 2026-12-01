@@ -10,7 +10,6 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.view.MotionEvent
@@ -20,6 +19,7 @@ import android.view.animation.PathInterpolator
 import app.truefind.android.games.GamesHub
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.sin
 
@@ -34,9 +34,12 @@ import kotlin.math.sin
  *  680–1420 ms  the pad vibrates twice (like a pad rumbling in the hand) while its four buttons light up one by one:
  *               green, yellow, red, white.
  *  1450–1950 ms the pad flies on a curve into the Games page's Top Games card and lands exactly on the card's own pad
- *               (the same white pad), with a little bounce and a burst of sparkles; the white fades away (1500–1850 ms)
- *               and the card grows in around the pad (1550–1950 ms).
+ *               (the same white pad); the white fades away (1500–1850 ms) and the card grows in around the pad (1550–1950 ms).
+ *  1950–2400 ms the landing has weight (owner, 1 Dec: option "C", in place of the sparkles): the pad stretches a little as it
+ *               comes down, squashes on touching down and springs back; the whole card dips under it and springs back; a
+ *               soft shadow spreads under the pad and fades. No sparkles, no shine.
  *  2080 ms      the game cards come up from the bottom one by one (GamesHub.introCards).
+ *  2350 ms      the card's own pad takes over from the flying one (the same picture, in the same place).
  *  2600 ms      the opening is gone; the page is the normal Games page.
  *
  * The whole opening is drawn by this one view on top of the app (nothing is made per frame but a few gradients).
@@ -55,7 +58,8 @@ class GamesIntro(
         private const val OPEN_AT = 480f
         private const val FLY_AT = 1450f
         private const val LAND_AT = 1950f
-        private const val SWAP_AT = 2150f
+        private const val SWAP_AT = 2350f   // the squash has settled and the soft shadow is gone by then
+        private const val SETTLE_AT = 2400f  // the card's dip is over
         private const val CARDS_AT = 2080f
         private const val TOUCH_UNTIL = 1850f
         /** animations switched off on the phone (Developer options / Remove animations) */
@@ -88,17 +92,10 @@ class GamesIntro(
     private val glowP = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lightP = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textP = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textAlign = Paint.Align.CENTER; isFakeBoldText = true }
-    private val sparkP = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowP = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shine = Matrix()
     private var shineShader: LinearGradient? = null
     private var shineW = 0f
-    // a four-point sparkle (24 box)
-    private val sparkPath = Path().apply {
-        moveTo(12f, 0f); cubicTo(13f, 8f, 16f, 11f, 24f, 12f); cubicTo(16f, 13f, 13f, 16f, 12f, 24f)
-        cubicTo(11f, 16f, 8f, 13f, 0f, 12f); cubicTo(8f, 11f, 11f, 8f, 12f, 0f); close()
-    }
-    private val sparkColors = intArrayOf(Color.rgb(255, 211, 77), Color.rgb(183, 124, 255), Color.WHITE, Color.rgb(255, 122, 176), Color.rgb(125, 224, 255))
-
     init {
         isClickable = true
         isHapticFeedbackEnabled = false
@@ -151,17 +148,27 @@ class GamesIntro(
                 hasTarget = true
             }
             if (t >= 1550f) h.introCard(emph.getInterpolation(seg(t, 1550f, 1950f)))
+            // the card dips under the landing pad and springs back
+            if (t >= LAND_AT) h.introDip(dipPx(t))
             if (!cardsGone && t >= CARDS_AT) { cardsGone = true; h.introCards() }
             if (!swapped && t >= SWAP_AT) { swapped = true; h.introPadShow() }
         }
         invalidate()
     }
 
+    /** how far the card is pushed down by the landing pad (px): down quickly, back up with a small spring, still by 2400 ms */
+    private fun dipPx(at: Float): Float {
+        if (at < LAND_AT || width <= 0) return 0f
+        val u = seg(at, LAND_AT, SETTLE_AT)
+        if (u >= 1f) return 0f
+        return 14f * (width / 540f) * exp(-6f * u) * sin(3f * PI.toFloat() * u)
+    }
+
     private fun finish() {
         if (finished) return
         finished = true
         if (!opened) { opened = true; open() }
-        hub()?.let { if (!cardsGone) { it.introReset() } else if (!swapped) it.introPadShow() }
+        hub()?.let { if (!cardsGone) { it.introReset() } else { it.introDip(0f); if (!swapped) it.introPadShow() } }
         ended(this)
     }
 
@@ -198,12 +205,25 @@ class GamesIntro(
         // the flight into the card
         val fl = emph.getInterpolation(seg(t, FLY_AT, LAND_AT))
         val ax: Float; val ay: Float; var sc: Float; var rot: Float; var padA = 1f
+        var sx = 1f; var sy = 1f
+        val dip = dipPx(t)
         if (hasTarget) {
             ax = lerp(x, tgt[0], fl) + sin(PI * fl).toFloat() * 30f * k
-            ay = lerp(y, tgt[1], fl) - sin(PI * fl).toFloat() * 60f * k
-            val bounce = hump(seg(t, LAND_AT, SWAP_AT)) * 0.06f
-            sc = lerp(s, tgt[2] / padW, fl) * (1f + bounce)
+            ay = lerp(y, tgt[1], fl) - sin(PI * fl).toFloat() * 60f * k + dip
+            sc = lerp(s, tgt[2] / padW, fl)
             rot = lerp(0f, tgt[3], fl) - 10f * sin(PI * fl).toFloat() + vr
+            if (t < LAND_AT) {
+                // a little longer as it comes down …
+                val d = eo.getInterpolation(seg(t, 1780f, LAND_AT))
+                sy = 1f + 0.05f * d; sx = 1f - 0.03f * d
+            } else {
+                // … squashed as it touches down, then it springs back (still by 2320 ms)
+                val u = seg(t, LAND_AT, 2320f)
+                if (u < 1f) {
+                    val q = exp(-5f * u) * cos(2.6f * PI.toFloat() * u)
+                    sy = 1f - 0.12f * q; sx = 1f + 0.08f * q
+                }
+            }
         } else {
             // (no card to land in: the pad just fades where it is)
             ax = x; ay = y; sc = s; rot = vr
@@ -240,13 +260,32 @@ class GamesIntro(
             c.drawText("Games", mx, my + 193f * k + dy, textP)
         }
 
+        // ── a soft shadow spreads under the pad as it lands (the card's own pad has its own shadow after that) ──
+        if (hasTarget && !swapped && t >= 1930f) {
+            val u = seg(t, 1930f, SWAP_AT)
+            val op = (if (u < 0.15f) u / 0.15f else 1f - eo.getInterpolation((u - 0.15f) / 0.85f)) * 0.9f
+            if (op > 0.01f) {
+                val wp = tgt[2]
+                val rx = 0.8f * wp * lerp(0.7f, 1.25f, eo.getInterpolation(u))
+                val ry = 0.2f * wp * lerp(0.8f, 1.1f, eo.getInterpolation(u))
+                shadowP.shader = RadialGradient(0f, 0f, 1f,
+                    intArrayOf(Color.argb((140 * op).toInt(), 25, 0, 70), Color.argb((64 * op).toInt(), 25, 0, 70), Color.argb(0, 25, 0, 70)),
+                    floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                c.save()
+                c.translate(tgt[0], tgt[1] + dip + 0.42f * wp)
+                c.scale(rx, ry)
+                c.drawCircle(0f, 0f, 1f, shadowP)
+                c.restore()
+            }
+        }
+
         // ── the pad (until the card's own pad takes over) ──
         if (!swapped && padA > 0.01f && t > 0f) {
             c.save()
             c.translate(ax, ay)
             c.rotate(rot)
             val u = sc * padW / GamePad.VB_W
-            c.scale(u, u)
+            c.scale(u * sx, u * sy)
             c.translate(-GamePad.VB_W / 2f, -GamePad.VB_H / 2f)
             pad.draw(c, 0f, 0f, GamePad.VB_W, GamePad.VB_H, alpha = padA)
             // the four buttons light up one by one: green, yellow, red, white
@@ -261,27 +300,6 @@ class GamesIntro(
                 c.drawCircle(p[0], p[1], 13f, lightP)
             }
             c.restore()
-        }
-
-        // ── sparkles where the pad lands ──
-        if (hasTarget && t >= 1930f) {
-            val size = 26f * k
-            for (i in 0 until 10) {
-                val u = seg(t, 1930f + i * 12f, 1930f + i * 12f + 520f)
-                if (u <= 0f || u >= 1f) continue
-                val a = i / 10f * 2f * PI.toFloat() + 0.3f
-                val e = decel.getInterpolation(u)
-                val px = tgt[0] + cos(a) * 95f * k * e
-                val py = tgt[1] + sin(a) * 95f * k * 0.8f * e
-                val op = if (u < 0.3f) u / 0.3f else (1f - u) / 0.7f
-                val ss = (0.4f + 0.8f * sin(PI * u).toFloat()) * size / 24f
-                sparkP.color = sparkColors[i % sparkColors.size]
-                sparkP.alpha = (255 * op).toInt().coerceIn(0, 255)
-                c.save()
-                c.translate(px, py); c.rotate(u * 120f); c.scale(ss, ss); c.translate(-12f, -12f)
-                c.drawPath(sparkPath, sparkP)
-                c.restore()
-            }
         }
     }
 }

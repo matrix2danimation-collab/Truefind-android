@@ -158,7 +158,7 @@ if [ "$SET" = gamesfab ]; then
   R="--es tf_preview home"; rshot g05-intro-0900 9 --es tf_open games-intro-900
   R="--es tf_preview home"; rshot g06-intro-1250 9 --es tf_open games-intro-1250
   R="--es tf_preview home"; rshot g07-intro-1750 9 --es tf_open games-intro-1750
-  R="--es tf_preview home"; rshot g08-intro-2100 9 --es tf_open games-intro-2100
+  R="--es tf_preview home"; rshot g08-intro-2000 9 --es tf_open games-intro-2000
   R="--es tf_preview home"; rshot g09-intro-2600 10 --es tf_open games-intro-2600
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
