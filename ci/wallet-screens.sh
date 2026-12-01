@@ -39,6 +39,7 @@ shot 09-success 9 --es tf_wallet tf --es tf_open done
 shot 10-failed 8 --es tf_wallet tf --es tf_open failed
 shot 11-transaction 8 --es tf_wallet tf --es tf_open tx
 shot 12-all-transactions 9 --es tf_wallet tf --es tf_open alltx
+shot 12b-all-transactions-scrolled 10 --es tf_wallet tf --es tf_open alltxscroll
 shot 13-help 9 --es tf_wallet tf --es tf_open help
 shot 14-secret 8 --es tf_wallet secret
 shot 15-secret-plan 9 --es tf_wallet secret-plan --es tf_open plan
