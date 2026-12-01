@@ -151,15 +151,6 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
             compoundDrawablePadding = Ui.dpi(3f); setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.BadgeCheck, Ui.c("#1d4ed8"), 13f, 2.4f), null, null, null)
             gravity = Gravity.CENTER_VERTICAL
         })
-        // her Reconnect star this month (Go Online, 2 Dec 2026: Silver 15 · Gold 45 · Diamond 90 Reconnects)
-        val star = p.optString("star")
-        if (star == "silver" || star == "gold" || star == "diamond") nameRow.addView(Tf.row(ctx).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = GradientBox(when (star) { "gold" -> intArrayOf(Ui.c("#FFE38A"), Ui.c("#F5B400")); "diamond" -> intArrayOf(Ui.c("#E0F2FE"), Ui.c("#DDD6FE")); else -> intArrayOf(Ui.c("#F3F4F6"), Ui.c("#D1D5DB")) }, 99f, vertical = true)
-            setPadding(Ui.dpi(3f), Ui.dpi(2f), Ui.dpi(8f), Ui.dpi(2f))
-            addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(GoOnlineScreen.medal(star), 16f, 16f)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
-            addView(Tf.t(ctx, GoOnlineScreen.levelLabel(star), 11.5f, when (star) { "gold" -> Ui.c("#5A4300"); "diamond" -> Ui.c("#3B1F8E"); else -> Ui.c("#374151") }))
-        })
         info.addView(nameRow)
         val st = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(2f))
         st.addView(View(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#b6a5ff")) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
@@ -172,8 +163,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, Ui.c("#5430f4")), Tf.ll(t = 3f))
         top.addView(info, Tf.ll(0, Tf.W, 1f))
         c.addView(top)
-        // (Go Online, 2 Dec: a girl who is offline gets no ring — the call goes to someone who is online)
-        if (!online) c.addView(Tf.t(ctx, if (HomeRules.genderOf(p) == "f") "Offline now. A call goes to someone who is online." else "Offline now. You can still try to call — they may not pick up.", 13f, Ui.c("#5e6a85"), false).apply {
+        if (!online) c.addView(Tf.t(ctx, "Offline now. You can still try to call — they may not pick up.", 13f, Ui.c("#5e6a85"), false).apply {
             background = Tf.box(Ui.c("#f2efff"), 12f); setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
         }, Tf.ll(Tf.M, Tf.W, t = 12f))
         val btns = Tf.row(ctx)

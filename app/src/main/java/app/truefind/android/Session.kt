@@ -137,8 +137,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     }
 
     /** Signing out (or the sign-in ended): [sayOffline] tells Explore first (waits 1.5 s at most), then [done]. */
-    /** [signout]: signing out — the server also ends a girl's Go Online (her phone stops getting this account's calls) */
-    fun stop(sayOffline: Boolean, signout: Boolean = false, done: () -> Unit = {}) {
+    fun stop(sayOffline: Boolean, done: () -> Unit = {}) {
         val was = running
         halt()
         if (!was || !sayOffline || Api.token.isEmpty()) { done(); return }
@@ -146,7 +145,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
         val fire = Runnable { if (!fired) { fired = true; done() } }
         main.postDelayed(fire, 1500)
         said = ""
-        sendOffline(signout) { main.removeCallbacks(fire); fire.run() }
+        sendOffline { main.removeCallbacks(fire); fire.run() }
     }
 
     /** the app's screen is on show / has left the screen (another app, the screen locked) */
@@ -160,7 +159,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
             if (offlineShown) check(0)
         } else {
             stopBeating()
-            sendOffline(false) { }
+            sendOffline { }
         }
     }
 
@@ -243,13 +242,12 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     /** "online" once more in a moment (the sign-in page that just closed may have said "offline" as it went) */
     fun beatSoon() { if (running) { main.postDelayed(beatAgain, 4000) } }
 
-    private fun sendOffline(signout: Boolean, done: () -> Unit) {
-        if ((said == "offline" && !signout) || Api.token.isEmpty()) { done(); return }
+    private fun sendOffline(done: () -> Unit) {
+        if (said == "offline" || Api.token.isEmpty()) { done(); return }
         said = "offline"
         offlineAt = System.currentTimeMillis()
         // (App Health: everything waiting goes with it; what doesn't arrive goes with the next heartbeat)
         val body = JSONObject().put("state", "offline")
-        if (signout) body.put("signout", true)
         val stats = AppHealth.takeBatch(true)
         if (stats != null) body.put("stats", stats)
         // (8 s to arrive: the server can take a few seconds to wake up, and 1.5 s cut the message off on the way, so

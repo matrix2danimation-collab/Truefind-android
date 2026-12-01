@@ -159,7 +159,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         nav.visibility = if (showNav) View.VISIBLE else View.GONE
         nav.current = when (p()) { "/", "/home" -> "home"; "/explore" -> "explore"; "/chats" -> "recent"; else -> "" }
         // Explore: its white Voice / Video / Random panel and the bar are one piece (no line, no shadow between them)
-        nav.seamless = p() == "/explore" && !nav.girlExplore   // (a girl's Explore, Go Online: the bar stands alone)
+        nav.seamless = p() == "/explore"
         val innerH = root.height - root.paddingTop - root.paddingBottom
         val pageH = if (showNav && innerH > 0) innerH - nav.barPx else ViewGroup.LayoutParams.MATCH_PARENT
         sizeTo(home, pageH)

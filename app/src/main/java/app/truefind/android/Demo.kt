@@ -219,7 +219,6 @@ object Demo {
     fun core(endpoint: String, payload: JSONObject) = DemoHome.core(endpoint, payload) ?: Api.Result(200, JSONObject().put("signed_url", ""), null)
 
     fun function(name: String, payload: JSONObject): Api.Result {
-        GoOnlineDemo.function(name, payload)?.let { return it }
         EtDemo.function(name, payload)?.let { return it }
         reconnectAnswer(name, payload)?.let { return it }
         DemoHome.function(name, payload)?.let { return it }
