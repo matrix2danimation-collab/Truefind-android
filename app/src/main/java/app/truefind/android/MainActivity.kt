@@ -1317,6 +1317,23 @@ class MainActivity : ComponentActivity() {
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             watchFrames()
+            // test pictures of the round Games button's circle (owner, 1 Dec): Home, then Games growing out of the button,
+            // stopped part of the way ("games-circle": 15 % of the time, "games-circle2": 30 %)
+            val circle = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-circle") }
+            if (circle != null) {
+                root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }
+                root.postDelayed({
+                    GameApi.demo = true
+                    games.setRoute("/games", true, false)
+                    games.visibility = View.VISIBLE
+                    root.postDelayed({
+                        PageFx.freezeAt = if (circle == "games-circle2") 0.9f else 0.45f
+                        PageFx.run(root, PageFx.Kind.REVEAL, pages.home, games, lowerExtras = listOf(pages.nav), origin = pages.nav.gamesCentre())
+                        android.util.Log.i("TFDBG", "preview open games circle")
+                    }, 2500)
+                }, 4000)
+                return
+            }
             root.post { pages.startPreview(preview, intent.getStringExtra("tf_open").orEmpty()); if (preview.startsWith("home")) pageStrip(HOME_TOP) }
             return
         }

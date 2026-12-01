@@ -80,7 +80,7 @@ if [ "$SET" = rc4 ]; then bash ci/rc4-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -147,6 +147,18 @@ rshot() {
 }
 # homeq: a quick look at Home (+ Profile) with this careful picture taker — every phone command has a time limit,
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
+# gamesfab: the round Games button above the bar (owner, 1 Dec) — on Home, Explore and Reconnect, and the circle that
+# opens Games out of it (photographed with the phone's animations on: PageFx makes no move when they are off)
+if [ "$SET" = gamesfab ]; then
+  R="--es tf_preview home"; rshot g01-home 9
+  R="--es tf_preview explore"; rshot g02-explore 12
+  R="--es tf_preview recent"; rshot g03-reconnect 8
+  for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 1; done
+  R="--es tf_preview home"; rshot g04-circle 4 --es tf_open games-circle
+  R="--es tf_preview home"; rshot g05-circle-more 4 --es tf_open games-circle2
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 if [ "$SET" = homeq ]; then
   R="--es tf_preview home"
   rshot h01-home 9
@@ -202,8 +214,8 @@ if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = fx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 6; exit 0; fi
 if [ "$SET" = fx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 7 11; exit 0; fi
 if [ "$SET" = fx3 ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 0 live; exit 0; fi
-# the round Games button above the bar (owner, 1 Dec): Home with it, its circle into Games, Back, Explore with it, the circle again
-if [ "$SET" = gamesfab ]; then bash ci/fx-test.sh "$APK" "$OUT" 12 15; exit 0; fi
+# the page moves with the round Games button (12–15 of the fx list) — the plain fx way
+if [ "$SET" = gamesfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 12 15; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)

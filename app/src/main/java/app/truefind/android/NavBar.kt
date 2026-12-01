@@ -229,13 +229,16 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             duration = 150; addUpdateListener { fabScale = it.animatedValue as Float; invalidate() }; start()
         }
     }
+    /** the button's centre in the bar's parent (where the circle starts) */
+    fun gamesCentre(): android.graphics.PointF = android.graphics.PointF(left + translationX + fabCx(), top + translationY + fabCy())
     private var fabTapAt = 0L
     /** the same as a tap on the button (also the page-move test's tap) */
     fun tapGames() {
         val now = System.currentTimeMillis()
         if (now - fabTapAt < 1500) return   // Games is already on its way
         fabTapAt = now
-        onGames(left + translationX + fabCx(), top + translationY + fabCy())
+        val c = gamesCentre()
+        onGames(c.x, c.y)
     }
 
     private val boxPath = android.graphics.Path()
