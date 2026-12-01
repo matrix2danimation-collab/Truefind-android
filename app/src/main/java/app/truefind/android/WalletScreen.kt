@@ -1441,7 +1441,7 @@ class WalletScreen(
             invalidate()
             elevation = if (g) Ui.dp(8f) else 0f
             outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(16f)) }
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, Ui.dpi(10f), v.width, v.height - Ui.dpi(10f), Ui.dp(12f)) } // (kept clear of the notches: no grey in them)
             }
             animate().scaleX(if (g) 1.02f else 1f).scaleY(if (g) 1.02f else 1f).setDuration(160).start()
             nameV.setTextColor(if (offer) Ui.c("#4C1D95") else Ui.c("#1E1433"))
