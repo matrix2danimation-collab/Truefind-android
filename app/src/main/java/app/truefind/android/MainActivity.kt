@@ -213,7 +213,16 @@ class MainActivity : ComponentActivity() {
         cb?.invoke(has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO))
     }
 
+    /** test builds: how long each part of the app's start takes on this phone (TFDBG "boot …", 1 Dec 2026) */
+    private var bootAt = 0L
+    private fun boot(step: String) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (BuildConfig.SELF_UPDATE && bootAt > 0L) android.util.Log.i("TFDBG", "boot $step ${now - bootAt} ms")
+        bootAt = now
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         Ui.init(this)
         Photos.assets = applicationContext.assets
@@ -248,6 +257,7 @@ class MainActivity : ComponentActivity() {
         appBg = AppBackground({ root.paddingTop }, { if (::explore.isInitialized) explore.headerHeight else 0 })
         appBg.bottomStrip = { root.paddingBottom }
         root.background = appBg
+        boot("start")
         setContentView(root)
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
@@ -268,9 +278,11 @@ class MainActivity : ComponentActivity() {
         // the app's own history: every change shows the page it now points at
         router.onChange = { move -> onRouterChange(move) }
 
+        boot("content")
         explore = ExploreScreen(this, root) { p, state -> navigate(p, state) }
         explore.visibility = View.GONE
         root.addView(explore, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        boot("explore")
         secret = SecretHome(this, root) { p, state -> navigate(p, state) }
         secret.visibility = View.GONE
         root.addView(secret, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -281,6 +293,7 @@ class MainActivity : ComponentActivity() {
         root.addView(sdNav, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM))
         SdSheets.pickImage = { cb -> pickDone = cb; try { pickPhoto.launch("image/*") } catch (e: Exception) { pickDone = null; cb(null, "") } }
         // native Home, Profile, Recent … and the bottom bar
+        boot("secret")
         pages = NativePages(this, root) { update() }
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
@@ -307,6 +320,7 @@ class MainActivity : ComponentActivity() {
             else { camDone = cb; try { askCam.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) } catch (e: Exception) { camDone = null; cb(false) } }
         }
         // calls are drawn by the phone (incoming screen, call screen, the Return pill)
+        boot("pages")
         calls = CallManager(this, root, object : CallManager.Host {
             override fun path() = this@MainActivity.path + this@MainActivity.search
             override fun go(path: String) { if (callPreview.isEmpty()) navigate(path) }
@@ -319,11 +333,13 @@ class MainActivity : ComponentActivity() {
         var lastH = 0
         root.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ -> val h = bottom - top; if (h != lastH) { lastH = h; root.post { update() } } }
 
+        boot("calls")
         wallet = WalletScreen(this, { p, state -> navigate(p, state) }, { walletBack() }, { url -> openCheckout(url) }, { app -> walletAddress(app) })
         wallet.onHistory = { update() }   // theme 36: the strip under the clock follows the transactions page (ice) and back (purple)
         wallet.visibility = View.GONE
         root.addView(wallet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
+        boot("wallet")
         games = GamesLayer(this, { p, state -> navigate(p, state) }, { fallback -> if (!goBack()) navigate(fallback) })
         root.addView(games, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         GameVoice.micAsker = { done ->
@@ -335,6 +351,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        boot("games")
         dance = LiveDanceScreen(this, object : LiveDanceScreen.Nav {
             override fun go(path: String) = navigate(path)
             override fun replace(path: String) = navigate(path, null, true)
@@ -359,6 +376,7 @@ class MainActivity : ComponentActivity() {
         root.addView(dance, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // native Control Center (/admin), status screens and the "Never miss a call" card
+        boot("dance")
         admin = AdminScreen(this, object : AdminScreen.Nav {
             override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
             override fun back() { if (!goBack()) navigate("/home", null, true) }
@@ -368,6 +386,7 @@ class MainActivity : ComponentActivity() {
         notify = NotifyPrompt(this, root)
         // the rules reminder every 3 months (its links open the website's policy pages in a browser tab)
         rules = RulesReminder(this, root) { p -> openBrowserTab(Api.origin.trimEnd('/') + p) }
+        boot("admin")
         status = AppStatus(this, root, object : AppStatus.Host {
             override fun webJs(code: String) { web?.evaluateJavascript(code, null) }
             // (there is no web page any more: "Go to Home" opens the app's Home when signed in)
@@ -382,6 +401,7 @@ class MainActivity : ComponentActivity() {
         // App Health (25 Nov): app use, pages and problems for the Control Center (AppHealth.kt)
         AppHealth.init(this)
         // native Live Rooms (/live …)
+        boot("status")
         live = LiveRoomsScreen(this, object : LiveRoomsScreen.Nav {
             override fun go(path: String) = navigate(path)
             override fun replace(path: String) = navigate(path, null, true)
@@ -413,6 +433,7 @@ class MainActivity : ComponentActivity() {
         root.addView(live, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // native sign-in pages (over everything else while signed out, or while a sign-in page opened from the app shows)
+        boot("live")
         login = LoginLayer(this, object : LoginLayer.Host {
             override fun signedIn(next: String) = this@MainActivity.signedIn(next)
             override fun signOut(then: String) = this@MainActivity.signOutFromLogin(then)
@@ -443,6 +464,7 @@ class MainActivity : ComponentActivity() {
         root.addView(edgeGlow, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // what the web page did in the background for a signed-in member (online / offline, the number on Find …)
+        boot("login")
         work = SessionWork(this, object : SessionWork.Host {
             override fun unread(n: Int) { pages.nav.unread = n }
             override fun rejected() { sessionRejected() }
@@ -529,7 +551,11 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.SELF_UPDATE && intent?.getBooleanExtra("tf_bgcheck", false) == true) android.util.Log.i("TFDBG", "bgcheck ${BgSetup.report(this)}")
         val pushPath = intent?.let { pushOpen(it, true) }
         val linkPath = intent?.data?.takeIf { isOurs(it) }?.let { u -> (u.encodedPath ?: "/").ifEmpty { "/" } + (u.encodedQuery?.let { "?$it" } ?: "") }
+        boot("work and the rest")
         startSession(pushPath ?: linkPath, savedInstanceState)
+        boot("session")
+        // the first picture on the screen
+        if (BuildConfig.SELF_UPDATE) root.post { boot("first frame") }
     }
 
     /** one line in the phone's log whenever the app changes between its own pages and the sign-in pages (no personal data) */
