@@ -1388,7 +1388,7 @@ class WalletScreen(
      * The first-time offer is a lavender ticket ("5 [coin]" for its price).
      */
     private inner class Ticket(val key: String, name: String, line: String, price: String, credits: Int, tag: String? = null, val offer: Boolean = false) : LinearLayout(context) {
-        private val bg = TicketBg(0, 0, 0, Ui.dp(108f), Ui.dp(16f), Ui.dp(9f))
+        private val bg = TicketBg(0, 0, 0, 0, Ui.dp(108f), Ui.dp(16f), Ui.dp(9f))
         private val nameV: TextView
         private val lineV: TextView
         private val priceV: TextView
@@ -1432,17 +1432,14 @@ class WalletScreen(
             WV.press(this)
         }
 
-        /** picked (owner, 1 Dec, way H): white, lifted a little with a soft shadow, a green band down the left edge */
+        /** picked (owner, 1 Dec, way H): white, a little bigger, a thin edge and a green band down the left edge */
         private fun paint() {
             val g = on
             bg.fill = when { g -> Color.WHITE; offer -> Ui.c("#F1EAFF"); else -> Ui.c("#F7F4FC") }
             bg.dash = Ui.c("#D9CCF6")
             bg.stripe = if (g) WC.payGreen else 0
+            bg.edge = if (g) Ui.c("#DDD5EC") else 0
             invalidate()
-            elevation = if (g) Ui.dp(8f) else 0f
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, Ui.dpi(10f), v.width, v.height - Ui.dpi(10f), Ui.dp(12f)) } // (kept clear of the notches: no grey in them)
-            }
             animate().scaleX(if (g) 1.02f else 1f).scaleY(if (g) 1.02f else 1f).setDuration(160).start()
             nameV.setTextColor(if (offer) Ui.c("#4C1D95") else Ui.c("#1E1433"))
             lineV.setTextColor(Ui.c("#6B6880"))

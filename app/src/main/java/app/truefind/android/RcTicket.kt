@@ -14,7 +14,7 @@ import android.graphics.drawable.Drawable
  * of its top and bottom edges where the price part starts, and a dashed line between the notches. The notches are
  * real holes, so the page shows through whatever its colour.
  */
-class TicketBg(var fill: Int, var dash: Int, var stripe: Int = 0, private val rightPx: Float, private val radiusPx: Float, private val notchPx: Float) : Drawable() {
+class TicketBg(var fill: Int, var dash: Int, var stripe: Int = 0, var edge: Int = 0, private val rightPx: Float, private val radiusPx: Float, private val notchPx: Float) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -22,6 +22,7 @@ class TicketBg(var fill: Int, var dash: Int, var stripe: Int = 0, private val ri
         pathEffect = DashPathEffect(floatArrayOf(Ui.dp(5f), Ui.dp(4f)), 0f)
     }
     private val path = Path()
+    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
 
     override fun onBoundsChange(b: android.graphics.Rect) {
         super.onBoundsChange(b)
@@ -42,7 +43,12 @@ class TicketBg(var fill: Int, var dash: Int, var stripe: Int = 0, private val ri
         val x = b.right - rightPx
         dashPaint.color = dash
         c.drawLine(x, b.top + notchPx + Ui.dp(3f), x, b.bottom - notchPx - Ui.dp(3f), dashPaint)
-        // the picked one's green band down its left edge (owner, 1 Dec: way H)
+        // the picked one: a thin edge all round (it stands out on the white page — a real shadow showed grey in the
+        // notches) and a green band down its left edge (owner, 1 Dec: way H)
+        if (edge != 0) {
+            edgePaint.color = edge
+            c.drawPath(path, edgePaint)
+        }
         if (stripe != 0) {
             c.save(); c.clipPath(path)
             paint.color = stripe
