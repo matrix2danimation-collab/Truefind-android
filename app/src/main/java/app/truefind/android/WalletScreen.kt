@@ -224,7 +224,7 @@ class WalletScreen(
     private var resultLayer: View? = null
     private var helpSection: View? = null
     private val packTiles = HashMap<String, PackTile>()
-    private val planRows = HashMap<String, PlanRow>()
+    private val planRows = HashMap<String, Ticket>()
     private var txSection: LinearLayout? = null
     private var draftBox: LinearLayout? = null
     private val amountEdit: EditText by lazy { input("Min ₹${WData.MIN_WITHDRAW}") }
@@ -685,6 +685,8 @@ class WalletScreen(
     /** The Pay bar appears only after a pack is tapped. */
     private val picked: WPack? get() { val s = sel ?: return null; return if (WData.findPack(s) != null && selPack.id == s) selPack else null }
     private val planPicked: WPlan? get() = WData.PLANS.find { it.key == planSel }
+    /** the first-time offer's ticket is the one picked */
+    private val introPicked: Boolean get() = planSel == "first" && sdOffer && sdIntro?.opt("available") == true
 
     private fun truthy(v: Any?): Boolean = when (v) {
         null, JSONObject.NULL -> false
@@ -1347,111 +1349,99 @@ class WalletScreen(
         val ctx = context
         noteBox()?.let { section(it) }
 
-        // the first-time offer (5 True Find coins → 1 Reconnect), while it is open for this member
-        if (sdOffer) section(rcOfferBox())
-
-        // the plans: tap one → it turns green and the Pay button comes up below (owner: "क्लिक करने पर ग्रीन आ रहा है, नीचे ये आ रहा है")
+        // Plans as tickets (owner, 1 Dec, design 7 of 10): "Plans", what every plan gives written once, the first-time
+        // offer (while it is open for this member) and the three plans — name and days on the left, the price and
+        // "3 ⚡" on the right. Tap one: it turns green and the green button comes up below.
         val plans = WV.box(ctx, true)
-        val head = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
-        head.addView(WV.text(ctx, "Choose a Reconnect plan", 18f, t.ink, true, 24f), WV.lp(0, WV.WRAP, weight = 1f))
-        head.addView(muted("Same for everyone", 13f))
-        plans.addView(head, WV.lp(WV.MATCH, WV.WRAP, l = 4f, r = 4f))
-        WData.PLANS.forEachIndexed { i, p ->
-            val row = PlanRow(p)
-            planRows[p.key] = row
-            plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(90f), t = if (i == 0) 14f else 12f))
+        plans.addView(WV.text(ctx, "Plans", 21f, t.ink, true, 26f), WV.lp(WV.MATCH, WV.WRAP, l = 2f))
+        val perk = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
+        for (ic in listOf(Lu.MessagesSquare, RC.PHONE))
+            perk.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#15803D"), 18f, 2.2f)) }, WV.lp(Ui.dpi(18f), Ui.dpi(18f), r = 6f))
+        perk.addView(WV.text(ctx, "Unlimited chat · voice & video call back", 14f, Ui.c("#15803D"), true, 19f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, WV.lp(0, WV.WRAP, l = 2f, weight = 1f))
+        plans.addView(perk, WV.lp(WV.MATCH, WV.WRAP, t = 6f, l = 2f))
+        var first = true
+        if (sdOffer && sdIntro?.opt("available") == true) {
+            val row = Ticket("first", "First time", "Try it once", "$introCoins", introCredits, offer = true)
+            planRows["first"] = row
+            plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(78f), t = 16f))
+            first = false
+        } else if (sdOffer) {
+            plans.addView(WV.text(ctx, "First time offer: add your photo, name, age, state and city in your profile to unlock it.", 13.5f, Ui.c("#4C1D95"), true, 19f),
+                WV.lp(WV.MATCH, WV.WRAP, t = 14f, l = 4f, r = 4f))
         }
-        plans.addView(WV.text(ctx, "1 Reconnect = 1 person. Once you reconnect, chat and call back with them as much as you like. Calls cost coins per minute, as always.", 13.5f, t.muted, false, 20f).apply { gravity = Gravity.CENTER },
-            WV.lp(WV.MATCH, WV.WRAP, t = 16f, l = 10f, r = 10f))
-        plans.addView(secureLine(), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
+        WData.PLANS.forEach { p ->
+            val row = Ticket(p.key, p.name, p.days, "₹${p.price}", p.credits, tag = p.tag)
+            planRows[p.key] = row
+            plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(78f), t = if (first) 16f else 12f))
+            first = false
+        }
+        plans.addView(secureLine(), WV.lp(WV.MATCH, WV.WRAP, t = 14f))
         section(plans)
 
         // (owner, 1 Dec: "व्हाट यू गेट विद रिकनेक्ट, यहाँ से लेके नीचे तक जितना भी है सब कुछ हटाना है" — what Reconnect
         // gives, the plan history and Reconnect's own coins are gone; a bought plan shows in Transactions)
     }
 
-    /** "First time? 1 Reconnect for 5 coins · [Try]" — as on the plan card (owner, 1 Dec) */
-    private fun rcOfferBox(): View {
-        val ctx = context
-        val box = WV.box(ctx, true).apply {
-            background = WV.round(Ui.c("#F1EAFF"), 16f, Ui.c("#E3D3FB"), 1f)
-            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f))
-        }
-        val row = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
-        val words = WV.box(ctx, true)
-        val need = introCoins
-        words.addView(WV.text(ctx, "First time? Try it for $need coins", 16f, Ui.c("#4C1D95"), true, 21f))
-        words.addView(WV.text(ctx, RcBolt.after(ctx, "${introCredits} Reconnect${if (introCredits == 1) "" else "s"}", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 3f))
-        words.addView(WV.text(ctx, "Unlimited chat · voice & video call back", 12.5f, Ui.c("#15803D"), true, 17f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
-        row.addView(words, WV.lp(0, WV.WRAP, weight = 1f))
-        val tc = tfCoins
-        if (sdIntro?.opt("available") == true) {
-            val off = claimingIntro || (tc != null && tc < introCoins)
-            val lead: View? = if (claimingIntro) WSpinner(ctx, 16f, Color.WHITE) else null
-            val b = WV.button(ctx, "Try", Ui.c("#6C2BD9"), Color.WHITE, 40f, 12f, 15f, lead)
-            b.setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0)
-            b.alpha = if (off) 0.6f else 1f
-            b.isEnabled = !off
-            b.setOnClickListener { if (!off) claimIntro() }
-            row.addView(b, WV.lp(WV.WRAP, Ui.dpi(40f), l = 10f))
-            box.addView(row, WV.lp(WV.MATCH, WV.WRAP))
-        } else {
-            box.addView(row, WV.lp(WV.MATCH, WV.WRAP))
-            box.addView(WV.text(ctx, "Add your photo, name, age, state and city in your profile to unlock this offer.", 13.5f, Ui.c("#4C1D95"), true, 19f), WV.lp(WV.MATCH, WV.WRAP, t = 8f))
-        }
-        box.addView(muted("Your True Find coins: ${if (tc == null) "–" else wRupees(tc)}${if (tc != null && tc < introCoins) " · add coins on the Coins side first" else ""}", 12.5f),
-            WV.lp(WV.MATCH, WV.WRAP, t = 8f))
-        return box
-    }
-
     /**
-     * One Reconnect plan, as on Reconnect's plan card (owner, 30 Nov: "एग्जैक्ट ऐसे ही … थोड़े खुले खुले"): the name (and
-     * "Most popular"), "7 days · 5 Reconnects ⚡" under it, the price in a strip on the right. The picked one has a
-     * green edge and a green price strip, and the green Pay button is below.
+     * One plan as a ticket (owner, 1 Dec, design 7): on the left the name (and "Most popular" / "Once") and the days,
+     * on the right the price and "8 ⚡"; a dashed line with a notch top and bottom between them. Picked: green.
+     * The first-time offer is a lavender ticket ("5 [coin]" for its price).
      */
-    private inner class PlanRow(val p: WPlan) : LinearLayout(context) {
-        private val strip = FrameLayout(context)
-        private val price: TextView
+    private inner class Ticket(val key: String, name: String, line: String, price: String, credits: Int, tag: String? = null, val offer: Boolean = false) : LinearLayout(context) {
+        private val bg = TicketBg(0, 0, Ui.dp(108f), Ui.dp(16f), Ui.dp(9f))
+        private val nameV: TextView
+        private val lineV: TextView
+        private val priceV: TextView
+        private val countV: TextView
         var on = false
             set(v) { field = v; paint() }
 
         init {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            clipToOutline = true
+            background = bg
             isClickable = true
-            setOnClickListener { pickPlan(p.key) }
-            contentDescription = "${p.name} plan, ₹${p.price}, ${p.days}, ${p.credits} Reconnects"
+            setOnClickListener { pickPlan(key) }
+            contentDescription = if (offer) "First time offer, $price coins for $credits Reconnect" else "$name plan, $line, $price, $credits Reconnects"
             val left = WV.box(context, true).apply { setPadding(Ui.dpi(18f), 0, Ui.dpi(8f), 0) }
-            val name = WV.box(context, false, Gravity.CENTER_VERTICAL)
-            name.addView(WV.text(context, p.name, 17.5f, Ui.c("#1E1433"), true, 23f))
-            p.tag?.let {
-                name.addView(WV.text(context, it, 11f, Color.WHITE, true, 15f).apply {
-                    maxLines = 1
-                    background = WV.round(Ui.c("#EF4444"), 6f)
-                    setPadding(Ui.dpi(7f), Ui.dpi(2f), Ui.dpi(7f), Ui.dpi(2f))
-                }, WV.lp(WV.WRAP, WV.WRAP, l = 8f))
-            }
-            left.addView(name)
-            left.addView(WV.text(context, RcBolt.after(context, "${p.days} · ${p.credits} Reconnects", 16f), 14f, Ui.c("#5F5673"), false, 20f), WV.lp(WV.WRAP, WV.WRAP, t = 3f))
-            // (owner, 1 Dec: with each plan "अनलिमिटेड चैट एंड वॉइस एंड वीडियो कॉल")
-            left.addView(WV.text(context, "Unlimited chat · voice & video call back", 12.5f, Ui.c("#15803D"), true, 17f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
+            val top = WV.box(context, false, Gravity.CENTER_VERTICAL)
+            nameV = WV.text(context, name, 18f, Ui.c("#1E1433"), true, 23f)
+            top.addView(nameV)
+            val t = if (offer) "Once" else tag
+            if (t != null) top.addView(WV.text(context, t, 11f, Color.WHITE, true, 15f).apply {
+                maxLines = 1
+                background = WV.round(if (offer) Ui.c("#6C2BD9") else Ui.c("#EF4444"), 6f)
+                setPadding(Ui.dpi(7f), Ui.dpi(2f), Ui.dpi(7f), Ui.dpi(2f))
+            }, WV.lp(WV.WRAP, WV.WRAP, l = 8f))
+            left.addView(top)
+            lineV = WV.text(context, line, 14f, Ui.c("#6B6880"), false, 19f)
+            left.addView(lineV, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
             addView(left, WV.lp(0, WV.WRAP, weight = 1f))
-            price = WV.text(context, "₹${p.price}", 19.5f, Ui.c("#1E1433"), true).apply { gravity = Gravity.CENTER }
-            strip.addView(price, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            addView(strip, WV.lp(Ui.dpi(94f), WV.MATCH))
-            on = planPicked?.key == p.key
+            val right = WV.box(context, true, Gravity.CENTER)
+            priceV = WV.text(context, price, if (offer) 19f else 22f, Ui.c("#1E1433"), true, 26f).apply { gravity = Gravity.CENTER }
+            if (offer) {
+                // "5 [coin]"
+                val coin = WCoins.small(context)?.let { b -> android.graphics.drawable.BitmapDrawable(resources, WCoins.sharp(b, Ui.dpi(20f))).apply { setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f)) } }
+                if (coin != null) priceV.text = SpannableStringBuilder("$price ￼").apply { setSpan(IconSpan(coin, 0, true), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            }
+            right.addView(priceV)
+            countV = WV.text(context, RcBolt.after(context, "$credits", 15f, 3f), 14.5f, Ui.c("#1E1433"), true, 19f).apply { gravity = Gravity.CENTER }
+            right.addView(countV, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
+            addView(right, WV.lp(Ui.dpi(108f), WV.MATCH))
+            on = planSel == key
             WV.press(this)
         }
 
         private fun paint() {
-            background = WV.round(Color.WHITE, 16f, if (on) WC.payGreen else Ui.c("#E7E0F2"), if (on) 2f else 1.5f)
-            strip.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(if (on) WC.payGreen else Ui.c("#FAF8FE"))
-                val rr = Ui.dp(14.5f); cornerRadii = floatArrayOf(0f, 0f, rr, rr, rr, rr, 0f, 0f)
-            }
-            price.setTextColor(if (on) Color.WHITE else Ui.c("#1E1433"))
-            isSelected = on
+            val g = on
+            bg.fill = when { g -> WC.payGreen; offer -> Ui.c("#F1EAFF"); else -> Ui.c("#F7F4FC") }
+            bg.dash = if (g) Ui.c("#86EFAC") else Ui.c("#D9CCF6")
+            invalidate()
+            nameV.setTextColor(if (g) Color.WHITE else if (offer) Ui.c("#4C1D95") else Ui.c("#1E1433"))
+            lineV.setTextColor(if (g) Ui.c("#DCFCE7") else Ui.c("#6B6880"))
+            priceV.setTextColor(if (g) Color.WHITE else Ui.c("#1E1433"))
+            countV.setTextColor(if (g) Color.WHITE else Ui.c("#1E1433"))
+            isSelected = g
         }
     }
 
@@ -1965,22 +1955,31 @@ class WalletScreen(
     private fun renderPayBar() {
         val t = T
         val opening = flow?.step == "opening"
-        val show = (!loading || secret) && coinsView && (flow == null || opening) && txOpen == null && !historyOpen && (if (secret) planPicked != null else picked != null)
+        val show = (!loading || secret) && coinsView && (flow == null || opening) && txOpen == null && !historyOpen && (if (secret) (planPicked != null || introPicked) else picked != null)
         if (!show) {
             payBar?.let { payHost.removeView(it) }
             payBar = null; payKey = ""
             return
         }
         // like the web's key={…}: a new pack / plan slides in again; other changes just redraw it
-        val identity = if (secret) "plan:${planPicked!!.key}" else "pack:${picked!!.id}"
-        val key = "$identity:${buyingCredits || opening}:$sdMustVerify:${sdPlan?.opt("active") == true}"
+        val identity = if (secret) "plan:${planSel}" else "pack:${picked!!.id}"
+        val key = "$identity:${buyingCredits || opening || claimingIntro}:$sdMustVerify:${sdPlan?.opt("active") == true}"
         if (key == payKey && payBar != null) return
         val animate = payBar == null || payKey.substringBeforeLast(':').substringBeforeLast(':').substringBeforeLast(':') != identity
         payBar?.let { payHost.removeView(it) }
         payKey = key
         val ctx = context
         val bar: LinearLayout
-        if (secret) {
+        if (secret && introPicked) {
+            // the first-time offer: paid with True Find coins, no Google Play (owner, 1 Dec)
+            val tc = tfCoins
+            val short = tc != null && tc < introCoins
+            val off = claimingIntro || short
+            val lead: View? = if (claimingIntro) WSpinner(ctx, 18f, Color.WHITE) else null
+            val fill = if (off) androidx.core.graphics.ColorUtils.blendARGB(WC.payGreen, Color.WHITE, 0.3f) else WC.payGreen
+            bar = WV.button(ctx, if (short) "You need $introCoins coins" else "Use $introCoins coins · First time", fill, Color.WHITE, 56f, 16f, 17f, lead)
+            bar.setOnClickListener { if (!off) claimIntro() }
+        } else if (secret) {
             val p = planPicked!!
             val off = buyingCredits || sdMustVerify
             val lead: View? = if (buyingCredits) WSpinner(ctx, 18f, Color.WHITE) else null
@@ -2541,7 +2540,7 @@ class WalletScreen(
                 if (d.opt("ok") == true) {
                     d.optJSONObject("wallet")?.let { tfCoins = it.num("coins") }
                     note = "Done — you have $introCredits Reconnect${if (introCredits == 1) "" else "s"}. Open Reconnect to use it."
-                    loadCredits { claimingIntro = false; renderBody(); post { boltsFly("", introCredits) } }
+                    loadCredits { claimingIntro = false; if (planSel == "first") planSel = null; renderBody(); renderPayBar(); post { boltsFly("", introCredits) } }
                     return@fn
                 }
             } else {
@@ -2687,6 +2686,7 @@ class WalletScreen(
             "bottom" -> main.postDelayed({ scroll.fullScroll(View.FOCUS_DOWN) }, 800)
             "plan" -> pickPlan("week")
             "pickelite" -> pickPlan("month")
+            "pickfirst" -> pickPlan("first")
             // test shots only: the bolts on their way to the balance (early / late in the flight)
             "boltfly" -> main.postDelayed({ boltsFly("week", 8, still = true) }, 1500)
             // (the Reconnect side: down to "What you get with Reconnect")

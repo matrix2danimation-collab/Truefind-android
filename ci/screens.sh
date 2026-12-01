@@ -79,6 +79,7 @@ if [ "$SET" = rc3 ]; then bash ci/rc-screens.sh "$APK" "$OUT" "c0"; exit 0; fi
 if [ "$SET" = rc4 ]; then bash ci/rc4-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
+if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
 if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ]; then
 R="--es tf_preview recent"
