@@ -54,19 +54,35 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     // ── the native screens ──
     val layer = TfLayer(root)
     val toast = TfToast(root)
-    val nav = NavBar(act) { key, p -> tab(key, p) }
-    val home = HomeScreen(act, this)
-    val profile = ProfileScreen(act, this)
-    val builder = BuilderScreen(act, this)
-    val verify = VerifyScreen(act, this)
-    val expert = ExpertTalkScreen(act, this)
-    val dash = DashboardScreen(act, this)
-    val earn = SecretEarningsScreen(act, this)
-    val recent = RecentScreen(act, this)
+    /** test builds: how long making each page takes at the app's start (TFDBG "boot page …", 1 Dec 2026) */
+    private inline fun <T> made(name: String, make: () -> T): T {
+        val t = android.os.SystemClock.uptimeMillis()
+        val v = make()
+        if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "boot page $name ${android.os.SystemClock.uptimeMillis() - t} ms")
+        return v
+    }
+    val nav = made("nav") { NavBar(act) { key, p -> tab(key, p) } }
+    val home = made("home") { HomeScreen(act, this) }
+    val profile = made("profile") { ProfileScreen(act, this) }
+    /** Edit your profile: made on its first visit (1 Dec 2026: making it at every start cost 56–108 ms on the test
+     *  phone, and most members open it rarely), then put where it always was, right after Profile */
+    private var builderMade: BuilderScreen? = null
+    val builder: BuilderScreen
+        get() = builderMade ?: made("builder") { BuilderScreen(act, this) }.also { b ->
+            builderMade = b
+            b.visibility = View.GONE
+            val at = root.indexOfChild(profile).let { if (it >= 0) it + 1 else -1 }
+            root.addView(b, at, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+    val verify = made("verify") { VerifyScreen(act, this) }
+    val expert = made("expert") { ExpertTalkScreen(act, this) }
+    val dash = made("dash") { DashboardScreen(act, this) }
+    val earn = made("earn") { SecretEarningsScreen(act, this) }
+    val recent = made("recent") { RecentScreen(act, this) }
     /** the native calls */
     var calls: CallManager? = null
     private val callPill = CallPill(act) { calls?.returnToCall() }
-    private val screens: List<View> get() = listOf(home, profile, builder, verify, expert, dash, earn, recent)
+    private val screens: List<View> get() = listOfNotNull(home, profile, builderMade, verify, expert, dash, earn, recent)
     /** the full pages this part shows (for the move between pages) */
     val pageViews: List<View> get() = screens
     /** the Daily Free Coins pop-up while it is open */
@@ -152,7 +168,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if (showHome && !profilePrefetched) { profilePrefetched = true; main.postDelayed({ profile.prefetch() }, 1500) }
         if (!live) profilePrefetched = false
         profile.setShown(showProfile, search, usr, fresh = freshOpen)
-        builder.setShown(showBuilder)
+        if (showBuilder || builderMade != null) builder.setShown(showBuilder)
         verify.setShown(showVerify)
         expert.setShown(showExpert)
         dash.setShown(showDash)
@@ -236,7 +252,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if ((home.visibility == View.VISIBLE || home.sheets.matching) && home.onBack()) return true
         if (profile.visibility == View.VISIBLE && profile.onBack()) return true
         if (verify.visibility == View.VISIBLE && verify.onBack()) return true
-        if (builder.visibility == View.VISIBLE && builder.onBack()) return true
+        if (builderMade?.visibility == View.VISIBLE && builder.onBack()) return true
         if (expert.visibility == View.VISIBLE && expert.onBack()) return true
         if (recent.visibility == View.VISIBLE && recent.onBack()) return true
         return false

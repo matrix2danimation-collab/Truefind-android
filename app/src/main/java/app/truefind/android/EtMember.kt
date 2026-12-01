@@ -291,9 +291,14 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             setPadding(Ui.dpi(12f), Ui.dpi(11f), Ui.dpi(12f), Ui.dpi(11f))
         }
         val items = listOf(EtIcon.Lock to "Anonymous calls", EtIcon.ShieldCheck to "Verified experts", EtIcon.RefreshCw to "No-show refund")
+        // (1 Dec 2026) the three just fit a 411 dp wide phone: on narrower ones (most are 360–393 dp) "No-show refund"
+        // was cut off — there the words are a little smaller, and on the narrowest the icons step aside
+        val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
+        val textSize = if (wDp < 405f) 11f else 12f
+        val icons = wDp >= 372f
         items.forEachIndexed { i, (ic, t) ->
             if (i > 0) { r.put(View(ctx), 0f, 1f, 1f); r.put(View(ctx).apply { setBackgroundColor(Et.PM_LINE) }, 1f, 16f); r.put(View(ctx), 0f, 1f, 1f) }
-            r.put(etRow(ctx, 5f).apply { put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, t, 12f, Ui.c("#353B4A"), true).etEll()) })
+            r.put(etRow(ctx, 5f).apply { if (icons) put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, t, textSize, Ui.c("#353B4A"), true).etEll()) })
         }
         return r
     }

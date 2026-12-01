@@ -129,6 +129,18 @@ class MainActivity : ComponentActivity() {
     private val updater by lazy { Updater(this) }
     // native Control Center (/admin), status screens (maintenance, announcement, blocked, errors) and the notifications card
     private lateinit var admin: AdminScreen
+    /** the Control Center, made on its first visit and put where it always was (just above Live Dance, under the status screens) */
+    private fun ensureAdmin(): AdminScreen {
+        if (::admin.isInitialized) return admin
+        admin = AdminScreen(this, object : AdminScreen.Nav {
+            override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
+            override fun back() { if (!goBack()) navigate("/home", null, true) }
+        })
+        admin.visibility = View.GONE
+        val at = root.indexOfChild(dance).let { if (it >= 0) it + 1 else -1 }
+        root.addView(admin, at, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        return admin
+    }
     private lateinit var status: AppStatus
     private lateinit var notify: NotifyPrompt
     private lateinit var rules: RulesReminder
@@ -213,11 +225,22 @@ class MainActivity : ComponentActivity() {
         cb?.invoke(has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO))
     }
 
+    /** test builds: how long each part of the app's start takes on this phone (TFDBG "boot …", 1 Dec 2026) */
+    private var bootAt = 0L
+    private fun boot(step: String) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (BuildConfig.SELF_UPDATE && bootAt > 0L) android.util.Log.i("TFDBG", "boot $step ${now - bootAt} ms")
+        bootAt = now
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         Ui.init(this)
         Photos.assets = applicationContext.assets
         Lite.init(this)
+        // pages show their last answers at once (ReadCache, 1 Dec 2026)
+        ReadCache.init(this)
         // failed server answers are kept on the phone for the page speed report (20 Nov)
         Api.keepFailuresIn(this)
         // call ends that never reached the server (a lost answer, the app closed) are sent again (CallEnder, 23 Nov)
@@ -246,6 +269,7 @@ class MainActivity : ComponentActivity() {
         appBg = AppBackground({ root.paddingTop }, { if (::explore.isInitialized) explore.headerHeight else 0 })
         appBg.bottomStrip = { root.paddingBottom }
         root.background = appBg
+        boot("start")
         setContentView(root)
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
@@ -266,9 +290,11 @@ class MainActivity : ComponentActivity() {
         // the app's own history: every change shows the page it now points at
         router.onChange = { move -> onRouterChange(move) }
 
+        boot("content")
         explore = ExploreScreen(this, root) { p, state -> navigate(p, state) }
         explore.visibility = View.GONE
         root.addView(explore, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        boot("explore")
         secret = SecretHome(this, root) { p, state -> navigate(p, state) }
         secret.visibility = View.GONE
         root.addView(secret, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -279,6 +305,7 @@ class MainActivity : ComponentActivity() {
         root.addView(sdNav, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM))
         SdSheets.pickImage = { cb -> pickDone = cb; try { pickPhoto.launch("image/*") } catch (e: Exception) { pickDone = null; cb(null, "") } }
         // native Home, Profile, Recent … and the bottom bar
+        boot("secret")
         pages = NativePages(this, root) { update() }
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
@@ -305,6 +332,7 @@ class MainActivity : ComponentActivity() {
             else { camDone = cb; try { askCam.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) } catch (e: Exception) { camDone = null; cb(false) } }
         }
         // calls are drawn by the phone (incoming screen, call screen, the Return pill)
+        boot("pages")
         calls = CallManager(this, root, object : CallManager.Host {
             override fun path() = this@MainActivity.path + this@MainActivity.search
             override fun go(path: String) { if (callPreview.isEmpty()) navigate(path) }
@@ -317,11 +345,13 @@ class MainActivity : ComponentActivity() {
         var lastH = 0
         root.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ -> val h = bottom - top; if (h != lastH) { lastH = h; root.post { update() } } }
 
+        boot("calls")
         wallet = WalletScreen(this, { p, state -> navigate(p, state) }, { walletBack() }, { url -> openCheckout(url) }, { app -> walletAddress(app) })
         wallet.onHistory = { update() }   // theme 36: the strip under the clock follows the transactions page (ice) and back (purple)
         wallet.visibility = View.GONE
         root.addView(wallet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
+        boot("wallet")
         games = GamesLayer(this, { p, state -> navigate(p, state) }, { fallback -> if (!goBack()) navigate(fallback) })
         root.addView(games, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         GameVoice.micAsker = { done ->
@@ -333,6 +363,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        boot("games")
         dance = LiveDanceScreen(this, object : LiveDanceScreen.Nav {
             override fun go(path: String) = navigate(path)
             override fun replace(path: String) = navigate(path, null, true)
@@ -357,15 +388,13 @@ class MainActivity : ComponentActivity() {
         root.addView(dance, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // native Control Center (/admin), status screens and the "Never miss a call" card
-        admin = AdminScreen(this, object : AdminScreen.Nav {
-            override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
-            override fun back() { if (!goBack()) navigate("/home", null, true) }
-        })
-        admin.visibility = View.GONE
-        root.addView(admin, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        boot("dance")
+        // (the Control Center is made when it is first opened — ensureAdmin, 1 Dec 2026: only admins ever see it, and
+        // making it at every start cost 50–200 ms on the test phone)
         notify = NotifyPrompt(this, root)
         // the rules reminder every 3 months (its links open the website's policy pages in a browser tab)
         rules = RulesReminder(this, root) { p -> openBrowserTab(Api.origin.trimEnd('/') + p) }
+        boot("admin")
         status = AppStatus(this, root, object : AppStatus.Host {
             override fun webJs(code: String) { web?.evaluateJavascript(code, null) }
             // (there is no web page any more: "Go to Home" opens the app's Home when signed in)
@@ -380,6 +409,7 @@ class MainActivity : ComponentActivity() {
         // App Health (25 Nov): app use, pages and problems for the Control Center (AppHealth.kt)
         AppHealth.init(this)
         // native Live Rooms (/live …)
+        boot("status")
         live = LiveRoomsScreen(this, object : LiveRoomsScreen.Nav {
             override fun go(path: String) = navigate(path)
             override fun replace(path: String) = navigate(path, null, true)
@@ -411,6 +441,7 @@ class MainActivity : ComponentActivity() {
         root.addView(live, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // native sign-in pages (over everything else while signed out, or while a sign-in page opened from the app shows)
+        boot("live")
         login = LoginLayer(this, object : LoginLayer.Host {
             override fun signedIn(next: String) = this@MainActivity.signedIn(next)
             override fun signOut(then: String) = this@MainActivity.signOutFromLogin(then)
@@ -441,6 +472,7 @@ class MainActivity : ComponentActivity() {
         root.addView(edgeGlow, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         // what the web page did in the background for a signed-in member (online / offline, the number on Find …)
+        boot("login")
         work = SessionWork(this, object : SessionWork.Host {
             override fun unread(n: Int) { pages.nav.unread = n }
             override fun rejected() { sessionRejected() }
@@ -468,7 +500,7 @@ class MainActivity : ComponentActivity() {
                 }
                 chatRoom?.let { r -> if (r.visibility == View.VISIBLE) { if (!r.back()) chatBack(); return } }
                 if (wallet.visibility == View.VISIBLE && wallet.onBack()) return
-                if (admin.visibility == View.VISIBLE && admin.onBack()) return
+                if (::admin.isInitialized && admin.visibility == View.VISIBLE && admin.onBack()) return
                 if (pages.onBack()) return
                 if (games.visibility == View.VISIBLE && games.onBack()) return
                 if (explore.visibility == View.VISIBLE && explore.onBack()) return
@@ -527,7 +559,11 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.SELF_UPDATE && intent?.getBooleanExtra("tf_bgcheck", false) == true) android.util.Log.i("TFDBG", "bgcheck ${BgSetup.report(this)}")
         val pushPath = intent?.let { pushOpen(it, true) }
         val linkPath = intent?.data?.takeIf { isOurs(it) }?.let { u -> (u.encodedPath ?: "/").ifEmpty { "/" } + (u.encodedQuery?.let { "?$it" } ?: "") }
+        boot("work and the rest")
         startSession(pushPath ?: linkPath, savedInstanceState)
+        boot("session")
+        // the first picture on the screen
+        if (BuildConfig.SELF_UPDATE) root.post { boot("first frame") }
     }
 
     /** one line in the phone's log whenever the app changes between its own pages and the sign-in pages (no personal data) */
@@ -637,6 +673,7 @@ class MainActivity : ComponentActivity() {
         if (!leaving && native) return
         main.removeCallbacks(leaveTimeout)
         val old = Api.token
+        ReadCache.clear()   // the saved answers belong to the account that is leaving
         Session.clear(this)
         Api.token = ""
         // the server forgets this phone's sign-in too
@@ -1231,8 +1268,9 @@ class MainActivity : ComponentActivity() {
         wallet.setShown(showWallet, search.removePrefix("?"), fresh = lastMove != Router.Move.POP)
         if (!previewing) games.setRoute(path, inApp, false)
         // the Control Center (/admin, admins only), maintenance / announcement / blocked / error screens, "Never miss a call"
-        if (::admin.isInitialized) {
-            admin.setShown(p == "/admin" && inApp, search)
+        val wantAdmin = p == "/admin" && inApp
+        if (wantAdmin || ::admin.isInitialized) ensureAdmin().setShown(wantAdmin, search)
+        if (::status.isInitialized && ::notify.isInitialized && ::rules.isInitialized) {
             status.update(path + search, Api.token.isNotEmpty(), covered)
             notify.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
             rules.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
@@ -1246,7 +1284,7 @@ class MainActivity : ComponentActivity() {
         val open = intent.getStringExtra("tf_open").orEmpty()
         val ready = Runnable { android.util.Log.i("TFDBG", "preview open $open") }
         if (scene.startsWith("admin")) {
-            admin.startPreview(scene.removePrefix("admin").removePrefix("-"))
+            ensureAdmin().startPreview(scene.removePrefix("admin").removePrefix("-"))
             root.postDelayed({ if (open.isNotEmpty()) admin.previewOpen(open); root.postDelayed(ready, if (open.isNotEmpty()) 1500L else 500L) }, 2500)
             return
         }
@@ -1304,6 +1342,75 @@ class MainActivity : ComponentActivity() {
      * is a tap's call into the app's own history (Router), nothing else. The CI records the screen.
      */
     private var fxTest = false
+    /**
+     * Test builds only, test set "backtest" (1 Dec 2026, owner: "Back must work right everywhere"): the phone's Back on
+     * every page, with made-up data. For each case the app starts on Home, opens the case's pages one after another,
+     * then presses the phone's Back until it is on Home again (at most 4 times), and writes where every Back led
+     * ("TFBACK" lines). A Back that stays on the same page, or lands on a page that was never open, is a PROBLEM.
+     */
+    private fun startBackTest() {
+        fxTest = true
+        Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
+        Api.origin = "https://true-find.base44.app"; Api.appId = "demo"; Api.token = "demo"
+        preview = ""
+        native = true
+        calls.enabled = true
+        app.truefind.android.games.GameApi.demo = true
+        fun say(s: String) = android.util.Log.i("TFBACK", s)
+        fun here() = router.path + router.search
+        val cases: List<Pair<String, List<String>>> = listOf(
+            "Explore" to listOf("/explore"),
+            "Expert Talk" to listOf("/expert-talk"),
+            "Reconnect" to listOf("/chats"),
+            "Games" to listOf("/games"),
+            "Wallet" to listOf("/wallet"),
+            "Profile" to listOf("/profile"),
+            "Profile > Edit profile" to listOf("/profile", "/profile?edit=1"),
+            "Profile > Settings" to listOf("/profile", "/profile?settings=1"),
+            "Profile > Followers" to listOf("/profile", "/profile?people=followers"),
+            "Dashboard" to listOf("/dashboard"),
+            "Live Room" to listOf("/live"),
+            "Live Dance" to listOf("/dance"),
+            "Verification" to listOf("/register/verification"),
+            "Explore > Wallet" to listOf("/explore", "/wallet"),
+            "Reconnect > Wallet" to listOf("/chats", "/wallet"),
+            "Expert Talk > Wallet" to listOf("/expert-talk", "/wallet"),
+        )
+        val step = 3200L
+        var t = 6000L
+        root.postDelayed({ say("start"); router.reset("/") }, 1500)
+        cases.forEachIndexed { ci, (name, pages0) ->
+            val n = ci + 1
+            val seen = ArrayList<String>()
+            root.postDelayed({ router.reset("/"); PageFx.finish(); seen.clear(); seen.add("/"); say("case $n $name: start at ${here()}") }, t)
+            t += step
+            for (p in pages0) {
+                root.postDelayed({ navigate(p); root.postDelayed({ PageFx.finish(); seen.add(here()); say("case $n open $p -> at ${here()}") }, step - 400) }, t)
+                t += step
+            }
+            for (b in 1..4) {
+                root.postDelayed({
+                    val before = here()
+                    if (pathOnly(before) == "/" || pathOnly(before) == "/home") return@postDelayed
+                    onBackPressedDispatcher.onBackPressed()
+                    root.postDelayed({
+                        PageFx.finish()
+                        val after = here()
+                        val problem = when {
+                            isFinishing -> "PROBLEM the app closed"
+                            after == before -> "PROBLEM Back stayed on the same page"
+                            seen.none { it == after || pathOnly(it) == pathOnly(after) } -> "PROBLEM landed on a page that was never open"
+                            else -> "ok"
+                        }
+                        say("case $n back $b: $before -> $after  $problem")
+                    }, step - 400)
+                }, t)
+                t += step
+            }
+        }
+        root.postDelayed({ say("end") }, t + 1000)
+    }
+
     private fun startFxTest() {
         fxTest = true
         Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
@@ -1387,6 +1494,7 @@ class MainActivity : ComponentActivity() {
 
     private fun startPreview() {
         if (preview == "fx") { startFxTest(); return }
+        if (preview == "backtest") { startBackTest(); return }
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
@@ -1614,7 +1722,7 @@ class MainActivity : ComponentActivity() {
         wallet.onAppVisible(true)
         // back from a plan's payment page in the phone's browser: the Wallet reads the plan again
         if (checkoutOpen) { checkoutOpen = false; wallet.checkoutClosed() }
-        admin.onAppVisible(true); status.onAppVisible(true); notify.onAppVisible(true)
+        if (::admin.isInitialized) admin.onAppVisible(true); status.onAppVisible(true); notify.onAppVisible(true)
         if (preview.isEmpty() && !walletPreviewing && !previewing && !fxTest && callPreview.isEmpty()) updater.check() // test builds: "Update available" when GitHub has a newer APK
         dance.onAppVisible(true)
         live.onAppVisible(true)
@@ -1629,7 +1737,7 @@ class MainActivity : ComponentActivity() {
         pages.onAppVisible(false)
         chatRoom?.onAppVisible(false)
         wallet.onAppVisible(false)
-        admin.onAppVisible(false); status.onAppVisible(false); notify.onAppVisible(false)
+        if (::admin.isInitialized) admin.onAppVisible(false); status.onAppVisible(false); notify.onAppVisible(false)
         dance.onAppVisible(false)
         live.onAppVisible(false)
         if (::login.isInitialized) login.onAppVisible(false)

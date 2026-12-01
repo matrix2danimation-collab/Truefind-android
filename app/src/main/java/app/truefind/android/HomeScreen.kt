@@ -185,6 +185,24 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── under the 36 top (owner's pick): Daily Free Coins · Verification · Live Rooms · Reconnect · Safe & Privacy ──
         column.addView(vd, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
         body.add(vd)
+        // ── below the first screen (Live Rooms, Reconnect, Safe & Privacy, the footer): made a moment after Home is first
+        //    drawn (1 Dec 2026, professional: the app's start was 137–382 ms in Home alone on the test phone) ──
+        post { buildLower() }
+
+        // pull down at the top to refresh (same as the web)
+        addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })
+        spinner.elevation = Ui.dp(20f)
+        pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }
+        pull.onPull = { d -> spinner.pull(d, 64f) }
+        pull.onRelease = { d -> if (d >= 64f) refreshNow() else spinner.hide() }
+        render()
+    }
+
+    private var lowerBuilt = false
+    private fun buildLower() {
+        if (lowerBuilt) return
+        lowerBuilt = true
+        val ctx = context
         // ── Live Rooms ──
         // (no "All rooms ›" at the end of the line: owner, 20 Nov — the tiles below open the rooms)
         addBody(sectionHead(ctx, "Live Rooms", liveDot(ctx), null) { }, m.pi(24f))
@@ -198,14 +216,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         addBody(HomeTiles.safety(ctx, m) { k -> sheets.safety(k) }, m.pi(100f))
         // ── footer ──
         addBody(HomeTiles.footer(ctx, m, Calendar.getInstance().get(Calendar.YEAR)), m.pi(84f))
-
-        // pull down at the top to refresh (same as the web)
-        addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })
-        spinner.elevation = Ui.dp(20f)
-        pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }
-        pull.onPull = { d -> spinner.pull(d, 64f) }
-        pull.onRelease = { d -> if (d >= 64f) refreshNow() else spinner.hide() }
-        render()
+        // (not a member of this app yet: the join card stands in for the whole page body, these parts too)
+        if (needsApp.isNotEmpty()) body.forEach { it.visibility = GONE }
     }
 
     private fun gapLp(h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply { topMargin = m.pi(14f) }
@@ -337,6 +349,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         shown = on
         if (on) {
             visibility = VISIBLE
+            // (1 Dec 2026, professional) the last coins, name and people at once, before the server answers
+            restoreSaved()
             // back on Home after another page: your name / photo may have changed, and coins after a call
             loadMe()
             if (System.currentTimeMillis() - lastBack > 2000 || profiles == null) { lastBack = System.currentTimeMillis(); loadWallet(); loadPeople(); loadDaily(); loadRates() }
@@ -369,6 +383,29 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun scrollTop() { scroll.smoothScrollTo(0, 0) }
 
     // ═════════════════ data ═════════════════
+    /**
+     * The last answers kept on this phone (ReadCache): the name and photo, the coins and — when not older than 10
+     * minutes — the people online and this week's top, shown the moment Home opens; the server's new answers replace
+     * them a moment later. Only what is still empty is filled (a fresh answer is never replaced by an older one).
+     */
+    private var restored = false
+    private fun restoreSaved() {
+        if (restored || Demo.on || pages.preview.isNotEmpty() || ReadCache.account().isEmpty()) return
+        restored = true
+        ReadCache.get("home.me") { j -> if (j != null && me == null) { me = j; render() } }
+        ReadCache.get("home.wallet") { j ->
+            val w = j?.optJSONObject("wallet")
+            if (w != null && coins == null) {
+                coins = HomeRules.num(w.opt("coins")).toLong(); earned = HomeRules.num(w.opt("earned_coins")).toLong()
+                pages.onWallet(j)   // the Wallet opens with it too (its own answer replaces it)
+                render()
+            }
+        }
+        ReadCache.get("home.people", 10 * 60_000L) { j ->
+            if (j != null && profiles == null) { profiles = HomeRules.uniq(Tf.arr(j.optJSONArray("profiles"))); render() }
+        }
+    }
+
     private fun loadMe(done: (() -> Unit)? = null) {
         if (!Api.ready) { main.postDelayed({ if (shown) loadMe() }, 700); done?.invoke(); return }
         Api.me { r ->
@@ -382,6 +419,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 next.put("_uid", uid).put("_pid", prof?.optString("id").orEmpty())
                 if (!pr.ok && me != null) { done?.invoke(); return@filter }
                 me = next
+                if (pr.ok && prof != null) ReadCache.put("home.me", next)
                 render()
                 // Signed in but sign-up never finished (no profile, or one without name / gender / date of birth /
                 // state / city): nothing here works without a finished profile, so the sign-up carries on.
@@ -422,6 +460,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             if (r.ok && w != null) {
                 coins = HomeRules.num(w.opt("coins")).toLong()
                 earned = HomeRules.num(w.opt("earned_coins")).toLong()
+                ReadCache.put("home.wallet", r.data)
                 pages.onWallet(r.data)
                 render()
             }
@@ -459,6 +498,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 val need = r.data.optString("needs_membership").takeIf { it.isNotEmpty() && it != "secret" && it != "null" && r.data.opt("needs_membership") != false } ?: ""
                 profiles = list
                 needsApp = need
+                if (need.isEmpty()) ReadCache.put("home.people", r.data)
                 render()
                 done?.invoke(list)
             } else {

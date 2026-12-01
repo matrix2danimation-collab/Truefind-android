@@ -74,6 +74,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var loadSeq = 0
     /** the sign-in the list belongs to (someone else signs in → the list starts again) */
     private var dataToken = ""
+    /** the account the list on screen belongs to (1 Dec 2026: the sign-in token is renewed every hour — a new token
+     *  of the same account no longer empties the list) */
+    private var dataAccount = ""
     private var shown = false
     private var appVisible = true
     /** All / Unread */
@@ -160,6 +163,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (on) {
             visibility = VISIBLE
             checkToken()
+            restoreSaved()
             load()
             schedulePoll()
             listen(true)
@@ -201,7 +205,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** another account signed in on this phone: nothing of the last one is shown */
     private fun checkToken() {
         if (dataToken.isEmpty() || dataToken == Api.token) return
-        dataToken = ""; items = null; credits = null; loaded = false; sig = ""; failed = false; opening = ""
+        if (dataAccount.isNotEmpty() && dataAccount == ReadCache.account()) { dataToken = Api.token; return }
+        dataToken = ""; dataAccount = ""; items = null; credits = null; loaded = false; sig = ""; failed = false; opening = ""
         loadSeq++
         closeAll()
         render()
@@ -215,6 +220,29 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun closeAll() { closeDialog?.invoke(); closeDialog = null }
 
     // ═════════════════ data ═════════════════
+    private fun itemsOf(d: JSONObject): List<Item> {
+        val arr = d.optJSONArray("chats") ?: JSONArray()
+        return (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { Item(it) }.filter { it.otherId.isNotEmpty() }
+    }
+
+    /**
+     * (1 Dec 2026, professional) the list kept on this phone (ReadCache, up to 12 hours old) at once, while the
+     * server is asked: Reconnect never opens on a loader when it had chats a moment ago. The server's answer replaces it.
+     */
+    private fun restoreSaved() {
+        if (items != null || Demo.on || ReadCache.account().isEmpty()) return
+        val acc = ReadCache.account()
+        ReadCache.get("reconnect.credits", 12 * 3600_000L) { c -> if (c != null && credits == null && acc == ReadCache.account()) credits = c }
+        ReadCache.get("reconnect.chats", 12 * 3600_000L) { d ->
+            if (d == null || items != null || acc != ReadCache.account()) return@get
+            val list = itemsOf(d)
+            for (it in list) if (it.matchId.isNotEmpty()) ChatCache.putChat(it.raw)
+            items = list
+            dataAccount = acc
+            render()
+        }
+    }
+
     fun load(done: (() -> Unit)? = null) {
         if (!Api.ready) { if (shown) main.postDelayed({ if (shown) load() }, 700); done?.invoke(); return }
         val seq = ++loadSeq
@@ -230,8 +258,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 if (items == null) items = emptyList()
                 render(); done?.invoke(); return
             }
-            val arr = r.data.optJSONArray("chats") ?: JSONArray()
-            val list = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { Item(it) }.filter { it.otherId.isNotEmpty() }
+            val list = itemsOf(r.data)
+            ReadCache.put("reconnect.chats", r.data)
+            credits?.let { ReadCache.put("reconnect.credits", it) }
             // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
             for (it in list) if (it.matchId.isNotEmpty()) ChatCache.putChat(it.raw)
             val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
@@ -239,6 +268,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             failed = false
             loaded = true
             dataToken = tok
+            dataAccount = ReadCache.account()
             if (s == sig && !wasFailed && items != null) { done?.invoke(); return }
             sig = s
             items = list

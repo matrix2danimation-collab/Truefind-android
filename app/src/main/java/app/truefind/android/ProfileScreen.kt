@@ -587,7 +587,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** Terms, Privacy, Refund, Community Guidelines, Child Safety: the public pages on the website, in the phone's browser
      *  (owner, 30 Nov: "Terms & policies" and "Log out" on Profile opened an empty page — they went to a Settings screen that does not exist) */
     fun openLegal() {
-        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Api.origin.trimEnd('/') + "/legal"))) } catch (e: Exception) { say("Could not open the page. Please try again.", true) }
+        if (!Site.open(context, Api.origin.trimEnd('/') + "/legal")) say("Could not open the page. Please try again.", true)
     }
 
     fun doDelete() {
