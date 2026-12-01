@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ]; then
+if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -148,6 +148,17 @@ rshot() {
 }
 # homeq: a quick look at Home (+ Profile) with this careful picture taker — every phone command has a time limit,
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
+# topq: Home → Weekly Top Creators → See all (owner, 1 Dec: like his "Final Scoreboard" picture) — the podium,
+# the list scrolled, and the same page for a girl
+if [ "$SET" = topq ]; then
+  R="--es tf_preview home"
+  rshot t01-top 9 --es tf_open all
+  rshot t02-top-list 10 --es tf_open all2
+  rshot t03-top-girl 9 --es tf_open all --ez tf_girl true
+  rshot t04-home 9
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 # gamesfab: the round Games button's opening (owner, 1 Dec, later: the white out of the button like the Claude app's switch,
 # over the clock's strip too; the white pad stands still in the middle — no wiggle — then flies into the Top Games card):
 # three still moments, then the whole opening one frame at a time for a film (each frame photographed at its own moment;

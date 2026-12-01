@@ -112,12 +112,13 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
      * Weekly Top Creators → See all: a page of its own (owner, 19 Nov evening) — the first three on top (1 in the
      * middle, 2 and 3 on its sides), "Your rank", then 4 to 30 (TopCreatorsPage).
      */
-    fun allCreators() {
+    fun allCreators(): TopCreatorsPage {
         closeAllFn?.invoke()
         var close: () -> Unit = {}
         val page = TopCreatorsPage(ctx, home, this) { close() }
         close = pages.layer.page(page, z = 12f) { closeAllFn = null }
         closeAllFn = close
+        return page
     }
 
     // ═════════════════ a person: Voice or Video (price shown first) ═════════════════

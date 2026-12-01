@@ -800,6 +800,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "confirm" -> sheets.confirm("video")
             "person" -> first?.let { sheets.person(it) }
             "all" -> sheets.allCreators()
+            "all2" -> sheets.allCreators().previewScroll()
             "daily" -> openClaim()
             "dialog" -> sheets.safety("verified")
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
