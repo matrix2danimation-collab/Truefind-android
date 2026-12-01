@@ -137,7 +137,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         vd.addView(verifyBar, LinearLayout.LayoutParams(-1, m.pi(64f)))
         dailyBox = DailyBox(ctx, m) { openClaim() }
         vd.addView(dailyBox, LinearLayout.LayoutParams(-1, m.pi(64f)).apply { topMargin = m.pi(8f) })
-        addBody(vd)
+        // (owner, 1 Dec: the Verification and Daily Free Coins boxes are off Home for now — only the boxes; verification
+        //  and the daily coins stay (the daily pop-up still opens by itself once a day). Put back: addBody(vd).)
 
         // ── Online (owner, 19 Nov evening): made like the Weekly Top Creators box — the same card size (three on the
         //    screen, more to the side), always shown (a line when no one is online). Tap → the Voice / Video sheet.
