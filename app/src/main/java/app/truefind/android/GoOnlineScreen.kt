@@ -288,6 +288,11 @@ class GoOnlineScreen(
         col.addView(warn, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(14f) })
 
         // ═════ the big button, 16 above the bottom bar ═════
+        // (a soft fade of the page's colour behind it: what scrolls under it never shows around the button)
+        addView(View(ctx).apply {
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(T36.a(T36.BG, 0f), T36.a(T36.BG, 0.94f), T36.BG))
+        }, LayoutParams(-1, Ui.dpi(56f + 16f + 30f), Gravity.BOTTOM))
         button.isClickable = true
         button.setOnClickListener { toggle() }
         Ui.pressable(button, 0.97f)
@@ -651,7 +656,9 @@ class GoOnlineScreen(
             background = CssBox(Color.WHITE, 0f, corners = floatArrayOf(28f, 28f, 0f, 0f))
             setPadding(Ui.dpi(22f), Ui.dpi(12f), Ui.dpi(22f), Ui.dpi(24f))
             isClickable = true
+            clipChildren = false; clipToPadding = false   // (the buttons' soft shadows are not cut)
         }
+        (body as? ViewGroup)?.clipChildren = false
         s.addView(View(ctx).apply { background = CssBox(Ui.c("#D9DFEE"), 3f) }, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(5f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         s.addView(body, LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = false; overScrollMode = View.OVER_SCROLL_NEVER }
@@ -723,6 +730,7 @@ class GoOnlineScreen(
             background = CssBox(Color.WHITE, 28f, shadows = listOf(Sh(0f, 20f, 50f, 0f, Color.argb(89, 0, 0, 0))))
             setPadding(Ui.dpi(22f), 0, Ui.dpi(22f), Ui.dpi(22f))
             clipChildren = false
+            clipToPadding = false   // (the confetti top reaches the card's edges)
         }
         val art = FrameLayout(ctx)
         art.addView(PartyArt(ctx, level), LayoutParams(-1, -1))
