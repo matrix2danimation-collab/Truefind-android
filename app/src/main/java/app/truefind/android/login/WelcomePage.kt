@@ -144,7 +144,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
     private var top: WelcomeStep? = null
     private val main = Handler(Looper.getMainLooper())
 
-    init { setBackgroundColor(android.graphics.Color.WHITE) }
+    init { setBackgroundColor(app.truefind.android.T36.BG) }
 
     override fun route(search: String) {
         val key = search
@@ -425,7 +425,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
 
 /** One screen of the Welcome flow. */
 internal abstract class WelcomeStep(ctx: Context) : FrameLayout(ctx) {
-    init { clipChildren = false; setBackgroundColor(android.graphics.Color.WHITE) }
+    init { clipChildren = false; setBackgroundColor(app.truefind.android.T36.BG) }
     /** on top and taking taps (focus the field after the slide) */
     open fun setLive(v: Boolean) {}
     open fun refresh() {}

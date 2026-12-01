@@ -516,6 +516,7 @@ class MainActivity : ComponentActivity() {
         if (loginScene.isNotEmpty() && BuildConfig.SELF_UPDATE) {
             preview = "login"
             watchFrames()
+            pageStrip(T36.BG); navStrip(T36.BG)   // the sign-in pages' ice blue under the clock and the phone's buttons (theme 36)
             login.startPreview(loginScene, intent?.getStringExtra("tf_open").orEmpty())
             return
         }
@@ -1220,8 +1221,8 @@ class MainActivity : ComponentActivity() {
         roomShown = showRoom
         if (showRoom) roomStrips() else {
             appBg.bottom = null
-            navStrip(if (showSecret) Rs.BG_END else Color.WHITE)   // the bar's blush (23 Nov)
-            pageStrip(if (show) null else if (showSecret) SD_TOP else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
+            navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else Color.WHITE)   // the bar's blush (23 Nov); the sign-in pages' ice blue (theme 36)
+            pageStrip(if (show) null else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) HOME_TOP else if (inApp && p == "/wallet") WALLET_TOP else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else null)
         }
         // native Wallet: full screen
         val showWallet = p == "/wallet" && inApp

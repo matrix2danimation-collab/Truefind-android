@@ -21,6 +21,7 @@ import android.widget.TextView
 import app.truefind.android.Api
 import app.truefind.android.Svg
 import app.truefind.android.SvgDrawable
+import app.truefind.android.T36
 import app.truefind.android.TfLoader
 import app.truefind.android.Ui
 
@@ -79,17 +80,18 @@ internal object WK {
         doodle(ctx, name) { b -> if (b != null) { setImageBitmap(b); animate().alpha(1f).setDuration(250).start() } }
     }
 
-    // ── text pieces ──
-    fun label(ctx: Context, s: String) = LK.t(ctx, s, 12f, LK.sub, true)
-    fun err(ctx: Context) = LK.t(ctx, "", 12.5f, LK.err, false, 1.35f).apply { visibility = View.GONE }
+    // ── text pieces (theme 36: the design's Lato px) ──
+    fun label(ctx: Context, s: String) = T36.t(ctx, s, 13f, T36.MUT, 700)
+    fun err(ctx: Context) = T36.t(ctx, "", 13f, LK.err, 400, 1.35f).apply { visibility = View.GONE }
     fun errLp() = LK.lp(-1, -2, t = 7f, l = 2f, r = 2f)
-    /** an icon + text line (.tfo-help / .tfo-foot) */
+    /** an icon + text line (the info line under a box, the lock line at the bottom): icon 15, words 13 */
+    @Suppress("UNUSED_PARAMETER")
     fun iconLine(ctx: Context, icon: String, text: CharSequence, size: Float, center: Boolean): LinearLayout = LK.row(ctx, if (center) Gravity.CENTER else Gravity.CENTER_VERTICAL).apply {
-        addView(icoView(ctx, icon, LK.sub, 13f), LK.lp(Ui.dpi(13f), Ui.dpi(13f), r = 6f))
-        addView(LK.t(ctx, text, size, LK.sub))
+        addView(icoView(ctx, icon, T36.MUT, 15f), LK.lp(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
+        addView(T36.t(ctx, text, 13f, T36.MUT, 400, 1.35f).apply { if (center) gravity = Gravity.CENTER_HORIZONTAL }, if (center) LK.lp() else LK.lp(0, -2, weight = 1f))
     }
-    /** .tfo-link: bold purple, 4 px above and below */
-    fun link(ctx: Context, s: String, size: Float = 13.5f, onTap: () -> Unit): TextView = LK.t(ctx, s, size, LK.link, true).apply {
+    /** a bold purple link, 4 px above and below */
+    fun link(ctx: Context, s: String, size: Float = 15f, onTap: () -> Unit): TextView = T36.t(ctx, s, size, T36.PRI, 700).apply {
         setPadding(0, Ui.dpi(4f), 0, Ui.dpi(4f))
         isClickable = true
         setOnClickListener { onTap() }
@@ -111,89 +113,94 @@ internal object WK {
         highlightColor = Color.TRANSPARENT
     }
 
-    // ── the purple top of Login, Verify OTP, Gender and Profile (OnHead) ──
-    fun head(ctx: Context, step: Int, title: String, sub: String, art: String?, short: Boolean, onBack: () -> Unit): FrameLayout {
-        lateinit var inner: FrameLayout
-        val box = object : FrameLayout(ctx) {
-            override fun onMeasure(w: Int, h: Int) {
-                // the column decides the height (at least 300, or 250 when short); the wallpaper layer only fills it
-                inner.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-                val hh = maxOf(Ui.dpi(if (short) 250f else 300f), inner.measuredHeight)
-                super.onMeasure(w, MeasureSpec.makeMeasureSpec(hh, MeasureSpec.EXACTLY))
-            }
+    /** [linked] in the design's Lato px (theme 36) */
+    fun linked36(ctx: Context, size: Float, color: Int, linkColor: Int, lh: Float, vararg parts: Pair<String, (() -> Unit)?>): LText = T36.t(ctx, "", size, color, 400, lh).apply {
+        val sb = SpannableStringBuilder()
+        for ((txt, tap) in parts) {
+            val start = sb.length
+            sb.append(txt)
+            if (tap != null) sb.setSpan(object : ClickableSpan() {
+                override fun onClick(widget: View) { tap() }
+                override fun updateDrawState(ds: TextPaint) { ds.color = linkColor; ds.isUnderlineText = false; ds.typeface = Ui.bold }
+            }, start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        box.setBackgroundColor(LK.head)
-        // the wallpaper sits in its own clipped layer behind everything
-        val bg = FrameLayout(ctx)
-        bg.addView(doodleView(ctx, "calls"), FrameLayout.LayoutParams(-1, -2))
-        box.addView(bg, FrameLayout.LayoutParams(-1, -1))
-        val narrow = ctx.resources.displayMetrics.widthPixels / Ui.density < 360f
-        // the column (step, bars, title, line); its width leaves room for the picture
-        val colW = object : LinearLayout(ctx) {
-            override fun onMeasure(w: Int, h: Int) {
-                val room = MeasureSpec.getSize(w)
-                val want = if (narrow) room else minOf(room - Ui.dpi(if (short) 104f else 118f), Ui.dpi(250f))
-                super.onMeasure(MeasureSpec.makeMeasureSpec(want.coerceAtLeast(0), MeasureSpec.EXACTLY), h)
-            }
-        }.apply { orientation = LinearLayout.VERTICAL }
-        colW.addView(LK.t(ctx, "STEP $step OF 4", 11f, LK.a(Color.WHITE, 0.8f), true, ls = 1.4f))
-        val segs = LK.row(ctx)
-        for (i in 1..4) segs.addView(View(ctx).apply { background = CssBox(if (i <= step) Color.WHITE else LK.a(Color.WHITE, 0.3f), 2f) }, LK.lp(Ui.dpi(26f), Ui.dpi(4f), r = if (i < 4) 4f else 0f))
-        colW.addView(segs, LK.lp(t = 8f))
-        colW.addView(LK.t(ctx, title, 26f, Color.WHITE, true, 1.12f, -0.3f), LK.lp(-1, -2, t = 18f))
-        colW.addView(LK.t(ctx, sub, 14.5f, LK.a(Color.WHITE, 0.82f), false, 1.4f), LK.lp(-1, -2, t = 8f))
-        inner = FrameLayout(ctx).apply { setPadding(Ui.dpi(24f), Ui.dpi(118f), Ui.dpi(24f), Ui.dpi(34f)) }
-        inner.addView(colW, FrameLayout.LayoutParams(-1, -2))
-        box.addView(inner, FrameLayout.LayoutParams(-1, -2))
-        if (art != null && !narrow) box.addView(artView(ctx, art, 104f), LK.flp(Ui.dpi(104f), Ui.dpi(104f), Gravity.TOP or Gravity.END, t = 132f, r = 22f))
-        // back button and the name
+        text = sb
+        movementMethod = LinkMovementMethod.getInstance()
+        highlightColor = Color.TRANSPARENT
+    }
+
+    // ── the top of Login, Verify OTP, Gender and Profile (theme 36, the design's layout "B") ──
+    /** back · the 4 step bars · "n/4"; the picture on a lavender circle; the title and the line, centred */
+    fun head(ctx: Context, step: Int, title: String, sub: String, art: String?, short: Boolean, onBack: () -> Unit): LinearLayout =
+        head36(ctx, step, title, sub, if (art != null) artView(ctx, art, 148f) else null, onBack)
+
+    fun head36(ctx: Context, step: Int, title: String, sub: String, picture: View?, onBack: () -> Unit): LinearLayout {
+        val col = LK.col(ctx, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dpi(24f), Ui.dpi(16f), Ui.dpi(24f), 0) }
+        // the row: like the design's space-between (equal room on both sides of the bars)
+        val top = LK.row(ctx)
         val back = FrameLayout(ctx).apply {
-            background = CssBox(LK.a(Color.WHITE, 0.12f), 22f, 1f, LK.a(Color.WHITE, 0.28f))
-            addView(ImageView(ctx).apply { setImageDrawable(ico(BACK, Color.WHITE, 20f)) }, FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
+            background = CssBox(Color.WHITE, 22f, 1f, T36.a(Color.WHITE, 0.7f), shadows = listOf(Sh(0f, 10f, 30f, 0f, Color.argb(20, 0, 0, 0))))
+            addView(ImageView(ctx).apply { setImageDrawable(ico(Art36.icon("cl", 2.4f), T36.INK, 22f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
             contentDescription = "Go back"
         }
         LK.click(back, 0.94f) { onBack() }
-        box.addView(back, LK.flp(Ui.dpi(44f), Ui.dpi(44f), Gravity.TOP or Gravity.START, l = 20f, t = 48f))
-        box.addView(LK.t(ctx, "TrueFind", 20f, Color.WHITE, true, 1f, -0.2f), LK.flp(-2, -2, Gravity.TOP or Gravity.END, t = 59f, r = 24f))
-        return box
+        top.addView(back, LK.lp(Ui.dpi(44f), Ui.dpi(44f)))
+        top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
+        for (i in 1..4) top.addView(View(ctx).apply { background = CssBox(if (i <= step) T36.PRI else T36.TINT2, 2.5f) }, LK.lp(Ui.dpi(34f), Ui.dpi(5f), r = if (i < 4) 8f else 0f))
+        top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
+        top.addView(T36.t(ctx, "$step/4", 14f, T36.MUT, 700))
+        col.addView(top, LK.lp(-1, -2))
+        if (picture != null) col.addView(picSpot(ctx, picture), LK.lp(Ui.dpi(180f), Ui.dpi(160f), t = 18f))
+        col.addView(T36.t(ctx, title, 30f, T36.INK, 900, 1.14f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 14f))
+        col.addView(T36.t(ctx, sub, 15f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 8f))
+        return col
     }
 
-    /** the white sheet under the purple top (.tfo-sheet): round 28 on top, its shadow rising over the purple */
+    /** the picture spot (180 × 160): a lavender circle of 140 and the picture (148) over it */
+    fun picSpot(ctx: Context, picture: View): FrameLayout = FrameLayout(ctx).apply {
+        clipChildren = false
+        addView(View(ctx).apply { background = CssBox(T36.TINT, 70f) }, LK.flp(Ui.dpi(140f), Ui.dpi(140f), Gravity.TOP or Gravity.START, l = 20f, t = 10f))
+        addView(picture, LK.flp(Ui.dpi(148f), Ui.dpi(148f), Gravity.TOP or Gravity.START, l = 16f, t = 4f))
+    }
+
+    /** the form part: no sheet of its own any more (the page's ice blue shows), 24 at the sides */
     fun sheet(ctx: Context, padTop: Float = 26f): LinearLayout = LK.col(ctx).apply {
-        background = CssBox(Color.WHITE, corners = floatArrayOf(28f, 28f, 0f, 0f), shadows = listOf(Sh(0f, -10f, 30f, 0f, Color.argb(41, 0, 0, 0))))
-        setPadding(Ui.dpi(24f), Ui.dpi(padTop), Ui.dpi(24f), Ui.dpi(20f))
+        setPadding(Ui.dpi(24f), Ui.dpi(padTop), Ui.dpi(24f), Ui.dpi(22f))
     }
 
-    /** a Welcome screen: purple top + white sheet filling the rest, scrolling as one */
-    fun page(ctx: Context, head: View, sheet: View): ScrollView {
-        // .tfo: purple behind everything (it shows at the sheet's round top corners)
-        val col = LK.col(ctx).apply { setBackgroundColor(LK.head) }
+    /** a sign-in screen: the ice-blue page with faint snowflakes; the top and the form scroll as one */
+    fun page(ctx: Context, head: View, sheet: View): FrameLayout {
+        val root = FrameLayout(ctx).apply { setBackgroundColor(T36.BG) }
+        root.addView(artView(ctx, Art36.PAGE_SNOW_A, 390f, 844f), FrameLayout.LayoutParams(-1, -1))
+        val col = LK.col(ctx)
         col.addView(head, LK.lp(-1, -2))
         col.addView(sheet, LK.lp(-1, 0, weight = 1f))
-        return ScrollView(ctx).apply {
+        root.addView(ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true
             clipChildren = false
             addView(col, FrameLayout.LayoutParams(-1, -2))
-        }
+        }, FrameLayout.LayoutParams(-1, -1))
+        return root
     }
 }
 
-/** The big purple button (.tfo-cta): 52 high, round 26, white bold 16 with the arrow; busy → white spinner. */
+/** The big purple button (theme 36): 56 high, round, a thin white edge and the purple glow; white bold 17 with
+ *  the arrow; busy → white spinner. */
 @SuppressLint("ViewConstructor")
-internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private val heightDp: Float = 52f) : FrameLayout(ctx) {
+internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private val heightDp: Float = 56f) : FrameLayout(ctx) {
     private val content = LK.row(ctx, Gravity.CENTER)
-    private val text = LK.t(ctx, label, 16f, Color.WHITE, true)
+    private val text = T36.t(ctx, label, 17f, Color.WHITE, 700)
     private val loader = TfLoader(ctx, 20f, Color.WHITE).apply { visibility = View.GONE }
     var busy = false
         set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false
         set(v) { field = v; look() }
-    private val on = CssBox(LK.purple, 26f, shadows = listOf(Sh(0f, 8f, 20f, 0f, LK.ca("#6C2BD9", 0.30f))))
-    private val dim = CssBox(LK.purple, 26f)
+    private val on = CssBox(T36.PRI, heightDp / 2f, 1f, T36.a(Color.WHITE, 0.28f), shadows = listOf(Sh(0f, 10f, 26f, 0f, T36.a(T36.PRI, 0.45f))))
+    private val dim = CssBox(T36.PRI, heightDp / 2f)
     init {
         clipChildren = false
         content.addView(text)
-        if (arrow) content.addView(WK.icoView(ctx, WK.ARROW, Color.WHITE, 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), l = 8f))
+        if (arrow) content.addView(WK.icoView(ctx, Art36.icon("ar", 2.4f), Color.WHITE, 20f), LK.lp(Ui.dpi(20f), Ui.dpi(20f), l = 10f))
         addView(content, LayoutParams(-2, -2, Gravity.CENTER))
         addView(loader, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         LK.press(this, 0.985f)

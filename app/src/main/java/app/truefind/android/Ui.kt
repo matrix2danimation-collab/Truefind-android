@@ -14,17 +14,23 @@ object Ui {
     lateinit var regular: Typeface
     lateinit var bold: Typeface
     lateinit var boldItalic: Typeface
+    /** the heavy titles of theme 36 (Lato Black, drawn at 92 % like the rest) */
+    lateinit var black: Typeface
     private var ready = false
 
     fun init(ctx: Context) {
         density = ctx.resources.displayMetrics.density
         if (ready) return
         ready = true
-        // Calibri look-alike (Carlito), same as the web app. The build puts the
-        // font files in assets/fonts; if they are missing the phone's font is used.
-        regular = load(ctx, "fonts/Carlito-Regular.ttf") ?: Typeface.SANS_SERIF
-        bold = load(ctx, "fonts/Carlito-Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        boldItalic = load(ctx, "fonts/Carlito-BoldItalic.ttf") ?: Typeface.create(bold, Typeface.BOLD_ITALIC)
+        // The app's font: Lato (owner, 1 Dec, theme 36 "Ice Glass"; was Carlito, the Calibri look-alike). The files
+        // (assets/fonts/TrueFindSans-*, kept in the repo) are Lato drawn at 92 % with Carlito's line height: Lato's
+        // letters are about 9 % wider, so at the old sizes words would be cut off; this way every screen keeps its
+        // layout. The new theme-36 pages give their sizes in the design's Lato px (T36.t). If a file can't be read
+        // the phone's font is used.
+        regular = load(ctx, "fonts/TrueFindSans-Regular.ttf") ?: Typeface.SANS_SERIF
+        bold = load(ctx, "fonts/TrueFindSans-Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        boldItalic = load(ctx, "fonts/TrueFindSans-BoldItalic.ttf") ?: Typeface.create(bold, Typeface.BOLD_ITALIC)
+        black = load(ctx, "fonts/TrueFindSans-Black.ttf") ?: bold
     }
 
     private fun load(ctx: Context, path: String): Typeface? = try {

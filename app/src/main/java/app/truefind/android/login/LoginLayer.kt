@@ -76,7 +76,7 @@ class LoginLayer(ctx: Context, internal val host: Host) : FrameLayout(ctx) {
         visibility = View.GONE
         isClickable = true // nothing falls through to the pages under it
         isFocusable = true
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(app.truefind.android.T36.BG)
         clipChildren = false
     }
 
