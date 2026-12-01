@@ -195,7 +195,7 @@ object DK {
             c.drawRect(b, p)
             p.shader = RadialGradient(b.left + w * 0.2f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#a08aff", 0.55f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
             c.drawRect(b, p)
-            p.shader = RadialGradient(b.left + w * 0.85f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#ff50aa", 0.45f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(b.left + w * 0.85f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#7DD3FC", 0.40f), Color.TRANSPARENT)   /* theme 36: the sky glow (was pink) */, null, Shader.TileMode.CLAMP)
             c.drawRect(b, p)
             p.shader = null
             if (h <= 0f) return
@@ -212,9 +212,9 @@ object DK {
             val b = bounds
             val w = b.width().toFloat(); val h = b.height().toFloat()
             val (cols, glow) = when (mode) {
-                "battle" -> intArrayOf(Ui.c("#6c4bff"), Ui.c("#9d174d"), Ui.c("#142757")) to Ui.ca("#ff5a78", 0.55f)
+                "battle" -> intArrayOf(Ui.c("#6c4bff"), Ui.c("#3B2A99"), Ui.c("#142757")) to Ui.ca("#7DD3FC", 0.45f)   // theme 36: deep violet + the sky glow (was wine + pink)
                 "duo" -> intArrayOf(Ui.c("#8266ff"), Ui.c("#6c4bff"), Ui.c("#382784")) to Ui.ca("#78aaff", 0.5f)
-                else -> intArrayOf(Ui.c("#7556ff"), Ui.c("#5834f8"), Ui.c("#382784")) to Ui.ca("#ff78c8", 0.55f)
+                else -> intArrayOf(Ui.c("#7556ff"), Ui.c("#5834f8"), Ui.c("#382784")) to Ui.ca("#C4B5FD", 0.55f)   // theme 36: the lavender glow (was pink)
             }
             val pos = if (mode == "battle") floatArrayOf(0f, 0.6f, 1f) else floatArrayOf(0f, 0.55f, 1f)
             p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), cols, pos, Shader.TileMode.CLAMP)

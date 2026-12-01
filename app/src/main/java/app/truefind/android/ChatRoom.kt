@@ -138,7 +138,7 @@ class ChatRoom(
     /** the phone's strips around this chat: white behind the clock (the page's own white over the panel), the
      *  panel's purple over the phone's buttons (a page open over the chat: its off-white); True Find's own chats:
      *  white as before (null) */
-    val stripTop: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE
+    val stripTop: Int? get() = if (!sdLook) KP.PAGE[0] else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE   // theme 36: True Find's own chats: their purple top under the clock (was white)
     val stripBottom: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_END else ChatPanel.PURPLE
     var onStrip: (() -> Unit)? = null
 

@@ -1110,7 +1110,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 addView(AvatarView(context, 30f).apply { tag = "av" })
                 addView(DK.t(context, "", if (type == 1) 13f else 14f, if (type == 1) Color.WHITE else Ui.c("#323d56"), type == 1, 0).apply {
                     tag = "tx"; setLineSpacing(0f, 1.15f)
-                    if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6d4cff"), Ui.c("#e0399a"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
+                    if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6d4cff"), Ui.c("#4C34B2"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
                     else setPadding(0, Ui.dpi(5f), 0, 0)
                 }, DK.llp(DK.WRAP, DK.WRAP, l = 7f))
             }
