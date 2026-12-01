@@ -79,7 +79,7 @@ if [ "$SET" = rc3 ]; then bash ci/rc-screens.sh "$APK" "$OUT" "c0"; exit 0; fi
 if [ "$SET" = rc4 ]; then bash ci/rc4-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = pgear ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -144,6 +144,27 @@ rshot() {
   [ $bad = 1 ] || rm -f "$OUT/$name.live.txt"
   [ -s "$OUT/$name.png" ] || rm -f "$OUT/$name.png"
 }
+# pgear: Profile's top-right Settings button — tap it as a finger would and photograph what opens (owner, 1 Dec:
+# "the Settings at the top right does not open")
+if [ "$SET" = pgear ]; then
+  R="--es tf_preview profile"
+  rshot p01-profile 9
+  T 30 adb shell am force-stop $PKG; T 30 adb shell pm clear $PKG > /dev/null; sleep 1; T 15 adb logcat -c
+  T 90 adb shell am start -W -n $PKG/.MainActivity $R >> "$OUT/start.txt" 2>&1
+  rwait "frames so far" 60; sleep 9
+  T 30 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; T 30 adb shell cat /sdcard/ui.xml > "$OUT/p02-ui-before.xml" 2>/dev/null
+  at=$(python3 ci/ui-find.py "$OUT/p02-ui-before.xml" "Settings"); echo "Settings button at: $at" >> "$OUT/gear.txt"
+  if [ -n "$at" ]; then
+    T 15 adb shell input tap $at; sleep 4
+    T 60 adb exec-out screencap -p > "$OUT/p02-after-gear-tap.png"
+    T 30 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; T 30 adb shell cat /sdcard/ui.xml > "$OUT/p02-ui-after.xml" 2>/dev/null
+    T 15 adb shell input keyevent 4; sleep 2
+    T 60 adb exec-out screencap -p > "$OUT/p03-after-back.png"
+  fi
+  { echo "== pgear"; T 20 adb logcat -d -s TFDBG:I | grep TFDBG; } >> "$OUT/debug.txt"
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 # homeq: a quick look at Home (+ Profile) with this careful picture taker — every phone command has a time limit,
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
 if [ "$SET" = homeq ]; then
