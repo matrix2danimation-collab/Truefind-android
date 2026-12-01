@@ -2243,6 +2243,63 @@ class WalletScreen(
         }.start()
     }
 
+    /**
+     * 1 Dec (owner: "जैसे कॉइन सारे इकट्ठे होकर चले गए थे ना, वैसे ही ये"): a Reconnect plan is in → green bolts fly
+     * from the bought plan up to "Reconnects left" and "+N ⚡" rises there — the coins' flight ([coinsFly]), with
+     * the Reconnect bolt.
+     */
+    private fun boltsFly(planKey: String, added: Int, still: Boolean = false) {
+        if (!secret || width == 0 || !isAttachedToWindow) return
+        val me = IntArray(2); getLocationInWindow(me)
+        fun centre(v: View): FloatArray {
+            val p = IntArray(2); v.getLocationInWindow(p)
+            return floatArrayOf(p[0] - me[0] + v.width / 2f, p[1] - me[1] + v.height / 2f)
+        }
+        val row = planRows[planKey]
+        val from = if (row != null && row.isShown) centre(row) else floatArrayOf(width / 2f, height * 0.6f)
+        from[1] = from[1].coerceIn(0f, height.toFloat())
+        // the number sits at the left of the balance, under its "Reconnects left" line
+        val box = IntArray(2); balanceBox.getLocationInWindow(box)
+        val to = floatArrayOf(box[0] - me[0] + Ui.dp(30f), box[1] - me[1] + balanceBox.height / 2f + Ui.dp(12f))
+        val h = Ui.dpi(26f)
+        val w = Ui.dpi(26f * RcBolt.ASPECT)
+        val arc = Ui.dp(90f)
+        for (k in 0 until 8) {
+            val c = RcBolt.view(context, 26f)
+            c.alpha = 0f
+            addView(c, LayoutParams(w, h))
+            val side = (k % 3 - 1) * Ui.dp(12f)
+            fun place(t: Float) {
+                val e = t * t * (3f - 2f * t)
+                c.alpha = 1f
+                c.translationX = from[0] + (to[0] - from[0]) * e + side * (1f - e) - w / 2f
+                c.translationY = from[1] + (to[1] - from[1]) * e - arc * Math.sin(Math.PI * e).toFloat() - h / 2f
+                val sc = 1f - 0.3f * e
+                c.scaleX = sc; c.scaleY = sc
+            }
+            // (a test picture: the eight bolts stopped along their way)
+            if (still) { place((8 - k) / 9f); continue }
+            android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 900; startDelay = 150L + k * 90L
+                addUpdateListener { place(it.animatedValue as Float) }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(a: android.animation.Animator) { removeView(c) }
+                })
+                start()
+            }
+        }
+        val plus = WV.text(context, RcBolt.after(context, "+$added", 20f), 20f, Ui.c("#7CFFAA"), true).apply { alpha = 0f }
+        addView(plus, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        plus.translationX = to[0] + Ui.dp(64f); plus.translationY = to[1] - Ui.dp(14f)
+        if (still) { plus.alpha = 1f; return }
+        plus.animate().setStartDelay(1000).alpha(1f).setDuration(150).withEndAction {
+            plus.animate().setStartDelay(0).alpha(0f).translationYBy(-Ui.dp(26f)).setDuration(800).withEndAction { removeView(plus) }.start()
+        }.start()
+        balanceBox.animate().setStartDelay(1000).scaleX(1.08f).scaleY(1.08f).setDuration(160).withEndAction {
+            balanceBox.animate().setStartDelay(0).scaleX(1f).scaleY(1f).setDuration(220).start()
+        }.start()
+    }
+
     private fun showFlow() {
         val f = flow ?: return closeFlow()
         sheetUi?.dismiss(); sheetUi = null
@@ -2482,6 +2539,8 @@ class WalletScreen(
                 }
                 if (o is PlayBilling.Outcome.Done) { load(); loadCredits { renderBody() } }
                 renderBody(); renderPayBar()
+                // the bolts fly once the page is drawn again (the plan rows are new views)
+                if (o is PlayBilling.Outcome.Done) post { boltsFly(planKey, WData.PLANS.firstOrNull { it.key == planKey }?.credits ?: 0) }
             }
             return
         }
@@ -2515,7 +2574,7 @@ class WalletScreen(
                 if (d.opt("ok") == true) {
                     d.optJSONObject("wallet")?.let { tfCoins = it.num("coins") }
                     note = "Done — Reconnect is on for 1 day with 3 Reconnects."
-                    loadCredits { claimingIntro = false; renderBody() }
+                    loadCredits { claimingIntro = false; renderBody(); post { boltsFly("", 3) } }
                     return@fn
                 }
             } else {
@@ -2660,6 +2719,8 @@ class WalletScreen(
             "bottom" -> main.postDelayed({ scroll.fullScroll(View.FOCUS_DOWN) }, 800)
             "plan" -> pickPlan("starter")
             "pickelite" -> pickPlan("elite")
+            // test shots only: the bolts on their way to the balance (early / late in the flight)
+            "boltfly" -> main.postDelayed({ boltsFly("starter", 5, still = true) }, 1500)
             // (the Reconnect side: down to "What you get with Reconnect")
             "gives" -> main.postDelayed({ scroll.scrollTo(0, Ui.dpi(760f)) }, 800)
             "planpay" -> { pickPlan("starter"); main.postDelayed({ buyPlan("starter") }, 600) }   // the plan's button with no payment gateway yet

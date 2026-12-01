@@ -75,6 +75,7 @@ if [ "$SET" = rc2 ]; then bash ci/rc-screens.sh "$APK" "$OUT" "a05 b01 b02 b11 c
 if [ "$SET" = rc3 ]; then bash ci/rc-screens.sh "$APK" "$OUT" "c0"; exit 0; fi
 # the owner's 30 Nov evening list: the Reconnect chip, call bubbles, fast send, square call buttons, Wallet Coins | Reconnect
 if [ "$SET" = rc4 ]; then bash ci/rc4-screens.sh "$APK" "$OUT"; exit 0; fi
+if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
 if [ "$SET" = recent ] || [ "$SET" = homeq ]; then
 R="--es tf_preview recent"
