@@ -26,7 +26,7 @@ internal fun liveMineBanner(ctx: Context, r: JSONObject, open: () -> Unit): View
     val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         background = DK.grad(DK.GRAD, 18f); elevation = Ui.dp(6f)
-        outlineSpotShadowColorCompat(Ui.c("#7a1fe4"))
+        outlineSpotShadowColorCompat(Ui.c("#6d4cff"))
         setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         contentDescription = "You are live: ${r.optString("name")}. Tap to go back"
         isClickable = true
@@ -84,7 +84,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private var mineSig = ""
 
     init {
-        background = LiveBg.page()
+        background = T36.page()
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, Ui.dpi(110f)) }
         sv.addView(col)
@@ -153,7 +153,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             orientation = VERTICAL
             background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(24f); setStroke(Ui.dpi(1f), DK.LINE) }
             elevation = Ui.dp(6f)
-            outlineSpotShadowColorCompat(Ui.c("#5a0fc2"))
+            outlineSpotShadowColorCompat(Ui.c("#5834f8"))
             DK.roundClip(this, 24f)
             isClickable = true
             Ui.pressable(this, 0.98f)
@@ -171,7 +171,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             topRow.addView(livePill, DK.llp(DK.WRAP, Ui.dpi(24f)))
             listen = Ui.text(ctx, "", 12.5f, Color.WHITE).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = DK.pill(Ui.ca("#140528", 0.35f))
+                background = DK.pill(Ui.ca("#081125", 0.35f))
                 setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(LK.HEADPHONES, Color.WHITE, 14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
             }
@@ -243,7 +243,7 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val goLive = liveGoLiveButton(ctx)
 
     init {
-        setBackgroundColor(Ui.c("#f6f5f9"))
+        background = T36.page()
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         // app bar
@@ -260,7 +260,7 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         bar.addView(tcol, DK.llp(0, DK.WRAP, 1f))
         bar.addView(DK.iconButton(ctx, DIcon(DIcon.TROPHY, DK.INK, 23f), 44f, null, "Leaderboard").apply { setOnClickListener { screen.nav.go("/live/leaderboard") } })
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
-        col.addView(View(ctx).apply { setBackgroundColor(Ui.c("#ece8f3")) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
+        col.addView(View(ctx).apply { setBackgroundColor(Ui.c("#e4deff")) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
         // chips
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(4f)) }
         listOf("All", "Chat", "Music", "Friends", "Hindi").forEach { c ->
@@ -293,10 +293,10 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private fun paintChips() {
         chipViews.forEach { tv ->
             val on = tv.tag == chip
-            tv.setTextColor(if (on) Ui.c("#4c1d95") else Ui.c("#3f3a4d"))
+            tv.setTextColor(if (on) Ui.c("#4a2fc5") else Ui.c("#373f50"))
             tv.typeface = Ui.bold
-            tv.background = GradientDrawable().apply { setColor(if (on) Ui.c("#efe6fd") else Color.WHITE); cornerRadius = Ui.dp(8f); setStroke(Ui.dpi(1f), if (on) Ui.c("#cdb6f7") else Ui.c("#dcd6e6")) }
-            tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (on) DIcon(DIcon.CHECK, Ui.c("#4c1d95"), 16f, stroke = 2.6f) else null, null, null, null)
+            tv.background = GradientDrawable().apply { setColor(if (on) Ui.c("#e9e4ff") else Color.WHITE); cornerRadius = Ui.dp(8f); setStroke(Ui.dpi(1f), if (on) Ui.c("#c6baff") else Ui.c("#d3dae9")) }
+            tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (on) DIcon(DIcon.CHECK, Ui.c("#4a2fc5"), 16f, stroke = 2.6f) else null, null, null, null)
             tv.compoundDrawablePadding = Ui.dpi(5f)
             tv.setPadding(Ui.dpi(if (on) 10f else 14f), 0, Ui.dpi(14f), 0)
             tv.isSelected = on
@@ -370,7 +370,7 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         when (it.type) {
             T_MINE -> f.addView(liveMineBanner(ctx, it.room!!) { open(it.room) }, DK.flp(DK.MATCH, DK.WRAP, l = 16f, t = 8f, r = 16f, b = 2f))
             T_SKELETON -> f.addView(View(ctx).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#efebf5"), Ui.c("#f7f5fa"), Ui.c("#efebf5"))).apply { cornerRadius = Ui.dp(16f) }
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#e7e2ff"), Ui.c("#f3f0ff"), Ui.c("#e7e2ff"))).apply { cornerRadius = Ui.dp(16f) }
             }, DK.flp(DK.MATCH, Ui.dpi(122f), l = 16f, t = 10f, r = 16f))
             T_ERROR -> {
                 val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }
@@ -381,7 +381,7 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             T_EMPTY -> {
                 val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(18f), Ui.dpi(36f), Ui.dpi(18f), Ui.dpi(36f)) }
                 c.addView(FrameLayout(ctx).apply {
-                    background = DK.oval(Ui.c("#f0e7fe"))
+                    background = DK.oval(Ui.c("#ebe6ff"))
                     addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.HEADPHONES, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(78f), Ui.dpi(78f)))
                 c.addView(DK.t(ctx, "No audio rooms live ${if (chip != "All") "in $chip " else ""}right now", 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
@@ -407,12 +407,12 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         init {
             orientation = HORIZONTAL
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT).apply { setMargins(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), 0) }
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), Ui.c("#ece8f3")) }
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), Ui.c("#e4deff")) }
             elevation = Ui.dp(1f)
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             isClickable = true
             Ui.pressable(this, 0.98f)
-            val pic = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#f1ecfa")) }
+            val pic = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#ebe7ff")) }
             DK.roundClip(pic, 14f)
             pic.addView(photo, DK.flp())
             val live = LinearLayout(ctx).apply {
@@ -425,20 +425,20 @@ class LiveListPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             pic.addView(live, DK.flp(DK.WRAP, Ui.dpi(20f), Gravity.BOTTOM or Gravity.START, l = 6f, b = 6f))
             addView(pic, DK.llp(Ui.dpi(96f), Ui.dpi(96f)))
             val col = LinearLayout(ctx).apply { orientation = VERTICAL; setPadding(Ui.dpi(14f), Ui.dpi(2f), 0, 0) }
-            name = LK.nameBadge(ctx, "", 16.5f, Ui.c("#1c1726"), 16f)
+            name = LK.nameBadge(ctx, "", 16.5f, Ui.c("#171b26"), 16f)
             col.addView(name, DK.llp(DK.WRAP, DK.WRAP))
-            room = DK.t(ctx, "", 14.5f, Ui.c("#3f3a4d"), false)
+            room = DK.t(ctx, "", 14.5f, Ui.c("#373f50"), false)
             col.addView(room, DK.llp(t = 2f))
-            meta = DK.t(ctx, "", 12.5f, Ui.c("#7a7488"), false)
+            meta = DK.t(ctx, "", 12.5f, Ui.c("#6f788d"), false)
             col.addView(meta, DK.llp(t = 2f))
             col.addView(View(ctx), DK.llp(DK.MATCH, 0, 1f))
             val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            listen = DK.t(ctx, "", 14f, Ui.c("#3f3a4d"), true).apply {
-                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(LK.HEADPHONES, Ui.c("#3f3a4d"), 16f), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
+            listen = DK.t(ctx, "", 14f, Ui.c("#373f50"), true).apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(LK.HEADPHONES, Ui.c("#373f50"), 16f), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
             }
             bottom.addView(listen, DK.llp(0, DK.WRAP, 1f, r = 8f))
-            bottom.addView(Ui.text(ctx, "Join", 14f, Ui.c("#4c1d95")).apply {
-                gravity = Gravity.CENTER; background = DK.pill(Ui.c("#efe6fd")); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
+            bottom.addView(Ui.text(ctx, "Join", 14f, Ui.c("#4a2fc5")).apply {
+                gravity = Gravity.CENTER; background = DK.pill(Ui.c("#e9e4ff")); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             }, DK.llp(DK.WRAP, Ui.dpi(34f)))
             col.addView(bottom, DK.llp(t = 6f))
             addView(col, DK.llp(0, Ui.dpi(96f), 1f))
@@ -478,7 +478,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
     private val sv = ScrollView(ctx)
 
     init {
-        background = LiveBg.page()
+        background = T36.page()
         isClickable = true
         sv.isVerticalScrollBarEnabled = false
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, Ui.dpi(40f)) }
@@ -536,7 +536,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         val top = DK.arr(d.optJSONArray("top"))
         if (top.isEmpty()) {
             val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(28f), Ui.dpi(50f), Ui.dpi(28f), Ui.dpi(20f)) }
-            c.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.TROPHY, Ui.c("#c9b3f2"), 46f)) })
+            c.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.TROPHY, Ui.c("#c2b4ff"), 46f)) })
             c.addView(DK.t(ctx, "No gifts yet ${when (period) { "week" -> "this week"; "month" -> "this month"; else -> "" }}".trim(), 16f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
             c.addView(DK.t(ctx, "Hosts appear here when they receive gifts in their live rooms.", 14f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
             body.addView(c)
@@ -551,7 +551,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
                 override fun draw(c: android.graphics.Canvas) {
                     val b = bounds
                     val rad = Math.max(1f, b.width() * 0.9f)
-                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#efe2ff"), Ui.c("#faf6ff")), floatArrayOf(0f, 0.7f), android.graphics.Shader.TileMode.CLAMP)
+                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#e8e3ff"), Ui.c("#f8f6ff")), floatArrayOf(0f, 0.7f), android.graphics.Shader.TileMode.CLAMP)
                     sh.setLocalMatrix(android.graphics.Matrix().apply { setScale(rad, Math.max(1f, b.height() * 0.8f)); postTranslate(b.exactCenterX(), b.top + b.height() * 0.1f) })
                     p.shader = sh
                     r.set(b); c.drawRoundRect(r, Ui.dp(26f), Ui.dp(26f), p)
@@ -574,7 +574,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         top.drop(3).take(if (all) 27 else 7).forEach { rows.addView(row(it, false), DK.llp(b = 4f)) }
         body.addView(rows, DK.llp(DK.MATCH, DK.WRAP, l = 14f, t = 16f, r = 14f))
         if (top.size > 10) {
-            body.addView(DK.lineButton(ctx, if (all) "Show Top 10" else "View Top 30 Ranking", stroke = Ui.c("#d9c6f7")).apply {
+            body.addView(DK.lineButton(ctx, if (all) "Show Top 10" else "View Top 30 Ranking", stroke = Ui.c("#d0c6ff")).apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(LK.CHEVRON_DOWN, DK.PURPLE, 19f).let { if (all) RotatedDrawable(it) else it }, null)
                 compoundDrawablePadding = Ui.dpi(8f)
                 setOnClickListener { all = !all; render() }
@@ -621,8 +621,8 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         val f = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = if (you) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#f6efff"), Ui.c("#fbf8ff"))).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1.5f), Ui.c("#c9a7f7")) }
-                else GradientDrawable().apply { setColor(if (p.optInt("rank") % 2 == 1) Color.TRANSPARENT else Ui.c("#f8f4fe")); cornerRadius = Ui.dp(16f) }
+            background = if (you) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#f2efff"), Ui.c("#f9f8ff"))).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1.5f), Ui.c("#beb0ff")) }
+                else GradientDrawable().apply { setColor(if (p.optInt("rank") % 2 == 1) Color.TRANSPARENT else Ui.c("#f5f3ff")); cornerRadius = Ui.dp(16f) }
             setPadding(Ui.dpi(if (you) 14f else 12f), Ui.dpi(if (you) 14f else 9f), Ui.dpi(if (you) 14f else 12f), Ui.dpi(if (you) 14f else 9f))
             isClickable = true
             contentDescription = "${if (you) "You, " else ""}rank ${p.optInt("rank")}: ${p.optString("name")}"

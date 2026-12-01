@@ -264,7 +264,7 @@ class BurstView(ctx: Context) : View(ctx) {
 
 /** Confetti for the winner (ld-conf): 22 pieces falling and turning. */
 class ConfettiView(ctx: Context) : View(ctx) {
-    private val colors = intArrayOf(Ui.c("#ffd166"), Ui.c("#c084fc"), Ui.c("#f472b6"), Ui.c("#60a5fa"), Ui.c("#34d399"))
+    private val colors = intArrayOf(Ui.c("#ffd166"), Ui.c("#ae9cff"), Ui.c("#f472b6"), Ui.c("#60a5fa"), Ui.c("#34d399"))
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var start = 0L
     private val r = RectF()
@@ -344,7 +344,7 @@ class GlowRing(ctx: Context) : View(ctx) {
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start = SystemClock.uptimeMillis(); postInvalidateOnAnimation() }
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         val r = min(w, h) / 2f - Ui.dp(10f); val big = r + Ui.dp(16f)
-        glow = if (r > 0f) android.graphics.RadialGradient(w / 2f, h / 2f, big, intArrayOf(Ui.ca("#aa46ff", 0.8f), Color.TRANSPARENT), floatArrayOf(r / big, 1f), Shader.TileMode.CLAMP) else null
+        glow = if (r > 0f) android.graphics.RadialGradient(w / 2f, h / 2f, big, intArrayOf(Ui.ca("#8e75ff", 0.8f), Color.TRANSPARENT), floatArrayOf(r / big, 1f), Shader.TileMode.CLAMP) else null
         p.shader = glow
     }
     override fun onDraw(c: Canvas) {

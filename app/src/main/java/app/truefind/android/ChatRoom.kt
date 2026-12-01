@@ -127,8 +127,9 @@ class ChatRoom(
     //    True Find's own chats keep the pink they had. Every colour below asks which one it is. ──
     private val sdLook get() = chatApp != "truefind"
     private val pk: SdPal get() = if (sdLook) K else KP
-    private fun pc(hex: String): Int = if (sdLook) Rs.c(hex) else Ui.c(hex)
-    private fun pa(a: Int, r: Int, g: Int, b: Int): Int = if (sdLook) Rs.argb(a, r, g, b) else Color.argb(a, r, g, b)
+    // theme 36 (owner, 1 Dec 2026: the 36 colours everywhere): True Find's own chats' pinks take the 36 purples too
+    private fun pc(hex: String): Int = Rs.c(hex)
+    private fun pa(a: Int, r: Int, g: Int, b: Int): Int = Rs.argb(a, r, g, b)
     /** words and icons drawn straight on the page (not on a card): black on the blush, white on the pink */
     private val onBg get() = if (sdLook) Rs.INK else Color.WHITE
     private fun ckBtn(radiusDp: Float, ring: Int? = null): GradientDrawable = if (sdLook) K.btn(radiusDp).apply { if (ring != null) setStroke(Ui.dpi(2f), ring) } else CK.btn(radiusDp, ring)
@@ -137,7 +138,7 @@ class ChatRoom(
     /** the phone's strips around this chat: white behind the clock (the page's own white over the panel), the
      *  panel's purple over the phone's buttons (a page open over the chat: its off-white); True Find's own chats:
      *  white as before (null) */
-    val stripTop: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE
+    val stripTop: Int? get() = if (!sdLook) KP.PAGE[0] else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE   // theme 36: True Find's own chats: their purple top under the clock (was white)
     val stripBottom: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_END else ChatPanel.PURPLE
     var onStrip: (() -> Unit)? = null
 
@@ -1367,7 +1368,7 @@ class ChatRoom(
         headPhoto.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(o, "profile_id", "id")).put("gender", SdRules.s(o, "gender")), Ui.dpi(43f)))
         // on the maroon band: a white ring (no stories any more, 26 Nov)
         headRing.background = if (sdLook) oval(Color.WHITE)
-            else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#F7569F"), Ui.c("#C7105F"))).apply { shape = GradientDrawable.OVAL }
+            else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Rs.c("#F7569F"), Rs.c("#C7105F"))).apply { shape = GradientDrawable.OVAL }
         headDot.visibility = if (isOnline && !loading) VISIBLE else GONE
         headDot.background = if (sdLook) oval(Ui.c("#22C55E"), 2.5f, ChatPanel.PURPLE) else oval(pk.green, 2.5f, Color.WHITE)
         headName.text = (if (sdLook) firstName else SdRules.s(o, "name")).ifEmpty { if (loading) "" else "Chat" }
@@ -1539,7 +1540,7 @@ class ChatRoom(
         if (sdLook) return if (mine) rounded(T36.PRI, 18f) else rounded(Color.WHITE, 18f)
         val r = Ui.dp(18f); val s = Ui.dp(6f)
         val radii = if (mine) floatArrayOf(r, r, r, r, s, s, r, r) else floatArrayOf(r, r, r, r, r, r, s, s)
-        return if (mine) CssGradient(160f, intArrayOf(Ui.c("#F43D95"), Ui.c("#E3086C"), Ui.c("#C80962")), floatArrayOf(0f, .55f, 1f), radii, Ui.dp(1.5f), Color.WHITE)
+        return if (mine) CssGradient(160f, intArrayOf(Rs.c("#F43D95"), Rs.c("#E3086C"), Rs.c("#C80962")), floatArrayOf(0f, .55f, 1f), radii, Ui.dp(1.5f), Color.WHITE)
         else GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = radii; setStroke(dpi(1f), pk.line2) }
     }
     /** one message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person */
@@ -1560,7 +1561,7 @@ class ChatRoom(
         val bare = (k == "gif" && SdRules.s(m, "gif_url").isEmpty() && !(sdLook && g0 != null)) || bigN > 0
         val b = vbox(context)
         b.background = bubbleBg(mine, bare)
-        if (!bare && !sdLook) { b.elevation = Ui.dp(2f); b.outlineSpotShadowColorCompat(if (mine) Color.argb(178, 200, 9, 98) else Color.argb(89, 150, 0, 60)) }
+        if (!bare && !sdLook) { b.elevation = Ui.dp(2f); b.outlineSpotShadowColorCompat(if (mine) Rs.argb(178, 200, 9, 98) else Rs.argb(89, 150, 0, 60)) }
         when {
             bigN > 0 -> b.setPadding(dpi(2f), 0, dpi(2f), dpi(if (sdLook) 0f else 2f))
             k == "photo" -> b.setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f))
@@ -1915,7 +1916,7 @@ class ChatRoom(
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Ui.c("#F8E2AD"); strokeWidth = Ui.dp(1.5f) }
         override fun onBoundsChange(b: android.graphics.Rect) {
-            p.shader = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(if (strong) 191 else 153, 255, 226, 170), Color.argb(235, 226, 20, 112), Color.argb(250, 128, 6, 56)), floatArrayOf(0f, if (strong) .6f else .55f, 1f), Shader.TileMode.CLAMP).apply {
+            p.shader = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(if (strong) 191 else 153, 255, 226, 170), Rs.argb(235, 226, 20, 112), Rs.argb(250, 128, 6, 56)), floatArrayOf(0f, if (strong) .6f else .55f, 1f), Shader.TileMode.CLAMP).apply {
                 setLocalMatrix(android.graphics.Matrix().apply { setScale(b.width() * 1.2f, b.height() * 0.9f); postTranslate(b.exactCenterX(), b.top.toFloat()) })
             }
         }
@@ -1927,7 +1928,7 @@ class ChatRoom(
     private class Glow(ctx: Context, private val size: Float) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-            p.shader = RadialGradient(w / 2f, h / 2f, w / 2f * 1.414f, intArrayOf(Color.argb(153, 255, 236, 190), Color.argb(51, 255, 160, 200), Color.argb(0, 0, 0, 0)), floatArrayOf(0f, .5f, .7f), Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(w / 2f, h / 2f, w / 2f * 1.414f, intArrayOf(Color.argb(153, 255, 236, 190), Rs.argb(51, 255, 160, 200), Color.argb(0, 0, 0, 0)), floatArrayOf(0f, .5f, .7f), Shader.TileMode.CLAMP)
         }
         override fun onDraw(c: Canvas) { c.drawCircle(width / 2f, height / 2f, width / 2f, p) }
     }
@@ -2244,7 +2245,7 @@ class ChatRoom(
             col.addView(ph, lp(dpi(204f), dpi(204f), t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
             // name · city
             val nameRow = hbox(context, 10f, Gravity.CENTER)
-            val glow = if (sdLook) Color.TRANSPARENT else Color.argb(71, 160, 20, 80)
+            val glow = if (sdLook) Color.TRANSPARENT else Rs.argb(71, 160, 20, 80)
             nameRow.addView((if (sdLook) Rs.title(context, first.ifEmpty { "Member" } + (age?.let { ", $it" } ?: ""), 28f) else sdText(context, first.ifEmpty { "Member" } + (age?.let { ", $it" } ?: ""), 30f, Color.WHITE)).oneLine().shadow(2f, 1f, glow), lp(WRAP, WRAP))
             if (online) nameRow.addView(LiveDot(context, 12f))
             col.addView(nameRow, lp(MATCH, WRAP, l = 24f, r = 24f, t = 18f))
@@ -2695,12 +2696,12 @@ class ChatRoom(
 /** the chat room's own colours (src/pages/ChatRoom.jsx K) */
 object CK {
     val red = Ui.c("#C0153D")
-    val PILL_END = Ui.c("#D80F6E")
+    val PILL_END = Rs.c("#D80F6E")
     /** K.btn: linear-gradient(180deg,#FF4CA6 0%,#EC157C 55%,#CF0760 100%) */
-    fun btn(radiusDp: Float, ring: Int? = null) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#FF4CA6"), Ui.c("#EC157C"), Ui.c("#CF0760"))).apply { cornerRadius = Ui.dp(radiusDp); if (ring != null) setStroke(Ui.dpi(2f), ring) }
-    fun btnOval() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#FF4CA6"), Ui.c("#EC157C"), Ui.c("#CF0760"))).apply { shape = GradientDrawable.OVAL }
+    fun btn(radiusDp: Float, ring: Int? = null) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#FF4CA6"), Rs.c("#EC157C"), Rs.c("#CF0760"))).apply { cornerRadius = Ui.dp(radiusDp); if (ring != null) setStroke(Ui.dpi(2f), ring) }
+    fun btnOval() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#FF4CA6"), Rs.c("#EC157C"), Rs.c("#CF0760"))).apply { shape = GradientDrawable.OVAL }
     /** K.pill: linear-gradient(180deg,#F23D93 0%,#D80F6E 100%) */
-    fun pill(radiusDp: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#F23D93"), Ui.c("#D80F6E"))).apply { cornerRadius = Ui.dp(radiusDp) }
+    fun pill(radiusDp: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#F23D93"), Rs.c("#D80F6E"))).apply { cornerRadius = Ui.dp(radiusDp) }
 }
 
 /** a CSS linear-gradient at any angle, with corner radii and an optional outer hairline (box-shadow 0 0 0 Npx) */
@@ -2809,7 +2810,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
             Item(fxE[i % fxE.size], 3 + rnd(i, 2) * 88, 26 + rnd(i, 3) * 16, dur, -(dur * (i.toFloat() / n)) - rnd(i, 4), Math.round(10 + rnd(i, 5) * 34).toFloat().let { if (i % 2 == 1) -it else it })
         }
         val tag = sdText(ctx, "${if (who == "You") "You sent" else "$who sent you"} ${GIFT_NAME[g.id] ?: g.label} ${g.e}", 14.5f, K.wine).oneLine().apply {
-            background = rounded(Color.argb(235, 255, 255, 255), 999f, 1f, Ui.c("#F6CFE1")); setPadding(dpi(14f), dpi(6f), dpi(14f), dpi(6f)); elevation = Ui.dp(4f)
+            background = rounded(Color.argb(235, 255, 255, 255), 999f, 1f, Rs.c("#F6CFE1")); setPadding(dpi(14f), dpi(6f), dpi(14f), dpi(6f)); elevation = Ui.dp(4f)
             maxWidth = (ctx.resources.displayMetrics.widthPixels * 0.86f).toInt()
         }
         addView(tag, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(82f) })
@@ -2824,7 +2825,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
     private fun bmp(ch: String): Bitmap = bitmaps.getOrPut(ch) {
         val b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = glyph; textAlign = Paint.Align.CENTER; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(4f), Color.argb(64, 150, 0, 60)) }
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = glyph; textAlign = Paint.Align.CENTER; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(4f), Rs.argb(64, 150, 0, 60)) }
         val fm = tp.fontMetrics
         c.drawText(ch, side / 2f, side / 2f - (fm.ascent + fm.descent) / 2, tp)
         b

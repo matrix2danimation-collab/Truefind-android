@@ -231,7 +231,7 @@ class WalletScreen(
     private val rateEdit: EditText by lazy { input("") }
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         isClickable = true // nothing reaches the web page underneath
         clipChildren = false
 
@@ -281,9 +281,11 @@ class WalletScreen(
         }
         headLeft.addView(balanceBox, WV.lp(WV.MATCH, WV.WRAP, t = 22f))
         header.addView(minuteChips, WV.lp(WV.MATCH, WV.WRAP, t = 16f))
-        headerStrip.background = android.graphics.drawable.GradientDrawable(
+        headerStrip.background = android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#5B3BE8"), Ui.c("#4A2FC5"), Ui.c("#452EAD")),
-        ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)) }
+        ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)) },
+            // theme 36: the white snow doodles of the Ice Glass purple parts
+            T36.heroSnow(floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(26f), Ui.dp(26f), Ui.dp(26f), Ui.dp(26f)))))
         headerStrip.elevation = Ui.dp(8f)
         headerStrip.addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
         val headWrap = FrameLayout(ctx).apply { clipChildren = false }
@@ -299,7 +301,7 @@ class WalletScreen(
         page.addView(headWrap, WV.lp(WV.MATCH, WV.WRAP))
 
         // the white page under it
-        sheet.setBackgroundColor(T36.BG)
+        sheet.background = null   // theme 36: the page's ice blue and snow show through
         body.setPadding(Ui.dpi(12f), Ui.dpi(18f), Ui.dpi(12f), Ui.dpi(170f))
         sheet.addView(body, WV.lp(WV.MATCH, WV.WRAP))
         page.addView(sheet, WV.lp(WV.MATCH, 0, weight = 1f))
@@ -708,8 +710,8 @@ class WalletScreen(
 
     private fun renderHeader() {
         val t = T
-        setBackgroundColor(T36.BG)
-        scroll.setBackgroundColor(T36.BG)
+        background = T36.page()
+        scroll.background = T36.page()
         titleSub.text = "Wallet"
         backBtn.background = WV.round(t.btn, 12f)
         helpBtn.background = WV.round(t.btn, 12f)
@@ -949,6 +951,11 @@ class WalletScreen(
 
     /** "Transaction history" (owner, 27 Nov): the transactions open in a sheet of their own, never on the page. */
     private var historyOpen = false
+    /** theme 36: the transactions page and "Payment successful" are ice blue at their top, so the strip under the
+     *  clock follows them (MainActivity) */
+    val historyShown: Boolean get() = historyOpen || resultIce
+    private var resultIce = false
+    var onHistory: (() -> Unit)? = null
     private var txPage: FrameLayout? = null
     private var txNewestFirst = true
 
@@ -961,7 +968,7 @@ class WalletScreen(
         txNewestFirst = true // (owner, 1 Dec) always opens newest on top, whatever was chosen the last time
         val ctx = context
         val pg = FrameLayout(ctx).apply {
-            setBackgroundColor(T36.BG)
+            background = T36.page()
             isClickable = true
             elevation = Ui.dp(30f)
         }
@@ -1002,6 +1009,7 @@ class WalletScreen(
         loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txPage = pg
+        onHistory?.invoke()
         pg.alpha = 0f; pg.translationY = Ui.dp(28f); pg.scaleX = 0.985f; pg.scaleY = 0.985f
         pg.post {
             pg.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320)
@@ -1118,6 +1126,7 @@ class WalletScreen(
     private fun closeHistory() {
         val pg = txPage ?: return
         historyOpen = false
+        onHistory?.invoke()
         txPage = null; txSeg = null; txList = null; txScroll = null
         pg.animate().alpha(0f).translationY(Ui.dp(20f)).setDuration(200)
             .setInterpolator(android.view.animation.AccelerateInterpolator(1.4f)).withLayer().withEndAction { removeView(pg) }.start()
@@ -2201,6 +2210,7 @@ class WalletScreen(
         flow = null
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
+        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         if (was != null && was.step == "done") coinsFly(was.pack.id, if (was.coins >= 0) was.coins else was.pack.coins)
     }
@@ -2313,6 +2323,7 @@ class WalletScreen(
         val f = flow ?: return closeFlow()
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
+        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         val ctx = context
         when (f.step) {
@@ -2410,7 +2421,7 @@ class WalletScreen(
         val done = f.step == "done"
         val coinsAdded = if (f.coins >= 0) f.coins else f.pack.coins.toLong()
         val layer = FrameLayout(ctx).apply {
-            setBackgroundColor(if (done) Color.WHITE else WC.head)
+            if (done) background = T36.page() else setBackgroundColor(WC.head)   // theme 36: "Payment successful" on the ice page (was white)
             isClickable = true
             alpha = 0f
         }
@@ -2483,6 +2494,7 @@ class WalletScreen(
         layer.elevation = Ui.dp(30f)
         layer.animate().alpha(1f).setDuration(200).start()
         resultLayer = layer
+        resultIce = done; onHistory?.invoke()
     }
 
     /** Runs the (admin demo) top-up and drives the Processing → Success / Failed screens. */

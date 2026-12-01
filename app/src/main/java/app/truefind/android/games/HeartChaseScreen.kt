@@ -37,8 +37,8 @@ import kotlin.math.roundToInt
 class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     private object C {
-        val purple = G.c("#5E17EB"); val pink = G.c("#FF4FA3"); val blue = G.c("#38A8FF"); val gold = G.c("#FFD477")
-        val bg = G.c("#100A20"); val panel = G.c("#1A1034"); val line = G.ca("#ffffff", 0.12f); val muted = G.c("#B9ABD8")
+        val purple = G.c("#6D4CFF"); val pink = G.c("#FF4FA3"); val blue = G.c("#38A8FF"); val gold = G.c("#FFD477")
+        val bg = G.c("#081125"); val panel = G.c("#0D1937"); val line = G.ca("#ffffff", 0.12f); val muted = G.c("#B09EFF")
         val ok = G.c("#5BE3A4"); val miss = G.c("#FF5C7C")
     }
     private val giftArt = linkedMapOf("rose" to ("🌹" to "Rose"), "choco" to ("🍫" to "Chocolate"), "teddy" to ("🧸" to "Teddy"), "bouquet" to ("💐" to "Bouquet"), "ring" to ("💍" to "Ring"))
@@ -108,12 +108,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
     private var ticker: ValueAnimator? = null
 
     init {
-        background = CssBg(0f, listOf(CssBg.Radial(0.5f, 0f, 0.9f, 0.4f, intArrayOf(G.c("#2C1168"), C.bg), floatArrayOf(0f, 0.7f))), fill = C.bg)
+        background = CssBg(0f, listOf(CssBg.Radial(0.5f, 0f, 0.9f, 0.4f, intArrayOf(G.c("#342577"), C.bg), floatArrayOf(0f, 0.7f))), fill = C.bg)
         scroll.addView(page, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         addView(scroll, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
         addView(overlay, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
         overlay.isClickable = false
-        toast = Toast(this, G.round(G.ca("#140a2c", 0.96f), 18f, G.ca("#ffd477", 0.5f), 1f), Color.WHITE, 14f, true, 64f).padding(16f, 9f, 16f, 9f)
+        toast = Toast(this, G.round(G.ca("#0a142c", 0.96f), 18f, G.ca("#ffd477", 0.5f), 1f), Color.WHITE, 14f, true, 64f).padding(16f, 9f, 16f, 9f)
         voice = GameVoice(ctx, "heartChase") { bindVoice() }
         render()
         enter()
@@ -490,8 +490,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         for (i in 0 until 8) {
             val hot = i == 5
             val tile = FrameLayout(ctx)
-            tile.background = if (hot) CssBg(floatArrayOf(13f, 13f, 13f, 13f), listOf(CssBg.Radial(0.5f, 0.38f, 0f, 0f, intArrayOf(G.c("#FF86C2"), G.c("#B02FD0")), floatArrayOf(0f, 0.75f), circle = true)), border = G.ca("#ffffff", 0.5f), borderDp = 1.5f)
-            else CssBg(13f, emptyList(), fill = G.c("#231350"), border = if (i % 2 == 1) G.ca("#FF4FA3", 0.5f) else G.ca("#38A8FF", 0.5f), borderDp = 1.5f)
+            tile.background = if (hot) CssBg(floatArrayOf(13f, 13f, 13f, 13f), listOf(CssBg.Radial(0.5f, 0.38f, 0f, 0f, intArrayOf(G.c("#FF86C2"), G.c("#6B4AFE")), floatArrayOf(0f, 0.75f), circle = true)), border = G.ca("#ffffff", 0.5f), borderDp = 1.5f)
+            else CssBg(13f, emptyList(), fill = G.c("#122451"), border = if (i % 2 == 1) G.ca("#FF4FA3", 0.5f) else G.ca("#38A8FF", 0.5f), borderDp = 1.5f)
             if (hot) G.shadow(tile, 8f, C.pink, 13f)
             val c = if (hot) Color.WHITE else if (i % 2 == 1) G.ca("#FF4FA3", 0.7f) else G.ca("#38A8FF", 0.7f)
             val hv = HeartIcon(ctx, c, if (hot) Color.WHITE else null)
@@ -732,7 +732,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         val pn = partnerName()
         val host = me.str("role") == "host"
         val iWon = res.str("winner") == "me"
-        box.addView(G.text(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 34f, if (iWon) C.gold else G.c("#D8CCF5"), bold = true, italic = true).apply { gravity = Gravity.CENTER })
+        box.addView(G.text(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 34f, if (iWon) C.gold else G.c("#D3C9FF"), bold = true, italic = true).apply { gravity = Gravity.CENTER })
         if (res != null) {
             box.addView(G.text(ctx, if (iWon) "All 4 hearts found in ${res.int("tries")} tries" else "$pn found all 4 first", 15f, C.muted, bold = false).apply { gravity = Gravity.CENTER })
             val grid = G.hbox(ctx, 10f)
@@ -831,7 +831,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         val host = flashHost ?: return
         val ctx = context
         val box = G.vbox(ctx, 2f, Gravity.CENTER_HORIZONTAL).apply {
-            background = if (hit) CssBg(20f, listOf(CssBg.Linear(180f, intArrayOf(G.ca("#D63BB8", 0.95f), G.ca("#5E17EB", 0.95f)))), border = G.c("#FF9BD0"), borderDp = 1.5f)
+            background = if (hit) CssBg(20f, listOf(CssBg.Linear(180f, intArrayOf(G.ca("#D63BB8", 0.95f), G.ca("#6D4CFF", 0.95f)))), border = G.c("#FF9BD0"), borderDp = 1.5f)
             else CssBg(20f, emptyList(), fill = G.ca("#340E2C", 0.95f), border = C.miss, borderDp = 1.5f)
             pad(16f, 12f, 16f, 12f)
             elevation = G.dp(6f)
@@ -898,7 +898,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         sheetBtn = null
         val ctx = context
         val pn = partnerName()
-        val s = Sheet(this, sheetBg(), G.ca("#080414", 0.66f), 16f, 16f, 16f, 18f, 12f, onClosed = { if (sheet == null) sheetName = "" })
+        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, onClosed = { if (sheet == null) sheetName = "" })
         sheet = s; sheetName = name
         val p = s.panel
         fun head(t: String, closable: Boolean = true) {
@@ -984,7 +984,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
     private fun buildInvite() {
         val ctx = context
         val pn = partnerName()
-        val s = Sheet(this, sheetBg(), G.ca("#080414", 0.66f), 16f, 16f, 16f, 18f, 12f, dismissable = false)
+        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, dismissable = false)
         inviteSheet = s
         val p = s.panel
         p.addView(G.text(ctx, "$pn invites you", 21f, Color.WHITE), G.lp(G.MATCH, G.WRAP))
@@ -1101,14 +1101,14 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
                 c.save(); c.scale(-1f, 1f, w / 2f, h / 2f)
                 rect.set(0.75f, 0.75f, w - 0.75f, h - 0.75f)
                 if (state == "hit") {
-                    p.shader = RadialGradient(w * 0.5f, h * 0.38f, w * 0.75f, intArrayOf(G.c("#FF86C2"), G.c("#D43BB8"), G.c("#7A22E0")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP)
+                    p.shader = RadialGradient(w * 0.5f, h * 0.38f, w * 0.75f, intArrayOf(G.c("#FF86C2"), G.c("#D43BB8"), G.c("#6D4CFF")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP)
                     c.drawRoundRect(rect, r, r, p); p.shader = null
                     sp.color = G.ca("#ffffff", 0.55f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
                     c.drawRoundRect(rect, r, r, sp)
                     val s = 0.52f * pop.coerceAtLeast(0f)
                     drawHeart(c, w / 2f, h / 2f, w * s, Color.WHITE, true)
                 } else {
-                    p.shader = null; p.color = G.c("#160D30"); c.drawRoundRect(rect, r, r, p)
+                    p.shader = null; p.color = G.c("#0B1632"); c.drawRoundRect(rect, r, r, p)
                     sp.color = G.alpha(C.miss, 0x55 / 255f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
                     c.drawRoundRect(rect, r, r, sp)
                     drawX(c, w / 2f, h / 2f, w * 0.42f, C.miss)
@@ -1131,9 +1131,9 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
                 // drop (web: 0 3px 0 rgba(0,0,0,.35))
                 p.shader = null; p.color = G.ca("#000000", 0.35f)
                 c.drawRoundRect(RectF(rect.left, rect.top + G.dp(3f), rect.right, rect.bottom + G.dp(3f)), r, r, p)
-                p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.3f) else G.ca("#FF4FA3", 0.26f), G.c("#170D36")), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
+                p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.3f) else G.ca("#FF4FA3", 0.26f), G.c("#0C1837")), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
                 // under the gradient: the page colour, so the drop never shows through
-                val under = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = G.c("#170D36") }
+                val under = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = G.c("#0C1837") }
                 c.drawRoundRect(rect, r, r, under)
                 c.drawRoundRect(rect, r, r, p); p.shader = null
             }
@@ -1222,7 +1222,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
             G.gap(this, 8f)
             background = when (kind) {
                 "pink" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#FF6BB3"), G.c("#F03C92")))))
-                "purple" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#7A3BFF"), G.c("#5E17EB")))))
+                "purple" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#896FFF"), G.c("#6D4CFF")))))
                 "ghost" -> CssBg(26f, emptyList(), border = C.gold, borderDp = 1.5f)
                 else -> G.round(G.ca("#ffffff", 0.08f), 26f)
             }

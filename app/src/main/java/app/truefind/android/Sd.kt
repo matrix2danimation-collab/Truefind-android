@@ -48,23 +48,24 @@ interface SdPal {
     fun badge(): GradientDrawable
 }
 
-/** The earlier pink (the web's K). True Find's own chats still wear it (ChatRoom); Reconnect moved to [K]. */
+/** The earlier pink (the web's K). True Find's own chats still wear it (ChatRoom); Reconnect moved to [K].
+ *  Theme 36 (owner, 1 Dec 2026): its pinks go through [Rs.map], so they are the 36 purples now. */
 object KP : SdPal {
-    override val wine = Ui.c("#8E1243"); override val wine2 = Ui.c("#9E1447"); override val rose = Ui.c("#E3086C"); override val hot = Ui.c("#D80F6E"); override val deep = Ui.c("#8A0E3C")
-    override val ink = Ui.c("#191A1E"); override val ink2 = Ui.c("#2A1F25"); override val sub = Ui.c("#6E5562"); override val soft = Ui.c("#8C878B")
-    override val tint = Ui.c("#FDE1EF"); override val tint2 = Ui.c("#FFF0F7"); override val line = Ui.c("#F4BFD7"); override val line2 = Ui.c("#F6DAE7")
-    override val green = Ui.c("#3DD62A"); override val pill = Ui.c("#D80F6E")
+    override val wine = Rs.c("#8E1243"); override val wine2 = Rs.c("#9E1447"); override val rose = Rs.c("#E3086C"); override val hot = Rs.c("#D80F6E"); override val deep = Rs.c("#8A0E3C")
+    override val ink = Rs.c("#191A1E"); override val ink2 = Rs.c("#2A1F25"); override val sub = Rs.c("#6E5562"); override val soft = Rs.c("#8C878B")
+    override val tint = Rs.c("#FDE1EF"); override val tint2 = Rs.c("#FFF0F7"); override val line = Rs.c("#F4BFD7"); override val line2 = Rs.c("#F6DAE7")
+    override val green = Rs.c("#3DD62A"); override val pill = Rs.c("#D80F6E")
     /** every pink page: light pink at the top, white at the bottom */
-    val PAGE = intArrayOf(Ui.c("#FB5C94"), Ui.c("#FD6FA3"), Ui.c("#FD82B0"), Ui.c("#FE94BC"), Ui.c("#FEA6C8"), Ui.c("#FDB9D3"), Ui.c("#FED8E6"), Ui.c("#FFFFFF"))
+    val PAGE = intArrayOf(Rs.c("#FB5C94"), Rs.c("#FD6FA3"), Rs.c("#FD82B0"), Rs.c("#FE94BC"), Rs.c("#FEA6C8"), Rs.c("#FDB9D3"), Rs.c("#FED8E6"), Rs.c("#FFFFFF"))
     val PAGE_AT = floatArrayOf(0f, .18f, .34f, .48f, .60f, .69f, .80f, .90f)
     /** K.btn: linear-gradient(90deg,#F23D93,#D80F6E) */
-    override fun btn(radiusDp: Float) = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#F23D93"), Ui.c("#D80F6E"))).apply { cornerRadius = Ui.dp(radiusDp) }
+    override fun btn(radiusDp: Float) = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Rs.c("#F23D93"), Rs.c("#D80F6E"))).apply { cornerRadius = Ui.dp(radiusDp) }
     /** K.sheet: linear-gradient(180deg,#FFD6E6 0%,#FFFFFF 50%) */
-    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#FFD6E6"), Color.WHITE, Color.WHITE)).apply {
+    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#FFD6E6"), Color.WHITE, Color.WHITE)).apply {
         cornerRadii = floatArrayOf(Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), 0f, 0f, 0f, 0f)
     }
     /** the round pink icon box: linear-gradient(180deg,#F43D95,#C80962) */
-    override fun badge() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#F43D95"), Ui.c("#C80962"))).apply { shape = GradientDrawable.OVAL }
+    override fun badge() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#F43D95"), Rs.c("#C80962"))).apply { shape = GradientDrawable.OVAL }
 }
 
 /** Reconnect now (owner, 30 Nov): the Wallet's purple on white, flat buttons (was maroon on blush, 23 Nov).

@@ -320,7 +320,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
 class CallPill(ctx: android.content.Context, onTap: () -> Unit) : android.widget.LinearLayout(ctx) {
     init {
         orientation = HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-        background = Tf.box(Ui.c("#15101E"), 999f)
+        background = Tf.box(Ui.c("#091125"), 999f)
         setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0)
         minimumHeight = Ui.dpi(42f)
         val dot = LiveBlinkDot(ctx)
@@ -328,7 +328,7 @@ class CallPill(ctx: android.content.Context, onTap: () -> Unit) : android.widget
         addView(Tf.t(ctx, "Call in progress", 13.5f, android.graphics.Color.WHITE), Tf.ll(r = 9f))
         val ret = Tf.t(ctx, "Return", 12.5f, android.graphics.Color.WHITE).apply {
             gravity = android.view.Gravity.CENTER
-            background = Tf.box(Ui.c("#7B2FF7"), 999f)
+            background = Tf.box(Ui.c("#8063FF"), 999f)
             setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
             compoundDrawablePadding = Ui.dpi(5f)
             setCompoundDrawablesWithIntrinsicBounds(Tf.svg("<svg viewBox=\"0 0 24 24\"><path fill=\"#fff\" d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z\"/></svg>", 13f), null, null, null)

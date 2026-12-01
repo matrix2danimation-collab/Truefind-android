@@ -54,8 +54,16 @@ class ChatPanel(ctx: Context) : View(ctx) {
         path.close()
     }
 
+    // theme 36 (owner, 1 Dec 2026): the faint snow doodles of the Ice Glass page inside the panel
+    private val snow = SnowDrawable(null, Snow36.PAGE)
+
     override fun onDraw(c: Canvas) {
         c.drawColor(Color.WHITE)
         c.drawPath(path, paint)
+        c.save()
+        c.clipPath(path)
+        snow.setBounds(0, 0, width, height)
+        snow.draw(c)
+        c.restore()
     }
 }

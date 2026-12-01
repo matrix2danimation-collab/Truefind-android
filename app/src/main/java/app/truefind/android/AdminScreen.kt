@@ -121,7 +121,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     private val saveJson = act.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u -> writeFile(u) }
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true
         val page = AU.col(act)
         // black top: back, title, refresh, and the section tabs
@@ -161,7 +161,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
         addView(page, LayoutParams(-1, -1))
         addView(bottomSlot, LayoutParams(-1, -2, Gravity.BOTTOM))
         // until the role is checked: the white page with the loader (the web's gate)
-        gateView.setBackgroundColor(Color.WHITE)
+        gateView.background = T36.page()
         gateView.isClickable = true
         gateView.addView(TfLoader(act, 28f, AK.purple), LayoutParams(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
         addView(gateView, LayoutParams(-1, -1))
@@ -348,7 +348,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
                 tag = key
                 setOnClickListener { if (tab != key) setTab(key) }
             }
-            val fg = if (on) Color.WHITE else Ui.c("#D6CFE3")
+            val fg = if (on) Color.WHITE else Ui.c("#CDD4E5")
             r.addView(AU.icon(act, ic, fg, 14f))
             r.addView(AU.t(act, label, 13f, fg, true), AU.lp(-2, -2, l = 6f))
             if (n > 0) r.addView(AU.badge(act, if (n > 99) "99+" else n.toString(), if (on) Color.WHITE else AK.purple, if (on) AK.purple else Color.WHITE), AU.lp(-2, Ui.dpi(18f), l = 6f))

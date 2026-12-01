@@ -57,7 +57,7 @@ abstract class NgScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
     private val scroll = scrollPage(ctx)
 
     init {
-        background = CssBg(0f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#1a0d33"), G.c("#0e0824"), G.c("#07061a")), floatArrayOf(0f, 0.6f, 1f))))
+        background = CssBg(0f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#0c1734"), G.c("#081125"), G.c("#081125")), floatArrayOf(0f, 0.6f, 1f))))
         isClickable = true
         val col = G.vbox(ctx)
         col.pad(20f, 16f, 20f, 32f)
@@ -690,7 +690,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private val scorePill: TextView
     private val scroll = scrollPage(ctx)
     private val pinkSoft = G.c("#f9a8d4")
-    private val btnGrad = listOf<CssBg.Layer>(CssBg.Linear(90f, intArrayOf(G.c("#ff4d8d"), G.c("#a855f7"))))
+    private val btnGrad = listOf<CssBg.Layer>(CssBg.Linear(90f, intArrayOf(G.c("#ff4d8d"), G.c("#9178ff"))))
 
     // round state
     private var revealed = 1
@@ -704,8 +704,8 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     init {
         background = CssBg(0f, listOf(
-            CssBg.Linear(180f, intArrayOf(G.c("#0d0b2a"), G.c("#07071a"), G.c("#060615")), floatArrayOf(0f, 0.55f, 1f)),
-            CssBg.Radial(0f, 1f, 0.9f, 0.3f, intArrayOf(G.ca("#7c3aed", 0.28f), G.ca("#7c3aed", 0f)), floatArrayOf(0f, 0.7f)),
+            CssBg.Linear(180f, intArrayOf(G.c("#0a132b"), G.c("#081125"), G.c("#081125")), floatArrayOf(0f, 0.55f, 1f)),
+            CssBg.Radial(0f, 1f, 0.9f, 0.3f, intArrayOf(G.ca("#7a5cff", 0.28f), G.ca("#7a5cff", 0f)), floatArrayOf(0f, 0.7f)),
             CssBg.Radial(0.5f, 0f, 1.1f, 0.34f, intArrayOf(G.ca("#ff4d8d", 0.28f), G.ca("#ff4d8d", 0f)), floatArrayOf(0f, 0.62f)),
         ))
         isClickable = true
@@ -713,7 +713,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         col.pad(20f, 20f, 20f, 0f)
         val head = G.hbox(ctx, 12f)
         val back = FrameLayout(ctx).apply {
-            background = G.oval(G.ca("#12102a", 0.9f), G.ca("#8c96ff", 0.3f), 1f)
+            background = G.oval(G.ca("#0b152f", 0.9f), G.ca("#8c96ff", 0.3f), 1f)
             contentDescription = "Back"
             addView(G.icon(ctx, "ChevronLeft", Color.WHITE, 24f), FrameLayout.LayoutParams(G.dpi(24f), G.dpi(24f), Gravity.CENTER))
         }
@@ -724,7 +724,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         tc.addView(G.text(ctx, "Guess the name from the clues", 12.5f, pinkSoft, bold = false))
         head.addView(tc, G.lpw(1f))
         scorePill = G.text(ctx, "", 14f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = G.round(G.ca("#120c24", 0.9f), 99f, G.ca("#ff4d8d", 0.6f), 1f); pad(12f, 0f, 12f, 0f)
+            gravity = Gravity.CENTER; background = G.round(G.ca("#091127", 0.9f), 99f, G.ca("#ff4d8d", 0.6f), 1f); pad(12f, 0f, 12f, 0f)
         }
         head.addView(scorePill, LinearLayout.LayoutParams(G.WRAP, G.dpi(36f)))
         col.addView(head, G.lp(G.MATCH, G.WRAP))
@@ -771,7 +771,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun setup() {
         val ctx = context
         val card = G.vbox(ctx)
-        card.background = CssBg(24f, listOf(CssBg.Linear(140f, intArrayOf(G.ca("#ff4d8d", 0.18f), G.ca("#7c3aed", 0.16f), G.ca("#0e0d26", 0.9f)), floatArrayOf(0f, 0.6f, 1f))), border = G.ca("#ffffff", 0.1f), borderDp = 1f)
+        card.background = CssBg(24f, listOf(CssBg.Linear(140f, intArrayOf(G.ca("#ff4d8d", 0.18f), G.ca("#7a5cff", 0.16f), G.ca("#09132a", 0.9f)), floatArrayOf(0f, 0.6f, 1f))), border = G.ca("#ffffff", 0.1f), borderDp = 1f)
         card.pad(20f)
         card.addView(G.text(ctx, "CLUE ME", 13f, G.ca("#ffffff", 0.7f)).apply { letterSpacing = 0.025f })
         card.addView(G.text(ctx, "Guess what the clues are hiding", 26f, Color.WHITE).lineH(1.25f), G.lp(G.MATCH, G.WRAP).m(t = 4f))
@@ -791,7 +791,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         ClueMeData.CATEGORIES.forEachIndexed { i, c ->
             if (i % 2 == 0) { row = G.hbox(ctx, 10f, Gravity.TOP); content.addView(row, G.lp(G.MATCH, G.WRAP).m(b = 10f)) }
             val b = G.vbox(ctx).apply {
-                background = G.round(G.ca("#141230", 0.85f), 16f, G.ca("#ffffff", 0.12f), 1f); pad(14f)
+                background = G.round(G.ca("#0C1836", 0.85f), 16f, G.ca("#ffffff", 0.12f), 1f); pad(14f)
                 G.shadow(this, 4f, G.c("#ff4d8d"), 16f)
             }
             b.addView(G.text(ctx, c.emoji, 24f, Color.WHITE, bold = false).lineH(1f))
@@ -824,7 +824,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val done = status != "playing"
         timerText?.let { it.text = "${timeLeft}s"; it.setTextColor(if (timeLeft <= 10 && !done) G.c("#f87171") else G.ca("#ffffff", 0.7f)) }
         timerFill?.let { f ->
-            f.background = CssBg(99f, listOf(CssBg.Linear(90f, if (timeLeft <= 10) intArrayOf(G.c("#f87171"), G.c("#ef4444")) else intArrayOf(G.c("#ff4d8d"), G.c("#a855f7")))))
+            f.background = CssBg(99f, listOf(CssBg.Linear(90f, if (timeLeft <= 10) intArrayOf(G.c("#f87171"), G.c("#ef4444")) else intArrayOf(G.c("#ff4d8d"), G.c("#9178ff")))))
             f.animate().scaleX(timeLeft.toFloat() / ClueMeData.SECONDS_PER_ROUND).setDuration(1000).setInterpolator(LinearInterpolator()).start()
         }
     }
@@ -849,8 +849,8 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         paintTimer()
 
         val card = G.vbox(ctx)
-        card.background = G.round(G.ca("#141230", 0.9f), 24f, G.ca("#ffffff", 0.12f), 1f)
-        G.shadow(card, 8f, G.c("#a855f7"), 24f)
+        card.background = G.round(G.ca("#0C1836", 0.9f), 24f, G.ca("#ffffff", 0.12f), 1f)
+        G.shadow(card, 8f, G.c("#9178ff"), 24f)
         card.pad(20f)
         card.addView(G.text(ctx, "CLUE $revealed OF 3", 11.5f, G.ca("#ffffff", 0.5f)).apply { letterSpacing = 0.025f }, G.lp(G.WRAP, G.WRAP).m(b = 12f))
         card.addView(G.text(ctx, "“${item.clues.getOrElse(revealed - 1) { "" }}”", 19f, Color.WHITE).lineH(1.375f).apply { minHeight = G.dpi(56f) })
@@ -877,7 +877,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             tc.addView(G.text(ctx, it2, 13f, G.ca("#ffffff", 0.65f), bold = false))
             box.addView(tc, G.lpw(1f))
             card.addView(box, G.lp(G.MATCH, G.WRAP).m(t = 20f))
-            val nb = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = CssBg(16f, btnGrad); G.shadow(this, 8f, G.c("#a855f7"), 16f) }
+            val nb = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = CssBg(16f, btnGrad); G.shadow(this, 8f, G.c("#9178ff"), 16f) }
             nb.addView(G.text(ctx, if (index + 1 == total) "See my score" else "Next clue", 15f, Color.WHITE))
             nb.addView(G.icon(ctx, "ArrowRight", Color.WHITE, 16f))
             G.click(nb, 0.98f) { completeRound(if (solveState) points else 0) }
@@ -957,7 +957,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val ctx = context
         val msg = when { score >= 180 -> "Clue master! Nobody beats you."; score >= 120 -> "Sharp guessing, very impressive."; score >= 60 -> "Nice run — one more round?"; else -> "Good start. Try the easier category?" }
         val card = G.vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
-        card.background = CssBg(24f, listOf(CssBg.Linear(150f, intArrayOf(G.ca("#ff4d8d", 0.2f), G.ca("#7c3aed", 0.2f), G.ca("#0e0d26", 0.95f)), floatArrayOf(0f, 0.55f, 1f))), border = G.ca("#ffffff", 0.12f), borderDp = 1f)
+        card.background = CssBg(24f, listOf(CssBg.Linear(150f, intArrayOf(G.ca("#ff4d8d", 0.2f), G.ca("#7a5cff", 0.2f), G.ca("#09132a", 0.95f)), floatArrayOf(0f, 0.55f, 1f))), border = G.ca("#ffffff", 0.12f), borderDp = 1f)
         card.pad(24f)
         card.addView(G.icon(ctx, "Trophy", G.c("#fcd34d"), 40f))
         val catLabel = ClueMeData.CATEGORIES.firstOrNull { it.key == category }?.label ?: "Mixed"
@@ -968,13 +968,13 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         content.addView(card, G.lp(G.MATCH, G.WRAP))
         val stats = G.hbox(ctx, 10f)
         for ((l, v, c) in listOf(Triple("Solved", "$solved/${ClueMeData.ROUNDS}", Color.WHITE), Triple("Best score", "$best", G.c("#fcd34d")))) {
-            val s = G.vbox(ctx).apply { background = G.round(G.ca("#141230", 0.85f), 16f, G.ca("#ffffff", 0.1f), 1f); pad(16f, 12f, 16f, 12f) }
+            val s = G.vbox(ctx).apply { background = G.round(G.ca("#0C1836", 0.85f), 16f, G.ca("#ffffff", 0.1f), 1f); pad(16f, 12f, 16f, 12f) }
             s.addView(G.text(ctx, l, 11.5f, G.ca("#ffffff", 0.5f), bold = false))
             s.addView(G.text(ctx, v, 20f, c).lineH(1f), G.lp(G.WRAP, G.WRAP).m(t = 4f))
             stats.addView(s, G.lpw(1f))
         }
         content.addView(stats, G.lp(G.MATCH, G.WRAP).m(t = 16f))
-        val again = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = CssBg(16f, btnGrad); G.shadow(this, 8f, G.c("#a855f7"), 16f) }
+        val again = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = CssBg(16f, btnGrad); G.shadow(this, 8f, G.c("#9178ff"), 16f) }
         again.addView(G.icon(ctx, "RotateCcw", Color.WHITE, 16f)); again.addView(G.text(ctx, "Play again", 15f, Color.WHITE))
         G.click(again, 0.98f) { start(category) }
         content.addView(again, G.lp(G.MATCH, G.dpi(48f)).m(t = 16f))

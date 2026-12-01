@@ -34,8 +34,8 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private class Item(val id: String, val title: String, val sub: String?, val icon: String, val color: Int, val go: String? = null, val action: (() -> Unit)? = null, val danger: Boolean = false)
 
     private val ease = PathInterpolator(.25f, .6f, .3f, 1f)
-    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 20, 10, 30)) }
-    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F4F2FA")) }
+    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 8, 17, 37)) }
+    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F0EDFF")) }
     private val listScroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val listCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private var panelView: View? = null
@@ -50,11 +50,11 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private val notWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     // ── the look of Profile (owner, 30 Nov): light purple top, round white back button, white boxes on a pale page ──
     // (set before init: init draws the list at once)
-    private val TOP = Ui.c("#D9CCFA")
-    private val PAGE = Ui.c("#F4F2FA")
+    private val TOP = Ui.c("#D6CDFF")
+    private val PAGE = Ui.c("#F0EDFF")
     private val INK = Ui.c("#111111")
-    private val GREY = Ui.c("#6B6880")
-    private val SEP = Ui.c("#F0EDF6")
+    private val GREY = Ui.c("#636D85")
+    private val SEP = Ui.c("#E9E4FF")
     /** other words people look for, per setting: what is inside its screen (its title and the line under it are searched too) */
     private val words = mapOf(
         "admin" to "admin owner manage members",
@@ -118,7 +118,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val coins = ps.coins
         val g1 = ArrayList<Item>()
         // only the owner (admin) sees this: the Control Center
-        if (PR.s(ps.me, "role") == "admin") g1.add(Item("admin", "Control Center", "Only you can see this", Lu.LayoutDashboard, Ui.c("#17121F"), go = "/admin"))
+        if (PR.s(ps.me, "role") == "admin") g1.add(Item("admin", "Control Center", "Only you can see this", Lu.LayoutDashboard, Ui.c("#12161F"), go = "/admin"))
         g1.add(Item("wallet", "Wallet", if (coins != null) "${jsNum(coins)} coins · top-ups and history" else "Balance, top-ups and history", Lu.Wallet, PC.tWallet, go = "/wallet"))
         g1.add(Item("memberships", "Memberships & premium", if (ps.premiumActive) "Reconnect premium active" else "True Find, Reconnect", Lu.Crown, PC.tMemberships))
         val g2 = listOf(
@@ -169,7 +169,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val ctx = context
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#E9E1FC")))
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#E5E0FF")))
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(14f))
         }
         bar.addView(back, LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(14f) })
@@ -182,10 +182,10 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         if (groupsCol == null) {
             // the frame, once: the head, the search box, my card, the list, the wordmark
             listCol.removeAllViews()
-            listCol.setBackgroundColor(PAGE)
+            listCol.background = T36.page()
             listCol.addView(topBar("Settings", roundBack("Close settings") { ps.closeDrawer() }), LinearLayout.LayoutParams(-1, -2))
             val body = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL; setBackgroundColor(PAGE)
+                orientation = LinearLayout.VERTICAL; background = T36.page()
                 setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(22f))
             }
             body.addView(searchBox(), LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
@@ -210,8 +210,8 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); background = Tf.box(Color.WHITE, 16f)
             contentDescription = "Back to my profile"; setOnClickListener { ps.closeDrawer() }; Ui.pressable(this, .97f)
         }
-        val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E9DDFB"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
-        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9DDFB") }
+        val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
+        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
         fw.addView(face, FrameLayout.LayoutParams(-1, -1))
         face.set(ps.avatarRaws)
         me.addView(fw, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
@@ -219,7 +219,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         mc.addView(Tf.t(ctx, ps.name.ifEmpty { "Your name" }, 15.5f, INK).lineH(20f).ell())
         mc.addView(Tf.t(ctx, "Joined ${PR.fmtDate(ps.joinedAt).ifEmpty { "—" }}", 13f, GREY, false).lineH(17f))
         me.addView(mc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
-        me.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#9C98A8"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
+        me.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#949BAC"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
         return me
     }
 
@@ -248,7 +248,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val input = EditText(ctx).apply {
             background = null; setPadding(Ui.dpi(42f), 0, Ui.dpi(44f), 0)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); typeface = Ui.regular; includeFontPadding = false
-            setTextColor(PC.ink); setHintTextColor(Ui.c("#9A91AD"))
+            setTextColor(PC.ink); setHintTextColor(Ui.c("#8D98B1"))
             hint = "Search settings"
             isSingleLine = true; maxLines = 1; gravity = Gravity.CENTER_VERTICAL or Gravity.START
             inputType = InputType.TYPE_CLASS_TEXT
@@ -320,7 +320,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
                 tc.addView(Tf.t(ctx, it.title, 15f, if (it.danger) red else INK, false).lineH(20f))
                 if (!it.sub.isNullOrEmpty()) tc.addView(Tf.t(ctx, it.sub, 12.5f, GREY, false).lineH(16f).ell())
                 row.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
-                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#9C98A8"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
+                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#949BAC"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
                 box.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
@@ -348,7 +348,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         }
         listScroll.animate().translationX(-aside.width * 0.25f).alpha(0f).setDuration(260).setInterpolator(ease).start()
         val ctx = context
-        val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE); isClickable = true }
+        val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = T36.page(); isClickable = true }
         page.addView(topBar(titleOf(id), roundBack("Back") { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
         val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(24f)) }

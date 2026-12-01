@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.view.View
 import android.widget.FrameLayout
 import org.json.JSONObject
+import app.truefind.android.T36
 
 /**
  * NATIVE GAMES. Whenever the web app is on /games or a game's address, the phone draws the Games
@@ -34,7 +35,7 @@ class GamesLayer(
     private var inGames = false
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         visibility = View.GONE
         isClickable = true // nothing falls through to the hidden web page
     }

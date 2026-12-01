@@ -23,9 +23,9 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class MatchStage(ctx: Context) : FrameLayout(ctx) {
-    private val INK = Ui.c("#15101E"); private val SUB = Ui.c("#4A4458"); private val PURPLE = Ui.c("#6A1FD0")
-    private val LILAC = Ui.c("#B794FF"); private val LILAC_TEXT = Ui.c("#E4D4FF"); private val GREEN = Ui.c("#1B9E4B")
-    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#4B1396"); private val LAV2 = Ui.c("#EDE2FF")
+    private val INK = Ui.c("#091125"); private val SUB = Ui.c("#41495B"); private val PURPLE = Ui.c("#6644FD")
+    private val LILAC = Ui.c("#B8A8FF"); private val LILAC_TEXT = Ui.c("#DFD8FF"); private val GREEN = Ui.c("#1B9E4B")
+    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#472EB7"); private val LAV2 = Ui.c("#E8E3FF")
     var stageName = ""
 
     private val kind: TextView
@@ -40,10 +40,9 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     private var onCancel: (() -> Unit)? = null
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true
-        // doodles: 140 tiles turned -8°
-        addView(View(ctx).apply { background = PatternFill(DOODLE, 140f, -8f, "stageDoodle") }, LayoutParams(-1, -1))
+        // doodles: theme 36 — the page's own 36 snow (T36.page() above)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
         val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
@@ -53,16 +52,16 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         mid.addView(kind, LinearLayout.LayoutParams(-2, -2))
         top.addView(mid, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
         val safe = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(INK, 14f); setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f)) }
-        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D9C8FF"), 16f)) }, LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
+        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D7CEFF"), 16f)) }, LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
         val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        st.addView(Tf.t(ctx, "100% Safe", 11.5f, Color.WHITE)); st.addView(Tf.t(ctx, "& Secure", 10f, Ui.c("#D9C8FF"), false))
+        st.addView(Tf.t(ctx, "100% Safe", 11.5f, Color.WHITE)); st.addView(Tf.t(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), false))
         safe.addView(st)
         top.addView(safe, LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(top)
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
         ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-        val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, Color.WHITE); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#280a50")) }
+        val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, Color.WHITE); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#112149")) }
         circle.addView(photo, LayoutParams(-1, -1)); circle.addView(icon, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.CENTER))
         ph.addView(circle, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
@@ -73,7 +72,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
         val panel = FrameLayout(ctx).apply { background = Tf.topRound(PANEL, 34f); clipToOutline = true }
         // the doodles fill the panel; they never make it taller (its height comes from its content)
-        panel.addView(FillView(ctx).apply { background = PatternFill(PANEL_DOODLE, 120f, -8f, "panelDoodle") }, LayoutParams(-1, -1))
+        panel.addView(FillView(ctx).apply { background = T36.heroSnow() }, LayoutParams(-1, -1))   // theme 36: the white snow doodles
         val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
         status = Tf.t(ctx, "", 12.5f, LILAC_TEXT, false).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(7f) }
         val srow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -121,7 +120,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     }
 
     private class Pulses(ctx: Context) : LoopView(ctx, 1500) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#B794FF") }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#B8A8FF") }
         override fun onDraw(c: Canvas) {
             val r = width / 2f
             for (d in floatArrayOf(0f, .5f)) {
@@ -133,7 +132,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     }
 
     companion object {
-        const val DOODLE = "<svg viewBox=\"0 0 140 140\"><g fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g stroke=\"#7B2FF7\" opacity=\"0.28\"><path d=\"M22 34c-6-9-20-3-11 9l11 11 11-11c9-12-5-18-11-9z\"/><path d=\"M98 52l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z\"/><path d=\"M50 118v-14l10-3v14\"/><circle cx=\"47\" cy=\"119\" r=\"3\"/><circle cx=\"57\" cy=\"116\" r=\"3\"/><path d=\"M118 112l-6 10h8l-6 10\"/></g><g stroke=\"#15101E\" opacity=\"0.16\"><path d=\"M66 18q8-10 16 0t16 0t16 0\"/><circle cx=\"28\" cy=\"88\" r=\"7\"/><path d=\"M66 74a6 6 0 1 1 6 6a10 10 0 1 1-10-10\"/><path d=\"M92 104v14M85 111h14\"/><path d=\"M10 128c6-4 12 4 18 0\"/><path d=\"M124 22l6 6M130 22l-6 6\"/></g></g></svg>"
+        const val DOODLE = "<svg viewBox=\"0 0 140 140\"><g fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g stroke=\"#8063FF\" opacity=\"0.28\"><path d=\"M22 34c-6-9-20-3-11 9l11 11 11-11c9-12-5-18-11-9z\"/><path d=\"M98 52l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z\"/><path d=\"M50 118v-14l10-3v14\"/><circle cx=\"47\" cy=\"119\" r=\"3\"/><circle cx=\"57\" cy=\"116\" r=\"3\"/><path d=\"M118 112l-6 10h8l-6 10\"/></g><g stroke=\"#091125\" opacity=\"0.16\"><path d=\"M66 18q8-10 16 0t16 0t16 0\"/><circle cx=\"28\" cy=\"88\" r=\"7\"/><path d=\"M66 74a6 6 0 1 1 6 6a10 10 0 1 1-10-10\"/><path d=\"M92 104v14M85 111h14\"/><path d=\"M10 128c6-4 12 4 18 0\"/><path d=\"M124 22l6 6M130 22l-6 6\"/></g></g></svg>"
         const val PANEL_DOODLE = "<svg viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.13\"><path d=\"M20 30c-5-8-17-3-9 8l9 9 9-9c8-11-4-16-9-8z\"/><path d=\"M84 44l3 8 9 1-7 5 3 9-8-5-8 5 3-9-7-5 9-1z\"/><path d=\"M56 16q7-9 14 0t14 0\"/><circle cx=\"26\" cy=\"78\" r=\"6\"/><path d=\"M44 102v-12l9-3v12\"/><circle cx=\"41\" cy=\"103\" r=\"3\"/><circle cx=\"50\" cy=\"100\" r=\"3\"/><path d=\"M82 92v12M76 98h12\"/><path d=\"M104 100l-5 9h7l-5 9\"/></g></svg>"
     }
 }

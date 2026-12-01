@@ -1,7 +1,14 @@
 package app.truefind.android
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import app.truefind.android.login.LText
@@ -95,6 +102,11 @@ object T36 {
         return res
     }
 
+    /** the 36 page: ice blue with the faint snow doodles (put it on a page's own frame, so it stays still while the page scrolls) */
+    fun page(): Drawable = SnowDrawable(BG, Snow36.PAGE)
+    /** the white snow of the purple parts, laid over their own background; [radiiPx] = their round corners (8 values) */
+    fun heroSnow(radiiPx: FloatArray? = null): Drawable = SnowDrawable(null, Snow36.HERO, radiiPx)
+
     /** TrueFind Sans is Lato drawn at 92 %: the design's Lato px are divided by this */
     const val SCALE = 0.92f
 
@@ -115,4 +127,47 @@ object T36 {
         if (ls != 0f) letterSpacing = Ui.dp(ls) / px
         if (lh > 0f) cssLine(Ui.dp(lh * size))
     }
+}
+
+/**
+ * Theme 36's snow doodles: [base] (or nothing) and the [pattern]'s dots and flakes, the 390-wide design tile stretched to
+ * the width and repeated down. Drawn as lines and dots (sharp at any size, nothing kept in memory).
+ */
+class SnowDrawable(private val base: Int?, private val pattern: Snow36.Pattern, private val radiiPx: FloatArray? = null) : Drawable() {
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+    private val clip = Path()
+    private val box = RectF()
+    private var alphaK = 1f
+    override fun draw(c: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+        c.save()
+        val r = radiiPx
+        if (r != null) { clip.reset(); box.set(b); clip.addRoundRect(box, r, Path.Direction.CW); c.clipPath(clip) } else c.clipRect(b)
+        if (base != null) { fill.color = base; c.drawRect(b, fill) }
+        val k = b.width() / pattern.w
+        var y0 = b.top.toFloat()
+        val d = pattern.dots
+        val flakes = pattern.flakes
+        while (y0 < b.bottom) {
+            c.save()
+            c.translate(b.left.toFloat(), y0)
+            c.scale(k, k)
+            var i = 0
+            while (i < pattern.dotColors.size) {
+                fill.color = fade(pattern.dotColors[i]); c.drawCircle(d[i * 3], d[i * 3 + 1], d[i * 3 + 2], fill); i++
+            }
+            for (j in flakes.indices) {
+                stroke.color = fade(pattern.flakeColors[j]); stroke.strokeWidth = pattern.flakeWidths[j]; c.drawPath(flakes[j], stroke)
+            }
+            c.restore()
+            y0 += pattern.h * k
+        }
+        c.restore()
+    }
+    private fun fade(col: Int): Int = if (alphaK >= 1f) col else Color.argb((Color.alpha(col) * alphaK).toInt(), Color.red(col), Color.green(col), Color.blue(col))
+    override fun setAlpha(alpha: Int) { alphaK = alpha / 255f; invalidateSelf() }
+    override fun setColorFilter(colorFilter: ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = if (base != null) PixelFormat.OPAQUE else PixelFormat.TRANSLUCENT
 }

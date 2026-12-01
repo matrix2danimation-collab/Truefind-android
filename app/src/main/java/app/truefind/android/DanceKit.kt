@@ -44,17 +44,17 @@ import kotlin.math.roundToInt
  */
 object DK {
     // ── colours (C in LiveRooms.jsx) ──
-    val INK = Ui.c("#1b1131")
-    val SUB = Ui.c("#6e6689")
-    val LINE = Ui.c("#ebe3fa")
-    val SOFT = Ui.c("#f3ecff")
-    val PURPLE = Ui.c("#7a1fe4")
-    val DEEP = Ui.c("#5a0fc2")
+    val INK = Ui.c("#0c1836")
+    val SUB = Ui.c("#616f8e")
+    val LINE = Ui.c("#e5e0ff")
+    val SOFT = Ui.c("#efecff")
+    val PURPLE = Ui.c("#6d4cff")
+    val DEEP = Ui.c("#5834f8")
     val PINK = Ui.c("#ff2d6f")
     val ROSE = Ui.c("#be123c")
-    val STEP_TEXT = Ui.c("#4b4466")
-    val GRAD = intArrayOf(Ui.c("#9a3cf3"), Ui.c("#7a1fe4"), Ui.c("#5a0fc2"))
-    val BAR_A = intArrayOf(Ui.c("#6d28d9"), Ui.c("#9b3cf3"))
+    val STEP_TEXT = Ui.c("#414d69")
+    val GRAD = intArrayOf(Ui.c("#8569ff"), Ui.c("#6d4cff"), Ui.c("#5834f8"))
+    val BAR_A = intArrayOf(Ui.c("#6c4bff"), Ui.c("#8569ff"))
     val BAR_B = intArrayOf(Ui.c("#f43f8e"), Ui.c("#ff6aa8"))
     val GOLD_TEXT = Ui.c("#ffd166")
     val ERR = Ui.c("#be123c")
@@ -164,20 +164,20 @@ object DK {
         GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color); if (stroke != null) setStroke(Ui.dpi(strokeDp), stroke) }
     /** the light "glass" on the dark stage (web: rgba(24,8,48,.45) + white border) */
     fun glass(radiusDp: Float = 999f, a: Float = 0.45f): GradientDrawable = GradientDrawable().apply {
-        setColor(Ui.ca("#180830", a)); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.18f))
+        setColor(Ui.ca("#0A142E", a)); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.18f))
     }
     fun glassOval(a: Float = 0.45f): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL; setColor(Ui.ca("#180830", a)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.18f))
+        shape = GradientDrawable.OVAL; setColor(Ui.ca("#0A142E", a)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.18f))
     }
     fun card(radiusDp: Float = 20f, bg: Int = Ui.ca("#ffffff", 0.94f), stroke: Int = LINE): GradientDrawable =
         GradientDrawable().apply { setColor(bg); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), stroke) }
 
-    /** PAGE_BG: linear-gradient(180deg,#f6efff 0%,#fdfbff 38%,#f4ecff 100%) */
+    /** PAGE_BG: linear-gradient(180deg,#f2efff 0%,#fcfbff 38%,#efecff 100%) */
     fun pageBg(): Drawable = object : Drawable() {
         private val p = Paint()
         override fun draw(c: Canvas) {
             val b = bounds
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#f6efff"), Ui.c("#fdfbff"), Ui.c("#f4ecff")), floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#f2efff"), Ui.c("#fcfbff"), Ui.c("#efecff")), floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
         }
         override fun setAlpha(alpha: Int) {}
@@ -191,11 +191,11 @@ object DK {
         override fun draw(c: Canvas) {
             val b = bounds
             val w = b.width().toFloat(); val h = b.height().toFloat()
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#3b0f74"), Ui.c("#250a4d"), Ui.c("#1a0738")), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#382784"), Ui.c("#102047"), Ui.c("#0c1733")), floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
-            p.shader = RadialGradient(b.left + w * 0.2f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#ba68ff", 0.55f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(b.left + w * 0.2f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#a08aff", 0.55f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
             c.drawRect(b, p)
-            p.shader = RadialGradient(b.left + w * 0.85f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#ff50aa", 0.45f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(b.left + w * 0.85f, b.top.toFloat(), max(1f, w * 0.6f), intArrayOf(Ui.ca("#7DD3FC", 0.40f), Color.TRANSPARENT)   /* theme 36: the sky glow (was pink) */, null, Shader.TileMode.CLAMP)
             c.drawRect(b, p)
             p.shader = null
             if (h <= 0f) return
@@ -212,9 +212,9 @@ object DK {
             val b = bounds
             val w = b.width().toFloat(); val h = b.height().toFloat()
             val (cols, glow) = when (mode) {
-                "battle" -> intArrayOf(Ui.c("#6d28d9"), Ui.c("#9d174d"), Ui.c("#4c0f5c")) to Ui.ca("#ff5a78", 0.55f)
-                "duo" -> intArrayOf(Ui.c("#4f46e5"), Ui.c("#6d28d9"), Ui.c("#3b0f74")) to Ui.ca("#78aaff", 0.5f)
-                else -> intArrayOf(Ui.c("#7c2ae8"), Ui.c("#5a0fc2"), Ui.c("#3b0f74")) to Ui.ca("#ff78c8", 0.55f)
+                "battle" -> intArrayOf(Ui.c("#6c4bff"), Ui.c("#3B2A99"), Ui.c("#142757")) to Ui.ca("#7DD3FC", 0.45f)   // theme 36: deep violet + the sky glow (was wine + pink)
+                "duo" -> intArrayOf(Ui.c("#8266ff"), Ui.c("#6c4bff"), Ui.c("#382784")) to Ui.ca("#78aaff", 0.5f)
+                else -> intArrayOf(Ui.c("#7556ff"), Ui.c("#5834f8"), Ui.c("#382784")) to Ui.ca("#C4B5FD", 0.55f)   // theme 36: the lavender glow (was pink)
             }
             val pos = if (mode == "battle") floatArrayOf(0f, 0.6f, 1f) else floatArrayOf(0f, 0.55f, 1f)
             p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), cols, pos, Shader.TileMode.CLAMP)
@@ -241,11 +241,11 @@ object DK {
         val tv = object : TextView(ctx) {
             override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
                 super.onSizeChanged(w, h, ow, oh)
-                paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, Ui.c("#b44bff"), Ui.c("#6a0fd8"), Shader.TileMode.CLAMP)
+                paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, Ui.c("#9077ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
             }
         }
         tv.text = "True Find"; tv.typeface = italic(); tv.includeFontPadding = false
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); tv.setTextColor(Ui.c("#8a2ef0")); tv.isSingleLine = true
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); tv.setTextColor(Ui.c("#7b5eff")); tv.isSingleLine = true
         addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dpi(6f) })
     }
 
@@ -259,7 +259,7 @@ object DK {
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             minHeight = Ui.dpi(heightDp)
             elevation = Ui.dp(5f)
-            outlineSpotShadowColorCompat(Ui.c("#7a1fe4"))
+            outlineSpotShadowColorCompat(Ui.c("#6d4cff"))
             isClickable = true; isFocusable = true
             Ui.pressable(this, 0.97f)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(heightDp))
@@ -335,9 +335,9 @@ object DK {
     fun tag(ctx: Context, s: String, gold: Boolean): TextView = Ui.text(ctx, s, 12.5f, if (gold) Ui.c("#fff3cf") else Color.WHITE).apply {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0)
-        background = if (gold) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.ca("#501e0a", 0.6f), Ui.ca("#280a3c", 0.6f))).apply {
+        background = if (gold) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.ca("#501e0a", 0.6f), Ui.ca("#0d1939", 0.6f))).apply {
             cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffd26e", 0.75f))
-        } else GradientDrawable().apply { setColor(Ui.ca("#180830", 0.5f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.25f)) }
+        } else GradientDrawable().apply { setColor(Ui.ca("#0A142E", 0.5f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.25f)) }
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(24f))
     }
     fun demoTag(ctx: Context): TextView = Ui.text(ctx, "DEMO", 10.5f, Color.WHITE).apply {
@@ -351,7 +351,7 @@ object DK {
     fun coinPill(ctx: Context): Pair<LinearLayout, TextView> {
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = grad(intArrayOf(Ui.c("#2b1052"), Ui.c("#4a1a8a")), 99f)
+            background = grad(intArrayOf(Ui.c("#122450"), Ui.c("#462eb0")), 99f)
             setPadding(Ui.dpi(7f), 0, Ui.dpi(6f), 0)
             isClickable = true
             Ui.pressable(this, 0.96f)
@@ -509,7 +509,7 @@ class VerifiedBadge(sizeDp: Float) : Drawable() {
     private val px = Ui.dpi(sizeDp)
     private val star = PathParser.createPathFromPathData("M12 1.8l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 22.2l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z")
     private val tick = PathParser.createPathFromPathData("M7.6 12.2l3 3 5.8-6")
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#8b3cf0") }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#8367ff") }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 2.3f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
@@ -529,7 +529,7 @@ class LogoHeart : Drawable() {
     override fun draw(c: Canvas) {
         val b = bounds
         c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 26f, b.height() / 24f)
-        p.shader = LinearGradient(0f, 0f, 26f, 24f, Ui.c("#c45cff"), Ui.c("#6a0fd8"), Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, 0f, 26f, 24f, Ui.c("#9982ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
         c.drawPath(heart, p); c.restore()
     }
     override fun setAlpha(alpha: Int) {}
@@ -547,7 +547,7 @@ object DefaultFace {
         c.clipRect(l, t, l + w, t + h)
         c.translate(l + (w - side) / 2f, t + (h - side) / 2f)
         c.scale(side / 124f, side / 124f)
-        p.shader = RadialGradient(124f * 0.35f, 124f * 0.35f, 124f * 0.75f, Ui.c("#F5F3FF"), Ui.c("#C4B5FD"), Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(124f * 0.35f, 124f * 0.35f, 124f * 0.75f, Ui.c("#F0EDFF"), Ui.c("#C4B5FD"), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, 124f, 124f, p)
         p.shader = null; p.color = Color.WHITE; p.alpha = (0.92f * 255).toInt()
         c.drawCircle(62f, 48f, 21f, p)
@@ -568,7 +568,7 @@ class BlinkDot(ctx: Context, private val color: Int) : View(ctx) {
 }
 
 /** The five-dot "long train" loader (TfSpinner), blue or white. */
-class DotsSpinner(ctx: Context, private val color: Int = Ui.c("#5664EF")) : View(ctx) {
+class DotsSpinner(ctx: Context, private val color: Int = Ui.c("#6C4BFF")) : View(ctx) {
     private companion object {
         val SIZES = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
         val OP = floatArrayOf(1f, 0.8f, 0.62f, 0.45f, 0.3f)
@@ -600,7 +600,7 @@ class DanceToast(ctx: Context) : TextView(ctx) {
     init {
         setTextColor(Color.WHITE); typeface = Ui.bold; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(14f))
         gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f)
-        background = GradientDrawable().apply { setColor(Ui.ca("#180c2c", 0.92f)); cornerRadius = Ui.dp(14f) }
+        background = GradientDrawable().apply { setColor(Ui.ca("#0a142e", 0.92f)); cornerRadius = Ui.dp(14f) }
         setPadding(Ui.dpi(16f), Ui.dpi(11f), Ui.dpi(16f), Ui.dpi(11f))
         elevation = Ui.dp(12f)
         visibility = GONE
@@ -630,7 +630,7 @@ class DanceSheet(
     private val maxFraction: Float = 0.88f,
     val onClosed: (() -> Unit)? = null,
 ) : FrameLayout(ctx) {
-    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#0e061e", 0.5f)); alpha = 0f }
+    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#081125", 0.5f)); alpha = 0f }
     val panel = object : LinearLayout(ctx) {
         override fun onMeasure(wSpec: Int, hSpec: Int) {
             val cap = (host.height * maxFraction).toInt()
@@ -681,7 +681,7 @@ class DanceSheet(
         }
         panel.elevation = Ui.dp(16f)
         panel.isClickable = true
-        panel.addView(View(ctx).apply { background = DK.pill(Ui.c("#ddd3ef")) },
+        panel.addView(View(ctx).apply { background = DK.pill(Ui.c("#d4caff")) },
             LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(4.5f)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = Ui.dpi(9f) })
         if (title != null) {
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(20f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(4f)) }
@@ -786,7 +786,7 @@ class SheetSlot {
 fun View.danceCard(radiusDp: Float = 20f) {
     background = DK.card(radiusDp)
     elevation = Ui.dp(3f)
-    outlineSpotShadowColorCompat(Ui.c("#5a0fc2"))
+    outlineSpotShadowColorCompat(Ui.c("#5834f8"))
 }
 
 /** animate a View's alpha 0→1 in (lr-in) */

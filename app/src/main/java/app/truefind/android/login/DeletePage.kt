@@ -24,14 +24,14 @@ import org.json.JSONObject
  * function (action deletion_request), like the web.
  */
 internal class DeletePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) {
-    private val ink = LK.c("#17121F"); private val sub = LK.c("#5E586B"); private val soft = LK.c("#8A829B"); private val line = LK.c("#E9E6EE")
-    private val purple = LK.c("#4C1D95"); private val tint = LK.c("#F3EEFB"); private val red = LK.c("#B91C1C")
+    private val ink = LK.c("#12161F"); private val sub = LK.c("#545C6F"); private val soft = LK.c("#7E88A0"); private val line = LK.c("#E4E8F0")
+    private val purple = LK.c("#4A2FC5"); private val tint = LK.c("#EEEAFF"); private val red = LK.c("#B91C1C")
     private var built = false
     private var busy = false
     private var sent = false
     private lateinit var form: FrameLayout
 
-    init { setBackgroundColor(Color.WHITE) }
+    init { background = app.truefind.android.T36.page() }   // theme 36: the ice page with its snow
 
     override fun route(search: String) {
         if (built) return

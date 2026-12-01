@@ -72,7 +72,7 @@ class CallView(
     init {
         isClickable = true // nothing under the call can be tapped
         clipChildren = false
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         addView(stage, LayoutParams(-1, -1))
         addView(conn, LayoutParams(-1, -1))
         conn.visibility = GONE
@@ -137,7 +137,7 @@ class CallView(
         stage.visibility = GONE; conn.visibility = GONE
         val ctx = context
         val page = FrameLayout(ctx)
-        page.addView(GradientView(ctx, intArrayOf(Ui.c("#1A0B33"), Ui.c("#0E0618")), null), LayoutParams(-1, -1))
+        page.addView(GradientView(ctx, intArrayOf(Ui.c("#0B1733"), Ui.c("#081125")), null), LayoutParams(-1, -1))
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(32f), 0, Ui.dpi(32f), 0) }
         col.addView(CallKit.t(ctx, msg, 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER })
         val btn = CallKit.t(ctx, "Go back", 15f, Color.WHITE, 600).apply {
@@ -318,7 +318,7 @@ class CallView(
         private val panel: FrameLayout
 
         init {
-            setBackgroundColor(Color.WHITE)
+            background = T36.page()
             isClickable = true
             addView(CallKit.doodles(ctx), LayoutParams(-1, -1))
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
@@ -335,7 +335,7 @@ class CallView(
             val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
             val ph = FrameLayout(ctx).apply { clipChildren = false }
             ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-            face.outlineSpotShadowColorCompat(Color.argb(110, 40, 10, 80))
+            face.outlineSpotShadowColorCompat(Color.argb(110, 17, 33, 73))
             ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
             center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
             line = CallKit.t(ctx, "", 24f, CallKit.INK, 800).apply { gravity = Gravity.CENTER }
@@ -418,7 +418,7 @@ class CallView(
         private val videoLayer = FrameLayout(ctx)
         private val poster = CoverImage(ctx)
         private val remoteBox = FrameLayout(ctx)
-        private val shade = GradientView(ctx, intArrayOf(Color.argb(166, 10, 6, 18), Color.argb(0, 10, 6, 18), Color.argb(0, 10, 6, 18), Color.argb(140, 10, 6, 18)), floatArrayOf(0f, .26f, .55f, 1f))
+        private val shade = GradientView(ctx, intArrayOf(Color.argb(166, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(140, 8, 17, 37)), floatArrayOf(0f, .26f, .55f, 1f))
         private val camOffView = CamOffView(ctx)
 
         // content
@@ -510,7 +510,7 @@ class CallView(
             removeAllViews()
             // the buttons are made new below: their look is set again by bind() (muted, speaker on … stay right)
             lastMuted = null; lastSpeaker = null; lastCamOff = null; lastVideoAsk = null
-            setBackgroundColor(if (builtVideo) Color.BLACK else Color.WHITE)
+            if (builtVideo) setBackgroundColor(Color.BLACK) else background = T36.page()   // theme 36: the ice page with its snow (voice)
             if (builtVideo) {
                 videoLayer.removeAllViews()
                 videoLayer.addView(poster, LayoutParams(-1, -1))
@@ -565,7 +565,7 @@ class CallView(
             // the "Show buttons" pill (video, buttons hidden)
             showBtns = CallKit.t(ctx, "", 13f, Color.WHITE, 700).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = Tf.box(Color.argb(179, 10, 6, 18), 999f)
+                background = Tf.box(Color.argb(179, 8, 17, 37), 999f)
                 setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f))
                 compoundDrawablePadding = Ui.dpi(6f)
                 setCompoundDrawablesWithIntrinsicBounds(CallKit.svg(CallKit.UP, 14f), null, null, null)
@@ -675,7 +675,7 @@ class CallView(
             background = Tf.box(CallKit.PURPLE, 999f)
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
             elevation = Ui.dp(6f)
-            outlineSpotShadowColorCompat(if (video) Color.BLACK else Color.argb(150, 106, 31, 208))
+            outlineSpotShadowColorCompat(if (video) Color.BLACK else Color.argb(150, 102, 68, 253))
             addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.heart(18f) else CallKit.svg(CallKit.CHAT, 18f, Color.WHITE)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 7f))
             addView(CallKit.t(ctx, "Go to Chat", if (video) 14f else 13.5f, Color.WHITE, 700))
             setOnClickListener { openPeer() }
@@ -685,7 +685,7 @@ class CallView(
         private fun buildVideoTop(ctx: Context) {
             val row = Tf.row(ctx, Gravity.TOP).apply { setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0); clipChildren = false }
             vPeerChip = Tf.row(ctx).apply {
-                background = Tf.box(Color.argb(140, 10, 6, 18), 999f)
+                background = Tf.box(Color.argb(140, 8, 17, 37), 999f)
                 setPadding(Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(14f), Ui.dpi(5f))
                 clipChildren = false
             }
@@ -830,7 +830,7 @@ class CallView(
             content.addView(panel, Tf.ll(Tf.M, Tf.W))
         }
 
-        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s.uppercase(), 10.5f, Ui.c("#EBDDFF"), 600).apply { letterSpacing = 1f / 10.5f }
+        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s.uppercase(), 10.5f, Ui.c("#E5DFFF"), 600).apply { letterSpacing = 1f / 10.5f }
 
         private fun buildEnded(ctx: Context) {
             endedOverlay.removeAllViews()
@@ -841,7 +841,7 @@ class CallView(
                 setPadding(Ui.dpi(28f), Ui.dpi(24f), Ui.dpi(28f), Ui.dpi(24f))
                 minimumWidth = Ui.dpi(230f)
                 elevation = Ui.dp(18f)
-                outlineSpotShadowColorCompat(Color.argb(140, 20, 5, 40))
+                outlineSpotShadowColorCompat(Color.argb(140, 8, 17, 37))
             }
             val icon = ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.PHONE, 28f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER; background = Tf.circle(CallKit.RED) }
             card.addView(icon, Tf.ll(Ui.dpi(60f), Ui.dpi(60f)))
@@ -1162,9 +1162,9 @@ class CallView(
 
     /** the other person's camera is off (video): her photo, big and round, over a soft copy of it (PeerCameraOff) */
     private inner class CamOffView(ctx: Context) : FrameLayout(ctx) {
-        private val bg = GradientView(ctx, intArrayOf(Ui.c("#3B0F7A"), Ui.c("#24074F"), Ui.c("#120428")), floatArrayOf(0f, .48f, 1f), 165f)
+        private val bg = GradientView(ctx, intArrayOf(Ui.c("#3B298B"), Ui.c("#101F46"), Ui.c("#081125")), floatArrayOf(0f, .48f, 1f), 165f)
         private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .9f }
-        private val dim = GradientView(ctx, intArrayOf(Color.argb(158, 18, 4, 40), Color.argb(89, 26, 8, 52), Color.argb(204, 18, 4, 40)), floatArrayOf(0f, .4f, 1f))
+        private val dim = GradientView(ctx, intArrayOf(Color.argb(158, 8, 17, 37), Color.argb(89, 11, 22, 49), Color.argb(204, 8, 17, 37)), floatArrayOf(0f, .4f, 1f))
         private val ring = View(ctx)
         private val face = CallFace(ctx, 136f, 4f)
         private val name = CallKit.t(ctx, "", 26f, Color.WHITE, 800).apply { setShadowLayer(Ui.dp(10f), 0f, Ui.dp(2f), Color.argb(89, 0, 0, 0)) }
@@ -1207,7 +1207,7 @@ class CallView(
                 face.setPhoto(photo)
                 if (photo.isNotEmpty()) CallPics.blurred(context, photo, width.coerceAtLeast(Ui.dpi(360f)), height.coerceAtLeast(Ui.dpi(760f))) { b -> blur.bitmap = b } else blur.bitmap = null
             }
-            ring.background = Tf.circle(Color.TRANSPARENT, 2f, if (speaking) Color.argb(230, 183, 148, 255) else Color.argb(46, 255, 255, 255))
+            ring.background = Tf.circle(Color.TRANSPARENT, 2f, if (speaking) Color.argb(230, 184, 168, 255) else Color.argb(46, 255, 255, 255))
             name.text = CallKit.firstName(n).ifEmpty { "…" }
             show(bars, speaking, invisible = true)
             chipDot.visibility = if (connecting) VISIBLE else GONE

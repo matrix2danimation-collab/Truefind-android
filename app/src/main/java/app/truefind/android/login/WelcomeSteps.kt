@@ -672,7 +672,7 @@ internal object PickerSheet {
         var close: () -> Unit = {}
         val panel = SheetPanel(ctx, title, subtitle) { close() }
         val search = LK.row(ctx).apply {
-            background = CssBox(LK.c("#F7F3FB"), 999f, 1f, LK.c("#EDE6F5"))
+            background = CssBox(LK.c("#F2EFFF"), 999f, 1f, LK.c("#E4DEFF"))
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
         }
         search.addView(WK.icoView(ctx, WK.SEARCH, LK.ph, 17f), LK.lp(Ui.dpi(17f), Ui.dpi(17f), r = 10f))
@@ -687,7 +687,7 @@ internal object PickerSheet {
                 val on = o == value
                 val row = LK.row(ctx).apply {
                     setPadding(Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f))
-                    background = if (on) CssBox(LK.c("#F3EAFE")) else BottomLine(LK.c("#F3EEF8"))
+                    background = if (on) CssBox(LK.c("#EDE9FF")) else BottomLine(LK.c("#EBE7FF"))
                 }
                 row.addView(LK.t(ctx, o, 13.5f, if (on) LK.sheetTitle else LK.optInk, on), LK.lp(0, -2, weight = 1f))
                 if (on) row.addView(WK.icoView(ctx, WK.CHECK, LK.purpleDeep, 17f), LK.lp(Ui.dpi(17f), Ui.dpi(17f), l = 10f))

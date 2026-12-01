@@ -255,6 +255,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(190, 70, 46, 176))
         }
         f.put(EtSliceSvg(ctx, Svg.of(EtM.HERO_BG)), -1f, -1f)
+        f.put(View(ctx).apply { background = T36.heroSnow() }, -1f, -1f)   // theme 36: the white snow doodles
         f.put(SvgView(ctx, Svg.of(EtM.HERO_GIRL)), 150f, 150f, Gravity.END or Gravity.BOTTOM)
         // chat bubbles: a white one with a heart, a dark one with three dots
         val b1 = FrameLayout(ctx).apply {
@@ -1281,7 +1282,7 @@ class EtConfirm(et: ExpertTalkScreen) : EtPage(et) {
 }
 
 @SuppressLint("ViewConstructor")
-class EtBooked(et: ExpertTalkScreen) : EtPage(et, Color.WHITE) {
+class EtBooked(et: ExpertTalkScreen) : EtPage(et) {   // theme 36: the ice page with its snow (was white)
     override val rank = 6
     override fun back(): Boolean { et.go("home"); return true }
     override fun render() {

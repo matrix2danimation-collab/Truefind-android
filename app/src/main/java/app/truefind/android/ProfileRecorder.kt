@@ -137,7 +137,7 @@ class LiveRecorder(ctx: Context, private val owner: LifecycleOwner, private val 
 
     init {
         orientation = VERTICAL
-        box.background = Tf.box(Ui.c("#1B1024"), 18f)
+        box.background = Tf.box(Ui.c("#0A132A"), 18f)
         box.clipToOutline = true
         box.addView(preview, FrameLayout.LayoutParams(-1, -1))
         box.addView(player, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))

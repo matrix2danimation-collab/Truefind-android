@@ -98,7 +98,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var unsubMatch: (() -> Unit)? = null
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER

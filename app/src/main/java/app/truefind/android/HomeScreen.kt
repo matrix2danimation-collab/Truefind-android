@@ -2,6 +2,7 @@ package app.truefind.android
 
 import android.annotation.SuppressLint
 import android.content.Context
+import app.truefind.android.login.CssBox
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -62,6 +63,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val avatar = FacePic(ctx)
     private val coinText: TextView
     private val hiText: TextView
+    private val greetText: TextView
+    private val seg: Home36.Seg
+    private val hero: Home36.Hero
+    private val topRow = LinearLayout(ctx)
     private val verifyBar: VerifyBarView
     private val dailyBox: DailyBox
     private var rmOnline: TextView? = null
@@ -72,7 +77,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val onlineRow: CardRow
     private val onlineEmpty: TextView
     private val creatorsBox = FrameLayout(ctx)
-    private val creatorsRow: CardRow
     private val creatorsEmpty: TextView
     private var onlineKeys = ""
     private var creatorKeys = ""
@@ -81,7 +85,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val spinner = PullSpinner(ctx)
 
     init {
-        setBackgroundColor(T36.BG)
+        background = T36.page()
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
@@ -90,115 +94,105 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         addView(pull, LayoutParams(-1, -1))
         val content = FrameLayout(ctx).apply { clipChildren = false }
         scroll.addView(content, LayoutParams(-1, -2))
-        // purple doodle backdrop behind the header and greeting (same as the web Home, 23 Nov)
-        content.addView(SvgView(ctx, Svg.of(HomeArt.HEADER_BG), meet = false), LayoutParams(m.pi(390f), m.pi(196f)))
+        // (theme 36, owner 1 Dec 2026: no purple doodle top any more — the Ice Glass Home is on the ice-blue page)
         column.orientation = LinearLayout.VERTICAL
         column.clipChildren = false; column.clipToPadding = false
         column.setPadding(m.pi(16f), 0, m.pi(16f), m.pi(12f) + Ui.dpi(16f))
         content.addView(column, LayoutParams(-1, -2))
 
-        // ── header: me · wallet ──
-        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val me = FrameLayout(ctx).apply { contentDescription = "My profile"; setOnClickListener { pages.go("/profile") } }
+        // ══ theme 36 "Ice Glass" (owner, 1 Dec 2026: the Home like the design's picture; his pick: the 36 top, the rest under it) ══
+        val side = m.pi(4f)   // the design's 20 at the sides (the page keeps its 16 for the parts under the 36 top)
+        // ── photo · Good evening / Hi, Name! · the coins pill ──
+        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
+        val me = FrameLayout(ctx).apply { contentDescription = "My profile"; setOnClickListener { pages.go("/profile") }; background = CssBox(T36.TINT2, 26f * m.z) }
         avatar.bg = Ui.c("#DBEAFE")
-        me.addView(avatar, LayoutParams(m.pi(40f), m.pi(40f)))
-        me.addView(View(ctx).apply { background = Tf.circle(Ui.c("#22C55E")).apply { setStroke(m.pi(2f), Ui.c("#F8F6FF")) } },
-            LayoutParams(m.pi(11f), m.pi(11f), Gravity.END or Gravity.BOTTOM))
+        me.addView(avatar, LayoutParams(m.pi(46f), m.pi(46f), Gravity.CENTER))
         Ui.pressable(me, 0.97f)
-        header.addView(me, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)))
-        header.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        header.addView(me, LinearLayout.LayoutParams(m.pi(52f), m.pi(52f)))
+        val greet = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        greetText = Home36.tx(ctx, m, Home36.greeting(), 13f, T36.MUT, 700)
+        greet.addView(greetText)
+        hiText = Home36.tx(ctx, m, "Hi there!", 22f, T36.INK, 900, 1.14f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        greet.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
+        header.addView(greet, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(9f); rightMargin = m.pi(12f) })
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.boxPx(Color.WHITE, m.px(19f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
+            background = CssBox(Color.WHITE, 20f * m.z, 1f, Color.argb(179, 255, 255, 255), Home36.shadow(m))
             setPadding(m.pi(8f), 0, m.pi(6f), 0)
+            contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
-        wallet.addView(CoverPicFit(ctx, "home/tf_coin_sm.png"), LinearLayout.LayoutParams(m.pi(20f), m.pi(20f)).apply { rightMargin = m.pi(7f) })
-        coinText = Tf.tpx(ctx, "…", m.px(14f), Ui.c("#0E1B3D"))
-        wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = m.pi(7f) })
+        wallet.addView(CoverPicFit(ctx, "home/tf_coin_sm.png"), LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)).apply { rightMargin = m.pi(6f) })
+        coinText = Home36.tx(ctx, m, "…", 15f, T36.INK, 700)
+        wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = m.pi(6f) })
         wallet.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#6C4BFF"))
-            addView(SvgView(ctx, Svg.of(HomeArt.PLUS_WHITE13)), LayoutParams(m.pi(13f), m.pi(13f), Gravity.CENTER))
-        }, LinearLayout.LayoutParams(m.pi(24f), m.pi(24f)))
+            background = CssBox(T36.PRI, 14f * m.z)
+            addView(Home36.icon(ctx, m, "plus", Color.WHITE, 14f, 3f), LayoutParams(m.pi(14f), m.pi(14f), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(m.pi(28f), m.pi(28f)))
         Ui.pressable(wallet, 0.97f)
-        header.addView(wallet, LinearLayout.LayoutParams(-2, m.pi(38f)))
-        column.addView(header, LinearLayout.LayoutParams(-1, m.pi(40f)).apply { topMargin = m.pi(14f) })
+        header.addView(wallet, LinearLayout.LayoutParams(-2, m.pi(40f)))
+        column.addView(header, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = side; rightMargin = side })
 
-        // ── greeting ──
-        val greet = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-        hiText = Tf.tpx(ctx, "Hi there", m.px(20f), Color.WHITE).apply { letterSpacing = -0.2f / 20f }
-        greet.addView(hiText)
-        greet.addView(Tf.tpx(ctx, "Who would you like to talk to today?", m.px(13f), Color.argb(224, 255, 255, 255), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
-        column.addView(greet, gapLp(m.pi(44f)))
+        // ── the big purple "Tap to talk" circle (a random call of the picked kind) and Voice | Video under it ──
+        seg = Home36.Seg(ctx, m)
+        hero = Home36.Hero(ctx, m) { startRandom(if (seg.video) "video" else "voice") }
+        val heroBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
+        heroBox.addView(hero, LinearLayout.LayoutParams(m.pi(350f), m.pi(228f)))
+        heroBox.addView(seg, LinearLayout.LayoutParams(m.pi(250f), m.pi(46f)).apply { topMargin = m.pi(10f) })
+        column.addView(heroBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(20f); leftMargin = side; rightMargin = side })
+        body.add(heroBox)
 
-        // ── Verification + Daily Free Coins ──
+        // ── Daily Free Coins + Verification (placed under the 36 top, below) ──
         val vd = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        verifyBar = VerifyBarView(ctx, m) { verifyOpen() }
-        vd.addView(verifyBar, LinearLayout.LayoutParams(-1, m.pi(64f)))
         dailyBox = DailyBox(ctx, m) { openClaim() }
-        vd.addView(dailyBox, LinearLayout.LayoutParams(-1, m.pi(64f)).apply { topMargin = m.pi(8f) })
-        addBody(vd)
+        vd.addView(dailyBox, LinearLayout.LayoutParams(-1, m.pi(64f)))
+        verifyBar = VerifyBarView(ctx, m) { verifyOpen() }
+        vd.addView(verifyBar, LinearLayout.LayoutParams(-1, m.pi(64f)).apply { topMargin = m.pi(8f) })
 
-        // ── Online (owner, 19 Nov evening): made like the Weekly Top Creators box — the same card size (three on the
-        //    screen, more to the side), always shown (a line when no one is online). Tap → the Voice / Video sheet.
-        //    Order (owner, 21 Nov): Verification · Daily Free Coins · Online · Live Rooms · Serious Single · Random Match. ──
+        // ── Online now (36): round photos, the first two with the purple ring; a tap → Voice / Video ──
         onlineBox.orientation = LinearLayout.VERTICAL
         onlineBox.clipChildren = false
-        val oh = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val ping = FrameLayout(ctx)
-        ping.addView(PingDot(ctx, Ui.c("#22C55E"), m.px(10f), 1800, 3.2f, .55f, .7f), LayoutParams(m.pi(36f), m.pi(36f), Gravity.CENTER))
-        ping.clipChildren = false
-        val pingWrap = FrameLayout(ctx).apply { clipChildren = false }
-        // the 36 box is centred on the 10 dot by the gravity alone (the ring grows past the dot)
-        pingWrap.addView(ping, LayoutParams(m.pi(36f), m.pi(36f), Gravity.CENTER))
-        oh.addView(pingWrap, LinearLayout.LayoutParams(m.pi(10f), m.pi(10f)).apply { rightMargin = m.pi(8f) })
-        oh.clipChildren = false
-        oh.addView(Tf.tpx(ctx, "Online", m.px(17f), Ui.c("#0E1B3D")).apply { letterSpacing = -0.1f / 17f })
-        onlineCount = Tf.tpx(ctx, "0", m.px(13f), Ui.c("#15803D")).apply {
-            background = Tf.boxPx(Ui.c("#DCFCE7"), m.px(10f)); setPadding(m.pi(8f), m.pi(1f), m.pi(8f), m.pi(1f)); visibility = GONE
-        }
-        oh.addView(onlineCount, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(8f) })
-        oh.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
-        val seeAll = Tf.tpx(ctx, "See all", m.px(13.5f), Ui.c("#5B3BE8")).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            compoundDrawablePadding = m.pi(2f)
-            setCompoundDrawablesWithIntrinsicBounds(null, null, SvgDrawable(Svg.of(HomeArt.SEE_ALL_CHEV), 14f * m.z), null)
-            setOnClickListener { pages.go("/explore") }
-        }
-        oh.addView(seeAll, LinearLayout.LayoutParams(-2, m.pi(32f)))
-        onlineBox.addView(oh, LinearLayout.LayoutParams(-1, m.pi(24f)))
-        onlineRow = CardRow(ctx, { m.pi(113f) + m.pi(10f) }, glide = true)
-        onlineRow.setPadding(m.pi(16f), m.pi(2f), m.pi(16f), m.pi(4f))
-        onlineBox.addView(onlineRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(14f); leftMargin = -m.pi(16f); rightMargin = -m.pi(16f) })
-        onlineEmpty = Tf.tpx(ctx, "No one is online right now. Check back in a minute!", m.px(13f), Ui.c("#55658A"), false).apply {
+        onlineBox.addView(Home36.head(ctx, m, "Online now", null, "See all") { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
+        onlineCount = TextView(ctx)   // (the count pill is not part of the 36 design)
+        onlineRow = CardRow(ctx, { m.pi(67f) + m.pi(3.75f) }, glide = true)
+        onlineRow.setPadding(m.pi(16f) + side, m.pi(2f), m.pi(16f) + side, m.pi(4f))
+        onlineBox.addView(onlineRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f); leftMargin = -m.pi(16f) - side; rightMargin = -m.pi(16f) - side })
+        onlineEmpty = Home36.tx(ctx, m, "No one is online right now. Check back in a minute!", 13f, T36.MUT).apply {
             gravity = Gravity.CENTER
-            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
+            background = Home36.glass(m, 16f)
             setPadding(m.pi(14f), m.pi(18f), m.pi(14f), m.pi(18f))
             visibility = GONE
         }
-        onlineBox.addView(onlineEmpty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(14f) })
-        addBody(onlineBox)
+        onlineBox.addView(onlineEmpty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
+        column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(20f); leftMargin = side; rightMargin = side })
+        body.add(onlineBox)
+        // ── Top this week (36): three glass cards — the rank, the photo, the name, this week's talk time; a tap → video call ──
+        val topBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
+        topBox.addView(Home36.head(ctx, m, "Top this week", "trophy", "See all") { sheets.allCreators() }, LinearLayout.LayoutParams(-1, -2))
+        topRow.orientation = LinearLayout.HORIZONTAL
+        topRow.clipChildren = false
+        creatorsBox.clipChildren = false
+        creatorsBox.addView(topRow, LayoutParams(-1, -2))
+        creatorsEmpty = Home36.tx(ctx, m, "No creators online yet. New people join every day!", 13f, T36.MUT).apply {
+            gravity = Gravity.CENTER
+            background = Home36.glass(m, 16f)
+            setPadding(m.pi(14f), m.pi(18f), m.pi(14f), m.pi(18f))
+        }
+        creatorsBox.addView(creatorsEmpty, LayoutParams(-1, -2))
+        topBox.addView(creatorsBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
+        column.addView(topBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(20f); leftMargin = side; rightMargin = side })
+        body.add(topBox)
+        // ── under the 36 top (owner's pick): Daily Free Coins · Verification · Live Rooms · Reconnect · Safe & Privacy ──
+        column.addView(vd, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
+        body.add(vd)
         // ── Live Rooms ──
         // (no "All rooms ›" at the end of the line: owner, 20 Nov — the tiles below open the rooms)
         addBody(sectionHead(ctx, "Live Rooms", liveDot(ctx), null) { }, m.pi(24f))
         addBody(HomeTiles.grid(ctx, m, { p -> pages.go(p) }, { goEarn() }), m.pi(202f))
         // ── Reconnect (the card that was Serious Single; it opens the Reconnect tab) ──
         addBody(HomeTiles.serious(ctx, m) { pages.go("/chats") }, m.pi(236f))
-        // ── Random Match (owner, 21 Nov: moved down from under Daily Free Coins to under Serious Single) ──
-        addBody(randomMatch(ctx))
-        // ── Weekly Top Creators ──
-        addBody(sectionHead(ctx, "Weekly Top Creators", SvgView(ctx, Svg.of(HomeArt.CROWN_HEAD18)), "See all") { sheets.allCreators() }, m.pi(24f))
-        creatorsRow = CardRow(ctx, { m.pi(113f) + m.pi(10f) }, glide = true)
-        creatorsRow.setPadding(m.pi(16f), m.pi(2f), m.pi(16f), m.pi(4f))
-        creatorsBox.clipChildren = false
-        creatorsBox.addView(creatorsRow, LayoutParams(-1, -2).apply { leftMargin = -m.pi(16f); rightMargin = -m.pi(16f) })
-        creatorsEmpty = Tf.tpx(ctx, "No creators online yet. New people join every day!", m.px(13f), Ui.c("#55658A"), false).apply {
-            gravity = Gravity.CENTER
-            background = Tf.boxPx(Color.WHITE, m.px(16f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
-            setPadding(m.pi(14f), m.pi(18f), m.pi(14f), m.pi(18f))
-        }
-        creatorsBox.addView(creatorsEmpty, LayoutParams(-1, -2))
-        addBody(creatorsBox)
+        // (Random Match: the 36 "Tap to talk" circle at the top is it now)
+        // (Weekly Top Creators: the 36 "Top this week" at the top is it now; See all opens the whole list)
         // ── Safe & Privacy ──
         addBody(sectionHead(ctx, "Safe & Privacy", SvgView(ctx, Svg.of(HomeArt.SHIELD_HEAD18)), null) {}, m.pi(24f))
         addBody(HomeTiles.safety(ctx, m) { k -> sheets.safety(k) }, m.pi(100f))
@@ -521,7 +515,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         avatar.setPhoto(myPhotoRaws())
         coinText.text = coins?.let { Tf.inr(it) } ?: "…"
         val first = HomeRules.firstName(me)
-        hiText.text = if (first.isNotEmpty()) "Hi, $first" else "Hi there"
+        hiText.text = if (first.isNotEmpty()) "Hi, $first!" else "Hi there!"
+        greetText.text = Home36.greeting()
         verifyBar.set(HomeRules.verifyOf(me))
         dailyBox.set(daily?.let { Daily(it.ready, it.nextAt, it.amount, it.streak, claiming) })
         val others = others()
@@ -529,7 +524,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rmOnline?.text = if (profiles == null) "Checking who is online…" else if (onlineList.isNotEmpty()) "${onlineList.size} online now" else "Tap a call to start"
         // join card instead of the page body (not a member of this app yet)
         if (needsApp.isNotEmpty()) {
-            if (joinCard == null) { joinCard = sheets.joinCard(needsApp) { needsApp = ""; render(); loadAllNow() }; column.addView(joinCard, 3, gapLp()) }
+            if (joinCard == null) { joinCard = sheets.joinCard(needsApp) { needsApp = ""; render(); loadAllNow() }; column.addView(joinCard, 1, gapLp()) }
             body.forEach { it.visibility = GONE }
             return
         } else {
@@ -548,6 +543,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val list = others.filter { HomeRules.isOnline(it) && (myG.isEmpty() || HomeRules.genderOf(it).isEmpty() || HomeRules.genderOf(it) != myG) }
             .sortedWith(compareByDescending<JSONObject> { if (HomeRules.isFree(it)) 1 else 0 }).take(20)
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isFree(it) + ":" + HomeRules.firstName(it) + HomeRules.ageOf(it) + HomeRules.cityOf(it) }
+        // the people around the "Tap to talk" circle: the first three online (the same faces as in Online now)
+        hero.setFaces(list.take(3).mapIndexed { i, p -> faceOf(p, i, myG) })
         onlineEmpty.visibility = if (list.isEmpty()) VISIBLE else GONE
         onlineRow.visibility = if (list.isEmpty()) GONE else VISIBLE
         onlineCount.visibility = if (list.isEmpty()) GONE else VISIBLE
@@ -556,62 +553,39 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         onlineKeys = keys
         val row = onlineRow.row
         row.removeAllViews()
-        var lastFace = -1
         list.forEachIndexed { i, p ->
-            val set = if (HomeRules.genderOf(p) == "m" || (HomeRules.genderOf(p).isEmpty() && myG == "f")) boys else girls
-            var n = (HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id") }) % set.size).toInt()
-            if (n == lastFace) n = (n + 1) % set.size
-            lastFace = n
-            row.addView(HomeTiles.onlineCard(context, m, p, set[n]) { sheets.person(p) },
-                LinearLayout.LayoutParams(m.pi(113f), m.pi(188f)).apply { if (i > 0) leftMargin = m.pi(10f) })
+            row.addView(Home36.onlineItem(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), i < 2) { sheets.person(p) },
+                LinearLayout.LayoutParams(m.pi(67f), -2).apply { if (i > 0) leftMargin = m.pi(3.75f) })
         }
     }
 
-    /** Weekly Top Creators: 20 cards, every one a different 3D face; tap → video call straight away. */
+    /** a person's face: one of the app's 3D faces by their id, two neighbours never the same */
+    private fun faceOf(p: JSONObject, i: Int, myG: String): String {
+        val set = if (HomeRules.genderOf(p) == "m" || (HomeRules.genderOf(p).isEmpty() && myG == "f")) boys else girls
+        val n = ((HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id") }) + i) % set.size).toInt()
+        return set[n]
+    }
+
+    /** Top this week (36): the first three creators as glass cards; a tap → video call straight away. */
     private fun renderCreators() {
         val all = creators()
-        val top = all.take(20)
+        val top = all.take(3)
         val myG = myGender()
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isFree(it) + HomeRules.isBusy(it) + HomeRules.weekMins(it) + HomeRules.firstName(it) + HomeRules.ageOf(it) }
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.weekMins(it) + HomeRules.firstName(it) }
         creatorsEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
-        creatorsRow.visibility = if (top.isEmpty()) GONE else VISIBLE
+        topRow.visibility = if (top.isEmpty()) GONE else VISIBLE
         if (keys == creatorKeys) return
         creatorKeys = keys
-        val row = creatorsRow.row
-        row.removeAllViews()
-        val used = mapOf("girls" to HashSet<Int>(), "boys" to HashSet<Int>())
+        topRow.removeAllViews()
         top.forEachIndexed { i, p ->
-            val g = HomeRules.genderOf(p)
-            val which = if (g == "m" || (g.isEmpty() && myG == "f")) "boys" else "girls"
-            val set = if (which == "boys") boys else girls
-            val u = used.getValue(which)
-            val key = HomeRules.idOf(p).ifEmpty { p.optString("id") }.ifEmpty { i.toString() }
-            var n = (HomeRules.hash(key) % set.size).toInt()
-            var tries = 0
-            while (tries < set.size && u.contains(n)) { n = (n + 1) % set.size; tries++ }
-            u.add(n)
-            val card = HomeTiles.creatorCard(context, m, p, set[n], key == (selCreator ?: HomeRules.idOf(top[0]).ifEmpty { top[0].optString("id") })) {
-                selCreator = key; repaintCreatorBorders(); callPerson(p, "video")
-            }
-            card.tag = key
-            row.addView(card, LinearLayout.LayoutParams(m.pi(113f), m.pi(188f)).apply { if (i > 0) leftMargin = m.pi(10f) })
-            if (!creatorsAnimated) {
-                card.alpha = 0f; card.translationX = m.px(18f)
-                card.animate().alpha(1f).translationX(0f).setStartDelay(min(i, 6) * 60L).setDuration(450)
-                    .setInterpolator(android.view.animation.PathInterpolator(.22f, .8f, .3f, 1f)).start()
-            }
+            val mins = HomeRules.weekMins(p)
+            val week = if (mins >= 60) "${HomeRules.jsRound(mins / 60)} h" else if (mins > 0) "${HomeRules.jsRound(mins)} min" else ""
+            topRow.addView(Home36.topCard(context, m, i, HomeRules.firstName(p).ifEmpty { "Creator" }, faceOf(p, i, myG), week) { callPerson(p, "video") },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = m.pi(10f) })
         }
-        if (top.isNotEmpty()) creatorsAnimated = true
     }
 
-    private fun repaintCreatorBorders() {
-        val row = creatorsRow.row
-        for (i in 0 until row.childCount) {
-            val c = row.getChildAt(i)
-            // the border is the card's foreground (drawn over its doodle top, whole at the corners)
-            (c.foreground as? GradientDrawable)?.setStroke(m.pi(1.5f), if (c.tag == selCreator) Ui.c("#6C4BFF") else Ui.c("#E2E8F2"))
-        }
-    }
+    private fun repaintCreatorBorders() { /* (theme 36's cards have no picked border) */ }
 
     // ═════════════════ actions ═════════════════
     private fun verifyOpen() { val v = HomeRules.verifyOf(me) ?: return; pages.go(v.to) }

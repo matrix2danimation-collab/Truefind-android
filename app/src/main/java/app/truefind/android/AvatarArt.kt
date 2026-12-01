@@ -18,9 +18,9 @@ import androidx.core.graphics.PathParser
  */
 object AvatarArt {
     private val SK = listOf("#ffe0c8" to "#f2bf9a", "#f6cda8" to "#e0a57c", "#e3ac80" to "#c9895c", "#c98e62" to "#a86d45", "#a96f48" to "#8a5434", "#f9d6bb" to "#e9b38f")
-    private val HR = listOf("#2b1a14" to "#120a07", "#3d2418" to "#1c0f09", "#5a321c" to "#2e170b", "#1a1a1f" to "#050507", "#6e3b1f" to "#3b1d0d", "#46281a" to "#20110a")
-    private val BG = listOf("#fde68a" to "#fbbf24", "#bbf7d0" to "#4ade80", "#bfdbfe" to "#60a5fa", "#fbcfe8" to "#f472b6", "#ddd6fe" to "#a78bfa", "#fed7aa" to "#fb923c", "#a5f3fc" to "#22d3ee", "#fecdd3" to "#fb7185")
-    private val CL = listOf("#8b5cf6" to "#6d28d9", "#ec4899" to "#be185d", "#0ea5e9" to "#0369a1", "#22c55e" to "#15803d", "#f59e0b" to "#b45309", "#f43f5e" to "#be123c", "#14b8a6" to "#0f766e", "#a855f7" to "#7e22ce")
+    private val HR = listOf("#2b1a14" to "#120a07", "#3d2418" to "#1c0f09", "#5a321c" to "#2e170b", "#191b20" to "#050607", "#6e3b1f" to "#3b1d0d", "#46281a" to "#20110a")
+    private val BG = listOf("#fde68a" to "#fbbf24", "#bbf7d0" to "#4ade80", "#bfdbfe" to "#60a5fa", "#fbcfe8" to "#f472b6", "#d6cdff" to "#a996ff", "#fed7aa" to "#fb923c", "#a5f3fc" to "#22d3ee", "#fecdd3" to "#fb7185")
+    private val CL = listOf("#8c73ff" to "#6c4bff", "#ec4899" to "#be185d", "#0ea5e9" to "#0369a1", "#22c55e" to "#15803d", "#f59e0b" to "#b45309", "#f43f5e" to "#be123c", "#14b8a6" to "#0f766e", "#9178ff" to "#6645fd")
     private val EYE = listOf("#3b2314", "#1f2937", "#4b5320", "#5b3a1e")
 
     private val GIRL_BACK = listOf(

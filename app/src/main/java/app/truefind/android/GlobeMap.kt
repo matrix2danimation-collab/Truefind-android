@@ -148,7 +148,7 @@ class GlobeMap(
             orientation = LinearLayout.VERTICAL
             background = ctlBg(23f, .3f, .2f, .4f, .9f, .7f)
             clipToOutline = true; outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
-            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(191, 139, 63, 224))
+            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(191, 124, 94, 255))
         }
         zoom.addView(ImageView(ctx).apply { setImageDrawable(Icon(Lucide.Plus, Color.WHITE, 22f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Zoom in" }
             .onTap { zoomSoft(1.7, null) }, LinearLayout.LayoutParams(dpi(46f), dpi(48f)))
@@ -540,11 +540,11 @@ class GlobeMap(
         private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
         private val dotP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val m = Matrix()
-        private val atm = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(0, 124, 77, 255), Color.argb(0, 124, 77, 255), Color.argb(204, 196, 173, 255), Color.argb(82, 124, 77, 255), Color.argb(0, 124, 77, 255)),
+        private val atm = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(0, 145, 120, 255), Color.argb(0, 145, 120, 255), Color.argb(204, 198, 185, 255), Color.argb(82, 145, 120, 255), Color.argb(0, 145, 120, 255)),
             floatArrayOf(0f, .84f, .877f, .92f, 1f), Shader.TileMode.CLAMP)
-        private val sea = RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#4b30b0"), Ui.c("#25166c"), Ui.c("#100a3a"), Ui.c("#060320")), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
-        private val shade = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(0, 2, 0, 8), Color.argb(0, 2, 0, 8), Color.argb(107, 2, 0, 8), Color.argb(199, 2, 0, 8)), floatArrayOf(0f, .66f, .9f, 1f), Shader.TileMode.CLAMP)
-        private val rim = LinearGradient(0f, -1f, 0f, 1f, intArrayOf(Ui.c("#f4ecff"), Color.argb(179, 179, 146, 255), Color.argb(38, 124, 77, 255), Color.argb(13, 124, 77, 255)), floatArrayOf(0f, .3f, .65f, 1f), Shader.TileMode.CLAMP)
+        private val sea = RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#603dfb"), Ui.c("#382782"), Ui.c("#0d1937"), Ui.c("#081125")), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
+        private val shade = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(0, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(107, 8, 17, 37), Color.argb(199, 8, 17, 37)), floatArrayOf(0f, .66f, .9f, 1f), Shader.TileMode.CLAMP)
+        private val rim = LinearGradient(0f, -1f, 0f, 1f, intArrayOf(Ui.c("#efecff"), Color.argb(179, 183, 167, 255), Color.argb(38, 145, 120, 255), Color.argb(13, 145, 120, 255)), floatArrayOf(0f, .3f, .65f, 1f), Shader.TileMode.CLAMP)
         private val side = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(Ui.c("#ffe3a6"), Ui.c("#d99a3c"), Ui.c("#6e3a10")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
         private val o = DoubleArray(5)
         private val o2 = DoubleArray(5)
@@ -582,12 +582,12 @@ class GlobeMap(
             if (!SdMapData.ready) { if (edgeOn) drawShadeRim(c, x0, y0, r, far > r); return }
             val q = geoBox(v)
             // faint latitude / longitude lines
-            if (!(LITE && moving) && ppd < 40 && !off("graticule")) { line(SdMapData.graticule, q, P, false); stroke(c, Color.argb(33, 185, 162, 255), 0.8f) }
+            if (!(LITE && moving) && ppd < 40 && !off("graticule")) { line(SdMapData.graticule, q, P, false); stroke(c, Color.argb(33, 192, 178, 255), 0.8f) }
             // the continents at night
             if (!off("world")) {
                 fill(worldRings(r), q, P, r, x0, y0)
-                fillP.color = Color.argb(235, 42, 28, 102); c.drawPath(path, fillP)
-                stroke(c, Color.argb(97, 165, 140, 255), 0.8f)
+                fillP.color = Color.argb(235, 56, 39, 130); c.drawPath(path, fillP)
+                stroke(c, Color.argb(97, 180, 163, 255), 0.8f)
             }
             // India
             fill(borderRings(r), geoBox(v, 0.3), P, r, x0, y0)
@@ -611,8 +611,8 @@ class GlobeMap(
                 val whole = ppd < 24
                 if (!off("india")) {
                     c.save(); c.translate(0f, 9 * sd)
-                    if (whole) { fillP.color = Color.argb(77, 124, 58, 237); c.drawPath(india, fillP) }
-                    if (rich) { strokeP.color = Color.argb(56, 139, 92, 246); strokeP.strokeWidth = 16 * sd; c.drawPath(india, strokeP) }
+                    if (whole) { fillP.color = Color.argb(77, 122, 92, 255); c.drawPath(india, fillP) }
+                    if (rich) { strokeP.color = Color.argb(56, 140, 115, 255); strokeP.strokeWidth = 16 * sd; c.drawPath(india, strokeP) }
                     c.restore()
                     c.save(); c.translate(0f, 4 * sd)
                     m.reset(); m.setScale(1f, max(1f, bounds.height())); m.postTranslate(0f, bounds.top); side.setLocalMatrix(m)
@@ -626,14 +626,14 @@ class GlobeMap(
                 // detail that comes in as you zoom: rivers, then highways, then smaller roads
                 val lines = !off("lines")
                 val aRiv = if (lines) ramp(ppd, 7.0, 16.0) else 0.0; val aHw = if (lines) ramp(ppd, 16.0, 30.0) else 0.0; val aRd = if (lines) ramp(ppd, 30.0, 60.0) else 0.0
-                if (aRd > 0) { line(SdMapData.roads, q, P, false); stroke(c, Ui.c("#cdb8ff"), min(1.6, 0.5 + ppd / 160).toFloat(), (aRd * min(0.34, 0.14 + ppd / 700)).toFloat()) }
+                if (aRd > 0) { line(SdMapData.roads, q, P, false); stroke(c, Ui.c("#ccc1ff"), min(1.6, 0.5 + ppd / 160).toFloat(), (aRd * min(0.34, 0.14 + ppd / 700)).toFloat()) }
                 if (aHw > 0) { line(SdMapData.highways, q, P, false); stroke(c, Ui.c("#f3cf8a"), min(2.6, 0.8 + ppd / 120).toFloat(), (aHw * min(0.5, 0.22 + ppd / 520)).toFloat()) }
                 if (aRiv > 0) { line(riverRings(r), q, P, false); stroke(c, Ui.c("#9cc4ff"), min(1.8, 0.5 + ppd / 52).toFloat(), (aRiv * min(0.55, 0.22 + ppd / 105)).toFloat()) }
                 // district lines (owner, 24 Nov: every district of India), faint, coming in as you zoom
                 val aDist = ramp(ppd, 15.0, 30.0)
-                if (aDist > 0 && SdMapData.district.isNotEmpty() && !off("districts")) { line(districtRings(r), q, P, false); stroke(c, Ui.c("#d9c9ff"), min(1.1, 0.5 + ppd / 260).toFloat(), (aDist * min(0.42, 0.22 + ppd / 500)).toFloat()) }
+                if (aDist > 0 && SdMapData.district.isNotEmpty() && !off("districts")) { line(districtRings(r), q, P, false); stroke(c, Ui.c("#d8cfff"), min(1.1, 0.5 + ppd / 260).toFloat(), (aDist * min(0.42, 0.22 + ppd / 500)).toFloat()) }
                 // state borders (today's states: Ladakh apart from Jammu & Kashmir), a little clearer than before
-                if (!off("states")) { line(stateRings(r), q, P, false); stroke(c, Ui.c("#f3ecff"), min(1.4, 0.6 + r / 1400).toFloat(), 0.6f) }
+                if (!off("states")) { line(stateRings(r), q, P, false); stroke(c, Ui.c("#efecff"), min(1.4, 0.6 + r / 1400).toFloat(), 0.6f) }
                 // the network between India's big cities (zoomed out only)
                 val aMesh = if (off("mesh")) 0.0 else 1 - ramp(ppd, 12.0, 24.0)
                 if (aMesh > 0) {
@@ -645,7 +645,7 @@ class GlobeMap(
                         if (o[2] >= 0.05 && o2[2] >= 0.05) { path.moveTo(o[0].toFloat(), o[1].toFloat()); path.lineTo(o2[0].toFloat(), o2[1].toFloat()) }
                         i += 4
                     }
-                    stroke(c, Ui.c("#d9b8ff"), 0.7f, (0.32 * aMesh).toFloat())
+                    stroke(c, Ui.c("#ccc1ff"), 0.7f, (0.32 * aMesh).toFloat())
                 }
                 // the big cities' lights (they hand over to the town names as you come closer)
                 val aLights = if (off("lights")) 0.0 else 1 - ramp(ppd, 20.0, 34.0)
@@ -780,16 +780,16 @@ class GlobeMap(
             for (i in 0 until n) {
                 val cxp = r() * size; val cyp = r() * size
                 val rad = if (big && i % 5 == 0) 1.3 else 0.6 + r() * 0.5
-                q.color = if (i % 4 != 0) Ui.c("#f1eaff") else Ui.c("#ffe6b8")
+                q.color = if (i % 4 != 0) Ui.c("#eeeaff") else Ui.c("#ffe6b8")
                 q.alpha = ((0.45 + r() * 0.55) * 255).toInt()
                 c.drawCircle(cxp.toFloat(), cyp.toFloat(), rad.toFloat(), q)
             }
             return b
         }
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-            bg.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(Ui.c("#06021a"), Ui.c("#040112"), Ui.c("#030009")), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP)
+            bg.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(Ui.c("#081125"), Ui.c("#081125"), Ui.c("#081125")), floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP)
             // radial-gradient(60% 40% at 50% 45%, rgba(110,60,220,.22), transparent 70%)
-            glow.shader = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(56, 110, 60, 220), Color.argb(0, 110, 60, 220)), floatArrayOf(0f, .7f), Shader.TileMode.CLAMP).apply {
+            glow.shader = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(56, 120, 90, 255), Color.argb(0, 120, 90, 255)), floatArrayOf(0f, .7f), Shader.TileMode.CLAMP).apply {
                 setLocalMatrix(Matrix().apply { setScale(w * 0.6f, h * 0.4f); postTranslate(w * 0.5f, h * 0.45f) })
             }
         }
@@ -820,7 +820,7 @@ class GlobeMap(
             // the odd shooting star
             if (anim) {
                 shootingStar(c, now - 1200, 5500, 0.26f, 0.08f, 110f, 1.6f, Color.WHITE)
-                shootingStar(c, now - 4600, 11000, 0.08f, 0.30f, 80f, 1.2f, Ui.c("#f3e6ff"))
+                shootingStar(c, now - 4600, 11000, 0.08f, 0.30f, 80f, 1.2f, Ui.c("#ebe6ff"))
                 if (onScreen()) postInvalidateOnAnimation()
             }
         }
@@ -886,8 +886,8 @@ class GlobeMap(
         private val photoOff = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0.75f); postConcat(ColorMatrix().apply { setScale(0.92f, 0.92f, 0.92f, 1f) }) })
         }
-        private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#20123a") }
-        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Ui.c("#1a0b33") }
+        private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#0e1c3e") }
+        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Ui.c("#0b1733") }
         private val dst = RectF()
         private var lastT = 0.0
         // what is covered on screen (names keep clear of it): x0, y0, x1, y1 …
@@ -1115,8 +1115,8 @@ class GlobeMap(
 
     /** the rings that ripple out under people who are online (their own layer: the map underneath is not redrawn for them) */
     private inner class Fx(ctx: Context) : View(ctx) {
-        private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.rgb(167, 112, 255) }
-        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.rgb(200, 160, 255) }
+        private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.rgb(164, 144, 255) }
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.rgb(191, 176, 255) }
         private val oval = RectF()
         private val t0 = System.currentTimeMillis()
         override fun onDraw(c: Canvas) {
@@ -1174,19 +1174,19 @@ class GlobeMap(
     // name styles: kind = town, big city, state, continent, ocean/sea, country, region, water
     private class Ls(val size: Float, val italic: Boolean, val color: Int, val spacing: Float = 0f, val upper: Boolean = false, val dot: Int = 0, val glow: Int = 0, val r: Float = 0f)
     private val LS = mapOf(
-        "ct" to Ls(11f, false, Color.argb(235, 238, 230, 255), dot = Ui.c("#efe6ff"), glow = Color.argb(242, 200, 170, 255), r = 2.4f),
+        "ct" to Ls(11f, false, Color.argb(235, 235, 230, 255), dot = Ui.c("#ebe6ff"), glow = Color.argb(242, 196, 183, 255), r = 2.4f),
         "cb" to Ls(12.5f, false, Color.argb(250, 255, 238, 204), dot = Ui.c("#ffe2a6"), glow = Color.argb(250, 255, 196, 104), r = 3.2f),
-        "st" to Ls(11f, false, Color.argb(165, 236, 226, 255), 1.8f, true),
-        "st2" to Ls(8.5f, false, Color.argb(165, 236, 226, 255), 1.1f, true),
+        "st" to Ls(11f, false, Color.argb(165, 232, 227, 255), 1.8f, true),
+        "st2" to Ls(8.5f, false, Color.argb(165, 232, 227, 255), 1.1f, true),
         // capitals: a gold star (New Delhi's bigger and red-gold); "…0" is the star without its name
         "cap" to Ls(11.5f, false, Color.argb(255, 255, 236, 196), dot = Ui.c("#ffd36b"), glow = Color.argb(250, 255, 190, 80), r = 5.2f),
         "nc" to Ls(13f, false, Color.argb(255, 255, 240, 210), dot = Ui.c("#ffb347"), glow = Color.argb(255, 255, 120, 80), r = 6.6f),
         "cap0" to Ls(0f, false, 0, dot = Ui.c("#ffd36b"), glow = Color.argb(250, 255, 190, 80), r = 5.2f),
         "nc0" to Ls(0f, false, 0, dot = Ui.c("#ffb347"), glow = Color.argb(255, 255, 120, 80), r = 6.6f),
         "co" to Ls(14f, false, Color.argb(204, 246, 222, 170), 3.4f, true),
-        "oc" to Ls(13f, true, Color.argb(168, 190, 170, 255), 0.5f),
-        "cn" to Ls(10.5f, false, Color.argb(153, 222, 212, 255), 1.1f, true),
-        "rg" to Ls(11f, true, Color.argb(128, 214, 198, 255), 1.4f),
+        "oc" to Ls(13f, true, Color.argb(168, 196, 183, 255), 0.5f),
+        "cn" to Ls(10.5f, false, Color.argb(153, 223, 216, 255), 1.1f, true),
+        "rg" to Ls(11f, true, Color.argb(128, 214, 204, 255), 1.4f),
         "wt" to Ls(10.5f, true, Color.argb(168, 160, 196, 255), 0.4f),
     )
     /** where a name's picture would sit, without making the picture: its size (dp, as the picture comes out) and its
@@ -1238,11 +1238,11 @@ class GlobeMap(
             } else {
                 q.color = st.glow; q.maskFilter = blur(6f); cv.drawCircle(dx, h / 2, st.r, q); q.maskFilter = null
                 q.color = st.dot; cv.drawCircle(dx, h / 2, st.r, q)
-                q.style = Paint.Style.STROKE; q.strokeWidth = 1f; q.color = Color.argb(179, 20, 8, 40); cv.drawCircle(dx, h / 2, st.r, q)
+                q.style = Paint.Style.STROKE; q.strokeWidth = 1f; q.color = Color.argb(179, 9, 17, 39); cv.drawCircle(dx, h / 2, st.r, q)
             }
         }
         if (t.isEmpty()) { val s0 = NameSprite(bm, bm.width / dens, bm.height / dens, dx, h / 2); nameCache.put(key, s0); return s0 }
-        tp.style = Paint.Style.STROKE; tp.strokeWidth = 3.2f; tp.strokeJoin = Paint.Join.ROUND; tp.color = Color.argb(224, 6, 2, 22)
+        tp.style = Paint.Style.STROKE; tp.strokeWidth = 3.2f; tp.strokeJoin = Paint.Join.ROUND; tp.color = Color.argb(224, 8, 17, 37)
         cv.drawText(t, tx, ty, tp)
         tp.style = Paint.Style.FILL; tp.color = st.color
         cv.drawText(t, tx, ty, tp)
@@ -1255,11 +1255,11 @@ class GlobeMap(
     private fun baseSprite(live: Boolean): Sprite = bases[if (live) 1 else 0] ?: sprite(-41f, -85f, 82f, 98f) { cv ->
         val q = Paint(Paint.ANTI_ALIAS_FLAG)
         // soft glow when someone here is online
-        if (live) { q.shader = RadialGradient(0f, -44f, 40f, intArrayOf(Color.argb(140, 167, 112, 255), Color.argb(140, 167, 112, 255), Color.argb(0, 167, 112, 255)), floatArrayOf(0f, .1f, 1f), Shader.TileMode.CLAMP); cv.drawCircle(0f, -44f, 40f, q); q.shader = null }
+        if (live) { q.shader = RadialGradient(0f, -44f, 40f, intArrayOf(Color.argb(140, 164, 144, 255), Color.argb(140, 164, 144, 255), Color.argb(0, 164, 144, 255)), floatArrayOf(0f, .1f, 1f), Shader.TileMode.CLAMP); cv.drawCircle(0f, -44f, 40f, q); q.shader = null }
         // the spot on the ground
         cv.save(); cv.scale(1f, 0.34f)
         val a0 = if (live) 191 else 102
-        q.shader = RadialGradient(0f, 0f, 24f, intArrayOf(Color.argb(a0, 167, 112, 255), Color.argb(a0, 167, 112, 255), Color.argb(64, 124, 58, 237), Color.argb(0, 124, 58, 237)), floatArrayOf(0f, 2f / 24, 0.5875f, 1f), Shader.TileMode.CLAMP)
+        q.shader = RadialGradient(0f, 0f, 24f, intArrayOf(Color.argb(a0, 167, 112, 255), Color.argb(a0, 167, 112, 255), Color.argb(64, 122, 92, 255), Color.argb(0, 122, 92, 255)), floatArrayOf(0f, 2f / 24, 0.5875f, 1f), Shader.TileMode.CLAMP)
         cv.drawCircle(0f, 0f, 24f, q); q.shader = null
         cv.restore()
         q.color = Color.argb(217, 255, 190, 90); q.maskFilter = blur(8f); cv.drawOval(-6f, -3f, 6f, 3f, q); q.maskFilter = null
@@ -1271,15 +1271,15 @@ class GlobeMap(
         q.color = Color.argb(140, 0, 0, 0); q.maskFilter = blur(10f); cv.drawCircle(0f, -40f, 25f, q); q.maskFilter = null
         q.shader = LinearGradient(-18f, -69f, 14f, -19f, intArrayOf(Ui.c("#ffe7a8"), Ui.c("#e0a43c"), Ui.c("#a8661a")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
         cv.drawCircle(0f, -44f, 25f, q); q.shader = null
-        q.style = Paint.Style.STROKE; q.strokeWidth = 3f; q.color = Color.argb(102, 139, 63, 224); cv.drawCircle(0f, -44f, 26.5f, q)
+        q.style = Paint.Style.STROKE; q.strokeWidth = 3f; q.color = Color.argb(102, 124, 94, 255); cv.drawCircle(0f, -44f, 26.5f, q)
     }.also { bases[if (live) 1 else 0] = it }
 
     /** online (green) / offline (grey) dot */
     private fun dotSprite(live: Boolean): Sprite = dotSprites[if (live) 1 else 0] ?: sprite(10f, -37f, 18f, 18f) { cv ->
         val q = Paint(Paint.ANTI_ALIAS_FLAG)
-        q.shader = RadialGradient(17f, -30f, 8.5f, intArrayOf(if (live) Ui.c("#7af08a") else Ui.c("#d4cfe0"), if (live) Ui.c("#7af08a") else Ui.c("#d4cfe0"), if (live) Ui.c("#16a34a") else Ui.c("#8c84a3")), floatArrayOf(0f, .12f, 1f), Shader.TileMode.CLAMP)
+        q.shader = RadialGradient(17f, -30f, 8.5f, intArrayOf(if (live) Ui.c("#7af08a") else Ui.c("#cbd3e4"), if (live) Ui.c("#7af08a") else Ui.c("#cbd3e4"), if (live) Ui.c("#16a34a") else Ui.c("#808ca7")), floatArrayOf(0f, .12f, 1f), Shader.TileMode.CLAMP)
         cv.drawCircle(19f, -28f, 7f, q); q.shader = null
-        q.style = Paint.Style.STROKE; q.strokeWidth = 2f; q.color = Ui.c("#12081f"); cv.drawCircle(19f, -28f, 7f, q)
+        q.style = Paint.Style.STROKE; q.strokeWidth = 2f; q.color = Ui.c("#081125"); cv.drawCircle(19f, -28f, 7f, q)
     }.also { dotSprites[if (live) 1 else 0] = it }
 
     /** how many people (top right of the ring) */
@@ -1318,9 +1318,9 @@ class GlobeMap(
         val lw = ceil(tagWidth(label) + 16).toFloat()
         sprite(-lw / 2 - 1, 9f, lw + 2, 21f) { cv ->
             val q = Paint(Paint.ANTI_ALIAS_FLAG)
-            q.color = Color.argb(204, 12, 6, 24); cv.drawRoundRect(-lw / 2, 10f, lw / 2, 29f, 8f, 8f, q)
-            q.style = Paint.Style.STROKE; q.strokeWidth = 1f; q.color = Color.argb(107, 186, 140, 255); cv.drawRoundRect(-lw / 2, 10f, lw / 2, 29f, 8f, 8f, q)
-            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = 11f; color = Ui.c("#efe6ff"); textAlign = Paint.Align.CENTER }
+            q.color = Color.argb(204, 8, 17, 37); cv.drawRoundRect(-lw / 2, 10f, lw / 2, 29f, 8f, 8f, q)
+            q.style = Paint.Style.STROKE; q.strokeWidth = 1f; q.color = Color.argb(107, 180, 163, 255); cv.drawRoundRect(-lw / 2, 10f, lw / 2, 29f, 8f, 8f, q)
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = 11f; color = Ui.c("#ebe6ff"); textAlign = Paint.Align.CENTER }
             val fm = tp.fontMetrics; cv.drawText(label, 0f, 20f - (fm.ascent + fm.descent) / 2, tp)
         }.also { parts.put("t|$label", it) }
     }
@@ -1333,7 +1333,7 @@ class GlobeMap(
         setImageDrawable(Icon(icon, GOLD_ICON, size, stroke))
         scaleType = ImageView.ScaleType.CENTER
         background = ctlBg(23f, .3f, .25f, .45f, .88f, .68f)
-        elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(191, 139, 63, 224))
+        elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(191, 124, 94, 255))
         contentDescription = label
         onTap { onClick() }
     }
@@ -1370,8 +1370,8 @@ class GlobeMap(
         private const val HOME_LON = 80.5; private const val HOME_LAT = -10.0; private const val HOME_K = 2.4
         private const val GLIDE_MS = 320.0
         private val GOLD_ICON = Ui.c("#f6d89a")
-        private val SEA_FLAT = Ui.c("#1d1258")
-        private val TOP_COLORS = intArrayOf(Ui.c("#4e28a6"), Ui.c("#2f1470"), Ui.c("#1c0a48"))
+        private val SEA_FLAT = Ui.c("#142756")
+        private val TOP_COLORS = intArrayOf(Ui.c("#5733f7"), Ui.c("#392885"), Ui.c("#0f1e43"))
         private val TOP_STOPS = floatArrayOf(0f, .5f, 1f)
         /** where a state's name may try to sit: its own line, then a line or two up or down */
         private val NUDGES = doubleArrayOf(0.0, -1.3, 1.3, -2.6, 2.6)

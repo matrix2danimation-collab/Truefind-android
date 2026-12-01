@@ -43,7 +43,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
     val sheets = SheetSlot()
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true // nothing under it gets the touches
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(layer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

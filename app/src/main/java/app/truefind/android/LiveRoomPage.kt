@@ -98,7 +98,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private var live: LiveViews? = null
 
     init {
-        setBackgroundColor(Ui.c("#16072b"))
+        setBackgroundColor(Ui.c("#091229"))
         isClickable = true
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         showLoading()
@@ -471,9 +471,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     private fun showLoading() {
-        val f = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#2a0d55"), Ui.c("#12051f"))) }
+        val f = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#122450"), Ui.c("#081125"))) }
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        col.addView(DotsSpinner(context, Ui.c("#d8b4fe")), DK.llp(Ui.dpi(34f), Ui.dpi(34f)))
+        col.addView(DotsSpinner(context, Ui.c("#c9bdff")), DK.llp(Ui.dpi(34f), Ui.dpi(34f)))
         col.addView(Ui.text(context, "Joining the room…", 15f, Ui.ca("#ffffff", 0.8f), false), DK.llp(DK.WRAP, DK.WRAP, t = 14f))
         f.addView(col, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER))
         f.addView(LK.roundBtn(context, DIcon(DIcon.CHEVRON_LEFT, Color.WHITE, 26f), 44f, false, "Back").apply { setOnClickListener { goBack() } },
@@ -507,7 +507,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
                 private val p = Paint()
                 override fun draw(c: Canvas) {
                     val b = bounds
-                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#4c1a8a"), Ui.c("#1a0833")), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
+                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#462eb0"), Ui.c("#0b1530")), floatArrayOf(0f, 0.7f), Shader.TileMode.CLAMP)
                     sh.setLocalMatrix(android.graphics.Matrix().apply { setScale(Math.max(1f, b.width() * 0.9f), Math.max(1f, b.height() * 0.6f)); postTranslate(b.exactCenterX(), b.top + b.height() * 0.2f) })
                     p.shader = sh; c.drawRect(b, p)
                 }
@@ -679,7 +679,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
                 contentDescription = "Send a gift"; isClickable = true
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL; gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(40f)
-                    colors = intArrayOf(Ui.c("#ff7ad9"), Ui.c("#b5179e"), Ui.c("#6d0f8f")); setGradientCenter(0.35f, 0.3f)
+                    colors = intArrayOf(Ui.c("#ff7ad9"), Ui.c("#b5179e"), Ui.c("#442da7")); setGradientCenter(0.35f, 0.3f)
                     setStroke(Ui.dpi(2f), Ui.ca("#ffffff", 0.6f))
                 }
                 elevation = Ui.dp(12f)
@@ -919,7 +919,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             val sb = SpannableStringBuilder("${g.optString("name")} sent ${gift.name}${if (g.optInt("count") > 1) " x${g.optInt("count")}" else ""}")
             if (g.optString("to_name").isNotBlank()) { val a = sb.length; sb.append(" to ${g.optString("to_name")}"); sb.setSpan(ForegroundColorSpan(Color.WHITE), a, sb.length, 0); sb.setSpan(StyleSpan(Typeface.NORMAL), a, sb.length, 0) }
             col.addView(DK.t(context, sb, 14.5f, Ui.c("#ffe1a1"), true, 2).apply {
-                gravity = Gravity.CENTER; background = LK.glass(99f, 0.72f).apply { setColor(Ui.ca("#280a46", 0.72f)) }; setPadding(Ui.dpi(14f), Ui.dpi(7f), Ui.dpi(14f), Ui.dpi(7f))
+                gravity = Gravity.CENTER; background = LK.glass(99f, 0.72f).apply { setColor(Ui.ca("#0f1d41", 0.72f)) }; setPadding(Ui.dpi(14f), Ui.dpi(7f), Ui.dpi(14f), Ui.dpi(7f))
             }, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
             val top = ((this@LiveRoomPage.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels) * 0.34f) / Ui.density
             giftLayer.addView(col, DK.flp(Ui.dpi(260f), DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = top))
@@ -983,7 +983,7 @@ object LiveChat {
     fun line(ctx: Context, m: JSONObject, dark: Boolean, hostName: String, onUser: (JSONObject) -> Unit): View {
         val kind = m.optString("kind")
         val ink = if (dark) Color.WHITE else DK.INK
-        val sub = if (dark) Ui.ca("#ffffff", 0.88f) else Ui.c("#4b4466")
+        val sub = if (dark) Ui.ca("#ffffff", 0.88f) else Ui.c("#414d69")
         if (kind == "system") {
             return DK.t(ctx, m.optString("text"), 13f, if (dark) Ui.ca("#ffe6b4", 0.9f) else DK.PURPLE, false, 0).apply {
                 typeface = Typeface.create(Ui.regular, Typeface.ITALIC); setPadding(Ui.dpi(10f), Ui.dpi(3f), Ui.dpi(10f), Ui.dpi(3f))
@@ -1009,7 +1009,7 @@ object LiveChat {
                 val to = m.optString("to_name")
                 if (to.isNotBlank() && to != hostName) { val t0 = sb.length; sb.append("  → $to"); sb.setSpan(ForegroundColorSpan(sub), t0, sb.length, 0); sb.setSpan(android.text.style.RelativeSizeSpan(0.88f), t0, sb.length, 0) }
                 row.addView(DK.t(ctx, sb, 14f, ink, false, 0).apply {
-                    background = if (dark) GradientDrawable().apply { setColor(Ui.ca("#220a3c", 0.6f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f)) }
+                    background = if (dark) GradientDrawable().apply { setColor(Ui.ca("#0d1939", 0.6f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f)) }
                         else GradientDrawable().apply { setColor(Ui.c("#fff7e6")); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.c("#f7d58a")) }
                     setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
                 }, DK.llp(DK.WRAP, DK.WRAP))
@@ -1039,13 +1039,13 @@ object LiveChat {
                 sb.append(" ").append(LiveRoomPage.tagOf(m.optString("user_id"))).append(" ")
                 val a = sb.length
                 when (kind) {
-                    "join" -> { sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (dark) Ui.ca("#ffffff", 0.75f) else Ui.c("#7a7290")), a, sb.length, 0) }
+                    "join" -> { sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (dark) Ui.ca("#ffffff", 0.75f) else Ui.c("#6d7995")), a, sb.length, 0) }
                     "wish" -> { sb.append("wants to join 🙋"); sb.setSpan(ForegroundColorSpan(if (dark) Ui.c("#fde68a") else Ui.c("#b45309")), a, sb.length, 0); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0) }
-                    "cohost" -> { sb.append("joined as Co-Host 🎤"); sb.setSpan(ForegroundColorSpan(if (dark) Ui.c("#d8b4fe") else DK.PURPLE), a, sb.length, 0); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0) }
+                    "cohost" -> { sb.append("joined as Co-Host 🎤"); sb.setSpan(ForegroundColorSpan(if (dark) Ui.c("#c9bdff") else DK.PURPLE), a, sb.length, 0); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0) }
                     else -> sb.append(m.optString("text"))
                 }
                 row.addView(DK.t(ctx, sb, 14.5f, sub, false, 0).apply {
-                    if (dark) { background = GradientDrawable().apply { setColor(Ui.ca("#16082c", 0.38f)); cornerRadius = Ui.dp(16f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(6f)) }
+                    if (dark) { background = GradientDrawable().apply { setColor(Ui.ca("#0a132a", 0.38f)); cornerRadius = Ui.dp(16f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(6f)) }
                     setLineSpacing(0f, 1.15f)
                 }, DK.llp(DK.WRAP, DK.WRAP))
             }

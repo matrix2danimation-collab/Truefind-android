@@ -72,7 +72,7 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) 
     private val panelPoll = object : Runnable { override fun run() { if (shown && appVisible && mode == "expert") panel?.load(); main.postDelayed(this, 4000) } }
 
     init {
-        setBackgroundColor(Et.PAGE)
+        background = T36.page()
         isClickable = true
         addView(holder, LayoutParams(-1, -1))
     }

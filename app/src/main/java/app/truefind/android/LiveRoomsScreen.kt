@@ -67,7 +67,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
     private val homePoll = Runnable { if (homeTries == 0) loadHome(auto = true); scheduleHome() }
 
     init {
-        setBackgroundColor(Color.WHITE)
+        background = T36.page()
         isClickable = true // nothing under it gets the touches
         addView(pages, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(layer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -283,7 +283,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
  */
 @SuppressLint("ViewConstructor")
 class LiveDialog(ctx: Context, private val screen: LiveRoomsScreen) : FrameLayout(ctx) {
-    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#0e061e", 0.6f)); alpha = 0f }
+    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#081125", 0.6f)); alpha = 0f }
     val card = android.widget.LinearLayout(ctx).apply {
         orientation = android.widget.LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(26f) }

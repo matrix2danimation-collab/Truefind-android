@@ -21,8 +21,8 @@ import kotlin.math.min
 
 /** Colours of the Verification and Edit-your-profile pages (pages/GenderVerification.jsx, ProfileBuilder.jsx N) */
 private object VC {
-    val head = Ui.c("#4C1D95"); val headBtn = Ui.c("#5E31AD"); val onHead = Ui.c("#DCCFF5"); val ground = Ui.c("#F6F3FB"); val line = Ui.c("#E7E0F2")
-    val tint = Ui.c("#F1EAFB"); val wineLine = Ui.c("#DCCFF5"); val ink = Ui.c("#1E1433"); val sub = Ui.c("#5F5673")
+    val head = Ui.c("#4A2FC5"); val headBtn = Ui.c("#5F3CFA"); val onHead = Ui.c("#D5CCFF"); val ground = T36.BG; val line = Ui.c("#DED7FF")
+    val tint = Ui.c("#EBE6FF"); val wineLine = Ui.c("#D5CCFF"); val ink = Ui.c("#0D1A3A"); val sub = Ui.c("#525D77")
     val green = Ui.c("#15803D"); val greenBg = Ui.c("#E8F7EE"); val amber = Ui.c("#B45309"); val amberBg = Ui.c("#FFF4E0"); val red = Ui.c("#B91C1C"); val redBg = Ui.c("#FDECEC")
 }
 
@@ -63,7 +63,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
     private var form: VideoUpiForm? = null
 
     init {
-        setBackgroundColor(VC.ground)
+        background = T36.page()
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         col.addView(stickyTop(ctx, "Verification") { goBack() }, LinearLayout.LayoutParams(-1, -2))
@@ -346,7 +346,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
         playIcon.setImageDrawable(Tf.svg("<svg viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#000\" fill-opacity=\".45\"/><path d=\"M26 20v24l19-12z\" fill=\"#fff\"/></svg>", 56f))
         box.addView(playIcon, FrameLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f), Gravity.CENTER))
         box.addView(overlay, FrameLayout.LayoutParams(-1, -1))
-        val recRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(Color.argb(184, 30, 20, 51), 999f); setPadding(Ui.dpi(12f), Ui.dpi(5f), Ui.dpi(12f), Ui.dpi(5f)) }
+        val recRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(Color.argb(184, 13, 26, 58), 999f); setPadding(Ui.dpi(12f), Ui.dpi(5f), Ui.dpi(12f), Ui.dpi(5f)) }
         recRow.addView(recDot, LinearLayout.LayoutParams(Ui.dpi(10f), Ui.dpi(10f)).apply { rightMargin = Ui.dpi(7f) })
         rec = Tf.t(ctx, "", 13f, Color.WHITE)
         recRow.addView(rec)

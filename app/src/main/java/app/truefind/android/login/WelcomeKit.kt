@@ -227,17 +227,17 @@ internal class SheetPanel(ctx: Context, title: String, sub: String, onClose: () 
     val list = LK.col(ctx)
     val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(list, FrameLayout.LayoutParams(-1, -2)) }
     init {
-        background = CssBox(Color.WHITE, corners = floatArrayOf(20f, 20f, 0f, 0f), shadows = listOf(Sh(0f, -20f, 40f, -20f, LK.ca("#3C0A46", 0.45f))))
+        background = CssBox(Color.WHITE, corners = floatArrayOf(20f, 20f, 0f, 0f), shadows = listOf(Sh(0f, -20f, 40f, -20f, LK.ca("#0F1D41", 0.45f))))
         clipChildren = false
         setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f))
-        top.addView(View(ctx).apply { background = CssBox(LK.c("#E3DCEC"), 9f) }, LK.lp(Ui.dpi(38f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
+        top.addView(View(ctx).apply { background = CssBox(LK.c("#DBE1ED"), 9f) }, LK.lp(Ui.dpi(38f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
         val head = LK.row(ctx)
         val t = LK.col(ctx)
         t.addView(LK.t(ctx, title, 17f, LK.sheetTitle, true))
         t.addView(LK.t(ctx, sub, 11f, LK.sheetSub, false), LK.lp(t = 2f))
         head.addView(t, LK.lp(0, -2, weight = 1f))
         val x = FrameLayout(ctx).apply {
-            background = CssBox(LK.c("#F5F0FA"), 17f)
+            background = CssBox(LK.c("#EFEBFF"), 17f)
             addView(ImageView(ctx).apply { setImageDrawable(WK.ico(WK.CLOSE, LK.sheetTitle, 17f)) }, FrameLayout.LayoutParams(Ui.dpi(17f), Ui.dpi(17f), Gravity.CENTER))
             contentDescription = "Close"
         }

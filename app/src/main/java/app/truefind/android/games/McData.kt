@@ -8,23 +8,23 @@ object McData {
         Mood("happy", "Happy", "खुश", "positive", 2.0, "#FFD66E"),
         Mood("sad", "Sad", "उदास", "low", -2.0, "#A9C4FF"),
         Mood("stressed", "Stressed", "तनाव में", "tense", -1.5, "#FFB3A1"),
-        Mood("lonely", "Lonely", "अकेलापन", "low", -1.5, "#BDB5F7"),
+        Mood("lonely", "Lonely", "अकेलापन", "low", -1.5, "#C6B9FF"),
         Mood("bored", "Bored", "बोर", "flat", -0.5, "#DCD5C8"),
         Mood("anxious", "Anxious", "घबराहट", "tense", -1.5, "#F8CB7F"),
         Mood("angry", "Angry", "ग़ुस्से में", "tense", -1.5, "#FF9494"),
-        Mood("tired", "Tired", "थकान", "flat", -0.5, "#CEC7EC"),
+        Mood("tired", "Tired", "थकान", "flat", -0.5, "#CABEFF"),
         Mood("confused", "Confused", "उलझन में", "flat", -0.5, "#F2D78F"),
         Mood("relaxed", "Relaxed", "सुकून में", "positive", 1.5, "#A6E6C8"),
         Mood("romantic", "Romantic", "रोमांटिक", "positive", 1.5, "#FFA8CB"),
         Mood("excited", "Excited", "उत्साहित", "positive", 2.0, "#FFBE6E"),
         Mood("disappointed", "Disappointed", "निराश", "low", -1.5, "#BAC6DC"),
-        Mood("fearful", "Fearful", "डर", "tense", -1.5, "#CDBCF5"),
+        Mood("fearful", "Fearful", "डर", "tense", -1.5, "#C9BCFF"),
         Mood("unmotivated", "Unmotivated", "मन नहीं लग रहा", "low", -1.0, "#CFC9BF"),
         Mood("grateful", "Grateful", "आभारी", "positive", 2.0, "#FFCFA8"),
         Mood("curious", "Curious", "जिज्ञासु", "positive", 1.0, "#A6DBFF"),
         Mood("overwhelmed", "Overwhelmed", "बोझ तले", "tense", -1.5, "#F7B2CE"),
-        Mood("neutral", "Neutral", "सामान्य", "flat", 0.0, "#DDD9E7"),
-        Mood("unknown", "Not sure", "पता नहीं", "flat", 0.0, "#E7E3F0"),
+        Mood("neutral", "Neutral", "सामान्य", "flat", 0.0, "#D6DCEA"),
+        Mood("unknown", "Not sure", "पता नहीं", "flat", 0.0, "#DFD8FF"),
     )
     private val BY = MOODS.associateBy { it.key }
     fun moodOf(k: String?): Mood = BY[k] ?: BY["neutral"]!!
@@ -123,7 +123,7 @@ object McData {
     fun fmtShort(s: Int) = String.format("%d:%02d", s / 60, s % 60)
 
     // ───────── mood faces (the same flat set as the web, drawn from the same shapes) ─────────
-    private const val INK = "#2A1F3D"
+    private const val INK = "#11214B"
     private class Face(val eyes: String, val brows: String? = null, val mouth: String, val x: List<String> = emptyList())
     private val FACES = mapOf(
         "happy" to Face("dot", null, "grin", listOf("blush")),
@@ -198,8 +198,8 @@ object McData {
         "tear" -> "<path d=\"M27.4 21.2c0 0-2.3 2.9-2.3 4.4a2.3 2.3 0 0 0 4.6 0c0-1.5-2.3-4.4-2.3-4.4z\" fill=\"#5B9BFF\"/>"
         "sweat" -> "<path d=\"M32.2 5.6c0 0-2.5 3.1-2.5 4.8a2.5 2.5 0 0 0 5 0c0-1.7-2.5-4.8-2.5-4.8z\" fill=\"#5FA4FF\"/>"
         "zzz" -> "<g fill=\"$INK\" font-weight=\"700\" font-family=\"sans-serif\"><text x=\"29\" y=\"11\" font-size=\"7.5\">z</text><text x=\"33.4\" y=\"6.8\" font-size=\"5.6\">z</text></g>"
-        "q" -> "<text x=\"30.2\" y=\"11.4\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7F00FF\" font-family=\"sans-serif\">?</text>"
-        "sparkle" -> "<path d=\"M32.6 2.8l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z\" fill=\"#7F00FF\"/>"
+        "q" -> "<text x=\"30.2\" y=\"11.4\" font-size=\"10.5\" font-weight=\"700\" fill=\"#6B4AFE\" font-family=\"sans-serif\">?</text>"
+        "sparkle" -> "<path d=\"M32.6 2.8l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z\" fill=\"#6B4AFE\"/>"
         "heart" -> "<path d=\"${heartAt(32.4, 6.4, 1.35)}\" fill=\"#F2477A\"/>"
         else -> ""
     }

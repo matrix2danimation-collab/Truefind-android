@@ -361,11 +361,11 @@ fun scrollPage(ctx: Context): ScrollView = ScrollView(ctx).apply {
 
 /**
  * True Find's loader (web TfSpinner, "long train", chosen Nov 16): five dots, big to small, running round
- * a circle one behind the other, fast then slow (1.3 s). Blue #5664EF on light backgrounds, white on dark
+ * a circle one behind the other, fast then slow (1.3 s). Blue #6C4BFF on light backgrounds, white on dark
  * or coloured ones (the web picks white the same way). The web's games use it wherever lucide's Loader2 was.
  */
 class TfSpinner(ctx: Context, private val sizeDp: Float, white: Boolean = false) : View(ctx) {
-    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else G.c("#5664EF") }
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else G.c("#6C4BFF") }
     private val ease = android.view.animation.PathInterpolator(0.5f, 0f, 0.5f, 1f)
     private var t = 0f
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {

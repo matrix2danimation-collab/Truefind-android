@@ -31,7 +31,7 @@ object Tf {
     fun isoNow(): String = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
 
     /** The True Find blue of the "long train" loader */
-    val BLUE = Ui.c("#5664EF")
+    val BLUE = Ui.c("#6C4BFF")
 
     // ───────── text ─────────
     fun t(ctx: Context, s: CharSequence, sizeDp: Float, color: Int, bold: Boolean = true): TextView = TextView(ctx).apply {

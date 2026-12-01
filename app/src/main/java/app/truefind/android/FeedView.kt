@@ -230,8 +230,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
 
         // the wallpaper stands still behind the moving bubbles (plain ground colour until its picture is there)
-        val wall = Wallpaper.paint
-        if (wall != null) canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), wall) else canvas.drawColor(Wallpaper.GROUND)
+        // theme 36 (owner, 1 Dec 2026): the Ice Glass page — ice blue with the faint snow doodles (was "Moti · Dil")
+        snow.setBounds(0, 0, width, height)
+        snow.draw(canvas)
 
         val slots = visibleSlots()
         val onScreen = HashSet<String>()
@@ -426,7 +427,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val tmpRect = RectF()
 
     // the wallpaper's picture is drawn in the background the first time; the feed shows it as soon as it is there
-    init { Wallpaper.load(ctx) { invalidate() } }
+    private val snow = T36.page()
 
     private fun blink(now: Long): Float {
         // opacity 1 → .25 → 1 every 1.1 s (ease-in-out)
@@ -509,7 +510,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
  * 360 × 420 (assets/explore/moti-dil.svg), drawn once, off the main thread, and then repeated across the feed.
  */
 object Wallpaper {
-    val GROUND: Int = Ui.c("#F4F1FF")
+    val GROUND: Int = T36.BG
     private const val FILE = "explore/moti-dil.svg"
     /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
     private const val DOODLE_ALPHA = 36

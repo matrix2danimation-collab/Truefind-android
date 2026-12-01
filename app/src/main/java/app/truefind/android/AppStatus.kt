@@ -325,7 +325,7 @@ class AppStatus(
 
     /** the centred column of the maintenance and error pages (max 340 wide) */
     private fun column(ctx: Context): Pair<FrameLayout, LinearLayout> {
-        val page = FrameLayout(ctx).apply { setBackgroundColor(Color.WHITE); isClickable = true }
+        val page = FrameLayout(ctx).apply { background = T36.page(); isClickable = true }
         val sc = ScrollView(ctx).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val holder = FrameLayout(ctx)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -342,7 +342,7 @@ class AppStatus(
         return page to col
     }
     private fun iconBox(ctx: Context, inner: String, color: Int): FrameLayout = FrameLayout(ctx).apply {
-        background = Tf.box(Ui.c("#F3EEFB"), 16f)
+        background = Tf.box(Ui.c("#EEEAFF"), 16f)
         addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(inner, color, 26f)) }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
     }
 
@@ -351,13 +351,13 @@ class AppStatus(
         if (!on) { maintView?.let { setVisible(it, false) }; return }
         val v = maintView ?: run {
             val (page, col) = column(act)
-            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4C1D95")), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
-            col.addView(iconBox(act, AdIc.MaintWrench, Ui.c("#4C1D95")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
-            col.addView(Tf.t(act, "We'll be back soon", 19f, Ui.c("#17121F")).apply { gravity = Gravity.CENTER })
-            val msg = Tf.t(act, "", 14f, Ui.c("#5E586B"), false).apply { gravity = Gravity.CENTER; lineH(20f) }
+            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(iconBox(act, AdIc.MaintWrench, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
+            col.addView(Tf.t(act, "We'll be back soon", 19f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
+            val msg = Tf.t(act, "", 14f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(20f) }
             maintMsg = msg
             col.addView(msg, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(24f) })
-            val b = TfBtnLite(act, "Try again", Ui.c("#17121F"), Color.WHITE, 46f, 12f, 15f)
+            val b = TfBtnLite(act, "Try again", Ui.c("#12161F"), Color.WHITE, 46f, 12f, 15f)
             b.setOnClickListener {
                 if (b.busy) return@setOnClickListener
                 b.busy = true; b.label("Checking…")
@@ -384,7 +384,7 @@ class AppStatus(
         if (!on) { pillView?.let { setVisible(it, false) }; return }
         val v = pillView ?: Tf.t(act, "Maintenance is ON · members can't use the app", 12f, Color.WHITE).apply {
             gravity = Gravity.CENTER; maxLines = 1
-            background = Tf.box(Ui.c("#17121F"), 999f)
+            background = Tf.box(Ui.c("#12161F"), 999f)
             setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
             setOnClickListener { go("/admin?tab=settings") }
             elevation = Ui.dp(350f); outlineProvider = null
@@ -399,16 +399,16 @@ class AppStatus(
     private fun showAnnouncement(on: Boolean, text: String, id: String) {
         if (!on) { annView?.let { setVisible(it, false) }; return }
         val v = annView ?: run {
-            val box = FrameLayout(act).apply { setBackgroundColor(Color.argb(107, 23, 18, 31)); isClickable = true }
+            val box = FrameLayout(act).apply { setBackgroundColor(Color.argb(107, 18, 22, 31)); isClickable = true }
             val card = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
-                background = Tf.box(Color.WHITE, 18f, 1f, Ui.c("#E9E6EE"))
+                background = Tf.box(Color.WHITE, 18f, 1f, Ui.c("#E4E8F0"))
                 setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(16f))
                 isClickable = true
             }
-            card.addView(Tf.t(act, "FROM TRUE FIND", 12f, Ui.c("#4C1D95")).apply { letterSpacing = 0.4f / 12f }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(2f) })
-            card.addView(Tf.t(act, "", 15f, Ui.c("#17121F"), false).apply { lineH(21f); tag = "text" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(16f) })
-            val ok = TfBtnLite(act, "OK", Ui.c("#17121F"), Color.WHITE, 44f, 12f, 15f)
+            card.addView(Tf.t(act, "FROM TRUE FIND", 12f, Ui.c("#4A2FC5")).apply { letterSpacing = 0.4f / 12f }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(2f) })
+            card.addView(Tf.t(act, "", 15f, Ui.c("#12161F"), false).apply { lineH(21f); tag = "text" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(16f) })
+            val ok = TfBtnLite(act, "OK", Ui.c("#12161F"), Color.WHITE, 44f, 12f, 15f)
             ok.setOnClickListener { annOk() }
             card.addView(ok, LinearLayout.LayoutParams(-1, Ui.dpi(44f)))
             box.addView(card, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { val m = Ui.dpi(16f); setMargins(m, m, m, m) })
@@ -447,7 +447,7 @@ class AppStatus(
     private fun showBanned(on: Boolean) {
         if (!on) { bannedView?.let { setVisible(it, false) }; return }
         val v = bannedView ?: run {
-            val box = FrameLayout(act).apply { setBackgroundColor(Color.argb(235, 10, 4, 24)); isClickable = true }
+            val box = FrameLayout(act).apply { setBackgroundColor(Color.argb(235, 8, 17, 37)); isClickable = true }
             val card = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 background = Tf.box(Color.WHITE, 24f)
@@ -458,11 +458,11 @@ class AppStatus(
                 background = Tf.circle(Ui.c("#FEE2E2"))
                 addView(ImageView(act).apply { setImageDrawable(Tf.lu(AdIc.ShieldAlert, Ui.c("#DC2626"), 32f)) }, FrameLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f), Gravity.CENTER))
             }, LinearLayout.LayoutParams(Ui.dpi(64f), Ui.dpi(64f)))
-            card.addView(Tf.t(act, "Your account is blocked", 21f, Ui.c("#1F1235")).apply { gravity = Gravity.CENTER; setTypeface(Ui.bold) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
-            card.addView(Tf.t(act, "True Find has blocked this account for breaking the community rules. You can't call, chat or go live with it.", 14.5f, Ui.c("#5B5370"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.42f) },
+            card.addView(Tf.t(act, "Your account is blocked", 21f, Ui.c("#0E1B3D")).apply { gravity = Gravity.CENTER; setTypeface(Ui.bold) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
+            card.addView(Tf.t(act, "True Find has blocked this account for breaking the community rules. You can't call, chat or go live with it.", 14.5f, Ui.c("#4F5A74"), false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.42f) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
             val b = TfBtnLite(act, "Sign out", 0, Color.WHITE, 48f, 16f, 15f).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#7A1FE4"), Ui.c("#5A0FC2"))).apply { cornerRadius = Ui.dp(16f) }
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6D4CFF"), Ui.c("#5834F8"))).apply { cornerRadius = Ui.dp(16f) }
             }
             b.setOnClickListener {
                 if (b.busy) return@setOnClickListener
@@ -497,18 +497,18 @@ class AppStatus(
     private fun buildError(kind: String): FrameLayout {
         if (kind == "crash" || kind == "load-server") {
             val (page, col) = column(act)
-            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4C1D95")).apply { letterSpacing = 0.2f / 22f }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
-            col.addView(iconBox(act, AdIc.ErrorMark, Ui.c("#4C1D95")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
-            col.addView(Tf.t(act, "Something went wrong", 18f, Ui.c("#17121F")).apply { gravity = Gravity.CENTER })
-            col.addView(Tf.t(act, if (kind == "crash") "Sorry, this screen ran into a problem. Our team has been told. Please try again." else "True Find could not open right now. Please try again.", 13.5f, Ui.c("#5E586B"), false).apply { gravity = Gravity.CENTER; lineH(19f) },
+            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")).apply { letterSpacing = 0.2f / 22f }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(iconBox(act, AdIc.ErrorMark, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
+            col.addView(Tf.t(act, "Something went wrong", 18f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
+            col.addView(Tf.t(act, if (kind == "crash") "Sorry, this screen ran into a problem. Our team has been told. Please try again." else "True Find could not open right now. Please try again.", 13.5f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(19f) },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); bottomMargin = Ui.dpi(22f) })
-            val again = TfBtnLite(act, "Try again", Ui.c("#17121F"), Color.WHITE, 46f, 12f, 15f)
+            val again = TfBtnLite(act, "Try again", Ui.c("#12161F"), Color.WHITE, 46f, 12f, 15f)
             again.setOnClickListener {
                 if (kind == "crash") host.webJs("window.__tfStatusAct && window.__tfStatusAct('crash')")
                 else retryLoad(true)
             }
             col.addView(again, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
-            val home = TfBtnLite(act, "Go to Home", Color.WHITE, Ui.c("#4C1D95"), 46f, 12f, 15f).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, Ui.c("#E9E6EE")) }
+            val home = TfBtnLite(act, "Go to Home", Color.WHITE, Ui.c("#4A2FC5"), 46f, 12f, 15f).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, Ui.c("#E4E8F0")) }
             home.setOnClickListener {
                 loadError = ""; webErr = ""
                 host.webLoad(Api.origin.trimEnd('/') + "/home")
@@ -518,12 +518,12 @@ class AppStatus(
             return page
         }
         // "No internet connection" (the web's OfflineScreen, or True Find could not load)
-        val page = FrameLayout(act).apply { setBackgroundColor(Color.WHITE); isClickable = true }
+        val page = FrameLayout(act).apply { background = T36.page(); isClickable = true }
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        col.addView(Tf.t(act, "No internet connection", 17f, Ui.c("#1F1235")).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(6f) })
-        col.addView(Tf.t(act, if (kind == "offline") "You are still logged in. Check your internet and try again." else "Check your internet and try again.", 13f, Ui.c("#6B6280"), false).apply { gravity = Gravity.CENTER },
+        col.addView(Tf.t(act, "No internet connection", 17f, Ui.c("#0E1B3D")).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(6f) })
+        col.addView(Tf.t(act, if (kind == "offline") "You are still logged in. Check your internet and try again." else "Check your internet and try again.", 13f, Ui.c("#5D6985"), false).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(18f) })
-        val retry = TfBtnLite(act, "Retry", Ui.c("#6C2BD9"), Color.WHITE, 0f, 10f, 14f).apply { setPadding(Ui.dpi(26f), Ui.dpi(10f), Ui.dpi(26f), Ui.dpi(10f)) }
+        val retry = TfBtnLite(act, "Retry", Ui.c("#6C4BFF"), Color.WHITE, 0f, 10f, 14f).apply { setPadding(Ui.dpi(26f), Ui.dpi(10f), Ui.dpi(26f), Ui.dpi(10f)) }
         retry.setOnClickListener {
             if (kind == "offline") { if (sessionOffline) host.retrySession() else host.webJs("window.__tfStatusAct && window.__tfStatusAct('offline')") } else retryLoad(true)
         }

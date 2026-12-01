@@ -30,8 +30,8 @@ import java.util.Calendar
 @SuppressLint("ViewConstructor")
 class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(ctx) {
     private val MAX_IMAGES = 5
-    private val head = Ui.c("#4C1D95"); private val ground = Ui.c("#F6F3FB"); private val line = Ui.c("#E7E0F2"); private val tint = Ui.c("#F1EAFB")
-    private val dash = Ui.c("#B9A3E6"); private val ink = Ui.c("#1E1433"); private val sub = Ui.c("#5F5673"); private val redBg = Ui.c("#FDECEC")
+    private val head = Ui.c("#4A2FC5"); private val ground = T36.BG; private val line = Ui.c("#DED7FF"); private val tint = Ui.c("#EBE6FF")
+    private val dash = Ui.c("#B3A2FF"); private val ink = Ui.c("#0D1A3A"); private val sub = Ui.c("#525D77"); private val redBg = Ui.c("#FDECEC")
 
     private var shown = false
     private var profile: JSONObject? = null
@@ -64,7 +64,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
     private val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
 
     init {
-        setBackgroundColor(ground)
+        background = T36.page()
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         topBar = stickyTop(ctx, "Edit your profile") { goBack() }
@@ -201,10 +201,10 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         renderGrid()
         // details
         dobText.text = if (birthDate.isNotEmpty()) showDate(birthDate) else "dd/mm/yyyy"
-        dobText.setTextColor(if (birthDate.isNotEmpty()) ink else Ui.c("#9A91AD"))
+        dobText.setTextColor(if (birthDate.isNotEmpty()) ink else Ui.c("#8D98B1"))
         genderText.text = when (gender) { "female" -> "Woman"; "male" -> "Man"; else -> "Not set" }
         prefText.text = when (preferred) { "female" -> "Women"; "male" -> "Men"; "both" -> "Everyone"; else -> "Select" }
-        prefText.setTextColor(if (preferred.isNotEmpty()) ink else Ui.c("#9A91AD"))
+        prefText.setTextColor(if (preferred.isNotEmpty()) ink else Ui.c("#8D98B1"))
         // save
         saveBox.removeAllViews()
         val b = LinearLayout(ctx).apply {
@@ -238,7 +238,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
             if (i == 0) c.addView(Tf.t(ctx, "Main", 11f, Color.WHITE).apply { gravity = Gravity.CENTER; background = Tf.box(head, 6f); setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0) },
                 LayoutParams(-2, Ui.dpi(20f), Gravity.START or Gravity.TOP).apply { leftMargin = Ui.dpi(6f); topMargin = Ui.dpi(6f) })
             val x = FrameLayout(ctx).apply {
-                background = Tf.circle(Color.argb(184, 30, 20, 51)); contentDescription = "Remove photo"
+                background = Tf.circle(Color.argb(184, 13, 26, 58)); contentDescription = "Remove photo"
                 addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.X, Color.WHITE, 14f, 2.6f)) }, LayoutParams(-2, -2, Gravity.CENTER))
                 setOnClickListener { images.removeAt(i); render() }
                 Ui.pressable(this, .97f)
@@ -380,7 +380,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
             p.shader = null; p.color = base
             c.drawRect(0f, 0f, w, h, p)
             val x = -w + 2 * w * t
-            p.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(base, Ui.c("#FBF8FF"), base), floatArrayOf(.25f, .5f, .75f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(base, Ui.c("#F9F8FF"), base), floatArrayOf(.25f, .5f, .75f), Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w, h, p)
         }
     }

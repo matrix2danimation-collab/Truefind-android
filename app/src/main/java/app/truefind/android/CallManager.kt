@@ -479,7 +479,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         toast?.let { root.removeView(it) }
         val v = CallKit.t(act, text, 14f, Color.WHITE, 700).apply {
             gravity = Gravity.CENTER
-            background = Tf.box(Color.argb(235, 21, 16, 30), 999f)
+            background = Tf.box(Color.argb(235, 9, 17, 37), 999f)
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f))
             maxWidth = (root.width * .88f).toInt().coerceAtLeast(Ui.dpi(220f))
             elevation = Ui.dp(120f)

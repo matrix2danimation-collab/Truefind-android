@@ -780,7 +780,7 @@ class SecretHome(
         private val lock = Icon(Lucide.Lock, Color.WHITE, 14f, 2.6f)
         override fun onDraw(c: android.graphics.Canvas) {
             val s = width.toFloat()
-            val tone = if (g == "f") intArrayOf(Rs.c("#FF9CC6"), Rs.c("#E3086C")) else intArrayOf(Rs.c("#C9A6F5"), Rs.c("#8E1243"))
+            val tone = if (g == "f") intArrayOf(Rs.c("#FF9CC6"), Rs.c("#E3086C")) else intArrayOf(Rs.c("#BDAEFF"), Rs.c("#8E1243"))
             c.save(); c.clipPath(android.graphics.Path().apply { addCircle(s / 2, s / 2, s / 2, android.graphics.Path.Direction.CW) })
             p.shader = android.graphics.LinearGradient(0f, 0f, s, s, tone[0], tone[1], android.graphics.Shader.TileMode.CLAMP); c.drawRect(0f, 0f, s, s, p); p.shader = null
             p.maskFilter = android.graphics.BlurMaskFilter(s * 3.4f / 48f, android.graphics.BlurMaskFilter.Blur.NORMAL)

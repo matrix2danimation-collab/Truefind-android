@@ -32,20 +32,20 @@ import kotlin.math.roundToInt
 /** Colours of the Profile, Edit Profile, Settings and Followers screens (pages/Profile.jsx C, N, F, TILE). */
 object PC {
     // C
-    val wine = Ui.c("#4C1D95"); val plum = Ui.c("#3A1478"); val wineSoft = Ui.c("#F1EAFB"); val wineLine = Ui.c("#DCCFF5")
-    val find = Ui.c("#8C1466"); val line = Ui.c("#E7E0F2"); val faint = Ui.c("#F6F3FB"); val ink = Ui.c("#1E1433"); val sub = Ui.c("#5F5673")
+    val wine = Ui.c("#4A2FC5"); val plum = Ui.c("#3C2A8F"); val wineSoft = Ui.c("#EBE6FF"); val wineLine = Ui.c("#D5CCFF")
+    val find = Ui.c("#8C1466"); val line = Ui.c("#DED7FF"); val faint = Ui.c("#F2EFFF"); val ink = Ui.c("#0D1A3A"); val sub = Ui.c("#525D77")
     val green = Ui.c("#16A34A"); val red = Ui.c("#B91C1C")
     // N
-    val head = wine; val headBtn = Ui.c("#5E31AD"); val deep = plum; val onHead = wineLine; val ground = faint; val tint = wineSoft
-    val share = Ui.c("#E6DBF8"); val dash = Ui.c("#B9A3E6"); val dashSoft = Ui.c("#CDBDEB"); val text = Ui.c("#3B3350"); val online = Ui.c("#4ADE80")
+    val head = wine; val headBtn = Ui.c("#5F3CFA"); val deep = plum; val onHead = wineLine; val ground = faint; val tint = wineSoft
+    val share = Ui.c("#DFD8FF"); val dash = Ui.c("#B3A2FF"); val dashSoft = Ui.c("#C4B6FF"); val text = Ui.c("#303B53"); val online = Ui.c("#4ADE80")
     val amberBg = Ui.c("#FFF1D6"); val amber = Ui.c("#7A4B00"); val greenBg = Ui.c("#E3F5EA"); val nGreen = Ui.c("#0F6B3F")
     // F (Followers / Following)
-    val fHead = Ui.c("#17121F"); val fHeadBtn = Ui.c("#2B2438"); val fOnHead = Ui.c("#B9B0C9"); val fTabOn = Ui.c("#7C3AED"); val fTabOff = Ui.c("#D6CFE3")
-    val fLine = Ui.c("#E9E6EE"); val fSub = Ui.c("#5E586B"); val fFace = Ui.c("#EFEAF7"); val fFaceLine = Ui.c("#DDD5EC"); val fBtnOn = Ui.c("#F1EEF5"); val fBadge = Ui.c("#6D28D9")
+    val fHead = Ui.c("#12161F"); val fHeadBtn = Ui.c("#22293A"); val fOnHead = Ui.c("#ADB6CC"); val fTabOn = Ui.c("#7A5CFF"); val fTabOff = Ui.c("#CDD4E5")
+    val fLine = Ui.c("#E4E8F0"); val fSub = Ui.c("#545C6F"); val fFace = Ui.c("#E8E3FF"); val fFaceLine = Ui.c("#D3C9FF"); val fBtnOn = Ui.c("#EDF0F6"); val fBadge = Ui.c("#6C4BFF")
     // TILE (dark square tiles of the Settings list)
-    val tNotifications = Ui.c("#B45309"); val tWallet = Ui.c("#047857"); val tRefer = Ui.c("#BE185D"); val tHost = Ui.c("#6D28D9")
+    val tNotifications = Ui.c("#B45309"); val tWallet = Ui.c("#047857"); val tRefer = Ui.c("#BE185D"); val tHost = Ui.c("#6C4BFF")
     val tVerification = Ui.c("#1D4ED8"); val tMemberships = Ui.c("#A16207"); val tPrivacy = Ui.c("#0F766E"); val tBlocked = Ui.c("#B91C1C")
-    val tSecurity = Ui.c("#4338CA"); val tHelp = Ui.c("#0E7490"); val tLogout = Ui.c("#334155"); val tDelete = Ui.c("#7F1D1D")
+    val tSecurity = Ui.c("#6D4CFF"); val tHelp = Ui.c("#0E7490"); val tLogout = Ui.c("#334155"); val tDelete = Ui.c("#7F1D1D")
 }
 
 /** The rules of Profile.jsx (same as the server, the Control Center and the Wallet). */
@@ -394,7 +394,7 @@ object PUi {
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(18f))
             isClickable = true
         }
-        panel.addView(View(ctx).apply { background = Tf.box(Ui.c("#E5DCEE"), 2f) }, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = Ui.dpi(14f) })
+        panel.addView(View(ctx).apply { background = Tf.box(Ui.c("#D9D0FF"), 2f) }, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = Ui.dpi(14f) })
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
         val tcol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         tcol.addView(Tf.t(ctx, title, 17f, PC.ink).lineH(22f))
@@ -410,7 +410,7 @@ object PUi {
         head.addView(x, LinearLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f)))
         panel.addView(head, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
         panel.addView(content, LinearLayout.LayoutParams(-1, -2))
-        close = layer.sheet(panel, Color.argb(115, 20, 10, 30), 0.92f, 20f, { false }, onClose)
+        close = layer.sheet(panel, Color.argb(115, 8, 17, 37), 0.92f, 20f, { false }, onClose)
         return close
     }
 }
@@ -458,7 +458,7 @@ class PConfirm(private val layer: TfLayer, title: String, text: String, confirmL
             ok.off = true
             input.onText = { t -> ok.off = t.trim().uppercase() != typeToConfirm }
         }
-        closer = layer.dialog(card, Color.argb(128, 20, 10, 30), 340f, 40f, { busy }) { closed = true; onClosed() }
+        closer = layer.dialog(card, Color.argb(128, 8, 17, 37), 340f, 40f, { busy }) { closed = true; onClosed() }
     }
     private fun refresh() { ok.busy = busy; cancel.off = busy }
     /** the work ended (the box stays open) */
@@ -532,7 +532,7 @@ object PViewer {
 
     fun open(layer: TfLayer, raws: List<String>, title: String, actions: List<Action>, onClosed: () -> Unit = {}): () -> Unit {
         val ctx = layer.ctx
-        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.argb(240, 10, 5, 16)); contentDescription = title }
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.argb(240, 8, 17, 37)); contentDescription = title }
         var close: () -> Unit = {}
         val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(12f), Ui.dpi(52f), Ui.dpi(12f), 0) }
         val x = FrameLayout(ctx).apply {

@@ -90,7 +90,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     private var live: LiveViews? = null
 
     init {
-        background = DK.pageBg()
+        background = T36.page()
         isClickable = true
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         showLoading()
@@ -471,7 +471,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             addView(View(context).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
             val box = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f)) }
             val r = room()
-            if (r?.optJSONObject("host") != null) box.addView(AvatarView(context, 92f, Ui.c("#e9d5ff")).apply { set(r.optJSONObject("host")?.optString("photo")) })
+            if (r?.optJSONObject("host") != null) box.addView(AvatarView(context, 92f, Ui.c("#dfd8ff")).apply { set(r.optJSONObject("host")?.optString("photo")) })
             val ended = phase == "ended"
             box.addView(DK.t(context, if (ended) "This live has ended" else "Can't open this live", 22f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 16f, b = 6f))
             box.addView(DK.t(context, if (ended) "${r?.optJSONObject("host")?.optString("name")?.takeIf { it.isNotBlank() } ?: "The host"} has finished dancing. Follow to see the next live." else fatal, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(300f) })
@@ -533,8 +533,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 cover.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; zoom = 1.06f; set(r.optJSONObject("host")?.optString("photo")) }, DK.flp())
             } else {
                 val pair = if (mode == "battle") listOf(hostO, dancers.firstOrNull()) else listOf(dancers.firstOrNull { it.optInt("seat") == 1 }, dancers.firstOrNull { it.optInt("seat") == 2 })
-                val lf = SlantFrame(context, true).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#5b21b6"), Ui.c("#2a0b55"))) }
-                val rf = SlantFrame(context, false).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#9d174d"), Ui.c("#3b0f5a"))) }
+                val lf = SlantFrame(context, true).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#5b3be8"), Ui.c("#12234e"))) }
+                val rf = SlantFrame(context, false).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#9d174d"), Ui.c("#132656"))) }
                 lf.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; set(pair[0]?.optString("photo")) }, DK.flp())
                 rf.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; set(pair[1]?.optString("photo")) }, DK.flp())
                 cover.addView(object : FrameLayout(context) {
@@ -554,7 +554,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 cover.addView(vs, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.TOP, t = ch * 0.34f))
                 vs.vsWobble()
             }
-            cover.addView(ShadeView(context, intArrayOf(Ui.ca("#140528", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#140528", 0.9f)), floatArrayOf(0f, 0.25f, 0.45f, 1f)), DK.flp())
+            cover.addView(ShadeView(context, intArrayOf(Ui.ca("#081125", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.9f)), floatArrayOf(0f, 0.25f, 0.45f, 1f)), DK.flp())
             val topRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val (lp, v) = DK.livePill(context); v.text = DK.c(r.optLong("viewers"))
             topRow.addView(lp); topRow.addView(View(context), DK.llp(0, 1, 1f))
@@ -578,7 +578,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             cover.addView(hostRow, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 14f, b = 82f))
             val banner = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.ca("#3c0f6e", 0.92f), Ui.ca("#6e1eaa", 0.92f))).apply { cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1.5f), Ui.ca("#ffce66", 0.85f)) }
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.ca("#36267c", 0.92f), Ui.ca("#522ff1", 0.92f))).apply { cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1.5f), Ui.ca("#ffce66", 0.85f)) }
                 setPadding(Ui.dpi(12f), Ui.dpi(9f), Ui.dpi(12f), Ui.dpi(9f))
             }
             banner.addView(Ui.text(context, DK.mode(mode).banner, 21f, Ui.c("#ffd98a")).apply { typeface = DK.italic(); gravity = Gravity.CENTER })
@@ -615,7 +615,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             // the pay button (fixed at the bottom)
             val bottom = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#fdfbff", 0f), Ui.c("#fdfbff"), Ui.c("#fdfbff")))
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#fcfbff", 0f), Ui.c("#fcfbff"), Ui.c("#fcfbff")))
                 setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(12f))
             }
             errText = DK.t(context, "", 14f, DK.ERR, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
@@ -782,7 +782,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 setPadding(Ui.dpi(14f), 0, 0, 0)
             }
             input = EditText(context).apply {
-                hint = "Type a message…"; setHintTextColor(Ui.c("#9b93b3")); setTextColor(DK.INK)
+                hint = "Type a message…"; setHintTextColor(Ui.c("#8f9bb7")); setTextColor(DK.INK)
                 typeface = Ui.regular; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f))
                 background = null; setPadding(0, 0, 0, 0); isSingleLine = true
                 imeOptions = EditorInfo.IME_ACTION_SEND
@@ -795,14 +795,14 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 setOnClickListener { emojiPanel.visibility = if (emojiPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
             })
             inRow.addView(field, DK.llp(0, Ui.dpi(46f), 1f))
-            sendBtn = DK.iconButton(context, DIcon(DIcon.SEND, Color.WHITE, 19f), 46f, DK.oval(Ui.c("#e9e1f7")), "Send").apply { setOnClickListener { send() } }
+            sendBtn = DK.iconButton(context, DIcon(DIcon.SEND, Color.WHITE, 19f), 46f, DK.oval(Ui.c("#e2dbff")), "Send").apply { setOnClickListener { send() } }
             inRow.addView(sendBtn, DK.llp(Ui.dpi(46f), Ui.dpi(46f), l = 6f))
             bottom.addView(inRow)
             input.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun afterTextChanged(s: Editable?) {
-                    sendBtn.background = if (s.isNullOrBlank()) DK.oval(Ui.c("#e9e1f7")) else GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
+                    sendBtn.background = if (s.isNullOrBlank()) DK.oval(Ui.c("#e2dbff")) else GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
                 }
             })
             DK.EMOJIS.forEach { e ->
@@ -825,7 +825,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 gravity = Gravity.CENTER
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL; gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(40f)
-                    colors = intArrayOf(Ui.c("#c77dff"), Ui.c("#7a1fe4"), Ui.c("#4c0fa0")); setGradientCenter(0.35f, 0.3f)
+                    colors = intArrayOf(Ui.c("#ac99ff"), Ui.c("#6d4cff"), Ui.c("#492ec1")); setGradientCenter(0.35f, 0.3f)
                 }
             }, DK.flp(Ui.dpi(58f), Ui.dpi(58f), Gravity.CENTER))
             root.addView(bottom, DK.llp(DK.MATCH, DK.WRAP))
@@ -905,7 +905,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
             val line: CharSequence = when {
                 running && b != null -> SpannableStringBuilder("Votes: ").apply {
-                    val a0 = length; append(DK.n(b.optInt("votes_a"))); setSpan(ForegroundColorSpan(Ui.c("#6d28d9")), a0, length, 0); setSpan(StyleSpan(android.graphics.Typeface.BOLD), a0, length, 0)
+                    val a0 = length; append(DK.n(b.optInt("votes_a"))); setSpan(ForegroundColorSpan(Ui.c("#6c4bff")), a0, length, 0); setSpan(StyleSpan(android.graphics.Typeface.BOLD), a0, length, 0)
                     append(" – ")
                     val b0 = length; append(DK.n(b.optInt("votes_b"))); setSpan(ForegroundColorSpan(Ui.c("#db2777")), b0, length, 0); setSpan(StyleSpan(android.graphics.Typeface.BOLD), b0, length, 0)
                     if (amDancer()) append(" · keep dancing! 🔥")
@@ -1108,9 +1108,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
                 setPadding(0, Ui.dpi(3f), 0, Ui.dpi(3f))
                 addView(AvatarView(context, 30f).apply { tag = "av" })
-                addView(DK.t(context, "", if (type == 1) 13f else 14f, if (type == 1) Color.WHITE else Ui.c("#3b3355"), type == 1, 0).apply {
+                addView(DK.t(context, "", if (type == 1) 13f else 14f, if (type == 1) Color.WHITE else Ui.c("#323d56"), type == 1, 0).apply {
                     tag = "tx"; setLineSpacing(0f, 1.15f)
-                    if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#7a1fe4"), Ui.c("#e0399a"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
+                    if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6d4cff"), Ui.c("#4C34B2"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
                     else setPadding(0, Ui.dpi(5f), 0, 0)
                 }, DK.llp(DK.WRAP, DK.WRAP, l = 7f))
             }
@@ -1173,7 +1173,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         init {
             box.background = DK.stageBg()
             box.elevation = Ui.dp(6f)
-            box.outlineSpotShadowColorCompat(Ui.c("#3c0a8c"))
+            box.outlineSpotShadowColorCompat(Ui.c("#412c9b"))
             DK.roundClip(box, 24f)
             people.clipChildren = false
             box.addView(people, DK.flp())
@@ -1242,7 +1242,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 val t = VideoTile(host, host.optString("user_id") == myId(), host.optBoolean("cam_off"))
                 tiles.add(t)
                 people.addView(t.view, DK.flp())
-                people.addView(ShadeView(ctx, intArrayOf(Ui.ca("#140528", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#140528", 0.7f)), floatArrayOf(0f, 0.22f, 0.62f, 1f)), DK.flp())
+                people.addView(ShadeView(ctx, intArrayOf(Ui.ca("#081125", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.7f)), floatArrayOf(0f, 0.22f, 0.62f, 1f)), DK.flp())
                 // host chip (bottom-left)
                 val chip = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false
@@ -1289,13 +1289,13 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 }
                 sides.forEachIndexed { i, p ->
                     val f = SlantFrame(ctx, i == 0).apply {
-                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (i == 0) intArrayOf(Ui.c("#5b21b6"), Ui.c("#2a0b55")) else intArrayOf(Ui.c("#9d174d"), Ui.c("#3b0f5a")))
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (i == 0) intArrayOf(Ui.c("#5b3be8"), Ui.c("#12234e")) else intArrayOf(Ui.c("#9d174d"), Ui.c("#132656")))
                     }
                     if (p != null) {
                         val t = VideoTile(p, p.optString("user_id") == myId(), p.optBoolean("cam_off"))
                         tiles.add(t)
                         f.addView(t.view, DK.flp())
-                        f.addView(ShadeView(ctx, intArrayOf(Ui.ca("#140528", 0.4f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#140528", 0.8f)), floatArrayOf(0f, 0.25f, 0.55f, 1f)), DK.flp())
+                        f.addView(ShadeView(ctx, intArrayOf(Ui.ca("#081125", 0.4f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.8f)), floatArrayOf(0f, 0.25f, 0.55f, 1f)), DK.flp())
                     } else f.addView(emptySeat(i), DK.flp())
                     halves.addView(f)
                 }
@@ -1315,7 +1315,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                         isClickable = true; setOnClickListener { openPerson(p) }
                     }
                     val avBox = FrameLayout(ctx).apply { clipChildren = false }
-                    avBox.addView(AvatarView(ctx, 36f, if (i == 0) Ui.c("#b98cff") else Ui.c("#ff8fc0")).apply { set(p.optString("photo")) }, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER, t = 8f))
+                    avBox.addView(AvatarView(ctx, 36f, if (i == 0) Ui.c("#b4a3ff") else Ui.c("#ff8fc0")).apply { set(p.optString("photo")) }, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER, t = 8f))
                     if (winnerId.isNotEmpty() && winnerId == p.optString("user_id")) {
                         val crown = Ui.text(ctx, "👑", 18f, Color.WHITE, false)
                         avBox.addView(crown, DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = -6f)); crown.bob()
@@ -1331,7 +1331,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                     val bubble = FrameLayout(ctx).apply { clipChildren = false; contentDescription = "Host ${host.optString("name")}"; isClickable = true; setOnClickListener { openPerson(host) } }
                     val glow = GlowRing(ctx)
                     bubble.addView(glow, DK.flp(Ui.dpi(84f), Ui.dpi(84f), Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = -11f))
-                    val circle = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#2a0b55")) }
+                    val circle = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#12234e")) }
                     DK.ovalClip(circle)
                     val t = VideoTile(host, host.optString("user_id") == myId(), false)
                     tiles.add(t)
@@ -1426,8 +1426,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
             tb.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL; gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(36f)
-                colors = intArrayOf(Ui.c("#2a0b55"), Ui.c("#2a0b55"), Ui.c("#14052b"))
-                if (run) setStroke(Ui.dpi(3f), Ui.c("#b98cff")) else setStroke(Ui.dpi(2f), Ui.ca("#ffffff", 0.3f))
+                colors = intArrayOf(Ui.c("#12234e"), Ui.c("#12234e"), Ui.c("#091127"))
+                if (run) setStroke(Ui.dpi(3f), Ui.c("#b4a3ff")) else setStroke(Ui.dpi(2f), Ui.ca("#ffffff", 0.3f))
             }
         }
 
@@ -1468,7 +1468,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val w = if (tie) null else if (aWon) a else bb
             val pct = if (w != null) DK.pct(if (aWon) b.optInt("votes_a") else b.optInt("votes_b"), if (aWon) b.optInt("votes_b") else b.optInt("votes_a")) else 50
             val f = FrameLayout(context).apply {
-                setBackgroundColor(Ui.ca("#140528", 0.62f)); isClickable = true
+                setBackgroundColor(Ui.ca("#081125", 0.62f)); isClickable = true
                 contentDescription = if (tie) "Winner: it's a tie — tap to close" else "Winner: ${w?.optString("name")} — tap to close"
                 setOnClickListener { closeWinner() }
             }

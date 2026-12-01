@@ -49,12 +49,12 @@ import kotlin.math.roundToLong
  * screen is built from these, with the web's exact sizes (dp = the web's CSS px).
  */
 object AK {
-    val black = Ui.c("#17121F"); val black2 = Ui.c("#2B2438"); val onBlack = Ui.c("#B9B0C9")
-    val purple = Ui.c("#6D28D9"); val deep = Ui.c("#4C1D95"); val tint = Ui.c("#F3EEFB"); val tintLine = Ui.c("#E2D6F7")
-    val soft = Ui.c("#FAF9FC"); val line = Ui.c("#E9E6EE"); val ink = Ui.c("#17121F"); val sub = Ui.c("#5E586B"); val faint = Ui.c("#8A829B")
+    val black = Ui.c("#12161F"); val black2 = Ui.c("#22293A"); val onBlack = Ui.c("#ADB6CC")
+    val purple = Ui.c("#6C4BFF"); val deep = Ui.c("#4A2FC5"); val tint = Ui.c("#EEEAFF"); val tintLine = Ui.c("#DBD3FF")
+    val soft = Ui.c("#F8F6FF"); val line = Ui.c("#E4E8F0"); val ink = Ui.c("#12161F"); val sub = Ui.c("#545C6F"); val faint = Ui.c("#7E88A0")
     val green = Ui.c("#0F6B3F"); val greenBg = Ui.c("#E3F5EA"); val amber = Ui.c("#7A4B00"); val amberBg = Ui.c("#FFF1D6")
     val red = Ui.c("#B91C1C"); val redBg = Ui.c("#FDECEC"); val blue = Ui.c("#1D4ED8"); val blueBg = Ui.c("#E8EEFD")
-    val grey = Ui.c("#EEEAF4")
+    val grey = Ui.c("#E6E0FF")
 }
 
 /** Numbers, dates and JSON reading, the same rules as ui.jsx (num, fmt, ago, dur, coinsTxt, rupees). */
@@ -491,7 +491,7 @@ class AdInput(ctx: Context, hint: String, multi: Boolean, rows: Int, type: Int) 
     }
 }
 
-/** Switch of ui.jsx: 46 × 28, purple when on, #D9D3E3 when off. */
+/** Switch of ui.jsx: 46 × 28, purple when on, #CFD6E7 when off. */
 class AdSwitch(ctx: Context) : View(ctx) {
     var on = false
         private set
@@ -510,7 +510,7 @@ class AdSwitch(ctx: Context) : View(ctx) {
     }
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(46f), Ui.dpi(28f))
     override fun onDraw(c: Canvas) {
-        p.color = blend(Ui.c("#D9D3E3"), AK.purple, k)
+        p.color = blend(Ui.c("#CFD6E7"), AK.purple, k)
         r.set(0f, 0f, width.toFloat(), height.toFloat()); c.drawRoundRect(r, height / 2f, height / 2f, p)
         p.color = Color.WHITE
         c.drawCircle(Ui.dp(3f) + Ui.dp(11f) + Ui.dp(18f) * k, height / 2f, Ui.dp(11f), p)
@@ -621,7 +621,7 @@ class AdImg(ctx: Context, private val src: AdSrc, private val round: Boolean, pr
         removeNote()
         val v: View = if (round) {
             val s = max(14f, wDp * 0.5f)
-            ImageView(context).apply { setImageDrawable(Tf.lu(AdIc.UserRound, Ui.c("#9B84CF"), s)) }.also { addView(it, LayoutParams(Ui.dpi(s), Ui.dpi(s), Gravity.CENTER)) }
+            ImageView(context).apply { setImageDrawable(Tf.lu(AdIc.UserRound, Ui.c("#947CFF"), s)) }.also { addView(it, LayoutParams(Ui.dpi(s), Ui.dpi(s), Gravity.CENTER)) }
         } else {
             AU.t(context, word, 10f, AK.faint).apply { gravity = Gravity.CENTER }.also { addView(it, LayoutParams(-2, -2, Gravity.CENTER)) }
         }
@@ -653,7 +653,7 @@ object AdPics {
 class AdSheet(private val layer: TfLayer, title: String, private val onClose: () -> Unit = {}) {
     private val ctx: Context = layer.ctx
     val box = FrameLayout(ctx)
-    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 23, 18, 31)); alpha = 0f }
+    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 18, 22, 31)); alpha = 0f }
     private val panel = AU.col(ctx)
     val body: LinearLayout = AU.col(ctx)
     private val scroll: ScrollView

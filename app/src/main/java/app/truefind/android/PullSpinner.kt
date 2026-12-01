@@ -14,9 +14,9 @@ import android.view.animation.PathInterpolator
  * Owner, 23 Nov: only the dots — no white round button (and no shadow) behind them, for a cleaner, more
  * professional look. [ring] is no longer drawn (kept so every page's call stays the same).
  */
-class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#EEE6FB")) : View(ctx) {
+class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) : View(ctx) {
     companion object {
-        val BLUE = Ui.c("#5664EF")
+        val BLUE = Ui.c("#6C4BFF")
         /** Reconnect: its own pink, not the blue (owner, 19 Nov evening) */
         val PINK get() = K.rose
         val PINK_RING get() = K.line
@@ -114,7 +114,7 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#EEE6FB")) :
 class PullRefresh private constructor(val host: PullHost, val spinner: PullSpinner) {
     companion object {
         /** [scroll] has no parent yet: the returned host goes where it would have gone */
-        fun around(scroll: View, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#EEE6FB"), canPull: () -> Boolean = { true },
+        fun around(scroll: View, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#E8E3FF"), canPull: () -> Boolean = { true },
                    refresh: (done: () -> Unit) -> Unit): PullRefresh {
             val ctx = scroll.context
             val host = PullHost(ctx)
@@ -129,7 +129,7 @@ class PullRefresh private constructor(val host: PullHost, val spinner: PullSpinn
             return pr
         }
         /** [scroll] already sits in a parent: the host takes its place there */
-        fun inPlace(scroll: View, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#EEE6FB"), canPull: () -> Boolean = { true },
+        fun inPlace(scroll: View, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#E8E3FF"), canPull: () -> Boolean = { true },
                     refresh: (done: () -> Unit) -> Unit): PullRefresh {
             val parent = scroll.parent as android.view.ViewGroup
             val i = parent.indexOfChild(scroll); val lp = scroll.layoutParams
@@ -163,7 +163,7 @@ class PullRefresh private constructor(val host: PullHost, val spinner: PullSpinn
  * Pull-to-refresh on a page that keeps its own layout (it can't be put inside a [PullHost]): the page hands its
  * onInterceptTouchEvent / onTouchEvent to [intercept] / [touch]; the circle sits at the page's top ([topDp]).
  */
-class PagePull(page: android.view.ViewGroup, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#EEE6FB"), topDp: Float = 4f,
+class PagePull(page: android.view.ViewGroup, dots: Int = PullSpinner.BLUE, ring: Int = Ui.c("#E8E3FF"), topDp: Float = 4f,
                private val canPull: () -> Boolean, private val refresh: (done: () -> Unit) -> Unit) {
     val spinner = PullSpinner(page.context, dots, ring)
     private val g = PullGesture(page.context)
