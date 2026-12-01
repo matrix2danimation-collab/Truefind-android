@@ -1434,7 +1434,7 @@ class WalletScreen(
 
         private fun paint() {
             val g = on
-            bg.fill = when { g -> WC.payGreen; offer -> Ui.c("#EEEAFF"); else -> Ui.c("#F4F1FF") }
+            bg.fill = when { g -> WC.payGreen; offer -> T36.TINT; else -> Color.WHITE }  // theme 36: white tickets on the ice-blue page
             bg.dash = if (g) Ui.c("#86EFAC") else Ui.c("#D4CAFF")
             invalidate()
             nameV.setTextColor(if (g) Color.WHITE else if (offer) Ui.c("#4A2FC5") else Ui.c("#0D1A3A"))
