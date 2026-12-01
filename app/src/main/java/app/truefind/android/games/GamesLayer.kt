@@ -40,8 +40,8 @@ class GamesLayer(
     }
 
     val active get() = inGames
-    /** the Games page, when it is made (the round Games button's circle settles it and waits for its pictures) */
-    fun page(): GamesHub? = hub
+    /** the Games page (for the round Games button's opening, GamesIntro) */
+    fun introHub(): GamesHub? = hub
 
     /** From the app: the web's address, whether we are signed in, whether a web pop-up covers. */
     fun setRoute(path: String, signedIn: Boolean, covered: Boolean) {

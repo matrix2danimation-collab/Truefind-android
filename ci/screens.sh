@@ -148,18 +148,40 @@ rshot() {
 }
 # homeq: a quick look at Home (+ Profile) with this careful picture taker — every phone command has a time limit,
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
-# gamesfab: the round Games button above the bar (owner, 1 Dec) — on Home, Explore and Reconnect, and the circle that
-# opens Games out of it: its circle (GamesReveal, like the Claude app's light / dark switch) stopped at five moments
+# gamesfab: the round Games button's opening (owner, 1 Dec, later: the white out of the button like the Claude app's switch,
+# over the clock's strip too; the white pad stands still in the middle — no wiggle — then flies into the Top Games card):
+# three still moments, then the whole opening one frame at a time for a film (each frame photographed at its own moment;
+# the phone's own animations are off, so the Games page's floating pad and stars stand still between the pictures)
+film() {
+  alive || restart film || return 0
+  T 30 adb shell am force-stop $PKG
+  T 30 adb shell pm clear $PKG > /dev/null
+  sleep 1
+  T 15 adb logcat -c
+  mkdir -p "$OUT/film"
+  echo "== film $(date +%T)" >> "$OUT/start.txt"
+  T 90 adb shell am start -W -n $PKG/.MainActivity --es tf_preview home --es tf_open games-intro-film >> "$OUT/start.txt" 2>&1
+  local n=0 w
+  while [ $n -lt 400 ]; do
+    w=0
+    until T 10 adb logcat -d -s TFDBG:I 2>/dev/null | grep -qE "film frame $n ready|film end"; do
+      sleep 0.2; w=$((w+1))
+      if [ $w -gt 200 ]; then echo "film: no frame $n ($(date +%T))" >> "$OUT/problems.txt"; alive || return 0; break 2; fi
+    done
+    T 10 adb logcat -d -s TFDBG:I 2>/dev/null | grep -q "film end" && break
+    T 30 adb exec-out screencap -p > "$OUT/film/f$(printf %04d $n).png" || echo "film: no picture $n" >> "$OUT/problems.txt"
+    T 15 adb shell am broadcast -a app.truefind.android.FILM_NEXT -p $PKG > /dev/null 2>&1
+    n=$((n+1))
+  done
+  echo "film: $n frames ($(date +%T))" >> "$OUT/start.txt"
+  T 20 adb logcat -d -s TFDBG:I | grep -E "film frame|film end|preview open" > "$OUT/film/times.txt"
+}
 if [ "$SET" = gamesfab ]; then
-  R="--es tf_preview home"; rshot g01-home 9
-  R="--es tf_preview explore"; rshot g02-explore 12
-  R="--es tf_preview recent"; rshot g03-reconnect 8
-  for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 1; done
-  R="--es tf_preview home"; rshot g04-reveal-0060 8 --es tf_open games-reveal-60
-  R="--es tf_preview home"; rshot g05-reveal-0140 8 --es tf_open games-reveal-140
-  R="--es tf_preview home"; rshot g06-reveal-0220 8 --es tf_open games-reveal-220
-  R="--es tf_preview home"; rshot g07-reveal-0320 8 --es tf_open games-reveal-320
-  R="--es tf_preview home"; rshot g08-reveal-0430 8 --es tf_open games-reveal-430
+  for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 0; done
+  R="--es tf_preview home"; rshot g01-intro-0250 10 --es tf_open games-intro-250
+  R="--es tf_preview home"; rshot g02-intro-1000 10 --es tf_open games-intro-1000
+  R="--es tf_preview home"; rshot g03-intro-2700 10 --es tf_open games-intro-2700
+  film
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

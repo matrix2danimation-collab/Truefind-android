@@ -117,7 +117,7 @@ object PageFx {
     private var revealX = 0f
     private var revealY = 0f
     private var revealAt = 0L
-    // the round Games button's circle (GamesReveal) covers the screen with its picture and then opens Games: that page change makes no move
+    // the round Games button's opening (GamesIntro) covers the screen in white and then opens Games: that page change makes no move
     private var instantAt = 0L
     /** the next page change (within 1.5 s) makes no move: something on top of the app already covers it */
     fun instantNext() { instantAt = android.os.SystemClock.uptimeMillis() }

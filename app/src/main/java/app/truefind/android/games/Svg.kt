@@ -167,12 +167,6 @@ class SvgView(ctx: Context, private var src: String, private val vbW: Float, pri
         val h = if (mode == MeasureSpec.EXACTLY) MeasureSpec.getSize(hSpec) else (w * vbH / vbW).toInt()
         setMeasuredDimension(w, h)
     }
-    /** its picture is ready: drawn from the cache at once (not still on its way, not fading in) */
-    val ready: Boolean get() {
-        val w = width; val h = height
-        if (w <= 0 || h <= 0 || (w * h <= 160 * 160 && shadows.isEmpty())) return true
-        return Svg.cached(src, w, h, shadows) != null && alpha >= 1f
-    }
     override fun onDraw(c: Canvas) {
         val w = width; val h = height
         val bmp = if (w * h <= 160 * 160 && shadows.isEmpty()) Svg.bitmap(src, w, h, vbW, shadows)
