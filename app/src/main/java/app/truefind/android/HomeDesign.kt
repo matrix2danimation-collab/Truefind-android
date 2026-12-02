@@ -258,16 +258,14 @@ object HD {
 
     // ═════════════════ the people cards ═════════════════
 
-    /** the lavender doodle top of a card (112 high): the soft lavender run with the doodle tile on it — owner, 2 Dec 2026: the same doodles smaller and more of them (tile 60, was 120) */
-    class DoodleTop(ctx: Context, private val m: Zm) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val tile by lazy { SvgPattern.paint(Svg.of(DOODLE), 60f * m.z, key = "homeDoodleS") }
-        override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            p.shader = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#EFE6FF"), Color.parseColor("#F8F4FF"), Shader.TileMode.CLAMP)
-            c.drawRect(0f, 0f, w, h, p)
-            c.drawRect(0f, 0f, w, h, tile)
-        }
+    /**
+     * the doodle top of a card (112 high) — owner, 2 Dec 2026: his own doodle picture (stars, hearts, clouds, caps,
+     * triangles on white; assets/home/doodle_bg.jpg, a piece of the picture he sent), cut to fill (cover)
+     */
+    class DoodleTop(ctx: Context, @Suppress("UNUSED_PARAMETER") m: Zm) : View(ctx) {
+        private val pic = CoverPic(ctx, "home/doodle_bg.jpg")
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); pic.layout(0, 0, w, h) }
+        override fun onDraw(c: Canvas) { pic.draw(c) }
     }
 
     /** a round picture with a white edge and a soft shadow (the design's 86 photo, 44 faces) */
