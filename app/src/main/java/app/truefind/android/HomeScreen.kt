@@ -115,8 +115,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val hello = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         hiText = HD.tx(ctx, m, "Hi there", 18f, HD.INK, 900).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         hello.addView(hiText)
-        hello.addView(HD.tx(ctx, m, "Who would you like to talk to today?", 12.5f, T36.MUT, 600).apply { maxLines = 2 },
-            LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
+        // owner, 3 Dec 2026: the "Who would you like to talk to today?" line taken off (only Hi, name)
         header.addView(hello, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
