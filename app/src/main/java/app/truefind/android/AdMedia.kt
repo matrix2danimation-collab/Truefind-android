@@ -54,7 +54,7 @@ class AdVideo(ctx: Context, private val src: AdSrc) : FrameLayout(ctx) {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(Color.argb(110, 0, 0, 0)); setPadding(Ui.dpi(10f), 0, Ui.dpi(6f), 0)
     }
-    private val time = AU.t(ctx, "0:00", 11.5f, Color.WHITE, true)
+    private val time = AU.t(ctx, "0:00", 11.5f, Color.WHITE, true).apply { fontFeatureSettings = "tnum" }
     private val seek = SeekBar(ctx).apply { max = 1000 }
     private val note = AU.t(ctx, "Can't load video", 12f, AK.faint).apply { gravity = Gravity.CENTER }
     private val tick = object : Runnable {

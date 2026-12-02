@@ -580,6 +580,7 @@ class CallView(
             // the "Show buttons" pill (video, buttons hidden)
             showBtns = CallKit.t(ctx, "", 13f, Color.WHITE, 700).apply {
                 gravity = Gravity.CENTER_VERTICAL
+                fontFeatureSettings = "tnum"   // the running time keeps still (all digits one width)
                 background = Tf.box(Color.argb(179, 8, 17, 37), 999f)
                 setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f))
                 compoundDrawablePadding = Ui.dpi(6f)

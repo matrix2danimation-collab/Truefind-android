@@ -107,7 +107,7 @@ object T36 {
     /** the white snow of the purple parts, laid over their own background; [radiiPx] = their round corners (8 values) */
     fun heroSnow(radiiPx: FloatArray? = null): Drawable = SnowDrawable(null, Snow36.HERO, radiiPx)
 
-    /** TrueFind Sans is Lato drawn at 92 %: the design's Lato px are divided by this */
+    /** TrueFind Sans was Lato drawn at 92 % (now Plus Jakarta Sans at the same widths): the design's Lato px are divided by this */
     const val SCALE = 0.92f
 
     /** colour with alpha 0..1 */

@@ -11,10 +11,14 @@ import android.widget.TextView
 /** Small helpers shared by the native screens (sizes in dp = the web's px). */
 object Ui {
     var density = 1f
+    /** body text: messages, bios, small lines (Plus Jakarta Sans Regular 400) */
     lateinit var regular: Typeface
+    /** the bottom bar's tabs (Plus Jakarta Sans Medium 500) */
+    lateinit var medium: Typeface
+    /** names, titles, buttons (Plus Jakarta Sans SemiBold 600) */
     lateinit var bold: Typeface
     lateinit var boldItalic: Typeface
-    /** the heavy titles of theme 36 (Lato Black, drawn at 92 % like the rest) */
+    /** the big titles, amounts and the TrueFind name (Plus Jakarta Sans ExtraBold 800) */
     lateinit var black: Typeface
     private var ready = false
 
@@ -22,12 +26,13 @@ object Ui {
         density = ctx.resources.displayMetrics.density
         if (ready) return
         ready = true
-        // The app's font: Lato (owner, 1 Dec, theme 36 "Ice Glass"; was Carlito, the Calibri look-alike). The files
-        // (assets/fonts/TrueFindSans-*, kept in the repo) are Lato drawn at 92 % with Carlito's line height: Lato's
-        // letters are about 9 % wider, so at the old sizes words would be cut off; this way every screen keeps its
-        // layout. The new theme-36 pages give their sizes in the design's Lato px (T36.t). If a file can't be read
-        // the phone's font is used.
+        // The app's font: Plus Jakarta Sans (owner, 2 Dec 2026, his font guide: logo / big titles ExtraBold 800,
+        // names SemiBold 600, chat and bios Regular 400, tabs Medium 500; was Lato, before that Carlito). The files
+        // (assets/fonts/TrueFindSans-*, kept in the repo, "TrueFind Sans 2") are Plus Jakarta Sans drawn at the
+        // same text widths and line height as the old TrueFind Sans (Lato at 92 %), so every screen keeps its
+        // layout and nothing new is cut off; T36.SCALE stays as it is. If a file can't be read the phone's font is used.
         regular = load(ctx, "fonts/TrueFindSans-Regular.ttf") ?: Typeface.SANS_SERIF
+        medium = load(ctx, "fonts/TrueFindSans-Medium.ttf") ?: regular
         bold = load(ctx, "fonts/TrueFindSans-Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         boldItalic = load(ctx, "fonts/TrueFindSans-BoldItalic.ttf") ?: Typeface.create(bold, Typeface.BOLD_ITALIC)
         black = load(ctx, "fonts/TrueFindSans-Black.ttf") ?: bold

@@ -162,6 +162,8 @@ class SdNavBar(ctx: Context, private val onTab: (String) -> Unit) : View(ctx) {
             }
             c.restore()
             text.color = col
+            // the open tab SemiBold, the others Medium (owner's font guide, 2 Dec 2026: tabs Medium 500)
+            text.typeface = if (o >= 0.5f) Ui.bold else Ui.medium
             c.drawText(it.label, cx, top + Ui.dp(48.5f), text)
             c.restore()
         }

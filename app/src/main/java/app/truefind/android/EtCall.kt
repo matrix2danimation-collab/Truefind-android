@@ -37,7 +37,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
     private val voice = GameVoice(ctx, "expertTalk", "Allow the microphone so you can talk to your expert.") { if (!disposed) paint() }
 
     // views (built once, filled on every change)
-    private val leftPill = etPill(ctx, "", "ok")
+    private val leftPill = etPill(ctx, "", "ok").apply { fontFeatureSettings = "tnum" }   // the time left keeps still
     private val warn = etAlert(ctx, EtSpan().add("The expert reported this call.", bold = true).add(" Please be respectful. If she reports again, the call ends and True Find may block your account.").build(), true)
     private val ring = EtPulse(ctx)
     private val status = etT(ctx, "", 12.5f, Et.BODY, false, 1f)

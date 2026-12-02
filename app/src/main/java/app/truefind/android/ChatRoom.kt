@@ -1889,6 +1889,7 @@ class ChatRoom(
         }
         right.addView(bars, lp(MATCH, dpi(22f)))
         val time = sdText(context, mmss(secs), 11.5f, if (mine) pa(217, 255, 255, 255) else pk.soft, bold = false)
+        time.fontFeatureSettings = "tnum"   // the playing time keeps still (all digits one width)
         right.addView(time)
         r.addView(right, lp(0, WRAP, 1f))
         fun paint(playing: Boolean) { ic.setImageDrawable(Icon(if (playing) Lucide.Pause else Lucide.Play, if (mine) pk.hot else Color.WHITE, 17f, 2f, if (mine) pk.hot else Color.WHITE)) }

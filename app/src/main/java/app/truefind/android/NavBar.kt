@@ -201,7 +201,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             }
             val girlTab = girlExplore && it.key == "explore"
             text.color = if (girlTab) (if (girlOnline) goGreen else goBlack) else col
-            text.typeface = if (isOn || girlTab) Ui.bold else Ui.regular
+            // the open tab SemiBold, the others Medium (owner's font guide, 2 Dec 2026: tabs Medium 500)
+            text.typeface = if (isOn || girlTab) Ui.bold else Ui.medium
             val label = if (girlTab) (if (girlOnline) "Online" else "Go Online") else it.label
             val ly = iy + iconPx + gap
             // a longer name ("Call Back") never runs into the next tab: a little smaller if it must be

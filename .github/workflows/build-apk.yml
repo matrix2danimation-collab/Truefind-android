@@ -42,10 +42,10 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      # the app's font (TrueFind Sans = Lato at 92 %) is in the repo: app/src/main/assets/fonts/TrueFindSans-*.ttf
-      - name: App font (Lato) is there
+      # the app's font (TrueFind Sans 2 = Plus Jakarta Sans at the old widths) is in the repo: app/src/main/assets/fonts/TrueFindSans-*.ttf
+      - name: App font (Plus Jakarta Sans) is there
         run: |
-          for f in Regular Bold BoldItalic Black; do
+          for f in Regular Medium Bold BoldItalic Black; do
             [ -s app/src/main/assets/fonts/TrueFindSans-$f.ttf ] || { echo "app/src/main/assets/fonts/TrueFindSans-$f.ttf is missing"; exit 1; }
           done
 

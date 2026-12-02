@@ -286,7 +286,7 @@ internal class OtpStep(ctx: Context, private val page: WelcomePage) : WelcomeSte
         resend.removeAllViews()
         resend.addView(WK.icoView(context, Art36.icon("clock", 2f), T36.MUT, 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
         val l = left()
-        if (l > 0) resend.addView(WK.linked36(context, 14f, T36.MUT, T36.INK, 1.2f, "Didn't get the code? Resend in " to null, "00:${WelcomePage.pad2(l)}" to {}).apply { movementMethod = null })
+        if (l > 0) resend.addView(WK.linked36(context, 14f, T36.MUT, T36.INK, 1.2f, "Didn't get the code? Resend in " to null, "00:${WelcomePage.pad2(l)}" to {}).apply { movementMethod = null; fontFeatureSettings = "tnum" })
         else {
             resend.addView(T36.t(context, "Didn't get the code? ", 14f, T36.MUT))
             resend.addView(WK.link(context, "Resend OTP", 14f) { doResend() }.apply { setPadding(0, Ui.dpi(4f), 0, Ui.dpi(4f)) })
