@@ -70,7 +70,19 @@ object GoOnlineMode {
         prefs(ctx).edit().putString("gender", v).apply()
         onChange?.invoke()
     }
-    fun clear(ctx: Context) { g = ""; prefs(ctx).edit().clear().apply() }
+    fun clear(ctx: Context) { g = ""; on = false; prefs(ctx).edit().clear().apply(); onOnline?.invoke(false) }
+
+    // her Go Online state as last seen (owner, 2 Dec 2026): the bottom bar's tab shows it on every page —
+    // green "Online" while she is online, black "Go Online" when she is not
+    private var on: Boolean? = null
+    var onOnline: ((Boolean) -> Unit)? = null
+    fun online(ctx: Context): Boolean { on?.let { return it }; val v = prefs(ctx).getBoolean("online", false); on = v; return v }
+    fun setOnline(ctx: Context, v: Boolean) {
+        if (online(ctx) == v) return
+        on = v
+        if (!Demo.on) prefs(ctx).edit().putBoolean("online", v).apply()
+        onOnline?.invoke(v)
+    }
     /** what this phone already showed her (the month's celebration, the "you're offline now" sheet) */
     fun seen(ctx: Context, key: String): String = prefs(ctx).getString("seen_$key", "").orEmpty()
     fun markSeen(ctx: Context, key: String, v: String) { prefs(ctx).edit().putString("seen_$key", v).apply() }
@@ -371,6 +383,7 @@ class GoOnlineScreen(
         failed = false
         data = d
         online = d.optBoolean("online")
+        GoOnlineMode.setOnline(context, online)
         val serverNow = Tf.ms(d.optString("now"))
         if (serverNow > 0) clockShift = serverNow - System.currentTimeMillis()
         sinceMs = if (online) Tf.ms(d.optString("since")).let { if (it > 0) it - clockShift else System.currentTimeMillis() } else 0L
