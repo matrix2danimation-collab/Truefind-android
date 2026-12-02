@@ -717,10 +717,12 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
             if (dead) return@invoke
             if (r.ok) {
                 input.setText("")
+                // a free message (not reconnected yet — owner, 2 Dec 2026): how many are left
+                if (r.data.has("free_left")) inf.put("free_left", r.data.optInt("free_left"))
                 val msg = r.data.optJSONObject("message")
                 if (msg != null && Tf.s(msg, "id").isNotEmpty() && msgs.none { Tf.s(it, "id") == Tf.s(msg, "id") }) msgs.add(msg)
                 renderMsgs(true)
-            } else if (Tf.s(r.data, "error") == "reconnect_required") { inf.put("open", false); sendErr = "" }
+            } else if (Tf.s(r.data, "error") == "reconnect_required") { inf.put("open", false); inf.put("free_left", 0); sendErr = "" }
             else sendErr = Tf.s(r.data, "reason", "message", "error").ifEmpty { "Message not sent." }
             render()
         }
@@ -765,7 +767,8 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         loading.visibility = if (inf == null && err.isEmpty()) View.VISIBLE else View.GONE
         val m = matchId()
         val chatOpen = m.isNotEmpty()
-        val locked = inf != null && !inf.optBoolean("open")
+        // (a boy's 2 free messages in a chat he hasn't reconnected: the box works until they are used)
+        val locked = inf != null && !inf.optBoolean("open") && inf.optInt("free_left", 0) < 1
         // the card shrinks to 150 when the chat opens (flex-basis 300 → 150)
         (card.layoutParams as LinearLayout.LayoutParams).let { lp -> val h = Ui.dpi(if (chatOpen) 150f else 300f); if (lp.height != h) { lp.height = h; card.layoutParams = lp } }
         startBox.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE

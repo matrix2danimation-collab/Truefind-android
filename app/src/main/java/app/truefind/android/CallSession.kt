@@ -40,12 +40,22 @@ class CallSession(
         fun askPerms(video: Boolean, done: (Boolean) -> Unit)
         /** this call is over (the pill, the incoming screen and the notification forget it) */
         fun finished(id: String)
+        /**
+         * A Reconnect call whose phone never rang (True Find not open or in her Recents — owner, 2 Dec 2026): the
+         * call screen closes and Random Match puts the caller through to another girl who is online ([type]: voice /
+         * video, [insteadOf]: her user id — she is not tried again).
+         */
+        fun randomInstead(type: String, insteadOf: String) {}
     }
     data class Settled(val status: String, val charged: Long, val seconds: Long)
 
     companion object {
         val DONE = setOf("ended", "declined", "missed", "settling", "settle_failed")
         private const val RING_GIVE_UP_MS = 45000L
+        /** a Reconnect call (need_ack) whose phone has not said "ringing" by then is unreachable (owner, 2 Dec 2026) */
+        private const val ACK_WAIT_MS = 10000L
+        /** "Riya is away · Connecting you to someone online…" shows this long before Random Match takes over */
+        private const val AWAY_SHOW_MS = 1600L
         private const val HOLD = 450L
         fun utcMs(v: String?): Long = Tf.ms(v, plainUtc = true)
     }
@@ -88,6 +98,8 @@ class CallSession(
     var speakerOn = false; private set
     var coins: Long? = null; private set
     var everConnected = false; private set
+    /** a Reconnect call that could not reach her phone: the screen says so, then Random Match takes over */
+    var goingRandom = false; private set
     private var ending = false
     private var meAt = 0L
     private var peerAt = 0L
@@ -246,6 +258,8 @@ class CallSession(
         if (disposed) return
         // a late "ringing" / "active" record (a slow first read, an old answer) never brings back a call that is over
         if (DONE.contains(status) && !DONE.contains(Tf.s(c, "status"))) return
+        // her phone said True Find is closed (not in her Recents): no "No answer" — another girl instead
+        if (isCallerOf(c) && Tf.s(c, "status") == "missed" && Tf.s(c, "ended_by") == "unreachable") { call = c; awayThenRandom(); return }
         // an older copy of a call that is already video (a slow read) never turns it back into voice
         val prev = call
         val wasVideo = prev != null && Tf.s(prev, "type") == "video"
@@ -256,17 +270,66 @@ class CallSession(
         onStatus()
     }
 
+    private fun isCallerOf(c: JSONObject): Boolean = role == "caller" || (role.isEmpty() && knownMeId.isNotEmpty() && Tf.s(c, "caller_id") == knownMeId)
+
+    /**
+     * A Reconnect call that cannot reach her (owner, 2 Dec 2026: True Find removed from her Recents — "कॉल नहीं
+     * मिलेगी… वो और रैंडम कॉल में आ जाएगी फिर"): "Riya is away · Connecting you to someone online…", then the call
+     * screen closes and Random Match puts him through to a girl who is online. The call stays in her chat as missed.
+     */
+    private fun awayThenRandom() {
+        if (goingRandom || disposed) return
+        goingRandom = true
+        lastStatus = "missed"
+        main.removeCallbacks(ringPoll); main.removeCallbacks(giveUp); main.removeCallbacks(ackWait)
+        host.finished(callId)
+        settled = Settled("missed", 0, 0)
+        stopMedia()
+        emit()
+        val c = call
+        val to = Tf.s(c, "callee_id")
+        val t = type
+        main.postDelayed({ if (!disposed) host.randomInstead(t, to) }, AWAY_SHOW_MS)
+    }
+
+    /** a Reconnect call: her phone should have said "ringing" by now — if not, she can't be reached */
+    private val ackWait = Runnable {
+        if (disposed || status != "ringing" || !isCaller || goingRandom) return@Runnable
+        if (Tf.s(call, "ring_ack_at").isNotEmpty()) return@Runnable
+        Api.get("Call", callId) { r ->
+            if (disposed || status != "ringing" || goingRandom) return@get
+            val fresh = if (r.ok) r.data else null
+            if (fresh != null && Tf.s(fresh, "status").let { it.isNotEmpty() && it != "ringing" }) { setCall(fresh); return@get }
+            if (fresh != null && Tf.s(fresh, "ring_ack_at").isNotEmpty()) { call = fresh; return@get }
+            Api.invoke("endCall", JSONObject().put("call_id", callId).put("reason", "unreachable")) { er ->
+                if (disposed) return@invoke
+                val c = er.data.optJSONObject("call")
+                when {
+                    er.ok && er.data.optBoolean("unreachable") -> { if (c != null) call = c; awayThenRandom() }
+                    c != null && Tf.s(c, "status") != status -> setCall(c)
+                    // lost / the server busy: ended for sure later (CallEnder), and the caller still goes on
+                    !er.ok -> { if (CallRules.endRetry(er.status)) CallEnder.end(callId, "unreachable"); awayThenRandom() }
+                }
+            }
+        }
+    }
+
     // ═════════════════ what each status starts and stops ═════════════════
     private fun onStatus() {
         val st = status
         if (st == lastStatus) { emit(); return }
         lastStatus = st
-        main.removeCallbacks(ringPoll); main.removeCallbacks(giveUp)
+        main.removeCallbacks(ringPoll); main.removeCallbacks(giveUp); main.removeCallbacks(ackWait)
         if (st != "active") { main.removeCallbacks(tickRun); main.removeCallbacks(walletRun); main.removeCallbacks(second); main.removeCallbacks(talk) }
         when {
             st == "ringing" && isCaller -> {
                 main.postDelayed(ringPoll, 2500)
                 main.postDelayed(giveUp, RING_GIVE_UP_MS)
+                // a Reconnect call: her phone says "ringing" within 10 s, or she can't be reached
+                if (call?.optBoolean("need_ack") == true && Tf.s(call, "ring_ack_at").isEmpty()) {
+                    val age = utcMs(Tf.s(call, "created_date")).let { if (it > 0) System.currentTimeMillis() - it else 0L }
+                    main.postDelayed(ackWait, (ACK_WAIT_MS - age).coerceIn(2500L, ACK_WAIT_MS))
+                }
                 askPermsWhileRinging()
             }
             st == "active" -> {
@@ -447,6 +510,7 @@ class CallSession(
 
     private fun onDone() {
         val c = call ?: return
+        if (goingRandom) return
         host.finished(Tf.s(c, "id"))
         settled = Settled(status, Tf.n(c, "charged_coins").toLong(), Tf.n(c, "duration_seconds").toLong())
         stopMedia()
@@ -722,6 +786,8 @@ class CallSession(
             "connecting" -> asReal("active", "callee")
             "declined" -> { asReal("declined", "caller"); settled = Settled("declined", 0, 0) }
             "missed" -> { asReal("missed", "caller"); settled = Settled("missed", 0, 0) }
+            // a Reconnect call that could not reach her (True Find not in her Recents): "Riya is away · Connecting…"
+            "away" -> { asReal("missed", "caller"); settled = Settled("missed", 0, 0); goingRandom = true }
             "error" -> {
                 asReal("active", "caller")
                 error = "Could not connect the call. Check your internet and try again."; errorDetail = "JOIN_TIMEOUT"

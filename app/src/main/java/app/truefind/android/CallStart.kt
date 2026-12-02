@@ -31,16 +31,21 @@ object CallStart {
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** startCall to [toUserId] (voice / video). [done] gets the final answer (never called after [Handle.cancel]). */
-    fun start(toUserId: String, type: String, done: (Api.Result) -> Unit): Handle {
+    /**
+     * startCall to [toUserId] (voice / video). [done] gets the final answer (never called after [Handle.cancel]).
+     * [source]: "chat" (a Reconnect chat: it rings only while True Find is open or in her Recents, and needs my
+     * Reconnect), "random" (Random Match), "" (Explore / Home / a profile).
+     */
+    fun start(toUserId: String, type: String, source: String = "", done: (Api.Result) -> Unit): Handle {
         val h = Handle(CallRules.newKey())
-        attempt(h, toUserId, type, 0, done)
+        attempt(h, toUserId, type, source, 0, done)
         return h
     }
 
-    private fun attempt(h: Handle, to: String, type: String, n: Int, done: (Api.Result) -> Unit) {
+    private fun attempt(h: Handle, to: String, type: String, source: String, n: Int, done: (Api.Result) -> Unit) {
         if (h.cancelled) return
         val body = JSONObject().put("to_user_id", to).put("type", type).put("app", "truefind").put("client_key", h.key)
+        if (source.isNotEmpty()) body.put("source", source)
         if (n > 0) body.put("retry", true)
         Api.invokeOnce("startCall", body, CallRules.startTimeoutMs(n)) { r ->
             val id = r.data.optJSONObject("call")?.optString("id").orEmpty()
@@ -54,7 +59,7 @@ object CallStart {
                 val said = if (r.data.has("retry_after")) r.data.optDouble("retry_after") else null
                 val wait = CallRules.startWaitMs(n, said)
                 if (CallRules.startAgain(System.currentTimeMillis() - h.at, wait)) {
-                    main.postDelayed({ attempt(h, to, type, n + 1, done) }, wait)
+                    main.postDelayed({ attempt(h, to, type, source, n + 1, done) }, wait)
                     return@invokeOnce
                 }
             }

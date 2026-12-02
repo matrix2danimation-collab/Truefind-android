@@ -35,6 +35,13 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         fun changed()
         /** microphone (+ camera) for a call: true when allowed */
         fun askPerms(video: Boolean, done: (Boolean) -> Unit)
+        /** a Reconnect call that could not reach her: Random Match puts the caller through to another girl */
+        fun randomInstead(type: String, insteadOf: String) {}
+        /**
+         * Go Online (owner, 2 Dec 2026 — direct connect): her "Finding match…" screen is up and she is online, so a
+         * Random / Explore call to her (auto_answer) is picked up by itself — no ring, no Accept.
+         */
+        fun autoAnswerHere(): Boolean = false
     }
 
     companion object {
@@ -234,9 +241,16 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         if (MEDIA.any { it.containsMatchIn(p) }) host.go("/chats")
     }
 
+    /** a Reconnect call that could not reach her: its screen closes, then Random Match takes over (Host.randomInstead) */
+    fun randomInstead(v: CallView, type: String, insteadOf: String) {
+        closeCall(v, null)
+        if (!preview) host.randomInstead(type, insteadOf)
+    }
+
     /** The call screen closes; then [to] opens (Recent, the Wallet …) unless the app is already there. */
     fun closeCall(v: CallView, to0: String?) {
-        var to = to0
+        // a girl who is online goes back to her "Finding match…" screen after every call (leaving it sets her offline)
+        var to = if (to0 != null && GoOnlineMode.isGirl(act) && GoOnlineMode.online(act)) "/explore" else to0
         if (view === v) {
             view = null
             // the call ended while its screen was put aside (they hung up, the coins ran out): the member stays
@@ -363,6 +377,16 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         if (meId.isNotEmpty() && Tf.s(c, "callee_id") != meId) return false
         if (Tf.s(incoming, "id") == id) return true // the same call twice: don't restart the ringing
         if (view?.session?.callId == id) return false
+        // a Reconnect call: this phone rings with it — the caller's screen knows she can be reached (owner, 2 Dec 2026)
+        if (c.optBoolean("need_ack")) ackRing(id)
+        // Go Online, direct connect: on her "Finding match…" screen a Random / Explore call is picked up by itself
+        if (c.optBoolean("auto_answer") && host.autoAnswerHere()) {
+            clearIncoming("")
+            incoming = c
+            autoAnswer = id
+            respond("accept")
+            return true
+        }
         clearIncoming("")
         incoming = c
         val v = IncomingView(act, c, { respond("accept") }, { respond("decline") })
@@ -395,6 +419,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
     private val ringStop = Runnable { incoming?.let { clearIncoming(Tf.s(it, "id")) } }
 
     private fun clearIncoming(finishedId: String) {
+        autoAnswer = ""
         if (finishedId.isNotEmpty()) markFinished(finishedId)
         main.removeCallbacks(ringCheck); main.removeCallbacks(ringStop)
         ringer.stop()
@@ -407,10 +432,24 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         host.changed()
     }
 
+    /** the Random / Explore call being picked up by itself (no ringing screen: nothing to say when it fails) */
+    private var autoAnswer = ""
+    /** calls this phone already said "ringing" for (once each) */
+    private val acked = LinkedHashSet<String>()
+    private fun ackRing(id: String) {
+        if (id.isEmpty() || !acked.add(id)) return
+        if (acked.size > 100) acked.remove(acked.first())
+        Api.invoke("respondCall", JSONObject().put("call_id", id).put("action", "ring")) { r ->
+            // the caller gave up meanwhile: the ringing stops
+            if (r.status == 409 && Tf.s(incoming, "id") == id) clearIncoming(id)
+        }
+    }
+
     private fun respond(action: String) {
         val c = incoming ?: return
         if (busy) return
         val id = Tf.s(c, "id")
+        val quiet = autoAnswer == id
         val video = Tf.s(c, "type") == "video"
         busy = true
         incomingView?.busy = true
@@ -448,7 +487,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
                     } else clearIncoming(id)
                 } else {
                     clearIncoming(id)
-                    if (action == "accept") say(if (r.status == 409) "The call ended before it could be answered." else "Couldn't answer the call. Please try again.")
+                    if (action == "accept" && !quiet) say(if (r.status == 409) "The call ended before it could be answered." else "Couldn't answer the call. Please try again.")
                 }
             }
         }
@@ -458,6 +497,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
             if (!ok) {
                 done()
                 note("Allow ${if (video) "microphone and camera" else "microphone"} access for True Find to answer.")
+                // (picked up by itself: no ringing screen to stay on — the call goes to someone else)
+                if (quiet) clearIncoming("")
                 return@askPerms
             }
             send()
@@ -622,7 +663,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         root.addView(v, FrameLayout.LayoutParams(-1, -1))
         v.start()
         if (scene == "error") { v.session.previewLoadError(); return }
-        val stageScenes = setOf("ringing", "connecting", "declined", "missed", "stage-error")
+        val stageScenes = setOf("ringing", "connecting", "declined", "missed", "stage-error", "away")
         val s = scene.removePrefix("voice-").removePrefix("video-").removePrefix("voice").removePrefix("video")
         v.session.preview(if (scene in stageScenes) (if (scene == "stage-error") "error" else scene) else s.ifEmpty { "talkp" }, me, meFace, her, herFace)
         if (open.isNotEmpty()) main.postDelayed({ v.previewOpen(open) }, 1200)

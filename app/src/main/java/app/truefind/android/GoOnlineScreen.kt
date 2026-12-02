@@ -97,9 +97,15 @@ object GoOnlineMode {
  *  - Reconnect Bonus: this month's Reconnects (15 Silver · 45 Gold · 90 Diamond), the bonus so far in ₹ and at the
  *    next star, the days until the count starts again; last month's star on a new month
  *  - the big button: "Go Online" / "Online · 25 min · Tap to go offline"
- *  - 3 calls in a row not answered → offline by herself: told once ("You're offline now"); the 1st of the month: the
- *    bonus celebration ("Collect ₹248")
- * Server: goOnline (status / on / off / seen). The rules are the server's (shared/goOnline.ts).
+ *  - the 1st of the month: the bonus celebration ("Collect ₹248")
+ * Direct connect (owner, 2 Dec 2026 evening — the 4 points he approved):
+ *  - Go Online (microphone + camera first; once, the battery tip) → "Finding match…" over the whole screen
+ *    ([FindingView]): Random / Explore calls connect by themselves there (CallManager), and after each call she is
+ *    back on it. It checks in with the server every 30 s ("beat").
+ *  - (क) she leaves it — Back, Go Offline, another page, True Find closed — she is offline at once.
+ *  - (ग) 2 calls in a row she ended within 10 s (or 2 that never reached her phone) → the server sets her offline;
+ *    she is told once ("You're offline now").
+ * Server: goOnline (status / on / off / beat / seen). The rules are the server's (shared/goOnline.ts).
  */
 @SuppressLint("ViewConstructor")
 class GoOnlineScreen(
@@ -117,6 +123,8 @@ class GoOnlineScreen(
         val GOLD_TXT = Ui.c("#8A5F00")
         const val POLL_MS = 30_000L
         const val TICK_MS = 20_000L
+        /** the "Finding match…" screen checks in this often (the server stops sending calls after 75 s without) */
+        const val BEAT_MS = 30_000L
 
         const val BOLT = "M13 3L5 14h6l-1 7 8-11h-6z"
         val ICON_RING = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2"/></svg>"""
@@ -125,6 +133,7 @@ class GoOnlineScreen(
         val ICON_ARROW = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>"""
         val ICON_BOLT = """<svg viewBox="0 0 24 24"><path d="$BOLT" fill="currentColor"/></svg>"""
         val ICON_MISSED = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M16 3l5 5M21 3l-5 5"/></svg>"""
+        val ICON_BATTERY = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21.5 10.5v3"/><path d="M10.5 9l-2 3h3l-2 3"/></svg>"""
         val ICON_BELL_OFF = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M2 2l20 20"/></svg>"""
         val CHIP = """<svg viewBox="0 0 34 26"><rect x="0.5" y="0.5" width="33" height="25" rx="5" fill="#FFD666" stroke="#C99300" stroke-width="1"/><path d="M0 9h12M0 17h12M22 9h12M22 17h12M12 0v26M22 0v26" fill="none" stroke="#C99300" stroke-width="1"/></svg>"""
 
@@ -147,7 +156,17 @@ class GoOnlineScreen(
 
     /** the strip under the phone's clock follows the top's colour (MainActivity paints it) */
     var onTop: (Int) -> Unit = {}
-    val topColor: Int get() = if (online) GREEN else ORANGE
+    val topColor: Int get() = if (finding != null) FindingView.TOP else if (online) GREEN else ORANGE
+    /** the strip under the phone's own buttons while "Finding match…" covers the bar (null: as for every page) */
+    val bottomColor: Int? get() = if (finding != null) FindingView.BOTTOM else null
+    /** "Finding match…" came or went (MainActivity paints the strips again) */
+    var onFinding: () -> Unit = {}
+    /** a call rings or is on (MainActivity: CallManager.busyWithCall) — a call never sets her offline */
+    var inCall: () -> Boolean = { false }
+    /** microphone + camera, asked before she goes online (her calls connect by themselves) — MainActivity */
+    var askPerms: (done: (Boolean) -> Unit) -> Unit = { it(true) }
+    /** "Finding match…" is on screen: a Random / Explore call to her is picked up by itself (CallManager) */
+    val findingUp: Boolean get() = finding != null && online && shown && !stopped
 
     // ── data ──
     private var data: JSONObject? = null
@@ -184,6 +203,11 @@ class GoOnlineScreen(
     private var onBtnText: TextView? = null
     private var layer: View? = null
     private var layerKind = ""
+    /** "Finding match…" (over the whole screen, under calls) while she is online and on this page */
+    private var finding: FindingView? = null
+    /** True Find is not on the phone's screen (onStop) */
+    private var stopped = false
+    private var wasInCall = false
     /** the celebration's "Collect" (also the phone's Back while it shows) */
     private var collect: (() -> Unit)? = null
 
@@ -290,7 +314,7 @@ class GoOnlineScreen(
         warn.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_BELL_OFF), 22f, 22f, Ui.c("#B45309"))) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
         val warnText = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         warnText.addView(T36.t(ctx, "Notifications are off", 14.5f, Ui.c("#92400E"), 900, 1.25f))
-        warnText.addView(T36.t(ctx, "Calls can't ring while True Find is closed.", 12.5f, Ui.c("#92400E"), 400, 1.35f))
+        warnText.addView(T36.t(ctx, "Reconnect calls can't ring while True Find is in the background.", 12.5f, Ui.c("#92400E"), 400, 1.35f))
         warn.addView(warnText, LinearLayout.LayoutParams(0, -2, 1f))
         warn.addView(T36.t(ctx, "Turn on", 13.5f, Color.WHITE, 900, 1.2f).apply {
             gravity = Gravity.CENTER; background = CssBox(Ui.c("#B45309"), 16f)
@@ -328,14 +352,99 @@ class GoOnlineScreen(
             visibility = View.GONE
             closeLayer()
             main.removeCallbacks(pollTick); main.removeCallbacks(tick)
+            // (क) she left "Finding match…" for another page: offline at once (a call never counts as leaving)
+            if (online && !inCall()) goOff("left")
+            syncFinding()
         }
     }
 
-    /** the phone's Back while this page is on screen: closes a pop-up first */
+    /** the phone's Back while this page is on screen: closes a pop-up first; on "Finding match…" she goes offline */
     fun onBack(): Boolean {
         if (layer != null) { if (layerKind == "party") collect?.invoke() else closeLayer(); return true }
+        if (finding != null) { goOff("self"); return true }
         return false
     }
+
+    /** True Find left the phone's screen (onStop): (क) offline at once — unless a call is on */
+    fun appAway() {
+        stopped = true
+        if (online && !inCall()) goOff("app_closed")
+    }
+    /** True Find is on the phone's screen again (onStart) */
+    fun appBack() { stopped = false }
+
+    /**
+     * A call came or ended (CallManager). Ended: back on "Finding match…" the page asks the server again (2 calls
+     * in a row ended within 10 s may have set her offline); ended with True Find away from the screen → offline.
+     */
+    fun callsChanged() {
+        val busy = inCall()
+        if (busy == wasInCall) return
+        wasInCall = busy
+        if (busy || !online) return
+        if (stopped) goOff("app_closed")
+        else if (!shown) goOff("left")
+        else main.postDelayed({ if (shown && !inCall()) load() }, 900)
+    }
+
+    // ═════════════════ "Finding match…" ═════════════════
+    /** shows or removes "Finding match…" to match: on this page, online, the page's data known */
+    private fun syncFinding() {
+        val want = shown && online && data != null
+        val f0 = finding
+        if (want && f0 == null) {
+            val f = FindingView(context) { goOff("self") }
+            f.elevation = Ui.dp(30f)
+            host.addView(f, LayoutParams(-1, -1))
+            f.alpha = 0f
+            f.animate().alpha(1f).setDuration(240).start()
+            finding = f
+            onTop(topColor); onFinding()
+        } else if (!want && f0 != null) {
+            finding = null
+            f0.animate().cancel()
+            f0.animate().alpha(0f).setDuration(180).withEndAction { host.removeView(f0) }.start()
+            onTop(topColor); onFinding()
+        }
+        finding?.let { f ->
+            val me = data?.optJSONObject("me")
+            val m = data?.optJSONObject("money")
+            f.bind(listOf(me?.optString("photo_thumb").orEmpty(), me?.optString("photo").orEmpty()), sinceMs, if (m != null) rs(m.optDouble("today", 0.0)) else "₹–")
+        }
+        if (online) startBeat() else main.removeCallbacks(beatTick)
+    }
+
+    /** offline now ([why]: self — Go Offline / Back · left — another page · app_closed — True Find went away) */
+    private fun goOff(why: String) {
+        if (!online && finding == null) return
+        online = false
+        GoOnlineMode.setOnline(context, false)
+        main.removeCallbacks(beatTick)
+        syncFinding()
+        drawnBtn = ""
+        paintButton()
+        if (why == "self") toast.show("You're offline. No calls until you go online again.", bottomPx = Ui.dpi(88f))
+        if (Demo.on) { GoOnlineDemo.function("goOnline", JSONObject().put("action", "off")); return }
+        Api.invoke("goOnline", JSONObject().put("action", "off").put("reason", why)) { r ->
+            // (a lost answer: the server sets her offline by itself 3 minutes after the last check-in)
+            if (r.ok && shown) take(r, quiet = true)
+        }
+    }
+
+    /** "Finding match…" checks in every 30 s (also during a call); the server may have set her offline meanwhile */
+    private val beatTick: Runnable = object : Runnable {
+        override fun run() {
+            if (!online) return
+            if (finding != null || inCall()) {
+                if (Demo.on) Unit
+                else Api.invoke("goOnline", JSONObject().put("action", "beat")) { r ->
+                    if (r.ok && r.data.has("online") && !r.data.optBoolean("online") && online) load()
+                }
+            }
+            main.postDelayed(this, BEAT_MS)
+        }
+    }
+    private fun startBeat() { main.removeCallbacks(beatTick); main.postDelayed(beatTick, BEAT_MS) }
 
     private var appOn = true
     fun onAppVisible(visible: Boolean) {
@@ -383,13 +492,16 @@ class GoOnlineScreen(
         failed = false
         data = d
         online = d.optBoolean("online")
+        // (क) online on the server, but she is not on "Finding match…" (True Find opened on another page): offline
+        if (online && !shown && !inCall() && !switching) { goOff("left"); return }
         GoOnlineMode.setOnline(context, online)
         val serverNow = Tf.ms(d.optString("now"))
         if (serverNow > 0) clockShift = serverNow - System.currentTimeMillis()
         sinceMs = if (online) Tf.ms(d.optString("since")).let { if (it > 0) it - clockShift else System.currentTimeMillis() } else 0L
         d.optString("note").takeIf { it.isNotEmpty() }?.let { toast.show(it, bottomPx = Ui.dpi(88f)) }
         render()
-        // once: "You're offline now" (3 calls missed in a row); the month's bonus to collect
+        syncFinding()
+        // once: "You're offline now" (2 calls in a row); the month's bonus to collect
         main.post { popUps() }
     }
 
@@ -410,7 +522,7 @@ class GoOnlineScreen(
             title.text = "You're online!"
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(26f / T36.SCALE))
             subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_RING), 18f, 18f, Color.WHITE))
-            sub.text = "Calls ring even when the app is closed"
+            sub.text = "Keep the app open — calls connect instantly"
         } else {
             title.text = "Go online,\nearn cash!"
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(24f / T36.SCALE))
@@ -602,21 +714,40 @@ class GoOnlineScreen(
     private fun toggle() {
         if (switching) return
         if (data == null) { load(); return }
-        val goingOn = !online
-        switching = true
-        paintButton()
-        if (!goingOn) button.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-        Api.invoke("goOnline", JSONObject().put("action", if (goingOn) "on" else "off")) { r ->
-            switching = false
-            drawnBtn = ""
-            take(r, quiet = false)
-            if (r.ok && r.data.optBoolean("online") == goingOn) {
-                if (goingOn) {
-                    button.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-                    toast.show(if (notificationsOn()) "You're online. Keep your phone close!" else "You're online — turn on notifications so calls can ring", bottomPx = Ui.dpi(88f))
-                } else toast.show("You're offline. No calls until you go online again.", bottomPx = Ui.dpi(88f))
+        if (online) { goOff("self"); return }
+        // once: the battery tip (True Find's Battery → "No restrictions", so calls reach her fast)
+        if (!FindingView.batteryOk(context) && GoOnlineMode.seen(context, "battery").isEmpty()) { batteryTip(); return }
+        // her calls connect by themselves, so the microphone and the camera are asked for now, not when a call comes
+        askPerms { ok ->
+            if (!ok) { message("Allow microphone and camera", "Calls connect by themselves while you're online, so True Find needs your microphone and camera first."); return@askPerms }
+            if (!shown || online || switching) return@askPerms
+            switching = true
+            paintButton()
+            Api.invoke("goOnline", JSONObject().put("action", "on")) { r ->
+                switching = false
+                drawnBtn = ""
+                take(r, quiet = false)
+                if (r.ok && r.data.optBoolean("online")) button.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
             }
         }
+    }
+
+    /** once, before she first goes online with battery saver holding True Find back */
+    private fun batteryTip() {
+        GoOnlineMode.markSeen(context, "battery", "1")
+        val ctx = context
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        val ic = FrameLayout(ctx).apply { background = CssBox(Ui.c("#FFF4D6"), 38f) }
+        ic.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_BATTERY), 34f, 34f, Ui.c("#B45309"))) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
+        c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
+        c.addView(T36.t(ctx, "One quick setting", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
+        c.addView(T36.t(ctx, "So calls reach you instantly, set True Find's Battery to \u201CNo restrictions\u201D.\nSettings → Battery → No restrictions", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        c.addView(bigButton("Open settings", Ui.c("#B45309"), Color.WHITE, Color.argb(77, 180, 83, 9)) { closeLayer(); FindingView.openBatterySettings(context) },
+            LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
+        c.addView(T36.t(ctx, "Go online now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer(); toggle() } },
+            LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        sheet("battery", c)
     }
 
     private fun notificationsOn(): Boolean = try { NotificationManagerCompat.from(context).areNotificationsEnabled() } catch (e: Exception) { true }
@@ -637,7 +768,7 @@ class GoOnlineScreen(
         val id = party?.optString("id").orEmpty()
         if (party != null && id.isNotEmpty() && GoOnlineMode.seen(context, "party") != id) { celebrate(party, d); return }
         val at = d.optString("offline_at")
-        if (!online && d.optString("offline_reason") == "missed_calls" && at.isNotEmpty() && GoOnlineMode.seen(context, "auto") != at) {
+        if (!online && d.optString("offline_reason") in listOf("missed_calls", "short_calls") && at.isNotEmpty() && GoOnlineMode.seen(context, "auto") != at) {
             GoOnlineMode.markSeen(context, "auto", at)
             autoOffline(d)
         }
@@ -701,7 +832,7 @@ class GoOnlineScreen(
             Ui.pressable(this, 0.97f)
         }
 
-    /** 3 calls in a row not answered: she was put offline (the design "Auto offline") */
+    /** 2 calls in a row ended within 10 s, or that never reached her phone: she was put offline (the design "Auto offline") */
     private fun autoOffline(d: JSONObject) {
         val ctx = context
         val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -709,12 +840,14 @@ class GoOnlineScreen(
         ic.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_MISSED), 34f, 34f, Ui.c("#D92D20"))) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
         c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
         c.addView(T36.t(ctx, "You're offline now", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
-        val n = d.optInt("missed_limit", 3)
-        c.addView(T36.t(ctx, "You missed $n calls in a row, so we set you offline. No calls will ring until you go online again.", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
+        val n = d.optInt("missed_limit", 2)
+        val short = d.optString("offline_reason") == "short_calls"
+        c.addView(T36.t(ctx, if (short) "You ended $n calls in a row within 10 seconds, so we set you offline. No calls will come until you go online again."
+            else "$n calls in a row didn't connect to your phone, so we set you offline. Check your internet, then go online again.", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         fun chip(s: String, fg: Int, bg: Int) = T36.t(ctx, s, 13f, fg, 700, 1.2f).apply { background = CssBox(bg, 14f); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f)) }
-        chips.addView(chip("$n missed calls", Ui.c("#B42318"), Ui.c("#FDECEC")))
+        chips.addView(chip(if (short) "$n short calls" else "$n calls not connected", Ui.c("#B42318"), Ui.c("#FDECEC")))
         val from = Tf.ms(d.optString("went_online_at")); val to = Tf.ms(d.optString("offline_at"))
         if (from > 0 && to > from) {
             val mins = (to - from) / 60_000L
@@ -930,6 +1063,7 @@ class GoOnlineScreen(
     fun startPreview(open: String) {
         setShown(true)
         if (open == "withdraw") main.postDelayed({ openWithdraw() }, 2500)
+        if (open == "battery") main.postDelayed({ batteryTip() }, 2500)
     }
 }
 
@@ -1155,9 +1289,10 @@ object GoOnlineDemo {
     fun function(name: String, payload: JSONObject): Api.Result? {
         if (name != "goOnline") return null
         val a = payload.optString("action")
-        if (a == "on") scene = if (scene == "auto") "on" else if (scene == "off" || scene == "empty") "on" else scene
+        if (a == "on") scene = if (scene == "auto" || scene == "short") "on" else if (scene == "off" || scene == "empty") "on" else scene
         if (a == "off") scene = "off"
         if (a == "seen") return Api.Result(200, JSONObject().put("ok", true), null)
+        if (a == "beat") return Api.Result(200, JSONObject().put("ok", true).put("online", scene in listOf("on", "new", "party", "gold")), null)
         val on = scene in listOf("on", "new", "party", "gold")
         val count = when (scene) { "new", "party", "empty" -> 0; "gold" -> 52; else -> 28 }
         val month = 6480.0
@@ -1178,8 +1313,8 @@ object GoOnlineDemo {
         val money = JSONObject().put("balance", 2225).put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
             .put("verify", "approved").put("upi", "priya@okaxis").put("upi_name", "Priya Sharma").put("can_withdraw", true)
             .put("payout", JSONObject().put("state", "none").put("amount", 0).put("at", "").put("reason", "")).put("payout_fy", "2026-27").put("payout_fy_share_paid", 1005)
-        val d = JSONObject().put("female", true).put("online", on).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 3)
-            .put("offline_reason", if (scene == "auto") "missed_calls" else if (!on) "self" else "").put("offline_at", if (on) "" else iso(3)).put("went_online_at", iso(if (scene == "auto") 73 else 25))
+        val d = JSONObject().put("female", true).put("online", on).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
+            .put("offline_reason", if (scene == "auto") "missed_calls" else if (scene == "short") "short_calls" else if (!on) "self" else "").put("offline_at", if (on) "" else iso(3)).put("went_online_at", iso(if (scene == "auto" || scene == "short") 73 else 25))
             .put("me", JSONObject().put("profile_id", "demo-myprofile").put("name", "Priya Sharma").put("first_name", "Priya").put("photo", "").put("photo_thumb", "").put("gender", "female"))
             .put("money", money).put("bonus", bonus).put("now", iso(0))
         return Api.Result(200, d, null)

@@ -398,7 +398,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         leftChip.removeAllViews()
         val d = credits
-        if (d == null) { leftChip.visibility = View.INVISIBLE; return }
+        // Reconnect is free for girls (owner, 2 Dec 2026): no plans, no "2 left" for her
+        if (d == null || GoOnlineMode.isGirl(ctx)) { leftChip.visibility = View.INVISIBLE; return }
         leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
         leftChip.addView(Tf.t(ctx, "$left", 15f, RC.ink))
@@ -440,7 +441,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             background = Tf.box(PURPLE, 12f); isClickable = true; contentDescription = "Reconnect with ${it.first}"
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
-            setOnClickListener { _ -> openUnlock(it) }
+            setOnClickListener { _ -> reconnectTap(it) }
             Ui.pressable(this, .96f)
         }, Tf.ll(0, Ui.dpi(42f), 1.4f))
         card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
@@ -574,6 +575,39 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         ReconnectSheet.show(context, w, h, null, { v -> pages.layer.fade(v, 40f) }, onChanged = { load() })
     }
 
+    /**
+     * "Reconnect" on "Reconnect with Riya?" (owner, 2 Dec 2026). Free for girls: her chat just opens. A boy with
+     * Reconnects in his plan: the plan card (1 Reconnect → unlimited chat + voice / video calls). Without: "Hi 👋" goes
+     * to her by itself and the chat opens — he may send one more message, then it locks ("केवल 2 ही मैसेज").
+     */
+    private fun reconnectTap(it: Item) {
+        if (opening.isNotEmpty()) return
+        opening = it.key; render()
+        val body = JSONObject().put("action", "open")
+        if (it.matchId.isNotEmpty()) body.put("match_id", it.matchId) else body.put("other_user_id", it.otherId)
+        Api.invoke("reconnect", body) { r ->
+            opening = ""; render()
+            val d = r.data
+            val id = d.optString("match_id")
+            if (!r.ok || id.isEmpty()) { dialog("Can't open the chat", d.optString("message").ifEmpty { d.optString("error") }.ifEmpty { "Please try again." }); return@invoke }
+            val open = d.optBoolean("open")
+            val credits = d.optInt("credits", 0)
+            val free = d.optInt("free_left", 0)
+            val chat = JSONObject(it.raw.toString()).put("match_id", id).put("open", open)
+            when {
+                open -> { ChatCache.putChat(chat); load(); pages.go("/chat/$id") }
+                credits >= 1 || free < 1 -> openUnlock(Item(JSONObject(it.raw.toString()).put("match_id", id)))
+                else -> {
+                    // the first of his 2 free messages, sent by itself (the second he types himself)
+                    if (free >= 2) ChatOutbox.add(id, "Hi 👋", null)
+                    ChatCache.putChat(chat.put("free_left", if (free >= 2) free - 1 else free))
+                    load()
+                    pages.go("/chat/$id")
+                }
+            }
+        }
+    }
+
     /** "Reconnect with Riya" (after a call): the plan card for her; the chat opens once she is reconnected */
     private fun openUnlock(it: Item) {
         val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
@@ -640,6 +674,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         when (what) {
             "plans" -> openPlans()
             "unlock" -> list.firstOrNull { !it.open }?.let { openUnlock(it) }
+            // "Reconnect" without a plan (owner, 2 Dec 2026): "Hi 👋" goes by itself, the chat opens with 1 free message
+            "reconnect" -> list.firstOrNull { !it.open && it.matchId.isNotEmpty() }?.let { reconnectTap(it) }
             "delete" -> list.firstOrNull()?.let { askDelete(it) }
             "open" -> list.firstOrNull { it.open }?.let { openItem(it) }
             "openlocked" -> list.firstOrNull { !it.open && it.matchId.isNotEmpty() }?.let { openItem(it) }

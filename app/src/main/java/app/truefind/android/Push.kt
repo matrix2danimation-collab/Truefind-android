@@ -213,10 +213,52 @@ object Push {
         return try { f.get(PHOTO_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Throwable) { f.cancel(true); null }
     }
 
+    /**
+     * True Find is open or in the phone's Recents (owner, 2 Dec 2026: a Reconnect call reaches her only then — "जब तक
+     * ऐप उसके रिसेंट में है या फिर ओपन है ऐप, तब तक कॉल दिखेगी… रिसेंट से क्लोज कर दे, तो कॉल नहीं मिलेगी").
+     * Swiping True Find away from Recents removes its task; a task the phone only put to sleep is still listed.
+     */
+    fun inRecents(ctx: Context): Boolean = try {
+        (ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.isNotEmpty()
+    } catch (e: Throwable) { true }
+
+    /** respondCall [action] ("ring" / "unreachable") for [callId] from the background; [done] gets the answer's code */
+    private fun answerCall(ctx: Context, callId: String, action: String, done: (Int) -> Unit = {}) {
+        if (prefs(ctx).getString("auth", "").isNullOrEmpty()) { done(-1); return }
+        pool.execute {
+            val tok = Auth.freshFor(ctx)
+            var code = -1
+            for (attempt in 0 until 2) {
+                var c: HttpURLConnection? = null
+                code = try {
+                    c = (URL("${Supa.API}/api/apps/${Supa.APP_ID}/functions/respondCall").openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"; connectTimeout = 5000; readTimeout = 5000; doOutput = true
+                        setRequestProperty("Content-Type", "application/json"); setRequestProperty("Accept", "application/json")
+                        setRequestProperty("X-App-Id", Supa.APP_ID); setRequestProperty("Authorization", "Bearer $tok")
+                    }
+                    c.outputStream.use { it.write(JSONObject().put("call_id", callId).put("action", action).toString().toByteArray()) }
+                    c.responseCode
+                } catch (e: Throwable) { -1 } finally { c?.disconnect() }
+                if (code in 200..499) break
+                if (attempt == 0) try { Thread.sleep(1200L) } catch (e: InterruptedException) { break }
+            }
+            android.util.Log.i("TFDBG", "push call $action id=$callId code=$code")
+            done(code)
+        }
+    }
+
     /** one message from the server (FCM data message, all values text) */
     fun show(ctx: Context, d: Map<String, String>) {
         channels(ctx)
         val t = d["t"].orEmpty()
+        // Go Online (owner, 2 Dec 2026): a Reconnect call (ack) or a Random / Explore call that connects by itself
+        // (auto) reaches her only while True Find is open or in her Recents — closed: no ring, the caller is told
+        // at once and goes on to another girl (the call shows in her chat)
+        if (t == "call" && (d["ack"] == "1" || d["auto"] == "1") && d["call_id"].orEmpty().isNotEmpty() && !visible && !inRecents(ctx)) {
+            android.util.Log.i("TFDBG", "push call unreachable (not in Recents)")
+            answerCall(ctx, d["call_id"].orEmpty(), "unreachable")
+            return
+        }
         // the app is on screen: it rings / shows calls and messages itself (offers and tests still show)
         if (visible && t != "test" && t != "offer" && t != "alert") {
             android.util.Log.i("TFDBG", "push in app t=$t")
@@ -283,6 +325,8 @@ object Push {
                     nm.notify(callTag(callId), 1, ringing(false)); "plain"
                 }
                 android.util.Log.i("TFDBG", "push shown t=call id=$callId kind=${d["kind"].orEmpty()} photo=${big != null} style=$style")
+                // a Reconnect call: "it rings here" — and a call that is already over stops ringing at once
+                if (d["ack"] == "1") answerCall(ctx, callId, "ring") { code -> if (code == 409) nm.cancel(callTag(callId), 1) }
                 return
             }
             // "missed call": the ringing one goes first

@@ -439,6 +439,25 @@ shot g09-offline-360 home --es tf_preview goonline --es tf_open off
 adb shell wm density reset < /dev/null; sleep 3
 shot g10-boy-explore home --es tf_preview explore
 fi
+# Go Online, direct connect (owner, 2 Dec 2026 evening): "Finding match…" (calls connect by themselves), the page offline,
+# put offline after 2 short calls / 2 calls not connected, the one-time battery tip, a narrow phone; a boy's chat with
+# his 2 free messages (before / after the automatic "Hi"), the call screen when a Reconnect call can't reach her
+if [ "$SET" = direct ]; then
+shot d01-finding anim --es tf_preview goonline --es tf_open on
+anims 0
+shot d02-offline-page home --es tf_preview goonline --es tf_open off
+shot d03-short-calls home --es tf_preview goonline --es tf_open short
+shot d04-not-connected home --es tf_preview goonline --es tf_open auto
+shot d05-battery-tip home --es tf_preview goonline --es tf_open battery
+shot d06-chat-2-free home --es tf_preview chatroom --es tf_chat m5
+shot d07-reconnect-hi open --es tf_preview recent --es tf_open reconnect
+shot d08-call-away anim --es tf_call away
+anims 0
+adb shell wm density 480 < /dev/null; sleep 4
+shot d09-finding-360 anim --es tf_preview goonline --es tf_open on
+anims 0
+adb shell wm density reset < /dev/null; sleep 3
+fi
 # the Home card's two sizes (owner's second picture, 23 Nov): exactly the picture's (the page scrolls; the one in the app) · as
 # tall as the first screen allows
 if [ "$SET" = card ]; then

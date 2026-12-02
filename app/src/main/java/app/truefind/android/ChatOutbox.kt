@@ -88,6 +88,7 @@ object ChatOutbox {
                 busy = false
                 if (r.ok) {
                     next.state = "sent"
+                    next.result = r   // (the room reads my free messages left from it — Reconnect, 2 Dec 2026)
                     next.saved = r.data.optJSONObject("message")?.also { m -> if (m.optString("client_key").isEmpty()) m.put("client_key", next.key) }
                     items.remove(next)
                     tell(next)

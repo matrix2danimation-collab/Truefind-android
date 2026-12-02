@@ -56,9 +56,13 @@ import kotlin.math.sin
  * The owner's picture (30 Nov): a white page with a deep purple panel ([ChatPanel]); the video call and voice call
  * buttons sit in the white notch at its top right; their messages are soft see-through bubbles, mine white; the
  * message box is a white pill (smiley · GIF) with a round white send button.
- * Reconnect: the chat is locked until one of the two reconnects ([open]). A locked chat still opens and shows
- * everything, but its message box, gifts and call buttons bring up the Reconnect plan card for this person
- * (ReconnectSheet). Our calls with them show between the messages ("You called · Voice · 12 min").
+ * Reconnect (owner, 2 Dec 2026): free for girls — her chats are always open. A boy's chat is open once HE
+ * reconnected (1 Reconnect from his plan): chat + voice / video call from here. Until then he has 2 free messages
+ * ([freeLeft]: the "Hi 👋" sent when he tapped Reconnect, and one more) — then the message box locks. A locked chat
+ * still opens and shows everything, but its message box, gifts and call buttons bring up the Reconnect plan card for
+ * this person (ReconnectSheet). Our calls with them show between the messages ("You called · Voice · 12 min").
+ * Calls from here ring her only while True Find is open or in her Recents; otherwise he is put through to another
+ * girl who is online (the call screen does that — CallSession).
  * Messages stream in live. A message with a phone number, ID, email, link or abusive words is NOT sent:
  * it stays only on your side with a red ✕ "Not sent". Text and GIFs only (voice notes and photos sent
  * earlier still show). Tap the photo or the name at the top to open their full profile.
@@ -107,8 +111,12 @@ class ChatRoom(
     /** "voice" / "video" while a call from the notch is being started */
     private var callBusy = ""
     private var callHandle: CallStart.Handle? = null
-    /** a Reconnect chat that is not open yet: its message box, gifts and calls ask for a Reconnect first */
+    /** a Reconnect chat that is not open for me yet: calls, reactions, edits ask for a Reconnect first */
     private val locked get() = sdLook && !open
+    /** a boy's free messages still left in a chat that is not open for him (2: none sent yet) */
+    private var freeLeft = 0
+    /** the message box too (no free message left) */
+    private val boxLocked get() = locked && freeLeft < 1
     // ── like Instagram (owner, 1 Dec) ──
     /** the message whose small Edit · Copy shows (a tap on my message), by its key */
     private var actionsFor = ""
@@ -381,10 +389,11 @@ class ChatRoom(
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
         // follows quietly (owner, 20 Nov: the chat took half a minute to show anything)
         pinned = false; pinBusy = false
-        open = true; calls.clear(); callBusy = ""; callHandle = null
+        open = true; freeLeft = 0; calls.clear(); callBusy = ""; callHandle = null
         ChatCache.chat(id)?.let { c ->
             pinned = c.optBoolean("pinned", false)
             open = c.optBoolean("open", true)
+            freeLeft = c.optInt("free_left", 0)
             other = JSONObject((c.optJSONObject("other") ?: JSONObject()).toString())
             chatApp = if (c.optString("app") == "truefind") "truefind" else "secret"
             otherPhotoRaw = SdRules.s(other, "photo")
@@ -575,6 +584,8 @@ class ChatRoom(
                 if (chat == null) { error = "Chat not found."; loading = false; renderAll(); return@invoke }
                 ChatCache.putChat(chat)
                 open = chat.optBoolean("open", true)
+                // (my own messages on their way are counted already by the server once saved)
+                freeLeft = if (open) 0 else (chat.optInt("free_left", 0) - ChatOutbox.of(matchId).count { it.state == "sending" }).coerceAtLeast(0)
                 other = chat.optJSONObject("other") ?: JSONObject()
                 chatApp = if (chat.optString("app") == "truefind") "truefind" else "secret"
                 if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit().putString("chat_app_$matchId", "truefind").apply()
@@ -671,11 +682,11 @@ class ChatRoom(
     private fun onMatchEvent(ev: Realtime.Event) {
         val d = ev.data ?: return
         if (ev.type != "update" || d.optString("id") != matchId) return
-        // Reconnect: one of the two reconnected → the chat opens here too, at once
-        if (!open) d.optJSONArray("open_for")?.let { a ->
-            val ua = d.optString("user_a_id"); val ub = d.optString("user_b_id")
-            if ((0 until a.length()).any { i -> a.optString(i).let { x -> x.isNotEmpty() && (ua.isEmpty() || x == ua || x == ub) } }) {
-                open = true; ChatCache.chat(matchId)?.put("open", true); renderAll()
+        // Reconnect: I reconnected (on another phone) → the chat opens here too, at once (each boy pays for his own
+        // side — owner, 2 Dec 2026: her reconnecting does not open it for me)
+        if (!open && meId.isNotEmpty()) d.optJSONArray("open_for")?.let { a ->
+            if ((0 until a.length()).any { i -> a.optString(i) == meId }) {
+                open = true; freeLeft = 0; ChatCache.chat(matchId)?.put("open", true); renderAll()
             }
         }
         val who = d.optString("typing_user_id"); val at = SdRules.ms(d.optString("typing_at"))
@@ -717,7 +728,7 @@ class ChatRoom(
                 val o2 = c?.optJSONObject("other") ?: return@invoke
                 other?.let { o -> o.put("online", o2.opt("online")); if (o2.optString("last_active").isNotEmpty()) o.put("last_active", o2.optString("last_active")) }
                 // reconnected meanwhile (by them, or on another phone): the chat opens here too
-                if (c.has("open") && c.optBoolean("open") != open) { open = c.optBoolean("open"); ChatCache.putChat(c); renderAll() } else renderHeader()
+                if (c.has("open") && c.optBoolean("open") != open) { open = c.optBoolean("open"); if (open) freeLeft = 0; ChatCache.putChat(c); renderAll() } else renderHeader()
             }
         }
     }
@@ -811,7 +822,7 @@ class ChatRoom(
         when (d.optString("error")) {
             "insufficient_coins" -> { error = "Not enough balance. This chat costs ₹${d.opt("rate")} per message and you have ₹${d.opt("balance")}."; lowCoins = true; renderError() }
             "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
-            "reconnect_required" -> { open = false; ChatCache.chat(matchId)?.put("open", false); renderAll(); openUnlock() }
+            "reconnect_required" -> { open = false; freeLeft = 0; ChatCache.chat(matchId)?.put("open", false)?.put("free_left", 0); renderAll(); openUnlock() }
             "verify_required" -> say(d.optString("message").ifEmpty { "Verify your profile to chat." }, "verify")
             "premium_required" -> say(d.optString("message").ifEmpty { "Chat is for Premium members." }, "premium")
             "profile_incomplete" -> say(d.optString("message").ifEmpty { "Add your name, age, state and city to chat." }, "err")
@@ -889,7 +900,7 @@ class ChatRoom(
      * the internet or the server is gone for a moment); the clock turns into the two ticks when it is saved.
      */
     private fun send() {
-        if (locked) { openUnlock(); return }
+        if (boxLocked) { openUnlock(); return }
         if (editing != null) { saveEdit(); return }
         val t = input.text.toString().trim()
         if (t.isEmpty() || other == null || blockRow != null) return
@@ -902,6 +913,8 @@ class ChatRoom(
         if (replyTo != null) { replyTo = null; renderReplyBar() }
         val item = ChatOutbox.add(matchId, t, answering)
         messages.add(localOf(item))
+        // a free message (not reconnected yet): one less — the box locks after the last one
+        if (locked) freeLeft = (freeLeft - 1).coerceAtLeast(0)
         renderAll(); scrollToEnd(true)
     }
     private val isoOut = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
@@ -923,6 +936,8 @@ class ChatRoom(
         val ix = localIndex(it.key)
         when (it.state) {
             "sent" -> {
+                // the server's count of my free messages left in this chat (not reconnected yet)
+                it.result?.data?.takeIf { d -> d.has("free_left") }?.let { d -> if (!open) freeLeft = d.optInt("free_left") }
                 val saved = it.saved
                 val have = saved != null && messages.any { m -> m.optString("id") == saved.optString("id") }
                 when {
@@ -955,7 +970,7 @@ class ChatRoom(
         }
     }
     private fun sendGifNow(g: Gif) {
-        if (locked) { openUnlock(); return }
+        if (boxLocked) { openUnlock(); return }
         if (other == null || blockRow != null) return
         val p = Pending("tmp-${System.currentTimeMillis()}", g)
         pending.add(p); renderTail(); main.postDelayed({ scrollToEnd(true) }, 60)
@@ -1062,7 +1077,7 @@ class ChatRoom(
         replyBar.contentDescription = "${replyTitle.text}: ${replyBody.text}"
     }
     private fun showKeyboard() {
-        if (locked) return
+        if (boxLocked) return
         input.requestFocus()
         main.postDelayed({ (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }, 60)
     }
@@ -1270,7 +1285,7 @@ class ChatRoom(
         callBusy = type; renderCallBtns()
         val name = SdRules.s(other, "name")
         val photo = otherPhotoRaw
-        callHandle = CallStart.start(to, type) { res ->
+        callHandle = CallStart.start(to, type, "chat") { res ->
             callHandle = null
             callBusy = ""; renderCallBtns()
             if (!shownNow) return@start
@@ -1284,8 +1299,10 @@ class ChatRoom(
             val err = d.optString("error")
             val who = firstName.ifEmpty { "They" }
             when {
-                // she is offline (Go Online, 2 Dec): no ring — a message still reaches her
+                // (an older server) she is offline: no ring — a message still reaches her
                 st == 409 && d.optString("code") == "peer_offline" -> ask("$who is offline right now", "Calls ring only while $who is online. Send $who a message — it reaches her.")
+                // my side of the chat is not open (not reconnected): the plan card
+                st == 402 && err == "reconnect_required" -> { open = false; ChatCache.chat(matchId)?.put("open", false); renderAll(); openUnlock() }
                 CallRules.busyKind(st, err, d.optString("code")) == CallRules.Busy.PEER -> ask("$who is on another call", "Try again in a few minutes, or send $who a message.")
                 st == 402 || err == "insufficient_coins" || err == "insufficient_balance" -> {
                     val rate = d.optInt("rate", 0)
@@ -1329,17 +1346,20 @@ class ChatRoom(
         lockBar.visibility = if (show) VISIBLE else GONE
         if (!show) return
         lockBar.removeAllViews()
+        val free = !boxLocked
         lockBar.addView(FrameLayout(context).apply {
             background = oval(T36.TINT)
-            addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Lock, T36.PRI, 16f, 2.2f)) }, LayoutParams(dpi(16f), dpi(16f), Gravity.CENTER))
+            addView(ImageView(context).apply { setImageDrawable(Icon(if (free) Lucide.MessageCircleMore else Lucide.Lock, T36.PRI, 16f, 2.2f)) }, LayoutParams(dpi(16f), dpi(16f), Gravity.CENTER))
         }, lp(dpi(34f), dpi(34f)))
         val t = vbox(context)
-        t.addView(sdText(context, "Chat locked", 14.5f, T36.INK))
-        t.addView(sdText(context, "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 12.5f, LAV, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
+        // free messages left (not reconnected yet — owner, 2 Dec 2026): "1 free message left", then the lock
+        t.addView(sdText(context, if (free) "$freeLeft free message${if (freeLeft == 1) "" else "s"} left" else "Chat locked", 14.5f, T36.INK))
+        t.addView(sdText(context, if (free) "Reconnect for unlimited chat, voice call and video call with ${firstName.ifEmpty { "them" }}."
+            else "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 12.5f, LAV, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
         lockBar.addView(t, lp(0, WRAP, 1f, l = 10f, r = 8f))
         lockBar.addView(sdText(context, "Unlock", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(T36.PRI, 12f); setPadding(dpi(14f), 0, dpi(14f), 0); contentDescription = "Unlock chat" }
             .press().onTap { openUnlock() }, lp(WRAP, dpi(36f)))
-        lockBar.contentDescription = "Chat locked. Reconnect to chat and call again"
+        lockBar.contentDescription = if (free) "$freeLeft free messages left. Reconnect for unlimited chat and calls" else "Chat locked. Reconnect to chat and call again"
     }
     /** a locked chat's message box, gifts or call buttons: the Reconnect plan card for this person */
     private fun openUnlock() {
@@ -1356,7 +1376,7 @@ class ChatRoom(
             { v -> layer.fade(v, z = 86f) },
             onOpen = { got ->
                 if (got == id && shownNow && matchId == id) {
-                    open = true; ChatCache.chat(id)?.put("open", true); renderAll()
+                    open = true; freeLeft = 0; ChatCache.chat(id)?.put("open", true); renderAll()
                     say("Chat unlocked. Say hi to ${firstName.ifEmpty { "them" }} 👋")
                 }
             })
@@ -1490,12 +1510,13 @@ class ChatRoom(
         emptyBox.setPadding(dpi(10f), dpi(if (sdLook && calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
         val glow = if (sdLook) Color.TRANSPARENT else pa(71, 160, 20, 80)
         val who = firstName.ifEmpty { "them" }
-        val wave = sdText(context, if (locked) "🔒" else "👋", 50f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER }
-        emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!locked) Emoji.animate(wave, "wave")
-        emptyBox.addView(sdText(context, if (locked) "Reconnect with $who" else "Say hi to $who", 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
-        emptyBox.addView(sdText(context, if (locked) "Unlock the chat to message, voice call and video call $who again." else "Send a message or a GIF.", 16f, if (sdLook) LAV else Color.WHITE, bold = !sdLook)
+        val wave = sdText(context, if (boxLocked) "🔒" else "👋", 50f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER }
+        emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
+        emptyBox.addView(sdText(context, if (boxLocked) "Reconnect with $who" else "Say hi to $who", 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
+        emptyBox.addView(sdText(context, if (boxLocked) "Unlock the chat to message, voice call and video call $who again."
+            else if (locked) "You have $freeLeft free message${if (freeLeft == 1) "" else "s"}. Reconnect for unlimited chat and calls." else "Send a message or a GIF.", 16f, if (sdLook) LAV else Color.WHITE, bold = !sdLook)
             .shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
-        if (blockRow == null && !locked) {
+        if (blockRow == null && !boxLocked) {
             val r = hbox(context, 10f, Gravity.CENTER)
             for (g in GIFS.take(3)) {
                 val b = FrameLayout(context).apply { background = rounded(Color.WHITE, 20f, 1f, pk.line); elevation = Ui.dp(3f); contentDescription = "Send ${g.label} GIF" }
@@ -1974,7 +1995,7 @@ class ChatRoom(
     private fun pickGif(g: Gif) {
         val now = System.currentTimeMillis()
         if (now - swipedAt < 350 || now - gifSentAt < 700) return
-        if (locked) { openUnlock(); return }
+        if (boxLocked) { openUnlock(); return }
         val bal = balance
         if (bal != null && bal < g.price) { giftSheet(g); return }
         gifSentAt = now
@@ -2084,13 +2105,13 @@ class ChatRoom(
         inputBox.elevation = Ui.dp(3f); inputBox.outlineSpotShadowColorCompat(pa(115, 150, 0, 60))
         inputBox.setPadding(dpi(6f), 0, dpi(6f), 0); inputBox.minimumHeight = dpi(52f)
         gifBtn.gravity = Gravity.CENTER; gifBtn.letterSpacing = .05f; gifBtn.setPadding(dpi(11f), 0, dpi(11f), 0); gifBtn.contentDescription = "GIFs"
-        gifBtn.press().onTap { if (locked) { openUnlock(); return@onTap }; gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); if (emojiOpen) { emojiOpen = false; renderEmoji() } }; renderTray() }
+        gifBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); if (emojiOpen) { emojiOpen = false; renderEmoji() } }; renderTray() }
         inputBox.addView(gifBtn, lp(WRAP, dpi(36f)))
         input.background = null; input.setTextColor(pk.ink); input.setHintTextColor(pc("#A8909C")); input.typeface = Ui.regular
         input.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f)); input.isSingleLine = true; input.filters = arrayOf(InputFilter.LengthFilter(500))
         input.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI; input.setPadding(dpi(6f), 0, dpi(6f), 0)
         input.contentDescription = "Message"
-        input.setOnClickListener { if (locked) openUnlock() }
+        input.setOnClickListener { if (boxLocked) openUnlock() }
         input.setOnEditorActionListener { _, a, ev -> if (a == EditorInfo.IME_ACTION_SEND || (ev?.keyCode == KeyEvent.KEYCODE_ENTER && ev.action == KeyEvent.ACTION_DOWN)) { send(); true } else false }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -2103,7 +2124,7 @@ class ChatRoom(
         }
         inputBox.addView(input, lp(0, dpi(48f), 1f))
         emojiBtn.scaleType = ImageView.ScaleType.CENTER; emojiBtn.contentDescription = "Emojis"
-        emojiBtn.press().onTap { if (locked) { openUnlock(); return@onTap }; emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
+        emojiBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
         inputBox.addView(emojiBtn, lp(dpi(38f), dpi(44f)))
         counter.visibility = GONE
         inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
@@ -2152,10 +2173,10 @@ class ChatRoom(
         blockedText.text = "You blocked ${firstName.ifEmpty { "this person" }}."
         if (blocked && emojiOpen) emojiOpen = false
         renderEmoji()
-        input.hint = if (locked) "Unlock to chat with ${firstName.ifEmpty { "them" }}" else "Message $firstName…"
-        // locked: the box takes no typing; a tap on it brings up the Reconnect card
-        input.isFocusable = !locked; input.isFocusableInTouchMode = !locked
-        if (locked && input.hasFocus()) hideKeyboard()
+        input.hint = if (boxLocked) "Unlock to chat with ${firstName.ifEmpty { "them" }}" else if (locked) "Free message to $firstName…" else "Message $firstName…"
+        // locked (no free message left): the box takes no typing; a tap on it brings up the Reconnect card
+        input.isFocusable = !boxLocked; input.isFocusableInTouchMode = !boxLocked
+        if (boxLocked && input.hasFocus()) hideKeyboard()
         renderSendState()
     }
     private fun renderSendState() {

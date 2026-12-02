@@ -84,6 +84,7 @@ class CallView(
     // ═════════════════ CallSession.Host ═════════════════
     override fun changed() { if (!closing) render() }
     override fun leave(to: String?) { mgr.closeCall(this, to) }
+    override fun randomInstead(type: String, insteadOf: String) { mgr.randomInstead(this, type, insteadOf) }
     override fun askPerms(video: Boolean, done: (Boolean) -> Unit) = mgr.askPerms(video, done)
     override fun finished(id: String) = mgr.markFinished(id)
 
@@ -374,6 +375,20 @@ class CallView(
             val who = CallKit.firstName(s.otherName)
             val rate = if (s.practice) (if (s.video) 40 else 10) else s.rate
             kind.text = "${if (s.video) "Video" else "Voice"} call${if (rate > 0) " · $rate coins/min" else ""}"
+            // a Reconnect call that can't reach her: "Riya is away · Connecting you to someone online…"
+            if (s.goingRandom) {
+                line.text = "${who.ifEmpty { "She" }} is away"
+                sub.text = "Connecting you to someone online…"
+                sub.visibility = VISIBLE
+                face.setPhoto(s.otherPhoto)
+                face.grey = true
+                pulses.on = true; pulses.visibility = VISIBLE
+                dotGreen.visibility = VISIBLE; dotRed.visibility = GONE
+                status.text = "Finding someone online"
+                action = "close"
+                btn.set("Cancel", CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f))
+                return
+            }
             line.text = when {
                 stg == "ended" -> s.settledText
                 stg == "calling" && s.status == "active" && !s.practice -> "Connecting…"

@@ -147,7 +147,11 @@ object Demo {
     private val rcOpened = HashSet<String>()
     private val rcHidden = HashSet<String>()
     @Volatile private var rcMade = false
-    private fun rcOpen(id: String) = id in rcOpened || id == "m1" || id == "m3"
+    // (a girl: Reconnect is free — every chat of hers is open; owner, 2 Dec 2026)
+    private fun rcOpen(id: String) = girl || id in rcOpened || id == "m1" || id == "m3"
+    /** a boy's free messages left in a chat he hasn't reconnected (2: none sent yet) */
+    private fun rcFree(id: String) = if (rcOpen(id)) 0 else maxOf(0, 2 - rcFreeSent.count { it == id })
+    private val rcFreeSent = ArrayList<String>()
     private fun chat(id: String): JSONObject? {
         val o = chatOther(id) ?: return null
         val m = messages(id); val last = m.optJSONObject(m.length() - 1)
@@ -161,7 +165,7 @@ object Demo {
             .put("last_message", last).put("last_message_at", at).put("unread_count", unread).put("unread", unread)
             .put("last", if (last == null) JSONObject.NULL else JSONObject().put("text", if (last.optString("kind") == "gif") "🎁 Gift" else last.optString("text"))
                 .put("mine", last.optString("from_user_id") == "demo-me").put("at", msgAt).put("read", last.optBoolean("read")))
-            .put("open", rcOpen(id)).put("opened_by", when { id == "m3" -> "them"; rcOpen(id) -> "me"; else -> "" })
+            .put("open", rcOpen(id)).put("free_left", rcFree(id)).put("opened_by", when { id == "m3" -> "them"; rcOpen(id) -> "me"; else -> "" })
             .put("last_call", call ?: JSONObject.NULL).put("pinned", false).put("typing", false)
     }
     /** Reconnect's own answers (getChats with our calls, reconnect, the plan) — also while the Home test answers are on */
@@ -188,7 +192,7 @@ object Demo {
                 val action = payload.optString("action")
                 val id = payload.optString("match_id").ifEmpty { if (payload.optString("other_user_id") == person(3, !girl).optString("user_id")) "m6" else "" }
                 when (action) {
-                    "open" -> { if (id == "m6") rcMade = true; ok(JSONObject().put("ok", true).put("match_id", id).put("open", rcOpen(id))) }
+                    "open" -> { if (id == "m6") rcMade = true; ok(JSONObject().put("ok", true).put("match_id", id).put("open", rcOpen(id)).put("credits", if (premium) maxOf(0, 5 - rcOpened.size) else 0).put("free_left", rcFree(id))) }
                     "unlock" -> when {
                         rcOpen(id) -> ok(JSONObject().put("ok", true).put("match_id", id).put("open", true).put("already", true))
                         !premium -> Api.Result(402, JSONObject().put("error", "plan_required").put("message", "Take a Reconnect plan to reconnect.").put("match_id", id), "plan_required")
@@ -251,7 +255,9 @@ object Demo {
             "sendMessage" -> {
                 val mid = payload.optString("match_id"); val o = chatOther(mid)
                 val gif = gifOf(payload.optString("gif_id"))
-                JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", 120 - (gif?.price ?: 0)))
+                // a free message (not reconnected yet): one less
+                val free = if (rcOpen(mid)) -1 else { rcFreeSent.add(mid); rcFree(mid) }
+                JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", 120 - (gif?.price ?: 0))).apply { if (free >= 0) put("free_left", free) }
                     .put("message", JSONObject().put("id", "msg-$mid-new-${System.currentTimeMillis()}").put("match_id", mid).put("from_user_id", "demo-me").put("to_user_id", o?.optString("user_id"))
                         .put("kind", payload.optString("kind", "text")).put("text", payload.optString("text")).put("gif_id", payload.optString("gif_id")).put("created_date", iso(0)).put("read", false)
                         .put("sender_reaction", "").put("receiver_reaction", "").put("edited_at", JSONObject.NULL)

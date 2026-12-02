@@ -618,6 +618,17 @@ class ExploreScreen(
 
     private var searching = false
 
+    /**
+     * A Reconnect call that could not reach her (True Find not open or in her Recents — owner, 2 Dec 2026): Random
+     * Match puts him through to another girl who is online, not her on the first look (the call screen said
+     * "Riya is away · Connecting you to someone online…" just before).
+     */
+    fun randomInstead(type: String, insteadOf: String, tries: Int = 0) {
+        // (the page is still opening: a moment later)
+        if (!isOn) { if (tries < 8) main.postDelayed({ randomInstead(type, insteadOf, tries + 1) }, 250); return }
+        startRandom(if (type == "video") "video" else "voice", insteadOf = insteadOf.ifEmpty { "-" })
+    }
+
     // Voice / Video / Random: searches without stopping until someone picks up — no "No one is free" pop-up, no second
     // tap (owner, 21 Nov). One creator at a time rings for 12 s, then the next (RandomSearch). Cancel / Back stops it.
     private var search: RandomSearch? = null

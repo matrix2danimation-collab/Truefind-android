@@ -302,6 +302,11 @@ class MainActivity : ComponentActivity() {
         goOnline.visibility = View.GONE
         root.addView(goOnline, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         goOnline.onTop = { c -> if (goOnline.isOn) pageStrip(c) }
+        // Go Online, direct connect (2 Dec 2026): "Finding match…" covers the bar (the strips follow it), calls never
+        // set her offline, and the microphone + camera are asked for before she goes online
+        goOnline.onFinding = { root.post { if (!isDestroyed) update() } }
+        goOnline.inCall = { ::calls.isInitialized && calls.busyWithCall }
+        goOnline.askPerms = { done -> askCallPerms(true, done) }
         // the member's gender became known (Home / Explore read the profile): the right Explore shows
         GoOnlineMode.onChange = { root.post { if (!isDestroyed) update() } }
         // her Online / Go Online shows on the bar's tab on every page (green online, black offline)
@@ -347,8 +352,16 @@ class MainActivity : ComponentActivity() {
         calls = CallManager(this, root, object : CallManager.Host {
             override fun path() = this@MainActivity.path + this@MainActivity.search
             override fun go(path: String) { if (callPreview.isEmpty()) navigate(path) }
-            override fun changed() { if (overLock && !calls.busyWithCall) showOverLock(false); update() }
+            override fun changed() { if (overLock && !calls.busyWithCall) showOverLock(false); update(); goOnline.callsChanged() }
             override fun askPerms(video: Boolean, done: (Boolean) -> Unit) = askCallPerms(video, done)
+            // a Reconnect call that could not reach her: Explore's Random Match puts him through to another girl
+            override fun randomInstead(type: String, insteadOf: String) {
+                if (callPreview.isNotEmpty()) return
+                navigate("/explore")
+                root.postDelayed({ if (!isDestroyed) explore.randomInstead(type, insteadOf) }, 250)
+            }
+            // her "Finding match…" screen is up: a Random / Explore call to her connects by itself
+            override fun autoAnswerHere(): Boolean = goOnline.findingUp
         })
         pages.calls = calls
         // Random Match asks for the microphone (+ camera) before it starts searching
@@ -1136,10 +1149,13 @@ class MainActivity : ComponentActivity() {
         // Android drops every drawing while the app is away: hidden pages are drawn again one by one after
         // coming back (onStart), not all of them in the first frame
         if (::wallet.isInitialized) for (p in keptPages()) p.appStopped()
+        // Go Online (क): True Find closed / put away while she is online → offline at once (not during a call)
+        if (::goOnline.isInitialized) goOnline.appAway()
         super.onStop()
     }
     override fun onStart() {
         super.onStart()
+        if (::goOnline.isInitialized) goOnline.appBack()
         AppHealth.foreground(true)
         if (::work.isInitialized) work.onVisible(true)
         if (!::wallet.isInitialized) return
@@ -1286,7 +1302,7 @@ class MainActivity : ComponentActivity() {
         roomShown = showRoom
         if (showRoom) roomStrips() else {
             appBg.bottom = null
-            navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
+            navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (showGirl && goOnline.bottomColor != null) goOnline.bottomColor!! else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
             pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
         // native Wallet: full screen
@@ -1597,13 +1613,16 @@ class MainActivity : ComponentActivity() {
             if (open.isNotEmpty()) root.postDelayed({ r.preview(open) }, 1500)
             return
         }
-        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on · off · new · party · auto · gold · withdraw
+        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on ("Finding match…") · off · new · party ·
+        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · gold · withdraw · battery (the tip)
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            GoOnlineDemo.scene = if (scene == "withdraw") "on" else scene
+            GoOnlineDemo.scene = if (scene == "withdraw" || scene == "battery") "off" else scene
             pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
-            goOnline.startPreview(if (scene == "withdraw") "withdraw" else "")
+            // (the strips follow "Finding match…" here without a page move)
+            goOnline.onFinding = { root.post { if (!isDestroyed) { pageStrip(goOnline.topColor); navStrip(goOnline.bottomColor ?: Color.WHITE) } } }
+            goOnline.startPreview(if (scene == "withdraw" || scene == "battery") scene else "")
             root.post { val innerH = root.height - root.paddingTop - root.paddingBottom; if (innerH > 0) sizeTo(goOnline, innerH - pages.nav.barPx) }
             pageStrip(goOnline.topColor)
             root.postDelayed({ android.util.Log.i("TFDBG", "preview open goonline $scene") }, 3500)
