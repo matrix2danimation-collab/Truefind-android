@@ -260,10 +260,10 @@ object HD {
 
     /**
      * the doodle top of a card (112 high) — owner, 2 Dec 2026: his own doodle picture (stars, hearts, clouds, caps,
-     * triangles on white; assets/home/doodle_bg.jpg, a piece of the picture he sent), cut to fill (cover)
+     * triangles on white; assets/home/doodle_bg.png, a piece of the picture he sent), cut to fill (cover)
      */
     class DoodleTop(ctx: Context, @Suppress("UNUSED_PARAMETER") m: Zm) : View(ctx) {
-        private val pic = CoverPic(ctx, "home/doodle_bg.jpg")
+        private val pic = CoverPic(ctx, "home/doodle_bg.png")
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); pic.layout(0, 0, w, h) }
         override fun onDraw(c: Canvas) { pic.draw(c) }
     }
