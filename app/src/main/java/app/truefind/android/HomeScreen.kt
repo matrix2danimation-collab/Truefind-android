@@ -160,22 +160,24 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(24f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(onlineBox)
 
-        // ── #New: the newest people (three cards) ──
-        newBox.orientation = LinearLayout.VERTICAL
-        newBox.clipChildren = false
-        newBox.addView(HD.head(ctx, m, "#New", HD.GlowSvg(ctx, HD.BOLT, Color.argb(217, 57, 255, 120), 3f), 20f, 20f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
-        newGrid.orientation = LinearLayout.HORIZONTAL
-        newGrid.clipChildren = false
-        newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
-        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
-        body.add(newBox)
-
-        // ── Random match: the white → purple fade down to the bar ──
+        // ── Random match: right under Online (owner, 2 Dec: above #New), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(others()) }
-        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
+        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
         body.add(rm)
+
+        // ── #New: the newest people (three cards) ──
+        newBox.orientation = LinearLayout.VERTICAL
+        newBox.clipChildren = false
+        // no green bolt by #New (owner, 2 Dec)
+        newBox.addView(HD.head(ctx, m, "#New", View(ctx), 0f, 0f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
+        newGrid.orientation = LinearLayout.HORIZONTAL
+        newGrid.clipChildren = false
+        newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
+        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(4f); bottomMargin = m.pi(24f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        body.add(newBox)
+
 
         // pull down at the top to refresh (same as the web)
         addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })

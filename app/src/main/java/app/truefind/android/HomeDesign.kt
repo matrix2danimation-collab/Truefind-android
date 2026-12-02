@@ -342,7 +342,8 @@ object HD {
             background = CssBox(Color.parseColor("#FFD23F"), 6f * m.z); setPadding(m.pi(7f), m.pi(2f), m.pi(7f), m.pi(2f))
         }, LinearLayout.LayoutParams(-2, -2))
         foot.addView(tx(ctx, m, name, 14f, INK, 900).apply { gravity = Gravity.CENTER_HORIZONTAL }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
-        val btn = iconWords(ctx, m, GlowSvg(ctx, BOLT, Color.argb(217, 57, 255, 120), 3f), 13f, tx(ctx, m, "Chat", 11f, PUR, 900), 5f).apply {
+        val btn = tx(ctx, m, "Chat", 11f, PUR, 900).apply {   // no green bolt (owner, 2 Dec)
+            gravity = Gravity.CENTER
             background = CssBox(Color.WHITE, 10f * m.z, 1.5f * m.z, PUR)
             contentDescription = "Chat with $name"
             setOnClickListener { onChat() }
@@ -401,10 +402,20 @@ object HD {
         private val cols = intArrayOf(Color.WHITE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
             Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
         private val stops = floatArrayOf(0f, .09f, .20f, .32f, .46f, .72f, 1f)
+        /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
+        var footPx = 0f
+        private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
+            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), Color.WHITE)
+        private val backStops = floatArrayOf(0f, .18f, .38f, .58f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cols, stops, Shader.TileMode.CLAMP)
-            c.drawRect(b, p)
+            val split = b.bottom - footPx
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, split, cols, stops, Shader.TileMode.CLAMP)
+            c.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), split, p)
+            if (footPx > 0f) {
+                p.shader = LinearGradient(0f, split, 0f, b.bottom.toFloat(), back, backStops, Shader.TileMode.CLAMP)
+                c.drawRect(b.left.toFloat(), split, b.right.toFloat(), b.bottom.toFloat(), p)
+            }
         }
         override fun setAlpha(alpha: Int) {}
         override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
@@ -466,9 +477,9 @@ object HD {
         private val talkIcon: SvgView
         init {
             orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = FadeBg()
+            background = FadeBg().apply { footPx = m.px(110f) }
             clipChildren = false
-            setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f))
+            setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f) + m.pi(110f))
             addView(fr(ctx, m, "Random match", 22f, Color.WHITE), LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             stage.addView(Orbit(ctx, m), FrameLayout.LayoutParams(-1, -1))
