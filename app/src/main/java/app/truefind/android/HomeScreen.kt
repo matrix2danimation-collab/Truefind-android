@@ -63,6 +63,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val column = LinearLayout(ctx)
     private val avatar = FacePic(ctx)
     private val coinText: TextView
+    private val hiText: TextView
     private val slider: HD.Slider
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
     private var referAt = 0L
@@ -94,25 +95,29 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.clipChildren = false; column.clipToPadding = false
         content.addView(column, LayoutParams(-1, -2))
 
-        // ── the photo · Weekly Top · the coins pill (15 down, 20 at the sides) ──
+        // ── the photo · Hi, name · the coins pill (owner, 3 Dec 2026: greeting back, Weekly Top button off, photo a little smaller) ──
         val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val me = FrameLayout(ctx).apply {
             contentDescription = "My profile"; setOnClickListener { pages.go("/profile") }
-            background = CssBox(Color.WHITE, 25f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
+            clipChildren = false
+        }
+        val face = FrameLayout(ctx).apply {
+            background = CssBox(Color.WHITE, 22f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
         }
         avatar.bg = Ui.c("#DBEAFE")
-        me.addView(avatar, LayoutParams(m.pi(50f), m.pi(50f), Gravity.CENTER))
+        face.addView(avatar, LayoutParams(m.pi(44f), m.pi(44f), Gravity.CENTER))
+        me.addView(face, LayoutParams(m.pi(44f), m.pi(44f)))
+        // the small green online dot at the photo's bottom-right
+        me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
+            LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
         Ui.pressable(me, 0.96f)
-        header.addView(me, LinearLayout.LayoutParams(m.pi(50f), m.pi(50f)))
-        header.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
-        val weekly = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 14f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 90, 60, 170))))
-            contentDescription = "Weekly top creators"
-            setOnClickListener { sheets.allCreators() }
-        }
-        weekly.addView(HD.WeeklyBars(ctx), LayoutParams(m.pi(28f), m.pi(24f), Gravity.CENTER))
-        Ui.pressable(weekly, 0.93f)
-        header.addView(weekly, LinearLayout.LayoutParams(m.pi(42f), m.pi(42f)))
+        header.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+        val hello = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        hiText = HD.tx(ctx, m, "Hi there", 18f, HD.INK, 900).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        hello.addView(hiText)
+        hello.addView(HD.tx(ctx, m, "Who would you like to talk to today?", 12.5f, T36.MUT, 600).apply { maxLines = 2 },
+            LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
+        header.addView(hello, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = CssBox(Ui.c("#FFD23F"), 14f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(77, 214, 170, 0))))
@@ -213,31 +218,31 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val r = refer
         val reward = r?.optInt("reward") ?: 0
         val earned = r?.optJSONObject("stats")?.optInt("coins") ?: 0
-        val b = box(arrayOf("#E0F2FE", "#C9E7FD", "#B5DBFB"), Color.argb(102, 255, 255, 255))
+        val b = box(arrayOf("#7C3AED", "#8B5CF6", "#A855F7"), Color.argb(28, 255, 255, 255))
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "INVITE & EARN", "#075985"))
+        col.addView(HD.boxLabel(ctx, m, "INVITE & EARN", "#EDE9FE"))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(HD.tx(ctx, m, "Share with your friends", 21f, Ui.c("#0C4A6E"), 900))
+        words.addView(HD.tx(ctx, m, "Share with your friends", 21f, Color.WHITE, 900))
         val sub = if (reward > 0) "Friend joins & recharges: you both get $reward coins" else "Invite your friends to True Find"
-        words.addView(HD.tx(ctx, m, sub, 12.5f, Ui.c("#0369A1"), 700).apply { maxLines = 2 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
+        words.addView(HD.tx(ctx, m, sub, 12.5f, Ui.c("#EDE9FE"), 700).apply { maxLines = 2 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
         // the coins earned so far (they go straight into the wallet when a friend recharges)
         val got = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            background = CssBox(Color.argb(166, 255, 255, 255), 14f * m.z)
+            background = CssBox(Color.argb(46, 255, 255, 255), 14f * m.z)
             setPadding(m.pi(10f), m.pi(6f), m.pi(10f), m.pi(6f))
             contentDescription = "$earned coins earned"
         }
         val gl = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         gl.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(18f), m.pi(18f)))
-        gl.addView(HD.tx(ctx, m, Tf.inr(earned.toLong()), 17f, Ui.c("#0C4A6E"), 900), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(5f) })
+        gl.addView(HD.tx(ctx, m, Tf.inr(earned.toLong()), 17f, Color.WHITE, 900), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(5f) })
         got.addView(gl)
-        got.addView(HD.tx(ctx, m, "earned", 11f, Ui.c("#0369A1"), 700))
+        got.addView(HD.tx(ctx, m, "earned", 11f, Ui.c("#EDE9FE"), 700))
         row.addView(got, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(10f) })
         col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
         b.addView(col, LayoutParams(-1, -2))
-        footButton(b, HD.boxButton(ctx, m, "Share", Ui.c("#0284C7"), Color.WHITE) { shareApp() })
+        footButton(b, HD.boxButton(ctx, m, "Share", Color.WHITE, Ui.c("#6D28D9")) { shareApp() })
         return b
     }
 
@@ -504,6 +509,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun render() {
         refreshBoxes()
         avatar.setPhoto(myPhotoRaws())
+        hiText.text = HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" }
         coinText.text = coins?.let { Tf.inr(it) } ?: "…"
         rm.setRates(rates)
         // join card instead of the page body (not a member of this app yet)
