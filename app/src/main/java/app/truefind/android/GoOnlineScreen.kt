@@ -759,8 +759,7 @@ class GoOnlineScreen(
         if (switching) return
         if (data == null) { load(); return }
         if (online) { goOff("self"); return }
-        // once: the battery tip (True Find's Battery → "No restrictions", so calls reach her fast)
-        if (!FindingView.batteryOk(context) && GoOnlineMode.seen(context, "battery").isEmpty()) { batteryTip(); return }
+        // (owner, 2 Dec 2026 night: no "One quick setting" battery pop-up before going online)
         // her calls connect by themselves, so the microphone and the camera are asked for now, not when a call comes
         askPerms { ok ->
             if (!ok) { message("Allow microphone and camera", "Calls connect by themselves while you're online, so True Find needs your microphone and camera first."); return@askPerms }
