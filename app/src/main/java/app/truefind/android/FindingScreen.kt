@@ -141,7 +141,7 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
         rule(ICON_BOLT, GOLD, "Calls connect by themselves — no ringing, no Accept", first = true)
         rule(ICON_STAY, GREEN, "Stay on this screen. Leaving it sets you offline")
         rule(ICON_TIMER, Ui.c("#93C5FD"), "Ending 2 calls in a row within 10 seconds sets you offline")
-        col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f) })
+        // (the three rule lines and the battery strip are not shown — owner, 2 Dec 2026)
 
         // ── battery saver on: "Fix" (True Find's page in Settings → Battery → No restrictions) ──
         battery.orientation = LinearLayout.HORIZONTAL
@@ -158,7 +158,6 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
             setOnClickListener { openBatterySettings(context) }
         })
         battery.visibility = View.GONE
-        col.addView(battery, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(10f) })
 
         // ── Go Offline ──
         val off = LinearLayout(ctx).apply {
@@ -180,7 +179,6 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
         sinceMs = onlineSinceMs
         today.text = "Today $todayText"
         paintSince()
-        battery.visibility = if (batteryOk(context)) View.GONE else View.VISIBLE
     }
 
     private fun paintSince() {

@@ -460,7 +460,6 @@ class GoOnlineScreen(
         syncFinding()
         drawnBtn = ""
         paintButton()
-        if (why == "self") toast.show("You're offline. No calls until you go online again.", bottomPx = Ui.dpi(88f))
         if (Demo.on) { GoOnlineDemo.function("goOnline", JSONObject().put("action", "off")); return }
         Api.invoke("goOnline", JSONObject().put("action", "off").put("reason", why)) { r ->
             // (a lost answer: the server sets her offline by itself 3 minutes after the last check-in)
@@ -637,14 +636,10 @@ class GoOnlineScreen(
         bonus.addView(head)
 
         // ── the money: the bonus so far · at the next star (or the new month's start) ──
+        // (no "New month, new chance!" box at the start of a month — owner, 2 Dec 2026)
         val money = LinearLayout(ctx)
         if (b != null && count == 0) {
-            money.orientation = LinearLayout.VERTICAL
-            money.background = CssBox(Ui.c("#F1EFFA"), 14f)
-            money.setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
-            money.addView(T36.t(ctx, "New month, new chance!", 15f, INK, 900, 1.25f))
-            money.addView(T36.t(ctx, "Reach $sAt Reconnects to become a Silver Star and start earning bonus cash.", 12.5f, BODY, 400, 1.35f),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
+            money.visibility = View.GONE
         } else {
             money.orientation = LinearLayout.HORIZONTAL
             money.gravity = Gravity.BOTTOM
@@ -664,7 +659,7 @@ class GoOnlineScreen(
             }
             money.addView(r, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(10f) })
         }
-        bonus.addView(money, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
+        if (money.visibility == View.VISIBLE) bonus.addView(money, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
 
         // ── the ladder: Start · Silver · Gold · Diamond ──
         bonus.addView(BonusLadder(ctx, count, intArrayOf(0, sAt, gAt, dAt)), LinearLayout.LayoutParams(-1, Ui.dpi(58f)).apply { topMargin = Ui.dpi(12f) })
