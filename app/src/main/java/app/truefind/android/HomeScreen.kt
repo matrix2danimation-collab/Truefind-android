@@ -579,11 +579,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }
     }
 
-    // by lazy: Home draws the cards from inside its own init (render()), before lines down here have run —
-    // a plain val was still null then, and the app closed on open (2 Dec 2026, NullPointerException)
-    private val girlAv by lazy { (1..6).map { "home/av/g$it.jpg" } }
-    private val girlRing by lazy { (1..6).map { "home/av/f$it.jpg" } }
-    private val boys by lazy { (0 until 20).map { "home/faces/b%02d.jpg".format(it) } }
+    // Home draws the cards from inside its own init (render()), before the lines down here have run: a plain val —
+    // and even a "by lazy" one — is still null at that moment, and the app closed on open (2–3 Dec 2026).
+    // The lists live in the companion object (made once, before any Home exists); these getters keep no field of their own.
+    private val girlAv: List<String> get() = FACES_GIRL
+    private val girlRing: List<String> get() = FACES_GIRL_RING
+    private val boys: List<String> get() = FACES_BOY
 
     /** a person's picture: the design's illustrated girls (six), the app's faces for boys; by their id, neighbours differ */
     private fun faceOf(p: JSONObject, i: Int, myG: String): String {
@@ -801,6 +802,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun previewData() { loadAllNow(); loadRates() }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow() }
+
+    companion object {
+        private val FACES_GIRL = (1..6).map { "home/av/g$it.jpg" }
+        private val FACES_GIRL_RING = (1..6).map { "home/av/f$it.jpg" }
+        private val FACES_BOY = (0 until 20).map { "home/faces/b%02d.jpg".format(it) }
+    }
 }
 
 /** The Verification bar (VerifyBar of HomeView.jsx). */
