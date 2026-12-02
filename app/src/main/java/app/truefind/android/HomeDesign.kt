@@ -71,7 +71,7 @@ object HD {
     const val ARROW = """<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
     const val PLUS = """<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>"""
     fun sparkle(c: String) = """<svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" fill="$c"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="$c"/></svg>"""
-    const val DOODLE = """<svg width="120" height="120" viewBox="0 0 120 120"><g fill="none" stroke="#d9ccf7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c-3-4-10-1-8 4 2 4 8 7 8 7s6-3 8-7c2-5-5-8-8-4z"/><path d="M52 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/><path d="M88 14h18a3 3 0 013 3v9a3 3 0 01-3 3h-11l-5 4v-4h-2a3 3 0 01-3-3v-9a3 3 0 013-3z"/><path d="M20 62c4 0 6 3 6 6s-3 6-6 6"/><path d="M14 58v20"/><circle cx="62" cy="64" r="7"/><path d="M58 63h0M66 63h0M59 67c2 2 4 2 6 0"/><path d="M96 56c-3-4-10-1-8 4 2 4 8 7 8 7s6-3 8-7c2-5-5-8-8-4z"/><path d="M30 100l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/><path d="M72 96a8 8 0 0116 0v6l2 3H70l2-3z"/><path d="M78 108a2 2 0 004 0"/><path d="M104 96l6 6M110 96l-6 6"/><path d="M44 40h0M100 40h0M8 92h0M58 118h0"/></g></svg>"""
+    const val DOODLE = """<svg width="120" height="120" viewBox="0 0 120 120"><g fill="none" stroke="#d9ccf7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c-3-4-10-1-8 4 2 4 8 7 8 7s6-3 8-7c2-5-5-8-8-4z"/><path d="M52 10l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/><path d="M88 14h18a3 3 0 013 3v9a3 3 0 01-3 3h-11l-5 4v-4h-2a3 3 0 01-3-3v-9a3 3 0 013-3z"/><path d="M20 62c4 0 6 3 6 6s-3 6-6 6"/><path d="M14 58v20"/><circle cx="62" cy="64" r="7"/><path d="M58 63h0M66 63h0M59 67c2 2 4 2 6 0"/><path d="M96 56c-3-4-10-1-8 4 2 4 8 7 8 7s6-3 8-7c2-5-5-8-8-4z"/><path d="M30 100l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/><path d="M72 96a8 8 0 0116 0v6l2 3H70l2-3z"/><path d="M78 108a2 2 0 004 0"/><path d="M104 96l6 6M110 96l-6 6"/><path d="M44 40h0M100 40h0M8 92h0M58 118h0"/></g></svg>"""
 
     /** a row: [icon] words, centred (the design's buttons) */
     fun iconWords(ctx: Context, m: Zm, icon: View, iconPx: Float, words: TextView, gap: Float): LinearLayout =
@@ -258,10 +258,10 @@ object HD {
 
     // ═════════════════ the people cards ═════════════════
 
-    /** the lavender doodle top of a card (112 high): the soft lavender run with the doodle tile (120) on it */
+    /** the lavender doodle top of a card (112 high): the soft lavender run with the doodle tile on it — owner, 2 Dec 2026: the same doodles smaller and more of them (tile 60, was 120) */
     class DoodleTop(ctx: Context, private val m: Zm) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val tile by lazy { SvgPattern.paint(Svg.of(DOODLE), 120f * m.z, key = "homeDoodle") }
+        private val tile by lazy { SvgPattern.paint(Svg.of(DOODLE), 60f * m.z, key = "homeDoodleS") }
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
             p.shader = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#EFE6FF"), Color.parseColor("#F8F4FF"), Shader.TileMode.CLAMP)
