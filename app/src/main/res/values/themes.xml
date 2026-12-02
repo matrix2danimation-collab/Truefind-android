@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TrueFind" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/t36_bg</item>
         <item name="android:statusBarColor">@color/t36_bg</item>
         <item name="android:navigationBarColor">@color/t36_bg</item>
         <item name="android:windowLightStatusBar">true</item>
+        <!-- 3 Dec 2026: the phone's dark mode (Xiaomi / MIUI forces it on apps) must not repaint True Find:
+             it turned white grey and the purple Home boxes almost white, so their white words disappeared -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 </resources>

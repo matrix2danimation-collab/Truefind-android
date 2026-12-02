@@ -259,6 +259,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // no grey veil of the phone's own over the strips at the top and bottom: they take the page's colours (owner, 21 Nov)
         if (android.os.Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false; window.isStatusBarContrastEnforced = false }
+        // 3 Dec 2026: no forced dark mode from the phone (MIUI) — it washed the Home boxes to white (theme says the same)
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true

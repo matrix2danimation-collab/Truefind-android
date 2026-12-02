@@ -272,15 +272,17 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from ₹19 → */
     private fun reconnectPage(): View {
         val ctx = context
-        val b = box(arrayOf("#1F1147", "#2E1065", "#3B1478"), Color.argb(26, 57, 255, 120))
+        // owner, 3 Dec 2026: no light circle behind the bolt; Reconnect's own chat mark (small) before RECONNECT
+        val b = box(arrayOf("#1F1147", "#2E1065", "#3B1478"), Color.TRANSPARENT)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "RECONNECT", "#b9f7cf"))
+        col.addView(HD.boxLabel(ctx, m, "RECONNECT", "#b9f7cf", HD.RECONNECT_MARK))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         words.addView(HD.tx(ctx, m, "Missed someone?", 22f, Color.WHITE, 900))
         words.addView(HD.tx(ctx, m, "Chat & call back anyone you talked to", 13f, Ui.c("#C4B5FD"), 700), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(HD.GlowSvg(ctx, HD.BOLT, Color.argb(230, 57, 255, 120), 6f), LinearLayout.LayoutParams(m.pi(54f), m.pi(54f)).apply { leftMargin = m.pi(12f) })
+        // owner, 3 Dec 2026: his own neon 3D bolt picture (the same one as Reconnect's ⚡, assets/reconnect/bolt.png)
+        row.addView(RcBolt.view(ctx, 60f), LinearLayout.LayoutParams(m.pi(60f * RcBolt.ASPECT), m.pi(60f)).apply { leftMargin = m.pi(12f) })
         col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
         b.addView(col, LayoutParams(-1, -2))
         footButton(b, HD.boxButton(ctx, m, "Plans from ₹19", Ui.c("#39FF78"), Ui.c("#052E16")) { pages.go("/chats") })

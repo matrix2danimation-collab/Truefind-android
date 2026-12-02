@@ -241,9 +241,12 @@ object HD {
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
-    /** a box's small top line: ✦ WORDS */
-    fun boxLabel(ctx: Context, m: Zm, words: String, col: String): View =
-        iconWords(ctx, m, svg(ctx, sparkle(col)), 15f, tx(ctx, m, words, 12.5f, Color.parseColor(col), 700, 2.4f), 7f).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
+    /** Reconnect's own mark (the two chat bubbles of the bottom bar's Reconnect tab) */
+    const val RECONNECT_MARK = """<svg viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+
+    /** a box's small top line: ✦ WORDS (or [icon] WORDS) */
+    fun boxLabel(ctx: Context, m: Zm, words: String, col: String, icon: String? = null): View =
+        iconWords(ctx, m, if (icon != null) svg(ctx, icon, Color.parseColor(col)) else svg(ctx, sparkle(col)), 15f, tx(ctx, m, words, 12.5f, Color.parseColor(col), 700, 2.4f), 7f).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
 
     /** the wide button at a box's foot: words →, 18 round */
     fun boxButton(ctx: Context, m: Zm, words: String, bg: Int, fg: Int, onTap: () -> Unit): View {
