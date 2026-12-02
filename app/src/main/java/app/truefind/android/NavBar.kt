@@ -37,8 +37,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     // owner, 1 Dec: Home · Explore · Expert Talk · Games · Reconnect (Expert Talk in the centre, Reconnect last at the right) — the Wallet tab is gone (the Wallet still opens
     // from Home's coin balance at the top, Explore's coins and Settings → Wallet)
     // owner, 1 Dec (later): Games is out of the bar (the round button above it): Home · Explore · Expert Talk · Reconnect
+    // owner, 3 Dec 2026: Live in the very centre (after Explore, before Expert Talk) — the blinking red dot with three
+    // half-circle waves going out on each side; it opens Live Rooms (/live)
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
+        Item("live", "Live", "/live"), Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
 
     private val ON = Ui.c("#6c4bff"); private val OFF = Ui.c("#6b7a9c")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)
@@ -198,6 +200,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
                 "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                "live" -> drawLive(c, cx, iy + iconPx / 2f, iconPx)
             }
             val girlTab = girlExplore && it.key == "explore"
             text.color = if (girlTab) (if (girlOnline) goGreen else goBlack) else col
@@ -215,6 +218,37 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             c.restore()
         }
         drawFab(c)
+        // the Live sign moves all the time while the bar is on screen
+        if (isShown) postInvalidateDelayed(33)
+    }
+
+    // ── Live: a red dot that blinks, three half-circles on each side going out like a signal (1.6 s) ──
+    private val liveRed = Ui.c("#FF2D55")
+    private val liveDot = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val liveArc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val arcBox = RectF()
+    private fun drawLive(c: Canvas, cx: Float, cy: Float, size: Float) {
+        val t = (System.currentTimeMillis() % 1600L) / 1600f
+        // the dot: full red, softly dimming and coming back (blinks)
+        val blink = 0.55f + 0.45f * (0.5f + 0.5f * kotlin.math.cos(2 * Math.PI * t).toFloat())
+        val r = size * 0.15f
+        liveDot.color = liveRed
+        liveDot.alpha = 60
+        c.drawCircle(cx, cy, r * (1.25f + 0.35f * (1f - blink)), liveDot)
+        liveDot.alpha = (255 * blink).toInt()
+        c.drawCircle(cx, cy, r, liveDot)
+        // the waves: inner → outer, each lights up a moment after the one before it, then fades
+        liveArc.strokeWidth = maxOf(Ui.dp(1.6f), size * 0.075f)
+        liveArc.color = liveRed
+        for (i in 0 until 3) {
+            val rad = size * (0.30f + 0.16f * i)
+            var ph = t - i * 0.18f; if (ph < 0f) ph += 1f
+            val a = if (ph < 0.25f) ph / 0.25f else maxOf(0f, 1f - (ph - 0.25f) / 0.55f)
+            liveArc.alpha = (40 + 215 * a).toInt().coerceIn(0, 255)
+            arcBox.set(cx - rad, cy - rad, cx + rad, cy + rad)
+            c.drawArc(arcBox, -42f, 84f, false, liveArc)      // right side
+            c.drawArc(arcBox, 138f, 84f, false, liveArc)      // left side
+        }
     }
 
     // the button's paints, made once around (0, 0): the canvas is moved to its centre
