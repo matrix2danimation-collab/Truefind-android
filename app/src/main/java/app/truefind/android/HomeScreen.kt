@@ -582,8 +582,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }
     }
 
-    private val girlAv = (1..6).map { "home/av/g$it.jpg" }
-    private val girlRing = (1..6).map { "home/av/f$it.jpg" }
+    // by lazy: Home draws the cards from inside its own init (render()), before lines down here have run —
+    // a plain val was still null then, and the app closed on open (2 Dec 2026, NullPointerException)
+    private val girlAv by lazy { (1..6).map { "home/av/g$it.jpg" } }
+    private val girlRing by lazy { (1..6).map { "home/av/f$it.jpg" } }
     private val boys by lazy { (0 until 20).map { "home/faces/b%02d.jpg".format(it) } }
 
     /** a person's picture: the design's illustrated girls (six), the app's faces for boys; by their id, neighbours differ */
