@@ -162,13 +162,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(24f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(onlineBox)
 
-        // ── Random match: right under Online (owner, 2 Dec: above #New), white → purple → white ──
-        rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
-        rm.setRates(rates)
-        rm.onPick = { renderOnline(others()) }
-        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
-        body.add(rm)
-
         // ── #New: the newest people (three cards) ──
         newBox.orientation = LinearLayout.VERTICAL
         newBox.clipChildren = false
@@ -177,8 +170,15 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
-        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(4f); bottomMargin = m.pi(24f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
+
+        // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
+        rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
+        rm.setRates(rates)
+        rm.onPick = { renderOnline(others()) }
+        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
+        body.add(rm)
 
 
         // pull down at the top to refresh (same as the web)
