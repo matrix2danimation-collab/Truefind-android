@@ -38,6 +38,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.app.NotificationManagerCompat
 import app.truefind.android.login.CssBox
+import app.truefind.android.login.LText
 import app.truefind.android.login.Sh
 import org.json.JSONArray
 import org.json.JSONObject
@@ -526,11 +527,13 @@ class GoOnlineScreen(
             dot.setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f))
             title.text = SpannableStringBuilder("  You're online!").apply { setSpan(android.text.style.ImageSpan(dot, android.text.style.DynamicDrawableSpan.ALIGN_BASELINE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(26f / T36.SCALE))
+            (title as? LText)?.cssLine(Ui.dp(1.12f * 26f))   // line height follows the new size (was the 24 px one: the 2nd line ran under the line below)
             subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 18f, 18f, Color.WHITE))
             sub.text = "Calls can ring now — keep the app open"
         } else {
             title.text = "Go online,\nearn cash!"
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(28f / T36.SCALE))
+            (title as? LText)?.cssLine(Ui.dp(1.12f * 28f))   // line height follows the new size (was the 24 px one: the 2nd line ran under the line below)
             subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 18f, 18f, Color.WHITE))
             sub.text = "Calls come only while you're online"
         }
