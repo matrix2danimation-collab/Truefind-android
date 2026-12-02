@@ -78,6 +78,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val spinner = PullSpinner(ctx)
 
     init {
+        Showcase.init(ctx)
         // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए")
         setBackgroundColor(Color.WHITE)
         clipChildren = false
@@ -148,7 +149,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         onlineBox.addView(HD.head(ctx, m, "Online", HD.liveDot(ctx, m), 9f, 9f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
         onlineGrid.orientation = LinearLayout.HORIZONTAL
         onlineGrid.clipChildren = false
-        onlineBox.addView(onlineGrid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
+        onlineBox.addView(rowScroller(onlineGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         onlineEmpty = HD.tx(ctx, m, "No one is online right now. Check back in a minute!", 13f, T36.MUT, 700).apply {
             maxLines = 3; gravity = Gravity.CENTER
             background = CssBox(Ui.c("#F8F4FF"), 18f * m.z, 1f, HD.EDGE)
@@ -165,7 +166,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.addView(HD.head(ctx, m, "#New", HD.GlowSvg(ctx, HD.BOLT, Color.argb(217, 57, 255, 120), 3f), 20f, 20f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
-        newBox.addView(newGrid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
+        newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
 
@@ -371,6 +372,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 next.put("_uid", uid).put("_pid", prof?.optString("id").orEmpty())
                 if (!pr.ok && me != null) { done?.invoke(); return@filter }
                 me = next
+                Showcase.setFor(context, next)   // the owner's showcase profiles (only on his phone)
                 if (pr.ok && prof != null) ReadCache.put("home.me", next)
                 // a girl's Explore is her Go Online page (owner, 2 Dec 2026): the phone remembers who is signed in
                 if (prof != null && !Demo.on) GoOnlineMode.set(context, prof.optString("gender"))
@@ -488,7 +490,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     // ═════════════════ derived ═════════════════
     private fun myIds(): Set<String> = listOfNotNull(me?.optString("_uid"), me?.optString("_pid"), me?.optString("id")).filter { it.isNotEmpty() }.toSet()
     fun isMe(p: JSONObject): Boolean { val ids = myIds(); return ids.contains(p.optString("id")) || ids.contains(p.optString("user_id")) || ids.contains(p.optString("created_by_id")) }
-    fun others(): List<JSONObject> = (profiles ?: emptyList()).filter { !isMe(it) }
+    fun others(): List<JSONObject> = (profiles ?: emptyList()).filter { !isMe(it) } +
+        (if (Showcase.on) Showcase.people(myGender() == "f") else emptyList())   // + the owner's showcase people (Showcase)
     fun creators(): List<JSONObject> {
         fun rank(p: JSONObject) = if (HomeRules.isFree(p)) 2 else if (HomeRules.isBusy(p)) 1 else 0
         return others().sortedWith(Comparator { a, b ->
@@ -532,36 +535,50 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val myG = myGender()
         val list = otherGender(others.filter { HomeRules.isOnline(it) }).sortedWith(compareByDescending<JSONObject> { if (HomeRules.isFree(it)) 1 else 0 })
         rm.setFaces(list.take(4).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
-        val top = list.take(3)
+        val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
         val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) } + "|" + rm.video
         if (keys == onlineKeys) return
         onlineKeys = keys
         fillGrid(onlineGrid, top.mapIndexed { i, p ->
-            HD.onlineCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), rm.video, { sheets.person(p) }) { callPerson(p, if (rm.video) "video" else "voice") }
+            HD.onlineCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), rm.video, { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") }
         })
     }
 
     /** #New: the newest people who joined (the other gender) — three cards; Chat opens their card (Voice / Video) */
     private fun renderNew(others: List<JSONObject>) {
         val myG = myGender()
-        val list = otherGender(others).sortedByDescending { Tf.ms(it.optString("created_date")) }.take(3)
+        val list = otherGender(others).sortedByDescending { Tf.ms(it.optString("created_date")) }.take(20)
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) }
         if (keys == newKeys) return
         newKeys = keys
         fillGrid(newGrid, list.mapIndexed { i, p ->
-            HD.newCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), { sheets.person(p) }) { sheets.person(p) }
+            HD.newCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), { person(p) }) { person(p) }
         })
     }
 
-    /** three equal cards, 9 apart (an empty place keeps the size when there are fewer) */
+    /** a person's card (Voice / Video) — a showcase person only says it is a demo */
+    private fun person(p: JSONObject) { if (Showcase.isShow(p)) say(Showcase.SAY) else sheets.person(p) }
+
+    /** the cards' row: slides sideways when there are more than three (three in view, 9 apart) */
+    private fun rowScroller(row: LinearLayout): View = android.widget.HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
+        clipChildren = false; clipToPadding = false
+        setPadding(0, m.pi(4f), 0, m.pi(10f))
+        isFillViewport = true
+        addView(row, LayoutParams(-1, -2))
+    }
+
+    /** three equal cards in view, 9 apart (an empty place keeps the size when there are fewer); more slide sideways */
     private fun fillGrid(grid: LinearLayout, cards: List<View>) {
         grid.removeAllViews()
-        for (i in 0 until 3) {
+        val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
+        val cw = (inner - 2 * m.pi(9f)) / 3
+        for (i in 0 until maxOf(3, cards.size)) {
             val v = cards.getOrNull(i) ?: View(context)
-            grid.addView(v, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = m.pi(9f) })
+            grid.addView(v, LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) })
         }
     }
 
