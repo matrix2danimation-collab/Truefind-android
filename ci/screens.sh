@@ -450,7 +450,7 @@ shot d03-short-calls home --es tf_preview goonline --es tf_open short
 shot d04-not-connected home --es tf_preview goonline --es tf_open auto
 shot d05-battery-tip home --es tf_preview goonline --es tf_open battery
 shot d06-chat-2-free home --es tf_preview chatroom --es tf_chat m5
-shot d07-reconnect-hi open --es tf_preview recent --es tf_open reconnect
+shot d07-chat-after-hi home --es tf_preview chatroom --es tf_chat m5 --es tf_open hi
 shot d08-call-away anim --es tf_call away
 anims 0
 adb shell wm density 480 < /dev/null; sleep 4

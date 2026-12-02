@@ -505,6 +505,8 @@ class ChatRoom(
             "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
             "held" -> { input.setText("Mera number 98765 43210 hai"); send() }
             "say" -> { input.setText("Hello! Kaise ho?"); send() }
+            // after "Reconnect" without a plan (owner, 2 Dec 2026): the "Hi 👋" that went by itself, 1 free message left
+            "hi" -> { input.setText("Hi 👋"); send() }
             // test shot only: one message that did not go (red, tap to try again) and one on its way (the clock)
             "outbox" -> {
                 val now = System.currentTimeMillis()
