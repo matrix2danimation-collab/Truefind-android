@@ -86,91 +86,128 @@ object Home36 {
     }
 
     /**
-     * The "Tap to talk" button — design D "Liquid Blob" (owner, 2 Dec 2026: "4 लगा दे", D · Liquid Blob): a glossy purple
-     * drop that slowly changes its shape and colour, with a soft glow; the phone icon and "Tap to talk" on it (350 × 228).
+     * The "Tap to talk" button — the final design (owner, 2 Dec 2026: "लगा दे"): one solid purple circle (176) with a soft
+     * shadow; a soft light behind it that slowly breathes; the icon and the small line follow Voice / Video (phone +
+     * "Voice call", camera + "Video call"); a tap presses it in, sends out one ring and gives a short buzz (350 × 228).
      */
     @SuppressLint("ViewConstructor")
     class Hero(ctx: Context, private val m: Zm, onTap: () -> Unit) : FrameLayout(ctx) {
+        private val phoneIc = icon(ctx, m, "phone", Color.WHITE, 44f, 2f)
+        private val videoIc = icon(ctx, m, "video", Color.WHITE, 44f, 2f).apply { alpha = 0f; scaleX = .6f; scaleY = .6f }
+        private val sub = tx(ctx, m, "Voice call", 12.5f, Color.argb(217, 255, 255, 255), 700)
+        private val ring = Ring(ctx, m.px(88f))
+        private var video = false
         init {
             clipChildren = false
-            val orb = FrameLayout(ctx).apply {
-                clipChildren = false
-                contentDescription = "Tap to talk"
+            addView(Halo(ctx, m.px(118f)), LayoutParams(m.pi(240f), m.pi(240f)).apply { leftMargin = m.pi(55f); topMargin = -m.pi(6f) })
+            addView(ring, LayoutParams(m.pi(270f), m.pi(270f)).apply { leftMargin = m.pi(40f); topMargin = -m.pi(21f) })
+            val btn = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.parseColor("#8064FF"), Color.parseColor("#5B3FE0"), Color.parseColor("#4A2FD0"))).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+                elevation = 14f * m.z * context.resources.displayMetrics.density
+                outlineAmbientShadowColor(this)
+                contentDescription = "Tap to talk, voice call"
                 isClickable = true
             }
-            orb.addView(Blob(ctx, m.px(88f)), LayoutParams(-1, -1))
-            val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-            words.addView(icon(ctx, m, "phone", Color.WHITE, 42f, 2f))
-            words.addView(tx(ctx, m, "Tap to talk", 20f, Color.WHITE, 900, 1.14f).apply { setShadowLayer(8f * m.z, 0f, 2f * m.z, Color.argb(70, 20, 0, 60)) },
-                LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(8f) })
-            orb.addView(words, LayoutParams(-2, -2, Gravity.CENTER))
-            orb.setOnClickListener { onTap() }
-            Ui.pressable(orb, 0.95f)
-            addView(orb, LayoutParams(m.pi(228f), m.pi(228f)).apply { leftMargin = m.pi(61f) })
+            val ic = FrameLayout(ctx)
+            ic.addView(phoneIc, LayoutParams(m.pi(44f), m.pi(44f)))
+            ic.addView(videoIc, LayoutParams(m.pi(44f), m.pi(44f)))
+            btn.addView(ic, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+            btn.addView(tx(ctx, m, "Tap to talk", 21f, Color.WHITE, 900, 1.14f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(8f) })
+            btn.addView(sub, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
+            btn.setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                ring.fire()
+                onTap()
+            }
+            Ui.pressable(btn, 0.93f)
+            addView(btn, LayoutParams(m.pi(176f), m.pi(176f)).apply { leftMargin = m.pi(87f); topMargin = m.pi(26f) })
         }
-        /** design D has no faces around the button (kept so Home's code stays the same) */
+        private fun outlineAmbientShadowColor(v: View) {
+            if (android.os.Build.VERSION.SDK_INT >= 28) { v.outlineAmbientShadowColor = Color.parseColor("#4A2FD0"); v.outlineSpotShadowColor = Color.parseColor("#4A2FD0") }
+        }
+        /** Voice / Video picked under it: the icon and the small line change with a quick cross-fade */
+        fun setVideo(v: Boolean) {
+            if (v == video) return
+            video = v
+            val (show, hide) = if (v) videoIc to phoneIc else phoneIc to videoIc
+            hide.animate().alpha(0f).scaleX(.6f).scaleY(.6f).setDuration(160).start()
+            show.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).setStartDelay(60).start()
+            sub.text = if (v) "Video call" else "Voice call"
+            (getChildAt(2) as? View)?.contentDescription = if (v) "Tap to talk, video call" else "Tap to talk, voice call"
+        }
+        /** (design has no faces around the button; kept so Home's code stays the same) */
         @Suppress("UNUSED_PARAMETER")
         fun setFaces(list: List<String>) {}
         override fun onMeasure(w: Int, h: Int) = super.onMeasure(MeasureSpec.makeMeasureSpec(m.pi(350f), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(m.pi(228f), MeasureSpec.EXACTLY))
     }
 
-    /**
-     * The liquid drop itself (radius [r] px, drawn in the middle of the view): its edge is a smooth closed curve whose
-     * radius waves a little (two slow waves, one 6 s loop that joins up exactly), filled with a purple → violet → pink
-     * gradient that slowly turns and shifts its colours; a soft glow behind it, a shadow under it and a glossy shine on top.
-     * Only runs while on screen (LoopView).
-     */
-    private class Blob(ctx: Context, private val r: Float) : LoopView(ctx, 6000L) {
-        private val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private val glow = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private val shine = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private val rim = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE }
-        private val path = android.graphics.Path()
-        private val oval = android.graphics.RectF()
-        private val n = 10
-        private val xs = FloatArray(n); private val ys = FloatArray(n)
-        private val argb = android.animation.ArgbEvaluator()
-        private fun mix(a: String, b: String, k: Float) = argb.evaluate(k, Color.parseColor(a), Color.parseColor(b)) as Int
-
+    /** the soft purple light behind the button, slowly breathing (4 s; only while on screen) */
+    private class Halo(ctx: Context, private val r: Float) : LoopView(ctx, 4000L) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(c: android.graphics.Canvas) {
-            val cx = width / 2f; val cy = height / 2f
-            val w = (t * 2.0 * Math.PI).toFloat()
-            val k = (0.5f - 0.5f * kotlin.math.cos(w))          // 0 → 1 → 0 over the loop (colour shift)
-            // soft glow behind (bigger, lighter drop)
-            glow.shader = android.graphics.RadialGradient(cx, cy + r * 0.08f, r * 1.32f,
-                intArrayOf(Color.argb(105, 139, 107, 255), Color.argb(45, 160, 120, 255), Color.TRANSPARENT), floatArrayOf(0f, 0.62f, 1f), android.graphics.Shader.TileMode.CLAMP)
-            c.drawCircle(cx, cy + r * 0.08f, r * 1.32f, glow)
-            // the drop's edge
-            for (i in 0 until n) {
-                val a = (i * 2.0 * Math.PI / n).toFloat()
-                val rr = r * (1f + 0.055f * kotlin.math.sin(2 * a + w) + 0.035f * kotlin.math.sin(3 * a - 2 * w + 1f) + 0.02f * kotlin.math.sin(a + 3 * w))
-                xs[i] = cx + rr * kotlin.math.cos(a); ys[i] = cy + rr * kotlin.math.sin(a)
-            }
-            path.reset()
-            path.moveTo(xs[0], ys[0])
-            for (i in 0 until n) {      // smooth curve through the points (Catmull-Rom → Bézier)
-                val p0 = (i - 1 + n) % n; val p1 = i; val p2 = (i + 1) % n; val p3 = (i + 2) % n
-                path.cubicTo(xs[p1] + (xs[p2] - xs[p0]) / 6f, ys[p1] + (ys[p2] - ys[p0]) / 6f,
-                    xs[p2] - (xs[p3] - xs[p1]) / 6f, ys[p2] - (ys[p3] - ys[p1]) / 6f, xs[p2], ys[p2])
-            }
-            path.close()
-            // the fill: a gradient that turns ±20° and shifts its colours
-            val ang = Math.toRadians(135.0 + 20.0 * kotlin.math.sin(w)).toFloat()
-            val dx = kotlin.math.cos(ang) * r; val dy = kotlin.math.sin(ang) * r
-            fill.shader = android.graphics.LinearGradient(cx - dx, cy - dy, cx + dx, cy + dy,
-                intArrayOf(mix("#8B6BFF", "#9F6BFF", k), mix("#5B3FE0", "#6A3FE6", k), mix("#C26BFF", "#9C5CFF", k)), floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP)
-            fill.setShadowLayer(r * 0.22f, 0f, r * 0.2f, Color.argb(95, 74, 47, 208))
-            c.drawPath(path, fill)
-            // depth: darker at the bottom edge, lighter at the top edge
-            rim.strokeWidth = r * 0.10f
-            rim.shader = android.graphics.LinearGradient(cx, cy - r, cx, cy + r, Color.argb(70, 255, 255, 255), Color.argb(55, 20, 0, 70), android.graphics.Shader.TileMode.CLAMP)
-            c.save(); c.clipPath(path); c.drawPath(path, rim); c.restore()
-            // the glossy shine, top-left, moving a little with the drop
-            val sx = cx - r * 0.20f + r * 0.03f * kotlin.math.sin(w); val sy = cy - r * 0.58f + r * 0.03f * kotlin.math.cos(w)
-            oval.set(sx - r * 0.55f, sy - r * 0.24f, sx + r * 0.55f, sy + r * 0.24f)
-            shine.shader = android.graphics.LinearGradient(0f, oval.top, 0f, oval.bottom, Color.argb(150, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
-            c.save(); c.rotate(-16f, sx, sy); c.drawOval(oval, shine); c.restore()
+            val k = 0.5f - 0.5f * kotlin.math.cos((t * 2.0 * Math.PI).toFloat())
+            val rr = r * (0.94f + 0.10f * k)
+            p.shader = android.graphics.RadialGradient(width / 2f, height / 2f, rr,
+                intArrayOf(Color.argb((48 + 14 * k).toInt(), 122, 92, 255), Color.argb((24 + 8 * k).toInt(), 122, 92, 255), Color.TRANSPARENT),
+                floatArrayOf(0.55f, 0.78f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            c.drawCircle(width / 2f, height / 2f, rr, p)
         }
+    }
+
+    /** one ring that grows out of the button and fades when it is tapped */
+    private class Ring(ctx: Context, private val r: Float) : View(ctx) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; color = Color.parseColor("#7A5CFF") }
+        private var f = -1f
+        private var anim: android.animation.ValueAnimator? = null
+        fun fire() {
+            anim?.cancel()
+            anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 480; interpolator = android.view.animation.DecelerateInterpolator()
+                addUpdateListener { f = it.animatedValue as Float; invalidate() }
+                addListener(object : android.animation.AnimatorListenerAdapter() { override fun onAnimationEnd(a: android.animation.Animator) { f = -1f; invalidate() } })
+                start()
+            }
+        }
+        override fun onDraw(c: android.graphics.Canvas) {
+            if (f < 0f) return
+            p.strokeWidth = r * 0.035f
+            p.alpha = (230 * (1f - f)).toInt()
+            c.drawCircle(width / 2f, height / 2f, r * (1f + 0.45f * f), p)
+        }
+    }
+
+    /**
+     * Earn (owner, 2 Dec 2026: the six Home boxes go, only Earn stays, "अच्छे वाला डिज़ाइन"): one wide gold-edged card —
+     * the coin stack in a soft gold circle, "EARN" and its line, a dark "Start" / "Open" button; the gold shine runs on
+     * its edge. [approved]: earnings already open (then "Your earnings" → Open).
+     */
+    fun earnCard(ctx: Context, m: Zm, approved: Boolean, onTap: () -> Unit): View {
+        val card = FrameLayout(ctx).apply {
+            background = CssBox(Color.parseColor("#FFFBEB"), 22f * m.z, 1.5f * m.z, Color.parseColor("#F5C542"), listOf(Sh(0f, 10f * m.z, 26f * m.z, 0f, Color.argb(36, 217, 150, 20))))
+            clipChildren = false; clipToPadding = false
+            contentDescription = if (approved) "Your earnings" else "Earn with True Find"
+        }
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(16f), m.pi(14f), m.pi(14f), m.pi(14f)) }
+        val disc = FrameLayout(ctx).apply { background = CssBox(Color.parseColor("#FEF3C7"), 28f * m.z, 1f * m.z, Color.parseColor("#FDE68A")) }
+        disc.addView(EarnCoins(ctx), LayoutParams(m.pi(34f), m.pi(34f), Gravity.CENTER))
+        row.addView(disc, LinearLayout.LayoutParams(m.pi(56f), m.pi(56f)))
+        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(tx(ctx, m, "EARN", 11f, Color.parseColor("#B45309"), 900, ls = 1.2f))
+        words.addView(tx(ctx, m, if (approved) "Your earnings" else "Earn with True Find", 18f, T36.INK, 900, 1.14f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
+        words.addView(tx(ctx, m, if (approved) "See your ₹ and withdraw" else "Talk and get paid in ₹", 13f, T36.MUT, 700).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+            LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
+        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(14f); rightMargin = m.pi(10f) })
+        val go = tx(ctx, m, if (approved) "Open  →" else "Start  →", 14f, Color.WHITE, 900).apply {
+            gravity = Gravity.CENTER; background = CssBox(T36.INK, 20f * m.z); setPadding(m.pi(16f), 0, m.pi(16f), 0)
+        }
+        row.addView(go, LinearLayout.LayoutParams(-2, m.pi(40f)))
+        card.addView(row, LayoutParams(-1, -2))
+        card.addView(EarnShine(ctx, m), LayoutParams(-1, -1).apply { val p = m.pi(14f); leftMargin = -p; topMargin = -p; rightMargin = -p; bottomMargin = -p })
+        card.setOnClickListener { onTap() }
+        Ui.pressable(card, 0.97f)
+        return card
     }
 
     /** Voice | Video (250 wide): the picked one white with a soft shadow, the other see-through */
@@ -178,6 +215,8 @@ object Home36 {
     class Seg(ctx: Context, private val m: Zm) : LinearLayout(ctx) {
         var video = false
             private set
+        /** called when Voice / Video changes (the button above follows it) */
+        var onChange: ((Boolean) -> Unit)? = null
         private val icons = ArrayList<ImageView>()
         private val words = ArrayList<TextView>()
         private val cells = ArrayList<LinearLayout>()
@@ -193,7 +232,7 @@ object Home36 {
                 cell.addView(ic, LayoutParams(m.pi(18f), m.pi(18f)).apply { rightMargin = m.pi(8f) })
                 val w = tx(ctx, m, n.second, 15f, T36.INK, 700)
                 cell.addView(w)
-                cell.setOnClickListener { video = k == 1; paint() }
+                cell.setOnClickListener { val was = video; video = k == 1; paint(); if (was != video) onChange?.invoke(video) }
                 addView(cell, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { if (k > 0) leftMargin = m.pi(4f) })
                 cells.add(cell); icons.add(ic); words.add(w)
             }

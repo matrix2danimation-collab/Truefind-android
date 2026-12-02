@@ -136,6 +136,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── the big purple "Tap to talk" circle (a random call of the picked kind) and Voice | Video under it ──
         seg = Home36.Seg(ctx, m)
         hero = Home36.Hero(ctx, m) { startRandom(if (seg.video) "video" else "voice") }
+        seg.onChange = { v -> hero.setVideo(v) }
         val heroBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
         heroBox.addView(hero, LinearLayout.LayoutParams(m.pi(350f), m.pi(228f)))
         heroBox.addView(seg, LinearLayout.LayoutParams(m.pi(250f), m.pi(46f)).apply { topMargin = m.pi(10f) })
@@ -199,16 +200,30 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
 
     private var lowerBuilt = false
+    private val earnBox = FrameLayout(context)
+    private var earnWasApproved: Boolean? = null
+    private fun earnApproved(): Boolean {
+        val me = me ?: return false
+        return (if (myGender() == "f") HomeRules.creatorStatus(me) else HomeRules.hostStatus(me)) == "approved"
+    }
+    /** the Earn card's words follow the member's status (Start → Open once earnings are open) */
+    private fun refreshEarn() {
+        if (!lowerBuilt) return
+        val a = earnApproved()
+        if (a == earnWasApproved) return
+        earnWasApproved = a
+        earnBox.removeAllViews()
+        earnBox.addView(Home36.earnCard(context, m, a) { goEarn() }, LayoutParams(-1, -2))
+    }
     private fun buildLower() {
         if (lowerBuilt) return
         lowerBuilt = true
         val ctx = context
-        // ── Live Rooms ──
-        // (no "All rooms ›" at the end of the line: owner, 20 Nov — the tiles below open the rooms)
-        addBody(sectionHead(ctx, "Live Rooms", liveDot(ctx), null) { }, m.pi(24f))
-        addBody(HomeTiles.grid(ctx, m, { p -> pages.go(p) }, { goEarn() }), m.pi(202f))
-        // ── Reconnect (the card that was Serious Single; it opens the Reconnect tab) ──
-        addBody(HomeTiles.serious(ctx, m) { pages.go("/chats") }, m.pi(236f))
+        // ── Earn (owner, 2 Dec 2026: the Live Rooms boxes — Live Dance, Live Room, Game, Expert Talk, Dashboard — and the
+        //    Reconnect card are gone from Home; only Earn stays, as one wide card) ──
+        earnBox.clipChildren = false
+        refreshEarn()
+        addBody(earnBox)
         // (Random Match: the 36 "Tap to talk" circle at the top is it now)
         // (Weekly Top Creators: the 36 "Top this week" at the top is it now; See all opens the whole list)
         // ── Safe & Privacy ──
@@ -553,6 +568,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ drawing the data ═════════════════
     private fun render() {
+        refreshEarn()
         val me = me
         avatar.setPhoto(myPhotoRaws())
         coinText.text = coins?.let { Tf.inr(it) } ?: "…"
