@@ -163,12 +163,11 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
         val off = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
             background = CssBox(Color.WHITE, 28f, shadows = listOf(Sh(0f, 8f, 22f, 0f, Color.argb(90, 0, 0, 0))))
-            contentDescription = "Go Offline"
+            contentDescription = "Cancel"
             isClickable = true
             setOnClickListener { onOffline() }
         }
-        off.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_POWER), 21f, 21f, RED)) }, LinearLayout.LayoutParams(Ui.dpi(21f), Ui.dpi(21f)).apply { rightMargin = Ui.dpi(10f) })
-        off.addView(T36.t(ctx, "Go Offline", 17.5f, RED, 900, 1.2f))
+        off.addView(T36.t(ctx, "Cancel", 17.5f, RED, 900, 1.2f))
         Ui.pressable(off, 0.97f)
         col.addView(off, LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(18f) })
     }

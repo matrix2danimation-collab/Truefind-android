@@ -601,7 +601,7 @@ class GoOnlineScreen(
         } else { inProcess.visibility = View.GONE; cardChip.visibility = View.VISIBLE }
 
         renderBonus(d?.optJSONObject("bonus"))
-        warn.visibility = if (!notificationsOn()) View.VISIBLE else View.GONE
+        // ("Notifications are off" card is not shown — owner, 2 Dec 2026)
         paintButton()
     }
 
