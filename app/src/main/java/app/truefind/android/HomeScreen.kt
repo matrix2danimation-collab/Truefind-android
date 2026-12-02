@@ -64,8 +64,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val avatar = FacePic(ctx)
     private val coinText: TextView
     private val slider: HD.Slider
-    private var earnWasApproved: Boolean? = null
-    private var dailyKey = ""
+    private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
+    private var referAt = 0L
+    private var shareKey = "-"
     private val body = ArrayList<View>()      // everything under the header (hidden behind the join card)
     private var joinCard: View? = null
     private val onlineGrid = LinearLayout(ctx)
@@ -142,7 +143,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         sl.addView(slider.dots, LinearLayout.LayoutParams(-1, m.pi(7f)).apply { topMargin = m.pi(9f) })
         column.addView(sl, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
         body.add(sl)
-        slider.setPages(listOf(earnPage(false), dailyPage(), reconnectPage()))
+        // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
+        slider.setPages(listOf(sharePage(), reconnectPage()))
 
         // ── Online: three cards; the button calls her (Voice or Video, as picked under Random match) ──
         val onlineBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
@@ -163,19 +165,21 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── #New: the newest people (three cards) ──
         newBox.orientation = LinearLayout.VERTICAL
         newBox.clipChildren = false
-        newBox.addView(HD.head(ctx, m, "#New", HD.GlowSvg(ctx, HD.BOLT, Color.argb(217, 57, 255, 120), 3f), 20f, 20f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
+        // no green bolt by #New (owner, 2 Dec)
+        newBox.addView(HD.head(ctx, m, "#New", View(ctx), 0f, 0f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
 
-        // ── Random match: the white → purple fade down to the bar ──
+        // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(others()) }
         column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
         body.add(rm)
+
 
         // pull down at the top to refresh (same as the web)
         addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })
@@ -199,72 +203,66 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     private fun footButton(b: FrameLayout, v: View) = b.addView(v, LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
 
-    /** Earn: green — "Talk & earn ₹" (or "Your earnings" once earning is open), the coins, Start earning → */
-    private fun earnPage(approved: Boolean): View {
+    /**
+     * Share with your friends (owner, 3 Dec 2026; replaces Daily Free Coins): the app's link with my invite code;
+     * a friend who joins with it and makes a first recharge brings us both the Refer & Earn coins (the existing,
+     * guarded Refer & Earn — the owner picked it over coins for the tap itself). At the side: the coins earned so far.
+     */
+    private fun sharePage(): View {
         val ctx = context
-        val b = box(arrayOf("#E3FBEC", "#C9F3DA", "#B6ECCE"), Color.argb(102, 255, 255, 255))
+        val r = refer
+        val reward = r?.optInt("reward") ?: 0
+        val earned = r?.optJSONObject("stats")?.optInt("coins") ?: 0
+        val b = box(arrayOf("#E0F2FE", "#C9E7FD", "#B5DBFB"), Color.argb(102, 255, 255, 255))
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "EARN ON TRUE FIND", "#065f46"))
+        col.addView(HD.boxLabel(ctx, m, "INVITE & EARN", "#075985"))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(HD.tx(ctx, m, if (approved) "Your earnings" else "Talk & earn ₹", 24f, Ui.c("#064E3B"), 900))
-        words.addView(HD.tx(ctx, m, if (approved) "See your ₹ and withdraw" else "Talk and get paid in ₹", 13.5f, Ui.c("#047857"), 700), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
+        words.addView(HD.tx(ctx, m, "Share with your friends", 21f, Ui.c("#0C4A6E"), 900))
+        val sub = if (reward > 0) "Friend joins & recharges: you both get $reward coins" else "Invite your friends to True Find"
+        words.addView(HD.tx(ctx, m, sub, 12.5f, Ui.c("#0369A1"), 700).apply { maxLines = 2 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        val coins = FrameLayout(ctx).apply { clipChildren = false }
-        coins.addView(HD.coin(ctx, true), LayoutParams(m.pi(40f), m.pi(40f)).apply { topMargin = m.pi(14f) })
-        coins.addView(HD.coin(ctx, true), LayoutParams(m.pi(46f), m.pi(46f)).apply { leftMargin = m.pi(24f) })
-        coins.addView(HD.tx(ctx, m, "₹", 13f, Color.WHITE, 900).apply {
-            gravity = Gravity.CENTER; background = CssBox(Ui.c("#16A34A"), 8f * m.z, 2f * m.z, Color.WHITE); setPadding(m.pi(8f), m.pi(1f), m.pi(8f), m.pi(1f))
-        }, LayoutParams(-2, -2, Gravity.END or Gravity.BOTTOM))
-        row.addView(coins, LinearLayout.LayoutParams(m.pi(74f), m.pi(58f)).apply { leftMargin = m.pi(12f) })
-        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
+        // the coins earned so far (they go straight into the wallet when a friend recharges)
+        val got = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            background = CssBox(Color.argb(166, 255, 255, 255), 14f * m.z)
+            setPadding(m.pi(10f), m.pi(6f), m.pi(10f), m.pi(6f))
+            contentDescription = "$earned coins earned"
+        }
+        val gl = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        gl.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(18f), m.pi(18f)))
+        gl.addView(HD.tx(ctx, m, Tf.inr(earned.toLong()), 17f, Ui.c("#0C4A6E"), 900), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(5f) })
+        got.addView(gl)
+        got.addView(HD.tx(ctx, m, "earned", 11f, Ui.c("#0369A1"), 700))
+        row.addView(got, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(10f) })
+        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
         b.addView(col, LayoutParams(-1, -2))
-        footButton(b, HD.boxButton(ctx, m, if (approved) "Open earnings" else "Start earning", Ui.c("#16A34A"), Color.WHITE) { goEarn() })
+        footButton(b, HD.boxButton(ctx, m, "Share", Ui.c("#0284C7"), Color.WHITE) { shareApp() })
         return b
     }
 
-    /** Daily Free Coins: gold — today's coins, the streak day, the seven day chips, Claim when ready */
-    private fun dailyPage(): View {
-        val ctx = context
-        val d = daily
-        val s = d?.streak
-        val ready = d?.ready == true
-        val b = box(arrayOf("#FFF6D8", "#FFE9B0", "#FFDF94"), Color.argb(102, 255, 255, 255))
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "DAILY FREE COINS", "#7c4a03"))
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        row.addView(HD.coin(ctx, true), LinearLayout.LayoutParams(m.pi(46f), m.pi(46f)))
-        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        val done = (s?.done ?: 0).coerceIn(0, 7)
-        val title = if (d == null) "Free coins every day" else if (ready) "+${d.amount} coins today" else "Claimed today"
-        val sub = if (d == null) "Checking…" else if (s != null) (if (ready) "Day ${s.day} streak · come back daily" else "Come back tomorrow · day ${min(7, done + 1)} next") else if (ready) "Come back daily" else "Come back tomorrow"
-        words.addView(HD.tx(ctx, m, title, 22f, Ui.c("#5B3600"), 900))
-        words.addView(HD.tx(ctx, m, sub, 13f, Ui.c("#B45309"), 700), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
-        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f) })
-        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
-        val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        val today = if (s != null) (if (ready) s.day else done + 1) else 0
-        for (i in 1..7) {
-            val tick = i <= done && !(ready && i >= today)
-            val now = ready && i == today
-            val c = HD.tx(ctx, m, if (tick) "✓" else "D$i", 11f, if (tick) Color.WHITE else if (now) Ui.c("#B45309") else Ui.c("#B7894A"), 900).apply {
-                gravity = Gravity.CENTER
-                background = when { tick -> CssBox(Ui.c("#F59E0B"), 9f * m.z); now -> CssBox(Color.WHITE, 9f * m.z, 2f * m.z, Ui.c("#F59E0B")); else -> CssBox(Color.argb(153, 255, 255, 255), 9f * m.z) }
-            }
-            chips.addView(c, LinearLayout.LayoutParams(0, m.pi(26f), 1f).apply { if (i > 1) leftMargin = m.pi(4f) })
-        }
-        col.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
-        b.addView(col, LayoutParams(-1, -2))
-        if (ready) {
-            val claim = HD.tx(ctx, m, if (claiming) "Claiming…" else "Claim", 13f, Color.WHITE, 900).apply {
-                gravity = Gravity.CENTER; background = CssBox(Ui.c("#F59E0B"), 12f * m.z); setPadding(m.pi(14f), 0, m.pi(14f), 0)
-                setOnClickListener { openClaim() }
-            }
-            Ui.pressable(claim, 0.94f)
-            b.addView(claim, LayoutParams(-2, m.pi(30f), Gravity.END).apply { topMargin = -m.pi(4f) })
-        }
-        b.setOnClickListener { if (daily != null) openClaim() }
-        return b
+    /** the phone's share sheet with the app's link and my invite code (as Refer & Earn's own Share) */
+    private fun shareApp() {
+        val r = refer
+        val code = r?.optString("code").orEmpty()
+        val reward = r?.optInt("reward") ?: 0
+        val link = if (code.isNotEmpty()) "${Api.origin}/?ref=${android.net.Uri.encode(code)}" else Api.origin
+        val msg = if (code.isNotEmpty() && reward > 0)
+            "Join me on True Find — talk to real people on voice and video calls. Use my invite code $code and we both get $reward free coins after your first recharge: $link"
+        else "Join me on True Find — talk to real people on voice and video calls: $link"
+        try {
+            context.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "text/plain"; putExtra(android.content.Intent.EXTRA_SUBJECT, "True Find"); putExtra(android.content.Intent.EXTRA_TEXT, msg)
+            }, null))
+        } catch (e: Exception) { say("Could not open sharing on this phone.") }
+        if (code.isEmpty()) loadRefer(true)
+    }
+
+    private fun loadRefer(force: Boolean = false) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!force && refer != null && now - referAt < 10 * 60_000L) return
+        referAt = now
+        Api.invoke("referral", JSONObject().put("action", "mine")) { r -> if (r.ok) { refer = r.data; refreshBoxes() } }
     }
 
     /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from ₹19 → */
@@ -285,13 +283,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         return b
     }
 
-    /** the Earn and Daily boxes follow the member's status and today's coins */
+    /** the Share box follows my invite code, the reward and the coins earned */
     private fun refreshBoxes() {
-        val a = earnApproved()
-        if (a != earnWasApproved) { earnWasApproved = a; slider.replace(0, earnPage(a)) }
-        val d = daily
-        val k = if (d == null) "" else "${d.ready}|${d.amount}|$claiming|${d.streak?.day}|${d.streak?.done}"
-        if (k != dailyKey) { dailyKey = k; slider.replace(1, dailyPage()) }
+        val r = refer
+        val k = if (r == null) "" else "${r.optString("code")}|${r.optInt("reward")}|${r.optJSONObject("stats")?.optInt("coins")}"
+        if (k != shareKey) { shareKey = k; slider.replace(0, sharePage()) }
     }
 
     private fun gapLp(h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply { topMargin = m.pi(14f) }
@@ -432,6 +428,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun loadDaily(done: (() -> Unit)? = null) {
+        loadRefer()   // the Share box's numbers come along
         if (!Api.ready) { done?.invoke(); return }
         dailyAt = android.os.SystemClock.elapsedRealtime()
         Api.invoke("claimDailyCoins", JSONObject().put("peek", true)) { r ->

@@ -260,10 +260,10 @@ object HD {
 
     /**
      * the doodle top of a card (112 high) — owner, 2 Dec 2026: his own doodle picture (stars, hearts, clouds, caps,
-     * triangles on white; assets/home/doodle_bg.jpg, a piece of the picture he sent), cut to fill (cover)
+     * triangles on white; assets/home/doodle_bg.png, a piece of the picture he sent), cut to fill (cover)
      */
     class DoodleTop(ctx: Context, @Suppress("UNUSED_PARAMETER") m: Zm) : View(ctx) {
-        private val pic = CoverPic(ctx, "home/doodle_bg.jpg")
+        private val pic = CoverPic(ctx, "home/doodle_bg.png")
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); pic.layout(0, 0, w, h) }
         override fun onDraw(c: Canvas) { pic.draw(c) }
     }
@@ -301,7 +301,8 @@ object HD {
     fun cardTop(ctx: Context, m: Zm, face: String, online: Boolean): View {
         val top = FrameLayout(ctx).apply { clipChildren = false }
         top.addView(DoodleTop(ctx, m), FrameLayout.LayoutParams(-1, -1))
-        val f = RoundFace(ctx, m, 86f, 3f, Color.WHITE, true)
+        // no white ring round the photo (owner, 2 Dec 2026: "आउटर सर्कल वाइट नहीं होना चाहिए… अलग से दिख रहा है")
+        val f = RoundFace(ctx, m, 86f, 0f, Color.TRANSPARENT, false)
         f.set(face)
         top.addView(f, FrameLayout.LayoutParams(m.pi(86f), m.pi(86f), Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(14f) })
         if (online) top.addView(View(ctx).apply { background = CssBox(GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
@@ -341,7 +342,8 @@ object HD {
             background = CssBox(Color.parseColor("#FFD23F"), 6f * m.z); setPadding(m.pi(7f), m.pi(2f), m.pi(7f), m.pi(2f))
         }, LinearLayout.LayoutParams(-2, -2))
         foot.addView(tx(ctx, m, name, 14f, INK, 900).apply { gravity = Gravity.CENTER_HORIZONTAL }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
-        val btn = iconWords(ctx, m, GlowSvg(ctx, BOLT, Color.argb(217, 57, 255, 120), 3f), 13f, tx(ctx, m, "Chat", 11f, PUR, 900), 5f).apply {
+        val btn = tx(ctx, m, "Chat", 11f, PUR, 900).apply {   // no green bolt (owner, 2 Dec)
+            gravity = Gravity.CENTER
             background = CssBox(Color.WHITE, 10f * m.z, 1.5f * m.z, PUR)
             contentDescription = "Chat with $name"
             setOnClickListener { onChat() }
@@ -400,9 +402,20 @@ object HD {
         private val cols = intArrayOf(Color.WHITE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
             Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
         private val stops = floatArrayOf(0f, .09f, .20f, .32f, .46f, .72f, 1f)
+        /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
+        var footPx = 0f
+        private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
+            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), Color.WHITE)
+        private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cols, stops, Shader.TileMode.CLAMP)
+            val h = b.height().toFloat()
+            if (h <= 0f) return
+            // one run from top to foot (no seam): the top's stops in the upper part, then back to white in the foot
+            val k = ((h - footPx) / h).coerceIn(0f, 1f)
+            val cs = cols.toMutableList(); val ss = stops.map { it * k }.toMutableList()
+            if (footPx > 0f) for (i in 1 until back.size) { cs.add(back[i]); ss.add(k + backStops[i] * (1f - k)) }
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cs.toIntArray(), ss.toFloatArray(), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
         }
         override fun setAlpha(alpha: Int) {}
@@ -465,9 +478,9 @@ object HD {
         private val talkIcon: SvgView
         init {
             orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = FadeBg()
+            background = FadeBg().apply { footPx = m.px(110f) }
             clipChildren = false
-            setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f))
+            setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f) + m.pi(110f))
             addView(fr(ctx, m, "Random match", 22f, Color.WHITE), LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             stage.addView(Orbit(ctx, m), FrameLayout.LayoutParams(-1, -1))
