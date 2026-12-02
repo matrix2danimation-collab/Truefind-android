@@ -428,6 +428,7 @@ fi
 if [ "$SET" = goonline ]; then
 shot g01-online home --es tf_preview goonline --es tf_open on
 shot g02-offline home --es tf_preview goonline --es tf_open off
+shot g02b-collected home --es tf_preview goonline --es tf_open collect
 shot g03-celebration home --es tf_preview goonline --es tf_open party
 shot g04-new-month home --es tf_preview goonline --es tf_open new
 shot g05-auto-offline home --es tf_preview goonline --es tf_open auto

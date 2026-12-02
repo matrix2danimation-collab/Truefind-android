@@ -206,6 +206,8 @@ class GoOnlineScreen(
     private lateinit var heartsN: TextView
     private lateinit var heartsWorth: TextView
     private var hearts = 0
+    private var collecting = false
+    private lateinit var rateLine: TextView
     private val today: TextView
     private val week: TextView
     private val cardChip = ImageView(ctx)
@@ -290,11 +292,12 @@ class GoOnlineScreen(
             gravity = Gravity.CENTER; background = CssBox(Ui.c("#6D28D9"), 12f)
             setPadding(Ui.dpi(15f), Ui.dpi(10f), Ui.dpi(15f), Ui.dpi(10f))
             contentDescription = "Collect"
-            setOnClickListener { toast.show(if (hearts > 0) "Collecting hearts starts very soon" else "No hearts yet — they come with every full minute of a call") }
+            setOnClickListener { collect() }
             Ui.pressable(this, 0.96f)
         })
         cardCol.addView(heartRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
-        cardCol.addView(T36.t(ctx, "1 heart = 1 full minute · Voice ₹7 · Video ₹28", 10f, P_INK, 700, 1.3f),
+        rateLine = T36.t(ctx, "1 heart = 1 full minute of a call", 10f, P_INK, 700, 1.3f)
+        cardCol.addView(rateLine,
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         // her cash: a white box inside the card
         val cashBox = LinearLayout(ctx).apply {
@@ -589,6 +592,9 @@ class GoOnlineScreen(
         hearts = m?.optInt("hearts", 0) ?: 0
         heartsN.text = SpannableStringBuilder("$hearts").apply { val st = length; append(" hearts"); setSpan(android.text.style.AbsoluteSizeSpan(Ui.dpi(14f / T36.SCALE)), st, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         heartsWorth.text = "Worth ${rs(m?.optDouble("hearts_worth", 0.0) ?: 0.0)}"
+        // what one heart is worth: her share of a voice / video minute (the server's rates)
+        val hv = m?.optDouble("heart_voice", 0.0) ?: 0.0; val hd = m?.optDouble("heart_video", 0.0) ?: 0.0
+        rateLine.text = if (hv > 0 && hd > 0) "1 heart = 1 full minute · Voice ${rs(hv)} · Video ${rs(hd)}" else "1 heart = 1 full minute of a call"
         val pend = m?.optJSONObject("payout")?.takeIf { it.optString("state") == "pending" }
         if (pend != null) {
             inProcess.text = "${rs(pend.optDouble("amount", 0.0))} IN PROCESS"
@@ -752,6 +758,17 @@ class GoOnlineScreen(
                 button.addView(T36.t(ctx, if (online) "Going offline…" else "Going online…", 17f, if (online) MINT else Color.WHITE, 900, 1.2f).apply { gravity = Gravity.CENTER },
                     LayoutParams(-1, -1))
             }
+        }
+    }
+
+    /** Collect: her hearts' ₹ go into My cash (server: goOnline "collect") */
+    private fun collect() {
+        if (collecting) return
+        if (hearts <= 0) { toast.show("No hearts yet — every full minute of a call gives you one", bottomPx = Ui.dpi(88f)); return }
+        collecting = true
+        Api.invoke("goOnline", JSONObject().put("action", "collect")) { r ->
+            collecting = false
+            take(r, quiet = false)
         }
     }
 
@@ -1107,6 +1124,7 @@ class GoOnlineScreen(
         setShown(true)
         if (open == "withdraw") main.postDelayed({ openWithdraw() }, 2500)
         if (open == "battery") main.postDelayed({ batteryTip() }, 2500)
+        if (open == "collect") main.postDelayed({ collect() }, 2500)
     }
 }
 
@@ -1352,6 +1370,7 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
 /** test pictures: the Go Online page's made-up answers (Demo mode) — [scene]: on · off · new · party · auto · gold · empty */
 object GoOnlineDemo {
     var scene = "on"
+    var demoCollected = false
     private fun iso(minAgo: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
         .format(java.util.Date(System.currentTimeMillis() - minAgo * 60_000L))
     fun function(name: String, payload: JSONObject): Api.Result? {
@@ -1360,6 +1379,7 @@ object GoOnlineDemo {
         if (a == "on") scene = if (scene == "auto" || scene == "short") "on" else if (scene == "off" || scene == "empty") "on" else scene
         if (a == "off") scene = "off"
         if (a == "seen") return Api.Result(200, JSONObject().put("ok", true), null)
+        if (a == "collect") demoCollected = true
         if (a == "beat") return Api.Result(200, JSONObject().put("ok", true).put("online", scene in listOf("on", "new", "party", "gold")), null)
         val on = scene in listOf("on", "new", "party", "gold")
         val count = when (scene) { "new", "party", "empty" -> 0; "gold" -> 52; else -> 28 }
@@ -1378,7 +1398,8 @@ object GoOnlineDemo {
             .put("levels", levels)
             .put("last", if (scene == "new" || scene == "party") JSONObject().put("month", "2026-11").put("month_name", "November").put("level", "gold").put("label", "Gold Star").put("reconnects", 48).put("bonus", 248) else JSONObject.NULL)
             .put("celebrate", if (scene == "party") JSONObject().put("id", "demo-party").put("month", "2026-11").put("month_name", "November").put("level", "gold").put("label", "Gold Star").put("reconnects", 48).put("bonus", 248) else JSONObject.NULL)
-        val money = JSONObject().put("balance", 2225).put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
+        val money = JSONObject().put("balance", if (demoCollected) 2386 else 2225)
+            .put("hearts", if (demoCollected) 0 else 14).put("hearts_worth", if (demoCollected) 0 else 161).put("heart_voice", 2).put("heart_video", 7.5).put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
             .put("verify", "approved").put("upi", "priya@okaxis").put("upi_name", "Priya Sharma").put("can_withdraw", true)
             .put("payout", JSONObject().put("state", "none").put("amount", 0).put("at", "").put("reason", "")).put("payout_fy", "2026-27").put("payout_fy_share_paid", 1005)
         val d = JSONObject().put("female", true).put("online", on).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
