@@ -301,7 +301,8 @@ object HD {
     fun cardTop(ctx: Context, m: Zm, face: String, online: Boolean): View {
         val top = FrameLayout(ctx).apply { clipChildren = false }
         top.addView(DoodleTop(ctx, m), FrameLayout.LayoutParams(-1, -1))
-        val f = RoundFace(ctx, m, 86f, 3f, Color.WHITE, true)
+        // no white ring round the photo (owner, 2 Dec 2026: "आउटर सर्कल वाइट नहीं होना चाहिए… अलग से दिख रहा है")
+        val f = RoundFace(ctx, m, 86f, 0f, Color.TRANSPARENT, false)
         f.set(face)
         top.addView(f, FrameLayout.LayoutParams(m.pi(86f), m.pi(86f), Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(14f) })
         if (online) top.addView(View(ctx).apply { background = CssBox(GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
