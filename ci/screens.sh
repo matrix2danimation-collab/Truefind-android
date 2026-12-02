@@ -458,6 +458,13 @@ shot d09-finding-360 anim --es tf_preview goonline --es tf_open on
 anims 0
 adb shell wm density reset < /dev/null; sleep 3
 fi
+# the boy pays for a girl's call back (owner, 2 Dec 2026): his incoming screen shows the price; the Reconnect chat's
+# "Say hi" in a clear white card (readable from afar)
+if [ "$SET" = boypays ]; then
+shot p01-incoming-he-pays anim --es tf_call incoming-pay
+shot p02-chat-say-hi home --es tf_preview chatroom --es tf_chat m5
+shot p03-chat-say-hi-girl home --es tf_preview chatroom --es tf_chat m5 --ez tf_girl true
+fi
 # the Home card's two sizes (owner's second picture, 23 Nov): exactly the picture's (the page scrolls; the one in the app) · as
 # tall as the first screen allows
 if [ "$SET" = card ]; then

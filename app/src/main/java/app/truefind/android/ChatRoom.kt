@@ -1512,12 +1512,32 @@ class ChatRoom(
         emptyBox.setPadding(dpi(10f), dpi(if (sdLook && calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
         val glow = if (sdLook) Color.TRANSPARENT else pa(71, 160, 20, 80)
         val who = firstName.ifEmpty { "them" }
+        val lead = if (boxLocked) "Reconnect with " else "Say hi to "
+        val sub = if (boxLocked) "Unlock the chat to message, voice call and video call $who again."
+            else if (locked) "You have $freeLeft free message${if (freeLeft == 1) "" else "s"}. Reconnect for unlimited chat and calls." else "Send a message or a GIF."
         val wave = sdText(context, if (boxLocked) "🔒" else "👋", 50f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER }
-        emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
-        emptyBox.addView(sdText(context, if (boxLocked) "Reconnect with $who" else "Say hi to $who", 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
-        emptyBox.addView(sdText(context, if (boxLocked) "Unlock the chat to message, voice call and video call $who again."
-            else if (locked) "You have $freeLeft free message${if (freeLeft == 1) "" else "s"}. Reconnect for unlimited chat and calls." else "Send a message or a GIF.", 16f, if (sdLook) LAV else Color.WHITE, bold = !sdLook)
-            .shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
+        if (sdLook) {
+            // the Reconnect chat's light page (owner, 2 Dec 2026: "साफ दिखे, अच्छा दिखे, दूर से" — the white words were
+            // lost on it): a white card, big dark words with the name in purple, the line under it in dark grey
+            val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply {
+                background = rounded(Color.WHITE, 26f, 1f, T36.TINT)
+                elevation = Ui.dp(4f)
+                setPadding(dpi(20f), dpi(20f), dpi(20f), dpi(22f))
+            }
+            card.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
+            val title = android.text.SpannableStringBuilder(lead).apply {
+                val at = length
+                append(who)
+                setSpan(android.text.style.ForegroundColorSpan(T36.PRI), at, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            card.addView(sdText(context, title, 28f, T36.INK).apply { gravity = Gravity.CENTER; contentDescription = lead + who }, lp(MATCH, WRAP, t = 8f, b = 6f))
+            card.addView(sdText(context, sub, 16.5f, T36.MUT, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
+            emptyBox.addView(card, lp(MATCH, WRAP, l = 8f, r = 8f))
+        } else {
+            emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
+            emptyBox.addView(sdText(context, lead + who, 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
+            emptyBox.addView(sdText(context, sub, 16f, Color.WHITE, bold = true).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
+        }
         if (blockRow == null && !boxLocked) {
             val r = hbox(context, 10f, Gravity.CENTER)
             for (g in GIFS.take(3)) {

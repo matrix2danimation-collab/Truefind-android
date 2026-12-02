@@ -645,6 +645,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         if (scene.startsWith("incoming")) {
             val c = JSONObject().put("id", "c1").put("status", "ringing").put("type", if (video) "video" else "voice")
                 .put("caller_name", her).put("caller_city", "Jaipur").put("callee_id", "me")
+            // "incoming-pay": a girl's call back to a boy — he pays, so he sees the price (owner, 2 Dec 2026)
+            if (scene.contains("pay")) c.put("payer_id", "me").put("rate_coins", if (video) 40 else 10)
             incoming = c
             val v = IncomingView(act, c, {}, {})
             v.elevation = Ui.dp(110f); v.outlineProvider = null

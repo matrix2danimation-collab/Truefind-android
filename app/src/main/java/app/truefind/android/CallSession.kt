@@ -123,6 +123,11 @@ class CallSession(
     val video: Boolean get() = type == "video"
     val isVoice: Boolean get() = !video
     val isCaller: Boolean get() = role == "caller"
+    /**
+     * I pay for this call: the caller — but a girl's call to a boy is paid by him (owner, 2 Dec 2026: "पैसे male user
+     * के ही कटेंगे"; the call's payer_id). The coins left, "Add coins" and the video price are for the one who pays.
+     */
+    val isPayer: Boolean get() = Tf.s(call, "payer_id").let { p -> if (p.isEmpty()) isCaller else p == myId }
     val rate: Int get() = Tf.n(call, "rate_coins").toInt()
     val callApp: String get() = if (Tf.s(call, "app") == "secret") "secret" else "truefind"
     val isRandom: Boolean get() = routeSearch.contains("random=1")
@@ -147,7 +152,7 @@ class CallSession(
             val rem = remaining ?: return null
             return maxOf(0L, rem - (SystemClock.elapsedRealtime() - tickAt) / 1000)
         }
-    val showLeft: Boolean get() = practice || isCaller
+    val showLeft: Boolean get() = practice || isPayer
     val iLiked: Boolean get() = if (practice) practiceLiked else call?.optBoolean(if (isCaller) "caller_date_liked" else "callee_date_liked") == true
     val theyLiked: Boolean get() = if (practice) practiceTheyLiked else call?.optBoolean(if (isCaller) "callee_date_liked" else "caller_date_liked") == true
     /** the in-call Report button: a real call that is going on */
@@ -525,7 +530,7 @@ class CallSession(
             return
         }
         if (rateAskRef) return
-        if (ranOut && isCaller) return // stay so they can tap "Add coins"
+        if (ranOut && isPayer) return // stay so they can tap "Add coins"
         // voice: a little longer, so the "call ended" card can be read
         main.postDelayed(autoLeave, if (isVoice) 4500 else 3000)
     }
@@ -534,7 +539,7 @@ class CallSession(
     fun afterRating() {
         rateAskRef = false
         rateAsk = false
-        if (ranOut && isCaller) { emit(); return }
+        if (ranOut && isPayer) { emit(); return }
         host.leave("/chats")
     }
 
@@ -687,7 +692,7 @@ class CallSession(
         val who = CallKit.firstName(otherName).ifEmpty { "They" }
         when (Tf.s(c, "video_ask_answer")) {
             "declined" -> if (askedByMe && Tf.s(c, "type") != "video") videoNote = "$who said not now · still a voice call"
-            "no_coins" -> videoNote = if (isCaller) "Not enough coins for video · add coins to switch" else "$who doesn't have enough coins for video"
+            "no_coins" -> videoNote = if (isPayer) "Not enough coins for video · add coins to switch" else "$who doesn't have enough coins for video"
             "accepted" -> videoNote = "Video call on"
         }
     }

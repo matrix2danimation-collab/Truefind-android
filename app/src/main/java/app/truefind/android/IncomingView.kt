@@ -75,7 +75,10 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
             background = Tf.box(Color.argb(31, 255, 255, 255), 999f, 1f, Color.argb(51, 255, 255, 255))
             setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f))
             addView(CallKit.blinkDot(ctx, Ui.c("#22C55E")), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
-            addView(CallKit.t(ctx, "Incoming ${if (video) "video" else "voice"} call", 13f, Color.WHITE, 700).apply { letterSpacing = .3f / 13f })
+            // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
+            val rate = Tf.n(call, "rate_coins").toInt()
+            val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
+            addView(CallKit.t(ctx, "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}", 13f, Color.WHITE, 700).apply { letterSpacing = .3f / 13f })
         }
         mid.addView(chip, Tf.ll())
         val ph = FrameLayout(ctx).apply { clipChildren = false }

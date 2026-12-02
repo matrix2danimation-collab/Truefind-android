@@ -124,7 +124,7 @@ class CallView(
         }
         // voice → video: their request (Accept / Not now), my notes ("said not now" …)
         if (s.videoAskTheirs && videoAskClose == null && s.settled == null) {
-            videoAskClose = CallSheets.videoAsk(this, s.otherName, s.isCaller, s.videoAskRate,
+            videoAskClose = CallSheets.videoAsk(this, s.otherName, s.isPayer, s.videoAskRate,
                 onAccept = { videoAskClose = null; s.answerVideo(true) },
                 onDecline = { videoAskClose = null; s.answerVideo(false) })
         } else if (!s.videoAskTheirs && videoAskClose != null) { videoAskClose?.invoke(); videoAskClose = null }
@@ -1045,7 +1045,7 @@ class CallView(
 
         private fun bindPills(ctx: Context, s: CallSession, hidden: Boolean) {
             val left0 = s.secsLeft
-            val low0 = s.isCaller && left0 != null && left0 <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)
+            val low0 = s.isPayer && left0 != null && left0 <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)
             val talking = (s.status == "active" || s.practice) && s.settled == null && !s.ended && !s.practiceEnded
             val key = if (hidden || s.settled != null) "" else "${if (low0) left0 else -1}|${s.netState == "RECONNECTING"}|${s.error}|${talking && s.muted}|${talking && s.peerMuted}|${s.otherName}"
             if (key == pillsKey) return
@@ -1058,7 +1058,7 @@ class CallView(
                 elevation = Ui.dp(8f)
             }
             val left = s.secsLeft
-            if (s.isCaller && left != null && left <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)) {
+            if (s.isPayer && left != null && left <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)) {
                 val p = pill()
                 p.addView(CallKit.t(ctx, "Balance running low · call ends in ${left}s", 14f, Color.WHITE, 600).apply { gravity = Gravity.CENTER }, Tf.ll())
                 val b = Tf.row(ctx, Gravity.CENTER).apply {
@@ -1104,7 +1104,7 @@ class CallView(
         private var noteKey = ""
         private fun bindEndedNote(ctx: Context, s: CallSession) {
             val charged = if (s.mode == CallSession.Mode.PREVIEW) s.previewCharge else if (s.practice) 0L else s.settled?.charged ?: 0L
-            val addCoins = s.ranOut && s.isCaller
+            val addCoins = s.ranOut && s.isPayer
             val key = "$charged|$addCoins"
             if (key == noteKey) return
             noteKey = key

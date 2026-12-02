@@ -73,8 +73,13 @@ object CallStart {
     /** the words of the message box for a call that could not start: title to text (null: not a "busy" answer) */
     fun busyDialog(r: Api.Result, name: String): Pair<String, String>? = when (CallRules.busyKind(r.status, r.data.optString("error"), r.data.optString("code"))) {
         CallRules.Busy.SELF -> "You're on another call" to "Your other call is still going on. End it first, then try again."
-        CallRules.Busy.PEER -> if (r.data.optString("code") == "peer_offline") "${name.ifEmpty { "She" }} is offline" to "Calls ring only while she is online. Send her a message — it reaches her."
-            else "${name.ifEmpty { "They" }} ${if (name.isNotEmpty()) "is" else "are"} busy" to "They are on another call right now. Please try again in a few minutes."
+        CallRules.Busy.PEER -> when (r.data.optString("code")) {
+            "peer_offline" -> "${name.ifEmpty { "She" }} is offline" to "Calls ring only while she is online. Send her a message — it reaches her."
+            // a girl's call back to a boy is paid by him (owner, 2 Dec 2026) — and his coins don't cover a minute
+            // (his balance stays private: she only hears he can't take a call)
+            "peer_no_coins" -> "${name.ifEmpty { "He" }} can't take a call right now" to "Send ${name.ifEmpty { "him" }} a message instead — it reaches him."
+            else -> "${name.ifEmpty { "They" }} ${if (name.isNotEmpty()) "is" else "are"} busy" to "They are on another call right now. Please try again in a few minutes."
+        }
         CallRules.Busy.NONE -> null
     }
 }
