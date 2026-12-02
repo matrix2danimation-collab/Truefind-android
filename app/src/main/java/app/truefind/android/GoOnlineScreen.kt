@@ -252,7 +252,7 @@ class GoOnlineScreen(
         hi = T36.t(ctx, "Hi there", 20f, Color.WHITE, 900, 1.2f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         names.addView(greet); names.addView(hi)
         hello.addView(names, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
-        top.addView(hello, LayoutParams(-1, Ui.dpi(56f)))
+        // (no photo / "Good afternoon" / "Hi, name" row at the top — owner, 2 Dec 2026; the title moves up)
 
         textBox.orientation = LinearLayout.VERTICAL
         title = T36.t(ctx, "Go online,\nearn cash!", 24f, Color.WHITE, 900, 1.12f)
@@ -262,9 +262,9 @@ class GoOnlineScreen(
         sub = T36.t(ctx, "", 13.5f, Color.WHITE, 700, 1.35f)
         subRow.addView(sub, LinearLayout.LayoutParams(0, -2, 1f))
         textBox.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-        top.addView(textBox, LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(64f) })
-        top.addView(mascot, LayoutParams(Ui.dpi(88f), Ui.dpi(95f), Gravity.END or Gravity.TOP).apply { rightMargin = Ui.dpi(18f); topMargin = Ui.dpi(60f) })
-        col.addView(top, LinearLayout.LayoutParams(-1, Ui.dpi(204f)))
+        top.addView(textBox, LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(10f) })
+        top.addView(mascot, LayoutParams(Ui.dpi(88f), Ui.dpi(95f), Gravity.END or Gravity.TOP).apply { rightMargin = Ui.dpi(18f); topMargin = Ui.dpi(6f) })
+        col.addView(top, LinearLayout.LayoutParams(-1, Ui.dpi(150f)))
 
         // ═════ My Hearts (design no. 35 "Pastel Dream", owner 2 Dec 2026): hearts + Collect, History, and her cash with Withdraw ═════
         cash.background = CssBox(Ui.c("#FDE2F3"), 22f, gradient = intArrayOf(Ui.c("#FDE2F3"), Ui.c("#E0E7FF")),
