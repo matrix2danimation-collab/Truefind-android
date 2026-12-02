@@ -774,9 +774,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "dialog" -> sheets.safety("verified")
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
             "toast" -> say("10 free coins added · day 2 streak")
-            "scroll1" -> scroll.scrollTo(0, (column.height * 0.33f).toInt())
-            "scroll2" -> scroll.scrollTo(0, (column.height * 0.62f).toInt())
-            "scroll3" -> scroll.scrollTo(0, column.height)
+            // (a moment later: the cards come with the people, and the page grows)
+            "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
+            "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
+            "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
         }
     }
 
