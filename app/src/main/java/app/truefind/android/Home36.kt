@@ -191,7 +191,7 @@ object Home36 {
         }
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(16f), m.pi(14f), m.pi(14f), m.pi(14f)) }
         val disc = FrameLayout(ctx).apply { background = CssBox(Color.parseColor("#FEF3C7"), 28f * m.z, 1f * m.z, Color.parseColor("#FDE68A")) }
-        disc.addView(EarnCoins(ctx), LayoutParams(m.pi(34f), m.pi(34f), Gravity.CENTER))
+        disc.addView(EarnCoins(ctx), FrameLayout.LayoutParams(m.pi(34f), m.pi(34f), Gravity.CENTER))
         row.addView(disc, LinearLayout.LayoutParams(m.pi(56f), m.pi(56f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         words.addView(tx(ctx, m, "EARN", 11f, Color.parseColor("#B45309"), 900, ls = 1.2f))
@@ -203,8 +203,8 @@ object Home36 {
             gravity = Gravity.CENTER; background = CssBox(T36.INK, 20f * m.z); setPadding(m.pi(16f), 0, m.pi(16f), 0)
         }
         row.addView(go, LinearLayout.LayoutParams(-2, m.pi(40f)))
-        card.addView(row, LayoutParams(-1, -2))
-        card.addView(EarnShine(ctx, m), LayoutParams(-1, -1).apply { val p = m.pi(14f); leftMargin = -p; topMargin = -p; rightMargin = -p; bottomMargin = -p })
+        card.addView(row, FrameLayout.LayoutParams(-1, -2))
+        card.addView(EarnShine(ctx, m), FrameLayout.LayoutParams(-1, -1).apply { val p = m.pi(14f); leftMargin = -p; topMargin = -p; rightMargin = -p; bottomMargin = -p })
         card.setOnClickListener { onTap() }
         Ui.pressable(card, 0.97f)
         return card
