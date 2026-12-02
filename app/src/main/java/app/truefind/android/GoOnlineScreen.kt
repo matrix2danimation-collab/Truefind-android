@@ -115,8 +115,10 @@ class GoOnlineScreen(
 ) : KeepPage(ctx) {
 
     companion object {
-        val GREEN = Ui.c("#15803D")
-        val ORANGE = Ui.c("#C2410C")
+        // Colours: no. 3 "Midnight & Neon" from his 20 combos (owner, 2 Dec 2026): midnight top while offline, neon
+        // green once online, a deep-purple My cash card
+        val GREEN = Ui.c("#16A34A")
+        val ORANGE = Ui.c("#111827")   // offline top (the name stays; it was carrot orange)
         val INK = Ui.c("#18213D")
         val SUB = Ui.c("#56627F")
         val BODY = Ui.c("#3D4A6B")
@@ -253,14 +255,14 @@ class GoOnlineScreen(
 
         // ═════ My cash: the navy bank card ═════
         cash.background = LayerDrawable(arrayOf(
-            CssBox(Ui.c("#1B2A5E"), 20f, shadows = listOf(Sh(0f, 10f, 24f, 0f, Color.argb(102, 15, 26, 61)))),
+            CssBox(Ui.c("#4C1D95"), 20f, shadows = listOf(Sh(0f, 10f, 24f, 0f, Color.argb(102, 59, 15, 140)))),
             CashCardArt(),
         ))
         cash.clipChildren = false
         cash.setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
         val cardCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val cardTop = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        cardTop.addView(T36.t(ctx, "MY CASH", 13f, Ui.c("#C9D3F2"), 700, 1.2f, 1.5f), LinearLayout.LayoutParams(0, -2, 1f))
+        cardTop.addView(T36.t(ctx, "MY CASH", 13f, Ui.c("#DDD6FE"), 700, 1.2f, 1.5f), LinearLayout.LayoutParams(0, -2, 1f))
         inProcess = T36.t(ctx, "", 12f, Ui.c("#FFD54F"), 700, 1.2f).apply {
             background = CssBox(Color.argb(31, 255, 255, 255), 12f, 1f, Color.argb(72, 255, 213, 79))
             setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f)); visibility = View.GONE
@@ -274,7 +276,7 @@ class GoOnlineScreen(
         val cardFoot = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
         fun stat(label: String): Pair<LinearLayout, TextView> {
             val b = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            b.addView(T36.t(ctx, label, 12f, Ui.c("#C9D3F2"), 400, 1.3f))
+            b.addView(T36.t(ctx, label, 12f, Ui.c("#DDD6FE"), 400, 1.3f))
             val v = T36.t(ctx, "₹–", 16f, Color.WHITE, 900, 1.25f).apply { maxLines = 1 }
             b.addView(v)
             return b to v
@@ -286,7 +288,7 @@ class GoOnlineScreen(
         cardFoot.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
         val wd = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Ui.c("#FFC83D"), 19f)
+            background = CssBox(Ui.c("#FCD34D"), 19f)
             setPadding(Ui.dpi(18f), 0, Ui.dpi(16f), 0)
             contentDescription = "Withdraw"
             setOnClickListener { openWithdraw() }
@@ -1084,7 +1086,7 @@ class GradientBox(private val colors: IntArray, private val radiusDp: Float, pri
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
-/** My cash's navy card (G01 "Midnight Navy"): the 135° navy run, two soft circles and a soft wave (design 354 × 176) */
+/** My cash's card — deep purple since no. 3 "Midnight & Neon" (was G01 "Midnight Navy"): the 135° navy run, two soft circles and a soft wave (design 354 × 176) */
 class CashCardArt : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -1104,7 +1106,7 @@ class CashCardArt : Drawable() {
         val half = (w + h) * 0.7071f / 2f * 0.7071f
         val cx = r.centerX(); val cy = r.centerY()
         p.shader = LinearGradient(cx - half, cy - half, cx + half, cy + half,
-            intArrayOf(Ui.c("#0F1A3D"), Ui.c("#1B2A5E"), Ui.c("#2A3F86")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            intArrayOf(Ui.c("#3B0F8C"), Ui.c("#5B21B6"), Ui.c("#6D28D9")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(r, p)
         p.shader = null
         val sx = w / 354f; val sy = h / 176f
