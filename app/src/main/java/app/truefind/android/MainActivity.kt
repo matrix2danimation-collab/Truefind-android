@@ -1206,7 +1206,7 @@ class MainActivity : ComponentActivity() {
     private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
     private val PROFILE_TOP = Color.rgb(214, 205, 255) // Profile's light purple top, Blinkit-style (owner 28 Nov; theme 36: #D9CCFA → #D6CDFF)
     private val CALLBACK_TOP = T36.BG  /* theme 36: the ice-blue page (was #F7F7FB) */ // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = T36.BG  // theme 36 (owner, 1 Dec 2026): the Ice Glass Home is ice blue at its top too (was the purple header #8A4CEC)
+    private val HOME_TOP = Color.WHITE  // the new Home is white at its top (owner, 2 Dec 2026, the Claude Design "Home"); before: theme 36 (owner, 1 Dec 2026): the Ice Glass Home is ice blue at its top too (was the purple header #8A4CEC)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */
