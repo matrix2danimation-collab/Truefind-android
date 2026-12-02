@@ -304,6 +304,8 @@ class MainActivity : ComponentActivity() {
         goOnline.onTop = { c -> if (goOnline.isOn) pageStrip(c) }
         // the member's gender became known (Home / Explore read the profile): the right Explore shows
         GoOnlineMode.onChange = { root.post { if (!isDestroyed) update() } }
+        // her Online / Go Online shows on the bar's tab on every page (green online, black offline)
+        GoOnlineMode.onOnline = { v -> root.post { if (!isDestroyed) pages.nav.girlOnline = v } }
         secret = SecretHome(this, root) { p, state -> navigate(p, state) }
         secret.visibility = View.GONE
         root.addView(secret, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -1250,6 +1252,7 @@ class MainActivity : ComponentActivity() {
         // a girl's Explore is her Go Online page: the bar has no Games button there and no join with Explore's panel
         val girl = GoOnlineMode.isGirl(this)
         pages.nav.girlExplore = girl
+        pages.nav.girlOnline = girl && GoOnlineMode.online(this)
         val navTop = pages.update(inApp)
         val p = path.trimEnd('/')
         val onExplore = p == "/explore"

@@ -91,6 +91,13 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     var girlExplore = false
         set(v) { if (field != v) { field = v; if (current == "explore") liftTo(if (v) 0f else 1f); invalidate() } }
     private val fabHidden: Boolean get() = girlExplore && current == "explore"
+    /** her Go Online state (owner, 2 Dec 2026): a girl's Explore tab is "Online" in green while she is online,
+     *  "Go Online" in black when she is not — on every page that has the bar */
+    var girlOnline = false
+        set(v) { if (field != v) { field = v; invalidate() } }
+    private val power = Svg.of(GoOnlineScreen.ICON_POWER.replace("stroke-width=\"2.6\"", "stroke-width=\"2.2\""))
+    private val goGreen = Ui.c("#15803D")
+    private val goBlack = Ui.c("#18213D")
 
     // icons (SVG markup of the web)
     private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a5cff\"/><stop offset=\"1\" stop-color=\"#5b3be8\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
@@ -176,21 +183,32 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             val col = if (box) Color.WHITE else if (isOn) ON else OFF
             when (it.key) {
                 "home" -> (if (isOn) homeOn else homeOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
-                "explore" -> search.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                "explore" -> if (girlExplore) {
+                    val gc = if (girlOnline) goGreen else goBlack
+                    power.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, gc)
+                    if (girlOnline) {
+                        // a small green dot with a white ring: she is online
+                        val dx = cx + iconPx * 0.42f; val dy = iy + iconPx * 0.08f
+                        p.color = Color.WHITE; c.drawCircle(dx, dy, Ui.dp(5.5f), p)
+                        p.color = Ui.c("#22C55E"); c.drawCircle(dx, dy, Ui.dp(3.8f), p)
+                    }
+                } else search.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "recent" -> {
                     (if (isOn) reconnectOn else reconnectOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
                 "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
             }
-            text.color = col
-            text.typeface = if (isOn) Ui.bold else Ui.regular
+            val girlTab = girlExplore && it.key == "explore"
+            text.color = if (girlTab) (if (girlOnline) goGreen else goBlack) else col
+            text.typeface = if (isOn || girlTab) Ui.bold else Ui.regular
+            val label = if (girlTab) (if (girlOnline) "Online" else "Go Online") else it.label
             val ly = iy + iconPx + gap
             // a longer name ("Call Back") never runs into the next tab: a little smaller if it must be
             val fit = cell * 0.94f
-            val tw = text.measureText(it.label)
+            val tw = text.measureText(label)
             if (tw > fit) text.textSize = labelPx * fit / tw
-            c.drawText(it.label, cx, ly + (labelPx - labelH) / 2f - fm.ascent, text)
+            c.drawText(label, cx, ly + (labelPx - labelH) / 2f - fm.ascent, text)
             text.textSize = labelPx
             // (owner, 1 Dec: no underline under the lit tab any more)
             c.restore()
