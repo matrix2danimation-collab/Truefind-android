@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
+if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -213,6 +213,19 @@ if [ "$SET" = sizes ]; then
     R="--es tf_preview profile"; rshot s-$nm-7-settings 9 --es tf_open settings=1
   done
   T 15 adb shell wm size reset; T 15 adb shell wm density reset; T 15 adb shell settings put system font_scale 1.0
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# showq: the owner's showcase profiles (Showcase) on Home, Reconnect and Weekly Top
+if [ "$SET" = showq ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot s01-home 9
+  rshot s02-home-scroll1 10 --es tf_open scroll1
+  rshot s03-weekly 10 --es tf_open all
+  rshot s04-weekly-down 10 --es tf_open all2
+  R="--es tf_preview recent --ez tf_showcase true"
+  rshot s05-reconnect 9
+  rshot s06-reconnect-down 9 --es tf_open scroll
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

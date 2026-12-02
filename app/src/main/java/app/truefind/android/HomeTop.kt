@@ -111,6 +111,8 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
 
     private fun load(done: (() -> Unit)?) {
         val my = ++seq
+        // the owner's showcase list (only on his phone; Showcase): 20 made-up people, no server asked
+        if (Showcase.on) { postDelayed({ done?.invoke(); if (my == seq) { data = Showcase.weekly(home.myGender() == "f"); failed = false; render() } }, 300); return }
         if (Demo.on) { postDelayed({ done?.invoke(); if (my == seq) { data = demoData(); failed = false; render() } }, 300); return }
         Api.invoke("weeklyTop", JSONObject()) { r ->
             done?.invoke()
@@ -196,7 +198,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
             }, Tf.ll(Tf.W, Tf.W, t = 7f, b = 12f))
-            c.setOnClickListener { sheets.person(r.p) }
+            c.setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
             c.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)} this week"
             Ui.pressable(c, 0.97f)
         }
@@ -231,7 +233,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val row = Tf.row(ctx).apply {
             setPadding(Ui.dpi(20f), Ui.dpi(12f), Ui.dpi(20f), Ui.dpi(12f))
             background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.c("#14000000")), null, android.graphics.drawable.ColorDrawable(Color.WHITE))
-            setOnClickListener { sheets.person(r.p) }
+            setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
         }
         row.addView(Tf.t(ctx, "${r.rank}", 16f, INK).apply { maxLines = 1 }, Tf.ll(Ui.dpi(30f), Tf.W))
         val full = HomeRules.photoOf(r.p)

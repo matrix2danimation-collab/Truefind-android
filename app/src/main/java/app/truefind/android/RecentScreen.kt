@@ -236,7 +236,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         ReadCache.get("reconnect.chats", 12 * 3600_000L) { d ->
             if (d == null || items != null || acc != ReadCache.account()) return@get
             val list = itemsOf(d)
-            for (it in list) if (it.matchId.isNotEmpty()) ChatCache.putChat(it.raw)
+            for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
             items = list
             dataAccount = acc
             render()
@@ -258,11 +258,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 if (items == null) items = emptyList()
                 render(); done?.invoke(); return
             }
-            val list = itemsOf(r.data)
+            // + the owner's showcase chats (only on his phone; Showcase)
+            val list = itemsOf(r.data) + (if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList())
             ReadCache.put("reconnect.chats", r.data)
             credits?.let { ReadCache.put("reconnect.credits", it) }
             // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
-            for (it in list) if (it.matchId.isNotEmpty()) ChatCache.putChat(it.raw)
+            for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
             val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
             val wasFailed = failed
             failed = false
@@ -546,6 +547,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     // ═════════════════ taps ═════════════════
     /** a row: their chat (made first when there is none yet — nothing is paid) */
     private fun openItem(it: Item) {
+        if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
         if (opening.isNotEmpty()) return
         if (it.matchId.isNotEmpty()) { ChatCache.putChat(it.raw); pages.go("/chat/${it.matchId}"); return }
         opening = it.key; render()
@@ -621,6 +623,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     /** press and hold: delete this chat from my list (only for me) */
     private fun askDelete(it: Item) {
+        if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
         dialog("Delete chat with ${it.first}?", "It goes from your Reconnect list only. ${it.first} still sees it. Talk on a call again and ${it.first} comes back.", "Delete") {
             val body = JSONObject().put("action", "hide")
             if (it.matchId.isNotEmpty()) body.put("match_id", it.matchId) else body.put("other_user_id", it.otherId)
