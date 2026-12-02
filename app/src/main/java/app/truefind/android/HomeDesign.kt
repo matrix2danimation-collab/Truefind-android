@@ -406,16 +406,17 @@ object HD {
         var footPx = 0f
         private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
             Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), Color.WHITE)
-        private val backStops = floatArrayOf(0f, .18f, .38f, .58f, .78f, .9f, 1f)
+        private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds
-            val split = b.bottom - footPx
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, split, cols, stops, Shader.TileMode.CLAMP)
-            c.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), split, p)
-            if (footPx > 0f) {
-                p.shader = LinearGradient(0f, split, 0f, b.bottom.toFloat(), back, backStops, Shader.TileMode.CLAMP)
-                c.drawRect(b.left.toFloat(), split, b.right.toFloat(), b.bottom.toFloat(), p)
-            }
+            val h = b.height().toFloat()
+            if (h <= 0f) return
+            // one run from top to foot (no seam): the top's stops in the upper part, then back to white in the foot
+            val k = ((h - footPx) / h).coerceIn(0f, 1f)
+            val cs = cols.toMutableList(); val ss = stops.map { it * k }.toMutableList()
+            if (footPx > 0f) for (i in 1 until back.size) { cs.add(back[i]); ss.add(k + backStops[i] * (1f - k)) }
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cs.toIntArray(), ss.toFloatArray(), Shader.TileMode.CLAMP)
+            c.drawRect(b, p)
         }
         override fun setAlpha(alpha: Int) {}
         override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
