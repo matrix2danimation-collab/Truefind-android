@@ -1135,7 +1135,13 @@ class MainActivity : ComponentActivity() {
         }
     }
     /** [work] as soon as the phone has nothing else to do (1.2 s later at most), and never during a page move */
-    private fun whenQuiet(delay: Long, work: () -> Unit) {
+    private fun whenQuiet(delay: Long, label: String = "", work0: () -> Unit) {
+        // (test builds: it is always noted in the page speed report — the frame after it lays the page out and draws it)
+        val work = {
+            val t0 = System.nanoTime()
+            work0()
+            if (Perf.on) Perf.timedNote((System.nanoTime() - t0) / 1_000_000L, "getting a page ready: ${label.ifEmpty { "?" }} (its frame follows)")
+        }
         root.postDelayed({
             var done = false
             fun go() {
@@ -1157,7 +1163,7 @@ class MainActivity : ComponentActivity() {
     private fun readyTabs() {
         if (tabsReadied || Api.token.isEmpty() || !(pages.onHome && pages.home.visibility == View.VISIBLE)) return
         tabsReadied = true
-        whenQuiet(1500) {
+        whenQuiet(1500, "Explore / Go Online") {
             if (GoOnlineMode.isGirl(this)) {
                 // a girl's Explore: her Go Online page, read once off the screen
                 goOnline.keepReady()
@@ -1168,10 +1174,10 @@ class MainActivity : ComponentActivity() {
             // (its bubbles are drawn once off the screen when the people have come)
             if (explore.parked) explore.load { if (explore.parked) root.invalidate() }
         }
-        whenQuiet(2400) { pages.recent.keepReady() }
+        whenQuiet(2400, "Reconnect") { pages.recent.keepReady() }
         // the Live Room page of the bar: made and laid out off the screen once (nothing asked from the server), so its first
         // visit is only a slide too (owner, 3 Dec 2026: "the bar's pages feel heavy")
-        whenQuiet(3300) { if (::live.isInitialized && !liveOn) live.prepare() }
+        whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {
@@ -1199,7 +1205,7 @@ class MainActivity : ComponentActivity() {
         if (::work.isInitialized) work.onVisible(true)
         if (!::wallet.isInitialized) return
         var i = 0
-        for (p in keptPages()) if (p.asleep) whenQuiet(900L + 450L * i++) { p.wake() }
+        for (p in keptPages()) if (p.asleep) whenQuiet(900L + 450L * i++, "after the app came back: ${p.javaClass.simpleName}") { p.wake() }
     }
     /** after a move: the pages that should be hidden now are hidden (no new move from here) */
     private fun settle() {
@@ -1504,6 +1510,7 @@ class MainActivity : ComponentActivity() {
 
     private fun startFxTest() {
         fxTest = true
+        Perf.logTasks = true
         Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
         Api.origin = "https://true-find.base44.app"; Api.appId = "demo"; Api.token = "demo"
         watchFrames()
