@@ -194,7 +194,7 @@ object PageFx {
 
     // ── work that waits for the move to end (answers from the server filling a page) ──
     private val main = Handler(Looper.getMainLooper())
-    private val later = ArrayList<() -> Unit>()
+    private val later = ArrayList<Pair<String, () -> Unit>>()   // (what it is, the work)
     /**
      * The work that waited for a move, one piece at a time (owner, 3 Dec 2026: "no frame may ever stop"): each answer
      * gets its own turn, so the phone can draw a frame between two of them. Before, all of them ran in one go the moment
@@ -203,18 +203,18 @@ object PageFx {
     private fun runLater() {
         main.removeCallbacks(force)
         if (later.isEmpty()) return
-        val b = later.removeAt(0)
+        val (what, b) = later.removeAt(0)
         if (later.isNotEmpty()) { main.postDelayed(force, 2000); main.removeCallbacks(flush); main.post(flush) }
-        b()
+        Perf.timed("after a move: ${what.ifEmpty { "waiting work" }}") { b() }
     }
     private val flush = Runnable { if (ticker == null) runLater() }
     /** (someone switching pages again and again: nothing waits longer than 2 s — then all of it at once) */
-    private val force = Runnable { val q = ArrayList(later); later.clear(); main.removeCallbacks(flush); for (b in q) b() }
+    private val force = Runnable { val q = ArrayList(later); later.clear(); main.removeCallbacks(flush); for ((what, b) in q) Perf.timed("after moves: ${what.ifEmpty { "waiting work" }}") { b() } }
     /** Runs [block] now, or right after the move when pages are moving (never during a test's stopped move). */
-    fun whenStill(block: () -> Unit) {
+    fun whenStill(what: String = "", block: () -> Unit) {
         if (ticker == null && later.isEmpty()) { block(); return }
         if (later.isEmpty()) main.postDelayed(force, 2000)
-        later.add(block)
+        later.add(what to block)
         if (ticker == null) { main.removeCallbacks(flush); main.post(flush) }
     }
 

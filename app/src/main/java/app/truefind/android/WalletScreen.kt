@@ -62,7 +62,7 @@ object WalletNet : WalletSource {
                 val r = get("/entities/UserProfile?q=$q&limit=1")
                 if (r == null) ok = false else prof = r.optJSONArray("items")?.optJSONObject(0)
             }
-            main.post { PageFx.whenStill { done(u, prof, ok) } }
+            main.post { PageFx.whenStill("Wallet") { done(u, prof, ok) } }
         }
     }
 

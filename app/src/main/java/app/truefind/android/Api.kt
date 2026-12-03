@@ -42,7 +42,7 @@ object Api {
      * way. It then waits the few tenths of a second until the move ends. Anything you do (a call, a message,
      * a payment, saving) is never held back.
      */
-    private fun deliver(block: () -> Unit) { main.post { PageFx.whenStill(block) } }
+    private fun deliver(block: () -> Unit) { main.post { PageFx.whenStill("an answer", block) } }
     /** an action's answer: at once */
     private fun <T> act(work: () -> T, done: (T) -> Unit) { pool.execute { val r = work(); main.post { done(r) } } }
 
@@ -55,9 +55,10 @@ object Api {
         invokeOn(frontPool, name, payload, timeoutMs, done)
     private fun invokeOn(ex: java.util.concurrent.ExecutorService, name: String, payload: JSONObject, timeoutMs: Int, done0: (Result) -> Unit) {
         // (App Health: the final answer of the Google Play steps tells whether a payment got stuck — AppHealth.answer)
-        val done: (Result) -> Unit = { r -> AppHealth.answer(name, r); done0(r) }
+        // (test builds: how long the screen took to take in each answer — the page speed report names the slow ones)
+        val done: (Result) -> Unit = { r -> AppHealth.answer(name, r); Perf.timed("answer of $name put on the page") { done0(r) } }
         // reading something (getWallet, getOnlineNow, getChats …) is safe to ask again
-        if (name.startsWith("get")) { readWithRetry({ call(name, payload, timeoutMs) }, done, 0, ex); return }
+        if (name.startsWith("get")) { readWithRetry({ call(name, payload, timeoutMs) }, done, 0, ex, name); return }
         if (name in NOT_AGAIN) { ex.execute { val r = call(name, payload, timeoutMs); main.post { done(r) } }; return }
         actWithBusyRetry({ call(name, payload, timeoutMs) }, done, 0, PATIENT[name] ?: 2, ex)
     }
@@ -134,12 +135,12 @@ object Api {
     // try worked: the page showed "Try again" / an empty list for nothing. A read (never a payment, a call
     // or a message) is now asked again up to 2 times, 0.7 s and then 1.8 s later, before it counts as failed.
     private fun passing(r: Result) = r.status == 0 || r.status == 408 || r.status == 429 || r.status in 500..599
-    private fun readWithRetry(work: () -> Result, done: (Result) -> Unit, tries: Int = 0, ex: java.util.concurrent.ExecutorService = pool) {
+    private fun readWithRetry(work: () -> Result, done: (Result) -> Unit, tries: Int = 0, ex: java.util.concurrent.ExecutorService = pool, label: String = "a read") {
         ex.execute {
             val r = work()
             main.post {
-                if (tries < 2 && ready && !Demo.on && passing(r)) main.postDelayed({ readWithRetry(work, done, tries + 1, ex) }, if (r.status == 429) spreadWaitMs(r) else if (tries == 0) 700L else 1800L)
-                else PageFx.whenStill { done(r) }
+                if (tries < 2 && ready && !Demo.on && passing(r)) main.postDelayed({ readWithRetry(work, done, tries + 1, ex, label) }, if (r.status == 429) spreadWaitMs(r) else if (tries == 0) 700L else 1800L)
+                else PageFx.whenStill(label) { done(r) }
             }
         }
     }
@@ -270,14 +271,14 @@ object Api {
         val q = StringBuilder("?q=").append(java.net.URLEncoder.encode(query.toString(), "UTF-8"))
         if (sort != null) q.append("&sort=").append(java.net.URLEncoder.encode(sort, "UTF-8"))
         if (limit > 0) q.append("&limit=").append(limit)
-        readWithRetry({ request("GET", "/entities/$entity$q", null, null) }, done)
+        readWithRetry({ request("GET", "/entities/$entity$q", null, null) }, { r -> Perf.timed("answer of $entity (list) put on the page") { done(r) } }, label = entity)
     }
 
     /** entities.X.get(id) */
     fun get(entity: String, id: String, done: (Result) -> Unit) {
         SdDemoChat.filter(entity, JSONObject().put("id", id))?.let { r -> deliver { done(Result(r.status, r.data.optJSONArray("items")?.optJSONObject(0) ?: JSONObject(), r.error)) }; return }
         if (Demo.on) { deliver { done(Demo.filter(entity, JSONObject().put("id", id)).let { r -> Result(r.status, r.data.optJSONArray("items")?.optJSONObject(0) ?: JSONObject(), r.error) }) }; return }
-        readWithRetry({ request("GET", "/entities/$entity/${java.net.URLEncoder.encode(id, "UTF-8")}", null, null) }, done)
+        readWithRetry({ request("GET", "/entities/$entity/${java.net.URLEncoder.encode(id, "UTF-8")}", null, null) }, { r -> Perf.timed("answer of $entity put on the page") { done(r) } }, label = entity)
     }
 
     /** entities.X.delete(id) */
@@ -334,7 +335,7 @@ object Api {
     /** auth.me() — the signed-in user. */
     fun me(done: (Result) -> Unit) {
         if (Demo.on) { deliver { done(Demo.me()) }; return }
-        async({ request("GET", "/entities/User/me", null, null) }, done)
+        async({ request("GET", "/entities/User/me", null, null) }, { r: Result -> Perf.timed("answer of me put on the page") { done(r) } })
     }
 
     /** integrations.Core.X(json) */

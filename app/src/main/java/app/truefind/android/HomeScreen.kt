@@ -267,7 +267,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (!force && refer != null && now - referAt < 10 * 60_000L) return
         referAt = now
         // (only reading: not put on the page in the middle of a page move — it waits until the slide ends, owner 3 Dec 2026)
-        Api.invoke("referral", JSONObject().put("action", "mine")) { r -> PageFx.whenStill { if (r.ok) { refer = r.data; refreshBoxes() } } }
+        Api.invoke("referral", JSONObject().put("action", "mine")) { r -> PageFx.whenStill("Home Share box") { if (r.ok) { refer = r.data; refreshBoxes() } } }
     }
 
     /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from ₹19 → */
@@ -439,7 +439,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (!Api.ready) { done?.invoke(); return }
         dailyAt = android.os.SystemClock.elapsedRealtime()
         // (only a look — "peek" — not the claim: waits until a page move ends before it is put on the page, owner 3 Dec 2026)
-        Api.invoke("claimDailyCoins", JSONObject().put("peek", true)) { r -> PageFx.whenStill {
+        Api.invoke("claimDailyCoins", JSONObject().put("peek", true)) { r -> PageFx.whenStill("Home daily coins") {
             if (r.ok) {
                 daily = parseDaily(r.data, r.data.optBoolean("ready"))
                 dailyFresh = true

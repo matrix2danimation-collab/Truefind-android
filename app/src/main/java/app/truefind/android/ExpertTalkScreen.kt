@@ -168,8 +168,8 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // (an answer is not put on the page in the middle of a page move: it waits the few tenths of a second until the
         // slide ends — owner, 3 Dec 2026)
         Et.call("home") { r ->
-            if (r.ok) PageFx.whenStill { finish(r) }
-            else main.postDelayed({ Et.call("home") { r2 -> PageFx.whenStill { finish(r2) } } }, 900)
+            if (r.ok) PageFx.whenStill("Expert Talk") { finish(r) }
+            else main.postDelayed({ Et.call("home") { r2 -> PageFx.whenStill("Expert Talk") { finish(r2) } } }, 900)
         }
     }
 
