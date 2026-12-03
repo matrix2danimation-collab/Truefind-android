@@ -121,6 +121,14 @@ object PageFx {
     private var instantAt = 0L
     /** the next page change (within 1.5 s) makes no move: something on top of the app already covers it */
     fun instantNext() { instantAt = android.os.SystemClock.uptimeMillis() }
+    // a tap on the bottom bar (owner, 3 Dec 2026): every bar page — Live and Expert Talk too — slides in like Home ↔ Go Online
+    private var barTapAt = 0L
+    /** the bottom bar was just tapped: the page change that follows (within 1.5 s) is a tab slide */
+    fun barTap() { barTapAt = android.os.SystemClock.uptimeMillis() }
+    fun takeBarTap(): Boolean {
+        val at = barTapAt; barTapAt = 0L
+        return at != 0L && android.os.SystemClock.uptimeMillis() - at <= 1500
+    }
     fun takeInstant(): Boolean {
         val at = instantAt; instantAt = 0L
         return at != 0L && android.os.SystemClock.uptimeMillis() - at <= 1500
@@ -242,11 +250,14 @@ object PageFx {
      * [moveLower]: false when the lower page is not one of the app's own (the sign-in web page): it is left alone.
      * [onEnd]: after the move (the app then hides the pages that should be hidden).
      * [origin]: REVEAL only — where the circle starts (in [container]).
+     * [withFrom] / [withTo]: TAB only — views that slide with the page you leave / the page you go to (the bottom
+     *   bar, when only one of the two pages has it: Live and Expert Talk have none).
      */
     fun run(
         container: FrameLayout, kind: Kind, from: View?, to: View?, dir: Int = 1,
         lowerExtras: List<View> = emptyList(), upperExtras: List<View> = emptyList(), snapshot: Bitmap? = null, moveLower: Boolean = true,
         between: List<View> = emptyList(), onEnd: (() -> Unit)? = null, origin: android.graphics.PointF? = null,
+        withFrom: List<View> = emptyList(), withTo: List<View> = emptyList(),
     ) {
         finish()
         val w = container.width.toFloat()
@@ -300,8 +311,10 @@ object PageFx {
                 val n = mid.size + 1
                 ms = (TAB_MS + 100f * mid.size) * slow
                 ease = ::pager
-                hold(from); mid.forEach { hold(it) }
-                move(from); move(to); mid.forEach { move(it) }
+                val wf = withFrom.filter { it !== from && it !== to }
+                val wt = withTo.filter { it !== from && it !== to && !wf.contains(it) }
+                hold(from); mid.forEach { hold(it) }; wf.forEach { hold(it) }; wt.forEach { hold(it) }
+                move(from); move(to); mid.forEach { move(it) }; wf.forEach { move(it) }; wt.forEach { move(it) }
                 picture(from)
                 var arrived = false
                 step = { t ->
@@ -309,8 +322,10 @@ object PageFx {
                     if (!arrived && t > 0f) { arrived = true; picture(to); mid.forEach { picture(it) } }
                     val p = n * t
                     from?.translationX = -dir * w * p
+                    for (v in wf) v.translationX = -dir * w * p
                     for (i in mid.indices) mid[i].translationX = dir * w * (i + 1 - p)
                     to?.translationX = dir * w * (n - p)
+                    for (v in wt) v.translationX = dir * w * (n - p)
                 }
             }
             Kind.PUSH -> {

@@ -1030,6 +1030,15 @@ class MainActivity : ComponentActivity() {
     private fun tabIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
         "/" -> 0; "/explore" -> 1; "/chats" -> 2; else -> -1   // the bar: Home · Explore · Reconnect · Wallet (owner, 30 Nov)
     }
+    /**
+     * Where a page sits on the bottom bar, in the bar's order (Home · Explore / Go Online · Live · Expert Talk · Reconnect,
+     * owner 3 Dec 2026) — for a tap on the bar: every bar page then slides in one screen side by side, the same short
+     * move as Home ↔ Go Online (owner, 3 Dec 2026: Live and Expert Talk slid in over the page instead).
+     * Live and Expert Talk count only for a tap on the bar; reached any other way (Home's tiles, Back) they move as before.
+     */
+    private fun barIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
+        "/" -> 0; "/explore" -> 1; "/live" -> 2; "/expert-talk" -> 3; "/chats" -> 4; else -> -1
+    }
     private fun uptime() = android.os.SystemClock.uptimeMillis()
 
     /** Shows the native screens that fit the page now, and moves to it the way FRND does when the page changes. */
@@ -1063,6 +1072,8 @@ class MainActivity : ComponentActivity() {
         // the app's own history says which way it went; on the sign-in pages: a Back a moment ago, or an earlier place in the history
         val goingBack = if (native && hint != null) hint == Router.Move.POP else (now - backAt < 1500 || (routeIdx >= 0 && fromIdx >= 0 && routeIdx < fromIdx))
         // the round Games button (owner, 1 Dec): Games opens inside a circle growing out of the button
+        val bA = barIndex(fromPath); val bB = barIndex(toPath)
+        val barTab = PageFx.takeBarTap() && bA >= 0 && bB >= 0 && bA != bB && !goingBack
         val toGames = pathOnly(toPath).let { it == "/games" || it.startsWith("/games/") }
         val reveal = if (toGames && !goingBack && after != null) PageFx.takeReveal() else null
         val kind = when {
@@ -1070,6 +1081,7 @@ class MainActivity : ComponentActivity() {
             // Back goes the Claude app's way everywhere, between the bar's pages too (owner, 19 Nov evening: Wallet →
             // Recent dissolved, but Recent → Explore → Home still slid sideways like a tab tap). A tab tap still slides.
             native && hint == Router.Move.POP -> PageFx.Kind.POP
+            barTab -> PageFx.Kind.TAB
             tA >= 0 && tB >= 0 && tA != tB -> PageFx.Kind.TAB
             goingBack -> PageFx.Kind.POP
             tA < 0 && tB >= 0 -> PageFx.Kind.POP
@@ -1082,7 +1094,14 @@ class MainActivity : ComponentActivity() {
         // (test builds: the frames of this move are counted under this name — Settings → Page speed report)
         Perf.nextLabel = Perf.pageName(pathOnly(fromPath)) + " → " + Perf.pageName(pathOnly(toPath), search)
         when (kind) {
-            PageFx.Kind.TAB -> PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
+            // a tap on the bar: one screen side by side, the same short move for every bar page (owner, 3 Dec 2026: "sab
+            // mein same") — no page passes by in between any more; the bar slides with the page that has it (Live and
+            // Expert Talk have none)
+            PageFx.Kind.TAB -> if (barTab) PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
+                withFrom = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
+                withTo = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
+                onEnd = { settle() })
+            else PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
                 between = (if (GoOnlineMode.isGirl(this)) goOnline else explore).let { mid -> if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && mid.parked) listOf(mid) else emptyList() },
                 onEnd = { settle() })
@@ -1497,6 +1516,11 @@ class MainActivity : ComponentActivity() {
             "Games -> Home (back)" to { goBack() },
             "Home -> Explore (tab: the button rises above Voice / Video / Random)" to { navigate("/explore") },
             "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
+            // test set "barfx" (16–19, owner 3 Dec 2026): Live and Expert Talk from the bar slide in like Home ↔ Go Online
+            "Home -> Live (bar tap: side by side, the bar goes with Home)" to { PageFx.barTap(); navigate("/live") },
+            "Live -> Home (back)" to { goBack() },
+            "Home -> Expert Talk (bar tap: side by side)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Expert Talk -> Home (back)" to { goBack() },
         )
         root.postDelayed({
             say("start"); router.reset("/")

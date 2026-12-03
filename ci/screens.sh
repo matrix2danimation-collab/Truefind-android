@@ -286,6 +286,7 @@ if [ "$SET" = fx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 7 11; exit 0; fi
 if [ "$SET" = fx3 ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 0 live; exit 0; fi
 # the page moves with the round Games button (12–15 of the fx list) — the plain fx way
 if [ "$SET" = gamesfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 12 15; exit 0; fi
+if [ "$SET" = barfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 19; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)
