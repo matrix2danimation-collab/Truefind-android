@@ -69,6 +69,14 @@ shot et27-call 6 $P et --es tf_open call
 shot et28-call-end 7 $P et --es tf_open call,end
 fi
 
+# only the Expert Talk home, top to bottom (3 Dec: quote cards gone, closing box made short)
+if [ "$SET" = etshort ]; then
+shot et01-home 8 $P et
+shot et02-home-scroll1 5 $P et --es tf_open scroll1
+shot et03-home-scroll2 5 $P et --es tf_open scroll2
+shot et04-home-bottom 5 $P et --es tf_open scroll3
+fi
+
 if [ "$SET" = etx ]; then
 shot ex01-dash 8 $P et-expert
 shot ex02-dash-scroll 7 $P et-expert --es tf_open x,scroll

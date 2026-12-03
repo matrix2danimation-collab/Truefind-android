@@ -278,7 +278,7 @@ if [ "$SET" = calls ]; then bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # only the microphone-off pictures of the calls (owner, 25 Nov)
 if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native Expert Talk, My Dashboard and Secret Dating Earning (their own list, from the expert-dash work)
-if [ "$SET" = et ] || [ "$SET" = etx ]; then bash ci/expert-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
+if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/expert-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the native games (their own list of screens, from the Games work)
 if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = fx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 6; exit 0; fi
