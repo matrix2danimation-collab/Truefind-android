@@ -1122,7 +1122,11 @@ class MainActivity : ComponentActivity() {
                 moveLower = before != null || nativeLed, onEnd = { settle() })
             PageFx.Kind.POP -> {
                 backAt = 0L
+                // Back between two of the bar's pages (owner, 3 Dec 2026): the way it came, played backwards — the page slides
+                // out to the right over the one under it, the bar stays still on top (as the bar's pages open, like Profile)
+                val barBack = bA >= 0 && bB >= 0 && bA != bB && before != null && after != null && navBefore && navAfter
                 PageFx.run(root, kind, before, toV,
+                    above = if (barBack) listOf(pages.nav) else emptyList(), barBack = barBack,
                     lowerExtras = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
                     // … and leaves with it
                     upperExtras = if (before === secret && after != null) listOf(sdNav) else emptyList(),

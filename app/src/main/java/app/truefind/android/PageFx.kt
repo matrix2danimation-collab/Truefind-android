@@ -271,7 +271,7 @@ object PageFx {
         lowerExtras: List<View> = emptyList(), upperExtras: List<View> = emptyList(), snapshot: Bitmap? = null, moveLower: Boolean = true,
         between: List<View> = emptyList(), onEnd: (() -> Unit)? = null, origin: android.graphics.PointF? = null,
         withFrom: List<View> = emptyList(), withTo: List<View> = emptyList(),
-        above: List<View> = emptyList(), barTap: Boolean = false,
+        above: List<View> = emptyList(), barTap: Boolean = false, barBack: Boolean = false,
     ) {
         finish()
         val w = container.width.toFloat()
@@ -415,7 +415,24 @@ object PageFx {
                     upper.invalidateOutline()
                 }
             }
-            Kind.POP -> {
+            Kind.POP -> if (barBack && from != null && to != null) {
+                // the phone's Back between the bar's pages (owner, 3 Dec 2026): the opening played backwards — the page you
+                // leave slides out to the right over the page you go back to, which stays still; the bar stays still on top
+                ms = PUSH_MS * slow
+                ease = ::inOut
+                hold(from); hold(to)
+                lift(from, zUp)
+                move(from)
+                above.forEach { if (it !== from && it !== to) lift(it, zUp + Ui.dp(2f)) }
+                picture(from); picture(to)
+                fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
+                ice(from); ice(to)
+                step = { t ->
+                    val x = w * t
+                    from.translationX = x
+                    cut(to, to.left + x)
+                }
+            } else {
                 ms = POP_MS * slow
                 // (each part of this move has its own curve: the step gets the plain clock, 0..1 of POP_MS)
                 ease = { it }
@@ -525,7 +542,7 @@ object PageFx {
         // A tab slide gets one frame to get ready (owner, 3 Dec 2026): its first frame only draws both pages as finished
         // pictures, the page coming in still off the screen; the slide starts on the frame after it, from the start —
         // so however long getting ready takes, nothing is seen to stop or jump (it costs one frame, 17 ms, before it moves)
-        val ready = kind == Kind.TAB || (kind == Kind.PUSH && barTap)
+        val ready = kind == Kind.TAB || (kind == Kind.PUSH && barTap) || (kind == Kind.POP && barBack)
         var moving = false
         val cb = object : Choreographer.FrameCallback {
             override fun doFrame(now: Long) {
