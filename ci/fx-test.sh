@@ -12,7 +12,9 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 # steps FROM..TO of the app's list ("fx": 1–6, "fx2": 7–11); LIVE: the free moves instead
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
-[ -n "$LIVE" ] && X="$X --ez tf_fx_live true"
+# LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && X="$X --ez tf_fx_live true"
+[ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
 ADB="$(command -v adb)"
@@ -55,7 +57,13 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ -n "$LIVE" ]; then
+if [ "$LIVE" = bar ]; then
+  for k in 6 12 18 23; do
+    if waitlog "fx step bar done $k:" 120; then shot fx-bar-$k
+    else alive || { echo "the test phone stopped before bar step $k" >> "$OUT/problems.txt"; break; }; fi
+  done
+  waitlog "fx step barstress end" 90
+elif [ -n "$LIVE" ]; then
   for k in 1 2 3 4 5 6; do
     if waitlog "fx step live done $k:" 60; then sleep 2; shot fx-live-$k
     else alive || { echo "the test phone stopped before free move $k ended" >> "$OUT/problems.txt"; break; }; fi

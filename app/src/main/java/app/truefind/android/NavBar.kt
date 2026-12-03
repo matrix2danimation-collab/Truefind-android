@@ -294,6 +294,22 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     /** the button's centre in the bar's parent (where the circle starts) */
     fun gamesCentre(): android.graphics.PointF = android.graphics.PointF(left + translationX + fabCx(), top + translationY + fabCy())
     private var fabTapAt = 0L
+    /** test runs only: a finger on the tab [key] and lifted [holdMs] later — the same touches a real tap gives */
+    fun testTap(key: String, holdMs: Long = 70L) {
+        val i = items.indexOfFirst { it.key == key }
+        if (i < 0 || width <= 0) return
+        val contentW = minOf(width.toFloat(), Ui.dp(480f)); val x0 = (width - contentW) / 2f
+        val x = x0 + (i + .5f) * contentW / items.size
+        val y = barTop + barPx / 2f
+        val t = android.os.SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0)
+        dispatchTouchEvent(down); down.recycle()
+        postDelayed({
+            val up = MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0)
+            dispatchTouchEvent(up); up.recycle()
+        }, holdMs)
+    }
+
     /** the same as a tap on the button (also the page-move test's tap) */
     fun tapGames() {
         val now = System.currentTimeMillis()
@@ -373,8 +389,18 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             MotionEvent.ACTION_UP -> {
                 val was = downIdx
                 downIdx = -1; touched = null
-                // the pop starts first and the page changes .12 s later, so the page work does not cut the move
-                if (was >= 0) { if (idx == was) { bounce(was); val item = items[idx]; postDelayed({ tap(item) }, 120) } else press(was, false) }
+                if (was >= 0) {
+                    if (idx == was) {
+                        val item = items[idx]
+                        // (owner, 3 Dec 2026) the tab lit by the finger stays lit until its page is on screen — it used to
+                        // flick back to the old tab when the finger lifted and light again .12 s later — and the page starts
+                        // on the very next frame (was .12 s later): the slide's own frame of getting ready keeps the pop
+                        // and the page work apart now (PageFx)
+                        if (item.key != current && !busy()) { pressed = item.key; pressedAt = System.currentTimeMillis() }
+                        bounce(was)
+                        postOnAnimation { tap(item) }
+                    } else press(was, false)
+                }
                 invalidate()
             }
             MotionEvent.ACTION_CANCEL -> { if (downIdx >= 0) press(downIdx, false); downIdx = -1; touched = null; invalidate() }
@@ -416,10 +442,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         }
     }
 
+    /** another tab's page is already on its way (tapped a moment ago, not on screen yet) */
+    private fun busy(): Boolean = pressed != null && System.currentTimeMillis() - pressedAt < 1500
     private fun tap(it: Item) {
         // (no vibration on a tab tap: owner, 19 Nov)
         if (it.key == current) { pressed = null; invalidate(); onTab(it.key, it.path); return }
-        if (pressed != null && System.currentTimeMillis() - pressedAt < 1500) return // a page is already on its way
+        if (busy() && pressed != it.key) return // another page is already on its way
         pressed = it.key; pressedAt = System.currentTimeMillis()
         invalidate()
         onTab(it.key, it.path)

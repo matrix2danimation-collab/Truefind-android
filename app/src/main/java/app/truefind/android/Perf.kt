@@ -52,6 +52,8 @@ object Perf {
         var endNs = 0L; var frames = 0; var late = 0; var lost = 0; var worstMs = 0.0
         /** the first frame of the move (the frame of the tap: both pages made ready), ms; -1 until it came */
         var firstMs = -1.0
+        /** the app's own part (waiting to start + touch + animation + layout + drawing) of its busiest frame, ms */
+        var appWorstMs = 0.0
     }
     /** a wait of 50 ms or more: the old picture stayed that long */
     private class Wait(val wallMs: Long, val where: String, val ms: Double, val parts: String)
@@ -152,6 +154,8 @@ object Perf {
                 val where: String
                 if (mv != null) {
                     if (mv.frames == 0) mv.firstMs = ms
+                    val app = appPart(m)
+                    if (app > mv.appWorstMs) mv.appWorstMs = app
                     mv.frames++; if (late) mv.late++; mv.lost += lost; if (ms > mv.worstMs) mv.worstMs = ms
                     b = moveStats.getOrPut(mv.label) { Bucket() }
                     where = mv.label
@@ -169,6 +173,13 @@ object Perf {
                 if (long) { waits.addLast(Wait(System.currentTimeMillis(), where, ms, parts)); while (waits.size > 30) waits.removeFirst() }
             }
         } catch (e: Throwable) { }
+    }
+
+    /** the app's own work in a frame (main thread), ms: waiting to start + touch + animation + layout + drawing */
+    private fun appPart(m: FrameMetrics): Double {
+        fun g(id: Int): Long = try { m.getMetric(id) } catch (e: Throwable) { 0L }
+        return (g(FrameMetrics.UNKNOWN_DELAY_DURATION) + g(FrameMetrics.INPUT_HANDLING_DURATION) + g(FrameMetrics.ANIMATION_DURATION) +
+            g(FrameMetrics.LAYOUT_MEASURE_DURATION) + g(FrameMetrics.DRAW_DURATION)) / 1e6
     }
 
     /** What a long frame spent its time on (only the parts of 8 ms or more). */
@@ -225,7 +236,8 @@ object Perf {
     fun lastMove(): String = synchronized(lock) {
         val m = moves.peekLast() ?: return "no move yet"
         val took = if (m.endNs > 0L) "${(m.endNs - m.startNs) / 1_000_000L} ms" else "running"
-        "${m.label}: planned ${m.planMs} ms, took $took, ${m.frames} frames, ${m.late} late (${m.lost} ticks lost), worst ${ms(m.worstMs)}"
+        "${m.label}: planned ${m.planMs} ms, took $took, ${m.frames} frames, ${m.late} late (${m.lost} ticks lost), worst ${ms(m.worstMs)}, " +
+            "first ${ms(maxOf(0.0, m.firstMs))}, work ${m.tapMs} ms, app worst ${ms(m.appWorstMs)}"
     }
 
     /** The report as text. */
@@ -272,13 +284,14 @@ object Perf {
             sb.append("\nLONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time\n")
             if (waits.isEmpty()) sb.append("  (none)\n")
             for (w in waits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
-            sb.append("\nLAST MOVES — planned · really took · frames · late · longest wait · first frame (the tap's) · app's work before it (bar taps)\n")
+            sb.append("\nLAST MOVES — planned · really took · frames · late · longest wait · first frame (getting ready) · app's work before it (bar taps) · app's part of its busiest frame\n")
             val last = ArrayList(moves).takeLast(15)
             if (last.isEmpty()) sb.append("  (none yet)\n")
             for (m in last) {
                 val took = if (m.endNs > 0L) "${(m.endNs - m.startNs) / 1_000_000L} ms" else "running"
                 sb.append("  ${time.format(Date(m.wallMs))} ${m.label}: ${m.planMs} ms · $took · ${m.frames} frames · ${m.late} late (${m.lost} ticks) · longest ${ms(m.worstMs)}" +
-                    (if (m.firstMs >= 0) " · first ${ms(m.firstMs)}" else "") + (if (m.tapMs >= 0) " · work ${m.tapMs} ms" else "") + "\n")
+                    (if (m.firstMs >= 0) " · first ${ms(m.firstMs)}" else "") + (if (m.tapMs >= 0) " · work ${m.tapMs} ms" else "") +
+                    (if (m.frames > 0) " · app ${ms(m.appWorstMs)}" else "") + "\n")
             }
         }
         // the server answers that failed lately (20 Nov): with these, an error on a photo can be traced to its real

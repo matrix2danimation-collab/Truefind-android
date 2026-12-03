@@ -1560,6 +1560,27 @@ class MainActivity : ComponentActivity() {
             // the second half starts where the first half ends (on Recent), without a move
             if (from in 7..11 && !intent.getBooleanExtra("tf_fx_live", false)) { navigate("/chats"); PageFx.finish() }
         }, 1500)
+        // test set "barstress" (owner, 3 Dec 2026: "no frame may ever stop — test it in depth"): real finger taps on the
+        // bottom bar, both ways, quickly one after another, and the phone's Back in between — each must end on the right
+        // page with the others kept ready; the log gets each move's numbers and the full page speed report at the end
+        if (intent.getBooleanExtra("tf_fx_bar", false)) {
+            val seq = listOf("live", "expert", "recent", "expert", "live", "explore", "home", "recent", "home", "expert",
+                "BACK", "BACK", "live", "home", "explore", "live", "expert", "recent", "BACK", "BACK", "BACK", "explore", "home")
+            var t = 7000L
+            seq.forEachIndexed { i, k ->
+                root.postDelayed({
+                    say("bar ${i + 1} $k (at ${router.path})")
+                    if (k == "BACK") onBackPressedDispatcher.onBackPressed() else pages.nav.testTap(k)
+                }, t)
+                root.postDelayed({
+                    say("bar done ${i + 1}: at=${router.path} moving=${PageFx.running} · ${pageStates()}")
+                    say("perf| ${Perf.lastMove()}")
+                }, t + 2200)
+                t += 2600L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("barstress end") }, t + 1000)
+            return
+        }
         // test set "fx3": the moves running freely — each must end on the right page with the pages it left
         // kept ready ("parked"); the log gets one TFFX line per move and where the app's history stands
         if (intent.getBooleanExtra("tf_fx_live", false)) {
