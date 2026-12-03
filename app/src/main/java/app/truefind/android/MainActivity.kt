@@ -1111,7 +1111,7 @@ class MainActivity : ComponentActivity() {
                 // the bar (with the button) stays under the circle until Games covers it
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 origin = reveal, onEnd = { settle() })
-            PageFx.Kind.PUSH -> if (barTab) PageFx.run(root, kind, fromV, toV,
+            PageFx.Kind.PUSH -> if (barTab) PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
                 above = if (navAfter) listOf(pages.nav) else emptyList(), barTap = true,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 onEnd = { settle() })
@@ -1125,7 +1125,7 @@ class MainActivity : ComponentActivity() {
                 // Back between two of the bar's pages (owner, 3 Dec 2026): the way it came, played backwards — the page slides
                 // out to the right over the one under it, the bar stays still on top (as the bar's pages open, like Profile)
                 val barBack = bA >= 0 && bB >= 0 && bA != bB && before != null && after != null && navBefore && navAfter
-                PageFx.run(root, kind, before, toV,
+                PageFx.run(root, kind, before, toV, dir = if (bA > bB) 1 else -1,
                     above = if (barBack) listOf(pages.nav) else emptyList(), barBack = barBack,
                     lowerExtras = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
                     // … and leaves with it

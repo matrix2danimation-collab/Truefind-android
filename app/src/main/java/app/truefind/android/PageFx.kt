@@ -298,6 +298,16 @@ object PageFx {
             clip.set(0, 0, r.coerceAtLeast(0), maxOf(v.height, container.height, 1))
             v.clipBounds = clip
         }
+        /** [v] is drawn only right of [edge]: the upper page, coming from the left, covers the rest */
+        fun cutLeft(v: View, edge: Float) {
+            if (!clipped.contains(v)) {
+                if (v.clipBounds != null) return
+                clipped.add(v)
+            }
+            val l = (edge - v.left - v.translationX).toInt() - 2
+            clip.set(l.coerceAtLeast(0), 0, maxOf(v.width, container.width, 1), maxOf(v.height, container.height, 1))
+            v.clipBounds = clip
+        }
         /**
          * [v] may be resized and faded in this move, turning around the middle of the screen. [picture]: it is
          * one finished picture from now on (false: not yet — a page that is still invisible is made one when it appears).
@@ -374,11 +384,12 @@ object PageFx {
                 step = { t ->
                     // (the new page is still off the screen in the frame of the tap)
                     if (!arrived && t > 0f) { arrived = true; picture(upper); ups.forEach { picture(it) } }
-                    val x = w * (1f - t)
-                    val edge = upper.left + x
+                    // (a bar tap to a page left of this one on the bar comes in from the left: dir = -1, owner 3 Dec 2026)
+                    val x = dir * w * (1f - t)
                     upper.translationX = x
                     for (u in ups) u.translationX = x
-                    for (l in lowers) cut(l, edge)
+                    if (dir >= 0) { val edge = upper.left + x; for (l in lowers) cut(l, edge) }
+                    else { val edge = upper.left + x + w; for (l in lowers) cutLeft(l, edge) }
                 }
             }
             Kind.REVEAL -> {
@@ -428,9 +439,10 @@ object PageFx {
                 fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
                 ice(from); ice(to)
                 step = { t ->
-                    val x = w * t
+                    // (out the way it came in: to the right, or to the left when it came from the left — dir = -1)
+                    val x = dir * w * t
                     from.translationX = x
-                    cut(to, to.left + x)
+                    if (dir >= 0) cut(to, to.left + x) else cutLeft(to, to.left + x + w)
                 }
             } else {
                 ms = POP_MS * slow
