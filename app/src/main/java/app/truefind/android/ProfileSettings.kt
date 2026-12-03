@@ -193,9 +193,12 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             body.addView(holder, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
             val groups = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }; groupsCol = groups
             body.addView(groups, LinearLayout.LayoutParams(-1, -2))
-            val wm = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(4f), 0, 0) }
-            wm.addView(PUi.wordmark(ctx, 14f), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
-            body.addView(wm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
+            // owner, 3 Dec: the same "True Find" + version as the bottom of Profile (big, grey), in place of the small wordmark
+            val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+            foot.addView(Tf.t(ctx, "True Find", 30f, Ui.c("#B1B8C9")).lineH(36f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+            val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+            if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 14f, Ui.c("#B1B8C9")).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+            body.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f); bottomMargin = Ui.dpi(20f) })
             listCol.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         meHolder?.let { it.removeAllViews(); it.addView(meCard(), FrameLayout.LayoutParams(-1, -2)) }
