@@ -158,8 +158,6 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (homeLoading) return
         homeLoading = true
         fun finish(r: Et.R) {
-            // (not in the middle of a page move: the answer waits the few tenths of a second until the slide ends)
-            if (PageFx.running) { PageFx.whenStill { finish(r) }; return }
             homeLoading = false
             if (r.ok) { home = r.data; homeAt = System.currentTimeMillis(); homeErr = null }
             else if (home == null) homeErr = r
@@ -167,9 +165,11 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             if (active) applyHome()
             w.forEach { it() }
         }
+        // (an answer is not put on the page in the middle of a page move: it waits the few tenths of a second until the
+        // slide ends — owner, 3 Dec 2026)
         Et.call("home") { r ->
-            if (r.ok) finish(r)
-            else main.postDelayed({ Et.call("home") { r2 -> finish(r2) } }, 900)
+            if (r.ok) PageFx.whenStill { finish(r) }
+            else main.postDelayed({ Et.call("home") { r2 -> PageFx.whenStill { finish(r2) } } }, 900)
         }
     }
 
