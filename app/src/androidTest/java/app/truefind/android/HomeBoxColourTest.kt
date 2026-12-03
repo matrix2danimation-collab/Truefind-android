@@ -135,7 +135,7 @@ class HomeBoxColourTest {
 
         // ── B. the real slider on the screen, read back from the screen (the GPU's own drawing) ──
         shot("H01-first")
-        check(13, "first frame: Invite & Earn purple on screen") { purple(screenAt(0)) }
+        check(13, "first frame: the box on screen has its colour (auto-slide may already be on Reconnect)") { okWhicheverShown() }
         check(14, "30 redraws (invalidate) in a row") { repeat(30) { main { slider.invalidate(); slider.getChildAt(0).invalidate(); slider.getChildAt(1).invalidate() }; pause(30) }; okWhicheverShown() }
         check(15, "slide to Reconnect") { main { slider.go(1) }; pause(900); lum(screenAt(1)) < 80 }
         shot("H02-reconnect")
