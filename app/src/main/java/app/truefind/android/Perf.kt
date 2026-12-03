@@ -46,7 +46,10 @@ object Perf {
     private class Bucket {
         var frames = 0; var late = 0; var lost = 0; var sumMs = 0.0; var worstMs = 0.0
         val bins = IntArray(51)   // frames by how long they took: 0–2, 2–4 … 98–100, 100+ ms
-        fun typical(): Double { var n = 0; for (i in bins.indices) { n += bins[i]; if (n * 2 >= frames) return i * 2 + 1.0 }; return 0.0 }
+        val appBins = IntArray(51)   // the same for the app's own part of each frame (main thread)
+        fun typical(): Double = median(bins)
+        fun typicalApp(): Double = median(appBins)
+        private fun median(h: IntArray): Double { var n = 0; for (i in h.indices) { n += h[i]; if (n * 2 >= frames) return i * 2 + 1.0 }; return 0.0 }
     }
     private class Move(val label: String, val planMs: Int, val startNs: Long, val wallMs: Long, val tapMs: Int) {
         var endNs = 0L; var frames = 0; var late = 0; var lost = 0; var worstMs = 0.0
@@ -167,6 +170,7 @@ object Perf {
                 }
                 b.frames++; b.sumMs += ms
                 b.bins[minOf(50, (ms / 2.0).toInt())]++
+                b.appBins[minOf(50, (appPart(m) / 2.0).toInt())]++
                 if (late) b.late++
                 b.lost += lost
                 if (ms > b.worstMs) b.worstMs = ms
@@ -276,10 +280,10 @@ object Perf {
             val all = Bucket()
             for (b in moveStats.values) { all.frames += b.frames; all.late += b.late; all.lost += b.lost; if (b.worstMs > all.worstMs) all.worstMs = b.worstMs }
             if (moveStats.isNotEmpty()) sb.append("  ALL MOVES: ${all.frames} frames · ${all.late} late (${pct(all.late, all.frames)}) · ${all.lost} ticks lost · longest ${ms(all.worstMs)}\n")
-            sb.append("\nPAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame · longest wait\n")
+            sb.append("\nPAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame (of it the app's own part) · longest wait\n")
             if (pageStats.isEmpty()) sb.append("  (none yet)\n")
             for ((k, b) in pageStats.entries.sortedByDescending { it.value.frames }) {
-                sb.append("  $k: ${b.frames} frames · ${b.late} late (${pct(b.late, b.frames)}) · ${b.lost} ticks lost · typical ${String.format(Locale.US, "%.0f", b.typical())} ms · longest ${ms(b.worstMs)}\n")
+                sb.append("  $k: ${b.frames} frames · ${b.late} late (${pct(b.late, b.frames)}) · ${b.lost} ticks lost · typical ${String.format(Locale.US, "%.0f", b.typical())} ms (app ${String.format(Locale.US, "%.0f", b.typicalApp())}) · longest ${ms(b.worstMs)}\n")
             }
             sb.append("\nLONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time\n")
             if (waits.isEmpty()) sb.append("  (none)\n")
