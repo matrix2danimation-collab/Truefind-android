@@ -30,7 +30,7 @@ import android.view.View
  * shadow, so Explore's Voice / Video / Random panel and the bar read as one piece ([seamless]).
  */
 @SuppressLint("ViewConstructor")
-class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Unit) : View(ctx) {
+class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Unit) : android.widget.FrameLayout(ctx) {
 
     class Item(val key: String, val label: String, val path: String)
     // Reconnect keeps Recent's key and address (/chats): the Back steps Wallet → Reconnect → Explore → Home stay as they were
@@ -119,14 +119,62 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private var sy = FloatArray(items.size) { 1f }
     private var badgePop = 1f   // the count pops in once when it first appears (.32 s); nothing else moves
 
+    /**
+     * The Live sign moves all the time while the bar is on screen. It used to redraw the whole bar 30 times a second —
+     * and with it everything behind the bar's tall see-through top (the Games button's room): about 40 % of the screen,
+     * on every page that has the bar (owner's page speed report, 3 Dec 2026: Reconnect drew 1,484 frames while it was
+     * open, half of them late). Now the sign is its own small view over the Live icon: only that small square is drawn
+     * again; the bar itself is drawn only when something on it changes. It looks exactly the same.
+     */
+    private inner class LiveSign(ctx: Context) : View(ctx) {
+        /** the icon's size (px): the sign is drawn round the middle of this view, as the bar drew it */
+        var size = 0f
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false; isFocusable = false }
+        override fun onDraw(c: Canvas) {
+            if (size > 0f) drawLive(c, width / 2f, height / 2f, size)
+            if (isShown) postInvalidateDelayed(33)
+        }
+        // (shown again: the next picture is asked for, so it moves on at once)
+        override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); if (isShown) invalidate() }
+        override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); if (visibility == VISIBLE) invalidate() }
+        override fun onAttachedToWindow() { super.onAttachedToWindow(); invalidate() }
+    }
+    private val live = LiveSign(ctx)
+    private val liveIdx = items.indexOfFirst { it.key == "live" }
+
     init {
         isClickable = true
         contentDescription = "True Find"
         // a tap on the bar never vibrates (owner, 19 Nov) — not even where the phone's own touch vibration is on
         isHapticFeedbackEnabled = false
+        setWillNotDraw(false)
+        clipChildren = false
+        addView(live)
     }
 
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx + fabRoomPx)
+    /** where the Live icon sits: its middle (x, y) and its size, the same numbers onDraw uses */
+    private fun liveSpot(): FloatArray {
+        val w = width.toFloat()
+        val contentW = minOf(w, Ui.dp(480f)); val x0 = (w - contentW) / 2f
+        val cell = contentW / items.size
+        val iconPx = Ui.dp(f(40f, 22f)); val gap = Ui.dp(f(6f, 3f)); val labelPx = Ui.dp(f(27f, 12f))
+        val iy = barTop + (barPx - (iconPx + gap + labelPx)) / 2f
+        return floatArrayOf(x0 + cell * liveIdx + cell / 2f, iy + iconPx / 2f, iconPx)
+    }
+    private fun liveHalf(size: Float): Int = (size * 0.75f).toInt() + Ui.dpi(2f)
+
+    override fun onMeasure(w: Int, h: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx + fabRoomPx)
+        val side = 2 * liveHalf(Ui.dp(f(40f, 22f)))
+        live.measure(MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY))
+    }
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        if (liveIdx < 0) { live.layout(0, 0, 0, 0); return }
+        val (cx, cy, size) = liveSpot()
+        val half = liveHalf(size)
+        live.size = size
+        live.layout((cx - half).toInt(), (cy - half).toInt(), (cx - half).toInt() + 2 * half, (cy - half).toInt() + 2 * half)
+    }
 
     private fun liftTo(to: Float) {
         liftAnim?.cancel(); liftAnim = null
@@ -203,7 +251,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
                 "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
-                "live" -> drawLive(c, cx, iy + iconPx / 2f, iconPx)
+                "live" -> {}   // (its own small view draws it: [LiveSign])
             }
             c.restore()
             val girlTab = girlExplore && it.key == "explore"
@@ -222,8 +270,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             c.restore()
         }
         drawFab(c)
-        // the Live sign moves all the time while the bar is on screen
-        if (isShown) postInvalidateDelayed(33)
+        // (the Live sign moves all the time while the bar is on screen: its own small view, [LiveSign])
     }
 
     // ── Live: a red dot that blinks, three half-circles on each side going out like a signal (1.6 s) ──
@@ -417,7 +464,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = if (down) 110 else 200
             interpolator = android.view.animation.DecelerateInterpolator()
-            addUpdateListener { val t = it.animatedValue as Float; sx[i] = fx + (to - fx) * t; sy[i] = fy + (to - fy) * t; invalidate() }
+            addUpdateListener { val t = it.animatedValue as Float; sx[i] = fx + (to - fx) * t; sy[i] = fy + (to - fy) * t; popLive(i); invalidate() }
             start()
         }
     }
@@ -434,14 +481,18 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                 val v = if (t < .25f) from + (.8f - from) * (t / .25f)
                 else { val u = (t - .25f) / .75f - 1f; .8f + .2f * (1f + 2.70158f * u * u * u + 1.70158f * u * u) }
                 sx[i] = v; sy[i] = v
+                popLive(i)
                 invalidate()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
-                override fun onAnimationEnd(a: android.animation.Animator) { sx[i] = 1f; sy[i] = 1f; invalidate() }
+                override fun onAnimationEnd(a: android.animation.Animator) { sx[i] = 1f; sy[i] = 1f; popLive(i); invalidate() }
             })
             start()
         }
     }
+
+    /** the Live sign pops with its tab, round the icon's middle (as the bar's own scale did) */
+    private fun popLive(i: Int) { if (i == liveIdx) { live.scaleX = sx[i]; live.scaleY = sy[i] } }
 
     /** another tab's page is already on its way (tapped a moment ago, not on screen yet) */
     private fun busy(): Boolean = pressed != null && System.currentTimeMillis() - pressedAt < 1500
