@@ -1290,6 +1290,7 @@ class MainActivity : ComponentActivity() {
         val girl = GoOnlineMode.isGirl(this)
         pages.nav.girlExplore = girl
         pages.nav.girlOnline = girl && GoOnlineMode.online(this)
+        pages.expertAccount = ::work.isInitialized && work.isExpert
         val navTop = pages.update(inApp)
         val p = path.trimEnd('/')
         val onExplore = p == "/explore"
@@ -1307,6 +1308,8 @@ class MainActivity : ComponentActivity() {
         // Explore ends where the bottom bar starts; the Reconnect pages end where their own bar starts
         sizeTo(explore, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
         sizeTo(goOnline, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
+        // the Live Room page ends where the bar starts too (owner, 3 Dec 2026: the bar stays on all five bar pages); a room is full screen
+        if (::live.isInitialized) sizeTo(live, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
         sizeSecretPage()
         // (its own "open" state counts too: a page move may hold its view visible or hidden for a moment, and the
         // two must never be left disagreeing — that left Explore on screen with its bubbles stopped. While Explore
@@ -1516,11 +1519,11 @@ class MainActivity : ComponentActivity() {
             "Games -> Home (back)" to { goBack() },
             "Home -> Explore (tab: the button rises above Voice / Video / Random)" to { navigate("/explore") },
             "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
-            // test set "barfx" (16–19, owner 3 Dec 2026): Live and Expert Talk from the bar slide in like Home ↔ Go Online
-            "Home -> Live (bar tap: side by side, the bar goes with Home)" to { PageFx.barTap(); navigate("/live") },
-            "Live -> Home (back)" to { goBack() },
-            "Home -> Expert Talk (bar tap: side by side)" to { PageFx.barTap(); navigate("/expert-talk") },
-            "Expert Talk -> Home (back)" to { goBack() },
+            // test set "barfx" (16–19, owner 3 Dec 2026): all five bar pages keep the bar and slide side by side; Back as on Go Online
+            "Home -> Live (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/live") },
+            "Live -> Expert Talk (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Expert Talk -> Live (back: the bar stays still)" to { goBack() },
+            "Live -> Home (back: the bar stays still)" to { goBack() },
         )
         root.postDelayed({
             say("start"); router.reset("/")

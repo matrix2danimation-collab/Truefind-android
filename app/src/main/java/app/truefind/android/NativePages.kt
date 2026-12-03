@@ -38,7 +38,12 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
 
     companion object {
         val NAV_ON = setOf("/", "/home", "/explore", "/chats")
+        /** the bar's own pages that show the bar too (owner, 3 Dec 2026: all five bar pages keep the bar, like Home · Go Online ·
+         *  Reconnect) — the Live Room page (not a room) and Expert Talk; an expert's own panel stays without it */
+        val NAV_ALSO = setOf("/live", "/expert-talk")
     }
+    /** this account is an expert (Expert Talk is all she has): her panel shows no bar (MainActivity sets it) */
+    var expertAccount = false
 
     private val main = Handler(Looper.getMainLooper())
     lateinit var host: Host
@@ -146,7 +151,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if (preview.isNotEmpty()) return -1
         this.signedIn = signedIn
         val live = signedIn
-        val showNav = live && NAV_ON.contains(p())
+        val showNav = live && (NAV_ON.contains(p()) || (NAV_ALSO.contains(p()) && !(expertAccount && p() == "/expert-talk") && !(p() == "/live" && search.contains("m="))))
         val showHome = live && onHome
         val showProfile = live && onProfile
         val showBuilder = live && onBuilder
@@ -157,12 +162,13 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         val showRecent = live && onRecent
         navShown = showNav
         nav.visibility = if (showNav) View.VISIBLE else View.GONE
-        nav.current = when (p()) { "/", "/home" -> "home"; "/explore" -> "explore"; "/chats" -> "recent"; else -> "" }
+        nav.current = when (p()) { "/", "/home" -> "home"; "/explore" -> "explore"; "/live" -> "live"; "/expert-talk" -> "expert"; "/chats" -> "recent"; else -> "" }
         // Explore: its white Voice / Video / Random panel and the bar are one piece (no line, no shadow between them)
         nav.seamless = p() == "/explore" && !nav.girlExplore   // (a girl's Explore, Go Online: the bar stands alone)
         val innerH = root.height - root.paddingTop - root.paddingBottom
         val pageH = if (showNav && innerH > 0) innerH - nav.barPx else ViewGroup.LayoutParams.MATCH_PARENT
         sizeTo(home, pageH)
+        sizeTo(expert, pageH)   // Expert Talk ends where the bar starts (owner, 3 Dec 2026)
         home.setShown(showHome)
         // Profile gets its data ready while Home shows, so opening it is instant (like FRND)
         if (showHome && !profilePrefetched) { profilePrefetched = true; main.postDelayed({ profile.prefetch() }, 1500) }
