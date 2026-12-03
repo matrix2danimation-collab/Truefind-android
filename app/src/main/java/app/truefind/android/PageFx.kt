@@ -20,11 +20,14 @@ import android.widget.FrameLayout
  * Moving from one page to the next, the way FRND does it. Measured from the owner's screen recordings of
  * FRND (same phone, 60 pictures a second on the screen, 24 in the recording), each move followed frame by frame:
  *
- * - TAB (Home ↔ Explore ↔ Recent, and Reconnect's Map ↔ Home ↔ Chat): both pages slide side by side, a
- *   whole screen width; nothing fades, the bottom bar stays still. FRND's pages were 35 % of the way on the
- *   first screen frame, then 60 · 76 · 87 · 93 · 97 · 99 %: exactly Android's ViewPager (200 ms, curve
- *   1 − (1 − t)⁵). Two tabs apart takes 300 ms and the page in between passes by, as in FRND.
- *   (Checked again on 19 Nov: the app's own tab moves land on the same places, frame for frame.)
+ * - TAB (the bottom bar's pages, and Reconnect's Map ↔ Home ↔ Chat): both pages slide side by side, a whole
+ *   screen width; nothing fades, the bottom bar stays still. Since 3 Dec 2026 (owner: "heavy — the page should be
+ *   seen coming, smoothly"): 300 ms on Android's standard curve cubic-bezier(.2, 0, 0, 1) — 4 · 20 · 41 · 55 · 65 ·
+ *   73 · 79 · 84 · 88 · 91 … % of the way on the screen's frames (60 a second): a soft start, the page visibly
+ *   crossing in the middle, a quiet landing. Both pages are finished pictures from the frame of the tap on, and
+ *   nothing inside them is drawn again until the slide ends (KeepPage.freeze). Two tabs apart adds 150 ms and the
+ *   page in between passes by. (Before: FRND's ViewPager, 200 ms on 1 − (1 − t)⁵ — 35 · 60 · 76 · 87 … %; then
+ *   260 ms on the same curve, the owner's "30 % slower" earlier on 3 Dec.)
  * - PUSH (opening a page: Profile, Wallet, Games, a chat …): the new page slides in from the right over the
  *   old one. The old page does not move and does not darken — the way FRND opens its Profile:
  *   12 · 59 · 89 · 100 % and 26 · 76 · 98 · 100 % at 24 pictures a second, which is 150 ms on Android's
@@ -79,9 +82,13 @@ import android.widget.FrameLayout
 object PageFx {
     enum class Kind { TAB, PUSH, POP, REVEAL }
 
-    // owner, 3 Dec 2026: tab slides 30 % slower than FRND's 200 ms (he found them too fast): 260 ms, + 130 ms per page in between
-    private const val TAB_MS = 260f        // + TAB_GAP_MS for each page in between
-    private const val TAB_GAP_MS = 130f
+    // A tab slide (owner, 3 Dec 2026, second time: "heavy, the page should be seen coming, smooth"): 300 ms on Android's
+    // own standard curve, cubic-bezier(.2, 0, 0, 1) — the page starts softly (4 % of the way on the first frame instead of
+    // FRND's 28–35 %), crosses the screen in the middle and settles by itself (98 % at 233 ms). Earlier the same day:
+    // 260 ms on FRND's ViewPager curve (200 ms + 30 % slower, his first ask); before that FRND's 200 ms.
+    private const val TAB_MS = 300f        // + TAB_GAP_MS for each page in between
+    private const val TAB_GAP_MS = 150f
+    private val standard = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
     private const val PUSH_MS = 150f
     private const val POP_MS = 300f
     private const val REVEAL_MS = 440f     // the circle out of the Games button (owner's recording, see above)
@@ -101,8 +108,6 @@ object PageFx {
     private fun inOut(t: Float): Float = (0.5 - 0.5 * Math.cos(Math.PI * t)).toFloat()
     /** the circle's curve: cubic-bezier(0, 0, .2, 1) */
     private val decel = android.view.animation.PathInterpolator(0f, 0f, 0.2f, 1f)
-    /** ViewPager's curve */
-    private fun pager(t: Float): Float { val u = t - 1f; return u * u * u * u * u + 1f }
 
     private var ticker: Choreographer.FrameCallback? = null
     private val held = ArrayList<View>()      // pages kept on screen until the move ends
@@ -112,6 +117,7 @@ object PageFx {
     private val clipped = ArrayList<View>()   // views drawn only where the upper page doesn't cover them
     private val faded = ArrayList<Look>()     // views whose size and see-through we change (Back)
     private val pictured = ArrayList<View>()  // pages that are one finished picture for the move (tabs, opening)
+    private val iced = ArrayList<KeepPage>()  // pages held still inside while they slide (tabs): KeepPage.freeze
     private val circled = ArrayList<Circle>() // pages shown only inside a growing circle (REVEAL)
     private class Circle(val v: View, val provider: android.view.ViewOutlineProvider?, val clipTo: Boolean)
 
@@ -126,7 +132,9 @@ object PageFx {
     // a tap on the bottom bar (owner, 3 Dec 2026): every bar page — Live and Expert Talk too — slides in like Home ↔ Go Online
     private var barTapAt = 0L
     /** the bottom bar was just tapped: the page change that follows (within 1.5 s) is a tab slide */
-    fun barTap() { barTapAt = android.os.SystemClock.uptimeMillis() }
+    fun barTap() { barTapAt = android.os.SystemClock.uptimeMillis(); tapAt = barTapAt }
+    // when the bar was tapped (the page speed report: how long the app worked before the slide could start)
+    private var tapAt = 0L
     fun takeBarTap(): Boolean {
         val at = barTapAt; barTapAt = 0L
         return at != 0L && android.os.SystemClock.uptimeMillis() - at <= 1500
@@ -222,6 +230,9 @@ object PageFx {
         clipped.clear()
         for (v in pictured) if (v.layerType == View.LAYER_TYPE_HARDWARE) v.setLayerType(View.LAYER_TYPE_NONE, null)
         pictured.clear()
+        // what changed inside the moving pages meanwhile is drawn now (once, after the move)
+        for (k in iced) k.thaw()
+        iced.clear()
         for (k in circled) { k.v.clipToOutline = k.clipTo; k.v.outlineProvider = k.provider; k.v.invalidateOutline() }
         circled.clear()
         for (k in faded) {
@@ -312,16 +323,21 @@ object PageFx {
                 val mid = between.filter { it !== from && it !== to && it !is WebView }
                 val n = mid.size + 1
                 ms = (TAB_MS + TAB_GAP_MS * mid.size) * slow
-                ease = ::pager
+                ease = { standard.getInterpolation(it.coerceIn(0f, 1f)) }
                 val wf = withFrom.filter { it !== from && it !== to }
                 val wt = withTo.filter { it !== from && it !== to && !wf.contains(it) }
                 hold(from); mid.forEach { hold(it) }; wf.forEach { hold(it) }; wt.forEach { hold(it) }
                 move(from); move(to); mid.forEach { move(it) }; wf.forEach { move(it) }; wt.forEach { move(it) }
-                picture(from)
-                var arrived = false
+                // Both pages become one finished picture each already in the frame of the tap (owner, 3 Dec 2026): the page
+                // coming in is off the screen then, so that frame may take a little longer without anything being seen to
+                // stop — and every frame of the slide after it only moves two finished pictures. (Until then the page coming
+                // in was made a picture on the first frame of the slide: on the owner's phone that frame took 94–114 ms on
+                // the way to Live and Expert Talk, and the page stood still and then jumped.)
+                picture(from); picture(to); mid.forEach { picture(it) }
+                // … and what moves by itself inside them waits until the slide ends (KeepPage.freeze)
+                fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
+                ice(from); ice(to); mid.forEach { ice(it) }
                 step = { t ->
-                    // (the pages coming in are still off the screen in the frame of the tap)
-                    if (!arrived && t > 0f) { arrived = true; picture(to); mid.forEach { picture(it) } }
                     val p = n * t
                     from?.translationX = -dir * w * p
                     for (v in wf) v.translationX = -dir * w * p
@@ -469,7 +485,10 @@ object PageFx {
                 }
             }
         }
-        Perf.moveStart(kind.name, ms.toInt())
+        // (test builds: how long the app worked between the tap on the bar and this move — the page speed report)
+        val tapWork = if (kind == Kind.TAB && tapAt > 0L) (android.os.SystemClock.uptimeMillis() - tapAt).toInt() else -1
+        tapAt = 0L
+        Perf.moveStart(kind.name, ms.toInt(), tapWork)
         step(0f)
         if (freezeAt in 0f..1f) {
             // test runs only: stay at this point of the way (0..1) until finish()
@@ -492,19 +511,29 @@ object PageFx {
         var spent = 0f          // ms of the move shown so far
         var frames = 0
         var worst = 0L          // the longest wait between two frames (ms)
+        // A tab slide gets one frame to get ready (owner, 3 Dec 2026): its first frame only draws both pages as finished
+        // pictures, the page coming in still off the screen; the slide starts on the frame after it, from the start —
+        // so however long getting ready takes, nothing is seen to stop or jump (it costs one frame, 17 ms, before it moves)
+        val ready = kind == Kind.TAB
+        var moving = false
         val cb = object : Choreographer.FrameCallback {
             override fun doFrame(now: Long) {
                 if (ticker !== this) return
                 val gap: Long
                 if (last == 0L) {
                     first = now; last = now
-                    if (now <= born) {
+                    if (now <= born || ready) {
                         // still the frame of the tap itself: it shows the start (as ViewPager does)
                         Choreographer.getInstance().postFrameCallback(this)
                         return
                     }
-                    // the first frame after the tap: one frame into the move (FRND: 35 % of a tab slide)
+                    // the first frame after the tap: one frame into the move
                     gap = frameNs.toLong()
+                } else if (ready && !moving) {
+                    // the first frame of a tab slide after its frame of getting ready: one frame into the move
+                    moving = true
+                    gap = frameNs.toLong()
+                    last = now
                 } else {
                     gap = now - last
                     last = now

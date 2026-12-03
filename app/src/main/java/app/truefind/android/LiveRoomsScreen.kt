@@ -23,7 +23,7 @@ import org.json.JSONObject
  * web app agree); this screen draws it natively, and the web page under it stays quiet (WebBridge).
  */
 @SuppressLint("ViewConstructor")
-class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
+class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     interface Nav {
         /** open a page of the app (pushes the web address) */
         fun go(path: String)
@@ -166,23 +166,25 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         if (!auto) { homeTries = 0; main.removeCallbacks(homeRetry); if (home == null && homeErr.isNotEmpty()) { homeErr = ""; homePage?.render(); listPage?.render() } }
         if (homeLoading) return
         homeLoading = true
-        LiveApi.call("home") { r ->
-            homeLoading = false
-            if (r.ok) { home = r.data; homeErr = ""; homeAt = System.currentTimeMillis(); homeTries = 0 }
-            else if (home == null) {
-                if (passing(r) && homeTries < homeWaits.size) {
-                    // asked again by itself; the loading outline stays meanwhile (a busy server says how long to
-                    // wait: then it is that long, up to 10 s — asking sooner would only be told "busy" again)
-                    val said = (r.data.optDouble("retry_after", 0.0) * 1000).toLong().coerceIn(0L, 10_000L)
-                    main.removeCallbacks(homeRetry); main.postDelayed(homeRetry, maxOf(homeWaits[homeTries++], said))
-                    return@call
-                }
-                homeTries = 0
-                homeErr = homeError(r)
+        LiveApi.call("home") { r0 -> PageFx.whenStill { homeAnswer(r0) } }
+    }
+    // (not in the middle of a page move: the answer waits the few tenths of a second until the slide ends)
+    private fun homeAnswer(r: LiveApi.Res) {
+        homeLoading = false
+        if (r.ok) { home = r.data; homeErr = ""; homeAt = System.currentTimeMillis(); homeTries = 0 }
+        else if (home == null) {
+            if (passing(r) && homeTries < homeWaits.size) {
+                // asked again by itself; the loading outline stays meanwhile (a busy server says how long to
+                // wait: then it is that long, up to 10 s — asking sooner would only be told "busy" again)
+                val said = (r.data.optDouble("retry_after", 0.0) * 1000).toLong().coerceIn(0L, 10_000L)
+                main.removeCallbacks(homeRetry); main.postDelayed(homeRetry, maxOf(homeWaits[homeTries++], said))
+                return
             }
-            homePage?.render(); listPage?.render()
-            homeTold()
+            homeTries = 0
+            homeErr = homeError(r)
         }
+        homePage?.render(); listPage?.render()
+        homeTold()
     }
     /** a failure that passes by itself: no answer, the server busy, or the server failing for a moment */
     private fun passing(r: LiveApi.Res): Boolean = r.status == 0 || r.status == 408 || r.status == 429 || r.status in 500..599 || r.code == "busy"
@@ -243,6 +245,21 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         syncActive()
     }
 
+    /**
+     * The Live Room page made once in the background (after Home shows) and kept ready off the screen, so even its
+     * first visit from the bottom bar is only a slide (owner, 3 Dec 2026). Nothing is asked from the server here.
+     */
+    fun prepare() {
+        if (homePage != null || current != null || !isAttachedToWindow) return
+        val hp = LiveHomePage(context, this)
+        homePage = hp
+        pages.addView(hp, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        current = hp
+        keepReady()
+        // (drawn once off the screen with the next frame — PageHost keeps hidden pages' drawings)
+        (parent as? View)?.invalidate()
+    }
+
     /** the person left Live Rooms (another page of the app) */
     fun leave() {
         sheets.close()
@@ -250,8 +267,13 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         closeRoom()
         currentPath = ""
         stack.clear()
-        current?.let { if (it is LiveRoomPage) pages.removeView(it) else it.visibility = View.GONE }
-        current = null
+        // the Live Room page itself stays made and ready while hidden (KeepPage, owner 3 Dec 2026: the bar's pages must
+        // change smoothly) — coming back is only a slide; a list, the Leaderboard or a room start fresh as before
+        val c = current
+        if (c == null || c !== homePage) {
+            c?.let { if (it is LiveRoomPage) pages.removeView(it) else it.visibility = View.GONE }
+            current = null
+        }
         main.removeCallbacks(homePoll)
         main.removeCallbacks(homeRetry); homeTries = 0
         setShown(false)

@@ -48,8 +48,10 @@ object Perf {
         val bins = IntArray(51)   // frames by how long they took: 0–2, 2–4 … 98–100, 100+ ms
         fun typical(): Double { var n = 0; for (i in bins.indices) { n += bins[i]; if (n * 2 >= frames) return i * 2 + 1.0 }; return 0.0 }
     }
-    private class Move(val label: String, val planMs: Int, val startNs: Long, val wallMs: Long) {
+    private class Move(val label: String, val planMs: Int, val startNs: Long, val wallMs: Long, val tapMs: Int) {
         var endNs = 0L; var frames = 0; var late = 0; var lost = 0; var worstMs = 0.0
+        /** the first frame of the move (the frame of the tap: both pages made ready), ms; -1 until it came */
+        var firstMs = -1.0
     }
     /** a wait of 50 ms or more: the old picture stayed that long */
     private class Wait(val wallMs: Long, val where: String, val ms: Double, val parts: String)
@@ -107,11 +109,12 @@ object Perf {
     /** What the next move is called (set just before PageFx starts it). */
     @Volatile var nextLabel = ""
 
-    fun moveStart(kind: String, planMs: Int) {
+    /** [tapMs]: a tap on the bottom bar — how long the app worked between the tap and the move's start (-1: not a bar tap) */
+    fun moveStart(kind: String, planMs: Int, tapMs: Int = -1) {
         if (!started) return
         tick()
         val what = when (kind) { "PUSH" -> "OPEN"; "POP" -> "BACK"; else -> kind }
-        val m = Move("$what ${nextLabel.ifEmpty { "?" }}", planMs, System.nanoTime(), System.currentTimeMillis())
+        val m = Move("$what ${nextLabel.ifEmpty { "?" }}", planMs, System.nanoTime(), System.currentTimeMillis(), tapMs)
         nextLabel = ""
         synchronized(lock) {
             running = m
@@ -148,6 +151,7 @@ object Perf {
                 val b: Bucket
                 val where: String
                 if (mv != null) {
+                    if (mv.frames == 0) mv.firstMs = ms
                     mv.frames++; if (late) mv.late++; mv.lost += lost; if (ms > mv.worstMs) mv.worstMs = ms
                     b = moveStats.getOrPut(mv.label) { Bucket() }
                     where = mv.label
@@ -268,12 +272,13 @@ object Perf {
             sb.append("\nLONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time\n")
             if (waits.isEmpty()) sb.append("  (none)\n")
             for (w in waits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
-            sb.append("\nLAST MOVES — planned · really took · frames · late · longest wait\n")
+            sb.append("\nLAST MOVES — planned · really took · frames · late · longest wait · first frame (the tap's) · app's work before it (bar taps)\n")
             val last = ArrayList(moves).takeLast(15)
             if (last.isEmpty()) sb.append("  (none yet)\n")
             for (m in last) {
                 val took = if (m.endNs > 0L) "${(m.endNs - m.startNs) / 1_000_000L} ms" else "running"
-                sb.append("  ${time.format(Date(m.wallMs))} ${m.label}: ${m.planMs} ms · $took · ${m.frames} frames · ${m.late} late (${m.lost} ticks) · longest ${ms(m.worstMs)}\n")
+                sb.append("  ${time.format(Date(m.wallMs))} ${m.label}: ${m.planMs} ms · $took · ${m.frames} frames · ${m.late} late (${m.lost} ticks) · longest ${ms(m.worstMs)}" +
+                    (if (m.firstMs >= 0) " · first ${ms(m.firstMs)}" else "") + (if (m.tapMs >= 0) " · work ${m.tapMs} ms" else "") + "\n")
             }
         }
         // the server answers that failed lately (20 Nov): with these, an error on a photo can be traced to its real

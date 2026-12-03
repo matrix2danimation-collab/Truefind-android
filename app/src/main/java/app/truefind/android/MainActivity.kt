@@ -1159,9 +1159,17 @@ class MainActivity : ComponentActivity() {
             if (explore.parked) explore.load { if (explore.parked) root.invalidate() }
         }
         whenQuiet(2400) { pages.recent.keepReady() }
+        // the Live Room page of the bar: made and laid out off the screen once (nothing asked from the server), so its first
+        // visit is only a slide too (owner, 3 Dec 2026: "the bar's pages feel heavy")
+        whenQuiet(3300) { if (::live.isInitialized && !liveOn) live.prepare() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
-    private fun keptPages(): List<KeepPage> = listOf(pages.home, explore, goOnline, pages.recent, wallet, secret, pages.profile)
+    private fun keptPages(): List<KeepPage> = buildList {
+        addAll(listOf(pages.home, explore, goOnline, pages.recent, wallet, secret, pages.profile))
+        // the bar's Live Room page and Expert Talk stay ready while hidden too (owner, 3 Dec 2026)
+        add(pages.expert)
+        if (::live.isInitialized) add(live)
+    }
     override fun onStop() {
         // (App Health: the screen time ends first, so the going-away heartbeat carries it)
         AppHealth.foreground(false)
@@ -1478,6 +1486,12 @@ class MainActivity : ComponentActivity() {
         root.postDelayed({ say("end") }, t + 1000)
     }
 
+    /** test runs: which bar pages are on screen, kept ready off it ("parked") or not made / thrown away ("gone") */
+    private fun pageStates(): String {
+        fun st(v: View) = if (v.visibility == View.VISIBLE) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
+        return "home=${st(pages.home)} explore=${st(explore)} live=${st(live)} expert=${st(pages.expert)} recent=${st(pages.recent)}"
+    }
+
     private fun startFxTest() {
         fxTest = true
         Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
@@ -1500,7 +1514,7 @@ class MainActivity : ComponentActivity() {
             PageFx.freezeAt = 0.45f
             act()
             root.postDelayed({ say("frozen $k"); }, 3000)
-            root.postDelayed({ PageFx.finish(); say("now $k: ${router.path}${router.search} (page ${router.idx})"); say("done $k") }, 12000)
+            root.postDelayed({ PageFx.finish(); say("now $k: ${router.path}${router.search} (page ${router.idx}) · ${pageStates()}"); say("done $k") }, 12000)
         }
         val list: List<Pair<String, () -> Unit>> = listOf(
             "Home -> Explore (tab)" to { navigate("/explore") },
@@ -1524,6 +1538,12 @@ class MainActivity : ComponentActivity() {
             "Live -> Expert Talk (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/expert-talk") },
             "Expert Talk -> Live (back: the bar stays still)" to { goBack() },
             "Live -> Home (back: the bar stays still)" to { goBack() },
+            // test set "barfx2" (16–23, owner 3 Dec 2026, "heavy"): the same, then Live and Expert Talk again from the bar — both
+            // must still be there, kept ready off the screen ("parked"), not made again — and the slide the other way round
+            "Home -> Expert Talk (bar tap: the page kept from before)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Expert Talk -> Reconnect (bar tap)" to { PageFx.barTap(); navigate("/chats") },
+            "Reconnect -> Live (bar tap, the other way: the page kept from before)" to { PageFx.barTap(); navigate("/live") },
+            "Live -> Home (bar tap, the other way)" to { PageFx.barTap(); navigate("/") },
         )
         root.postDelayed({
             say("start"); router.reset("/")

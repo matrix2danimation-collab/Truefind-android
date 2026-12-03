@@ -503,8 +503,9 @@ class GoOnlineScreen(
         lastLoad = System.currentTimeMillis()
         Api.invoke("goOnline", JSONObject().put("action", "status")) { r ->
             loading = false
-            take(r, quiet = true)
-            done?.invoke()
+            // (only reading where she stands: not in the middle of a page move — it waits the few tenths of a second
+            // until the slide ends, owner 3 Dec 2026)
+            PageFx.whenStill { take(r, quiet = true); done?.invoke() }
         }
     }
 

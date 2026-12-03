@@ -40,6 +40,27 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
     /** (while this page itself is shown / hidden: Android skips telling the views inside about their pictures) */
     override fun getWindowVisibility(): Int = if (quiet) GONE else super.getWindowVisibility()
 
+    // ── held still while it slides (owner, 3 Dec 2026: the bar's pages felt heavy when they changed) ──
+    // During a page move the page is one finished picture (PageFx). Anything inside it that moves by itself (a blinking
+    // dot, a sliding box, a loader, the bar's own pop) used to make that whole picture be painted again in every frame
+    // of the slide — on the owner's phone that is what made the frames of a slide heavy. While [frozen], such changes
+    // inside are only noted; the page shows them right after the move ends ([thaw]). The page's own place on the
+    // screen (the slide itself) is not affected: that is set on the page, not inside it.
+    private var frozen = false
+    private var missed = false
+    /** PageFx: this page is moving — what changes inside it waits until the move ends */
+    fun freeze() { frozen = true }
+    /** PageFx: the move ended — what changed inside meanwhile is drawn now */
+    fun thaw() {
+        if (!frozen) return
+        frozen = false
+        if (missed) { missed = false; invalidate() }
+    }
+    override fun onDescendantInvalidated(child: View, target: View) {
+        if (frozen) { missed = true; return }
+        super.onDescendantInvalidated(child, target)
+    }
+
     private fun flip(v: Int) {
         if (v == super.getVisibility()) return
         // the first time it shows after the app was in the background, every view inside is told as usual

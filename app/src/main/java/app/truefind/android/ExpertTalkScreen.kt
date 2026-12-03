@@ -46,7 +46,7 @@ class EtNav {
  * goes to the screen before (as the header's back arrow does).
  */
 @SuppressLint("ViewConstructor")
-class ExpertTalkScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
+class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     companion object { const val FRESH_MS = 5 * 60 * 1000L }
 
     val ui = EtUi(ctx)
@@ -84,8 +84,11 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) 
         visibility = if (on) VISIBLE else GONE
         if (!on) {
             if (was) { main.removeCallbacks(ticker); main.removeCallbacks(panelPoll); toast.clear() }
-            // left the page (not just covered by a call screen): like the web, Expert Talk starts fresh next time
-            if (active && !pages.onExpert) tearDown()
+            // left the page (not just covered by a call screen): like the web, Expert Talk starts fresh next time —
+            // except its own first screen (owner, 3 Dec 2026: the bar's pages must change smoothly): that one stays
+            // made and ready while hidden (KeepPage), so coming back from the bottom bar is only a slide. It shows at its
+            // top again and asks the server quietly (begin). An inner screen, the expert's panel or signing out: fresh.
+            if (active && !pages.onExpert) { if (pages.signedIn && keepable()) rest() else tearDown() }
             if (!pages.signedIn) { home = null; homeAt = 0L; homeErr = null }
             return
         }
@@ -97,8 +100,24 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) 
         }
     }
 
+    /** the member's Expert Talk page itself is on screen (not an inner screen, the expert's panel or the outline) */
+    private fun keepable(): Boolean = mode == "member" && nav.screen == "home" && page is EtHome && home != null
+    /** left from its first screen: the page stays as it is (hidden), ready for the next visit */
+    private fun rest() {
+        active = false
+        scrollMemo.clear()
+        toast.clear()
+    }
+
     private fun begin() {
         active = true
+        if (keepable()) {
+            // the page kept from the last visit: at its top again (it is still off the screen now), and the server is asked
+            // again quietly — the page draws again only if something changed (EtHome.homeChanged)
+            page?.scroll?.scrollTo(0, 0)
+            loadHome()
+            return
+        }
         nav = EtNav()
         mode = ""
         val fresh = home != null && System.currentTimeMillis() - homeAt < FRESH_MS
@@ -139,6 +158,8 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) 
         if (homeLoading) return
         homeLoading = true
         fun finish(r: Et.R) {
+            // (not in the middle of a page move: the answer waits the few tenths of a second until the slide ends)
+            if (PageFx.running) { PageFx.whenStill { finish(r) }; return }
             homeLoading = false
             if (r.ok) { home = r.data; homeAt = System.currentTimeMillis(); homeErr = null }
             else if (home == null) homeErr = r
