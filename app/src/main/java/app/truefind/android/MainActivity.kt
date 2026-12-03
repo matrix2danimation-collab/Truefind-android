@@ -78,6 +78,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var edgeGlow: EdgeGlow
     // every touch passes the glow first (it only looks; the screen gets the touch as before)
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // (work that can wait — a hidden page made ready — waits until no finger has been on the screen for a moment: Quiet)
+        Quiet.touched()
         if (::edgeGlow.isInitialized) try { edgeGlow.feed(ev) } catch (e: Exception) { }
         return super.dispatchTouchEvent(ev)
     }
@@ -1134,26 +1136,11 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    /** [work] as soon as the phone has nothing else to do (1.2 s later at most), and never during a page move */
-    private fun whenQuiet(delay: Long, label: String = "", work0: () -> Unit) {
-        // (test builds: it is always noted in the page speed report — the frame after it lays the page out and draws it)
-        val work = {
-            val t0 = System.nanoTime()
-            work0()
-            if (Perf.on) Perf.timedNote((System.nanoTime() - t0) / 1_000_000L, "getting a page ready: ${label.ifEmpty { "?" }} (its frame follows)")
-        }
-        root.postDelayed({
-            var done = false
-            fun go() {
-                if (done) return
-                if (PageFx.running) { root.postDelayed({ go() }, 300); return }
-                done = true
-                work()
-            }
-            android.os.Looper.myQueue().addIdleHandler { go(); false }
-            root.postDelayed({ go() }, 1200)
-        }, delay)
-    }
+    /**
+     * [work] at a quiet moment [delay] from now or later: no finger on the screen for a moment, no page moving, nothing
+     * else to do (Quiet) — making a page ready holds the screen up while it runs (owner, 3 Dec 2026: "never a hang")
+     */
+    private fun whenQuiet(delay: Long, label: String = "", work: () -> Unit) = Quiet.run("getting a page ready: ${label.ifEmpty { "?" }}", delay) { work() }
     /**
      * Explore and Recent get ready in the background a moment after Home first shows: laid out and drawn off
      * the screen, and Explore's people read once (as Recent's calls already are), so their first visit moves
@@ -1178,6 +1165,8 @@ class MainActivity : ComponentActivity() {
         // the Live Room page of the bar: made and laid out off the screen once (nothing asked from the server), so its first
         // visit is only a slide too (owner, 3 Dec 2026: "the bar's pages feel heavy")
         whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
+        // Expert Talk from its last kept answer (no server call): its first visit is only a slide too
+        whenQuiet(4200, "Expert Talk") { if (!pages.onExpert) pages.expert.prepare() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {
