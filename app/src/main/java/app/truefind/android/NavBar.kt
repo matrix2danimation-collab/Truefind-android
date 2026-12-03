@@ -188,7 +188,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             when (it.key) {
                 "home" -> (if (isOn) homeOn else homeOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "explore" -> if (girlExplore) {
-                    val gc = if (girlOnline) goGreen else goBlack
+                    // tapped / open: the same purple as every other open tab (owner, 3 Dec 2026); otherwise black, or green when online
+                    val gc = if (isOn) col else if (girlOnline) goGreen else goBlack
                     power.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, gc)
                     if (girlOnline) {
                         // a small green dot with a white ring: she is online
@@ -206,7 +207,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             }
             c.restore()
             val girlTab = girlExplore && it.key == "explore"
-            text.color = if (girlTab) (if (girlOnline) goGreen else goBlack) else col
+            text.color = if (girlTab && !isOn) (if (girlOnline) goGreen else goBlack) else col
             // the open tab SemiBold, the others Medium (owner's font guide, 2 Dec 2026: tabs Medium 500)
             text.typeface = if (isOn || girlTab) Ui.bold else Ui.medium
             val label = if (girlTab) (if (girlOnline) "Online" else "Go Online") else it.label
