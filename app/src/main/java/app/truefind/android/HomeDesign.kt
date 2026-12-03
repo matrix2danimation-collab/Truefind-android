@@ -315,12 +315,16 @@ object HD {
         }
     }
 
+    /** the white ring round a card's photo (owner, 3 Dec 2026) */
+    const val RING = 3f
+
     /** the top of a card: doodles, the 86 round photo (14 down), the green dot when online */
     fun cardTop(ctx: Context, m: Zm, face: String, online: Boolean): View {
         val top = FrameLayout(ctx).apply { clipChildren = false }
         top.addView(DoodleTop(ctx, m), FrameLayout.LayoutParams(-1, -1))
-        // no white ring round the photo (owner, 2 Dec 2026: "आउटर सर्कल वाइट नहीं होना चाहिए… अलग से दिख रहा है")
-        val f = RoundFace(ctx, m, 86f, 0f, Color.TRANSPARENT, false)
+        // the plain white ring round the photo (3 wide) with its soft purple shadow is back (owner, 3 Dec 2026: his
+        // screenshot "एग्जैक्ट ऐसे ही प्रोफाइल का सर्कल … वाइट सा", round, no doodles on it) — Online and #New cards
+        val f = RoundFace(ctx, m, 86f, RING, Color.WHITE, true)
         f.set(face)
         top.addView(f, FrameLayout.LayoutParams(m.pi(86f), m.pi(86f), Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(14f) })
         if (online) top.addView(View(ctx).apply { background = CssBox(GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
