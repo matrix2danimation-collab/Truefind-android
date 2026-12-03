@@ -179,7 +179,9 @@ object Perf {
     // with the views that asked for them (KeepPage tells; [invalidated]).
     private class Still { var frames = 0; val seconds = HashSet<Long>() }
     private val still = LinkedHashMap<String, Still>()
-    private val askers = HashMap<String, Int>()
+    /** who asked: how many times, and in how many different seconds (a view that keeps animating asks in nearly every second) */
+    private class Ask { var n = 0; var lastSec = -1L; var secs = 0 }
+    private val askers = HashMap<String, Ask>()
     private fun untouched(nowUptimeMs: Long): Boolean = nowUptimeMs - Quiet.lastTouchAt >= 1000L && !PageFx.running
     /**
      * a view inside [page] asked to be drawn again (test builds): counted under the page on screen, as
@@ -188,9 +190,11 @@ object Perf {
     fun invalidated(page: android.view.View, target: android.view.View) {
         if (!started || !untouched(android.os.SystemClock.uptimeMillis())) return
         fun nm(v: android.view.View) = v.javaClass.simpleName.ifEmpty { v.javaClass.name.substringAfterLast('.') }
+        val sec = android.os.SystemClock.uptimeMillis() / 1000L
         synchronized(lock) {
             val k = (timeline.peekLast()?.second ?: "?") + " · " + nm(page) + " › " + nm(target)
-            if (askers.size < 400 || askers.containsKey(k)) askers[k] = (askers[k] ?: 0) + 1
+            val a = askers[k] ?: (if (askers.size < 400) Ask().also { askers[k] = it } else return)
+            a.n++; if (a.lastSec != sec) { a.lastSec = sec; a.secs++ }
         }
     }
 
@@ -406,9 +410,9 @@ object Perf {
             sb.append("\nDRAWING WHILE NOBODY TOUCHES (no finger for 1 s, no page moving) — page on screen: frames · in how many seconds\n")
             if (still.isEmpty()) sb.append("  (none)\n")
             for ((k, st) in still.entries.sortedByDescending { it.value.frames }.take(8)) sb.append("  $k: ${st.frames} frames in ${st.seconds.size} s\n")
-            sb.append("  who asked to be drawn meanwhile (page on screen · page it is in › view × times):\n")
+            sb.append("  who asked to be drawn meanwhile (page on screen · page it is in › view × times, in how many different seconds):\n")
             if (askers.isEmpty()) sb.append("    (nobody)\n")
-            for ((k, n) in askers.entries.sortedByDescending { it.value }.take(12)) sb.append("    $k ×$n\n")
+            for ((k, a) in askers.entries.sortedByDescending { it.value.secs * 1000 + minOf(999, it.value.n) }.take(12)) sb.append("    $k ×${a.n} in ${a.secs} s\n")
             sb.append("\nLONGEST WAITS SINCE COUNTING STARTED — when · where · how long · what took the time\n")
             if (worstWaits.isEmpty()) sb.append("  (none)\n")
             for (w in worstWaits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
