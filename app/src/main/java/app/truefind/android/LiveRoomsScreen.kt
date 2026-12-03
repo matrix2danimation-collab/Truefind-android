@@ -166,7 +166,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         if (!auto) { homeTries = 0; main.removeCallbacks(homeRetry); if (home == null && homeErr.isNotEmpty()) { homeErr = ""; homePage?.render(); listPage?.render() } }
         if (homeLoading) return
         homeLoading = true
-        LiveApi.call("home") { r0 -> PageFx.whenStill { homeAnswer(r0) } }
+        LiveApi.call("home") { r0 -> PageFx.whenStill("Live list") { homeAnswer(r0) } }
     }
     // (not in the middle of a page move: the answer waits the few tenths of a second until the slide ends)
     private fun homeAnswer(r: LiveApi.Res) {
