@@ -1,0 +1,751 @@
+--------- beginning of main
+12-03 10:02:37.482 I/TFDBG   ( 4004): boot start 256 ms
+12-03 10:02:37.489 I/TFDBG   ( 4004): boot content 7 ms
+12-03 10:02:37.864 I/TFDBG   ( 4004): boot explore 374 ms
+12-03 10:02:38.192 I/TFDBG   ( 4004): boot secret 328 ms
+12-03 10:02:38.259 I/TFDBG   ( 4004): boot page nav 60 ms
+12-03 10:02:38.695 I/TFDBG   ( 4004): boot page home 435 ms
+12-03 10:02:38.719 I/TFDBG   ( 4004): boot page profile 24 ms
+12-03 10:02:38.728 I/TFDBG   ( 4004): boot page verify 9 ms
+12-03 10:02:38.732 I/TFDBG   ( 4004): boot page expert 5 ms
+12-03 10:02:38.752 I/TFDBG   ( 4004): boot page dash 20 ms
+12-03 10:02:38.767 I/TFDBG   ( 4004): boot page earn 14 ms
+12-03 10:02:38.791 I/TFDBG   ( 4004): boot page recent 24 ms
+12-03 10:02:38.833 I/TFDBG   ( 4004): boot pages 642 ms
+12-03 10:02:38.841 I/TFDBG   ( 4004): boot calls 7 ms
+12-03 10:02:38.905 I/TFDBG   ( 4004): boot wallet 64 ms
+12-03 10:02:38.908 I/TFDBG   ( 4004): boot games 4 ms
+12-03 10:02:38.920 I/TFDBG   ( 4004): boot dance 12 ms
+12-03 10:02:38.967 I/TFDBG   ( 4004): boot admin 47 ms
+12-03 10:02:38.990 I/TFDBG   ( 4004): boot status 23 ms
+12-03 10:02:38.997 I/TFDBG   ( 4004): boot live 6 ms
+12-03 10:02:39.001 I/TFDBG   ( 4004): boot login 4 ms
+12-03 10:02:39.542 I/TFDBG   ( 4004): slow frame #1 total=2720ms anim=0 layout=247 draw=1 sync=1 issue=16 swap=190 gpu=189
+12-03 10:02:39.703 I/TFDBG   ( 4004): secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-03 10:02:44.048 I/TFDBG   ( 4004): slow frame #2 total=4169ms anim=0 layout=92 draw=220 sync=11 issue=3680 swap=102 gpu=101
+12-03 10:02:44.108 I/TFDBG   ( 4004): slow frame #3 total=4242ms anim=0 layout=0 draw=0 sync=1 issue=124 swap=12 gpu=11
+12-03 10:02:44.279 I/TFDBG   ( 4004): slow frame #4 total=4036ms anim=0 layout=25 draw=36 sync=47 issue=17 swap=63 gpu=60
+12-03 10:02:44.489 I/TFDBG   ( 4004): fx step start
+12-03 10:02:45.550 I/TFDBG   ( 4004): slow frame #5 total=1445ms anim=0 layout=150 draw=288 sync=30 issue=317 swap=175 gpu=174
+12-03 10:02:45.612 I/TFDBG   ( 4004): slow frame #6 total=1074ms anim=0 layout=1 draw=17 sync=2 issue=69 swap=51 gpu=51
+12-03 10:02:46.229 I/TFDBG   ( 4004): slow frame #7 total=1136ms anim=0 layout=4 draw=0 sync=0 issue=11 swap=66 gpu=82
+12-03 10:02:46.718 I/TFDBG   ( 4004): fx step bar 1 live (at /)
+12-03 10:02:47.339 I/TFDBG   ( 4004): slow frame #8 total=1187ms anim=0 layout=230 draw=206 sync=4 issue=39 swap=106 gpu=106
+12-03 10:02:47.429 I/TFDBG   ( 4004): slow frame #9 total=679ms anim=0 layout=0 draw=0 sync=0 issue=24 swap=77 gpu=77
+12-03 10:02:48.960 I/TFFX    ( 4004): PUSH 150ms took 1433ms, 1 frames, longest gap 16ms
+12-03 10:02:48.979 I/TFDBG   ( 4004): slow frame #10 total=1616ms anim=8 layout=1 draw=58 sync=11 issue=1359 swap=90 gpu=95
+12-03 10:02:49.036 I/TFDBG   ( 4004): slow frame #11 total=1614ms anim=0 layout=0 draw=0 sync=10 issue=35 swap=40 gpu=39
+12-03 10:02:49.041 I/TFDBG   ( 4004): fx step bar done 1: at=/live moving=false · home=parked explore=parked live=shown expert=gone recent=parked
+12-03 10:02:49.043 I/TFDBG   ( 4004): fx step perf| OPEN Home → Live Rooms: planned 150 ms, took 1548 ms, 1 frames, 1 late (95 ticks lost), worst 1614 ms, first 1614 ms, work 8 ms, app worst 126 ms
+12-03 10:02:49.043 I/TFDBG   ( 4004): fx step bar 2 expert (at /live)
+12-03 10:02:49.183 I/TFDBG   ( 4004): slow frame #12 total=1600ms anim=8 layout=0 draw=5 sync=54 issue=5 swap=51 gpu=58
+12-03 10:02:49.341 I/TFDBG   ( 4004): slow frame #13 total=280ms anim=0 layout=10 draw=12 sync=22 issue=49 swap=48 gpu=48
+12-03 10:02:50.029 I/TFDBG   ( 4004): slow frame #14 total=316ms anim=0 layout=0 draw=19 sync=3 issue=85 swap=44 gpu=47
+12-03 10:02:50.029 I/TFDBG   ( 4004): slow frame #15 total=451ms anim=39 layout=12 draw=7 sync=3 issue=175 swap=21 gpu=24
+12-03 10:02:50.067 I/TFFX    ( 4004): PUSH 150ms took 666ms, 2 frames, longest gap 449ms
+12-03 10:02:50.100 I/TFDBG   ( 4004): slow frame #16 total=767ms anim=0 layout=1 draw=0 sync=0 issue=432 swap=26 gpu=36
+12-03 10:02:50.252 I/TFDBG   ( 4004): slow frame #17 total=806ms anim=5 layout=0 draw=1 sync=1 issue=50 swap=96 gpu=96
+12-03 10:02:50.268 I/TFDBG   ( 4004): slow frame #18 total=650ms anim=3 layout=0 draw=10 sync=0 issue=8 swap=49 gpu=51
+12-03 10:02:51.456 I/TFDBG   ( 4004): fx step bar done 2: at=/expert-talk moving=false · home=parked explore=parked live=parked expert=shown recent=parked
+12-03 10:02:51.458 I/TFDBG   ( 4004): fx step perf| OPEN Live Rooms → Expert Talk: planned 150 ms, took 756 ms, 2 frames, 2 late (85 ticks lost), worst 806 ms, first 806 ms, work 39 ms, app worst 475 ms
+12-03 10:02:51.501 I/TFDBG   ( 4004): slow frame #19 total=1382ms anim=0 layout=71 draw=100 sync=1 issue=537 swap=92 gpu=92
+12-03 10:02:51.567 I/TFDBG   ( 4004): fx step bar 3 recent (at /expert-talk)
+12-03 10:02:51.611 I/TFDBG   ( 4004): slow frame #20 total=910ms anim=0 layout=0 draw=1 sync=4 issue=44 swap=62 gpu=62
+12-03 10:02:51.721 I/TFDBG   ( 4004): slow frame #21 total=645ms anim=0 layout=0 draw=5 sync=7 issue=38 swap=56 gpu=56
+12-03 10:02:51.827 I/TFDBG   ( 4004): slow frame #22 total=300ms anim=1 layout=0 draw=3 sync=8 issue=45 swap=65 gpu=66
+12-03 10:02:52.140 I/TFDBG   ( 4004): slow frame #23 total=299ms anim=0 layout=0 draw=6 sync=2 issue=38 swap=59 gpu=59
+12-03 10:02:52.192 I/TFDBG   ( 4004): slow frame #24 total=484ms anim=11 layout=0 draw=5 sync=4 issue=249 swap=22 gpu=29
+12-03 10:02:52.276 I/TFDBG   ( 4004): slow frame #25 total=401ms anim=0 layout=0 draw=1 sync=23 issue=5 swap=29 gpu=28
+12-03 10:02:52.327 I/TFDBG   ( 4004): slow frame #26 total=372ms anim=0 layout=0 draw=17 sync=11 issue=2 swap=40 gpu=36
+12-03 10:02:52.336 I/TFDBG   ( 4004): slow frame #27 total=105ms anim=0 layout=0 draw=2 sync=5 issue=5 swap=39 gpu=33
+12-03 10:02:52.403 I/TFDBG   ( 4004): slow frame #28 total=150ms anim=0 layout=0 draw=0 sync=8 issue=2 swap=49 gpu=49
+12-03 10:02:52.468 I/TFDBG   ( 4004): slow frame #29 total=162ms anim=0 layout=0 draw=1 sync=9 issue=14 swap=37 gpu=37
+12-03 10:02:52.512 I/TFDBG   ( 4004): slow frame #30 total=149ms anim=0 layout=0 draw=0 sync=1 issue=23 swap=28 gpu=28
+12-03 10:02:52.516 I/TFFX    ( 4004): PUSH 150ms took 616ms, 7 frames, longest gap 66ms
+12-03 10:02:52.668 I/TFDBG   ( 4004): slow frame #31 total=150ms anim=0 layout=0 draw=0 sync=20 issue=6 swap=36 gpu=39
+12-03 10:02:52.766 I/TFDBG   ( 4004): slow frame #32 total=182ms anim=0 layout=0 draw=0 sync=1 issue=13 swap=63 gpu=63
+12-03 10:02:52.919 I/TFDBG   ( 4004): slow frame #33 total=216ms anim=0 layout=0 draw=0 sync=85 issue=2 swap=55 gpu=62
+12-03 10:02:53.166 I/TFDBG   ( 4004): slow frame #34 total=300ms anim=0 layout=66 draw=20 sync=0 issue=10 swap=56 gpu=59
+12-03 10:02:53.283 I/TFDBG   ( 4004): slow frame #36 total=150ms anim=0 layout=0 draw=1 sync=1 issue=13 swap=79 gpu=89
+12-03 10:02:53.379 I/TFDBG   ( 4004): slow frame #37 total=165ms anim=0 layout=0 draw=0 sync=1 issue=20 swap=70 gpu=70
+12-03 10:02:53.465 I/TFDBG   ( 4004): slow frame #38 total=183ms anim=0 layout=0 draw=0 sync=1 issue=23 swap=69 gpu=75
+12-03 10:02:53.532 I/TFDBG   ( 4004): fx step bar done 3: at=/chats moving=false · home=parked explore=parked live=parked expert=parked recent=shown
+12-03 10:02:53.535 I/TFDBG   ( 4004): fx step perf| OPEN Expert Talk → Reconnect: planned 150 ms, took 712 ms, 7 frames, 7 late (80 ticks lost), worst 402 ms, first 402 ms, work 12 ms, app worst 318 ms
+12-03 10:02:53.570 I/TFDBG   ( 4004): slow frame #39 total=166ms anim=0 layout=0 draw=0 sync=1 issue=16 swap=63 gpu=72
+12-03 10:02:53.653 I/TFDBG   ( 4004): slow frame #40 total=166ms anim=0 layout=0 draw=0 sync=6 issue=35 swap=53 gpu=66
+12-03 10:02:53.834 I/TFDBG   ( 4004): slow frame #41 total=183ms anim=0 layout=0 draw=7 sync=7 issue=21 swap=67 gpu=67
+12-03 10:02:53.866 I/TFDBG   ( 4004): slow frame #42 total=198ms anim=0 layout=5 draw=2 sync=3 issue=17 swap=93 gpu=93
+12-03 10:02:53.936 I/TFDBG   ( 4004): fx step bar 4 expert (at /chats)
+12-03 10:02:53.963 I/TFDBG   ( 4004): slow frame #43 total=200ms anim=0 layout=0 draw=1 sync=2 issue=29 swap=57 gpu=69
+12-03 10:02:54.076 I/TFDBG   ( 4004): slow frame #44 total=184ms anim=0 layout=0 draw=0 sync=9 issue=27 swap=64 gpu=75
+12-03 10:02:54.155 I/TFDBG   ( 4004): slow frame #45 total=183ms anim=0 layout=0 draw=0 sync=4 issue=28 swap=63 gpu=77
+12-03 10:02:54.389 I/TFDBG   ( 4004): slow frame #46 total=261ms anim=0 layout=0 draw=2 sync=8 issue=21 swap=77 gpu=77
+12-03 10:02:54.458 I/TFDBG   ( 4004): slow frame #47 total=374ms anim=4 layout=0 draw=1 sync=2 issue=152 swap=24 gpu=24
+12-03 10:02:54.609 I/TFDBG   ( 4004): slow frame #48 total=329ms anim=0 layout=0 draw=0 sync=1 issue=46 swap=6 gpu=6
+12-03 10:02:54.624 I/TFDBG   ( 4004): slow frame #49 total=287ms anim=0 layout=0 draw=11 sync=14 issue=20 swap=40 gpu=40
+12-03 10:02:54.716 I/TFDBG   ( 4004): slow frame #50 total=216ms anim=0 layout=0 draw=2 sync=0 issue=19 swap=46 gpu=63
+12-03 10:02:54.813 I/TFFX    ( 4004): PUSH 150ms took 583ms, 7 frames, longest gap 83ms
+12-03 10:02:54.872 I/TFDBG   ( 4004): slow frame #51 total=200ms anim=0 layout=0 draw=0 sync=9 issue=3 swap=52 gpu=62
+12-03 10:02:54.922 I/TFDBG   ( 4004): slow frame #52 total=183ms anim=0 layout=0 draw=1 sync=0 issue=8 swap=47 gpu=50
+12-03 10:02:55.086 I/TFDBG   ( 4004): slow frame #53 total=234ms anim=3 layout=0 draw=6 sync=0 issue=27 swap=89 gpu=92
+12-03 10:02:55.148 I/TFDBG   ( 4004): slow frame #54 total=259ms anim=0 layout=0 draw=3 sync=3 issue=14 swap=76 gpu=75
+12-03 10:02:55.315 I/TFDBG   ( 4004): slow frame #55 total=327ms anim=0 layout=0 draw=0 sync=0 issue=64 swap=69 gpu=68
+12-03 10:02:55.369 I/TFDBG   ( 4004): slow frame #56 total=316ms anim=0 layout=0 draw=7 sync=2 issue=14 swap=83 gpu=89
+12-03 10:02:55.459 I/TFDBG   ( 4004): slow frame #57 total=350ms anim=0 layout=0 draw=1 sync=3 issue=50 swap=64 gpu=68
+12-03 10:02:55.577 I/TFDBG   ( 4004): slow frame #58 total=303ms anim=0 layout=0 draw=1 sync=1 issue=25 swap=80 gpu=80
+12-03 10:02:55.676 I/TFDBG   ( 4004): slow frame #59 total=325ms anim=0 layout=0 draw=0 sync=8 issue=27 swap=68 gpu=67
+12-03 10:02:55.801 I/TFDBG   ( 4004): slow frame #60 total=311ms anim=0 layout=0 draw=3 sync=6 issue=25 swap=87 gpu=87
+12-03 10:02:56.019 I/TFDBG   ( 4004): slow frame #61 total=350ms anim=0 layout=0 draw=2 sync=1 issue=35 swap=85 gpu=102
+12-03 10:02:56.134 I/TFDBG   ( 4004): slow frame #62 total=356ms anim=0 layout=0 draw=2 sync=1 issue=85 swap=36 gpu=32
+12-03 10:02:56.307 I/TFDBG   ( 4004): slow frame #63 total=402ms anim=0 layout=0 draw=0 sync=0 issue=116 swap=61 gpu=61
+12-03 10:02:56.388 I/TFDBG   ( 4004): fx step bar done 4: at=/expert-talk moving=false · home=parked explore=parked live=parked expert=shown recent=parked
+12-03 10:02:56.389 I/TFDBG   ( 4004): fx step perf| OPEN Reconnect → Expert Talk: planned 150 ms, took 683 ms, 6 frames, 6 late (80 ticks lost), worst 329 ms, first 329 ms, work 5 ms, app worst 201 ms
+12-03 10:02:56.479 I/TFDBG   ( 4004): slow frame #64 total=470ms anim=0 layout=0 draw=0 sync=1 issue=108 swap=75 gpu=74
+12-03 10:02:56.518 I/TFDBG   ( 4004): slow frame #65 total=437ms anim=0 layout=0 draw=2 sync=0 issue=7 swap=91 gpu=87
+12-03 10:02:56.612 I/TFDBG   ( 4004): slow frame #66 total=378ms anim=3 layout=0 draw=6 sync=3 issue=34 swap=69 gpu=69
+12-03 10:02:56.697 I/TFDBG   ( 4004): fx step bar 5 live (at /expert-talk)
+12-03 10:02:56.734 I/TFDBG   ( 4004): slow frame #67 total=290ms anim=0 layout=0 draw=0 sync=5 issue=24 swap=81 gpu=81
+12-03 10:02:56.848 I/TFDBG   ( 4004): slow frame #68 total=324ms anim=0 layout=0 draw=1 sync=4 issue=26 swap=86 gpu=86
+12-03 10:02:56.949 I/TFDBG   ( 4004): slow frame #69 total=322ms anim=0 layout=0 draw=0 sync=1 issue=33 swap=78 gpu=78
+12-03 10:02:57.174 I/TFDBG   ( 4004): slow frame #70 total=338ms anim=1 layout=0 draw=1 sync=22 issue=25 swap=68 gpu=68
+12-03 10:02:57.254 I/TFDBG   ( 4004): slow frame #71 total=372ms anim=11 layout=0 draw=1 sync=1 issue=131 swap=34 gpu=34
+12-03 10:02:57.349 I/TFDBG   ( 4004): slow frame #72 total=336ms anim=0 layout=2 draw=0 sync=1 issue=15 swap=46 gpu=46
+12-03 10:02:57.478 I/TFDBG   ( 4004): slow frame #73 total=217ms anim=1 layout=0 draw=4 sync=3 issue=12 swap=38 gpu=49
+12-03 10:02:57.532 I/TFDBG   ( 4004): slow frame #74 total=233ms anim=0 layout=0 draw=0 sync=3 issue=47 swap=29 gpu=42
+12-03 10:02:57.632 I/TFDBG   ( 4004): slow frame #75 total=226ms anim=0 layout=0 draw=0 sync=28 issue=22 swap=55 gpu=55
+12-03 10:02:57.712 I/TFFX    ( 4004): PUSH 150ms took 666ms, 7 frames, longest gap 99ms
+12-03 10:02:57.740 I/TFDBG   ( 4004): slow frame #76 total=250ms anim=1 layout=0 draw=16 sync=3 issue=13 swap=51 gpu=57
+12-03 10:02:57.770 I/TFDBG   ( 4004): slow frame #77 total=194ms anim=0 layout=0 draw=5 sync=0 issue=25 swap=38 gpu=34
+12-03 10:02:57.868 I/TFDBG   ( 4004): slow frame #78 total=216ms anim=10 layout=19 draw=4 sync=4 issue=16 swap=60 gpu=68
+12-03 10:02:57.948 I/TFDBG   ( 4004): slow frame #79 total=193ms anim=0 layout=2 draw=4 sync=0 issue=31 swap=49 gpu=49
+12-03 10:02:57.991 I/TFDBG   ( 4004): slow frame #80 total=178ms anim=0 layout=0 draw=0 sync=2 issue=2 swap=29 gpu=29
+12-03 10:02:58.104 I/TFDBG   ( 4004): slow frame #81 total=216ms anim=0 layout=0 draw=1 sync=4 issue=36 swap=56 gpu=63
+12-03 10:02:58.195 I/TFDBG   ( 4004): slow frame #82 total=214ms anim=7 layout=0 draw=2 sync=0 issue=13 swap=49 gpu=49
+12-03 10:02:58.313 I/TFDBG   ( 4004): slow frame #83 total=200ms anim=0 layout=0 draw=0 sync=34 issue=15 swap=22 gpu=35
+12-03 10:02:58.397 I/TFDBG   ( 4004): slow frame #84 total=163ms anim=0 layout=0 draw=1 sync=0 issue=3 swap=34 gpu=34
+12-03 10:02:58.481 I/TFDBG   ( 4004): slow frame #85 total=133ms anim=0 layout=0 draw=1 sync=0 issue=23 swap=68 gpu=79
+12-03 10:02:58.514 I/TFDBG   ( 4004): slow frame #86 total=133ms anim=0 layout=0 draw=0 sync=2 issue=2 swap=18 gpu=22
+12-03 10:02:58.601 I/TFDBG   ( 4004): slow frame #87 total=195ms anim=0 layout=0 draw=1 sync=1 issue=28 swap=68 gpu=68
+12-03 10:02:58.660 I/TFDBG   ( 4004): slow frame #88 total=147ms anim=0 layout=0 draw=0 sync=3 issue=13 swap=34 gpu=34
+12-03 10:02:58.776 I/TFDBG   ( 4004): slow frame #89 total=216ms anim=1 layout=0 draw=0 sync=29 issue=9 swap=63 gpu=63
+12-03 10:02:58.778 I/TFDBG   ( 4004): fx step bar done 5: at=/live moving=false · home=parked explore=parked live=shown expert=parked recent=parked
+12-03 10:02:58.780 I/TFDBG   ( 4004): fx step perf| OPEN Expert Talk → Live Rooms: planned 150 ms, took 780 ms, 7 frames, 7 late (92 ticks lost), worst 337 ms, first 337 ms, work 11 ms, app worst 124 ms
+12-03 10:02:58.815 I/TFDBG   ( 4004): slow frame #90 total=171ms anim=0 layout=0 draw=0 sync=1 issue=1 swap=35 gpu=35
+12-03 10:02:58.906 I/TFDBG   ( 4004): slow frame #91 total=206ms anim=0 layout=0 draw=0 sync=11 issue=27 swap=62 gpu=62
+12-03 10:02:59.000 I/TFDBG   ( 4004): slow frame #92 total=152ms anim=6 layout=0 draw=0 sync=1 issue=1 swap=26 gpu=26
+12-03 10:02:59.012 I/TFDBG   ( 4004): slow frame #93 total=214ms anim=0 layout=0 draw=0 sync=6 issue=3 swap=85 gpu=83
+12-03 10:02:59.155 I/TFDBG   ( 4004): slow frame #94 total=183ms anim=0 layout=5 draw=0 sync=9 issue=7 swap=41 gpu=51
+12-03 10:02:59.194 I/TFDBG   ( 4004): slow frame #95 total=235ms anim=0 layout=0 draw=7 sync=2 issue=3 swap=88 gpu=86
+12-03 10:02:59.214 I/TFDBG   ( 4004): fx step bar 6 explore (at /live)
+12-03 10:02:59.326 I/TFDBG   ( 4004): slow frame #96 total=200ms anim=1 layout=0 draw=0 sync=2 issue=36 swap=17 gpu=26
+12-03 10:02:59.414 I/TFDBG   ( 4004): slow frame #97 total=266ms anim=0 layout=0 draw=1 sync=3 issue=3 swap=108 gpu=118
+12-03 10:03:00.777 I/TFDBG   ( 4004): slow frame #98 total=348ms anim=0 layout=0 draw=4 sync=66 issue=99 swap=4 gpu=4
+12-03 10:03:00.832 I/TFFX    ( 4004): PUSH 150ms took 1216ms, 1 frames, longest gap 16ms
+12-03 10:03:00.860 I/TFDBG   ( 4004): slow frame #99 total=1466ms anim=27 layout=2 draw=4 sync=8 issue=1184 swap=24 gpu=23
+12-03 10:03:01.090 I/TFDBG   ( 4004): slow frame #100 total=1451ms anim=1 layout=0 draw=2 sync=5 issue=51 swap=21 gpu=27
+12-03 10:03:01.263 I/TFDBG   ( 4004): slow frame #101 total=1577ms anim=10 layout=0 draw=4 sync=24 issue=182 swap=91 gpu=91
+12-03 10:03:01.378 I/TFDBG   ( 4004): slow frame #102 total=500ms anim=0 layout=0 draw=14 sync=1 issue=79 swap=67 gpu=74
+12-03 10:03:01.443 I/TFDBG   ( 4004): fx step bar done 6: at=/explore moving=false · home=parked explore=shown live=parked expert=parked recent=parked
+12-03 10:03:01.444 I/TFDBG   ( 4004): fx step perf| OPEN Live Rooms → Explore: planned 150 ms, took 1382 ms, 2 frames, 2 late (179 ticks lost), worst 1577 ms, first 1451 ms, work 27 ms, app worst 1235 ms
+12-03 10:03:01.458 I/TFDBG   ( 4004): slow frame #103 total=536ms anim=0 layout=4 draw=17 sync=7 issue=39 swap=63 gpu=63
+12-03 10:03:01.636 I/TFDBG   ( 4004): slow frame #104 total=350ms anim=0 layout=3 draw=21 sync=24 issue=13 swap=73 gpu=75
+12-03 10:03:01.722 I/TFDBG   ( 4004): slow frame #105 total=302ms anim=0 layout=0 draw=8 sync=0 issue=8 swap=94 gpu=66
+12-03 10:03:01.826 I/TFDBG   ( 4004): slow frame #106 total=271ms anim=0 layout=0 draw=12 sync=2 issue=57 swap=58 gpu=58
+12-03 10:03:01.901 I/TFDBG   ( 4004): fx step bar 7 home (at /explore)
+12-03 10:03:01.948 I/TFDBG   ( 4004): slow frame #107 total=333ms anim=0 layout=0 draw=42 sync=10 issue=41 swap=64 gpu=76
+12-03 10:03:02.071 I/TFDBG   ( 4004): slow frame #108 total=338ms anim=4 layout=0 draw=5 sync=5 issue=50 swap=73 gpu=73
+12-03 10:03:02.213 I/TFDBG   ( 4004): slow frame #109 total=333ms anim=0 layout=0 draw=26 sync=4 issue=41 swap=49 gpu=49
+12-03 10:03:02.298 I/TFDBG   ( 4004): slow frame #110 total=350ms anim=1 layout=0 draw=24 sync=32 issue=38 swap=75 gpu=79
+12-03 10:03:02.683 I/TFDBG   ( 4004): slow frame #111 total=633ms anim=44 layout=5 draw=38 sync=43 issue=225 swap=85 gpu=134
+12-03 10:03:02.715 I/TFDBG   ( 4004): slow frame #112 total=544ms anim=0 layout=0 draw=2 sync=1 issue=2 swap=56 gpu=47
+12-03 10:03:02.816 I/TFDBG   ( 4004): slow frame #113 total=466ms anim=0 layout=0 draw=0 sync=62 issue=3 swap=39 gpu=55
+12-03 10:03:02.903 I/TFDBG   ( 4004): slow frame #114 total=233ms anim=1 layout=1 draw=0 sync=28 issue=36 swap=6 gpu=17
+12-03 10:03:02.921 I/TFDBG   ( 4004): slow frame #115 total=181ms anim=0 layout=25 draw=0 sync=5 issue=1 swap=35 gpu=35
+12-03 10:03:03.013 I/TFDBG   ( 4004): slow frame #116 total=120ms anim=0 layout=0 draw=4 sync=18 issue=10 swap=26 gpu=25
+12-03 10:03:03.064 I/TFFX    ( 4004): PUSH 150ms took 749ms, 7 frames, longest gap 99ms
+12-03 10:03:03.096 I/TFDBG   ( 4004): slow frame #117 total=146ms anim=0 layout=0 draw=0 sync=4 issue=49 swap=5 gpu=5
+12-03 10:03:03.170 I/TFDBG   ( 4004): slow frame #118 total=162ms anim=0 layout=2 draw=0 sync=0 issue=75 swap=5 gpu=5
+12-03 10:03:03.255 I/TFDBG   ( 4004): slow frame #119 total=200ms anim=1 layout=0 draw=1 sync=6 issue=62 swap=48 gpu=52
+12-03 10:03:03.429 I/TFDBG   ( 4004): slow frame #120 total=239ms anim=2 layout=0 draw=0 sync=16 issue=9 swap=66 gpu=66
+12-03 10:03:03.504 I/TFDBG   ( 4004): slow frame #121 total=316ms anim=0 layout=0 draw=41 sync=0 issue=5 swap=114 gpu=120
+12-03 10:03:03.579 I/TFDBG   ( 4004): slow frame #122 total=316ms anim=0 layout=1 draw=1 sync=1 issue=71 swap=29 gpu=33
+12-03 10:03:03.763 I/TFDBG   ( 4004): slow frame #123 total=305ms anim=12 layout=1 draw=1 sync=0 issue=23 swap=79 gpu=79
+12-03 10:03:03.907 I/TFDBG   ( 4004): slow frame #124 total=266ms anim=0 layout=1 draw=0 sync=0 issue=9 swap=73 gpu=78
+12-03 10:03:04.092 I/TFDBG   ( 4004): slow frame #125 total=283ms anim=0 layout=1 draw=15 sync=0 issue=4 swap=85 gpu=92
+12-03 10:03:04.129 I/TFDBG   ( 4004): fx step bar done 7: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:04.131 I/TFDBG   ( 4004): fx step perf| OPEN Explore → Home: planned 150 ms, took 893 ms, 7 frames, 7 late (81 ticks lost), worst 467 ms, first 467 ms, work 34 ms, app worst 291 ms
+12-03 10:03:04.368 I/TFDBG   ( 4004): slow frame #126 total=267ms anim=0 layout=2 draw=1 sync=0 issue=17 swap=81 gpu=97
+12-03 10:03:04.399 I/TFDBG   ( 4004): slow frame #127 total=214ms anim=0 layout=0 draw=0 sync=1 issue=10 swap=100 gpu=82
+12-03 10:03:04.460 I/TFDBG   ( 4004): fx step bar 8 recent (at /)
+12-03 10:03:04.485 I/TFDBG   ( 4004): slow frame #128 total=303ms anim=0 layout=0 draw=0 sync=0 issue=36 swap=68 gpu=68
+12-03 10:03:04.714 I/TFDBG   ( 4004): slow frame #129 total=350ms anim=0 layout=0 draw=3 sync=68 issue=6 swap=70 gpu=70
+12-03 10:03:04.806 I/TFDBG   ( 4004): slow frame #130 total=351ms anim=0 layout=1 draw=0 sync=2 issue=105 swap=9 gpu=8
+12-03 10:03:05.078 I/TFDBG   ( 4004): slow frame #131 total=439ms anim=0 layout=0 draw=1 sync=2 issue=80 swap=105 gpu=104
+12-03 10:03:05.121 I/TFDBG   ( 4004): slow frame #132 total=466ms anim=21 layout=2 draw=2 sync=1 issue=148 swap=24 gpu=27
+12-03 10:03:05.183 I/TFDBG   ( 4004): slow frame #133 total=380ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=28 gpu=28
+12-03 10:03:05.306 I/TFDBG   ( 4004): slow frame #134 total=283ms anim=0 layout=0 draw=11 sync=0 issue=26 swap=35 gpu=42
+12-03 10:03:05.309 I/TFDBG   ( 4004): slow frame #135 total=134ms anim=0 layout=0 draw=0 sync=0 issue=43 swap=7 gpu=13
+12-03 10:03:05.381 I/TFDBG   ( 4004): slow frame #136 total=167ms anim=12 layout=0 draw=1 sync=1 issue=59 swap=9 gpu=11
+12-03 10:03:05.445 I/TFDBG   ( 4004): slow frame #137 total=179ms anim=9 layout=0 draw=5 sync=2 issue=59 swap=34 gpu=34
+12-03 10:03:05.490 I/TFFX    ( 4004): PUSH 150ms took 583ms, 7 frames, longest gap 83ms
+12-03 10:03:05.515 I/TFDBG   ( 4004): slow frame #138 total=229ms anim=0 layout=0 draw=0 sync=13 issue=14 swap=38 gpu=38
+12-03 10:03:05.602 I/TFDBG   ( 4004): slow frame #139 total=233ms anim=0 layout=0 draw=11 sync=10 issue=28 swap=40 gpu=47
+12-03 10:03:05.691 I/TFDBG   ( 4004): slow frame #140 total=241ms anim=5 layout=0 draw=0 sync=12 issue=31 swap=54 gpu=53
+12-03 10:03:05.977 I/TFDBG   ( 4004): slow frame #141 total=437ms anim=0 layout=5 draw=1 sync=123 issue=86 swap=69 gpu=69
+12-03 10:03:06.231 I/TFDBG   ( 4004): slow frame #142 total=568ms anim=0 layout=67 draw=13 sync=6 issue=19 swap=93 gpu=94
+12-03 10:03:06.285 I/TFDBG   ( 4004): slow frame #143 total=299ms anim=0 layout=0 draw=0 sync=1 issue=24 swap=73 gpu=73
+12-03 10:03:06.360 I/TFDBG   ( 4004): slow frame #144 total=183ms anim=5 layout=0 draw=1 sync=5 issue=48 swap=45 gpu=45
+12-03 10:03:06.472 I/TFDBG   ( 4004): slow frame #145 total=179ms anim=0 layout=0 draw=3 sync=1 issue=8 swap=66 gpu=66
+12-03 10:03:06.533 I/TFDBG   ( 4004): fx step bar done 8: at=/chats moving=false · home=parked explore=parked live=parked expert=parked recent=shown
+12-03 10:03:06.536 I/TFDBG   ( 4004): fx step perf| OPEN Home → Reconnect: planned 150 ms, took 723 ms, 8 frames, 8 late (100 ticks lost), worst 381 ms, first 381 ms, work 21 ms, app worst 205 ms
+12-03 10:03:06.570 I/TFDBG   ( 4004): slow frame #146 total=157ms anim=0 layout=0 draw=0 sync=0 issue=21 swap=71 gpu=71
+12-03 10:03:06.724 I/TFDBG   ( 4004): slow frame #147 total=171ms anim=0 layout=0 draw=0 sync=7 issue=40 swap=49 gpu=49
+12-03 10:03:06.739 I/TFDBG   ( 4004): slow frame #148 total=195ms anim=0 layout=0 draw=0 sync=6 issue=8 swap=92 gpu=76
+12-03 10:03:06.858 I/TFDBG   ( 4004): slow frame #149 total=183ms anim=0 layout=0 draw=0 sync=5 issue=19 swap=63 gpu=62
+12-03 10:03:06.920 I/TFDBG   ( 4004): fx step bar 9 home (at /chats)
+12-03 10:03:06.964 I/TFDBG   ( 4004): slow frame #150 total=150ms anim=0 layout=1 draw=1 sync=4 issue=17 swap=72 gpu=77
+12-03 10:03:07.046 I/TFDBG   ( 4004): slow frame #151 total=175ms anim=0 layout=0 draw=1 sync=8 issue=40 swap=47 gpu=47
+12-03 10:03:07.148 I/TFDBG   ( 4004): slow frame #152 total=200ms anim=0 layout=0 draw=0 sync=7 issue=25 swap=69 gpu=75
+12-03 10:03:07.378 I/TFDBG   ( 4004): slow frame #153 total=300ms anim=0 layout=0 draw=4 sync=14 issue=18 swap=80 gpu=90
+12-03 10:03:07.447 I/TFDBG   ( 4004): slow frame #154 total=385ms anim=21 layout=0 draw=2 sync=1 issue=148 swap=28 gpu=28
+12-03 10:03:07.477 I/TFDBG   ( 4004): slow frame #155 total=335ms anim=0 layout=1 draw=0 sync=2 issue=9 swap=32 gpu=37
+12-03 10:03:07.563 I/TFDBG   ( 4004): slow frame #156 total=283ms anim=0 layout=0 draw=4 sync=6 issue=23 swap=39 gpu=40
+12-03 10:03:07.638 I/TFDBG   ( 4004): slow frame #157 total=168ms anim=3 layout=0 draw=1 sync=4 issue=38 swap=24 gpu=24
+12-03 10:03:07.656 I/TFDBG   ( 4004): slow frame #158 total=166ms anim=0 layout=0 draw=1 sync=3 issue=4 swap=40 gpu=40
+12-03 10:03:07.721 I/TFDBG   ( 4004): slow frame #159 total=169ms anim=0 layout=0 draw=1 sync=9 issue=9 swap=46 gpu=50
+12-03 10:03:07.764 I/TFFX    ( 4004): PUSH 150ms took 533ms, 7 frames, longest gap 83ms
+12-03 10:03:07.829 I/TFDBG   ( 4004): slow frame #160 total=157ms anim=0 layout=0 draw=0 sync=2 issue=15 swap=37 gpu=37
+12-03 10:03:07.846 I/TFDBG   ( 4004): slow frame #161 total=141ms anim=0 layout=0 draw=0 sync=10 issue=7 swap=49 gpu=40
+12-03 10:03:07.967 I/TFDBG   ( 4004): slow frame #162 total=201ms anim=4 layout=1 draw=0 sync=3 issue=13 swap=76 gpu=75
+12-03 10:03:08.059 I/TFDBG   ( 4004): slow frame #163 total=283ms anim=0 layout=0 draw=0 sync=10 issue=31 swap=76 gpu=90
+12-03 10:03:08.207 I/TFDBG   ( 4004): slow frame #164 total=350ms anim=0 layout=7 draw=1 sync=19 issue=20 swap=83 gpu=84
+12-03 10:03:08.356 I/TFDBG   ( 4004): slow frame #165 total=258ms anim=0 layout=1 draw=2 sync=62 issue=13 swap=66 gpu=65
+12-03 10:03:08.459 I/TFDBG   ( 4004): slow frame #166 total=300ms anim=0 layout=1 draw=1 sync=3 issue=24 swap=88 gpu=97
+12-03 10:03:08.662 I/TFDBG   ( 4004): slow frame #167 total=270ms anim=0 layout=1 draw=7 sync=0 issue=10 swap=88 gpu=88
+12-03 10:03:08.710 I/TFDBG   ( 4004): slow frame #168 total=207ms anim=0 layout=1 draw=5 sync=0 issue=15 swap=86 gpu=81
+12-03 10:03:08.799 I/TFDBG   ( 4004): slow frame #169 total=250ms anim=0 layout=0 draw=1 sync=1 issue=40 swap=70 gpu=83
+12-03 10:03:08.907 I/TFDBG   ( 4004): slow frame #170 total=302ms anim=0 layout=0 draw=0 sync=6 issue=3 swap=88 gpu=88
+12-03 10:03:08.988 I/TFDBG   ( 4004): slow frame #171 total=266ms anim=0 layout=0 draw=0 sync=3 issue=27 swap=64 gpu=66
+12-03 10:03:09.146 I/TFDBG   ( 4004): slow frame #172 total=269ms anim=1 layout=0 draw=0 sync=18 issue=5 swap=63 gpu=63
+12-03 10:03:09.180 I/TFDBG   ( 4004): slow frame #173 total=267ms anim=0 layout=0 draw=0 sync=1 issue=18 swap=67 gpu=77
+12-03 10:03:09.265 I/TFDBG   ( 4004): fx step bar done 9: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:09.267 I/TFDBG   ( 4004): fx step perf| OPEN Reconnect → Home: planned 150 ms, took 625 ms, 7 frames, 7 late (69 ticks lost), worst 283 ms, first 283 ms, work 21 ms, app worst 178 ms
+12-03 10:03:09.293 I/TFDBG   ( 4004): slow frame #174 total=258ms anim=0 layout=0 draw=0 sync=2 issue=31 swap=83 gpu=83
+12-03 10:03:09.461 I/TFDBG   ( 4004): slow frame #175 total=304ms anim=0 layout=0 draw=0 sync=3 issue=25 swap=82 gpu=82
+12-03 10:03:09.496 I/TFDBG   ( 4004): slow frame #176 total=305ms anim=0 layout=0 draw=0 sync=0 issue=11 swap=73 gpu=56
+12-03 10:03:09.591 I/TFDBG   ( 4004): slow frame #177 total=273ms anim=0 layout=0 draw=1 sync=1 issue=34 swap=64 gpu=64
+12-03 10:03:09.651 I/TFDBG   ( 4004): fx step bar 10 expert (at /)
+12-03 10:03:09.683 I/TFDBG   ( 4004): slow frame #178 total=261ms anim=0 layout=0 draw=0 sync=4 issue=25 swap=58 gpu=58
+12-03 10:03:09.806 I/TFDBG   ( 4004): slow frame #179 total=293ms anim=0 layout=0 draw=0 sync=0 issue=32 swap=81 gpu=81
+12-03 10:03:09.915 I/TFDBG   ( 4004): slow frame #180 total=300ms anim=0 layout=0 draw=0 sync=5 issue=30 swap=76 gpu=87
+12-03 10:03:10.318 I/TFDBG   ( 4004): slow frame #181 total=316ms anim=0 layout=0 draw=4 sync=4 issue=27 swap=65 gpu=77
+12-03 10:03:10.374 I/TFDBG   ( 4004): slow frame #182 total=550ms anim=5 layout=0 draw=1 sync=7 issue=323 swap=22 gpu=30
+12-03 10:03:10.424 I/TFDBG   ( 4004): slow frame #183 total=485ms anim=0 layout=0 draw=2 sync=1 issue=2 swap=39 gpu=39
+12-03 10:03:10.472 I/TFDBG   ( 4004): slow frame #184 total=435ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=46 gpu=47
+12-03 10:03:10.506 I/TFDBG   ( 4004): slow frame #185 total=139ms anim=0 layout=0 draw=2 sync=0 issue=2 swap=46 gpu=50
+12-03 10:03:10.575 I/TFDBG   ( 4004): slow frame #186 total=183ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=37 gpu=54
+12-03 10:03:10.695 I/TFFX    ( 4004): PUSH 150ms took 716ms, 7 frames, longest gap 133ms
+12-03 10:03:10.763 I/TFDBG   ( 4004): slow frame #188 total=125ms anim=0 layout=0 draw=0 sync=2 issue=31 swap=34 gpu=44
+12-03 10:03:10.844 I/TFDBG   ( 4004): slow frame #189 total=174ms anim=0 layout=0 draw=0 sync=14 issue=3 swap=56 gpu=55
+12-03 10:03:10.992 I/TFDBG   ( 4004): slow frame #190 total=282ms anim=3 layout=0 draw=2 sync=3 issue=63 swap=74 gpu=74
+12-03 10:03:11.028 I/TFDBG   ( 4004): slow frame #191 total=300ms anim=0 layout=0 draw=0 sync=6 issue=14 swap=74 gpu=80
+12-03 10:03:11.193 I/TFDBG   ( 4004): slow frame #192 total=333ms anim=0 layout=0 draw=4 sync=2 issue=25 swap=69 gpu=77
+12-03 10:03:11.222 I/TFDBG   ( 4004): slow frame #193 total=192ms anim=0 layout=0 draw=5 sync=2 issue=8 swap=90 gpu=90
+12-03 10:03:11.331 I/TFDBG   ( 4004): slow frame #194 total=202ms anim=0 layout=0 draw=0 sync=27 issue=15 swap=60 gpu=66
+12-03 10:03:11.459 I/TFDBG   ( 4004): slow frame #195 total=185ms anim=0 layout=0 draw=1 sync=1 issue=28 swap=80 gpu=92
+12-03 10:03:11.620 I/TFDBG   ( 4004): slow frame #196 total=217ms anim=0 layout=0 draw=1 sync=0 issue=12 swap=97 gpu=97
+12-03 10:03:11.666 I/TFDBG   ( 4004): slow frame #197 total=200ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=90 gpu=92
+12-03 10:03:11.710 I/TFDBG   ( 4004): fx step bar done 10: at=/expert-talk moving=false · home=parked explore=parked live=parked expert=shown recent=parked
+12-03 10:03:11.712 I/TFDBG   ( 4004): fx step perf| OPEN Home → Expert Talk: planned 150 ms, took 809 ms, 8 frames, 8 late (104 ticks lost), worst 485 ms, first 485 ms, work 5 ms, app worst 345 ms
+12-03 10:03:11.762 I/TFDBG   ( 4004): slow frame #198 total=183ms anim=0 layout=0 draw=1 sync=2 issue=8 swap=77 gpu=90
+12-03 10:03:11.910 I/TFDBG   ( 4004): slow frame #199 total=150ms anim=0 layout=0 draw=0 sync=3 issue=5 swap=97 gpu=104
+12-03 10:03:11.934 I/TFDBG   ( 4004): slow frame #200 total=189ms anim=0 layout=0 draw=0 sync=1 issue=6 swap=88 gpu=87
+12-03 10:03:12.051 I/TFDBG   ( 4004): slow frame #201 total=171ms anim=0 layout=0 draw=0 sync=1 issue=29 swap=66 gpu=66
+12-03 10:03:12.146 I/TFDBG   ( 4004): slow frame #202 total=216ms anim=0 layout=0 draw=1 sync=1 issue=6 swap=109 gpu=121
+12-03 10:03:12.224 I/TFDBG   ( 4004): fx step bar 11 BACK (at /expert-talk)
+12-03 10:03:12.258 I/TFDBG   ( 4004): slow frame #203 total=216ms anim=0 layout=0 draw=0 sync=1 issue=17 swap=76 gpu=91
+12-03 10:03:12.278 I/TFDBG   ( 4004): slow frame #204 total=234ms anim=0 layout=0 draw=0 sync=4 issue=7 swap=25 gpu=37
+12-03 10:03:12.491 I/TFDBG   ( 4004): slow frame #205 total=310ms anim=0 layout=0 draw=1 sync=0 issue=120 swap=18 gpu=18
+12-03 10:03:12.514 I/TFDBG   ( 4004): slow frame #206 total=176ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=38 gpu=45
+12-03 10:03:12.596 I/TFDBG   ( 4004): slow frame #207 total=233ms anim=0 layout=0 draw=0 sync=0 issue=21 swap=40 gpu=57
+12-03 10:03:12.656 I/TFDBG   ( 4004): slow frame #208 total=150ms anim=0 layout=0 draw=0 sync=0 issue=1 swap=39 gpu=47
+12-03 10:03:12.730 I/TFDBG   ( 4004): slow frame #209 total=151ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=56 gpu=56
+12-03 10:03:12.734 I/TFFX    ( 4004): POP 150ms took 433ms, 7 frames, longest gap 116ms
+12-03 10:03:12.850 I/TFDBG   ( 4004): slow frame #210 total=183ms anim=0 layout=0 draw=0 sync=1 issue=2 swap=39 gpu=53
+12-03 10:03:12.881 I/TFDBG   ( 4004): slow frame #211 total=200ms anim=2 layout=20 draw=4 sync=0 issue=7 swap=68 gpu=89
+12-03 10:03:12.995 I/TFDBG   ( 4004): slow frame #212 total=250ms anim=0 layout=0 draw=0 sync=35 issue=23 swap=76 gpu=79
+12-03 10:03:13.218 I/TFDBG   ( 4004): slow frame #213 total=387ms anim=0 layout=2 draw=1 sync=0 issue=11 swap=86 gpu=86
+12-03 10:03:13.312 I/TFDBG   ( 4004): slow frame #214 total=216ms anim=0 layout=2 draw=2 sync=0 issue=35 swap=75 gpu=89
+12-03 10:03:13.450 I/TFDBG   ( 4004): slow frame #215 total=241ms anim=0 layout=1 draw=1 sync=0 issue=9 swap=77 gpu=77
+12-03 10:03:13.627 I/TFDBG   ( 4004): slow frame #216 total=254ms anim=0 layout=2 draw=9 sync=7 issue=8 swap=99 gpu=99
+12-03 10:03:13.942 I/TFDBG   ( 4004): slow frame #217 total=331ms anim=0 layout=8 draw=1 sync=0 issue=3 swap=95 gpu=95
+12-03 10:03:14.029 I/TFDBG   ( 4004): slow frame #218 total=250ms anim=0 layout=0 draw=0 sync=0 issue=55 swap=95 gpu=95
+12-03 10:03:14.126 I/TFDBG   ( 4004): slow frame #219 total=383ms anim=0 layout=0 draw=0 sync=0 issue=73 swap=69 gpu=75
+12-03 10:03:14.212 I/TFDBG   ( 4004): slow frame #220 total=366ms anim=0 layout=0 draw=1 sync=1 issue=11 swap=89 gpu=92
+12-03 10:03:14.359 I/TFDBG   ( 4004): slow frame #221 total=317ms anim=0 layout=0 draw=0 sync=11 issue=18 swap=66 gpu=73
+12-03 10:03:14.452 I/TFDBG   ( 4004): fx step bar done 11: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:14.452 I/TFDBG   ( 4004): fx step perf| BACK Expert Talk → Home: planned 150 ms, took 438 ms, 6 frames, 6 late (59 ticks lost), worst 234 ms, first 176 ms, work -1 ms, app worst 112 ms
+12-03 10:03:14.464 I/TFDBG   ( 4004): slow frame #222 total=333ms anim=1 layout=3 draw=1 sync=1 issue=51 swap=74 gpu=76
+12-03 10:03:14.635 I/TFDBG   ( 4004): slow frame #223 total=287ms anim=0 layout=0 draw=0 sync=1 issue=29 swap=74 gpu=74
+12-03 10:03:14.657 I/TFDBG   ( 4004): slow frame #224 total=313ms anim=0 layout=0 draw=0 sync=0 issue=15 swap=76 gpu=62
+12-03 10:03:14.787 I/TFDBG   ( 4004): slow frame #225 total=284ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=89 gpu=99
+12-03 10:03:14.889 I/TFDBG   ( 4004): fx step bar 12 BACK (at /)
+12-03 10:03:14.933 I/TFDBG   ( 4004): slow frame #226 total=327ms anim=0 layout=0 draw=4 sync=3 issue=51 swap=80 gpu=80
+12-03 10:03:15.059 I/TFDBG   ( 4004): slow frame #227 total=355ms anim=0 layout=0 draw=0 sync=10 issue=40 swap=76 gpu=76
+12-03 10:03:15.332 I/TFDBG   ( 4004): slow frame #228 total=416ms anim=0 layout=1 draw=10 sync=1 issue=46 swap=107 gpu=113
+12-03 10:03:15.520 I/TFDBG   ( 4004): slow frame #229 total=505ms anim=0 layout=0 draw=0 sync=1 issue=160 swap=97 gpu=97
+12-03 10:03:15.573 I/TFDBG   ( 4004): slow frame #230 total=509ms anim=0 layout=0 draw=0 sync=1 issue=8 swap=94 gpu=94
+12-03 10:03:15.753 I/TFDBG   ( 4004): slow frame #231 total=469ms anim=0 layout=0 draw=0 sync=4 issue=36 swap=82 gpu=85
+12-03 10:03:15.777 I/TFDBG   ( 4004): slow frame #232 total=314ms anim=0 layout=0 draw=0 sync=3 issue=11 swap=83 gpu=80
+12-03 10:03:15.912 I/TFDBG   ( 4004): slow frame #233 total=333ms anim=0 layout=0 draw=0 sync=5 issue=22 swap=79 gpu=91
+12-03 10:03:16.075 I/TFDBG   ( 4004): slow frame #234 total=330ms anim=0 layout=0 draw=3 sync=8 issue=43 swap=90 gpu=90
+12-03 10:03:16.543 I/TFDBG   ( 4004): slow frame #235 total=400ms anim=0 layout=1 draw=1 sync=1 issue=71 swap=81 gpu=96
+12-03 10:03:16.894 I/TFDBG   ( 4004): slow frame #236 total=954ms anim=0 layout=4 draw=6 sync=7 issue=376 swap=284 gpu=283
+12-03 10:03:17.017 I/TFDBG   ( 4004): slow frame #237 total=950ms anim=1 layout=1 draw=1 sync=6 issue=64 swap=85 gpu=91
+12-03 10:03:17.134 I/TFDBG   ( 4004): fx step bar done 12: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:17.135 I/TFDBG   ( 4004): fx step perf| BACK Expert Talk → Home: planned 150 ms, took 438 ms, 6 frames, 6 late (59 ticks lost), worst 234 ms, first 176 ms, work -1 ms, app worst 112 ms
+12-03 10:03:17.227 I/TFDBG   ( 4004): slow frame #238 total=966ms anim=0 layout=0 draw=1 sync=1 issue=29 swap=109 gpu=125
+12-03 10:03:17.286 I/TFDBG   ( 4004): slow frame #239 total=375ms anim=0 layout=0 draw=0 sync=0 issue=21 swap=82 gpu=85
+12-03 10:03:17.366 I/TFDBG   ( 4004): fx step bar 13 live (at /)
+12-03 10:03:17.382 I/TFDBG   ( 4004): slow frame #240 total=385ms anim=0 layout=0 draw=0 sync=1 issue=56 swap=77 gpu=88
+12-03 10:03:17.566 I/TFDBG   ( 4004): slow frame #241 total=231ms anim=0 layout=0 draw=4 sync=28 issue=31 swap=96 gpu=96
+12-03 10:03:17.728 I/TFDBG   ( 4004): slow frame #242 total=350ms anim=0 layout=1 draw=22 sync=0 issue=45 swap=86 gpu=89
+12-03 10:03:17.869 I/TFDBG   ( 4004): slow frame #243 total=466ms anim=9 layout=0 draw=0 sync=3 issue=70 swap=110 gpu=109
+12-03 10:03:18.115 I/TFDBG   ( 4004): slow frame #244 total=532ms anim=36 layout=3 draw=1 sync=23 issue=179 swap=27 gpu=27
+12-03 10:03:18.206 I/TFDBG   ( 4004): slow frame #245 total=471ms anim=2 layout=1 draw=5 sync=8 issue=32 swap=41 gpu=46
+12-03 10:03:18.282 I/TFDBG   ( 4004): slow frame #246 total=339ms anim=0 layout=0 draw=0 sync=11 issue=25 swap=35 gpu=34
+12-03 10:03:18.387 I/TFDBG   ( 4004): slow frame #247 total=219ms anim=0 layout=2 draw=1 sync=4 issue=46 swap=27 gpu=27
+12-03 10:03:18.473 I/TFDBG   ( 4004): slow frame #248 total=222ms anim=0 layout=0 draw=2 sync=6 issue=37 swap=41 gpu=41
+12-03 10:03:18.508 I/TFDBG   ( 4004): slow frame #249 total=217ms anim=0 layout=0 draw=1 sync=9 issue=14 swap=36 gpu=36
+12-03 10:03:18.531 I/TFFX    ( 4004): PUSH 150ms took 666ms, 7 frames, longest gap 83ms
+12-03 10:03:18.570 I/TFDBG   ( 4004): slow frame #250 total=219ms anim=2 layout=0 draw=5 sync=3 issue=25 swap=42 gpu=56
+12-03 10:03:18.651 I/TFDBG   ( 4004): slow frame #251 total=213ms anim=0 layout=0 draw=0 sync=16 issue=25 swap=49 gpu=49
+12-03 10:03:18.724 I/TFDBG   ( 4004): slow frame #252 total=232ms anim=10 layout=0 draw=1 sync=12 issue=19 swap=53 gpu=53
+12-03 10:03:18.906 I/TFDBG   ( 4004): slow frame #253 total=277ms anim=3 layout=0 draw=0 sync=50 issue=8 swap=52 gpu=43
+12-03 10:03:19.041 I/TFDBG   ( 4004): slow frame #254 total=279ms anim=0 layout=0 draw=0 sync=17 issue=10 swap=66 gpu=66
+12-03 10:03:19.169 I/TFDBG   ( 4004): slow frame #255 total=266ms anim=4 layout=0 draw=3 sync=6 issue=48 swap=37 gpu=48
+12-03 10:03:19.238 I/TFDBG   ( 4004): slow frame #256 total=273ms anim=3 layout=0 draw=1 sync=11 issue=5 swap=83 gpu=82
+12-03 10:03:19.328 I/TFDBG   ( 4004): slow frame #257 total=271ms anim=0 layout=0 draw=10 sync=9 issue=57 swap=25 gpu=25
+12-03 10:03:19.468 I/TFDBG   ( 4004): slow frame #258 total=293ms anim=0 layout=0 draw=10 sync=33 issue=15 swap=71 gpu=68
+12-03 10:03:19.547 I/TFDBG   ( 4004): slow frame #259 total=251ms anim=0 layout=0 draw=31 sync=10 issue=40 swap=44 gpu=55
+12-03 10:03:19.600 I/TFDBG   ( 4004): fx step bar done 13: at=/live moving=false · home=parked explore=parked live=shown expert=parked recent=parked
+12-03 10:03:19.602 I/TFDBG   ( 4004): fx step perf| OPEN Home → Live Rooms: planned 150 ms, took 832 ms, 8 frames, 8 late (117 ticks lost), worst 472 ms, first 472 ms, work 30 ms, app worst 193 ms
+12-03 10:03:19.616 I/TFDBG   ( 4004): slow frame #260 total=300ms anim=3 layout=0 draw=0 sync=36 issue=7 swap=42 gpu=49
+12-03 10:03:19.719 I/TFDBG   ( 4004): slow frame #261 total=229ms anim=0 layout=0 draw=0 sync=18 issue=10 swap=56 gpu=56
+12-03 10:03:19.827 I/TFDBG   ( 4004): slow frame #262 total=231ms anim=0 layout=0 draw=14 sync=3 issue=33 swap=65 gpu=65
+12-03 10:03:19.927 I/TFDBG   ( 4004): slow frame #263 total=283ms anim=0 layout=0 draw=1 sync=0 issue=37 swap=56 gpu=63
+12-03 10:03:20.052 I/TFDBG   ( 4004): slow frame #264 total=304ms anim=2 layout=0 draw=0 sync=0 issue=43 swap=83 gpu=83
+12-03 10:03:20.133 I/TFDBG   ( 4004): fx step bar 14 home (at /live)
+12-03 10:03:20.142 I/TFDBG   ( 4004): slow frame #265 total=300ms anim=0 layout=0 draw=1 sync=1 issue=43 swap=47 gpu=50
+12-03 10:03:20.315 I/TFDBG   ( 4004): slow frame #266 total=340ms anim=1 layout=1 draw=3 sync=25 issue=32 swap=68 gpu=68
+12-03 10:03:20.345 I/TFDBG   ( 4004): slow frame #267 total=316ms anim=0 layout=0 draw=8 sync=1 issue=4 swap=102 gpu=101
+12-03 10:03:20.607 I/TFDBG   ( 4004): slow frame #268 total=300ms anim=0 layout=0 draw=1 sync=11 issue=30 swap=69 gpu=74
+12-03 10:03:20.681 I/TFDBG   ( 4004): slow frame #269 total=400ms anim=72 layout=0 draw=2 sync=11 issue=147 swap=21 gpu=29
+12-03 10:03:20.756 I/TFDBG   ( 4004): slow frame #270 total=351ms anim=0 layout=6 draw=0 sync=10 issue=41 swap=39 gpu=57
+12-03 10:03:20.818 I/TFDBG   ( 4004): slow frame #271 total=302ms anim=0 layout=0 draw=4 sync=9 issue=21 swap=36 gpu=53
+12-03 10:03:20.896 I/TFDBG   ( 4004): slow frame #272 total=200ms anim=0 layout=0 draw=7 sync=7 issue=13 swap=53 gpu=62
+12-03 10:03:20.974 I/TFDBG   ( 4004): slow frame #273 total=184ms anim=0 layout=0 draw=2 sync=6 issue=24 swap=42 gpu=44
+12-03 10:03:21.051 I/TFDBG   ( 4004): slow frame #274 total=216ms anim=3 layout=0 draw=0 sync=15 issue=17 swap=36 gpu=50
+12-03 10:03:21.095 I/TFFX    ( 4004): PUSH 150ms took 649ms, 7 frames, longest gap 99ms
+12-03 10:03:21.115 I/TFDBG   ( 4004): slow frame #275 total=233ms anim=0 layout=0 draw=0 sync=5 issue=38 swap=37 gpu=52
+12-03 10:03:21.214 I/TFDBG   ( 4004): slow frame #276 total=201ms anim=0 layout=0 draw=1 sync=11 issue=14 swap=49 gpu=56
+12-03 10:03:21.349 I/TFDBG   ( 4004): slow frame #277 total=291ms anim=3 layout=0 draw=3 sync=11 issue=40 swap=95 gpu=95
+12-03 10:03:21.475 I/TFDBG   ( 4004): slow frame #278 total=367ms anim=0 layout=0 draw=9 sync=37 issue=31 swap=75 gpu=90
+12-03 10:03:21.737 I/TFDBG   ( 4004): slow frame #279 total=533ms anim=0 layout=0 draw=29 sync=132 issue=34 swap=91 gpu=97
+12-03 10:03:21.903 I/TFDBG   ( 4004): slow frame #280 total=559ms anim=1 layout=5 draw=12 sync=64 issue=26 swap=73 gpu=73
+12-03 10:03:22.071 I/TFDBG   ( 4004): slow frame #281 total=443ms anim=0 layout=11 draw=10 sync=52 issue=7 swap=106 gpu=103
+12-03 10:03:22.192 I/TFDBG   ( 4004): slow frame #282 total=383ms anim=0 layout=8 draw=8 sync=0 issue=21 swap=97 gpu=102
+12-03 10:03:22.369 I/TFDBG   ( 4004): slow frame #283 total=336ms anim=0 layout=9 draw=9 sync=2 issue=40 swap=85 gpu=88
+12-03 10:03:22.396 I/TFDBG   ( 4004): fx step bar done 14: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:22.398 I/TFDBG   ( 4004): fx step perf| OPEN Live Rooms → Home: planned 150 ms, took 687 ms, 7 frames, 7 late (90 ticks lost), worst 302 ms, first 302 ms, work 37 ms, app worst 153 ms
+12-03 10:03:22.610 I/TFDBG   ( 4004): slow frame #284 total=289ms anim=1 layout=3 draw=5 sync=1 issue=8 swap=90 gpu=90
+12-03 10:03:22.615 I/TFDBG   ( 4004): fx step bar 15 explore (at /)
+12-03 10:03:22.656 I/TFDBG   ( 4004): slow frame #285 total=216ms anim=0 layout=0 draw=1 sync=0 issue=17 swap=81 gpu=92
+12-03 10:03:22.790 I/TFDBG   ( 4004): slow frame #286 total=286ms anim=2 layout=87 draw=1 sync=5 issue=38 swap=83 gpu=83
+12-03 10:03:22.887 I/TFDBG   ( 4004): slow frame #287 total=333ms anim=0 layout=0 draw=1 sync=1 issue=16 swap=88 gpu=93
+12-03 10:03:23.227 I/TFDBG   ( 4004): slow frame #288 total=366ms anim=0 layout=0 draw=2 sync=35 issue=17 swap=81 gpu=85
+12-03 10:03:23.310 I/TFDBG   ( 4004): slow frame #289 total=502ms anim=18 layout=29 draw=1 sync=0 issue=239 swap=32 gpu=31
+12-03 10:03:23.368 I/TFDBG   ( 4004): slow frame #290 total=351ms anim=0 layout=0 draw=3 sync=0 issue=1 swap=37 gpu=42
+12-03 10:03:23.441 I/TFDBG   ( 4004): slow frame #291 total=118ms anim=0 layout=0 draw=0 sync=2 issue=11 swap=34 gpu=42
+12-03 10:03:23.493 I/TFDBG   ( 4004): slow frame #292 total=136ms anim=0 layout=0 draw=0 sync=10 issue=2 swap=45 gpu=45
+12-03 10:03:23.570 I/TFDBG   ( 4004): slow frame #293 total=134ms anim=0 layout=0 draw=3 sync=7 issue=1 swap=25 gpu=38
+12-03 10:03:23.572 I/TFFX    ( 4004): PUSH 150ms took 599ms, 7 frames, longest gap 83ms
+12-03 10:03:23.582 I/TFDBG   ( 4004): slow frame #294 total=149ms anim=0 layout=0 draw=3 sync=10 issue=3 swap=63 gpu=63
+12-03 10:03:23.634 I/TFDBG   ( 4004): slow frame #295 total=145ms anim=0 layout=0 draw=0 sync=15 issue=2 swap=28 gpu=28
+12-03 10:03:23.726 I/TFDBG   ( 4004): slow frame #296 total=192ms anim=9 layout=0 draw=4 sync=21 issue=9 swap=65 gpu=65
+12-03 10:03:23.836 I/TFDBG   ( 4004): slow frame #297 total=223ms anim=0 layout=1 draw=18 sync=16 issue=15 swap=65 gpu=65
+12-03 10:03:23.933 I/TFDBG   ( 4004): slow frame #298 total=266ms anim=0 layout=0 draw=5 sync=5 issue=19 swap=69 gpu=69
+12-03 10:03:24.052 I/TFDBG   ( 4004): slow frame #299 total=267ms anim=0 layout=0 draw=3 sync=2 issue=34 swap=63 gpu=63
+12-03 10:03:24.196 I/TFDBG   ( 4004): slow frame #300 total=283ms anim=0 layout=0 draw=5 sync=0 issue=45 swap=53 gpu=53
+12-03 10:03:24.222 I/TFDBG   ( 4004): slow frame #301 total=277ms anim=0 layout=0 draw=8 sync=7 issue=8 swap=78 gpu=78
+12-03 10:03:24.307 I/TFDBG   ( 4004): slow frame #302 total=245ms anim=0 layout=0 draw=5 sync=7 issue=14 swap=62 gpu=62
+12-03 10:03:24.486 I/TFDBG   ( 4004): slow frame #303 total=250ms anim=0 layout=0 draw=4 sync=6 issue=13 swap=68 gpu=68
+12-03 10:03:24.519 I/TFDBG   ( 4004): slow frame #304 total=282ms anim=0 layout=0 draw=5 sync=8 issue=9 swap=96 gpu=73
+12-03 10:03:24.656 I/TFDBG   ( 4004): slow frame #305 total=300ms anim=0 layout=0 draw=6 sync=10 issue=21 swap=59 gpu=69
+12-03 10:03:24.688 I/TFDBG   ( 4004): slow frame #306 total=269ms anim=0 layout=0 draw=8 sync=0 issue=8 swap=70 gpu=59
+12-03 10:03:24.798 I/TFDBG   ( 4004): slow frame #307 total=269ms anim=0 layout=0 draw=13 sync=0 issue=26 swap=83 gpu=88
+12-03 10:03:24.861 I/TFDBG   ( 4004): fx step bar done 15: at=/explore moving=false · home=parked explore=shown live=parked expert=parked recent=parked
+12-03 10:03:24.862 I/TFDBG   ( 4004): fx step perf| OPEN Home → Explore: planned 150 ms, took 703 ms, 7 frames, 7 late (64 ticks lost), worst 351 ms, first 351 ms, work 18 ms, app worst 269 ms
+12-03 10:03:24.878 I/TFDBG   ( 4004): slow frame #308 total=255ms anim=0 layout=0 draw=32 sync=5 issue=15 swap=69 gpu=69
+12-03 10:03:25.058 I/TFDBG   ( 4004): slow frame #309 total=274ms anim=0 layout=0 draw=4 sync=0 issue=17 swap=67 gpu=66
+12-03 10:03:25.177 I/TFDBG   ( 4004): slow frame #310 total=244ms anim=0 layout=0 draw=6 sync=0 issue=10 swap=46 gpu=46
+12-03 10:03:25.216 I/TFDBG   ( 4004): fx step bar 16 live (at /explore)
+12-03 10:03:25.253 I/TFDBG   ( 4004): slow frame #311 total=267ms anim=0 layout=0 draw=10 sync=2 issue=20 swap=75 gpu=83
+12-03 10:03:25.350 I/TFDBG   ( 4004): slow frame #312 total=252ms anim=0 layout=0 draw=27 sync=10 issue=27 swap=65 gpu=70
+12-03 10:03:25.431 I/TFDBG   ( 4004): slow frame #313 total=296ms anim=0 layout=0 draw=8 sync=9 issue=22 swap=68 gpu=68
+12-03 10:03:25.692 I/TFDBG   ( 4004): slow frame #314 total=328ms anim=0 layout=0 draw=6 sync=30 issue=19 swap=82 gpu=82
+12-03 10:03:25.780 I/TFDBG   ( 4004): slow frame #315 total=400ms anim=9 layout=4 draw=12 sync=1 issue=140 swap=30 gpu=46
+12-03 10:03:25.854 I/TFDBG   ( 4004): slow frame #316 total=350ms anim=0 layout=0 draw=0 sync=1 issue=21 swap=34 gpu=42
+12-03 10:03:25.891 I/TFDBG   ( 4004): slow frame #317 total=283ms anim=0 layout=0 draw=0 sync=2 issue=25 swap=46 gpu=63
+12-03 10:03:26.040 I/TFDBG   ( 4004): slow frame #318 total=194ms anim=0 layout=0 draw=0 sync=5 issue=30 swap=40 gpu=40
+12-03 10:03:26.040 I/TFDBG   ( 4004): slow frame #319 total=242ms anim=0 layout=0 draw=0 sync=3 issue=42 swap=35 gpu=51
+12-03 10:03:26.106 I/TFDBG   ( 4004): slow frame #320 total=216ms anim=0 layout=0 draw=0 sync=0 issue=22 swap=49 gpu=48
+12-03 10:03:26.178 I/TFDBG   ( 4004): slow frame #321 total=232ms anim=0 layout=0 draw=3 sync=23 issue=19 swap=39 gpu=39
+12-03 10:03:26.180 I/TFFX    ( 4004): PUSH 150ms took 633ms, 7 frames, longest gap 99ms
+12-03 10:03:26.260 I/TFDBG   ( 4004): slow frame #322 total=204ms anim=0 layout=0 draw=3 sync=15 issue=13 swap=41 gpu=41
+12-03 10:03:26.336 I/TFDBG   ( 4004): slow frame #323 total=200ms anim=2 layout=0 draw=4 sync=19 issue=8 swap=49 gpu=50
+12-03 10:03:26.476 I/TFDBG   ( 4004): slow frame #324 total=205ms anim=2 layout=3 draw=2 sync=19 issue=3 swap=50 gpu=50
+12-03 10:03:26.533 I/TFDBG   ( 4004): slow frame #325 total=233ms anim=0 layout=14 draw=3 sync=5 issue=3 swap=74 gpu=85
+12-03 10:03:26.588 I/TFDBG   ( 4004): slow frame #326 total=201ms anim=0 layout=0 draw=0 sync=2 issue=50 swap=7 gpu=9
+12-03 10:03:26.718 I/TFDBG   ( 4004): slow frame #327 total=225ms anim=0 layout=0 draw=0 sync=3 issue=36 swap=44 gpu=44
+12-03 10:03:26.765 I/TFDBG   ( 4004): slow frame #328 total=250ms anim=0 layout=0 draw=2 sync=3 issue=48 swap=52 gpu=56
+12-03 10:03:26.888 I/TFDBG   ( 4004): slow frame #329 total=256ms anim=0 layout=0 draw=0 sync=0 issue=29 swap=45 gpu=45
+12-03 10:03:26.898 I/TFDBG   ( 4004): slow frame #330 total=250ms anim=0 layout=0 draw=0 sync=1 issue=3 swap=70 gpu=71
+12-03 10:03:27.045 I/TFDBG   ( 4004): slow frame #331 total=227ms anim=0 layout=0 draw=1 sync=11 issue=8 swap=58 gpu=58
+12-03 10:03:27.066 I/TFDBG   ( 4004): slow frame #332 total=225ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=77 gpu=71
+12-03 10:03:27.154 I/TFDBG   ( 4004): slow frame #333 total=183ms anim=0 layout=0 draw=0 sync=1 issue=17 swap=42 gpu=56
+12-03 10:03:27.165 I/TFDBG   ( 4004): slow frame #334 total=172ms anim=0 layout=0 draw=0 sync=2 issue=2 swap=46 gpu=46
+12-03 10:03:27.255 I/TFDBG   ( 4004): slow frame #335 total=183ms anim=0 layout=0 draw=1 sync=0 issue=5 swap=60 gpu=72
+12-03 10:03:27.261 I/TFDBG   ( 4004): slow frame #336 total=134ms anim=0 layout=0 draw=0 sync=1 issue=5 swap=21 gpu=21
+12-03 10:03:27.370 I/TFDBG   ( 4004): slow frame #337 total=155ms anim=0 layout=0 draw=0 sync=5 issue=13 swap=68 gpu=67
+12-03 10:03:27.383 I/TFDBG   ( 4004): fx step bar done 16: at=/live moving=false · home=parked explore=parked live=shown expert=parked recent=parked
+12-03 10:03:27.384 I/TFDBG   ( 4004): fx step perf| OPEN Explore → Live Rooms: planned 150 ms, took 748 ms, 8 frames, 8 late (104 ticks lost), worst 350 ms, first 350 ms, work 8 ms, app worst 142 ms
+12-03 10:03:27.392 I/TFDBG   ( 4004): slow frame #338 total=135ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=26 gpu=24
+12-03 10:03:27.493 I/TFDBG   ( 4004): slow frame #339 total=183ms anim=0 layout=0 draw=0 sync=0 issue=17 swap=58 gpu=62
+12-03 10:03:27.537 I/TFDBG   ( 4004): slow frame #340 total=150ms anim=0 layout=0 draw=0 sync=0 issue=39 swap=5 gpu=12
+12-03 10:03:27.620 I/TFDBG   ( 4004): slow frame #341 total=190ms anim=0 layout=0 draw=0 sync=0 issue=31 swap=43 gpu=43
+12-03 10:03:27.637 I/TFDBG   ( 4004): slow frame #342 total=166ms anim=12 layout=0 draw=0 sync=2 issue=6 swap=28 gpu=34
+12-03 10:03:27.730 I/TFDBG   ( 4004): slow frame #343 total=200ms anim=0 layout=0 draw=0 sync=1 issue=13 swap=77 gpu=90
+12-03 10:03:27.734 I/TFDBG   ( 4004): fx step bar 17 expert (at /live)
+12-03 10:03:27.761 I/TFDBG   ( 4004): slow frame #344 total=151ms anim=0 layout=0 draw=0 sync=2 issue=1 swap=18 gpu=27
+12-03 10:03:27.837 I/TFDBG   ( 4004): slow frame #345 total=200ms anim=0 layout=0 draw=0 sync=5 issue=23 swap=55 gpu=62
+12-03 10:03:27.900 I/TFDBG   ( 4004): slow frame #346 total=166ms anim=0 layout=0 draw=0 sync=2 issue=17 swap=49 gpu=54
+12-03 10:03:28.067 I/TFDBG   ( 4004): slow frame #347 total=216ms anim=0 layout=0 draw=1 sync=22 issue=3 swap=47 gpu=61
+12-03 10:03:28.138 I/TFDBG   ( 4004): slow frame #348 total=275ms anim=4 layout=0 draw=1 sync=2 issue=104 swap=32 gpu=32
+12-03 10:03:28.238 I/TFDBG   ( 4004): slow frame #349 total=283ms anim=0 layout=0 draw=0 sync=7 issue=33 swap=42 gpu=50
+12-03 10:03:28.318 I/TFDBG   ( 4004): slow frame #350 total=266ms anim=0 layout=0 draw=0 sync=0 issue=16 swap=39 gpu=35
+12-03 10:03:28.413 I/TFDBG   ( 4004): slow frame #351 total=191ms anim=0 layout=0 draw=1 sync=0 issue=22 swap=38 gpu=38
+12-03 10:03:28.475 I/TFDBG   ( 4004): slow frame #352 total=200ms anim=0 layout=0 draw=0 sync=0 issue=32 swap=29 gpu=41
+12-03 10:03:28.517 I/TFFX    ( 4004): PUSH 150ms took 549ms, 7 frames, longest gap 66ms
+12-03 10:03:28.536 I/TFDBG   ( 4004): slow frame #353 total=183ms anim=0 layout=0 draw=0 sync=0 issue=31 swap=38 gpu=46
+12-03 10:03:28.668 I/TFDBG   ( 4004): slow frame #354 total=200ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=40 gpu=52
+12-03 10:03:28.704 I/TFDBG   ( 4004): slow frame #355 total=219ms anim=1 layout=0 draw=1 sync=0 issue=5 swap=85 gpu=92
+12-03 10:03:28.888 I/TFDBG   ( 4004): slow frame #356 total=267ms anim=0 layout=0 draw=0 sync=6 issue=27 swap=73 gpu=86
+12-03 10:03:28.974 I/TFDBG   ( 4004): slow frame #357 total=301ms anim=4 layout=0 draw=0 sync=2 issue=6 swap=101 gpu=103
+12-03 10:03:29.042 I/TFDBG   ( 4004): slow frame #358 total=300ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=81 gpu=93
+12-03 10:03:29.170 I/TFDBG   ( 4004): slow frame #359 total=300ms anim=0 layout=0 draw=0 sync=2 issue=39 swap=57 gpu=70
+12-03 10:03:29.210 I/TFDBG   ( 4004): slow frame #360 total=266ms anim=0 layout=0 draw=0 sync=1 issue=5 swap=88 gpu=89
+12-03 10:03:29.296 I/TFDBG   ( 4004): slow frame #361 total=283ms anim=0 layout=0 draw=1 sync=0 issue=30 swap=68 gpu=70
+12-03 10:03:29.431 I/TFDBG   ( 4004): slow frame #362 total=264ms anim=0 layout=0 draw=0 sync=5 issue=19 swap=74 gpu=74
+12-03 10:03:29.502 I/TFDBG   ( 4004): slow frame #363 total=266ms anim=0 layout=3 draw=0 sync=4 issue=23 swap=73 gpu=73
+12-03 10:03:29.658 I/TFDBG   ( 4004): slow frame #364 total=268ms anim=0 layout=0 draw=2 sync=3 issue=18 swap=62 gpu=62
+12-03 10:03:29.759 I/TFDBG   ( 4004): slow frame #365 total=283ms anim=0 layout=0 draw=0 sync=0 issue=8 swap=92 gpu=105
+12-03 10:03:29.856 I/TFDBG   ( 4004): slow frame #366 total=274ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=98 gpu=98
+12-03 10:03:29.871 I/TFDBG   ( 4004): slow frame #367 total=218ms anim=0 layout=0 draw=0 sync=1 issue=3 swap=88 gpu=73
+12-03 10:03:29.942 I/TFDBG   ( 4004): fx step bar done 17: at=/expert-talk moving=false · home=parked explore=parked live=parked expert=shown recent=parked
+12-03 10:03:29.945 I/TFDBG   ( 4004): fx step perf| OPEN Live Rooms → Expert Talk: planned 150 ms, took 612 ms, 7 frames, 7 late (84 ticks lost), worst 284 ms, first 284 ms, work 4 ms, app worst 153 ms
+12-03 10:03:29.999 I/TFDBG   ( 4004): slow frame #368 total=283ms anim=0 layout=0 draw=0 sync=2 issue=12 swap=68 gpu=83
+12-03 10:03:30.140 I/TFDBG   ( 4004): slow frame #369 total=267ms anim=0 layout=0 draw=0 sync=7 issue=50 swap=40 gpu=40
+12-03 10:03:30.227 I/TFDBG   ( 4004): slow frame #370 total=237ms anim=0 layout=0 draw=2 sync=1 issue=3 swap=98 gpu=98
+12-03 10:03:30.250 I/TFDBG   ( 4004): slow frame #371 total=183ms anim=0 layout=0 draw=0 sync=0 issue=11 swap=77 gpu=83
+12-03 10:03:30.289 I/TFDBG   ( 4004): slow frame #372 total=194ms anim=0 layout=0 draw=0 sync=0 issue=15 swap=18 gpu=17
+12-03 10:03:30.404 I/TFDBG   ( 4004): slow frame #373 total=209ms anim=0 layout=0 draw=4 sync=0 issue=19 swap=75 gpu=75
+12-03 10:03:30.405 I/TFDBG   ( 4004): fx step bar 18 recent (at /expert-talk)
+12-03 10:03:30.420 I/TFDBG   ( 4004): slow frame #374 total=150ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=34 gpu=36
+12-03 10:03:30.521 I/TFDBG   ( 4004): slow frame #375 total=200ms anim=0 layout=0 draw=17 sync=6 issue=4 swap=81 gpu=89
+12-03 10:03:30.650 I/TFDBG   ( 4004): slow frame #376 total=235ms anim=0 layout=0 draw=4 sync=0 issue=23 swap=86 gpu=86
+12-03 10:03:30.873 I/TFDBG   ( 4004): slow frame #377 total=307ms anim=0 layout=0 draw=2 sync=21 issue=25 swap=74 gpu=74
+12-03 10:03:30.980 I/TFDBG   ( 4004): slow frame #378 total=405ms anim=7 layout=0 draw=7 sync=5 issue=145 swap=30 gpu=30
+12-03 10:03:31.039 I/TFDBG   ( 4004): slow frame #379 total=358ms anim=0 layout=0 draw=0 sync=1 issue=18 swap=49 gpu=45
+12-03 10:03:31.060 I/TFDBG   ( 4004): slow frame #380 total=297ms anim=0 layout=0 draw=4 sync=4 issue=6 swap=60 gpu=45
+12-03 10:03:31.155 I/TFDBG   ( 4004): slow frame #381 total=181ms anim=1 layout=0 draw=0 sync=0 issue=5 swap=44 gpu=44
+12-03 10:03:31.235 I/TFDBG   ( 4004): slow frame #382 total=194ms anim=0 layout=0 draw=0 sync=3 issue=35 swap=30 gpu=30
+12-03 10:03:31.300 I/TFDBG   ( 4004): slow frame #383 total=150ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=50 gpu=53
+12-03 10:03:31.303 I/TFFX    ( 4004): PUSH 150ms took 566ms, 7 frames, longest gap 83ms
+12-03 10:03:31.319 I/TFDBG   ( 4004): slow frame #384 total=163ms anim=0 layout=0 draw=0 sync=13 issue=2 swap=48 gpu=36
+12-03 10:03:31.414 I/TFDBG   ( 4004): slow frame #385 total=165ms anim=0 layout=0 draw=10 sync=22 issue=15 swap=29 gpu=29
+12-03 10:03:31.508 I/TFDBG   ( 4004): slow frame #386 total=216ms anim=14 layout=0 draw=7 sync=4 issue=43 swap=48 gpu=53
+12-03 10:03:31.602 I/TFDBG   ( 4004): slow frame #387 total=250ms anim=26 layout=0 draw=1 sync=3 issue=36 swap=59 gpu=64
+12-03 10:03:31.790 I/TFDBG   ( 4004): slow frame #388 total=260ms anim=0 layout=22 draw=8 sync=0 issue=6 swap=74 gpu=74
+12-03 10:03:32.010 I/TFDBG   ( 4004): slow frame #389 total=120ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=94 gpu=94
+12-03 10:03:32.113 I/TFDBG   ( 4004): slow frame #390 total=190ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=115 gpu=115
+12-03 10:03:32.164 I/TFDBG   ( 4004): slow frame #391 total=209ms anim=0 layout=0 draw=0 sync=14 issue=18 swap=68 gpu=68
+12-03 10:03:32.258 I/TFDBG   ( 4004): slow frame #392 total=183ms anim=0 layout=0 draw=1 sync=0 issue=49 swap=69 gpu=73
+12-03 10:03:32.390 I/TFDBG   ( 4004): slow frame #393 total=232ms anim=0 layout=0 draw=0 sync=3 issue=20 swap=94 gpu=82
+12-03 10:03:32.515 I/TFDBG   ( 4004): slow frame #394 total=226ms anim=0 layout=0 draw=0 sync=2 issue=32 swap=76 gpu=76
+12-03 10:03:32.583 I/TFDBG   ( 4004): fx step bar done 18: at=/chats moving=false · home=parked explore=parked live=parked expert=parked recent=shown
+12-03 10:03:32.585 I/TFDBG   ( 4004): fx step perf| OPEN Expert Talk → Reconnect: planned 150 ms, took 692 ms, 8 frames, 8 late (91 ticks lost), worst 359 ms, first 359 ms, work 6 ms, app worst 167 ms
+12-03 10:03:32.690 I/TFDBG   ( 4004): slow frame #395 total=216ms anim=0 layout=0 draw=0 sync=1 issue=44 swap=70 gpu=77
+12-03 10:03:32.794 I/TFDBG   ( 4004): slow frame #396 total=234ms anim=0 layout=0 draw=0 sync=4 issue=25 swap=86 gpu=94
+12-03 10:03:32.825 I/TFDBG   ( 4004): slow frame #397 total=183ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=89 gpu=100
+12-03 10:03:32.913 I/TFDBG   ( 4004): fx step bar 19 BACK (at /chats)
+12-03 10:03:32.977 I/TFDBG   ( 4004): slow frame #398 total=135ms anim=0 layout=0 draw=0 sync=1 issue=22 swap=89 gpu=89
+12-03 10:03:33.207 I/TFDBG   ( 4004): slow frame #399 total=205ms anim=0 layout=0 draw=4 sync=0 issue=4 swap=110 gpu=130
+12-03 10:03:33.284 I/TFDBG   ( 4004): slow frame #400 total=303ms anim=0 layout=8 draw=1 sync=19 issue=165 swap=23 gpu=32
+12-03 10:03:33.360 I/TFDBG   ( 4004): slow frame #401 total=284ms anim=1 layout=0 draw=1 sync=6 issue=10 swap=34 gpu=39
+12-03 10:03:33.395 I/TFDBG   ( 4004): slow frame #402 total=139ms anim=0 layout=0 draw=0 sync=13 issue=13 swap=50 gpu=50
+12-03 10:03:33.465 I/TFDBG   ( 4004): slow frame #403 total=216ms anim=9 layout=0 draw=0 sync=4 issue=31 swap=46 gpu=56
+12-03 10:03:33.586 I/TFDBG   ( 4004): slow frame #404 total=163ms anim=0 layout=0 draw=3 sync=1 issue=22 swap=46 gpu=46
+12-03 10:03:33.594 I/TFFX    ( 4004): POP 150ms took 616ms, 7 frames, longest gap 99ms
+12-03 10:03:33.627 I/TFDBG   ( 4004): slow frame #405 total=203ms anim=0 layout=0 draw=0 sync=0 issue=1 swap=70 gpu=70
+12-03 10:03:33.662 I/TFDBG   ( 4004): slow frame #406 total=176ms anim=0 layout=0 draw=0 sync=4 issue=1 swap=34 gpu=28
+12-03 10:03:33.860 I/TFDBG   ( 4004): slow frame #407 total=201ms anim=1 layout=0 draw=0 sync=21 issue=24 swap=62 gpu=62
+12-03 10:03:33.970 I/TFDBG   ( 4004): slow frame #408 total=300ms anim=0 layout=1 draw=10 sync=1 issue=7 swap=77 gpu=88
+12-03 10:03:34.114 I/TFDBG   ( 4004): slow frame #409 total=333ms anim=0 layout=2 draw=4 sync=48 issue=17 swap=68 gpu=78
+12-03 10:03:34.202 I/TFDBG   ( 4004): slow frame #410 total=310ms anim=1 layout=0 draw=6 sync=0 issue=42 swap=59 gpu=49
+12-03 10:03:34.377 I/TFDBG   ( 4004): slow frame #411 total=284ms anim=0 layout=0 draw=6 sync=22 issue=25 swap=60 gpu=60
+12-03 10:03:34.414 I/TFDBG   ( 4004): slow frame #412 total=272ms anim=0 layout=0 draw=2 sync=0 issue=8 swap=68 gpu=62
+12-03 10:03:34.515 I/TFDBG   ( 4004): slow frame #413 total=300ms anim=0 layout=0 draw=18 sync=14 issue=21 swap=66 gpu=74
+12-03 10:03:34.627 I/TFDBG   ( 4004): slow frame #414 total=233ms anim=0 layout=0 draw=12 sync=16 issue=12 swap=64 gpu=77
+12-03 10:03:34.772 I/TFDBG   ( 4004): slow frame #415 total=285ms anim=0 layout=0 draw=31 sync=0 issue=50 swap=46 gpu=46
+12-03 10:03:34.812 I/TFDBG   ( 4004): slow frame #416 total=283ms anim=0 layout=0 draw=41 sync=0 issue=12 swap=85 gpu=82
+12-03 10:03:34.906 I/TFDBG   ( 4004): slow frame #417 total=267ms anim=0 layout=0 draw=5 sync=6 issue=33 swap=59 gpu=59
+12-03 10:03:35.028 I/TFDBG   ( 4004): slow frame #418 total=279ms anim=0 layout=0 draw=5 sync=12 issue=22 swap=60 gpu=60
+12-03 10:03:35.110 I/TFDBG   ( 4004): slow frame #419 total=316ms anim=0 layout=0 draw=10 sync=12 issue=48 swap=74 gpu=74
+12-03 10:03:35.207 I/TFDBG   ( 4004): fx step bar done 19: at=/explore moving=false · home=parked explore=shown live=parked expert=parked recent=parked
+12-03 10:03:35.208 I/TFDBG   ( 4004): fx step perf| BACK Reconnect → Explore: planned 150 ms, took 616 ms, 7 frames, 7 late (74 ticks lost), worst 285 ms, first 285 ms, work -1 ms, app worst 198 ms
+12-03 10:03:35.267 I/TFDBG   ( 4004): slow frame #420 total=319ms anim=0 layout=0 draw=3 sync=18 issue=26 swap=54 gpu=57
+12-03 10:03:35.408 I/TFDBG   ( 4004): slow frame #421 total=300ms anim=0 layout=0 draw=7 sync=13 issue=19 swap=70 gpu=84
+12-03 10:03:35.496 I/TFDBG   ( 4004): slow frame #422 total=274ms anim=0 layout=0 draw=9 sync=6 issue=16 swap=81 gpu=81
+12-03 10:03:35.518 I/TFDBG   ( 4004): slow frame #423 total=279ms anim=0 layout=0 draw=4 sync=4 issue=10 swap=72 gpu=72
+12-03 10:03:35.637 I/TFDBG   ( 4004): fx step bar 20 BACK (at /explore)
+12-03 10:03:35.669 I/TFDBG   ( 4004): slow frame #424 total=308ms anim=0 layout=0 draw=52 sync=34 issue=14 swap=79 gpu=79
+12-03 10:03:35.923 I/TFDBG   ( 4004): slow frame #425 total=318ms anim=0 layout=0 draw=19 sync=14 issue=20 swap=71 gpu=71
+12-03 10:03:36.127 I/TFDBG   ( 4004): slow frame #426 total=277ms anim=0 layout=0 draw=1 sync=10 issue=16 swap=53 gpu=70
+12-03 10:03:36.193 I/TFDBG   ( 4004): slow frame #427 total=233ms anim=0 layout=0 draw=0 sync=0 issue=37 swap=38 gpu=52
+12-03 10:03:36.248 I/TFDBG   ( 4004): slow frame #428 total=183ms anim=0 layout=0 draw=0 sync=4 issue=1 swap=39 gpu=41
+12-03 10:03:36.258 I/TFFX    ( 4004): POP 150ms took 566ms, 7 frames, longest gap 116ms
+12-03 10:03:36.316 I/TFDBG   ( 4004): slow frame #429 total=183ms anim=0 layout=0 draw=0 sync=0 issue=12 swap=40 gpu=56
+12-03 10:03:36.525 I/TFDBG   ( 4004): slow frame #430 total=200ms anim=1 layout=0 draw=0 sync=8 issue=16 swap=80 gpu=97
+12-03 10:03:36.543 I/TFDBG   ( 4004): slow frame #431 total=266ms anim=0 layout=0 draw=4 sync=0 issue=6 swap=101 gpu=109
+12-03 10:03:36.710 I/TFDBG   ( 4004): slow frame #432 total=317ms anim=0 layout=1 draw=0 sync=27 issue=11 swap=75 gpu=80
+12-03 10:03:36.816 I/TFDBG   ( 4004): slow frame #433 total=266ms anim=0 layout=2 draw=1 sync=12 issue=46 swap=93 gpu=93
+12-03 10:03:36.953 I/TFDBG   ( 4004): slow frame #434 total=333ms anim=0 layout=1 draw=1 sync=0 issue=10 swap=66 gpu=81
+12-03 10:03:37.072 I/TFDBG   ( 4004): slow frame #435 total=183ms anim=0 layout=1 draw=1 sync=14 issue=17 swap=61 gpu=68
+12-03 10:03:37.252 I/TFDBG   ( 4004): slow frame #436 total=200ms anim=0 layout=1 draw=1 sync=1 issue=36 swap=86 gpu=101
+12-03 10:03:37.257 I/TFDBG   ( 4004): slow frame #437 total=230ms anim=0 layout=0 draw=0 sync=4 issue=8 swap=82 gpu=76
+12-03 10:03:37.406 I/TFDBG   ( 4004): slow frame #438 total=304ms anim=0 layout=0 draw=0 sync=5 issue=16 swap=68 gpu=68
+12-03 10:03:37.482 I/TFDBG   ( 4004): slow frame #439 total=275ms anim=2 layout=0 draw=1 sync=0 issue=62 swap=41 gpu=41
+12-03 10:03:37.626 I/TFDBG   ( 4004): slow frame #440 total=272ms anim=0 layout=0 draw=0 sync=0 issue=26 swap=69 gpu=68
+12-03 10:03:37.649 I/TFDBG   ( 4004): slow frame #441 total=283ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=84 gpu=88
+12-03 10:03:37.753 I/TFDBG   ( 4004): slow frame #442 total=266ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=73 gpu=79
+12-03 10:03:37.852 I/TFDBG   ( 4004): fx step bar done 20: at=/home moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:37.853 I/TFDBG   ( 4004): fx step perf| BACK Explore → Home: planned 150 ms, took 562 ms, 5 frames, 5 late (60 ticks lost), worst 277 ms, first 277 ms, work -1 ms, app worst 111 ms
+12-03 10:03:37.953 I/TFDBG   ( 4004): slow frame #443 total=267ms anim=0 layout=0 draw=0 sync=3 issue=7 swap=52 gpu=60
+12-03 10:03:38.059 I/TFDBG   ( 4004): slow frame #444 total=318ms anim=0 layout=0 draw=0 sync=2 issue=37 swap=80 gpu=85
+12-03 10:03:38.177 I/TFDBG   ( 4004): slow frame #445 total=281ms anim=0 layout=0 draw=1 sync=3 issue=20 swap=77 gpu=77
+12-03 10:03:38.257 I/TFDBG   ( 4004): fx step bar 21 BACK (at /home)
+12-03 10:03:38.362 I/TFDBG   ( 4004): slow frame #446 total=334ms anim=0 layout=0 draw=1 sync=5 issue=34 swap=79 gpu=79
+12-03 10:03:38.551 I/TFDBG   ( 4004): slow frame #447 total=301ms anim=0 layout=1 draw=1 sync=4 issue=20 swap=67 gpu=69
+12-03 10:03:38.664 I/TFDBG   ( 4004): slow frame #448 total=301ms anim=0 layout=0 draw=0 sync=5 issue=13 swap=79 gpu=100
+12-03 10:03:38.751 I/TFDBG   ( 4004): slow frame #449 total=276ms anim=1 layout=0 draw=2 sync=3 issue=34 swap=74 gpu=74
+12-03 10:03:38.816 I/TFDBG   ( 4004): slow frame #450 total=283ms anim=0 layout=2 draw=0 sync=4 issue=14 swap=70 gpu=71
+12-03 10:03:38.966 I/TFDBG   ( 4004): slow frame #451 total=316ms anim=0 layout=0 draw=3 sync=4 issue=57 swap=61 gpu=72
+12-03 10:03:39.042 I/TFDBG   ( 4004): slow frame #452 total=294ms anim=0 layout=0 draw=0 sync=0 issue=12 swap=74 gpu=74
+12-03 10:03:39.135 I/TFDBG   ( 4004): slow frame #453 total=266ms anim=0 layout=0 draw=1 sync=0 issue=3 swap=76 gpu=84
+12-03 10:03:39.174 I/TFDBG   ( 4004): slow frame #454 total=250ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=79 gpu=82
+12-03 10:03:39.284 I/TFDBG   ( 4004): slow frame #455 total=277ms anim=0 layout=0 draw=0 sync=1 issue=37 swap=74 gpu=74
+12-03 10:03:39.440 I/TFDBG   ( 4004): slow frame #456 total=300ms anim=0 layout=0 draw=0 sync=0 issue=27 swap=67 gpu=77
+12-03 10:03:39.550 I/TFDBG   ( 4004): slow frame #457 total=316ms anim=0 layout=0 draw=1 sync=0 issue=6 swap=89 gpu=102
+12-03 10:03:39.563 I/TFDBG   ( 4004): slow frame #458 total=261ms anim=0 layout=2 draw=1 sync=0 issue=7 swap=99 gpu=90
+12-03 10:03:39.689 I/TFDBG   ( 4004): slow frame #459 total=316ms anim=0 layout=0 draw=0 sync=23 issue=13 swap=69 gpu=84
+12-03 10:03:39.842 I/TFDBG   ( 4004): slow frame #460 total=333ms anim=0 layout=6 draw=4 sync=1 issue=31 swap=85 gpu=99
+12-03 10:03:40.034 I/TFDBG   ( 4004): slow frame #461 total=466ms anim=0 layout=3 draw=10 sync=3 issue=55 swap=187 gpu=187
+12-03 10:03:40.186 I/TFDBG   ( 4004): slow frame #462 total=419ms anim=0 layout=0 draw=1 sync=2 issue=6 swap=77 gpu=77
+12-03 10:03:40.238 I/TFDBG   ( 4004): slow frame #463 total=401ms anim=0 layout=0 draw=0 sync=0 issue=8 swap=64 gpu=70
+12-03 10:03:40.422 I/TFDBG   ( 4004): slow frame #464 total=283ms anim=0 layout=0 draw=0 sync=0 issue=47 swap=98 gpu=106
+12-03 10:03:40.425 I/TFDBG   ( 4004): fx step bar done 21: at=/home moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:40.426 I/TFDBG   ( 4004): fx step perf| BACK Explore → Home: planned 150 ms, took 562 ms, 5 frames, 5 late (60 ticks lost), worst 277 ms, first 277 ms, work -1 ms, app worst 111 ms
+12-03 10:03:40.470 I/TFDBG   ( 4004): slow frame #465 total=301ms anim=0 layout=0 draw=0 sync=1 issue=4 swap=83 gpu=81
+12-03 10:03:40.628 I/TFDBG   ( 4004): slow frame #466 total=326ms anim=0 layout=0 draw=1 sync=3 issue=36 swap=67 gpu=67
+12-03 10:03:40.682 I/TFDBG   ( 4004): slow frame #467 total=250ms anim=0 layout=0 draw=0 sync=0 issue=6 swap=89 gpu=100
+12-03 10:03:40.837 I/TFDBG   ( 4004): slow frame #468 total=316ms anim=0 layout=0 draw=1 sync=3 issue=43 swap=63 gpu=79
+12-03 10:03:40.853 I/TFDBG   ( 4004): fx step bar 22 explore (at /home)
+12-03 10:03:40.873 I/TFDBG   ( 4004): slow frame #469 total=302ms anim=0 layout=1 draw=2 sync=2 issue=7 swap=87 gpu=91
+12-03 10:03:40.988 I/TFDBG   ( 4004): slow frame #470 total=288ms anim=0 layout=0 draw=0 sync=11 issue=23 swap=70 gpu=70
+12-03 10:03:41.050 I/TFDBG   ( 4004): slow frame #471 total=282ms anim=0 layout=0 draw=2 sync=0 issue=11 swap=81 gpu=81
+12-03 10:03:41.334 I/TFDBG   ( 4004): slow frame #472 total=283ms anim=0 layout=0 draw=0 sync=13 issue=24 swap=66 gpu=79
+12-03 10:03:41.344 I/TFDBG   ( 4004): slow frame #473 total=384ms anim=11 layout=5 draw=1 sync=5 issue=142 swap=44 gpu=49
+12-03 10:03:41.433 I/TFDBG   ( 4004): slow frame #474 total=318ms anim=0 layout=0 draw=3 sync=1 issue=8 swap=40 gpu=45
+12-03 10:03:41.442 I/TFDBG   ( 4004): slow frame #475 total=283ms anim=1 layout=0 draw=0 sync=4 issue=2 swap=43 gpu=46
+12-03 10:03:41.516 I/TFDBG   ( 4004): slow frame #476 total=130ms anim=0 layout=0 draw=4 sync=0 issue=2 swap=39 gpu=39
+12-03 10:03:41.614 I/TFDBG   ( 4004): slow frame #477 total=120ms anim=0 layout=0 draw=1 sync=0 issue=27 swap=44 gpu=44
+12-03 10:03:41.652 I/TFDBG   ( 4004): slow frame #478 total=160ms anim=0 layout=0 draw=0 sync=3 issue=2 swap=51 gpu=42
+12-03 10:03:41.670 I/TFFX    ( 4004): PUSH 150ms took 516ms, 7 frames, longest gap 99ms
+12-03 10:03:41.728 I/TFDBG   ( 4004): slow frame #479 total=147ms anim=0 layout=0 draw=1 sync=4 issue=30 swap=17 gpu=17
+12-03 10:03:41.812 I/TFDBG   ( 4004): slow frame #480 total=166ms anim=0 layout=0 draw=0 sync=0 issue=1 swap=56 gpu=67
+12-03 10:03:41.838 I/TFDBG   ( 4004): slow frame #481 total=173ms anim=6 layout=0 draw=3 sync=0 issue=11 swap=71 gpu=64
+12-03 10:03:42.021 I/TFDBG   ( 4004): slow frame #482 total=250ms anim=0 layout=1 draw=46 sync=28 issue=18 swap=68 gpu=79
+12-03 10:03:42.115 I/TFDBG   ( 4004): slow frame #483 total=300ms anim=0 layout=0 draw=11 sync=0 issue=10 swap=82 gpu=99
+12-03 10:03:42.146 I/TFDBG   ( 4004): slow frame #484 total=266ms anim=0 layout=0 draw=8 sync=2 issue=9 swap=81 gpu=88
+12-03 10:03:42.228 I/TFDBG   ( 4004): slow frame #485 total=283ms anim=0 layout=0 draw=6 sync=11 issue=14 swap=75 gpu=80
+12-03 10:03:42.397 I/TFDBG   ( 4004): slow frame #486 total=283ms anim=0 layout=1 draw=8 sync=12 issue=30 swap=46 gpu=62
+12-03 10:03:42.505 I/TFDBG   ( 4004): slow frame #487 total=300ms anim=1 layout=0 draw=8 sync=0 issue=7 swap=92 gpu=108
+12-03 10:03:42.539 I/TFDBG   ( 4004): slow frame #488 total=288ms anim=0 layout=0 draw=6 sync=0 issue=21 swap=81 gpu=79
+12-03 10:03:42.676 I/TFDBG   ( 4004): slow frame #489 total=270ms anim=0 layout=0 draw=7 sync=0 issue=20 swap=60 gpu=60
+12-03 10:03:42.854 I/TFDBG   ( 4004): slow frame #490 total=237ms anim=0 layout=0 draw=8 sync=0 issue=8 swap=88 gpu=88
+12-03 10:03:42.894 I/TFDBG   ( 4004): slow frame #491 total=249ms anim=0 layout=0 draw=5 sync=5 issue=6 swap=67 gpu=59
+12-03 10:03:43.047 I/TFDBG   ( 4004): slow frame #492 total=283ms anim=0 layout=0 draw=3 sync=6 issue=29 swap=65 gpu=82
+12-03 10:03:43.052 I/TFDBG   ( 4004): fx step bar done 22: at=/explore moving=false · home=parked explore=shown live=parked expert=parked recent=parked
+12-03 10:03:43.053 I/TFDBG   ( 4004): fx step perf| OPEN Home → Explore: planned 150 ms, took 606 ms, 8 frames, 8 late (79 ticks lost), worst 318 ms, first 318 ms, work 11 ms, app worst 184 ms
+12-03 10:03:43.123 I/TFDBG   ( 4004): slow frame #493 total=266ms anim=0 layout=0 draw=4 sync=0 issue=11 swap=82 gpu=87
+12-03 10:03:43.210 I/TFDBG   ( 4004): slow frame #494 total=252ms anim=0 layout=0 draw=3 sync=0 issue=4 swap=67 gpu=67
+12-03 10:03:43.245 I/TFDBG   ( 4004): slow frame #495 total=238ms anim=0 layout=0 draw=4 sync=5 issue=29 swap=51 gpu=46
+12-03 10:03:43.412 I/TFDBG   ( 4004): slow frame #496 total=254ms anim=0 layout=0 draw=7 sync=0 issue=30 swap=75 gpu=80
+12-03 10:03:43.422 I/TFDBG   ( 4004): fx step bar 23 home (at /explore)
+12-03 10:03:43.432 I/TFDBG   ( 4004): slow frame #497 total=283ms anim=0 layout=0 draw=3 sync=3 issue=9 swap=80 gpu=87
+12-03 10:03:43.606 I/TFDBG   ( 4004): slow frame #498 total=300ms anim=0 layout=0 draw=5 sync=22 issue=14 swap=70 gpu=85
+12-03 10:03:43.672 I/TFDBG   ( 4004): slow frame #499 total=268ms anim=0 layout=0 draw=14 sync=0 issue=12 swap=69 gpu=69
+12-03 10:03:43.864 I/TFDBG   ( 4004): slow frame #500 total=283ms anim=0 layout=0 draw=4 sync=0 issue=33 swap=67 gpu=81
+12-03 10:03:43.931 I/TFDBG   ( 4004): slow frame #501 total=347ms anim=9 layout=26 draw=4 sync=0 issue=155 swap=20 gpu=20
+12-03 10:03:43.969 I/TFDBG   ( 4004): slow frame #502 total=304ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=46 gpu=53
+12-03 10:03:44.057 I/TFDBG   ( 4004): slow frame #503 total=301ms anim=0 layout=0 draw=34 sync=4 issue=55 swap=28 gpu=43
+12-03 10:03:44.143 I/TFDBG   ( 4004): slow frame #504 total=233ms anim=0 layout=0 draw=0 sync=38 issue=2 swap=44 gpu=56
+12-03 10:03:44.175 I/TFDBG   ( 4004): slow frame #505 total=166ms anim=0 layout=0 draw=4 sync=0 issue=1 swap=32 gpu=43
+12-03 10:03:44.279 I/TFDBG   ( 4004): slow frame #506 total=146ms anim=0 layout=0 draw=1 sync=11 issue=23 swap=40 gpu=39
+12-03 10:03:44.283 I/TFFX    ( 4004): PUSH 150ms took 549ms, 7 frames, longest gap 116ms
+12-03 10:03:44.307 I/TFDBG   ( 4004): slow frame #507 total=159ms anim=0 layout=0 draw=9 sync=0 issue=18 swap=43 gpu=43
+12-03 10:03:44.348 I/TFDBG   ( 4004): slow frame #508 total=167ms anim=0 layout=0 draw=7 sync=13 issue=13 swap=25 gpu=29
+12-03 10:03:44.443 I/TFDBG   ( 4004): slow frame #509 total=200ms anim=3 layout=1 draw=7 sync=14 issue=12 swap=64 gpu=75
+12-03 10:03:44.583 I/TFDBG   ( 4004): slow frame #510 total=283ms anim=0 layout=0 draw=0 sync=30 issue=8 swap=96 gpu=105
+12-03 10:03:44.725 I/TFDBG   ( 4004): slow frame #511 total=339ms anim=0 layout=1 draw=5 sync=39 issue=15 swap=76 gpu=73
+12-03 10:03:45.050 I/TFDBG   ( 4004): slow frame #512 total=250ms anim=0 layout=2 draw=3 sync=7 issue=7 swap=67 gpu=66
+12-03 10:03:45.081 I/TFDBG   ( 4004): slow frame #513 total=200ms anim=0 layout=1 draw=1 sync=0 issue=89 swap=11 gpu=22
+12-03 10:03:45.356 I/TFDBG   ( 4004): slow frame #514 total=350ms anim=0 layout=1 draw=5 sync=0 issue=146 swap=71 gpu=73
+12-03 10:03:45.459 I/TFDBG   ( 4004): slow frame #515 total=313ms anim=0 layout=0 draw=0 sync=0 issue=34 swap=62 gpu=62
+12-03 10:03:45.583 I/TFDBG   ( 4004): slow frame #516 total=404ms anim=0 layout=0 draw=1 sync=0 issue=38 swap=78 gpu=84
+12-03 10:03:45.650 I/TFDBG   ( 4004): fx step bar done 23: at=/ moving=false · home=shown explore=parked live=parked expert=parked recent=parked
+12-03 10:03:45.650 I/TFDBG   ( 4004): fx step perf| OPEN Explore → Home: planned 150 ms, took 650 ms, 8 frames, 8 late (91 ticks lost), worst 305 ms, first 305 ms, work 9 ms, app worst 185 ms
+12-03 10:03:45.716 I/TFDBG   ( 4004): slow frame #517 total=316ms anim=0 layout=0 draw=1 sync=0 issue=22 swap=64 gpu=71
+12-03 10:03:45.838 I/TFDBG   ( 4004): slow frame #518 total=301ms anim=0 layout=3 draw=0 sync=1 issue=66 swap=22 gpu=24
+12-03 10:03:45.867 I/TFDBG   ( 4004): slow frame #519 total=266ms anim=0 layout=0 draw=0 sync=1 issue=15 swap=87 gpu=100
+12-03 10:03:46.007 I/TFDBG   ( 4004): slow frame #520 total=283ms anim=0 layout=0 draw=3 sync=1 issue=4 swap=78 gpu=90
+12-03 10:03:46.043 I/TFDBG   ( 4004): slow frame #521 total=256ms anim=0 layout=0 draw=0 sync=0 issue=11 swap=72 gpu=67
+12-03 10:03:46.228 I/TFDBG   ( 4004): slow frame #522 total=275ms anim=0 layout=0 draw=0 sync=0 issue=28 swap=89 gpu=89
+12-03 10:03:46.278 I/TFDBG   ( 4004): slow frame #523 total=305ms anim=0 layout=0 draw=0 sync=6 issue=10 swap=95 gpu=79
+12-03 10:03:46.504 I/TFDBG   ( 4004): slow frame #524 total=300ms anim=0 layout=3 draw=2 sync=1 issue=30 swap=65 gpu=79
+12-03 10:03:46.504 I/TFDBG   ( 4004): slow frame #525 total=286ms anim=0 layout=0 draw=6 sync=0 issue=8 swap=68 gpu=74
+12-03 10:03:46.547 I/TFDBG   ( 4004): slow frame #526 total=235ms anim=0 layout=0 draw=1 sync=0 issue=21 swap=78 gpu=82
+12-03 10:03:46.670 I/TFDBG   ( 4004): slow frame #527 total=272ms anim=7 layout=0 draw=1 sync=1 issue=11 swap=94 gpu=94
+12-03 10:03:46.783 I/TFDBG   ( 4004): slow frame #528 total=213ms anim=0 layout=0 draw=0 sync=1 issue=41 swap=64 gpu=64
+12-03 10:03:46.939 I/TFDBG   ( 4004): slow frame #529 total=303ms anim=0 layout=0 draw=0 sync=1 issue=42 swap=63 gpu=63
+12-03 10:03:47.032 I/TFDBG   ( 4004): slow frame #530 total=300ms anim=0 layout=0 draw=0 sync=1 issue=6 swap=88 gpu=88
+12-03 10:03:47.059 I/TFDBG   ( 4004): slow frame #531 total=284ms anim=0 layout=0 draw=0 sync=3 issue=10 swap=85 gpu=66
+12-03 10:03:47.152 I/TFDBG   ( 4004): slow frame #532 total=283ms anim=0 layout=0 draw=1 sync=0 issue=18 swap=67 gpu=79
+12-03 10:03:47.196 I/TFDBG   ( 4004): fx step perf| True Find · page speed · build 0.1.525
+12-03 10:03:47.198 I/TFDBG   ( 4004): fx step perf| Phone: Google sdk_gphone64_x86_64 · Android 14
+12-03 10:03:47.198 I/TFDBG   ( 4004): fx step perf| Screen: 1080×2209 · now 60 pictures a second (can do: 60)
+12-03 10:03:47.198 I/TFDBG   ( 4004): fx step perf| Battery saver: off · animation speed setting: 1.0× · heat: normal
+12-03 10:03:47.198 I/TFDBG   ( 4004): fx step perf| Page move speed (the app's test setting): as measured (1×)
+12-03 10:03:47.199 I/TFDBG   ( 4004): fx step perf| Counted since 10:02:38 (now 10:03:47)
+12-03 10:03:47.199 I/TFDBG   ( 4004): fx step perf| Android allows an ordinary frame about 22 ms here (one tick is 16.7 ms)
+12-03 10:03:47.199 I/TFDBG   ( 4004): fx step perf| "late" = the picture came after the tick it was meant for · "ticks lost" = how many ticks the old picture stayed on in all
+12-03 10:03:47.199 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.199 I/TFDBG   ( 4004): fx step perf| PAGE MOVES — times · frames · late · ticks lost · typical frame · longest wait
+12-03 10:03:47.200 I/TFDBG   ( 4004): fx step perf|   OPEN Live Rooms → Explore  ×1 · 2 frames · 2 late (100.0%) · 179 ticks lost · typical 101 ms · longest 1577 ms
+12-03 10:03:47.200 I/TFDBG   ( 4004): fx step perf|   OPEN Home → Live Rooms  ×2 · 10 frames · 10 late (100.0%) · 307 ticks lost · typical 101 ms · longest 1614 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Live Rooms → Expert Talk  ×2 · 9 frames · 9 late (100.0%) · 169 ticks lost · typical 101 ms · longest 806 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Reconnect → Expert Talk  ×1 · 6 frames · 6 late (100.0%) · 80 ticks lost · typical 101 ms · longest 329 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Expert Talk → Live Rooms  ×1 · 7 frames · 7 late (100.0%) · 92 ticks lost · typical 101 ms · longest 337 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Home → Expert Talk  ×1 · 8 frames · 8 late (100.0%) · 104 ticks lost · typical 101 ms · longest 485 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Explore → Live Rooms  ×1 · 8 frames · 8 late (100.0%) · 104 ticks lost · typical 101 ms · longest 350 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Live Rooms → Home  ×1 · 7 frames · 7 late (100.0%) · 90 ticks lost · typical 101 ms · longest 302 ms
+12-03 10:03:47.203 I/TFDBG   ( 4004): fx step perf|   OPEN Home → Reconnect  ×1 · 8 frames · 8 late (100.0%) · 100 ticks lost · typical 101 ms · longest 381 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   BACK Explore → Home  ×1 · 5 frames · 5 late (100.0%) · 60 ticks lost · typical 101 ms · longest 277 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   OPEN Explore → Home  ×2 · 15 frames · 15 late (100.0%) · 172 ticks lost · typical 101 ms · longest 467 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   OPEN Expert Talk → Reconnect  ×2 · 15 frames · 15 late (100.0%) · 171 ticks lost · typical 101 ms · longest 402 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   BACK Reconnect → Explore  ×1 · 7 frames · 7 late (100.0%) · 74 ticks lost · typical 101 ms · longest 285 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   OPEN Reconnect → Home  ×1 · 7 frames · 7 late (100.0%) · 69 ticks lost · typical 101 ms · longest 283 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   BACK Expert Talk → Home  ×1 · 6 frames · 6 late (100.0%) · 59 ticks lost · typical 101 ms · longest 234 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   OPEN Home → Explore  ×2 · 15 frames · 15 late (100.0%) · 143 ticks lost · typical 101 ms · longest 351 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   ALL MOVES: 135 frames · 135 late (100.0%) · 1973 ticks lost · longest 1614 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf| PAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame (of it the app's own part) · longest wait
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   Home: 151 frames · 151 late (100.0%) · 3059 ticks lost · typical 101 ms (app 99) · longest 1617 ms
+12-03 10:03:47.204 I/TFDBG   ( 4004): fx step perf|   Explore: 68 frames · 68 late (100.0%) · 1133 ticks lost · typical 101 ms (app 93) · longest 633 ms
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   Live Rooms: 66 frames · 66 late (100.0%) · 895 ticks lost · typical 101 ms (app 75) · longest 1467 ms
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   Expert Talk: 63 frames · 63 late (100.0%) · 1138 ticks lost · typical 101 ms (app 87) · longest 1383 ms
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   Reconnect: 43 frames · 43 late (100.0%) · 512 ticks lost · typical 101 ms (app 7) · longest 569 ms
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   ?: 4 frames · 4 late (100.0%) · 829 ticks lost · typical 101 ms (app 101) · longest 4242 ms
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf| LONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   10:03:43 OPEN Explore → Home: 305 ms · waiting to start 91 · painting 48
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 301 ms · waiting to start 148 · painting 87 · drawing 34
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 234 ms · painting 84 · waiting to start 51
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 167 ms · waiting to start 71 · painting 33
+12-03 10:03:47.205 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 147 ms · painting 74 · waiting to start 38
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 160 ms · painting 61 · waiting to start 23 · drawing 9
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 167 ms · painting 51 · waiting to start 49
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:44 OPEN Explore → Home: 200 ms · painting 90 · waiting to start 44
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:44 Home: 283 ms · painting 134 · waiting to start 59
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:44 Home: 339 ms · waiting to start 188 · painting 130
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 250 ms · waiting to start 162 · painting 81
+12-03 10:03:47.206 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 200 ms · painting 100 · waiting to start 83
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 350 ms · painting 217 · waiting to start 122
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 314 ms · painting 96 · waiting to start 25
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 404 ms · waiting to start 182 · painting 116
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 317 ms · painting 86 · waiting to start 81
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 302 ms · waiting to start 125 · painting 89
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:45 Home: 267 ms · painting 103 · waiting to start 62
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 284 ms · waiting to start 89 · painting 83
+12-03 10:03:47.207 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 257 ms · waiting to start 87 · painting 83
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 275 ms · painting 117 · waiting to start 73
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 305 ms · painting 111 · waiting to start 99
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 300 ms · painting 96 · waiting to start 76
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 287 ms · waiting to start 133 · painting 76
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 236 ms · painting 99 · waiting to start 54
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 273 ms · waiting to start 154 · painting 106
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 214 ms · painting 106
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:46 Home: 304 ms · painting 106 · waiting to start 90
+12-03 10:03:47.208 I/TFDBG   ( 4004): fx step perf|   10:03:47 Home: 301 ms · waiting to start 98 · painting 95
+12-03 10:03:47.209 I/TFDBG   ( 4004): fx step perf|   10:03:47 Home: 285 ms · painting 98 · waiting to start 88
+12-03 10:03:47.209 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.209 I/TFDBG   ( 4004): fx step perf| LAST MOVES — planned · really took · frames · late · longest wait · first frame (getting ready) · app's work before it (bar taps) · app's part of its busiest frame
+12-03 10:03:47.209 I/TFDBG   ( 4004): fx step perf|   10:03:02 OPEN Explore → Home: 150 ms · 893 ms · 7 frames · 7 late (81 ticks) · longest 467 ms · first 467 ms · work 34 ms · app 291 ms
+12-03 10:03:47.209 I/TFDBG   ( 4004): fx step perf|   10:03:04 OPEN Home → Reconnect: 150 ms · 723 ms · 8 frames · 8 late (100 ticks) · longest 381 ms · first 381 ms · work 21 ms · app 205 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:07 OPEN Reconnect → Home: 150 ms · 625 ms · 7 frames · 7 late (69 ticks) · longest 283 ms · first 283 ms · work 21 ms · app 178 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:09 OPEN Home → Expert Talk: 150 ms · 809 ms · 8 frames · 8 late (104 ticks) · longest 485 ms · first 485 ms · work 5 ms · app 345 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:12 BACK Expert Talk → Home: 150 ms · 438 ms · 6 frames · 6 late (59 ticks) · longest 234 ms · first 176 ms · app 112 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:17 OPEN Home → Live Rooms: 150 ms · 832 ms · 8 frames · 8 late (117 ticks) · longest 472 ms · first 472 ms · work 30 ms · app 193 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:20 OPEN Live Rooms → Home: 150 ms · 687 ms · 7 frames · 7 late (90 ticks) · longest 302 ms · first 302 ms · work 37 ms · app 153 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:22 OPEN Home → Explore: 150 ms · 703 ms · 7 frames · 7 late (64 ticks) · longest 351 ms · first 351 ms · work 18 ms · app 269 ms
+12-03 10:03:47.210 I/TFDBG   ( 4004): fx step perf|   10:03:25 OPEN Explore → Live Rooms: 150 ms · 748 ms · 8 frames · 8 late (104 ticks) · longest 350 ms · first 350 ms · work 8 ms · app 142 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:27 OPEN Live Rooms → Expert Talk: 150 ms · 612 ms · 7 frames · 7 late (84 ticks) · longest 284 ms · first 284 ms · work 4 ms · app 153 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:30 OPEN Expert Talk → Reconnect: 150 ms · 692 ms · 8 frames · 8 late (91 ticks) · longest 359 ms · first 359 ms · work 6 ms · app 167 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:32 BACK Reconnect → Explore: 150 ms · 616 ms · 7 frames · 7 late (74 ticks) · longest 285 ms · first 285 ms · app 198 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:35 BACK Explore → Home: 150 ms · 562 ms · 5 frames · 5 late (60 ticks) · longest 277 ms · first 277 ms · app 111 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:41 OPEN Home → Explore: 150 ms · 606 ms · 8 frames · 8 late (79 ticks) · longest 318 ms · first 318 ms · work 11 ms · app 184 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf|   10:03:43 OPEN Explore → Home: 150 ms · 650 ms · 8 frames · 8 late (91 ticks) · longest 305 ms · first 305 ms · work 9 ms · app 185 ms
+12-03 10:03:47.211 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| SERVER ANSWERS THAT FAILED (the newest last, kept when the app closes) — when · call · code: start of the answer
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf|   (none)
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| REQUESTS THIS PHONE SENT — last minute: 0 · last 5 minutes: 0
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| Pages laid out again by the safety net: 1
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step perf| 
+12-03 10:03:47.212 I/TFDBG   ( 4004): fx step barstress end
+12-03 10:03:47.378 I/TFDBG   ( 4004): slow frame #533 total=326ms anim=0 layout=0 draw=0 sync=0 issue=10 swap=56 gpu=56
+12-03 10:03:47.454 I/TFDBG   ( 4004): slow frame #534 total=166ms anim=0 layout=1 draw=1 sync=7 issue=20 swap=69 gpu=78
+12-03 10:03:47.652 I/TFDBG   ( 4004): slow frame #535 total=383ms anim=0 layout=1 draw=4 sync=0 issue=63 swap=156 gpu=171
+12-03 10:03:47.760 I/TFDBG   ( 4004): slow frame #536 total=432ms anim=0 layout=1 draw=5 sync=0 issue=44 swap=68 gpu=68
+12-03 10:03:47.919 I/TFDBG   ( 4004): slow frame #537 total=429ms anim=0 layout=4 draw=1 sync=4 issue=34 swap=74 gpu=74
+12-03 10:03:47.997 I/TFDBG   ( 4004): slow frame #538 total=266ms anim=0 layout=0 draw=1 sync=1 issue=10 swap=75 gpu=75
+12-03 10:03:48.031 I/TFDBG   ( 4004): slow frame #539 total=266ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=68 gpu=77
+12-03 10:03:48.288 I/TFDBG   ( 4004): slow frame #540 total=268ms anim=0 layout=0 draw=0 sync=0 issue=10 swap=76 gpu=76
+12-03 10:03:48.316 I/TFDBG   ( 4004): slow frame #541 total=284ms anim=0 layout=0 draw=4 sync=0 issue=5 swap=76 gpu=92
+12-03 10:03:48.474 I/TFDBG   ( 4004): slow frame #542 total=253ms anim=0 layout=0 draw=0 sync=4 issue=24 swap=74 gpu=73
+12-03 10:03:48.598 I/TFDBG   ( 4004): slow frame #543 total=283ms anim=0 layout=0 draw=0 sync=2 issue=78 swap=20 gpu=32
+12-03 10:03:48.628 I/TFDBG   ( 4004): slow frame #544 total=300ms anim=0 layout=0 draw=0 sync=3 issue=5 swap=97 gpu=103
+12-03 10:03:48.736 I/TFDBG   ( 4004): slow frame #545 total=316ms anim=0 layout=0 draw=1 sync=0 issue=33 swap=77 gpu=88
+12-03 10:03:48.899 I/TFDBG   ( 4004): slow frame #546 total=316ms anim=0 layout=0 draw=0 sync=3 issue=22 swap=72 gpu=84
