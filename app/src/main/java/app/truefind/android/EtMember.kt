@@ -158,12 +158,8 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     override val rank = 0
     private val ui = et.ui
     private var nextPill: TextView? = null
-    private var feelRow: EtSnapRow? = null
-    private var hold = 0L
 
     init {
-        // the quote cards glide to the next one by themselves, right to left, and start again after the last
-        every(3500) { advanceFeels() }
         every(30_000) { tick30() }
     }
 
@@ -186,7 +182,6 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             st.put(hero(online.size), -1f, 190f)
             st.put(trust(), -1f, -2f, t = -6f)
             st.put(searchRow(), -1f, -2f)
-            st.put(feelCards(today), -1f, -2f)
             st.put(mindSection(), -1f, -2f)
             st.put(availableToday(experts, online), -1f, -2f)
             val top = experts.sortedWith(compareByDescending<JSONObject> { Et.d(it, "rating") }.thenByDescending { Et.i(it, "reviews") }).take(3)
@@ -319,55 +314,6 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return r
     }
 
-    // ── "Does this feel like you?" ──
-    private fun feelCards(today: String): View {
-        val sec = etCol(ctx, 12f)
-        val head = etCol(ctx, 3f)
-        head.put(ui.h3("Does this feel like you?", true))
-        head.put(etT(ctx, "You are not alone. Someone here will listen.", 12.5f, Et.MUT), l = 12f)
-        sec.put(head)
-        val inner = etRow(ctx, 10f, Gravity.TOP).apply { setPadding(Ui.dpi(16f), Ui.dpi(2f), Ui.dpi(16f), Ui.dpi(6f)) }
-        val row = EtSnapRow(ctx, Ui.dpi(246f)).apply { addView(inner, FrameLayout.LayoutParams(-2, -2)) }
-        row.onTouched = { hold = System.currentTimeMillis() + 6000 }
-        EtM.feelsToday(today).forEachIndexed { i, f -> inner.put(feelCard(f, i % 3), 236f, -1f) }
-        feelRow = row
-        sec.put(row, -1f, -2f, l = -16f, r = -16f)
-        return sec
-    }
-    private fun feelCard(f: EtM.Feel, variant: Int): View {
-        val dark = variant == 1
-        val c = etCol(ctx, 8f).apply {
-            background = when (variant) { 1 -> Tf.box(Et.DEEP, 22f, 1f, Et.DEEP); 2 -> Tf.box(Ui.c("#EFECFF"), 22f, 1f, Ui.c("#DDD6FF")); else -> Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE) }
-            etShadow(3f)
-            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
-            minimumHeight = Ui.dpi(176f)
-            contentDescription = f.q
-            setOnClickListener { et.go("experts") { cat = f.cat; chip = "All"; focus = false } }
-            Ui.pressable(this, .98f)
-        }
-        c.put(EtQuoteMark(ctx, if (dark) Ui.c("#C5B8FF") else Et.P), 30f, 20f)
-        c.put(etT(ctx, f.q, 16.5f, if (dark) Color.WHITE else Et.INK, true, 1.3f, italic = true), -1f, 0f, 1f)
-        val fa = if (dark) Ui.c("#D8CFFF") else Et.PTEXT
-        c.put(etRow(ctx, 6f).apply { put(etIcon(ctx, EtIcon.Heart, 13f, fa, 2f, "currentColor"), 13f, 13f); put(etT(ctx, f.a, 13f, fa, true)) })
-        c.put(etRow(ctx, 3f).apply {
-            background = Tf.box(if (dark) Color.WHITE else Et.DEEP, 16f)
-            setPadding(Ui.dpi(14f), 0, Ui.dpi(10f), 0)
-            val fg = if (dark) Et.DEEP else Color.WHITE
-            put(etT(ctx, "Talk to an expert", 13f, fg, true, 1f)); put(etIcon(ctx, EtIcon.ChevronRight, 15f, fg), 15f, 15f)
-        }, -2f, 32f)
-        return c
-    }
-    private fun advanceFeels() {
-        val row = feelRow ?: return
-        if (System.currentTimeMillis() < hold || !row.isShown || !et.appVisible) return
-        val inner = row.getChildAt(0) as? LinearLayout ?: return
-        if (inner.childCount < 2) return
-        val step = inner.getChildAt(1).left - inner.getChildAt(0).left
-        if (step <= 0) return
-        val atEnd = row.scrollX + row.width >= inner.width - Ui.dpi(8f)
-        row.smoothScrollTo(if (atEnd) 0 else ((row.scrollX.toFloat() / step).roundToInt() + 1) * step, 0)
-    }
-
     private fun mindSection(): View {
         val sec = etCol(ctx, 12f)
         sec.put(ui.h3("What's on your mind?", true))
@@ -452,23 +398,18 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return sec
     }
 
+    // (3 Dec 2026, owner) only the main message: the long text, the three lines and the extra line are gone
     private fun endQuote(): View {
-        val c = etCol(ctx, 8f, Gravity.CENTER_HORIZONTAL).apply {
+        val c = etCol(ctx, 10f, Gravity.CENTER_HORIZONTAL).apply {
             background = Tf.box(Et.DEEP, 24f)
-            setPadding(Ui.dpi(18f), Ui.dpi(20f), Ui.dpi(18f), Ui.dpi(18f))
+            setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(16f))
         }
         c.put(etIcon(ctx, EtIcon.Heart, 20f, Color.WHITE, 2f, "#FFFFFF"), 20f, 20f)
-        c.put(etT(ctx, "You don't have to worry anymore.", 19f, Color.WHITE, true).apply { gravity = Gravity.CENTER; letterSpacing = -.01f })
-        c.put(etT(ctx, "We are here to listen, to support you and to stand by you, so you never have to feel alone. We will do everything we can to keep your hope alive.", 13.5f, Ui.c("#D8CFFF"), lh = 1.4f).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(290f) })
-        val ul = etCol(ctx, 9f).apply { background = Tf.box(Color.argb(26, 255, 255, 255), 16f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
-        for ((ic, t) in listOf(EtIcon.Lock to "No name, phone number or ID needed", EtIcon.ShieldCheck to "Share only what you want to. Nothing personal is required", EtIcon.Heart to "No judgement, no restrictions. Just emotional support")) {
-            ul.put(etRow(ctx, 9f, Gravity.TOP).apply { put(etIcon(ctx, ic, 15f, Ui.c("#C5B8FF")), 15f, 15f, t = 1f); put(etT(ctx, t, 13.5f, Color.WHITE, true, 1.3f), 0f, -2f, 1f) })
-        }
-        c.put(ul, -1f, -2f, t = 6f)
-        c.put(etT(ctx, "Your loneliness gets lighter here. We are with you, always.", 15f, Color.WHITE, true, 1.3f).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(290f) }, t = 6f)
+        c.put(etT(ctx, "You're not alone.", 20f, Color.WHITE, true).apply { gravity = Gravity.CENTER; letterSpacing = -.01f })
+        c.put(etT(ctx, "No name. No number. No judgement.", 13.5f, Ui.c("#D8CFFF"), true).apply { gravity = Gravity.CENTER })
         val b = EtBtn(ctx, "Find someone to talk to", "whtp").apply { heightDp = 46f; radiusDp = 23f; refreshShape(); setOnClickListener { et.go("experts") { cat = ""; chip = "Available today"; focus = false } } }
-        c.put(b, -1f, -2f, t = 8f)
-        c.put(etT(ctx, "Our experts are caring people with real life experience, not doctors.", 11.5f, Ui.c("#BBACFF")).apply { gravity = Gravity.CENTER }, t = 2f)
+        c.put(b, -1f, -2f, t = 6f)
+        c.put(etT(ctx, "Caring people, not doctors.", 11.5f, Ui.c("#BBACFF")).apply { gravity = Gravity.CENTER })
         return c
     }
 
