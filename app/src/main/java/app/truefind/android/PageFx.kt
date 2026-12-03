@@ -79,7 +79,9 @@ import android.widget.FrameLayout
 object PageFx {
     enum class Kind { TAB, PUSH, POP, REVEAL }
 
-    private const val TAB_MS = 200f        // + 100 ms for each page in between (ViewPager)
+    // owner, 3 Dec 2026: tab slides 30 % slower than FRND's 200 ms (he found them too fast): 260 ms, + 130 ms per page in between
+    private const val TAB_MS = 260f        // + TAB_GAP_MS for each page in between
+    private const val TAB_GAP_MS = 130f
     private const val PUSH_MS = 150f
     private const val POP_MS = 300f
     private const val REVEAL_MS = 440f     // the circle out of the Games button (owner's recording, see above)
@@ -309,7 +311,7 @@ object PageFx {
                 // side by side, like the pages of a ViewPager: [from] | between … | [to]
                 val mid = between.filter { it !== from && it !== to && it !is WebView }
                 val n = mid.size + 1
-                ms = (TAB_MS + 100f * mid.size) * slow
+                ms = (TAB_MS + TAB_GAP_MS * mid.size) * slow
                 ease = ::pager
                 val wf = withFrom.filter { it !== from && it !== to }
                 val wt = withTo.filter { it !== from && it !== to && !wf.contains(it) }
