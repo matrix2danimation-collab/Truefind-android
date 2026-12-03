@@ -78,11 +78,51 @@ object Perf {
 
     val on: Boolean get() = started
 
+    // ── the app's own work on its main thread (owner, 3 Dec 2026: "never a hang") ──
+    // Every piece of work the app's main thread does (a server answer put on a page, a page made ready, a frame) is
+    // timed; each one of [SLOW_TASK_MS] or more is kept with its name, so a report says exactly what held the screen up.
+    private class Task(val wallMs: Long, val ms: Long, val what: String)
+    private val tasks = ArrayDeque<Task>()   // the last 60
+    private const val SLOW_TASK_MS = 40L
+    private var taskStartNs = 0L
+    private var taskLine = ""
+    private fun noteTask(ms: Long, what: String) {
+        synchronized(lock) { tasks.addLast(Task(System.currentTimeMillis(), ms, what)); while (tasks.size > 60) tasks.removeFirst() }
+        if (logTasks) android.util.Log.i("TFDBG", "slow task ${ms} ms: $what")
+    }
+    /** test runs: each slow piece of work is written to the phone's log as well */
+    @Volatile var logTasks = false
+    /** a short name for Looper's line ">>>>> Dispatching to Handler (x) {id} callback@hash: what" */
+    private fun taskName(line: String): String {
+        if (line.contains("Choreographer\$FrameDisplayEventReceiver") || line.contains("Choreographer\$FrameHandler")) return "a frame (layout + drawing)"
+        val cb = line.substringAfter("} ", "").substringBeforeLast(": ").substringBefore('@').trim()
+        val name = if (cb.isNotEmpty() && cb != "null") cb else line.substringAfter("(", "").substringBefore(")")
+        return name.removePrefix("app.truefind.android.").removePrefix("android.")
+    }
+    /** runs [block] and keeps its time under [name] when it was slow (work that is not a message: an idle moment's work) */
+    inline fun <T> timed(name: String, block: () -> T): T {
+        if (!on) return block()
+        val t = System.nanoTime()
+        try { return block() } finally { val ms = (System.nanoTime() - t) / 1_000_000L; if (ms >= 40L) timedNote(ms, name) }
+    }
+    fun timedNote(ms: Long, name: String) = noteTask(ms, name)
+
     /** Starts counting the frames of [window] (once; Android 7+). */
     fun start(act: Activity) {
         if (started || Build.VERSION.SDK_INT < 24) return
         val window: Window = act.window ?: return
         started = true
+        // every message of the main thread is timed (Android's own Looper log, test builds only)
+        try {
+            android.os.Looper.getMainLooper().setMessageLogging { line ->
+                if (line.startsWith(">")) { taskStartNs = System.nanoTime(); taskLine = line }
+                else if (line.startsWith("<") && taskStartNs != 0L) {
+                    val ms = (System.nanoTime() - taskStartNs) / 1_000_000L
+                    taskStartNs = 0L
+                    if (ms >= SLOW_TASK_MS) noteTask(ms, taskName(taskLine))
+                }
+            }
+        } catch (e: Throwable) { }
         since = System.currentTimeMillis()
         screen = try { act.windowManager.defaultDisplay } catch (e: Throwable) { null }
         tick()
@@ -206,7 +246,7 @@ object Perf {
     }
 
     fun reset() {
-        synchronized(lock) { moveStats.clear(); moveCount.clear(); pageStats.clear(); moves.clear(); waits.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis() }
+        synchronized(lock) { moveStats.clear(); moveCount.clear(); pageStats.clear(); moves.clear(); waits.clear(); tasks.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis() }
     }
 
     /** A short name for the page at this address. */
@@ -288,6 +328,9 @@ object Perf {
             sb.append("\nLONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time\n")
             if (waits.isEmpty()) sb.append("  (none)\n")
             for (w in waits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
+            sb.append("\nSLOW WORK ON THE APP'S MAIN THREAD (40 ms or more, the newest last) — when · how long · what\n")
+            if (tasks.isEmpty()) sb.append("  (none)\n")
+            for (t in tasks) sb.append("  ${time.format(Date(t.wallMs))} ${t.ms} ms · ${t.what}\n")
             sb.append("\nLAST MOVES — planned · really took · frames · late · longest wait · first frame (getting ready) · app's work before it (bar taps) · app's part of its busiest frame\n")
             val last = ArrayList(moves).takeLast(15)
             if (last.isEmpty()) sb.append("  (none yet)\n")

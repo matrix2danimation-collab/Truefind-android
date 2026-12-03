@@ -336,6 +336,8 @@ object PageFx {
             v.setLayerType(View.LAYER_TYPE_HARDWARE, null)
             pictured.add(v)
         }
+        /** what moves by itself inside a moving page waits until the move ends (KeepPage.freeze) */
+        fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
         val ms: Float
         val ease: (Float) -> Float
         val step: (Float) -> Unit
@@ -357,7 +359,6 @@ object PageFx {
                 // the way to Live and Expert Talk, and the page stood still and then jumped.)
                 picture(from); picture(to); mid.forEach { picture(it) }
                 // … and what moves by itself inside them waits until the slide ends (KeepPage.freeze)
-                fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
                 ice(from); ice(to); mid.forEach { ice(it) }
                 step = { t ->
                     val p = n * t
@@ -384,14 +385,11 @@ object PageFx {
                 // the old page stays where it is, as bright as it is: only what the new page covers is not drawn
                 val lowers = if (moveLower) listOfNotNull(from) + lowerExtras else emptyList()
                 lowers.forEach { picture(it) }
-                // a bar tap: the page coming in is a finished picture already in the frame of getting ready (see the clock),
-                // and nothing inside the two pages is drawn again until it has arrived
-                if (barTap) {
-                    picture(upper)
-                    fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
-                    ice(from); ice(upper)
-                }
-                var arrived = barTap
+                // the page coming in is a finished picture already in the frame of getting ready (see the clock), and
+                // nothing inside the two pages is drawn again until it has arrived (owner, 3 Dec 2026: Profile opening, too)
+                picture(upper); ups.forEach { picture(it) }
+                ice(from); ice(upper)
+                var arrived = true
                 step = { t ->
                     // (the new page is still off the screen in the frame of the tap)
                     if (!arrived && t > 0f) { arrived = true; picture(upper); ups.forEach { picture(it) } }
@@ -429,10 +427,10 @@ object PageFx {
                     }
                 }
                 upper.clipToOutline = true
-                var arrived = false
+                // (a finished picture already in the frame of getting ready; the circle starts on the frame after it)
+                picture(upper)
+                ice(from); ice(upper)
                 step = { t ->
-                    // (the page is a speck in the frame of the tap: it becomes one finished picture one frame later)
-                    if (!arrived && t > 0f) { arrived = true; picture(upper) }
                     r = far * t
                     upper.invalidateOutline()
                 }
@@ -447,7 +445,6 @@ object PageFx {
                 move(from)
                 above.forEach { if (it !== from && it !== to) lift(it, zUp + Ui.dp(2f)) }
                 picture(from); picture(to)
-                fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
                 ice(from); ice(to)
                 step = { t ->
                     // (out the way it came in: to the right, or to the left when it came from the left — dir = -1)
@@ -490,7 +487,8 @@ object PageFx {
                         l.alpha = was.alpha * seen
                     }
                 }
-                lowers.forEach { ready(it, false); move(it) }
+                // (both pages are finished pictures already in the frame of getting ready — see the clock — owner, 3 Dec 2026)
+                lowers.forEach { ready(it, true); move(it); ice(it) }
                 if (from != null) {
                     // the page you leave is still a view: it goes to the right on top, shrinking and fading
                     hold(from)
@@ -500,7 +498,7 @@ object PageFx {
                     // (they leave with the page: on screen until the move ends, as that page is)
                     ups.forEach { hold(it); lift(it, zUp - Ui.dp(1f)); move(it) }
                     val uppers = listOf(from) + ups
-                    uppers.forEach { ready(it, true) }
+                    uppers.forEach { ready(it, true); ice(it) }
                     step = { t ->
                         val at = t * POP_MS
                         val p = if (t >= 1f) 1f else outQuad(at / POP_OLD_MS)
@@ -565,7 +563,9 @@ object PageFx {
         // A tab slide gets one frame to get ready (owner, 3 Dec 2026): its first frame only draws both pages as finished
         // pictures, the page coming in still off the screen; the slide starts on the frame after it, from the start —
         // so however long getting ready takes, nothing is seen to stop or jump (it costs one frame, 17 ms, before it moves)
-        val ready = kind == Kind.TAB || (kind == Kind.PUSH && barTap) || (kind == Kind.POP && barBack)
+        // every move (owner, 3 Dec 2026: Profile's opening had a 73 ms frame in the middle of it): its first frame only makes
+        // the pictures, the move starts on the frame after it
+        val ready = true
         var moving = false
         val cb = object : Choreographer.FrameCallback {
             override fun doFrame(now: Long) {
