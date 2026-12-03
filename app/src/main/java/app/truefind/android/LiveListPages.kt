@@ -90,7 +90,9 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         sv.addView(col)
         // header: back · (nothing in the middle: no "True Find", owner rule Nov 17) · Leaderboard
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), 0) }
-        head.addView(DK.iconButton(ctx, DIcon(DIcon.CHEVRON_LEFT, DK.INK, 28f), 44f, null, "Back").apply { setOnClickListener { screen.nav.back() } })
+        // no back arrow (owner, 3 Dec 2026): the Live Room page is a page of the bottom bar, like Home · Go Online · Reconnect;
+        // an empty place of the same size keeps "Live Room" and the Leaderboard button where they were
+        head.addView(View(ctx), DK.llp(Ui.dpi(44f), Ui.dpi(44f)))
         head.addView(View(ctx), DK.llp(0, 1, 1f))
         head.addView(DK.iconButton(ctx, DIcon(DIcon.TROPHY, DK.INK, 25f), 44f, null, "Leaderboard").apply { setOnClickListener { screen.nav.go("/live/leaderboard") } })
         col.addView(head)

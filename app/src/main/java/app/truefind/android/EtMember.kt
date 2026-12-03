@@ -199,7 +199,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
 
     private fun header(home: JSONObject): View {
         val r = etRow(ctx, 10f).apply { setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(10f)) }
-        r.put(ui.ib(EtIcon.ChevronLeft, 20f, pm = true, label = "Back to True Find") { et.pages.go("/home") }, 40f, 40f)
+        // no back arrow (owner, 3 Dec 2026): Expert Talk is a page of the bottom bar, like Home · Go Online · Reconnect
         val name = etCol(ctx)
         name.put(etT(ctx, "Expert Talk", 23f, Et.INK, true, 1.05f))
         name.put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#5430F4")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
