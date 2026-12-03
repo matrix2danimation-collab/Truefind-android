@@ -20,7 +20,7 @@ import android.view.View
  * above the Voice / Video / Random panel. A tap on it opens Games with the circle reveal of the owner's recording
  * (PageFx.Kind.REVEAL). Before that: Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
- * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours; a tapped tab's icon (only the icon, not its name) does a jelly wobble (owner, 3 Dec).
+ * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours; a tapped tab's icon (only the icon, not its name) pops: dips to .8, then back a touch past full size (owner, 3 Dec).
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
  * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [fabRoomPx] + [shadowPx] taller than the bar: the strip right above the bar only draws the
@@ -114,7 +114,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    // jelly tap (owner, 3 Dec 2026, style 1 "जेली"): the icon alone gets wider-shorter / narrower-taller and settles
+    // tap animation (owner, 3 Dec 2026, style 7 "पॉप"): only the icon moves, its name stays still
     private var sx = FloatArray(items.size) { 1f }
     private var sy = FloatArray(items.size) { 1f }
     private var badgePop = 1f   // the count pops in once when it first appears (.32 s); nothing else moves
@@ -373,7 +373,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             MotionEvent.ACTION_UP -> {
                 val was = downIdx
                 downIdx = -1; touched = null
-                // the jelly starts first and the page changes .12 s later, so the page work does not cut the move
+                // the pop starts first and the page changes .12 s later, so the page work does not cut the move
                 if (was >= 0) { if (idx == was) { bounce(was); val item = items[idx]; postDelayed({ tap(item) }, 120) } else press(was, false) }
                 invalidate()
             }
@@ -394,19 +394,19 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             start()
         }
     }
-    // the tap: jelly — the icon wobbles wider/narrower 2–3 times, getting smaller each time, and settles (.62 s)
+    // the tap: "pop" (owner, 3 Dec 2026, style 7) — the icon (only the icon) dips to .8, then pops back up
+    // a touch past full size and settles (.45 s)
     private fun bounce(i: Int) {
         pressAnims[i]?.cancel()
-        val fx = sx[i]; val fy = sy[i]
+        val from = sx[i]
         pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 620
+            duration = 450
             interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener {
                 val t = it.animatedValue as Float
-                val back = minOf(1f, t / .15f)                       // from the pressed size back to full in the first part
-                val d = (Math.exp(-4.0 * t) * Math.sin(t * Math.PI * 4.5)).toFloat()
-                sx[i] = (fx + (1f - fx) * back) * (1f + .25f * d)
-                sy[i] = (fy + (1f - fy) * back) * (1f - .25f * d)
+                val v = if (t < .25f) from + (.8f - from) * (t / .25f)
+                else { val u = (t - .25f) / .75f - 1f; .8f + .2f * (1f + 2.70158f * u * u * u + 1.70158f * u * u) }
+                sx[i] = v; sy[i] = v
                 invalidate()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
