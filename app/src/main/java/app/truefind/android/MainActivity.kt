@@ -262,9 +262,9 @@ class MainActivity : ComponentActivity() {
         // 3 Dec 2026: no forced dark mode from the phone (MIUI) — it washed the Home boxes to white (theme says the same)
         if (android.os.Build.VERSION.SDK_INT >= 29) window.decorView.isForceDarkAllowed = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
+        navyStatusBar()
         askFastScreen()
 
         // (PageHost: pages that were shown once stay ready while hidden, so coming back to them is only a move)
@@ -275,6 +275,7 @@ class MainActivity : ComponentActivity() {
         root.background = appBg
         boot("start")
         setContentView(root)
+        addNavyStrip()
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { sizeSecretPage() } }
@@ -283,6 +284,7 @@ class MainActivity : ComponentActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            navyStripHeight(bars.top)
             // Reconnect's bar (the page's blush) runs on down over the phone's own button strip
             if (::sdNav.isInitialized && sdNav.below != bars.bottom) {
                 sdNav.below = bars.bottom
@@ -906,7 +908,7 @@ class MainActivity : ComponentActivity() {
         gi.area((at[0] + root.paddingLeft).toFloat(), (at[1] + root.paddingTop).toFloat(),
             (root.width - root.paddingLeft - root.paddingRight).toFloat(), (root.height - root.paddingTop - root.paddingBottom).toFloat())
         gi.strip(decor.width / 2f, (at[1] + root.paddingTop) / 2f)
-        gi.onStrip = { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true }
+        gi.onStrip = { navyStatusBar() }   // the clock stays white on the navy strip (owner, 3 Dec 2026)
         gi.elevation = Ui.dp(400f)
         decor.addView(gi, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         return gi
@@ -1210,15 +1212,54 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var appBg: AppBackground
 
+    // ═════════════════ the phone's status bar: dark navy blue on every page (owner, 3 Dec 2026) ═════════════════
+    // Welcome, login / logout, Home, Explore, chats, Profile, Wallet, calls, games — every page, at all times,
+    // with a white clock, network and battery. The phone paints its own bar navy (older phones), and a navy strip
+    // laid over the very top of the window covers it on every phone (Android 15 and up no longer paint it), so no
+    // page's own colour or opening animation (the Games button's white) can show under the clock.
+    private val NAVY = Color.rgb(11, 26, 69)   // #0B1A45, dark navy blue
+    private var navyStrip: View? = null
+
+    /** the phone's own status bar in navy, white clock and icons */
+    private fun navyStatusBar() {
+        @Suppress("DEPRECATION")
+        window.statusBarColor = NAVY
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+    }
+
+    /** the navy strip over the top of the whole window (above every page, layer and opening animation) */
+    private fun addNavyStrip() {
+        val decor = window.decorView as? ViewGroup ?: return
+        val v = View(this).apply {
+            setBackgroundColor(NAVY)
+            outlineProvider = null                 // no shadow under it
+            translationZ = Ui.dp(5000f)            // above everything else laid over the window
+            isClickable = false; isFocusable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP))
+        navyStrip = v
+        ViewCompat.getRootWindowInsets(decor)?.let {
+            navyStripHeight(it.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top)
+        }
+    }
+
+    /** the strip is exactly as tall as the phone's status bar */
+    private fun navyStripHeight(h: Int) {
+        val v = navyStrip ?: return
+        val lp = v.layoutParams ?: return
+        if (lp.height == h) return
+        lp.height = h
+        v.layoutParams = lp
+    }
+
     /** Explore open: the phone's status bar sits on Explore's purple (white clock and icons); elsewhere white as before. */
     private fun exploreStatusBar(on: Boolean) {
         if (appBg.purple == on) return
         appBg.purple = on
         stripNow = -1   // (the page's own strip colour is set again after this)
-        // the phone paints its status bar in the theme's white; on Explore it is see-through, so the purple strip shows
-        @Suppress("DEPRECATION")
-        window.statusBarColor = if (on) Color.TRANSPARENT else Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !on
+        // (3 Dec 2026: the phone's status bar is navy on Explore too)
+        navyStatusBar()
     }
 
     /** Reconnect's bar is showing: the page's blush runs on under the phone's own button strip — the strip is
@@ -1254,9 +1295,8 @@ class MainActivity : ComponentActivity() {
         if (stripNow == col) return
         stripNow = col
         appBg.top = col
-        @Suppress("DEPRECATION")
-        window.statusBarColor = col ?: Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = col == null || androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.4   // white clock and icons on every dark strip (purple, the chat's, Followers'), dark ones on light strips
+        // (3 Dec 2026: whatever the page's own top colour, the phone's status bar stays navy with a white clock)
+        navyStatusBar()
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on
