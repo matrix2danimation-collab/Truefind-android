@@ -48,12 +48,22 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
     protected var t = 0f   // 0..1 within the loop
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { t = it.animatedValue as Float; invalidate() }
+        addUpdateListener { t = it.animatedValue as Float; if (onScreen()) invalidate() else offScreen() }
     }
     // runs only while it can be seen (not when hidden, scrolled into a GONE parent, or the app is in the background)
-    private fun sync() { if (isAttachedToWindow && isShown && windowVisibility == VISIBLE) { if (!anim.isStarted) anim.start() else if (anim.isPaused) anim.resume() } else if (anim.isRunning) anim.pause() }
+    private fun sync() { if (isAttachedToWindow && isShown && windowVisibility == VISIBLE && onScreen()) { stopWatch(); if (!anim.isStarted) anim.start() else if (anim.isPaused) anim.resume() } else { if (anim.isRunning) anim.pause(); if (isAttachedToWindow && isShown) watch() } }
+    // … and only while some of it is inside the screen (3 Dec 2026): scrolled out of sight (Home's Random match below
+    // the fold) it went on asking for a new frame at every tick. It waits for the next frame drawn anyway (a scroll)
+    // that brings it back into sight.
+    private val seen = android.graphics.Rect()
+    private fun onScreen(): Boolean = getGlobalVisibleRect(seen)
+    private fun offScreen() { anim.pause(); watch() }
+    private var watching: android.view.ViewTreeObserver? = null
+    private val back = android.view.ViewTreeObserver.OnPreDrawListener { if (isShown && onScreen()) post { sync() }; true }
+    private fun watch() { if (watching == null && isAttachedToWindow) watching = viewTreeObserver.also { it.addOnPreDrawListener(back) } }
+    private fun stopWatch() { watching?.let { if (it.isAlive) it.removeOnPreDrawListener(back) }; watching = null }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); post { sync() } }
-    override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { anim.cancel(); stopWatch(); super.onDetachedFromWindow() }
     override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); sync() }
     override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); sync() }
     protected fun phase(delayMs: Long): Float = ((t - delayMs.toFloat() / periodMs) % 1f + 1f) % 1f

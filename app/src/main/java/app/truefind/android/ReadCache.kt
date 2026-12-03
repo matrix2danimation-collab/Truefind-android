@@ -20,6 +20,7 @@ import java.util.concurrent.Executors
 object ReadCache {
     private var dir: File? = null
     private val mem = HashMap<String, JSONObject>()
+    private val NOT_NAME = Regex("[^A-Za-z0-9._-]")
     private val disk = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
@@ -45,7 +46,7 @@ object ReadCache {
     }
 
     private fun fileName(account: String, key: String): String =
-        "a" + Integer.toHexString(account.hashCode()) + "_" + key.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        "a" + Integer.toHexString(account.hashCode()) + "_" + key.replace(NOT_NAME, "_")
 
     /**
      * The last saved answer for [key] of the signed-in account, when it is not older than [maxAgeMs]: read on a

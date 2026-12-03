@@ -57,6 +57,8 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
         if (missed) { missed = false; invalidate() }
     }
     override fun onDescendantInvalidated(child: View, target: View) {
+        // (test builds: which view keeps asking to be drawn while nobody touches the screen — page speed report)
+        if (Perf.on) Perf.invalidated(this, target)
         if (frozen) { missed = true; return }
         super.onDescendantInvalidated(child, target)
     }

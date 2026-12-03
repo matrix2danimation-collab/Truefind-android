@@ -18,9 +18,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 /**
@@ -43,7 +41,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         private val o: JSONObject = raw.optJSONObject("other") ?: JSONObject()
         val otherId: String = o.optString("user_id")
         val name: String = o.optString("name").ifEmpty { "Member" }
-        val first: String get() = name.trim().split(Regex("\\s+")).firstOrNull().orEmpty().ifEmpty { "them" }
+        val first: String get() = Tf.firstName(name).ifEmpty { "them" }
         val photo: String = o.optString("photo_thumb").ifEmpty { o.optString("photo") }
         val full: String = o.optString("photo")
         val verified: Boolean = o.optBoolean("verified")
@@ -85,6 +83,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var opening = ""
     /** "Reconnect with Riya?" after a call: the calls already answered with "Not now" (this phone) */
     private val prefs = ctx.getSharedPreferences("reconnect", 0)
+    /** the rows made last time ([rowFor]; here, above init, so it exists before init draws) */
+    private val rows = HashMap<String, Pair<String, View>>()
 
     // ── views ──
     private val pull = PullHost(ctx)
@@ -207,6 +207,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (dataToken.isEmpty() || dataToken == Api.token) return
         if (dataAccount.isNotEmpty() && dataAccount == ReadCache.account()) { dataToken = Api.token; return }
         dataToken = ""; dataAccount = ""; items = null; credits = null; loaded = false; sig = ""; failed = false; opening = ""
+        rows.clear()
         loadSeq++
         closeAll()
         render()
@@ -319,7 +320,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             val c = Calendar.getInstance().apply { timeInMillis = at }
             val y = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
             if (c.get(Calendar.YEAR) == y.get(Calendar.YEAR) && c.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)) return "Yesterday"
-            return SimpleDateFormat("d MMM", IN).format(Date(at))
+            return IsoTime.format("d MMM", IN, at)
         }
 
         /** 12 min · 45 sec */
@@ -351,7 +352,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
 
         /** "7 Dec" */
-        fun dateText(iso: String): String { val t = Tf.ms(iso); return if (t <= 0L) "" else SimpleDateFormat("d MMM", IN).format(Date(t)) }
+        fun dateText(iso: String): String { val t = Tf.ms(iso); return if (t <= 0L) "" else IsoTime.format("d MMM", IN, t) }
     }
 
     // ═════════════════ drawing ═════════════════
@@ -386,7 +387,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             all.isEmpty() -> listBox.addView(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
             list!!.isEmpty() -> listBox.addView(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
-            else -> for (it in list) listBox.addView(rowView(it), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+            else -> {
+                for (it in list) listBox.addView(rowFor(it), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+                val keep = list.map { it.key }.toHashSet()
+                rows.keys.retainAll(keep)
+            }
         }
         if (all != null && all.isNotEmpty()) listBox.addView(Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#636D85"), false).apply {
             gravity = Gravity.CENTER
@@ -447,6 +452,20 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }, Tf.ll(0, Ui.dpi(42f), 1.4f))
         card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
         promptBox.addView(card, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
+    }
+
+    /**
+     * The rows made last time, by person, with what each was made from (owner, 3 Dec 2026: "never a hang"): a new
+     * message, a tap on a row or the 45 s refresh made every row again — 190–220 ms with the screen held on the owner's
+     * phone. Now only a row whose own data, loader or "12 min ago" changed is made again; the others are put back.
+     */
+    private fun rowFor(it: Item): View {
+        val from = it.sig + "|" + (opening == it.key) + "|" + agoText(it.activityAt)
+        val had = rows[it.key]
+        if (had != null && had.first == from) { (had.second.parent as? android.view.ViewGroup)?.removeView(had.second); return had.second }
+        val v = rowView(it)
+        rows[it.key] = from to v
+        return v
     }
 
     /** one person: photo, name, when; what happened last (a message, or our call), Unlock / the unread count */

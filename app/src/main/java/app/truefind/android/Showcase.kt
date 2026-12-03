@@ -50,8 +50,7 @@ object Showcase {
         "Dhruv Shah" to "Vadodara", "Lakshay Negi" to "Haridwar", "Shubham Dubey" to "Kanpur", "Rajat Bansal" to "Sonipat", "Akhil Pillai" to "Thrissur",
         "Faizan Siddiqui" to "Aligarh", "Kunal Grover" to "Faridabad", "Pankaj Bisht" to "Nainital", "Rohit Menon" to "Mysuru", "Jaspreet Gill" to "Jalandhar",
     )
-    private fun iso(minAgo: Long): String = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
-        .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(System.currentTimeMillis() - minAgo * 60000))
+    private fun iso(minAgo: Long): String = IsoTime.isoUtc(System.currentTimeMillis() - minAgo * 60000)
 
     /** the people shown to a viewer: the other gender (girls for a boy, boys for a girl) */
     private fun list(viewerGirl: Boolean) = if (viewerGirl) boys else girls
@@ -69,8 +68,22 @@ object Showcase {
             .put("photo", photo(viewerGirl, k))
     }
 
-    /** 40 people: 20 online (Online) and 20 who just joined (#New) */
-    fun people(viewerGirl: Boolean): List<JSONObject> = (0 until 40).map { person(viewerGirl, it) }
+    /**
+     * 40 people: 20 online (Online) and 20 who just joined (#New). Made once and kept 10 minutes (3 Dec 2026): Home
+     * asked for them on every server answer, and making 40 people with their dates each time held the screen.
+     */
+    fun people(viewerGirl: Boolean): List<JSONObject> = kept(if (viewerGirl) 0 else 1) { (0 until 40).map { person(viewerGirl, it) } }
+
+    private class Kept(val at: Long, val list: List<JSONObject>)
+    private val keep = arrayOfNulls<Kept>(4)
+    /** [make]'s list, made again only after 10 minutes (only the main thread asks) */
+    private fun kept(slot: Int, make: () -> List<JSONObject>): List<JSONObject> {
+        val now = android.os.SystemClock.elapsedRealtime()
+        keep[slot]?.let { if (now - it.at < 10 * 60_000L) return it.list }
+        val l = make()
+        keep[slot] = Kept(now, l)
+        return l
+    }
 
     /** the Weekly Top answer: 20 made-up people with this week's minutes (2 h … ) */
     fun weekly(viewerGirl: Boolean): JSONObject {
@@ -91,8 +104,12 @@ object Showcase {
         "Achha suno…" to false, "Gaana bhejo na koi" to true, "Busy thi, sorry 🙏" to false, "Hello ji 👋" to false,
     )
 
-    /** 20 Reconnect chats (the list's own answer shape, getChats) */
-    fun chats(viewerGirl: Boolean): List<JSONObject> = (0 until 20).map { i ->
+    /**
+     * 20 Reconnect chats (the list's own answer shape, getChats). Kept 10 minutes like [people]: made anew on every
+     * load, their times changed each time, so Reconnect's whole list was made again on every load (3 Dec 2026).
+     */
+    fun chats(viewerGirl: Boolean): List<JSONObject> = kept(if (viewerGirl) 2 else 3) { makeChats(viewerGirl) }
+    private fun makeChats(viewerGirl: Boolean): List<JSONObject> = (0 until 20).map { i ->
         val k = (i * 7) % 40
         val (name, _) = list(viewerGirl)[k]
         val (text, mine) = lines[i]

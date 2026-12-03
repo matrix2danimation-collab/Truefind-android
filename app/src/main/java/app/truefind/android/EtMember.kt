@@ -9,6 +9,7 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -168,27 +169,41 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     // the answer is asked again each time Home opens: draw again only when something changed
     override fun homeChanged() { if (et.home?.toString() != lastHome) render() }
 
+    /**
+     * Each part of the page, kept with what it was made from (3 Dec 2026: a fresh answer made the whole page again —
+     * 170 ms with the screen held on the owner's phone). A new answer now makes again only the parts whose own data
+     * changed (the coins, the next session, the experts free today …); the rest is put back as it was.
+     */
+    private val parts = HashMap<String, Pair<String, View>>()
+    private fun part(key: String, from: String, make: () -> View): View {
+        val had = parts[key]
+        if (had != null && had.first == from) { (had.second.parent as? ViewGroup)?.removeView(had.second); return had.second }
+        val v = make()
+        parts[key] = from to v
+        return v
+    }
+
     override fun render() {
         val home = et.home ?: return
         lastHome = home.toString()
         rebuild { b ->
-            b.put(header(home), -1f, -2f)
+            b.put(part("header", "${Et.d(home, "coins")}|${Et.i(home, "upcoming")}") { header(home) }, -1f, -2f)
             val st = ui.stack(18f)
             b.put(st, -1f, -2f)
             val today = Et.s(home, "today").ifEmpty { Et.todayIST() }
             val experts = Et.objs(home.optJSONArray("experts"))
             val online = experts.filter { EtM.freeToday(it, today) }
-            home.optJSONObject("next")?.let { st.put(nextStrip(it), -1f, -2f) }
-            st.put(hero(online.size), -1f, 190f)
-            st.put(trust(), -1f, -2f, t = -6f)
-            st.put(searchRow(), -1f, -2f)
-            st.put(mindSection(), -1f, -2f)
-            st.put(availableToday(experts, online), -1f, -2f)
+            home.optJSONObject("next")?.let { nb -> st.put(part("next", nb.toString()) { nextStrip(nb) }, -1f, -2f) }
+            st.put(part("hero", "${online.size}") { hero(online.size) }, -1f, 190f)
+            st.put(part("trust", "") { trust() }, -1f, -2f, t = -6f)
+            st.put(part("search", "") { searchRow() }, -1f, -2f)
+            st.put(part("mind", "") { mindSection() }, -1f, -2f)
+            st.put(part("today", online.joinToString("~") { it.toString() } + "|" + experts.isNotEmpty()) { availableToday(experts, online) }, -1f, -2f)
             val top = experts.sortedWith(compareByDescending<JSONObject> { Et.d(it, "rating") }.thenByDescending { Et.i(it, "reviews") }).take(3)
-            if (top.isNotEmpty()) st.put(topRated(top), -1f, -2f)
-            st.put(endQuote(), -1f, -2f)
+            if (top.isNotEmpty()) st.put(part("top", top.joinToString("~") { it.toString() }) { topRated(top) }, -1f, -2f)
+            st.put(part("end", "") { endQuote() }, -1f, -2f)
             val me = home.optJSONObject("me")
-            if (Et.b(me, "creator") && !Et.b(me, "is_expert")) st.put(becomeCard(home.optJSONObject("application")), -1f, -2f)
+            if (Et.b(me, "creator") && !Et.b(me, "is_expert")) home.optJSONObject("application").let { ap -> st.put(part("become", ap?.toString() ?: "-") { becomeCard(ap) }, -1f, -2f) }
         }
     }
 

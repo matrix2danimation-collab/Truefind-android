@@ -37,9 +37,7 @@ import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.floor
@@ -151,9 +149,9 @@ object Et {
     fun msOf(v: String?): Long = Tf.ms(v)
     private val enIN = Locale("en", "IN")
     /** toLocaleString("en-IN", { day, month: "short", hour, minute }) → 18 Nov, 3:30 pm */
-    fun dayTime(ms: Long): String = SimpleDateFormat("d MMM, h:mm a", enIN).format(Date(ms)).replace("AM", "am").replace("PM", "pm")
+    fun dayTime(ms: Long): String = IsoTime.format("d MMM, h:mm a", enIN, ms).replace("AM", "am").replace("PM", "pm")
     /** … with the weekday → Wed, 18 Nov, 3:30 pm */
-    fun wdDayTime(ms: Long): String = SimpleDateFormat("EEE, d MMM, h:mm a", enIN).format(Date(ms)).replace("AM", "am").replace("PM", "pm")
+    fun wdDayTime(ms: Long): String = IsoTime.format("EEE, d MMM, h:mm a", enIN, ms).replace("AM", "am").replace("PM", "pm")
 
     // ── the server (base44.functions.invoke("expertTalk", { action, ...payload })) ──
     class R(val ok: Boolean, val data: JSONObject, val error: String, val detail: String, val status: Int)

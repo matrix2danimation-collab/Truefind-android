@@ -78,6 +78,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var onlineKeys = ""
     private var newKeys = ""
     private val spinner = PullSpinner(ctx)
+    /** what Online and #New were last made from (render(); here, above init, so they are set before init draws) */
+    private var drawnPeople: Any? = NOT_YET
+    private var drawnFor = ""
 
     init {
         Showcase.init(ctx)
@@ -509,37 +512,51 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun myPhotoRaws(): List<String> { val full = HomeRules.photoOf(me); return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() } }
 
     // ═════════════════ drawing the data ═════════════════
+    /**
+     * What the Online and #New rows were last made from. Every server answer (the coins, the daily coins, the rates,
+     * my name) drew Home again, and each time all the people were sorted again with their dates — 60–280 ms with the
+     * screen held on the owner's phone (page speed report, 3 Dec 2026). The people are now looked at again only when
+     * the people themselves (or who I am) changed.
+     */
     private fun render() {
         refreshBoxes()
         avatar.setPhoto(myPhotoRaws())
-        hiText.text = HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" }
-        coinText.text = coins?.let { Tf.inr(it) } ?: "…"
+        // (only when the words change: setting the same words again lays the page out again)
+        setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
+        setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")
         rm.setRates(rates)
         // join card instead of the page body (not a member of this app yet)
         if (needsApp.isNotEmpty()) {
             if (joinCard == null) { joinCard = sheets.joinCard(needsApp) { needsApp = ""; render(); loadAllNow() }; column.addView(joinCard, 1, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(14f); leftMargin = m.pi(16f); rightMargin = m.pi(16f) }) }
             body.forEach { it.visibility = GONE }
+            drawnPeople = NOT_YET
             return
         } else {
             joinCard?.let { column.removeView(it) }; joinCard = null
-            body.forEach { it.visibility = VISIBLE }
+            body.forEach { if (it.visibility != VISIBLE) it.visibility = VISIBLE }
         }
+        val forKey = myIds().sorted().joinToString(",") + "|" + myGender() + "|" + Showcase.on
+        if (profiles === drawnPeople && forKey == drawnFor) return
+        drawnPeople = profiles; drawnFor = forKey
         val others = others()
         renderOnline(others)
         renderNew(others)
     }
+    private fun setIfNew(t: TextView, words: String) { if (t.text.toString() != words) t.text = words }
 
     private fun loadAllNow() { loadMe(); loadWallet(); loadPeople(); loadDaily() }
 
     private fun otherGender(list: List<JSONObject>): List<JSONObject> {
         val myG = myGender()
-        return list.filter { myG.isEmpty() || HomeRules.genderOf(it).isEmpty() || HomeRules.genderOf(it) != myG }
+        return list.filter { val g = HomeRules.genderOf(it); myG.isEmpty() || g.isEmpty() || g != myG }
     }
 
     /** Online: people online right now (free first), the other gender — three cards; Random match's ring shows four of them */
     private fun renderOnline(others: List<JSONObject>) {
         val myG = myGender()
-        val list = otherGender(others.filter { HomeRules.isOnline(it) }).sortedWith(compareByDescending<JSONObject> { if (HomeRules.isFree(it)) 1 else 0 })
+        // (each person's "free" worked out once, not again at every comparison of the sort)
+        val list = otherGender(others.filter { HomeRules.isOnline(it) }).map { it to HomeRules.isFree(it) }
+            .sortedWith(compareByDescending<Pair<JSONObject, Boolean>> { if (it.second) 1 else 0 }).map { it.first }
         rm.setFaces(list.take(4).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
@@ -555,7 +572,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** #New: the newest people who joined (the other gender) — three cards; Chat opens their card (Voice / Video) */
     private fun renderNew(others: List<JSONObject>) {
         val myG = myGender()
-        val list = otherGender(others).sortedByDescending { Tf.ms(it.optString("created_date")) }.take(20)
+        // (each date read once, not again at every comparison of the sort)
+        val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) }
         if (keys == newKeys) return
@@ -813,6 +831,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     override fun onAttachedToWindow() { super.onAttachedToWindow() }
 
     companion object {
+        /** render(): the people not drawn yet */
+        private val NOT_YET = Any()
         private val FACES_GIRL = (1..6).map { "home/av/g$it.jpg" }
         private val FACES_GIRL_RING = (1..6).map { "home/av/f$it.jpg" }
         private val FACES_BOY = (0 until 20).map { "home/faces/b%02d.jpg".format(it) }

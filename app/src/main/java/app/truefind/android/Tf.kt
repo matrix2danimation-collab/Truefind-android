@@ -17,8 +17,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -28,7 +26,7 @@ import java.util.TimeZone
  */
 object Tf {
     /** now, as the server writes times (UTC, ISO 8601 with milliseconds) */
-    fun isoNow(): String = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
+    fun isoNow(): String = IsoTime.isoUtc(System.currentTimeMillis())
 
     /** The True Find blue of the "long train" loader */
     val BLUE = Ui.c("#6C4BFF")
@@ -125,54 +123,40 @@ object Tf {
         else -> ""
     }
 
-    private val ZONED = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX")
-    private val PLAIN = listOf("yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm")
     /**
      * Milliseconds of a date text; 0 = none. Like the web's new Date(v): a date
      * with a time but no zone is the phone's local time ([plainUtc] = treat it as
      * UTC, like the Support panel does); a bare date (2026-11-17) is UTC.
+     * (IsoTime reads the usual shapes by hand — the same results, without a new date reader each time.)
      */
-    fun ms(v: String?, plainUtc: Boolean = false): Long {
-        val s0 = v?.trim().orEmpty()
-        if (s0.isEmpty()) return 0L
-        val s = s0.replace(Regex("(\\.\\d{3})\\d+"), "$1").replace(Regex("\\.(\\d)(?!\\d)"), ".$100").replace(Regex("\\.(\\d\\d)(?!\\d)"), ".$10")
-        fun tryParse(f: String, zone: TimeZone?): Long {
-            return try {
-                val p = SimpleDateFormat(f, Locale.US).apply { isLenient = false; if (zone != null) timeZone = zone }
-                val pos = java.text.ParsePosition(0)
-                val d = p.parse(s, pos)
-                if (d != null && pos.index == s.length) d.time else 0L
-            } catch (e: Exception) { 0L }
-        }
-        for (f in ZONED) { val t = tryParse(f, null); if (t > 0L) return t }
-        if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(s)) return tryParse("yyyy-MM-dd", TimeZone.getTimeZone("UTC"))
-        for (f in PLAIN) { val t = tryParse(f, if (plainUtc) TimeZone.getTimeZone("UTC") else null); if (t > 0L) return t }
-        return 0L
-    }
+    fun ms(v: String?, plainUtc: Boolean = false): Long = IsoTime.ms(v, plainUtc)
 
     private val IN = Locale("en", "IN")
     /** toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) → 17 Nov 2026 */
     fun date(v: String?): String {
         val t = ms(v); if (t <= 0L) return ""
-        return SimpleDateFormat("d MMM yyyy", IN).format(Date(t))
+        return IsoTime.format("d MMM yyyy", IN, t)
     }
     /** toLocaleString("en-IN", { day, month: "short", hour, minute }) → 17 Nov, 3:05 pm */
     fun dateTime(v: String?, plainUtc: Boolean = false): String {
         val t = ms(v, plainUtc); if (t <= 0L) return ""
-        return SimpleDateFormat("d MMM, h:mm a", IN).format(Date(t)).replace("AM", "am").replace("PM", "pm")
+        return IsoTime.format("d MMM, h:mm a", IN, t).replace("AM", "am").replace("PM", "pm")
     }
 
     /** today in India (YYYY-MM-DD), like new Date(Date.now() + 5.5 h).toISOString().slice(0, 10) */
-    fun todayIst(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(System.currentTimeMillis() + 19_800_000L))
+    fun todayIst(): String = IsoTime.format("yyyy-MM-dd", Locale.US, System.currentTimeMillis() + 19_800_000L, UTC_TZ)
+    private val UTC_TZ: TimeZone = TimeZone.getTimeZone("UTC")
 
     /** the server's error text when it is a readable sentence, else [fallback] (errText of Home.jsx) */
     fun err(r: Api.Result, fallback: String): String {
         val d = r.data
         val m = d.optString("error").takeIf { it.isNotBlank() } ?: d.optString("message")
-        return if (m.isNotBlank() && m.length < 140 && !Regex("^[a-z_]+$").matches(m)) m else fallback
+        return if (m.isNotBlank() && m.length < 140 && !SNAKE.matches(m)) m else fallback
     }
 
-    fun firstName(n: String?): String = (n ?: "").trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+    private val SPACES = Regex("\\s+")
+    private val SNAKE = Regex("^[a-z_]+$")
+    fun firstName(n: String?): String = (n ?: "").trim().split(SPACES).firstOrNull().orEmpty()
 
     /** Indian grouping like toLocaleString("en-IN") */
     fun inr(v: Double): String = rupees(Math.floor(v).toLong())

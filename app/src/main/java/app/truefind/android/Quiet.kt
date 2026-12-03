@@ -46,7 +46,9 @@ object Quiet {
                         done = true
                         val t0 = System.nanoTime()
                         try { work() } finally {
-                            if (Perf.on) Perf.timedNote((System.nanoTime() - t0) / 1_000_000L, "quiet moment: $label (its frame follows)")
+                            // (only when it took a while: the report's list keeps what held the screen)
+                            val took = (System.nanoTime() - t0) / 1_000_000L
+                            if (Perf.on && took >= 15L) Perf.timedNote(took, "quiet moment: $label (its frame follows)")
                         }
                     }
                 }

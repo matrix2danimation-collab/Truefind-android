@@ -20,7 +20,13 @@ object HomeRules {
     private fun firstPhoto(a: Any?): String = if (a is JSONArray) { (0 until a.length()).map { srcOf(a.opt(it)) }.firstOrNull { it.isNotEmpty() } ?: "" } else ""
     fun photoOf(p: JSONObject?): String = srcOf(pick(p, "profile_picture", "photo", "avatar", "avatar_url", "photo_url", "image")).ifEmpty { firstPhoto(p?.opt("photos")) }.ifEmpty { firstPhoto(p?.opt("images")) }
     fun fullName(p: JSONObject?): String = str(p, "full_name", "name", "display_name").trim()
-    fun firstName(p: JSONObject?): String = fullName(p).split(Regex("\\s+")).firstOrNull().orEmpty()
+    // (made once: a new Regex on every call — for every person on every answer — held the screen, 3 Dec 2026)
+    private val SPACES = Regex("\\s+")
+    private val FEMALE = Regex("^(f|female|woman|girl)$")
+    private val MALE = Regex("^(m|male|man|boy)$")
+    private val BUSY_STATES = setOf("busy", "in_call", "on_call", "matching", "ringing", "calling")
+    private val FREE_STATES = setOf("online", "available")
+    fun firstName(p: JSONObject?): String = fullName(p).split(SPACES).firstOrNull().orEmpty()
     fun ageOf(p: JSONObject?): Int? {
         val a = num(p?.opt("age"))
         if (a >= 18 && a < 100) return floor(a).toInt()
@@ -33,8 +39,8 @@ object HomeRules {
     fun idOf(p: JSONObject?): String = str(p, "user_id", "created_by_id", "owner_id", "id")
     fun genderOf(p: JSONObject?): String {
         val g = str(p, "gender", "sex").trim().lowercase()
-        if (Regex("^(f|female|woman|girl)$").matches(g)) return "f"
-        if (Regex("^(m|male|man|boy)$").matches(g)) return "m"
+        if (FEMALE.matches(g)) return "f"
+        if (MALE.matches(g)) return "m"
         return ""
     }
     private fun callState(p: JSONObject?): String = str(p, "call_status", "call_state", "availability", "status").lowercase()
@@ -47,13 +53,13 @@ object HomeRules {
         else -> true
     }
     fun isBusy(p: JSONObject?): Boolean = truthy(p, "is_busy") || truthy(p, "busy") || truthy(p, "in_call") || truthy(p, "on_call") ||
-        callState(p) in listOf("busy", "in_call", "on_call", "matching", "ringing", "calling")
+        callState(p) in BUSY_STATES
     fun isOnline(p: JSONObject?): Boolean {
         if (p?.opt("online") == true || p?.opt("is_online") == true) return true
         val pr = str(p, "presence", "online_status").lowercase()
         if (pr == "online" || pr == "active") return true
         if (pr == "offline") return false
-        if (callState(p) in listOf("online", "available")) return true
+        if (callState(p) in FREE_STATES) return true
         val t = Tf.ms(str(p, "last_active", "last_seen", "last_seen_at", "last_active_at", "online_at"))
         return t > 0 && System.currentTimeMillis() - t < 5 * 60 * 1000
     }

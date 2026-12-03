@@ -47,9 +47,14 @@ object Perf {
         var frames = 0; var late = 0; var lost = 0; var sumMs = 0.0; var worstMs = 0.0
         val bins = IntArray(51)   // frames by how long they took: 0–2, 2–4 … 98–100, 100+ ms
         val appBins = IntArray(51)   // the same for the app's own part of each frame (main thread)
+        val paintBins = IntArray(51)   // … for the painting (sync + painting + swap: the drawing thread and the graphics chip)
+        val gpuBins = IntArray(51)   // … for the graphics chip's own work (Android 12+)
+        var gpuFrames = 0
         fun typical(): Double = median(bins)
         fun typicalApp(): Double = median(appBins)
-        private fun median(h: IntArray): Double { var n = 0; for (i in h.indices) { n += h[i]; if (n * 2 >= frames) return i * 2 + 1.0 }; return 0.0 }
+        fun typicalPaint(): Double = median(paintBins)
+        fun typicalGpu(): Double = median(gpuBins, gpuFrames)
+        private fun median(h: IntArray, of: Int = frames): Double { var n = 0; for (i in h.indices) { n += h[i]; if (n * 2 >= of) return i * 2 + 1.0 }; return 0.0 }
     }
     private class Move(val label: String, val planMs: Int, val startNs: Long, val wallMs: Long, val tapMs: Int) {
         var endNs = 0L; var frames = 0; var late = 0; var lost = 0; var worstMs = 0.0
@@ -67,7 +72,8 @@ object Perf {
     private val pageStats = LinkedHashMap<String, Bucket>()
     private val moves = ArrayDeque<Move>()               // the last 40 moves
     private val timeline = ArrayDeque<Pair<Long, String>>()   // (when, page) — the last 40 page changes
-    private val waits = ArrayDeque<Wait>()                // the last 30 waits of 50 ms or more
+    private val waits = ArrayDeque<Wait>()                // the last 40 waits of 50 ms or more
+    private val worstWaits = ArrayList<Wait>()            // the 8 longest waits since counting started (never pushed out)
     private var allowSumNs = 0L; private var allowN = 0    // what Android allowed an ordinary frame (Android 12+)
     private var screen: android.view.Display? = null
     private var running: Move? = null
@@ -82,13 +88,23 @@ object Perf {
     // Every piece of work the app's main thread does (a server answer put on a page, a page made ready, a frame) is
     // timed; each one of [SLOW_TASK_MS] or more is kept with its name, so a report says exactly what held the screen up.
     private class Task(val wallMs: Long, val ms: Long, val what: String)
-    private val tasks = ArrayDeque<Task>()   // the last 60
+    private val tasks = ArrayDeque<Task>()   // the last 80
+    private val worstTasks = ArrayList<Task>()   // the 8 slowest since counting started (never pushed out)
     private const val SLOW_TASK_MS = 40L
     private var taskStartNs = 0L
     private var taskLine = ""
+    /** named work timed inside the message running now (its own line says it; the message's plain line is then left out) */
+    private var namedInMsgMs = 0L
     private fun noteTask(ms: Long, what: String) {
-        synchronized(lock) { tasks.addLast(Task(System.currentTimeMillis(), ms, what)); while (tasks.size > 60) tasks.removeFirst() }
+        synchronized(lock) {
+            val t = Task(System.currentTimeMillis(), ms, what)
+            tasks.addLast(t); while (tasks.size > 80) tasks.removeFirst()
+            keepWorst(worstTasks, t) { it.ms.toDouble() }
+        }
         if (logTasks) android.util.Log.i("TFDBG", "slow task ${ms} ms: $what")
+    }
+    private fun <T> keepWorst(list: ArrayList<T>, v: T, size: (T) -> Double) {
+        list.add(v); list.sortByDescending(size); while (list.size > 8) list.removeAt(list.size - 1)
     }
     /** test runs: each slow piece of work is written to the phone's log as well */
     @Volatile var logTasks = false
@@ -105,7 +121,10 @@ object Perf {
         val t = System.nanoTime()
         try { return block() } finally { val ms = (System.nanoTime() - t) / 1_000_000L; if (ms >= 40L) timedNote(ms, name) }
     }
-    fun timedNote(ms: Long, name: String) = noteTask(ms, name)
+    fun timedNote(ms: Long, name: String) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) namedInMsgMs += ms
+        noteTask(ms, name)
+    }
 
     /** Starts counting the frames of [window] (once; Android 7+). */
     fun start(act: Activity) {
@@ -115,11 +134,14 @@ object Perf {
         // every message of the main thread is timed (Android's own Looper log, test builds only)
         try {
             android.os.Looper.getMainLooper().setMessageLogging { line ->
-                if (line.startsWith(">")) { taskStartNs = System.nanoTime(); taskLine = line }
+                if (line.startsWith(">")) { taskStartNs = System.nanoTime(); taskLine = line; namedInMsgMs = 0L }
                 else if (line.startsWith("<") && taskStartNs != 0L) {
                     val ms = (System.nanoTime() - taskStartNs) / 1_000_000L
                     taskStartNs = 0L
-                    if (ms >= SLOW_TASK_MS) noteTask(ms, taskName(taskLine))
+                    // (a message whose time is already told by the named work inside it — "answer of getWallet put on
+                    // the page" — is not listed a second time as "Api$$ExternalSyntheticLambda45")
+                    if (ms >= SLOW_TASK_MS && ms - namedInMsgMs >= SLOW_TASK_MS) noteTask(ms, taskName(taskLine))
+                    namedInMsgMs = 0L
                 }
             }
         } catch (e: Throwable) { }
@@ -148,6 +170,27 @@ object Perf {
             if (timeline.peekLast()?.second == name) return
             timeline.addLast(System.nanoTime() to name)
             while (timeline.size > 40) timeline.removeFirst()
+        }
+    }
+
+    // ── what keeps drawing while nobody touches the screen (3 Dec 2026) ──
+    // A page that draws by itself all the time (a looping animation, a loader left running) costs a frame every tick on
+    // a hot phone. Frames drawn while no finger touched the screen for a second and no page moved are counted per page,
+    // with the views that asked for them (KeepPage tells; [invalidated]).
+    private class Still { var frames = 0; val seconds = HashSet<Long>() }
+    private val still = LinkedHashMap<String, Still>()
+    private val askers = HashMap<String, Int>()
+    private fun untouched(nowUptimeMs: Long): Boolean = nowUptimeMs - Quiet.lastTouchAt >= 1000L && !PageFx.running
+    /**
+     * a view inside [page] asked to be drawn again (test builds): counted under the page on screen, as
+     * "the page it is in › the view" — a page hidden off the screen that keeps animating shows up this way too
+     */
+    fun invalidated(page: android.view.View, target: android.view.View) {
+        if (!started || !untouched(android.os.SystemClock.uptimeMillis())) return
+        fun nm(v: android.view.View) = v.javaClass.simpleName.ifEmpty { v.javaClass.name.substringAfterLast('.') }
+        synchronized(lock) {
+            val k = (timeline.peekLast()?.second ?: "?") + " · " + nm(page) + " › " + nm(target)
+            if (askers.size < 400 || askers.containsKey(k)) askers[k] = (askers[k] ?: 0) + 1
         }
     }
 
@@ -207,14 +250,25 @@ object Perf {
                     for (e in timeline) { if (e.first <= at) name = e.second else break }
                     b = pageStats.getOrPut(name) { Bucket() }
                     where = name
+                    if (untouched(at / 1_000_000L)) {
+                        val st = still.getOrPut(name) { Still() }
+                        st.frames++; if (st.seconds.size < 3600) st.seconds.add(at / 1_000_000_000L)
+                    }
                 }
                 b.frames++; b.sumMs += ms
                 b.bins[minOf(50, (ms / 2.0).toInt())]++
                 b.appBins[minOf(50, (appPart(m) / 2.0).toInt())]++
+                b.paintBins[minOf(50, (paintPart(m) / 2.0).toInt())]++
+                val gpu = gpuPart(m)
+                if (gpu >= 0.0) { b.gpuBins[minOf(50, (gpu / 2.0).toInt())]++; b.gpuFrames++ }
                 if (late) b.late++
                 b.lost += lost
                 if (ms > b.worstMs) b.worstMs = ms
-                if (long) { waits.addLast(Wait(System.currentTimeMillis(), where, ms, parts)); while (waits.size > 30) waits.removeFirst() }
+                if (long) {
+                    val w = Wait(System.currentTimeMillis(), where, ms, parts)
+                    waits.addLast(w); while (waits.size > 40) waits.removeFirst()
+                    keepWorst(worstWaits, w) { it.ms }
+                }
             }
         } catch (e: Throwable) { }
     }
@@ -226,16 +280,35 @@ object Perf {
             g(FrameMetrics.LAYOUT_MEASURE_DURATION) + g(FrameMetrics.DRAW_DURATION)) / 1e6
     }
 
-    /** What a long frame spent its time on (only the parts of 8 ms or more). */
+    /** the drawing thread's and the graphics chip's part (sync + painting + swap), ms */
+    private fun paintPart(m: FrameMetrics): Double {
+        fun g(id: Int): Long = try { m.getMetric(id) } catch (e: Throwable) { 0L }
+        return (g(FrameMetrics.SYNC_DURATION) + g(FrameMetrics.COMMAND_ISSUE_DURATION) + g(FrameMetrics.SWAP_BUFFERS_DURATION)) / 1e6
+    }
+    /** the graphics chip's own work on the frame, ms (Android 12+; -1 when not told) */
+    private fun gpuPart(m: FrameMetrics): Double {
+        if (Build.VERSION.SDK_INT < 31) return -1.0
+        val v = try { m.getMetric(FrameMetrics.GPU_DURATION) } catch (e: Throwable) { -1L }
+        return if (v >= 0L) v / 1e6 else -1.0
+    }
+
+    /**
+     * What a long frame spent its time on (only the parts of 8 ms or more). "painting" is now told in its own parts
+     * (3 Dec 2026): sync (pictures handed to the graphics memory), painting (the drawing thread's work), swap (waiting
+     * for the graphics chip to take the frame) and the graphics chip's own time (Android 12+).
+     */
     private fun parts(m: FrameMetrics): String {
         fun g(id: Int): Long = try { m.getMetric(id) / 1_000_000L } catch (e: Throwable) { 0L }
-        val list = listOf(
+        val list = arrayListOf(
             "waiting to start" to g(FrameMetrics.UNKNOWN_DELAY_DURATION),
             "touch" to g(FrameMetrics.INPUT_HANDLING_DURATION),
             "animation" to g(FrameMetrics.ANIMATION_DURATION),
             "layout" to g(FrameMetrics.LAYOUT_MEASURE_DURATION),
             "drawing" to g(FrameMetrics.DRAW_DURATION),
-            "painting" to (g(FrameMetrics.SYNC_DURATION) + g(FrameMetrics.COMMAND_ISSUE_DURATION) + g(FrameMetrics.SWAP_BUFFERS_DURATION)))
+            "sync" to g(FrameMetrics.SYNC_DURATION),
+            "painting" to g(FrameMetrics.COMMAND_ISSUE_DURATION),
+            "swap" to g(FrameMetrics.SWAP_BUFFERS_DURATION))
+        if (Build.VERSION.SDK_INT >= 31) list.add("graphics chip" to g(FrameMetrics.GPU_DURATION))
         return list.filter { it.second >= 8L }.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${it.second}" }
     }
 
@@ -246,7 +319,10 @@ object Perf {
     }
 
     fun reset() {
-        synchronized(lock) { moveStats.clear(); moveCount.clear(); pageStats.clear(); moves.clear(); waits.clear(); tasks.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis() }
+        synchronized(lock) {
+            moveStats.clear(); moveCount.clear(); pageStats.clear(); moves.clear(); waits.clear(); tasks.clear(); worstWaits.clear(); worstTasks.clear()
+            still.clear(); askers.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis()
+        }
     }
 
     /** A short name for the page at this address. */
@@ -320,11 +396,25 @@ object Perf {
             val all = Bucket()
             for (b in moveStats.values) { all.frames += b.frames; all.late += b.late; all.lost += b.lost; if (b.worstMs > all.worstMs) all.worstMs = b.worstMs }
             if (moveStats.isNotEmpty()) sb.append("  ALL MOVES: ${all.frames} frames · ${all.late} late (${pct(all.late, all.frames)}) · ${all.lost} ticks lost · longest ${ms(all.worstMs)}\n")
-            sb.append("\nPAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame (of it the app's own part) · longest wait\n")
+            sb.append("\nPAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame (of it: the app's own part · painting · graphics chip) · longest wait\n")
             if (pageStats.isEmpty()) sb.append("  (none yet)\n")
+            fun f0(v: Double) = String.format(Locale.US, "%.0f", v)
             for ((k, b) in pageStats.entries.sortedByDescending { it.value.frames }) {
-                sb.append("  $k: ${b.frames} frames · ${b.late} late (${pct(b.late, b.frames)}) · ${b.lost} ticks lost · typical ${String.format(Locale.US, "%.0f", b.typical())} ms (app ${String.format(Locale.US, "%.0f", b.typicalApp())}) · longest ${ms(b.worstMs)}\n")
+                val gpu = if (b.gpuFrames > 0) " · chip ${f0(b.typicalGpu())}" else ""
+                sb.append("  $k: ${b.frames} frames · ${b.late} late (${pct(b.late, b.frames)}) · ${b.lost} ticks lost · typical ${f0(b.typical())} ms (app ${f0(b.typicalApp())} · painting ${f0(b.typicalPaint())}$gpu) · longest ${ms(b.worstMs)}\n")
             }
+            sb.append("\nDRAWING WHILE NOBODY TOUCHES (no finger for 1 s, no page moving) — page on screen: frames · in how many seconds\n")
+            if (still.isEmpty()) sb.append("  (none)\n")
+            for ((k, st) in still.entries.sortedByDescending { it.value.frames }.take(8)) sb.append("  $k: ${st.frames} frames in ${st.seconds.size} s\n")
+            sb.append("  who asked to be drawn meanwhile (page on screen · page it is in › view × times):\n")
+            if (askers.isEmpty()) sb.append("    (nobody)\n")
+            for ((k, n) in askers.entries.sortedByDescending { it.value }.take(12)) sb.append("    $k ×$n\n")
+            sb.append("\nLONGEST WAITS SINCE COUNTING STARTED — when · where · how long · what took the time\n")
+            if (worstWaits.isEmpty()) sb.append("  (none)\n")
+            for (w in worstWaits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
+            sb.append("\nSLOWEST WORK SINCE COUNTING STARTED — when · how long · what\n")
+            if (worstTasks.isEmpty()) sb.append("  (none)\n")
+            for (t in worstTasks) sb.append("  ${time.format(Date(t.wallMs))} ${t.ms} ms · ${t.what}\n")
             sb.append("\nLONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time\n")
             if (waits.isEmpty()) sb.append("  (none)\n")
             for (w in waits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")

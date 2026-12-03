@@ -1018,10 +1018,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 gleam.translationX = -Ui.dp(20f) + (tag.width + Ui.dp(28f)) * x
             }
         }
-        frame.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) { if (!run.isStarted) run.start() }
-            override fun onViewDetachedFromWindow(v: View) { run.cancel() }
-        })
+        // only while it can be seen (3 Dec 2026): Profile is made ready in the background and kept, hidden, off the
+        // screen — the glow kept running there all the time, asking for a new frame at every tick on every page
+        ShownRunner(frame, run)
         return frame
     }
 

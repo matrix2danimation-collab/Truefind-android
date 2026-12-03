@@ -22,7 +22,7 @@ class Person(
     val bio: String,
     val demo: Boolean = false,
 ) {
-    val firstName: String get() = name.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+    val firstName: String get() = Tf.firstName(name)
     val place: String get() = city.ifBlank { state }
 
     /** Each person always shows the same call mark: video (purple) or voice (green). */

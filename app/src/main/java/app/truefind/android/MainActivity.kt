@@ -1614,7 +1614,9 @@ class MainActivity : ComponentActivity() {
                 }, t + 2200)
                 t += 2600L
             }
-            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("barstress end") }, t + 1000)
+            // then Reconnect, left alone for a few seconds: what still draws by itself shows in the report (3 Dec 2026)
+            root.postDelayed({ say("bar idle recent (at ${router.path})"); pages.nav.testTap("recent") }, t)
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("barstress end") }, t + 9000)
             return
         }
         // test set "fx3": the moves running freely — each must end on the right page with the pages it left
@@ -1879,17 +1881,31 @@ class MainActivity : ComponentActivity() {
             .show()
     }
 
+    /**
+     * Coming back to the app (owner, 3 Dec 2026: "never a hang"): the page speed report showed the coming back itself
+     * holding the screen 121 ms. What can wait a moment — tidying the notifications, a Google Play payment finished
+     * meanwhile, the app's own settings, the notification prompt, the test builds' update check — now runs a moment
+     * later, at a quiet moment (never after the app has gone away again).
+     */
+    private var resumedRun = 0
+    private var resumedNow = false
+    private fun afterComingBack(label: String, work: () -> Unit) {
+        val run = resumedRun
+        Quiet.run("after coming back: $label", delayMs = 700L, calmMs = 300L) { if (run == resumedRun && resumedNow && !isFinishing) work() }
+    }
+
     override fun onResume() {
         super.onResume()
+        resumedNow = true
         askFastScreen()
         Push.visible = true
         Push.clearCalls(this) // the app rings it itself now
-        Push.tidy(this)
+        afterComingBack("notifications tidied") { Push.tidy(this) }
         calls.onAppVisible(true)
         // a call's "call in progress" service the phone refused while True Find was away starts now (CallService)
         CallService.refresh(this)
         // a Google Play payment that finished while True Find was away (UPI confirmed later): the server adds it now
-        if (!Demo.on && Auth.has(this)) PlayBilling.recover(this)
+        if (!Demo.on && Auth.has(this)) afterComingBack("Google Play payments") { PlayBilling.recover(this) }
         explore.onAppVisible(true)
         goOnline.onAppVisible(true)
         secret.onAppVisible(true)
@@ -1898,14 +1914,18 @@ class MainActivity : ComponentActivity() {
         wallet.onAppVisible(true)
         // back from a plan's payment page in the phone's browser: the Wallet reads the plan again
         if (checkoutOpen) { checkoutOpen = false; wallet.checkoutClosed() }
-        if (::admin.isInitialized) admin.onAppVisible(true); status.onAppVisible(true); notify.onAppVisible(true)
-        if (preview.isEmpty() && !walletPreviewing && !previewing && !fxTest && callPreview.isEmpty()) updater.check() // test builds: "Update available" when GitHub has a newer APK
+        if (::admin.isInitialized) admin.onAppVisible(true)
+        afterComingBack("app settings") { status.onAppVisible(true) }
+        afterComingBack("notification prompt") { notify.onAppVisible(true) }
+        if (preview.isEmpty() && !walletPreviewing && !previewing && !fxTest && callPreview.isEmpty()) afterComingBack("update check") { updater.check() } // test builds: "Update available" when GitHub has a newer APK
         dance.onAppVisible(true)
         live.onAppVisible(true)
         if (::login.isInitialized) login.onAppVisible(true)
     }
 
     override fun onPause() {
+        resumedNow = false
+        resumedRun++
         Push.visible = false
         calls.onAppVisible(false)
         explore.onAppVisible(false)

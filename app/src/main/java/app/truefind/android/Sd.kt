@@ -189,8 +189,8 @@ class LiveDot(ctx: Context, sizeDp: Float, private val ringDp: Float = 0f, priva
         addUpdateListener { t = it.animatedValue as Float; invalidate() }
     }
     override fun onMeasure(w: Int, h: Int) { val d = (s + 2 * Ui.dp(ringDp)).toInt() + 1; setMeasuredDimension(d, d) }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); anim.start() }
-    override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
+    // pulses only while it can be seen (3 Dec 2026: on a hidden page it asked for a new frame at every tick)
+    init { ShownRunner(this, anim) }
     override fun onDraw(c: Canvas) {
         val cx = width / 2f; val cy = height / 2f; val r = s / 2f
         // ring: scale 1 → k and fade out by 70 %, ease-out
@@ -343,23 +343,32 @@ object SdRules {
         for (k in keys) { val v = o.opt(k); if (v != null && v != JSONObject.NULL) { val t = v.toString(); if (t.isNotEmpty() && t != "null") return t } }
         return ""
     }
-    fun firstName(n: String?): String = (n?.trim().takeUnless { it.isNullOrEmpty() } ?: "Member").split(Regex("\\s+"))[0]
+    // (made once — a new Regex / five new date readers on every call held the screen, owner 3 Dec 2026)
+    private val SPACES = Regex("\\s+")
+    private val FEMALE = Regex("^(f|female|woman|women|girl|lady|महिला|स्त्री|लड़की)$")
+    private val MALE = Regex("^(m|male|man|men|boy|guy|पुरुष|लड़का)$")
+    private val FRAC = Regex("(\\.\\d{3})\\d+")
+    fun firstName(n: String?): String = (n?.trim().takeUnless { it.isNullOrEmpty() } ?: "Member").split(SPACES)[0]
     fun sexOf(p: JSONObject?): String {
         val v = s(p, "gender", "sex", "i_am", "owner_gender").trim().lowercase()
         if (v.isEmpty()) return ""
-        if (Regex("^(f|female|woman|women|girl|lady|महिला|स्त्री|लड़की)$").matches(v)) return "f"
-        if (Regex("^(m|male|man|men|boy|guy|पुरुष|लड़का)$").matches(v)) return "m"
+        if (FEMALE.matches(v)) return "f"
+        if (MALE.matches(v)) return "m"
         return ""
     }
     private val ISO = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd")
-    private fun iso() = ISO.map { SimpleDateFormat(it, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") } }
+    /** the five readers, made once per thread (a SimpleDateFormat may not be shared between threads) */
+    private val isoTl = object : ThreadLocal<List<SimpleDateFormat>>() {
+        override fun initialValue(): List<SimpleDateFormat> = ISO.map { SimpleDateFormat(it, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") } }
+    }
+    private fun iso(): List<SimpleDateFormat> = isoTl.get()!!
     /** a date as milliseconds (0 = not a date) */
     fun ms(v: String?): Long {
         if (v.isNullOrBlank()) return 0L
         var t = v.trim()
         if (t.endsWith("Z")) t = t.dropLast(1) + "+00:00"
         // 6-digit fractions (Python style) → 3
-        t = t.replace(Regex("(\\.\\d{3})\\d+"), "$1")
+        t = t.replace(FRAC, "$1")
         for (f in iso()) { try { return f.parse(t)?.time ?: 0L } catch (e: Exception) { } }
         return 0L
     }

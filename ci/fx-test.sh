@@ -62,7 +62,7 @@ if [ "$LIVE" = bar ]; then
     if waitlog "fx step bar done $k:" 120; then shot fx-bar-$k
     else alive || { echo "the test phone stopped before bar step $k" >> "$OUT/problems.txt"; break; }; fi
   done
-  waitlog "fx step barstress end" 90
+  waitlog "fx step barstress end" 150
 elif [ -n "$LIVE" ]; then
   for k in 1 2 3 4 5 6; do
     if waitlog "fx step live done $k:" 60; then sleep 2; shot fx-live-$k

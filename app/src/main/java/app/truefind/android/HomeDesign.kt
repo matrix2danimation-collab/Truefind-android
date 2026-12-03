@@ -135,7 +135,10 @@ object HD {
         private var dragging = false
         private var startPos = 0f
         private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
-        private val auto = Runnable { go(slide + 1) }
+        // (only when some of it is in sight — 3 Dec 2026: scrolled out of sight it slid on by itself every 3.5 s, and each
+        // slide laid out the whole Home again for its dots; it simply waits for its next turn then)
+        private val seenRect = android.graphics.Rect()
+        private val auto = Runnable { if (getGlobalVisibleRect(seenRect)) go(slide + 1) else restart() }
         private var running = false
         init {
             clipToOutline = true

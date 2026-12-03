@@ -232,11 +232,12 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
             val beam = BorderBeam(Ui.dp(radiusDp), color, cards, box)
             box.overlay.add(beam)
             box.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> beam.setBounds(0, 0, v.width, v.height) }
-            box.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) { if (!beam.anim.isStarted) beam.anim.start() }
-                override fun onViewDetachedFromWindow(v: View) { beam.anim.cancel(); for (c in cards) c.translationY = 0f }
+            // only while the box can be seen (3 Dec 2026): the Wallet stays ready, hidden, off the screen after its first
+            // visit, and the light kept running there — a new frame asked for at every tick, on every page
+            beam.anim.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationCancel(animation: android.animation.Animator) { for (c in cards) c.translationY = 0f }
             })
-            if (box.isAttachedToWindow) beam.anim.start()
+            ShownRunner(box, beam.anim)
         }
     }
 }
