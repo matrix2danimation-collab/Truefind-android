@@ -221,20 +221,35 @@ object HD {
     }
 
     /** one box's soft colour run (160°) with the light circle in its top-right corner */
+    /**
+     * A Home box's colour: the 160deg gradient + the soft circle at the top right.
+     * 3 Dec 2026 (owner: "the boxes turn white after a while"): it used ONE paint for both, and setting the circle's
+     * colour also set the paint's see-through level — so from the 2nd drawing on, the gradient was drawn as see-through
+     * as the circle (Invite & Earn 11 %, Reconnect 0 % = all white). Now the gradient has its own paint, always fully
+     * solid, and the circle its own; nothing carries over from one drawing to the next.
+     */
     class BoxBg(private val cols: IntArray, private val blob: Int) : Drawable() {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val grad = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var shaderFor = android.graphics.Rect()
         override fun draw(c: Canvas) {
             val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
             if (w <= 0f || h <= 0f) return
-            // CSS 160deg: from the top (a little left) to the bottom (a little right)
-            val dx = 0.342f; val dy = 0.94f
-            val half = (abs(w * dx) + abs(h * dy)) / 2f
-            val cx = b.left + w / 2f; val cy = b.top + h / 2f
-            p.shader = LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, cols, floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP)
-            c.drawRect(b, p); p.shader = null
-            p.color = blob
-            val r = Ui.dp(75f) * (w / Ui.dp(356f)).coerceIn(.8f, 1.3f)
-            c.drawCircle(b.right + Ui.dp(30f) - r, b.top - Ui.dp(40f) + r, r, p)
+            if (grad.shader == null || shaderFor != b) {
+                // CSS 160deg: from the top (a little left) to the bottom (a little right)
+                val dx = 0.342f; val dy = 0.94f
+                val half = (abs(w * dx) + abs(h * dy)) / 2f
+                val cx = b.left + w / 2f; val cy = b.top + h / 2f
+                grad.shader = LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, cols, floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP)
+                shaderFor = android.graphics.Rect(b)
+            }
+            grad.alpha = 255; grad.colorFilter = null
+            c.drawRect(b, grad)
+            if (Color.alpha(blob) > 0) {
+                dot.color = blob
+                val r = Ui.dp(75f) * (w / Ui.dp(356f)).coerceIn(.8f, 1.3f)
+                c.drawCircle(b.right + Ui.dp(30f) - r, b.top - Ui.dp(40f) + r, r, dot)
+            }
         }
         override fun setAlpha(alpha: Int) {}
         override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
