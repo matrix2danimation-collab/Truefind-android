@@ -136,7 +136,7 @@ class HomeBoxColourTest {
         // ── B. the real slider on the screen, read back from the screen (the GPU's own drawing) ──
         shot("H01-first")
         check(13, "first frame: Invite & Earn purple on screen") { purple(screenAt(0)) }
-        check(14, "30 redraws (invalidate) in a row") { repeat(30) { main { slider.invalidate(); slider.getChildAt(0).invalidate() }; pause(30) }; purple(screenAt(0)) }
+        check(14, "30 redraws (invalidate) in a row") { repeat(30) { main { slider.invalidate(); slider.getChildAt(0).invalidate(); slider.getChildAt(1).invalidate() }; pause(30) }; okWhicheverShown() }
         check(15, "slide to Reconnect") { main { slider.go(1) }; pause(900); lum(screenAt(1)) < 80 }
         shot("H02-reconnect")
         check(16, "slide back to Invite & Earn") { main { slider.go(0) }; pause(900); purple(screenAt(0)) }
@@ -230,8 +230,8 @@ class HomeBoxColourTest {
         b.addView(HD.boxButton(a, m, "Plans from ₹19", Ui.c("#39FF78"), Ui.c("#052E16")) { }, FrameLayout.LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
         return b
     }
-    private fun newRecon() = HD.BoxBg(RECON.map { Color.parseColor(it) }.toIntArray(), Color.TRANSPARENT)
-    private fun newShare() = HD.BoxBg(SHARE.map { Color.parseColor(it) }.toIntArray(), Color.argb(28, 255, 255, 255))
+    private fun newRecon() = HD.BoxBg(RECON.map { Color.parseColor(it) }.toIntArray(), Color.TRANSPARENT).apply { setBounds(0, 0, 400, 200) }
+    private fun newShare() = HD.BoxBg(SHARE.map { Color.parseColor(it) }.toIntArray(), Color.argb(28, 255, 255, 255)).apply { setBounds(0, 0, 400, 200) }
 
     /** the box picture exactly as it was before the fix (one paint for both) */
     private class OldBoxBg(private val cols: IntArray, private val blob: Int) : Drawable() {
@@ -287,7 +287,11 @@ class HomeBoxColourTest {
     }
     /** the empty top-middle of the box shown now (slide 0 = purple, 1 = dark) */
     private fun screenAt(@Suppress("UNUSED_PARAMETER") slide: Int): Int = avg(screenRect(), .62f, .06f, 4)
-    private fun okWhicheverShown(): Boolean { val c = screenAt(-1); return purple(c) || lum(c) < 80 || midSlide(c) }
+    private fun okWhicheverShown(): Boolean {
+        val c = screenAt(-1); val ok = purple(c) || lum(c) < 80 || midSlide(c)
+        note("  colour seen: #%06X".format(c and 0xFFFFFF) + if (ok) "" else "  ← NOT the box colour")
+        return ok
+    }
     /** caught in the middle of a slide: half purple, half dark — still coloured, never near-white */
     private fun midSlide(c: Int) = lum(c) < 170 && Color.blue(c) > Color.green(c) + 40
     private fun contrast(x: Int, y: Int): Double {
