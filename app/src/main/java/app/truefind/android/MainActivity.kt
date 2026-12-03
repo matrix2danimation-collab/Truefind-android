@@ -1081,7 +1081,9 @@ class MainActivity : ComponentActivity() {
             // Back goes the Claude app's way everywhere, between the bar's pages too (owner, 19 Nov evening: Wallet →
             // Recent dissolved, but Recent → Explore → Home still slid sideways like a tab tap). A tab tap still slides.
             native && hint == Router.Move.POP -> PageFx.Kind.POP
-            barTab -> PageFx.Kind.TAB
+            // a tap on the bar (owner, 3 Dec 2026, second time): every bar page opens the way Profile opens — it comes in
+            // from the right over the page you are on, which stays still; the bar stays still on top
+            barTab -> PageFx.Kind.PUSH
             tA >= 0 && tB >= 0 && tA != tB -> PageFx.Kind.TAB
             goingBack -> PageFx.Kind.POP
             tA < 0 && tB >= 0 -> PageFx.Kind.POP
@@ -1109,7 +1111,11 @@ class MainActivity : ComponentActivity() {
                 // the bar (with the button) stays under the circle until Games covers it
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 origin = reveal, onEnd = { settle() })
-            PageFx.Kind.PUSH -> PageFx.run(root, kind, fromV, toV,
+            PageFx.Kind.PUSH -> if (barTab) PageFx.run(root, kind, fromV, toV,
+                above = if (navAfter) listOf(pages.nav) else emptyList(), barTap = true,
+                lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
+                onEnd = { settle() })
+            else PageFx.run(root, kind, fromV, toV,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 // Reconnect's pink bar comes in with its page
                 upperExtras = if (after === secret && before != null) listOf(sdNav) else emptyList(),

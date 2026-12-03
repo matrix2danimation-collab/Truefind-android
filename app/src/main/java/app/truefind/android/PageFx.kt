@@ -271,6 +271,7 @@ object PageFx {
         lowerExtras: List<View> = emptyList(), upperExtras: List<View> = emptyList(), snapshot: Bitmap? = null, moveLower: Boolean = true,
         between: List<View> = emptyList(), onEnd: (() -> Unit)? = null, origin: android.graphics.PointF? = null,
         withFrom: List<View> = emptyList(), withTo: List<View> = emptyList(),
+        above: List<View> = emptyList(), barTap: Boolean = false,
     ) {
         finish()
         val w = container.width.toFloat()
@@ -354,12 +355,22 @@ object PageFx {
                 hold(from); lowerExtras.forEach { hold(it) }
                 lift(upper, zUp)
                 move(upper)
+                // (a tap on the bottom bar, owner 3 Dec 2026: the bar's pages open the way Profile opens — the bar itself stays
+                // still on top of the page coming in)
+                above.forEach { if (it !== upper && it !== from) lift(it, zUp + Ui.dp(2f)) }
                 val ups = upperExtras.filter { it !== upper && it !== from }
                 ups.forEach { lift(it, zUp - Ui.dp(1f)); move(it) }
                 // the old page stays where it is, as bright as it is: only what the new page covers is not drawn
                 val lowers = if (moveLower) listOfNotNull(from) + lowerExtras else emptyList()
                 lowers.forEach { picture(it) }
-                var arrived = false
+                // a bar tap: the page coming in is a finished picture already in the frame of getting ready (see the clock),
+                // and nothing inside the two pages is drawn again until it has arrived
+                if (barTap) {
+                    picture(upper)
+                    fun ice(v: View?) { val k = v as? KeepPage ?: return; if (!iced.contains(k)) { k.freeze(); iced.add(k) } }
+                    ice(from); ice(upper)
+                }
+                var arrived = barTap
                 step = { t ->
                     // (the new page is still off the screen in the frame of the tap)
                     if (!arrived && t > 0f) { arrived = true; picture(upper); ups.forEach { picture(it) } }
@@ -486,7 +497,7 @@ object PageFx {
             }
         }
         // (test builds: how long the app worked between the tap on the bar and this move — the page speed report)
-        val tapWork = if (kind == Kind.TAB && tapAt > 0L) (android.os.SystemClock.uptimeMillis() - tapAt).toInt() else -1
+        val tapWork = if ((kind == Kind.TAB || barTap) && tapAt > 0L) (android.os.SystemClock.uptimeMillis() - tapAt).toInt() else -1
         tapAt = 0L
         Perf.moveStart(kind.name, ms.toInt(), tapWork)
         step(0f)
@@ -514,7 +525,7 @@ object PageFx {
         // A tab slide gets one frame to get ready (owner, 3 Dec 2026): its first frame only draws both pages as finished
         // pictures, the page coming in still off the screen; the slide starts on the frame after it, from the start —
         // so however long getting ready takes, nothing is seen to stop or jump (it costs one frame, 17 ms, before it moves)
-        val ready = kind == Kind.TAB
+        val ready = kind == Kind.TAB || (kind == Kind.PUSH && barTap)
         var moving = false
         val cb = object : Choreographer.FrameCallback {
             override fun doFrame(now: Long) {
