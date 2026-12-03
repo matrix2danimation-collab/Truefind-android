@@ -19,8 +19,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.truefind.android.GamePad
 import app.truefind.android.T36
-import app.truefind.android.rupees
-import org.json.JSONObject
 
 /** "More games coming soon" (Quiz · Banter · Deep) is hidden until these games are made — a store
  *  build should not show games that can't be played. true = show it again (same switch as Games.jsx). */
@@ -29,17 +27,13 @@ private const val SHOW_SOON_GAMES = false
 /** Native Games page — port of Games.jsx (header, Top Games card, the four games, coming soon). */
 @SuppressLint("ViewConstructor")
 class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
-    // pull down to refresh (owner, 19 Nov evening): the coins in the header come again
-    private lateinit var pull: app.truefind.android.PagePull
-    override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean = (::pull.isInitialized && pull.intercept(e)) || super.onInterceptTouchEvent(e)
-    @android.annotation.SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(e: android.view.MotionEvent): Boolean = (::pull.isInitialized && pull.touch(e)) || super.onTouchEvent(e)
-
     private object TG {
         val ink = G.c("#0d1a3a"); val dark = G.c("#091125"); val purple = G.c("#5430f4"); val vivid = G.c("#5d3af9")
         val sub = G.c("#5e6a85"); val soft = G.c("#77839e")
     }
     private val btnGrad = listOf<CssBg.Layer>(CssBg.Linear(180f, intArrayOf(G.c("#603efb"), G.c("#472eb7"))))
+    /** Play now: one flat purple, no shine, no round dot (owner, 3 Dec: simple buttons, option B) */
+    private val playPurple = G.c("#5b3de6")
 
     private class Live(val key: String, val title: String, val sub: String, val tags: List<Pair<String, String>>, val art: String, val shadow: List<Svg.Shadow>, val bgFrom: String, val bgTo: String)
 
@@ -51,8 +45,6 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         // Live("dress-code", "Dress Code", "Style battle", listOf("Users" to "1 vs 1", "Shirt" to DressData.designsLabel), HubArt.dress, HubArt.dressShadow, "#f9f8ff", "#ece8ff"),
     )
 
-    private val coinsText: TextView
-    private val walletBtn: LinearLayout
     private val toast: Toast
     private var sheet: Sheet? = null
     private var shown = false
@@ -87,7 +79,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         scroll.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         addView(scroll, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
 
-        // ── header: back · True Find · wallet ──
+        // ── header: only Back (owner, 3 Dec: no "True Find" name and no wallet coins on the Games page) ──
         val header = FrameLayout(ctx)
         header.pad(14f, 10f, 14f, 0f)
         val back = FrameLayout(ctx).apply {
@@ -99,27 +91,6 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         G.click(back, 0.97f) { layer.back() }
         header.addView(back, FrameLayout.LayoutParams(G.dpi(42f), G.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
 
-        val logo = G.vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
-        logo.addView(SvgView(ctx, HubArt.logo, 34.6f, 21.2f), LinearLayout.LayoutParams(G.dpi(31f), G.dpi(19f)))
-        val brand = SpannableStringBuilder("True Find").apply {
-            setSpan(ForegroundColorSpan(G.c("#0c1734")), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(ForegroundColorSpan(TG.purple), 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        logo.addView(G.text(ctx, brand, 23f, TG.ink).lineH(1f), G.lp(G.WRAP, G.WRAP).m(t = 4f))
-        header.addView(logo, FrameLayout.LayoutParams(G.WRAP, G.WRAP, Gravity.CENTER))
-
-        walletBtn = G.hbox(ctx, 7f, Gravity.CENTER).apply {
-            background = CssBg(12f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#f8f7ff"), G.c("#efecff")))), border = G.c("#e9e3ff"), borderDp = 1.5f)
-            minimumWidth = G.dpi(82f)
-            pad(11f, 0f, 8f, 0f)
-            contentDescription = "Wallet"
-        }
-        walletBtn.addView(G.coin(ctx, 17f))
-        coinsText = G.text(ctx, "–", 15f, G.c("#49587b"), bold = true).lineH(1f)
-        walletBtn.addView(coinsText)
-        walletBtn.addView(G.icon(ctx, "ChevronRight", G.c("#49587b"), 12f, 2.6f))
-        G.click(walletBtn, 0.97f) { layer.openWeb("/wallet") }
-        header.addView(walletBtn, FrameLayout.LayoutParams(G.WRAP, G.dpi(36f), Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(header, G.lp(G.MATCH, G.WRAP))
 
         // ── premium card: Top Games ──
@@ -145,9 +116,6 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         }
 
         toast = Toast(this, G.round(G.ca("#0d1939", 0.92f), 99f), Color.WHITE, 14.5f, false, 24f).padding(18f, 11f, 18f, 11f)
-
-        refreshWallet()
-        pull = app.truefind.android.PagePull(this, canPull = { isShown && !scroll.canScrollVertically(-1) && sheet == null }) { done -> refreshWallet(done) }
     }
 
     /** before the white page goes: the top of the page, the card and the game cards hidden (they come in with the pad) */
@@ -247,24 +215,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         for (c in gameCards) { c.animate().cancel(); c.alpha = 1f; c.translationY = 0f }
     }
 
-    fun onShown(v: Boolean) {
-        if (v && !shown) refreshWallet()
-        shown = v
-    }
-
-    /** Wallet balance in the header (same wallet as Home). */
-    fun refreshWallet(done: (() -> Unit)? = null) {
-        GameApi.call("getWallet", JSONObject().put("app", "truefind")) { r ->
-            done?.invoke()
-            if (!r.ok) return@call
-            val w = r.data.obj("wallet") ?: return@call
-            if (w.hasNum("coins")) {
-                val v = w.long("coins")
-                coinsText.text = rupees(v)
-                walletBtn.contentDescription = "Wallet, ${rupees(v)} coins"
-            }
-        }
-    }
+    fun onShown(v: Boolean) { shown = v }
 
     override fun onBack(): Boolean {
         sheet?.let { if (it.isOpen) { it.close(); return true } }
@@ -385,20 +336,13 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         }
         col.addView(tags, G.lp(G.WRAP, G.WRAP).m(t = 10f))
         // Play now
-        val play = FrameLayout(ctx).apply {
-            background = CssBg(99f, btnGrad)
-            G.shadow(this, 6f, G.c("#4a2ec2"), 99f)
-            clipToOutline = true
+        val play = G.hbox(ctx, 7f, Gravity.CENTER).apply {
+            background = G.round(playPurple, 99f)
+            contentDescription = "Play now"
         }
-        val playRow = G.hbox(ctx, 8f)
-        playRow.pad(8f, 0f, 18f, 0f)
-        val dot = FrameLayout(ctx).apply { background = G.oval(G.ca("#ffffff", 0.2f)) }
-        dot.addView(G.icon(ctx, "Play", Color.WHITE, 11f, 0f, Color.WHITE), FrameLayout.LayoutParams(G.dpi(11f), G.dpi(11f), Gravity.CENTER).m(l = 1.5f))
-        playRow.addView(dot, LinearLayout.LayoutParams(G.dpi(24f), G.dpi(24f)))
-        playRow.addView(G.text(ctx, "Play now", 14.5f, Color.WHITE))
-        play.addView(playRow, FrameLayout.LayoutParams(G.WRAP, G.MATCH))
-        play.addView(ShineView(ctx, (i * 1300).toLong()), FrameLayout.LayoutParams(G.MATCH, G.MATCH))
-        col.addView(play, LinearLayout.LayoutParams(G.WRAP, G.dpi(38f)).m(t = 14f))
+        play.addView(G.icon(ctx, "Play", Color.WHITE, 11f, 0f, Color.WHITE), LinearLayout.LayoutParams(G.dpi(11f), G.dpi(11f)))
+        play.addView(G.text(ctx, "Play now", 14.5f, Color.WHITE).lineH(1f))
+        col.addView(play, LinearLayout.LayoutParams(G.MATCH, G.dpi(38f)).m(t = 14f))
         card.place(col, PctFrame.Spec(widthFrac = 0.6f), FrameLayout.LayoutParams(G.dpi(100f), G.WRAP))
 
         G.click(card, 0.97f) { openGame(g.key) }
