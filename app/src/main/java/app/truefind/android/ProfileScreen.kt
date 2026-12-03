@@ -1111,7 +1111,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
     private fun openShopAll(kind: String) {
         shopPageClose?.invoke()
-        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }) { shopPageClose?.invoke() }
+        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() })
         shopPage = page
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
     }
@@ -1127,11 +1127,36 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             },
             addCoins = { pages.go("/wallet") },
             bought = { got, coins ->
-                shopItems = shopItems.map { x -> if (x.id == got.id) ShopItemV(x.id, x.kind, x.name, x.art, x.price, true) else x }
+                // a template is put on the member's Home card at once (the server did it with the purchase)
+                val tpl = got.kind == "template"
+                shopItems = shopItems.map { x ->
+                    if (x.id == got.id) ShopItemV(x.id, x.kind, x.name, x.art, x.price, true, tpl)
+                    else ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (tpl && x.kind == "template") false else x.active)
+                }
                 if (coins != null) shopCoins = coins
                 refreshShop()
-                say("Bought! It's yours now.")
-            })
+                say(if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
+            },
+            use = { done ->
+                Api.invoke("shop", JSONObject().put("action", "use").put("item_id", item.id)) { r ->
+                    if (r.ok && r.data.optBoolean("ok")) done(true, null)
+                    else done(false, r.data.optString("error").takeIf { it.isNotEmpty() && it.length < 120 } ?: if (r.status == 0) "No internet. Check your connection and try again." else null)
+                }
+            },
+            used = { got ->
+                shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (x.kind == "template") x.id == got.id else x.active) }
+                refreshShop()
+                say("Your card on Home now shows in this style.")
+            },
+            myName = myCardName(), myFace = myCardFace())
+    }
+
+    /** the member's first name and the face Home gives them: shown on the template cards (owner, 3 Dec 2026) */
+    private fun myCardName(): String = HomeRules.firstName(profile ?: me)
+    private fun myCardFace(): String {
+        val p = profile ?: me
+        val girl = HomeRules.genderOf(p) == "f"
+        return TK.faceFor(girl, HomeRules.idOf(p).ifEmpty { p?.optString("id").orEmpty() })
     }
 
     private fun photoCell(ph: Ph?, i: Int, count: Int): View {
@@ -1237,6 +1262,18 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "scroll" -> scroll.scrollTo(0, pageCol.height)
             "mid" -> scroll.scrollTo(0, Ui.dpi(560f))
             "photos" -> photoSheet()
+            // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use
+            "templates", "templates2", "tbuy", "tinuse" -> {
+                val go = {
+                    when (what) {
+                        "templates" -> openShopAll("template")
+                        "templates2" -> { openShopAll("template"); main.postDelayed({ shopPage?.previewScroll() }, 600) }
+                        "tbuy" -> shopItems.firstOrNull { it.kind == "template" && !it.owned }?.let { openShopBuy(it) }
+                        else -> shopItems.firstOrNull { it.kind == "template" && it.active }?.let { openShopBuy(it) }
+                    }
+                }
+                if (shopItems.isEmpty()) { loadShop(); main.postDelayed({ go() }, 1200) } else go()
+            }
             // hold on the main photo / on the profile photo (the big photo stays: no finger is lifted)
             "peek", "peek-avatar" -> {
                 val found = ArrayList<View>()

@@ -98,6 +98,21 @@ object DemoHome {
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
     }
 
+    // Profile → Templates (test screens): the 10 premium ticket templates at 49 coins; the first one bought and in use
+    private val shopOwned = mutableSetOf("pt_obsidian_gold")
+    private var shopActive = "pt_obsidian_gold"
+    private var shopCoins = 1250L
+    private fun shop(payload: JSONObject): JSONObject {
+        val id = payload.optString("item_id")
+        return when (payload.optString("action")) {
+            "buy" -> { if (shopOwned.add(id)) shopCoins -= 49; shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
+            "use" -> { if (id in shopOwned) shopActive = id; JSONObject().put("ok", id in shopOwned).put("active", shopActive) }
+            else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
+                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", 49).put("owned", st.id in shopOwned))
+            })
+        }
+    }
+
     fun function(name: String, payload: JSONObject): Api.Result? {
         if (!on) return null
         Demo.reconnectAnswer(name, payload)?.let { return it }
@@ -113,6 +128,7 @@ object DemoHome {
                 else JSONObject().put("claimed", 10).put("amount", 10).put("next_at", iso(-24 * 60)).put("streak", JSONObject().put("day", 4).put("done", 3).put("bonus_amount", 50)).put("wallet", JSONObject().put("coins", 1260))
             "getDiscoverProfiles", "getOnlineNow" -> JSONObject().put("profiles", people())
             "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 10).put("video", 40)))
+            "shop" -> shop(payload)
             "getSecretActivity" -> JSONObject().put("counts", JSONObject().put("total", 3))
             "follow" -> when (payload.optString("action")) {
                 "counts" -> JSONObject().put("followers", 128).put("following", 36)

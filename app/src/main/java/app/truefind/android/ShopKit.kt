@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.ColorDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -22,18 +23,26 @@ import java.util.UUID
  * all of them, and tapping one opens a Wallet-like sheet "Buy for N coins" that really buys it with True Find
  * coins (the shop function). What is for sale and the prices come from the server's list.
  */
-class ShopItemV(val id: String, val kind: String, val name: String, val art: String, val price: Int, var owned: Boolean)
+class ShopItemV(val id: String, val kind: String, val name: String, val art: String, val price: Int, var owned: Boolean,
+                /** a template that is in use: the member's card on Home shows in it (owner, 3 Dec 2026) */
+                var active: Boolean = false)
 
 /** The answers of the shop function, read without any screen (so they can be checked on their own). */
 object ShopData {
     fun items(d: JSONObject?): List<ShopItemV> {
         val a = d?.optJSONArray("items") ?: return emptyList()
+        val inUse = active(d)
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { o ->
             val id = o.optString("id"); val kind = o.optString("kind"); val price = o.optInt("price", 0)
             if (id.isEmpty() || (kind != "avatar" && kind != "template") || price < 1) null
-            else ShopItemV(id, kind, o.optString("name").ifEmpty { if (kind == "avatar") "Avatar" else "Template" }, o.optString("art"), price, o.optBoolean("owned"))
+            else ShopItemV(id, kind, o.optString("name").ifEmpty { if (kind == "avatar") "Avatar" else "Template" }, o.optString("art"), price, o.optBoolean("owned"),
+                kind == "template" && o.optBoolean("owned") && id == inUse)
         }
     }
+    /** the template the member's Home card is in now ("" = none) */
+    fun active(d: JSONObject?): String = d?.optString("active").orEmpty().takeIf { it != "null" }.orEmpty()
+    /** a template drawn as a ticket card (the premium Home cards; their ids are TK's "pt_…") */
+    fun ticket(item: ShopItemV?): TK.Style? = if (item == null || item.kind != "template") null else TK.premium(item.id)
     fun coins(d: JSONObject?): Long? = if (d != null && d.has("coins") && !d.isNull("coins")) d.optLong("coins") else null
 
     sealed class Buy {
@@ -63,12 +72,12 @@ object ShopUi {
         return PImg(ctx, if (round) 0f else 14f, round).apply { if (item != null && item.art.isNotEmpty()) set(listOf(item.art)) }
     }
 
-    /** price "🪙 30" or "Owned" */
+    /** price "🪙 30", "Owned" or (a template on the member's Home card now) "In use" */
     fun priceLine(ctx: Context, item: ShopItemV): View {
         val r = Tf.row(ctx, Gravity.CENTER)
         if (item.owned) {
             r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, PC.green, 13f, 3f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f))
-            r.addView(Tf.t(ctx, "Owned", 12f, PC.green))
+            r.addView(Tf.t(ctx, if (item.active) "In use" else "Owned", 12f, PC.green))
         } else {
             r.addView(WCoins.flat(ctx, 14f), Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 3f))
             r.addView(Tf.t(ctx, "${item.price}", 12.5f, GOLD))
@@ -131,11 +140,19 @@ object ShopUi {
 /** See all: every avatar (or template) on a page of its own, three across; tap → the Buy sheet. */
 @SuppressLint("ViewConstructor")
 class ShopAllPage(ctx: Context, private val kind: String, private val items: () -> List<ShopItemV>, private val coins: () -> Long?,
-                  private val onTap: (ShopItemV) -> Unit, private val close: () -> Unit) : FrameLayout(ctx) {
+                  private val onTap: (ShopItemV) -> Unit, private val close: () -> Unit,
+                  /** the member's own first name and Home face, shown on the template cards */
+                  private val myName: () -> String = { "" }, private val myFace: () -> String = { "" }) : FrameLayout(ctx) {
     private val grid = Tf.col(ctx)
+    private val sv = ScrollView(ctx)
     private val coinText = Tf.t(ctx, "", 14f, Ui.c("#B45309"))
+    /** test pictures only: the page scrolled to its end */
+    fun previewScroll() { sv.post { sv.scrollTo(0, grid.height) } }
+    /** Home's measures (390-wide design px): the template cards are exactly Home's size */
+    private val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
     init {
-        background = T36.page()
+        // templates: Home's light lavender page, so each ticket looks as it will on Home (3 Dec 2026)
+        background = if (kind == "template") ColorDrawable(TK.PAGE) else T36.page()
         isClickable = true
         val page = Tf.col(ctx)
         val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(WC.head, 0f) }
@@ -150,7 +167,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         pill.addView(coinText)
         head.addView(pill)
         page.addView(head, Tf.ll(Tf.M, Tf.W))
-        val sv = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        sv.isVerticalScrollBarEnabled = false; sv.overScrollMode = View.OVER_SCROLL_NEVER
         grid.setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(28f))
         sv.addView(grid, LayoutParams(-1, -2))
         page.addView(sv, Tf.ll(Tf.M, 0, 1f))
@@ -166,6 +183,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             grid.addView(Tf.t(ctx, "Nothing here right now.", 14f, PC.sub, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 40f))
             return
         }
+        if (kind == "template" && list.all { ShopData.ticket(it) != null }) { ticketGrid(list); return }
         val size = if (ShopUi.isAvatar(kind)) 84f else 92f
         var row: LinearLayout? = null
         list.forEachIndexed { i, it ->
@@ -176,6 +194,33 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val left = (3 - list.size % 3) % 3
         repeat(left) { row?.addView(View(ctx), Tf.ll(0, 1, 1f)) }
     }
+
+    /**
+     * The premium templates (owner, 3 Dec 2026): each one as the ticket card it gives on Home — the same size as Home's
+     * cards (three across, 9 apart), with the member's own name on it; under it its name and the price, Owned or In use.
+     */
+    private fun ticketGrid(list: List<ShopItemV>) {
+        val ctx = context
+        grid.setPadding(m.pi(9f), Ui.dpi(16f), m.pi(9f), Ui.dpi(28f))
+        grid.addView(Tf.t(ctx, "Premium cards for Home. Buy one and your card in Online and #New shows in it.", 13.5f, PC.sub, false).apply { setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0) },
+            Tf.ll(Tf.M, Tf.W, b = 14f))
+        val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
+        val cw = (inner - 2 * m.pi(9f)) / 3
+        val name = myName().ifEmpty { "You" }
+        val face = myFace()
+        var row: LinearLayout? = null
+        list.forEachIndexed { i, it ->
+            if (i % 3 == 0) { row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }; grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (i > 0) topMargin = Ui.dpi(18f) }) }
+            val st = ShopData.ticket(it) ?: return@forEachIndexed
+            val cell = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false; contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}" }
+            cell.addView(TK.Card(ctx, m, st, name, face, true, false, "Voice call", TK.Icon.PHONE, { onTap(it) }, null),
+                LinearLayout.LayoutParams(cw, m.pi(TK.HEIGHT)))
+            cell.addView(Tf.t(ctx, it.name, 12.5f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
+            cell.addView(ShopUi.priceLine(ctx, it), Tf.ll(Tf.M, Tf.W, t = 2f))
+            cell.setOnClickListener { _ -> onTap(it) }
+            row?.addView(cell, LinearLayout.LayoutParams(cw, -2).apply { if (i % 3 > 0) leftMargin = m.pi(9f) })
+        }
+    }
 }
 
 /**
@@ -183,9 +228,16 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
  * "Buy for N coins". Not enough coins → "Add coins" (the Wallet). Already owned → "You own this".
  */
 object ShopBuySheet {
+    /**
+     * [use] (templates): makes an owned template the member's Home card again; [used] after it worked.
+     * [myName] / [myFace]: shown on a template's card (it is drawn as the ticket it gives on Home).
+     */
     fun open(layer: TfLayer, item: ShopItemV, coins: Long?, buy: (tap: String, done: (ShopData.Buy) -> Unit) -> Unit,
-             addCoins: () -> Unit, bought: (ShopItemV, Long?) -> Unit): () -> Unit {
+             addCoins: () -> Unit, bought: (ShopItemV, Long?) -> Unit,
+             use: ((done: (ok: Boolean, error: String?) -> Unit) -> Unit)? = null, used: (ShopItemV) -> Unit = {},
+             myName: String = "", myFace: String = ""): () -> Unit {
         val ctx = layer.ctx
+        val ticket = ShopData.ticket(item)
         val tap = ShopData.newTap()
         var close: () -> Unit = {}
         var busy = false
@@ -199,7 +251,7 @@ object ShopBuySheet {
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Color.WHITE, 18f, 2.4f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { if (!busy) close() }
         }, Tf.ll(Ui.dpi(36f), Ui.dpi(36f)))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else "Buy template", 18f, Color.WHITE), Tf.ll(l = 10f))
+        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else if (item.owned) "Template" else "Buy template", 18f, Color.WHITE), Tf.ll(l = 10f))
         panel.addView(head, Tf.ll(Tf.M, Tf.W))
 
         val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
@@ -207,12 +259,22 @@ object ShopBuySheet {
             setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(18f))
         }
         val round = ShopUi.isAvatar(item.kind)
-        val frame = FrameLayout(ctx).apply {
-            background = if (round) Tf.circle(PC.faint, 3f, Ui.c("#C4B6FF")) else Tf.box(PC.faint, 20f, 3f, Ui.c("#C4B6FF"))
-            setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
+        if (ticket != null) {
+            // a premium template: the very ticket it gives on Home, Home's size, on Home's page colour
+            val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
+            val cw = (ctx.resources.displayMetrics.widthPixels - 4 * m.pi(9f)) / 3
+            val pad = FrameLayout(ctx).apply { background = Tf.box(TK.PAGE, 18f); setPadding(Ui.dpi(18f), Ui.dpi(14f), Ui.dpi(18f), Ui.dpi(16f)); clipChildren = false; clipToPadding = false }
+            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "Voice call", TK.Icon.PHONE, null, null),
+                FrameLayout.LayoutParams(cw, m.pi(TK.HEIGHT), Gravity.CENTER))
+            card.addView(pad, Tf.ll(Tf.W, Tf.W))
+        } else {
+            val frame = FrameLayout(ctx).apply {
+                background = if (round) Tf.circle(PC.faint, 3f, Ui.c("#C4B6FF")) else Tf.box(PC.faint, 20f, 3f, Ui.c("#C4B6FF"))
+                setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
+            }
+            frame.addView(ShopUi.art(ctx, item, item.kind), FrameLayout.LayoutParams(-1, -1))
+            card.addView(frame, Tf.ll(Ui.dpi(if (round) 112f else 124f), Ui.dpi(if (round) 112f else 124f)))
         }
-        frame.addView(ShopUi.art(ctx, item, item.kind), FrameLayout.LayoutParams(-1, -1))
-        card.addView(frame, Tf.ll(Ui.dpi(if (round) 112f else 124f), Ui.dpi(if (round) 112f else 124f)))
         card.addView(Tf.t(ctx, item.name, 18f, WC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
         val priceRow = Tf.row(ctx, Gravity.CENTER)
         priceRow.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
@@ -236,6 +298,9 @@ object ShopBuySheet {
 
         fun paint() {
             when {
+                // a template: in use on Home, or owned and can be put back on (owner, 3 Dec 2026)
+                item.owned && item.active -> { note.text = "Your card on Home shows in this style."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
+                item.owned && use != null && item.kind == "template" -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "Use this card"; bar.contentDescription = "Use this card" }
                 item.owned -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
                 shortBy != null -> { note.text = "You have ${have ?: 0} coins — ${shortBy} more needed."; note.setTextColor(PC.red); barText.text = "Add coins"; bar.contentDescription = "Add coins" }
                 else -> { note.text = if (have != null) "You have $have coins." else ""; note.setTextColor(WC.sub); barText.text = "Buy for ${item.price} coins"; bar.contentDescription = "Buy for ${item.price} coins" }
@@ -246,6 +311,14 @@ object ShopBuySheet {
         bar.setOnClickListener {
             if (busy) return@setOnClickListener
             when {
+                item.owned && !item.active && use != null && item.kind == "template" -> {
+                    busy = true; paint()
+                    use { ok, error ->
+                        busy = false
+                        if (ok) { item.active = true; paint(); close(); used(item) }
+                        else { paint(); note.text = error ?: "Could not change your card. Please try again."; note.setTextColor(PC.red) }
+                    }
+                }
                 item.owned -> close()
                 shortBy != null -> { close(); addCoins() }
                 else -> {
@@ -253,7 +326,7 @@ object ShopBuySheet {
                     buy(tap) { res ->
                         busy = false
                         when (res) {
-                            is ShopData.Buy.Done -> { item.owned = true; have = res.coins ?: have; paint(); close(); bought(item, res.coins) }
+                            is ShopData.Buy.Done -> { item.owned = true; if (item.kind == "template") item.active = true; have = res.coins ?: have; paint(); close(); bought(item, res.coins) }
                             is ShopData.Buy.Short -> { have = res.coins ?: have; shortBy = res.need; paint() }
                             is ShopData.Buy.Failed -> { paint(); note.text = res.message; note.setTextColor(PC.red) }
                         }

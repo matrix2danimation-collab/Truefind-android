@@ -84,8 +84,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     init {
         Showcase.init(ctx)
-        // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए")
-        setBackgroundColor(Color.WHITE)
+        // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए");
+        // the page is his editor's light lavender (3 Dec 2026, the ticket cards: "टिकट के नीचे का व्हाइट… अलग से दिखना चाहिए")
+        setBackgroundColor(TK.PAGE)
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
@@ -561,11 +562,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) } + "|" + rm.video
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rm.video
         if (keys == onlineKeys) return
         onlineKeys = keys
+        val styles = ticketStyles(top, false)
         fillGrid(onlineGrid, top.mapIndexed { i, p ->
-            HD.onlineCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), rm.video, { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") }
+            TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
+                if (rm.video) "Video call" else "Voice call", if (rm.video) TK.Icon.VIDEO else TK.Icon.PHONE,
+                { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") }
         })
     }
 
@@ -575,16 +579,30 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (each date read once, not again at every comparison of the sort)
         val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) }
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") }
         if (keys == newKeys) return
         newKeys = keys
+        val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
-            HD.newCard(context, m, HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), { person(p) }) { person(p) }
+            TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
+                "Chat", TK.Icon.NONE, { person(p) }) { person(p) }
         })
     }
 
     /** a person's card (Voice / Video) — a showcase person only says it is a demo */
     private fun person(p: JSONObject) { if (Showcase.isShow(p)) say(Showcase.SAY) else sheets.person(p) }
+
+    /**
+     * Each card's ticket (owner, 3 Dec 2026): a premium template the person bought (card_style); the owner's demo
+     * people one each (every card in a row different); everyone else a style for everyone by their id, never the same
+     * as another card in the row while styles are left.
+     */
+    private fun ticketStyles(list: List<JSONObject>, newRow: Boolean): List<TK.Style> =
+        TK.forRow(
+            list.map { HomeRules.idOf(it).ifEmpty { it.optString("id") } },
+            list.map { it.optString("card_style").takeIf { s -> s.isNotEmpty() && s != "null" } },
+            list.map { if (Showcase.isShow(it)) it.optString("id").removePrefix("show-").toIntOrNull() else null },
+            newRow)
 
     /** the cards' row: slides sideways when there are more than three (three in view, 9 apart) */
     private fun rowScroller(row: LinearLayout): View = android.widget.HorizontalScrollView(context).apply {
@@ -822,6 +840,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
+            // the ticket cards (3 Dec 2026): Online at the top of the screen, both rows slid on by (n − 1) × 3 cards
+            else -> if (what.startsWith("cards")) main.postDelayed({
+                val n = (what.removePrefix("cards").toIntOrNull() ?: 1).coerceAtLeast(1) - 1
+                (onlineGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(6f)).coerceAtLeast(0)) }
+                for (g in listOf(onlineGrid, newGrid)) {
+                    val hs = g.parent as? android.widget.HorizontalScrollView ?: continue
+                    val step = (g.getChildAt(1)?.left ?: 0) - (g.getChildAt(0)?.left ?: 0)
+                    hs.scrollTo(step * 3 * n, 0)
+                }
+            }, 2500)
         }
     }
 

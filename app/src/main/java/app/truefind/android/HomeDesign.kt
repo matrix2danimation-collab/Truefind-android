@@ -421,16 +421,19 @@ object HD {
 
     // ═════════════════ Random match ═════════════════
 
-    /** the white → purple fade under Random match (the design's 7 colour stops) */
+    /**
+     * the page → purple fade under Random match (the design's 7 colour stops); it starts and ends in Home's page colour
+     * (TK.PAGE, 3 Dec 2026: the page is light lavender now, so the fade has no white band)
+     */
     class FadeBg : Drawable() {
         private val p = Paint()
-        private val cols = intArrayOf(Color.WHITE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
+        private val cols = intArrayOf(TK.PAGE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
             Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
         private val stops = floatArrayOf(0f, .09f, .20f, .32f, .46f, .72f, 1f)
         /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
         var footPx = 0f
         private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
-            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), Color.WHITE)
+            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), TK.PAGE)
         private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds

@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
+if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -213,6 +213,30 @@ if [ "$SET" = sizes ]; then
     R="--es tf_preview profile"; rshot s-$nm-7-settings 9 --es tf_open settings=1
   done
   T 15 adb shell wm size reset; T 15 adb shell wm density reset; T 15 adb shell settings put system font_scale 1.0
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# ticketq: the ticket cards (owner, 3 Dec 2026): Home's Online and #New with the showcase people (every card a different
+# style, all 27 of his saved styles), the rows slid sideways three cards at a time, the made-up people without the showcase,
+# and Profile → Templates (the 10 premium tickets at 49 coins), the Buy sheet and the one in use
+if [ "$SET" = ticketq ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot k01-home 9
+  rshot k02-cards1 10 --es tf_open cards1
+  rshot k03-cards2 10 --es tf_open cards2
+  rshot k04-cards3 10 --es tf_open cards3
+  rshot k05-cards4 10 --es tf_open cards4
+  rshot k06-cards5 10 --es tf_open cards5
+  rshot k07-cards6 10 --es tf_open cards6
+  rshot k08-cards7 10 --es tf_open cards7
+  R="--es tf_preview home"
+  rshot k09-demo-people 10 --es tf_open cards1
+  rshot k10-demo-girl 10 --es tf_open cards1 --ez tf_girl true
+  R="--es tf_preview profile"
+  rshot k11-templates 10 --es tf_open templates
+  rshot k12-templates-down 10 --es tf_open templates2
+  rshot k13-buy 10 --es tf_open tbuy
+  rshot k14-in-use 10 --es tf_open tinuse
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
