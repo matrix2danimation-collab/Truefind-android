@@ -218,9 +218,9 @@ object TK {
     // the Home editor's cards (Saved 1–10): photo 84 with a white ring, name 14, button 34 / 12 px
     private val CLASSIC = Geo(84f, EDGE + 10f, Sh(0f, 3f, 10f, 0f, Color.argb(20, 0, 0, 0)), 17f, 2.5f, 2f, 14f, 0f, 12f, false, 0f, 34f, 12f, 1.8f)
     // the picture tops (Starry Night, the duotones): photo 76, name 13.5, button 34 / 12 px ExtraBold
-    private val ART = Geo(76f, EDGE + 14f, Sh(0f, 4f, 14f, 0f, Color.argb(51, 0, 0, 0)), 17f, 2.5f, 2f, 13.5f, 0f, 12f, true, 0f, 34f, 12f, 1.8f)
+    private val ART = Geo(84f, EDGE + 10f, Sh(0f, 4f, 14f, 0f, Color.argb(51, 0, 0, 0)), 17f, 2.5f, 2f, 13.5f, 0f, 12f, true, 0f, 34f, 12f, 1.8f)
     // the premium foil tickets: the foil ring (76), name 13.5, button 32 / 11.5 px ExtraBold with its soft shadow
-    private val PREMIUM_GEO = Geo(76f, EDGE + 14f, null, 15f, 2f, 3f, 13.5f, .2f, 11.5f, true, .2f, 32f, 10f, 1.4f)
+    private val PREMIUM_GEO = Geo(84f, EDGE + 10f, null, 15f, 2f, 3f, 13.5f, .2f, 11.5f, true, .2f, 32f, 10f, 1.4f)
     private fun geo(l: Look) = when (l) { Look.CLASSIC -> CLASSIC; Look.ART -> ART; Look.PREMIUM -> PREMIUM_GEO }
 
     const val PHONE = """<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>"""
@@ -240,6 +240,10 @@ object TK {
         init {
             clipChildren = false; clipToPadding = false
             val g = geo(style.look)
+            // owner, 4 Dec 2026 ("जो 2nd वाले में अच्छा है वो 1st में"): the everyday cards' buttons are all the old cards'
+            // purple — filled for Voice / Video call, outlined for Chat — so the button is known at a glance; premium keep theirs
+            val bs = if (style.premium) style else Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
+                plain(if (icon == Icon.NONE) "#FFFFFF" else "#8B5CF6"), if (icon == Icon.NONE) 1.5f else 0f, if (icon == Icon.NONE) c("#8B5CF6") else 0, if (icon == Icon.NONE) c("#8B5CF6") else Color.WHITE)
             background = TicketBg(m, style, g.dashW)
 
             // the photo (a white ring and soft shadow; premium: the foil ring) and the green "online" dot on it
@@ -247,7 +251,7 @@ object TK {
             val pic = CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
             if (style.premium) {
                 photo.background = FoilRing(m, style)
-                photo.addView(pic, LayoutParams(m.pi(67f), m.pi(67f), Gravity.CENTER))
+                photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
             } else {
                 photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 6f), m.pi(g.photo - 6f), Gravity.CENTER))
@@ -273,15 +277,15 @@ object TK {
             // the button (premium: 32 high, in the middle of the same place)
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = ButtonBg(m, style, g.btnR, style.premium)
+                background = ButtonBg(m, bs, g.btnR, style.premium, purpleGlow = !style.premium && icon != Icon.NONE)
                 contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
                 val sz = if (icon == Icon.VIDEO) 15f else 13f
-                btn.addView(SvgView(ctx, Svg.of(if (icon == Icon.VIDEO) VIDEO else PHONE), style.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                btn.addView(SvgView(ctx, Svg.of(if (icon == Icon.VIDEO) VIDEO else PHONE), bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                     LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
             }
-            btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, style.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LinearLayout.LayoutParams(-2, -2))
             val extraY = (BTN_SLOT - g.btnH) / 2f
             addView(btn, LayoutParams(-1, m.pi(g.btnH), Gravity.TOP).apply {
@@ -462,11 +466,12 @@ object TK {
     }
 
     /** the button's colour (plain or foil), its edge, and (premium) its soft shadow */
-    class ButtonBg(private val m: Zm, private val st: Style, private val radius: Float, withShadow: Boolean) : Drawable() {
+    class ButtonBg(private val m: Zm, private val st: Style, private val radius: Float, withShadow: Boolean, purpleGlow: Boolean = false) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
         private var sh: Shader? = null
-        private val shadow: CssBox? = if (withShadow) CssBox(Color.TRANSPARENT, radius * m.z, shadows = listOf(Sh(0f, 3f * m.z, 8f * m.z, 0f, Color.argb(31, 0, 0, 0)))) else null
+        private val shadow: CssBox? = if (withShadow) CssBox(Color.TRANSPARENT, radius * m.z, shadows = listOf(Sh(0f, 3f * m.z, 8f * m.z, 0f, Color.argb(31, 0, 0, 0))))
+            else if (purpleGlow) CssBox(Color.TRANSPARENT, radius * m.z, shadows = listOf(Sh(0f, 3f * m.z, 8f * m.z, 0f, Color.argb(77, 139, 92, 246)))) else null
         override fun onBoundsChange(b: Rect) {
             super.onBoundsChange(b)
             sh = if (st.btn.plain) null else st.btn.shader(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat())
