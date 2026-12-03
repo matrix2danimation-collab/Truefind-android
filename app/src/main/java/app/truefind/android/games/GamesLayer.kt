@@ -116,7 +116,6 @@ class GamesLayer(
         if (overlays.remove(s)) {
             dispose(s)
             hub?.onShown(routed == null && overlays.isEmpty())
-            hub?.refreshWallet()
             return
         }
         if (s === routed) {
