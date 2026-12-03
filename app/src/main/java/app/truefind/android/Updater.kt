@@ -146,6 +146,8 @@ class Updater(private val activity: Activity) {
         box.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         box.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
         box.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        @Suppress("DEPRECATION")
+        box.window?.statusBarColor = android.graphics.Color.rgb(11, 26, 69)   // the status bar stays navy here too (owner, 3 Dec 2026)
         web.requestFocus(android.view.View.FOCUS_DOWN)
         web.loadUrl("https://github.com/login?return_to=%2Fmatrix2danimation-collab%2FTruefind-android%2Freleases")
     }
