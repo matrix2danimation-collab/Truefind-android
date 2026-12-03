@@ -509,10 +509,15 @@ object TK {
         /** room round the pill for its pop (×1.12) */
         val padX = m.px(4f); val padY = m.px(3f)
         val viewW = Math.round(pillW + 2 * padX); val viewH = Math.round(pillH + 2 * padY)
-        private val pill = RectF()
-        private val clip = Path()
+        private val pill = RectF(padX, padY, padX + pillW, padY + pillH)
+        private val clip = Path().apply { addRoundRect(pill, pillH / 2f, pillH / 2f, Path.Direction.CW) }
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val flash = Paint(Paint.ANTI_ALIAS_FLAG)
+        // the white flash, made once (0 … its width) and moved along each frame
+        private val flashW = .55f * pillW
+        private val flashShader = LinearGradient(0f, 0f, flashW, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.WHITE, Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+        private val flash = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = flashShader }
+        private val k22 = Math.tan(Math.toRadians(22.0)).toFloat()
+        private val baseline = padY + pillH / 2f - tp.fontMetrics.let { (it.ascent + it.descent) / 2f }
         private val tile: Bitmap = goldTile(Math.round(pillW * 2.5f).coerceAtLeast(1), Math.round(pillH).coerceAtLeast(1))
         private val gold = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP)
         private val mtx = Matrix()
@@ -523,7 +528,6 @@ object TK {
         }
 
         override fun onDraw(c: Canvas) {
-            pill.set(padX, padY, padX + pillW, padY + pillH)
             // pop: 1 → 1.12 (8 %) → 1 (16 %), then still
             val s = when {
                 t < .08f -> 1f + .12f * ease.getInterpolation(t / .08f)
@@ -532,7 +536,6 @@ object TK {
             }
             c.save()
             c.scale(s, s, pill.centerX(), pill.centerY())
-            clip.reset(); clip.addRoundRect(pill, pillH / 2f, pillH / 2f, Path.Direction.CW)
             c.clipPath(clip)
             // the gold runs: background 250 % wide, its position 100 % → -150 % (linear)
             val off = -1.5f * pillW + 3.75f * pillW * t
@@ -544,21 +547,16 @@ object TK {
             // the white flash: 55 % wide, slanted −22°, from −70 % to 130 % in the first 45 % of the round
             if (t < .45f) {
                 val k = ease.getInterpolation(t / .45f)
-                val fw = .55f * pillW
                 val fx = pill.left - .7f * pillW + 2f * pillW * k
-                flash.shader = LinearGradient(fx, 0f, fx + fw, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.WHITE, Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
                 c.save()
                 // skewX(−22°) round the band's middle: x' = x − tan 22° · (y − middle)  (the band leans like "/")
-                val k22 = Math.tan(Math.toRadians(22.0)).toFloat()
                 c.skew(-k22, 0f)
-                c.translate(k22 * pill.centerY(), 0f)
-                c.drawRect(fx, pill.top, fx + fw, pill.bottom, flash)
+                c.translate(k22 * pill.centerY() + fx, 0f)
+                c.drawRect(0f, pill.top, flashW, pill.bottom, flash)
                 c.restore()
-                flash.shader = null
             }
             // the words on top
-            val fm = tp.fontMetrics
-            c.drawText("NEW", pill.centerX() - textW / 2f, pill.centerY() - (fm.ascent + fm.descent) / 2f, tp)
+            c.drawText("NEW", pill.centerX() - textW / 2f, baseline, tp)
             c.restore()
         }
 
