@@ -20,7 +20,7 @@ import android.view.View
  * above the Voice / Video / Random panel. A tap on it opens Games with the circle reveal of the owner's recording
  * (PageFx.Kind.REVEAL). Before that: Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
- * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours and the .94 press.
+ * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours; a tapped tab squeezes (.86), then springs back with its icon jumping up (owner, 3 Dec).
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
  * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [fabRoomPx] + [shadowPx] taller than the bar: the strip right above the bar only draws the
@@ -115,6 +115,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private var scale = FloatArray(items.size) { 1f }
+    // owner, 3 Dec: a tapped tab's icon jumps up a little and springs back, clearly visible (was only a .94 press)
+    private var lift = FloatArray(items.size) { 0f }
     private var badgePop = 1f   // the count pops in once when it first appears (.32 s); nothing else moves
 
     init {
@@ -183,6 +185,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             // (owner, 1 Dec: no purple glow behind the lit / tapped tab any more — the bar stays clean)
             val iy = top + (h - blockH) / 2f
             val col = if (box) Color.WHITE else if (isOn) ON else OFF
+            c.save(); if (lift[i] != 0f) c.translate(0f, -lift[i])
             when (it.key) {
                 "home" -> (if (isOn) homeOn else homeOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "explore" -> if (girlExplore) {
@@ -202,6 +205,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                 "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "live" -> drawLive(c, cx, iy + iconPx / 2f, iconPx)
             }
+            c.restore()
             val girlTab = girlExplore && it.key == "explore"
             text.color = if (girlTab) (if (girlOnline) goGreen else goBlack) else col
             // the open tab SemiBold, the others Medium (owner's font guide, 2 Dec 2026: tabs Medium 500)
@@ -346,7 +350,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         c.restore()
     }
 
-    // ── touches: the top shadow strip lets touches through; each tab presses (scale .94) ──
+    // ── touches: the top shadow strip lets touches through; each tab squeezes on touch and springs on tap (owner, 3 Dec) ──
     private var downIdx = -1
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -370,7 +374,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             MotionEvent.ACTION_UP -> {
                 val was = downIdx
                 downIdx = -1; touched = null
-                if (was >= 0) { press(was, false); if (idx == was) tap(items[idx]) }
+                if (was >= 0) { if (idx == was) { bounce(was); tap(items[idx]) } else press(was, false) }
                 invalidate()
             }
             MotionEvent.ACTION_CANCEL -> { if (downIdx >= 0) press(downIdx, false); downIdx = -1; touched = null; invalidate() }
@@ -379,10 +383,35 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     }
 
     private val pressAnims = arrayOfNulls<ValueAnimator>(items.size)
+    // finger down: the tab squeezes in (.86) so the touch is seen; finger lifted without a tap: back to 1
     private fun press(i: Int, down: Boolean) {
         pressAnims[i]?.cancel()
-        pressAnims[i] = ValueAnimator.ofFloat(scale[i], if (down) .94f else 1f).apply {
-            duration = 150; addUpdateListener { scale[i] = it.animatedValue as Float; invalidate() }; start()
+        val from = scale[i]
+        pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (down) 120 else 200
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { scale[i] = from + ((if (down) .86f else 1f) - from) * (it.animatedValue as Float); lift[i] = lift[i] * (1f - it.animatedFraction); invalidate() }
+            start()
+        }
+    }
+    // the tap: springs back past full size (about 1.1) and settles, while the icon jumps up ~6 dp and comes down (.48 s)
+    private fun bounce(i: Int) {
+        pressAnims[i]?.cancel()
+        val from = scale[i]
+        val spring = android.view.animation.OvershootInterpolator(3.2f)
+        val jump = Ui.dp(6f)
+        pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 480
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                scale[i] = from + (1f - from) * spring.getInterpolation(t)
+                lift[i] = jump * kotlin.math.sin(Math.PI * minOf(1f, t * 1.4f)).toFloat()
+                invalidate()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(a: android.animation.Animator) { scale[i] = 1f; lift[i] = 0f; invalidate() }
+            })
+            start()
         }
     }
 
