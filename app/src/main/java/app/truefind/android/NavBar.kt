@@ -20,7 +20,7 @@ import android.view.View
  * above the Voice / Video / Random panel. A tap on it opens Games with the circle reveal of the owner's recording
  * (PageFx.Kind.REVEAL). Before that: Home · Explore · Expert Talk · Games · Reconnect (owner, 1 Dec: Expert Talk in the centre, Reconnect at the right end; Wallet tab out, Games and Expert Talk in; 30 Nov: the Call Back tab and the heart "Find" tab are gone —
  * everyone you talked to on a call is in Reconnect, with the chat and calling back; Reconnect carries the red count
- * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours; a tapped tab squeezes (.86), then springs back with its icon jumping up (owner, 3 Dec).
+ * of unread messages). Same sizes (the web's f(n, min) on a 853 design), colours; a tapped tab's icon (only the icon, not its name) does a jelly wobble (owner, 3 Dec).
  * Owner, 1 Dec: the lit tab has no purple glow behind it and no underline — only its purple icon and bold name.
  * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [fabRoomPx] + [shadowPx] taller than the bar: the strip right above the bar only draws the
@@ -114,9 +114,9 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    private var scale = FloatArray(items.size) { 1f }
-    // owner, 3 Dec: a tapped tab's icon jumps up a little and springs back, clearly visible (was only a .94 press)
-    private var lift = FloatArray(items.size) { 0f }
+    // jelly tap (owner, 3 Dec 2026, style 1 "जेली"): the icon alone gets wider-shorter / narrower-taller and settles
+    private var sx = FloatArray(items.size) { 1f }
+    private var sy = FloatArray(items.size) { 1f }
     private var badgePop = 1f   // the count pops in once when it first appears (.32 s); nothing else moves
 
     init {
@@ -179,13 +179,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             val cx = x0 + cell * i + cell / 2f
             val isOn = it.key == on
             c.save()
-            val s = scale[i]
-            if (s != 1f) c.scale(s, s, cx, top + h / 2f)
+            // (owner, 3 Dec 2026: only the icon moves on a tap — the name under it stays still)
             val box = exploreBox && it.key == "explore"
             // (owner, 1 Dec: no purple glow behind the lit / tapped tab any more — the bar stays clean)
             val iy = top + (h - blockH) / 2f
             val col = if (box) Color.WHITE else if (isOn) ON else OFF
-            c.save(); if (lift[i] != 0f) c.translate(0f, -lift[i])
+            c.save(); if (sx[i] != 1f || sy[i] != 1f) c.scale(sx[i], sy[i], cx, iy + iconPx / 2f)
             when (it.key) {
                 "home" -> (if (isOn) homeOn else homeOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                 "explore" -> if (girlExplore) {
@@ -374,7 +373,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             MotionEvent.ACTION_UP -> {
                 val was = downIdx
                 downIdx = -1; touched = null
-                if (was >= 0) { if (idx == was) { bounce(was); tap(items[idx]) } else press(was, false) }
+                // the jelly starts first and the page changes .12 s later, so the page work does not cut the move
+                if (was >= 0) { if (idx == was) { bounce(was); val item = items[idx]; postDelayed({ tap(item) }, 120) } else press(was, false) }
                 invalidate()
             }
             MotionEvent.ACTION_CANCEL -> { if (downIdx >= 0) press(downIdx, false); downIdx = -1; touched = null; invalidate() }
@@ -383,33 +383,34 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     }
 
     private val pressAnims = arrayOfNulls<ValueAnimator>(items.size)
-    // finger down: the tab squeezes in (.86) so the touch is seen; finger lifted without a tap: back to 1
+    // finger down: the icon shrinks a little (.9) so the touch is seen; finger lifted without a tap: back to 1
     private fun press(i: Int, down: Boolean) {
         pressAnims[i]?.cancel()
-        val from = scale[i]
+        val fx = sx[i]; val fy = sy[i]; val to = if (down) .9f else 1f
         pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = if (down) 120 else 200
+            duration = if (down) 110 else 200
             interpolator = android.view.animation.DecelerateInterpolator()
-            addUpdateListener { scale[i] = from + ((if (down) .86f else 1f) - from) * (it.animatedValue as Float); lift[i] = lift[i] * (1f - it.animatedFraction); invalidate() }
+            addUpdateListener { val t = it.animatedValue as Float; sx[i] = fx + (to - fx) * t; sy[i] = fy + (to - fy) * t; invalidate() }
             start()
         }
     }
-    // the tap: springs back past full size (about 1.1) and settles, while the icon jumps up ~6 dp and comes down (.48 s)
+    // the tap: jelly — the icon wobbles wider/narrower 2–3 times, getting smaller each time, and settles (.62 s)
     private fun bounce(i: Int) {
         pressAnims[i]?.cancel()
-        val from = scale[i]
-        val spring = android.view.animation.OvershootInterpolator(3.2f)
-        val jump = Ui.dp(6f)
+        val fx = sx[i]; val fy = sy[i]
         pressAnims[i] = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 480
+            duration = 620
+            interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener {
                 val t = it.animatedValue as Float
-                scale[i] = from + (1f - from) * spring.getInterpolation(t)
-                lift[i] = jump * kotlin.math.sin(Math.PI * minOf(1f, t * 1.4f)).toFloat()
+                val back = minOf(1f, t / .15f)                       // from the pressed size back to full in the first part
+                val d = (Math.exp(-4.0 * t) * Math.sin(t * Math.PI * 4.5)).toFloat()
+                sx[i] = (fx + (1f - fx) * back) * (1f + .25f * d)
+                sy[i] = (fy + (1f - fy) * back) * (1f - .25f * d)
                 invalidate()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
-                override fun onAnimationEnd(a: android.animation.Animator) { scale[i] = 1f; lift[i] = 0f; invalidate() }
+                override fun onAnimationEnd(a: android.animation.Animator) { sx[i] = 1f; sy[i] = 1f; invalidate() }
             })
             start()
         }
