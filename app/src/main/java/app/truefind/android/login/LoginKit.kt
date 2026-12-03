@@ -218,6 +218,17 @@ internal class CssBox(
     private class Cache(val w: Int, val h: Int, val bmp: Bitmap, val scale: Float, val pad: Float)
     private val cache = HashMap<Sh, Cache>()
 
+    companion object {
+        /**
+         * Blurred shadows of the same size and look, made once for every box that has them (owner, 3 Dec 2026: "never a
+         * hang"). Each box used to blur its own copy on the main thread when it was first drawn — Home's 40 people cards
+         * made 40 copies of the same shadow (about half a megabyte each) every time the cards were made.
+         */
+        private val shared = object : android.util.LruCache<String, Cache>(12 * 1024 * 1024) {
+            override fun sizeOf(key: String, value: Cache) = value.bmp.byteCount
+        }
+    }
+
     private fun radii(w: Float, h: Float): FloatArray {
         val cr = corners
         val max = minOf(w, h) / 2f
@@ -248,7 +259,10 @@ internal class CssBox(
                 c.save(); c.translate(Ui.dp(s.dx), Ui.dp(s.dy)); c.drawPath(path, p); c.restore()
                 continue
             }
-            val cached = cache[s]?.takeIf { it.w == b.width() && it.h == b.height() } ?: shadowBitmap(s, b.width(), b.height(), rad).also { cache[s] = it }
+            val cached = cache[s]?.takeIf { it.w == b.width() && it.h == b.height() } ?: run {
+                val key = "${s.blur}|${s.spread}|${s.color}|${b.width()}|${b.height()}|${rad[0]}|${rad[1]}|${rad[2]}|${rad[3]}"
+                (shared.get(key) ?: shadowBitmap(s, b.width(), b.height(), rad).also { shared.put(key, it) }).also { cache[s] = it }
+            }
             sp.alpha = 255
             c.save()
             c.translate(b.left + Ui.dp(s.dx) - cached.pad, b.top + Ui.dp(s.dy) - cached.pad)

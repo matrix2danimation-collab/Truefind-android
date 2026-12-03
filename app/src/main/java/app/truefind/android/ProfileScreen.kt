@@ -155,6 +155,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // (owner, 20 Nov: scrolled down, Back, opened again → it was still down there)
         if (!was && fresh) { scroll.stopNestedScroll(); scroll.fling(0); scroll.scrollTo(0, 0) }
         if (profile == null) { restoreSaved(); if (profile != null) renderPage() }
+        // made in the background but not yet (no quiet moment came): made now, before it slides in
+        else if (renderWaiting || pageCol.childCount == 0) renderPage()
         if (!was && !loading) load()
         if (!was && profile != null) loadShop()
         applyAddress()
@@ -174,7 +176,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         me = null; profile = null; notifications = emptyList(); blocked = emptyList(); premium = null; followCounts = null
         shopItems = emptyList(); shopCoins = null
         loadError = ""; loadSeq++; loading = false
-        pageCol.removeAllViews()
+        pageCol.removeAllViews(); drawnSig = ""; renderWaiting = false
         saved.edit().clear().apply()
     }
 
@@ -809,8 +811,30 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         return b
     }
 
+    // (owner, 3 Dec 2026: "never a hang") — the page is made again only when something it shows has changed: every visit
+    // asked the server again and made the whole page twice more (the profile, then the follower numbers) while the
+    // member was already looking at it. And a page made in the background (from Home) waits for a quiet moment.
+    private var drawnSig = ""
+    private var renderWaiting = false
+    /** everything the page shows comes from these */
+    private fun pageSig(p: JSONObject): String = buildString {
+        append(p.toString()).append('|').append(PR.s(me, "full_name")).append('|').append(PR.s(me, "created_date")).append('|')
+        append(followCounts?.joinToString(",")).append('|').append(uploadingAvatar)
+    }
     fun renderPage() {
+        if (profile == null) return
+        if (!shown && pages.preview.isEmpty()) {
+            if (!renderWaiting) { renderWaiting = true; Quiet.run("Profile made ready") { if (renderWaiting && !shown) { renderWaiting = false; renderNow() } } }
+            return
+        }
+        renderWaiting = false
+        renderNow()
+    }
+    private fun renderNow() {
         val p = profile ?: return
+        val sig = pageSig(p)
+        if (sig == drawnSig && pageCol.childCount > 0) { fillPhotoSheet(); return }
+        drawnSig = sig
         val ctx = context
         center.visibility = GONE
         setupStick()

@@ -89,6 +89,8 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             // made and ready while hidden (KeepPage), so coming back from the bottom bar is only a slide. It shows at its
             // top again and asks the server quietly (begin). An inner screen, the expert's panel or signing out: fresh.
             if (active && !pages.onExpert) { if (pages.signedIn && keepable()) rest() else tearDown() }
+            // signed out: a page made in the background for this account goes too
+            if (!pages.signedIn && !active && page != null) tearDown()
             if (!pages.signedIn) { home = null; homeAt = 0L; homeErr = null }
             return
         }
@@ -97,6 +99,24 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             main.removeCallbacks(ticker); main.postDelayed(ticker, 1000)
             main.removeCallbacks(panelPoll); main.postDelayed(panelPoll, 4000)
             page?.shown(true)
+        }
+    }
+
+    /**
+     * Made at a quiet moment after Home shows, from the last answer kept on this phone (owner, 3 Dec 2026: "never a hang"):
+     * even the first visit from the bar is then only a slide, and the server's new answer replaces it a moment later.
+     * Nothing is asked from the server here; a phone without a kept answer makes the page on the first visit, as before.
+     */
+    fun prepare() {
+        if (page != null || active || !pages.signedIn || pages.expertAccount || !isAttachedToWindow) return
+        ReadCache.get("et.home") { j ->
+            if (j == null || page != null || active || !pages.signedIn || pages.expertAccount || !isAttachedToWindow) return@get
+            if (Et.b(j.optJSONObject("me"), "is_expert")) return@get
+            home = j; homeAt = 0L; homeErr = null
+            mode = "member"; nav = EtNav()
+            showPage(EtHome(this), anim = false)
+            keepReady()
+            (parent as? View)?.invalidate()
         }
     }
 
@@ -159,7 +179,7 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         homeLoading = true
         fun finish(r: Et.R) {
             homeLoading = false
-            if (r.ok) { home = r.data; homeAt = System.currentTimeMillis(); homeErr = null }
+            if (r.ok) { home = r.data; homeAt = System.currentTimeMillis(); homeErr = null; ReadCache.put("et.home", r.data) }
             else if (home == null) homeErr = r
             val w = ArrayList(homeWaiters); homeWaiters.clear()
             if (active) applyHome()

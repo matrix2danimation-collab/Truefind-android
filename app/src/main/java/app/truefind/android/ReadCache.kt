@@ -74,8 +74,10 @@ object ReadCache {
         val box = JSONObject().put("at", System.currentTimeMillis()).put("data", data)
         synchronized(mem) { mem[name] = box }
         val d = dir ?: return
-        val text = try { box.toString() } catch (e: Throwable) { return }
+        // (the text is made on the disk thread, owner 3 Dec 2026: a long answer — Home's people — took the main thread
+        // tens of milliseconds to turn into text; the answer is not changed after it arrived, a failure only skips the file)
         disk.execute {
+            val text = try { box.toString() } catch (e: Throwable) { return@execute }
             try {
                 val tmp = File(d, "$name.tmp")
                 tmp.writeText(text)
