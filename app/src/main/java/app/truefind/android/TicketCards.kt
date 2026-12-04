@@ -805,7 +805,7 @@ object TK {
             }
         }
         private fun blob(c: Canvas, x: Float, y: Float, rad: Float, col: Int) {
-            p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(col, Color.argb(150, Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(col, Color.argb(190, Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(x, y, rad, p); p.shader = null
         }
         private fun path3(sec: Float, period: Float, pts: FloatArray): FloatArray {   // 0 → p1 → p2 → 0 with easing
@@ -814,24 +814,32 @@ object TK {
             return floatArrayOf(xs[i] + (xs[i + 1] - xs[i]) * k, ys[i] + (ys[i + 1] - ys[i]) * k)
         }
         private fun glass(c: Canvas, sec: Float, tiles: Boolean) {
-            val cols = if (tiles) intArrayOf(c("#8B5CF6"), c("#F5C542"), c("#C084FC")) else intArrayOf(c("#FF7AB6"), c("#6C8CFF"), c("#5CF2D6"))
-            val a = path3(sec, 4f, floatArrayOf(46f, 22f, 10f, 48f)); blob(c, 14f + a[0], 22f + a[1], 50f, cols[0])
-            val b = path3(sec + 1.3f, 5f, floatArrayOf(-40f, -18f, -14f, -44f)); blob(c, 77f + b[0], 63f + b[1], 55f, cols[1])
-            val q = ph(sec, 3.6f, 0f); val k = ease(if (q < .5f) q * 2 else (1 - q) * 2); blob(c, 60f + 30f * k, 72f - 30f * k, 40f, cols[2])
-            p.color = Color.argb(71, 255, 255, 255); ln.color = Color.argb(191, 255, 255, 255); ln.strokeWidth = 1f
+            // owner, 4 Dec 2026: the colours were too pale and hardly moved — now deeper colours, bigger, travelling further
+            val cols = if (tiles) intArrayOf(c("#7C3AED"), c("#F5B700"), c("#D946EF")) else intArrayOf(c("#FF4D9D"), c("#4F6BFF"), c("#14D9B5"))
+            val a = path3(sec, 3.4f, floatArrayOf(70f, 30f, 20f, 66f)); blob(c, 8f + a[0], 16f + a[1], 52f, cols[0])
+            val b = path3(sec + 1.3f, 4.2f, floatArrayOf(-64f, -26f, -24f, -62f)); blob(c, 92f + b[0], 78f + b[1], 56f, cols[1])
+            val q = ph(sec, 3f, 0f); val k = ease(if (q < .5f) q * 2 else (1 - q) * 2); blob(c, 30f + 58f * k, 86f - 62f * k, 42f, cols[2])
+            p.color = Color.argb(46, 255, 255, 255); ln.color = Color.argb(200, 255, 255, 255); ln.strokeWidth = 1f
             if (!tiles) { r.set(6f, 6f, 112f, 98f); c.drawRoundRect(r, 12f, 12f, p); c.drawRoundRect(r, 12f, 12f, ln) }
             else for (tl in listOf(floatArrayOf(6f, 6f, 34f, 28f), floatArrayOf(44f, 6f, 30f, 20f), floatArrayOf(78f, 6f, 34f, 34f), floatArrayOf(6f, 38f, 26f, 40f), floatArrayOf(86f, 44f, 26f, 32f), floatArrayOf(6f, 82f, 40f, 16f), floatArrayOf(52f, 84f, 60f, 14f))) {
                 r.set(tl[0], tl[1], tl[0] + tl[2], tl[1] + tl[3]); c.drawRoundRect(r, 8f, 8f, p); c.drawRoundRect(r, 8f, 8f, ln)
             }
         }
+        // owner, 4 Dec 2026: more gold veins, 20 % quicker
         private val veins: List<Path> = listOf(
             Path().apply { moveTo(-5f, 20f); cubicTo(20f, 30f, 40f, 5f, 60f, 25f); cubicTo(80f, 45f, 100f, 40f, 125f, 20f) },
             Path().apply { moveTo(-5f, 70f); cubicTo(25f, 60f, 35f, 90f, 65f, 70f); cubicTo(95f, 50f, 100f, 60f, 125f, 85f) },
             Path().apply { moveTo(20f, -5f); cubicTo(30f, 30f, 10f, 50f, 35f, 110f) },
-            Path().apply { moveTo(95f, -5f); cubicTo(80f, 30f, 105f, 60f, 90f, 110f) })
-        private val veinW = floatArrayOf(.8f, 1.1f, .5f, .8f)
-        private val veinT = floatArrayOf(3.6f, 4.4f, 3.2f, 4.8f)
-        private val veinD = floatArrayOf(0f, 1.2f, 2.1f, .6f)
+            Path().apply { moveTo(95f, -5f); cubicTo(80f, 30f, 105f, 60f, 90f, 110f) },
+            Path().apply { moveTo(-5f, 45f); cubicTo(15f, 40f, 30f, 55f, 50f, 48f); cubicTo(70f, 41f, 85f, 30f, 125f, 42f) },
+            Path().apply { moveTo(-5f, 95f); cubicTo(30f, 85f, 60f, 100f, 125f, 92f) },
+            Path().apply { moveTo(58f, -5f); cubicTo(50f, 10f, 70f, 18f, 62f, 30f) },
+            Path().apply { moveTo(-5f, 5f); cubicTo(10f, 12f, 18f, 4f, 30f, 10f) },
+            Path().apply { moveTo(125f, 60f); cubicTo(110f, 66f, 108f, 80f, 96f, 104f) },
+            Path().apply { moveTo(70f, 110f); cubicTo(66f, 96f, 80f, 88f, 75f, 70f) })
+        private val veinW = floatArrayOf(.8f, 1.1f, .5f, .8f, .6f, .7f, .5f, .45f, .55f, .5f)
+        private val veinT = floatArrayOf(3.6f, 4.4f, 3.2f, 4.8f, 3.9f, 4.2f, 3f, 3.4f, 3.7f, 3.1f).map { it / 1.2f }.toFloatArray()
+        private val veinD = floatArrayOf(0f, 1.2f, 2.1f, .6f, 1.7f, 2.6f, .9f, 3f, 1.4f, 2.3f)
         private val seg = Path()
         private fun marble(c: Canvas, sec: Float) {
             glow(c, 35f, 31f, 45f, Color.WHITE, .08f); glow(c, 94f, 73f, 45f, Color.WHITE, .06f)

@@ -102,7 +102,7 @@ object DemoHome {
 
     // Profile → Templates (test screens): the 15 premium ticket templates (49, three at 99); the first one bought and in use
     /** the owner's prices (4 Dec 2026): 49, the three dearest 99 */
-    private fun demoPrice(id: String) = if (id == "pt_obsidian_gold" || id == "pt_white_black" || id == "pt_gold_marble") 99 else 49
+    private fun demoPrice(id: String) = if (id in setOf("pt_obsidian_gold", "pt_white_black", "pt_pastel_dream", "pt_royal_glass", "pt_gold_marble")) 99 else 49
     private val shopOwned = mutableSetOf("pt_obsidian_gold")
     private var shopActive = "pt_obsidian_gold"
     private var shopCoins = 1250L
