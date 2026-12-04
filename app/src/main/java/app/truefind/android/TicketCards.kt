@@ -261,6 +261,14 @@ object TK {
     private fun geo(l: Look) = when (l) { Look.CLASSIC -> CLASSIC; Look.ART -> ART; Look.PREMIUM -> PREMIUM_GEO }
 
     // owner, 4 Dec 2026 ("F1"): big filled white logos — the phone with its sound waves, the camera with a red dot, a plain chat bubble
+    class Doodle(val x: Float, val y: Float, val svg: Svg)
+    /** [DOODLES] as its 28 little drawings, each on its own (so each can be put on whole pixels) */
+    val DOODLE_ICONS: List<Doodle> by lazy {
+        Regex("""translate\(([\d.]+) ([\d.]+)\) rotate\((-?[\d.]+) 4\.5 4\.5\) scale\(0\.3750\)"><path d="([^"]+)""").findAll(DOODLES).map { mt ->
+            val (x, y, r, d) = mt.destructured
+            Doodle(x.toFloat(), y.toFloat(), Svg.of("""<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate($r 4.5 4.5) scale(0.3750)"><path d="$d" stroke-width="1.200"/></g></svg>"""))
+        }.toList()
+    }
     const val PHONE = """<svg viewBox="0 0 24 24"><path d="M4.5 5h3.6l1.8 4.4-2.2 1.3a10 10 0 0 0 4.6 4.6l1.3-2.2 4.4 1.8v3.6a1 1 0 0 1-1 1A15 15 0 0 1 3.5 6a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 3.2a6.5 6.5 0 0 1 6.3 6.3M14.3 6.6a3.2 3.2 0 0 1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>"""
     const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13.5" height="12" rx="2.8" fill="currentColor" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.2l6.2-3.4v10.4l-6.2-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.3" cy="10" r="1.9" fill="#FF3B5C"/></svg>"""
     const val CHAT = """<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9.5L5 22v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>"""
@@ -392,11 +400,30 @@ object TK {
         if (st.id == "pt_midnight_black") return c("#3E3C48")
         if (st.premium) {
             val first = st.top.cols[0]
-            return if (lum(first) < .4f) blend(c("#E2C064"), first, .42f) else blend(st.dash, Color.WHITE, .26f)
+            return if (lum(first) < .4f) blend(c("#E2C064"), first, .42f) else faint(st.dash, first)
         }
         val cand = st.top.cols.filter { lum(it) < .82f }
         val acc = if (cand.isEmpty()) st.dash else cand.minByOrNull { abs(lum(it) - .45f) }!!
-        return blend(acc, Color.WHITE, .24f)
+        return faint(acc, Color.WHITE)
+    }
+    /** how much darker than the white the doodles are — the same on every card (contrast 1.42 : 1), whatever its colour */
+    private const val DOODLE_CONTRAST = 1.42
+    private fun relLum(col: Int): Double {
+        fun ch(v: Int): Double { val x = v / 255.0; return if (x <= .03928) x / 12.92 else Math.pow((x + .055) / 1.055, 2.4) }
+        return .2126 * ch(Color.red(col)) + .7152 * ch(Color.green(col)) + .0722 * ch(Color.blue(col))
+    }
+    private fun contrastOn(a: Int, bg: Int) = (relLum(bg) + .05) / (relLum(a) + .05)
+    /**
+     * [acc]'s colour, as faint on [bg] as [DOODLE_CONTRAST] (owner, 4 Dec 2026: on some cards the doodles were nearly gone,
+     * on others clear — each card had taken its colour's own lightness). Too light a colour is first darkened (its hue kept).
+     */
+    private fun faint(acc: Int, bg: Int): Int {
+        var a = acc
+        var n = 0
+        while (contrastOn(a, bg) < DOODLE_CONTRAST * 1.6 && n < 40) { a = blend(Color.BLACK, a, .08f); n++ }
+        var lo = 0f; var hi = 1f                       // k = how much of the colour over the background
+        repeat(18) { val k = (lo + hi) / 2f; if (contrastOn(blend(a, bg, k), bg) < DOODLE_CONTRAST) lo = k else hi = k }
+        return blend(a, bg, hi)
     }
     /** what the ticket draws: premium as bought; everyday white with its button's light edge */
     private fun shown(st: Style, k: Kind): Style = if (st.premium) st else
@@ -429,7 +456,7 @@ object TK {
 
     /** the ticket itself: shadow (premium), the white (or ivory) card, the coloured top, its pictures, the dashed line, the edge */
     class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0) : Drawable() {
-        private val doodles: Svg? = if (doodle != 0) Svg.of(DOODLES) else null
+        private val doodles: List<Doodle>? = if (doodle != 0) DOODLE_ICONS else null
         private val shape = Path()
         private val edge = Path()
         private val topPath = Path()
@@ -513,7 +540,13 @@ object TK {
             // the thin doodles, inside the top only (the photo covers some; the dashed line cuts the lowest)
             doodles?.let {
                 c.save(); c.clipPath(topPath)
-                it.draw(c, topBox.left - EDGE * u, topBox.top, 118f * u, TOP * u, doodle, meet = false)   // centred on the card (both sides the same)
+                // each little drawing put on whole pixels (all of them sit the same on the screen's pixels, so every one is
+                // as clear as the others, left and right alike), its lines never thinner than one pixel (lighter instead)
+                val x0 = topBox.left - EDGE * u; val y0 = topBox.top
+                for (d in it) {
+                    val x = Math.round(x0 + d.x * u).toFloat(); val y = Math.round(y0 + d.y * u).toFloat()
+                    d.svg.draw(c, x, y, 9f * u, 9f * u, doodle, meet = false, minStrokePx = 1f)
+                }
                 c.restore()
             }
             if (st.stars || sheenShader != null) {

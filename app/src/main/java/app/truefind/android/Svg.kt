@@ -38,8 +38,13 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
                      val fillAlpha: Float, val strokeAlpha: Float)
 
     /** Draws the picture into the box (l, t, w, h): fitted and centred (meet) or stretched (fit = false). */
-    fun draw(c: Canvas, l: Float, t: Float, w: Float, h: Float, tint: Int = Color.BLACK, alpha: Float = 1f, meet: Boolean = true) {
+    fun draw(c: Canvas, l: Float, t: Float, w: Float, h: Float, tint: Int = Color.BLACK, alpha: Float = 1f, meet: Boolean = true,
+             minStrokePx: Float = 0f) {
         if (vbW <= 0f || vbH <= 0f || w <= 0f || h <= 0f) return
+        // a line thinner than [minStrokePx] on screen is drawn that thin but lighter by as much (the same ink): a hair-thin
+        // line sitting between two pixel rows comes out half as dark as one on a row — so on low-density phones some lines
+        // looked clear and others nearly gone (owner, 4 Dec: the doodles clean on one side, faint on the other)
+        val sc = if (meet) minOf(w / vbW, h / vbH) else w / vbW
         c.save()
         if (meet) {
             val s = minOf(w / vbW, h / vbH)
@@ -58,8 +63,12 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
             }
             o.stroke?.let { p ->
                 if (o.strokeCurrent) p.color = tint
-                p.alpha = (255 * o.strokeAlpha * alpha * (if (o.strokeCurrent) Color.alpha(tint) / 255f else 1f)).toInt().coerceIn(0, 255)
+                val w0 = p.strokeWidth
+                var k = 1f
+                if (minStrokePx > 0f && w0 * sc < minStrokePx) { k = w0 * sc / minStrokePx; p.strokeWidth = minStrokePx / sc }
+                p.alpha = (255 * o.strokeAlpha * alpha * k * (if (o.strokeCurrent) Color.alpha(tint) / 255f else 1f)).toInt().coerceIn(0, 255)
                 c.drawPath(o.path, p)
+                p.strokeWidth = w0
             }
         }
         c.restore()
