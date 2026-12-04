@@ -304,17 +304,19 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     // the button's paints, made once around (0, 0): the canvas is moved to its centre
     private val fabFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = LinearGradient(0f, -fabD / 2f, 0f, fabD / 2f, Ui.c("#7a5cff"), Ui.c("#5b3be8"), Shader.TileMode.CLAMP)
+        // owner, 4 Dec 2026: the same round button and pad, in the new colours — pink → purple → deep indigo (145°)
+        val h = fabD / 2f * 0.82f; val v = fabD / 2f * 0.57f
+        shader = LinearGradient(-v, -h, v, h, intArrayOf(Ui.c("#FF4FB3"), Ui.c("#8B3DFF"), Ui.c("#3D1FC2")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
     }
     private val fabShade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         val r = fabD / 2f + Ui.dp(10f)
-        shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(70, 91, 59, 232), Color.argb(34, 91, 59, 232), Color.argb(0, 91, 59, 232)),
+        shader = RadialGradient(0f, 0f, r, intArrayOf(Color.argb(80, 139, 61, 255), Color.argb(38, 139, 61, 255), Color.argb(0, 139, 61, 255)),
             floatArrayOf(0f, (fabD / 2f) / r, 1f), Shader.TileMode.CLAMP)
     }
     private val padIcon = Svg.of(GamePad.ICON)
-    private val fabEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = Color.argb(46, 255, 255, 255) }
+    private val fabEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(2f); color = Color.WHITE }   // a clean white edge (owner, 4 Dec 2026)
 
-    /** the round Games button: purple (the lit Home icon's purple), the white game pad, a soft purple shadow under it */
+    /** the round Games button: pink → purple → indigo with a white edge (owner, 4 Dec 2026), the white game pad, a soft purple shadow under it */
     private fun drawFab(c: Canvas) {
         if (fabHidden) return
         val r = fabD / 2f
@@ -323,7 +325,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         if (fabScale != 1f) c.scale(fabScale, fabScale)
         c.save(); c.translate(0f, Ui.dp(4f)); c.drawCircle(0f, 0f, r + Ui.dp(10f), fabShade); c.restore()
         c.drawCircle(0f, 0f, r, fabFill)
-        c.drawCircle(0f, 0f, r - Ui.dp(0.5f), fabEdge)
+        c.drawCircle(0f, 0f, r - Ui.dp(1f), fabEdge)
         // the white game pad (owner, 1 Dec: white like an Xbox pad, black +, green · yellow · red · white buttons)
         val iw = Ui.dp(36f); val ih = iw * GamePad.VB_H / GamePad.VB_W
         padIcon.draw(c, -iw / 2f, -ih / 2f + Ui.dp(1f), iw, ih)

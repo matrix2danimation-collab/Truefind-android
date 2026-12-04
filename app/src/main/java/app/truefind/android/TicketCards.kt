@@ -290,7 +290,11 @@ object TK {
      */
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
-               label: String, icon0: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
+               label: String, icon0: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?,
+               /** the ring round an everyday card's photo (owner, 4 Dec 2026): 0 gold · 1 silver · 2 bronze; -1 the plain white ring */
+               tier: Int = -1,
+               /** the small language pill between the photo and the name (owner, 4 Dec 2026), e.g. "Hindi" / "हिन्दी"; "" none */
+               lang: String = "") : FrameLayout(ctx) {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
         private val heightPx = m.pi(if (noButton) HEIGHT_NB else HEIGHT)
@@ -313,6 +317,11 @@ object TK {
             if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
+            } else if (tier in 0..2) {
+                // gold / silver / bronze: the metal ring (3.5) and a thin white edge (1.5) round the photo, its soft shadow under it
+                val shade = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
+                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, TierRing(m, tier)))
+                photo.addView(pic, LayoutParams(m.pi(g.photo - 10f), m.pi(g.photo - 10f), Gravity.CENTER))
             } else {
                 photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 6f), m.pi(g.photo - 6f), Gravity.CENTER))
@@ -322,6 +331,21 @@ object TK {
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(g.dotIn); rightMargin = m.pi(g.dotIn) })
             addView(photo, LayoutParams(m.pi(g.photo), m.pi(g.photo), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop) })
+
+            // the language pill: white, a thin lavender edge, sitting on the photo's lower edge (half on it, half under it)
+            if (lang.isNotEmpty()) {
+                val pill = TextView(ctx).apply {
+                    text = lang; isSingleLine = true; gravity = Gravity.CENTER
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(10.5f)); setTextColor(Color.parseColor("#5D5578"))
+                    typeface = Typeface.create(jakarta(ctx, false), Typeface.BOLD)
+                    includeFontPadding = false
+                    setPadding(m.pi(9f), 0, m.pi(9f), 0)
+                    background = CssBox(Color.WHITE, 8f * m.z, 1f * m.z, Color.parseColor("#E3DCF7"),
+                        shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
+                    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                addView(pill, LayoutParams(-2, m.pi(16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop + g.photo - 9f) })
+            }
 
             // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside
             if (isNew) {
@@ -600,6 +624,30 @@ object TK {
             val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
             p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
             p.color = st.bottom; c.drawCircle(cx, cy, r - m.px(2.5f), p)
+        }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    /** an everyday card's metal ring (owner, 4 Dec 2026): a sweep of the metal's light and dark, then a thin white edge */
+    class TierRing(private val m: Zm, private val tier: Int) : Drawable() {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var sh: Shader? = null
+        private fun cols(): IntArray = when (tier) {
+            0 -> intArrayOf(c("#F9D976"), c("#C68B12"), c("#FFF1B0"), c("#D9A22A"), c("#F9D976"))   // gold
+            1 -> intArrayOf(c("#F1F3F8"), c("#9AA3B5"), c("#FFFFFF"), c("#B8BFCC"), c("#F1F3F8"))   // silver
+            else -> intArrayOf(c("#F2C29A"), c("#9A5A2B"), c("#FFE0C4"), c("#B8703A"), c("#F2C29A")) // bronze
+        }
+        override fun onBoundsChange(b: Rect) {
+            super.onBoundsChange(b)
+            sh = android.graphics.SweepGradient(b.exactCenterX(), b.exactCenterY(), cols(), null)
+        }
+        override fun draw(c: Canvas) {
+            val b = bounds
+            val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
+            p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
+            p.color = Color.WHITE; c.drawCircle(cx, cy, r - m.px(3.5f), p)
         }
         override fun setAlpha(alpha: Int) { p.alpha = alpha }
         override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }

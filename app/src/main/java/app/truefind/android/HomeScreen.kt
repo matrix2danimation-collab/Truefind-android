@@ -33,7 +33,7 @@ import kotlin.math.min
 class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     class Streak(val day: Int, val done: Int, val bonus: Int)
-    class Daily(val ready: Boolean, val nextAt: Long, val amount: Int, val streak: Streak?, val busy: Boolean = false)
+    class Daily(val ready: Boolean, val nextAt: Long, val amount: Int, val streak: Streak?, val busy: Boolean = false, val base: Int = 0)
 
     private val main = Handler(Looper.getMainLooper())
     private val dm = ctx.resources.displayMetrics
@@ -65,6 +65,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val coinText: TextView
     private val hiText: TextView
     private val slider: HD.Slider
+    private lateinit var dailySlide: DailySlide
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
     private var referAt = 0L
     private var shareKey = "-"
@@ -152,11 +153,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.addView(sl, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
         body.add(sl)
         // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
-        slider.setPages(listOf(sharePage(), reconnectPage()))
+        // owner, 4 Dec 2026: Daily Free Coins is back as the first box (his design, as it is): Daily · Share · Reconnect
+        dailySlide = DailySlide(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
+        slider.setPages(listOf(dailySlide, sharePage(), reconnectPage()))
 
         // ── Online: three cards; the button calls her (Voice or Video, as picked under Random match) ──
         val onlineBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
-        onlineBox.addView(HD.head(ctx, m, "Online", HD.liveDot(ctx, m), 9f, 9f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
+        // owner, 4 Dec 2026: "See all" off; the "Random ⤨" pill in the corner starts Random match (Voice / Video as picked below)
+        onlineBox.addView(HD.headRandom(ctx, m, "Online", HD.liveDot(ctx, m), 9f, 9f) { startRandom(if (rm.video) "video" else "voice") }, LinearLayout.LayoutParams(-1, -2))
         onlineGrid.orientation = LinearLayout.HORIZONTAL
         onlineGrid.clipChildren = false
         onlineBox.addView(rowScroller(onlineGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
@@ -298,7 +302,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun refreshBoxes() {
         val r = refer
         val k = if (r == null) "" else "${r.optString("code")}|${r.optInt("reward")}|${r.optJSONObject("stats")?.optInt("coins")}"
-        if (k != shareKey) { shareKey = k; slider.replace(0, sharePage()) }
+        if (k != shareKey) { shareKey = k; slider.replace(1, sharePage()) }
     }
 
     private fun gapLp(h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply { topMargin = m.pi(14f) }
@@ -435,7 +439,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val s = d.optJSONObject("streak")
         val streak = s?.let { Streak(HomeRules.num(it.opt("day")).toInt().takeIf { v -> v > 0 } ?: 1, HomeRules.num(it.opt("done")).toInt(), HomeRules.num(it.opt("bonus_amount")).toInt()) }
         val amt = HomeRules.num(d.opt("amount")).toInt().takeIf { it > 0 } ?: amountDef
-        return Daily(ready, Tf.ms(d.optString("next_at").takeIf { d.has("next_at") && !d.isNull("next_at") }), amt, streak)
+        val base = HomeRules.num(s?.opt("daily")).toInt()   // the everyday amount (not the day-7 total)
+        return Daily(ready, Tf.ms(d.optString("next_at").takeIf { d.has("next_at") && !d.isNull("next_at") }), amt, streak, base = base)
     }
 
     private fun loadDaily(done: (() -> Unit)? = null) {
@@ -521,6 +526,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      */
     private fun render() {
         refreshBoxes()
+        if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         avatar.setPhoto(myPhotoRaws())
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
@@ -571,7 +577,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val vid = i % 2 == 1
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
-                { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }
+                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p))
         }) { pages.go("/explore") }
     }
 
@@ -587,8 +593,21 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }) { person(p) }
+                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p))
         }) { pages.go("/explore") }
+    }
+
+    /**
+     * the metal ring round a card's photo (owner, 4 Dec 2026): gold · silver · bronze in turn along the row, so two
+     * cards side by side never have the same ring (a premium card keeps its own foil ring)
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun tierOf(p: JSONObject, i: Int): Int = i % 3
+    /** the language on a person's profile (their first one); "Hindi" when they have not set one */
+    private fun langOf(p: JSONObject): String {
+        val a = p.optJSONArray("languages")
+        val first = if (a != null && a.length() > 0) a.optString(0) else p.optString("language")
+        return first.trim().takeIf { it.isNotEmpty() && it != "null" } ?: "Hindi"
     }
 
     /** a person's card (Voice / Video) — a showcase person only says it is a demo */

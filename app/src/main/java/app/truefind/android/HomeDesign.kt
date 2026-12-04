@@ -414,6 +414,32 @@ object HD {
         return row
     }
 
+    const val SHUFFLE = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>"""
+
+    /**
+     * Online's title line (owner, 4 Dec 2026): Title + its mark ····· the "Random ⤨" pill in the corner (in place of
+     * "See all"): light lavender, purple words, a thin lavender edge; a tap starts Random match at once.
+     */
+    fun headRandom(ctx: Context, m: Zm, title: String, mark: View, markW: Float, markH: Float, onRandom: () -> Unit): View {
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(12f), 0, m.pi(12f), 0); clipChildren = false }
+        row.addView(fr(ctx, m, title, 20f, INK))
+        row.addView(mark, LinearLayout.LayoutParams(m.pi(markW), m.pi(markH)).apply { leftMargin = m.pi(7f) })
+        row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        val deep = Color.parseColor("#5B2EE5")
+        val pill = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = CssBox(Color.parseColor("#ECE6FF"), 16f * m.z, 1f * m.z, Color.parseColor("#D9CCFF"))
+            setPadding(m.pi(12f), m.pi(6f), m.pi(11f), m.pi(6f))
+            contentDescription = "Random match"
+            setOnClickListener { onRandom() }
+        }
+        pill.addView(tx(ctx, m, "Random", 13f, deep, 800))
+        pill.addView(svg(ctx, SHUFFLE, deep), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { leftMargin = m.pi(6f) })
+        Ui.pressable(pill, 0.95f)
+        row.addView(pill)
+        return row
+    }
+
     /** the green "online" dot with its soft ring */
     fun liveDot(ctx: Context, m: Zm): View = View(ctx).apply {
         background = CssBox(GREEN, 4.5f * m.z, 4f * m.z, Color.argb(51, 34, 197, 94))
