@@ -105,10 +105,10 @@ object DemoHome {
     private fun shop(payload: JSONObject): JSONObject {
         val id = payload.optString("item_id")
         return when (payload.optString("action")) {
-            "buy" -> { if (shopOwned.add(id)) shopCoins -= if (id == "pt_obsidian_gold") 100 else 49; shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
+            "buy" -> { if (shopOwned.add(id)) shopCoins -= if (id == "pt_obsidian_gold") 99 else 49; shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
             "use" -> { if (id in shopOwned) shopActive = id; JSONObject().put("ok", id in shopOwned).put("active", shopActive) }
             else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
-                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", if (st.id == "pt_obsidian_gold") 100 else 49).put("owned", st.id in shopOwned))
+                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", if (st.id == "pt_obsidian_gold") 99 else 49).put("owned", st.id in shopOwned))
             })
         }
     }
