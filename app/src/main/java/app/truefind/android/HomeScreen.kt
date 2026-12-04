@@ -562,14 +562,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rm.video
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + ""
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
         fillGrid(onlineGrid, top.mapIndexed { i, p ->
+            // owner, 4 Dec 2026: Voice call and Video call take turns along the row (Voice, Video, Voice …)
+            val vid = i % 2 == 1
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
-                if (rm.video) "Video call" else "Voice call", if (rm.video) TK.Icon.VIDEO else TK.Icon.PHONE,
-                { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") }
+                if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
+                { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }
         })
     }
 
