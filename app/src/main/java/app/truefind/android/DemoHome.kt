@@ -98,17 +98,19 @@ object DemoHome {
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
     }
 
-    // Profile → Templates (test screens): the 10 premium ticket templates at 49 coins; the first one bought and in use
+    // Profile → Templates (test screens): the 15 premium ticket templates (49, three at 99); the first one bought and in use
+    /** the owner's prices (4 Dec 2026): 49, the three dearest 99 */
+    private fun demoPrice(id: String) = if (id == "pt_obsidian_gold" || id == "pt_white_black" || id == "pt_gold_marble") 99 else 49
     private val shopOwned = mutableSetOf("pt_obsidian_gold")
     private var shopActive = "pt_obsidian_gold"
     private var shopCoins = 1250L
     private fun shop(payload: JSONObject): JSONObject {
         val id = payload.optString("item_id")
         return when (payload.optString("action")) {
-            "buy" -> { if (shopOwned.add(id)) shopCoins -= if (id == "pt_obsidian_gold") 99 else 49; shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
+            "buy" -> { if (shopOwned.add(id)) shopCoins -= demoPrice(id); shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
             "use" -> { if (id in shopOwned) shopActive = id; JSONObject().put("ok", id in shopOwned).put("active", shopActive) }
             else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
-                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", if (st.id == "pt_obsidian_gold") 99 else 49).put("owned", st.id in shopOwned))
+                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", demoPrice(st.id)).put("owned", st.id in shopOwned))
             })
         }
     }

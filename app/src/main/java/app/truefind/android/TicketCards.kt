@@ -85,6 +85,8 @@ object TK {
         val top: Grad, val border: Int, val bottom: Int, val dash: Int, val name: Int,
         val btn: Grad, val btnEdgeW: Float, val btnEdge: Int, val btnText: Int,
         val ring: Grad? = null, val frame: Int = 0, val sheen: Float = 0f, val stars: Boolean = false,
+        /** a moving top (owner, 4 Dec 2026): 0 none, 1 Cosmic Galaxy, 2 Meteor Shower, 3 Pastel Dream, 4 Royal Glass, 5 Gold Marble */
+        val anim: Int = 0,
     ) {
         val premium: Boolean get() = look == Look.PREMIUM
     }
@@ -140,7 +142,40 @@ object TK {
     /** the 17 styles everyone gets (Saved 1–12, 23–27) */
     val NORMAL: List<Style> = ALL.filter { !it.premium }
     /** the 10 premium templates (Saved 13–22), sold in Profile → Templates */
-    val PREMIUM: List<Style> = ALL.filter { it.premium }
+    /** a duotone premium (white + one colour, owner's D40–D45): its foil ring in that colour */
+    private fun ringOf(col: String): Grad {
+        val k = c(col)
+        return Grad(135f, intArrayOf(blend(Color.WHITE, k, .35f), k, blend(Color.BLACK, k, .25f), blend(Color.WHITE, k, .45f)), floatArrayOf(0f, .45f, .8f, 1f))
+    }
+    private fun premDuo(id: String, no: Int, title: String, col: String, border: String, dash: String) =
+        Style(id, no, title, Look.PREMIUM, duo(W, col), c(border), Color.WHITE, c(dash), c("#15141A"), plain("#141414"), 0f, 0, Color.WHITE, ring = ringOf(col))
+    private fun premAnim(id: String, no: Int, title: String, anim: Int, g1: String, g2: String, border: String, dash: String, ring: Grad, frame: Int = 0) =
+        Style(id, no, title, Look.PREMIUM, two(160f, g1, g2), c(border), Color.WHITE, c(dash), c("#15141A"), plain("#141414"), 0f, 0, Color.WHITE, ring = ring, frame = frame, anim = anim)
+    /**
+     * The 15 premium templates (owner, 4 Dec 2026: only these, in this order) — 10 still, 5 moving. Sold in Profile → Templates.
+     */
+    val PREMIUM: List<Style> = listOf(
+        byNo(13),                                                     // Obsidian Gold
+        Style("pt_midnight_black", 28, "Midnight Black", Look.PREMIUM, two(150f, "#050507", "#1B1A22"), c("#2A2833"), Color.WHITE, c("#4A4756"), c("#15141A"),
+            plain("#141414"), 0f, 0, Color.WHITE, ring = Grad(135f, intArrayOf(c("#5A5866"), c("#16151C"), c("#000000"), c("#6E6C7A")), floatArrayOf(0f, .45f, .75f, 1f)), frame = c("#3A3846")),
+        byNo(15),                                                     // Sapphire Silver
+        byNo(14),                                                     // Pearl Silver
+        premDuo("pt_white_navy", 29, "White + Navy", "#1E3A8A", "#C0C8DE", "#4B61A1"),
+        premDuo("pt_white_black", 30, "White + Black", "#18181B", "#BEBEBF", "#464649"),
+        premDuo("pt_white_purple", 31, "White + Purple", "#7C3AED", "#DAC8FA", "#9661F1"),
+        premDuo("pt_white_emerald", 32, "White + Emerald", "#047857", "#B9D9D0", "#369379"),
+        premDuo("pt_white_coral", 33, "White + Coral", "#F97066", "#FDD7D4", "#FA8D85"),
+        premDuo("pt_white_pink", 34, "White + Pink", "#DB2777", "#F5C3D9", "#E25292"),
+        premAnim("pt_cosmic_galaxy", 35, "Cosmic Galaxy", 1, "#140C34", "#05041A", "#6D5BD0", "#8C7BE8",
+            Grad(135f, intArrayOf(c("#9FD8FF"), c("#B58CFF"), c("#FFB3E6"), c("#9FD8FF")), floatArrayOf(0f, .35f, .7f, 1f))),
+        premAnim("pt_meteor_shower", 36, "Meteor Shower", 2, "#050A24", "#0E1A4A", "#5B7BE0", "#5B7BE0",
+            Grad(135f, intArrayOf(c("#CFE6FF"), c("#5B7BE0"), c("#9F7BFF"), c("#CFE6FF")), floatArrayOf(0f, .4f, .75f, 1f))),
+        premAnim("pt_pastel_dream", 37, "Pastel Dream", 3, "#F4F0FF", "#E9F4FF", "#C9C2F0", "#A99BE8",
+            Grad(135f, intArrayOf(Color.WHITE, c("#D9E4FF"), c("#FFD9EC"), Color.WHITE), floatArrayOf(0f, .35f, .7f, 1f))),
+        premAnim("pt_royal_glass", 38, "Royal Glass", 4, "#F3EEFF", "#FFF6E0", "#D8C7F5", "#B59CE8",
+            Grad(135f, intArrayOf(c("#F7E7A1"), c("#C9A6FF"), c("#F7E7A1")), floatArrayOf(0f, .5f, 1f))),
+        premAnim("pt_gold_marble", 39, "Gold Marble", 5, "#121212", "#0E0E0E", "#D4AF37", "#D4AF37", GOLD, frame = c("#D4AF37")),
+    )
     fun byNo(no: Int): Style = ALL.first { it.no == no }
     /** a bought premium template by its shop id (the server's card_style), or null */
     fun premium(id: String?): Style? = if (id.isNullOrEmpty()) null else PREMIUM.firstOrNull { it.id == id }
@@ -260,6 +295,7 @@ object TK {
             val kind = kindOf(icon)
             val vis = shown(style, kind)
             background = TicketBg(m, vis, g.dashW, doodleColor(style))
+            if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
@@ -352,6 +388,8 @@ object TK {
         Math.round(Color.red(b) + (Color.red(a) - Color.red(b)) * k), Math.round(Color.green(b) + (Color.green(a) - Color.green(b)) * k), Math.round(Color.blue(b) + (Color.blue(a) - Color.blue(b)) * k))
     /** the doodles' colour: everyday = the style's own colour, very light; premium = its foil (dark tops: gold sunk into the dark) */
     private fun doodleColor(st: Style): Int {
+        if (st.anim != 0) return 0                       // the moving tops have their own art
+        if (st.id == "pt_midnight_black") return c("#3E3C48")
         if (st.premium) {
             val first = st.top.cols[0]
             return if (lum(first) < .4f) blend(c("#E2C064"), first, .42f) else blend(st.dash, Color.WHITE, .26f)
@@ -599,6 +637,183 @@ object TK {
                 bands.setLocalMatrix(mtx)
                 c.drawText("NEW", 0f, baseline, shine)
             }
+        }
+    }
+
+
+    /**
+     * The moving top of the 5 animated premium templates (owner, 4 Dec 2026), drawn over the ticket's top only and
+     * under the photo, looping for ever (only while on screen — LoopView): 1 Cosmic Galaxy (a slowly turning nebula,
+     * ~95 stars twinkling each at its own pace, 3 soft star flares and 5 small stars that glint), 2 Meteor Shower
+     * (twinkling stars and shooting stars again and again), 3 Pastel Dream / 4 Royal Glass (soft coloured lights drifting
+     * behind frosted glass — a whole pane / small glass tiles; no shine line), 5 Gold Marble (gold veins that draw in and
+     * glow on black marble, no shine sweep). Sizes are the design's 118 × 104 top (× [Zm]).
+     */
+    @SuppressLint("ViewConstructor")
+    class AnimTop(ctx: Context, private val m: Zm, private val st: Style) : LoopView(ctx, 60_000L) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        private val clip = Path()
+        private val r = RectF()
+        private val rnd = java.util.Random(st.id.hashCode().toLong())
+        private fun rf(a: Float, b: Float) = a + rnd.nextFloat() * (b - a)
+        /** a point away from the photo mostly (like the design: 65 % of those near it are moved) */
+        private fun pt(y0: Float = 2f, y1: Float = 100f): FloatArray {
+            while (true) {
+                val x = rf(2f, 114f); val y = rf(y0, y1)
+                if (Math.hypot((x - 57).toDouble(), (y - 52).toDouble()) > 42 || rnd.nextFloat() < .35f) return floatArrayOf(x, y)
+            }
+        }
+        // stars: x, y, size, colour, period (s), phase (s)
+        private val stars = ArrayList<FloatArray>()
+        private val starCol = ArrayList<Int>()
+        private val meteors = ArrayList<FloatArray>()
+        init {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            isClickable = false
+            when (st.anim) {
+                1 -> repeat(95) {
+                    val q = pt(); val rr = rnd.nextFloat()
+                    stars.add(floatArrayOf(q[0], q[1], if (rr < .6f) .7f else if (rr < .9f) 1.1f else 1.6f, rf(2.5f, 6f), rf(0f, 6f)))
+                    starCol.add(c(listOf("#FFFFFF", "#FFFFFF", "#DCE8FF", "#FFF1DC", "#E8DEFF")[rnd.nextInt(5)]))
+                }
+                2 -> {
+                    repeat(50) { val q = pt(); stars.add(floatArrayOf(q[0], q[1], listOf(.8f, 1f, 1.3f)[rnd.nextInt(3)], rf(.9f, 2.4f), rf(0f, 3f))); starCol.add(Color.WHITE) }
+                    repeat(6) { meteors.add(floatArrayOf(rf(60f, 150f), rf(-10f, 40f), rf(1.6f, 2.4f), rf(0f, 2.4f), rf(30f, 50f))) }
+                }
+            }
+        }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            val u = m.px(1f); val e = EDGE * u
+            val ir = (RADIUS - EDGE) * u
+            clip.reset(); clip.addRoundRect(RectF(e, e, w - e, e + TOP * u), floatArrayOf(ir, ir, ir, ir, 0f, 0f, 0f, 0f), Path.Direction.CW)
+        }
+        /** piecewise linear keyframes (t 0..1) */
+        private fun key(t: Float, ts: FloatArray, vs: FloatArray): Float {
+            for (i in 1 until ts.size) if (t <= ts[i]) { val k = (t - ts[i - 1]) / (ts[i] - ts[i - 1]); return vs[i - 1] + (vs[i] - vs[i - 1]) * k }
+            return vs.last()
+        }
+        private fun ph(sec: Float, period: Float, phase: Float) = (((sec + phase) % period) + period) % period / period
+        private fun ease(x: Float) = (1f - cos(Math.PI * x).toFloat()) / 2f
+
+        override fun onDraw(c: Canvas) {
+            val sec = t * 60f
+            val u = m.px(1f)
+            c.save(); c.clipPath(clip)
+            c.translate(EDGE * u, EDGE * u)
+            c.scale(u, u)            // from here on: the design's px in the top (0..118 × 0..104)
+            when (st.anim) {
+                1 -> cosmic(c, sec)
+                2 -> meteor(c, sec)
+                3, 4 -> glass(c, sec, st.anim == 4)
+                5 -> marble(c, sec)
+            }
+            c.restore()
+        }
+
+        private fun glow(c: Canvas, x: Float, y: Float, rad: Float, col: Int, a: Float) {
+            p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), null, Shader.TileMode.CLAMP)
+            c.drawCircle(x, y, rad, p); p.shader = null
+        }
+        private fun dot(c: Canvas, x: Float, y: Float, s: Float, col: Int, a: Float) {
+            glow(c, x, y, s * 1.8f, col, a * .55f)
+            p.color = col; p.alpha = (a * 255).toInt().coerceIn(0, 255); c.drawCircle(x, y, s / 2f, p); p.alpha = 255
+        }
+        private val spark = Path().apply {   // the 4-point star (24 box)
+            moveTo(12f, 0f); cubicTo(12.8f, 8f, 16f, 11.2f, 24f, 12f); cubicTo(16f, 12.8f, 12.8f, 16f, 12f, 24f)
+            cubicTo(11.2f, 16f, 8f, 12.8f, 0f, 12f); cubicTo(8f, 11.2f, 11.2f, 8f, 12f, 0f); close()
+        }
+        private fun cosmic(c: Canvas, sec: Float) {
+            // the nebula: three soft clouds turning slowly round the middle (22 s)
+            c.save(); c.rotate(sec / 22f * 360f, 59f, 55f)
+            for ((x, y, rx, ry, col) in listOf(listOf(39f, 43f, 50f, 30f, Color.argb(128, 160, 90, 255)), listOf(99f, 93f, 60f, 34f, Color.argb(115, 40, 150, 255)), listOf(79f, 37f, 30f, 20f, Color.argb(77, 255, 120, 210))).map { arrayOf(it[0], it[1], it[2], it[3], it[4]) }) {
+                c.save(); c.translate(x as Float - 40f, y as Float - 40f); c.scale(1f, (ry as Float) / (rx as Float))
+                p.shader = android.graphics.RadialGradient(0f, 0f, rx, intArrayOf(col as Int, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                c.drawCircle(0f, 0f, rx, p); p.shader = null; c.restore()
+            }
+            c.restore()
+            // stars: each its own pace (opacity .45 → .9 → .6 → 1 → .55)
+            val ts = floatArrayOf(0f, .2f, .35f, .55f, .75f, 1f); val vs = floatArrayOf(.45f, .9f, .6f, 1f, .55f, .45f)
+            for (i in stars.indices) { val s = stars[i]; dot(c, s[0], s[1], s[2], starCol[i], key(ph(sec, s[3], s[4]), ts, vs)) }
+            // three soft flares with thin rays
+            for (f in listOf(floatArrayOf(14f, 16f, 12f, 0f, 4.2f), floatArrayOf(102f, 82f, 14f, 1.6f, 5f), floatArrayOf(100f, 18f, 9f, 2.8f, 4.6f))) {
+                val k = ease(ph(sec, f[4], f[3]).let { if (it < .5f) it * 2 else (1 - it) * 2 })
+                val a = .35f + .5f * k; val sc = .7f + .3f * k; val half = f[2] / 2f * sc
+                ln.strokeWidth = .7f; ln.color = Color.argb((a * 200).toInt(), 230, 238, 255)
+                c.drawLine(f[0] - half, f[1], f[0] + half, f[1], ln); c.drawLine(f[0], f[1] - half, f[0], f[1] + half, ln)
+                dot(c, f[0], f[1], 2.2f, Color.WHITE, a)
+            }
+            // five small stars that glint (owner: these clearly twinkle, in a loop)
+            val gts = floatArrayOf(0f, .45f, .6f, 1f); val ga = floatArrayOf(0f, 1f, .8f, 0f); val gs = floatArrayOf(.4f, 1.15f, .85f, .4f); val gr = floatArrayOf(0f, 20f, 30f, 0f)
+            for (g in listOf(floatArrayOf(10f, 40f, 10f, 0f, 2.3f), floatArrayOf(106f, 48f, 9f, .8f, 2.6f), floatArrayOf(26f, 88f, 9f, 1.5f, 2.4f), floatArrayOf(92f, 94f, 10f, .4f, 2.8f), floatArrayOf(60f, 6f, 8f, 1.9f, 2.4f))) {
+                val q = ph(sec, g[4], g[3]); val a = key(q, gts, ga); if (a <= .01f) continue
+                val sc = key(q, gts, gs) * g[2] / 24f
+                glow(c, g[0], g[1], g[2] * .9f, c("#C8DCFF"), a * .7f)
+                c.save(); c.translate(g[0], g[1]); c.rotate(key(q, gts, gr)); c.scale(sc, sc); c.translate(-12f, -12f)
+                p.color = Color.WHITE; p.alpha = (a * 255).toInt(); c.drawPath(spark, p); p.alpha = 255; c.restore()
+            }
+        }
+        private fun meteor(c: Canvas, sec: Float) {
+            val ts = floatArrayOf(0f, .45f, .6f, 1f); val vs = floatArrayOf(.1f, 1f, .9f, .1f)
+            for (s in stars) dot(c, s[0], s[1], s[2] * (.6f + .5f * key(ph(sec, s[3], s[4]), ts, vs)), Color.WHITE, key(ph(sec, s[3], s[4]), ts, vs))
+            // shooting stars: across (−170, +120) in the first 22 % of their round, fading in and out
+            val dx = -170f; val dy = 120f; val len = Math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
+            for (mt in meteors) {
+                val q = ph(sec, mt[2], mt[3]); if (q > .22f) continue
+                val k = q / .22f
+                val a = if (k < .18f) k / .18f else 1f - (k - .18f) / .82f
+                val hx = mt[0] + dx * k; val hy = mt[1] + dy * k
+                val tx = hx - dx / len * mt[4]; val ty = hy - dy / len * mt[4]
+                ln.strokeWidth = 1.6f
+                ln.shader = LinearGradient(hx, hy, tx, ty, intArrayOf(Color.argb((a * 255).toInt(), 255, 255, 255), Color.argb((a * 150).toInt(), 150, 200, 255), Color.TRANSPARENT), floatArrayOf(0f, .4f, 1f), Shader.TileMode.CLAMP)
+                c.drawLine(hx, hy, tx, ty, ln); ln.shader = null
+                dot(c, hx, hy, 2f, Color.WHITE, a)
+            }
+        }
+        private fun blob(c: Canvas, x: Float, y: Float, rad: Float, col: Int) {
+            p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(col, Color.argb(150, Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            c.drawCircle(x, y, rad, p); p.shader = null
+        }
+        private fun path3(sec: Float, period: Float, pts: FloatArray): FloatArray {   // 0 → p1 → p2 → 0 with easing
+            val q = ph(sec, period, 0f) * 3f; val i = q.toInt().coerceAtMost(2); val k = ease(q - i)
+            val xs = floatArrayOf(0f, pts[0], pts[2], 0f); val ys = floatArrayOf(0f, pts[1], pts[3], 0f)
+            return floatArrayOf(xs[i] + (xs[i + 1] - xs[i]) * k, ys[i] + (ys[i + 1] - ys[i]) * k)
+        }
+        private fun glass(c: Canvas, sec: Float, tiles: Boolean) {
+            val cols = if (tiles) intArrayOf(c("#8B5CF6"), c("#F5C542"), c("#C084FC")) else intArrayOf(c("#FF7AB6"), c("#6C8CFF"), c("#5CF2D6"))
+            val a = path3(sec, 4f, floatArrayOf(46f, 22f, 10f, 48f)); blob(c, 14f + a[0], 22f + a[1], 50f, cols[0])
+            val b = path3(sec + 1.3f, 5f, floatArrayOf(-40f, -18f, -14f, -44f)); blob(c, 77f + b[0], 63f + b[1], 55f, cols[1])
+            val q = ph(sec, 3.6f, 0f); val k = ease(if (q < .5f) q * 2 else (1 - q) * 2); blob(c, 60f + 30f * k, 72f - 30f * k, 40f, cols[2])
+            p.color = Color.argb(71, 255, 255, 255); ln.color = Color.argb(191, 255, 255, 255); ln.strokeWidth = 1f
+            if (!tiles) { r.set(6f, 6f, 112f, 98f); c.drawRoundRect(r, 12f, 12f, p); c.drawRoundRect(r, 12f, 12f, ln) }
+            else for (tl in listOf(floatArrayOf(6f, 6f, 34f, 28f), floatArrayOf(44f, 6f, 30f, 20f), floatArrayOf(78f, 6f, 34f, 34f), floatArrayOf(6f, 38f, 26f, 40f), floatArrayOf(86f, 44f, 26f, 32f), floatArrayOf(6f, 82f, 40f, 16f), floatArrayOf(52f, 84f, 60f, 14f))) {
+                r.set(tl[0], tl[1], tl[0] + tl[2], tl[1] + tl[3]); c.drawRoundRect(r, 8f, 8f, p); c.drawRoundRect(r, 8f, 8f, ln)
+            }
+        }
+        private val veins: List<Path> = listOf(
+            Path().apply { moveTo(-5f, 20f); cubicTo(20f, 30f, 40f, 5f, 60f, 25f); cubicTo(80f, 45f, 100f, 40f, 125f, 20f) },
+            Path().apply { moveTo(-5f, 70f); cubicTo(25f, 60f, 35f, 90f, 65f, 70f); cubicTo(95f, 50f, 100f, 60f, 125f, 85f) },
+            Path().apply { moveTo(20f, -5f); cubicTo(30f, 30f, 10f, 50f, 35f, 110f) },
+            Path().apply { moveTo(95f, -5f); cubicTo(80f, 30f, 105f, 60f, 90f, 110f) })
+        private val veinW = floatArrayOf(.8f, 1.1f, .5f, .8f)
+        private val veinT = floatArrayOf(3.6f, 4.4f, 3.2f, 4.8f)
+        private val veinD = floatArrayOf(0f, 1.2f, 2.1f, .6f)
+        private val seg = Path()
+        private fun marble(c: Canvas, sec: Float) {
+            glow(c, 35f, 31f, 45f, Color.WHITE, .08f); glow(c, 94f, 73f, 45f, Color.WHITE, .06f)
+            for (i in veins.indices) {
+                val pm = android.graphics.PathMeasure(veins[i], false); val L = pm.length
+                ln.shader = null; ln.strokeWidth = veinW[i]; ln.color = Color.argb(64, 226, 192, 100); c.drawPath(veins[i], ln)
+                // draws in, then back out (alternate), for ever
+                val q = ph(sec, veinT[i] * 2f, veinD[i]); val k = ease(if (q < .5f) q * 2 else (1 - q) * 2)
+                seg.reset(); pm.getSegment(0f, L * k, seg, true)
+                ln.strokeWidth = veinW[i] + 2.2f; ln.color = Color.argb(60, 226, 192, 100); c.drawPath(seg, ln)
+                ln.strokeWidth = veinW[i]; ln.color = c("#F1D27A"); c.drawPath(seg, ln)
+            }
+            // the thin gold frame over it (6 in, open at the bottom)
+            ln.strokeWidth = 1f; ln.color = Color.argb(128, 212, 175, 55)
+            r.set(6.5f, 6.5f, 108.5f, 140f); c.drawRoundRect(r, 11.5f, 11.5f, ln)
         }
     }
 
