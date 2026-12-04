@@ -45,7 +45,64 @@ class StretchRow(ctx: Context) : HorizontalScrollView(ctx) {
 
     private fun maxScroll(): Int = ((getChildAt(0)?.width ?: 0) - (width - paddingLeft - paddingRight)).coerceAtLeast(0)
 
+    // A touch that starts on a card goes to the card first: the row sees its finger-down only here (while it
+    // watches), and gets the moves in onTouchEvent only after it takes the drag over — so the finger is followed
+    // from here too, or the stretch never started (owner, 4 Dec 2026: "प्लेट्स खींच नहीं रही").
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                touching = true
+                pointer = ev.getPointerId(0); lastX = ev.x
+                if (spring.isRunning) spring.cancel()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val i = ev.findPointerIndex(pointer)
+                if (i >= 0) {
+                    val x = ev.getX(i)
+                    // an end with nothing more to slide: take the sideways drag here so it can stretch
+                    val dx = x - lastX
+                    val max = maxScroll()
+                    if (abs(dx) > slop && abs(dx) > abs(ev.y - downY) && ((scrollX <= 0 && dx > 0f) || (scrollX >= max && dx < 0f))) {
+                        lastX = x
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        grabbed = true
+                        return true
+                    }
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching = false
+        }
+        val r = super.onInterceptTouchEvent(ev)
+        if (r && ev.actionMasked == MotionEvent.ACTION_MOVE) {
+            // the row took the drag over: count from here
+            val i = ev.findPointerIndex(pointer); if (i >= 0) lastX = ev.getX(i)
+        }
+        return r
+    }
+    private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+    private var downY = 0f
+    private var grabbed = false
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) { downY = ev.y; grabbed = false }
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (grabbed && ev.actionMasked == MotionEvent.ACTION_MOVE) {
+            // taken at an end by onInterceptTouchEvent: the stretch alone follows the finger
+            val i = ev.findPointerIndex(pointer)
+            if (i >= 0) {
+                val x = ev.getX(i); val dx = x - lastX; lastX = x
+                stretchOnly(dx)
+            }
+            return true
+        }
+        if (grabbed && (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL)) {
+            grabbed = false; touching = false
+            if (pull != 0f) letGo(0f)
+            return true
+        }
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touching = true
@@ -95,6 +152,18 @@ class StretchRow(ctx: Context) : HorizontalScrollView(ctx) {
         } else return
         if (pull != 0f) parent?.requestDisallowInterceptTouchEvent(true)
         paintStretch()
+    }
+
+    /** grabbed at an end: the stretch follows the finger; going back past the end slides the row again */
+    private fun stretchOnly(dx: Float) {
+        if (dx == 0f) return
+        val atStart = pull > 0f || (pull == 0f && scrollX <= 0 && dx > 0f)
+        val atEnd = pull < 0f || (pull == 0f && scrollX >= maxScroll() && dx < 0f)
+        if (atStart || atEnd) {
+            val p = pull + dx * resist()
+            pull = if (atStart) p.coerceAtLeast(0f) else p.coerceAtMost(0f)
+            paintStretch()
+        } else scrollBy(-dx.toInt(), 0)
     }
 
     /** harder to pull the further it is pulled already */
