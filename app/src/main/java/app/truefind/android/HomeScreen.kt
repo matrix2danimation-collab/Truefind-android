@@ -562,14 +562,15 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rm.video
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") }
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
         fillGrid(onlineGrid, top.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
-                if (rm.video) "Video call" else "Voice call", if (rm.video) TK.Icon.VIDEO else TK.Icon.PHONE,
-                { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") }
+                "Voice call", TK.Icon.BOTH, { person(p) },
+                { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, "voice") },
+                { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, "video") })
         })
     }
 
@@ -585,7 +586,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }) { person(p) }
+                "Chat", TK.Icon.NONE, { person(p) }, { person(p) })
         })
     }
 

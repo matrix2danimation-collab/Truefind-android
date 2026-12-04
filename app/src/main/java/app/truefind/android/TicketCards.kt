@@ -109,18 +109,18 @@ object TK {
 
     /** the owner's saved styles, Saved 1–27 (canvas board "Saved profile card styles"), colours exactly as saved */
     val ALL: List<Style> = listOf(
-        classic(1, "Midnight", two(135f, "#E0E7FF", "#C7D2FE"), "#B9C2F2", "#818CF8", "#1E1B4B", "#1E1B4B", 0f, "", W),
+        classic(1, "Midnight", two(135f, "#D9DEFF", "#AEB8FB"), "#B3BCF5", "#6F7DF0", "#1E1B4B", "#1E1B4B", 0f, "", W),
         classic(2, "Lavender", two(135f, "#E4DBFF", "#C6B5FF"), "#E1DBFA", "#9D86F0", "#241A4A", W, 1.5f, "#E1DBFA", "#5B3CC4"),
-        classic(3, "Mocha", two(135f, "#F5EBE4", "#E6D3C7"), "#DCC7BA", "#B08A78", "#3B2F2F", "#3B2F2F", 0f, "", W),
-        classic(4, "Royal Blue", two(135f, "#DBEAFE", "#BFDBFE"), "#B5CDF0", "#F5A300", "#1E3A8A", "#FFB703", 0f, "", "#14122B"),
+        classic(3, "Mocha", two(135f, "#FBE7D6", "#EFC7A8"), "#E9C9AE", "#B9805A", "#4A2E1F", "#3B2F2F", 0f, "", W),
+        classic(4, "Royal Blue", two(135f, "#D6EEFF", "#9FD3FA"), "#A9D2F2", "#F5A300", "#0B4A8A", "#FFB703", 0f, "", "#14122B"),
         classic(5, "Blush", two(160f, "#FFC2D4", "#DEDAFC"), "#FFD7E3", "#AA9FF7", "#611532", "#E2DFFC", 1.5f, "#BEB6F8", "#51469D"),
         classic(6, "Periwinkle", two(160f, "#C3C9FF", "#FCE7C2"), "#D8DCFF", "#F8C060", "#251F6F", "#FDEAC9", 1.5f, "#FACE85", "#875806"),
-        classic(7, "Night Orchid", two(160f, "#F3E8FF", "#E4CCFB"), "#D9C2F0", "#A976D5", "#5B2A86", W, 1.5f, "#CAABE5", "#7B2CBF"),
-        classic(8, "Candy Orange", two(135f, "#FFEDD5", "#FFE0E6"), "#FBCDB4", "#FB923C", "#7C2D12", "#15141F", 0f, "", "#FEE875"),
+        classic(7, "Night Orchid", two(160f, "#FAE3FF", "#EBB4F7"), "#E3BDEE", "#B865D6", "#6B2185", W, 1.5f, "#CAABE5", "#7B2CBF"),
+        classic(8, "Candy Orange", two(135f, "#FFE3C4", "#FFC2A8"), "#F9C2A0", "#FB8A3C", "#8A3410", "#15141F", 0f, "", "#FEE875"),
         classic(9, "Ocean", two(135f, "#D3E0FB", "#E6FCF2"), "#D3E0FB", "#719AF2", "#2563EB", W, 2f, "#2563EB", "#2563EB"),
-        classic(10, "Grey", two(135f, "#F3F4F6", "#E2E4E8"), "#D4D7DC", "#9CA3AF", "#15153A", "#15141F", 0f, "", "#F8E77A"),
-        art(11, "Starry Night", two(160f, "#DCE4FF", "#EDE9FE"), "#C6CEF2", "#8B9BE8", "#14204A", "#FDE68A", "#14204A", stars = true),
-        art(12, "White + Navy", duo(W, "#BFD0F5"), "#B4C2E4", "#7F98D6", "#1E3A8A", "#1E3A8A", W),
+        classic(10, "Grey", two(135f, "#F1F3F6", "#D3D8E0"), "#C9CED6", "#8E96A3", "#15153A", "#15141F", 0f, "", "#F8E77A"),
+        art(11, "Starry Night", two(160f, "#CFDBFF", "#E2D7FF"), "#BFC9F2", "#7F8FE6", "#14204A", "#FDE68A", "#14204A", stars = true),
+        art(12, "White + Navy", duo(W, "#A9C4F5"), "#A9BCE6", "#5E80CF", "#1E3A8A", "#1E3A8A", W),
         prem("pt_obsidian_gold", 13, "Obsidian Gold", "#0E0E10", "#2A2A30", "#E7D391", W, "#D4AF37", GOLD, false, "#2B1D05", GOLD, .14f),
         prem("pt_pearl_silver", 14, "Pearl Silver", "#F4F5F7", "#D6DBE2", "#CFD4DA", W, "#A7B0BC", plain("#0F1E3A"), true, "#E5E7EB", SILVER, .5f),
         prem("pt_sapphire_silver", 15, "Sapphire Silver", "#081A3A", "#163E7A", "#D2D7DD", W, "#AEB6C2", SILVER, false, "#0A1F44", SILVER, .14f),
@@ -131,11 +131,11 @@ object TK {
         prem("pt_ice_silver", 20, "Ice Silver", "#EEF3F8", "#D2DDE8", "#CFD4DA", W, "#A7B0BC", plain("#141414"), true, W, SILVER, .5f),
         prem("pt_lilac_rose_gold", 21, "Lilac Rose Gold", "#F5E6F7", "#E2C2E6", "#E1BFC1", "#FFFCF8", "#C98A8F", plain("#1A1418"), true, W, ROSE, .5f),
         prem("pt_butter_champagne", 22, "Butter Champagne", "#FFF7DC", "#F3E1A6", "#E1CBA4", "#FFFDF5", "#C9A15A", plain("#141414"), true, W, GOLD, .5f),
-        art(23, "White + Coral", duo(W, "#FFD3CF"), "#F8C4BF", "#FA8D85", "#B4514A", "#F97066", "#14122B"),
-        art(24, "White + Black", duo(W, "#D9D9DE"), "#C4C4CA", "#8A8A92", "#18181B", "#18181B", W),
-        art(25, "White + Purple", duo(W, "#DDD0FB"), "#D2C2F7", "#9661F1", "#7C3AED", "#7C3AED", W),
-        art(26, "Off-white + Emerald", duo("#F5F5F4", "#BFE6D6"), "#AFD8C7", "#369379", "#047857", "#047857", "#F5F5F4"),
-        art(27, "White + Pink", duo(W, "#FBCFE3"), "#F2B8D2", "#E25292", "#DB2777", "#DB2777", W),
+        art(23, "White + Coral", duo(W, "#FFBDB6"), "#F6B6AF", "#F57A70", "#B4514A", "#F97066", "#14122B"),
+        art(24, "White + Black", duo(W, "#CDCDD4"), "#C0C0C8", "#7C7C86", "#18181B", "#18181B", W),
+        art(25, "White + Purple", duo(W, "#CDBBFA"), "#CDBDF5", "#8B55EE", "#6D28D9", "#7C3AED", W),
+        art(26, "Off-white + Emerald", duo("#F5F5F4", "#A8E6CC"), "#A6D9C3", "#2E9A78", "#047857", "#047857", "#F5F5F4"),
+        art(27, "White + Pink", duo(W, "#FBB8D8"), "#F2AECB", "#E0458A", "#BE185D", "#DB2777", W),
     )
     /** the 17 styles everyone gets (Saved 1–12, 23–27) */
     val NORMAL: List<Style> = ALL.filter { !it.premium }
@@ -149,14 +149,20 @@ object TK {
      * The owner's demo people (Showcase, only on his phone): every card in a row has a different style, all 27 shown
      * (owner, 3 Dec: "डेमो वाले… हर एक में होनी चाहिए अलग अलग प्लेट्स"). [ONLINE_DEMO] for Online, [NEW_DEMO] for #New.
      */
-    private val ONLINE_DEMO = intArrayOf(13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14, 6, 27, 22, 7, 23, 16, 9)
-    private val NEW_DEMO = intArrayOf(20, 1, 26, 21, 3, 10, 17, 13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14)
+    private val ONLINE_DEMO = intArrayOf(13, 2, 12, 19, 8, 11, 5, 15, 25, 18, 4, 24, 27, 14, 6, 22, 7, 23, 16, 9)
+    private val NEW_DEMO = intArrayOf(20, 1, 26, 21, 3, 10, 17, 13, 2, 12, 19, 8, 11, 5, 15, 25, 18, 24, 4, 14)
 
     /**
      * The style of each card in a row: a bought premium template first; the demo people their own; everyone else a
      * style for everyone chosen by their id (so a person keeps the same look), moved on to the next free one when the
      * row already has it — no two cards in a row look the same while styles are left.
      */
+    private val FAMILY = mapOf(1 to "indigo", 2 to "purple", 3 to "warm", 4 to "blue", 5 to "pink", 6 to "indigo", 7 to "purple",
+        8 to "orange", 9 to "blue", 10 to "grey", 11 to "indigo", 12 to "blue", 13 to "black", 14 to "grey", 15 to "blue", 16 to "gold",
+        17 to "gold", 18 to "pink", 19 to "purple", 20 to "grey", 21 to "pink", 22 to "gold", 23 to "orange", 24 to "grey", 25 to "purple",
+        26 to "green", 27 to "pink")
+    private fun fam(st: Style?) = st?.let { FAMILY[it.no] }
+
     fun forRow(keys: List<String>, bought: List<String?>, demo: List<Int?>, newRow: Boolean): List<Style> {
         val used = HashSet<String>()
         val out = ArrayList<Style>(keys.size)
@@ -175,7 +181,10 @@ object TK {
                 val n = NORMAL.size
                 val start = (HomeRules.hash(keys[i]) % n).toInt()
                 var s: Style? = null
-                for (j in 0 until n) { val t = NORMAL[(start + j) % n]; if (used.add(t.id)) { s = t; break } }
+                val prev = fam(out.lastOrNull())
+                for (j in 0 until n) { val t = NORMAL[(start + j) % n]; if (t.id !in used && fam(t) != prev) { s = t; break } }
+                if (s == null) for (j in 0 until n) { val t = NORMAL[(start + j) % n]; if (t.id !in used) { s = t; break } }
+                s?.let { used.add(it.id) }
                 s ?: NORMAL[start]
             }
             out.add(pick)
@@ -229,7 +238,11 @@ object TK {
     const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 10l6-3v10l-6-3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>"""
 
     /** the button's icon: "phone" (13), "video" (15) or none */
-    enum class Icon { PHONE, VIDEO, NONE }
+    /** filled, simple (owner, 4 Dec: "पर्पल से भरा हुआ… सिंपल सा") */
+    const val PHONE_FILLED = """<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>"""
+    const val VIDEO_FILLED = """<svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>"""
+    /** BOTH: a Voice call and a Video call button side by side (owner, 4 Dec: "वॉइस कॉल के साथ वीडियो कॉल की भी") */
+    enum class Icon { PHONE, VIDEO, NONE, BOTH }
 
     /**
      * One ticket card. [face]: the picture (an asset path, like Home's faces). [isNew]: the gold shining NEW on the top's
@@ -237,18 +250,11 @@ object TK {
      */
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
-               label: String, icon: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
+               label: String, icon: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?, onVideo: (() -> Unit)? = null) : FrameLayout(ctx) {
         private val heightPx = m.pi(HEIGHT)
         init {
             clipChildren = false; clipToPadding = false
             val g = geo(style.look)
-            // owner, 4 Dec 2026 ("जो 2nd वाले में अच्छा है वो 1st में"): the everyday cards' buttons are all the old cards'
-            // purple — filled for Voice / Video call, outlined for Chat — so the button is known at a glance; premium keep theirs
-            // owner, 4 Dec 2026 (morning): one button look on every card, premium too — Video call black with white words,
-            // Voice call and Chat white with purple words (a purple edge so the white button shows on the white card)
-            val black = icon == Icon.VIDEO
-            val bs = Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
-                plain(if (black) "#15141F" else "#FFFFFF"), if (black) 0f else 1.5f, if (black) 0 else c("#8B5CF6"), if (black) Color.WHITE else c("#7C3AED"))
             background = TicketBg(m, style, g.dashW)
 
             // the photo (a white ring and soft shadow; premium: the foil ring) and the green "online" dot on it
@@ -279,24 +285,45 @@ object TK {
             addView(words(ctx, m, name, g.nameSize, false, g.nameLs, style.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(-1, m.pi(NAME_H), Gravity.TOP).apply { topMargin = m.pi(NAME_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
 
-            // the button (premium: 32 high, in the middle of the same place)
-            val btn = LinearLayout(ctx).apply {
+            // the button(s) (premium: 32 high, in the middle of the same place)
+            fun pill(black: Boolean, edge: Boolean): LinearLayout = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = ButtonBg(m, bs, g.btnR, false)
-                contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name"
+                val st = Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
+                    plain(if (black) "#15141F" else "#FFFFFF"), if (edge) 1.5f else 0f, if (edge) c("#8B5CF6") else 0, if (black) Color.WHITE else c("#7C3AED"))
+                background = ButtonBg(m, st, g.btnR, false)
             }
-            if (icon != Icon.NONE) {
-                val sz = if (icon == Icon.VIDEO) 15f else 13f
-                btn.addView(SvgView(ctx, Svg.of(if (icon == Icon.VIDEO) VIDEO else PHONE), bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
-            }
-            btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                LinearLayout.LayoutParams(-2, -2))
+            fun tap(v: View, f: (() -> Unit)?) { if (f != null) { v.setOnClickListener { f() }; Ui.pressable(v, 0.94f) } else { v.isClickable = false; v.isFocusable = false } }
             val extraY = (BTN_SLOT - g.btnH) / 2f
-            addView(btn, LayoutParams(-1, m.pi(g.btnH), Gravity.TOP).apply {
+            val slot = LayoutParams(-1, m.pi(g.btnH), Gravity.TOP).apply {
                 topMargin = m.pi(BTN_Y + extraY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
-            })
-            if (onButton != null) { btn.setOnClickListener { onButton() }; Ui.pressable(btn, 0.94f) } else { btn.isClickable = false; btn.isFocusable = false }
+            }
+            if (icon == Icon.BOTH) {
+                // Voice: white with a purple edge and a big filled purple phone; Video: black with a big white camera
+                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                val voice = pill(false, true).apply { contentDescription = "Voice call $name" }
+                voice.addView(SvgView(ctx, Svg.of(PHONE_FILLED), c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(m.pi(19f), m.pi(19f)))
+                val video = pill(true, false).apply { contentDescription = "Video call $name" }
+                video.addView(SvgView(ctx, Svg.of(VIDEO_FILLED), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
+                row.addView(voice, LinearLayout.LayoutParams(0, -1, 1f).apply { rightMargin = m.pi(3.5f) })
+                row.addView(video, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = m.pi(3.5f) })
+                tap(voice, onButton); tap(video, onVideo)
+                addView(row, slot)
+            } else {
+                // one button: Video call black; Voice call and Chat white with purple words (a purple edge so it shows on the white)
+                val black = icon == Icon.VIDEO
+                val btn = pill(black, !black).apply { contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name" }
+                if (icon != Icon.NONE) {
+                    val sz = if (black) 19f else 17f
+                    btn.addView(SvgView(ctx, Svg.of(if (black) VIDEO_FILLED else PHONE_FILLED), if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                        LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
+                }
+                btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(-2, -2))
+                tap(btn, onButton)
+                addView(btn, slot)
+            }
 
             contentDescription = name
             if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
