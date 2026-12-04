@@ -66,14 +66,45 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var tplRingFor = "-"
     private var tplSynced = 0L
     private val tplListener: () -> Unit = { main.post { showMyTemplate() } }
-    /** my template's ring on my photo (or none) */
+    private var meBox: FrameLayout? = null
+    private var faceBox: FrameLayout? = null
+    private var mini: View? = null
+    private var meDot: View? = null
+    private val miniFace = FacePic(ctx)
+    /** owner, 4 Dec 2026 ("try the whole template there"): 1 = the whole small card with my name, 2 = the template's top only */
+    private val MINI_MODE = 1
+    /** my template on my photo: the whole template, small, with my own photo in it (or the plain photo) */
     private fun showMyTemplate() {
         val box = tplRingBox ?: return
+        val me = meBox ?: return
         if (tplRingFor == MyTemplate.id) return
         tplRingFor = MyTemplate.id
         box.removeAllViews()
-        val st = MyTemplate.style() ?: return
-        box.addView(TK.TplRing(context, st, 2.6f, 15f), LayoutParams(-1, -1))
+        mini?.let { me.removeView(it) }; mini = null
+        val st = MyTemplate.style()
+        if (st == null) {
+            faceBox?.visibility = VISIBLE; meDot?.visibility = VISIBLE
+            me.layoutParams = (me.layoutParams as LinearLayout.LayoutParams).apply { width = m.pi(44f); height = m.pi(44f) }
+            return
+        }
+        faceBox?.visibility = GONE; meDot?.visibility = GONE   // (the card has its own green dot)
+        val wDp = if (MINI_MODE == 1) 62f else 58f
+        val zm = Zm(m.z * wDp / 118f)
+        val fullH = zm.pi(TK.HEIGHT_NB)
+        val hPx = if (MINI_MODE == 1) fullH else zm.pi(105.5f)
+        val card = TK.Card(context, zm, st, if (MINI_MODE == 1) HomeRules.firstName(this.me).ifEmpty { "Me" } else "", "", true, false, "", TK.Icon.NONE, { pages.go("/profile") }, null)
+        val clip = FrameLayout(context).apply {
+            clipChildren = true; clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, zm.px(18f)) } }
+        }
+        clip.addView(card, LayoutParams(zm.pi(118f), fullH))
+        // my photo over the template's photo place (the 76 ring, 67 photo inside, 15.5 from the top)
+        miniFace.bg = Ui.c("#DBEAFE")
+        clip.addView(miniFace, LayoutParams(zm.pi(67f), zm.pi(67f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = zm.pi(15.5f + 4.5f) })
+        miniFace.setPhoto(myPhotoRaws())
+        mini = clip
+        me.addView(clip, 0, LayoutParams(zm.pi(118f), hPx))
+        me.layoutParams = (me.layoutParams as LinearLayout.LayoutParams).apply { width = zm.pi(118f); height = hPx }
     }
     private val coinText: TextView
     private val hiText: TextView
@@ -127,9 +158,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // my bought template's ring round my photo, with its crown (owner, 4 Dec 2026)
         tplRingBox = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         me.addView(tplRingBox, LayoutParams(m.pi(52f), m.pi(52f), Gravity.CENTER))
+        meBox = me; faceBox = face
         MyTemplate.load(ctx); MyTemplate.listen(tplListener); showMyTemplate()
         // the small green online dot at the photo's bottom-right
-        me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
+        me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE); meDot = this },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
         Ui.pressable(me, 0.96f)
         header.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
@@ -540,6 +572,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun render() {
         refreshBoxes()
         avatar.setPhoto(myPhotoRaws())
+        if (mini != null) miniFace.setPhoto(myPhotoRaws())
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
         setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")
