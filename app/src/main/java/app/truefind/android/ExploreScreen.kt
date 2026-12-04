@@ -95,7 +95,7 @@ class ExploreScreen(
     private var dialogLayer: View? = null
 
     init {
-        background = T36.page()
+        background = SparkleSky.page()   // 4 Dec (owner): "2 · Sparkle Night" page
         clipChildren = false
 
         // ── the feed (between the header and the buttons, under both) ──
@@ -106,14 +106,11 @@ class ExploreScreen(
         // 30 Nov (owner): colour plate 28 "Night Sky" — the top box runs from indigo at its top to violet at its
         // foot ([ExploreArt.NIGHT_TOP] → [ExploreArt.NIGHT_FOOT]), a clean run with only the thin line of light
         // along its rounded foot ([TopLight]); its words and chips are light on it. (20 Nov: dark purple.)
-        header.background = LayerDrawable(arrayOf(
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ExploreArt.NIGHT_TOP, ExploreArt.NIGHT_FOOT)).apply {
-                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))
-            },
-            TopLight(22f),
-            // theme 36: the white snow doodles of the Ice Glass Explore top
-            T36.heroSnow(floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))),
-        ))
+        // 4 Dec (owner): design "2 · Sparkle Night" — a clean, flat deep purple box, no light line, no doodles
+        header.background = GradientDrawable().apply {
+            setColor(ExploreArt.NIGHT_TOP)
+            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))
+        }
         header.elevation = Ui.dp(10f)
         header.isClickable = true // touches on the bar stay on the bar (pull to refresh)
         header.outlineSpotShadowColorCompat(Ui.c("#0C1836"))
@@ -158,13 +155,11 @@ class ExploreScreen(
         actions.orientation = LinearLayout.HORIZONTAL
         // 30 Nov (owner): plate 28 "Night Sky" — the panel runs indigo → violet like the top box; the bottom bar's
         // Explore tab is the violet the panel ends in and joins it (NavBar), so the two read as one piece.
-        actions.background = LayerDrawable(arrayOf(
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ExploreArt.NIGHT_TOP, ExploreArt.NIGHT_FOOT)).apply {
-                cornerRadii = floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)
-            },
-            PanelLight(22f),
-            T36.heroSnow(floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)),
-        ))
+        // 4 Dec (owner): "2 · Sparkle Night" — the same clean flat purple as the top box
+        actions.background = GradientDrawable().apply {
+            setColor(ExploreArt.NIGHT_TOP)
+            cornerRadii = floatArrayOf(Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), 0f, 0f, 0f, 0f)
+        }
         actions.elevation = Ui.dp(10f)
         actions.isClickable = true
         actions.setPadding(Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(13f))
