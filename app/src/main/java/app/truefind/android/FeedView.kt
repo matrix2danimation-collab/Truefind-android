@@ -146,8 +146,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // ── paints ──
     private val INK = Ui.c("#122450")
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = INK }
-    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5430F4") }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = Ui.c("#24164F") }
+    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5B4A8C") }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -159,11 +159,10 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         shader = RadialGradient(0f, 0f, HALO_R, intArrayOf(full, full, clear), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP)
     }
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
-    private val VIOLET = Ui.c("#7A5CFF"); private val DOT_OFF = Ui.c("#B0BAD1")
-    private val RING_LINE = Color.argb(77, 91, 59, 232)   // the hairline around the photo's white ring: rgba(91,33,182,.30)
-    private val RING_GLOW = Color.argb(18, 91, 59, 232)   // …and the soft glow outside it: rgba(91,33,182,.07)
-    private val PILL = Color.argb(209, 255, 255, 255)     // the city tag: rgba(255,255,255,.82)
-    private val PILL_LINE = Color.argb(61, 91, 59, 232)   // …and its outline: rgba(91,33,182,.24)
+    private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B0BAD1")
+    private val RING_LINE = Ui.c("#D9D2FF")   // 4 Dec (owner, "Sparkle Night"): one clean thin lavender ring outside the white ring, no glow
+    private val PILL = Color.WHITE   // the name pill: plain white (Sparkle Night)
+    private val PILL_LINE = Ui.c("#E9E2FA")   // …and its light outline
 
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
@@ -365,9 +364,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
         }
         val r = AVA / 2f
-        // a soft glow and a hairline around the ring
-        pFill.color = RING_GLOW; c.drawCircle(0f, 0f, r + Ui.dp(6f), pFill)
-        pFill.color = RING_LINE; c.drawCircle(0f, 0f, r + Ui.dp(1f), pFill)
+        // 4 Dec (owner): no light going out around the photo any more — only one clean thin ring outside the white one
+        pFill.color = RING_LINE; c.drawCircle(0f, 0f, r + Ui.dp(2f), pFill)
         // the ring: white when online, grey when gone
         pFill.color = if (gone) GREY else Color.WHITE
         c.drawCircle(0f, 0f, r, pFill)
@@ -427,7 +425,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val tmpRect = RectF()
 
     // the wallpaper's picture is drawn in the background the first time; the feed shows it as soon as it is there
-    private val snow = T36.page()
+    private val snow = SparkleSky.page()   // 4 Dec (owner): "2 · Sparkle Night"
 
     private fun blink(now: Long): Float {
         // opacity 1 → .25 → 1 every 1.1 s (ease-in-out)
@@ -510,7 +508,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
  * 360 × 420 (assets/explore/moti-dil.svg), drawn once, off the main thread, and then repeated across the feed.
  */
 object Wallpaper {
-    val GROUND: Int = T36.BG
+    val GROUND: Int = SparkleSky.BG
     private const val FILE = "explore/moti-dil.svg"
     /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
     private const val DOODLE_ALPHA = 36
