@@ -270,7 +270,7 @@ object TK {
         }.toList()
     }
     const val PHONE = """<svg viewBox="0 0 24 24"><path d="M4.5 5h3.6l1.8 4.4-2.2 1.3a10 10 0 0 0 4.6 4.6l1.3-2.2 4.4 1.8v3.6a1 1 0 0 1-1 1A15 15 0 0 1 3.5 6a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 3.2a6.5 6.5 0 0 1 6.3 6.3M14.3 6.6a3.2 3.2 0 0 1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>"""
-    const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13.5" height="12" rx="2.8" fill="currentColor" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.2l6.2-3.4v10.4l-6.2-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.3" cy="10" r="1.9" fill="#FF3B5C"/></svg>"""
+    const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13.5" height="12" rx="2.8" fill="currentColor" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.2l6.2-3.4v10.4l-6.2-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>"""
     const val CHAT = """<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9.5L5 22v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>"""
     /** the premium mark before the name (owner, 4 Dec: only the crown, no "PRO" words) */
     const val CROWN = """<svg viewBox="0 0 24 24"><path d="M3 8.5l4.6 3.6L12 5l4.4 7.1L21 8.5l-1.9 10H4.9z" fill="#D4A62A" stroke="#D4A62A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.6" fill="#D4A62A"/><circle cx="21" cy="8" r="1.6" fill="#D4A62A"/><circle cx="12" cy="4.4" r="1.6" fill="#D4A62A"/></svg>"""
@@ -382,9 +382,9 @@ object TK {
                 btn.addView(SvgView(ctx, Svg.of(when (icon) { Icon.VIDEO -> VIDEO; Icon.CHAT -> CHAT; else -> PHONE }), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                     LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(2f) })
             }
-            btn.addView(words(ctx, m, label, if (icon == Icon.CHAT) 15f else 13.5f, true, -.2f, Color.WHITE).apply {
+            // owner, 4 Dec 2026: the words a little smaller and thinner (Bold, no extra outline); the logos stay as they were
+            btn.addView(words(ctx, m, label, if (icon == Icon.CHAT) 13.5f else 12.5f, false, -.1f, Color.WHITE).apply {
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-                paint.style = Paint.Style.FILL_AND_STROKE; paint.strokeWidth = m.px(.35f)
             }, LinearLayout.LayoutParams(-2, -2))
             addView(btn, LayoutParams(-1, m.pi(BTN_SLOT), Gravity.TOP).apply {
                 topMargin = m.pi(BTN_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
