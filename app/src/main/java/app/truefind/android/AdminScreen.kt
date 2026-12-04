@@ -117,8 +117,11 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     // ── downloads (Payouts CSV, backups): the phone's "Save to" screen ──
     private var pendingFile: ByteArray? = null
     private var fileDone: ((Boolean) -> Unit)? = null
-    private val saveCsv = act.registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u -> writeFile(u) }
-    private val saveJson = act.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { u -> writeFile(u) }
+    // The Control Center is made only when it is first opened (after the app has already started), so these use the
+    // registry's keyed register — act.registerForActivityResult here crashed with "attempting to register while
+    // current state is RESUMED" (4 Dec 2026).
+    private val saveCsv = act.activityResultRegistry.register("tf_admin_save_csv", ActivityResultContracts.CreateDocument("text/csv")) { u -> writeFile(u) }
+    private val saveJson = act.activityResultRegistry.register("tf_admin_save_json", ActivityResultContracts.CreateDocument("application/json")) { u -> writeFile(u) }
 
     init {
         background = T36.page()
