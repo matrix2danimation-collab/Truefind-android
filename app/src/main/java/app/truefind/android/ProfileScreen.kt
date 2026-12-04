@@ -1094,7 +1094,28 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         c.removeAllViews()
         val list = shopItems.filter { it.kind == "template" }
-        c.addView(ShopUi.row(ctx, "template", list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2))
+        if (list.isEmpty() || list.any { ShopData.ticket(it) == null }) { c.addView(ShopUi.row(ctx, "template", list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2)); return }
+        // the real ticket cards, small, with the member's own name on them (as in the Templates shop)
+        val hs = android.widget.HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
+        val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; clipChildren = false; setPadding(0, Ui.dpi(2f), 0, Ui.dpi(4f)) }
+        val cardW = Ui.dpi(104f)
+        val zm = Zm(cardW / Ui.dp(118f))
+        val who = myCardName().ifEmpty { "You" }
+        list.forEachIndexed { i, it ->
+            val st = ShopData.ticket(it) ?: return@forEachIndexed
+            val tile = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}"
+                setOnClickListener { _ -> openShopBuy(it) }
+            }
+            tile.addView(TK.Card(ctx, zm, st, who, "", false, false, "", TK.Icon.NONE, { openShopBuy(it) }, null), LinearLayout.LayoutParams(cardW, zm.pi(TK.HEIGHT_NB)))
+            tile.addView(Tf.t(ctx, it.name, 12.5f, INK).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, LinearLayout.LayoutParams(cardW, -2).apply { topMargin = Ui.dpi(6f) })
+            tile.addView(ShopUi.priceLine(ctx, it), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
+            Ui.pressable(tile, .97f)
+            line.addView(tile, LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) leftMargin = Ui.dpi(10f) })
+        }
+        hs.addView(line, FrameLayout.LayoutParams(-2, -2))
+        c.addView(hs, LinearLayout.LayoutParams(-1, -2))
     }
     private fun refreshShop() {
         tplStrip?.let { fillTplStrip(it) }
