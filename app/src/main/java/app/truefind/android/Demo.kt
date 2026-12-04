@@ -227,6 +227,7 @@ object Demo {
         EtDemo.function(name, payload)?.let { return it }
         reconnectAnswer(name, payload)?.let { return it }
         DemoHome.function(name, payload)?.let { return it }
+        if (name == "follow" && payload.optString("action") == "profile") return Api.Result(200, JSONObject().put("profile", DemoHome.memberProfile(payload.optString("user_id"))), null)
         val d = when (name) {
             "getOnlineNow" -> JSONObject().put("me", JSONObject().put("gender", if (girl) "female" else "male").put("city", "Rohtak").put("state", "Haryana")).put("profiles", JSONArray()).put("online", 0).put("poll_ms", 15000)
             "getWallet" -> JSONObject().put("wallet", JSONObject().put("coins", 120))

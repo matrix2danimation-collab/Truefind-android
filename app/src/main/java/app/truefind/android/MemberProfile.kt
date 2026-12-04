@@ -20,16 +20,27 @@ import org.json.JSONObject
  * (public fields only: never phone, e-mail, UPI or verification files).
  */
 object MemberProfile {
+    /**
+     * Where the page lives: its pop-up layer, the short messages, moving to another page, and (opened from a chat)
+     * "Back to Chat" in place of Message and the chat's own ⋮ (Block / Unblock, Report).
+     */
+    class Host(val layer: TfLayer, val toast: TfToast, val go: (String) -> Unit, val root: FrameLayout,
+               val fromChat: Boolean = false, val chatMenu: ((View, () -> Unit) -> Unit)? = null)
+
     /** [onChanged]: they were followed / unfollowed / blocked here (the list behind can ask again) */
-    fun open(pages: NativePages, userId: String, onChanged: () -> Unit = {}) {
-        if (userId.isEmpty()) return
-        val page = MemberProfilePage(pages.layer.ctx, pages, userId, onChanged)
-        page.close = pages.layer.page(page, z = 14f) { page.alive = false }
+    fun open(pages: NativePages, userId: String, onChanged: () -> Unit = {}) =
+        open(Host(pages.layer, pages.toast, { pages.go(it) }, pages.rootView()), userId, onChanged)
+
+    fun open(host: Host, userId: String, onChanged: () -> Unit = {}): () -> Unit {
+        if (userId.isEmpty()) return {}
+        val page = MemberProfilePage(host.layer.ctx, host, userId, onChanged)
+        page.close = host.layer.page(page, z = 14f) { page.alive = false }
+        return { page.close() }
     }
 }
 
 @SuppressLint("ViewConstructor")
-class MemberProfilePage(ctx: Context, private val pages: NativePages, private val userId: String, private val onChanged: () -> Unit) : FrameLayout(ctx) {
+class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, private val userId: String, private val onChanged: () -> Unit) : FrameLayout(ctx) {
     var close: () -> Unit = {}
     var alive = true
     private var p: JSONObject? = null
@@ -66,7 +77,7 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
             setOnClickListener { go(this) }; Ui.pressable(this, .94f)
         }
         bar.addView(circle("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", "Back") { close() }, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
-        if (p != null && p?.optBoolean("me") != true) bar.addView(circle(Lu.EllipsisVertical, "More") { menu() }, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
+        if (p != null && p?.optBoolean("me") != true) bar.addView(circle(Lu.EllipsisVertical, "More") { v -> pages.chatMenu?.invoke(v) { close() } ?: menu() }, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
         return bar
     }
 
@@ -110,7 +121,8 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
             val fb = if (busy) FrameLayout(ctx).apply { background = ProfileHead.pinkFill(12f); addView(TfLoader(ctx, 18f, Color.WHITE), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER)) }
                 else ProfileHead.button(ctx, label, if (iFollow) Lu.Check else USER_PLUS, !iFollow) { tapFollow() }
             btns.addView(fb, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
-            btns.addView(ProfileHead.button(ctx, "Message", Lu.MessageCircle, false) { message() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { leftMargin = Ui.dpi(10f) })
+            btns.addView(if (pages.fromChat) ProfileHead.button(ctx, "Back to Chat", Lu.MessageCircle, false) { close() }
+                else ProfileHead.button(ctx, "Message", Lu.MessageCircle, false) { message() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { leftMargin = Ui.dpi(10f) })
             body.addView(btns, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         }
         // ── Bio ──
@@ -199,7 +211,7 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
                 d.put("i_follow", on)
                 if (was != on) d.put("followers", maxOf(0L, d.optLong("followers") + if (on) 1 else -1))
                 onChanged()
-            } else pages.toast.show(r.data.optString("error").takeIf { it.isNotEmpty() && it.length < 120 } ?: "Couldn't update. Try again.", true, top = true, ms = 3000, style = "profile")
+            } else toast(r.data.optString("error").takeIf { it.isNotEmpty() && it.length < 120 } ?: "Couldn't update. Try again.", true, top = true, ms = 3000, style = "profile")
             render()
         }
     }
@@ -215,7 +227,7 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
             val res = r.data
             val id = res.optString("match_id")
             if (!r.ok || id.isEmpty()) {
-                pages.toast.show(res.optString("message").ifEmpty { res.optString("error") }.ifEmpty { "Could not open the chat. Please try again." }, true, top = true, ms = 3000, style = "profile")
+                toast(res.optString("message").ifEmpty { res.optString("error") }.ifEmpty { "Could not open the chat. Please try again." }, true, top = true, ms = 3000, style = "profile")
                 return@invoke
             }
             val other = JSONObject().put("user_id", userId).put("name", d.optString("name")).put("photo", d.optString("photo")).put("photo_thumb", d.optString("photo_thumb"))
@@ -227,8 +239,8 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
             when {
                 open -> { ChatCache.putChat(chat); goChat(id) }
                 credits >= 1 || free < 1 -> {
-                    val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-                    val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+                    val w = pages.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+                    val h = pages.root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
                     ReconnectSheet.show(context, w, h, ReconnectSheet.Person(userId, id, d.optString("name"), d.optString("photo_thumb").ifEmpty { d.optString("photo") }, ""),
                         { v -> pages.layer.fade(v, 40f) }, onOpen = { cid -> goChat(cid) })
                 }
@@ -242,6 +254,7 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
         }
     }
     private fun goChat(id: String) { close(); postDelayed({ pages.go("/chat/$id") }, 200) }
+    private fun toast(text: String, bad: Boolean, top: Boolean = true, ms: Long = 3000, style: String = "profile") = pages.toast.show(text, bad, top = top, ms = ms, style = style)
 
     // ── ⋮ : Block ──
     private fun menu() {
@@ -251,8 +264,8 @@ class MemberProfilePage(ctx: Context, private val pages: NativePages, private va
             danger = true, dark = true, onConfirm = { box ->
                 Api.invoke("follow", JSONObject().put("action", "block").put("user_id", userId)) { r ->
                     box.close()
-                    if (r.ok && !PR.truthy(r.data.opt("error"))) { pages.toast.show("You blocked $name.", false, top = true, ms = 3000, style = "profile"); onChanged(); close() }
-                    else pages.toast.show("Could not block. Please try again.", true, top = true, ms = 3000, style = "profile")
+                    if (r.ok && !PR.truthy(r.data.opt("error"))) { toast("You blocked $name.", false, top = true, ms = 3000, style = "profile"); onChanged(); close() }
+                    else toast("Could not block. Please try again.", true, top = true, ms = 3000, style = "profile")
                 }
             })
     }

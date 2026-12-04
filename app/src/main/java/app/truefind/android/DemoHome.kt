@@ -86,6 +86,8 @@ object DemoHome {
             .put("verified", r.verified).put("online", r.online).put("busy", r.busy).put("last_active", if (r.seenMin < 0) "" else iso(r.seenMin))
             .put("last_call", JSONObject().put("type", r.type).put("status", r.status).put("mine", r.mine).put("at", iso(r.atMin))))
     }
+    /** another member's profile in the test screens (also asked from a chat while only Demo is on) */
+    fun memberProfile(id: String): JSONObject = recentProfile(id)
     private fun recentProfile(id: String): JSONObject {
         val r = RECENT.firstOrNull { it.id == id } ?: RECENT[0]
         val photos = JSONArray()

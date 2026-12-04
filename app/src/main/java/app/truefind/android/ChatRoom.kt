@@ -79,6 +79,9 @@ class ChatRoom(
 
     private val main = Handler(Looper.getMainLooper())
     private val layer = SdLayer(host)
+    /** the member's Instagram-style profile opens in its own layer (owner, 4 Dec 2026) */
+    private val tfLayer = TfLayer(host)
+    private val tfToast = TfToast(host)
     private val prefs = ctx.getSharedPreferences("sd", 0)
 
     // ── state (same names as the web) ──
@@ -468,7 +471,7 @@ class ChatRoom(
         unsubMsg?.invoke(); unsubMsg = null; unsubMatch?.invoke(); unsubMatch = null; unsubTyping?.invoke(); unsubTyping = null
         unsubConn?.invoke(); unsubConn = null; main.removeCallbacks(connCheck); connBar.visibility = GONE
         main.removeCallbacks(presence); main.removeCallbacks(fallback); main.removeCallbacks(typingOff); main.removeCallbacks(typingHide); main.removeCallbacks(fxEnd)
-        layer.closeAll()
+        layer.closeAll(); tfLayer.closeAll()
         closeReactions(); actionsFor = ""
         fx?.let { (it.parent as? ViewGroup)?.removeView(it) }; fx = null
         hideKeyboard()
@@ -480,6 +483,7 @@ class ChatRoom(
     fun back(): Boolean {
         if (reactLayer != null) { closeReactions(); return true }
         if (actionsFor.isNotEmpty()) { actionsFor = ""; renderList(); return true }
+        if (tfLayer.back()) return true
         return layer.back()
     }
 
@@ -2249,7 +2253,22 @@ class ChatRoom(
     // ═════════════ their profile, menu, sheets ═════════════
     private fun openProfile() { if (other != null) { gifOpen = false; renderTray(); profilePage() } }
 
+    /**
+     * Their profile (owner, 4 Dec 2026): the same Instagram-style page as everywhere — photo on the left, name, Online,
+     * place, Followers · Following, Follow and "Back to Chat", bio, interests and every photo; ⋮ keeps the chat's
+     * Block / Unblock and Report. (The old pink profile is kept only for a chat without the person's id.)
+     */
     private fun profilePage() {
+        val o = other ?: return
+        val uid = o.optString("user_id")
+        if (uid.isNotEmpty() && (Demo.on || !uid.startsWith("demo"))) {
+            MemberProfile.open(MemberProfile.Host(tfLayer, tfToast, { p -> go(p, null) }, host, fromChat = true,
+                chatMenu = { anchor, closePage -> profileMenu(anchor, closePage) }), uid)
+            return
+        }
+        oldProfilePage()
+    }
+    private fun oldProfilePage() {
         val o = other ?: return
         val root = FrameLayout(context)
         if (sdLook) root.setBackgroundColor(Rs.BG_TOP) else root.addView(PinkBackdrop(context).apply { rose = false }, LayoutParams(-1, -1))
