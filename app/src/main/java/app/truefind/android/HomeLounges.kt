@@ -20,7 +20,7 @@ import kotlin.math.sin
  * Audio Lounges on Home (owner, 4 Dec 2026, from the upgrade preview): under #New, a sideways row of big dark-purple
  * cards with neon-green touches. Each card is an Audio Room that is LIVE right now (the same rooms as Live Room,
  * from liveRoom "home"): its LIVE ROOM / GAME ROOM tag, moving sound bars, the room's name, the host · language,
- * the host's photo with how many are listening, and Join (opens the room). When fewer than two rooms are live, the
+ * small round faces (host + seats) and Join (opens the room). When fewer than two rooms are live, the
  * two lounges of the preview fill the row: "Late Night Talks" and "Truth & Dare Room" — an approved host / creator
  * starts that lounge (Go Live, filled in), everyone else sees the live rooms. "See all" opens every live Audio Room.
  */
@@ -32,7 +32,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     init {
         orientation = VERTICAL
         clipChildren = false
-        addView(HD.head(ctx, m, "Audio Lounges", HD.liveDot(ctx, m), 9f, 9f) { go("/live?m=audio") }, LayoutParams(-1, -2))
+        addView(HD.head(ctx, m, "Audio Lounges", View(ctx), 0f, 0f) { go("/live?m=audio") }, LayoutParams(-1, -2))
         val scroller = StretchRow(ctx).apply {
             clipChildren = false; clipToPadding = false
             isHorizontalScrollBarEnabled = false
@@ -79,18 +79,20 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val card = shell(game)
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, true))
-        col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(18f) })
+        col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
         val sub = listOf(host.optString("name"), r.optString("language")).filter { it.isNotBlank() }.joinToString(" · ")
         col.addView(subLine(sub.ifEmpty { "Live now" }), LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val face = PImg(ctx, round = true).apply { shimmer = true }
-        val ring = FrameLayout(ctx).apply { background = CssBox(Color.parseColor("#2A0D5A"), 16f * m.z, 2f * m.z, Color.WHITE) ; setPadding(m.pi(2f), m.pi(2f), m.pi(2f), m.pi(2f)) }
-        ring.addView(face, FrameLayout.LayoutParams(-1, -1))
-        bottom.addView(ring, LayoutParams(m.pi(32f), m.pi(32f)))
-        face.set(listOf(host.optString("photo")).filter { it.isNotBlank() })
-        bottom.addView(HD.tx(ctx, m, "${LK.k(r.optLong("viewers"))} listening", 12.5f, Color.parseColor("#DDD6FE"), 700).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
-            LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(8f) })
+        // the small round faces: the host and the people on the room's seats (their photos), the rest soft colours
+        val faces = ArrayList<String>()
+        host.optString("photo").takeIf { it.isNotBlank() }?.let { faces.add(it) }
+        for (k in listOf("seats", "cohosts", "co_hosts", "speakers", "listeners")) {
+            val a = r.optJSONArray(k) ?: continue
+            for (j in 0 until a.length()) { val o = a.optJSONObject(j) ?: continue; (o.optString("photo").ifBlank { o.optJSONObject("user")?.optString("photo").orEmpty() }).takeIf { it.isNotBlank() }?.let { faces.add(it) } }
+        }
+        bottom.addView(faceStack(faces.distinct().take(4), 4, game), LayoutParams(-2, -2))
+        bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { go("/live/${r.optString("id")}") }
         bottom.addView(joinButton("Join", open))
         col.addView(bottom, LayoutParams(-1, -2))
@@ -108,17 +110,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, false))
         val name = if (game) "Truth & Dare Room" else "Late Night Talks"
-        col.addView(title(name), LayoutParams(-1, -2).apply { topMargin = m.pi(18f) })
+        col.addView(title(name), LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
         col.addView(subLine(if (game) "Fun questions, friendly dares" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        bottom.addView(HD.tx(ctx, m, if (canHost) "Be the first to go live" else "Opens when a host goes live", 12f, Color.parseColor("#C4B5FD"), 700).apply { maxLines = 2 },
-            LayoutParams(0, -2, 1f).apply { rightMargin = m.pi(8f) })
+        bottom.addView(faceStack(emptyList(), if (game) 3 else 4, game), LayoutParams(-2, -2))
+        bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { if (canHost) go("/live?golive=${if (game) "game" else "talk"}") else go("/live?m=audio") }
-        bottom.addView(joinButton(if (canHost) "Start" else "See rooms", open))
+        bottom.addView(joinButton("Join", open))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
-        card.contentDescription = "$name. ${if (canHost) "Start this room" else "See the live rooms"}"
+        card.contentDescription = "$name. Join"
         card.setOnClickListener { open() }
         Ui.pressable(card, 0.97f)
         return card
@@ -137,8 +139,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         }
-        // the soft neon ring peeking in at the top-right corner
-        f.addView(View(ctx).apply {
+        // the game room: a soft neon ring peeking in at the top-right corner (the live room has its sound bars there)
+        if (game) f.addView(View(ctx).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(34, 57, 255, 136)) }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
@@ -158,11 +160,28 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         pill.addView(HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, NEON_TEXT, 900, .1f), LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
-        line.addView(SoundBars(ctx, live), LayoutParams(m.pi(64f), m.pi(28f)))
+        if (!game) line.addView(SoundBars(ctx, live), LayoutParams(m.pi(70f), m.pi(34f)))
         return line
     }
 
-    private fun title(s: String): View = HD.tx(context, m, s, 20f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    /** up to [n] small round faces overlapping (photos first, then soft colours), with the card's colour round each */
+    private fun faceStack(photos: List<String>, n: Int, game: Boolean): View {
+        val ctx = context
+        val edge = Color.parseColor(if (game) "#3A1275" else "#2A0D5A")
+        val soft = if (game) listOf("#A7F3D0", "#FBCFE8", "#FED7AA", "#DDD6FE") else listOf("#FBCFE8", "#BAE6FD", "#FDE68A", "#DDD6FE")
+        val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        for (i in 0 until maxOf(n, photos.size).coerceAtMost(4)) {
+            val dot = FrameLayout(ctx).apply {
+                background = CssBox(Color.parseColor(soft[i % soft.size]), 14f * m.z, 2f * m.z, edge)
+                setPadding(m.pi(2f), m.pi(2f), m.pi(2f), m.pi(2f))
+            }
+            photos.getOrNull(i)?.let { url -> dot.addView(PImg(ctx, round = true).apply { shimmer = true; empty = "none"; set(listOf(url)) }, FrameLayout.LayoutParams(-1, -1)) }
+            line.addView(dot, LayoutParams(m.pi(28f), m.pi(28f)).apply { if (i > 0) leftMargin = -m.pi(9f) })
+        }
+        return line
+    }
+
+    private fun title(s: String): View = HD.tx(context, m, s, 21f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#14052E"), 900).apply {
@@ -211,7 +230,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     companion object {
         private const val CARD_W = 270f
-        private const val CARD_H = 172f
+        private const val CARD_H = 178f
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
         private val NEON_TEXT = Color.parseColor("#5CFF9F")

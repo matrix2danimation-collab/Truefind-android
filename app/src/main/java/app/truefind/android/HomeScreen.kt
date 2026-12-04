@@ -82,6 +82,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** what Online and #New were last made from (render(); here, above init, so they are set before init draws) */
     private var drawnPeople: Any? = NOT_YET
     private lateinit var lounges: HomeLounges
+    private lateinit var dailyStrip: DailyStrip
     /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
     private var loungesAt = 0L
     private var loungesLoading = false
@@ -154,8 +155,17 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         holder.addView(slider, LayoutParams(-1, -1))
         sl.addView(holder, LinearLayout.LayoutParams(-1, m.pi(176f)))
         sl.addView(slider.dots, LinearLayout.LayoutParams(-1, m.pi(7f)).apply { topMargin = m.pi(9f) })
-        column.addView(sl, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
-        body.add(sl)
+        // owner, 4 Dec 2026: the sliding boxes (Daily · Share · Reconnect) are off Home — Audio Lounges takes their place,
+        // with Daily Free Coins as a small strip under it (the boxes are still made, only not shown)
+
+        // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
+        lounges = HomeLounges(ctx, m) { pages.go(it) }
+        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        body.add(lounges)
+        // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
+        dailyStrip = DailyStrip(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
+        column.addView(dailyStrip, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
+        body.add(dailyStrip)
         // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
         // owner, 4 Dec 2026: Daily Free Coins is back as the first box (his design, as it is): Daily · Share · Reconnect
         dailySlide = DailySlide(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
@@ -188,11 +198,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
-
-        // ── Audio Lounges (owner, 4 Dec 2026): the Audio Rooms live now, as big cards; Late Night Talks / Truth & Dare ──
-        lounges = HomeLounges(ctx, m) { pages.go(it) }
-        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
-        body.add(lounges)
 
         // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
@@ -536,6 +541,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun render() {
         refreshBoxes()
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
+        if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
         avatar.setPhoto(myPhotoRaws())
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
