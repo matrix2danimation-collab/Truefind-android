@@ -213,7 +213,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             if (i % 3 == 0) { row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }; grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (i > 0) topMargin = Ui.dpi(18f) }) }
             val st = ShopData.ticket(it) ?: return@forEachIndexed
             val cell = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false; contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}" }
-            cell.addView(TK.Card(ctx, m, st, name, face, true, false, "Voice call", TK.Icon.BOTH, { onTap(it) }, null),
+            cell.addView(TK.Card(ctx, m, st, name, face, true, false, "Voice call", TK.Icon.PHONE, { onTap(it) }, null),
                 LinearLayout.LayoutParams(cw, m.pi(TK.HEIGHT)))
             cell.addView(Tf.t(ctx, it.name, 12.5f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
             cell.addView(ShopUi.priceLine(ctx, it), Tf.ll(Tf.M, Tf.W, t = 2f))
@@ -264,7 +264,7 @@ object ShopBuySheet {
             val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
             val cw = (ctx.resources.displayMetrics.widthPixels - 4 * m.pi(9f)) / 3
             val pad = FrameLayout(ctx).apply { background = Tf.box(TK.PAGE, 18f); setPadding(Ui.dpi(18f), Ui.dpi(14f), Ui.dpi(18f), Ui.dpi(16f)); clipChildren = false; clipToPadding = false }
-            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "Voice call", TK.Icon.BOTH, null, null),
+            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "Voice call", TK.Icon.PHONE, null, null),
                 FrameLayout.LayoutParams(cw, m.pi(TK.HEIGHT), Gravity.CENTER))
             card.addView(pad, Tf.ll(Tf.W, Tf.W))
         } else {

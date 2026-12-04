@@ -226,6 +226,8 @@ if [ "$SET" = ticketq ]; then
   rshot k03-cards2 10 --es tf_open cards2
   rshot k04-cards3 10 --es tf_open cards3
   rshot k05-cards4 10 --es tf_open cards4
+  rshot k05v-video-cards4 10 --es tf_open vcards4
+  rshot k02v-video-cards1 10 --es tf_open vcards1
   rshot k06-cards5 10 --es tf_open cards5
   rshot k07-cards6 10 --es tf_open cards6
   rshot k08-cards7 10 --es tf_open cards7

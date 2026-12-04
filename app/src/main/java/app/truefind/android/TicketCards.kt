@@ -241,8 +241,7 @@ object TK {
     /** filled, simple (owner, 4 Dec: "पर्पल से भरा हुआ… सिंपल सा") */
     const val PHONE_FILLED = """<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>"""
     const val VIDEO_FILLED = """<svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>"""
-    /** BOTH: a Voice call and a Video call button side by side (owner, 4 Dec: "वॉइस कॉल के साथ वीडियो कॉल की भी") */
-    enum class Icon { PHONE, VIDEO, NONE, BOTH }
+    enum class Icon { PHONE, VIDEO, NONE }
 
     /**
      * One ticket card. [face]: the picture (an asset path, like Home's faces). [isNew]: the gold shining NEW on the top's
@@ -250,7 +249,7 @@ object TK {
      */
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
-               label: String, icon: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?, onVideo: (() -> Unit)? = null) : FrameLayout(ctx) {
+               label: String, icon: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
         private val heightPx = m.pi(HEIGHT)
         init {
             clipChildren = false; clipToPadding = false
@@ -297,33 +296,18 @@ object TK {
             val slot = LayoutParams(-1, m.pi(g.btnH), Gravity.TOP).apply {
                 topMargin = m.pi(BTN_Y + extraY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
             }
-            if (icon == Icon.BOTH) {
-                // Voice: white with a purple edge and a big filled purple phone; Video: black with a big white camera
-                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-                val voice = pill(false, true).apply { contentDescription = "Voice call $name" }
-                voice.addView(SvgView(ctx, Svg.of(PHONE_FILLED), c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LinearLayout.LayoutParams(m.pi(19f), m.pi(19f)))
-                val video = pill(true, false).apply { contentDescription = "Video call $name" }
-                video.addView(SvgView(ctx, Svg.of(VIDEO_FILLED), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
-                row.addView(voice, LinearLayout.LayoutParams(0, -1, 1f).apply { rightMargin = m.pi(3.5f) })
-                row.addView(video, LinearLayout.LayoutParams(0, -1, 1f).apply { leftMargin = m.pi(3.5f) })
-                tap(voice, onButton); tap(video, onVideo)
-                addView(row, slot)
-            } else {
-                // one button: Video call black; Voice call and Chat white with purple words (a purple edge so it shows on the white)
-                val black = icon == Icon.VIDEO
-                val btn = pill(black, !black).apply { contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name" }
-                if (icon != Icon.NONE) {
-                    val sz = if (black) 19f else 17f
-                    btn.addView(SvgView(ctx, Svg.of(if (black) VIDEO_FILLED else PHONE_FILLED), if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                        LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
-                }
-                btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LinearLayout.LayoutParams(-2, -2))
-                tap(btn, onButton)
-                addView(btn, slot)
+            // one button: Video call black; Voice call and Chat white with purple words (a purple edge so it shows on the white)
+            val black = icon == Icon.VIDEO
+            val btn = pill(black, !black).apply { contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name" }
+            if (icon != Icon.NONE) {
+                val sz = if (black) 20f else 18f
+                btn.addView(SvgView(ctx, Svg.of(if (black) VIDEO_FILLED else PHONE_FILLED), if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
             }
+            btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, if (black) Color.WHITE else c("#7C3AED")).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                LinearLayout.LayoutParams(-2, -2))
+            tap(btn, onButton)
+            addView(btn, slot)
 
             contentDescription = name
             if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }

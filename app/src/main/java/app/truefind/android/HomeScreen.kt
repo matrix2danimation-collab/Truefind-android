@@ -562,15 +562,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") }
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rm.video
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
         fillGrid(onlineGrid, top.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
-                "Voice call", TK.Icon.BOTH, { person(p) },
-                { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, "voice") },
-                { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, "video") })
+                if (rm.video) "Video call" else "Voice call", if (rm.video) TK.Icon.VIDEO else TK.Icon.PHONE,
+                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (rm.video) "video" else "voice") })
         })
     }
 
@@ -842,8 +841,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
             // the ticket cards (3 Dec 2026): Online at the top of the screen, both rows slid on by (n − 1) × 3 cards
-            else -> if (what.startsWith("cards")) main.postDelayed({
-                val n = (what.removePrefix("cards").toIntOrNull() ?: 1).coerceAtLeast(1) - 1
+            else -> if (what.startsWith("cards") || what.startsWith("vcards")) main.postDelayed({
+                if (what.startsWith("v")) rm.previewPick(true)   // Random match on Video: the Online cards show Video call
+                val n = (what.removePrefix("v").removePrefix("cards").toIntOrNull() ?: 1).coerceAtLeast(1) - 1
                 (onlineGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(6f)).coerceAtLeast(0)) }
                 for (g in listOf(onlineGrid, newGrid)) {
                     val hs = g.parent as? android.widget.HorizontalScrollView ?: continue

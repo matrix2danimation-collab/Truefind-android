@@ -573,6 +573,8 @@ object HD {
                 setOnClickListener { onTap() }
                 Ui.pressable(this, 0.93f)
             }
+        /** previews only: Voice / Video as if tapped */
+        fun previewPick(v: Boolean) = pick(v)
         private fun pick(v: Boolean) { if (v == video) return; video = v; paint(true); onPick?.invoke() }
         private fun paint(animate: Boolean) {
             for ((btn, on) in listOf(voiceBtn to !video, videoBtn to video)) {
