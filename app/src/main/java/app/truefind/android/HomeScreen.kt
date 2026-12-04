@@ -84,7 +84,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val st = MyTemplate.style()
         if (st == null) {
             faceBox?.visibility = VISIBLE; meDot?.visibility = VISIBLE
-            me.layoutParams = (me.layoutParams as LinearLayout.LayoutParams).apply { width = m.pi(44f); height = m.pi(44f) }
+            (me.layoutParams as? LinearLayout.LayoutParams)?.let { it.width = m.pi(44f); it.height = m.pi(44f); me.layoutParams = it }
             return
         }
         faceBox?.visibility = GONE; meDot?.visibility = GONE   // (the card has its own green dot)
@@ -104,7 +104,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         miniFace.setPhoto(myPhotoRaws())
         mini = clip
         me.addView(clip, 0, LayoutParams(zm.pi(118f), hPx))
-        me.layoutParams = (me.layoutParams as LinearLayout.LayoutParams).apply { width = zm.pi(118f); height = hPx }
+        (me.layoutParams as? LinearLayout.LayoutParams)?.let { it.width = zm.pi(118f); it.height = hPx; me.layoutParams = it }
     }
     private val coinText: TextView
     private val hiText: TextView
@@ -159,12 +159,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         tplRingBox = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         me.addView(tplRingBox, LayoutParams(m.pi(52f), m.pi(52f), Gravity.CENTER))
         meBox = me; faceBox = face
-        MyTemplate.load(ctx); MyTemplate.listen(tplListener); showMyTemplate()
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE); meDot = this },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
         Ui.pressable(me, 0.96f)
         header.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+        MyTemplate.load(ctx); MyTemplate.listen(tplListener); showMyTemplate()
         val hello = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         hiText = HD.tx(ctx, m, "Hi there", 18f, HD.INK, 900).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         hello.addView(hiText)
