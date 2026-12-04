@@ -211,7 +211,6 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val cardW = tileW - 2 * Ui.dpi(12f)
         val zm = Zm(cardW / Ui.dp(118f))   // the card drawn at the tile's size (sharp)
         val name = myName().ifEmpty { "You" }
-        val face = myFace()
         var row: LinearLayout? = null
         list.forEachIndexed { i, it ->
             val st = ShopData.ticket(it) ?: return@forEachIndexed
@@ -221,7 +220,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                 setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
                 contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}"
             }
-            tile.addView(TK.Card(ctx, zm, st, name, face, true, false, "", TK.Icon.NONE, { onTap(it) }, null), Tf.ll(cardW, zm.pi(TK.HEIGHT_NB)))
+            tile.addView(TK.Card(ctx, zm, st, name, "", false, false, "", TK.Icon.NONE, { onTap(it) }, null), Tf.ll(cardW, zm.pi(TK.HEIGHT_NB)))
             tile.addView(Tf.t(ctx, it.name, 15f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 10f))
             tile.addView(buyButton(ctx, it), Tf.ll(Tf.M, Ui.dpi(38f), t = 8f))
             row?.addView(tile, LinearLayout.LayoutParams(tileW, -2).apply { if (i % 2 == 1) leftMargin = Ui.dpi(12f) })
@@ -295,7 +294,7 @@ object ShopBuySheet {
             val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
             val cw = (ctx.resources.displayMetrics.widthPixels - 4 * m.pi(9f)) / 3
             val pad = FrameLayout(ctx).apply { background = Tf.box(TK.PAGE, 18f); setPadding(Ui.dpi(18f), Ui.dpi(14f), Ui.dpi(18f), Ui.dpi(16f)); clipChildren = false; clipToPadding = false }
-            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "", TK.Icon.NONE, null, null),
+            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, "", false, false, "", TK.Icon.NONE, null, null),
                 FrameLayout.LayoutParams(cw, m.pi(TK.HEIGHT_NB), Gravity.CENTER))
             card.addView(pad, Tf.ll(Tf.W, Tf.W))
         } else {

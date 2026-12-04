@@ -262,7 +262,9 @@ object TK {
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-            val pic = CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
+            // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
+            val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
+                else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
             if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
