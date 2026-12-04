@@ -266,6 +266,23 @@ if [ "$SET" = ticketq ]; then
 fi
 # profq: the Instagram-style Profile (owner, 4 Dec 2026): his own page top to bottom, the camera's Photo / Avatar
 # sheet, Settings with the moved options, the Followers list and another member's profile
+# chatfollow (5 Dec 2026): a chat's profile → Follow back must work
+if [ "$SET" = chatfollow ]; then
+  for k in 1 2; do
+  adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb logcat -c
+  adb shell am start -W -n $PKG/.MainActivity --es tf_preview chatroom --ez tf_premium true --es tf_open profile >> "$OUT/start.txt" 2>&1
+  sleep 14
+  adb exec-out screencap -p > "$OUT/f$k-a-before.png"
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$OUT/f$k-ui.xml" 2> /dev/null
+  xy=$(python3 ci/ui-find.py "$OUT/f$k-ui.xml" "Follow back" || python3 ci/ui-find.py "$OUT/f$k-ui.xml" "Follow")
+  echo "follow at: $xy" >> "$OUT/debug.txt"
+  [ -n "$xy" ] && adb shell input tap $xy
+  sleep 1; adb exec-out screencap -p > "$OUT/f$k-b-tapped.png"
+  sleep 3; adb exec-out screencap -p > "$OUT/f$k-c-after.png"
+  { echo "== run $k"; adb logcat -d -s TFDBG:I | grep TFDBG; } >> "$OUT/debug.txt"
+  done
+  exit 0
+fi
 if [ "$SET" = profq ]; then
   R="--es tf_preview profile"
   rshot q01-profile 9

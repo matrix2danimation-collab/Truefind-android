@@ -57,6 +57,20 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         load()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        postDelayed({
+            val par = parent as? ViewGroup ?: return@postDelayed
+            for (i in 0 until par.childCount) { val c = par.getChildAt(i)
+                android.util.Log.i("TFDBG", "member sibling $i ${c.javaClass.simpleName} z=${c.z} vis=${c.visibility} a=${c.alpha} ${c.width}x${c.height}@${c.left},${c.top} click=${c.isClickable} me=${c === this}") }
+        }, 2500)
+    }
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        val r = super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN || ev.actionMasked == android.view.MotionEvent.ACTION_UP) android.util.Log.i("TFDBG", "member touch ${ev.actionMasked} at ${ev.x},${ev.y} handled=$r")
+        return r
+    }
+
     private fun load() {
         error = ""
         Api.invoke("follow", JSONObject().put("action", "profile").put("user_id", userId)) { r ->
@@ -193,6 +207,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
 
     // ── Follow / Unfollow ──
     private fun tapFollow() {
+        android.util.Log.i("TFDBG", "member tapFollow busy=$busy p=${p != null}")
         val d = p ?: return
         if (busy) return
         if (d.optBoolean("i_follow")) {
@@ -204,6 +219,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         val d = p ?: return
         busy = true; render()
         Api.invoke("follow", JSONObject().put("action", "set").put("user_id", userId).put("on", on)) { r ->
+            android.util.Log.i("TFDBG", "member follow set alive=$alive ok=${r.ok} status=${r.status} data=${r.data.toString().take(200)}")
             if (!alive) return@invoke
             busy = false
             if (r.ok && !PR.truthy(r.data.opt("error"))) {
