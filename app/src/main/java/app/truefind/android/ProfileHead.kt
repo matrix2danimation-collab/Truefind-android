@@ -44,16 +44,18 @@ object ProfileHead {
      * [badge]: the camera badge on the photo (own Profile), or null.
      */
     fun build(ctx: Context, faceRaws: List<String>, name: String, verified: Boolean, online: Boolean?, onlineText: String, place: String,
-              followers: Long, following: Long, onFollowers: (() -> Unit)?, onFollowing: (() -> Unit)?, badge: View?): Parts {
+              followers: Long, following: Long, onFollowers: (() -> Unit)?, onFollowing: (() -> Unit)?, badge: View?, tpl: TK.Style? = null): Parts {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         // ── the photo ──
         val size = 118f
         val box = FrameLayout(ctx).apply { clipChildren = false; contentDescription = "Profile photo" }
-        box.addView(Ring(ctx), FrameLayout.LayoutParams(-1, -1))
+        // the silver ring — or, with a bought template, that template's ring and crown (owner, 4 Dec 2026)
+        if (tpl == null) box.addView(Ring(ctx), FrameLayout.LayoutParams(-1, -1))
         val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9E7F2") }
         inner.addView(face, FrameLayout.LayoutParams(-1, -1))
         box.addView(inner, FrameLayout.LayoutParams(-1, -1).apply { setMargins(Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(5f)) })
+        if (tpl != null) box.addView(TK.TplRing(ctx, tpl, 4.5f, 22f), FrameLayout.LayoutParams(-1, -1))
         if (badge != null) box.addView(badge, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
         face.set(faceRaws)
         row.addView(box, LinearLayout.LayoutParams(Ui.dpi(size), Ui.dpi(size)))

@@ -851,7 +851,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** everything the page shows comes from these */
     private fun pageSig(p: JSONObject): String = buildString {
         append(p.toString()).append('|').append(PR.s(me, "full_name")).append('|').append(PR.s(me, "created_date")).append('|')
-        append(followCounts?.joinToString(",")).append('|').append(uploadingAvatar)
+        append(followCounts?.joinToString(",")).append('|').append(uploadingAvatar).append('|').append(MyTemplate.id)
     }
     fun renderPage() {
         if (profile == null) return
@@ -899,7 +899,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         cam.setOnClickListener { avatarSheet() }
         val head = ProfileHead.build(ctx, avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
-            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam)
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, MyTemplate.style())
         val av = head.photoBox
         val face = head.face
         av.setOnClickListener { avatarSheet() }
@@ -910,6 +910,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         top.post { nameBottom = (top.bottom - Ui.dpi(40f)).coerceAtLeast(Ui.dpi(120f)) }
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), Ui.dpi(20f)); clipChildren = false }
+
+        // ── my card on Home, in the template I bought (owner, 4 Dec 2026: "it must show on my own profile, and look good") ──
+        MyTemplate.style()?.let { st -> body.addView(myCardBlock(st), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(12f) }) }
 
         // ── the light purple banner: the bio (Blinkit's "Add your birthday") ──
         val bioText = PR.s(p, "bio")
@@ -1155,7 +1158,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             if (my != shopSeq || !r.ok || !r.data.optBoolean("ok")) return@invoke
             shopItems = ShopData.items(r.data)
             shopCoins = ShopData.coins(r.data)
+            MyTemplate.set(context, ShopData.active(r.data))
             refreshShop()
+            renderPage()
         }
     }
     private fun openShopAll(kind: String) {
@@ -1183,7 +1188,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                     else ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (tpl && x.kind == "template") false else x.active)
                 }
                 if (coins != null) shopCoins = coins
+                if (tpl) MyTemplate.set(context, got.id)
                 refreshShop()
+                renderPage()
                 say(if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
             },
             use = { done ->
@@ -1194,10 +1201,40 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             },
             used = { got ->
                 shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (x.kind == "template") x.id == got.id else x.active) }
+                MyTemplate.set(context, got.id)
                 refreshShop()
+                renderPage()
                 say("Your card on Home now shows in this style.")
             },
             myName = myCardName(), myFace = myCardFace())
+    }
+
+    /**
+     * "Your card on Home": my ticket card exactly as others see it in Online / #New (the template I bought, my name,
+     * the face Home gives me, moving if the template moves), with the template's name and a Change link.
+     */
+    private fun myCardBlock(st: TK.Style): View {
+        val ctx = context
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = Tf.box(Color.WHITE, 18f); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f))
+            contentDescription = "Your card on Home, in ${st.title}. Change"
+            setOnClickListener { openShopAll("template") }; Ui.pressable(this, .98f)
+        }
+        val cardW = Ui.dpi(124f)
+        val zm = Zm(cardW / Ui.dp(118f))
+        box.addView(TK.Card(ctx, zm, st, myCardName().ifEmpty { "You" }, myCardFace(), true, false, "", TK.Icon.NONE, { openShopAll("template") }, null),
+            LinearLayout.LayoutParams(cardW, zm.pi(TK.HEIGHT_NB)))
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(Tf.t(ctx, "Your card on Home", 16f, INK).lineH(21f))
+        col.addView(Tf.t(ctx, st.title, 14f, Ui.c("#B8860B")).lineH(19f).apply {
+            compoundDrawablePadding = Ui.dpi(5f)
+            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(TK.CROWN), 15f), null, null, null)
+        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
+        col.addView(Tf.t(ctx, "Everyone sees your card like this in Online and #New.", 12.5f, Ui.c("#525D77"), false).lineH(17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
+        col.addView(Tf.t(ctx, "Change ▸", 13.5f, PC.head).lineH(18f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(8f) })
+        box.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(14f) })
+        return box
     }
 
     /** the member's first name and the face Home gives them: shown on the template cards (owner, 3 Dec 2026) */

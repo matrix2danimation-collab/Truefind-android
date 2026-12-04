@@ -27,6 +27,33 @@ class ShopItemV(val id: String, val kind: String, val name: String, val art: Str
                 /** a template that is in use: the member's card on Home shows in it (owner, 3 Dec 2026) */
                 var active: Boolean = false)
 
+/**
+ * The premium template my own card is in (owner, 4 Dec 2026: "I bought one but I can't see it on my own profile"): kept on
+ * the phone so Home's photo and the Profile show it at once, and brought up to date from the shop's answer whenever it
+ * comes (Profile's shop list, a buy, a "use", Home asking once when it opens).
+ */
+object MyTemplate {
+    var id: String = ""; private set
+    private var loaded = false
+    private val subs = ArrayList<() -> Unit>()
+    private fun prefs(ctx: android.content.Context) = ctx.applicationContext.getSharedPreferences("tf_mytpl", 0)
+    fun load(ctx: android.content.Context) { if (!loaded) { loaded = true; id = prefs(ctx).getString("id", "").orEmpty() } }
+    fun set(ctx: android.content.Context, v: String) {
+        load(ctx)
+        if (v == id) return
+        id = v; prefs(ctx).edit().putString("id", v).apply()
+        for (f in subs.toList()) f()
+    }
+    fun listen(f: () -> Unit) { subs.add(f) }
+    fun forget(f: () -> Unit) { subs.remove(f) }
+    /** the template's look, or null (none bought / not in use) */
+    fun style(): TK.Style? = TK.premium(id)
+    /** ask the shop which one is in use (quietly; nothing shown if it fails) */
+    fun sync(ctx: android.content.Context) {
+        Api.invoke("shop", org.json.JSONObject().put("action", "list")) { r -> if (r.ok && r.data.optBoolean("ok")) set(ctx, ShopData.active(r.data)) }
+    }
+}
+
 /** The answers of the shop function, read without any screen (so they can be checked on their own). */
 object ShopData {
     fun items(d: JSONObject?): List<ShopItemV> {

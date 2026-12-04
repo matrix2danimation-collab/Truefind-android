@@ -261,6 +261,36 @@ object TK {
     private fun geo(l: Look) = when (l) { Look.CLASSIC -> CLASSIC; Look.ART -> ART; Look.PREMIUM -> PREMIUM_GEO }
 
     // owner, 4 Dec 2026 ("F1"): big filled white logos — the phone with its sound waves, the camera with a red dot, a plain chat bubble
+    /**
+     * The ring of a bought template round a round photo (owner, 4 Dec 2026: his own template shows on his own photo):
+     * the template's foil going round, with a small crown sitting on the top of the ring. [stroke] in dp.
+     */
+    @SuppressLint("ViewConstructor")
+    class TplRing(ctx: Context, private val st: Style, private val strokeDp: Float, private val crownDp: Float) : View(ctx) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val crown = Svg.of(CROWN)
+        private val cp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            val sw = Ui.dp(strokeDp)
+            val cols = (st.ring ?: Grad(0f, intArrayOf(st.frame.takeIf { it != 0 } ?: st.border))).cols
+            val sweep = if (cols.size == 1) intArrayOf(cols[0], cols[0]) else cols + cols[0]
+            p.strokeWidth = sw
+            p.shader = android.graphics.SweepGradient(w / 2f, h / 2f, sweep, null).also { g ->
+                g.setLocalMatrix(android.graphics.Matrix().apply { setRotate(-90f, w / 2f, h / 2f) })
+            }
+            val r = minOf(w, h) / 2f - sw / 2f
+            c.drawCircle(w / 2f, h / 2f, r, p)
+            if (crownDp > 0f) {
+                val cs = Ui.dp(crownDp)
+                val cx = w / 2f; val cy = h / 2f - r
+                c.drawCircle(cx, cy, cs * .72f, cp)
+                crown.draw(c, cx - cs / 2f, cy - cs / 2f - cs * .04f, cs, cs)
+            }
+        }
+    }
+
     class Doodle(val x: Float, val y: Float, val svg: Svg)
     /** [DOODLES] as its 28 little drawings, each on its own (so each can be put on whole pixels) */
     val DOODLE_ICONS: List<Doodle> by lazy {

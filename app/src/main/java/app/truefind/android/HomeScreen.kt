@@ -62,6 +62,19 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val scroll = ScrollView(ctx)
     private val column = LinearLayout(ctx)
     private val avatar = FacePic(ctx)
+    private var tplRingBox: FrameLayout? = null
+    private var tplRingFor = "-"
+    private var tplSynced = 0L
+    private val tplListener: () -> Unit = { main.post { showMyTemplate() } }
+    /** my template's ring on my photo (or none) */
+    private fun showMyTemplate() {
+        val box = tplRingBox ?: return
+        if (tplRingFor == MyTemplate.id) return
+        tplRingFor = MyTemplate.id
+        box.removeAllViews()
+        val st = MyTemplate.style() ?: return
+        box.addView(TK.TplRing(context, st, 2.6f, 15f), LayoutParams(-1, -1))
+    }
     private val coinText: TextView
     private val hiText: TextView
     private val slider: HD.Slider
@@ -111,6 +124,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         avatar.bg = Ui.c("#DBEAFE")
         face.addView(avatar, LayoutParams(m.pi(44f), m.pi(44f), Gravity.CENTER))
         me.addView(face, LayoutParams(m.pi(44f), m.pi(44f)))
+        // my bought template's ring round my photo, with its crown (owner, 4 Dec 2026)
+        tplRingBox = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
+        me.addView(tplRingBox, LayoutParams(m.pi(52f), m.pi(52f), Gravity.CENTER))
+        MyTemplate.load(ctx); MyTemplate.listen(tplListener); showMyTemplate()
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
@@ -379,6 +396,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 next.put("_uid", uid).put("_pid", prof?.optString("id").orEmpty())
                 if (!pr.ok && me != null) { done?.invoke(); return@filter }
                 me = next
+                if (System.currentTimeMillis() - tplSynced > 60_000L) { tplSynced = System.currentTimeMillis(); MyTemplate.sync(context) }
                 Showcase.setFor(context, next)   // the owner's showcase profiles (only on his phone)
                 if (pr.ok && prof != null) ReadCache.put("home.me", next)
                 // a girl's Explore is her Go Online page (owner, 2 Dec 2026): the phone remembers who is signed in
