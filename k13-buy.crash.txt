@@ -1,0 +1,25 @@
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: Process: app.truefind.android, PID: 11347
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{app.truefind.android/app.truefind.android.MainActivity}: java.lang.NullPointerException: null cannot be cast to non-null type android.widget.LinearLayout.LayoutParams
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: Caused by: java.lang.NullPointerException: null cannot be cast to non-null type android.widget.LinearLayout.LayoutParams
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at app.truefind.android.HomeScreen.showMyTemplate(HomeScreen.kt:87)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at app.truefind.android.HomeScreen.<init>(HomeScreen.kt:162)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at app.truefind.android.NativePages.<init>(NativePages.kt:70)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at app.truefind.android.MainActivity.onCreate(MainActivity.kt:333)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-04 14:57:50.705 11347 11347 E AndroidRuntime: 	... 12 more
