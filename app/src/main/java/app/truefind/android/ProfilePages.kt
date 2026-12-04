@@ -317,7 +317,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         // a tap on the person (not on the button): their profile, Instagram style (owner, 4 Dec 2026)
         if (uid.isNotEmpty()) {
             r.contentDescription = "Open $name's profile"
-            r.setOnClickListener { if (busyId.isEmpty()) MemberProfile.open(ps.pages, uid) { if (alive) load(kind, true) } }
+            r.setOnClickListener { if (busyId.isEmpty()) MemberProfile.open(ps.pages, uid) { if (alive) load(kind, true); ps.loadCounts(true) } }
             Ui.pressable(r, .98f)
         }
         val btnBox = FrameLayout(ctx).apply { setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0); contentDescription = "$label $name" }

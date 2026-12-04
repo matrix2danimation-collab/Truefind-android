@@ -93,6 +93,10 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         isClickable = true
         scroll.addView(pageCol, LayoutParams(-1, -2))
         addView(scroll, LayoutParams(-1, -1))
+        // pull down at the top: the profile, the numbers and the templates again (owner, 4 Dec 2026)
+        PullRefresh.inPlace(scroll, canPull = { drawer == null && edit == null && people == null && !pages.layer.open && profile != null }) { done ->
+            load(); loadShop(); loadCounts(true, done)
+        }
         addView(center, LayoutParams(-1, -1))
         center.visibility = GONE
     }
@@ -147,6 +151,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         shown = on
         visibility = if (on) VISIBLE else GONE
         if (!on) {
+            main.removeCallbacks(countsAgain)
             // left the page (not just covered by a call screen): like the web, the page starts fresh next time
             if (was && !pages.onProfile) tearDown()
             if (!pages.signedIn) clearData()
@@ -161,6 +166,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         else if (renderWaiting || pageCol.childCount == 0) renderPage()
         if (!was && !loading) load()
         if (!was && profile != null) loadShop()
+        // fresh Followers · Following on every visit, and again every 20 s while it shows (owner, 4 Dec 2026)
+        if (!was && profile != null) loadCounts(true)
+        if (!was) scheduleCounts()
         applyAddress()
     }
 
@@ -320,13 +328,20 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         loadError = "Could not load your profile. Please check your internet and try again."
         if (profile == null) renderCenter()
     }
-    private fun loadCounts() {
-        Api.invoke("follow", JSONObject().put("action", "counts")) { r ->
+    /** Followers · Following; [fresh]: read now, not the server's few-seconds memory (owner, 4 Dec 2026: a new follower showed 0) */
+    fun loadCounts(fresh: Boolean = false, done: () -> Unit = {}) {
+        Api.invoke("follow", JSONObject().put("action", "counts").put("fresh", fresh)) { r ->
+            done()
             if (!r.ok || PR.truthy(r.data.opt("error"))) return@invoke
-            followCounts = longArrayOf(PR.firstNum(r.data, listOf("followers"))?.toLong() ?: 0, PR.firstNum(r.data, listOf("following"))?.toLong() ?: 0)
-            renderPage()
+            val next = longArrayOf(PR.firstNum(r.data, listOf("followers"))?.toLong() ?: 0, PR.firstNum(r.data, listOf("following"))?.toLong() ?: 0)
+            if (followCounts?.contentEquals(next) == true) return@invoke
+            followCounts = next
+            renderPage(); people?.renderTabs()
         }
     }
+    /** while Profile is on screen the numbers come again by themselves every 20 s */
+    private val countsAgain = Runnable { if (shown) { loadCounts(true); scheduleCounts() } }
+    private fun scheduleCounts() { main.removeCallbacks(countsAgain); main.postDelayed(countsAgain, 20_000) }
     fun setCounts(followers: Long, following: Long) { followCounts = longArrayOf(followers, following); renderPage(); people?.renderTabs() }
 
     /** updateMyProfile { updates } — the saved profile comes back (or the error) */
@@ -1343,6 +1358,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             // another member's profile (owner, 4 Dec 2026): with photos, and one without any
             "member" -> MemberProfile.open(pages, "u1")
             "member-nophoto" -> MemberProfile.open(pages, "u5")
+            "member-following" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("following") }, 1500) }
             // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use
             "templates", "templates2", "tbuy", "tinuse" -> {
                 val go = {
