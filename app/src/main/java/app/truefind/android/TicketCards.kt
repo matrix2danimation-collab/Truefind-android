@@ -731,7 +731,8 @@ object TK {
         private fun ease(x: Float) = (1f - cos(Math.PI * x).toFloat()) / 2f
 
         override fun onDraw(c: Canvas) {
-            val sec = t * 60f
+            // seconds on a running clock (not the 60 s loop, so nothing jumps when the loop starts again)
+            val sec = (android.os.SystemClock.uptimeMillis() % 3_600_000L) / 1000f
             val u = m.px(1f)
             c.save(); c.clipPath(clip)
             c.translate(EDGE * u, EDGE * u)
@@ -813,15 +814,32 @@ object TK {
             val xs = floatArrayOf(0f, pts[0], pts[2], 0f); val ys = floatArrayOf(0f, pts[1], pts[3], 0f)
             return floatArrayOf(xs[i] + (xs[i + 1] - xs[i]) * k, ys[i] + (ys[i + 1] - ys[i]) * k)
         }
+        private val TAU = (2 * Math.PI).toFloat()
+        private fun sn(x: Float) = sin(x.toDouble()).toFloat()
+        private fun cs(x: Float) = cos(x.toDouble()).toFloat()
+        /**
+         * Owner, 4 Dec 2026: the two glass tops must not move alike, and slow and smooth, nice to watch.
+         * Pastel Dream: three soft colours circling slowly round the photo like a lava lamp, each breathing in and out.
+         * Royal Glass: the colours glide in slow figure-of-eights, and a soft light passes over the glass tiles one after another.
+         */
         private fun glass(c: Canvas, sec: Float, tiles: Boolean) {
-            // owner, 4 Dec 2026: the colours were too pale and hardly moved — now deeper colours, bigger, travelling further
-            val cols = if (tiles) intArrayOf(c("#7C3AED"), c("#F5B700"), c("#D946EF")) else intArrayOf(c("#FF4D9D"), c("#4F6BFF"), c("#14D9B5"))
-            val a = path3(sec, 3.4f, floatArrayOf(70f, 30f, 20f, 66f)); blob(c, 8f + a[0], 16f + a[1], 52f, cols[0])
-            val b = path3(sec + 1.3f, 4.2f, floatArrayOf(-64f, -26f, -24f, -62f)); blob(c, 92f + b[0], 78f + b[1], 56f, cols[1])
-            val q = ph(sec, 3f, 0f); val k = ease(if (q < .5f) q * 2 else (1 - q) * 2); blob(c, 30f + 58f * k, 86f - 62f * k, 42f, cols[2])
-            p.color = Color.argb(46, 255, 255, 255); ln.color = Color.argb(200, 255, 255, 255); ln.strokeWidth = 1f
-            if (!tiles) { r.set(6f, 6f, 112f, 98f); c.drawRoundRect(r, 12f, 12f, p); c.drawRoundRect(r, 12f, 12f, ln) }
-            else for (tl in listOf(floatArrayOf(6f, 6f, 34f, 28f), floatArrayOf(44f, 6f, 30f, 20f), floatArrayOf(78f, 6f, 34f, 34f), floatArrayOf(6f, 38f, 26f, 40f), floatArrayOf(86f, 44f, 26f, 32f), floatArrayOf(6f, 82f, 40f, 16f), floatArrayOf(52f, 84f, 60f, 14f))) {
+            if (!tiles) {
+                val a = TAU * sec / 12f; blob(c, 59f + 36f * cs(a), 52f + 26f * sn(a), 50f * (1f + .08f * sn(TAU * sec / 6f)), c("#FF4D9D"))
+                val b = -TAU * sec / 15f + 2.1f; blob(c, 59f + 32f * cs(b), 52f + 26f * sn(b), 54f * (1f + .08f * sn(TAU * sec / 7.5f + 1f)), c("#4F6BFF"))
+                val d = TAU * sec / 20f + 4.2f; blob(c, 59f + 40f * cs(d), 52f + 22f * sn(d), 40f * (1f + .1f * sn(TAU * sec / 5f + 2f)), c("#14D9B5"))
+                p.color = Color.argb(46, 255, 255, 255); ln.color = Color.argb(200, 255, 255, 255); ln.strokeWidth = 1f
+                r.set(6f, 6f, 112f, 98f); c.drawRoundRect(r, 12f, 12f, p); c.drawRoundRect(r, 12f, 12f, ln)
+                return
+            }
+            val a = TAU * sec / 12f; blob(c, 59f + 44f * sn(a), 52f + 30f * sn(2f * a), 50f, c("#7C3AED"))
+            val b = TAU * sec / 15f + 1.7f; blob(c, 59f - 42f * sn(b), 52f + 28f * sn(2f * b + 1f), 52f, c("#F5B700"))
+            val d = TAU * sec / 20f + 3.4f; blob(c, 59f + 36f * sn(2f * d), 52f - 30f * sn(d), 40f, c("#D946EF"))
+            ln.color = Color.argb(200, 255, 255, 255); ln.strokeWidth = 1f
+            for (tl in listOf(floatArrayOf(6f, 6f, 34f, 28f), floatArrayOf(44f, 6f, 30f, 20f), floatArrayOf(78f, 6f, 34f, 34f), floatArrayOf(6f, 38f, 26f, 40f), floatArrayOf(86f, 44f, 26f, 32f), floatArrayOf(6f, 82f, 40f, 16f), floatArrayOf(52f, 84f, 60f, 14f))) {
+                // a soft light travelling across the tiles, corner to corner (one pass in 6 s)
+                val w = cs(TAU * sec / 6f - (tl[0] + tl[2] / 2f + tl[1] + tl[3] / 2f) / 38f).coerceAtLeast(0f)
+                val glow = w * w * w * w
+                p.color = Color.argb((40 + 70 * glow).toInt(), 255, 255, 255)
                 r.set(tl[0], tl[1], tl[0] + tl[2], tl[1] + tl[3]); c.drawRoundRect(r, 8f, 8f, p); c.drawRoundRect(r, 8f, 8f, ln)
             }
         }
