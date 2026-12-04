@@ -147,8 +147,10 @@ object TK {
      * The owner's demo people (Showcase, only on his phone): every card in a row has a different style, all 27 shown
      * (owner, 3 Dec: "डेमो वाले… हर एक में होनी चाहिए अलग अलग प्लेट्स"). [ONLINE_DEMO] for Online, [NEW_DEMO] for #New.
      */
-    private val ONLINE_DEMO = intArrayOf(13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14, 6, 27, 22, 7, 23, 16, 9)
-    private val NEW_DEMO = intArrayOf(20, 1, 26, 21, 3, 10, 17, 13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14)
+    // PREVIEW ONLY (owner, 4 Dec: "लाइट प्रोफाइल्स… प्रीव्यू में"): only the light styles
+    private val ONLINE_DEMO = intArrayOf(19, 2, 14, 5, 22, 9, 18, 6, 20, 16, 21, 17, 19, 2, 14, 5, 22, 9, 18, 6)
+    private val NEW_DEMO = intArrayOf(20, 6, 16, 2, 21, 9, 17, 5, 19, 14, 18, 22, 20, 6, 16, 2, 21, 9, 17, 5)
+    private val LIGHT = setOf(2, 5, 6, 9, 14, 16, 17, 18, 19, 20, 21, 22)
 
     /**
      * The style of each card in a row: a bought premium template first; the demo people their own; everyone else a
@@ -168,13 +170,14 @@ object TK {
                 else -> null
             }
             val pick = if (want != null && (p != null || used.add(want.id))) want
-            else if (want != null) ALL.firstOrNull { used.add(it.id) } ?: want   // a demo duplicate: the next unused style
+            else if (want != null) ALL.filter { it.no in LIGHT }.firstOrNull { used.add(it.id) } ?: want   // a demo duplicate: the next unused style
             else {
-                val n = NORMAL.size
+                val pool = NORMAL.filter { it.no in LIGHT }
+                val n = pool.size
                 val start = (HomeRules.hash(keys[i]) % n).toInt()
                 var s: Style? = null
-                for (j in 0 until n) { val t = NORMAL[(start + j) % n]; if (used.add(t.id)) { s = t; break } }
-                s ?: NORMAL[start]
+                for (j in 0 until n) { val t = pool[(start + j) % n]; if (used.add(t.id)) { s = t; break } }
+                s ?: pool[start]
             }
             out.add(pick)
         }
