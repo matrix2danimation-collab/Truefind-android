@@ -81,6 +81,8 @@ class MainActivity : ComponentActivity() {
         // (work that can wait — a hidden page made ready — waits until no finger has been on the screen for a moment: Quiet)
         Quiet.touched()
         if (::edgeGlow.isInitialized) try { edgeGlow.feed(ev) } catch (e: Exception) { }
+        // every button sinks in and springs back like FRND's, even ones made without Ui.pressable (owner, 4 Dec 2026)
+        try { Press.net(window.decorView, ev) } catch (e: Exception) { }
         return super.dispatchTouchEvent(ev)
     }
     /** the sign-in web page: only there while signing in or out (never while the app's own pages lead) */

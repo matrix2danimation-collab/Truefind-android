@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
+if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -219,6 +219,19 @@ fi
 # ticketq: the ticket cards (owner, 3 Dec 2026): Home's Online and #New with the showcase people (every card a different
 # style, all 27 of his saved styles), the rows slid sideways three cards at a time, the made-up people without the showcase,
 # and Profile → Templates (the 10 premium tickets at 49 coins), the Buy sheet and the one in use
+# stretchq (owner, 4 Dec 2026, FRND's rows and buttons): Online and #New slid to the end (the See more card), the
+# end pulled and held (the stretch), and the first Online card's button held down (the press)
+if [ "$SET" = stretchq ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot s01-home 9
+  rshot s02-see-more 10 --es tf_open seemore
+  rshot s03-stretch 10 --es tf_open stretch
+  rshot s04-press 10 --es tf_open press
+  R="--es tf_preview home"
+  rshot s05-see-more-demo 10 --es tf_open seemore
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 if [ "$SET" = ticketq ]; then
   R="--es tf_preview home --ez tf_showcase true"
   rshot k01-home 9

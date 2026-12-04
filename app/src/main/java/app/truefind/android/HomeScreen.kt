@@ -572,7 +572,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
                 { person(p) }) { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }
-        })
+        }) { pages.go("/explore") }
     }
 
     /** #New: the newest people who joined (the other gender) — three cards; Chat opens their card (Voice / Video) */
@@ -588,7 +588,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
                 "Chat", TK.Icon.NONE, { person(p) }) { person(p) }
-        })
+        }) { pages.go("/explore") }
     }
 
     /** a person's card (Voice / Video) — a showcase person only says it is a demo */
@@ -606,17 +606,23 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             list.map { if (Showcase.isShow(it)) it.optString("id").removePrefix("show-").toIntOrNull() else null },
             newRow)
 
-    /** the cards' row: slides sideways when there are more than three (three in view, 9 apart) */
-    private fun rowScroller(row: LinearLayout): View = android.widget.HorizontalScrollView(context).apply {
-        isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
+    /**
+     * the cards' row: slides sideways when there are more than three (three in view, 9 apart); at its ends it
+     * stretches and eases back like FRND's rows (owner, 4 Dec 2026: StretchRow)
+     */
+    private fun rowScroller(row: LinearLayout): View = StretchRow(context).apply {
         clipChildren = false; clipToPadding = false
         setPadding(0, m.pi(4f), 0, m.pi(10f))
         isFillViewport = true
         addView(row, LayoutParams(-1, -2))
     }
 
-    /** three equal cards in view, 9 apart (an empty place keeps the size when there are fewer); more slide sideways */
-    private fun fillGrid(grid: LinearLayout, cards: List<View>) {
+    /**
+     * three equal cards in view, 9 apart (an empty place keeps the size when there are fewer); more slide sideways,
+     * and after the last one comes a "See more" card (owner, 4 Dec 2026: "20 प्रोफाइल पूरी देखने के बाद … सी मोर
+     * आना चाहिए", like FRND's "See More Rooms") that opens the same page as the row's "See all"
+     */
+    private fun fillGrid(grid: LinearLayout, cards: List<View>, onMore: () -> Unit) {
         grid.removeAllViews()
         val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
         val cw = (inner - 2 * m.pi(9f)) / 3
@@ -624,6 +630,24 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val v = cards.getOrNull(i) ?: View(context)
             grid.addView(v, LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) })
         }
+        if (cards.size > 3) grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = m.pi(9f) })
+    }
+
+    /** the "See more" card at the end of a row: the app's purple, a round arrow, "See more" under it */
+    private fun seeMoreCard(onMore: () -> Unit): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#8B5CF6"), Ui.c("#6D28D9"))).apply { cornerRadius = m.px(18f) }
+        contentDescription = "See more"
+        val ring = FrameLayout(context).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(46, 255, 255, 255)); setStroke(m.pi(1.5f), Color.WHITE) }
+        }
+        ring.addView(SvgView(context, Svg.of(SEE_MORE_ARROW), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER))
+        addView(ring, LinearLayout.LayoutParams(m.pi(46f), m.pi(46f)))
+        addView(HD.tx(context, m, "See more", 13.5f, Color.WHITE, 800).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(10f) })
+        setOnClickListener { onMore() }
+        Ui.pressable(this, 0.95f)
     }
 
     // Home draws the cards from inside its own init (render()), before the lines down here have run: a plain val —
@@ -842,6 +866,21 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
+            // the rows' ends (4 Dec 2026): both rows slid to the end (See more); "stretch": the end pulled and held;
+            // "press": the first Online card's button held down
+            "seemore", "stretch", "press" -> main.postDelayed({
+                (onlineGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(6f)).coerceAtLeast(0)) }
+                for (g in listOf(onlineGrid, newGrid)) {
+                    val hs = g.parent as? StretchRow ?: continue
+                    if (what != "press") hs.scrollTo(g.width, 0)
+                    if (what == "stretch") main.postDelayed({ hs.hold(-hs.width * 0.45f) }, 300)
+                }
+                if (what == "press") {
+                    val card = onlineGrid.getChildAt(0) as? ViewGroup
+                    val btn = (0 until (card?.childCount ?: 0)).map { card!!.getChildAt(it) }.lastOrNull { it.hasOnClickListeners() }
+                    btn?.let { Press.down(it, .94f) }
+                }
+            }, 2500)
             // the ticket cards (3 Dec 2026): Online at the top of the screen, both rows slid on by (n − 1) × 3 cards
             else -> if (what.startsWith("cards")) main.postDelayed({
                 val n = (what.removePrefix("cards").toIntOrNull() ?: 1).coerceAtLeast(1) - 1
@@ -863,6 +902,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     companion object {
         /** render(): the people not drawn yet */
         private val NOT_YET = Any()
+        /** the arrow inside the See more card's ring */
+        private const val SEE_MORE_ARROW = """<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
         private val FACES_GIRL = (1..6).map { "home/av/g$it.jpg" }
         private val FACES_GIRL_RING = (1..6).map { "home/av/f$it.jpg" }
         private val FACES_BOY = (0 until 20).map { "home/faces/b%02d.jpg".format(it) }

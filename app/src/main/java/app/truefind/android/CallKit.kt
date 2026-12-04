@@ -127,10 +127,11 @@ object CallKit {
             contentDescription = label
             setOnClickListener { onClick() }
             circle.isClickable = false
+            setTag(Ui.R_PRESS, true)
             setOnTouchListener { _, e ->
                 when (e.actionMasked) {
-                    android.view.MotionEvent.ACTION_DOWN -> circle.animate().scaleX(.94f).scaleY(.94f).setDuration(110).start()
-                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> circle.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                    android.view.MotionEvent.ACTION_DOWN -> Press.down(circle, .94f)
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> Press.up(circle)
                 }
                 false
             }

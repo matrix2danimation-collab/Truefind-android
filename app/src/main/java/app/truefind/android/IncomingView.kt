@@ -152,10 +152,11 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     }
 
     private fun press(v: View) {
+        v.setTag(Ui.R_PRESS, true)
         v.setOnTouchListener { view, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> view.animate().scaleX(.93f).scaleY(.93f).setDuration(150).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                MotionEvent.ACTION_DOWN -> Press.down(view, .93f)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Press.up(view)
             }
             false
         }

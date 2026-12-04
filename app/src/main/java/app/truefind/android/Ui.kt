@@ -77,15 +77,22 @@ object Ui {
             if (strokeColor != null) setStroke(dpi(1f), strokeColor)
         }
 
-    /** Press effect like the web's :active { transform: scale(.96) } */
+    /**
+     * The press (owner, 4 Dec 2026, his FRND recording: "बटन पर क्लिक करने के बाद कितना स्मूथ नीचे जाता है … जहाँ पर भी
+     * ये बटन है"): finger down, the thing sinks in smoothly; finger up, it springs back with a tiny bounce. A button
+     * (up to 64 tall) sinks like FRND's, to .92; a bigger thing (a card) keeps its own gentler [scale]. Even a very
+     * quick tap shows the whole dip. [Press] does the moving; nothing is laid out again.
+     */
     fun pressable(v: View, scale: Float = 0.96f) {
+        v.setTag(R_PRESS, true)
         v.setOnTouchListener { view, e ->
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> view.animate().scaleX(scale).scaleY(scale).setDuration(120).start()
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL ->
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                android.view.MotionEvent.ACTION_DOWN -> Press.down(view, scale)
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> Press.up(view)
             }
             false
         }
     }
+    /** marks a view whose press is already handled (so [Press.net] leaves it alone) */
+    val R_PRESS: Int get() = R.id.tf_press
 }

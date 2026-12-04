@@ -321,11 +321,12 @@ class RecentCallBtn(ctx: Context, val video: Boolean) : FrameLayout(ctx) {
         loader.visibility = GONE
         addView(loader, LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
         isClickable = true
+        setTag(Ui.R_PRESS, true)
         setOnTouchListener { v, e ->
             if (!v.isEnabled) return@setOnTouchListener false
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> v.animate().scaleX(.95f).scaleY(.95f).setDuration(120).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                MotionEvent.ACTION_DOWN -> Press.down(v, .95f)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Press.up(v)
             }
             false
         }
