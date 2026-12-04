@@ -150,19 +150,23 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     fun previewScroll() { sv.post { sv.scrollTo(0, grid.height) } }
     /** Home's measures (390-wide design px): the template cards are exactly Home's size */
     private val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
+    /** the Templates shop (owner, 4 Dec 2026 "B1"): a black velvet page, one template big in a gold light, the others to pick below, the gold Buy bar */
+    private val velvet = kind == "template"
+    private var picked: String? = null
+    private val bar = FrameLayout(ctx)
     init {
-        // templates: Home's light lavender page, so each ticket looks as it will on Home (3 Dec 2026)
-        background = if (kind == "template") ColorDrawable(TK.PAGE) else T36.page()
+        background = if (velvet) Velvet.page() else T36.page()
         isClickable = true
         val page = Tf.col(ctx)
-        val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(WC.head, 0f) }
+        val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(if (velvet) Velvet.INK else WC.head, 0f) }
         head.addView(FrameLayout(ctx).apply {
             background = Tf.circle(Color.argb(41, 255, 255, 255)); contentDescription = "Back"
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.4f)) }, LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { close() }; Ui.pressable(this, .95f)
         }, Tf.ll(Ui.dpi(40f), Ui.dpi(40f), r = 10f))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", 18f, Color.WHITE), Tf.ll(0, Tf.W, 1f))
-        val pill = Tf.row(ctx).apply { background = Tf.box(Color.WHITE, 99f); setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(12f), Ui.dpi(4f)) }
+        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", 18f, if (velvet) Velvet.CREAM else Color.WHITE), Tf.ll(0, Tf.W, 1f))
+        val pill = Tf.row(ctx).apply { background = Tf.box(if (velvet) Color.argb(38, 226, 192, 100) else Color.WHITE, 99f); setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(12f), Ui.dpi(4f)) }
+        if (velvet) coinText.setTextColor(Velvet.GOLD_T)
         pill.addView(WCoins.flat(ctx, 16f), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 5f))
         pill.addView(coinText)
         head.addView(pill)
@@ -171,6 +175,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         grid.setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(28f))
         sv.addView(grid, LayoutParams(-1, -2))
         page.addView(sv, Tf.ll(Tf.M, 0, 1f))
+        if (velvet) page.addView(bar, Tf.ll(Tf.M, Ui.dpi(58f), l = 14f, t = 8f, r = 14f, b = 18f))
         addView(page, LayoutParams(-1, -1))
         refresh()
     }
@@ -183,7 +188,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             grid.addView(Tf.t(ctx, "Nothing here right now.", 14f, PC.sub, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 40f))
             return
         }
-        if (kind == "template" && list.all { ShopData.ticket(it) != null }) { ticketGrid(list); return }
+        if (velvet && list.all { ShopData.ticket(it) != null }) { velvetShop(list); return }
         val size = if (ShopUi.isAvatar(kind)) 84f else 92f
         var row: LinearLayout? = null
         list.forEachIndexed { i, it ->
@@ -196,30 +201,144 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     }
 
     /**
-     * The premium templates (owner, 3 Dec 2026): each one as the ticket card it gives on Home — the same size as Home's
-     * cards (three across, 9 apart), with the member's own name on it; under it its name and the price, Owned or In use.
+     * The Templates shop (owner, 4 Dec 2026 "B1"): "THE PREMIUM COLLECTION", the picked template's name, the member's
+     * own card in it — big, in a gold light — what it gives, then every template to pick from (round swatches), and the
+     * gold bar at the bottom: "Buy <name>  🪙 price" (owned: "Use <name>", in use: "✓ In use"). No call button on the
+     * card: a template is bought, not called.
      */
-    private fun ticketGrid(list: List<ShopItemV>) {
+    private fun velvetShop(list: List<ShopItemV>) {
         val ctx = context
-        grid.setPadding(m.pi(9f), Ui.dpi(16f), m.pi(9f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Premium cards for Home. Buy one and your card in Online and #New shows in it.", 13.5f, PC.sub, false).apply { setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0) },
-            Tf.ll(Tf.M, Tf.W, b = 14f))
-        val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
-        val cw = (inner - 2 * m.pi(9f)) / 3
-        val name = myName().ifEmpty { "You" }
-        val face = myFace()
-        var row: LinearLayout? = null
-        list.forEachIndexed { i, it ->
-            if (i % 3 == 0) { row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }; grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (i > 0) topMargin = Ui.dpi(18f) }) }
-            val st = ShopData.ticket(it) ?: return@forEachIndexed
-            val cell = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false; contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}" }
-            cell.addView(TK.Card(ctx, m, st, name, face, true, false, "Voice call", TK.Icon.PHONE, { onTap(it) }, null),
-                LinearLayout.LayoutParams(cw, m.pi(TK.HEIGHT)))
-            cell.addView(Tf.t(ctx, it.name, 12.5f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
-            cell.addView(ShopUi.priceLine(ctx, it), Tf.ll(Tf.M, Tf.W, t = 2f))
-            cell.setOnClickListener { _ -> onTap(it) }
-            row?.addView(cell, LinearLayout.LayoutParams(cw, -2).apply { if (i % 3 > 0) leftMargin = m.pi(9f) })
+        val cur = list.firstOrNull { it.id == picked } ?: list.firstOrNull { it.active } ?: list.first()
+        picked = cur.id
+        val st = ShopData.ticket(cur) ?: return
+        grid.setPadding(0, Ui.dpi(18f), 0, Ui.dpi(16f))
+        grid.gravity = Gravity.CENTER_HORIZONTAL
+        grid.addView(Tf.t(ctx, "THE PREMIUM COLLECTION", 11f, Velvet.GOLD_D).apply { letterSpacing = .27f; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
+        grid.addView(Tf.t(ctx, cur.name, 24f, Velvet.CREAM).apply { gravity = Gravity.CENTER; letterSpacing = .02f }, Tf.ll(Tf.M, Tf.W, t = 6f))
+        // the card, big (1.6 × Home's), drawn at that size (sharp), with a gold glow under it
+        val big = Zm(m.z * 1.6f)
+        val stage = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false; background = Velvet.glow() }
+        stage.addView(TK.Card(ctx, big, st, myName().ifEmpty { "You" }, myFace(), true, false, "", TK.Icon.NONE, null, null).apply { elevation = Ui.dp(14f) },
+            LayoutParams(big.pi(118f), big.pi(TK.HEIGHT_NB), Gravity.CENTER))
+        grid.addView(stage, Tf.ll(Tf.M, big.pi(TK.HEIGHT_NB) + Ui.dpi(40f), t = 10f))
+        grid.addView(Tf.t(ctx, Velvet.about(cur.id), 13f, Velvet.MUTED, false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.25f) }, Tf.ll(Tf.M, Tf.W, l = 30f, t = 8f, r = 30f))
+        // every template, to pick
+        val hs = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false; setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0) }
+        val line = Tf.row(ctx, Gravity.TOP)
+        list.forEach { it ->
+            val sw = ShopData.ticket(it) ?: return@forEach
+            val on = it.id == cur.id
+            val cell = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
+                contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}"
+                setOnClickListener { _ -> if (picked != it.id) { picked = it.id; refresh() } }
+                Ui.pressable(this, .95f)
+            }
+            cell.addView(View(ctx).apply { background = Velvet.Swatch(sw, on) }, Tf.ll(Ui.dpi(56f), Ui.dpi(56f)))
+            cell.addView(Tf.t(ctx, it.name, 10.5f, if (on) Velvet.CREAM else Velvet.MUTED, on).apply { gravity = Gravity.CENTER; maxLines = 2; setLineSpacing(0f, 1.05f) }, Tf.ll(Tf.M, Tf.W, t = 6f))
+            val tag = if (it.active) "In use" else if (it.owned) "Owned" else "${it.price}"
+            cell.addView(Tf.t(ctx, tag, 10.5f, if (it.owned) Velvet.GREEN else Velvet.GOLD_T).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 1f))
+            line.addView(cell, Tf.ll(Ui.dpi(72f), Tf.W))
         }
+        hs.addView(line, LayoutParams(-2, -2))
+        grid.addView(hs, Tf.ll(Tf.M, Tf.W, t = 22f))
+        hs.post { val i = list.indexOfFirst { it.id == cur.id }; if (i > 2) hs.scrollTo(Ui.dpi(72f) * (i - 2), 0) }
+        // the gold bar
+        bar.removeAllViews()
+        val label = Tf.row(ctx).apply { setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0) }
+        if (cur.active) {
+            bar.background = Tf.box(Color.argb(30, 226, 192, 100), 18f, 1f, Color.argb(90, 226, 192, 100))
+            label.gravity = Gravity.CENTER
+            label.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Velvet.GOLD_T, 18f, 3f)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 6f))
+            label.addView(Tf.t(ctx, "In use on your Home card", 16f, Velvet.GOLD_T))
+            bar.setOnClickListener(null); bar.isClickable = false
+        } else {
+            bar.background = Velvet.goldBar()
+            label.gravity = Gravity.CENTER_VERTICAL
+            label.addView(Tf.t(ctx, (if (cur.owned) "Use " else "Buy ") + cur.name, 17f, Velvet.INK_T).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Tf.ll(0, Tf.W, 1f))
+            if (!cur.owned) {
+                label.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
+                label.addView(Tf.t(ctx, "${cur.price}", 17f, Velvet.INK_T))
+            }
+            bar.setOnClickListener { onTap(cur) }
+            Ui.pressable(bar, .97f)
+        }
+        bar.contentDescription = if (cur.active) "${cur.name} is in use" else if (cur.owned) "Use ${cur.name}" else "Buy ${cur.name} for ${cur.price} coins"
+        bar.addView(label, LayoutParams(-1, -1))
+    }
+}
+
+/** the Templates shop's look (owner, 4 Dec 2026 "B1": black velvet and gold) */
+object Velvet {
+    val INK = Ui.c("#0E0D14")
+    val CREAM = Ui.c("#F6E7BC")
+    val GOLD_D = Ui.c("#C9A862")
+    val GOLD_T = Ui.c("#F1D27A")
+    val MUTED = Ui.c("#B9AFD0")
+    val GREEN = Ui.c("#4ADE80")
+    val INK_T = Ui.c("#2B1D05")
+    /** the page: black with a soft plum light at the top */
+    fun page(): android.graphics.drawable.Drawable = object : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint()
+        override fun draw(c: android.graphics.Canvas) {
+            val b = bounds
+            c.drawColor(INK)
+            p.shader = android.graphics.RadialGradient(b.exactCenterX(), b.top + b.height() * .28f, b.width() * .9f,
+                intArrayOf(Ui.c("#2A2438"), INK), floatArrayOf(0f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(b, p)
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
+    }
+    /** the gold light under the big card */
+    fun glow(): android.graphics.drawable.Drawable = object : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun draw(c: android.graphics.Canvas) {
+            val b = bounds
+            val cx = b.exactCenterX(); val cy = b.bottom - Ui.dp(14f)
+            p.shader = android.graphics.RadialGradient(cx, cy, Ui.dp(120f), intArrayOf(Color.argb(90, 226, 192, 100), Color.argb(0, 226, 192, 100)), null, android.graphics.Shader.TileMode.CLAMP)
+            c.save(); c.scale(1f, .22f, cx, cy); c.drawCircle(cx, cy, Ui.dp(120f), p); c.restore()
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+    /** the gold Buy bar */
+    fun goldBar(): android.graphics.drawable.Drawable = object : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val r = android.graphics.RectF()
+        override fun draw(c: android.graphics.Canvas) {
+            r.set(bounds)
+            p.shader = TK.css(100f, r.left, r.top, r.width(), r.height(), intArrayOf(Ui.c("#B8892B"), Ui.c("#F1DA8C"), Ui.c("#E2C064"), Ui.c("#B8892B")), floatArrayOf(0f, .45f, .6f, 1f))
+            c.drawRoundRect(r, Ui.dp(18f), Ui.dp(18f), p)
+        }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+    /** what a template gives, in a line */
+    fun about(id: String): String {
+        val metal = when (id) { "pt_pearl_silver", "pt_sapphire_silver", "pt_ice_silver" -> "Silver"; "pt_lilac_rose_gold" -> "Rose gold"; else -> "Gold" }
+        return "$metal ring round your photo · ${metal.lowercase()} doodles · a crown before your name. Everyone on Home sees it."
+    }
+    /** a round swatch: the template's top with its foil ring in the middle; the picked one ringed in gold */
+    class Swatch(private val st: TK.Style, private val on: Boolean) : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun draw(c: android.graphics.Canvas) {
+            val b = bounds
+            val cx = b.exactCenterX(); val cy = b.exactCenterY()
+            val r = b.width() / 2f - Ui.dp(5f)
+            if (on) { p.shader = null; p.color = Color.argb(64, 226, 192, 100); c.drawCircle(cx, cy, r + Ui.dp(5f), p); p.color = Ui.c("#E2C064"); c.drawCircle(cx, cy, r + Ui.dp(2.5f), p) }
+            else { p.shader = null; p.color = Color.argb(46, 255, 255, 255); c.drawCircle(cx, cy, r + Ui.dp(1.2f), p) }
+            p.shader = st.top.shader(cx - r, cy - r, 2 * r, 2 * r); c.drawCircle(cx, cy, r, p)
+            val rr = r * .48f
+            p.shader = st.ring?.shader(cx - rr, cy - rr, 2 * rr, 2 * rr); if (p.shader == null) p.color = Color.WHITE
+            c.drawCircle(cx, cy, rr, p)
+            p.shader = null
+        }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
 }
 
@@ -264,8 +383,8 @@ object ShopBuySheet {
             val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
             val cw = (ctx.resources.displayMetrics.widthPixels - 4 * m.pi(9f)) / 3
             val pad = FrameLayout(ctx).apply { background = Tf.box(TK.PAGE, 18f); setPadding(Ui.dpi(18f), Ui.dpi(14f), Ui.dpi(18f), Ui.dpi(16f)); clipChildren = false; clipToPadding = false }
-            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "Voice call", TK.Icon.PHONE, null, null),
-                FrameLayout.LayoutParams(cw, m.pi(TK.HEIGHT), Gravity.CENTER))
+            pad.addView(TK.Card(ctx, m, ticket, myName.ifEmpty { "You" }, myFace, true, false, "", TK.Icon.NONE, null, null),
+                FrameLayout.LayoutParams(cw, m.pi(TK.HEIGHT_NB), Gravity.CENTER))
             card.addView(pad, Tf.ll(Tf.W, Tf.W))
         } else {
             val frame = FrameLayout(ctx).apply {

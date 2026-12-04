@@ -66,6 +66,8 @@ object TK {
     private const val SIDE = 8f
     /** the whole card's height: the same for every style */
     const val HEIGHT = EDGE + TOP + DASH_SLOT + NAME_GAP + NAME_H + BTN_GAP + BTN_SLOT + FOOT + EDGE
+    /** a card shown without its button (the Templates shop: a template is bought, not called) */
+    const val HEIGHT_NB = HEIGHT - BTN_GAP - BTN_SLOT
     private const val NAME_Y = EDGE + TOP + DASH_SLOT + NAME_GAP
     private const val BTN_Y = NAME_Y + NAME_H + BTN_GAP
 
@@ -245,7 +247,9 @@ object TK {
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
                label: String, icon0: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
-        private val heightPx = m.pi(HEIGHT)
+        /** no button when [label] is empty (the Templates shop shows the card only) */
+        private val noButton = label.isEmpty()
+        private val heightPx = m.pi(if (noButton) HEIGHT_NB else HEIGHT)
         private var crown: View? = null
         private var nameView: TextView? = null
         init {
@@ -292,6 +296,11 @@ object TK {
 
             // the button (owner, 4 Dec 2026 "F1"): Voice call purple, Video call black, Chat pink with a white inner edge;
             // big white logos, extra-bold words, no shadow (it sits on the card)
+            if (!noButton) addButton(ctx, kind, icon, label, name, onButton)
+            contentDescription = name
+            if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
+        }
+        private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
                 background = KindButton(m, kind, icon == Icon.CHAT)
@@ -310,9 +319,6 @@ object TK {
                 topMargin = m.pi(BTN_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
             })
             if (onButton != null) { btn.setOnClickListener { onButton() }; Ui.pressable(btn, 0.94f) } else { btn.isClickable = false; btn.isFocusable = false }
-
-            contentDescription = name
-            if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
         }
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(heightPx, MeasureSpec.EXACTLY))
