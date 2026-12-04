@@ -314,6 +314,12 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         r.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         val label = if (iFollow) "Following" else if (followsMe) "Follow back" else "Follow"
         val uid = PR.s(p, "user_id")
+        // a tap on the person (not on the button): their profile, Instagram style (owner, 4 Dec 2026)
+        if (uid.isNotEmpty()) {
+            r.contentDescription = "Open $name's profile"
+            r.setOnClickListener { if (busyId.isEmpty()) MemberProfile.open(ps.pages, uid) { if (alive) load(kind, true) } }
+            Ui.pressable(r, .98f)
+        }
         val btnBox = FrameLayout(ctx).apply { setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0); contentDescription = "$label $name" }
         val pill = FrameLayout(ctx).apply { background = Tf.box(if (iFollow) PC.fBtnOn else PC.fHead, 10f); minimumWidth = Ui.dpi(96f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
         if (busyId == uid) pill.addView(TfLoader(ctx, 15f, if (iFollow) PC.fHead else Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))

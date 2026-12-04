@@ -610,9 +610,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val hasPhoto = avatarRaws.isNotEmpty()
         val main0 = mainPhoto()
         if (hasPhoto) col.addView(PUi.btn(ctx, "View photo", "light", Lu.Eye, 17f) { sheetClose?.invoke(); main.postDelayed({ viewAvatar() }, 10) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { bottomMargin = Ui.dpi(10f) })
-        col.addView(PUi.btn(ctx, "Change photo", "primary", Lu.Camera, 17f) { sheetClose?.invoke(); changeAvatar() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
+        col.addView(PUi.btn(ctx, "Upload photo", "primary", Lu.Camera, 17f) { sheetClose?.invoke(); changeAvatar() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
+        // no photo? an avatar instead (owner, 4 Dec 2026)
+        col.addView(PUi.btn(ctx, "Choose avatar", "light", Lu.User, 17f) { sheetClose?.invoke(); main.postDelayed({ openShopAll("avatar") }, 10) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
         if (main0 != null) col.addView(PUi.btn(ctx, "Remove photo", "danger", Lu.Trash2, 17f) { sheetClose?.invoke(); removePhoto(main0) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
-        sheetClose = PUi.sheet(pages.layer, "Profile photo", null, col) { sheetClose = null }
+        sheetClose = PUi.sheet(pages.layer, "Profile picture", "Put up your photo, or choose an avatar", col) { sheetClose = null }
     }
     /** the approved main photo as a grid photo (null: none yet) */
     private fun mainPhoto(): Ph? {
@@ -677,6 +679,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         input.requestFocus()
         input.postDelayed({ try { (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showSoftInput(input, 0) } catch (e: Exception) { } }, 380)
     }
+    fun openInterests() = interestSheet()
     private fun interestSheet() {
         val ctx = context
         val keys = PR.INTERESTS.map { it.first }
@@ -752,6 +755,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val INK = Ui.c("#111111")
     private val GREY = Ui.c("#636D85")
     private var photoSheetBox: LinearLayout? = null
+    /** the photos on the page itself, and the premium templates under "Templates" */
+    private var photoInline: LinearLayout? = null
+    private var tplStrip: LinearLayout? = null
     private var photoSheetClose: (() -> Unit)? = null
     /** the bar that stays at the top once the name has scrolled away (Blinkit: "← Profile") */
     private val stickBar = LinearLayout(ctx).apply {
@@ -859,28 +865,21 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }, FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
         top.addView(bar, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
 
-        val av = FrameLayout(ctx).apply { contentDescription = "Profile photo"; clipChildren = false }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
-        val face = PImg(ctx, round = true).apply { placeholder = Color.WHITE }
-        face.set(avatarRaws)
-        ring.addView(face, FrameLayout.LayoutParams(-1, -1))
-        av.addView(ring, FrameLayout.LayoutParams(Ui.dpi(104f), Ui.dpi(104f)))
-        val cam = FrameLayout(ctx).apply { background = Tf.circle(PC.head, 2f, Color.WHITE) }
-        if (uploadingAvatar) cam.addView(TfLoader(ctx, 12f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(12f), Ui.dpi(12f), Gravity.CENTER))
-        else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 14f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        av.addView(cam, FrameLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
+        // ── Instagram-style top (owner, 4 Dec 2026): photo on the left; name, Online, place, Followers · Following ──
+        val fol = followCounts?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers"))
+        val fwg = followCounts?.get(1) ?: PR.countOf(p, listOf("following_count", "following"))
+        val cam = FrameLayout(ctx).apply { background = Tf.circle(PC.head, 2.5f, Color.WHITE); contentDescription = "Change profile picture" }
+        if (uploadingAvatar) cam.addView(TfLoader(ctx, 13f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
+        else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        cam.setOnClickListener { avatarSheet() }
+        val head = ProfileHead.build(ctx, avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam)
+        val av = head.photoBox
+        val face = head.face
         av.setOnClickListener { avatarSheet() }
         val peekRaws = avatarRaws.ifEmpty { listOfNotNull(photos.firstOrNull { it.pending }?.ref?.takeIf { it.isNotBlank() }) }
         PhotoPeek.attach(av, peekRaws, { face.bitmap }, this@ProfileScreen, .97f, onEmpty = { showPencil(av) }, onClosed = { showPencil(av) })
-        top.addView(av, LinearLayout.LayoutParams(Ui.dpi(104f), Ui.dpi(104f)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = -Ui.dpi(6f) })
-        top.addView(Tf.t(ctx, name.ifEmpty { "Your name" }, 24f, INK).lineH(30f).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
-        val loc = locationText
-        val sub = Tf.t(ctx, listOf("Online", loc).filter { it.isNotEmpty() }.joinToString(" · "), 13.5f, Ui.c("#525D77"), false).lineH(18f).apply {
-            gravity = Gravity.CENTER; compoundDrawablePadding = Ui.dpi(6f)
-            setCompoundDrawablesWithIntrinsicBounds(DotDrawable(PC.online, 7f), null, null, null)
-        }
-        top.addView(sub, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = Ui.dpi(4f) })
+        top.addView(head.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
         pageCol.addView(top, LinearLayout.LayoutParams(-1, -2))
         top.post { nameBottom = (top.bottom - Ui.dpi(40f)).coerceAtLeast(Ui.dpi(120f)) }
 
@@ -917,48 +916,38 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         body.addView(tiles, gap(12f))
 
-        // ── Followers · Following, then Templates (outlined, NEW) ──
-        val fol = followCounts?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers"))
-        val fwg = followCounts?.get(1) ?: PR.countOf(p, listOf("following_count", "following"))
-        val fr = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = Tf.box(Color.WHITE, 16f) }
-        listOf(Triple("followers", "Followers", fol), Triple("following", "Following", fwg)).forEachIndexed { i, (id, text, n) ->
-            if (i == 1) fr.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E9E4FF")) }, LinearLayout.LayoutParams(Ui.dpi(1f), -1).apply { topMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(12f) })
-            val c = listRow(if (i == 0) Lu.Users else Lu.User, text, n.toString(), PC.head, arrow = false) { openPeople(id) }
-            fr.addView(c, LinearLayout.LayoutParams(0, -1, 1f))
-        }
-        body.addView(fr, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(12f) })
+        // ── Templates (outlined, NEW), and the premium ones right under it, sliding sideways (owner, 4 Dec 2026) ──
         val tpl = listRow(Lu.Crown, "Templates") { openShopAll("template") }
         tpl.background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#6C4BFF"))
         tpl.clipChildren = false
         tpl.addView(neonNew(), tpl.childCount - 1, LinearLayout.LayoutParams(-2, Ui.dpi(22f)).apply { rightMargin = Ui.dpi(8f) })
         body.addView(tpl, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(12f) })
 
-        // ── Your information ──
-        val ph = photos
-        val vi = vInfo
-        val (vt, vfg) = if (vi.verified) "Verified" to PC.nGreen else if (vi.pending) "In review" to PC.amber else "Not verified" to GREY
-        val mine = interests
-        body.addView(listBox("Your information", listOf(
-            listRow(Lu.Image, "Photos", "${ph.size} / ${PR.MAX_PHOTOS}") { photoSheet() },
-            listRow(Lu.User, "Avatar") { openShopAll("avatar") },
-            listRow(Lu.Heart, "Interests", if (mine.isEmpty()) "" else mine.size.toString()) { interestSheet() },
-            listRow(Lu.CalendarDays, "Joined", PR.fmtDate(joinedAt).ifEmpty { "—" }, arrow = false),
-            listRow(Lu.ShieldCheck, "Verification", vt, vfg) { openPanel("verification") },
-            listRow(Lu.Settings, "Settings") { openDrawer(null) },
-        )), gap(12f))
+        val strip = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        tplStrip = strip
+        fillTplStrip(strip)
+        body.addView(strip, gap(12f))
 
-        // ── Other information (owner's second Blinkit picture) ──
-        // owner, 30 Nov: Location row and "Become a Host" removed from Profile (location stays in Edit Profile;
-        // men still reach Become a Host from Home's Verification bar and the Verification screen)
-        body.addView(listBox("Other information", listOfNotNull(
-            listRow(Lu.Share2, "Share the app") { openPanel("refer") },
-            if (applyKind == "creator") listRow(Lu.Star, "Become a Creator") { openPanel("apply") } else null,
-            listRow(Lu.Lock, "Account privacy") { openPanel("privacy") },
-            listRow(Lu.Bell, "Notification preferences") { openPanel("notifications") },
-            listRow(Lu.HelpCircle, "Help & support") { openPanel("help") },
-            listRow(Lu.FileText, "Terms & policies") { openLegal() },
-        )), gap(12f))
-        body.addView(listBox("", listOf(listRow(Lu.LogOut, "Log out") { doLogout() })), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f) })
+        // ── Photos: every photo of the member, right on the page (owner, 4 Dec 2026; was a sheet from "Photos") ──
+        val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C4BFF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f), LinearLayout.LayoutParams(0, -2, 1f))
+        phHead.addView(Tf.t(ctx, "${photos.size} / ${PR.MAX_PHOTOS}", 13.5f, GREY, false).lineH(18f))
+        body.addView(phHead, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
+        val phBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
+        photoInline = phBox
+        fillPhotos(phBox)
+        body.addView(phBox, gap(10f))
+
+        // ── Log out, last (everything else is in Settings, top right) ──
+        val lo = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            background = Tf.box(Color.WHITE, 14f, 1.5f, Ui.c("#FCD7D7")); contentDescription = "Log out"
+            setOnClickListener { doLogout() }; Ui.pressable(this, .97f)
+        }
+        lo.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.LogOut, Ui.c("#DC2626"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        lo.addView(Tf.t(ctx, "Log out", 15.5f, Ui.c("#DC2626")).lineH(20f))
+        body.addView(lo, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(22f) })
 
         // ── True Find + the version, grey, at the very bottom ──
         val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -1033,7 +1022,12 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun fillPhotoSheet() {
+        photoInline?.let { if (it.isAttachedToWindow || it.parent != null) fillPhotos(it) }
         val box = photoSheetBox ?: return
+        fillPhotos(box)
+    }
+    /** the photo places (1 big + 4) and the "only real photos" note, into [box] */
+    private fun fillPhotos(box: LinearLayout) {
         val ctx = context
         box.removeAllViews()
         val ph = photos
@@ -1095,7 +1089,15 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (!avatar && list.isEmpty()) c.addView(PUi.para(ctx, "Premium frames for your profile photo will show here.", 12.5f, PC.sub, 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         c.addView(ShopUi.row(ctx, kind, list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(if (list.isEmpty()) 10f else 4f) })
     }
+    /** the premium templates under "Templates": a sideways row (tap → the Buy sheet), "See all" opens them all */
+    private fun fillTplStrip(c: LinearLayout) {
+        val ctx = context
+        c.removeAllViews()
+        val list = shopItems.filter { it.kind == "template" }
+        c.addView(ShopUi.row(ctx, "template", list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2))
+    }
     private fun refreshShop() {
+        tplStrip?.let { fillTplStrip(it) }
         for ((k, c) in shopBoxes) if (c.isAttachedToWindow) fillShopBox(k, c)
         shopPage?.refresh()
     }
@@ -1262,6 +1264,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "scroll" -> scroll.scrollTo(0, pageCol.height)
             "mid" -> scroll.scrollTo(0, Ui.dpi(560f))
             "photos" -> photoSheet()
+            // another member's profile (owner, 4 Dec 2026): with photos, and one without any
+            "member" -> MemberProfile.open(pages, "u1")
+            "member-nophoto" -> MemberProfile.open(pages, "u5")
             // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use
             "templates", "templates2", "tbuy", "tinuse" -> {
                 val go = {

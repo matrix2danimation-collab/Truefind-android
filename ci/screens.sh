@@ -264,6 +264,22 @@ if [ "$SET" = ticketq ]; then
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
+# profq: the Instagram-style Profile (owner, 4 Dec 2026): his own page top to bottom, the camera's Photo / Avatar
+# sheet, Settings with the moved options, the Followers list and another member's profile
+if [ "$SET" = profq ]; then
+  R="--es tf_preview profile"
+  rshot q01-profile 9
+  rshot q02-profile-mid 9 --es tf_open mid
+  rshot q03-profile-end 9 --es tf_open scroll
+  rshot q04-camera 9 --es tf_open avatar
+  rshot q05-settings 9 --es tf_open settings=1
+  rshot q06-followers 9 --es tf_open people=followers
+  rshot q07-member 10 --es tf_open member
+  rshot q08-member-nophoto 10 --es tf_open member-nophoto
+  rshot q09-girl-profile 9 --ez tf_girl true
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 # showq: the owner's showcase profiles (Showcase) on Home, Reconnect and Weekly Top
 if [ "$SET" = showq ]; then
   R="--es tf_preview home --ez tf_showcase true"

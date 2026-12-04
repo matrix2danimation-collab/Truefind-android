@@ -131,13 +131,29 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             if (BuildConfig.SELF_UPDATE && Perf.on) Item("speed", "Page speed report", "Test build · how smoothly pages move on this phone", Lu.Clock, PC.tHelp, action = { ps.pages.speedReport() }) else null,
             // test builds: how long page moves take, to try on the phone
             if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND and Claude" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null)
+        // (owner, 4 Dec 2026) Profile now shows only the top, Edit / Share / Dashboard, Templates, Photos and Log out:
+        // everything else that was on it lives here
+        val vi = ps.vInfo
+        val gInfo = listOf(
+            Item("interests", "Interests", ps.interests.size.let { if (it == 0) "Pick what you like" else "$it chosen" }, Lu.Heart, PC.tRefer, action = { ps.openInterests() }),
+            Item("verification", "Verification", if (vi.verified) "Verified" else if (vi.pending) "In review" else "Not verified", Lu.ShieldCheck, PC.tVerification),
+            Item("joined", "Joined", PR.fmtDate(ps.joinedAt).ifEmpty { "—" }, Lu.CalendarDays, PC.tHelp, action = { }))
+        val gOther = listOfNotNull(
+            Item("refer", "Share the app", "Invite friends to True Find", Lu.Share2, PC.tRefer),
+            if (ps.applyKind == "creator") Item("apply", "Become a Creator", "Earn on True Find", Lu.Star, PC.tHost) else null,
+            Item("privacy", "Account privacy", "Who can see what", Lu.Lock, PC.tPrivacy),
+            Item("notifications", "Notification preferences", null, Lu.Bell, PC.tNotifications),
+            Item("help", "Help & support", null, Lu.HelpCircle, PC.tHelp),
+            Item("terms", "Terms & policies", null, Lu.FileText, PC.tHelp, action = { ps.openLegal() }))
         val g4 = listOf(Item("delete", "Delete account", "Permanently remove your account", Lu.Trash2, PC.tDelete, action = { ps.doDelete() }, danger = true))
-        return listOf(g1, g2, g3, g4).filter { it.isNotEmpty() }
+        return listOf(g1, gInfo, gOther, g2, g3, g4).filter { it.isNotEmpty() }
     }
     /** the box titles, in the order of [items] (the test-build box has its own) */
     private fun groupTitle(g: List<Item>): String = when (g.firstOrNull()?.id) {
         "admin", "wallet" -> "Your account"
         "blocked" -> "Safety"
+        "interests" -> "Your information"
+        "refer" -> "Other information"
         "update", "speed", "fxspeed" -> "Test build"
         else -> ""
     }
