@@ -747,6 +747,7 @@ object TK {
         }
 
         private fun glow(c: Canvas, x: Float, y: Float, rad: Float, col: Int, a: Float) {
+            p.color = Color.WHITE
             p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), null, Shader.TileMode.CLAMP)
             c.drawCircle(x, y, rad, p); p.shader = null
         }
@@ -806,6 +807,7 @@ object TK {
             }
         }
         private fun blob(c: Canvas, x: Float, y: Float, rad: Float, col: Int) {
+            p.color = Color.WHITE   // full strength: the glass's see-through white (alpha 46) was left in the paint and made the colours 18 % strong
             p.shader = android.graphics.RadialGradient(x, y, rad, intArrayOf(col, Color.argb(190, Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(x, y, rad, p); p.shader = null
         }
