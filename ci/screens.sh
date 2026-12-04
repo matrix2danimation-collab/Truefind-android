@@ -132,7 +132,15 @@ rshot() {
   local bad=0
   if alive; then
     T 15 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+    # DRAG="x0 x1 y": a real finger put down at x0,y and dragged to x1 — the picture is taken while it is still held
+    if [ -n "${DRAG:-}" ]; then
+      set -- $DRAG; dx0=$1; dx1=$2; dy=$3
+      T 10 adb shell input motionevent DOWN $dx0 $dy
+      for k in 1 2 3 4 5 6 7 8; do T 10 adb shell input motionevent MOVE $(( dx0 + (dx1 - dx0) * k / 8 )) $dy; done
+      sleep 0.3
+    fi
     T 60 adb exec-out screencap -p > "$OUT/$name.png" || { echo "$name: no picture" >> "$OUT/problems.txt"; bad=1; }
+    [ -n "${DRAG:-}" ] && T 10 adb shell input motionevent UP $dx1 $dy
     # the app must still be open (Back must never close it while a pop-up is open)
     T 20 adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | grep -q "$PKG" || { echo "$name: app not on top" >> "$OUT/problems.txt"; bad=1; }
     T 20 adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$name.crash.txt"
@@ -227,6 +235,9 @@ if [ "$SET" = stretchq ]; then
   rshot s02-see-more 10 --es tf_open seemore
   rshot s03-stretch 10 --es tf_open stretch
   rshot s04-press 10 --es tf_open press
+  # a real finger: Online slid to its end, then pulled on past it (left), held — and at the start, pulled right
+  DRAG="900 250 510" rshot s06-finger-end 10 --es tf_open seemore
+  DRAG="150 800 510" rshot s07-finger-start 10 --es tf_open rows
   R="--es tf_preview home"
   rshot s05-see-more-demo 10 --es tf_open seemore
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"

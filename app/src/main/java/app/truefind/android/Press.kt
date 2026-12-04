@@ -20,14 +20,14 @@ import kotlin.math.min
  * टेम्पलेट वाला पेमेंट वाला बटन … ऐसे ही स्मूथनेस").
  *
  * - [down]: the view sinks in on a spring (no fixed-time step, so a second tap in the middle never jumps):
- *   a button (up to 64 tall) to .92 like FRND's, a bigger thing to its own gentler scale.
+ *   a button (up to 64 tall) to .88 (owner, 4 Dec: a little deeper than FRND's), a bigger thing to its own gentler scale.
  * - [up]: back to full size on a softer spring with a tiny bounce. A tap quicker than the dip still shows it all.
  * - [net]: every button in the app that was made without [Ui.pressable] gets the same press too (fed with every
  *   touch of the screen by MainActivity). It only takes button-sized things that can be tapped and have their own
  *   background, and leaves alone anything that already moves by itself when pressed.
  */
 object Press {
-    private const val BUTTON_SCALE = 0.92f
+    private const val BUTTON_SCALE = 0.88f
     private const val MIN_DIP_MS = 110L
     private class St(val x: SpringAnimation, val y: SpringAnimation) { var downAt = 0L; var pendingUp: Runnable? = null }
     private val states = WeakHashMap<View, St>()

@@ -80,7 +80,7 @@ object Ui {
     /**
      * The press (owner, 4 Dec 2026, his FRND recording: "बटन पर क्लिक करने के बाद कितना स्मूथ नीचे जाता है … जहाँ पर भी
      * ये बटन है"): finger down, the thing sinks in smoothly; finger up, it springs back with a tiny bounce. A button
-     * (up to 64 tall) sinks like FRND's, to .92; a bigger thing (a card) keeps its own gentler [scale]. Even a very
+     * (up to 64 tall) sinks deep, to .88; a bigger thing (a card) keeps its own gentler [scale]. Even a very
      * quick tap shows the whole dip. [Press] does the moving; nothing is laid out again.
      */
     fun pressable(v: View, scale: Float = 0.96f) {

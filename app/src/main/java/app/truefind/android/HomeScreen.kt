@@ -868,11 +868,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
             // the rows' ends (4 Dec 2026): both rows slid to the end (See more); "stretch": the end pulled and held;
             // "press": the first Online card's button held down
-            "seemore", "stretch", "press" -> main.postDelayed({
+            "seemore", "stretch", "press", "rows" -> main.postDelayed({
                 (onlineGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(6f)).coerceAtLeast(0)) }
                 for (g in listOf(onlineGrid, newGrid)) {
                     val hs = g.parent as? StretchRow ?: continue
-                    if (what != "press") hs.scrollTo(g.width, 0)
+                    if (what != "press" && what != "rows") hs.scrollTo(g.width, 0)
                     if (what == "stretch") main.postDelayed({ hs.hold(-hs.width * 0.45f) }, 300)
                 }
                 if (what == "press") {

@@ -98,7 +98,7 @@ class StretchRow(ctx: Context) : HorizontalScrollView(ctx) {
     }
 
     /** harder to pull the further it is pulled already */
-    private fun resist(): Float = 0.55f * (1f - (abs(pull) / (width.coerceAtLeast(1) * 0.5f)).coerceAtMost(0.85f))
+    private fun resist(): Float = 0.7f * (1f - (abs(pull) / (width.coerceAtLeast(1) * 0.5f)).coerceAtMost(0.85f))
 
     private fun letGo(velocity: Float) {
         holder.value = pull
@@ -110,7 +110,7 @@ class StretchRow(ctx: Context) : HorizontalScrollView(ctx) {
     private fun paintStretch() {
         val c = getChildAt(0) ?: return
         val w = width.toFloat().coerceAtLeast(1f)
-        val maxD = w * 0.2f
+        val maxD = w * 0.28f
         val d = maxD * (1f - exp(-abs(pull) / maxD))
         if (d < 0.5f) {
             c.scaleX = 1f
