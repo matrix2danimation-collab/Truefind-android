@@ -330,6 +330,7 @@ object Velvet {
             val r = b.width() / 2f - Ui.dp(5f)
             if (on) { p.shader = null; p.color = Color.argb(64, 226, 192, 100); c.drawCircle(cx, cy, r + Ui.dp(5f), p); p.color = Ui.c("#E2C064"); c.drawCircle(cx, cy, r + Ui.dp(2.5f), p) }
             else { p.shader = null; p.color = Color.argb(46, 255, 255, 255); c.drawCircle(cx, cy, r + Ui.dp(1.2f), p) }
+            p.color = Color.WHITE   // full strength again (the ring under it was see-through)
             p.shader = st.top.shader(cx - r, cy - r, 2 * r, 2 * r); c.drawCircle(cx, cy, r, p)
             val rr = r * .48f
             p.shader = st.ring?.shader(cx - rr, cy - rr, 2 * rr, 2 * rr); if (p.shader == null) p.color = Color.WHITE
