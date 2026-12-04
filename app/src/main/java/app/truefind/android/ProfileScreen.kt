@@ -171,6 +171,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         people?.let { removeView(it) }; people = null
         drawer?.let { it.release(); removeView(it) }; drawer = null
         scroll.visibility = VISIBLE
+        hideStickNow()
     }
     private fun clearData() {
         me = null; profile = null; notifications = emptyList(); blocked = emptyList(); premium = null; followCounts = null
@@ -217,6 +218,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             pp.setKind(kind)
         } else people?.let { removeView(it); people = null }
         scroll.visibility = if (edit != null || people != null) INVISIBLE else VISIBLE
+        if (scroll.visibility != VISIBLE) hideStickNow() else syncStick()
         // Settings drawer (slides in from the left)
         if (settingsOpen) {
             val d = drawer ?: PSettings(context, this).also { drawer = it; addView(it, LayoutParams(-1, -1)); it.slideIn() }
@@ -781,11 +783,35 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         stickBar.addView(roundBack(), LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)))
         stickBar.addView(Tf.t(context, "Profile", 17f, INK), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(14f) })
         addView(stickBar, LayoutParams(-1, -2, Gravity.TOP))
-        scroll.viewTreeObserver.addOnScrollChangedListener {
-            val on = scroll.scrollY > nameBottom
-            if (on && stickBar.visibility != VISIBLE) { stickBar.visibility = VISIBLE; stickBar.animate().alpha(1f).setDuration(160).start() }
-            else if (!on && stickBar.visibility == VISIBLE && stickBar.alpha > 0f) stickBar.animate().alpha(0f).setDuration(140).withEndAction { if (scroll.scrollY <= nameBottom) stickBar.visibility = GONE }.start()
+        scroll.viewTreeObserver.addOnScrollChangedListener { syncStick() }
+    }
+
+    /**
+     * The bar shows only while the name is scrolled away (owner, 4 Dec 2026: "Settings sometimes does nothing").
+     * The bug: scrolling down again while the bar was fading out left it on the page, see-through (alpha 0) but
+     * still there and still catching taps, right over the ‹ and the Settings button — so a tap on Settings went
+     * to the invisible bar. Now there is one wanted state; the bar is GONE (no taps) whenever it is not wanted,
+     * and it never sits on the Edit Profile or Followers pages.
+     */
+    private var stickWanted = false
+    private fun syncStick() {
+        val want = scroll.visibility == VISIBLE && pageCol.childCount > 0 && scroll.scrollY > nameBottom
+        if (want == stickWanted && (want || stickBar.visibility != VISIBLE || stickBar.alpha > 0f)) return
+        stickWanted = want
+        stickBar.animate().cancel()
+        if (want) {
+            stickBar.visibility = VISIBLE; stickBar.isClickable = true
+            stickBar.animate().alpha(1f).setDuration(160).start()
+        } else {
+            stickBar.isClickable = false
+            stickBar.animate().alpha(0f).setDuration(140).withEndAction { if (!stickWanted) stickBar.visibility = GONE }.start()
         }
+    }
+    /** at once, no fade (a page opened over Profile, or Profile drawn again) */
+    private fun hideStickNow() {
+        stickWanted = false
+        stickBar.animate().cancel()
+        stickBar.alpha = 0f; stickBar.isClickable = false; stickBar.visibility = GONE
     }
 
     /** one line of a list: icon, words, (value), arrow — it sinks a little under the finger (the owner's Blinkit video) */
@@ -1285,6 +1311,25 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "scroll" -> scroll.scrollTo(0, pageCol.height)
             "mid" -> scroll.scrollTo(0, Ui.dpi(560f))
             "photos" -> photoSheet()
+            // the "Settings does nothing" bug (4 Dec 2026): scroll down, up, down and up fast (the sticky bar's fade cut
+            // short), then a real finger tap on the Settings button: the Settings screen must open
+            "stickbug" -> {
+                scroll.scrollTo(0, Ui.dpi(700f))
+                main.postDelayed({ scroll.scrollTo(0, 0) }, 300)
+                main.postDelayed({ scroll.scrollTo(0, Ui.dpi(700f)) }, 360)
+                main.postDelayed({ scroll.scrollTo(0, 0) }, 900)
+                main.postDelayed({
+                    val found = ArrayList<View>()
+                    pageCol.findViewsWithText(found, "Settings", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                    val g = found.firstOrNull() ?: return@postDelayed
+                    val at = IntArray(2); g.getLocationInWindow(at); val me = IntArray(2); getLocationInWindow(me)
+                    val x = (at[0] - me[0] + g.width / 2).toFloat(); val y = (at[1] - me[1] + g.height / 2).toFloat()
+                    android.util.Log.i("TFDBG", "stickbug: bar visible=${stickBar.visibility == VISIBLE} alpha=${stickBar.alpha}")
+                    val t = android.os.SystemClock.uptimeMillis()
+                    dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
+                    dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 60, android.view.MotionEvent.ACTION_UP, x, y, 0))
+                }, 1500)
+            }
             // another member's profile (owner, 4 Dec 2026): with photos, and one without any
             "member" -> MemberProfile.open(pages, "u1")
             "member-nophoto" -> MemberProfile.open(pages, "u5")

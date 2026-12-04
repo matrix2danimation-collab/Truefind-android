@@ -277,6 +277,7 @@ if [ "$SET" = profq ]; then
   rshot q07-member 10 --es tf_open member
   rshot q08-member-nophoto 10 --es tf_open member-nophoto
   rshot q09-girl-profile 9 --ez tf_girl true
+  rshot q10-settings-after-fast-scroll 12 --es tf_open stickbug
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

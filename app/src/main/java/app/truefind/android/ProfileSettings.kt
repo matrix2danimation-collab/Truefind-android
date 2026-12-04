@@ -91,6 +91,9 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         aside.translationX = -resources.displayMetrics.widthPixels.toFloat()
         aside.animate().translationX(0f).setDuration(300).setInterpolator(ease).start()
     }
+    /** while it slides away it takes no taps: a tap on Profile's Settings right after closing went to the
+     *  closing drawer and did nothing (owner, 4 Dec 2026) */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean = if (leaving) false else super.dispatchTouchEvent(ev)
     fun slideOut(done: () -> Unit) {
         leaving = true
         hideKeyboard()
