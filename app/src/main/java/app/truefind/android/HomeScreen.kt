@@ -475,7 +475,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     private fun loadRates() {
         if (!Api.ready) return
-        Api.invoke("getAppConfig") { r ->
+        Api.invoke("getAppConfig", JSONObject(), 8000) { r ->
             val rt = r.data.optJSONObject("config")?.optJSONObject("rates") ?: return@invoke
             if (r.data.optBoolean("fallback")) return@invoke
             rates = intArrayOf(rt.optInt("voice", rates[0]), rt.optInt("video", rates[1]))

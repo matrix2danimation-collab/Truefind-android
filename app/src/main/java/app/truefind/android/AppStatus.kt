@@ -195,7 +195,7 @@ class AppStatus(
         if (!force && fetchedAt > 0 && System.currentTimeMillis() - fetchedAt < 30_000) { after?.invoke(); return }
         if (inflight) { after?.invoke(); return }
         inflight = true
-        Api.invoke("getAppConfig", JSONObject(), 20000) { r ->
+        Api.invoke("getAppConfig", JSONObject(), 8000) { r -> // 8 s, then the quick retry (4 Dec: one rare server stall kept it waiting 20 s)
             inflight = false
             if (r.ok) {
                 val c = r.data.optJSONObject("config")
