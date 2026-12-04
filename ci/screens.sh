@@ -276,6 +276,7 @@ if [ "$SET" = profq ]; then
   rshot q06-followers 9 --es tf_open people=followers
   rshot q07-member 10 --es tf_open member
   rshot q08-member-nophoto 10 --es tf_open member-nophoto
+  rshot q08b-member-following 12 --es tf_open member-following
   rshot q09-girl-profile 9 --ez tf_girl true
   rshot q10-settings-after-fast-scroll 12 --es tf_open stickbug
   R="--es tf_preview chatroom --ez tf_premium true"
