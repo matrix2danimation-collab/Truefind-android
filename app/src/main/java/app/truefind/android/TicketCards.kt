@@ -144,11 +144,11 @@ object TK {
     fun premium(id: String?): Style? = if (id.isNullOrEmpty()) null else PREMIUM.firstOrNull { it.id == id }
 
     /**
-     * The owner's demo people (Showcase, only on his phone): every card in a row has a different style, all 27 shown
+     * The owner's demo people (Showcase, only on his phone): every card in a row has a different style, the 17 everyday styles only (owner, 4 Dec: premium shows only when bought)
      * (owner, 3 Dec: "डेमो वाले… हर एक में होनी चाहिए अलग अलग प्लेट्स"). [ONLINE_DEMO] for Online, [NEW_DEMO] for #New.
      */
-    private val ONLINE_DEMO = intArrayOf(13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14, 6, 27, 22, 7, 23, 16, 9)
-    private val NEW_DEMO = intArrayOf(20, 1, 26, 21, 3, 10, 17, 13, 2, 12, 19, 8, 11, 15, 5, 25, 18, 4, 24, 14)
+    private val ONLINE_DEMO = intArrayOf(2, 12, 8, 11, 5, 25, 4, 24, 6, 27, 7, 23, 9, 1, 26, 3, 10)
+    private val NEW_DEMO = intArrayOf(1, 26, 3, 10, 12, 8, 11, 5, 25, 4, 24, 6, 27, 7, 23, 9, 2)
 
     /**
      * The style of each card in a row: a bought premium template first; the demo people their own; everyone else a
@@ -168,7 +168,7 @@ object TK {
                 else -> null
             }
             val pick = if (want != null && (p != null || used.add(want.id))) want
-            else if (want != null) ALL.firstOrNull { used.add(it.id) } ?: want   // a demo duplicate: the next unused style
+            else if (want != null) NORMAL.firstOrNull { used.add(it.id) } ?: want   // a demo duplicate: the next unused everyday style (premium only when bought)
             else {
                 val n = NORMAL.size
                 val start = (HomeRules.hash(keys[i]) % n).toInt()
@@ -240,10 +240,11 @@ object TK {
         init {
             clipChildren = false; clipToPadding = false
             val g = geo(style.look)
-            // owner, 4 Dec 2026 ("जो 2nd वाले में अच्छा है वो 1st में"): the everyday cards' buttons are all the old cards'
-            // purple — filled for Voice / Video call, outlined for Chat — so the button is known at a glance; premium keep theirs
-            val bs = if (style.premium) style else Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
-                plain(if (icon == Icon.NONE) "#FFFFFF" else "#8B5CF6"), if (icon == Icon.NONE) 1.5f else 0f, if (icon == Icon.NONE) c("#8B5CF6") else 0, if (icon == Icon.NONE) c("#8B5CF6") else Color.WHITE)
+            // owner, 4 Dec 2026 (morning): one button for every card, premium too — Voice call (and Chat) white with purple
+            // words and a thin purple edge, Video call black with white words; the ticket's top keeps its own colours
+            val video = icon == Icon.VIDEO
+            val bs = Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
+                plain(if (video) "#15141F" else "#FFFFFF"), if (video) 0f else 1.5f, if (video) 0 else c("#7B4DF0"), if (video) Color.WHITE else c("#7B4DF0"))
             background = TicketBg(m, style, g.dashW)
 
             // the photo (a white ring and soft shadow; premium: the foil ring) and the green "online" dot on it
@@ -277,7 +278,7 @@ object TK {
             // the button (premium: 32 high, in the middle of the same place)
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = ButtonBg(m, bs, g.btnR, style.premium, purpleGlow = !style.premium && icon != Icon.NONE)
+                background = ButtonBg(m, bs, 12f, false)
                 contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
@@ -287,9 +288,8 @@ object TK {
             }
             btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LinearLayout.LayoutParams(-2, -2))
-            val extraY = (BTN_SLOT - g.btnH) / 2f
-            addView(btn, LayoutParams(-1, m.pi(g.btnH), Gravity.TOP).apply {
-                topMargin = m.pi(BTN_Y + extraY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
+            addView(btn, LayoutParams(-1, m.pi(BTN_SLOT), Gravity.TOP).apply {
+                topMargin = m.pi(BTN_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
             })
             if (onButton != null) { btn.setOnClickListener { onButton() }; Ui.pressable(btn, 0.94f) } else { btn.isClickable = false; btn.isFocusable = false }
 
