@@ -216,38 +216,47 @@ object TK {
         val dashW: Float,
     )
     // the Home editor's cards (Saved 1–10): photo 84 with a white ring, name 14, button 34 / 12 px
-    private val CLASSIC = Geo(84f, EDGE + 10f, Sh(0f, 3f, 10f, 0f, Color.argb(20, 0, 0, 0)), 17f, 2.5f, 2f, 14f, 0f, 12f, false, 0f, 34f, 12f, 1.8f)
+    private val CLASSIC = Geo(76f, EDGE + 14f, Sh(0f, 3f, 10f, 0f, Color.argb(20, 0, 0, 0)), 13f, 1.5f, 4.63f, 14f, 0f, 12f, false, 0f, 34f, 12f, 1.8f)
     // the picture tops (Starry Night, the duotones): photo 76, name 13.5, button 34 / 12 px ExtraBold
-    private val ART = Geo(84f, EDGE + 10f, Sh(0f, 4f, 14f, 0f, Color.argb(51, 0, 0, 0)), 17f, 2.5f, 2f, 13.5f, 0f, 12f, true, 0f, 34f, 12f, 1.8f)
+    private val ART = Geo(76f, EDGE + 14f, Sh(0f, 4f, 14f, 0f, Color.argb(51, 0, 0, 0)), 13f, 1.5f, 4.63f, 13.5f, 0f, 12f, true, 0f, 34f, 12f, 1.8f)
     // the premium foil tickets: the foil ring (76), name 13.5, button 32 / 11.5 px ExtraBold with its soft shadow
-    private val PREMIUM_GEO = Geo(84f, EDGE + 10f, null, 15f, 2f, 3f, 13.5f, .2f, 11.5f, true, .2f, 32f, 10f, 1.4f)
+    private val PREMIUM_GEO = Geo(76f, EDGE + 14f, null, 13f, 1.5f, 4.63f, 13.5f, .2f, 11.5f, true, .2f, 32f, 10f, 1.4f)
     private fun geo(l: Look) = when (l) { Look.CLASSIC -> CLASSIC; Look.ART -> ART; Look.PREMIUM -> PREMIUM_GEO }
 
-    const val PHONE = """<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>"""
-    const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 10l6-3v10l-6-3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>"""
+    // owner, 4 Dec 2026 ("F1"): big filled white logos — the phone with its sound waves, the camera with a red dot, a plain chat bubble
+    const val PHONE = """<svg viewBox="0 0 24 24"><path d="M4.5 5h3.6l1.8 4.4-2.2 1.3a10 10 0 0 0 4.6 4.6l1.3-2.2 4.4 1.8v3.6a1 1 0 0 1-1 1A15 15 0 0 1 3.5 6a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 3.2a6.5 6.5 0 0 1 6.3 6.3M14.3 6.6a3.2 3.2 0 0 1 3.1 3.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>"""
+    const val VIDEO = """<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13.5" height="12" rx="2.8" fill="currentColor" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 10.2l6.2-3.4v10.4l-6.2-3.4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.3" cy="10" r="1.9" fill="#FF3B5C"/></svg>"""
+    const val CHAT = """<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9.5L5 22v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>"""
+    /** the premium mark before the name (owner, 4 Dec: only the crown, no "PRO" words) */
+    const val CROWN = """<svg viewBox="0 0 24 24"><path d="M3 8.5l4.6 3.6L12 5l4.4 7.1L21 8.5l-1.9 10H4.9z" fill="#D4A62A" stroke="#D4A62A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="3" cy="8" r="1.6" fill="#D4A62A"/><circle cx="21" cy="8" r="1.6" fill="#D4A62A"/><circle cx="12" cy="4.4" r="1.6" fill="#D4A62A"/></svg>"""
+    /**
+     * The thin line doodles on the ticket's top (owner, 4 Dec 2026: like WhatsApp's chat wall — very thin, clean, not
+     * one on another, faint from afar; cut only by the photo and at the dashed line). 118 × 104 design px.
+     */
+    const val DOODLES = """<svg viewBox="0 0 118 104" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(52 2) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="1.200"/></g><g transform="translate(69 2) rotate(8 4.5 4.5) scale(0.3750)"><path d="M9 17V6l9-2v11M9 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM18 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" stroke-width="1.200"/></g><g transform="translate(86 2) rotate(0 4.5 4.5) scale(0.3750)"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke-width="1.200"/></g><g transform="translate(103 2) rotate(14 4.5 4.5) scale(0.3750)"><path d="M4 5h16v10H10l-5 4v-4H4z" stroke-width="1.200"/></g><g transform="translate(43 18) rotate(-8 4.5 4.5) scale(0.3750)"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" stroke-width="1.200"/></g><g transform="translate(60 18) rotate(6 4.5 4.5) scale(0.3750)"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 10h.01M15 10h.01M8.5 14a4.5 4.5 0 0 0 7 0" stroke-width="1.200"/></g><g transform="translate(94 18) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2 2 0 0 1 0 4H16M9 4v2M12 4v2" stroke-width="1.200"/></g><g transform="translate(111 18) rotate(8 4.5 4.5) scale(0.3750)"><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke-width="1.200"/></g><g transform="translate(1 34) rotate(0 4.5 4.5) scale(0.3750)"><path d="M7 17h10a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.6-1A4 4 0 0 0 7 17z" stroke-width="1.200"/></g><g transform="translate(18 34) rotate(14 4.5 4.5) scale(0.3750)"><path d="M4 10h16v3H4zM5 13h14v7H5zM12 10v10M12 10s-1-4-3.5-4S7 9 12 10zM12 10s1-4 3.5-4S17 9 12 10z" stroke-width="1.200"/></g><g transform="translate(86 34) rotate(-8 4.5 4.5) scale(0.3750)"><path d="M12 4a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3" stroke-width="1.200"/></g><g transform="translate(103 34) rotate(6 4.5 4.5) scale(0.3750)"><path d="M4 8h4l1.5-2h5L16 8h4v10H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke-width="1.200"/></g><g transform="translate(9 50) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M3 11l17-7-5 16-3-6z" stroke-width="1.200"/></g><g transform="translate(94 50) rotate(8 4.5 4.5) scale(0.3750)"><path d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5V5M12 14.5V19M9.5 12H5M14.5 12H19" stroke-width="1.200"/></g><g transform="translate(111 50) rotate(0 4.5 4.5) scale(0.3750)"><path d="M6 4h3l1.5 4-2 1.2a10 10 0 0 0 4.3 4.3l1.2-2 4 1.5v3a1 1 0 0 1-1 1A14 14 0 0 1 5 5a1 1 0 0 1 1-1z" stroke-width="1.200"/></g><g transform="translate(1 66) rotate(14 4.5 4.5) scale(0.3750)"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="1.200"/></g><g transform="translate(18 66) rotate(-8 4.5 4.5) scale(0.3750)"><path d="M9 17V6l9-2v11M9 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM18 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" stroke-width="1.200"/></g><g transform="translate(86 66) rotate(6 4.5 4.5) scale(0.3750)"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke-width="1.200"/></g><g transform="translate(103 66) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M4 5h16v10H10l-5 4v-4H4z" stroke-width="1.200"/></g><g transform="translate(9 82) rotate(8 4.5 4.5) scale(0.3750)"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" stroke-width="1.200"/></g><g transform="translate(26 82) rotate(0 4.5 4.5) scale(0.3750)"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 10h.01M15 10h.01M8.5 14a4.5 4.5 0 0 0 7 0" stroke-width="1.200"/></g><g transform="translate(43 82) rotate(14 4.5 4.5) scale(0.3750)"><path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h1.5a2 2 0 0 1 0 4H16M9 4v2M12 4v2" stroke-width="1.200"/></g><g transform="translate(60 82) rotate(-8 4.5 4.5) scale(0.3750)"><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke-width="1.200"/></g><g transform="translate(77 82) rotate(6 4.5 4.5) scale(0.3750)"><path d="M7 17h10a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.6-1A4 4 0 0 0 7 17z" stroke-width="1.200"/></g><g transform="translate(94 82) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M4 10h16v3H4zM5 13h14v7H5zM12 10v10M12 10s-1-4-3.5-4S7 9 12 10zM12 10s1-4 3.5-4S17 9 12 10z" stroke-width="1.200"/></g><g transform="translate(111 82) rotate(8 4.5 4.5) scale(0.3750)"><path d="M12 4a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 4zM7 11a5 5 0 0 0 10 0M12 16v3" stroke-width="1.200"/></g><g transform="translate(1 98) rotate(0 4.5 4.5) scale(0.3750)"><path d="M4 8h4l1.5-2h5L16 8h4v10H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke-width="1.200"/></g><g transform="translate(18 98) rotate(14 4.5 4.5) scale(0.3750)"><path d="M3 11l17-7-5 16-3-6z" stroke-width="1.200"/></g><g transform="translate(35 98) rotate(-8 4.5 4.5) scale(0.3750)"><path d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5V5M12 14.5V19M9.5 12H5M14.5 12H19" stroke-width="1.200"/></g><g transform="translate(52 98) rotate(6 4.5 4.5) scale(0.3750)"><path d="M6 4h3l1.5 4-2 1.2a10 10 0 0 0 4.3 4.3l1.2-2 4 1.5v3a1 1 0 0 1-1 1A14 14 0 0 1 5 5a1 1 0 0 1 1-1z" stroke-width="1.200"/></g><g transform="translate(69 98) rotate(-12 4.5 4.5) scale(0.3750)"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="1.200"/></g><g transform="translate(86 98) rotate(8 4.5 4.5) scale(0.3750)"><path d="M9 17V6l9-2v11M9 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM18 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0z" stroke-width="1.200"/></g><g transform="translate(103 98) rotate(0 4.5 4.5) scale(0.3750)"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z" stroke-width="1.200"/></g></svg>"""
 
     /** the button's icon: "phone" (13), "video" (15) or none */
-    enum class Icon { PHONE, VIDEO, NONE }
+    enum class Icon { PHONE, VIDEO, CHAT, NONE }
 
     /**
-     * One ticket card. [face]: the picture (an asset path, like Home's faces). [isNew]: the gold shining NEW on the top's
-     * corner (#New). The card itself opens the person ([onCard]); its button calls / chats ([onButton]).
+     * One ticket card. [face]: the picture (an asset path, like Home's faces). [isNew]: the shining NEW words on the
+     * top's corner (#New). The card itself opens the person ([onCard]); its button calls / chats ([onButton]).
      */
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
-               label: String, icon: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
+               label: String, icon0: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?) : FrameLayout(ctx) {
         private val heightPx = m.pi(HEIGHT)
+        private var crown: View? = null
+        private var nameView: TextView? = null
         init {
             clipChildren = false; clipToPadding = false
             val g = geo(style.look)
-            // owner, 4 Dec 2026 (morning): one button for every card, premium too — Voice call (and Chat) white with purple
-            // words and a thin purple edge, Video call black with white words; the ticket's top keeps its own colours
-            val video = icon == Icon.VIDEO
-            val bs = Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
-                plain(if (video) "#15141F" else "#FFFFFF"), if (video) 0f else 1.5f, if (video) 0 else c("#7B4DF0"), if (video) Color.WHITE else c("#7B4DF0"))
-            background = TicketBg(m, style, g.dashW)
+            val icon = if (icon0 == Icon.NONE && label == "Chat") Icon.CHAT else icon0
+            val kind = kindOf(icon)
+            val vis = shown(style, kind)
+            background = TicketBg(m, vis, g.dashW, doodleColor(style))
 
-            // the photo (a white ring and soft shadow; premium: the foil ring) and the green "online" dot on it
+            // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
             val pic = CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
             if (style.premium) {
@@ -263,31 +272,40 @@ object TK {
             }, LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(g.dotIn); rightMargin = m.pi(g.dotIn) })
             addView(photo, LayoutParams(m.pi(g.photo), m.pi(g.photo), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop) })
 
-            // NEW: the gold shining tag at the top's corner (8 in from the card's inside)
+            // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside
             if (isNew) {
-                val tag = NewBadge(ctx, m)
+                val tag = NewWords(ctx, m)
                 addView(tag, LayoutParams(tag.viewW, tag.viewH, Gravity.TOP or Gravity.START).apply {
-                    leftMargin = Math.round(m.px(EDGE + 8f) - tag.padX); topMargin = Math.round(m.px(EDGE + 8f) - tag.padY)
+                    leftMargin = m.pi(EDGE + 8f); topMargin = m.pi(EDGE + 7f)
                 })
             }
 
-            // the name
-            addView(words(ctx, m, name, g.nameSize, false, g.nameLs, style.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                LayoutParams(-1, m.pi(NAME_H), Gravity.TOP).apply { topMargin = m.pi(NAME_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
+            // the name, in the middle; a premium card's crown just before it (the name stays in the middle)
+            val nv = words(ctx, m, name, g.nameSize, false, g.nameLs, vis.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+            nameView = nv
+            addView(nv, LayoutParams(-1, m.pi(NAME_H), Gravity.TOP).apply { topMargin = m.pi(NAME_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
+            if (style.premium) {
+                val cv = SvgView(ctx, Svg.of(CROWN)).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+                crown = cv
+                addView(cv, LayoutParams(m.pi(14f), m.pi(14f), Gravity.TOP or Gravity.START))
+            }
 
-            // the button (premium: 32 high, in the middle of the same place)
+            // the button (owner, 4 Dec 2026 "F1"): Voice call purple, Video call black, Chat pink with a white inner edge;
+            // big white logos, extra-bold words, no shadow (it sits on the card)
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = ButtonBg(m, bs, 12f, false)
-                contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name"
+                background = KindButton(m, kind, icon == Icon.CHAT)
+                contentDescription = if (icon == Icon.NONE || icon == Icon.CHAT) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
-                val sz = if (icon == Icon.VIDEO) 15f else 13f
-                btn.addView(SvgView(ctx, Svg.of(if (icon == Icon.VIDEO) VIDEO else PHONE), bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(5f) })
+                val sz = when (icon) { Icon.VIDEO -> 23f; Icon.CHAT -> 21f; else -> 22f }
+                btn.addView(SvgView(ctx, Svg.of(when (icon) { Icon.VIDEO -> VIDEO; Icon.CHAT -> CHAT; else -> PHONE }), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(2f) })
             }
-            btn.addView(words(ctx, m, label, g.btnSize, g.btnExtra, g.btnLs, bs.btnText).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                LinearLayout.LayoutParams(-2, -2))
+            btn.addView(words(ctx, m, label, if (icon == Icon.CHAT) 15f else 13.5f, true, -.2f, Color.WHITE).apply {
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                paint.style = Paint.Style.FILL_AND_STROKE; paint.strokeWidth = m.px(.35f)
+            }, LinearLayout.LayoutParams(-2, -2))
             addView(btn, LayoutParams(-1, m.pi(BTN_SLOT), Gravity.TOP).apply {
                 topMargin = m.pi(BTN_Y); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
             })
@@ -299,7 +317,43 @@ object TK {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(heightPx, MeasureSpec.EXACTLY))
         }
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            super.onLayout(changed, left, top, right, bottom)
+            val cv = crown ?: return
+            val nv = nameView ?: return
+            // the crown 3 before the name's first letter, level with it; the name itself keeps the middle
+            val tw = minOf(nv.paint.measureText(nv.text.toString()), nv.width.toFloat())
+            val x = nv.left + (nv.width - tw) / 2f - m.px(3f) - cv.width
+            val y = nv.top + (nv.height - cv.height) / 2f - m.px(.8f)
+            cv.layout(Math.round(x), Math.round(y), Math.round(x) + cv.width, Math.round(y) + cv.height)
+        }
     }
+
+    // ═════════════════ the everyday look (owner, 4 Dec 2026) ═════════════════
+    // Everyday tickets: a white top with the doodles; the ticket's edge and dashed line a very light shade of its button's colour.
+    private class Kind(val fill: Int, val border: Int, val dash: Int)
+    private val VOICE_K = Kind(c("#7B4DF0"), c("#E3DAFB"), c("#CBBDF6"))
+    private val VIDEO_K = Kind(c("#15141F"), c("#E6E4EC"), c("#CFCDD8"))
+    private val CHAT_K = Kind(c("#FF2E7E"), c("#FCDCE8"), c("#F7B9D0"))
+    private fun kindOf(icon: Icon) = when (icon) { Icon.VIDEO -> VIDEO_K; Icon.CHAT -> CHAT_K; else -> VOICE_K }
+
+    private fun lum(col: Int) = (.3f * Color.red(col) + .59f * Color.green(col) + .11f * Color.blue(col)) / 255f
+    /** [a] over [b]: k = how much of a */
+    private fun blend(a: Int, b: Int, k: Float) = Color.rgb(
+        Math.round(Color.red(b) + (Color.red(a) - Color.red(b)) * k), Math.round(Color.green(b) + (Color.green(a) - Color.green(b)) * k), Math.round(Color.blue(b) + (Color.blue(a) - Color.blue(b)) * k))
+    /** the doodles' colour: everyday = the style's own colour, very light; premium = its foil (dark tops: gold sunk into the dark) */
+    private fun doodleColor(st: Style): Int {
+        if (st.premium) {
+            val first = st.top.cols[0]
+            return if (lum(first) < .4f) blend(c("#E2C064"), first, .42f) else blend(st.dash, Color.WHITE, .26f)
+        }
+        val cand = st.top.cols.filter { lum(it) < .82f }
+        val acc = if (cand.isEmpty()) st.dash else cand.minByOrNull { abs(lum(it) - .45f) }!!
+        return blend(acc, Color.WHITE, .24f)
+    }
+    /** what the ticket draws: premium as bought; everyday white with its button's light edge */
+    private fun shown(st: Style, k: Kind): Style = if (st.premium) st else
+        Style(st.id, st.no, st.title, st.look, plain("#FFFFFF"), k.border, Color.WHITE, k.dash, c("#15153A"), st.btn, 0f, 0, Color.WHITE)
 
     // ═════════════════ drawing ═════════════════
 
@@ -327,7 +381,8 @@ object TK {
         100f, 84f, 1f, .8f, 20f, 80f, .8f, .7f, 70f, 92f, .6f, .6f, 88f, 8f, .7f, .7f, 40f, 64f, .6f, .5f, 132f, 92f, .9f, .8f)
 
     /** the ticket itself: shadow (premium), the white (or ivory) card, the coloured top, its pictures, the dashed line, the edge */
-    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float) : Drawable() {
+    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0) : Drawable() {
+        private val doodles: Svg? = if (doodle != 0) Svg.of(DOODLES) else null
         private val shape = Path()
         private val edge = Path()
         private val topPath = Path()
@@ -408,6 +463,12 @@ object TK {
             // the coloured top
             if (topShader != null) { fill.shader = topShader; c.drawPath(topPath, fill); fill.shader = null }
             else { fill.color = st.top.cols[0]; c.drawPath(topPath, fill) }
+            // the thin doodles, inside the top only (the photo covers some; the dashed line cuts the lowest)
+            doodles?.let {
+                c.save(); c.clipPath(topPath)
+                it.draw(c, topBox.left, topBox.top, 118f * u, TOP * u, doodle, meet = false)
+                c.restore()
+            }
             if (st.stars || sheenShader != null) {
                 c.save(); c.clipPath(topPath)
                 if (st.stars) {
@@ -465,32 +526,23 @@ object TK {
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
-    /** the button's colour (plain or foil), its edge, and (premium) its soft shadow */
-    class ButtonBg(private val m: Zm, private val st: Style, private val radius: Float, withShadow: Boolean, purpleGlow: Boolean = false) : Drawable() {
+    /**
+     * The button (owner, 4 Dec 2026 "F1"): one plain colour, round 12, no shadow; Chat with a white inner edge inside a
+     * thin pink one (both inside the 34 high slot).
+     */
+    private class KindButton(private val m: Zm, private val k: Kind, private val edged: Boolean) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
-        private var sh: Shader? = null
-        private val shadow: CssBox? = if (withShadow) CssBox(Color.TRANSPARENT, radius * m.z, shadows = listOf(Sh(0f, 3f * m.z, 8f * m.z, 0f, Color.argb(31, 0, 0, 0))))
-            else if (purpleGlow) CssBox(Color.TRANSPARENT, radius * m.z, shadows = listOf(Sh(0f, 3f * m.z, 8f * m.z, 0f, Color.argb(77, 139, 92, 246)))) else null
-        override fun onBoundsChange(b: Rect) {
-            super.onBoundsChange(b)
-            sh = if (st.btn.plain) null else st.btn.shader(b.left.toFloat(), b.top.toFloat(), b.width().toFloat(), b.height().toFloat())
-            shadow?.setBounds(b)
-        }
         override fun draw(c: Canvas) {
-            val b = bounds
-            shadow?.draw(c)
-            val rad = m.px(radius)
-            r.set(b)
-            p.style = Paint.Style.FILL
-            if (sh != null) { p.shader = sh; c.drawRoundRect(r, rad, rad, p); p.shader = null }
-            else { p.color = st.btn.cols[0]; c.drawRoundRect(r, rad, rad, p) }
-            if (st.btnEdgeW > 0f) {
-                val e = m.px(st.btnEdgeW)
-                r.inset(e / 2f, e / 2f)
-                p.style = Paint.Style.STROKE; p.strokeWidth = e; p.color = st.btnEdge
-                c.drawRoundRect(r, rad - e / 2f, rad - e / 2f, p)
-                p.style = Paint.Style.FILL
+            val rad = m.px(12f)
+            r.set(bounds)
+            p.style = Paint.Style.FILL; p.color = k.fill
+            c.drawRoundRect(r, rad, rad, p)
+            if (edged) {
+                val o = m.px(1.5f); val w = m.px(2f)
+                r.inset(o + w / 2f, o + w / 2f)
+                p.style = Paint.Style.STROKE; p.strokeWidth = w; p.color = Color.WHITE
+                c.drawRoundRect(r, rad - o - w / 2f, rad - o - w / 2f, p)
             }
         }
         override fun setAlpha(alpha: Int) { p.alpha = alpha }
@@ -499,83 +551,44 @@ object TK {
     }
 
     /**
-     * The gold shining NEW (the design's "tf-gold", 2.2 s): the gold runs across it, a white flash sweeps over it and it
-     * pops a little at the start of each round. Runs only while it can be seen (LoopView).
+     * NEW as words only (owner, 4 Dec 2026): red-to-orange letters, and twice in every round two thick bands — yellow
+     * with silver in their middle — race through the letters, fast, then a short rest. Nothing is drawn outside the
+     * letters. Runs only while it can be seen (LoopView).
      */
     @SuppressLint("ViewConstructor")
-    class NewBadge(ctx: Context, private val m: Zm) : LoopView(ctx, 2200L) {
+    class NewWords(ctx: Context, private val m: Zm) : LoopView(ctx, 1150L) {
         private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = jakarta(ctx, true); textSize = m.px(9f); color = Color.parseColor("#3A2400"); letterSpacing = 1.2f / 9f
+            typeface = jakarta(ctx, true); textSize = m.px(9.5f); letterSpacing = 1.3f / 9.5f
         }
         private val textW = tp.measureText("NEW")
-        /** the pill (9 px words, 4 / 8 in) */
-        private val pillW = textW + m.px(16f)
-        private val pillH = m.px(17f)
-        /** room round the pill for its pop (×1.12) */
-        val padX = m.px(4f); val padY = m.px(3f)
-        val viewW = Math.round(pillW + 2 * padX); val viewH = Math.round(pillH + 2 * padY)
-        private val pill = RectF(padX, padY, padX + pillW, padY + pillH)
-        private val clip = Path().apply { addRoundRect(pill, pillH / 2f, pillH / 2f, Path.Direction.CW) }
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-        // the white flash, made once (0 … its width) and moved along each frame
-        private val flashW = .55f * pillW
-        private val flashShader = LinearGradient(0f, 0f, flashW, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.WHITE, Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
-        private val flash = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = flashShader }
-        private val k22 = Math.tan(Math.toRadians(22.0)).toFloat()
-        private val baseline = padY + pillH / 2f - tp.fontMetrics.let { (it.ascent + it.descent) / 2f }
-        private val tile: Bitmap = goldTile(Math.round(pillW * 2.5f).coerceAtLeast(1), Math.round(pillH).coerceAtLeast(1))
-        private val gold = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.CLAMP)
+        private val fm = tp.fontMetrics
+        val viewW = Math.ceil(textW.toDouble()).toInt() + m.pi(2f)
+        val viewH = Math.ceil((fm.descent - fm.ascent).toDouble()).toInt()
+        private val baseline = -fm.ascent
+        private val base = LinearGradient(0f, 0f, textW, 0f, intArrayOf(c("#E8112D"), c("#FF3B1F"), c("#FF7A00")), null, Shader.TileMode.CLAMP)
+        private val bandW = textW * .42f
+        private val gapW = textW * .22f
+        private val runW = 2 * bandW + gapW
+        private val Y = c("#FFD400"); private val S = c("#F2F4F7"); private val T = Color.argb(0, 255, 212, 0)
+        private val bands = LinearGradient(0f, 0f, runW, 0f,
+            intArrayOf(T, Y, S, Y, T, T, Y, S, Y, T),
+            floatArrayOf(0f, .12f, .21f, .30f, bandW / runW, (bandW + gapW) / runW, (bandW + gapW) / runW + .12f, (bandW + gapW) / runW + .21f, (bandW + gapW) / runW + .30f, 1f),
+            Shader.TileMode.CLAMP)
+        private val shine = Paint(tp).apply { shader = bands }
         private val mtx = Matrix()
-        private val ease = PathInterpolator(.42f, 0f, .58f, 1f)
         init {
+            tp.shader = base
             contentDescription = "New"
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-
         override fun onDraw(c: Canvas) {
-            // pop: 1 → 1.12 (8 %) → 1 (16 %), then still
-            val s = when {
-                t < .08f -> 1f + .12f * ease.getInterpolation(t / .08f)
-                t < .16f -> 1.12f - .12f * ease.getInterpolation((t - .08f) / .08f)
-                else -> 1f
-            }
-            c.save()
-            c.scale(s, s, pill.centerX(), pill.centerY())
-            c.clipPath(clip)
-            // the gold runs: background 250 % wide, its position 100 % → -150 % (linear)
-            val off = -1.5f * pillW + 3.75f * pillW * t
-            mtx.setTranslate(pill.left + off, pill.top)
-            gold.setLocalMatrix(mtx)
-            fill.shader = gold
-            c.drawRect(pill, fill)
-            fill.shader = null
-            // the white flash: 55 % wide, slanted −22°, from −70 % to 130 % in the first 45 % of the round
-            if (t < .45f) {
-                val k = ease.getInterpolation(t / .45f)
-                val fx = pill.left - .7f * pillW + 2f * pillW * k
-                c.save()
-                // skewX(−22°) round the band's middle: x' = x − tan 22° · (y − middle)  (the band leans like "/")
-                c.skew(-k22, 0f)
-                c.translate(k22 * pill.centerY() + fx, 0f)
-                c.drawRect(0f, pill.top, flashW, pill.bottom, flash)
-                c.restore()
-            }
-            // the words on top
-            c.drawText("NEW", pill.centerX() - textW / 2f, baseline, tp)
-            c.restore()
-        }
-
-        companion object {
-            private val tiles = HashMap<String, Bitmap>()
-            /** the gold run, drawn once per size: linear-gradient(110°) over a box 2.5 × the pill's width */
-            private fun goldTile(w: Int, h: Int): Bitmap = tiles.getOrPut("$w|$h") {
-                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                p.shader = css(110f, 0f, 0f, w.toFloat(), h.toFloat(),
-                    intArrayOf(Color.parseColor("#F5B800"), Color.parseColor("#FFD84A"), Color.parseColor("#FFF2A8"), Color.parseColor("#FFD84A"), Color.parseColor("#F5B800"), Color.parseColor("#FFC61A")),
-                    floatArrayOf(0f, .25f, .45f, .60f, .80f, 1f))
-                Canvas(bmp).drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
-                bmp
+            c.drawText("NEW", 0f, baseline, tp)
+            // the race: in the first 55 % of the round, from before the word to past it (linear, fast), then a rest
+            if (t < .55f) {
+                val x = -runW + (textW + runW) * (t / .55f)
+                mtx.setTranslate(x, 0f)
+                bands.setLocalMatrix(mtx)
+                c.drawText("NEW", 0f, baseline, shine)
             }
         }
     }
