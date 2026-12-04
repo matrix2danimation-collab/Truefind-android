@@ -175,13 +175,13 @@ class StretchRow(ctx: Context) : HorizontalScrollView(ctx) {
         spring.start()
     }
 
-    /** the stretch as it is drawn: how far the far side of the row moves (px), at most about a seventh of the row */
+    /** the stretch as it is drawn: how far the far side of the row moves (px), at most about a fourteenth of the row */
     private fun paintStretch() {
         val c = getChildAt(0) ?: return
         val w = width.toFloat().coerceAtLeast(1f)
         val maxD = w * 0.28f
-        // half the stretch it had (owner, 4 Dec 2026: "100% स्ट्रेच हो रही है … 50% कर दे")
-        val d = 0.5f * maxD * (1f - exp(-abs(pull) / maxD))
+        // a quarter of the first stretch (owner, 4 Dec 2026: 100% → 50%, then "25% रह जाएगी")
+        val d = 0.25f * maxD * (1f - exp(-abs(pull) / maxD))
         if (d < 0.5f) {
             c.scaleX = 1f
             return
