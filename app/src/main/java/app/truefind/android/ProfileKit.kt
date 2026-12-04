@@ -480,6 +480,11 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
     /** what shows while there is no photo: "avatar" (the default avatar), "spin" (nothing — a loader sits on top) or "none" */
     var empty = "avatar"
     var onLoaded: ((Boolean) -> Unit)? = null
+    /**
+     * the shimmer while the photo is on its way (owner, 4 Dec 2026): soft lavender (#EDE9FE) with a light band
+     * sliding left → right every 1.5 s, in the photo's own round shape — instead of a blank grey place
+     */
+    var shimmer = false
 
     fun set(raws: List<String>) {
         val list = raws.filter { it.isNotBlank() }.distinct()
@@ -511,6 +516,11 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
         val w = width.toFloat(); val h = height.toFloat()
         r.set(0f, 0f, w, h)
         val rad = if (round) min(w, h) / 2f else Ui.dp(radiusDp)
+        if (shimmer && bmp == null && want.isNotEmpty()) {
+            TfShimmer.paint(c, r, rad, p, android.os.SystemClock.uptimeMillis())
+            if (!Lite.reducedMotion && isShown) postInvalidateOnAnimation()
+            return
+        }
         if (placeholder != Color.TRANSPARENT) { p.color = placeholder; c.drawRoundRect(r, rad, rad, p) }
         val b = bmp
         if (b != null) {

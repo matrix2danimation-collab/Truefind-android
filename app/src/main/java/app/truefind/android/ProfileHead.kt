@@ -51,7 +51,7 @@ object ProfileHead {
         val box = FrameLayout(ctx).apply { clipChildren = false; contentDescription = "Profile photo" }
         box.addView(Ring(ctx), FrameLayout.LayoutParams(-1, -1))
         val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
-        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9E7F2") }
+        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9E7F2"); shimmer = true }
         inner.addView(face, FrameLayout.LayoutParams(-1, -1))
         box.addView(inner, FrameLayout.LayoutParams(-1, -1).apply { setMargins(Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(5f)) })
         if (badge != null) box.addView(badge, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })

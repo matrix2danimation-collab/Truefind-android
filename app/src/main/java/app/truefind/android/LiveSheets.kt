@@ -94,7 +94,8 @@ object LiveSheets {
     }
 
     // ───────── Go Live (GoLiveSheet) — Audio only (owner rule, Nov 17) ─────────
-    fun goLive(screen: LiveRoomsScreen) {
+    /** [presetName] / [presetCats]: Home's Audio Lounges fill in the room's name and the first of these categories the server has */
+    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {
         val home = screen.home ?: return
         val ctx = screen.context
         val s = sheet(screen, "Go Live")
@@ -118,7 +119,8 @@ object LiveSheets {
         val mine = home.optJSONObject("my_room")
         val cats = home.optJSONArray("categories")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.CATEGORIES
         val langs = home.optJSONArray("languages")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.LANGUAGES
-        var category = mine?.optString("category")?.takeIf { cats.contains(it) } ?: "Chat"
+        val preset = presetCats.firstOrNull { cats.contains(it) }
+        var category = preset ?: mine?.optString("category")?.takeIf { cats.contains(it) } ?: "Chat"
         var language = mine?.optString("language")?.takeIf { langs.contains(it) } ?: "Hindi"
         // the room kind: Audio Room only
         val kind = LinearLayout(ctx).apply {
@@ -136,7 +138,7 @@ object LiveSheets {
         kind.addView(kt, DK.llp(0, DK.WRAP, 1f))
         s.body.addView(kind, DK.llp(t = 4f))
         label(s.body, "Room name")
-        val name = input(ctx, "e.g. Chill Talk Room", 40).apply { setText(mine?.optString("name").orEmpty()); contentDescription = "Room name" }
+        val name = input(ctx, "e.g. Chill Talk Room", 40).apply { setText(presetName.ifEmpty { mine?.optString("name").orEmpty() }); contentDescription = "Room name" }
         s.body.addView(name, DK.llp(DK.MATCH, Ui.dpi(48f)))
         label(s.body, "Category")
         chipRow(s.body, cats, category) { category = it }

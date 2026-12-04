@@ -81,6 +81,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val spinner = PullSpinner(ctx)
     /** what Online and #New were last made from (render(); here, above init, so they are set before init draws) */
     private var drawnPeople: Any? = NOT_YET
+    private lateinit var lounges: HomeLounges
+    /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
+    private var loungesAt = 0L
+    private var loungesLoading = false
     private var drawnFor = ""
 
     init {
@@ -184,6 +188,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
+
+        // ── Audio Lounges (owner, 4 Dec 2026): the Audio Rooms live now, as big cards; Late Night Talks / Truth & Dare ──
+        lounges = HomeLounges(ctx, m) { pages.go(it) }
+        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        body.add(lounges)
 
         // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
@@ -317,7 +326,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             restoreSaved()
             // back on Home after another page: your name / photo may have changed, and coins after a call
             loadMe()
-            if (System.currentTimeMillis() - lastBack > 2000 || profiles == null) { lastBack = System.currentTimeMillis(); loadWallet(); loadPeople(); loadDaily(); loadRates() }
+            if (System.currentTimeMillis() - lastBack > 2000 || profiles == null) { lastBack = System.currentTimeMillis(); loadWallet(); loadPeople(); loadDaily(); loadRates(); loadLounges() }
             schedulePoll()
         } else {
             visibility = GONE
@@ -330,14 +339,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun onAppVisible(v: Boolean) {
         appVisible = v
         if (!shown) return
-        if (v) { loadWallet(); loadPeople(); loadDaily(); schedulePoll() } else main.removeCallbacks(poll)
+        if (v) { loadWallet(); loadPeople(); loadDaily(); if (loungesDue()) loadLounges(); schedulePoll() } else main.removeCallbacks(poll)
     }
 
     // every minute: coins and people; the daily coins (they change once a day) every 10 minutes — fewer server
     // calls from everyone's Home (20 Nov: the app's shared server allowance ran out → "busy" everywhere)
     private var dailyAt = 0L
     private val poll = Runnable {
-        if (shown && appVisible) { loadWallet(); loadPeople(); if (android.os.SystemClock.elapsedRealtime() - dailyAt > 10 * 60_000L) loadDaily() }
+        if (shown && appVisible) { loadWallet(); loadPeople(); if (android.os.SystemClock.elapsedRealtime() - dailyAt > 10 * 60_000L) loadDaily(); if (loungesDue()) loadLounges() }
         schedulePoll()
     }
     private fun schedulePoll() { main.removeCallbacks(poll); if (shown) main.postDelayed(poll, 60_000) }
@@ -495,10 +504,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         lastBack = System.currentTimeMillis()
         val t0 = System.currentTimeMillis()
-        var left = 4
+        var left = 5
         val one = { left -= 1; if (left == 0) main.postDelayed({ spinner.hide() }, (650 - (System.currentTimeMillis() - t0)).coerceAtLeast(0)) }
         main.postDelayed({ if (spinner.spinning) spinner.hide() }, 8000)
-        loadMe { one() }; loadWallet { one() }; loadPeople { one() }; loadDaily { one() }
+        loadMe { one() }; loadWallet { one() }; loadPeople { one() }; loadDaily { one() }; loadLounges { one() }
     }
 
     // ═════════════════ derived ═════════════════
@@ -545,13 +554,39 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val forKey = myIds().sorted().joinToString(",") + "|" + myGender() + "|" + Showcase.on
         if (profiles === drawnPeople && forKey == drawnFor) return
         drawnPeople = profiles; drawnFor = forKey
+        // the people not here yet (first open): three shimmering cards in each row, not "No one is online" (owner, 4 Dec 2026)
+        if (profiles == null) { showSkeleton(); return }
         val others = others()
         renderOnline(others)
         renderNew(others)
     }
+    private fun showSkeleton() {
+        onlineEmpty.visibility = GONE
+        onlineGrid.visibility = VISIBLE
+        newBox.visibility = VISIBLE
+        onlineKeys = SKELETON; newKeys = SKELETON
+        fillGrid(onlineGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
+        fillGrid(newGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
+        // (the skeleton cards are the ticket's height)
+        for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HEIGHT)
+    }
     private fun setIfNew(t: TextView, words: String) { if (t.text.toString() != words) t.text = words }
 
-    private fun loadAllNow() { loadMe(); loadWallet(); loadPeople(); loadDaily() }
+    private fun loadAllNow() { loadMe(); loadWallet(); loadPeople(); loadDaily(); loadLounges() }
+
+    /** the Audio Rooms live now (the same list as Live Room: liveRoom "home") for Audio Lounges */
+    private fun loadLounges(done: (() -> Unit)? = null) {
+        if (!Api.ready && LiveApi.fake == null) { if (::lounges.isInitialized) lounges.set(null); done?.invoke(); return }
+        if (loungesLoading) { done?.invoke(); return }
+        loungesLoading = true
+        LiveApi.call("home") { r ->
+            loungesLoading = false
+            loungesAt = android.os.SystemClock.elapsedRealtime()
+            if (::lounges.isInitialized) { if (r.ok) lounges.set(r.data) else lounges.set(null) }
+            done?.invoke()
+        }
+    }
+    private fun loungesDue() = android.os.SystemClock.elapsedRealtime() - loungesAt > 120_000L
 
     private fun otherGender(list: List<JSONObject>): List<JSONObject> {
         val myG = myGender()
@@ -921,6 +956,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     companion object {
         /** render(): the people not drawn yet */
         private val NOT_YET = Any()
+        private const val SKELETON = "\u0000skeleton"
         /** the arrow inside the See more card's ring */
         private const val SEE_MORE_ARROW = """<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
         private val FACES_GIRL = (1..6).map { "home/av/g$it.jpg" }

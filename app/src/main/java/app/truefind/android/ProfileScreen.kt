@@ -42,6 +42,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     var blocked: List<JSONObject> = emptyList()
     /** Avatar / Templates shop: what is for sale (the server's list), my True Find coins */
     var shopItems: List<ShopItemV> = emptyList(); private set
+    /** the shop's first answer has come (until then the template cards shimmer) */
+    private var shopLoaded = false
     var shopCoins: Long? = null; private set
     private var shopSeq = 0
     private val shopBoxes = HashMap<String, LinearLayout>()
@@ -175,7 +177,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
     private fun clearData() {
         me = null; profile = null; notifications = emptyList(); blocked = emptyList(); premium = null; followCounts = null
-        shopItems = emptyList(); shopCoins = null
+        shopItems = emptyList(); shopCoins = null; shopLoaded = false
         loadError = ""; loadSeq++; loading = false
         pageCol.removeAllViews(); drawnSig = ""; renderWaiting = false
         saved.edit().clear().apply()
@@ -741,7 +743,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         center.removeAllViews()
         center.visibility = VISIBLE
         val ctx = context
-        if (loading) { center.addView(TfLoader(ctx, 30f, PC.wine), LinearLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f))); return }
+        // loading: the page's own outline shimmering (owner, 4 Dec 2026), not a spinner in the middle
+        if (loading) {
+            center.gravity = Gravity.TOP; center.setPadding(0, 0, 0, 0)
+            center.addView(TfShimmer.profilePage(ctx), LinearLayout.LayoutParams(-1, -2))
+            return
+        }
+        center.gravity = Gravity.CENTER; center.setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0)
         center.addView(PUi.wordmark(ctx, 24f), LinearLayout.LayoutParams(-2, -2))
         center.addView(Tf.t(ctx, loadError.ifEmpty { "Your profile is not set up yet." }, 14f, PC.sub, false).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(14f) })
@@ -1120,6 +1128,14 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         c.removeAllViews()
         val list = shopItems.filter { it.kind == "template" }
+        // the shop not here yet: three shimmering cards in the cards' own size (owner, 4 Dec 2026)
+        if (!shopLoaded) {
+            val cw = Ui.dpi(104f)
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(2f), 0, Ui.dpi(4f)) }
+            for (i in 0 until 3) row.addView(TfShimmer.templateTile(ctx, cw, Zm(cw / Ui.dp(118f)).pi(TK.HEIGHT_NB)), LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) leftMargin = Ui.dpi(10f) })
+            c.addView(row, LinearLayout.LayoutParams(-1, -2))
+            return
+        }
         if (list.isEmpty() || list.any { ShopData.ticket(it) == null }) { c.addView(ShopUi.row(ctx, "template", list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2)); return }
         // the real ticket cards, small, with the member's own name on them (as in the Templates shop)
         val hs = android.widget.HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
@@ -1152,8 +1168,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun loadShop() {
         val my = ++shopSeq
         Api.invoke("shop", JSONObject().put("action", "list")) { r ->
-            if (my != shopSeq || !r.ok || !r.data.optBoolean("ok")) return@invoke
+            if (my != shopSeq) return@invoke
+            // (no answer: the cards stop shimmering and the empty places show, as before)
+            if (!r.ok || !r.data.optBoolean("ok")) { if (!shopLoaded) { shopLoaded = true; refreshShop() }; return@invoke }
             shopItems = ShopData.items(r.data)
+            shopLoaded = true
             shopCoins = ShopData.coins(r.data)
             refreshShop()
         }
@@ -1242,8 +1261,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             Ui.pressable(this, .97f)
         }
         val swapping = replacing.isNotEmpty() && replacing == ph.ref
-        val img = PImg(ctx, r).apply { empty = "none"; alpha = if (ph.pending || swapping) 0.6f else 1f }
-        val spin = TfLoader(ctx, 18f, PC.wine)
+        val img = PImg(ctx, r).apply { empty = "none"; shimmer = true; alpha = if (ph.pending || swapping) 0.6f else 1f }
+        // (while it loads the photo's place shimmers; the spinner stays only for a photo being replaced)
+        val spin = TfLoader(ctx, 18f, PC.wine).apply { if (!swapping) visibility = GONE }
         cell.addView(img, FrameLayout.LayoutParams(-1, -1))
         cell.addView(spin, FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
         img.onLoaded = { ok -> spin.visibility = if (ok && !swapping) GONE else spin.visibility }

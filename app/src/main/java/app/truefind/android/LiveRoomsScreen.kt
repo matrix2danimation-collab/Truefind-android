@@ -19,6 +19,8 @@ import org.json.JSONObject
  *   /live/leaderboard    → the hosts' Leaderboard
  *   /live/:roomId        → inside a room (voice, seats, Super Chat, gifts, Join list …)
  *   /live?demo=1         → (admins) the demo tools, there is no Demo button on the page
+ *   /live?golive=talk|game → Go Live opens at once, filled in for Home's Audio Lounges cards (owner, 4 Dec 2026):
+ *                          "Late Night Talks" (Chat) or "Truth & Dare Room" (Fun)
  * The web page's address stays the single list of where the person is (so the phone's Back and the
  * web app agree); this screen draws it natively, and the web page under it stays quiet (WebBridge).
  */
@@ -75,13 +77,13 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     }
 
     // ── where am I ──
-    private class Target(val kind: String, val roomId: String = "", val demo: Boolean = false)
+    private class Target(val kind: String, val roomId: String = "", val demo: Boolean = false, val goLive: String = "")
     private fun parse(full: String): Target? {
         val u = try { Uri.parse("https://x$full") } catch (e: Exception) { return null }
         val p = (u.path ?: "").trimEnd('/')
         if (p == "/live") {
             val m = u.getQueryParameter("m").orEmpty()
-            return Target(if (m.isNotEmpty()) "list" else "home", demo = u.getQueryParameter("demo") == "1")
+            return Target(if (m.isNotEmpty()) "list" else "home", demo = u.getQueryParameter("demo") == "1", goLive = u.getQueryParameter("golive").orEmpty())
         }
         if (p == "/live/leaderboard") return Target("board")
         if (p.startsWith("/live/")) {
@@ -94,8 +96,9 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
 
     /** the web address changed to a Live Room page (full = path + ?query) */
     fun route(full: String) {
-        if (full == currentPath) return
+        if (full == currentPath) { parse(full)?.goLive?.takeIf { it.isNotEmpty() }?.let { pendingGoLive = it; tryGoLive() }; return }
         val t = parse(full) ?: return
+        if (t.goLive.isNotEmpty()) pendingGoLive = t.goLive
         currentPath = full
         // Back = the page before this one in my own list; anything else is a new page (it slides in from the right)
         val k = key(t)
@@ -107,6 +110,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
                 val hp = homePage ?: LiveHomePage(context, this).also { homePage = it }
                 closeRoom()
                 show(hp, !back)
+                tryGoLive()
                 if (t.demo) main.postDelayed({ if (current === hp) hp.openDemoIfAdmin() }, 300)
             }
             "list" -> {
@@ -185,6 +189,20 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         }
         homePage?.render(); listPage?.render()
         homeTold()
+        tryGoLive()
+    }
+
+    /** Home's Audio Lounges "Start" (owner, 4 Dec 2026): Go Live filled in for that lounge, once the list is here */
+    private var pendingGoLive = ""
+    private fun tryGoLive() {
+        val g = pendingGoLive
+        if (g.isEmpty()) return
+        if (home == null) { if (!homeLoading) loadHome(); return }
+        pendingGoLive = ""
+        main.postDelayed({
+            if (g == "game") LiveSheets.goLive(this, "Truth & Dare Room", listOf("Games", "Game", "Fun"))
+            else LiveSheets.goLive(this, "Late Night Talks", listOf("Chat"))
+        }, 350)
     }
     /** a failure that passes by itself: no answer, the server busy, or the server failing for a moment */
     private fun passing(r: LiveApi.Res): Boolean = r.status == 0 || r.status == 408 || r.status == 429 || r.status in 500..599 || r.code == "busy"
