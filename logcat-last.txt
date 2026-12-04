@@ -1,0 +1,610 @@
+--------- beginning of kernel
+12-04 14:19:58.747     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8158 b tail=0 logMask=19 pid=0 start=0ns deadline=0ns
+--------- beginning of system
+12-04 14:19:58.568   522  1824 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 W ActivityTaskManager: callingPackage for (uid=2000, pid=8160) has no WPC
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-04 14:19:58.569   522  1824 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-04 14:19:58.570   522  1824 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-04 14:19:58.577   522  1824 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10192; state: ENABLED
+12-04 14:19:58.579   522  1824 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-04 14:19:58.581   522  1824 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.truefind.android/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-04 14:19:58.582   522   542 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-04 14:19:58.583   522   550 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-04 14:19:58.588   832   867 V WindowManagerShell: Transition requested: android.os.BinderProxy@ab316ef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=18 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=263390 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b17c5fc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{45a4485 app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+--------- beginning of main
+12-04 14:19:58.595   337   337 D Zygote  : Forked child process 8164
+12-04 14:19:58.603   522   550 I ActivityManager: Start proc 8164:app.truefind.android/u0a192 for next-top-activity {app.truefind.android/app.truefind.android.MainActivity}
+12-04 14:19:58.614   522   604 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-04 14:19:58.622   832   890 D SplashScreenView: Build android.window.SplashScreenView{417f3d V.E...... ......ID 0,0-0,0}
+12-04 14:19:58.622   832   890 D SplashScreenView: Icon: view: android.widget.ImageView{6d5f332 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@3ddf883 size: 420
+12-04 14:19:58.622   832   890 D SplashScreenView: Branding: view: android.view.View{f8cea00 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-04 14:19:58.624   522  2548 D CoreBackPreview: Window{e6efe87 u0 Splash Screen app.truefind.android}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6544152, mPriority=0, mIsAnimationCallback=false}
+12-04 14:19:58.630   401   401 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-04 14:19:58.648  8164  8164 I ruefind.android: Late-enabling -Xcheck:jni
+12-04 14:19:58.683  8164  8164 I ruefind.android: Using CollectorTypeCC GC.
+12-04 14:19:58.684  8164  8164 W ruefind.android: Unexpected CPU variant for x86: x86_64.
+12-04 14:19:58.684  8164  8164 W ruefind.android: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-04 14:19:58.707   421   428 I adbd    : jdwp connection from 8164
+12-04 14:19:58.731  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-04 14:19:58.733  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-04 14:19:58.741  1647  1647 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-04 14:19:58.741  1647  1989 E HwDetectorWithState: a: 3
+12-04 14:19:58.774  3573  3648 D EGL_emulation: app_time_stats: avg=409.96ms min=139.48ms max=922.36ms count=3
+12-04 14:19:58.817   522  2754 W ActivityTaskManager: takeTaskSnapshot: taskId=18 not found or not visible
+12-04 14:19:58.825   522  2245 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-04 14:19:58.830  8164  8164 W ziparchive: Unable to open '/data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/base.dm': No such file or directory
+12-04 14:19:58.830  8164  8164 W ziparchive: Unable to open '/data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/base.dm': No such file or directory
+12-04 14:19:58.860   832   867 V WindowManagerShell: onTransitionReady android.os.BinderProxy@ab316ef: {id=27 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f388f71} m=OPEN f=NONE leash=Surface(name=Task=18)/@0xdb4b68a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@92fb156} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe4bf4fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-04 14:19:58.870   832   867 V WindowManagerShell: Playing animation for (#27)android.os.BinderProxy@ab316ef@0
+12-04 14:19:58.871   832   867 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@3121343
+12-04 14:19:58.871   832   867 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@962cdc0
+12-04 14:19:58.872   832   867 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@c424af9
+12-04 14:19:58.875   832   867 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@a7fa3e
+12-04 14:19:58.876   832   867 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-04 14:19:58.876   832   867 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@fb8a09f
+12-04 14:19:58.877   832   867 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@c8705ec
+12-04 14:19:58.877   832   867 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@9d39db5
+12-04 14:19:58.877   832   867 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=27 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f388f71} m=OPEN f=NONE leash=Surface(name=Task=18)/@0xdb4b68a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@92fb156} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe4bf4fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-04 14:19:58.878   832   867 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@427cea8, appThread = android.app.IApplicationThread$Stub$Proxy@3da5dc1, debugName = LauncherToDream }}
+12-04 14:19:58.881   832   867 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d0e966, appThread = android.app.IApplicationThread$Stub$Proxy@af4a4a7, debugName = QuickstepLaunchHome }}
+12-04 14:19:58.881   832   867 V WindowManagerShell:  Delegate animation for #27 to null
+12-04 14:19:58.882   832   867 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@8257c4a
+12-04 14:19:58.884   832   867 V WindowManagerShell: start default transition animation, info = {id=27 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f388f71} m=OPEN f=NONE leash=Surface(name=Task=18)/@0xdb4b68a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@92fb156} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe4bf4fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-04 14:19:58.885   832   867 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d858ec4 animAttr=0x13 type=OPEN isEntrance=false
+12-04 14:19:58.888   832   867 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@eaed330 animAttr=0x12 type=OPEN isEntrance=true
+12-04 14:19:58.891   522   539 V WindowManager: Sent Transition #27 createdAt=12-04 14:19:58.574 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=18 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=263390 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4bd834c Task{126e2ab #18 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{b7a3f95 app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-04 14:19:58.893   832   867 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@8257c4a
+12-04 14:19:58.894   522   539 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-04 14:19:58.895   522   539 V WindowManager:     info={id=27 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4bd834c Task{126e2ab #18 type=standard A=10192:app.truefind.android}}} m=OPEN f=NONE leash=Surface(name=Task=18)/@0x251209e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{1346eff Task{f4c34b #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x7a25fc0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-04 14:19:58.898   832   867 W Looper  : Slow dispatch took 38ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@a26b8cf m=0
+12-04 14:19:59.003   832   884 W Looper  : Slow delivery took 76ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@b61b045 m=0
+12-04 14:19:59.005   832   867 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#27)android.os.BinderProxy@ab316ef@0
+12-04 14:19:59.015   522   539 V WindowManager: Finish Transition #27: created at 12-04 14:19:58.574 collect-started=0.035ms request-sent=5.921ms started=16.402ms ready=148.313ms sent=284.469ms finished=440.461ms
+12-04 14:19:59.027   832   867 V WindowManagerShell: Track 0 became idle
+12-04 14:19:59.028   832   867 V WindowManagerShell: All active transition animations finished
+12-04 14:19:59.210   832   915 D EGL_emulation: app_time_stats: avg=15924.37ms min=15924.37ms max=15924.37ms count=1
+12-04 14:19:59.290   832   915 D EGL_emulation: app_time_stats: avg=1329.14ms min=1329.14ms max=1329.14ms count=1
+12-04 14:19:59.439  8164  8164 D nativeloader: Configuring clns-6 for other apk /data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/lib/x86_64:/data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.truefind.android
+12-04 14:19:59.449  8164  8164 V GraphicsEnvironment: Currently set values for:
+12-04 14:19:59.450  8164  8164 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-04 14:19:59.451  8164  8164 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-04 14:19:59.452  8164  8164 V GraphicsEnvironment: ANGLE GameManagerService for app.truefind.android: false
+12-04 14:19:59.453  8164  8164 V GraphicsEnvironment: app.truefind.android is not listed in per-application setting
+12-04 14:19:59.453  8164  8164 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-04 14:19:59.464  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+12-04 14:19:59.473  8164  8164 D SessionsDependencies: Dependency to CRASHLYTICS added.
+12-04 14:19:59.481  8164  8164 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-04 14:19:59.485  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10192; state: ENABLED
+12-04 14:19:59.488  8164  8164 I FirebaseCrashlytics: Initializing Firebase Crashlytics 19.4.4 for app.truefind.android
+12-04 14:19:59.500  8164  8164 D SessionsDependencies: Subscriber CRASHLYTICS registered.
+12-04 14:19:59.514  8164  8184 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-04 14:19:59.529   336  8192 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-04 14:19:59.530   336  8193 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-04 14:19:59.530   336  8193 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x74d09646d550
+12-04 14:19:59.530   336  8193 I resolv  : doQuery: rcode=0, ancount=1, return value=79
+12-04 14:19:59.537   336  8194 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-04 14:19:59.539   336  8194 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x74d05645cf90
+12-04 14:19:59.540   336  8194 I resolv  : doQuery: rcode=0, ancount=1, return value=67
+12-04 14:19:59.545  8164  8164 D FirebaseSessions: Initializing Firebase Sessions SDK.
+12-04 14:19:59.548  8164  8184 D TrafficStats: tagSocket(72) with statsTag=0xffffffff, statsUid=-1
+12-04 14:19:59.555  8164  8164 I FirebaseInitProvider: FirebaseApp initialization successful
+12-04 14:19:59.561   522  2754 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 8164
+12-04 14:19:59.589   336  8204 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-04 14:19:59.591   336  8206 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-04 14:19:59.592   336  8206 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x74d06646a870
+12-04 14:19:59.593   336  8206 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+12-04 14:19:59.600   336  8205 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-04 14:19:59.600   336  8205 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x74d0d6463ed0
+12-04 14:19:59.600   336  8205 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+12-04 14:19:59.604  8164  8203 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-04 14:19:59.607  8164  8203 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-04 14:19:59.610  8164  8203 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-04 14:19:59.637  8164  8187 D TrafficStats: tagSocket(77) with statsTag=0x8001, statsUid=-1
+12-04 14:19:59.640  8164  8185 I FirebaseCrashlytics: No version control information found
+12-04 14:19:59.675  8164  8164 I TFDBG   : boot start 48 ms
+12-04 14:19:59.681  8164  8164 I TFDBG   : boot content 6 ms
+12-04 14:19:59.696  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-04 14:19:59.711  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-04 14:19:59.741  8164  8164 I TFDBG   : boot explore 60 ms
+12-04 14:19:59.820  8164  8164 I TFDBG   : boot secret 80 ms
+12-04 14:19:59.847  8164  8164 I TFDBG   : boot page nav 22 ms
+12-04 14:19:59.907  8164  8164 I TFDBG   : boot page home 58 ms
+12-04 14:19:59.918  8164  8164 I TFDBG   : boot page profile 9 ms
+12-04 14:19:59.924  8164  8164 I TFDBG   : boot page verify 7 ms
+12-04 14:19:59.931  8164  8164 I TFDBG   : boot page expert 7 ms
+12-04 14:19:59.936  8164  8164 I TFDBG   : boot page dash 5 ms
+12-04 14:19:59.940  8164  8164 I TFDBG   : boot page earn 4 ms
+12-04 14:19:59.953  8164  8164 I TFDBG   : boot page recent 12 ms
+12-04 14:19:59.964  8164  8164 I TFDBG   : boot pages 143 ms
+12-04 14:19:59.968  8164  8164 I TFDBG   : boot calls 5 ms
+12-04 14:19:59.980  8164  8190 D SessionConfigFetcher: Fetching settings from server.
+12-04 14:19:59.993  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeInternal(ConscryptEngineSocket.java:704)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.write(ConscryptEngineSocket.java:699)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$1.write(Okio.java:78)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$1.write(AsyncTimeout.java:157)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSink.flush(RealBufferedSink.java:222)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.finishRequest(Http1xStream.java:163)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:748)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:19:59.993  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:19:59.999  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:115)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeToSocket(ConscryptEngineSocket.java:762)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeInternal(ConscryptEngineSocket.java:736)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.write(ConscryptEngineSocket.java:699)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$1.write(Okio.java:78)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$1.write(AsyncTimeout.java:157)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSink.flush(RealBufferedSink.java:222)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.finishRequest(Http1xStream.java:163)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:748)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:19:59.999  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:00.007  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:307)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:301)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readUtf8LineStrict(RealBufferedSource.java:197)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponse(Http1xStream.java:188)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponseHeaders(Http1xStream.java:129)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:750)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:20:00.007  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:00.013  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at java.net.SocketInputStream.read(SocketInputStream.java:172)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at java.net.SocketInputStream.read(SocketInputStream.java:143)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readFromSocket(ConscryptEngineSocket.java:983)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:947)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:307)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:301)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readUtf8LineStrict(RealBufferedSource.java:197)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponse(Http1xStream.java:188)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponseHeaders(Http1xStream.java:129)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:750)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:20:00.013  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:00.031  1635  1980 I AiAiEcho: Predicting[0]: 
+12-04 14:20:00.031  1635  1980 I AiAiEcho: EchoTargets: 
+12-04 14:20:00.031  1635  1980 I AiAiEcho: Filtered by AiAi flag check: 
+12-04 14:20:00.031  1635  1980 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-04 14:20:00.031  1635  1980 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-04 14:20:00.036  8164  8164 I TFDBG   : boot wallet 67 ms
+12-04 14:20:00.041  8164  8164 I TFDBG   : boot games 5 ms
+12-04 14:20:00.050   832   832 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-04 14:20:00.061  8164  8164 I TFDBG   : boot dance 21 ms
+12-04 14:20:00.084  8164  8164 I TFDBG   : boot admin 22 ms
+12-04 14:20:00.090  8164  8164 I TFDBG   : boot status 6 ms
+12-04 14:20:00.093  8164  8164 I TFDBG   : boot live 3 ms
+12-04 14:20:00.097  8164  8164 I TFDBG   : boot login 4 ms
+12-04 14:20:00.103  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.request(RealBufferedSource.java:72)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.require(RealBufferedSource.java:65)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readHexadecimalUnsignedLong(RealBufferedSource.java:271)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.readChunkSize(Http1xStream.java:456)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.read(Http1xStream.java:437)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.read(RealBufferedSource.java:51)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.exhausted(RealBufferedSource.java:61)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.InflaterSource.refill(InflaterSource.java:103)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.InflaterSource.read(InflaterSource.java:64)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.GzipSource.read(GzipSource.java:82)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource$1.read(RealBufferedSource.java:372)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:291)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:355)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.read(StreamDecoder.java:181)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.io.InputStreamReader.read(InputStreamReader.java:180)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.io.BufferedReader.fill(BufferedReader.java:172)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:337)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:403)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:66)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:20:00.103  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:00.111  8164  8190 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.request(RealBufferedSource.java:72)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.require(RealBufferedSource.java:65)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readHexadecimalUnsignedLong(RealBufferedSource.java:271)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.readChunkSize(Http1xStream.java:456)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.read(Http1xStream.java:437)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.read(RealBufferedSource.java:51)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.exhausted(RealBufferedSource.java:61)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.GzipSource.read(GzipSource.java:101)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource$1.read(RealBufferedSource.java:372)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:291)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:355)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at sun.nio.cs.StreamDecoder.read(StreamDecoder.java:181)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.io.InputStreamReader.read(InputStreamReader.java:180)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.io.BufferedReader.fill(BufferedReader.java:172)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:337)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:403)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:66)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-04 14:20:00.111  8164  8190 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:00.117  8164  8190 D SessionConfigFetcher: Fetched settings: {"settings_version":3,"cache_duration":185891,"features":{"collect_logged_exceptions":true,"collect_reports":true,"collect_anrs":true,"collect_metric_kit":false,"collect_build_ids":true},"app":{"status":"activated","update_required":false,"report_upload_variant":2,"native_report_upload_variant":2},"fabric":{"org_id":"6b06b0baab2fea99f4a5189a","bundle_id":"app.truefind.android"},"on_demand_upload_rate_per_minute":10,"on_demand_backoff_base":1.2,"on_demand_backoff_step_duration_seconds":60,"app_quality":{"sessions_enabled":true,"sampling_rate":1,"session_timeout_seconds":1800},"on_demand_thread_recording_suspension_enabled":true}
+12-04 14:20:00.167  8164  8191 D LifecycleServiceBinder: Binding service to application.
+12-04 14:20:00.194  8164  8164 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-04 14:20:00.194  8164  8164 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-04 14:20:00.197  8164  8183 D SessionLifecycleClient: Queued message 1. Queue size 1
+12-04 14:20:00.200  8164  8164 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-04 14:20:00.203  8164  8164 W OpenGLRenderer: Unknown dataspace 0
+12-04 14:20:00.209  8164  8164 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-04 14:20:00.275   522  2754 D CoreBackPreview: Window{69e615f u0 app.truefind.android/app.truefind.android.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fe3c40a, mPriority=0, mIsAnimationCallback=false}
+12-04 14:20:00.291  8164  8164 D AutofillManager: notifyViewEnteredForFillDialog:1073741824
+12-04 14:20:00.305  8164  8201 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 14:20:00.364   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-04 14:20:00.546     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-04 14:20:00.369  8164  8201 I Gralloc4: mapper 4.x is not supported
+12-04 14:20:00.691   832   915 D EGL_emulation: app_time_stats: avg=488.76ms min=42.35ms max=769.77ms count=3
+12-04 14:20:01.143   522  3196 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 14:20:01.356  8164  8231 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-04 14:20:01.362   522   539 W ziparchive: Unable to open '/data/app/~~1h3RWgqGQEo8V9HKx3_ZEw==/app.truefind.android-jY8SoXKpTqtKxGcysQVXhQ==/base.dm': No such file or directory
+12-04 14:20:01.363   522   539 I ActivityTaskManager: Displayed app.truefind.android/.MainActivity for user 0: +2s793ms
+12-04 14:20:01.368  8164  8231 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-04 14:20:01.384   832   887 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a4bd239
+12-04 14:20:01.386   522  1824 D CoreBackPreview: Window{e6efe87 u0 Splash Screen app.truefind.android EXITING}: Setting back callback null
+12-04 14:20:01.387   522  1824 W InputManager-JNI: Input channel object 'e6efe87 Splash Screen app.truefind.android (client)' was disposed without first being removed with the input manager!
+12-04 14:20:01.435   522  1824 D OomAdjuster: Not killing cached processes
+12-04 14:20:01.437  3573  3654 I ImeTracker: com.google.android.apps.nexuslauncher:7432c470: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-04 14:20:01.455   522  2548 I ImeTracker: com.google.android.apps.nexuslauncher:7432c470: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-04 14:20:01.457  3573  3741 D OneSearchSuggestProvider: Shut down the binder channel
+12-04 14:20:01.459  3573  3891 I IPCThreadState: oneway function results for code 2 on binder at 0x7fa796aacd70 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-04 14:20:01.686     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8235 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-04 14:20:01.659   522  2754 D ConnectivityService: requestNetwork for uid/pid:10192/8164 activeRequest: null callbackRequest: 171 [NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-04 14:20:01.662   522   762 D ConnectivityService: NetReassign [172 : null → 100] [c 1] [a 0] [i 1]
+12-04 14:20:01.662   522   755 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-04 14:20:01.662   522   755 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-04 14:20:01.662   522   755 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-04 14:20:01.662   522   755 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-04 14:20:01.674  8164  8164 D SessionLifecycleService: Service created on process 8164
+12-04 14:20:01.675  8164  8164 D SessionLifecycleService: Service bound to new client on process 8164
+12-04 14:20:01.678  8164  8240 I OpenGLRenderer: Davey! duration=2099ms; Flags=1, FrameTimelineVsyncId=13097, IntendedVsync=264369829540, Vsync=265003162848, InputEventId=0, HandleInputStart=265021196265, AnimationStart=265021202459, PerformTraversalsStart=265021349336, DrawStart=265198997092, FrameDeadline=264386496206, FrameInterval=265018759172, FrameStartTime=16666666, SyncQueued=265209092058, SyncStart=265209352082, IssueDrawCommandsStart=265209930095, SwapBuffers=266364871405, FrameCompleted=266470055569, DequeueBufferDuration=3940, QueueBufferDuration=340459, GpuCompleted=266470055569, SwapBuffersCompleted=266460313067, DisplayPresentTime=0, CommandSubmissionCompleted=266364871405, 
+12-04 14:20:01.691  8164  8225 I TFDBG   : slow frame #1 total=2100ms anim=0 layout=177 draw=10 sync=0 issue=1154 swap=95 gpu=105
+12-04 14:20:01.696  8164  8241 D SessionLifecycleService: App has not yet foregrounded. Using previously stored session.
+12-04 14:20:01.700  8164  8241 D SessionLifecycleService: Client android.os.Messenger@beaa7c7 bound at 266484. Clients: 1
+12-04 14:20:01.911  8164  8164 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-04 14:20:01.917  8164  8164 I Choreographer: Skipped 98 frames!  The application may be doing too much work on its main thread.
+12-04 14:20:01.972   522  1824 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-04 14:20:01.972   522  1824 I ImeTracker: app.truefind.android:7b40d2a9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-04 14:20:01.972   522  1824 I ImeTracker: app.truefind.android:7b40d2a9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-04 14:20:01.977  1547  1547 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-04 14:20:01.982  1547  1547 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-04 14:20:01.985  1547  1547 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.truefind.android fieldId=0 fieldName=null extras=null}, false)
+12-04 14:20:01.989  1547  1547 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-04 14:20:01.993  1547  1547 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-04 14:20:02.026  8164  8164 D SessionLifecycleClient: Connected to SessionLifecycleService. Queue size 1
+12-04 14:20:02.041  8164  8191 D SessionLifecycleClient: Sending lifecycle 1 to service
+12-04 14:20:02.046  8164  8241 D SessionLifecycleService: Activity foregrounding at 266851.
+12-04 14:20:02.047  8164  8241 D SessionLifecycleService: Cold start detected.
+12-04 14:20:02.049  8164  8241 D SessionLifecycleService: Generated new session.
+12-04 14:20:02.049  8164  8241 D SessionLifecycleService: Broadcasting new session
+12-04 14:20:02.051  8164  8183 D SessionFirelogPublisher: Data Collection is enabled for at least one Subscriber
+12-04 14:20:02.130  8164  8175 I OpenGLRenderer: Davey! duration=1838ms; Flags=0, FrameTimelineVsyncId=13170, IntendedVsync=265086496178, Vsync=266719829446, InputEventId=0, HandleInputStart=266728437870, AnimationStart=266728441967, PerformTraversalsStart=266728502303, DrawStart=266760650899, FrameDeadline=266503162788, FrameInterval=266727380724, FrameStartTime=16666666, SyncQueued=266773984316, SyncStart=266774052477, IssueDrawCommandsStart=266774275852, SwapBuffers=266896561397, FrameCompleted=266925039869, DequeueBufferDuration=6180, QueueBufferDuration=1449952, GpuCompleted=266925039869, SwapBuffersCompleted=266913229597, DisplayPresentTime=20401094656000, CommandSubmissionCompleted=266896561397, 
+12-04 14:20:02.134  8164  8225 I TFDBG   : slow frame #2 total=1838ms anim=0 layout=32 draw=13 sync=0 issue=122 swap=16 gpu=28
+12-04 14:20:02.157  8164  8191 D EventGDTLogger: Session Event Type: SESSION_START
+12-04 14:20:02.158  8164  8191 D SessionFirelogPublisher: Successfully logged Session Start event.
+12-04 14:20:02.174  8164  8164 D SessionLifecycleClient: Session update received.
+12-04 14:20:02.175  8164  8183 D SessionLifecycleClient: Notified CRASHLYTICS of new session bf9c9bb319864568900cefa235074af9
+12-04 14:20:02.184  1026  1296 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-04 14:20:02.185  1026  1296 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-04 14:20:02.198  8164  8189 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+12-04 14:20:02.201  8164  8189 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+12-04 14:20:02.206   522  1824 D CompatibilityChangeReporter: Compat change id reported: 271850009; UID 10192; state: ENABLED
+12-04 14:20:02.206   522  1824 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+12-04 14:20:02.206   522  1824 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+12-04 14:20:02.436  8164  8164 I TFDBG   : frames so far 2 (slow >100ms: 2, worst 2100ms)
+12-04 14:20:02.443  8164  8225 I TFDBG   : slow frame #3 total=400ms anim=0 layout=8 draw=7 sync=0 issue=142 swap=64 gpu=71
+12-04 14:20:02.453  8164  8225 I TFDBG   : slow frame #4 total=266ms anim=0 layout=0 draw=2 sync=2 issue=8 swap=61 gpu=62
+12-04 14:20:02.563   522  2754 D ConnectivityService: requestNetwork for uid/pid:10128/2974 activeRequest: null callbackRequest: 173 [NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-04 14:20:02.565   522   762 D ConnectivityService: NetReassign [174 : null → 100] [c 0] [a 1] [i 1]
+12-04 14:20:02.566   522   755 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-04 14:20:02.566   522   755 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-04 14:20:02.566   522   755 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-04 14:20:02.566   522   755 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=174, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-04 14:20:02.575  2974  2974 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-04 14:20:02.575  2974  3121 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-04 14:20:02.576  2974  3121 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-04 14:20:02.774     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8252 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-04 14:20:02.596  6147  6147 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-04 14:20:02.596  6147  6147 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-04 14:20:02.599  6147  6147 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-04 14:20:02.600  6147  6249 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-04 14:20:02.600  6147  6249 E constellation: acwp: Stored private key deleted
+12-04 14:20:02.600  6147  6249 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-04 14:20:02.600  6147  6249 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-04 14:20:02.600  6147  6249 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-04 14:20:02.600  6147  6249 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-04 14:20:02.600  6147  6249 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-04 14:20:02.600  6147  6249 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-04 14:20:02.600  6147  6249 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-04 14:20:02.600  6147  6249 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-04 14:20:02.600  6147  6249 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-04 14:20:02.600  6147  6249 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-04 14:20:02.600  6147  6249 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-04 14:20:02.600  6147  6249 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-04 14:20:02.600  6147  6249 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-04 14:20:02.603  2974  3141 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-04 14:20:02.608  2974  3141 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-04 14:20:02.610  2974  3120 I WM-WorkerWrapper: Worker result RETRY for Work [ id=1f3d5cd7-dd86-4463-959d-11ff298da18f, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-04 14:20:03.251   832   832 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-04 14:20:03.348  8164  8164 I TFDBG   : preview open profile
+12-04 14:20:03.586  8164  8201 D EGL_emulation: app_time_stats: avg=480.18ms min=57.85ms max=1143.35ms count=4
+12-04 14:20:03.861     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8255 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-04 14:20:03.864  8164  8225 I TFDBG   : slow frame #5 total=227ms anim=0 layout=1 draw=1 sync=0 issue=160 swap=61 gpu=59
+12-04 14:20:03.990  8164  8225 I TFDBG   : slow frame #6 total=600ms anim=0 layout=16 draw=5 sync=0 issue=274 swap=98 gpu=114
+12-04 14:20:04.438  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
+12-04 14:20:05.673  8164  8258 D ProfileInstaller: Installing profile for app.truefind.android
+12-04 14:20:06.276   522   611 D ActivityManager: freezing 3381 com.google.android.gms.unstable
+12-04 14:20:06.276   522   611 D ActivityManager: freezing 1436 com.android.carrierconfig
+12-04 14:20:06.276   522   611 D ActivityManager: freezing 1655 com.google.android.googlesdksetup
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 1890 com.android.keychain
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 2264 com.android.localtransport
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 1130 com.android.bluetooth
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 1306 com.android.cellbroadcastreceiver
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 2009 com.android.printspooler
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 2913 com.google.android.webview:webview_service
+12-04 14:20:06.277   522   611 D ActivityManager: freezing 1943 com.android.carrierdefaultapp
+12-04 14:20:06.278   522   611 D ActivityManager: freezing 3343 com.google.android.onetimeinitializer
+12-04 14:20:06.278   522   611 D ActivityManager: freezing 3599 com.android.camera2
+12-04 14:20:06.278   522   611 D ActivityManager: freezing 3674 com.android.dynsystem
+12-04 14:20:06.278   522   611 D ActivityManager: freezing 2457 com.android.imsserviceentitlement
+12-04 14:20:06.278   522   611 D ActivityManager: freezing 3708 com.android.dynsystem:dynsystem
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 2156 com.android.providers.calendar
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 5168 com.google.android.webview
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 1870 com.google.android.partnersetup
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 3885 com.google.android.configupdater
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 2157 com.google.android.apps.wallpaper
+12-04 14:20:06.279   522   611 D ActivityManager: freezing 2120 android.process.media
+12-04 14:20:06.280   522   611 D ActivityManager: freezing 2794 com.google.android.tts
+12-04 14:20:06.280   522   611 D ActivityManager: freezing 1650 com.google.android.apps.youtube.music
+12-04 14:20:06.280   522   611 D ActivityManager: freezing 1051 com.android.settings
+12-04 14:20:06.281   522   611 D ActivityManager: freezing 5371 com.android.emergency
+12-04 14:20:06.281   522   611 D ActivityManager: freezing 5340 com.android.traceur
+12-04 14:20:06.281   522   611 D ActivityManager: freezing 1567 com.google.android.apps.wellbeing
+12-04 14:20:06.281   522   611 D ActivityManager: freezing 5332 com.google.android.cellbroadcastreceiver
+12-04 14:20:06.281   522   611 D ActivityManager: freezing 5386 com.google.android.healthconnect.controller
+12-04 14:20:06.282   522   611 D ActivityManager: freezing 4457 com.google.android.marvin.talkback
+12-04 14:20:06.282   522   611 D ActivityManager: freezing 3925 com.google.android.projection.gearhead:shared
+12-04 14:20:06.282   522   611 D ActivityManager: freezing 5184 com.google.android.googlequicksearchbox
+12-04 14:20:06.282   522   611 D ActivityManager: freezing 3914 com.google.android.gm
+12-04 14:20:06.282   522   611 D ActivityManager: freezing 1657 com.google.android.youtube
+12-04 14:20:06.283   522   611 D ActivityManager: freezing 2105 com.google.android.as.oss
+12-04 14:20:06.283   522   611 D ActivityManager: freezing 6289 com.google.android.gms.ui
+12-04 14:20:06.283   522   611 D ActivityManager: freezing 5243 com.google.android.settings.intelligence
+12-04 14:20:06.283   522   611 D ActivityManager: freezing 1676 com.google.process.gapps
+12-04 14:20:06.283   522   611 D ActivityManager: freezing 2255 com.google.android.contacts
+12-04 14:20:06.284   522   611 D ActivityManager: freezing 1463 android.process.acore
+12-04 14:20:06.284   522   611 D ActivityManager: freezing 4422 com.google.android.apps.messaging
+12-04 14:20:06.284   522   611 D ActivityManager: freezing 3996 com.google.android.rkpdapp
+12-04 14:20:06.285   522   611 D ActivityManager: freezing 1700 com.google.process.gservices
+12-04 14:20:06.438  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
+12-04 14:20:07.479   522   611 D ActivityManager: freezing 2825 com.google.android.documentsui
+12-04 14:20:07.495   522   611 D ActivityManager: freezing 2452 com.android.chrome
+12-04 14:20:07.551   522   611 D ActivityManager: freezing 844 com.google.android.permissioncontroller
+12-04 14:20:07.965   158  8131 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-04 14:20:08.439  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
+12-04 14:20:10.161   832   832 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-04 14:20:10.440  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
+12-04 14:20:12.440  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
+12-04 14:20:13.251   832   832 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-04 14:20:13.718   522  2548 I ActivityManager: Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+12-04 14:20:13.719   522  2548 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+12-04 14:20:13.720   522   539 D AutofillManagerService: Close system dialogs
+12-04 14:20:13.725   832   832 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-04 14:20:13.728   522   539 I ActivityManager: Broadcast completed: result=0
+12-04 14:20:13.814  8266  8266 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-04 14:20:13.815  8266  8266 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-04 14:20:13.837   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-04 14:20:14.019     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-04 14:20:13.839  8266  8267 I Gralloc4: mapper 4.x is not supported
+12-04 14:20:14.143   522  2548 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-04 14:20:14.143   522  2548 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-04 14:20:14.144   522  2548 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-04 14:20:14.144   522  2548 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-04 14:20:14.353     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8271 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-04 14:20:14.374     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8274 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-04 14:20:14.211   522  2548 D ActivityManager: freezer override set to true
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1436 com.android.carrierconfig for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1655 com.google.android.googlesdksetup for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1890 com.android.keychain for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 2264 com.android.localtransport for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1130 com.android.bluetooth for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1306 com.android.cellbroadcastreceiver for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 2009 com.android.printspooler for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 2913 com.google.android.webview:webview_service for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 1943 com.android.carrierdefaultapp for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 3343 com.google.android.onetimeinitializer for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 3599 com.android.camera2 for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 3674 com.android.dynsystem for 19
+12-04 14:20:14.212   522  2548 D ActivityManager: sync unfroze 2457 com.android.imsserviceentitlement for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 3708 com.android.dynsystem:dynsystem for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 2156 com.android.providers.calendar for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 5168 com.google.android.webview for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 1870 com.google.android.partnersetup for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 3885 com.google.android.configupdater for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 2157 com.google.android.apps.wallpaper for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 2120 android.process.media for 19
+12-04 14:20:14.213   522  2548 D ActivityManager: sync unfroze 2794 com.google.android.tts for 19
+12-04 14:20:14.216   522  2548 D ActivityManager: sync unfroze 1650 com.google.android.apps.youtube.music for 19
+12-04 14:20:14.216   522  2548 D ActivityManager: sync unfroze 1051 com.android.settings for 19
+12-04 14:20:14.216   522  2548 D ActivityManager: sync unfroze 5371 com.android.emergency for 19
+12-04 14:20:14.217   522  2548 D ActivityManager: sync unfroze 5340 com.android.traceur for 19
+12-04 14:20:14.217   522  2548 D ActivityManager: sync unfroze 1567 com.google.android.apps.wellbeing for 19
+12-04 14:20:14.219   522  2548 D ActivityManager: sync unfroze 5332 com.google.android.cellbroadcastreceiver for 19
+12-04 14:20:14.219   522  2548 D ActivityManager: sync unfroze 5386 com.google.android.healthconnect.controller for 19
+12-04 14:20:14.220   522  2548 D ActivityManager: sync unfroze 4457 com.google.android.marvin.talkback for 19
+12-04 14:20:14.221   522  2548 D ActivityManager: sync unfroze 3925 com.google.android.projection.gearhead:shared for 19
+12-04 14:20:14.221   522  2548 D ActivityManager: sync unfroze 5184 com.google.android.googlequicksearchbox for 19
+12-04 14:20:14.222   522  2548 D ActivityManager: sync unfroze 3914 com.google.android.gm for 19
+12-04 14:20:14.222   522  2548 D ActivityManager: sync unfroze 1657 com.google.android.youtube for 19
+12-04 14:20:14.224   522  2548 D ActivityManager: sync unfroze 2105 com.google.android.as.oss for 19
+12-04 14:20:14.225   522  2548 D ActivityManager: sync unfroze 6289 com.google.android.gms.ui for 19
+12-04 14:20:14.227   522  2548 D ActivityManager: sync unfroze 5243 com.google.android.settings.intelligence for 19
+12-04 14:20:14.228   522  2548 D ActivityManager: sync unfroze 1676 com.google.process.gapps for 19
+12-04 14:20:14.229   522  2548 D ActivityManager: sync unfroze 2255 com.google.android.contacts for 19
+12-04 14:20:14.230   522  2548 D ActivityManager: sync unfroze 1463 android.process.acore for 19
+12-04 14:20:14.230   522  2548 D ActivityManager: sync unfroze 4422 com.google.android.apps.messaging for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 3996 com.google.android.rkpdapp for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 1700 com.google.process.gservices for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 3381 com.google.android.gms.unstable for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 2825 com.google.android.documentsui for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 2452 com.android.chrome for 19
+12-04 14:20:14.233   522  2548 D ActivityManager: sync unfroze 844 com.google.android.permissioncontroller for 19
+12-04 14:20:14.240   522  2548 D ActivityManager: freezer override set to false
+12-04 14:20:14.244  4422  4571 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-04 14:20:14.439  8164  8164 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 2100ms)
