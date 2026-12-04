@@ -72,7 +72,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var meDot: View? = null
     private val miniFace = FacePic(ctx)
     /** owner, 4 Dec 2026 ("try the whole template there"): 1 = the whole small card with my name, 2 = the template's top only */
-    private val MINI_MODE = 1
+    private val MINI_MODE = 2
     /** my template on my photo: the whole template, small, with my own photo in it (or the plain photo) */
     private fun showMyTemplate() {
         val box = tplRingBox ?: return
