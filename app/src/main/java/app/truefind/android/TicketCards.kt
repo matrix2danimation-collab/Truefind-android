@@ -70,6 +70,8 @@ object TK {
     private const val BTN_Y = NAME_Y + NAME_H + BTN_GAP
 
     enum class Look { CLASSIC, ART, PREMIUM }
+    /** the gold NEW on #New cards: off (owner, 4 Dec 2026: "न्यू वाला… हटा दे") */
+    private const val SHOW_NEW = false
 
     /** a CSS linear-gradient: its angle (deg), colours and stops (0..1, null = spread evenly); one colour = plain */
     class Grad(val deg: Float, val cols: IntArray, val stops: FloatArray? = null) {
@@ -107,18 +109,18 @@ object TK {
 
     /** the owner's saved styles, Saved 1–27 (canvas board "Saved profile card styles"), colours exactly as saved */
     val ALL: List<Style> = listOf(
-        classic(1, "Midnight", two(135f, "#1E1B4B", "#3A2F7A"), "#DEDBEF", "#8D86C9", "#15153A", "#1E1B4B", 0f, "", W),
+        classic(1, "Midnight", two(135f, "#E0E7FF", "#C7D2FE"), "#B9C2F2", "#818CF8", "#1E1B4B", "#1E1B4B", 0f, "", W),
         classic(2, "Lavender", two(135f, "#E4DBFF", "#C6B5FF"), "#E1DBFA", "#9D86F0", "#241A4A", W, 1.5f, "#E1DBFA", "#5B3CC4"),
-        classic(3, "Mocha", two(135f, "#3B2F2F", "#6B5050"), "#E4E0E0", "#AE9F9F", "#15153A", "#3B2F2F", 0f, "", W),
-        classic(4, "Royal Blue", two(135f, "#1E3A8A", "#3B5BDB"), "#DCE1F9", "#FFB703", "#15153A", "#FFB703", 0f, "", "#14122B"),
+        classic(3, "Mocha", two(135f, "#F5EBE4", "#E6D3C7"), "#DCC7BA", "#B08A78", "#3B2F2F", "#3B2F2F", 0f, "", W),
+        classic(4, "Royal Blue", two(135f, "#DBEAFE", "#BFDBFE"), "#B5CDF0", "#F5A300", "#1E3A8A", "#FFB703", 0f, "", "#14122B"),
         classic(5, "Blush", two(160f, "#FFC2D4", "#DEDAFC"), "#FFD7E3", "#AA9FF7", "#611532", "#E2DFFC", 1.5f, "#BEB6F8", "#51469D"),
         classic(6, "Periwinkle", two(160f, "#C3C9FF", "#FCE7C2"), "#D8DCFF", "#F8C060", "#251F6F", "#FDEAC9", 1.5f, "#FACE85", "#875806"),
-        classic(7, "Night Orchid", two(160f, "#7B2CBF", "#2A0A3D"), "#E7D9F3", "#A976D5", "#2A0A3D", W, 1.5f, "#CAABE5", "#7B2CBF"),
-        classic(8, "Candy Orange", two(135f, "#F97316", "#F43F5E"), "#FEE3D0", "#FDE047", "#15153A", "#15141F", 0f, "", "#FEE875"),
+        classic(7, "Night Orchid", two(160f, "#F3E8FF", "#E4CCFB"), "#D9C2F0", "#A976D5", "#5B2A86", W, 1.5f, "#CAABE5", "#7B2CBF"),
+        classic(8, "Candy Orange", two(135f, "#FFEDD5", "#FFE0E6"), "#FBCDB4", "#FB923C", "#7C2D12", "#15141F", 0f, "", "#FEE875"),
         classic(9, "Ocean", two(135f, "#D3E0FB", "#E6FCF2"), "#D3E0FB", "#719AF2", "#2563EB", W, 2f, "#2563EB", "#2563EB"),
-        classic(10, "Grey", two(135f, "#939597", "#C4C6C8"), "#E9EAEA", "#F5DF4D", "#15153A", "#15141F", 0f, "", "#F8E77A"),
-        art(11, "Starry Night", two(160f, "#0B1026", "#1E2A5A"), "#DEDBEF", "#6C7BB8", "#14204A", "#FDE68A", "#14204A", stars = true),
-        art(12, "White + Navy", duo(W, "#1E3A8A"), "#C0C8DE", "#4B61A1", "#1E3A8A", "#1E3A8A", W),
+        classic(10, "Grey", two(135f, "#F3F4F6", "#E2E4E8"), "#D4D7DC", "#9CA3AF", "#15153A", "#15141F", 0f, "", "#F8E77A"),
+        art(11, "Starry Night", two(160f, "#DCE4FF", "#EDE9FE"), "#C6CEF2", "#8B9BE8", "#14204A", "#FDE68A", "#14204A", stars = true),
+        art(12, "White + Navy", duo(W, "#BFD0F5"), "#B4C2E4", "#7F98D6", "#1E3A8A", "#1E3A8A", W),
         prem("pt_obsidian_gold", 13, "Obsidian Gold", "#0E0E10", "#2A2A30", "#E7D391", W, "#D4AF37", GOLD, false, "#2B1D05", GOLD, .14f),
         prem("pt_pearl_silver", 14, "Pearl Silver", "#F4F5F7", "#D6DBE2", "#CFD4DA", W, "#A7B0BC", plain("#0F1E3A"), true, "#E5E7EB", SILVER, .5f),
         prem("pt_sapphire_silver", 15, "Sapphire Silver", "#081A3A", "#163E7A", "#D2D7DD", W, "#AEB6C2", SILVER, false, "#0A1F44", SILVER, .14f),
@@ -129,11 +131,11 @@ object TK {
         prem("pt_ice_silver", 20, "Ice Silver", "#EEF3F8", "#D2DDE8", "#CFD4DA", W, "#A7B0BC", plain("#141414"), true, W, SILVER, .5f),
         prem("pt_lilac_rose_gold", 21, "Lilac Rose Gold", "#F5E6F7", "#E2C2E6", "#E1BFC1", "#FFFCF8", "#C98A8F", plain("#1A1418"), true, W, ROSE, .5f),
         prem("pt_butter_champagne", 22, "Butter Champagne", "#FFF7DC", "#F3E1A6", "#E1CBA4", "#FFFDF5", "#C9A15A", plain("#141414"), true, W, GOLD, .5f),
-        art(23, "White + Coral", duo(W, "#F97066"), "#FDD7D4", "#FA8D85", "#B4514A", "#F97066", "#14122B"),
-        art(24, "White + Black", duo(W, "#18181B"), "#BEBEBF", "#464649", "#18181B", "#18181B", W),
-        art(25, "White + Purple", duo(W, "#7C3AED"), "#DAC8FA", "#9661F1", "#7C3AED", "#7C3AED", W),
-        art(26, "Off-white + Emerald", duo("#F5F5F4", "#047857"), "#B9D9D0", "#369379", "#047857", "#047857", "#F5F5F4"),
-        art(27, "White + Pink", duo(W, "#DB2777"), "#F5C3D9", "#E25292", "#DB2777", "#DB2777", W),
+        art(23, "White + Coral", duo(W, "#FFD3CF"), "#F8C4BF", "#FA8D85", "#B4514A", "#F97066", "#14122B"),
+        art(24, "White + Black", duo(W, "#D9D9DE"), "#C4C4CA", "#8A8A92", "#18181B", "#18181B", W),
+        art(25, "White + Purple", duo(W, "#DDD0FB"), "#D2C2F7", "#9661F1", "#7C3AED", "#7C3AED", W),
+        art(26, "Off-white + Emerald", duo("#F5F5F4", "#BFE6D6"), "#AFD8C7", "#369379", "#047857", "#047857", "#F5F5F4"),
+        art(27, "White + Pink", duo(W, "#FBCFE3"), "#F2B8D2", "#E25292", "#DB2777", "#DB2777", W),
     )
     /** the 17 styles everyone gets (Saved 1–12, 23–27) */
     val NORMAL: List<Style> = ALL.filter { !it.premium }
@@ -242,8 +244,11 @@ object TK {
             val g = geo(style.look)
             // owner, 4 Dec 2026 ("जो 2nd वाले में अच्छा है वो 1st में"): the everyday cards' buttons are all the old cards'
             // purple — filled for Voice / Video call, outlined for Chat — so the button is known at a glance; premium keep theirs
-            val bs = if (style.premium) style else Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
-                plain(if (icon == Icon.NONE) "#FFFFFF" else "#8B5CF6"), if (icon == Icon.NONE) 1.5f else 0f, if (icon == Icon.NONE) c("#8B5CF6") else 0, if (icon == Icon.NONE) c("#8B5CF6") else Color.WHITE)
+            // owner, 4 Dec 2026 (morning): one button look on every card, premium too — Video call black with white words,
+            // Voice call and Chat white with purple words (a purple edge so the white button shows on the white card)
+            val black = icon == Icon.VIDEO
+            val bs = Style(style.id, style.no, style.title, style.look, style.top, style.border, style.bottom, style.dash, style.name,
+                plain(if (black) "#15141F" else "#FFFFFF"), if (black) 0f else 1.5f, if (black) 0 else c("#8B5CF6"), if (black) Color.WHITE else c("#7C3AED"))
             background = TicketBg(m, style, g.dashW)
 
             // the photo (a white ring and soft shadow; premium: the foil ring) and the green "online" dot on it
@@ -263,7 +268,7 @@ object TK {
             addView(photo, LayoutParams(m.pi(g.photo), m.pi(g.photo), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop) })
 
             // NEW: the gold shining tag at the top's corner (8 in from the card's inside)
-            if (isNew) {
+            if (isNew && SHOW_NEW) {
                 val tag = NewBadge(ctx, m)
                 addView(tag, LayoutParams(tag.viewW, tag.viewH, Gravity.TOP or Gravity.START).apply {
                     leftMargin = Math.round(m.px(EDGE + 8f) - tag.padX); topMargin = Math.round(m.px(EDGE + 8f) - tag.padY)
@@ -277,7 +282,7 @@ object TK {
             // the button (premium: 32 high, in the middle of the same place)
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = ButtonBg(m, bs, g.btnR, style.premium, purpleGlow = !style.premium && icon != Icon.NONE)
+                background = ButtonBg(m, bs, g.btnR, false)
                 contentDescription = if (icon == Icon.NONE) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
@@ -415,14 +420,14 @@ object TK {
                     var i = 0
                     while (i < STARS.size) {
                         val x = topBox.left + STARS[i] * kx; val y = topBox.top + STARS[i + 1] * ky
-                        fill.color = Color.argb((STARS[i + 3] * 255).toInt(), 255, 255, 255)
+                        fill.color = Color.argb((STARS[i + 3] * 255).toInt(), 0x8B, 0x9B, 0xE8)
                         oval.set(x - STARS[i + 2] * kx, y - STARS[i + 2] * ky, x + STARS[i + 2] * kx, y + STARS[i + 2] * ky); c.drawOval(oval, fill)
                         i += 4
                     }
                     // the crescent moon: a yellow round, a dark round over it
                     fill.color = Color.parseColor("#FDE68A")
                     oval.set(topBox.left + 109f * kx, topBox.top + 11f * ky, topBox.left + 127f * kx, topBox.top + 29f * ky); c.drawOval(oval, fill)
-                    fill.color = Color.parseColor("#14204A")
+                    fill.color = Color.parseColor("#E2E8FF")
                     oval.set(topBox.left + 114f * kx, topBox.top + 9f * ky, topBox.left + 130f * kx, topBox.top + 25f * ky); c.drawOval(oval, fill)
                 }
                 sheenShader?.let { fill.shader = it; c.drawRect(topBox, fill); fill.shader = null }
