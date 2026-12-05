@@ -169,7 +169,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         // the game room: a soft neon ring peeking in at the top-right corner (the live room has its sound bars there)
         if (game) f.addView(View(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(34, 57, 255, 136)) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(24, 255, 255, 255)) }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
         return f
@@ -181,11 +181,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val pill = LinearLayout(ctx).apply {
             orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.argb(31, 57, 255, 136), 999f)
+            background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
         pill.addView(if (live) PulseDot(ctx) else View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
-        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, NEON_TEXT, 900, .1f)
+        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
         // owner, 5 Dec 2026: LIVE ROOM blinks softly (the words and the dot fade a little and come back)
@@ -228,9 +228,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
-    private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#14052E"), 900).apply {
+    private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#3A1A8F"), 900).apply {
         gravity = Gravity.CENTER
-        background = CssBox(NEON, 999f)
+        background = CssBox(Color.WHITE, 999f)   // (owner, 5 Dec 2026: Join is white, not green)
         setPadding(m.pi(18f), 0, m.pi(18f), 0)
         minHeight = m.pi(32f)
         layoutParams = LayoutParams(-2, m.pi(32f))
@@ -268,7 +268,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     /** eight rounded neon bars; on a live room they rise and fall like a voice */
     private inner class SoundBars(ctx: Context, private val moving: Boolean) : LoopView(ctx, 1600) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = NEON; alpha = 215 }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; alpha = 230 }   // (owner, 5 Dec 2026: white bars)
         private val r = RectF()
         private val base = floatArrayOf(.35f, .75f, .5f, 1f, .6f, .85f, .4f, .25f)
         /** the ordered shape (low at the ends, tall in the middle) the moving bars keep */

@@ -221,6 +221,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
      * the app; a friend who joins with my invite brings the Refer & Earn coins — until the next day's coins are ready
      */
     private val sharing: Boolean get() = known && !ready && !claiming
+    private var sharedLook = false
     private fun tapped() { if (sharing) onShare() else if (ready && !claiming) onClaim() }
     fun setShare(coins: Int) { if (coins != reward) { reward = coins; paint() } }
 
@@ -239,6 +240,12 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         tick.visibility = GONE
         collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
         collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
+        // owner, 5 Dec 2026: the Share button is white with deep-purple words (Collect stays green)
+        if (sharedLook != sharing) {
+            sharedLook = sharing
+            collectBox.background = CssBox(if (sharing) Color.WHITE else green, 999f)
+            collect.setTextColor(if (sharing) Color.parseColor("#3A1A8F") else Color.parseColor("#052E16"))
+        }
         title.text = if (sharing) "Share True Find" else "Daily Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
         contentDescription = title.text
@@ -249,7 +256,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                     t.append("Get ")
                     val st = t.length
                     t.append("$reward coins")
-                    t.setSpan(android.text.style.ForegroundColorSpan(green), st, t.length, 0)
+                    t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#FFD76A")), st, t.length, 0)   // (gold, as the coins)
                     t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
                     t.append(" per friend who recharges")   // (Refer & Earn pays after the friend's first recharge)
                 } else t.append("Invite friends, earn free coins")
