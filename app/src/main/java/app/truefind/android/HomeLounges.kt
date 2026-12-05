@@ -255,30 +255,32 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /**
-     * The Celeb shine (owner, 5 Dec 2026: the same pattern, but a smooth loop with no jerk at the end): one slanted white
-     * band with a short bright front and a long soft back. It races in from the left and slows down as it leaves on the
-     * right, so its soft back fades off the edge by itself; it starts and ends fully outside the pill, then the pill
-     * stays plain orange for a moment before the next run, so nothing ever jumps.
+     * The Join shine loop (owner, 5 Dec 2026): a big, full Celeb shine runs fast left → right, a short wait, then a
+     * half-strength shine comes smoothly back right → left, another short wait, and again. Every move eases in and out
+     * and starts and ends outside the pill, so nothing ever jumps. 2.6 s a round.
      */
-    private inner class CelebShine(ctx: Context) : LoopView(ctx, 1450) {
+    private inner class CelebShine(ctx: Context) : LoopView(ctx, 2600) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
-        private val clear = Color.argb(0, 255, 255, 255)
-        private val cols = intArrayOf(clear, Color.argb(235, 255, 255, 255), clear)
-        private val back = .85f   // the soft back, in pill widths
-        private val front = .34f  // the bright front
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        private fun ez(x: Float) = 0.5f - 0.5f * kotlin.math.cos(Math.PI * x).toFloat()
+        private fun white(a: Float) = Color.argb((255 * a).toInt().coerceIn(0, 255), 255, 255, 255)
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion) return
             val w = width.toFloat(); val h = height.toFloat()
-            if (w <= 0f || h <= 0f || t >= .8f) return
-            val u = 1f - t / .8f
-            val q = 1f - u * u * u   // ease-out: fast in, slow out
-            val x0 = -front - .25f; val x1 = 1.25f + back   // wholly outside the pill at both ends, slant included
-            val cx = (x0 + (x1 - x0) * q) * w
+            if (w <= 0f || h <= 0f) return
+            val cx: Float; val a: Float; val hw: Float
+            when {
+                t < .22f -> { cx = -.7f + 2.4f * ez(t / .22f); a = .95f; hw = .6f }               // full shine, fast →
+                t < .38f -> return                                                                  // wait
+                t < .74f -> { cx = 1.65f - 2.3f * ez((t - .38f) / .36f); a = .475f; hw = .48f }   // half shine, back ←
+                else -> return                                                                      // wait
+            }
             val dy = h * .45f
-            p.shader = android.graphics.LinearGradient(cx - back * w, h / 2 + dy, cx + front * w, h / 2 - dy,
-                cols, floatArrayOf(0f, back / (back + front), 1f), android.graphics.Shader.TileMode.CLAMP)
+            val x = cx * w; val half = hw * w
+            p.shader = android.graphics.LinearGradient(x - half, h / 2 + dy, x + half, h / 2 - dy,
+                intArrayOf(white(0f), white(a), white(a * .65f), white(0f)), floatArrayOf(0f, .45f, .675f, 1f),
+                android.graphics.Shader.TileMode.CLAMP)
             r.set(0f, 0f, w, h)
             c.drawRoundRect(r, h / 2, h / 2, p)
         }
