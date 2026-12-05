@@ -231,64 +231,77 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     /**
-     * Join (owner, 5 Dec 2026): the exact look of the "Celeb" chip in his reference video — an orange pill, white bold
-     * word, and a soft white shine sweeping across it on a slant, then fading off, about every 1.45 s.
+     * Join (owner, 5 Dec 2026, his pick "F4"): a flat pill of the seven rainbow colours (VIBGYOR, a little brightened so
+     * they show on the purple card), slowly flowing; white bold word. Nothing outside the pill (no shadow, no 3D).
+     * Inside it the shine takes turns: a big soft band runs forward (left → right), then a thin straight line comes
+     * back (right → left), then the big one again …
      */
     private fun joinButton(label: String, onTap: () -> Unit): View {
         val ctx = context
         val box = FrameLayout(ctx).apply {
-            background = CssBox(CELEB, 999f)
+            background = CssBox(RAINBOW[0], 999f)
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             minimumHeight = m.pi(32f)
             contentDescription = label
             setOnClickListener { onTap() }
         }
-        box.addView(CelebShine(ctx), FrameLayout.LayoutParams(-1, -1))
+        box.addView(RainbowShine(ctx), FrameLayout.LayoutParams(-1, -1))
         box.addView(HD.tx(ctx, m, label, 13.5f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
             setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            setShadowLayer(m.px(1f), 0f, m.px(.6f), Color.argb(72, 0, 0, 0))   // just enough to read on the yellow part
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
         Ui.pressable(box, 0.94f)
         return box
     }
 
-    /**
-     * The Celeb shine, timed from the reference frames: a slanted white band runs left → right in ~0.45 s, its soft
-     * tail stays on the right and fades for ~0.8 s, then the pill is plain orange for ~0.2 s before the next run.
-     */
-    private inner class CelebShine(ctx: Context) : LoopView(ctx, 1450) {
+    /** the flowing rainbow and the big-forward / thin-back shine (one loop = 1.6 s; the colours move one round in 2 s) */
+    private inner class RainbowShine(ctx: Context) : LoopView(ctx, 1600) {
+        private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
+        private val mx = android.graphics.Matrix()
+        private var rainbow: android.graphics.LinearGradient? = null
+        private var tileW = 0f
         private val cw = Color.argb(0, 255, 255, 255)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            tileW = w * 3f
+            rainbow = android.graphics.LinearGradient(0f, 0f, tileW, 0f, RAINBOW, null, android.graphics.Shader.TileMode.REPEAT)
+            bg.shader = rainbow
+        }
         override fun onDraw(c: Canvas) {
-            if (Lite.reducedMotion) return
             val w = width.toFloat(); val h = height.toFloat()
             if (w <= 0f || h <= 0f) return
-            // a slanted axis (the band leans like the reference's)
-            val dy = h * .45f
+            r.set(0f, 0f, w, h)
+            val still = Lite.reducedMotion
+            // the colours flow to the left, one whole round every 2 s
+            val flow = if (still) 0f else (android.os.SystemClock.uptimeMillis() % 2000L) / 2000f
+            mx.setTranslate(-flow * tileW, 0f); rainbow?.setLocalMatrix(mx)
+            c.drawRoundRect(r, h / 2, h / 2, bg)
+            if (still) return
+            val dy = h * .45f   // the shine leans like the Celeb one
             val shader: android.graphics.Shader? = when {
-                t < .31f -> {
-                    val k = t / .31f
-                    val cx = (-.35f + 1.55f * k) * w
-                    val hw = .42f * w
+                t < .38f -> {   // big band, forward
+                    val cx = (-.4f + 1.8f * (t / .38f)) * w
+                    val hw = .4f * w
                     android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(235, 255, 255, 255), Color.argb(150, 255, 255, 255), cw),
-                        floatArrayOf(0f, .55f, .75f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                        intArrayOf(cw, Color.argb(230, 255, 255, 255), Color.argb(140, 255, 255, 255), cw),
+                        floatArrayOf(0f, .5f, .67f, 1f), android.graphics.Shader.TileMode.CLAMP)
                 }
-                t < .86f -> {
-                    val k = (t - .31f) / .55f
-                    val a = (215 - 135 * k).toInt()
-                    android.graphics.LinearGradient(w * (.1f + .25f * k), h / 2 + dy, w * 1.05f, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(a, 255, 255, 255)), null, android.graphics.Shader.TileMode.CLAMP)
+                t >= .45f && t < .75f -> {   // thin straight line, back
+                    val cx = (1.2f - 1.4f * ((t - .45f) / .3f)) * w
+                    val hw = .05f * w
+                    android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
+                        intArrayOf(cw, Color.argb(242, 255, 255, 255), cw), null, android.graphics.Shader.TileMode.CLAMP)
                 }
                 else -> null
             }
             shader ?: return
             p.shader = shader
-            r.set(0f, 0f, w, h)
             c.drawRoundRect(r, h / 2, h / 2, p)
         }
     }
@@ -357,7 +370,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val NEON = Color.parseColor("#39FF88")
         /** the LIVE ROOM tag's red (owner, 5 Dec 2026) */
         private val LIVE_RED = Color.parseColor("#FF4D5E")
-        /** the Join button's orange, picked from the owner's reference video (FRND's "Celeb" chip) */
-        private val CELEB = Color.rgb(235, 158, 30)
+        /** the Join button's seven rainbow colours (VIBGYOR, brightened), first and last the same so the flow has no seam */
+        private val RAINBOW = intArrayOf(
+            Color.parseColor("#B05CFF"), Color.parseColor("#6C5CFF"), Color.parseColor("#3D8BFF"), Color.parseColor("#22D36B"),
+            Color.parseColor("#FFD93D"), Color.parseColor("#FF9A3D"), Color.parseColor("#FF4D6A"), Color.parseColor("#B05CFF"))
     }
 }
