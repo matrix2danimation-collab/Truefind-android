@@ -132,13 +132,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // the crisp (big) TF coin picture — so it feels like a reward; the round bell sits beside it
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = HP.CoinPillBg(m)
+            // (owner, 5 Dec 2026, later: not 3D — one flat gold, no edge run, no inner or outer shadow)
+            background = CssBox(Ui.c("#FFD23F"), 999f)
             setPadding(m.pi(6f), m.pi(6f), m.pi(7f), m.pi(6f))
             contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
-        wallet.addView(HD.coin(ctx, true), LinearLayout.LayoutParams(m.pi(24f), m.pi(24f)))
-        coinText = HD.tx(ctx, m, "…", 15f, Ui.c("#3B2300"), 900)
+        wallet.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
+        coinText = HD.tx(ctx, m, "…", 15f, HD.INK, 900)
         wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(6f); rightMargin = m.pi(6f) })
         wallet.addView(FrameLayout(ctx).apply {
             background = CssBox(HD.INK, 11f * m.z)
@@ -173,7 +174,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
-        dailyStrip = DailyStrip(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
+        dailyStrip = DailyStrip(ctx, m, { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }, { shareApp() })
         column.addView(dailyStrip, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
         body.add(dailyStrip)
         // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
@@ -332,6 +333,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** the Share box follows my invite code, the reward and the coins earned */
     private fun refreshBoxes() {
         val r = refer
+        if (::dailyStrip.isInitialized) dailyStrip.setShare(r?.optInt("reward") ?: 0)   // (the Share strip after Collect)
         val k = if (r == null) "" else "${r.optString("code")}|${r.optInt("reward")}|${r.optJSONObject("stats")?.optInt("coins")}"
         if (k != shareKey) { shareKey = k; slider.replace(1, sharePage()) }
     }
@@ -653,7 +655,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = rateOf("voice"))
+                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = 19, rateUnit = "day")   // (owner, 5 Dec 2026: chat is 19 coins a day)
         }) { pages.go("/explore") }
     }
 

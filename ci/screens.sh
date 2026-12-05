@@ -301,6 +301,7 @@ fi
 # the Games button sliding away while scrolled, and the bar (Go Online mic, the open tab's dot)
 if [ "$SET" = homepol ]; then
   R="--es tf_preview home --ez tf_showcase true"
+  rshot hp00-share 9 --ez tf_daily_taken true
   rshot hp01-home 9
   rshot hp02-cards 10 --es tf_open cards1
   rshot hp03-scroll2 10 --es tf_open scroll2

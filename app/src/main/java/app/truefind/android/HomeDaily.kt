@@ -142,10 +142,13 @@ class DailySlide(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
  * a neon-green "Collect" when today's coins are ready (it opens the claim pop-up with its confetti).
  */
 @SuppressLint("ViewConstructor")
-class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Unit) : FrameLayout(ctx) {
+class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Unit, private val onShare: () -> Unit = {}) : FrameLayout(ctx) {
     private val green = Color.parseColor("#3DFF7A")
     private val soft = Color.parseColor("#DDD6FE")
     private val line2: TextView
+    private val title: TextView
+    /** Refer & Earn's coins per friend (the server's own number; 0 = not known yet) */
+    private var reward = 0
     private val tick: FrameLayout
     private val collect: TextView
     /** the Collect button (its green pill) with the glint over it */
@@ -183,7 +186,8 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         coinBox.addView(tick, LayoutParams(m.pi(16f), m.pi(16f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = -m.pi(3f); bottomMargin = -m.pi(3f) })
         row.addView(coinBox, LinearLayout.LayoutParams(m.pi(32f), m.pi(32f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(HD.tx(ctx, m, "Daily Free Coins", 15f, Color.WHITE, 900).apply { maxLines = 1 })
+        title = HD.tx(ctx, m, "Daily Free Coins", 15f, Color.WHITE, 900).apply { maxLines = 1 }
+        words.addView(title)
         line2 = HD.tx(ctx, m, " ", 12f, soft, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         words.addView(line2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
@@ -198,7 +202,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             contentDescription = "Collect daily free coins"
-            setOnClickListener { if (ready && !claiming) onClaim() }
+            setOnClickListener { tapped() }
             visibility = GONE
         }
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
@@ -207,11 +211,19 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
-        setOnClickListener { if (ready && !claiming) onClaim() }
+        setOnClickListener { tapped() }
         Ui.pressable(this, 0.98f)
     }
 
     /** the server's daily coins (null: not known yet) */
+    /**
+     * owner, 5 Dec 2026: once today's coins are collected, the same strip (same size) turns into a Share strip — share
+     * the app; a friend who joins with my invite brings the Refer & Earn coins — until the next day's coins are ready
+     */
+    private val sharing: Boolean get() = known && !ready && !claiming
+    private fun tapped() { if (sharing) onShare() else if (ready && !claiming) onClaim() }
+    fun setShare(coins: Int) { if (coins != reward) { reward = coins; paint() } }
+
     fun set(d: HomeScreen.Daily?, claiming: Boolean) {
         known = d != null
         this.claiming = claiming
@@ -224,11 +236,24 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
 
     private fun paint() {
         if (known && !ready && nextAt > 0 && System.currentTimeMillis() >= nextAt) ready = true
-        tick.visibility = if (known && !ready) VISIBLE else GONE
-        collectBox.visibility = if (known && ready) VISIBLE else GONE
-        collect.text = if (claiming) "…" else "Collect"
+        tick.visibility = GONE
+        collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
+        collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
+        title.text = if (sharing) "Share True Find" else "Daily Free Coins"
+        collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
+        contentDescription = title.text
         val t = android.text.SpannableStringBuilder()
         when {
+            sharing -> {
+                if (reward > 0) {
+                    t.append("Get ")
+                    val st = t.length
+                    t.append("$reward coins")
+                    t.setSpan(android.text.style.ForegroundColorSpan(green), st, t.length, 0)
+                    t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
+                    t.append(" for every friend who joins")
+                } else t.append("Invite friends, earn free coins")
+            }
             !known -> t.append("Free coins every day")
             claiming -> t.append("Collecting…")
             ready -> { t.append("$amount coins ready for you"); t.setSpan(android.text.style.ForegroundColorSpan(green), 0, t.length, 0) }

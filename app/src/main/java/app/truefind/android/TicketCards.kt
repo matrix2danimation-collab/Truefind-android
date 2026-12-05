@@ -305,7 +305,9 @@ object TK {
                /** the small language pill between the photo and the name (owner, 4 Dec 2026), e.g. "Hindi" / "हिन्दी"; "" none */
                lang: String = "",
                /** coins per minute shown in the small pill above the name (owner, 5 Dec 2026); 0 = no pill */
-               rate: Int = 0) : FrameLayout(ctx) {
+               rate: Int = 0,
+               /** what the rate is per: "min" (calls) or "day" (#New's chat: 19 coins a day, owner 5 Dec 2026) */
+               rateUnit: String = "min") : FrameLayout(ctx) {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
         private val rateH = if (rate > 0 && !noButton) RATE_SLOT else 0f
@@ -383,7 +385,7 @@ object TK {
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
-                pill.addView(words(ctx, m, "$rate/min", 10.5f, true, 0f, Color.parseColor("#5B21B6")), LinearLayout.LayoutParams(-2, -2))
+                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, Color.parseColor("#5B21B6")), LinearLayout.LayoutParams(-2, -2))
                 addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f) })
             }
 
@@ -400,7 +402,7 @@ object TK {
             // the button (owner, 4 Dec 2026 "F1"): Voice call purple, Video call black, Chat pink with a white inner edge;
             // big white logos, extra-bold words, no shadow (it sits on the card)
             if (!noButton) addButton(ctx, kind, icon, label, name, onButton)
-            contentDescription = if (rateH > 0f) "$name, $rate coins per minute" else name
+            contentDescription = if (rateH > 0f) "$name, $rate coins per ${if (rateUnit == "day") "day" else "minute"}" else name
             if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
         }
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
@@ -454,8 +456,9 @@ object TK {
     private class Kind(val fill: Int, val border: Int, val dash: Int, val fill2: Int = 0)
     // owner, 5 Dec 2026 (Home polish): Voice call a vivid purple run; Video call no longer harsh black — a dark indigo →
     // royal magenta run that belongs to the purple theme; Chat stays pink with its white inner edge
-    private val VOICE_K = Kind(c("#8B5CF6"), c("#E3DAFB"), c("#CBBDF6"), c("#6D28D9"))
-    private val VIDEO_K = Kind(c("#3730A3"), c("#E0DCF6"), c("#C3BDEB"), c("#A21CAF"))
+    // owner, 5 Dec 2026 (later): simple flat buttons, no 3D look — Voice call plain purple, Video call black again
+    private val VOICE_K = Kind(c("#7B4DF0"), c("#E3DAFB"), c("#CBBDF6"))
+    private val VIDEO_K = Kind(c("#15141F"), c("#E6E4EC"), c("#CFCDD8"))
     private val CHAT_K = Kind(c("#FF2E7E"), c("#FCDCE8"), c("#F7B9D0"))
     private fun kindOf(icon: Icon) = when (icon) { Icon.VIDEO -> VIDEO_K; Icon.CHAT -> CHAT_K; else -> VOICE_K }
 

@@ -1662,6 +1662,7 @@ class MainActivity : ComponentActivity() {
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
             Showcase.test = intent.getBooleanExtra("tf_showcase", false)
+            if (intent.getBooleanExtra("tf_daily_taken", false)) DemoHome.dailyTaken = true   // (test: today's coins collected → the Share strip)
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             watchFrames()

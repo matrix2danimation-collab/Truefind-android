@@ -431,11 +431,12 @@ object HD {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
             background = HP.purpleRun(m)
             setPadding(m.pi(13f), 0, m.pi(12f), 0)
-            contentDescription = "Random match"
+            contentDescription = "Call someone online"
             setOnClickListener { onRandom() }
         }
-        pill.addView(tx(ctx, m, "Random", 13f, Color.WHITE, 800).apply { includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_VERTICAL })
-        pill.addView(svg(ctx, SHUFFLE, Color.WHITE), LinearLayout.LayoutParams(m.pi(14f), m.pi(14f)).apply { leftMargin = m.pi(6f); gravity = Gravity.CENTER_VERTICAL })
+        // owner, 5 Dec 2026: the pill reads "Call" (was "Random") with a phone mark
+        pill.addView(tx(ctx, m, "Call", 13f, Color.WHITE, 800).apply { includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_VERTICAL })
+        pill.addView(svg(ctx, phoneLine(2.2f), Color.WHITE), LinearLayout.LayoutParams(m.pi(14f), m.pi(14f)).apply { leftMargin = m.pi(6f); gravity = Gravity.CENTER_VERTICAL })
         Ui.pressable(pill, 0.95f)
         row.addView(pill, LinearLayout.LayoutParams(-2, m.pi(30f)))
         return row
@@ -531,15 +532,52 @@ object HD {
         private val rate: LinearLayout
         private var rates = intArrayOf(10, 40)
         private val talkIcon: SvgView
+        private lateinit var titleView: View
+        private lateinit var stageView: View
+        private lateinit var talkView: View
+        private val wave = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val waveFill = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        /**
+         * owner, 5 Dec 2026 (later): the rings go out from Tap to talk across the WHOLE section like ripples on water,
+         * so it feels like calling — but never over the words above: they start below the "Random match" title (and so
+         * stay off #New's Chat buttons above the section)
+         */
+        override fun dispatchDraw(c: Canvas) {
+            if (!Lite.reducedMotion && ::talkView.isInitialized && width > 0) {
+                val cx = stageView.left + talkView.left + talkView.width / 2f
+                val cy = stageView.top + talkView.top + talkView.height / 2f
+                val top = titleView.bottom + m.px(10f)
+                val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
+                val r0 = m.px(52f)
+                c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
+                val now = android.os.SystemClock.uptimeMillis()
+                val period = 4200L
+                for (i in 0 until 4) {
+                    val ph = ((now + i * period / 4) % period) / period.toFloat()
+                    val e = 1f - (1f - ph) * (1f - ph)          // fast out, slow at the end (water)
+                    val rad = r0 + (far - r0) * e
+                    val a = (1f - ph)
+                    waveFill.color = Color.argb((22 * a).toInt(), 230, 220, 255)
+                    c.drawCircle(cx, cy, rad, waveFill)
+                    wave.strokeWidth = m.px(2.2f - 1.2f * e)
+                    wave.color = Color.argb((170 * a).toInt(), 255, 255, 255)
+                    c.drawCircle(cx, cy, rad, wave)
+                }
+                c.restore()
+            }
+            super.dispatchDraw(c)
+        }
         init {
             orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             background = FadeBg().apply { footPx = m.px(110f) }
             clipChildren = false
             setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f) + m.pi(110f))
-            addView(fr(ctx, m, "Random match", 22f, Color.WHITE), LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
+            titleView = fr(ctx, m, "Random match", 22f, Color.WHITE)
+            addView(titleView, LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
-            val radar = HP.Radar(ctx)
+            val radar = HP.Radar(ctx).apply { ripples = false }
             stage.addView(radar, FrameLayout.LayoutParams(-1, -1))
             val talk = LinearLayout(ctx).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER
@@ -569,7 +607,11 @@ object HD {
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
             val amp = m.px(4f)
-            radar.onTick = { _ -> faces.forEachIndexed { i, f -> if (f.visibility == VISIBLE) f.translationY = HP.float(amp, 3400L, i * .27f) } }
+            stageView = stage; talkView = talk
+            radar.onTick = { _ ->
+                faces.forEachIndexed { i, f -> if (f.visibility == VISIBLE) f.translationY = HP.float(amp, 3400L, i * .27f) }
+                invalidate()   // the water rings across the section move with the radar's clock
+            }
             // Voice | Video
             // owner, 5 Dec 2026 (Home polish): high contrast — the picked one a bold purple run with white words, the other
             // on a clean light lavender with muted dark words

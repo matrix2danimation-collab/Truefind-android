@@ -32,7 +32,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     init {
         orientation = VERTICAL
         clipChildren = false
-        addView(HD.head(ctx, m, "Audio Lounges", View(ctx), 0f, 0f) { go("/live?m=audio") }, LayoutParams(-1, -2))
+        // (owner, 5 Dec 2026: the heading reads "Video Lounges")
+        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f) { go("/live?m=audio") }, LayoutParams(-1, -2))
         val scroller = StretchRow(ctx).apply {
             clipChildren = false; clipToPadding = false
             isHorizontalScrollBarEnabled = false
@@ -112,9 +113,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val card = shell(game)
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, false))
-        val name = if (game) "Truth & Dare Room" else "Late Night Talks"
-        col.addView(title(name), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
-        col.addView(subLine(if (game) "Fun questions, friendly dares" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        // owner, 5 Dec 2026: the game room shows the app's two games by name (not Truth & Dare)
+        val name = if (game) "Heart Chase & Mood Changer" else "Late Night Talks"
+        col.addView(title(name).apply { if (game) (this as android.widget.TextView).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, m.px(17f)) } },
+            LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
+        col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         bottom.addView(faceStack(emptyList(), if (game) 3 else 4, game), LayoutParams(-2, -2))
@@ -162,11 +165,27 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
         pill.addView(if (live) PulseDot(ctx) else View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
-        pill.addView(HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, NEON_TEXT, 900, .1f), LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
+        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, NEON_TEXT, 900, .1f)
+        pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
+        // owner, 5 Dec 2026: LIVE ROOM blinks softly (the words and the dot fade a little and come back)
+        if (!game && !Lite.reducedMotion) blink(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
-        if (!game) line.addView(SoundBars(ctx, live), LayoutParams(m.pi(62f), m.pi(28f)))
+        // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
+        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(62f), m.pi(28f)))
         return line
+    }
+
+    /** a soft blink: full → 35 % → full, about once a second, only while the view is on the window */
+    private fun blink(v: View) {
+        val a = android.animation.ObjectAnimator.ofFloat(v, View.ALPHA, 1f, .35f).apply {
+            duration = 650; repeatCount = android.animation.ValueAnimator.INFINITE; repeatMode = android.animation.ValueAnimator.REVERSE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        v.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(x: View) { a.start() }
+            override fun onViewDetachedFromWindow(x: View) { a.cancel(); x.alpha = 1f }
+        })
     }
 
     /** up to [n] small round faces overlapping (photos first, then soft colours), with the card's colour round each */
@@ -232,14 +251,19 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = NEON; alpha = 215 }
         private val r = RectF()
         private val base = floatArrayOf(.35f, .75f, .5f, 1f, .6f, .85f, .4f, .25f)
+        /** the ordered shape (low at the ends, tall in the middle) the moving bars keep */
+        private val env = floatArrayOf(.5f, .68f, .86f, 1f, 1f, .86f, .68f, .5f)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         override fun onDraw(c: Canvas) {
             val n = base.size
             val w = width.toFloat(); val h = height.toFloat()
             val bw = w / (n * 1.8f - .8f)
             for (i in 0 until n) {
+                // a wave runs across the bars (each a little after the one before), with a second, faster beat mixed in
+                val a = (t * 2.0 - i * .11) * 2.0 * Math.PI
+                val b = (t * 3.0 + i * .23) * 2.0 * Math.PI
                 val k = if (!moving || Lite.reducedMotion) base[i]
-                    else (.25f + .75f * (0.5f + 0.5f * sin((t + i * .13f) * 2f * Math.PI + i).toFloat())).coerceIn(.2f, 1f)
+                    else (env[i] * (.3f + .7f * (.62f * (0.5f + 0.5f * sin(a).toFloat()) + .38f * (0.5f + 0.5f * sin(b).toFloat())))).coerceIn(.18f, 1f)
                 val bh = h * k
                 val x = i * bw * 1.8f
                 r.set(x, (h - bh) / 2f, x + bw, (h + bh) / 2f)
