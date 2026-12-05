@@ -544,24 +544,26 @@ object HD {
          * stay off #New's Chat buttons above the section)
          */
         override fun dispatchDraw(c: Canvas) {
-            if (!Lite.reducedMotion && ::talkView.isInitialized && width > 0) {
+            if (::talkView.isInitialized && width > 0) {
                 val cx = stageView.left + talkView.left + talkView.width / 2f
                 val cy = stageView.top + talkView.top + talkView.height / 2f
                 val top = titleView.bottom + m.px(10f)
                 val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
                 val r0 = m.px(52f)
                 c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
-                val now = android.os.SystemClock.uptimeMillis()
+                // (motion turned off on the phone: the rings stay still at even steps)
+                val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
                 val period = 4200L
-                for (i in 0 until 4) {
-                    val ph = ((now + i * period / 4) % period) / period.toFloat()
+                val n = 5
+                for (i in 0 until n) {
+                    val ph = ((now + i * period / n) % period) / period.toFloat()
                     val e = 1f - (1f - ph) * (1f - ph)          // fast out, slow at the end (water)
                     val rad = r0 + (far - r0) * e
-                    val a = (1f - ph)
-                    waveFill.color = Color.argb((22 * a).toInt(), 230, 220, 255)
+                    val a = Math.pow((1f - ph).toDouble(), 0.7).toFloat()
+                    waveFill.color = Color.argb((26 * a).toInt(), 235, 225, 255)
                     c.drawCircle(cx, cy, rad, waveFill)
-                    wave.strokeWidth = m.px(2.2f - 1.2f * e)
-                    wave.color = Color.argb((170 * a).toInt(), 255, 255, 255)
+                    wave.strokeWidth = m.px(2.6f - 1.3f * e)
+                    wave.color = Color.argb((200 * a).toInt(), 255, 255, 255)
                     c.drawCircle(cx, cy, rad, wave)
                 }
                 c.restore()
