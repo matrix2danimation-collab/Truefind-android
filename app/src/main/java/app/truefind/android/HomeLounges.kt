@@ -172,6 +172,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(24, 255, 255, 255)) }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
+        // the live room card: a silver shine sweeps across it now and then (owner, 5 Dec 2026, from his video — exactly that)
+        if (!game && !Lite.reducedMotion) f.addView(Shine(ctx), FrameLayout.LayoutParams(-1, -1).apply { setMargins(-m.pi(15f), -m.pi(12f), -m.pi(15f), -m.pi(12f)) })
         return f
     }
 
@@ -254,6 +256,38 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (live) pill.addView(PulseDot(ctx), LayoutParams(m.pi(6f), m.pi(6f)).apply { rightMargin = m.pi(5f) })
         pill.addView(HD.tx(ctx, m, words, 11f, Color.WHITE, 800))
         return pill
+    }
+
+    /**
+     * The shine of the owner's video (5 Dec 2026, "बिल्कुल एग्जैक्टली यही"): a broad slanted silver band, brightest in its
+     * middle, runs from the left edge to the right in about 1.35 s, then the card rests; one sweep every 4.47 s (the
+     * video's own timing). It sits under the words, faces and Join, so they stay sharp; the card's round edge cuts it.
+     */
+    private inner class Shine(ctx: Context) : LoopView(ctx, 4470) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val mx = android.graphics.Matrix()
+        private var bw = 0f
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            bw = w * .42f
+            // the band leans like the video's (≈ 59° from flat): across it runs the light (white, peak ≈ 70 %)
+            val nx = 1f; val ny = .6f; val l = Math.hypot(nx.toDouble(), ny.toDouble()).toFloat()
+            val dx = nx / l * bw / 2f; val dy = ny / l * bw / 2f
+            p.shader = android.graphics.LinearGradient(-dx, -dy, dx, dy,
+                intArrayOf(0, Color.argb(30, 255, 255, 255), Color.argb(178, 255, 255, 255), Color.argb(60, 255, 255, 255), 0),
+                floatArrayOf(0f, .3f, .52f, .66f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        }
+        override fun onDraw(c: Canvas) {
+            val k = t * 4470f / 1350f
+            if (k >= 1f || width == 0) return
+            // it starts at the left edge, crosses steadily and softens out at the right (as in the video)
+            val x = -bw * .25f + (width + bw * .1f) * k
+            val fade = if (k < .12f) k / .12f else if (k > .7f) (1f - k) / .3f else 1f
+            p.alpha = (255 * fade).toInt()
+            mx.setTranslate(x, height / 2f); p.shader.setLocalMatrix(mx)
+            c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
+        }
     }
 
     /** the neon dot that pulses on a live room's tag */
