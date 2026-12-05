@@ -251,7 +251,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                     t.append("$reward coins")
                     t.setSpan(android.text.style.ForegroundColorSpan(green), st, t.length, 0)
                     t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
-                    t.append(" for every friend who joins")
+                    t.append(" per friend who recharges")   // (Refer & Earn pays after the friend's first recharge)
                 } else t.append("Invite friends, earn free coins")
             }
             !known -> t.append("Free coins every day")
