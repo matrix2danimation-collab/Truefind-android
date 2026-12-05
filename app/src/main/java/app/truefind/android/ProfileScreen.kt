@@ -950,17 +950,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         body.addView(tiles, gap(12f))
 
-        // ── Templates (outlined, NEW), and the premium ones right under it, sliding sideways (owner, 4 Dec 2026) ──
-        val tpl = listRow(Lu.Crown, "Templates") { openShopAll("template") }
-        tpl.background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#6C4BFF"))
-        tpl.clipChildren = false
-        tpl.addView(neonNew(), tpl.childCount - 1, LinearLayout.LayoutParams(-2, Ui.dpi(22f)).apply { rightMargin = Ui.dpi(8f) })
-        body.addView(tpl, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(12f) })
-
-        val strip = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        tplStrip = strip
-        fillTplStrip(strip)
-        body.addView(strip, gap(12f))
+        // (owner, 5 Dec 2026: the Templates row and the premium template cards are gone from Profile — they were no use, and building the ticket cards made the page hang on open)
 
         // ── Photos: every photo of the member, right on the page (owner, 4 Dec 2026; was a sheet from "Photos") ──
         val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
