@@ -65,6 +65,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val coinText: TextView
     private val hiText: TextView
     private val bell: HP.Bell
+    /** the Chat card's price (owner, 5 Dec 2026): 17 coins a day */
+    private val CHAT_DAY = 17
     private val slider: HD.Slider
     private lateinit var dailySlide: DailySlide
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
@@ -132,13 +134,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // the crisp (big) TF coin picture — so it feels like a reward; the round bell sits beside it
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = HP.CoinPillBg(m)
+            background = CssBox(Ui.c("#FFD23F"), 999f, 1f * m.z, Ui.c("#F2B705"))   // flat clean gold, no 3D (owner, 5 Dec 2026)
             setPadding(m.pi(6f), m.pi(6f), m.pi(7f), m.pi(6f))
             contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
-        wallet.addView(HD.coin(ctx, true), LinearLayout.LayoutParams(m.pi(24f), m.pi(24f)))
-        coinText = HD.tx(ctx, m, "…", 15f, Ui.c("#3B2300"), 900)
+        wallet.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
+        coinText = HD.tx(ctx, m, "…", 15f, HD.INK, 900)
         wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(6f); rightMargin = m.pi(6f) })
         wallet.addView(FrameLayout(ctx).apply {
             background = CssBox(HD.INK, 11f * m.z)
@@ -647,13 +649,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (each date read once, not again at every comparison of the sort)
         val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates[0]
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") }
         if (keys == newKeys) return
         newKeys = keys
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = rateOf("voice"))
+                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = CHAT_DAY, rateUnit = "day")
         }) { pages.go("/explore") }
     }
 

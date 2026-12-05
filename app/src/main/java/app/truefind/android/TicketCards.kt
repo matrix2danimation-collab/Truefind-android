@@ -73,10 +73,6 @@ object TK {
     private const val RATE_H = 16f
     /** a Home card with its coin rate */
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT
-    /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
-    val PAPER = Color.parseColor("#FAF8FF")
-    private val PAPER_TOP = Grad(160f, intArrayOf(Color.parseColor("#FDFBFF"), Color.parseColor("#F2ECFF")))
-    private val PAPER_EDGE = Color.parseColor("#E2D8FB")
     private const val NAME_Y = EDGE + TOP + DASH_SLOT + NAME_GAP
     private const val BTN_Y = NAME_Y + NAME_H + BTN_GAP
 
@@ -304,8 +300,10 @@ object TK {
                tier: Int = -1,
                /** the small language pill between the photo and the name (owner, 4 Dec 2026), e.g. "Hindi" / "हिन्दी"; "" none */
                lang: String = "",
-               /** coins per minute shown in the small pill above the name (owner, 5 Dec 2026); 0 = no pill */
-               rate: Int = 0) : FrameLayout(ctx) {
+               /** coins shown in the small pill above the name (owner, 5 Dec 2026); 0 = no pill */
+               rate: Int = 0,
+               /** "min" for calls, "day" for Chat (owner, 5 Dec 2026: Chat is 17 coins a day) */
+               rateUnit: String = "min") : FrameLayout(ctx) {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
         private val rateH = if (rate > 0 && !noButton) RATE_SLOT else 0f
@@ -331,24 +329,20 @@ object TK {
             if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
-            } else if (tier >= 0) {
-                // owner, 5 Dec 2026 (Home polish; was gold / silver / bronze): a vivid purple → pink ring (3.5) and a thin
-                // white edge (1.5) round the photo, its soft shadow under it
+            } else if (tier in 0..2) {
+                // gold / silver / bronze: the metal ring (3.5) and a thin white edge (1.5) round the photo, its soft shadow under it
+                // (owner, 5 Dec 2026: kept — the purple → pink ring tried that day was not liked)
                 val shade = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
-                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, HP.GradRing(m)))
+                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, TierRing(m, tier)))
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 10f), m.pi(g.photo - 10f), Gravity.CENTER))
             } else {
                 photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 6f), m.pi(g.photo - 6f), Gravity.CENTER))
             }
-            // the green dot breathes (owner, 5 Dec 2026): its view is wider than the dot so the soft ring can go out round it;
-            // the dot's middle stays where it was
-            if (online) {
-                val d = g.dot * 2.4f
-                val shift = g.dotIn + g.dot / 2f - d / 2f
-                photo.addView(HP.BreathDot(ctx, m.px(g.dot), m.px(g.dotEdge)),
-                    LayoutParams(m.pi(d), m.pi(d), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(shift); rightMargin = m.pi(shift) })
-            }
+            if (online) photo.addView(View(ctx).apply {
+                background = CssBox(GREEN, g.dot / 2f * m.z, g.dotEdge * m.z, Color.WHITE)
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(g.dotIn); rightMargin = m.pi(g.dotIn) })
             addView(photo, LayoutParams(m.pi(g.photo), m.pi(g.photo), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop) })
 
             // the language pill: white, a thin lavender edge, sitting on the photo's lower edge (half on it, half under it)
@@ -383,7 +377,7 @@ object TK {
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
-                pill.addView(words(ctx, m, "$rate/min", 10.5f, true, 0f, Color.parseColor("#5B21B6")), LinearLayout.LayoutParams(-2, -2))
+                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, Color.parseColor("#5B21B6")), LinearLayout.LayoutParams(-2, -2))
                 addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f) })
             }
 
@@ -400,7 +394,7 @@ object TK {
             // the button (owner, 4 Dec 2026 "F1"): Voice call purple, Video call black, Chat pink with a white inner edge;
             // big white logos, extra-bold words, no shadow (it sits on the card)
             if (!noButton) addButton(ctx, kind, icon, label, name, onButton)
-            contentDescription = if (rateH > 0f) "$name, $rate coins per minute" else name
+            contentDescription = if (rateH > 0f) "$name, $rate coins per ${if (rateUnit == "day") "day" else "minute"}" else name
             if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
         }
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
@@ -452,10 +446,10 @@ object TK {
     // ═════════════════ the everyday look (owner, 4 Dec 2026) ═════════════════
     // Everyday tickets: a white top with the doodles; the ticket's edge and dashed line a very light shade of its button's colour.
     private class Kind(val fill: Int, val border: Int, val dash: Int, val fill2: Int = 0)
-    // owner, 5 Dec 2026 (Home polish): Voice call a vivid purple run; Video call no longer harsh black — a dark indigo →
-    // royal magenta run that belongs to the purple theme; Chat stays pink with its white inner edge
-    private val VOICE_K = Kind(c("#8B5CF6"), c("#E3DAFB"), c("#CBBDF6"), c("#6D28D9"))
-    private val VIDEO_K = Kind(c("#3730A3"), c("#E0DCF6"), c("#C3BDEB"), c("#A21CAF"))
+    // owner, 5 Dec 2026: clean flat native buttons, no run of colours — Voice call plain purple, Video call black (kept);
+    // Chat pink with its white inner edge
+    private val VOICE_K = Kind(c("#7B4DF0"), c("#E3DAFB"), c("#CBBDF6"))
+    private val VIDEO_K = Kind(c("#15141F"), c("#E6E4EC"), c("#CFCDD8"))
     private val CHAT_K = Kind(c("#FF2E7E"), c("#FCDCE8"), c("#F7B9D0"))
     private fun kindOf(icon: Icon) = when (icon) { Icon.VIDEO -> VIDEO_K; Icon.CHAT -> CHAT_K; else -> VOICE_K }
 
@@ -473,7 +467,7 @@ object TK {
         }
         val cand = st.top.cols.filter { lum(it) < .82f }
         val acc = if (cand.isEmpty()) st.dash else cand.minByOrNull { abs(lum(it) - .45f) }!!
-        return faint(acc, Color.parseColor("#F7F3FF"))   // (on the soft lavender top now)
+        return faint(acc, Color.WHITE)
     }
     /** how much darker than the white the doodles are — the same on every card (contrast 1.42 : 1), whatever its colour */
     private const val DOODLE_CONTRAST = 1.42
@@ -499,7 +493,7 @@ object TK {
      * run on the top, #FAF8FF below — with one thin light-purple edge; the dashed line keeps its button's light shade
      */
     private fun shown(st: Style, k: Kind): Style = if (st.premium) st else
-        Style(st.id, st.no, st.title, st.look, PAPER_TOP, PAPER_EDGE, PAPER, k.dash, c("#15153A"), st.btn, 0f, 0, Color.WHITE)
+        Style(st.id, st.no, st.title, st.look, plain("#FFFFFF"), k.border, Color.WHITE, k.dash, c("#15153A"), st.btn, 0f, 0, Color.WHITE)
 
     // ═════════════════ drawing ═════════════════
 
@@ -544,8 +538,7 @@ object TK {
         private val oval = RectF()
         private val shadow: CssBox? = if (st.premium)
             CssBox(Color.TRANSPARENT, RADIUS * m.z, shadows = listOf(Sh(0f, 10f * m.z, 24f * m.z, 0f, Color.argb(26, 20, 16, 10))))
-            // everyday cards (owner, 5 Dec 2026): a soft purple drop shadow so they lift off the page
-            else CssBox(Color.TRANSPARENT, RADIUS * m.z, shadows = listOf(Sh(0f, 6f * m.z, 16f * m.z, 0f, Color.argb(30, 91, 59, 232))))
+            else null   // (everyday: flat, no shadow — owner, 5 Dec 2026: only the coin rate added to the cards)
 
         override fun onBoundsChange(b: Rect) {
             super.onBoundsChange(b)
@@ -653,7 +646,7 @@ object TK {
             c.drawLine(dashX0, dashY, dashX1, dashY, dashP)
             // the edge, round the holes too
             // (everyday: one crisp 1 px light-purple edge; premium keeps its 1.5)
-            line.color = st.border; line.strokeWidth = if (st.premium) EDGE * u else maxOf(1f, u)
+            line.color = st.border; line.strokeWidth = EDGE * u
             c.drawPath(edge, line)
         }
 

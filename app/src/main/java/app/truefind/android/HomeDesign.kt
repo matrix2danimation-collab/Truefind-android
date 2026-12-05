@@ -575,7 +575,7 @@ object HD {
             // on a clean light lavender with muted dark words
             val seg = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL
-                background = CssBox(Color.parseColor("#F1EDFA"), 999f, 1f * m.z, Color.argb(150, 255, 255, 255), listOf(Sh(0f, 4f * m.z, 14f * m.z, 0f, Color.argb(60, 45, 15, 120))))
+                background = CssBox(Color.parseColor("#F1EDFA"), 999f, 1f * m.z, Color.argb(150, 255, 255, 255))
                 setPadding(m.pi(4f), m.pi(4f), m.pi(4f), m.pi(4f))
             }
             voiceBtn = segBtn(ctx, phoneLine(2f), "Voice") { pick(false) }

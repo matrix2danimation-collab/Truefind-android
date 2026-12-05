@@ -82,7 +82,7 @@ object HP {
         private val dot: View
         init {
             clipChildren = false
-            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#ECE6FB"), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#E4DCF8"))   // flat, no shadow
             addView(SvgView(ctx, Svg.of(BELL), HD.INK).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
             dot = View(ctx).apply {
@@ -177,8 +177,7 @@ object HP {
 
     /** a soft purple run (top-left light → bottom-right deep), any corner radius, with a soft purple shadow under it */
     fun purpleRun(m: Zm, light: String = "#A78BFA", deep: String = "#7C3AED", shadow: Boolean = true): Drawable =
-        CssBox(Color.TRANSPARENT, 999f, shadows = if (shadow) listOf(Sh(0f, 4f * m.z, 10f * m.z, 0f, Color.argb(80, 124, 58, 237))) else emptyList(),
-            gradient = intArrayOf(Color.parseColor(light), Color.parseColor(deep)))
+        CssBox(Color.parseColor(deep), 999f)   // flat native purple (owner, 5 Dec 2026: no 3D-look buttons)
 
     /**
      * Random match's radar (owner, 5 Dec 2026): three soft rings that go out from the Tap to talk circle one after
