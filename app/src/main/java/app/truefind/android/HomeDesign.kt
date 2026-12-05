@@ -536,7 +536,6 @@ object HD {
         private lateinit var stageView: View
         private lateinit var talkView: View
         private val wave = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        private val waveFill = Paint(Paint.ANTI_ALIAS_FLAG)
 
         /**
          * owner, 5 Dec 2026 (later): the rings go out from Tap to talk across the WHOLE section like ripples on water,
@@ -560,8 +559,7 @@ object HD {
                     val e = 1f - (1f - ph) * (1f - ph)          // fast out, slow at the end (water)
                     val rad = r0 + (far - r0) * e
                     val a = Math.pow((1f - ph).toDouble(), 0.7).toFloat()
-                    waveFill.color = Color.argb((26 * a).toInt(), 235, 225, 255)
-                    c.drawCircle(cx, cy, rad, waveFill)
+                    // (rings only, no filled discs: a filled disc showed a hard straight cut under the title)
                     wave.strokeWidth = m.px(2.6f - 1.3f * e)
                     wave.color = Color.argb((200 * a).toInt(), 255, 255, 255)
                     c.drawCircle(cx, cy, rad, wave)
