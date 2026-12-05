@@ -171,7 +171,7 @@ object HP {
     }
 
     /** a soft purple run (top-left light → bottom-right deep), any corner radius, with a soft purple shadow under it */
-    fun purpleRun(m: Zm, light: String = "#A78BFA", deep: String = "#7C3AED", shadow: Boolean = true): CssBox =
+    fun purpleRun(m: Zm, light: String = "#A78BFA", deep: String = "#7C3AED", shadow: Boolean = true): Drawable =
         CssBox(Color.TRANSPARENT, 999f, shadows = if (shadow) listOf(Sh(0f, 4f * m.z, 10f * m.z, 0f, Color.argb(80, 124, 58, 237))) else emptyList(),
             gradient = intArrayOf(Color.parseColor(light), Color.parseColor(deep)))
 
