@@ -58,8 +58,8 @@ object HD {
     fun tx(ctx: Context, m: Zm, s: CharSequence, size: Float, color: Int, w: Int = 400, ls: Float = 0f): TextView =
         Home36.tx(ctx, m, s, size, color, w, 1.2f, ls).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
-    fun fr(ctx: Context, m: Zm, s: CharSequence, size: Float, color: Int): TextView =
-        Home36.tx(ctx, m, s, size, color, 600, 1.2f).apply { typeface = fredoka(ctx); maxLines = 1 }
+    fun fr(ctx: Context, m: Zm, s: CharSequence, size: Float, color: Int, lh: Float = 1.2f): TextView =
+        Home36.tx(ctx, m, s, size, color, 600, lh).apply { typeface = fredoka(ctx); maxLines = 1 }
 
     fun svg(ctx: Context, xml: String, tint: Int = Color.BLACK): View = SvgView(ctx, Svg.of(xml), tint)
 
@@ -405,9 +405,9 @@ object HD {
     }
 
     /** a section's title line: Title (Fredoka 20) + its mark ····· See all */
-    fun head(ctx: Context, m: Zm, title: String, mark: View, markW: Float, markH: Float, onAll: () -> Unit): View {
+    fun head(ctx: Context, m: Zm, title: String, mark: View, markW: Float, markH: Float, lh: Float = 1.2f, onAll: () -> Unit): View {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(12f), 0, m.pi(12f), 0); clipChildren = false }
-        row.addView(fr(ctx, m, title, 20f, INK))
+        row.addView(fr(ctx, m, title, 20f, INK, lh))
         row.addView(mark, LinearLayout.LayoutParams(m.pi(markW), m.pi(markH)).apply { leftMargin = m.pi(7f) })
         row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
         row.addView(tx(ctx, m, "See all", 13f, PUR, 900).apply { setPadding(m.pi(6f), m.pi(6f), 0, m.pi(6f)); setOnClickListener { onAll() } })

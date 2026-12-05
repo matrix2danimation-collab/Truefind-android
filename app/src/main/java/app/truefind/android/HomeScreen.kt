@@ -171,6 +171,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         lounges = HomeLounges(ctx, m) { pages.go(it) }
+        lounges.setFaces(loungeFaces(emptyList()))
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
@@ -627,6 +628,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val list = otherGender(others.filter { HomeRules.isOnline(it) }).map { it to HomeRules.isFree(it) }
             .sortedWith(compareByDescending<Pair<JSONObject, Boolean>> { if (it.second) 1 else 0 }).map { it.first }
         rm.setFaces(list.take(4).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
+        if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
@@ -746,6 +748,18 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val n = ((HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id") }) + i) % set.size).toInt()
         return set[n]
     }
+    /**
+     * The small round faces on the two Video Lounges that show while no room is live (owner, 5 Dec 2026: real profile
+     * pictures, not colours): the people online now, each in the face the Online cards give them, then the app's own
+     * faces so there are always seven, all different.
+     */
+    private fun loungeFaces(people: List<JSONObject>): List<String> {
+        val myG = myGender()
+        val real = people.take(7).mapIndexed { i, p -> faceOf(p, i, myG) }
+        val pad = boys.indices.flatMap { i -> listOf(boys[(i * 3) % boys.size], girlAv[i % girlAv.size]) }
+        return (real + pad).distinct().take(7)
+    }
+
     /** the same person's face, closer, for Random match's ring */
     private fun ringFaceOf(p: JSONObject, i: Int, myG: String): String {
         val f = faceOf(p, i, myG)

@@ -27,6 +27,14 @@ import kotlin.math.min
  * finger is found at the touch; it doesn't stretch any more (the glow takes the stretch's place).
  */
 class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
+    companion object {
+        /**
+         * owner, 5 Dec 2026: no purple glow at the TOP of any page ("ये पर्पल सी नहीं आनी चाहिए … टैप करके नीचे स्क्रॉल करता हूँ तब आती है").
+         * Pulling down at the top is the refresh gesture (the five dots); the glow over the header and the titles only got in its way.
+         * The glow at the bottom end of a list stays.
+         */
+        const val TOP_GLOW = false
+    }
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop.toFloat()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var target: View? = null
@@ -82,7 +90,7 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
                 if (d > 0) {
                     // finger down: past the top when the list can't go up any more
                     if (pullBottom > 0f) pullBottom = (pullBottom - d).coerceAtLeast(0f)
-                    else if (!t.canScrollVertically(-1)) pullTop += d
+                    else if (TOP_GLOW && !t.canScrollVertically(-1)) pullTop += d
                 } else {
                     if (pullTop > 0f) pullTop = (pullTop + d).coerceAtLeast(0f)
                     else if (!t.canScrollVertically(1)) pullBottom += -d
@@ -127,7 +135,7 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
                 if (v != 0f) lastV = v
                 else if (abs(lastV) > 2f) {
                     // it stopped moving because it reached an end, and it was going there fast
-                    val hitTop = lastV < 0 && !t.canScrollVertically(-1)
+                    val hitTop = TOP_GLOW && lastV < 0 && !t.canScrollVertically(-1)
                     val hitBottom = lastV > 0 && !t.canScrollVertically(1)
                     if (hitTop || hitBottom) {
                         place(t); color = colorNow()
@@ -176,6 +184,10 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
                 if (c.isShown && c.alpha > 0.05f && covers(c, x, y) && (c.isClickable || c.background != null)) break
             }
         }
+        // owner, 5 Dec 2026: a TextView answers "can scroll" when its words are a hair taller than its box (a title, a name,
+        // a card's heading) — the glow then lit up that piece of text with a purple smear when he tapped it and dragged down.
+        // Only real lists (scroll views, lists, recycler views) take the glow; never a text, never a plain picture.
+        if (v is android.widget.TextView || v !is ViewGroup) return null
         return if (v.canScrollVertically(1) || v.canScrollVertically(-1)) v else null
     }
     private fun covers(c: View, x: Float, y: Float): Boolean {

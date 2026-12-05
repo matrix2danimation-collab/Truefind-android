@@ -28,19 +28,34 @@ import kotlin.math.sin
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
     private val row = LinearLayout(ctx).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false }
     private var drawnKey: String? = null
+    /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
+    private var lastHome: JSONObject? = null
+    private var loaded = false
+    /**
+     * Faces for the two lounges that show while no room is live (owner, 5 Dec 2026: "प्रोफाइल की छोटी छोटी फोटो आनी चाहिए,
+     * कलर सा नहीं"): the app's own profile pictures (assets, the same faces as the Online cards), never plain colours.
+     */
+    private var faces: List<String> = emptyList()
+    fun setFaces(list: List<String>) {
+        if (list == faces) return
+        faces = list
+        if (loaded) set(lastHome)
+    }
 
     init {
         orientation = VERTICAL
         clipChildren = false
         // (owner, 5 Dec 2026: the heading reads "Video Lounges")
-        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f) { go("/live?m=audio") }, LayoutParams(-1, -2))
+        // (owner, 5 Dec 2026: the title's last letters were cut at the bottom — "g" lost its tail. The line is taller now
+        // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
+        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f) { go("/live?m=audio") }, LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
         val scroller = StretchRow(ctx).apply {
             clipChildren = false; clipToPadding = false
             isHorizontalScrollBarEnabled = false
             setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
             addView(row, LayoutParams(-2, -2))
         }
-        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(8f) })
+        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
         for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i))
     }
@@ -52,11 +67,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * show, each opening the live rooms).
      */
     fun set(home: JSONObject?) {
+        loaded = true; lastHome = home
         val rooms = DK.arr(home?.optJSONArray("rooms")).filter { it.optString("mode", "audio") == "audio" && it.optString("id").isNotEmpty() }
             .sortedWith(compareByDescending<JSONObject> { if (it.optBoolean("followed")) 1 else 0 }.thenByDescending { it.optLong("viewers") })
             .take(MAX)
         val canHost = home?.optBoolean("can_host") == true
-        val key = rooms.joinToString("|") { "${it.optString("id")}:${it.optString("name")}:${it.optLong("viewers")}:${it.optString("category")}" } + "|$canHost"
+        val key = rooms.joinToString("|") { "${it.optString("id")}:${it.optString("name")}:${it.optLong("viewers")}:${it.optString("category")}" } + "|$canHost|" + (if (rooms.size < 2) faces.joinToString(",") else "")
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
@@ -92,7 +108,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val a = r.optJSONArray(k) ?: continue
             for (j in 0 until a.length()) { val o = a.optJSONObject(j) ?: continue; (o.optString("photo").ifBlank { o.optJSONObject("user")?.optString("photo").orEmpty() }).takeIf { it.isNotBlank() }?.let { faces.add(it) } }
         }
-        bottom.addView(faceStack(faces.distinct().take(4), 4, game), LayoutParams(-2, -2))
+        // (owner, 5 Dec 2026: only real faces — no plain colour circles; a person without a photo shows the default avatar)
+        val shown = faces.distinct().take(4)
+        bottom.addView(faceStack(shown, shown.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
         // live social proof (owner, 5 Dec 2026): the room's real listener count from the server, never a made-up one
         val n = r.optLong("viewers")
         bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
@@ -120,7 +138,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        bottom.addView(faceStack(emptyList(), if (game) 3 else 4, game), LayoutParams(-2, -2))
+        // the two lounges show different faces (talk: the first four, game: the next three)
+        val mine = if (game) faces.drop(4).take(3) else faces.take(4)
+        bottom.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
         // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
         bottom.addView(proofPill(if (canHost) "Start it" else "Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
@@ -192,14 +212,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun faceStack(photos: List<String>, n: Int, game: Boolean): View {
         val ctx = context
         val edge = Color.parseColor(if (game) "#3A1275" else "#2A0D5A")
-        val soft = if (game) listOf("#A7F3D0", "#FBCFE8", "#FED7AA", "#DDD6FE") else listOf("#FBCFE8", "#BAE6FD", "#FDE68A", "#DDD6FE")
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         for (i in 0 until maxOf(n, photos.size).coerceAtMost(4)) {
+            // (owner, 5 Dec 2026: the photo is the circle — a thin white ring and the card's own colour round it, no pastel fill)
             val dot = FrameLayout(ctx).apply {
-                background = CssBox(Color.parseColor(soft[i % soft.size]), 14f * m.z, 2f * m.z, edge)
-                setPadding(m.pi(2f), m.pi(2f), m.pi(2f), m.pi(2f))
+                background = CssBox(Color.WHITE, 14f * m.z, 2f * m.z, edge)
+                setPadding(m.pi(1.5f), m.pi(1.5f), m.pi(1.5f), m.pi(1.5f))
             }
-            photos.getOrNull(i)?.let { url -> dot.addView(PImg(ctx, round = true).apply { shimmer = true; empty = "none"; set(listOf(url)) }, FrameLayout.LayoutParams(-1, -1)) }
+            dot.addView(PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOfNotNull(photos.getOrNull(i))) }, FrameLayout.LayoutParams(-1, -1))
             line.addView(dot, LayoutParams(m.pi(26f), m.pi(26f)).apply { if (i > 0) leftMargin = -m.pi(8f) })
         }
         return line
