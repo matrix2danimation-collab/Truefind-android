@@ -255,39 +255,30 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /**
-     * The Celeb shine, timed from the reference frames: a slanted white band runs left → right in ~0.45 s, its soft
-     * tail stays on the right and fades for ~0.8 s, then the pill is plain orange for ~0.2 s before the next run.
+     * The Celeb shine (owner, 5 Dec 2026: the same pattern, but a smooth loop with no jerk at the end): one slanted white
+     * band with a short bright front and a long soft back. It races in from the left and slows down as it leaves on the
+     * right, so its soft back fades off the edge by itself; it starts and ends fully outside the pill, then the pill
+     * stays plain orange for a moment before the next run, so nothing ever jumps.
      */
     private inner class CelebShine(ctx: Context) : LoopView(ctx, 1450) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val r = RectF()
-        private val cw = Color.argb(0, 255, 255, 255)
+        private val clear = Color.argb(0, 255, 255, 255)
+        private val cols = intArrayOf(clear, Color.argb(235, 255, 255, 255), clear)
+        private val back = .85f   // the soft back, in pill widths
+        private val front = .34f  // the bright front
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion) return
             val w = width.toFloat(); val h = height.toFloat()
-            if (w <= 0f || h <= 0f) return
-            // a slanted axis (the band leans like the reference's)
+            if (w <= 0f || h <= 0f || t >= .8f) return
+            val u = 1f - t / .8f
+            val q = 1f - u * u * u   // ease-out: fast in, slow out
+            val x0 = -front - .06f; val x1 = 1.02f + back
+            val cx = (x0 + (x1 - x0) * q) * w
             val dy = h * .45f
-            val shader: android.graphics.Shader? = when {
-                t < .31f -> {
-                    val k = t / .31f
-                    val cx = (-.35f + 1.55f * k) * w
-                    val hw = .42f * w
-                    android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(235, 255, 255, 255), Color.argb(150, 255, 255, 255), cw),
-                        floatArrayOf(0f, .55f, .75f, 1f), android.graphics.Shader.TileMode.CLAMP)
-                }
-                t < .86f -> {
-                    val k = (t - .31f) / .55f
-                    val a = (215 - 135 * k).toInt()
-                    android.graphics.LinearGradient(w * (.1f + .25f * k), h / 2 + dy, w * 1.05f, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(a, 255, 255, 255)), null, android.graphics.Shader.TileMode.CLAMP)
-                }
-                else -> null
-            }
-            shader ?: return
-            p.shader = shader
+            p.shader = android.graphics.LinearGradient(cx - back * w, h / 2 + dy, cx + front * w, h / 2 - dy,
+                cols, floatArrayOf(0f, back / (back + front), 1f), android.graphics.Shader.TileMode.CLAMP)
             r.set(0f, 0f, w, h)
             c.drawRoundRect(r, h / 2, h / 2, p)
         }
