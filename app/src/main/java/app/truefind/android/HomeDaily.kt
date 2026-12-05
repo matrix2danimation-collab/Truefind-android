@@ -240,11 +240,11 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         tick.visibility = GONE
         collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
         collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
-        // owner, 5 Dec 2026: the Share button is white with deep-purple words (Collect stays green)
+        // owner, 5 Dec 2026 (later; replaces "Share white"): the Share button is green, the same as Collect
         if (sharedLook != sharing) {
             sharedLook = sharing
-            collectBox.background = CssBox(if (sharing) Color.WHITE else green, 999f)
-            collect.setTextColor(if (sharing) Color.parseColor("#3A1A8F") else Color.parseColor("#052E16"))
+            collectBox.background = CssBox(green, 999f)
+            collect.setTextColor(Color.parseColor("#052E16"))
         }
         title.text = if (sharing) "Share True Find" else "Daily Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
