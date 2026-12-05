@@ -147,7 +147,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 6 Dec 2026: the game box opens the Games page (not a live room) and its button reads "Play" — white words
         // on a neon-red pill whose glow stays inside the pill (nothing spills out of it)
         val open = if (game) ({ go("/games") }) else ({ if (canHost) go("/live?golive=talk") else go("/live?m=audio") })
-        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
+        // (the Play pill has its own fixed width: its drawn light must not stretch it across the card)
+        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(if (game) m.pi(76f) else -2, m.pi(32f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
@@ -253,7 +254,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val ctx = context
         val f = FrameLayout(ctx).apply {
             contentDescription = "Play"
-            setOnClickListener { onTap() }
+            setOnClickListener { android.util.Log.i("TFDBG", "lounge Play tapped: opening /games"); onTap() }
             minimumHeight = m.pi(32f)
         }
         f.addView(NeonPill(ctx), FrameLayout.LayoutParams(-1, -1))
@@ -261,7 +262,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             gravity = Gravity.CENTER
             setPadding(m.pi(20f), 0, m.pi(20f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        }, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
         Ui.pressable(f, 0.94f)
         return f
     }
