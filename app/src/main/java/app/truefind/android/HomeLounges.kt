@@ -173,7 +173,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
         // the live room card: a silver shine sweeps across it now and then (owner, 5 Dec 2026, from his video — exactly that)
-        if (!game && !Lite.reducedMotion) f.addView(Shine(ctx), FrameLayout.LayoutParams(-1, -1).apply { setMargins(-m.pi(15f), -m.pi(12f), -m.pi(15f), -m.pi(12f)) })
+        // (owner, 5 Dec 2026, from his phone video: the shine stopped short of the card's edges — the card cut it at its
+        // inner padding. It now runs over the whole card, edge to edge; only the card's round corners cut it)
+        if (!game && !Lite.reducedMotion) {
+            f.clipToPadding = false
+            f.addView(Shine(ctx), FrameLayout.LayoutParams(-1, -1).apply { setMargins(-m.pi(15f), -m.pi(12f), -m.pi(15f), -m.pi(12f)) })
+        }
         return f
     }
 
