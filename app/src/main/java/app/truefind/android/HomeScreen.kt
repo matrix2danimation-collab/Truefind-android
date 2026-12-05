@@ -224,16 +224,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }
         pull.onPull = { d -> spinner.pull(d, 64f) }
         pull.onRelease = { d -> if (d >= 64f) refreshNow() else spinner.hide() }
-        // owner, 5 Dec 2026 (Home polish): the round Games button must never sit on a card's button — it slides away
-        // while Home is scrolled down and comes back on a scroll up, at the top, and at the page's end (where the
-        // page's own room under Random match keeps it clear of everything)
-        scroll.setOnScrollChangeListener { _, _, y, _, oy ->
-            val dy = y - oy
-            when {
-                y < m.pi(40f) || !scroll.canScrollVertically(1) -> pages.nav.fabAway(false)
-                dy > m.pi(3f) -> pages.nav.fabAway(true)
-                dy < -m.pi(3f) -> pages.nav.fabAway(false)
-            }
+        // owner, 5 Dec 2026 (Home polish): the round Games button must never sit on a card's button — it shows only at
+        // the top of Home (the cards' buttons are under it there) and at the page's end (the room under Random match
+        // keeps it clear of everything); in between, while the cards pass under it, it slides away
+        scroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            pages.nav.fabAway(!(y < m.pi(48f) || !scroll.canScrollVertically(1)))
         }
         render()
     }

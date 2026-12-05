@@ -111,6 +111,11 @@ object HP {
         private val path = Path()
         private val sweep = .30f       // the part of the loop the light takes to cross
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false; isFocusable = false }
+        // no size of its own: it only takes the size it is given (it must never widen the button it lies on)
+        override fun onMeasure(w: Int, h: Int) {
+            fun own(s: Int) = if (MeasureSpec.getMode(s) == MeasureSpec.EXACTLY) MeasureSpec.getSize(s) else 0
+            setMeasuredDimension(own(w), own(h))
+        }
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion || t > sweep) return
             val w = width.toFloat(); val h = height.toFloat()
