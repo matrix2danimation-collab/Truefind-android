@@ -181,11 +181,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val pill = LinearLayout(ctx).apply {
             orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
+            // (owner, 5 Dec 2026: GAME ROOM tag white-on-glass with a green dot; LIVE ROOM tag all red — red glass, red dot, red words)
+            background = CssBox(if (game) Color.argb(36, 255, 255, 255) else Color.argb(46, 255, 59, 78), 999f)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
-        pill.addView(if (live) PulseDot(ctx) else View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
-        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
+        val dotCol = if (game) NEON else LIVE_RED
+        pill.addView(if (live) PulseDot(ctx, dotCol) else View(ctx).apply { background = CssBox(dotCol, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
+        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, if (game) Color.WHITE else LIVE_RED, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
         // owner, 5 Dec 2026: LIVE ROOM blinks softly (the words and the dot fade a little and come back)
@@ -228,15 +230,67 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
-    private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#3A1A8F"), 900).apply {
-        gravity = Gravity.CENTER
-        background = CssBox(Color.WHITE, 999f)   // (owner, 5 Dec 2026: Join is white, not green)
-        setPadding(m.pi(18f), 0, m.pi(18f), 0)
-        minHeight = m.pi(32f)
-        layoutParams = LayoutParams(-2, m.pi(32f))
-        contentDescription = label
-        setOnClickListener { onTap() }
-        Ui.pressable(this, 0.94f)
+    /**
+     * Join (owner, 5 Dec 2026): the exact look of the "Celeb" chip in his reference video — an orange pill, white bold
+     * word, and a soft white shine sweeping across it on a slant, then fading off, about every 1.45 s.
+     */
+    private fun joinButton(label: String, onTap: () -> Unit): View {
+        val ctx = context
+        val box = FrameLayout(ctx).apply {
+            background = CssBox(CELEB, 999f)
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            minimumHeight = m.pi(32f)
+            contentDescription = label
+            setOnClickListener { onTap() }
+        }
+        box.addView(CelebShine(ctx), FrameLayout.LayoutParams(-1, -1))
+        box.addView(HD.tx(ctx, m, label, 13.5f, Color.WHITE, 900).apply {
+            gravity = Gravity.CENTER
+            setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        Ui.pressable(box, 0.94f)
+        return box
+    }
+
+    /**
+     * The Celeb shine, timed from the reference frames: a slanted white band runs left → right in ~0.45 s, its soft
+     * tail stays on the right and fades for ~0.8 s, then the pill is plain orange for ~0.2 s before the next run.
+     */
+    private inner class CelebShine(ctx: Context) : LoopView(ctx, 1450) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val r = RectF()
+        private val cw = Color.argb(0, 255, 255, 255)
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onDraw(c: Canvas) {
+            if (Lite.reducedMotion) return
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            // a slanted axis (the band leans like the reference's)
+            val dy = h * .45f
+            val shader: android.graphics.Shader? = when {
+                t < .31f -> {
+                    val k = t / .31f
+                    val cx = (-.35f + 1.55f * k) * w
+                    val hw = .42f * w
+                    android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
+                        intArrayOf(cw, Color.argb(235, 255, 255, 255), Color.argb(150, 255, 255, 255), cw),
+                        floatArrayOf(0f, .55f, .75f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                }
+                t < .86f -> {
+                    val k = (t - .31f) / .55f
+                    val a = (215 - 135 * k).toInt()
+                    android.graphics.LinearGradient(w * (.1f + .25f * k), h / 2 + dy, w * 1.05f, h / 2 - dy,
+                        intArrayOf(cw, Color.argb(a, 255, 255, 255)), null, android.graphics.Shader.TileMode.CLAMP)
+                }
+                else -> null
+            }
+            shader ?: return
+            p.shader = shader
+            r.set(0f, 0f, w, h)
+            c.drawRoundRect(r, h / 2, h / 2, p)
+        }
     }
 
     /**
@@ -257,8 +311,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /** the neon dot that pulses on a live room's tag */
-    private inner class PulseDot(ctx: Context) : LoopView(ctx, 1400) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = NEON }
+    private inner class PulseDot(ctx: Context, col: Int = NEON) : LoopView(ctx, 1400) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col }
         override fun onDraw(c: Canvas) {
             val k = if (Lite.reducedMotion) 1f else .55f + .45f * (0.5f + 0.5f * sin(t * 2f * Math.PI).toFloat())
             p.alpha = (255 * k).toInt()
@@ -301,6 +355,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val TITLE_GAP = 9f
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
-        private val NEON_TEXT = Color.parseColor("#5CFF9F")
+        /** the LIVE ROOM tag's red (owner, 5 Dec 2026) */
+        private val LIVE_RED = Color.parseColor("#FF4D5E")
+        /** the Join button's orange, picked from the owner's reference video (FRND's "Celeb" chip) */
+        private val CELEB = Color.rgb(235, 158, 30)
     }
 }

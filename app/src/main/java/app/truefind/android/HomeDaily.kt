@@ -221,7 +221,6 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
      * the app; a friend who joins with my invite brings the Refer & Earn coins — until the next day's coins are ready
      */
     private val sharing: Boolean get() = known && !ready && !claiming
-    private var sharedLook = false
     private fun tapped() { if (sharing) onShare() else if (ready && !claiming) onClaim() }
     fun setShare(coins: Int) { if (coins != reward) { reward = coins; paint() } }
 
@@ -240,12 +239,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         tick.visibility = GONE
         collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
         collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
-        // owner, 5 Dec 2026: the Share button is white with deep-purple words (Collect stays green)
-        if (sharedLook != sharing) {
-            sharedLook = sharing
-            collectBox.background = CssBox(if (sharing) Color.WHITE else green, 999f)
-            collect.setTextColor(if (sharing) Color.parseColor("#3A1A8F") else Color.parseColor("#052E16"))
-        }
+        // owner, 5 Dec 2026 (later): Share is green again, the same as Collect
         title.text = if (sharing) "Share True Find" else "Daily Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
         contentDescription = title.text
