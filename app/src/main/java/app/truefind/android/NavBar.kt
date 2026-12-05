@@ -68,6 +68,28 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private var liftFrac = 0f                 // 0 on Home / Reconnect, 1 on Explore (moves with the tab slide)
     private var liftAnim: ValueAnimator? = null
     private var fabScale = 1f
+    /** the open tab's dot under its name */
+    private val dotD = Ui.dp(4.5f)
+    private val dotGap = Ui.dp(3f)
+    private val dotRoom: Float get() = dotD + dotGap
+    /** 0 = the Games button in its place, 1 = slid away below the bar's top (Home while it is scrolled down) */
+    private var away = 0f
+    private var awayAnim: ValueAnimator? = null
+    private var awayWant = false
+    /** Home (owner, 5 Dec 2026): the round Games button slides down out of the way while the page is scrolled down */
+    fun fabAway(on: Boolean) {
+        if (on == awayWant) return
+        awayWant = on
+        awayAnim?.cancel()
+        if (!isShown || !isAttachedToWindow) { away = if (on) 1f else 0f; invalidate(); return }
+        val from = away
+        awayAnim = ValueAnimator.ofFloat(from, if (on) 1f else 0f).apply {
+            duration = if (on) 220 else 260
+            interpolator = if (on) android.view.animation.AccelerateInterpolator(1.4f) else android.view.animation.OvershootInterpolator(1.3f)
+            addUpdateListener { away = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
     private var fabAnim: ValueAnimator? = null
     private var fabDown = false
 
@@ -85,7 +107,9 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private var pressedAt = 0L
     private var touched: String? = null   // a finger is on this tab: lit from the moment it touches (as FRND's bar answers a touch)
     var unread = 0
-        set(v) { if (field != v) { val was = field; field = v; if (v > 0 && was == 0) popBadge() else invalidate() } }
+        set(v) { if (field != v) { val was = field; field = v; onUnread?.invoke(v); if (v > 0 && was == 0) popBadge() else invalidate() } }
+    /** Home's bell follows the same unread count (owner, 5 Dec 2026) */
+    var onUnread: ((Int) -> Unit)? = null
     /** Explore: no top line and no shadow, so the panel above and the bar are one piece */
     var seamless = false
         set(v) { if (field != v) { field = v; invalidate() } }
@@ -97,19 +121,23 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
      *  "Go Online" in black when she is not — on every page that has the bar */
     var girlOnline = false
         set(v) { if (field != v) { field = v; invalidate() } }
-    private val power = Svg.of(GoOnlineScreen.ICON_POWER.replace("stroke-width=\"2.6\"", "stroke-width=\"2.2\""))
+    // owner, 5 Dec 2026 (Home polish): the Go Online tab is no longer a power button — a warm "on air" mic with a
+    // signal wave on each side; while she is offline the waves are a soft purple accent that invites her to go online
+    private val goMic = Svg.of(GO_MIC)
+    private val goWaves = Svg.of(GO_WAVES)
+    private val accent = Ui.c("#8B5CF6")
     private val goGreen = Ui.c("#15803D")
     private val goBlack = Ui.c("#18213D")
 
     // icons (SVG markup of the web)
     private val homeOn = Svg.of("<svg viewBox=\"0 0 24 24\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7a5cff\"/><stop offset=\"1\" stop-color=\"#5b3be8\"/></linearGradient></defs><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"url(#g)\" stroke=\"none\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
-    private val homeOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/></svg>")
-    private val search = Svg.lucide(Lu.Search, 2.1f)
+    private val homeOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M3 10.6 12 3l9 7.6V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>")
+    private val search = Svg.lucide(Lu.Search, 2f)   // (owner, 5 Dec 2026: every tab's lines 2.0 thick)
     // Reconnect: two chat bubbles (lucide messages-square) — filled purple when lit, an outline otherwise
     private val reconnectOn = Svg.of(RcMark.SVG)
-    private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"/>" +
-        "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-    private val expert = Svg.lucide(Lu.Headphones, 2.1f)
+    private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/>" +
+        "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
+    private val expert = Svg.lucide(Lu.Headphones, 2f)
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -158,7 +186,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         val contentW = minOf(w, Ui.dp(480f)); val x0 = (w - contentW) / 2f
         val cell = contentW / items.size
         val iconPx = Ui.dp(f(40f, 22f)); val gap = Ui.dp(f(6f, 3f)); val labelPx = Ui.dp(f(27f, 12f))
-        val iy = barTop + (barPx - (iconPx + gap + labelPx)) / 2f
+        val iy = barTop + (barPx - (iconPx + gap + labelPx + dotRoom)) / 2f
         return floatArrayOf(x0 + cell * liveIdx + cell / 2f, iy + iconPx / 2f, iconPx)
     }
     private fun liveHalf(size: Float): Int = (size * 0.75f).toInt() + Ui.dpi(2f)
@@ -222,7 +250,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         if (exploreBox) drawExploreBox(c, x0 + cell * 1, cell, top, h)
         val fm = text.fontMetrics
         val labelH = fm.descent - fm.ascent
-        val blockH = iconPx + gap + labelPx
+        val blockH = iconPx + gap + labelPx + dotRoom
         for ((i, it) in items.withIndex()) {
             val cx = x0 + cell * i + cell / 2f
             val isOn = it.key == on
@@ -238,7 +266,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                 "explore" -> if (girlExplore) {
                     // tapped / open: the same purple as every other open tab (owner, 3 Dec 2026); otherwise black, or green when online
                     val gc = if (isOn) col else if (girlOnline) goGreen else goBlack
-                    power.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, gc)
+                    goMic.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, gc)
+                    goWaves.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, if (isOn || girlOnline) gc else accent)
                     if (girlOnline) {
                         // a small green dot with a white ring: she is online
                         val dx = cx + iconPx * 0.42f; val dy = iy + iconPx * 0.08f
@@ -266,7 +295,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             if (tw > fit) text.textSize = labelPx * fit / tw
             c.drawText(label, cx, ly + (labelPx - labelH) / 2f - fm.ascent, text)
             text.textSize = labelPx
-            // (owner, 1 Dec: no underline under the lit tab any more)
+            // owner, 5 Dec 2026 (Home polish): a small round dot under the open tab's name (a dot, not the old underline)
+            if (isOn) { p.color = col; c.drawCircle(cx, ly + labelPx + dotGap + dotD / 2f, dotD / 2f, p) }
             c.restore()
         }
         drawFab(c)
@@ -289,7 +319,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         liveDot.alpha = (255 * blink).toInt()
         c.drawCircle(cx, cy, r, liveDot)
         // the waves: inner → outer, each lights up a moment after the one before it, then fades
-        liveArc.strokeWidth = maxOf(Ui.dp(1.6f), size * 0.075f)
+        liveArc.strokeWidth = maxOf(Ui.dp(1.6f), size * 0.083f)   // (the same 2.0-in-24 line as the other tabs)
         liveArc.color = liveRed
         for (i in 0 until 3) {
             val rad = size * (0.30f + 0.16f * i)
@@ -318,10 +348,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     /** the round Games button: pink → purple → indigo with a white edge (owner, 4 Dec 2026), the white game pad, a soft purple shadow under it */
     private fun drawFab(c: Canvas) {
-        if (fabHidden) return
+        if (fabHidden || away >= .999f) return
         val r = fabD / 2f
         c.save()
-        c.translate(fabCx(), fabCy())
+        // (slid away: down behind the bar, fading; the bar is drawn first, so the button goes under nothing — it fades)
+        c.translate(fabCx(), fabCy() + away * (fabGap + fabD))
+        if (away > 0f) c.saveLayerAlpha(-r * 2, -r * 2, r * 2, r * 2, (255 * (1f - away)).toInt().coerceIn(0, 255))
         if (fabScale != 1f) c.scale(fabScale, fabScale)
         c.save(); c.translate(0f, Ui.dp(4f)); c.drawCircle(0f, 0f, r + Ui.dp(10f), fabShade); c.restore()
         c.drawCircle(0f, 0f, r, fabFill)
@@ -329,6 +361,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         // the white game pad (owner, 1 Dec: white like an Xbox pad, black +, green · yellow · red · white buttons)
         val iw = Ui.dp(36f); val ih = iw * GamePad.VB_H / GamePad.VB_W
         padIcon.draw(c, -iw / 2f, -ih / 2f + Ui.dp(1f), iw, ih)
+        if (away > 0f) c.restore()
         c.restore()
     }
     private fun inFab(x: Float, y: Float): Boolean {
@@ -420,7 +453,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         // the round Games button (above the bar): it takes its own touches; everything else above the bar goes through
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) fabDown = !fabHidden && inFab(e.x, e.y)
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) fabDown = !fabHidden && away < .5f && inFab(e.x, e.y)
         if (fabDown) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> pressFab(true)
@@ -509,4 +542,11 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     }
 
     override fun dispatchSetPressed(pressed: Boolean) {}
+
+    companion object {
+        /** the Go Online tab: a mic on its stand … */
+        const val GO_MIC = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9.25" y="3" width="5.5" height="10" rx="2.75"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M12 16v4.5"/><path d="M9.2 20.5h5.6"/></svg>"""
+        /** … and its two signal waves (the purple accent while she is offline) */
+        const val GO_WAVES = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 5.6c-1.5 2.6-1.5 6.2 0 8.8"/><path d="M20.4 5.6c1.5 2.6 1.5 6.2 0 8.8"/></svg>"""
+    }
 }

@@ -425,18 +425,19 @@ object HD {
         row.addView(fr(ctx, m, title, 20f, INK))
         row.addView(mark, LinearLayout.LayoutParams(m.pi(markW), m.pi(markH)).apply { leftMargin = m.pi(7f) })
         row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
-        val deep = Color.parseColor("#5B2EE5")
+        // owner, 5 Dec 2026 (Home polish): the pill clearly a quick-match button — a soft purple run, white words, the
+        // shuffle mark centred with them, a soft purple shadow lifting it
         val pill = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.parseColor("#ECE6FF"), 16f * m.z, 1f * m.z, Color.parseColor("#D9CCFF"))
-            setPadding(m.pi(12f), m.pi(6f), m.pi(11f), m.pi(6f))
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            background = HP.purpleRun(m)
+            setPadding(m.pi(13f), 0, m.pi(12f), 0)
             contentDescription = "Random match"
             setOnClickListener { onRandom() }
         }
-        pill.addView(tx(ctx, m, "Random", 13f, deep, 800))
-        pill.addView(svg(ctx, SHUFFLE, deep), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { leftMargin = m.pi(6f) })
+        pill.addView(tx(ctx, m, "Random", 13f, Color.WHITE, 800).apply { includeFontPadding = false }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_VERTICAL })
+        pill.addView(svg(ctx, SHUFFLE, Color.WHITE), LinearLayout.LayoutParams(m.pi(14f), m.pi(14f)).apply { leftMargin = m.pi(6f); gravity = Gravity.CENTER_VERTICAL })
         Ui.pressable(pill, 0.95f)
-        row.addView(pill)
+        row.addView(pill, LinearLayout.LayoutParams(-2, m.pi(30f)))
         return row
     }
 
@@ -537,7 +538,9 @@ object HD {
             setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f) + m.pi(110f))
             addView(fr(ctx, m, "Random match", 22f, Color.WHITE), LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
-            stage.addView(Orbit(ctx, m), FrameLayout.LayoutParams(-1, -1))
+            // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
+            val radar = HP.Radar(ctx)
+            stage.addView(radar, FrameLayout.LayoutParams(-1, -1))
             val talk = LinearLayout(ctx).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER
                 background = TalkBg(m)
@@ -565,10 +568,14 @@ object HD {
                 faces.add(box)
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
+            val amp = m.px(4f)
+            radar.onTick = { _ -> faces.forEachIndexed { i, f -> if (f.visibility == VISIBLE) f.translationY = HP.float(amp, 3400L, i * .27f) } }
             // Voice | Video
+            // owner, 5 Dec 2026 (Home polish): high contrast — the picked one a bold purple run with white words, the other
+            // on a clean light lavender with muted dark words
             val seg = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL
-                background = CssBox(Color.argb(41, 255, 255, 255), 26f * m.z, 1f, Color.argb(71, 255, 255, 255))
+                background = CssBox(Color.parseColor("#F1EDFA"), 999f, 1f * m.z, Color.argb(150, 255, 255, 255), listOf(Sh(0f, 4f * m.z, 14f * m.z, 0f, Color.argb(60, 45, 15, 120))))
                 setPadding(m.pi(4f), m.pi(4f), m.pi(4f), m.pi(4f))
             }
             voiceBtn = segBtn(ctx, phoneLine(2f), "Voice") { pick(false) }
@@ -602,8 +609,8 @@ object HD {
         private fun pick(v: Boolean) { if (v == video) return; video = v; paint(true); onPick?.invoke() }
         private fun paint(animate: Boolean) {
             for ((btn, on) in listOf(voiceBtn to !video, videoBtn to video)) {
-                btn.background = if (on) CssBox(Color.WHITE, 22f * m.z) else null
-                val col = if (on) Color.parseColor("#4C1D95") else Color.WHITE
+                btn.background = if (on) HP.purpleRun(m, "#9F67FF", "#5B21B6", shadow = false) else null
+                val col = if (on) Color.WHITE else Color.parseColor("#5F5876")
                 (btn.getChildAt(0) as SvgView).apply { tint = col; invalidate() }
                 (btn.getChildAt(1) as TextView).setTextColor(col)
             }

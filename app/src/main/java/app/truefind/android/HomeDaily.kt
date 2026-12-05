@@ -148,6 +148,8 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
     private val line2: TextView
     private val tick: FrameLayout
     private val collect: TextView
+    /** the Collect button (its green pill) with the glint over it */
+    private val collectBox: FrameLayout
     private val main = Handler(Looper.getMainLooper())
     private var nextAt = 0L
     private var ready = false
@@ -163,7 +165,8 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(Color.parseColor("#6C3CF0"), Color.parseColor("#4B1FC2"), Color.parseColor("#2E0F7E"))).apply { cornerRadius = m.px(18f) }
         elevation = m.px(3f)
-        setPadding(m.pi(12f), m.pi(10f), m.pi(12f), m.pi(10f))
+        // owner, 5 Dec 2026 (Home polish): slimmer — less padding above and below
+        setPadding(m.pi(12f), m.pi(6f), m.pi(10f), m.pi(6f))
         clipChildren = false
         // two small sparkles (gold, green) near the right
         addView(HD.svg(ctx, HD.sparkle("#FFD84D")).apply { alpha = .9f }, LayoutParams(m.pi(12f), m.pi(12f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(98f); topMargin = -m.pi(2f) })
@@ -171,14 +174,14 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
 
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val coinBox = FrameLayout(ctx).apply { clipChildren = false }
-        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(36f), m.pi(36f), Gravity.CENTER))
+        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(32f), m.pi(32f), Gravity.CENTER))
         tick = FrameLayout(ctx).apply {
             background = CssBox(HD.GREEN, 8f * m.z, 2f * m.z, Color.parseColor("#4B1FC2"))
             addView(HD.svg(ctx, DailySlide.TICK, Color.WHITE), LayoutParams(m.pi(8f), m.pi(8f), Gravity.CENTER))
             visibility = GONE
         }
         coinBox.addView(tick, LayoutParams(m.pi(16f), m.pi(16f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = -m.pi(3f); bottomMargin = -m.pi(3f) })
-        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(36f), m.pi(36f)))
+        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(32f), m.pi(32f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         words.addView(HD.tx(ctx, m, "Daily Free Coins", 15f, Color.WHITE, 900).apply { maxLines = 1 })
         line2 = HD.tx(ctx, m, " ", 12f, soft, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
@@ -186,14 +189,22 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
         collect = HD.tx(ctx, m, "Collect", 13.5f, Color.parseColor("#052E16"), 900).apply {
             gravity = Gravity.CENTER
-            background = CssBox(green, 999f)
             setPadding(m.pi(16f), 0, m.pi(16f), 0)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        // the green pill with a diagonal glint sweeping across it every few seconds (owner, 5 Dec 2026)
+        collectBox = FrameLayout(ctx).apply {
+            background = CssBox(green, 999f)
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             contentDescription = "Collect daily free coins"
             setOnClickListener { if (ready && !claiming) onClaim() }
             visibility = GONE
         }
-        Ui.pressable(collect, 0.94f)
-        row.addView(collect, LinearLayout.LayoutParams(-2, m.pi(34f)).apply { leftMargin = m.pi(8f) })
+        collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
+        collectBox.addView(HP.Glint(ctx), LayoutParams(-1, -1))
+        Ui.pressable(collectBox, 0.94f)
+        row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
         setOnClickListener { if (ready && !claiming) onClaim() }
@@ -214,7 +225,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
     private fun paint() {
         if (known && !ready && nextAt > 0 && System.currentTimeMillis() >= nextAt) ready = true
         tick.visibility = if (known && !ready) VISIBLE else GONE
-        collect.visibility = if (known && ready) VISIBLE else GONE
+        collectBox.visibility = if (known && ready) VISIBLE else GONE
         collect.text = if (claiming) "…" else "Collect"
         val t = android.text.SpannableStringBuilder()
         when {

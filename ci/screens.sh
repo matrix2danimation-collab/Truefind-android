@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -293,6 +293,23 @@ if [ "$SET" = showq ]; then
   R="--es tf_preview recent --ez tf_showcase true"
   rshot s05-reconnect 9
   rshot s06-reconnect-down 9 --es tf_open scroll
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# homepol (owner, 5 Dec 2026): the Home polish — gold coins pill + bell, lower Audio Lounges with the listeners pill,
+# the slim Daily strip, the lavender cards (rate pill, purple → pink ring, pill buttons), Random match (radar, switch),
+# the Games button sliding away while scrolled, and the bar (Go Online mic, the open tab's dot)
+if [ "$SET" = homepol ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot hp01-home 9
+  rshot hp02-cards 10 --es tf_open cards1
+  rshot hp03-scroll2 10 --es tf_open scroll2
+  rshot hp04-end 10 --es tf_open scroll3
+  rshot hp05-press 10 --es tf_open press
+  R="--es tf_preview home"
+  rshot hp06-demo 9
+  rshot hp07-girl 9 --ez tf_girl true
+  rshot hp08-girl-cards 10 --es tf_open cards1 --ez tf_girl true
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

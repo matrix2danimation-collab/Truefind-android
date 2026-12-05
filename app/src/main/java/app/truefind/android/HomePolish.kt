@@ -1,0 +1,219 @@
+package app.truefind.android
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SweepGradient
+import android.graphics.drawable.Drawable
+import android.view.Gravity
+import android.view.View
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
+import app.truefind.android.login.CssBox
+import app.truefind.android.login.Sh
+import kotlin.math.PI
+import kotlin.math.sin
+
+/**
+ * Home polish (owner, 5 Dec 2026 — his 7-part "Home Screen UI/UX polish" prompt + screen recording): the small new
+ * pieces used by Home — the gold coins pill, the notification bell, the Collect button's glint, the breathing online
+ * dot, the purple → pink photo ring, the Random match radar and the Random pill's purple run.
+ */
+object HP {
+    val DEEP = Color.parseColor("#5B21B6")
+    val PINK_DOT = Color.parseColor("#FF2E7E")
+
+    /** the bell (outline, 2.0 like the bottom bar's icons) */
+    const val BELL = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.2 2.5 8 2.5 8h-17S6 14.7 6 8.5z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>"""
+
+    /**
+     * The coins pill: a warm gold run (light butter → amber), a gold-amber edge running round it, a soft inner shadow
+     * (a light line along the top inside, a deeper amber along the bottom inside) and its own warm shadow under it.
+     */
+    class CoinPillBg(private val m: Zm) : Drawable() {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val inner = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val r = RectF()
+        private val shade = CssBox(Color.TRANSPARENT, 999f, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(90, 214, 150, 0))))
+        private var fillSh: Shader? = null; private var edgeSh: Shader? = null; private var topSh: Shader? = null
+        override fun onBoundsChange(b: Rect) {
+            super.onBoundsChange(b)
+            shade.setBounds(b)
+            val l = b.left.toFloat(); val t = b.top.toFloat(); val rr = b.right.toFloat(); val bb = b.bottom.toFloat()
+            fillSh = LinearGradient(l, t, l, bb, intArrayOf(Color.parseColor("#FFF1A8"), Color.parseColor("#FFD84A"), Color.parseColor("#FFC21A")), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+            edgeSh = LinearGradient(l, t, rr, bb, intArrayOf(Color.parseColor("#FFE38A"), Color.parseColor("#F59E0B"), Color.parseColor("#D97706"), Color.parseColor("#FFD25E")), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
+            // the inner shadow: light at the top inside, warm amber at the bottom inside
+            topSh = LinearGradient(l, t, l, bb, intArrayOf(Color.argb(200, 255, 255, 255), Color.argb(0, 255, 255, 255), Color.argb(0, 180, 100, 0), Color.argb(110, 180, 100, 0)), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
+        }
+        override fun draw(c: Canvas) {
+            val b = bounds
+            if (b.width() <= 0) return
+            shade.draw(c)
+            val ew = m.px(1.6f)
+            r.set(b); val rad = r.height() / 2f
+            fill.shader = fillSh; c.drawRoundRect(r, rad, rad, fill)
+            // inner shadow just inside the edge
+            r.inset(ew + m.px(1.2f), ew + m.px(1.2f))
+            inner.strokeWidth = m.px(2.2f); inner.shader = topSh
+            c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, inner)
+            // the gold-amber edge
+            r.set(b); r.inset(ew / 2f, ew / 2f)
+            edge.strokeWidth = ew; edge.shader = edgeSh
+            c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, edge)
+        }
+        override fun setAlpha(alpha: Int) { fill.alpha = alpha }
+        override fun setColorFilter(cf: ColorFilter?) { fill.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    /** the round white bell button with its pink "unread" dot (shown only when something is unread) */
+    @SuppressLint("ViewConstructor")
+    class Bell(ctx: Context, m: Zm) : FrameLayout(ctx) {
+        private val dot: View
+        init {
+            clipChildren = false
+            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#ECE6FB"), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            addView(SvgView(ctx, Svg.of(BELL), HD.INK).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
+            dot = View(ctx).apply {
+                background = CssBox(PINK_DOT, 999f, 2f * m.z, Color.WHITE)
+                visibility = GONE
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            addView(dot, LayoutParams(m.pi(11f), m.pi(11f), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(6f); rightMargin = m.pi(7f) })
+            contentDescription = "Notifications"
+        }
+        fun setUnread(n: Int) {
+            val on = n > 0
+            if ((dot.visibility == VISIBLE) == on) return
+            dot.visibility = if (on) VISIBLE else GONE
+            contentDescription = if (on) "Notifications, $n unread" else "Notifications"
+            if (on && !Lite.reducedMotion) { dot.scaleX = .3f; dot.scaleY = .3f; dot.animate().scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start() }
+        }
+    }
+
+    /**
+     * A soft diagonal light that sweeps across its pill every [periodMs] (owner, 5 Dec: the Collect button "naturally
+     * attracts taps"); it is drawn only while it moves and only while the button can be seen.
+     */
+    class Glint(ctx: Context, periodMs: Long = 3200L) : LoopView(ctx, periodMs) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val path = Path()
+        private val sweep = .30f       // the part of the loop the light takes to cross
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false; isFocusable = false }
+        override fun onDraw(c: Canvas) {
+            if (Lite.reducedMotion || t > sweep) return
+            val w = width.toFloat(); val h = height.toFloat()
+            val k = EASE.getInterpolation(t / sweep)
+            val band = h * 0.9f
+            val x = -band * 2f + (w + band * 3f) * k
+            c.save()
+            path.reset(); path.addRoundRect(0f, 0f, w, h, h / 2f, h / 2f, Path.Direction.CW); c.clipPath(path)
+            p.shader = LinearGradient(x, 0f, x + band, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(170, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+            // the band leans (a diagonal glint)
+            c.skew(-0.45f, 0f); c.translate(h * 0.22f, 0f)
+            c.drawRect(x - band, -h, x + band * 2f, h * 2f, p)
+            c.restore()
+        }
+        companion object { private val EASE = PathInterpolator(.45f, 0f, .25f, 1f) }
+    }
+
+    /** the green "online" dot that breathes: a soft ring goes out from it and it swells a touch (1.8 s); white edge */
+    @SuppressLint("ViewConstructor")
+    class BreathDot(ctx: Context, private val dotPx: Float, private val edgePx: Float, private val edgeColor: Int = Color.WHITE) : LoopView(ctx, 1800L) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onDraw(c: Canvas) {
+            val cx = width / 2f; val cy = height / 2f; val r = dotPx / 2f
+            val calm = Lite.reducedMotion
+            if (!calm) {
+                val e = OUT.getInterpolation(t)
+                p.color = TK.GREEN; p.alpha = (110 * (1f - e)).toInt()
+                c.drawCircle(cx, cy, r * (1f + .9f * e), p)
+            }
+            val s = if (calm) 1f else 1f + .08f * (0.5f - 0.5f * kotlin.math.cos(2.0 * PI * t).toFloat())
+            p.alpha = 255; p.color = edgeColor; c.drawCircle(cx, cy, r * s, p)
+            p.color = TK.GREEN; c.drawCircle(cx, cy, (r - edgePx) * s, p)
+        }
+        companion object { private val OUT = PathInterpolator(0f, 0f, .58f, 1f) }
+    }
+
+    /** an everyday card's photo ring (owner, 5 Dec 2026): a vivid purple → pink → violet sweep, then a thin white edge */
+    class GradRing(private val m: Zm) : Drawable() {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var sh: Shader? = null
+        override fun onBoundsChange(b: Rect) {
+            super.onBoundsChange(b)
+            sh = SweepGradient(b.exactCenterX(), b.exactCenterY(),
+                intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#EC4899"), Color.parseColor("#F472B6"), Color.parseColor("#A855F7"), Color.parseColor("#6D28D9"), Color.parseColor("#8B5CF6")), null)
+        }
+        override fun draw(c: Canvas) {
+            val b = bounds
+            val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
+            c.save(); c.rotate(-90f, cx, cy)
+            p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
+            c.restore()
+            p.color = Color.WHITE; c.drawCircle(cx, cy, r - m.px(3.5f), p)
+        }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    /** a soft purple run (top-left light → bottom-right deep), any corner radius, with a soft purple shadow under it */
+    fun purpleRun(m: Zm, light: String = "#A78BFA", deep: String = "#7C3AED", shadow: Boolean = true): CssBox =
+        CssBox(Color.TRANSPARENT, 999f, shadows = if (shadow) listOf(Sh(0f, 4f * m.z, 10f * m.z, 0f, Color.argb(80, 124, 58, 237))) else emptyList(),
+            gradient = intArrayOf(Color.parseColor(light), Color.parseColor(deep)))
+
+    /**
+     * Random match's radar (owner, 5 Dec 2026): three soft rings that go out from the Tap to talk circle one after
+     * another and fade, over the dashed ring and the still light behind the button. [onTick] moves the four faces
+     * (they float gently up and down, each at its own moment). Design box 250 × 210, centre (125, 105).
+     */
+    class Radar(ctx: Context) : LoopView(ctx, 2400L) {
+        var onTick: ((Float) -> Unit)? = null
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(60, 255, 255, 255) }
+        override fun onDraw(c: Canvas) {
+            val k = width / 250f
+            val cx = 125f * k; val cy = 105f * k
+            dash.strokeWidth = 1.5f * k
+            dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4.5f * k, 4.5f * k), 0f)
+            c.drawCircle(cx, cy, 104.25f * k, dash)
+            if (!Lite.reducedMotion) for (i in 0 until 3) {
+                val ph = phase(i * 800L)
+                val e = OUT.getInterpolation(ph)
+                val rad = (52f + (118f - 52f) * e) * k
+                val a = (1f - e)
+                glow.color = Color.argb((46 * a).toInt(), 214, 196, 255)
+                c.drawCircle(cx, cy, rad, glow)
+                ring.strokeWidth = (2.2f - 1.2f * e) * k
+                ring.color = Color.argb((190 * a).toInt(), 255, 255, 255)
+                c.drawCircle(cx, cy, rad, ring)
+            }
+            glow.color = Color.argb(71, 196, 170, 255)
+            c.drawCircle(cx, cy, 65f * k, glow)
+            onTick?.invoke(t)
+        }
+        companion object { private val OUT = PathInterpolator(.2f, .6f, .35f, 1f) }
+    }
+
+    /** a gentle float: −amp … +amp, over [periodMs], shifted by [shift] (0..1) — read from the clock so all stay smooth */
+    fun float(ampPx: Float, periodMs: Long, shift: Float): Float {
+        if (Lite.reducedMotion) return 0f
+        val ph = (android.os.SystemClock.uptimeMillis() % periodMs) / periodMs.toFloat() + shift
+        return ampPx * sin(2.0 * PI * ph).toFloat()
+    }
+
+}

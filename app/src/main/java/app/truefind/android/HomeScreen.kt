@@ -64,6 +64,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val avatar = FacePic(ctx)
     private val coinText: TextView
     private val hiText: TextView
+    private val bell: HP.Bell
     private val slider: HD.Slider
     private lateinit var dailySlide: DailySlide
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
@@ -127,15 +128,17 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         hello.addView(hiText)
         // owner, 3 Dec 2026: the "Who would you like to talk to today?" line taken off (only Hi, name)
         header.addView(hello, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
+        // owner, 5 Dec 2026 (Home polish): the coins pill in a richer gold — a gold-amber edge, a soft inner shadow,
+        // the crisp (big) TF coin picture — so it feels like a reward; the round bell sits beside it
         val wallet = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Ui.c("#FFD23F"), 14f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(77, 214, 170, 0))))
+            background = HP.CoinPillBg(m)
             setPadding(m.pi(6f), m.pi(6f), m.pi(7f), m.pi(6f))
             contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
-        wallet.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
-        coinText = HD.tx(ctx, m, "…", 15f, HD.INK, 900)
+        wallet.addView(HD.coin(ctx, true), LinearLayout.LayoutParams(m.pi(24f), m.pi(24f)))
+        coinText = HD.tx(ctx, m, "…", 15f, Ui.c("#3B2300"), 900)
         wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(6f); rightMargin = m.pi(6f) })
         wallet.addView(FrameLayout(ctx).apply {
             background = CssBox(HD.INK, 11f * m.z)
@@ -143,6 +146,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }, LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
         Ui.pressable(wallet, 0.95f)
         header.addView(wallet, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(10f) })
+        // the bell: Reconnect's unread messages (the same count as the bottom bar's red number) light its pink dot;
+        // a tap opens Reconnect, where the messages and missed calls are
+        bell = HP.Bell(ctx, m).apply { setOnClickListener { pages.go("/chats") } }
+        Ui.pressable(bell, 0.92f)
+        header.addView(bell, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
+        pages.nav.onUnread = { n -> bell.setUnread(n) }
+        bell.setUnread(pages.nav.unread)
         column.addView(header, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(15f); leftMargin = m.pi(20f); rightMargin = m.pi(20f) })
 
         // ── the three sliding boxes: Earn · Daily Free Coins · Reconnect ──
@@ -160,7 +170,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         lounges = HomeLounges(ctx, m) { pages.go(it) }
-        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
         dailyStrip = DailyStrip(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
@@ -174,7 +184,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── Online: three cards; the button calls her (Voice or Video, as picked under Random match) ──
         val onlineBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         // owner, 4 Dec 2026: "See all" off; the "Random ⤨" pill in the corner starts Random match (Voice / Video as picked below)
-        onlineBox.addView(HD.headRandom(ctx, m, "Online", HD.liveDot(ctx, m), 9f, 9f) { startRandom(if (rm.video) "video" else "voice") }, LinearLayout.LayoutParams(-1, -2))
+        // (owner, 5 Dec 2026: the dot by "Online" breathes too)
+        onlineBox.addView(HD.headRandom(ctx, m, "Online", HP.BreathDot(ctx, m.px(9f), 0f, TK.GREEN), 18f, 18f) { startRandom(if (rm.video) "video" else "voice") }, LinearLayout.LayoutParams(-1, -2))
         onlineGrid.orientation = LinearLayout.HORIZONTAL
         onlineGrid.clipChildren = false
         onlineBox.addView(rowScroller(onlineGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
@@ -185,7 +196,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             visibility = GONE
         }
         onlineBox.addView(onlineEmpty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
-        column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(24f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(onlineBox)
 
         // ── #New: the newest people (three cards) ──
@@ -196,7 +207,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
-        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         body.add(newBox)
 
         // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
@@ -213,6 +224,17 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }
         pull.onPull = { d -> spinner.pull(d, 64f) }
         pull.onRelease = { d -> if (d >= 64f) refreshNow() else spinner.hide() }
+        // owner, 5 Dec 2026 (Home polish): the round Games button must never sit on a card's button — it slides away
+        // while Home is scrolled down and comes back on a scroll up, at the top, and at the page's end (where the
+        // page's own room under Random match keeps it clear of everything)
+        scroll.setOnScrollChangeListener { _, _, y, _, oy ->
+            val dy = y - oy
+            when {
+                y < m.pi(40f) || !scroll.canScrollVertically(1) -> pages.nav.fabAway(false)
+                dy > m.pi(3f) -> pages.nav.fabAway(true)
+                dy < -m.pi(3f) -> pages.nav.fabAway(false)
+            }
+        }
         render()
     }
 
@@ -335,6 +357,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             schedulePoll()
         } else {
             visibility = GONE
+            pages.nav.fabAway(false)
             sheets.closeAll()
             main.removeCallbacks(poll)
             pages.toast.clear()
@@ -557,7 +580,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             joinCard?.let { column.removeView(it) }; joinCard = null
             body.forEach { if (it.visibility != VISIBLE) it.visibility = VISIBLE }
         }
-        val forKey = myIds().sorted().joinToString(",") + "|" + myGender() + "|" + Showcase.on
+        val forKey = myIds().sorted().joinToString(",") + "|" + myGender() + "|" + Showcase.on + "|" + rates.joinToString(",")   // (the cards show the rate)
         if (profiles === drawnPeople && forKey == drawnFor) return
         drawnPeople = profiles; drawnFor = forKey
         // the people not here yet (first open): three shimmering cards in each row, not "No one is online" (owner, 4 Dec 2026)
@@ -574,7 +597,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         fillGrid(onlineGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
         fillGrid(newGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
         // (the skeleton cards are the ticket's height)
-        for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HEIGHT)
+        for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HEIGHT_RATE)
     }
     private fun setIfNew(t: TextView, words: String) { if (t.text.toString() != words) t.text = words }
 
@@ -609,7 +632,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + ""
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates.joinToString(",")
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
@@ -618,7 +641,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val vid = i % 2 == 1
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
-                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p))
+                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p),
+                rate = rateOf(if (vid) "video" else "voice"))
         }) { pages.go("/explore") }
     }
 
@@ -628,13 +652,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (each date read once, not again at every comparison of the sort)
         val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") }
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates[0]
         if (keys == newKeys) return
         newKeys = keys
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p))
+                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = rateOf("voice"))
         }) { pages.go("/explore") }
     }
 

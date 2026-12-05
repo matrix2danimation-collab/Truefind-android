@@ -79,9 +79,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val card = shell(game)
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, true))
-        col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
+        col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
         val sub = listOf(host.optString("name"), r.optString("language")).filter { it.isNotBlank() }.joinToString(" · ")
-        col.addView(subLine(sub.ifEmpty { "Live now" }), LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+        col.addView(subLine(sub.ifEmpty { "Live now" }), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         // the small round faces: the host and the people on the room's seats (their photos), the rest soft colours
@@ -92,9 +92,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             for (j in 0 until a.length()) { val o = a.optJSONObject(j) ?: continue; (o.optString("photo").ifBlank { o.optJSONObject("user")?.optString("photo").orEmpty() }).takeIf { it.isNotBlank() }?.let { faces.add(it) } }
         }
         bottom.addView(faceStack(faces.distinct().take(4), 4, game), LayoutParams(-2, -2))
+        // live social proof (owner, 5 Dec 2026): the room's real listener count from the server, never a made-up one
+        val n = r.optLong("viewers")
+        bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { go("/live/${r.optString("id")}") }
-        bottom.addView(joinButton("Join", open))
+        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "${r.optString("name")}, ${host.optString("name")} is live, ${r.optLong("viewers")} listening. Join"
@@ -110,14 +113,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, false))
         val name = if (game) "Truth & Dare Room" else "Late Night Talks"
-        col.addView(title(name), LayoutParams(-1, -2).apply { topMargin = m.pi(22f) })
-        col.addView(subLine(if (game) "Fun questions, friendly dares" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+        col.addView(title(name), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
+        col.addView(subLine(if (game) "Fun questions, friendly dares" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         bottom.addView(faceStack(emptyList(), if (game) 3 else 4, game), LayoutParams(-2, -2))
+        // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
+        bottom.addView(proofPill(if (canHost) "Start it" else "Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { if (canHost) go("/live?golive=${if (game) "game" else "talk"}") else go("/live?m=audio") }
-        bottom.addView(joinButton("Join", open))
+        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "$name. Join"
@@ -133,9 +138,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             else intArrayOf(Color.parseColor("#16072E"), Color.parseColor("#3B0F7A"), Color.parseColor("#5B21B6"))
         val f = FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, cols).apply {
-                cornerRadius = m.px(22f); setStroke(m.pi(1f), Color.argb(72, 57, 255, 136))
+                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(72, 57, 255, 136))   // (owner, 5 Dec 2026: lounge cards 20 round)
             }
-            setPadding(m.pi(16f), m.pi(15f), m.pi(16f), m.pi(15f))
+            setPadding(m.pi(15f), m.pi(12f), m.pi(15f), m.pi(12f))
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         }
@@ -160,7 +165,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         pill.addView(HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, NEON_TEXT, 900, .1f), LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
-        if (!game) line.addView(SoundBars(ctx, live), LayoutParams(m.pi(70f), m.pi(34f)))
+        if (!game) line.addView(SoundBars(ctx, live), LayoutParams(m.pi(62f), m.pi(28f)))
         return line
     }
 
@@ -176,23 +181,40 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 setPadding(m.pi(2f), m.pi(2f), m.pi(2f), m.pi(2f))
             }
             photos.getOrNull(i)?.let { url -> dot.addView(PImg(ctx, round = true).apply { shimmer = true; empty = "none"; set(listOf(url)) }, FrameLayout.LayoutParams(-1, -1)) }
-            line.addView(dot, LayoutParams(m.pi(28f), m.pi(28f)).apply { if (i > 0) leftMargin = -m.pi(9f) })
+            line.addView(dot, LayoutParams(m.pi(26f), m.pi(26f)).apply { if (i > 0) leftMargin = -m.pi(8f) })
         }
         return line
     }
 
-    private fun title(s: String): View = HD.tx(context, m, s, 21f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#14052E"), 900).apply {
         gravity = Gravity.CENTER
         background = CssBox(NEON, 999f)
         setPadding(m.pi(18f), 0, m.pi(18f), 0)
-        minHeight = m.pi(36f)
-        layoutParams = LayoutParams(-2, m.pi(36f))
+        minHeight = m.pi(32f)
+        layoutParams = LayoutParams(-2, m.pi(32f))
         contentDescription = label
         setOnClickListener { onTap() }
         Ui.pressable(this, 0.94f)
+    }
+
+    /**
+     * The small see-through pill beside the faces (owner, 5 Dec 2026: "+18 listening" / "24 Live"): a frosted white pill
+     * with a thin light edge; on a live room a tiny pulsing neon dot before the real listener count.
+     */
+    private fun proofPill(words: String, live: Boolean): View {
+        val ctx = context
+        val pill = LinearLayout(ctx).apply {
+            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = CssBox(Color.argb(40, 255, 255, 255), 999f, 1f * m.z, Color.argb(60, 255, 255, 255))
+            setPadding(m.pi(8f), 0, m.pi(9f), 0)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        if (live) pill.addView(PulseDot(ctx), LayoutParams(m.pi(6f), m.pi(6f)).apply { rightMargin = m.pi(5f) })
+        pill.addView(HD.tx(ctx, m, words, 11f, Color.WHITE, 800))
+        return pill
     }
 
     /** the neon dot that pulses on a live room's tag */
@@ -230,7 +252,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     companion object {
         private const val CARD_W = 270f
-        private const val CARD_H = 178f
+        /** owner, 5 Dec 2026 (Home polish): 23 % lower than before (178) so Online shows on the first screen */
+        private const val CARD_H = 136f
+        private const val TITLE_GAP = 9f
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
         private val NEON_TEXT = Color.parseColor("#5CFF9F")
