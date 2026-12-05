@@ -161,7 +161,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             else intArrayOf(Color.parseColor("#16072E"), Color.parseColor("#3B0F7A"), Color.parseColor("#5B21B6"))
         val f = FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, cols).apply {
-                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(72, 57, 255, 136))   // (owner, 5 Dec 2026: lounge cards 20 round)
+                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
             }
             setPadding(m.pi(15f), m.pi(12f), m.pi(15f), m.pi(12f))
             clipToOutline = true
