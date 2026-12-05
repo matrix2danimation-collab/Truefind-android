@@ -264,32 +264,32 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /**
-     * The shine of the owner's video (5 Dec 2026, "बिल्कुल एग्जैक्टली यही"): a broad slanted silver band, brightest in its
-     * middle, runs from the left edge to the right in about 1.35 s, then the card rests; one sweep every 4.47 s (the
-     * video's own timing). It sits under the words, faces and Join, so they stay sharp; the card's round edge cuts it.
+     * "Holo Foil" (owner, 6 Dec 2026 — option 2 of the 12 shine looks; replaces the silver band of his 5 Dec video):
+     * a soft rainbow foil band — pink, cyan, gold, violet — slides across the whole card like a hologram sticker,
+     * easing in and out over about 1.33 s, then the card rests; one sweep every 3.8 s. The colours are laid on with
+     * SCREEN, so they only brighten the purple (never dull it). It sits under the words, faces and Join.
      */
-    private inner class Shine(ctx: Context) : LoopView(ctx, 4470) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private inner class Shine(ctx: Context) : LoopView(ctx, 3800) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN) }
         private val mx = android.graphics.Matrix()
         private var bw = 0f
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
-            bw = w * .42f
-            // the band leans like the video's (≈ 59° from flat): across it runs the light (white, peak ≈ 70 %)
-            val nx = 1f; val ny = .6f; val l = Math.hypot(nx.toDouble(), ny.toDouble()).toFloat()
-            val dx = nx / l * bw / 2f; val dy = ny / l * bw / 2f
+            bw = w * 1.05f
+            // the band leans about 20° off upright (CSS 110°): the colours run across it
+            val nx = .94f; val ny = .342f
+            val dx = nx * bw / 2f; val dy = ny * bw / 2f
             p.shader = android.graphics.LinearGradient(-dx, -dy, dx, dy,
-                intArrayOf(0, Color.argb(30, 255, 255, 255), Color.argb(178, 255, 255, 255), Color.argb(60, 255, 255, 255), 0),
-                floatArrayOf(0f, .3f, .52f, .66f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                intArrayOf(0, Color.argb(115, 255, 120, 220), Color.argb(140, 120, 240, 255), Color.argb(128, 255, 240, 140), Color.argb(115, 160, 120, 255), 0),
+                floatArrayOf(0f, .25f, .425f, .6f, .775f, 1f), android.graphics.Shader.TileMode.CLAMP)
         }
         override fun onDraw(c: Canvas) {
-            val k = t * 4470f / 1350f
+            val k = t * 3800f / 1330f
             if (k >= 1f || width == 0) return
-            // it starts at the left edge, crosses steadily and softens out at the right (as in the video)
-            val x = -bw * .25f + (width + bw * .1f) * k
-            val fade = if (k < .12f) k / .12f else if (k > .7f) (1f - k) / .3f else 1f
-            p.alpha = (255 * fade).toInt()
+            val e = if (k < .5f) 4f * k * k * k else 1f - Math.pow((-2f * k + 2f).toDouble(), 3.0).toFloat() / 2f
+            // from fully off the left edge to fully off the right edge
+            val x = -width * .58f + width * 2.25f * e
             mx.setTranslate(x, height / 2f); p.shader.setLocalMatrix(mx)
             c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
         }
