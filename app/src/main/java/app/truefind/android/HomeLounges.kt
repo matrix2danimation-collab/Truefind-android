@@ -274,7 +274,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             if (w <= 0f || h <= 0f || t >= .8f) return
             val u = 1f - t / .8f
             val q = 1f - u * u * u   // ease-out: fast in, slow out
-            val x0 = -front - .06f; val x1 = 1.02f + back
+            val x0 = -front - .25f; val x1 = 1.25f + back   // wholly outside the pill at both ends, slant included
             val cx = (x0 + (x1 - x0) * q) * w
             val dy = h * .45f
             p.shader = android.graphics.LinearGradient(cx - back * w, h / 2 + dy, cx + front * w, h / 2 - dy,
