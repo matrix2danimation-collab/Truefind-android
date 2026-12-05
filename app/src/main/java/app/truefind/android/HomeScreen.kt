@@ -186,7 +186,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val onlineBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         // owner, 4 Dec 2026: "See all" off; the "Random ⤨" pill in the corner starts Random match (Voice / Video as picked below)
         // (owner, 5 Dec 2026: the dot by "Online" breathes too)
-        onlineBox.addView(HD.headRandom(ctx, m, "Online", HP.BreathDot(ctx, m.px(9f), 0f, TK.GREEN), 18f, 18f) { startRandom(if (rm.video) "video" else "voice") }, LinearLayout.LayoutParams(-1, -2))
+        // (owner, 5 Dec 2026: "See all" in place of the Call pill — the same as #New's)
+        onlineBox.addView(HD.head(ctx, m, "Online", HP.BreathDot(ctx, m.px(9f), 0f, TK.GREEN), 18f, 18f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
         onlineGrid.orientation = LinearLayout.HORIZONTAL
         onlineGrid.clipChildren = false
         onlineBox.addView(rowScroller(onlineGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
