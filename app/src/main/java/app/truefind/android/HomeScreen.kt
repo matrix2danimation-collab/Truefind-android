@@ -106,12 +106,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         column.clipChildren = false; column.clipToPadding = false
         content.addView(column, LayoutParams(-1, -2))
 
-        // ── the photo · Hi, name · the coins pill (owner, 3 Dec 2026: greeting back, Weekly Top button off, photo a little smaller) ──
-        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
-        val me = FrameLayout(ctx).apply {
+        // ── the photo (Hi, name under it) ········ the coins pill · Leaderboard · bell ──
+        // (owner, 6 Dec 2026: "Hi, name" moves under the photo so there is good space between the name and the wallet,
+        // and a Leaderboard button sits after the wallet; it opens the Weekly Top leaderboard page)
+        val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; clipChildren = false }
+        val meCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.START
             contentDescription = "My profile"; setOnClickListener { pages.go("/profile") }
             clipChildren = false
         }
+        val me = FrameLayout(ctx).apply { clipChildren = false }
         val face = FrameLayout(ctx).apply {
             background = CssBox(Color.WHITE, 22f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
         }
@@ -121,13 +125,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
-        Ui.pressable(me, 0.96f)
-        header.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
-        val hello = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        hiText = HD.tx(ctx, m, "Hi there", 18f, HD.INK, 900).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-        hello.addView(hiText)
-        // owner, 3 Dec 2026: the "Who would you like to talk to today?" line taken off (only Hi, name)
-        header.addView(hello, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
+        meCol.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+        hiText = HD.tx(ctx, m, "Hi there", 15f, HD.INK, 900).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(150f)
+        }
+        meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
+        Ui.pressable(meCol, 0.96f)
+        header.addView(meCol, LinearLayout.LayoutParams(-2, -2))
+        header.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        // the right side lines up with the photo (same 44 tall row)
+        val right = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         // owner, 5 Dec 2026 (Home polish): the coins pill in a richer gold — a gold-amber edge, a soft inner shadow,
         // the crisp (big) TF coin picture — so it feels like a reward; the round bell sits beside it
         val wallet = LinearLayout(ctx).apply {
@@ -146,12 +153,20 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             addView(HD.svg(ctx, HD.PLUS, Color.WHITE), LayoutParams(m.pi(12f), m.pi(12f), Gravity.CENTER))
         }, LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
         Ui.pressable(wallet, 0.95f)
-        header.addView(wallet, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(10f) })
+        right.addView(wallet, LinearLayout.LayoutParams(-2, -2))
+        // the Leaderboard button (owner, 6 Dec 2026): a round white button with a gold trophy, after the wallet
+        val board = HP.Round(ctx, m, HP.TROPHY, Ui.c("#F59E0B")).apply {
+            contentDescription = "Leaderboard"
+            setOnClickListener { sheets.allCreators() }
+        }
+        Ui.pressable(board, 0.92f)
+        right.addView(board, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
         // the bell: Reconnect's unread messages (the same count as the bottom bar's red number) light its pink dot;
         // a tap opens Reconnect, where the messages and missed calls are
         bell = HP.Bell(ctx, m).apply { setOnClickListener { pages.go("/chats") } }
         Ui.pressable(bell, 0.92f)
-        header.addView(bell, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
+        right.addView(bell, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
+        header.addView(right, LinearLayout.LayoutParams(-2, m.pi(44f)).apply { leftMargin = m.pi(10f) })
         pages.nav.onUnread = { n -> bell.setUnread(n) }
         bell.setUnread(pages.nav.unread)
         column.addView(header, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(15f); leftMargin = m.pi(20f); rightMargin = m.pi(20f) })
@@ -958,6 +973,15 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "dialog" -> sheets.safety("verified")
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
             "toast" -> say("10 free coins added · day 2 streak")
+            // (6 Dec 2026) the lounges row slid to the game box; "play": its Play button tapped (opens Games);
+            // "board": the header's Leaderboard button tapped
+            "lounge2", "play", "board" -> main.postDelayed({
+                (lounges.getChildAt(1) as? android.widget.HorizontalScrollView)?.let { it.scrollTo(it.getChildAt(0).width, 0) }
+                val found = ArrayList<View>()
+                val label = if (what == "board") "Leaderboard" else "Play"
+                column.findViewsWithText(found, label, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                if (what != "lounge2") main.postDelayed({ found.firstOrNull { it.contentDescription == label }?.performClick() }, 600)
+            }, 2500)
             // (a moment later: the cards come with the people, and the page grows)
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)

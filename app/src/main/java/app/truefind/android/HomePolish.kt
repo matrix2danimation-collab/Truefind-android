@@ -76,6 +76,19 @@ object HP {
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
+    /** a trophy (outline, 2.0 like the bell) for the Leaderboard button */
+    const val TROPHY = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5"/><path d="M17 6h2.5v1.5a3 3 0 0 1-2.9 3"/><path d="M12 14v3.5"/><path d="M8.5 20.5h7"/><path d="M9.5 17.5h5v3h-5z"/></svg>"""
+
+    /** a round white button like the bell, with one icon in [tint] (the Leaderboard button) */
+    @SuppressLint("ViewConstructor")
+    class Round(ctx: Context, m: Zm, icon: String, tint: Int) : FrameLayout(ctx) {
+        init {
+            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#ECE6FB"), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            addView(SvgView(ctx, Svg.of(icon), tint).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
+        }
+    }
+
     /** the round white bell button with its pink "unread" dot (shown only when something is unread) */
     @SuppressLint("ViewConstructor")
     class Bell(ctx: Context, m: Zm) : FrameLayout(ctx) {

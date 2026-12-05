@@ -144,11 +144,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
         bottom.addView(proofPill(if (canHost) "Start it" else "Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
-        val open = { if (canHost) go("/live?golive=${if (game) "game" else "talk"}") else go("/live?m=audio") }
-        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
+        // owner, 6 Dec 2026: the game box opens the Games page (not a live room) and its button reads "Play" — white words
+        // on a neon-red pill whose glow stays inside the pill (nothing spills out of it)
+        val open = if (game) ({ go("/games") }) else ({ if (canHost) go("/live?golive=talk") else go("/live?m=audio") })
+        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
-        card.contentDescription = "$name. Join"
+        card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
         card.setOnClickListener { open() }
         Ui.pressable(card, 0.97f)
         return card
@@ -244,6 +246,59 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         contentDescription = label
         setOnClickListener { onTap() }
         Ui.pressable(this, 0.94f)
+    }
+
+    /** "Play" on the game box (owner, 6 Dec 2026): white words on a neon-red pill; its light is drawn inside the pill only */
+    private fun playButton(onTap: () -> Unit): View {
+        val ctx = context
+        val f = FrameLayout(ctx).apply {
+            contentDescription = "Play"
+            setOnClickListener { onTap() }
+            minimumHeight = m.pi(32f)
+        }
+        f.addView(NeonPill(ctx), FrameLayout.LayoutParams(-1, -1))
+        f.addView(HD.tx(ctx, m, "Play", 13.5f, Color.WHITE, 900).apply {
+            gravity = Gravity.CENTER
+            setPadding(m.pi(20f), 0, m.pi(20f), 0)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        Ui.pressable(f, 0.94f)
+        return f
+    }
+
+    /**
+     * The neon-red pill: a hot red fill, a bright neon line just inside its edge and a soft light in the middle that
+     * breathes slowly. Everything is drawn within the pill's own bounds — no halo outside it.
+     */
+    private inner class NeonPill(ctx: Context) : LoopView(ctx, 2200) {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val r = RectF()
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(),
+                intArrayOf(Color.parseColor("#FF3B5C"), Color.parseColor("#FF1744"), Color.parseColor("#D50032")), floatArrayOf(0f, .5f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            glow.shader = android.graphics.RadialGradient(w / 2f, h / 2f, maxOf(w, h) * .55f,
+                intArrayOf(Color.argb(150, 255, 150, 165), Color.argb(0, 255, 60, 90)), null, android.graphics.Shader.TileMode.CLAMP)
+        }
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f) return
+            val rad = h / 2f
+            r.set(0f, 0f, w, h)
+            c.drawRoundRect(r, rad, rad, fill)
+            val k = if (Lite.reducedMotion) .7f else .45f + .55f * (0.5f + 0.5f * sin(t * 2f * Math.PI).toFloat())
+            glow.alpha = (255 * k).toInt()
+            c.drawRoundRect(r, rad, rad, glow)
+            // the neon tube line, just inside the edge
+            val lw = m.px(1.6f)
+            r.inset(lw, lw)
+            line.strokeWidth = lw
+            line.color = Color.argb((150 + 90 * k).toInt(), 255, 190, 200)
+            c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, line)
+        }
     }
 
     /**
