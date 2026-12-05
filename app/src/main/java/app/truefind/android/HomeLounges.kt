@@ -284,23 +284,25 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.drawRoundRect(r, h / 2, h / 2, bg)
             if (still) return
             val dy = h * .45f   // the shine leans like the Celeb one
-            val shader: android.graphics.Shader? = when {
-                t < .38f -> {   // big band, forward
-                    val cx = (-.4f + 1.8f * (t / .38f)) * w
-                    val hw = .4f * w
-                    android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(230, 255, 255, 255), Color.argb(140, 255, 255, 255), cw),
-                        floatArrayOf(0f, .5f, .67f, 1f), android.graphics.Shader.TileMode.CLAMP)
-                }
-                t >= .45f && t < .75f -> {   // thin straight line, back
-                    val cx = (1.2f - 1.4f * ((t - .45f) / .3f)) * w
-                    val hw = .05f * w
-                    android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
-                        intArrayOf(cw, Color.argb(242, 255, 255, 255), cw), null, android.graphics.Shader.TileMode.CLAMP)
-                }
-                else -> null
+            // owner, 5 Dec 2026: "it sticks once after the shine, then starts suddenly" — no dead gap any more. The big
+            // band glides forward over the first half, the thin line glides back over the second half; each eases in
+            // and out (no sudden start or stop) and leaves the pill just as the next one comes in, so the loop never
+            // stands still and never jumps.
+            val half = if (t < .5f) t / .5f else (t - .5f) / .5f
+            // mostly steady speed with a soft ease (a full ease would crawl while off the pill and read as a pause)
+            val e = .6f * half + .4f * (0.5f - 0.5f * kotlin.math.cos(Math.PI * half).toFloat())
+            val shader: android.graphics.Shader = if (t < .5f) {   // big band, forward
+                val hw = .4f * w
+                val cx = (-.4f + 1.8f * e) * w   // from just off the left to just off the right
+                android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
+                    intArrayOf(cw, Color.argb(230, 255, 255, 255), Color.argb(140, 255, 255, 255), cw),
+                    floatArrayOf(0f, .5f, .67f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            } else {   // thin straight line, back
+                val hw = .05f * w
+                val cx = (1.25f - 1.5f * e) * w
+                android.graphics.LinearGradient(cx - hw, h / 2 + dy, cx + hw, h / 2 - dy,
+                    intArrayOf(cw, Color.argb(242, 255, 255, 255), cw), null, android.graphics.Shader.TileMode.CLAMP)
             }
-            shader ?: return
             p.shader = shader
             c.drawRoundRect(r, h / 2, h / 2, p)
         }
