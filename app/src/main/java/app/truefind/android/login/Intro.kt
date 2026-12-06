@@ -33,6 +33,7 @@ import kotlin.math.roundToInt
  * under it slide 1 → 2 → 3, then glide back to 1 and start again; a finger swipe moves them too. The dots, the
  * Get Started button and the rules line stay still. Screen 2 shows people all over India by city (owner: cities,
  * never distances). Drawn on the design's 390-wide board and scaled to fit the phone.
+ * v2 (owner, 6 Dec 2026): the redesigned pictures (IntroArt.kt) — the white pills stand still, only the pictures move.
  */
 @SuppressLint("ViewConstructor")
 internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
@@ -51,7 +52,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
 
         class Words(val label: String, val title: String, val text: String, val feats: List<Pair<String, String>>)
         val WORDS = listOf(
-            Words("REAL CONVERSATIONS", "Voice & Video Calls", "Talk to real people across India, anytime.", listOf("star" to "HD voice & video", "coins" to "Pay per minute")),
+            Words("REAL CONVERSATIONS", "Voice & Video Calls", "Talk to real people across India, anytime.", listOf("hd" to "HD voice & video", "rupee" to "Pay per minute")),
             Words("ACROSS INDIA", "People All Over India", "See who is online right now, city by city.", listOf("shuffle" to "Random match", "bolt" to "Reconnect")),
             Words("SAFETY", "Safe & Private", "Verified people. Your data stays yours.", listOf("camera" to "Live selfie check", "image" to "Photo review", "ban" to "Block anytime")),
         )
@@ -69,6 +70,8 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private var appShown = true
     private val reduce = android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     private var anim: ValueAnimator? = null
+    /** the one animator of the pictures' movement (only the screen that shows moves) */
+    private val motion = Motion()
 
     private val stage = Stage(ctx)
     private val snow = WK.artView(ctx, Art36.PAGE_SNOW_W, BW, 844f)
@@ -101,121 +104,52 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     }
 
     // ═════════════════ the three screens ═════════════════
-    /** the purple card (350 × 412, round 34) with white snow and the screen's picture (scaled .92) */
+    /** the purple card (350 × 412, round 34): purple glow from the top-left, soft light, white snow, the screen's picture */
     private fun card(ctx: Context, i: Int): View {
         val box = FrameLayout(ctx).apply {
             clipChildren = false
-            background = CssBox(T36.HERO, 34f, shadows = listOf(Sh(0f, 10f, 30f, 0f, Color.argb(20, 0, 0, 0))))
+            background = CssBox(T36.HERO, 34f, gradient = intArrayOf(T36.HERO, LK.c("#5832E6")),
+                shadows = listOf(Sh(0f, 18f, 40f, 0f, Color.argb(56, 88, 50, 230))))
         }
         val inner = FrameLayout(ctx).apply {
             outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(34f)) } }
             clipToOutline = true
         }
+        inner.addView(WK.artView(ctx, IntroArt.CARD_GLOW, 350f, 412f), FrameLayout.LayoutParams(-1, -1))
         inner.addView(WK.artView(ctx, CARD_SNOW[i], 350f, 412f), FrameLayout.LayoutParams(-1, -1))
-        val art = when (i) { 0 -> callsArt(ctx); 1 -> citiesArt(ctx); else -> safetyArt(ctx) }
-        art.pivotX = 0f; art.pivotY = 0f; art.scaleX = 0.92f; art.scaleY = 0.92f
-        inner.addView(art, LK.flp(Ui.dpi(350f), Ui.dpi(380f), Gravity.TOP or Gravity.START, l = 14f, t = 20f))
+        // the picture: drawn on the 324 × 400 board, shown a little larger (1.04) and centred
+        val art = when (i) { 0 -> IntroArt.calls(ctx, motion); 1 -> IntroArt.cities(ctx, motion); else -> IntroArt.safety(ctx, motion) }
+        art.pivotX = 0f; art.pivotY = 0f; art.scaleX = 1.04f; art.scaleY = 1.04f
+        inner.addView(art, LK.flp(Ui.dpi(IntroArt.W), Ui.dpi(IntroArt.H), Gravity.TOP or Gravity.START, l = 6.5f, t = 4f))
         box.addView(inner, FrameLayout.LayoutParams(-1, -1))
         return box
     }
 
-    /** the words under the card: small label with the sky dot, title, line, and the features with thin bars */
+    /** the words under the card: small label with the purple dot, title, line, and the features as small white chips */
     private fun words(ctx: Context, i: Int): View {
         val d = WORDS[i]
         val col = LK.col(ctx)
         val head = LK.row(ctx)
-        head.addView(View(ctx).apply { background = CssBox(T36.SKY, 4f) }, LK.lp(Ui.dpi(8f), Ui.dpi(8f), r = 8f))
-        head.addView(T36.t(ctx, d.label, 13f, T36.PRI, 700, ls = 1.82f))
+        val dot = FrameLayout(ctx).apply { background = CssBox(T36.a(T36.PRI, 0.15f), 7.5f) }
+        dot.addView(View(ctx).apply { background = CssBox(T36.PRI, 3.5f) }, FrameLayout.LayoutParams(Ui.dpi(7f), Ui.dpi(7f), Gravity.CENTER))
+        head.addView(dot, LK.lp(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
+        head.addView(T36.t(ctx, d.label, 12f, T36.PRI, 700, ls = 1.82f))
         col.addView(head)
         col.addView(T36.t(ctx, d.title, 30f, T36.INK, 900, 1.14f), LK.lp(-1, -2, t = 8f))
         col.addView(T36.t(ctx, d.text, 15f, T36.MUT, 400, 1.45f), LK.lp(-1, -2, t = 8f))
-        // the features wrap like the design's flex-wrap (gap 8 down, 12 across; the thin bars are items too)
-        val feats = FlowRow(ctx, 12f, 8f)
-        for ((k, f) in d.feats.withIndex()) {
-            if (k > 0) feats.addView(View(ctx).apply { setBackgroundColor(T36.LINE) }, ViewGroup.LayoutParams(Ui.dpi(1f), Ui.dpi(16f)))
-            val item = LK.row(ctx)
-            item.addView(WK.icoView(ctx, Art36.icon(f.first), T36.PRI, 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
-            item.addView(T36.t(ctx, f.second, 13f, T36.INK, 700).apply { maxLines = 1 })
+        val feats = FlowRow(ctx, 8f, 8f)
+        for (f in d.feats) {
+            val item = LK.row(ctx).apply {
+                background = CssBox(Color.WHITE, 999f, 1f, LK.c("#E7E1FF"), shadows = listOf(Sh(0f, 2f, 6f, 0f, Color.argb(10, 26, 22, 37))))
+                setPadding(Ui.dpi(11f), Ui.dpi(7f), Ui.dpi(11f), Ui.dpi(7f))
+            }
+            val ico = when (f.first) { "hd" -> IntroArt.I_HD; "rupee" -> IntroArt.I_RUPEE; else -> Art36.icon(f.first, 2f) }
+            item.addView(WK.icoView(ctx, ico, T36.PRI, 14f), LK.lp(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
+            item.addView(T36.t(ctx, f.second, 12.5f, T36.INK, 700).apply { maxLines = 1 })
             feats.addView(item, ViewGroup.LayoutParams(-2, -2))
         }
-        col.addView(feats, LK.lp(-1, -2, t = 14f))
+        col.addView(feats, LK.lp(-1, -2, t = 16f))
         return col
-    }
-
-    /** screen 1: the ringing phone and the five feature pills */
-    private fun callsArt(ctx: Context): FrameLayout {
-        val art = Board(ctx, 350f, 380f)
-        val phone = LK.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-            background = CssBox(LK.c("#16112A"), 36f, 6f, LK.c("#0B0816"), shadows = listOf(Sh(0f, 18f, 40f, 0f, Color.argb(77, 10, 5, 30))))
-            setPadding(Ui.dpi(6f), Ui.dpi(28f), Ui.dpi(6f), Ui.dpi(22f))
-        }
-        val soft = LK.c("#D6D0EC")
-        val top = LK.row(ctx)
-        top.addView(WK.icoView(ctx, Art36.icon("video", 2f), soft, 14f), LK.lp(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
-        top.addView(T36.t(ctx, "Incoming video call", 12f, soft, 700))
-        phone.addView(top)
-        phone.addView(Pill36.face(ctx, "Aarohi", 84f, ring = true, online = true), LK.lp(Ui.dpi(90f), Ui.dpi(90f), t = 13f))
-        phone.addView(T36.t(ctx, "Aarohi", 18f, Color.WHITE, 700), LK.lp(t = 7f))
-        val ver = LK.row(ctx)
-        val tick = FrameLayout(ctx).apply { background = CssBox(LK.c("#22C55E"), 7f) }
-        tick.addView(WK.icoView(ctx, Art36.icon("check", 3.4f), Color.WHITE, 9f), FrameLayout.LayoutParams(Ui.dpi(9f), Ui.dpi(9f), Gravity.CENTER))
-        ver.addView(tick, LK.lp(Ui.dpi(14f), Ui.dpi(14f), r = 5f))
-        ver.addView(T36.t(ctx, "Verified · Mumbai", 12f, soft, 700))
-        phone.addView(ver, LK.lp(t = 4f))
-        phone.addView(Bars(ctx), LK.lp(Ui.dpi(104f), Ui.dpi(36f), t = 12f))
-        phone.addView(T36.t(ctx, "Ringing...", 12f, LK.c("#B5ADD3"), 700), LK.lp(t = 4f))
-        phone.addView(View(ctx), LK.lp(1, 0, weight = 1f))
-        val btns = LK.row(ctx)
-        for ((k, b) in listOf(Triple("#EF4444", 135f, "Decline"), Triple("#22C55E", 0f, "Accept")).withIndex()) {
-            val c = LK.col(ctx, Gravity.CENTER_HORIZONTAL)
-            val ball = FrameLayout(ctx).apply { background = CssBox(LK.c(b.first), 26f) }
-            ball.addView(WK.icoView(ctx, Art36.icon("phone", 2.2f), Color.WHITE, 22f).apply { rotation = b.second }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
-            c.addView(ball, LK.lp(Ui.dpi(52f), Ui.dpi(52f)))
-            c.addView(T36.t(ctx, b.third, 11f, soft, 700), LK.lp(t = 4f))
-            btns.addView(c, LK.lp(l = if (k == 0) 0f else 34f))
-        }
-        phone.addView(btns)
-        art.addView(phone, LK.flp(Ui.dpi(188f), Ui.dpi(324f), Gravity.TOP or Gravity.START, l = 8f, t = 18f))
-        val pills = listOf(
-            Triple("radio", "Live Rooms", "#EF4444"), Triple("music", "Dance Rooms", "#DB2777"), Triple("game", "Games", "#6C4BFF"),
-            Triple("star", "Expert Talk", "#D97706"), Triple("chat", "Unlimited chat", "#16A34A"),
-        )
-        val xs = floatArrayOf(172f, 194f, 184f, 200f, 176f); val ys = floatArrayOf(34f, 94f, 154f, 214f, 274f)
-        for ((k, p) in pills.withIndex()) {
-            val pill = Pill36.pill(ctx, Pill36.icCircle(ctx, p.first, LK.c(p.third)), p.second, if (k == 0) LK.c("#EF4444") else null)
-            art.addView(pill, LK.flp(-2, Ui.dpi(46f), Gravity.TOP or Gravity.START, l = xs[k], t = ys[k]))
-        }
-        return art
-    }
-
-    /** screen 2: the map tile with the pin, two people online with their cities, and city tags (no distances) */
-    private fun citiesArt(ctx: Context): FrameLayout {
-        val art = Board(ctx, 350f, 380f)
-        art.addView(WK.artView(ctx, Art36.ART_MAP, 260f, 260f), LK.flp(Ui.dpi(260f), Ui.dpi(260f), Gravity.TOP or Gravity.START, l = 45f, t = 96f))
-        art.addView(Pill36.pill(ctx, Pill36.icCircle(ctx, "pin", LK.c("#E11D48")), "All over India"), LK.flp(-2, Ui.dpi(46f), Gravity.TOP or Gravity.START, t = 6f))
-        val green = View(ctx).apply { background = CssBox(LK.c("#22C55E"), 6f, 2f, LK.c("#DCFCE7")) }
-        art.addView(Pill36.pill(ctx, green, "24 online now", padL = 14f, leadW = 12f), LK.flp(-2, Ui.dpi(46f), Gravity.TOP or Gravity.START, l = 211f, t = 6f))
-        art.addView(Pill36.person(ctx, "Ananya", "Delhi · Online"), LK.flp(-2, Ui.dpi(58f), Gravity.TOP or Gravity.START, t = 76f))
-        art.addView(Pill36.person(ctx, "Riya", "Indore · Online"), LK.flp(-2, Ui.dpi(58f), Gravity.TOP or Gravity.START, l = 192f, t = 92f))
-        for ((name, x, y) in listOf(Triple("Pune", 58f, 290f), Triple("Lucknow", 250f, 232f))) {
-            val tag = T36.t(ctx, name, 12f, Color.WHITE, 700).apply {
-                background = CssBox(Color.argb(199, 28, 20, 48), 10f)
-                setPadding(Ui.dpi(9f), Ui.dpi(2f), Ui.dpi(9f), Ui.dpi(2f))
-            }
-            art.addView(tag, LK.flp(-2, -2, Gravity.TOP or Gravity.START, l = x, t = y))
-        }
-        return art
-    }
-
-    /** screen 3: the green shield and the three safety pills */
-    private fun safetyArt(ctx: Context): FrameLayout {
-        val art = Board(ctx, 350f, 380f)
-        art.addView(WK.artView(ctx, Art36.ART_SHIELD_G, 232f, 232f), LK.flp(Ui.dpi(232f), Ui.dpi(232f), Gravity.TOP or Gravity.START, l = 60f, t = 30f))
-        for ((p, xy) in listOf(Triple("check", "Verified", "#16A34A") to (0f to 72f), Triple("lock", "Private", "#6C4BFF") to (236f to 136f),
-            Triple("flag", "Report & block", "#E11D48") to (14f to 262f))) {
-            art.addView(Pill36.pill(ctx, Pill36.icCircle(ctx, p.first, LK.c(p.third)), p.second), LK.flp(-2, Ui.dpi(46f), Gravity.TOP or Gravity.START, l = xy.first, t = xy.second))
-        }
-        return art
     }
 
     private fun openInfo(what: String) {
@@ -232,6 +166,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         val d = if (reduce) 0L else ms
         pos = k; lastMs = d
         if (index != k) { index = k; dots.set(k, !reduce) }
+        motion.panel = k
         anim?.cancel()
         val to = -k * w.toFloat()
         if (d <= 0L || w == 0) { setTrack(to); plan(); return }
@@ -251,6 +186,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         if (pos < 2) goTo(pos + 1, SLIDE_MS) else goTo(0, BACK_MS)
     }
     private fun plan() {
+        motion.run(live && appShown && !reduce)
         main.removeCallbacks(auto)
         if (page.layer.preview.contains("still")) return // test pictures of one screen
         if (live && !holding && !info && w > 0) main.postDelayed(auto, lastMs + REST_MS)
@@ -303,7 +239,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
 
     override fun setLive(v: Boolean) { live = v; plan() }
     override fun appVisible(v: Boolean) { appShown = v; plan() }
-    override fun dispose() { live = false; main.removeCallbacksAndMessages(null); anim?.cancel(); dots.stop() }
+    override fun dispose() { live = false; main.removeCallbacksAndMessages(null); anim?.cancel(); dots.stop(); motion.stop() }
     override fun preview(variant: String, open: String) {
         when {
             variant.contains("2") -> goTo(1, 0)
@@ -382,19 +318,6 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
             board.measure(0, 0)
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = place(board, r - l, 0)
-    }
-
-    /** the voice wave on the phone (13 bars) */
-    private class Bars(ctx: Context) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#A78BFA") }
-        private val hs = floatArrayOf(8f, 14f, 22f, 30f, 18f, 26f, 34f, 22f, 16f, 28f, 20f, 12f, 8f)
-        override fun onDraw(c: Canvas) {
-            val k = Ui.density
-            for ((i, h) in hs.withIndex()) {
-                val x = i * 8f * k; val y = (36f - h) / 2f * k
-                c.drawRoundRect(x, y, x + 4f * k, y + h * k, 2f * k, 2f * k, p)
-            }
-        }
     }
 }
 
