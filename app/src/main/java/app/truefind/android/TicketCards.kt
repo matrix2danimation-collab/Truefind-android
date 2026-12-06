@@ -334,10 +334,10 @@ object TK {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
             } else if (tier >= 0) {
-                // owner, 5 Dec 2026 (Home polish; was gold / silver / bronze): a vivid purple → pink ring (3.5) and a thin
-                // white edge (1.5) round the photo, its soft shadow under it
+                // owner, 6 Dec 2026 (replaces the 5 Dec purple → pink ring): the gold · silver · bronze metal rings of 4 Dec
+                // are back, at the same size as the purple ring (metal 3.5, thin white edge 1.5), its soft shadow under it
                 val shade = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
-                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, HP.GradRing(m)))
+                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, TierRing(m, tier)))
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 10f), m.pi(g.photo - 10f), Gravity.CENTER))
             } else {
                 photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
