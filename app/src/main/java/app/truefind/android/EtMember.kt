@@ -194,6 +194,9 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             // the mood card laid over its bottom edge, then the page
             b.put(part("topblock", "${Et.d(home, "coins")}|${Et.i(home, "upcoming")}") { topBlock(home) }, -1f, -2f)
             val st = ui.stack(18f)
+            // the mood card sits over the purple top's bottom edge: the column must not cut it off there
+            st.clipChildren = false; st.clipToPadding = false
+            b.clipChildren = false; b.clipToPadding = false
             b.put(st, -1f, -2f)
             st.put(part("mood", "") { moodCard() }, -1f, -2f, t = -58f)
             home.optJSONObject("next")?.let { nb -> st.put(part("next", nb.toString()) { nextStrip(nb) }, -1f, -2f) }
@@ -540,6 +543,7 @@ class EtTopArt : android.graphics.drawable.Drawable() {
         r.set(b)
         path.reset(); path.addRoundRect(r, floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad), android.graphics.Path.Direction.CW)
         c.save(); c.clipPath(path)
+        p.color = Color.BLACK   // full alpha (the circles leave a faint colour for the next draw)
         p.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.7f, r.bottom, intArrayOf(Ui.c("#3E22B8"), Ui.c("#5B39E6"), Ui.c("#7C5CFF")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
         c.drawRect(r, p)
         p.shader = null

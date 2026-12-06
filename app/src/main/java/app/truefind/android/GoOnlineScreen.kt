@@ -272,7 +272,7 @@ class GoOnlineScreen(
         textBox.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         head.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
         val hist = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 13f, shadows = listOf(Sh(0f, 4f, 12f, 0f, Color.argb(26, 75, 47, 201))))
+            background = CssBox(Color.WHITE, 13f, 1f, Ui.c("#E6E0FA"))
             contentDescription = "History"
             setOnClickListener { go("/chats", null) }   // her calls (Call Back)
             Ui.pressable(this, 0.94f)
@@ -311,7 +311,7 @@ class GoOnlineScreen(
         cardCol.addView(rateChips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
         cardCol.addView(T36.t(ctx, "Collect hearts", 14f, B_PURPLE, 900, 1.2f).apply {
             gravity = Gravity.CENTER
-            background = CssBox(Color.WHITE, 14f, shadows = listOf(Sh(0f, 6f, 14f, 0f, Color.argb(38, 0, 0, 0))))
+            background = CssBox(Color.WHITE, 14f)
             contentDescription = "Collect"
             setOnClickListener { collect() }
             Ui.pressable(this, 0.97f)
@@ -344,8 +344,7 @@ class GoOnlineScreen(
         cashBox.addView(cashCol, LinearLayout.LayoutParams(0, -2, 1f))
         val wd = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Ui.c("#FFC93C"), 14f, gradient = intArrayOf(Ui.c("#FFC93C"), Ui.c("#F5A80E")),
-                shadows = listOf(Sh(0f, 6f, 14f, 0f, Color.argb(89, 245, 168, 14))))
+            background = CssBox(Ui.c("#FFC93C"), 14f, gradient = intArrayOf(Ui.c("#FFC93C"), Ui.c("#F5A80E")))
             setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
             contentDescription = "Withdraw"
             setOnClickListener { openWithdraw() }
@@ -771,7 +770,7 @@ class GoOnlineScreen(
         words.addView(bigT)
         words.addView(T36.t(ctx, small, 11f, T36.a(fg, 0.85f), 700, 1.25f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(1f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        val key = FrameLayout(ctx).apply { background = CssBox(keyBg, 16f, shadows = listOf(Sh(0f, 3f, 8f, 0f, Color.argb(38, 0, 0, 0)))) }
+        val key = FrameLayout(ctx).apply { background = CssBox(keyBg, 16f) }
         key.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_POWER), 23f, 23f, keyFg)) }, LayoutParams(Ui.dpi(23f), Ui.dpi(23f), Gravity.CENTER))
         row.addView(key, LinearLayout.LayoutParams(Ui.dpi(50f), Ui.dpi(50f)))
         return row to bigT
@@ -1447,6 +1446,7 @@ class WalletCardArt : Drawable() {
         r.set(b)
         clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
         c.save(); c.clipPath(clip)
+        p.color = Color.BLACK   // full alpha: the circles below leave a faint colour behind for the next draw
         p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, intArrayOf(Ui.c("#3B1FB0"), Ui.c("#5C3BE6"), Ui.c("#8E5CFF")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(r, p)
         p.shader = null
@@ -1474,6 +1474,7 @@ class GoBtnArt : Drawable() {
         glow.color = Color.argb(70, 18, 163, 107)
         glow.maskFilter = android.graphics.BlurMaskFilter(Ui.dp(14f), android.graphics.BlurMaskFilter.Blur.NORMAL)
         c.drawRoundRect(RectF(r.left + Ui.dp(10f), r.top + Ui.dp(14f), r.right - Ui.dp(10f), r.bottom + Ui.dp(10f)), rad, rad, glow)
+        p.color = Color.BLACK
         p.shader = LinearGradient(r.left, 0f, r.right, 0f, Ui.c("#0E9A62"), Ui.c("#1BC585"), Shader.TileMode.CLAMP)
         c.drawRoundRect(r, rad, rad, p)
         p.shader = null
@@ -1495,6 +1496,7 @@ class GoBar(ctx: Context, private val frac: Float) : View(ctx) {
         r.set(0f, 0f, w, h); c.drawRoundRect(r, h / 2f, h / 2f, p)
         val fw = maxOf(h * 2.4f, w * frac)
         r.set(0f, 0f, fw, h)
+        p.color = Color.BLACK
         p.shader = LinearGradient(0f, 0f, fw, 0f, Ui.c("#16B97A"), Ui.c("#5DE0A6"), Shader.TileMode.CLAMP)
         c.drawRoundRect(r, h / 2f, h / 2f, p)
         p.shader = null
