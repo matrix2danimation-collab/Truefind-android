@@ -405,12 +405,13 @@ object HD {
     }
 
     /** a section's title line: Title (Fredoka 20) + its mark ····· See all */
-    fun head(ctx: Context, m: Zm, title: String, mark: View, markW: Float, markH: Float, lh: Float = 1.2f, onAll: () -> Unit): View {
+    fun head(ctx: Context, m: Zm, title: String, mark: View, markW: Float, markH: Float, lh: Float = 1.2f, onAll: (() -> Unit)?): View {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(12f), 0, m.pi(12f), 0); clipChildren = false }
         row.addView(fr(ctx, m, title, 20f, INK, lh))
         row.addView(mark, LinearLayout.LayoutParams(m.pi(markW), m.pi(markH)).apply { leftMargin = m.pi(7f) })
         row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
-        row.addView(tx(ctx, m, "See all", 13f, PUR, 900).apply { setPadding(m.pi(6f), m.pi(6f), 0, m.pi(6f)); setOnClickListener { onAll() } })
+        // (null = no "See all" on that line; owner, 6 Dec 2026: Video Lounges has none)
+        if (onAll != null) row.addView(tx(ctx, m, "See all", 13f, PUR, 900).apply { setPadding(m.pi(6f), m.pi(6f), 0, m.pi(6f)); setOnClickListener { onAll() } })
         return row
     }
 

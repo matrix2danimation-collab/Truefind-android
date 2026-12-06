@@ -22,7 +22,7 @@ import kotlin.math.sin
  * from liveRoom "home"): its LIVE ROOM / GAME ROOM tag, moving sound bars, the room's name, the host · language,
  * small round faces (host + seats) and Join (opens the room). When fewer than two rooms are live, the
  * two lounges of the preview fill the row: "Late Night Talks" and "Truth & Dare Room" — an approved host / creator
- * starts that lounge (Go Live, filled in), everyone else sees the live rooms. "See all" opens every live Audio Room.
+ * starts that lounge (Go Live, filled in), everyone else sees the live rooms. (No "See all" on this line since 6 Dec 2026.)
  */
 @SuppressLint("ViewConstructor")
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
@@ -48,7 +48,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (owner, 5 Dec 2026: the heading reads "Video Lounges")
         // (owner, 5 Dec 2026: the title's last letters were cut at the bottom — "g" lost its tail. The line is taller now
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
-        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f) { go("/live?m=audio") }, LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
+        // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
+        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
         val scroller = StretchRow(ctx).apply {
             clipChildren = false; clipToPadding = false
             isHorizontalScrollBarEnabled = false
@@ -194,12 +195,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
-        pill.addView(if (live) PulseDot(ctx) else View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
+        // (owner, 6 Dec 2026: the LIVE ROOM tag stays still — no blink, no pulsing dot; a plain green dot)
+        pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
         val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         line.addView(pill)
-        // owner, 5 Dec 2026: LIVE ROOM blinks softly (the words and the dot fade a little and come back)
-        if (!game && !Lite.reducedMotion) blink(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(62f), m.pi(28f)))
