@@ -434,7 +434,8 @@ class MainActivity : ComponentActivity() {
             override fun retrySession() { if (::work.isInitialized) work.retry() }
         }, { p -> navigate(p) }, { signOut(true) })
         // (the card sits above the round Games button too, owner 1 Dec)
-        notify.navPx = { if (pages.nav.visibility == View.VISIBLE) pages.nav.barPx + pages.nav.fabAbovePx else 0 }
+        notify.navPx = { if (pages.nav.visibility == View.VISIBLE) pages.nav.barPx else 0 }
+        notify.onShown = { pages.nav.holdAway = it }
         notify.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking || rules.open }
         rules.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking }
         CrashNote.install(this)

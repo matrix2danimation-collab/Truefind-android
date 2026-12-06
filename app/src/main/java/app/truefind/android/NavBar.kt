@@ -77,7 +77,12 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private var awayAnim: ValueAnimator? = null
     private var awayWant = false
     /** Home (owner, 5 Dec 2026): the round Games button slides down out of the way while the page is scrolled down */
-    fun fabAway(on: Boolean) {
+    fun fabAway(on: Boolean) { scrollAway = on; applyAway(on || holdAway) }
+    private var scrollAway = false
+    /** the background-steps strip above the bar (NotifyPrompt, owner 6 Dec) keeps the Games button away while it shows */
+    var holdAway = false
+        set(v) { if (field != v) { field = v; applyAway(scrollAway || v) } }
+    private fun applyAway(on: Boolean) {
         if (on == awayWant) return
         awayWant = on
         awayAnim?.cancel()
