@@ -128,6 +128,8 @@ class GoOnlineScreen(
         val PAGE_BG = Ui.c("#FAF7FF")
         val P_INK = Ui.c("#5C1230")
         val P_SUB = Ui.c("#7A1238")
+        /** the My Hearts card's heart, a little 3D: pink → magenta body, a soft dark rim at the bottom, a light shine top-left */
+        const val HEART_3D = """<svg viewBox="0 0 48 45"><defs><radialGradient id="h3b" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FF8AD8"/><stop offset="0.55" stop-color="#E23FC8"/><stop offset="1" stop-color="#A3179A"/></radialGradient><linearGradient id="h3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path fill="#2A0E6E" fill-opacity="0.35" d="M24 44.5s-17-10.6-21.2-20.8C-.2 14.3 8.8 4.9 17.2 7.7c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 33.9 24 44.5 24 44.5z"/><path fill="url(#h3b)" d="M24 42s-17-10.6-21.2-20.8C-.2 11.8 8.8 2.4 17.2 5.2c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 31.4 24 42 24 42z"/><ellipse cx="13.5" cy="13" rx="6.5" ry="4.2" fill="url(#h3s)" transform="rotate(-28 13.5 13)"/><circle cx="31.5" cy="11.5" r="1.6" fill="#FFFFFF" fill-opacity="0.7"/></svg>"""
         const val HEART = """<svg viewBox="0 0 24 22"><path fill="#D946EF" d="M12 21s-8.5-5.3-10.6-10.4C-.1 5.9 4.4 1.2 8.6 2.6 10.3 3.2 11.4 4.4 12 5.4c.6-1 1.7-2.2 3.4-2.8 4.2-1.4 8.7 3.3 7.2 8C20.5 15.7 12 21 12 21z"/></svg>"""
         // design B "Earnings card" (owner, 6 Dec 2026)
         val B_PAGE = Ui.c("#F8F7FF")
@@ -264,12 +266,13 @@ class GoOnlineScreen(
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
         textBox.orientation = LinearLayout.VERTICAL
         title = T36.t(ctx, "Go online,\nearn cash!", 27f, B_INK, 900, 1.1f)
+        title.setPadding(0, Ui.dpi(2f), 0, Ui.dpi(8f))   // the 💸 reaches above / below the letters: not cut (owner, 6 Dec 2026)
         textBox.addView(title)
         val subRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         subRow.addView(subIcon, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f); topMargin = Ui.dpi(1f) })
         sub = T36.t(ctx, "", 12.5f, B_SUB, 400, 1.35f)
         subRow.addView(sub, LinearLayout.LayoutParams(0, -2, 1f))
-        textBox.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        textBox.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(0f) })
         head.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
         val hist = FrameLayout(ctx).apply {
             background = CssBox(Color.WHITE, 13f, 1f, Ui.c("#E6E0FA"))
@@ -303,9 +306,9 @@ class GoOnlineScreen(
         }
         hCol.addView(heartsWorth, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
         heartRow.addView(hCol, LinearLayout.LayoutParams(0, -2, 1f))
-        val glass = FrameLayout(ctx).apply { background = CssBox(Color.argb(41, 255, 255, 255), 20f, 1f, Color.argb(64, 255, 255, 255)) }
-        glass.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(HEART), 32f, 29f)) }, LayoutParams(Ui.dpi(32f), Ui.dpi(29f), Gravity.CENTER))
-        heartRow.addView(glass, LinearLayout.LayoutParams(Ui.dpi(60f), Ui.dpi(60f)).apply { leftMargin = Ui.dpi(10f) })
+        // the heart on its own, a little 3D (owner, 6 Dec 2026: no square box behind it)
+        heartRow.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(HEART_3D), 58f, 54f)) },
+            LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(54f)).apply { leftMargin = Ui.dpi(10f) })
         cardCol.addView(heartRow)
         rateChips.orientation = LinearLayout.HORIZONTAL
         cardCol.addView(rateChips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
@@ -643,9 +646,9 @@ class GoOnlineScreen(
 
         // ── head (design B): ⚡ Reconnect Bonus · the orange "Resets in N days" pill ──
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        head.addView(T36.t(ctx, "⚡", 20f, B_INK, 400, 1.2f))
+        // (no ⚡ before the name — owner, 6 Dec 2026)
         head.addView(T36.t(ctx, "Reconnect Bonus", 16.5f, B_INK, 900, 1.2f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
-            LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(8f); rightMargin = Ui.dpi(8f) })
+            LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(8f) })
         val days = b?.optInt("days_left", 0) ?: 0
         head.addView(T36.t(ctx, if (b == null) "Monthly" else if (days <= 1) "⏱ Resets tomorrow" else "⏱ Resets in $days days", 11f, Ui.c("#B4570B"), 700, 1.2f).apply {
             maxLines = 1
@@ -693,10 +696,11 @@ class GoOnlineScreen(
             val t = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 background = if (on) CssBox(Ui.c("#EFFBF5"), 14f, 1.5f, Ui.c("#16B97A")) else CssBox(Ui.c("#FBFAFF"), 14f, 1.5f, Ui.c("#EEEAFB"))
-                setPadding(Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(9f))
+                setPadding(Ui.dpi(4f), Ui.dpi(6f), Ui.dpi(4f), Ui.dpi(9f))
             }
-            t.addView(T36.t(ctx, e, 20f, B_INK, 400, 1.2f).apply { gravity = Gravity.CENTER })
-            t.addView(T36.t(ctx, n, 11.5f, B_INK, 900, 1.2f).apply { gravity = Gravity.CENTER; maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
+            // the medal's whole picture shows (owner, 6 Dec 2026: Silver / Gold were cut at the bottom)
+            t.addView(T36.t(ctx, e, 20f, B_INK, 400, 1.6f).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(2f), 0, Ui.dpi(4f)) })
+            t.addView(T36.t(ctx, n, 11.5f, B_INK, 900, 1.2f).apply { gravity = Gravity.CENTER; maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(0f) })
             t.addView(T36.t(ctx, "$atN", 10.5f, if (on) B_GREEN_DARK else B_SUB, 700, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
             steps.addView(t, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = Ui.dpi(7f) })
         }
@@ -770,9 +774,7 @@ class GoOnlineScreen(
         words.addView(bigT)
         words.addView(T36.t(ctx, small, 11f, T36.a(fg, 0.85f), 700, 1.25f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(1f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        val key = FrameLayout(ctx).apply { background = CssBox(keyBg, 16f) }
-        key.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_POWER), 23f, 23f, keyFg)) }, LayoutParams(Ui.dpi(23f), Ui.dpi(23f), Gravity.CENTER))
-        row.addView(key, LinearLayout.LayoutParams(Ui.dpi(50f), Ui.dpi(50f)))
+        // (no power key on the right — owner, 6 Dec 2026; the whole bar is still the button)
         return row to bigT
     }
     private fun paintButton() {
@@ -1456,10 +1458,7 @@ class WalletCardArt : Drawable() {
         p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, intArrayOf(Ui.c("#3B1FB0"), Ui.c("#5C3BE6"), Ui.c("#8E5CFF")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(r, p)
         p.shader = null
-        p.color = Color.argb(26, 255, 255, 255)
-        c.drawCircle(r.right - Ui.dp(40f), r.top + Ui.dp(40f), Ui.dp(100f), p)
-        p.color = Color.argb(15, 255, 255, 255)
-        c.drawCircle(r.left + Ui.dp(50f), r.bottom + Ui.dp(10f), Ui.dp(90f), p)
+        // (no soft circles on it — owner, 6 Dec 2026)
         c.restore()
     }
     override fun getOutline(outline: android.graphics.Outline) { outline.setRoundRect(bounds, Ui.dp(26f)) }
