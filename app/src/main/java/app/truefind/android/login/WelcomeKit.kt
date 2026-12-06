@@ -131,10 +131,10 @@ internal object WK {
 
     // ── the top of Login, Verify OTP, Gender and Profile (theme 36, the design's layout "B") ──
     /** back · the 4 step bars · "n/4"; the picture on a lavender circle; the title and the line, centred */
-    fun head(ctx: Context, step: Int, title: String, sub: String, art: String?, short: Boolean, onBack: () -> Unit): LinearLayout =
-        head36(ctx, step, title, sub, if (art != null) artView(ctx, art, 148f) else null, onBack)
+    fun head(ctx: Context, step: Int, title: String, sub: String, art: String?, short: Boolean, circle: Boolean = true, onBack: () -> Unit): LinearLayout =
+        head36(ctx, step, title, sub, if (art != null) artView(ctx, art, 148f) else null, circle, onBack)
 
-    fun head36(ctx: Context, step: Int, title: String, sub: String, picture: View?, onBack: () -> Unit): LinearLayout {
+    fun head36(ctx: Context, step: Int, title: String, sub: String, picture: View?, circle: Boolean = true, onBack: () -> Unit): LinearLayout {
         val col = LK.col(ctx, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dpi(24f), Ui.dpi(16f), Ui.dpi(24f), 0) }
         // the row: like the design's space-between (equal room on both sides of the bars)
         val top = LK.row(ctx)
@@ -150,16 +150,16 @@ internal object WK {
         top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
         top.addView(T36.t(ctx, "$step/4", 14f, T36.MUT, 700))
         col.addView(top, LK.lp(-1, -2))
-        if (picture != null) col.addView(picSpot(ctx, picture), LK.lp(Ui.dpi(180f), Ui.dpi(160f), t = 18f))
+        if (picture != null) col.addView(picSpot(ctx, picture, circle), LK.lp(Ui.dpi(180f), Ui.dpi(160f), t = 18f))
         col.addView(T36.t(ctx, title, 30f, T36.INK, 900, 1.14f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 14f))
         col.addView(T36.t(ctx, sub, 15f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 8f))
         return col
     }
 
-    /** the picture spot (180 × 160): a lavender circle of 140 and the picture (148) over it */
-    fun picSpot(ctx: Context, picture: View): FrameLayout = FrameLayout(ctx).apply {
+    /** the picture spot (180 × 160): a lavender circle of 140 (unless circle = false, e.g. Verify OTP) and the picture (148) over it */
+    fun picSpot(ctx: Context, picture: View, circle: Boolean = true): FrameLayout = FrameLayout(ctx).apply {
         clipChildren = false
-        addView(View(ctx).apply { background = CssBox(T36.TINT, 70f) }, LK.flp(Ui.dpi(140f), Ui.dpi(140f), Gravity.TOP or Gravity.START, l = 20f, t = 10f))
+        if (circle) addView(View(ctx).apply { background = CssBox(T36.TINT, 70f) }, LK.flp(Ui.dpi(140f), Ui.dpi(140f), Gravity.TOP or Gravity.START, l = 20f, t = 10f))
         addView(picture, LK.flp(Ui.dpi(148f), Ui.dpi(148f), Gravity.TOP or Gravity.START, l = 16f, t = 4f))
     }
 
