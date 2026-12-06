@@ -36,6 +36,10 @@ object Api {
      */
     private val frontPool = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
+    /** a connection gets this long to open (was 15 s per server address) */
+    private const val CONNECT_MS = 10000
+    /** cuts off a request that went over its whole time ([requestOnce]) */
+    private val guard = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "tf-api-guard").apply { isDaemon = true } }
     /**
      * What was read from the server (a page's people, coins, lists, pictures) goes back to the screen that
      * asked — but not in the middle of a page move: filling a page while it slides made the move stop half
@@ -170,12 +174,17 @@ object Api {
     private fun requestOnce(method: String, path: String, body: ByteArray?, contentType: String?, timeoutMs: Int): Result {
         count(method, path)
         val t0 = android.os.SystemClock.elapsedRealtime()
+        val u0 = android.os.SystemClock.uptimeMillis()
+        // the phone slept meanwhile (elapsed time counts sleep, uptime doesn't): not the server's fault
+        fun slept() = (android.os.SystemClock.elapsedRealtime() - t0) - (android.os.SystemClock.uptimeMillis() - u0) > 2000
         var conn: HttpURLConnection? = null
+        var cutOff: java.util.concurrent.ScheduledFuture<*>? = null
+        val cut = java.util.concurrent.atomic.AtomicBoolean(false)
         return try {
             val bearer = Auth.fresh()
             conn = (URL("$base$path").openConnection() as HttpURLConnection).apply {
                 requestMethod = method
-                connectTimeout = 15000
+                connectTimeout = CONNECT_MS
                 readTimeout = timeoutMs
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("X-App-Id", appId)
@@ -185,6 +194,11 @@ object Api {
                     setRequestProperty("Content-Type", contentType ?: "application/json")
                 }
             }
+            // a hard end for the whole request (6 Dec 2026: one getAppConfig that may wait 8 s waited 111 s): the
+            // connect and read limits count each step and each server address separately, so a slow network could
+            // add them up again and again. After its own time + the connect time, the request is cut off.
+            val c = conn
+            cutOff = guard.schedule({ cut.set(true); try { c?.disconnect() } catch (e: Throwable) { } }, timeoutMs.toLong() + CONNECT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
             if (body != null) conn.outputStream.use { it.write(body) }
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
@@ -199,12 +213,14 @@ object Api {
                 (json.optString("error").takeIf { it.isNotBlank() } ?: json.optString("message").takeIf { it.isNotBlank() }
                     ?: ("Something went wrong. Please try again." + tag(code, path)))
             if (code !in 200..299) { note(method, path, code, text); signal(code, json) }
-            AppHealth.http(path, code, android.os.SystemClock.elapsedRealtime() - t0, null, json)
+            AppHealth.http(path, code, android.os.SystemClock.elapsedRealtime() - t0, null, json, slept())
             Result(code, json, err)
         } catch (e: Exception) {
-            AppHealth.http(path, 0, android.os.SystemClock.elapsedRealtime() - t0, e, null)
+            val why: Throwable = if (cut.get()) java.net.SocketTimeoutException("cut off after ${timeoutMs + CONNECT_MS} ms") else e
+            AppHealth.http(path, 0, android.os.SystemClock.elapsedRealtime() - t0, why, null, slept())
             Result(0, JSONObject(), "Please check your internet and try again.")
         } finally {
+            cutOff?.cancel(false)
             conn?.disconnect()
         }
     }
