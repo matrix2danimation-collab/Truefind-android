@@ -157,7 +157,9 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
             val askPush = permission() == "default" && !askedRecently()
             if (!onHome || !(askPush || bgWanted())) return
             if (busyElsewhere() && tries++ < 20) { checking = true; main.postDelayed(this, 3000); return }
-            if (askPush) state = "" else { tried.clear(); step = firstBgStep(); if (step.isEmpty()) return; state = "bg" }
+            // owner's pick (Dec 6): no card for the first ask — Android's own "Allow / Don't allow" box straight away
+            if (askPush) { askSystem(); return }
+            tried.clear(); step = firstBgStep(); if (step.isEmpty()) return; state = "bg"
             show = true; draw(); appear()
         }
     }
@@ -199,8 +201,34 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         try { ask.launch(PERM) } catch (e: Exception) { result("failed") }
     }
 
+    /** Android's own notification question, with no card of ours around it */
+    private var direct = false
+    private fun askSystem() {
+        if (Build.VERSION.SDK_INT < 33) return
+        direct = true; state = "busy"
+        try { ask.launch(PERM) } catch (e: Exception) { direct = false; state = ""; markAsked() }
+    }
+
     private fun answered(granted: Boolean) {
         markAsked()
+        if (direct) {
+            direct = false
+            if (!granted) {
+                val explicit = act.shouldShowRequestPermissionRationale(PERM)
+                val askedBefore = prefs.getInt("push_asks", 0) > 0
+                prefs.edit().putInt("push_asks", prefs.getInt("push_asks", 0) + 1).apply()
+                if (explicit || askedBefore) prefs.edit().putBoolean("push_denied", true).apply()
+                state = ""; return
+            }
+            // allowed: test push, then (unchanged) the background steps card if the phone still needs one
+            state = ""; testPush()
+            main.postDelayed({
+                if (!onHome || show) return@postDelayed
+                tried.clear(); step = firstBgStep()
+                if (step.isNotEmpty() && !busyElsewhere()) { state = "bg"; show = true; draw(); appear() }
+            }, 1500)
+            return
+        }
         if (granted) { result("granted"); return }
         // "Don't allow" → Android lets the app ask once more later, but like the web the card
         // doesn't come back by itself; closed without an answer → asked again another day
@@ -331,6 +359,8 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         val parts = what.removePrefix("notify-bg-").split("-")
         step = if (what.startsWith("notify-bg-") && parts[0] in BgSetup.STEPS) parts[0] else ""
         kind = if (step.isNotEmpty()) parts.getOrNull(1).orEmpty() else ""
+        // the first ask is now Android's own box (Dec 6): the test picture shows that box itself
+        if (what == "notify") { askSystem(); return }
         state = when (what) { "notify-on" -> "on"; "notify-blocked" -> "blocked"; "notify-bg-done" -> "bgdone"; else -> if (step.isNotEmpty()) "bg" else "" }
         show = true
         draw()

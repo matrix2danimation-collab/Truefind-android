@@ -38,5 +38,5 @@ Test builds update themselves (the Update box, Settings → "Check for update") 
 | `AdTabs1.kt`, `AdVerify.kt`, `AdMembers.kt`, `AdTabs2.kt`, `AdTabs3.kt` | the Control Center sections: Overview, Growth · Verify · Members + member sheet · Reports, Experts, Live, Payouts · Support, Errors, Settings, System |
 | `AdKit.kt`, `AdSheets.kt`, `AdMedia.kt`, `AdIcons.kt`, `AdSource.kt`, `AdDemo.kt` | the Control Center's look (cards, buttons, pills, sheets, photo / video viewers), its server calls, and made-up data for the test pictures |
 | `AppStatus.kt` | maintenance screen (+ the admin's "Maintenance is ON" pill), announcement card, "account is blocked", error screens ("Something went wrong", "No internet connection"), crash notes for Control Center → Errors |
-| `NotifyPrompt.kt` | "Never miss a call" card on Home: asks Android's notifications question once (again after 3 days on "Not now") |
+| `NotifyPrompt.kt` | notifications on Home: Android's own "Allow / Don't allow" box straight away (no card; again after 3 days if closed without an answer), then the background-steps card when the phone needs one |
 
