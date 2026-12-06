@@ -1421,7 +1421,12 @@ class GoPageBg : Drawable() {
     override fun draw(c: Canvas) {
         val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
         if (w <= 0f || h <= 0f) return
-        c.drawColor(GoOnlineScreen.B_PAGE)
+        // only inside its own box: drawColor would fill the whole canvas — and this page is kept ready just off the
+        // screen, so that colour covered Home and the bottom bar on the phone (white screen, 6 Dec 2026)
+        val ox = b.left.toFloat(); val oy = b.top.toFloat()
+        c.save(); c.clipRect(b); c.translate(ox, oy)
+        p.shader = null; p.color = GoOnlineScreen.B_PAGE
+        c.drawRect(0f, 0f, w, h, p)
         val r1 = w * 1.0f
         p.shader = RadialGradient(0f, 0f, r1, intArrayOf(Ui.c("#E2F8EC"), Color.argb(0, 226, 248, 236)), null, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, minOf(h, r1), p)
@@ -1429,6 +1434,7 @@ class GoPageBg : Drawable() {
         p.shader = RadialGradient(cx, cy, r1, intArrayOf(Ui.c("#ECE4FF"), Color.argb(0, 236, 228, 255)), null, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, minOf(h, cy + r1), p)
         p.shader = null
+        c.restore()
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
