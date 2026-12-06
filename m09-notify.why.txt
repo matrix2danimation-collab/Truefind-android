@@ -1,0 +1,82 @@
+== m09-notify: app not on top
+    topResumedActivity=ActivityRecord{e1d3512 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t17}
+12-06 05:57:09.549  7660  7660 I TFDBG   : boot wallet 21 ms
+12-06 05:57:09.551  7660  7660 I TFDBG   : boot games 2 ms
+12-06 05:57:09.554  7660  7660 I TFDBG   : boot dance 3 ms
+12-06 05:57:09.565  7660  7660 I TFDBG   : boot admin 11 ms
+12-06 05:57:09.569  7660  7660 I TFDBG   : boot status 4 ms
+12-06 05:57:09.571  7660  7660 I TFDBG   : boot live 2 ms
+12-06 05:57:09.573  7660  7660 I TFDBG   : boot login 1 ms
+12-06 05:57:09.627   521  2419 D CoreBackPreview: Window{8256a6c u0 app.truefind.android/app.truefind.android.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a5bb63b, mPriority=0, mIsAnimationCallback=false}
+12-06 05:57:09.690   521  2419 D OomAdjuster: Not killing cached processes
+12-06 05:57:09.823   521  2419 D ConnectivityService: requestNetwork for uid/pid:10192/7660 activeRequest: null callbackRequest: 171 [NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-06 05:57:09.825   521   756 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-06 05:57:09.825   521   756 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-06 05:57:09.825   521   756 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-06 05:57:09.825   521   756 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=172, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-06 05:57:09.826   521   538 W ziparchive: Unable to open '/data/app/~~iXpkRl-BBgFcwHQEPgfM6g==/app.truefind.android-3yqMU7rsr-owCaLIew5-Xg==/base.dm': No such file or directory
+12-06 05:57:09.827   521   538 I ActivityTaskManager: Displayed app.truefind.android/.MainActivity for user 0: +1s264ms
+12-06 05:57:09.834  7660  7660 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-06 05:57:09.843   521  2419 D CoreBackPreview: Window{141396a u0 Splash Screen app.truefind.android EXITING}: Setting back callback null
+12-06 05:57:09.843   521  2419 W InputManager-JNI: Input channel object '141396a Splash Screen app.truefind.android (client)' was disposed without first being removed with the input manager!
+12-06 05:57:09.848  7660  7717 I TFDBG   : slow frame #1 total=600ms anim=0 layout=126 draw=4 sync=0 issue=8 swap=82 gpu=101
+12-06 05:57:09.910  7660  7683 D SessionConfigFetcher: Fetched settings: {"settings_version":3,"cache_duration":194259,"features":{"collect_logged_exceptions":true,"collect_reports":true,"collect_anrs":true,"collect_metric_kit":false,"collect_build_ids":true},"app":{"status":"activated","update_required":false,"report_upload_variant":2,"native_report_upload_variant":2},"fabric":{"org_id":"6b06b0baab2fea99f4a5189a","bundle_id":"app.truefind.android"},"on_demand_upload_rate_per_minute":10,"on_demand_backoff_base":1.2,"on_demand_backoff_step_duration_seconds":60,"app_quality":{"sessions_enabled":true,"sampling_rate":1,"session_timeout_seconds":1800},"on_demand_thread_recording_suspension_enabled":true}
+12-06 05:57:10.008   521   898 I ImeTracker: app.truefind.android:6a1d7010: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-06 05:57:10.008   521   898 I ImeTracker: app.truefind.android:6a1d7010: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-06 05:57:10.011  1533  1533 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.truefind.android fieldId=0 fieldName=null extras=null}, false)
+12-06 05:57:11.568  7660  7717 I TFDBG   : slow frame #2 total=1761ms anim=0 layout=66 draw=19 sync=1 issue=1402 swap=46 gpu=46
+12-06 05:57:11.673  7660  7717 I TFDBG   : slow frame #3 total=1683ms anim=0 layout=25 draw=5 sync=5 issue=161 swap=54 gpu=71
+12-06 05:57:11.685  7660  7717 I TFDBG   : slow frame #4 total=1627ms anim=0 layout=8 draw=3 sync=1 issue=10 swap=50 gpu=37
+12-06 05:57:11.810  7660  7660 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1761ms)
+12-06 05:57:12.686   833   865 V WindowManagerShell: Transition requested: android.os.BinderProxy@563c288 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=17 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=2 lastActiveTime=173138 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@def7421} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{6dcb046 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-06 05:57:12.703  7660  7717 I TFDBG   : slow frame #5 total=998ms anim=0 layout=57 draw=52 sync=1 issue=645 swap=69 gpu=69
+12-06 05:57:13.002  7660  7717 I TFDBG   : slow frame #6 total=933ms anim=12 layout=0 draw=16 sync=0 issue=65 swap=86 gpu=101
+12-06 05:57:13.002  7660  7717 I TFDBG   : slow frame #7 total=283ms anim=0 layout=2 draw=0 sync=4 issue=106 swap=52 gpu=53
+12-06 05:57:13.134  7660  7717 I TFDBG   : slow frame #8 total=265ms anim=0 layout=2 draw=0 sync=0 issue=47 swap=85 gpu=85
+12-06 05:57:13.254  7660  7717 I TFDBG   : slow frame #9 total=250ms anim=0 layout=2 draw=0 sync=0 issue=46 swap=74 gpu=87
+12-06 05:57:13.346  7660  7660 I TFDBG   : preview open 
+12-06 05:57:13.402  7660  7717 I TFDBG   : slow frame #10 total=243ms anim=0 layout=0 draw=0 sync=0 issue=42 swap=92 gpu=96
+12-06 05:57:13.504   521   538 V WindowManager: Sent Transition #26 createdAt=12-06 05:57:12.670 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=17 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=2 lastActiveTime=173138 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{d6f1d10 Task{a5c255e #17 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c705458 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-06 05:57:13.564  7660  7717 I TFDBG   : slow frame #11 total=239ms anim=0 layout=0 draw=0 sync=1 issue=50 swap=81 gpu=81
+12-06 05:57:13.860  7660  7717 I TFDBG   : slow frame #12 total=316ms anim=0 layout=1 draw=0 sync=3 issue=70 swap=119 gpu=119
+12-06 05:57:13.959  7660  7660 I TFDBG   : frames so far 12 (slow >100ms: 12, worst 1761ms)
+12-06 05:57:13.959  7660  7660 I TFDBG   : preview open 
+12-06 05:57:14.023  7660  7717 I TFDBG   : slow frame #13 total=470ms anim=0 layout=0 draw=0 sync=1 issue=155 swap=121 gpu=127
+12-06 05:57:14.181  7660  7717 I TFDBG   : slow frame #14 total=418ms anim=0 layout=1 draw=0 sync=10 issue=59 swap=95 gpu=99
+12-06 05:57:14.297  7660  7717 I TFDBG   : slow frame #15 total=301ms anim=0 layout=0 draw=0 sync=1 issue=60 swap=70 gpu=75
+12-06 05:57:14.451  7660  7717 I TFDBG   : slow frame #16 total=266ms anim=0 layout=19 draw=0 sync=1 issue=44 swap=77 gpu=90
+12-06 05:57:14.618  7660  7717 I TFDBG   : slow frame #17 total=285ms anim=0 layout=1 draw=0 sync=0 issue=76 swap=87 gpu=87
+12-06 05:57:14.720   521  2421 D OomAdjuster: Not killing cached processes
+12-06 05:57:14.790  7660  7717 I TFDBG   : slow frame #18 total=322ms anim=0 layout=0 draw=0 sync=3 issue=75 swap=91 gpu=91
+12-06 05:57:14.924  7660  7717 I TFDBG   : slow frame #19 total=311ms anim=0 layout=2 draw=0 sync=1 issue=78 swap=75 gpu=75
+12-06 05:57:15.099  7660  7717 I TFDBG   : slow frame #20 total=291ms anim=0 layout=1 draw=0 sync=4 issue=52 swap=88 gpu=88
+12-06 05:57:15.199  7660  7778 D ProfileInstaller: Installing profile for app.truefind.android
+12-06 05:57:15.237  7660  7717 I TFDBG   : slow frame #21 total=301ms anim=0 layout=1 draw=0 sync=1 issue=84 swap=71 gpu=73
+12-06 05:57:15.390  7660  7717 I TFDBG   : slow frame #22 total=298ms anim=0 layout=1 draw=0 sync=2 issue=64 swap=81 gpu=81
+12-06 05:57:15.540  7660  7717 I TFDBG   : slow frame #23 total=298ms anim=0 layout=1 draw=0 sync=1 issue=70 swap=95 gpu=95
+12-06 05:57:15.682  7660  7717 I TFDBG   : slow frame #24 total=298ms anim=0 layout=1 draw=0 sync=1 issue=52 swap=78 gpu=78
+12-06 05:57:15.816  7660  7717 I TFDBG   : slow frame #25 total=259ms anim=0 layout=1 draw=0 sync=1 issue=60 swap=82 gpu=81
+12-06 05:57:15.951  7660  7717 I TFDBG   : slow frame #26 total=261ms anim=0 layout=1 draw=0 sync=1 issue=50 swap=84 gpu=83
+12-06 05:57:16.040  7660  7660 I TFDBG   : frames so far 26 (slow >100ms: 26, worst 1761ms)
+12-06 05:57:16.087  7660  7717 I TFDBG   : slow frame #27 total=267ms anim=0 layout=1 draw=0 sync=0 issue=50 swap=87 gpu=87
+12-06 05:57:16.247  7660  7717 I TFDBG   : slow frame #28 total=267ms anim=0 layout=1 draw=0 sync=1 issue=46 swap=68 gpu=84
+12-06 05:57:16.315  7660  7717 I TFDBG   : slow frame #29 total=233ms anim=0 layout=2 draw=0 sync=0 issue=30 swap=93 gpu=102
+12-06 05:57:16.486  7660  7717 I TFDBG   : slow frame #30 total=216ms anim=0 layout=0 draw=0 sync=0 issue=34 swap=70 gpu=73
+12-06 05:57:16.534  7660  7717 I TFDBG   : slow frame #31 total=202ms anim=0 layout=0 draw=0 sync=0 issue=22 swap=76 gpu=81
+12-06 05:57:16.648  7660  7717 I TFDBG   : slow frame #32 total=220ms anim=0 layout=1 draw=1 sync=0 issue=46 swap=75 gpu=75
+12-06 05:57:16.754  7660  7717 I TFDBG   : slow frame #33 total=250ms anim=0 layout=0 draw=0 sync=0 issue=37 swap=76 gpu=90
+12-06 05:57:16.864  7660  7717 I TFDBG   : slow frame #34 total=211ms anim=0 layout=1 draw=0 sync=1 issue=28 swap=78 gpu=78
+12-06 05:57:16.991  7660  7717 I TFDBG   : slow frame #35 total=212ms anim=0 layout=0 draw=0 sync=0 issue=30 swap=86 gpu=86
+12-06 05:57:17.097  7660  7717 I TFDBG   : slow frame #36 total=225ms anim=0 layout=1 draw=0 sync=0 issue=39 swap=71 gpu=70
+12-06 05:57:17.198  7660  7717 I TFDBG   : slow frame #37 total=209ms anim=0 layout=1 draw=0 sync=0 issue=33 swap=66 gpu=66
+12-06 05:57:17.319  7660  7717 I TFDBG   : slow frame #38 total=200ms anim=0 layout=1 draw=3 sync=3 issue=30 swap=71 gpu=73
+12-06 05:57:17.430  7660  7717 I TFDBG   : slow frame #39 total=217ms anim=0 layout=2 draw=0 sync=1 issue=47 swap=70 gpu=70
+12-06 05:57:17.550  7660  7717 I TFDBG   : slow frame #40 total=236ms anim=0 layout=0 draw=0 sync=1 issue=39 swap=78 gpu=77
+12-06 05:57:17.736  7660  7717 I TFDBG   : slow frame #41 total=233ms anim=0 layout=1 draw=0 sync=0 issue=41 swap=71 gpu=88
+12-06 05:57:17.779  7660  7717 I TFDBG   : slow frame #42 total=217ms anim=0 layout=0 draw=0 sync=0 issue=32 swap=80 gpu=84
+12-06 05:57:17.880  7660  7717 I TFDBG   : slow frame #43 total=201ms anim=0 layout=1 draw=0 sync=1 issue=41 swap=61 gpu=61
+12-06 05:57:17.969  7660  7717 I TFDBG   : slow frame #44 total=200ms anim=0 layout=0 draw=0 sync=0 issue=37 swap=65 gpu=77
+12-06 05:57:18.055  7660  7660 I TFDBG   : frames so far 44 (slow >100ms: 44, worst 1761ms)
+12-06 05:57:18.102  7660  7717 I TFDBG   : slow frame #45 total=200ms anim=0 layout=1 draw=0 sync=0 issue=24 swap=82 gpu=86
+12-06 05:57:18.203  7660  7717 I TFDBG   : slow frame #46 total=211ms anim=0 layout=1 draw=0 sync=0 issue=49 swap=64 gpu=64
+12-06 05:57:18.356  7660  7717 I TFDBG   : slow frame #47 total=233ms anim=0 layout=1 draw=0 sync=0 issue=34 swap=99 gpu=102
