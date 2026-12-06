@@ -187,16 +187,18 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val home = et.home ?: return
         lastHome = home.toString()
         rebuild { b ->
-            b.put(part("header", "${Et.d(home, "coins")}|${Et.i(home, "upcoming")}") { header(home) }, -1f, -2f)
-            val st = ui.stack(18f)
-            b.put(st, -1f, -2f)
             val today = Et.s(home, "today").ifEmpty { Et.todayIST() }
             val experts = Et.objs(home.optJSONArray("experts"))
             val online = experts.filter { EtM.freeToday(it, today) }
+            // design A "mood first" (owner, 6 Dec 2026: his pick "1"): the purple top with the header and the girl,
+            // the mood card laid over its bottom edge, then the page
+            b.put(part("topblock", "${Et.d(home, "coins")}|${Et.i(home, "upcoming")}") { topBlock(home) }, -1f, -2f)
+            val st = ui.stack(18f)
+            b.put(st, -1f, -2f)
+            st.put(part("mood", "") { moodCard() }, -1f, -2f, t = -58f)
             home.optJSONObject("next")?.let { nb -> st.put(part("next", nb.toString()) { nextStrip(nb) }, -1f, -2f) }
-            st.put(part("hero", "${online.size}") { hero(online.size) }, -1f, 190f)
             st.put(part("trust", "") { trust() }, -1f, -2f, t = -6f)
-            st.put(part("search", "") { searchRow() }, -1f, -2f)
+            st.put(part("search", "") { searchRow() }, -1f, -2f, t = -6f)
             st.put(part("mind", "") { mindSection() }, -1f, -2f)
             st.put(part("today", online.joinToString("~") { it.toString() } + "|" + experts.isNotEmpty()) { availableToday(experts, online) }, -1f, -2f)
             val top = experts.sortedWith(compareByDescending<JSONObject> { Et.d(it, "rating") }.thenByDescending { Et.i(it, "reviews") }).take(3)
@@ -207,32 +209,106 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
     }
 
+    /** the purple top (design A): header, PRIVATE · ANONYMOUS, the headline, 24/7 Confidential Support and the girl */
+    private fun topBlock(home: JSONObject): View {
+        val rad = Ui.dp(34f)
+        val radii = floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad)
+        val f = FrameLayout(ctx).apply {
+            background = android.graphics.drawable.LayerDrawable(arrayOf(EtTopArt(), T36.heroSnow(radii)))
+            clipChildren = false
+        }
+        val colm = etCol(ctx)
+        colm.put(header(home), -1f, -2f)
+        val tx = etCol(ctx, 0f)
+        tx.put(etRow(ctx, 5f).apply {
+            background = Tf.box(Color.argb(38, 255, 255, 255), 11f); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+            put(etIcon(ctx, EtIcon.Lock, 11f, Color.WHITE), 11f, 11f)
+            put(etT(ctx, "PRIVATE · ANONYMOUS", 10f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
+        }, -2f, 22f)
+        tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 24f, Color.WHITE, true, 1.1f).apply { letterSpacing = -.01f }, t = 10f)
+        tx.put(etRow(ctx, 7f).apply {
+            put(EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64, 75, 227, 164)))
+            put(etT(ctx, "24/7 Confidential Support", 12.5f, Color.WHITE, true, 1f))
+        }, -2f, -2f, t = 10f)
+        colm.put(tx, -1f, -2f, l = 20f, t = 12f, r = 128f, b = 74f)
+        f.put(colm, -1f, -2f)
+        f.put(SvgView(ctx, Svg.of(EtM.HERO_GIRL)), 144f, 144f, Gravity.END or Gravity.BOTTOM, r = 4f)
+        // the little dark chat bubble beside her head
+        val b2 = etRow(ctx, 3f, Gravity.CENTER).apply {
+            background = GradientDrawable().apply { setColor(Et.INK); val r = Ui.dp(12f); val s = Ui.dp(4f); cornerRadii = floatArrayOf(r, r, r, r, s, s, r, r) }
+            repeat(3) { put(View(ctx).apply { background = Tf.circle(Color.WHITE) }, 4f, 4f) }
+        }
+        f.put(b2, 38f, 26f, Gravity.END or Gravity.BOTTOM, r = 6f, b = 118f)
+        return f
+    }
+
     private fun header(home: JSONObject): View {
-        val r = etRow(ctx, 10f).apply { setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(10f)) }
+        val r = etRow(ctx, 10f).apply { setPadding(Ui.dpi(20f), Ui.dpi(14f), Ui.dpi(16f), 0) }
         // no back arrow (owner, 3 Dec 2026): Expert Talk is a page of the bottom bar, like Home · Go Online · Reconnect
         val name = etCol(ctx)
-        name.put(etT(ctx, "Expert Talk", 23f, Et.INK, true, 1.05f))
-        name.put(etT(ctx, EtSpan().add("by ").add("True", Ui.c("#5430F4")).add(" ").add("Find", Ui.c("#8E1F4F")).build(), 11.5f, Et.MUT, true), t = 3f)
+        name.put(etT(ctx, "Expert Talk", 24f, Color.WHITE, true, 1.05f))
+        name.put(etT(ctx, "by True Find", 12f, Color.argb(191, 255, 255, 255), true), t = 3f)
         r.put(name, 0f, -2f, 1f)
+        val glass = { rr: Float -> Tf.box(Color.argb(41, 255, 255, 255), rr, 1f, Color.argb(64, 255, 255, 255)) }
         val coins = etRow(ctx, 6f).apply {
-            background = Tf.box(Color.WHITE, 19f, 1f, Et.PM_LINE); etShadow(2f)
-            setPadding(Ui.dpi(8f), 0, Ui.dpi(14f), 0)
-            put(etCoin(ctx, 19f), 19f, 19f)
-            put(etT(ctx, Et.num(Et.d(home, "coins").toLong()), 15f, Et.INK, true, 1f))
+            background = glass(19f)
+            setPadding(Ui.dpi(6f), 0, Ui.dpi(13f), 0)
+            put(etCoin(ctx, 20f), 20f, 20f)
+            put(etT(ctx, Et.num(Et.d(home, "coins").toLong()), 14.5f, Color.WHITE, true, 1f))
             contentDescription = "Wallet"
             setOnClickListener { et.pages.go("/wallet") }
             Ui.pressable(this, .97f)
         }
         r.put(coins, -2f, 38f)
-        val cal = ui.ib(EtIcon.CalendarDays, 20f, pm = true, label = "My sessions") { et.go("sessions") }
+        val cal = FrameLayout(ctx).apply {
+            background = glass(12f)
+            addView(etIcon(ctx, EtIcon.CalendarDays, 19f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
+            contentDescription = "My sessions"
+            setOnClickListener { et.go("sessions") }
+            Ui.pressable(this, .96f)
+        }
         val up = Et.i(home, "upcoming")
-        if (up > 0) cal.addView(etT(ctx, "$up", 11f, Color.WHITE, true, 1f).apply {
+        if (up > 0) cal.addView(etT(ctx, "$up", 11f, Et.DEEP, true, 1f).apply {
             gravity = Gravity.CENTER; minWidth = Ui.dpi(18f); setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0)
-            background = Tf.box(Et.P, 9f, 2f, Et.PAGE)
+            background = Tf.box(Color.WHITE, 9f)
         }, FrameLayout.LayoutParams(-2, Ui.dpi(18f), Gravity.END or Gravity.TOP).apply { topMargin = -Ui.dpi(5f); rightMargin = -Ui.dpi(5f) })
         cal.clipChildren = false; r.clipChildren = false
-        r.put(cal, 40f, 40f)
+        r.put(cal, 38f, 38f)
         return r
+    }
+
+    /** "How are you feeling right now?" — five moods; a tap opens the experts for it */
+    private class Mood(val e: String, val l: String, val cat: String)
+    private val moods = listOf(Mood("😔", "Low", "emo"), Mood("💔", "Heartbroken", "breakup"), Mood("😣", "Stressed", "stress"), Mood("😶", "Lonely", "lonely"), Mood("🤔", "Confused", "pro"))
+    private fun moodCard(): View {
+        val c = etCol(ctx, 0f).apply {
+            background = Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE); etShadow(6f)
+            setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(14f))
+        }
+        c.put(etT(ctx, "How are you feeling right now?", 15.5f, Et.INK, true, 1.2f))
+        c.put(etT(ctx, "Pick one, we'll show the right experts", 12f, Et.MUT, false, 1.3f), t = 3f)
+        val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
+        fun moodChip(m: Mood, fixedW: Boolean): View = etCol(ctx, 5f, Gravity.CENTER).apply {
+            background = Tf.box(Ui.c("#F6F3FF"), 14f)
+            setPadding(Ui.dpi(if (fixedW) 12f else 2f), Ui.dpi(10f), Ui.dpi(if (fixedW) 12f else 2f), Ui.dpi(9f))
+            put(etT(ctx, m.e, 23f, Et.INK, false, 1f).apply { gravity = Gravity.CENTER })
+            put(etT(ctx, m.l, 10.5f, Ui.c("#4A4566"), true, 1.1f).apply { gravity = Gravity.CENTER; maxLines = 1 })
+            contentDescription = "Feeling ${m.l}"
+            setOnClickListener { et.go("experts") { cat = m.cat; chip = "All"; focus = false } }
+            Ui.pressable(this, .95f)
+        }
+        if (wDp >= 384f) {
+            // the five side by side (most phones)
+            val row = etRow(ctx, 8f)
+            for (m in moods) row.put(moodChip(m, false), 0f, -2f, 1f)
+            c.put(row, -1f, -2f, t = 12f)
+        } else {
+            // a narrow phone: the same five in a row that slides sideways (no word cut off)
+            val (sv, inner) = ui.hs(8f)
+            for (m in moods) inner.put(moodChip(m, true))
+            c.put(sv, -1f, -2f, l = -16f, r = -16f, t = 10f)
+        }
+        return c
     }
 
     private fun nextStrip(nb: JSONObject): View {
@@ -259,100 +335,69 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     }
     private fun tick30() { et.home?.optJSONObject("next")?.let { fillNext(it) } }
 
-    private fun hero(onlineCount: Int): View {
-        val f = FrameLayout(ctx).apply {
-            background = Tf.box(Et.DEEP, 24f); clipToOutline = true
-            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(190, 70, 46, 176))
-        }
-        f.put(EtSliceSvg(ctx, Svg.of(EtM.HERO_BG)), -1f, -1f)
-        f.put(View(ctx).apply { background = T36.heroSnow() }, -1f, -1f)   // theme 36: the white snow doodles
-        f.put(SvgView(ctx, Svg.of(EtM.HERO_GIRL)), 150f, 150f, Gravity.END or Gravity.BOTTOM)
-        // chat bubbles: a white one with a heart, a dark one with three dots
-        val b1 = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(12f); val s = Ui.dp(4f); cornerRadii = floatArrayOf(r, r, r, r, r, r, s, s) }
-            addView(etIcon(ctx, EtIcon.Heart, 15f, Et.P, 2f, "#6D4CFF"), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
-        }
-        f.put(b1, 36f, 30f, Gravity.END or Gravity.TOP, r = 104f, t = 14f)
-        val b2 = etRow(ctx, 3f, Gravity.CENTER).apply {
-            background = GradientDrawable().apply { setColor(Et.INK); val r = Ui.dp(12f); val s = Ui.dp(4f); cornerRadii = floatArrayOf(r, r, r, r, s, s, r, r) }
-            repeat(3) { put(View(ctx).apply { background = Tf.circle(Color.WHITE) }, 4f, 4f) }
-        }
-        f.put(b2, 38f, 26f, Gravity.END or Gravity.TOP, r = 8f, t = 30f)
-        val tx = etCol(ctx, 8f)
-        tx.put(etRow(ctx, 5f).apply {
-            background = Tf.box(Color.argb(36, 255, 255, 255), 11f); setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0)
-            put(etIcon(ctx, EtIcon.Lock, 11f, Color.WHITE), 11f, 11f)
-            put(etT(ctx, "PRIVATE · ANONYMOUS", 10.5f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
-        }, -2f, 22f)
-        tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 25f, Color.WHITE, true, 1.06f).apply { letterSpacing = -.01f })
-        tx.put(etT(ctx, "Connect with verified experts for real emotional support.", 13f, Ui.c("#D8CFFF")))
-        tx.put(etRow(ctx, 7f).apply {
-            background = Tf.box(Color.WHITE, 14f); setPadding(Ui.dpi(10f), 0, Ui.dpi(12f), 0)
-            put(EtDot(ctx, Et.GREEN))
-            put(etT(ctx, "$onlineCount expert${if (onlineCount == 1) "" else "s"} available today", 12.5f, Et.INK, true, 1f))
-        }, -2f, 28f)
-        f.put(tx, 192f, -2f, l = 20f, t = 20f)
-        return f
-    }
-
+    /** the three promises in one quiet line, each with a green tick */
     private fun trust(): View {
-        val r = etRow(ctx, 6f).apply {
-            background = Tf.box(Color.WHITE, 16f, 1f, Et.PM_LINE)
-            setPadding(Ui.dpi(12f), Ui.dpi(11f), Ui.dpi(12f), Ui.dpi(11f))
-        }
-        val items = listOf(EtIcon.Lock to "Anonymous calls", EtIcon.ShieldCheck to "Verified experts", EtIcon.RefreshCw to "No-show refund")
-        // (1 Dec 2026) the three just fit a 411 dp wide phone: on narrower ones (most are 360–393 dp) "No-show refund"
-        // was cut off — there the words are a little smaller, and on the narrowest the icons step aside
+        val r = etRow(ctx, 14f, Gravity.CENTER)
         val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
-        val textSize = if (wDp < 405f) 11f else 12f
-        val icons = wDp >= 372f
-        items.forEachIndexed { i, (ic, t) ->
-            if (i > 0) { r.put(View(ctx), 0f, 1f, 1f); r.put(View(ctx).apply { setBackgroundColor(Et.PM_LINE) }, 1f, 16f); r.put(View(ctx), 0f, 1f, 1f) }
-            r.put(etRow(ctx, 5f).apply { if (icons) put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, t, textSize, Ui.c("#353B4A"), true).etEll()) })
-        }
+        val size = if (wDp < 372f) 10.5f else 11.5f
+        for (label in listOf("Anonymous calls", "Verified experts", "No-show refund"))
+            r.put(etT(ctx, EtSpan().add("✓ ", Et.GREEN, true).add(label).build(), size, Ui.c("#5A5478"), true, 1.2f).etEll())
         return r
     }
 
+    /** one white search bar with the purple filter key inside it */
     private fun searchRow(): View {
-        val r = etRow(ctx, 10f)
-        val btn = etRow(ctx, 10f).apply {
+        val bar = etRow(ctx, 10f).apply {
             background = Tf.box(Color.WHITE, 16f, 1f, Et.PM_LINE); etShadow(2f)
-            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
-            put(etIcon(ctx, EtIcon.Search, 19f, Et.MUT), 19f, 19f)
-            put(etT(ctx, "Search experts, topics…", 15f, Et.MUT).etEll())
+            setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0)
             contentDescription = "Search experts, topics"
             setOnClickListener { et.go("experts") { cat = ""; chip = "All"; focus = true } }
-            Ui.pressable(this, .98f)
         }
-        r.put(btn, 0f, 52f, 1f)
-        r.put(ui.ib(EtIcon.SlidersHorizontal, 19f, pm = true, dark = true, label = "All experts and filters") { et.go("experts") { cat = ""; chip = "All"; focus = false } }, 52f, 52f)
-        return r
+        bar.put(etIcon(ctx, EtIcon.Search, 19f, Et.MUT), 19f, 19f)
+        bar.put(etT(ctx, "Search experts, topics…", 14.5f, Et.MUT).etEll(), 0f, -2f, 1f)
+        bar.put(FrameLayout(ctx).apply {
+            background = Tf.box(Et.DEEP, 12f)
+            addView(etIcon(ctx, EtIcon.SlidersHorizontal, 18f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
+            contentDescription = "All experts and filters"
+            setOnClickListener { et.go("experts") { cat = ""; chip = "All"; focus = false } }
+            Ui.pressable(this, .95f)
+        }, 38f, 38f)
+        return FrameLayout(ctx).apply { put(bar, -1f, 50f) }
     }
 
+    /** "What's on your mind?" — the nine topics as soft coloured cards, two in a row, and View All Experts */
+    private class Topic(val k: String, val e: String, val l: String, val bg: String)
+    private val topics = listOf(
+        Topic("breakup", "💔", "Breakup Support", "#FFE4EE"), Topic("rel", "💞", "Relationship Problems", "#F1E6FF"),
+        Topic("emo", "🫶", "Emotional Support", "#FFEBDD"), Topic("stress", "🌧️", "Stress & Overthinking", "#E3EEFF"),
+        Topic("lonely", "🌙", "Loneliness", "#ECE7FF"), Topic("family", "🏠", "Family Problems", "#E2F6EC"),
+        Topic("friend", "🤝", "Friendship Issues", "#FFF4D6"), Topic("conf", "⭐", "Confidence Building", "#FDE7F7"),
+        Topic("career", "💼", "Career Guidance", "#E4F3FF"),
+    )
     private fun mindSection(): View {
         val sec = etCol(ctx, 12f)
-        sec.put(ui.h3("What's on your mind?", true))
-        val g = EtGrid(ctx, 3, Ui.dpi(10f))
-        for (c in EtM.CATS) g.addView(tile(c.l, c.icon, false) { et.go("experts") { cat = c.k; chip = "All"; focus = false } }, android.view.ViewGroup.LayoutParams(-1, Ui.dpi(104f)))
-        g.addView(tile("All Experts", EtIcon.LayoutGrid, true) { et.go("experts") { cat = ""; chip = "All"; focus = false } }, android.view.ViewGroup.LayoutParams(-1, Ui.dpi(104f)))
+        sec.put(ui.st(ui.h3("What's on your mind?", true), ui.lnk("View all →", pm = true) { et.go("experts") { cat = ""; chip = "All"; focus = false } }))
+        val g = EtGrid(ctx, 2, Ui.dpi(9f))
+        for (tp in topics) g.addView(tile(tp.e, tp.l, Ui.c(tp.bg), false) { et.go("experts") { cat = tp.k; chip = "All"; focus = false } }, ViewGroup.LayoutParams(-1, Ui.dpi(58f)))
+        g.addView(tile("✨", "View All Experts", Et.DEEP, true) { et.go("experts") { cat = ""; chip = "All"; focus = false } }, ViewGroup.LayoutParams(-1, Ui.dpi(58f)))
         sec.put(g, -1f, -2f)
         return sec
     }
-    private fun tile(label: String, icon: String, all: Boolean, onClick: () -> Unit): View {
-        val t = etCol(ctx, 9f, Gravity.CENTER).apply {
-            background = if (all) Tf.box(Et.DEEP, 20f, 1f, Et.DEEP) else Tf.box(Color.WHITE, 20f, 1f, Et.PM_LINE)
-            etShadow(if (all) 4f else 2f)
-            setPadding(Ui.dpi(8f), Ui.dpi(6f), Ui.dpi(8f), Ui.dpi(6f))
+    private fun tile(emoji: String, label: String, bg: Int, all: Boolean, onClick: () -> Unit): View {
+        val t = etRow(ctx, 10f).apply {
+            background = Tf.box(bg, 16f)
+            if (all) etShadow(4f)
+            setPadding(Ui.dpi(10f), 0, Ui.dpi(8f), 0)
             contentDescription = label
             setOnClickListener { onClick() }
             Ui.pressable(this, .97f)
         }
         val ico = FrameLayout(ctx).apply {
-            background = if (all) Tf.circle(Color.argb(41, 255, 255, 255)) else Tf.circle(Et.PM_TINT, 1f, Ui.c("#DDD6FF"))
-            addView(etIcon(ctx, icon, 21f, if (all) Color.WHITE else Et.P, 1.8f), FrameLayout.LayoutParams(Ui.dpi(21f), Ui.dpi(21f), Gravity.CENTER))
+            background = Tf.box(if (all) Color.argb(51, 255, 255, 255) else Color.argb(199, 255, 255, 255), 11f)
+            addView(etT(ctx, emoji, 18f, Et.INK, false, 1f).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }
-        t.put(ico, 44f, 44f)
-        t.put(etT(ctx, label, 13f, if (all) Color.WHITE else Et.INK, true, 1.15f).apply { gravity = Gravity.CENTER })
+        t.put(ico, 34f, 34f)
+        t.put(etT(ctx, label, 12.5f, if (all) Color.WHITE else Ui.c("#2A2440"), true, 1.15f).apply { maxLines = 2 }, 0f, -2f, 1f)
         return t
     }
 
@@ -360,26 +405,45 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val sec = etCol(ctx, 12f)
         sec.put(ui.st(ui.h3("Available Today", true, EtDot(ctx, Et.GREEN)), ui.lnk("See all", pm = true) { et.go("experts") { cat = ""; chip = "Available today"; focus = false } }))
         if (online.isNotEmpty()) {
-            val (sv, inner) = ui.hs(12f)
-            for (e in online) inner.put(availCard(e), 172f, -1f)
+            val (sv, inner) = ui.hs(10f)
+            for (e in online) inner.put(availCard(e), 150f, -1f)
             sec.put(sv, -1f, -2f, l = -16f, r = -16f)
-        } else sec.put(ui.empty(if (all.isNotEmpty()) "No free slot left today. Tap an expert to book another day." else "No expert is taking bookings right now. Please check again soon.", true), -1f, -2f)
+        } else sec.put(emptyToday(all.isNotEmpty()), -1f, -2f)
         return sec
     }
-    private fun availCard(e: JSONObject): View {
-        val c = etCol(ctx, 8f, Gravity.CENTER_HORIZONTAL).apply {
-            background = etCardBg(true); etShadow(3f)
-            setPadding(Ui.dpi(12f), Ui.dpi(18f), Ui.dpi(12f), Ui.dpi(12f))
-            clipToPadding = false; clipChildren = false
+    /** nobody free today: a calm card (with "Book" to pick another day when experts take bookings) */
+    private fun emptyToday(anyExperts: Boolean): View {
+        val c = etRow(ctx, 12f).apply {
+            background = Tf.box(Color.WHITE, 20f, 1f, Et.PM_LINE); etShadow(2f)
+            setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f))
         }
-        c.put(etRingPhoto(ctx, Et.s(e, "photo"), 64f, Et.GREEN, Et.s(e, "id")), l = -2f, t = -2f, r = -2f, b = -2f)
-        c.put(etRow(ctx, 4f).apply { put(etT(ctx, Et.s(e, "name"), 15f, Et.INK, true).etEll().apply { maxWidth = Ui.dpi(120f) }); put(etVerified(ctx, 14f), 14f, 14f) })
-        c.put(etT(ctx, Et.s(e, "title"), 11.5f, Et.MUT).etEll().apply { maxWidth = Ui.dpi(150f) })
-        c.put(etT(ctx, EtM.ratingLine(e, false, "${EtM.jsNum(Et.d(e, "hours"))} h talked"), 12.5f, Et.MUT).apply { gravity = Gravity.CENTER })
-        val price = EtM.minPrice(e)
-        val btn = EtBtn(ctx, "$price", "p", sm = true, pm = true, leadView = etRow(ctx, 8f).apply {
-            put(etT(ctx, "Book ·", 14f, Color.WHITE, true, 1f)); put(etCoin(ctx, 15f), 15f, 15f)
-        }).apply {
+        c.put(FrameLayout(ctx).apply {
+            background = Tf.circle(Et.PM_TINT)
+            addView(etIcon(ctx, EtIcon.Headphones, 20f, Et.P), FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
+        }, 44f, 44f)
+        val col = etCol(ctx, 2f)
+        col.put(etT(ctx, if (anyExperts) "Today's slots are full" else "No expert is online right now", 13.5f, Et.INK, true, 1.25f))
+        col.put(etT(ctx, if (anyExperts) "Pick another day — it takes a minute." else "Please check again soon.", 11.5f, Et.MUT, false, 1.3f))
+        c.put(col, 0f, -2f, 1f)
+        if (anyExperts) c.put(EtBtn(ctx, "Book", "p", sm = true, pm = true).apply {
+            heightDp = 36f; radiusDp = 12f; refreshShape()
+            setOnClickListener { et.go("experts") { cat = ""; chip = "All"; focus = false } }
+        })
+        return c
+    }
+    private fun availCard(e: JSONObject): View {
+        val c = etCol(ctx, 6f, Gravity.CENTER_HORIZONTAL).apply {
+            background = Tf.box(Color.WHITE, 20f, 1f, Et.PM_LINE); etShadow(3f)
+            setPadding(Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(12f))
+            clipToPadding = false; clipChildren = false
+            setOnClickListener { et.go("profile") { expertId = Et.s(e, "id"); from = "home"; stub = e } }
+        }
+        c.put(etRingPhoto(ctx, Et.s(e, "photo"), 56f, Et.GREEN, Et.s(e, "id")), l = -2f, t = -2f, r = -2f, b = -2f)
+        c.put(etRow(ctx, 4f).apply { put(etT(ctx, Et.s(e, "name"), 14.5f, Et.INK, true).etEll().apply { maxWidth = Ui.dpi(108f) }); put(etVerified(ctx, 13f), 13f, 13f) })
+        c.put(etT(ctx, Et.s(e, "title"), 11f, Et.MUT).etEll().apply { maxWidth = Ui.dpi(128f) })
+        c.put(etT(ctx, EtM.ratingLine(e, false, "${EtM.jsNum(Et.d(e, "hours"))} h"), 11.5f, Et.MUT).apply { gravity = Gravity.CENTER; maxLines = 1 })
+        val btn = EtBtn(ctx, "Book a call", "p", sm = true, pm = true).apply {
+            heightDp = 36f; radiusDp = 12f; refreshShape()
             setOnClickListener { et.go("profile") { expertId = Et.s(e, "id"); from = "home"; stub = e } }
         }
         c.put(btn, -1f, -2f, t = 4f)
@@ -413,19 +477,34 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return sec
     }
 
-    // (3 Dec 2026, owner) only the main message: the long text, the three lines and the extra line are gone
+    // (3 Dec 2026, owner) only the main message; design A (6 Dec 2026): a white card with the pink heart, then the purple button
     private fun endQuote(): View {
-        val c = etCol(ctx, 10f, Gravity.CENTER_HORIZONTAL).apply {
-            background = Tf.box(Et.DEEP, 24f)
-            setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(16f))
+        val wrap = etCol(ctx, 10f)
+        val card = etRow(ctx, 14f).apply {
+            background = Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE); etShadow(4f)
+            setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f))
         }
-        c.put(etIcon(ctx, EtIcon.Heart, 20f, Color.WHITE, 2f, "#FFFFFF"), 20f, 20f)
-        c.put(etT(ctx, "You're not alone.", 20f, Color.WHITE, true).apply { gravity = Gravity.CENTER; letterSpacing = -.01f })
-        c.put(etT(ctx, "No name. No number. No judgement.", 13.5f, Ui.c("#D8CFFF"), true).apply { gravity = Gravity.CENTER })
-        val b = EtBtn(ctx, "Find someone to talk to", "whtp").apply { heightDp = 46f; radiusDp = 23f; refreshShape(); setOnClickListener { et.go("experts") { cat = ""; chip = "Available today"; focus = false } } }
-        c.put(b, -1f, -2f, t = 6f)
-        c.put(etT(ctx, "Caring people, not doctors.", 11.5f, Ui.c("#BBACFF")).apply { gravity = Gravity.CENTER })
-        return c
+        card.put(FrameLayout(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#FF7AB6"), Ui.c("#B044F5"))).apply { cornerRadius = Ui.dp(17f) }
+            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(160, 176, 68, 245))
+            addView(etIcon(ctx, EtIcon.Heart, 24f, Color.WHITE, 2f, "#FFFFFF"), FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
+        }, 52f, 52f)
+        val col = etCol(ctx, 3f)
+        col.put(etT(ctx, "You're not alone.", 17f, Et.INK, true, 1.2f))
+        col.put(etT(ctx, "No name. No number. No judgement.", 12f, Et.MUT, false, 1.3f))
+        card.put(col, 0f, -2f, 1f)
+        wrap.put(card, -1f, -2f)
+        val btn = FrameLayout(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#4B2FC9"), Ui.c("#7B5CFF"))).apply { cornerRadius = Ui.dp(16f) }
+            elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(200, 75, 47, 201))
+            addView(etT(ctx, "Find someone to talk to →", 15f, Color.WHITE, true, 1f).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            contentDescription = "Find someone to talk to"
+            setOnClickListener { et.go("experts") { cat = ""; chip = "Available today"; focus = false } }
+            Ui.pressable(this, .97f)
+        }
+        wrap.put(btn, -1f, 52f)
+        wrap.put(etT(ctx, "Caring people, not doctors.", 11.5f, Et.MUT).apply { gravity = Gravity.CENTER }, -1f, -2f)
+        return wrap
     }
 
     private fun becomeCard(app: JSONObject?): View {
@@ -448,6 +527,31 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         c.put(EtBtn(ctx, "Apply now", "wht").apply { setOnClickListener { et.go("apply") } }, -1f, -2f)
         return c
     }
+}
+
+/** design A's purple top: a deep → bright purple slope, two soft circles, round 34 at the bottom (6 Dec 2026) */
+class EtTopArt : android.graphics.drawable.Drawable() {
+    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val path = android.graphics.Path()
+    private val r = android.graphics.RectF()
+    override fun draw(c: Canvas) {
+        val b = bounds; if (b.isEmpty) return
+        val rad = Ui.dp(34f)
+        r.set(b)
+        path.reset(); path.addRoundRect(r, floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad), android.graphics.Path.Direction.CW)
+        c.save(); c.clipPath(path)
+        p.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.7f, r.bottom, intArrayOf(Ui.c("#3E22B8"), Ui.c("#5B39E6"), Ui.c("#7C5CFF")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        c.drawRect(r, p)
+        p.shader = null
+        p.color = Color.argb(18, 255, 255, 255)
+        c.drawCircle(r.right - Ui.dp(50f), r.top + Ui.dp(70f), Ui.dp(130f), p)
+        p.color = Color.argb(15, 255, 255, 255)
+        c.drawCircle(r.left + Ui.dp(20f), r.bottom - Ui.dp(10f), Ui.dp(70f), p)
+        c.restore()
+    }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
 /** The big opening quote of a feeling card (Georgia 44 px, line-height .7, in a 20 px box). */
