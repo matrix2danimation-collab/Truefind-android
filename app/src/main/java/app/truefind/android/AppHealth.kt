@@ -185,29 +185,46 @@ object AppHealth {
 
     // ═════════════ hangs: the app frozen ═════════════
     @Volatile private var watching = false
+    /** when the last "are you alive?" was put in the main thread's queue (uptime) */
+    @Volatile private var postedAt = 0L
+    /** when the main thread last answered it (uptime) */
     @Volatile private var pongAt = 0L
     private val pong = Runnable { pongAt = SystemClock.uptimeMillis() }
     private var watcher: Thread? = null
+    /** (off and on again quickly: the old watcher stops, only the newest one watches) */
+    @Volatile private var watchGen = 0
 
+    // (6 Dec 2026, owner: "4 times the app froze on Home" — fix the gaps)
+    // Before, the watcher measured "time since the last answer". The watcher itself runs at the lowest priority:
+    // when the phone was busy (coming back to the screen, Wi-Fi coming back) Android let IT sleep 3–4 s, it then
+    // asked late and counted its own late asking as the app being frozen. Now only the real wait of the main
+    // thread counts: from the moment a question is put in its queue until the main thread answers it. A new
+    // question goes only after the last one was answered, so a late watcher can never look like a frozen app.
+    // While the app is really frozen, the watcher also notes WHERE (the main thread's own lines of True Find's
+    // code at that moment), so the Control Center shows which part of the app froze, not just "Home".
     private fun watch(v: Boolean) {
         if (!v) { watching = false; return }
         if (watching) return
         watching = true
-        pongAt = SystemClock.uptimeMillis()
+        val gen = ++watchGen
+        val start = SystemClock.uptimeMillis()
+        postedAt = start; pongAt = start
         val t = Thread({
-            var frozenSince = 0L
-            while (watching) {
-                main.post(pong)
-                try { Thread.sleep(500) } catch (e: InterruptedException) { break }
+            var frozenFrom = 0L
+            var where = ""
+            while (watching && gen == watchGen) {
                 val now = SystemClock.uptimeMillis()
-                val since = now - pongAt
-                if (since >= HANG_MS) {
-                    if (frozenSince == 0L) frozenSince = pongAt
-                } else if (frozenSince > 0L) {
-                    // it moves again: how long it was frozen (from the last sign of life to this one)
-                    hung(pongAt - frozenSince)
-                    frozenSince = 0L
+                if (pongAt >= postedAt) {
+                    // the last question was answered: was it a long wait?
+                    if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = "" }
+                    postedAt = SystemClock.uptimeMillis()
+                    main.post(pong)
+                } else if (frozenFrom == 0L && now - postedAt >= HANG_MS) {
+                    // the main thread has not answered for HANG_MS: frozen right now — note where
+                    frozenFrom = postedAt
+                    where = mainWhere()
                 }
+                try { Thread.sleep(250) } catch (e: InterruptedException) { break }
             }
         }, "tf-health-watch")
         t.isDaemon = true
@@ -216,11 +233,26 @@ object AppHealth {
         t.start()
     }
 
-    private fun hung(ms: Long) {
+    /** the main thread's own True Find lines right now (the deepest first), e.g. "HomeScreen.renderOnline:654 ← HomeScreen.render:603" */
+    private fun mainWhere(): String = try {
+        val st = Looper.getMainLooper().thread.stackTrace
+        val ours = st.filter { it.className.startsWith("app.truefind") }.take(3).joinToString(" ← ") {
+            it.className.substringAfterLast('.').substringBefore('$') + "." + it.methodName + ":" + it.lineNumber
+        }
+        val top = st.firstOrNull()?.let { it.className.substringAfterLast('.') + "." + it.methodName }.orEmpty()
+        when {
+            ours.isNotEmpty() && st.firstOrNull()?.className?.startsWith("app.truefind") == true -> ours
+            ours.isNotEmpty() -> "$ours (inside $top)"
+            else -> "Android: $top"
+        }
+    } catch (e: Throwable) { "" }
+
+    private fun hung(ms: Long, where: String = "") {
         if (ms < HANG_MS) return
         val name = page
         synchronized(lock) { if (name.isNotEmpty()) pageAcc(System.currentTimeMillis(), name).hangs++ }
-        issue("hang", "hang", code = "FROZE", detail = "The app froze for ${String.format(Locale.US, "%.1f", ms / 1000.0)} s", pageName = name)
+        issue("hang", "hang", code = "FROZE", detail = "The app froze for ${String.format(Locale.US, "%.1f", ms / 1000.0)} s" +
+            (if (where.isNotEmpty()) " · at $where" else ""), pageName = name)
     }
 
     // ═════════════ problems ═════════════
@@ -293,8 +325,11 @@ object AppHealth {
     }
 
     /** Api: one request's outcome (each try): no internet, a server that could not be reached / timed out / was very slow */
-    fun http(path: String, code: Int, ms: Long, err: Throwable?, body: JSONObject?) {
+    fun http(path: String, code: Int, ms: Long, err: Throwable?, body: JSONObject?, slept: Boolean = false) {
         if (!on) return
+        // the phone went to sleep while it waited (screen off, app in the background): the wait was the phone's
+        // sleep, not the server (6 Dec 2026: "No answer in 111 s" on a request that may wait 8 s)
+        if (slept && (code == 0 || code in 200..299)) return
         val fn = path.substringBefore('?').let { if (it.startsWith("/functions/")) it.removePrefix("/functions/") else it.substringAfter("/entities/").substringBefore('/').ifEmpty { it } }.take(40)
         when {
             code == 0 && err != null -> {
