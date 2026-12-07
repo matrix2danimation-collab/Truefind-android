@@ -14,7 +14,7 @@ object GamesDemo {
 
     private fun ok(o: JSONObject) = Api.Result(200, o, null)
 
-    private val hcRules = JSONObject("""{"entry":15,"turn_ms":15000,"win_back":0,"her_win":4,"her_lose":4,"her_share":4,"gift_share":1,"boxes":16,"secrets":4,"gifts":{"rose":1,"choco":2,"teddy":5,"bouquet":10,"ring":15}}""")
+    private val hcRules = JSONObject("""{"entry":20,"turn_ms":15000,"win_back":0,"her_win":4,"her_lose":4,"her_share":4,"gift_share":1,"boxes":16,"secrets":4,"gifts":{"rose":1,"choco":2,"teddy":5,"bouquet":10,"ring":15}}""")
 
     private fun hcSession(): JSONObject? {
         val base = JSONObject().put("id", "demo-hc").put("version", 3)

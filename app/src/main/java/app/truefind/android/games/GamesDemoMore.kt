@@ -23,7 +23,7 @@ object GamesDemoMore {
         JSONObject().put("mood", m).put("intensity", n).put("prefs", JSONArray(prefs))
 
     private fun mcSession(): JSONObject? {
-        if (scene in listOf("mc-intro", "mc-rules", "mc-guidelines")) return null
+        if (!scene.startsWith("mc-") || scene in listOf("mc-intro", "mc-rules", "mc-guidelines")) return null
         val call = scene.startsWith("mc-call")
         val myMood = moodOf("stressed", 4, listOf("listen"))
         val herMood = moodOf("tired", 3, listOf("laugh", "light"))
@@ -70,6 +70,7 @@ object GamesDemoMore {
     private fun mood(action: String): Api.Result = when (action) {
         "enter" -> ok(JSONObject().put("me", JSONObject().put("role", if (girl) "creator" else "host").put("name", if (girl) "Priya" else "Ankit").put("photo", ""))
             .put("history", JSONArray().put(JSONObject().put("mood", "sad").put("intensity", 4).put("final_mood", "relaxed").put("final_intensity", 2)))
+            .put("rules", JSONObject().put("entry", if (girl) 0 else 20)).put("balance", if (girl) JSONObject.NULL else 120)
             .apply { mcSession()?.let { put("session", it) } })
         "secret_info" -> ok(JSONObject().put("session", mcSession())
             .put("secret_offer", JSONObject().put("can", true).put("mode", "offer").put("coins", 120).put("credits", 0).put("plan", false).put("member", true)))

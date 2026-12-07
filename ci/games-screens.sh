@@ -33,6 +33,10 @@ cat "$OUT/voice-check.txt"
 # (the emulator draws slowly — first frames can take 5–9 s — so each picture waits 10 s)
 shot 01-hub 10 --es tf_games hub
 shot 02-hub-clue-sheet 11 --es tf_games hub --es tf_open clue-sheet
+# Play on the Games page starts the game at once (owner, 7 Dec 2026): Heart Chase is finding a partner,
+# Mood Changer shows its rules the first time only
+shot 02b-hub-play-heart-chase 13 --es tf_games hub --es tf_open heart-chase
+shot 02c-hub-play-mood-changer 13 --es tf_games hub --es tf_open mood-changer
 shot 03-hc-intro-boy 10 --es tf_games hc-intro
 shot 04-hc-intro-girl 10 --es tf_games hc-intro --ez tf_girl true
 shot 05-hc-secret 10 --es tf_games hc-secret

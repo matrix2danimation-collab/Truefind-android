@@ -62,6 +62,8 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private var anchored = false
 
 
+    // each game's Play button word ("Play · 20 coins" for a boy — see paintPlay)
+    private val playLabels = mutableMapOf<String, Pair<TextView, View>>()
     init {
         background = T36.page()
         // owner, 7 Dec 2026: Games page in the Home look (Figma design 1 "Lounge Cards"): plain Home page colour
@@ -215,6 +217,25 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     fun onShown(v: Boolean) { shown = v }
 
+    fun note(msg: String) = toast.show(msg, 3200)
+
+    // ── Heart Chase's Play button tells the boy the entry before he taps (the game starts at once) ──
+    private fun paintPlay(key: String) {
+        val (t, box) = playLabels[key] ?: return
+        val label = GamePrice.label(context, key)
+        t.text = label
+        box.contentDescription = label
+    }
+    /** Asks the game who this member is and what a game costs (read only), so the button is right even the first time. */
+    private fun loadPrice(key: String) {
+        val fn = when (key) { "heart-chase" -> "heartChase"; "mood-changer" -> "moodChanger"; else -> return }
+        GameApi.call(fn, org.json.JSONObject().put("action", "enter")) { r ->
+            if (!r.ok) return@call
+            GamePrice.remember(context, key, r.data)
+            paintPlay(key)
+        }
+    }
+
     override fun onBack(): Boolean {
         sheet?.let { if (it.isOpen) { it.close(); return true } }
         return false
@@ -322,8 +343,12 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             contentDescription = "Play now"
         }
         play.addView(G.icon(ctx, "Play", word, 12f, 0f, word), LinearLayout.LayoutParams(G.dpi(12f), G.dpi(12f)))
-        play.addView(H1.t(ctx, "Play now", 13.5f, word, Ui.black))
+        val playT = H1.t(ctx, "Play now", 13.5f, word, Ui.black)
+        play.addView(playT)
         G.click(play, 0.96f) { openGame(g.key) }
+        playLabels[g.key] = playT to play
+        paintPlay(g.key)
+        post { loadPrice(g.key) }
         row.addView(play, LinearLayout.LayoutParams(G.WRAP, G.dpi(36f)))
         g.tags.lastOrNull()?.let { (ic, t) -> row.addView(H1.chip(ctx, ic, t, Color.WHITE, 0.16f), LinearLayout.LayoutParams(G.WRAP, G.dpi(30f))) }
         col.addView(row, G.lp(G.WRAP, G.WRAP).m(t = 42f))

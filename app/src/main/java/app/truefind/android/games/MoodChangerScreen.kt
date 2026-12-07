@@ -30,17 +30,18 @@ import kotlin.math.max
  * The moodChanger server function owns every rule; this screen only shows its state.
  */
 @SuppressLint("ViewConstructor")
-class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
+class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boolean = false) : GameScreen(ctx, layer) {
 
     companion object {
         val OPEN = listOf("waiting", "mood", "reveal", "call", "final", "td")
         val VOICE_ON = listOf("call", "final", "td")
         val NO_SECRET_AFTER = listOf("reported", "discomfort", "done", "chat")
         const val SEARCH_MS = 90_000L
-        var agreed = false // web: sessionStorage tf_mc_agree_v1 (this app run)
+        var agreed = false // the rules are agreed once on this phone (owner, 7 Dec 2026: only the first time), kept in prefs "mc_agreed"
     }
 
     private val prefs = ctx.getSharedPreferences("games", Context.MODE_PRIVATE)
+    init { if (prefs.getBoolean("mc_agreed", false)) agreed = true }
 
     // ── state ──
     var boot = "loading"; private set
@@ -161,10 +162,13 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
             if (r.ok) {
                 val d = r.data
                 me = d.obj("me")
+                GamePrice.remember(context, "mood-changer", d)
                 history = ArrayList(d.arr("history").objs().map { McData.Hist(it.str("mood"), it.int("intensity"), it.str("final_mood").ifEmpty { null }, if (it.hasNum("final_intensity")) it.int("final_intensity") else null) })
                 val s = d.obj("session")
                 boot = "ready"
-                if (s != null) { session = s; if (s.str("status") == "waiting") screen = "search"; afterSession() } else render()
+                if (s != null) { session = s; if (s.str("status") == "waiting") screen = "search"; afterSession() }
+                else if (direct) onStart() // opened with Play: the rules the first time, then straight to finding a partner
+                else render()
                 // test pictures only (GamesDemo): open the 2nd mood question with answers filled in
                 if (GameApi.demo) when (GamesDemo.scene) {
                     "mc-pick" -> { moodStep = "pick"; myMood = "stressed"; render() }
@@ -302,9 +306,14 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
                     searchChecked = true
                     val s = r.data.obj("session")
                     if (s != null) { stop(); applyState(s); return@fn }
-                    if (isHost && System.currentTimeMillis() - t0 > SEARCH_MS) { stop(); timedOut = true; render(); return@fn }
+                    if (isHost && System.currentTimeMillis() - t0 > SEARCH_MS) { stop(); timedOut = true; stopLooking("timeout"); render(); return@fn }
                 } else {
-                    if (r.data.str("code") == "busy") { stop(); toast(r.data.str("error")); screen = "intro"; render(); return@fn }
+                    if (r.data.str("code") == "coins") {
+                        // not enough coins for the 20-coin entry: nothing was taken
+                        stop(); val m = r.data.str("error").ifEmpty { "You need 20 coins to play." }
+                        toast(m); if (direct) layer.note(m); screen = "intro"; render(); return@fn
+                    }
+                    if (r.data.str("code") == "busy") { stop(); toast(r.data.str("error")); if (direct) layer.note(r.data.str("error")); screen = "intro"; render(); return@fn }
                     searchChecked = true
                 }
                 render()
@@ -320,8 +329,21 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         afterSession()
     }
     private fun onStart() { if (!agreed) { screen = "rules"; render(); return }; startSearch() }
+    /** He stops looking (Cancel, back, nobody found in time): the server gives his entry back at once and we say so. */
+    private fun stopLooking(reason: String = "") {
+        if (!isHost) return
+        val body = JSONObject().put("action", "stop")
+        if (reason.isNotEmpty()) body.put("reason", reason)
+        GameApi.call("moodChanger", body) { r ->
+            val back = if (r.ok) r.data.int("refunded") else 0
+            if (back <= 0) return@call
+            val msg = if (reason == "timeout") "Nobody was free right now. Your $back coins are back." else "Your $back coins are back in your wallet."
+            if (direct || !alive) layer.note(msg) else toast(msg)
+        }
+    }
     private fun cancelSearch() {
         val s = session
+        if (s == null && screen == "search") stopLooking()
         screen = "intro"
         searchRun++; searchingNow = false
         if (s != null && s.str("status") in OPEN) act("cancel", JSONObject().put("reason", "left")) { clearSession() } else { clearSession() }
@@ -466,6 +488,8 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
 
     private fun render() {
         if (!alive) return
+        // opened with Play on the Games page: there is no intro page — going "back to the start" is the Games page
+        if (direct && boot == "ready" && screen == "intro" && session == null) { post { if (alive) backToGames() }; return }
         val k = shapeKey()
         if (k == renderKey) { callView?.bind(); return }
         renderKey = k
@@ -660,7 +684,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
             row.addView(MC.t(ctx, txt, MC.SM, MC.inkSoft).lineH(1.45f), G.lpw(1f))
             G.click(row, 0.99f) { agreed = !agreed; paint() }
             sc.body.addView(row, G.lp(G.MATCH, G.WRAP))
-            btn = MC.Btn(ctx, "primary", "Continue", iconRight = "ArrowRight") { if (agreed) startSearch() }
+            btn = MC.Btn(ctx, "primary", "Continue", iconRight = "ArrowRight") { if (agreed) { prefs.edit().putBoolean("mc_agreed", true).apply(); startSearch() } }
             sc.addFoot(btn, G.dpi(50f))
             paint()
         } else sc.addFoot(MC.Btn(ctx, "secondary", "Back") { screen = "intro"; render() }, G.dpi(50f))
@@ -710,8 +734,8 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
         b.addView(radar(true, timed, me.str("photo")), LinearLayout.LayoutParams(G.dpi(232f), G.dpi(232f)).m(t = 10f, b = 4f))
         val title: String; val lede: String
         when {
-            timed -> { title = "No partner available right now"; lede = "Everyone is busy at the moment. Try again in a minute." }
-            host -> { title = "Finding your mood partner…"; lede = "Looking for someone who’s free to talk right now. " }
+            timed -> { title = "No partner available right now"; lede = if (GamePrice.entry(context, "mood-changer") > 0) "Everyone is busy at the moment. Your ${GamePrice.entry(context, "mood-changer")} coins are back — try again in a minute." else "Everyone is busy at the moment. Try again in a minute." }
+            host -> { title = "Finding your mood partner…"; lede = if (GamePrice.entry(context, "mood-changer") > 0) "Looking for someone who’s free to talk right now. ${GamePrice.entry(context, "mood-changer")} coins taken · all back if no one is found. " else "Looking for someone who’s free to talk right now. " }
             else -> { title = "Waiting for a player…"; lede = "You’re available for Mood Changer. Keep this screen open — we’ll connect you when someone starts a game. " }
         }
         b.addView(MC.h1(ctx, title, true), G.lp(G.MATCH, G.WRAP).m(t = 6f, b = 6f))
@@ -1438,6 +1462,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer
     /** leaving the screen ends the game for both (web: pagehide / unmount) */
     override fun leave() {
         val s = session
+        if (s == null && screen == "search" && !timedOut) stopLooking() // closed while looking: his coins come back
         pollRun++; searchRun++
         voice.stop()
         if (s != null && s.str("status") in OPEN) {

@@ -118,3 +118,19 @@ fun JSONArray?.strs(): List<String> {
     for (i in 0 until length()) { val v = opt(i); if (v != null && v != JSONObject.NULL) out.add(v.toString()) }
     return out
 }
+
+/** What a game costs this member (owner, 8 Dec 2026: a boy pays 20 coins the moment he starts looking, all back if no
+ *  game comes of it; girls play free) — kept from the game's own "enter" answer, so the Games page's Play button says it. */
+object GamePrice {
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("games", android.content.Context.MODE_PRIVATE)
+    fun remember(ctx: android.content.Context, key: String, d: org.json.JSONObject) {
+        val role = d.obj("me").str("role")
+        if (role.isEmpty()) return
+        prefs(ctx).edit().putString("role_$key", role).putInt("entry_$key", d.obj("rules").int("entry")).apply()
+    }
+    /** the boy's price, once known ("Play · 20 coins"); "Play now" for a girl or before the first answer */
+    fun entry(ctx: android.content.Context, key: String): Int =
+        prefs(ctx).let { p -> if (p.getString("role_$key", "") == "host") p.getInt("entry_$key", 0) else 0 }
+    fun label(ctx: android.content.Context, key: String): String = entry(ctx, key).let { if (it > 0) "Play · $it coins" else "Play now" }
+}
+

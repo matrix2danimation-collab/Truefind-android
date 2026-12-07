@@ -77,9 +77,10 @@ class GamesLayer(
         hub?.onShown(visibility == View.VISIBLE && routed == null && overlays.isEmpty())
     }
 
-    private fun make(key: String): GameScreen? = when (key) {
-        "heart-chase" -> HeartChaseScreen(context, this)
-        "mood-changer" -> MoodChangerScreen(context, this)
+    /** [direct]: opened from a Play button on the Games page, so the game starts at once (no intro page) */
+    private fun make(key: String, direct: Boolean = false): GameScreen? = when (key) {
+        "heart-chase" -> HeartChaseScreen(context, this, direct)
+        "mood-changer" -> MoodChangerScreen(context, this, direct)
         "clue-me" -> ClueMePage(context, this)
         else -> null
     }
@@ -91,7 +92,7 @@ class GamesLayer(
                 if (routedKey != key) {
                     routed?.let { dispose(it) }
                     routedKey = key
-                    routed = make(key)?.also { addView(it, LayoutParams(G.MATCH, G.MATCH)) }
+                    routed = make(key, direct = true)?.also { addView(it, LayoutParams(G.MATCH, G.MATCH)) }
                 }
                 hub?.onShown(false)
                 go("/games/$key", null)
@@ -125,6 +126,9 @@ class GamesLayer(
             webBack("/games")
         }
     }
+
+    /** A short message on the Games page (a game that closed itself tells why). */
+    fun note(msg: String) { if (msg.isNotEmpty()) hub?.note(msg) }
 
     /** The Games page's own back (web history back, to wherever Games was opened from). */
     fun back() = webBack("/")

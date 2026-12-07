@@ -34,7 +34,8 @@ import kotlin.math.roundToInt
  * shows what the server says and sends the taps back. Voice: GameVoice (Agora), same room as the web.
  */
 @SuppressLint("ViewConstructor")
-class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
+class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Boolean = false) : GameScreen(ctx, layer) {
+
 
     private object C {
         val purple = G.c("#6D4CFF"); val pink = G.c("#FF4FA3"); val blue = G.c("#38A8FF"); val gold = G.c("#FFD477")
@@ -143,9 +144,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
             }
             val d = r.data
             me = d.obj("me"); rules = d.obj("rules"); if (d.hasNum("balance")) balance = d.long("balance")
+            remember(context, d)
             boot = "ready"
             val s = d.obj("session")
             if (s != null) { applyState(s); screen = if (s.str("status") == "waiting") "search" else "game" }
+            // opened with Play on the Games page: straight to finding a partner (no intro page)
+            if (s == null && direct && screen == "intro") { start(); if (screen == "intro") return@callRetry }
             render()
             searchLoop()
         }
@@ -159,6 +163,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
             if (st == "cancelled") {
                 session = null; pick.clear(); sel = null
                 screen = if (me.str("role") == "creator") "search" else "intro"
+                if (direct && screen == "intro") layer.note("The game was cancelled.")
                 stopPoll(); voice.setSession(null); render(); searchLoop()
                 return
             }
@@ -222,6 +227,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         if (searching) return
         searching = true
         val run = ++searchRun
+        val t0 = System.currentTimeMillis()
         fun look() {
             if (!alive || run != searchRun) { searching = false; return }
             if (screen != "search" || session != null) { searching = false; return }
@@ -234,12 +240,18 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
                         searching = false
                         applyState(s); screen = if (s.str("status") == "waiting") "search" else "game"; render(); return@fn
                     }
+                    // nobody found in time: he stops looking and his entry comes back (owner, 8 Dec 2026)
+                    if (me.str("role") == "host" && System.currentTimeMillis() - t0 > SEARCH_MS) {
+                        searching = false; searchRun++
+                        stopLooking("timeout")
+                        screen = "intro"; render(); return@fn
+                    }
                     later(2500) { look() }
                 } else {
                     searching = false
                     screen = "intro"
                     if (r.data.str("code") == "coins") { if (r.data.hasNum("balance")) balance = r.data.long("balance"); openSheet("coins") }
-                    else toast.show(GameApi.err(r))
+                    else { toast.show(GameApi.err(r)); if (direct) layer.note(GameApi.err(r)) }
                     render()
                 }
             }
@@ -274,8 +286,23 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         screen = "search"; render(); searchLoop()
     }
 
+    /** He stops looking (Cancel, back, nobody found in time): the server gives his entry back at once and we say so. */
+    private fun stopLooking(reason: String = "") {
+        if (me.str("role") != "host") return
+        val body = JSONObject().put("action", "stop")
+        if (reason.isNotEmpty()) body.put("reason", reason)
+        GameApi.call("heartChase", body) { r ->
+            val back = if (r.ok) r.data.int("refunded") else 0
+            if (r.ok && r.data.hasNum("balance")) balance = r.data.long("balance")
+            if (back <= 0) return@call
+            val msg = if (reason == "timeout") "Nobody was free right now. Your $back coins are back." else "Your $back coins are back in your wallet."
+            if (direct || !alive) layer.note(msg) else toast.show(msg)
+        }
+    }
+
     private fun leaveGame() {
         val s = session
+        if (s == null && screen == "search") stopLooking()
         screen = "intro"; session = null; pick.clear(); sel = null; stopPoll(); searchRun++; searching = false
         voice.setSession(null)
         render()
@@ -392,6 +419,10 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
     // ───────── render ─────────
     private fun render() {
         if (!alive) return
+        if (direct && boot == "ready" && screen == "intro" && session == null) {
+            if (sheet == null) post { if (alive) layer.close(this) }
+            return
+        }
         val s = session
         val st = s?.str("status").orEmpty()
         val gameSt = when (st) { "secret" -> "secret"; "play" -> "play"; "over", "ended" -> "over"; else -> st }
@@ -562,6 +593,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         anims.add(G.beat(center)); anims.add(G.beat(halo))
         body.addView(radar, LinearLayout.LayoutParams(G.dpi(210f), G.dpi(210f)).m(t = 24f))
         body.addView(G.text(ctx, if (host) "Looking for a player who is on this game right now." else "A player will be matched with you in a moment. Keep this screen open.", 15f, C.muted, bold = false).apply { gravity = Gravity.CENTER; maxWidth = G.dpi(280f) })
+        if (host) body.addView(G.text(ctx, "${entry()} coins taken · all back if no one is found", 13f, C.muted, bold = false).apply { gravity = Gravity.CENTER; maxWidth = G.dpi(280f) })
         body.addView(Btn(ctx, "quiet", "Cancel") { leaveGame() }, btnLp())
         col.addView(body)
         page.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
@@ -897,7 +929,13 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         sheetBtn = null
         val ctx = context
         val pn = partnerName()
-        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, onClosed = { if (sheet == null) sheetName = "" })
+        var self: Sheet? = null
+        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, onClosed = {
+            if (sheet != null && sheet === self) { sheet = null; sheetBtn = null } // closed by a tap outside it
+            if (sheet == null) sheetName = ""
+            if (sheet == null && direct && alive && boot == "ready" && screen == "intro" && session == null) layer.close(this)
+        })
+        self = s
         sheet = s; sheetName = name
         val p = s.panel
         fun head(t: String, closable: Boolean = true) {
@@ -1005,6 +1043,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
     /** Leaving the screen ends the game for both (same as the web's pagehide / unmount). */
     override fun leave() {
         val s = session
+        if (s == null && screen == "search") stopLooking() // closed while looking: his coins come back
         session = null; stopPoll(); searchRun++
         voice.stop()
         if (s != null && s.str("status") in listOf("waiting", "secret", "play", "over")) {
@@ -1260,6 +1299,10 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
     }
 
     companion object {
+        /** the boy looks this long; then his entry comes back (owner, 8 Dec 2026: no match = all 20 back) */
+        private const val SEARCH_MS = 90_000L
+        /** Keeps who this member is in the game (host = the boy who pays) and the entry, for the Games page's Play button. */
+        fun remember(ctx: Context, d: JSONObject) = GamePrice.remember(ctx, "heart-chase", d)
         val HEART_PATH: Path = PathParser.createPathFromPathData(HubArt.HEART)
     }
 }
