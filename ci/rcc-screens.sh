@@ -50,7 +50,6 @@ shot r06-chat-free-limit 12 $C --es tf_chat m5 --ez tf_freelimit true
 # ── Home ──
 H="--es tf_preview home"
 shot h01-home-new-row 12 $H --es tf_open newrow
-shot h02-home-reconnect-box 12 $H --es tf_open rcbox
 # Chat on #New: the chat opens with the Hi already sent (here: she was offline, so it went to a girl who is online)
 shot h03-chat-hi-sent 14 $C --es tf_chat m6 --ez tf_homechat true --es tf_open homehi
 shot h04-home-chat-no-free-left 16 $H --es tf_open newchat --ez tf_freelimit true

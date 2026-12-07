@@ -719,8 +719,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 return@invoke
             }
             val card = d.optJSONObject("other") ?: p
+            val photo = HomeRules.photoOf(card)
             val other = JSONObject().put("user_id", HomeRules.idOf(card).ifEmpty { uid }).put("name", HomeRules.fullName(card))
-                .put("photo", card.optString("photo")).put("photo_thumb", card.optString("photo_thumb")).put("verified", card.optBoolean("verified"))
+                .put("photo", photo).put("photo_thumb", card.optString("photo_thumb")).put("verified", card.optBoolean("verified"))
                 .put("online", HomeRules.isOnline(card)).put("age", card.opt("age") ?: JSONObject.NULL).put("gender", card.optString("gender"))
                 .put("profile_id", card.optString("id"))
             val open = d.optBoolean("open")
@@ -742,7 +743,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
             ChatCache.putChat(chat)
             val line = if (d.optBoolean("free_limit")) "Free messages are for 3 people a day — used up today" else ""
-            ReconnectSheet.show(context, w, h, ReconnectSheet.Person(HomeRules.idOf(card).ifEmpty { uid }, id, HomeRules.fullName(card), card.optString("photo_thumb").ifEmpty { card.optString("photo") }, line),
+            ReconnectSheet.show(context, w, h, ReconnectSheet.Person(HomeRules.idOf(card).ifEmpty { uid }, id, HomeRules.fullName(card), card.optString("photo_thumb").ifEmpty { photo }, line),
                 { v -> pages.layer.fade(v, 40f) },
                 onOpen = { cid -> pages.go("/chat/$cid") },
                 onAddCoins = { pages.go("/wallet") })
@@ -1040,8 +1041,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             }, 2500)
             // (a moment later: the cards come with the people, and the page grows)
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
-            // (owner, 7 Dec 2026) the boxes at the top on Reconnect's box — "Plans from 36 coins"
-            "rcbox" -> main.postDelayed({ scroll.scrollTo(0, 0); slider.hold = true; slider.go(2) }, 2500)
             // (owner, 7 Dec 2026) #New's row in view — its Chat pill "36/day"; "newchat": its first card's Chat tapped (the
             // chat opens with the Hi sent, or the plan card when today's free chats are used up)
             "newrow", "newchat" -> main.postDelayed({
