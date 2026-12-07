@@ -173,7 +173,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         tierPics[t]?.let { return it }
         return try {
             val outer = AVA / 2f + Ui.dp(2f); val band = Ui.dp(3.5f)
-            val n = Math.ceil(outer * 2).toInt() + 2
+            val n = Math.ceil((outer * 2).toDouble()).toInt() + 2
             val b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
             val c = Canvas(b)
             val cols = TIER_COLS[t]
