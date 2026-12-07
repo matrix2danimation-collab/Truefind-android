@@ -538,7 +538,8 @@ object HD {
         /** timings — change these to tune the motion */
         private val SLOTS = 8; private val LOOP_MS = 9600L; private val STEP_MS = 1200L   // (owner, 8 Dec 2026: 50% slower — was 4.8 s / 0.6 s)
         // (owner, 8 Dec 2026: a little more room from Tap to talk — inner places 110 away, outer 135)
-        private val PLACES = listOf(315f to 135f, 0f to 110f, 45f to 135f, 90f to 110f, 135f to 135f, 180f to 110f, 225f to 135f, 270f to 110f)
+        // (owner, 8 Dec 2026, later: a bigger circle — inner 125, outer 155)
+        private val PLACES = listOf(315f to 155f, 0f to 125f, 45f to 155f, 90f to 125f, 135f to 155f, 180f to 125f, 225f to 155f, 270f to 125f)
         private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
         private val orbitLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val RING_MS = 4200L; private val RINGS = 5
@@ -635,9 +636,7 @@ object HD {
                     val breath = 1f + 0.04f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * b).toFloat())
                     talkBox.scaleX = breath; talkBox.scaleY = breath
                     // the phone's ring: −12° / +12° twice in the first 40 % of the breath, then still
-                    // (keyframes as in his page: 0 → −12 → 12 → −12 → 12 → 0 over the first half, then still)
-                    val keys = floatArrayOf(0f, -12f, 12f, -12f, 12f, 0f)
-                    talkIcon.rotation = if (b >= 0.5f) 0f else { val q = b / 0.1f; val k = q.toInt().coerceAtMost(4); keys[k] + (keys[k + 1] - keys[k]) * (q - k) }
+                    // (owner, 8 Dec 2026: the phone icon stays still — no ringing shake)
 
                 }
                 invalidate()   // the water rings across the section move with the radar's clock
@@ -654,8 +653,8 @@ object HD {
             videoBtn = segBtn(ctx, VIDEO_LINE, "Video") { pick(true) }
             seg.addView(voiceBtn, LayoutParams(-2, m.pi(38f)))
             seg.addView(videoBtn, LayoutParams(-2, m.pi(38f)))
-            // (the lowest face reaches 110 + 28 under the middle, so Voice | Video sits 32 lower than before 7 Dec, clear of it)
-            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(44f) })
+            // (the lowest face reaches 125 + 28 under the middle, so Voice | Video sits lower, clear of it)
+            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(58f) })
             // the rate
             rate = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -727,8 +726,9 @@ object HD {
                 val (sc, al) = when {
                     ph < 0.10f -> { val k = popEase.getInterpolation(ph / 0.10f); (0.2f + (1.15f - 0.2f) * k) to (ph / 0.10f) }
                     ph < 0.16f -> { val k = popEase.getInterpolation((ph - 0.10f) / 0.06f); (1.15f - 0.15f * k) to 1f }
-                    ph < 0.30f -> 1f to 1f
-                    ph < 0.40f -> { val k = popEase.getInterpolation((ph - 0.30f) / 0.10f).coerceIn(0f, 1f); (1f - 0.7f * k) to (1f - (ph - 0.30f) / 0.10f) }
+                    // (owner, 8 Dec 2026: four at a time — each stays till 40 % of its round, goes by 50 %)
+                    ph < 0.40f -> 1f to 1f
+                    ph < 0.50f -> { val k = popEase.getInterpolation((ph - 0.40f) / 0.10f).coerceIn(0f, 1f); (1f - 0.7f * k) to (1f - (ph - 0.40f) / 0.10f) }
                     else -> 0.2f to 0f
                 }
                 f.scaleX = sc; f.scaleY = sc; f.alpha = al.coerceIn(0f, 1f)
