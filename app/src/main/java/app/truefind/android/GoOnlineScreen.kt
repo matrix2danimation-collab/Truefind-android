@@ -168,7 +168,8 @@ class GoOnlineScreen(
             "silver" -> medalSvg("#F3F4F6", "#9CA3AF")
             "gold" -> medalSvg("#FFE38A", "#E8A90C")
             "diamond" -> """<svg viewBox="0 0 24 24"><defs><linearGradient id="dm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A5F3FC"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path d="M6 3h12l4 6-10 12L2 9z" fill="url(#dm)" stroke="#5B21B6" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"/></svg>"""
-            else -> """<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#D9DEEA" stroke-width="2"/><path d="$BOLT" transform="translate(4.8 4.8) scale(.6)" fill="#34C38F"/></svg>"""
+            // (the start: Reconnect's two chat bubbles in the white circle — owner, 7 Dec 2026: no green bolt anywhere)
+            else -> """<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFFFFF" stroke="#D9DEEA" stroke-width="2"/><g transform="translate(6.6 6.6) scale(.45)" fill="none" stroke="#34C38F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></g></svg>"""
         })
         private fun medalSvg(a: String, b: String) = """<svg viewBox="0 0 24 24"><defs><linearGradient id="m$a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="$a"/><stop offset="1" stop-color="$b"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#m$a)" stroke="#FFFFFF" stroke-width="1.5"/><path d="M12 6.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L12 15.1l-3.4 1.8.7-3.8-2.8-2.6 3.8-.5z" fill="#FFFFFF" fill-opacity="0.95"/></svg>"""
         fun levelLabel(kind: String): String = when (kind) { "silver" -> "Silver Star"; "gold" -> "Gold Star"; "diamond" -> "Diamond Star"; else -> "" }

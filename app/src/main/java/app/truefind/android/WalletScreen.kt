@@ -216,8 +216,6 @@ class WalletScreen(
     private val headTop = FrameLayout(ctx)
     private val headLeft = WV.box(ctx, true)
     private val headCoins = WalletHeaderCoins(ctx)
-    /** the Reconnect side's picture on the right of "Wallet": the owner's green bolt (where the coins side has its coins) */
-    private val headBolt = RcBolt.view(ctx, 84f)
     private val minuteChips = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
     private val sheet = WV.box(ctx, true, Gravity.CENTER_HORIZONTAL)
     private val body = WMax(ctx, 480f, paddingInside = true)
@@ -263,14 +261,14 @@ class WalletScreen(
         headLeft.setPadding(0, 0, Ui.dpi(100f), 0)
         headTop.addView(headLeft, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         headTop.addView(headCoins, LayoutParams(Ui.dpi(112f), Ui.dpi(84f), Gravity.TOP or Gravity.END).apply { topMargin = Ui.dpi(-8f); rightMargin = Ui.dpi(-6f) })
-        headTop.addView(headBolt, LayoutParams(Ui.dpi(84f * RcBolt.ASPECT), Ui.dpi(84f), Gravity.TOP or Gravity.END).apply { topMargin = Ui.dpi(-4f); rightMargin = Ui.dpi(14f) })
-        headBolt.visibility = View.GONE
+        // (the Reconnect side has no picture there: owner, 7 Dec 2026 — "रिकनेक्ट का निशान … जहाँ पर भी ये दिख जाए ना हटा दे")
 
         // Coins | Reconnect (owner, 30 Nov: "वॉलेट में एक तरफ कॉइन और दूसरी तरफ रिकनेक्ट" — where Secret Dating once was):
         // at the top of the white page, on a light track like Reconnect's All / Unread; the coin and the green bolt
         switchBox.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
         for ((k, label) in listOf("truefind" to "Coins", "secret" to "Reconnect")) {
-            val icon: android.graphics.drawable.Drawable? = if (k == "secret") RcBolt.drawable(ctx, 20f)
+            // (owner, 7 Dec 2026: no green bolt before "Reconnect")
+            val icon: android.graphics.drawable.Drawable? = if (k == "secret") null
                 else WCoins.small(ctx)?.let { b -> android.graphics.drawable.BitmapDrawable(resources, WCoins.sharp(b, Ui.dpi(19f))).apply { setBounds(0, 0, Ui.dpi(19f), Ui.dpi(19f)) } }
             val words = SpannableStringBuilder()
             if (icon != null) { words.append("\uFFFC"); words.setSpan(IconSpan(icon, Ui.dpi(7f), false), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
@@ -764,7 +762,6 @@ class WalletScreen(
         balanceBox.addView(col)
         // design 1: the coin picture and the minute chips — True Find wallet only
         headCoins.visibility = if (secret) View.GONE else View.VISIBLE
-        headBolt.visibility = if (secret) View.VISIBLE else View.GONE
         minuteChips.removeAllViews()
         minuteChips.visibility = View.VISIBLE
         if (secret) {
@@ -1117,7 +1114,8 @@ class WalletScreen(
         val f = FrameLayout(ctx)
         if (tx.optBoolean("_plan")) {
             f.background = WV.round(Ui.c("#EEEAFF"), 18f)
-            f.addView(RcBolt.view(ctx, 22f), LayoutParams(Ui.dpi(22f * RcBolt.ASPECT), Ui.dpi(22f), Gravity.CENTER))
+            // (owner, 7 Dec 2026: no green bolt — Reconnect's own mark, the bottom bar's two chat bubbles)
+            f.addView(android.widget.ImageView(ctx).apply { setImageDrawable(RcMark.drawable(19f)) }, LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
             return f
         }
         fun arrow(path: String, color: Int, bg: String) {
@@ -2108,7 +2106,7 @@ class WalletScreen(
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
             isClickable = true
         }
-        bar.addView(RcBolt.view(ctx, 38f), WV.lp(Ui.dpi(38f * RcBolt.ASPECT), Ui.dpi(38f), l = 4f, r = 4f))
+        // (owner, 7 Dec 2026: no green bolt on its left)
         val col = WV.box(ctx, true)
         col.addView(WV.text(ctx, title, 15f, Color.WHITE, true, 20f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
         val now = credits?.num("available_request_credits")?.toInt() ?: 0
@@ -2116,7 +2114,7 @@ class WalletScreen(
         col.addView(WV.text(ctx, if (line2 != null) line2 else RcBolt.after(ctx, "New balance: ${now + adds}", 15f, 3f), 12.5f, Color.argb(225, 255, 255, 255), true, 17f).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
-        bar.addView(col, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
+        bar.addView(col, WV.lp(0, WV.WRAP, l = 6f, weight = 1f))
         val btn = WV.box(ctx, false, Gravity.CENTER).apply {
             background = WV.round(Color.WHITE, 16f)
             elevation = Ui.dp(2f)

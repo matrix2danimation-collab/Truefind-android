@@ -53,5 +53,8 @@ shot h01-home-new-row 12 $H --es tf_open newrow
 # Chat on #New: the chat opens with the Hi already sent (here: she was offline, so it went to a girl who is online)
 shot h03-chat-hi-sent 14 $C --es tf_chat m6 --ez tf_homechat true --es tf_open homehi
 shot h04-home-chat-no-free-left 16 $H --es tf_open newchat --ez tf_freelimit true
+# ── a girl's Go Online: the Reconnect Bonus start medal and her History (no green bolt — owner, 7 Dec 2026) ──
+shot g01-go-online-bonus 14 --es tf_preview goonline --es tf_open off
+shot g02-go-online-history 14 --es tf_preview goonline --es tf_open history
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"

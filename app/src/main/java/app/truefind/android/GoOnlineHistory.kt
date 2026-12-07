@@ -49,7 +49,8 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val I_CHECK = ic("""<path d="M20 6 9 17l-5-5"/>""")
         val I_CLOCK = ic("""<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>""")
         val I_X = ic("""<path d="M18 6 6 18"/><path d="m6 6 12 12"/>""")
-        val I_BOLT = """<svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="currentColor"/></svg>"""
+        /** Reconnect's own mark, the two chat bubbles (owner, 7 Dec 2026: no green bolt anywhere) */
+        val I_RECONNECT = ic("""<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>""")
 
         /** "14", "2.5", "0.4" — gems / rupees as she reads them */
         fun num(v: Double): String {
@@ -304,7 +305,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val r = card(12f).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val b = when (kind) {
             "call" -> if (title.startsWith("Video") || title.startsWith("Voice + video")) badge(I_VIDEO, Ui.c("#0E7C53"), "#E3F7EE") else badge(I_PHONE, Ui.c("#0E7C53"), "#E3F7EE")
-            "reconnect" -> badge(I_BOLT, Ui.c("#12A36B"), "#E8FBF2")
+            "reconnect" -> badge(I_RECONNECT, Ui.c("#12A36B"), "#E8FBF2")
             "collect" -> badge(I_CASH, PURPLE, "#EEEAFF")
             "gift" -> badge(I_GIFT, Ui.c("#DB2777"), "#FCE7F3")
             "game" -> badge(I_GAME, Ui.c("#7C3AED"), "#F1EBFF")
