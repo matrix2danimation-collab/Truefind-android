@@ -111,6 +111,9 @@ class ChatRoom(
     private var open = true
     /** our calls with this person, newest first (reconnect "calls"): shown between the messages */
     private val calls = ArrayList<JSONObject>()
+    /** each chat's calls as last seen (this run of the app): a chat opened again shows them at once, and the server's
+     *  answer then changes nothing when they are the same */
+    private val lastCalls = HashMap<String, List<JSONObject>>()
     /** "voice" / "video" while a call from the notch is being started */
     private var callBusy = ""
     private var callHandle: CallStart.Handle? = null
@@ -394,7 +397,7 @@ class ChatRoom(
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
         // follows quietly (owner, 20 Nov: the chat took half a minute to show anything)
         pinned = false; pinBusy = false
-        open = true; freeLeft = 0; freeLimit = false; calls.clear(); callBusy = ""; callHandle = null
+        open = true; freeLeft = 0; freeLimit = false; calls.clear(); lastCalls[id]?.let { calls.addAll(it) }; callBusy = ""; callHandle = null
         ChatCache.chat(id)?.let { c ->
             pinned = c.optBoolean("pinned", false)
             open = c.optBoolean("open", true)
@@ -650,13 +653,22 @@ class ChatRoom(
     private fun loadCalls(g: Int) {
         if (chatApp == "truefind") return
         Api.invoke("reconnect", JSONObject().put("action", "calls").put("match_id", matchId)) { r ->
-            if (g != gen || !r.ok) return@invoke
-            val a = r.data.optJSONArray("calls") ?: return@invoke
-            val near = (scroll.getChildAt(0)?.height ?: 0) - scroll.scrollY - scroll.height < dpi(220f)
-            calls.clear()
-            for (i in 0 until a.length()) a.optJSONObject(i)?.let { calls.add(it) }
-            renderList()
-            if (near || loading) scrollToEnd(false)
+            // (owner, 8 Dec 2026: opening a chat stopped half way in for half a second. "reconnect" counts as an action,
+            // so its answer came at once, in the middle of the chat sliding in, and the whole list was made again there.
+            // This answer is only something to show, so it waits until the page has stopped moving, like every other
+            // answer that only shows something — and when the calls are the same as before, nothing is made again.)
+            PageFx.whenStill("the chat's calls") {
+                if (g != gen || !r.ok) return@whenStill
+                val a = r.data.optJSONArray("calls") ?: return@whenStill
+                val fresh = ArrayList<JSONObject>()
+                for (i in 0 until a.length()) a.optJSONObject(i)?.let { fresh.add(it) }
+                if (fresh.size == calls.size && fresh.indices.all { fresh[it].toString() == calls[it].toString() }) { lastCalls[matchId] = fresh; return@whenStill }
+                val near = (scroll.getChildAt(0)?.height ?: 0) - scroll.scrollY - scroll.height < dpi(220f)
+                calls.clear(); calls.addAll(fresh)
+                lastCalls[matchId] = fresh
+                renderList()
+                if (near || loading) scrollToEnd(false)
+            }
         }
     }
     private fun markRead() {
