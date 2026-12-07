@@ -309,9 +309,13 @@ if [ "$SET" = avbox ]; then
   R="--es tf_preview profile"
   rshot a01-profile 9
   rshot a02-profile-photos 9 --es tf_open mid
+  # (7 Dec 2026, later) every photo place one size, three across: 1 photo (like the owner's own), none, all five
+  rshot a07-one-photo 9 --es tf_open mid --ei tf_photos 1
+  rshot a08-no-photo 9 --es tf_open mid --ei tf_photos 0
+  rshot a09-five-photos 9 --es tf_open mid --ei tf_photos 5
+  rshot a10-photos-sheet 10 --es tf_open photos
   rshot a03-tap-avatar 10 --es tf_open box-avatar
   rshot a04-tap-templates 10 --es tf_open box-templates
-  rshot a05-templates-down 10 --es tf_open templates2
   rshot a06-profile-girl 9 --ez tf_girl true --es tf_open mid
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0

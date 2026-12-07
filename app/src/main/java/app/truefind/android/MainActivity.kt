@@ -1718,6 +1718,7 @@ class MainActivity : ComponentActivity() {
             if (intent.getBooleanExtra("tf_daily_taken", false)) DemoHome.dailyTaken = true   // (test: today's coins collected → the Share strip)
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
+            DemoHome.photoCount = intent.getIntExtra("tf_photos", -1)   // (test: how many photos the made-up profile has)
             demoCoins()
             watchFrames()
             // test pictures / test film of the round Games button's opening (owner, 1 Dec): "games-intro-<ms>" = Home, then the
