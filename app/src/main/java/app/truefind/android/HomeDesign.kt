@@ -531,12 +531,18 @@ object HD {
          * own (some close to Tap to talk, some far), stays a few seconds, goes, and the next person pops up somewhere
          * else — each at its own moment, on and on.
          */
-        private class Slot { var on = false; var from = 0L; var stay = 0L; var next = 0L; var dx = 0f; var dy = 0f; var face = "" }
-        private val slots = List(4) { Slot() }
+        private class Slot { var on = false; var from = 0L; var stay = 0L; var dx = 0f; var dy = 0f; var face = "" }
+        private val slots = List(12) { Slot() }
         private var pool: List<String> = emptyList()
         private var turn = 0
         private val rnd = java.util.Random()
-        private val pop = android.view.animation.OvershootInterpolator(2.2f)
+        private val pop = android.view.animation.OvershootInterpolator(1.4f)
+        // owner, 7 Dec 2026 (later): how many show together changes all the time (4 … 12, mostly 7–9); every face keeps
+        // an area of its own — none on Tap to talk or its light, none near another face
+        private var target = 8
+        private var targetAt = 0L
+        private var spawnAt = 0L
+        private val counts = intArrayOf(4, 5, 6, 7, 7, 8, 8, 8, 9, 9, 10, 11, 12)
         private val voiceBtn: LinearLayout
         private val videoBtn: LinearLayout
         private val rateWords: TextView
@@ -605,8 +611,8 @@ object HD {
             talk.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onTalk(video) }
             Ui.pressable(talk, 0.93f)
             stage.addView(talk, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
-            // four faces at a time; where each one shows is picked anew every time it pops up (stepFaces)
-            repeat(4) {
+            // up to twelve faces; where each one shows is picked anew every time it pops up (stepFaces)
+            repeat(12) {
                 val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE }
                 box.addView(RoundFace(ctx, m, 44f, 2.5f, Color.WHITE, false), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
                 box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.parseColor("#7440E6")) },
@@ -675,12 +681,12 @@ object HD {
         /** faces of people online (none when nobody is): four show at a time, the others take their turn */
         fun setFaces(list: List<String>) {
             pool = list.distinct()
-            if (pool.isEmpty()) { slots.forEachIndexed { i, s -> s.on = false; s.next = 0L; faces[i].visibility = GONE }; return }
+            if (pool.isEmpty()) { slots.forEachIndexed { i, s -> s.on = false; faces[i].visibility = GONE }; return }
             if (Lite.reducedMotion) {
                 // motion turned off on the phone: four still faces round the ring, as before
                 val still = listOf(-103f to -65f, 103f to -65f, -97f to 69f, 97f to 69f)
                 slots.forEachIndexed { i, s ->
-                    val a = pool.getOrNull(i)
+                    val a = if (i < still.size) pool.getOrNull(i) else null
                     s.on = false
                     faces[i].visibility = if (a == null) GONE else VISIBLE
                     if (a != null) { (faces[i].getChildAt(0) as RoundFace).set(a); put(i, still[i].first, still[i].second, 0f, 1f, 1f) }
@@ -693,47 +699,57 @@ object HD {
             f.translationX = m.px(125f + dx - 22f); f.translationY = m.px(105f + dy - 22f) + floatPx
             f.scaleX = scale; f.scaleY = scale; f.alpha = alpha
         }
-        /** a new place for a face: close to the button or far from it, inside the section, clear of the other faces and not where it just was */
+        /**
+         * a new place for a face: of 30 tries inside the section, the one farthest from every face showing now (and from
+         * where this one last was). Never on Tap to talk or its light (98 from the middle), never closer than 60 to
+         * another face (they are 44 wide) — when no such place is free, the face waits.
+         */
         private fun place(s: Slot): Boolean {
             val half = if (width > 0) width / m.z / 2f - 30f else 150f
-            repeat(40) {
-                val d = if (rnd.nextFloat() < 0.4f) 82f + rnd.nextFloat() * 22f else 108f + rnd.nextFloat() * 60f
-                val a = rnd.nextFloat() * 2.0 * Math.PI
-                val dx = (d * Math.cos(a)).toFloat(); val dy = (d * Math.sin(a)).toFloat()
-                if (kotlin.math.abs(dx) > half || dy < -122f || dy > 84f) return@repeat
-                if (kotlin.math.hypot(s.dx - dx, s.dy - dy) < 70f) return@repeat
-                if (slots.any { it !== s && it.on && kotlin.math.hypot(it.dx - dx, it.dy - dy) < 58f }) return@repeat
-                s.dx = dx; s.dy = dy
-                return true
+            var best = -1f; var bx = 0f; var by = 0f
+            repeat(30) {
+                val dx = (rnd.nextFloat() * 2f - 1f) * half
+                val dy = -165f + rnd.nextFloat() * 249f
+                if (kotlin.math.hypot(dx, dy) < 98f) return@repeat
+                var near = kotlin.math.hypot(s.dx - dx, s.dy - dy) * 0.8f
+                for (o in slots) if (o !== s && o.on) near = minOf(near, kotlin.math.hypot(o.dx - dx, o.dy - dy))
+                if (near > best) { best = near; bx = dx; by = dy }
             }
-            return false
+            if (best < 60f) return false
+            s.dx = bx; s.dy = by
+            return true
         }
-        /** every frame: pop in (0.42 s) · stay 2.6–5.2 s · go (0.3 s) · a short wait · the next person at another place */
+        /** every frame: pop in (0.42 s) · stay 3–6.5 s · go (0.3 s); new ones come one by one until as many show as wanted now */
         private fun stepFaces(amp: Float) {
             if (Lite.reducedMotion || pool.isEmpty()) return
             val now = android.os.SystemClock.uptimeMillis()
+            if (now >= targetAt) { if (targetAt != 0L) target = counts[rnd.nextInt(counts.size)]; targetAt = now + 5000L + rnd.nextInt(4000) }
+            var showing = 0
             slots.forEachIndexed { i, s ->
-                if (!s.on) {
-                    if (s.next == 0L) s.next = now + 250L + i * 650L + rnd.nextInt(300)   // the first ones come one after another
-                    if (now < s.next) return@forEachIndexed
-                    val shown = slots.filter { it.on }.map { it.face }
-                    var pick: String? = null
-                    for (k in pool.indices) { val a = pool[(turn + k) % pool.size]; if (a !in shown) { pick = a; turn = (turn + k + 1) % pool.size; break } }
-                    if (pick == null || !place(s)) { s.next = now + 500L; return@forEachIndexed }
-                    s.on = true; s.face = pick; s.from = now; s.stay = 2600L + rnd.nextInt(2600)
-                    (faces[i].getChildAt(0) as RoundFace).set(pick)
-                    put(i, s.dx, s.dy, 0f, 0f, 0f)
-                    faces[i].visibility = VISIBLE
-                }
+                if (!s.on) return@forEachIndexed
                 val age = now - s.from
                 val fl = HP.float(amp, 3400L, i * .27f)
                 when {
                     age < 420L -> { val k = age / 420f; put(i, s.dx, s.dy, fl, pop.getInterpolation(k), (k * 2.2f).coerceAtMost(1f)) }
                     age < 420L + s.stay -> put(i, s.dx, s.dy, fl, 1f, 1f)
                     age < 720L + s.stay -> { val k = (age - 420L - s.stay) / 300f; put(i, s.dx, s.dy, fl, 1f - 0.45f * k * k, 1f - k) }
-                    else -> { s.on = false; faces[i].visibility = GONE; s.next = now + 450L + rnd.nextInt(1300) }
+                    else -> { s.on = false; faces[i].visibility = GONE }
                 }
+                if (s.on) showing++
             }
+            if (showing >= minOf(target, pool.size) || now < spawnAt) return
+            val i = slots.indexOfFirst { !it.on }
+            if (i < 0) return
+            val s = slots[i]
+            val shown = slots.filter { it.on }.map { it.face }
+            var pick: String? = null
+            for (k in pool.indices) { val a = pool[(turn + k) % pool.size]; if (a !in shown) { pick = a; turn = (turn + k + 1) % pool.size; break } }
+            if (pick == null || !place(s)) { spawnAt = now + 400L; return }
+            s.on = true; s.face = pick; s.from = now; s.stay = 3000L + rnd.nextInt(3500)
+            (faces[i].getChildAt(0) as RoundFace).set(pick)
+            put(i, s.dx, s.dy, 0f, 0f, 0f)
+            faces[i].visibility = VISIBLE
+            spawnAt = now + 220L + rnd.nextInt(420)
         }
     }
 }

@@ -642,8 +642,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (each person's "free" worked out once, not again at every comparison of the sort)
         val list = otherGender(others.filter { HomeRules.isOnline(it) }).map { it to HomeRules.isFree(it) }
             .sortedWith(compareByDescending<Pair<JSONObject, Boolean>> { if (it.second) 1 else 0 }).map { it.first }
-        // (owner, 7 Dec 2026: up to 12 take turns popping up round Tap to talk, four at a time)
-        rm.setFaces(list.take(12).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
+        // (owner, 7 Dec 2026: they take turns popping up round Tap to talk, 4 … 12 at a time)
+        rm.setFaces(list.take(20).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
