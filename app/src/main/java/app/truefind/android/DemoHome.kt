@@ -107,19 +107,25 @@ object DemoHome {
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
     }
 
-    // Profile → Templates (test screens): the 15 premium ticket templates (49, three at 99); the first one bought and in use
-    /** the owner's prices (4 Dec 2026): 49, the three dearest 99 */
-    private fun demoPrice(id: String) = if (id in setOf("pt_obsidian_gold", "pt_white_black", "pt_pastel_dream", "pt_royal_glass", "pt_gold_marble")) 99 else 49
-    private val shopOwned = mutableSetOf("pt_obsidian_gold")
-    private var shopActive = "pt_obsidian_gold"
+    // Profile → Templates (test screens). Owner, 8 Dec 2026: the photo rings — Bronze free, Silver 5, Gold 15, Crystal
+    // Glow 49 coins; none taken yet (Bronze in use). [shop12] (test only): the same four three times over, to see 12
+    // tiles on one screen ("10-12 टेम्पलेट आए तो पूरी एक स्क्रीन पर आ जाए").
+    private val RINGS = listOf(Triple("pr_bronze", "Bronze", 0), Triple("pr_silver", "Silver", 5), Triple("pr_gold", "Gold", 15), Triple("pr_crystal", "Crystal Glow", 49))
+    private fun demoPrice(id: String) = RINGS.firstOrNull { it.first == id.substringBefore("~") }?.third ?: 49
+    @Volatile var shop12 = false
+    private val shopOwned = mutableSetOf<String>()
+    private var shopActive = ""
     private var shopCoins = 1250L
     private fun shop(payload: JSONObject): JSONObject {
         val id = payload.optString("item_id")
         return when (payload.optString("action")) {
             "buy" -> { if (shopOwned.add(id)) shopCoins -= demoPrice(id); shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
-            "use" -> { if (id in shopOwned) shopActive = id; JSONObject().put("ok", id in shopOwned).put("active", shopActive) }
+            "use" -> { val ok = id in shopOwned || demoPrice(id) == 0; if (ok) { shopOwned.add(id); shopActive = id }; JSONObject().put("ok", ok).put("active", shopActive) }
             else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
-                // (owner, 7 Dec 2026: the old background templates are gone; nothing is for sale in Templates yet)
+                for (k in 0 until (if (shop12) 3 else 1)) for ((rid, name, price) in RINGS) {
+                    val id = if (k == 0) rid else "$rid~$k"
+                    put(JSONObject().put("id", id).put("kind", "template").put("name", name).put("art", "ring:$rid").put("price", price).put("owned", id in shopOwned))
+                }
             })
         }
     }

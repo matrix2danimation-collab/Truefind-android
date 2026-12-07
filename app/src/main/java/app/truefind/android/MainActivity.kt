@@ -1735,6 +1735,7 @@ class MainActivity : ComponentActivity() {
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             DemoHome.photoCount = intent.getIntExtra("tf_photos", -1)   // (test: how many photos the made-up profile has)
+            DemoHome.shop12 = intent.getBooleanExtra("tf_shop12", false)   // (test: 12 tiles in the Templates shop, 8 Dec 2026)
             demoCoins()
             watchFrames()
             // test pictures / test film of the round Games button's opening (owner, 1 Dec): "games-intro-<ms>" = Home, then the
