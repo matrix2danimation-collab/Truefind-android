@@ -138,7 +138,19 @@ object DemoHome {
                 "counts" -> JSONObject().put("followers", 128).put("following", 36)
                 "profile" -> if (recentScene == "proferror") return Api.Result(500, JSONObject().put("error", "Something went wrong. Please try again."), "Something went wrong. Please try again.")
                     else JSONObject().put("profile", recentProfile(payload.optString("user_id")))
-                "list" -> JSONObject().put("followers", 128).put("following", 36).put("people", JSONArray().apply {
+                // another member's list (owner, 7 Dec 2026): her followers are boys (one of them me), she follows girls; with faces
+                "list" -> if (payload.optString("user_id").isNotEmpty()) {
+                    val fol = payload.optString("kind") != "following"
+                    JSONObject().put("followers", 128).put("following", 36).put("user_id", payload.optString("user_id")).put("suggestions", JSONArray()).put("people", JSONArray().apply {
+                        for (i in 0 until 7) {
+                            val p = person(i, !fol)
+                            val me = fol && i == 2
+                            put(JSONObject().put("user_id", if (me) "demo-me" else p.optString("user_id")).put("name", if (me) (if (girl) "Neha" else "Aman") else p.optString("name").substringBefore(" "))
+                                .put("city", p.optString("city")).put("state", "Haryana").put("photo", "asset:home/faces/${if (fol) "b" else "g"}${"%02d".format(i + 3)}.jpg")
+                                .put("online", i % 2 == 0).put("verified", i % 3 == 0).put("i_follow", !me && i % 3 == 1).put("follows_me", !me && i == 0).put("me", me))
+                        }
+                    })
+                } else JSONObject().put("followers", 128).put("following", 36).put("people", JSONArray().apply {
                     for (i in 0 until 6) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("state", "Haryana")
                         .put("online", i % 2 == 0).put("verified", i % 3 == 0).put("i_follow", i % 2 == 1).put("follows_me", payload.optString("kind") == "followers" || i == 0)) }
                 }).put("suggestions", JSONArray().apply { for (i in 6 until 9) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("i_follow", false).put("follows_me", false)) } })

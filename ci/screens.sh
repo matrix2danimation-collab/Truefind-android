@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -273,6 +273,20 @@ if [ "$SET" = ticketq ]; then
   rshot k12-templates-down 10 --es tf_open templates2
   rshot k13-buy 10 --es tf_open tbuy
   rshot k14-in-use 10 --es tf_open tinuse
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# followq (owner, 7 Dec 2026): a tap on Followers / Following opens the list on every profile — his own, another
+# member's (with my own Follow buttons; me marked "You"), and a profile opened from a chat
+if [ "$SET" = followq ]; then
+  R="--es tf_preview profile"
+  rshot f01-my-profile 9
+  rshot f02-my-followers 9 --es tf_open people=followers
+  rshot f03-member 10 --es tf_open member
+  rshot f04-member-followers 12 --es tf_open member-followers
+  rshot f05-member-following 12 --es tf_open member-following
+  R="--es tf_preview chatroom --ez tf_premium true"
+  rshot f06-chat-profile 10 --es tf_open profile
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
