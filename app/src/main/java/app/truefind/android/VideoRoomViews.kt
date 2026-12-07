@@ -79,8 +79,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     override val root: FrameLayout = object : FrameLayout(ctx) {
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
-            // the boxes take 58% of the screen's height (the design)
-            val sh = (h * 0.58f).toInt()
+            // the boxes take 46% of the screen's height (owner, 7 Dec 2026: was 58% — the chat needs room for 8–9 lines)
+            val sh = (h * 0.46f).toInt()
             val lp = stage.layoutParams as? LinearLayout.LayoutParams ?: return
             if (lp.height != sh) post { lp.height = sh; stage.layoutParams = lp }
             pinW = max(Ui.dpi(230f), (w * 0.72f).toInt())
@@ -107,8 +107,16 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val pinScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
     private val pinRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
     private val pinCards = LinkedHashMap<String, PinCard>()
-    private val chatFrame = FadeTopFrame(ctx)
-    private val chatCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    /** the chat (owner, 7 Dec 2026): 8–9 lines on screen, scrolls up and down, the older lines fade out towards the top */
+    private val chatScroll = object : android.widget.ScrollView(ctx) {
+        override fun getBottomFadingEdgeStrength(): Float = 0f
+    }.apply {
+        isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
+        isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(Ui.dpi(90f))
+        isFillViewport = true
+    }
+    private val chatCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM }
+    private var chatAtEnd = true
     private val chatViews = LinkedHashMap<String, View>()
 
     // the bar at the bottom
@@ -120,7 +128,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val giftBtn = roundIcon(DIcon.GIFT, "Gifts", GOLD)
     private val heartBtn = roundIcon(DIcon.HEART, "Send hearts", Ui.c("#FF4D8D"))
     private val usersBtn = roundIcon(DIcon.USERS, "People in the room")
-    private val meAv = AvatarView(ctx, 30f, Ui.ca("#ffffff", 0.35f), 1.5f)
 
     private val ticker = object : Runnable { override fun run() { tickPins(); main.postDelayed(this, 1000) } }
 
@@ -141,16 +148,15 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         pinScroll.visibility = View.GONE
         col.addView(pinScroll, DK.llp(DK.MATCH, DK.WRAP, l = 8f, t = 8f, r = 8f))
 
-        // (the chat fades out at the top of the room left for it: the newest lines stay at the bottom)
-        val chatArea = object : FrameLayout(ctx) {
-            override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-                super.onSizeChanged(w, h, ow, oh)
-                if (chatFrame.maxH != h) post { chatFrame.maxH = h }
-            }
+        // the chat: the newest line at the bottom; a finger scrolls back up through the older ones
+        chatScroll.addView(chatCol, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        chatScroll.setOnScrollChangeListener { v, _, y, _, _ ->
+            val child = (v as android.widget.ScrollView).getChildAt(0)
+            chatAtEnd = child == null || y + v.height >= child.height - Ui.dpi(40f)
         }
-        chatFrame.addView(chatCol)
-        chatArea.addView(chatFrame, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, r = 62f))
-        col.addView(chatArea, DK.llp(DK.MATCH, 0, 1f, l = 8f, t = 6f, r = 8f))
+        val chatArea = FrameLayout(ctx)
+        chatArea.addView(chatScroll, DK.flp(DK.MATCH, DK.MATCH, r = 62f))
+        col.addView(chatArea, DK.llp(DK.MATCH, 0, 1f, l = 8f, t = 4f, r = 8f))
         col.addView(bar(), DK.llp(DK.MATCH, DK.WRAP))
         root.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         root.addView(hearts, DK.flp(Ui.dpi(60f), Ui.dpi(320f), Gravity.BOTTOM or Gravity.END, r = 4f, b = 64f))
@@ -196,6 +202,13 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             isClickable = true; setOnClickListener { LiveRoomSheets.panel(page, "users") }
         }
         row.addView(viewersTv, DK.llp(DK.WRAP, Ui.dpi(26f), r = 6f))
+        // the room menu (report, block, rate, leave the seat): it was my own photo at the bottom right (owner, 7 Dec 2026: no photo there)
+        row.addView(FrameLayout(ctx).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.4f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.MORE, Color.WHITE, 16f, stroke = 2.6f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            isClickable = true; contentDescription = "Room menu"
+            setOnClickListener { LiveRoomSheets.menu(page) }
+        }, DK.llp(Ui.dpi(32f), Ui.dpi(32f), r = 6f))
         row.addView(FrameLayout(ctx).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.4f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
             addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.X, Color.WHITE, 14f, stroke = 2.8f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
@@ -270,9 +283,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         bar.addView(heartBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
         usersBtn.setOnClickListener { LiveRoomSheets.panel(page, "users") }
         bar.addView(usersBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
-        meAv.isClickable = true; meAv.contentDescription = "Room menu"
-        meAv.setOnClickListener { LiveRoomSheets.menu(page) }
-        bar.addView(meAv, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
         return bar
     }
 
@@ -351,8 +361,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         giftBtn.visibility = if (isHost) View.GONE else View.VISIBLE
         heartBtn.visibility = if (isHost) View.GONE else View.VISIBLE
         usersBtn.visibility = if (isHost) View.VISIBLE else View.GONE
-        meAv.set(m?.optString("photo"))
-        input.hint = if (isHost) "Say something…" else "Say something · ${LK.SUPER_CHAT_COINS} coins"
+        input.hint = "Say something…"   // chat is free for everyone (owner, 7 Dec 2026)
         syncPins()
     }
 
@@ -649,16 +658,20 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
 
     // ═════════════════════════ chat ═════════════════════════
     override fun chatChanged() {
-        val list = page.visibleMsgs().takeLast(30)
+        val list = page.visibleMsgs().takeLast(80)
         val ids = list.map { it.optString("id") }.toSet()
         chatViews.keys.filter { it !in ids }.forEach { k -> chatViews.remove(k)?.let { chatCol.removeView(it) } }
+        var added = false
         for (m in list) {
             val id = m.optString("id")
             if (chatViews.containsKey(id)) continue
             val v = chatLine(m)
             chatViews[id] = v
-            chatCol.addView(v, DK.llp(DK.WRAP, DK.WRAP, t = 5f))
+            chatCol.addView(v, DK.llp(DK.WRAP, DK.WRAP, t = 3f))
+            added = true
         }
+        // a new line shows at once — unless the person scrolled up to read older ones
+        if (added && chatAtEnd) chatScroll.post { chatCol.let { chatScroll.scrollTo(0, maxOf(0, it.height - chatScroll.height)) } }
         renderTops()
     }
 
@@ -788,7 +801,6 @@ object LoungeSheets {
         val screen = page.screen
         val ctx = screen.context
         val s = LiveSheets.sheet(screen, "Join the live")
-        val free = page.freeSeat()
         var media = "video"
         s.note("Ask ${DK.first(page.host()?.optString("name")).ifEmpty { "the host" }} for a seat. Join on video, or on audio only — then your face stays hidden.")
         val cards = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -806,10 +818,10 @@ object LoungeSheets {
             }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
             c.addView(DK.t(ctx, title, 15.5f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
             c.addView(DK.t(ctx, sub, 12.5f, DK.SUB, false, 2).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
-            val price = if (free) "Free for you" else "${LK.seatRate(key)} coins / min"
+            val price = "${LK.seatRate(key)} coins / min"   // the same for everyone (owner, 7 Dec 2026: girls pay too)
             c.addView(Ui.text(ctx, price, 13f, Ui.c("#92400e")).apply {
                 gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.c("#fff7e6")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
-                if (!free) { setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f) }
+                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
             }, DK.llp(DK.WRAP, Ui.dpi(26f), t = 10f))
             views[key] = c
             return c
@@ -827,13 +839,13 @@ object LoungeSheets {
         s.body.addView(cards, DK.llp(DK.MATCH, DK.WRAP, t = 4f))
         val coins = coinsLine(ctx)
         s.body.addView(coins, DK.llp(DK.WRAP, DK.WRAP, t = 12f, gravity = Gravity.CENTER_HORIZONTAL))
-        if (!free) loadCoins(coins)
+        loadCoins(coins)
         val err = DK.t(ctx, "", 14f, Ui.c("#be123c"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         s.body.addView(err, DK.llp(DK.MATCH, DK.WRAP, t = 8f))
         val send = LiveSheets.busyButton(ctx, "Send request", DIcon(LK.USER_PLUS, Color.WHITE, 19f))
         send.btn.contentDescription = "Send request"
         s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 12f))
-        s.body.addView(DK.t(ctx, if (free) "The host decides who joins." else "The host decides. Coins are taken only while you are on the seat, one minute at a time. Leave any time.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(t = 10f))
+        s.body.addView(DK.t(ctx, "The host decides. Coins are taken only while you are on the seat, one minute at a time. Leave any time.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(t = 10f))
         send.btn.setOnClickListener {
             if (send.busy) return@setOnClickListener
             send.set(true); err.visibility = View.GONE
@@ -933,8 +945,7 @@ object LoungeSheets {
                 val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(10f), 0, Ui.dpi(6f), 0) }
                 tx.addView(LK.ellipsize(DK.t(ctx, u.optString("name"), 15.5f, DK.INK)))
                 val audio = u.optString("media") == "audio"
-                val girl = u.optString("gender") == "f"
-                tx.addView(Ui.text(ctx, (if (audio) "🎙 Audio only" else "🎥 Video") + if (girl) " · free seat" else " · ${LK.seatRate(if (audio) "audio" else "video")} coins/min", 12.5f, if (audio) Ui.c("#0f766e") else DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+                tx.addView(Ui.text(ctx, (if (audio) "🎙 Audio only" else "🎥 Video") + " · ${LK.seatRate(if (audio) "audio" else "video")} coins/min", 12.5f, if (audio) Ui.c("#0f766e") else DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
                 row.addView(tx, DK.llp(0, DK.WRAP, 1f))
                 val decline = Ui.text(ctx, "Decline", 13.5f, DK.SUB).apply {
                     gravity = Gravity.CENTER; background = DK.pill(Color.WHITE, DK.LINE, 1.5f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)

@@ -288,11 +288,8 @@ class FakeLive {
                 val text = p.optString("text").trim()
                 if (text.isEmpty()) return fail(422, "Type a message.")
                 if (Regex("\\d{7,}").containsMatchIn(text)) return fail(422, "Phone numbers are not allowed.")
-                if (!isHost) {
-                    if (balance < 2) return fail(402, "insufficient_coins", JSONObject().put("need", 2).put("balance", balance))
-                    balance -= 2
-                }
-                val m = msg(r, "text", "me", "Vikas", text, now).put("coins", if (isHost) 0 else 2)
+                // chat is free for everyone (owner, 7 Dec 2026)
+                val m = msg(r, "text", "me", "Vikas", text, now).put("coins", 0)
                 r.msgs.add(m)
                 return ok(JSONObject().put("id", m.getString("id")).put("balance", balance))
             }

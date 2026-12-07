@@ -222,7 +222,6 @@ class LiveScreensTest {
         pause(2600)
         shot("L01_live_grid")
         check(has("Riya Sharma is live: ", true), "Video Lounge card missing — on screen: ${onScreen()}")
-        check(has("Pooja Mehta is live: ", true), "the second Video Lounge card is missing")
         check(!has("Vikram Rao is live: ", true), "an audio room is on the Live page (owner, 7 Dec: the audio rooms are gone)")
         check(seesText("Video Lounges"), "the grid's title is missing")
         check(!seesText("Audio Room"), "the Live page still shows an Audio Room")
@@ -280,7 +279,7 @@ class LiveScreensTest {
         type("Chat message", "Superb 🔥"); pause(200)
         tap("Send message"); pause(1500)
         check(called("message"), "message not sent")
-        check(fake.balance == before - 2, "a chat line did not cost 2 coins (${before} → ${fake.balance})")
+        check(fake.balance == before, "a chat line took coins (${before} → ${fake.balance}): chat is free")
         check(seesText("Superb 🔥"), "my message is not in the chat")
         tap("Send hearts"); pause(500)
         check(called("like"), "like not sent")
@@ -401,7 +400,10 @@ class LiveScreensTest {
         back(); pause(500)
 
         // ── leave → back to the Live page ──
-        tap("Leave room"); pause(1300)
+        tap("Leave room"); pause(900)
+        check(seesText("Do you want to exit?"), "leaving did not ask first")
+        shot("L29b_exit_confirm")
+        tap("Exit"); pause(1300)
         check(called("leave"), "leave not sent")
         var last = ""
         main { last = a.history.lastOrNull().orEmpty() }

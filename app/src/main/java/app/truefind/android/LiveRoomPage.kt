@@ -301,8 +301,15 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private fun goBack() = screen.nav.back()
 
     /** ‹ / Leave room: the host is asked first (ending the live) */
+    /** the X or the phone's Back: asks first (owner, 7 Dec 2026: one Back must not throw you out of a live) */
     fun leave() {
         if (isHost() && !ended && fatal.isEmpty()) { LiveRoomSheets.endConfirm(this); return }
+        if (!ended && fatal.isEmpty() && live != null) { LiveRoomSheets.exitConfirm(this); return }
+        leaveNow()
+    }
+
+    /** out of the live now (after "Exit") */
+    fun leaveNow() {
         leaving = true
         if (!ended && fatal.isEmpty()) LiveApi.call("leave", JSONObject().put("room_id", roomId)) { }
         goBack()
@@ -319,7 +326,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         LiveApi.call("like", JSONObject().put("room_id", roomId)) { }
     }
 
-    /** every message is a Super Chat: 2 coins to the host (the host's own lines are free) */
+    /** a chat line: free for everyone (owner, 7 Dec 2026; it was 2 coins) */
     fun send(text: String, done: (Boolean) -> Unit) {
         val t = text.trim()
         if (t.isEmpty() || sending) { done(false); return }
@@ -334,13 +341,13 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
                 if (id.isNotEmpty() && !seen.contains(id) && m != null) {
                     seen.add(id)
                     msgs.add(JSONObject().put("id", id).put("kind", "text").put("user_id", m.optString("user_id")).put("name", m.optString("name")).put("photo", m.optString("photo"))
-                        .put("text", t).put("coins", if (isHost()) 0 else LK.SUPER_CHAT_COINS).put("at", LK.iso(System.currentTimeMillis())))
+                        .put("text", t).put("coins", 0).put("at", LK.iso(System.currentTimeMillis())))
                     while (msgs.size > 150) msgs.removeAt(0)
                     live?.chatChanged(); panel?.chatChanged()
                 }
                 done(true)
             } else {
-                screen.showToast(if (r.noCoins) "${if (isVideoRoom()) "A message" else "A Super Chat"} costs ${LK.SUPER_CHAT_COINS} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Message not sent."))
+                screen.showToast(r.text("Message not sent."))
                 done(false)
             }
         }
@@ -609,6 +616,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun onBack(): Boolean {
         if (live?.onBack() == true) return true
         if (isHost() && !ended && fatal.isEmpty() && live != null) { LiveRoomSheets.endConfirm(this); return true }
+        if (!ended && fatal.isEmpty() && live != null) { LiveRoomSheets.exitConfirm(this); return true }
         return false
     }
 

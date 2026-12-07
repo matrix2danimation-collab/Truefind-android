@@ -97,13 +97,15 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
 
     /** the web address changed to a Live Room page (full = path + ?query) */
     fun route(full: String) {
-        if (full == currentPath) { parse(full)?.goLive?.takeIf { it.isNotEmpty() }?.let { pendingGoLive = it; tryGoLive() }; return }
+        if (full == currentPath) return
         val t = parse(full) ?: return
-        if (t.goLive.isNotEmpty()) pendingGoLive = t.goLive
         currentPath = full
         // Back = the page before this one in my own list; anything else is a new page (it slides in from the right)
         val k = key(t)
         val back = stack.size >= 2 && stack[stack.size - 2] == k
+        // Go Live opens by itself only when the page is newly opened for it — never on the way back to the Live page
+        // (owner, 7 Dec 2026: it kept popping up after the Leaderboard or a live)
+        pendingGoLive = if (t.goLive.isNotEmpty() && !back) t.goLive else ""
         if (back) stack.removeAt(stack.size - 1) else if (stack.lastOrNull() != k) stack.add(k)
         if (stack.size > 30) stack.removeAt(0)
         when (t.kind) {

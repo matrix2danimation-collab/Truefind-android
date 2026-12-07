@@ -399,6 +399,17 @@ object LiveRoomSheets {
         screen.sheets.open(s)
     }
 
+    /** a viewer or a guest leaving (owner, 7 Dec 2026): "Do you want to exit?" — one Back is not enough to leave */
+    fun exitConfirm(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = ctxOf(page)
+        val s = LiveSheets.sheet(screen, "Do you want to exit?")
+        s.body.addView(DK.t(ctx, if (page.isCo()) "You will leave your seat and this live." else "You will leave this live.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
+        s.body.addView(DK.button(ctx, "Exit", colors = LK.RED_GRAD).apply { contentDescription = "Exit"; setOnClickListener { s.close(); page.leaveNow() } }, DK.llp(DK.MATCH, Ui.dpi(50f)))
+        s.body.addView(DK.lineButton(ctx, "Stay").apply { contentDescription = "Stay"; setOnClickListener { s.close() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        screen.sheets.open(s)
+    }
+
     // ═════════════════════════════ Enjoying this room? ═════════════════════════════
     fun rate(page: LiveRoomPage) {
         val screen = page.screen
@@ -520,7 +531,7 @@ object LiveRoomSheets {
                 gravity = Gravity.CENTER; tag = "empty"; visibility = if (a.items.isEmpty()) View.VISIBLE else View.GONE
             }, DK.flp(DK.MATCH, DK.WRAP, Gravity.CENTER))
             col.addView(frame, DK.llp(DK.MATCH, (screenH(ctx) * 0.5f).toInt()))
-            col.addView(DK.t(ctx, if (page.isVideoRoom()) "A message costs ${LK.SUPER_CHAT_COINS} coins · the host's messages are free" else "Every message here is a Super Chat · ${LK.SUPER_CHAT_COINS} coins to the host", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f))
+            col.addView(DK.t(ctx, "Chat is free for everyone", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f))
             content.addView(col)
             chatAdapter = a; chatRv = rv
             s.scrollTarget = rv

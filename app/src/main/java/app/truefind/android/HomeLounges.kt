@@ -143,11 +143,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val mine = if (game) faces.drop(4).take(3) else faces.take(4)
         bottom.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
         // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
-        bottom.addView(proofPill(if (canHost) "Start it" else "Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
+        bottom.addView(proofPill("Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         // owner, 6 Dec 2026: the game box opens the Games page (not a live room) and its button reads "Play" — white words
         // on a neon-red pill whose glow stays inside the pill (nothing spills out of it)
-        val open = if (game) ({ go("/games") }) else ({ if (canHost) go("/live?golive=talk") else go("/live?m=audio") })
+        // owner, 7 Dec 2026: Join opens the Live page with every live on it (never Go Live)
+        val open = if (game) ({ go("/games") }) else ({ go("/live") })
         // (the Play pill has its own fixed width: its drawn light must not stretch it across the card)
         bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(if (game) m.pi(76f) else -2, m.pi(32f)))
         col.addView(bottom, LayoutParams(-1, -2))
