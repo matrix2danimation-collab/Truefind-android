@@ -202,7 +202,12 @@ object TK {
     /** where Explore's ticket top ends (its dashed line), in dp from the card's top */
     const val EXPLORE_DASH_Y = EDGE + TOP + DASH_SLOT
     /** a bought premium template by its shop id (the server's card_style), or null */
-    fun premium(id: String?): Style? = if (id.isNullOrEmpty()) null else PREMIUM.firstOrNull { it.id == id }
+    /**
+     * the bought premium template of a card. Owner, 7 Dec 2026: the old 15 background templates are taken out of the app
+     * completely ("पूरी तरह हटा दो") — no card shows one any more, whatever was bought; every card is an everyday style.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun premium(id: String?): Style? = null
 
     /**
      * The owner's demo people (Showcase, only on his phone): every card in a row has a different style, the 17 everyday styles only (owner, 4 Dec: premium shows only when bought)
