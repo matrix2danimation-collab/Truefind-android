@@ -1244,11 +1244,17 @@ class WalletScreen(
         val grid = WV.box(context, true)
         packs.chunked(3).forEachIndexed { i, chunk ->
             val r = WV.box(context, false)
-            for (j in 0 until 3) {
+            // the New user offer box after a pack is bought (each offer pack only once, 7 Dec 2026): the packs left
+            // keep their size and sit in the middle instead of leaving a gap on the right
+            val centre = offer && chunk.size < 3
+            val side = (3 - chunk.size) / 2f
+            if (centre) r.addView(Space(context), WV.lp(0, 1, weight = side))
+            for (j in 0 until (if (centre) chunk.size else 3)) {
                 val p = chunk.getOrNull(j)
                 val v: View = if (p != null) PackTile(p, offer).also { it.on = picked?.id == p.id; packTiles[p.id] = it } else Space(context)
                 r.addView(v, WV.lp(0, Ui.dpi(if (offer) 176f else 189f), l = if (j > 0) if (offer) 8f else 10f else 0f, weight = 1f))
             }
+            if (centre) r.addView(Space(context), WV.lp(0, 1, weight = side))
             grid.addView(r, WV.lp(WV.MATCH, WV.WRAP, t = if (i > 0) rowGap else 0f))
         }
         return grid

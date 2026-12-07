@@ -731,7 +731,7 @@ class DcGame(ctx: Context, private val h: DcHandlers, private val practice: Bool
                 if (nm >= 0) banner("Mission complete 🎯", "${theme.wishes[nm].e} ${theme.wishes[nm].t}")
                 if (dScore > 0) { pop("style", "+$dScore style ✨"); sparks() }
                 val dEarn = DressArt.money(view.girlEarned - prevEarned)
-                if (view.me == "girl" && dEarn > 0) pop("earn", "+${DressArt.coinFmt(dEarn)} coins")
+                if (view.me == "girl" && dEarn > 0) pop("earn", "+${DressArt.coinFmt(dEarn)} gems")
             } else banner("Round ${view.round}", "${theme.icon} ${theme.title}")
             prevEarned = view.girlEarned; prevScore = score.total; prevDone = score.done; prevRound = view.round
         }
@@ -910,7 +910,7 @@ class DcGame(ctx: Context, private val h: DcHandlers, private val practice: Bool
         val mid = G.vbox(ctx)
         mid.addView(G.text(ctx, "TUMHARI KAMAI", 11.5f, DC.sub, true).apply { letterSpacing = 0.025f })
         val amt = SpannableStringBuilder(DressArt.coinFmt(view.girlEarned) + " ")
-        val a = amt.length; amt.append("coins")
+        val a = amt.length; amt.append("gems")   // owner, 7 Dec 2026: creators see gems, not coins or a percentage
         amt.setSpan(android.text.style.AbsoluteSizeSpan(G.dpi(14f)), a, amt.length, 0); amt.setSpan(ForegroundColorSpan(DC.sub), a, amt.length, 0)
         mid.addView(DC.t(ctx, amt, 26f, DC.ink, true, 1.25f).apply { fontFeatureSettings = "tnum" })
         card.addView(mid, G.lpw(1f))
