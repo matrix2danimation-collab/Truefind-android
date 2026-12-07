@@ -107,6 +107,15 @@ jobs:
       - name: Build the app + the test (with x86_64 for the emulator)
         run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
 
+      # (this machine has 7 GB: the Kotlin compiler's helper stays in memory after the build and the emulator then runs
+      # out of room — stop it before the emulator starts)
+      - name: Free the build's memory
+        run: |
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          sleep 2
+          free -m | head -2
+
       # memory and disk of this machine every 10 s while the emulator runs (to see why an emulator stops)
       - name: Watch the machine
         run: nohup bash -c 'while true; do echo "$(date -u +%T) $(free -m | awk "/Mem:/{print \"mem used \"\$3\" MB, free \"\$4\" MB\"}") $(free -m | awk "/Swap:/{print \"swap used \"\$3\" MB\"}") $(df -h / | awk "NR==2{print \"disk free \"\$4}")"; sleep 10; done' > /tmp/mon.txt 2>&1 &
@@ -121,7 +130,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
+          ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
           script: |

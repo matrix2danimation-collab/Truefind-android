@@ -49,6 +49,15 @@ jobs:
       - name: Build the app + the test (with x86_64 for the emulator)
         run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
 
+      # (this machine has 7 GB: the Kotlin compiler's helper stays in memory after the build and the emulator then runs
+      # out of room — stop it before the emulator starts)
+      - name: Free the build's memory
+        run: |
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          sleep 2
+          free -m | head -2
+
       - name: Test people and a live on Cloudflare (real server)
         run: python3 ci/cf_e2e_setup.py
 
@@ -61,7 +70,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
+          ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front emulated
           disable-animations: false
           script: |
