@@ -196,7 +196,8 @@ object TK {
      */
     fun exploreBg(): Drawable {
         val st = byNo(2)   // the Lavender style: its purple gives the doodles their colour, as on Home
-        return TicketBg(Zm(1f), shown(st, VOICE_K), CLASSIC.dashW, doodleColor(st))
+        // owner, 7 Dec 2026: the same pure white doodle top as Home's profile cards
+        return TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, doodleColor(st, onWhite = true))
     }
     /** where Explore's ticket top ends (its dashed line), in dp from the card's top */
     const val EXPLORE_DASH_Y = EDGE + TOP + DASH_SLOT
