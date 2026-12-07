@@ -241,10 +241,12 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
         collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
         // owner, 5 Dec 2026 (later; replaces "Share white"): the Share button is green, the same as Collect
+        // owner, 7 Dec 2026: Share is a warm gold run (#FFD54F → #FFB300) with dark purple words, like the coin badge; Collect stays green
         if (sharedLook != sharing) {
             sharedLook = sharing
-            collectBox.background = CssBox(green, 999f)
-            collect.setTextColor(Color.parseColor("#052E16"))
+            collectBox.background = if (sharing) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#FFD54F"), Color.parseColor("#FFB300"))).apply { cornerRadius = m.px(999f) } else CssBox(green, 999f)
+            collect.setTextColor(Color.parseColor(if (sharing) "#2D1657" else "#052E16"))
         }
         title.text = if (sharing) "Share True Find" else "Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
