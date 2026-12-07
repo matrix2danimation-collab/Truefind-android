@@ -66,12 +66,12 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
 
     /**
      * The ticket's paper: white, a thin lavender edge that follows the cuts, the dashed tear line, and a soft purple
-     * shadow under it (drawn outside the ticket: a parent that should show it lets its children spill, clipChildren off).
+     * shadow under it (drawn outside the ticket: a parent that should show it lets its children spill — clipChildren
+     * off, and clipToPadding off when the ticket sits at the edge of its padding).
      */
     private class Paper(private val z: Float) : Drawable() {
         private val shape = Path()
         private val edge = Path()
-        private val cuts = Path()
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = EDGE }
         private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = DASH; strokeCap = Paint.Cap.ROUND }
@@ -91,8 +91,6 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
             val inner = Path().apply { addRoundRect(RectF(l + e, t + e, r - e, bt - e), RADIUS * u - e, RADIUS * u - e, Path.Direction.CW) }
             val holes2 = Path().apply { addCircle(tearX, t, CUT * u + e, Path.Direction.CW); addCircle(tearX, bt, CUT * u + e, Path.Direction.CW) }
             edge.reset(); edge.op(inner, holes2, Path.Op.DIFFERENCE)
-            // no shadow where the cuts are (the page shows there)
-            cuts.reset(); cuts.addCircle(tearX, t, CUT * u, Path.Direction.CW); cuts.addCircle(tearX, bt, CUT * u, Path.Direction.CW)
             line.strokeWidth = EDGE_W * u
             dash.strokeWidth = 1.4f * u
             dash.pathEffect = DashPathEffect(floatArrayOf(3f * u, 3f * u), 0f)
@@ -103,10 +101,9 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
             val b = bounds
             if (b.width() <= 0 || b.height() <= 0) return
             val u = Ui.dp(z)
-            c.save()
-            if (android.os.Build.VERSION.SDK_INT >= 26) c.clipOutPath(cuts) else @Suppress("DEPRECATION") c.clipPath(cuts, android.graphics.Region.Op.DIFFERENCE)
+            // the shadow shows only outside the ticket (CssBox keeps it off its own box): the cuts stay the page's colour, and
+            // under the lower cut the shadow runs straight on (cut out there too, it left a pale round under the ticket)
             shadow.draw(c)
-            c.restore()
             c.drawPath(shape, fill)
             c.drawPath(edge, line)
             c.drawLine(tearX, b.top + 9f * u, tearX, b.bottom - 9f * u, dash)
@@ -184,7 +181,7 @@ class ShineCoin(ctx: Context, private val asset: String = "home/tf_coin_sm.png")
         val band = w * .62f
         val x = -band + (w + h * LEAN + band) * t   // from just off the coin's left to just off its right
         light.shader = LinearGradient(x, 0f, x + band, 0f,
-            intArrayOf(0x00FFFFFF, 0xCCFFFFFF.toInt(), 0x00FFFFFF, 0x73FFFFFF, 0x00FFFFFF),
+            intArrayOf(0x00FFFFFF, 0xF2FFFFFF.toInt(), 0x00FFFFFF, 0x9EFFFFFF.toInt(), 0x00FFFFFF),
             floatArrayOf(0f, .16f, .34f, .66f, 1f), Shader.TileMode.CLAMP)
         c.save()
         c.skew(-LEAN, 0f)   // the light leans: its foot trails its head

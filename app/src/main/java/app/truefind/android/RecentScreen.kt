@@ -129,7 +129,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         Ui.pressable(leftChip, .95f)
         leftChip.visibility = View.INVISIBLE
         // (the ticket's soft shadow falls a little under it: the rows above it let it show)
-        titleRow.clipChildren = false; top.clipChildren = false
+        titleRow.clipChildren = false; top.clipChildren = false; top.clipToPadding = false
         titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(WalletTicket.H)).apply { leftMargin = Ui.dpi(10f) })
         top.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
         top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#525D77"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })

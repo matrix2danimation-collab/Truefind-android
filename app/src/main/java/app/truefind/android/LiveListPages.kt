@@ -108,7 +108,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             setOnClickListener { screen.nav.go("/wallet") }
             Ui.pressable(this, 0.95f)
         }
-        bar.clipChildren = false   // (the ticket's soft shadow falls a little under it, inside the bar)
+        bar.clipChildren = false; bar.clipToPadding = false   // (the ticket's soft shadow falls a little round it, inside the bar)
         bar.addView(wallet, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H), l = 4f))
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
         // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
