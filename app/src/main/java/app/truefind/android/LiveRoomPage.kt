@@ -183,7 +183,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         poll { r ->
             loopBusy = false
             if (closed) return@poll
-            if (!r.ok && (r.status == 403 || r.status == 404 || r.status == 410)) { setFatal(r.text()); return@poll }
+            // (403 room_full: the Live fund could not pay for more free watchers — "This live is full" + Try again)
+            if (!r.ok && (r.status == 403 || r.status == 404 || r.status == 410)) { full = r.code == "room_full"; setFatal(r.text()); return@poll }
             if (r.ok) {
                 if (r.data.optBoolean("ended")) return@poll
                 val sig = roomSig(r.data)
