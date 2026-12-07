@@ -1,7 +1,5 @@
 package app.truefind.android
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
@@ -182,11 +180,11 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         root.addView(AU.errorLine(ctx, load.error) { load.load() })
         val apps = AF.list(d, "applications"); val cases = AF.list(d, "cases"); val experts = AF.list(d, "experts")
         val photos = experts.filter { AF.s(it, "pending_photo").isNotEmpty() }; val leaves = experts.filter { AF.s(it, "leave_status") == "pending" }
-        root.addView(AU.filters(ctx, listOf(Triple("apps", "Applications", apps.size), Triple("cases", "Reports", cases.size), Triple("photos", "Photos", photos.size), Triple("leave", "Leaving", leaves.size), Triple("experts", "Experts", 0)), view) { view = it; render() })
+        root.addView(AU.filters(ctx, listOf(Triple("apps", "Forms", apps.size), Triple("cases", "Reports", cases.size), Triple("photos", "Photos", photos.size), Triple("leave", "Leaving", leaves.size), Triple("experts", "Experts", 0)), view) { view = it; render() })
         val list = AU.col(ctx)
         fun add(v: View) { list.addView(v, AU.lp(-1, -2, t = if (list.childCount > 0) 10f else 0f)) }
         when (view) {
-            "apps" -> if (apps.isEmpty()) add(AU.empty(ctx, AdIc.Headphones, "No applications", "Verified creators who apply to become experts show here.")) else apps.forEach { add(appCard(it)) }
+            "apps" -> if (apps.isEmpty()) add(AU.empty(ctx, AdIc.Headphones, "No forms", "Verified creators who want to become experts show here.")) else apps.forEach { add(appCard(it)) }
             "cases" -> if (cases.isEmpty()) add(AU.empty(ctx, AdIc.ShieldAlert, "No open reports", "Expert Talk reports from experts and members show here.")) else cases.forEach { add(caseCard(it)) }
             "photos" -> if (photos.isEmpty()) add(AU.empty(ctx, AdIc.Image, "No photos waiting")) else photos.forEach { add(photoCard(it)) }
             "leave" -> if (leaves.isEmpty()) add(AU.empty(ctx, AdIc.LogOut, "No leave requests")) else leaves.forEach { add(leaveCard(it)) }
@@ -200,29 +198,28 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         if (right != null) addView(right)
     }
 
+    /**
+     * One Become-an-Expert form (owner, 7 Dec 2026): her name, her number and the kinds of expert she wants to be. Only
+     * the admin makes her an expert — at once, no Zoom interview (an older form may still show its other answers).
+     */
     private fun appCard(x: JSONObject): LinearLayout {
-        val id = AF.s(x, "id"); val zoomSet = AF.s(x, "zoom_at").isNotEmpty()
+        val id = AF.s(x, "id")
         val c = AU.card(ctx)
-        c.addView(titleRow(AF.s(x, "name"), AU.pill(ctx, if (AF.s(x, "status") == "zoom_set") "approved" else "pending", if (AF.s(x, "status") == "zoom_set") "Interview set" else "New")))
-        c.addView(AU.t(ctx, "${AF.s(x, "title")} · ${AF.s(x, "years")} yr · ${AF.strs(x, "langs").joinToString(", ")}", 13f, AK.sub), AU.lp(-1, -2, t = 2f, b = 8f))
+        c.addView(titleRow(AF.s(x, "name"), AU.pill(ctx, "pending", "New")))
         val phone = AF.s(x, "phone")
+        val kinds = AF.strs(x, "specs").map { if (it == "Counselling") "Life Guidance" else it }
         c.addView(AU.rows(ctx, 2f,
             AU.kvView(ctx, "Phone (only you see it)", AU.t(ctx, phone.ifEmpty { "—" }, 13f, AK.purple, true).apply { setOnClickListener { if (phone.isNotEmpty()) a.dial(phone) } }),
-            AU.kv(ctx, "Helps with", AF.strs(x, "specs").joinToString(", ")),
-            AU.kv(ctx, "Qualification", AF.s(x, "qual")),
-            AU.kv(ctx, "Sessions", AF.strs(x, "durs").joinToString(", ") { "$it min" }),
-            AU.kv(ctx, "Applied", AF.fmt(AF.s(x, "created_date"))),
-            if (zoomSet) AU.kv(ctx, "Zoom interview", AF.fmt(AF.s(x, "zoom_at")), true) else null))
-        val about = AF.s(x, "about")
-        if (about.isNotEmpty()) c.addView(AU.t(ctx, about, 13f, AK.ink), AU.lp(-1, -2, t = 8f))
+            AU.kv(ctx, "Wants to be an expert in", kinds.joinToString(", ")),
+            AU.kv(ctx, "Sent", AF.fmt(AF.s(x, "created_date"))),
+            AF.s(x, "title").takeIf { it.isNotEmpty() }?.let { AU.kv(ctx, "Profession", it) }), AU.lp(-1, -2, t = 6f))
         c.addView(AU.wrap(ctx, 8f,
             AU.btn(ctx, "Call", "light", true, AdIc.Phone, 14f) { a.dial(phone) },
-            AU.btn(ctx, if (zoomSet) "Change Zoom time" else "Set Zoom interview", "tint", true, AdIc.Video, 14f) { zoomSheet(x) },
-            AU.btn(ctx, "Approve", "green", true, AdIc.CheckCircle2, 14f) {
-                note("Approve ${AF.s(x, "name")} as an expert?", "Her account becomes Expert Talk only (no other calls, video calls or games).", "Approve", false) { n -> run("ok$id", JSONObject().put("action", "admin_app").put("id", id).put("decision", "approve").put("note", n), "Approved — she is now an expert") }
-            }.also { it.busy = busy == "ok$id"; it.off = !zoomSet },
+            AU.btn(ctx, "Make Expert", "green", true, AdIc.CheckCircle2, 14f) {
+                note("Make ${AF.s(x, "name")} an expert?", "She keeps everything else in True Find and also gets Expert Talk bookings. Her profile shows that she is an expert.", "Make Expert", false) { n -> run("ok$id", JSONObject().put("action", "admin_app").put("id", id).put("decision", "approve").put("note", n), "Done — she is now an expert") }
+            }.also { it.busy = busy == "ok$id" },
             AU.btn(ctx, "Reject", "dangerLight", true, AdIc.XCircle, 14f) {
-                note("Reject ${AF.s(x, "name")}?", "She sees your note and can apply again later.", "Reject", true) { n -> run("no$id", JSONObject().put("action", "admin_app").put("id", id).put("decision", "reject").put("note", n), "Rejected") }
+                note("Reject ${AF.s(x, "name")}?", "She sees your note and can send the form again later.", "Reject", true) { n -> run("no$id", JSONObject().put("action", "admin_app").put("id", id).put("decision", "reject").put("note", n), "Rejected") }
             }.also { it.busy = busy == "no$id" },
         ), AU.lp(-1, -2, t = 12f))
         return c
@@ -292,9 +289,8 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
             AU.kv(ctx, "Reason", AF.s(e, "leave_reason")),
             AU.kv(ctx, "Asked", AF.fmt(AF.s(e, "leave_at"))),
             AU.kv(ctx, "Earnings not withdrawn", "₹${AF.nf(left)}", true)), AU.lp(-1, -2, t = 6f))
-        if (left > 0) c.addView(AU.warn(ctx, "She still has earnings. Pay her out before accepting: after leaving she is no longer a creator.", "amber"), AU.lp(-1, -2, t = 8f))
         c.addView(AU.btnRow(ctx, 8f, false,
-            AU.btn(ctx, "Accept", "dark", true) { note("Accept $name's request?", "Her booked sessions are refunded to the members, and her account becomes a normal member account (not a creator).", "Accept", true) { _ -> run("la$id", JSONObject().put("action", "admin_leave").put("id", id).put("accept", true), "Accepted — she is a normal member now") } }.also { it.busy = busy == "la$id" },
+            AU.btn(ctx, "Accept", "dark", true) { note("Accept $name's request?", "Her booked sessions are refunded to the members. Only Expert Talk stops: she stays a creator.", "Accept", true) { _ -> run("la$id", JSONObject().put("action", "admin_leave").put("id", id).put("accept", true), "Accepted — Expert Talk stopped for her") } }.also { it.busy = busy == "la$id" },
             AU.btn(ctx, "Decline", "light", true) { note("Decline the request?", "Tell her why (optional).", "Decline", false) { n -> run("ld$id", JSONObject().put("action", "admin_leave").put("id", id).put("accept", false).put("note", n), "Declined") } }.also { it.busy = busy == "ld$id" }), AU.lp(-1, -2, t = 12f))
         return c
     }
@@ -332,39 +328,6 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         sh.body.addView(AU.btnRow(ctx, 8f, false,
             AU.btn(ctx, label, if (danger) "danger" else "dark") { val n = area.value; sh.close(); go(n) },
             AU.btn(ctx, "Cancel", "light") { sh.close() }), AU.lp(-1, -2, t = 12f))
-        sh.show()
-    }
-
-    /** Zoom video interview: the date and time picked on the phone, saved for her */
-    private fun zoomSheet(x: JSONObject) {
-        var at: Calendar? = null
-        val sh = AdSheet(a.layer, "Zoom video interview")
-        sh.body.addView(AU.t(ctx, "Call ${AF.s(x, "name")} on ${AF.s(x, "phone")}, agree a time, then save it here. She is told the time in the app; send her the Zoom link on her phone.", 13f, AK.sub), AU.lp(-1, -2, b = 10f))
-        val field = AU.t(ctx, "dd/mm/yyyy, --:--", 14f, AK.faint).apply {
-            gravity = Gravity.CENTER_VERTICAL; background = Tf.box(Color.WHITE, 12f, 1.5f, AK.line); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
-            compoundDrawablePadding = Ui.dpi(8f); setCompoundDrawablesWithIntrinsicBounds(null, null, Tf.lu(Lu.CalendarDays, AK.ink, 16f), null)
-        }
-        val save = AU.btn(ctx, "Save", "purple").also { it.off = true }
-        field.setOnClickListener {
-            val now = at ?: Calendar.getInstance()
-            DatePickerDialog(a.context, { _, y, m, d ->
-                TimePickerDialog(a.context, { _, h, min ->
-                    at = Calendar.getInstance().apply { set(y, m, d, h, min, 0); set(Calendar.MILLISECOND, 0) }
-                    field.text = java.text.SimpleDateFormat("dd/MM/yyyy, hh:mm a", java.util.Locale("en", "IN")).format(at!!.time).replace("AM", "am").replace("PM", "pm")
-                    field.setTextColor(AK.ink)
-                    save.off = false
-                }, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), false).show()
-            }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).show()
-        }
-        sh.body.addView(field, AU.lp(-1, Ui.dpi(42f)))
-        save.setOnClickListener {
-            val t = at ?: return@setOnClickListener
-            if (save.busy) return@setOnClickListener
-            val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(t.time)
-            save.busy = true
-            run("zoom", JSONObject().put("action", "admin_zoom").put("id", AF.s(x, "id")).put("at", iso), "Interview time saved") { sh.close() }
-        }
-        sh.body.addView(AU.btnRow(ctx, 8f, false, save, AU.btn(ctx, "Cancel", "light") { sh.close() }), AU.lp(-1, -2, t = 12f))
         sh.show()
     }
 

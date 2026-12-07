@@ -83,7 +83,7 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         shown = on
         visibility = if (on) VISIBLE else GONE
         if (!on) {
-            if (was) { main.removeCallbacks(ticker); main.removeCallbacks(panelPoll); toast.clear() }
+            if (was) { main.removeCallbacks(ticker); main.removeCallbacks(panelPoll); toast.clear(); watchSoon(4000) }
             // left the page (not just covered by a call screen): like the web, Expert Talk starts fresh next time —
             // except its own first screen (owner, 3 Dec 2026: the bar's pages must change smoothly): that one stays
             // made and ready while hidden (KeepPage), so coming back from the bottom bar is only a slide. It shows at its
@@ -120,8 +120,14 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
     }
 
-    /** the member's Expert Talk page itself is on screen (not an inner screen, the expert's panel or the outline) */
-    private fun keepable(): Boolean = mode == "member" && nav.screen == "home" && page is EtHome && home != null
+    /**
+     * The member's Expert Talk page itself is on screen (not an inner screen or the outline) — or the expert's own
+     * dashboard (owner, 7 Dec 2026: an expert now moves around the whole app, so her panel stays ready like the
+     * member's page: coming back from the bottom bar is only a slide, no spinner each time).
+     */
+    private fun keepable(): Boolean =
+        (mode == "member" && nav.screen == "home" && page is EtHome && home != null) ||
+            (mode == "expert" && page is EtXDash && panel?.d != null)
     /** left from its first screen: the page stays as it is (hidden), ready for the next visit */
     private fun rest() {
         active = false
@@ -133,9 +139,10 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         active = true
         if (keepable()) {
             // the page kept from the last visit: at its top again (it is still off the screen now), and the server is asked
-            // again quietly — the page draws again only if something changed (EtHome.homeChanged)
+            // again quietly — the page draws again only if something changed (EtHome.homeChanged / the expert's panel)
             page?.scroll?.scrollTo(0, 0)
             loadHome()
+            if (mode == "expert") panel?.load()   // her bookings at once (a member may be calling — it opens by itself)
             return
         }
         nav = EtNav()
@@ -160,14 +167,15 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         appVisible = v
         // back in the app: the expert's bookings (an incoming call) at once
         if (v && shown && mode == "expert") panel?.load()
+        // …or, away from Expert Talk, the small check (below)
+        if (v) watchSoon(800) else main.removeCallbacks(watchTick)
     }
 
     /** the phone's Back (after the app's pop-ups) */
     fun onBack(): Boolean {
         val p = page ?: return false
         if (p.back()) return true
-        // an expert's account is Expert Talk only: Back on her dashboard leaves the app like Home does
-        if (mode == "expert" && p is EtXDash) { pages.activity.moveTaskToBack(true); return true }
+        // (an expert uses the whole app since 7 Dec 2026: Back on her dashboard does what it does on the bar's other pages)
         return false
     }
 
@@ -242,6 +250,83 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         val keepY = if (isBack) scrollMemo.remove(screen) ?: 0 else { scrollMemo.remove(screen); 0 }
         showPage(p, back, keepY = keepY)
+    }
+
+    // ═════════════════ an expert anywhere in the app (owner, 7 Dec 2026) ═════════════════
+    /*
+     * Experts use the whole app now (calls, games, Live …) and take Expert Talk bookings too. While she is NOT on
+     * Expert Talk, a small check ("watch") finds a member calling her for a booked session: Expert Talk then comes up
+     * and the call screen opens by itself (as on her panel). In the middle of another call, a game, a live or Live
+     * Dance nothing is cut: a buzz and a note tell her instead. The server says when to ask again — every 5 s from
+     * 3 minutes before a session until its end, otherwise at most every 5 minutes — and a push (t = "et") asks at once.
+     */
+    private var watching = false
+    private var watchBusy = false
+    private var watchToldFor = ""
+    /** MainActivity: may Expert Talk come up now? (not during another call, a game, a live …) */
+    var canJump: () -> Boolean = { true }
+    private val watchTick = Runnable { watchNow() }
+
+    /** this account is (or is no longer) an expert */
+    fun watch(on: Boolean) {
+        watching = on
+        main.removeCallbacks(watchTick)
+        if (on) watchSoon(1500) else watchToldFor = ""
+    }
+
+    private fun watchSoon(ms: Long) {
+        if (!watching) return
+        main.removeCallbacks(watchTick)
+        main.postDelayed(watchTick, ms)
+    }
+
+    /** ask now (a push said a member is calling, or it is time) */
+    fun watchNow() {
+        main.removeCallbacks(watchTick)
+        if (!watching || Demo.on || !pages.signedIn || !appVisible) return
+        // on Expert Talk her own panel asks every 4 s (and opens the call): nothing to do here
+        if (shown && mode == "expert") { watchSoon(30_000); return }
+        if (watchBusy) return
+        watchBusy = true
+        Et.call("watch") { r ->
+            watchBusy = false
+            if (!watching) return@call
+            if (!r.ok) {
+                // no longer an expert (left Expert Talk): stop; anything else (no internet, a busy server): later
+                if (r.status == 403) { watching = false; return@call }
+                watchSoon(60_000)
+                return@call
+            }
+            val ring = r.data.optJSONObject("ringing")
+            if (ring != null) ringAway(ring)
+            else watchToldFor = ""
+            watchSoon(r.data.optLong("next_ms", 300_000L).coerceIn(4_000L, 300_000L))
+        }
+    }
+
+    /** a member is calling her for a session while she is elsewhere in the app */
+    private fun ringAway(ring: JSONObject) {
+        val key = Et.s(ring, "id") + "|" + Et.s(ring, "ring_at")
+        if (shown) return
+        if (canJump()) {
+            watchToldFor = key
+            android.util.Log.i("TFDBG", "et watch: ringing, opening Expert Talk")
+            pages.go("/expert-talk")
+            return
+        }
+        if (watchToldFor == key) return
+        watchToldFor = key
+        buzz()
+        pages.toast.show("Expert Talk: ${Et.s(ring, "user_alias").ifEmpty { "A member" }} is calling you for your session. Open Expert Talk to pick up.", top = true, ms = 6000)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun buzz() {
+        try {
+            val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
+            val pattern = longArrayOf(0, 400, 200, 400)
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1)) else @Suppress("DEPRECATION") v.vibrate(pattern, -1)
+        } catch (e: Throwable) { }
     }
 
     // ═════════════════ the expert's panel ═════════════════

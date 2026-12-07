@@ -116,7 +116,7 @@ object DemoHome {
             .put("photo", if (r.face.isEmpty()) "" else "asset:home/faces/${r.face}.jpg").put("photo_thumb", "").put("photos", photos)
             .put("reels", if (r.face.isEmpty()) JSONArray() else demoReels(2, listOf("g11", "g05")))
             .put("bio", "Simple girl, family first. Love long drives, chai and old songs.").put("interests", JSONArray(listOf("Music", "Travel", "Movies", "Shayari")))
-            .put("verified", r.verified).put("creator", true).put("host", false).put("online", r.online).put("busy", r.busy)
+            .put("verified", r.verified).put("creator", true).put("host", false).put("expert", r.id == "u1").put("online", r.online).put("busy", r.busy)
             .put("last_active", if (r.seenMin < 0) "" else iso(r.seenMin)).put("joined", "2026-11-02T10:15:00.000")
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
             .apply { if (memberRing.isNotEmpty()) put("card_style", memberRing) }

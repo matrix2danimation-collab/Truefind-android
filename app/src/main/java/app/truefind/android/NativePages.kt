@@ -39,10 +39,11 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     companion object {
         val NAV_ON = setOf("/", "/home", "/explore", "/chats")
         /** the bar's own pages that show the bar too (owner, 3 Dec 2026: all five bar pages keep the bar, like Home · Go Online ·
-         *  Reconnect) — the Live Room page (not a room) and Expert Talk; an expert's own panel stays without it */
+         *  Reconnect) — the Live Room page (not a room) and Expert Talk (an expert's own panel too since 7 Dec 2026: she
+         *  uses the whole app) */
         val NAV_ALSO = setOf("/live", "/expert-talk")
     }
-    /** this account is an expert (Expert Talk is all she has): her panel shows no bar (MainActivity sets it) */
+    /** this account is an Expert Talk expert (MainActivity sets it): Expert Talk shows her panel; she uses the whole app */
     var expertAccount = false
 
     private val main = Handler(Looper.getMainLooper())
@@ -151,7 +152,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if (preview.isNotEmpty()) return -1
         this.signedIn = signedIn
         val live = signedIn
-        val showNav = live && (NAV_ON.contains(p()) || (NAV_ALSO.contains(p()) && !(expertAccount && p() == "/expert-talk") && !(p() == "/live" && search.contains("m="))))
+        val showNav = live && (NAV_ON.contains(p()) || (NAV_ALSO.contains(p()) && !(p() == "/live" && search.contains("m="))))
         val showHome = live && onHome
         val showProfile = live && onProfile
         val showBuilder = live && onBuilder
@@ -313,6 +314,10 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
                 path = "/expert-talk"; signedIn = true
                 app.truefind.android.games.GameApi.demo = true
                 EtDemo.on = true; EtDemo.expert = what == "et-expert"
+                // the bottom bar as in the app (Expert Talk keeps it since 3 Dec; an expert's panel too since 7 Dec 2026)
+                nav.visibility = View.VISIBLE; nav.current = "expert"
+                sizeTo(expert, navTop)
+                root.post { val inner = root.height - root.paddingTop - root.paddingBottom; if (inner > 0) sizeTo(expert, inner - nav.barPx) }
                 expert.setShown(true)
             }
             what.startsWith("dash") -> { path = "/dashboard"; signedIn = true; EtDemo.on = true; EtDemo.creator = what == "dash-creator"; dash.setShown(true) }

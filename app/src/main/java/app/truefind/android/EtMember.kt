@@ -509,24 +509,27 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return wrap
     }
 
+    /**
+     * "Would you like to become an Expert?" (owner, 7 Dec 2026): a verified creator fills a short form (name, number, the
+     * kinds of expert) and True Find makes her an expert — no interview. She keeps the whole app; bookings come on top.
+     */
     private fun becomeCard(app: JSONObject?): View {
         val st = Et.s(app, "status")
         if (st == "pending" || st == "zoom_set") {
             val c = ui.card(8f, pm = true, pad = floatArrayOf(16f, 16f, 16f, 16f))
             c.put(etRow(ctx, 8f).apply {
                 put(etSq(ctx, EtIcon.Sparkles, 16f, Et.P, Et.TINT, 32f, 10f), 32f, 32f)
-                put(etT(ctx, "Your expert application", 15f, Et.INK, true), 0f, -2f, 1f)
-                put(etPill(ctx, if (st == "zoom_set") "Interview set" else "In review", if (st == "zoom_set") "pur" else "warn"))
+                put(etT(ctx, "Your expert form", 15f, Et.INK, true), 0f, -2f, 1f)
+                put(etPill(ctx, "In review", "warn"))
             })
-            val zoomAt = Et.msOf(Et.s(app, "zoom_at"))
-            c.put(etT(ctx, if (st == "zoom_set") "Zoom video interview: ${if (zoomAt > 0) Et.dayTime(zoomAt) else "Invalid Date"}. True Find will send you the link on your phone." else "True Find will call your phone number to set up a Zoom video interview.", 12.5f, Et.BODY))
+            c.put(etT(ctx, "True Find is checking it. You'll be told here when you're an expert.", 12.5f, Et.BODY))
             return c
         }
         val c = etCol(ctx, 14f).apply { background = Tf.box(Et.INK, 24f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
-        c.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.Sparkles, 18f, Ui.c("#C5B8FF")), 18f, 18f); put(etT(ctx, "Become an Expert", 17f, Color.WHITE, true)) })
+        c.put(etRow(ctx, 8f, Gravity.TOP).apply { put(etIcon(ctx, EtIcon.Sparkles, 18f, Ui.c("#C5B8FF")), 18f, 18f, t = 2f); put(etT(ctx, "Would you like to become an Expert?", 17f, Color.WHITE, true), 0f, -2f, 1f) })
         val note = Et.s(app, "note")
-        c.put(etT(ctx, if (st == "rejected") "Your last application was not approved${if (note.isNotEmpty()) ": $note" else ""}. You can apply again." else "Verified creators can guide members in paid 1-on-1 sessions. Your account becomes Expert Talk only.", 12.5f, Ui.c("#C4CDE1")))
-        c.put(EtBtn(ctx, "Apply now", "wht").apply { setOnClickListener { et.go("apply") } }, -1f, -2f)
+        c.put(etT(ctx, if (st == "rejected") "Your last form was not approved${if (note.isNotEmpty()) ": $note" else ""}. You can send it again." else "Fill a short form. True Find checks it and makes you an expert. Everything else in True Find stays the same.", 12.5f, Ui.c("#C4CDE1")))
+        c.put(EtBtn(ctx, "Fill the form", "wht").apply { setOnClickListener { et.go("apply") } }, -1f, -2f)
         return c
     }
 }
@@ -1677,59 +1680,38 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
 }
 
 // ═══════════════════════════ become an expert ═══════════════════════════
+/**
+ * The form (owner, 7 Dec 2026): only her name, her phone number and the kinds of expert she wants to be (more than one,
+ * from Expert Talk's own topics). It goes to the Control Center; the admin checks it and makes her an expert.
+ */
 @SuppressLint("ViewConstructor")
 class EtApply(et: ExpertTalkScreen) : EtPage(et) {
     override val rank = 1
-    private var title = ""; private val specs = ArrayList<String>(); private var years = 1; private val langs = ArrayList<String>()
-    private var qual = ""; private var about = ""; private val durs = arrayListOf(25, 35, 45); private var phone = ""; private var agree = false
+    private var name = Et.s(et.home?.optJSONObject("me"), "name").trim(); private var phone = ""
+    private val specs = ArrayList<String>()
     private var busy = false
-    private val send = EtBtn(ctx, "Send application")
-    private val specBox = FrameLayout(ctx); private val langBox = FrameLayout(ctx); private val durBox = FrameLayout(ctx); private val agreeBox = FrameLayout(ctx)
-    private val yearsText = etT(ctx, "1", 18f, Et.INK, true).apply { gravity = Gravity.CENTER; minWidth = Ui.dpi(24f) }
+    private val send = EtBtn(ctx, "Send form")
+    private val specBox = FrameLayout(ctx)
     private var built = false
 
     override fun back(): Boolean { et.go("home"); return true }
 
     private fun phoneOk(): Boolean { var p = phone.replace(Regex("\\D"), ""); if (Regex("^91\\d{10}$").matches(p)) p = p.substring(2); return Regex("^[6-9]\\d{9}$").matches(p) }
-    private fun ok() = title.trim().length >= 3 && specs.isNotEmpty() && langs.isNotEmpty() && durs.isNotEmpty() && phoneOk() && agree
+    private fun ok() = name.trim().length >= 2 && phoneOk() && specs.isNotEmpty()
     private fun refresh() { send.off = !ok() || busy }
 
     override fun render() {
         if (built) return
         built = true
         val ui = et.ui
-        val r = et.home?.optJSONObject("rules")
         rebuild { b ->
             b.put(ui.hdr("Become an Expert", false, { et.go("home") }), -1f, -2f)
             val st = ui.stack(16f)
             b.put(st, -1f, -2f)
-            val how = etCol(ctx, 6f).apply { background = Tf.box(Et.TINT, 18f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
-            how.put(etT(ctx, "How it works", 12.5f, Et.INK, true))
-            for (t in listOf("Only verified creators can apply.", "True Find calls your phone number and sets up an interview on a Zoom video call.",
-                    "Once approved, your account becomes Expert Talk only: no other calls, video calls or games.", "You earn money for every session you complete."))
-                how.put(etRow(ctx, 8f, Gravity.TOP).apply { put(etIcon(ctx, EtIcon.Check, 14f, Et.P), 14f, 14f, t = 2f); put(etT(ctx, t, 12.5f, Et.INK), 0f, -2f, 1f) }, -1f, -2f)
-            st.put(how, -1f, -2f)
-            st.put(field("Your profession", EtField(ctx, "e.g. Relationship Coach", maxLen = 60).apply { onText = { title = it; refresh() } }), -1f, -2f)
-            st.put(labeled("Areas you help with (up to 5)", specBox), -1f, -2f)
-            st.put(labeled("Languages", langBox), -1f, -2f)
-            st.put(etRow(ctx, 0f).apply {
-                put(etT(ctx, "Years of experience", 13f, Et.BODY, true), 0f, -2f, 1f)
-                put(etRow(ctx, 12f).apply {
-                    put(stepBtn("−", "Fewer years") { years = (years - 1).coerceAtLeast(0); yearsText.text = "$years" }, 38f, 38f)
-                    put(yearsText)
-                    put(stepBtn("+", "More years") { years = (years + 1).coerceAtMost(50); yearsText.text = "$years" }, 38f, 38f)
-                })
-            }, -1f, -2f)
-            st.put(field("Your background (optional)", EtField(ctx, "e.g. Helped friends through breakups for 6 years", maxLen = 120).apply { onText = { qual = it } }), -1f, -2f)
-            st.put(labeled("About you (optional)", etTextArea(ctx, "How you help people", 600, 3) { about = it }), -1f, -2f)
-            st.put(labeled("Session lengths you offer", durBox), -1f, -2f)
-            val ph = EtField(ctx, "10-digit mobile number", maxLen = 14).apply { inputType = InputType.TYPE_CLASS_PHONE; onText = { phone = it; refresh() } }
-            st.put(etCol(ctx).apply {
-                put(etT(ctx, "Mobile number (only True Find sees it)", 13f, Et.BODY, true), b = 6f)
-                put(ph, -1f, -2f)
-                put(etT(ctx, "True Find calls this number to set up your Zoom video interview. Members never see it.", 11.5f, Et.MUT))
-            }, -1f, -2f)
-            st.put(agreeBox, -1f, -2f)
+            st.put(etT(ctx, "Fill this short form. True Find checks it and makes you an expert.", 12.5f, Et.MUT), -1f, -2f)
+            st.put(labeled("Your name", EtField(ctx, "Your name", maxLen = 60).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS; if (name.isNotEmpty()) setText(name); onText = { name = it; refresh() } }), -1f, -2f)
+            st.put(labeled("Phone number", EtField(ctx, "10-digit mobile number", maxLen = 14).apply { inputType = InputType.TYPE_CLASS_PHONE; onText = { phone = it; refresh() } }), -1f, -2f)
+            st.put(labeled("What kind of expert? (pick up to 5)", specBox), -1f, -2f)
             fillChips()
         }
         send.setOnClickListener { submit() }
@@ -1737,33 +1719,25 @@ class EtApply(et: ExpertTalkScreen) : EtPage(et) {
         setSticky(send)
     }
 
-    private fun stepBtn(s: String, label: String, onClick: () -> Unit): View = etT(ctx, s, 20f, Et.INK, true, 1f).apply {
-        gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1.5f, Et.FIELD_LINE); contentDescription = label
-        setOnClickListener { onClick() }
-    }
     private fun labeled(label: String, v: View): View = etCol(ctx).apply { put(etT(ctx, label, 13f, Et.BODY, true), b = 6f); put(v, -1f, -2f) }
-    private fun field(label: String, f: View): View = labeled(label, f)
 
     private fun fillChips() {
         val ui = et.ui
         val r = et.home?.optJSONObject("rules")
-        fun tog(list: MutableList<String>, v: String, max: Int) { if (list.contains(v)) list.remove(v) else if (list.size < max) list.add(v) }
-        specBox.removeAllViews(); langBox.removeAllViews(); durBox.removeAllViews(); agreeBox.removeAllViews()
-        specBox.addView(ui.chips(Et.strs(r?.optJSONArray("specs")).map { s -> ui.chip(Et.topicName(s), specs.contains(s)) { tog(specs, s, 5); fillChips(); refresh() } }))
-        langBox.addView(ui.chips(Et.strs(r?.optJSONArray("langs")).map { s -> ui.chip(s, langs.contains(s)) { tog(langs, s, 6); fillChips(); refresh() } }))
-        durBox.addView(ui.chips(Et.ints(r?.optJSONArray("durs")).map { dd -> ui.chip("$dd min · ${Et.price(r, dd)} coins", durs.contains(dd)) { if (durs.contains(dd)) durs.remove(dd) else if (durs.size < 3) durs.add(dd); fillChips(); refresh() } }))
-        agreeBox.addView(etOpt(ctx, agree, etT(ctx, "I'll pick up every booked call, explain any missed session within 24 hours, and keep every call respectful and private.", 12.5f, Et.INK), check = true) { agree = !agree; fillChips(); refresh() })
+        specBox.removeAllViews()
+        specBox.addView(ui.chips(Et.strs(r?.optJSONArray("specs")).map { s -> ui.chip(Et.topicName(s), specs.contains(s)) {
+            if (specs.contains(s)) specs.remove(s) else if (specs.size < 5) specs.add(s)
+            fillChips(); refresh()
+        } }))
     }
 
     private fun submit() {
         if (!ok() || busy) return
         busy = true; refresh()
-        val body = JSONObject().put("title", title).put("specs", JSONArray(specs)).put("years", years).put("langs", JSONArray(langs)).put("qual", qual).put("about", about)
-            .put("durs", JSONArray(durs)).put("phone", phone).put("agree", agree)
-        Et.call("apply", body) { r ->
+        Et.call("apply", JSONObject().put("name", name.trim()).put("phone", phone).put("specs", JSONArray(specs))) { r ->
             busy = false
             if (disposed) return@call
-            if (r.ok) { toast("Application sent to True Find"); et.loadHome { et.go("home") } } else { toast(r.error); refresh() }
+            if (r.ok) { toast("Form sent to True Find"); et.loadHome { et.go("home") } } else { toast(r.error); refresh() }
         }
     }
 }

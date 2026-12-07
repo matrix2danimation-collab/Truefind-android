@@ -261,7 +261,11 @@ class MainActivity : ComponentActivity() {
         // notifications while the app is closed (Firebase, when this build has it): this phone's push token
         Push.onToken = { _ -> runOnUiThread { web?.evaluateJavascript("try{window.dispatchEvent(new Event('tf-native-token'))}catch(e){}", null); if (Api.token.isNotEmpty()) Push.register(this, Api.token.takeLast(24)) } }
         // a message, like or note arrived while the app is open: the red number on Find is asked again
-        Push.onMessage = { t -> runOnUiThread { if (::work.isInitialized && (t == "msg" || t == "like" || t == "info")) work.unreadSoon(300) } }
+        Push.onMessage = { t -> runOnUiThread {
+            if (::work.isInitialized && (t == "msg" || t == "like" || t == "info")) work.unreadSoon(300)
+            // a member is calling this expert for a booked session (owner, 7 Dec 2026): Expert Talk looks at once
+            if (t == "et" && ::pages.isInitialized) pages.expert.watchNow()
+        } }
         Push.onCall = { id -> runOnUiThread { if (::calls.isInitialized) calls.pushWhileOpen(id) } }
         Push.init(this)
         // the sign-in (Supabase Auth) renews itself every hour: live updates take the new one; one the server ended signs out here
@@ -528,9 +532,18 @@ class MainActivity : ComponentActivity() {
             override fun unread(n: Int) { pages.nav.unread = n }
             override fun rejected() { sessionRejected() }
             override fun offline(on: Boolean) { note(if (on) "the sign-in could not be checked (no answer from the server)" else "the server answers again"); status.setSessionOffline(on) }
-            override fun expert(on: Boolean) { if (on && native && !leaving && !expertAllowed(pathOnly(path))) router.go("/expert-talk", null, true) }
+            // an Expert Talk expert uses the whole app (owner, 7 Dec 2026): no page is closed to her any more; her phone
+            // only watches for a member calling her for a booked session (ExpertTalkScreen.watch)
+            override fun expert(on: Boolean) { pages.expertAccount = on; pages.expert.watch(on) }
             override fun barShown(): Boolean = pages.navShown
         })
+        // an expert away from Expert Talk (owner, 7 Dec 2026): a member calling her for a session brings Expert Talk up —
+        // never in the middle of another call, a game, a live or Live Dance (there: a buzz and a note)
+        pages.expert.canJump = {
+            val p = pathOnly(path)
+            !calls.busyWithCall && !(p.startsWith("/games/") || p.startsWith("/live/") || p == "/dance" || p.startsWith("/dance/") ||
+                p.startsWith("/call/") || p == "/demo-call" || p == "/admin")
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -872,22 +885,18 @@ class MainActivity : ComponentActivity() {
     private fun isOurs(u: Uri): Boolean = u.scheme == "https" && ORIGINS.contains("https://${u.host}")
 
     // ═════════════════ moving around ═════════════════
-    /** pages only an expert account may open (ExpertGate.jsx): everything else takes her to her Expert Talk panel */
-    private fun expertAllowed(p: String): Boolean = listOf("/expert-talk", "/wallet", "/admin", "/delete-account").any { p == it || p.startsWith("$it/") }
     /** a page the app has (the web showed "Page not found" for anything else) */
     private fun known(p: String): Boolean =
         p == "/" || p == "/home" || p == "/explore" || p == "/chats" || p == "/wallet" || p == "/profile" || p == "/profile/edit" ||
             p == "/register/verification" || p == "/secret-app" || p == "/reconnect-map" || Regex("^/chat/[^/]+$").matches(p) ||
             p == "/games" || p.startsWith("/games/") || p == "/dance" || p.startsWith("/dance/") || p == "/live" || p.startsWith("/live/") ||
             p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings" || p == "/admin"
-    /** where [target] really leads: an unknown address is Home; an expert account stays in Expert Talk */
+    /** where [target] really leads: an unknown address is Home */
     private fun guard(target: String): String {
         var p = pathOnly(target)
         // Reconnect's own pages (home, map, chat list) are gone (owner, 30 Nov): Reconnect is the bar's tab (/chats)
         if (p == "/secret-app" || p == "/reconnect-map") p = "/chats"
-        var t = if (p != pathOnly(target)) p else if (known(p)) target else "/"
-        if (::work.isInitialized && work.isExpert && !expertAllowed(pathOnly(t))) t = "/expert-talk"
-        return t
+        return if (p != pathOnly(target)) p else if (known(p)) target else "/"
     }
     /** /call/<id> and /demo-call are the call screen (never a page of the history) */
     private fun openCallPage(full: String, state: JSONObject?): Boolean {
@@ -1031,8 +1040,6 @@ class MainActivity : ComponentActivity() {
     private fun onRouterChange(move: Router.Move) {
         if (!native) return
         val e = router.current
-        // an expert account is Expert Talk only (ExpertGate.jsx): any other page is her panel instead
-        if (::work.isInitialized && work.isExpert && !expertAllowed(pathOnly(e.path))) { router.go("/expert-talk", null, true); return }
         // Reconnect's old pages (home, map, chat list), however they were reached: the Reconnect tab (owner, 30 Nov)
         if (pathOnly(e.path) == "/secret-app" || pathOnly(e.path) == "/reconnect-map") { router.go("/chats", null, true); return }
         path = e.path; search = e.search

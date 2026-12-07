@@ -31,9 +31,10 @@ object ProfileHead {
      * [badge]: the camera badge on the photo (own Profile), or null.
      * [ring]: the Premium Profile Template the member uses (card_style "pr_…") — the same ring as round their photo on
      * Home (owner, 8 Dec 2026: the template bought shows on Home and on the profile); none = the free Bronze.
+     * [expert]: an Expert Talk expert — "Verified Expert" with a double tick under the name (owner, 7 Dec 2026).
      */
     fun build(ctx: Context, faceRaws: List<String>, name: String, verified: Boolean, online: Boolean?, onlineText: String, place: String,
-              followers: Long, following: Long, onFollowers: (() -> Unit)?, onFollowing: (() -> Unit)?, badge: View?, ring: String = ""): Parts {
+              followers: Long, following: Long, onFollowers: (() -> Unit)?, onFollowing: (() -> Unit)?, badge: View?, ring: String = "", expert: Boolean = false): Parts {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         // ── the photo ──
         val size = 118f
@@ -82,6 +83,7 @@ object ProfileHead {
         nr.addView(Tf.t(ctx, name.ifEmpty { "Member" }, 22f, INK).lineH(28f).ell())
         if (verified) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 18f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = android.view.ViewGroup.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)) })
         col.addView(nr, LinearLayout.LayoutParams(-1, -2))
+        if (expert) col.addView(expertPill(ctx), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
         if (online != null) {
             col.addView(Tf.t(ctx, onlineText, 13f, SUB, false).lineH(18f).apply {
                 compoundDrawablePadding = Ui.dpi(6f)
@@ -115,6 +117,18 @@ object ProfileHead {
         col.addView(nums, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         row.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(14f) })
         return Parts(row, box, face, setRing)
+    }
+
+    /** "✓✓ Verified Expert": verified as a creator and made an expert by True Find (owner, 7 Dec 2026: "double verified") */
+    private const val CHECK_CHECK = "<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>"
+    fun expertPill(ctx: Context): TextView = Tf.t(ctx, "Verified Expert", 12f, Color.WHITE).lineH(15f).apply {
+        maxLines = 1
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Ui.c("#5B3BE8"), Ui.c("#8B6CFF"))).apply { cornerRadius = Ui.dp(999f) }
+        setPadding(Ui.dpi(8f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
+        compoundDrawablePadding = Ui.dpi(4f); gravity = Gravity.CENTER_VERTICAL
+        setCompoundDrawablesWithIntrinsicBounds(PUi.lu(CHECK_CHECK, Color.WHITE, 14f, 2.4f), null, null, null)
+        contentDescription = "Verified Expert"
     }
 
     /** 12.8K, 1.2M (Instagram's short numbers) */

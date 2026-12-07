@@ -358,8 +358,9 @@ class AdDemo(private val ctx: Context) : AdSrc {
     }
 
     private fun experts(): JSONObject = JSONObject()
-        .put("applications", arr(JSONObject().put("id", "ea1").put("name", "Dr. Meera Joshi").put("status", "new").put("title", "Relationship counsellor").put("years", 6).put("langs", arr("Hindi", "English")).put("phone", "9811122233")
-            .put("specs", arr("Breakup", "Loneliness", "Stress")).put("qual", "MA Psychology").put("durs", arr(15, 30)).put("created_date", iso(600.0)).put("about", "I help people feel heard. Calm, kind and practical.")))
+        // the short Become-an-Expert form (owner, 7 Dec 2026): name, number, the kinds of expert
+        .put("applications", arr(JSONObject().put("id", "ea1").put("name", "Meera Joshi").put("status", "pending").put("phone", "+919811122233")
+            .put("specs", arr("Breakup", "Loneliness", "Stress & overthinking")).put("created_date", iso(600.0))))
         .put("cases", arr(JSONObject().put("id", "ec1").put("kind", "expert_report").put("user_id", "u-b4").put("items", arr("Used bad words", "Asked for my number"))
             .put("booking", JSONObject().put("when", "Today, 7:30 pm").put("dur", 15).put("coins", 120).put("expert_name", "Ritu Arora").put("user_alias", "Member 4821").put("talk_seconds", 312))))
         .put("experts", arr(

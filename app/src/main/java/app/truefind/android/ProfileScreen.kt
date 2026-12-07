@@ -915,7 +915,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         cam.setOnClickListener { avatarSheet() }
         val head = ProfileHead.build(ctx, avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
-            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow())
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
         headRing = head.setRing
         val av = head.photoBox
         val face = head.face

@@ -16,8 +16,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Expert Talk — the expert's panel (ExpertPanel.jsx), native. An expert account is Expert Talk only:
- * this dashboard, her bookings and her profile. She can pick up calls (never decline or end them),
+ * Expert Talk — the expert's panel (ExpertPanel.jsx), native. An expert uses the whole app (owner, 7 Dec 2026: calls,
+ * games, Live …); Expert Talk shows her this dashboard, her bookings and her expert profile. She can pick up calls (never decline or end them),
  * report a member, ask a member to move a session, set her days and how many sessions she takes a
  * day, pause bookings, edit her profile, change her photo (True Find approves it), see earnings and
  * ask to leave Expert Talk. The dashboard asks the server again every 4 seconds, like the web.
@@ -181,7 +181,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
             val menu = ui.card()
             val leaving = Et.s(ex, "leave_status") == "pending"
             val items = listOf(Triple(EtIcon.CalendarDays, "Availability & sessions per day") { et.xgo("avail") }, Triple(EtIcon.UserRound, "My profile") { et.xgo("profile") },
-                Triple(EtIcon.UserX, if (leaving) "Leave request sent" else "Leave Expert Talk") { leaveSheet() }, Triple(EtIcon.LogOut, "Log out") { et.pages.logout() })
+                Triple(EtIcon.UserX, if (leaving) "Leave request sent" else "Leave Expert Talk") { leaveSheet() })   // (Log out: Profile → Settings, as for everyone — 7 Dec 2026)
             items.forEachIndexed { i, (ic, t, f) ->
                 menu.put(etRow(ctx, 12f).apply {
                     setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)); if (i < items.size - 1) background = BottomLine(Et.SOFT_LINE)
@@ -331,11 +331,9 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                 p.put(ui.sheetHead(EtIcon.LogOut, "Your request is with True Find", "Reason: ${Et.s(ex, "leave_reason")}") { close() }, -1f, -2f)
                 p.put(EtBtn(ctx, "Cancel my request", "s2").apply { setOnClickListener { if (!busy) { off = true; act { fin -> Et.call("leave_cancel") { r -> if (r.ok) { toast("Request cancelled"); close() } else { toast(r.error); off = false }; fin() } } } } }, -1f, -2f)
             } else {
-                p.put(ui.sheetHead(EtIcon.LogOut, "Leave Expert Talk?", "When True Find accepts, your account becomes a normal member account (not a creator). Your booked sessions are refunded to the members.") { close() }, -1f, -2f)
+                // (7 Dec 2026) leaving takes away only Expert Talk: she stays a creator, her earnings stay hers
+                p.put(ui.sheetHead(EtIcon.LogOut, "Leave Expert Talk?", "When True Find accepts, only Expert Talk stops: everything else in True Find stays the same. Your booked sessions are refunded to the members.") { close() }, -1f, -2f)
                 if (Et.s(ex, "leave_status") == "declined") p.put(etT(ctx, "Your last request was declined. You can ask again.", 12.5f, Et.RED_TEXT))
-                p.put(etT(ctx, EtSpan().add("Withdraw your earnings first.", bold = true).add(" After you leave, withdrawals as an expert stop.").build(), 12.5f, Ui.c("#6B4400")).apply {
-                    background = Tf.box(Ui.c("#FFF6E8"), 16f, 1f, Ui.c("#F6DDB0")); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
-                }, -1f, -2f)
                 val send = EtBtn(ctx, "Send request", "red").apply { off = true }
                 p.put(etTextArea(ctx, "Why do you want to leave?", 300, 3) { text = it; send.off = busy || it.trim().length < 3 }, -1f, -2f)
                 send.setOnClickListener { if (!busy && text.trim().length >= 3) { send.off = true; act { fin -> Et.call("leave", JSONObject().put("reason", text)) { r -> if (r.ok) { toast("Request sent to True Find"); close() } else { toast(r.error); send.off = false }; fin() } } } }

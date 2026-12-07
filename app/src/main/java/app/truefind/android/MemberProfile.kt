@@ -124,7 +124,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         val head = ProfileHead.build(ctx, face, name, d.optBoolean("verified"), online, if (online) "Online" else "Offline", place,
             d.optLong("followers"), d.optLong("following"), { openList("followers") }, { openList("following") }, null,
             // the template this member uses — the same ring as round their photo on Home (owner, 8 Dec 2026)
-            if (d.optBoolean("me")) (MyRing.style ?: d.optString("card_style")) else d.optString("card_style"))
+            if (d.optBoolean("me")) (MyRing.style ?: d.optString("card_style")) else d.optString("card_style"), expert = d.optBoolean("expert"))
         head.photoBox.setOnClickListener { if (face.isNotEmpty()) PViewer.open(pages.layer, listOf(d.optString("photo")).filter { it.isNotBlank() }.ifEmpty { face }, name, emptyList()) }
         top.addView(head.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
 
