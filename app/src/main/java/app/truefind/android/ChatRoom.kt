@@ -536,6 +536,27 @@ class ChatRoom(
             "blocked" -> { blockRow = JSONObject(); renderComposer(); renderList() }
             "sendgif" -> gifOf("bouquet")?.let { sendGifNow(it) }
             "toast" -> say("Message sent.")
+            // test only (owner, 8 Dec 2026: the chat showed its middle for a few frames when the server's answer rebuilt it):
+            // 30 older messages come in at the top, the list is rebuilt as the answer does it, and the very next drawn
+            // frame is checked — the chat must already be at its newest message
+            "rebuild" -> {
+                val base = System.currentTimeMillis() - 86_400_000L
+                for (k in 0 until 30) messages.add(JSONObject().put("id", "pv-old-$k").put("match_id", matchId)
+                    .put("from_user_id", if (k % 2 == 0) meId else "other").put("kind", "text").put("text", "Purana message ${k + 1}")
+                    .put("created_date", isoOut.format(java.util.Date(base + k * 60_000L))).put("read", true))
+                sortMessages()
+                renderAll(); scrollToEnd(true)
+                var frames = 0
+                val look = object : android.view.Choreographer.FrameCallback {
+                    override fun doFrame(t: Long) {
+                        frames++
+                        val end = max(0, listWrap.height - scroll.height)
+                        android.util.Log.i("TFDBG", "chat rebuild frame $frames: scroll ${scroll.scrollY} of $end ${if (end - scroll.scrollY <= dpi(4f)) "AT END" else "NOT AT END"}")
+                        if (frames < 4) android.view.Choreographer.getInstance().postFrameCallback(this)
+                    }
+                }
+                android.view.Choreographer.getInstance().postFrameCallback(look)
+            }
             "error" -> { }
             "locked" -> { open = false; renderAll() }
             "unlock" -> { open = false; renderAll(); openUnlock() }
@@ -1587,8 +1608,39 @@ class ChatRoom(
             tailCol.addView(b, lp(WRAP, WRAP))
         }
     }
+    /**
+     * To the newest message. The list is placed at its end in the very frame it is drawn after a change, before
+     * anything shows (owner, 8 Dec 2026: when the server's answer rebuilt the list, the chat showed its middle —
+     * yesterday's messages — for three or four frames before it jumped down to the end, which looked like a hang).
+     * A new message near the end still glides down; a list that changed a lot goes there at once.
+     */
+    private var endWanted = 0   // 0: nothing · 1: at once · 2: glide when near
+    private var endHooked = false
+    private val endOnDraw = object : android.view.ViewTreeObserver.OnPreDrawListener {
+        override fun onPreDraw(): Boolean {
+            val want = endWanted
+            endWanted = 0
+            scroll.viewTreeObserver.removeOnPreDrawListener(this)
+            endHooked = false
+            if (want != 0) {
+                val y = max(0, listWrap.height - scroll.height)
+                if (y != scroll.scrollY) {
+                    if (want == 2 && y - scroll.scrollY < scroll.height) scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y)
+                }
+            }
+            return true
+        }
+    }
     private fun scrollToEnd(smooth: Boolean) {
-        main.postDelayed({ val y = max(0, listWrap.height - scroll.height); if (smooth) scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y) }, if (smooth) 100 else 60)
+        endWanted = if (!smooth || endWanted == 1) 1 else 2
+        if (!endHooked) { endHooked = true; scroll.viewTreeObserver.addOnPreDrawListener(endOnDraw) }
+        scroll.invalidate()
+        // … and once more a moment later, for what grows after the first frame (a picture that arrives): only when the
+        // list is not at its end by then, and without gliding back through it
+        main.postDelayed({
+            val y = max(0, listWrap.height - scroll.height)
+            if (y > scroll.scrollY) { if (smooth && y - scroll.scrollY < scroll.height) scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y) }
+        }, if (smooth) 120 else 80)
     }
 
     private fun divider(t: String) = FrameLayout(context).apply {
