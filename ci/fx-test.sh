@@ -13,7 +13,9 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && X="$X --ez tf_fx_live true"
+# LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
+[ "$LIVE" = chat ] && X="$X --ez tf_fx_chat true"
 [ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
@@ -57,7 +59,10 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = bar ]; then
+if [ "$LIVE" = chat ]; then
+  for k in 2 4 6 8; do waitlog "fx step chat open $k done" 120 && shot fx-chat-$k || { alive || break; }; done
+  waitlog "fx step chat end" 150
+elif [ "$LIVE" = bar ]; then
   for k in 6 12 18 23; do
     if waitlog "fx step bar done $k:" 120; then shot fx-bar-$k
     else alive || { echo "the test phone stopped before bar step $k" >> "$OUT/problems.txt"; break; }; fi
