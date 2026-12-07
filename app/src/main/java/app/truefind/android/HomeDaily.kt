@@ -206,7 +206,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
             visibility = GONE
         }
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
-        collectBox.addView(HP.Glint(ctx), LayoutParams(-1, -1))
+        // (owner, 7 Dec 2026: no shine on this button — only the Video Lounge Join shines)
         Ui.noPress(collectBox)   // owner, 7 Dec 2026: no smooth press motion
         row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))

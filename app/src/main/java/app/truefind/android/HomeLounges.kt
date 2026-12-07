@@ -181,10 +181,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // the live room card: a silver shine sweeps across it now and then (owner, 5 Dec 2026, from his video — exactly that)
         // (owner, 5 Dec 2026, from his phone video: the shine stopped short of the card's edges — the card cut it at its
         // inner padding. It now runs over the whole card, edge to edge; only the card's round corners cut it)
-        if (!game && !Lite.reducedMotion) {
-            f.clipToPadding = false
-            f.addView(Shine(ctx), FrameLayout.LayoutParams(-1, -1).apply { setMargins(-m.pi(15f), -m.pi(12f), -m.pi(15f), -m.pi(12f)) })
-        }
+        // (owner, 7 Dec 2026: no shine over the big box any more — only the Join button shines)
         return f
     }
 
@@ -201,16 +198,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
         val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
-        if (game) line.addView(pill) else {
-            // owner, 7 Dec 2026: the LIVE ROOM tag takes the Join button's look — Celeb orange, white words and dot,
-            // the same heartbeat and white shine (7A)
-            pill.background = null
-            (pill.getChildAt(0)).background = CssBox(Color.WHITE, 3f * m.z)
-            val box = FrameLayout(ctx).apply { contentDescription = "Live room" }
-            box.addView(BeatPill(ctx), FrameLayout.LayoutParams(-1, -1))
-            box.addView(pill, FrameLayout.LayoutParams(-2, -2))
-            line.addView(box)
-        }
+        // owner, 7 Dec 2026 (later): the LIVE ROOM tag is back to white-on-glass, its green light blinking
+        if (!game && !Lite.reducedMotion) blink(pill.getChildAt(0))
+        line.addView(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(62f), m.pi(28f)))
@@ -334,8 +324,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             setOnClickListener { android.util.Log.i("TFDBG", "lounge Play tapped: opening /games"); onTap() }
             minimumHeight = m.pi(32f)
         }
-        f.addView(NeonPill(ctx), FrameLayout.LayoutParams(-1, -1))
-        f.addView(HD.tx(ctx, m, "Play", 13.5f, Color.WHITE, 900).apply {
+        // owner, 7 Dec 2026: Play is white (not red), its word in the game box's deep pink
+        f.background = CssBox(Color.WHITE, 999f)
+        f.addView(HD.tx(ctx, m, "Play", 13.5f, Color.parseColor("#D10F72"), 900).apply {
             gravity = Gravity.CENTER
             setPadding(m.pi(20f), 0, m.pi(20f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
