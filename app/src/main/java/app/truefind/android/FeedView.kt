@@ -268,13 +268,16 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         close()
     }
     /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
+    private val SHADOW_PAD = Ui.dp(26f)
     private var ticket: Bitmap? = null
     private fun ticketPic(): Bitmap? {
         ticket?.let { return it }
         return try {
+            // room all round for the ticket's soft purple shadow (as on Home), so it is not cut off square
+            val pad = SHADOW_PAD.roundToInt()
             val w = Math.round(CARD_W); val h = Math.round(CARD_H)
-            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            TK.exploreBg().apply { setBounds(0, 0, w, h); draw(Canvas(b)) }
+            val b = Bitmap.createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
+            TK.exploreBg().apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
             ticket = b
             b
         } catch (e: Throwable) { null }
@@ -293,14 +296,14 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // fade + shrink at the top, fade in at the bottom
         val k = fade(top)
         if (k <= 0f) return
-        val save = if (k < 1f) c.saveLayerAlpha(cx - BLOCK_W, top - Ui.dp(10f), cx + BLOCK_W, top + BLOCK_H + Ui.dp(10f), (k * 255).roundToInt())
+        val save = if (k < 1f) c.saveLayerAlpha(cx - BLOCK_W, top - Ui.dp(30f), cx + BLOCK_W, top + BLOCK_H + Ui.dp(30f), (k * 255).roundToInt())
         else c.save()
         val sc = 0.72f + 0.28f * k
         c.translate(cx, top)
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
         // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
-        ticketPic()?.let { c.drawBitmap(it, -CARD_W / 2f, 0f, pBmp) }
+        ticketPic()?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
 
         // ── avatar ──
         val cy = PHOTO_TOP + AVA / 2f
