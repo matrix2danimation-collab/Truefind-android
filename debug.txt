@@ -1,0 +1,677 @@
+== ex01-dash
+12-07 08:32:22.704  4896  4896 I TFDBG   : boot start 109 ms
+12-07 08:32:22.709  4896  4896 I TFDBG   : boot content 5 ms
+12-07 08:32:22.786  4896  4896 I TFDBG   : boot explore 78 ms
+12-07 08:32:22.905  4896  4896 I TFDBG   : boot secret 119 ms
+12-07 08:32:22.924  4896  4896 I TFDBG   : boot page nav 14 ms
+12-07 08:32:23.012  4896  4896 I TFDBG   : boot page home 88 ms
+12-07 08:32:23.028  4896  4896 I TFDBG   : boot page profile 16 ms
+12-07 08:32:23.043  4896  4896 I TFDBG   : boot page verify 14 ms
+12-07 08:32:23.050  4896  4896 I TFDBG   : boot page expert 8 ms
+12-07 08:32:23.056  4896  4896 I TFDBG   : boot page dash 4 ms
+12-07 08:32:23.058  4896  4896 I TFDBG   : boot page earn 2 ms
+12-07 08:32:23.078  4896  4896 I TFDBG   : boot page recent 16 ms
+12-07 08:32:23.099  4896  4896 I TFDBG   : boot pages 193 ms
+12-07 08:32:23.101  4896  4896 I TFDBG   : boot calls 3 ms
+12-07 08:32:23.150  4896  4896 I TFDBG   : boot wallet 49 ms
+12-07 08:32:23.157  4896  4896 I TFDBG   : boot games 7 ms
+12-07 08:32:23.163  4896  4896 I TFDBG   : boot dance 5 ms
+12-07 08:32:23.183  4896  4896 I TFDBG   : boot admin 20 ms
+12-07 08:32:23.204  4896  4896 I TFDBG   : boot status 22 ms
+12-07 08:32:23.206  4896  4896 I TFDBG   : boot live 2 ms
+12-07 08:32:23.208  4896  4896 I TFDBG   : boot login 2 ms
+12-07 08:32:23.603  4896  5009 I TFDBG   : slow frame #1 total=1066ms anim=0 layout=181 draw=2 sync=2 issue=16 swap=138 gpu=152
+12-07 08:32:23.744  4896  4896 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:32:24.793  4896  5009 I TFDBG   : slow frame #2 total=1438ms anim=0 layout=14 draw=5 sync=0 issue=879 swap=83 gpu=83
+12-07 08:32:24.840  4896  5009 I TFDBG   : slow frame #3 total=952ms anim=0 layout=1 draw=0 sync=3 issue=5 swap=38 gpu=38
+12-07 08:32:25.254  4896  4896 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1438ms)
+12-07 08:32:25.615  4896  5009 I TFDBG   : slow frame #4 total=725ms anim=0 layout=28 draw=11 sync=0 issue=530 swap=64 gpu=63
+12-07 08:32:27.238  4896  4896 I TFDBG   : preview open 
+12-07 08:32:27.254  4896  4896 I TFDBG   : frames so far 6 (slow >100ms: 4, worst 1438ms)
+12-07 08:32:28.084  4896  5009 I TFDBG   : slow frame #7 total=200ms anim=0 layout=24 draw=10 sync=0 issue=46 swap=43 gpu=55
+12-07 08:32:28.146  4896  5009 I TFDBG   : slow frame #8 total=127ms anim=0 layout=6 draw=1 sync=0 issue=67 swap=46 gpu=46
+12-07 08:32:29.255  4896  4896 I TFDBG   : frames so far 9 (slow >100ms: 6, worst 1438ms)
+12-07 08:32:31.256  4896  4896 I TFDBG   : frames so far 11 (slow >100ms: 6, worst 1438ms)
+12-07 08:32:32.128  4896  5009 I TFDBG   : slow frame #12 total=283ms anim=0 layout=82 draw=12 sync=0 issue=2 swap=39 gpu=44
+12-07 08:32:33.257  4896  4896 I TFDBG   : frames so far 14 (slow >100ms: 7, worst 1438ms)
+== ex02-dash-scroll
+12-07 08:32:37.550  5515  5515 I TFDBG   : boot start 113 ms
+12-07 08:32:37.556  5515  5515 I TFDBG   : boot content 6 ms
+12-07 08:32:37.646  5515  5515 I TFDBG   : boot explore 89 ms
+12-07 08:32:37.793  5515  5515 I TFDBG   : boot secret 148 ms
+12-07 08:32:37.811  5515  5515 I TFDBG   : boot page nav 14 ms
+12-07 08:32:37.910  5515  5515 I TFDBG   : boot page home 99 ms
+12-07 08:32:37.919  5515  5515 I TFDBG   : boot page profile 9 ms
+12-07 08:32:37.923  5515  5515 I TFDBG   : boot page verify 4 ms
+12-07 08:32:37.927  5515  5515 I TFDBG   : boot page expert 3 ms
+12-07 08:32:37.930  5515  5515 I TFDBG   : boot page dash 3 ms
+12-07 08:32:37.932  5515  5515 I TFDBG   : boot page earn 2 ms
+12-07 08:32:37.938  5515  5515 I TFDBG   : boot page recent 6 ms
+12-07 08:32:37.947  5515  5515 I TFDBG   : boot pages 154 ms
+12-07 08:32:37.949  5515  5515 I TFDBG   : boot calls 2 ms
+12-07 08:32:37.977  5515  5515 I TFDBG   : boot wallet 27 ms
+12-07 08:32:37.979  5515  5515 I TFDBG   : boot games 2 ms
+12-07 08:32:37.982  5515  5515 I TFDBG   : boot dance 3 ms
+12-07 08:32:37.995  5515  5515 I TFDBG   : boot admin 14 ms
+12-07 08:32:37.999  5515  5515 I TFDBG   : boot status 3 ms
+12-07 08:32:38.004  5515  5515 I TFDBG   : boot live 5 ms
+12-07 08:32:38.006  5515  5515 I TFDBG   : boot login 2 ms
+12-07 08:32:38.422  5515  5735 I TFDBG   : slow frame #1 total=1066ms anim=0 layout=163 draw=1 sync=23 issue=23 swap=118 gpu=134
+12-07 08:32:38.501  5515  5515 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:32:39.642  5515  5735 I TFDBG   : slow frame #2 total=1533ms anim=0 layout=34 draw=16 sync=0 issue=941 swap=94 gpu=107
+12-07 08:32:39.689  5515  5735 I TFDBG   : slow frame #3 total=1016ms anim=0 layout=0 draw=1 sync=0 issue=9 swap=48 gpu=52
+12-07 08:32:39.789  5515  5735 I TFDBG   : slow frame #4 total=131ms anim=0 layout=2 draw=9 sync=0 issue=0 swap=20 gpu=20
+12-07 08:32:40.069  5515  5515 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1533ms)
+12-07 08:32:40.570  5515  5735 I TFDBG   : slow frame #5 total=750ms anim=0 layout=41 draw=10 sync=0 issue=517 swap=79 gpu=96
+12-07 08:32:41.958  5515  5515 I TFDBG   : preview open x,scroll
+12-07 08:32:41.958  5515  5515 I TFDBG   : et preview x,scroll
+12-07 08:32:42.068  5515  5515 I TFDBG   : frames so far 7 (slow >100ms: 5, worst 1533ms)
+12-07 08:32:42.901  5515  5735 I TFDBG   : slow frame #8 total=366ms anim=0 layout=60 draw=39 sync=0 issue=81 swap=41 gpu=47
+12-07 08:32:44.068  5515  5515 I TFDBG   : frames so far 11 (slow >100ms: 6, worst 1533ms)
+12-07 08:32:46.069  5515  5515 I TFDBG   : frames so far 13 (slow >100ms: 6, worst 1533ms)
+12-07 08:32:46.673  5515  5735 I TFDBG   : slow frame #14 total=153ms anim=0 layout=36 draw=9 sync=0 issue=1 swap=28 gpu=31
+12-07 08:32:48.069  5515  5515 I TFDBG   : frames so far 16 (slow >100ms: 7, worst 1533ms)
+== ex03-dash-bottom
+12-07 08:32:51.677  6345  6345 I TFDBG   : boot start 23 ms
+12-07 08:32:51.679  6345  6345 I TFDBG   : boot content 3 ms
+12-07 08:32:51.714  6345  6345 I TFDBG   : boot explore 35 ms
+12-07 08:32:51.800  6345  6345 I TFDBG   : boot secret 85 ms
+12-07 08:32:51.819  6345  6345 I TFDBG   : boot page nav 16 ms
+12-07 08:32:51.884  6345  6345 I TFDBG   : boot page home 63 ms
+12-07 08:32:51.891  6345  6345 I TFDBG   : boot page profile 8 ms
+12-07 08:32:51.896  6345  6345 I TFDBG   : boot page verify 4 ms
+12-07 08:32:51.907  6345  6345 I TFDBG   : boot page expert 6 ms
+12-07 08:32:51.910  6345  6345 I TFDBG   : boot page dash 3 ms
+12-07 08:32:51.912  6345  6345 I TFDBG   : boot page earn 1 ms
+12-07 08:32:51.918  6345  6345 I TFDBG   : boot page recent 5 ms
+12-07 08:32:51.942  6345  6345 I TFDBG   : boot pages 142 ms
+12-07 08:32:51.944  6345  6345 I TFDBG   : boot calls 3 ms
+12-07 08:32:51.965  6345  6345 I TFDBG   : boot wallet 21 ms
+12-07 08:32:51.967  6345  6345 I TFDBG   : boot games 1 ms
+12-07 08:32:51.970  6345  6345 I TFDBG   : boot dance 3 ms
+12-07 08:32:51.981  6345  6345 I TFDBG   : boot admin 11 ms
+12-07 08:32:51.984  6345  6345 I TFDBG   : boot status 4 ms
+12-07 08:32:51.986  6345  6345 I TFDBG   : boot live 1 ms
+12-07 08:32:51.987  6345  6345 I TFDBG   : boot login 2 ms
+12-07 08:32:52.310  6345  6404 I TFDBG   : slow frame #1 total=695ms anim=0 layout=134 draw=1 sync=0 issue=12 swap=134 gpu=131
+12-07 08:32:52.374  6345  6345 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:32:53.176  6345  6404 I TFDBG   : slow frame #2 total=1116ms anim=0 layout=7 draw=5 sync=0 issue=694 swap=66 gpu=68
+12-07 08:32:53.325  6345  6404 I TFDBG   : slow frame #3 total=819ms anim=0 layout=2 draw=0 sync=66 issue=0 swap=16 gpu=19
+12-07 08:32:53.983  6345  6404 I TFDBG   : slow frame #4 total=750ms anim=0 layout=33 draw=13 sync=0 issue=483 swap=77 gpu=83
+12-07 08:32:54.015  6345  6404 I TFDBG   : slow frame #5 total=543ms anim=0 layout=1 draw=1 sync=0 issue=30 swap=35 gpu=35
+12-07 08:32:54.020  6345  6345 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1116ms)
+12-07 08:32:55.868  6345  6345 I TFDBG   : preview open x,bottom
+12-07 08:32:55.868  6345  6345 I TFDBG   : et preview x,bottom
+12-07 08:32:56.021  6345  6345 I TFDBG   : frames so far 7 (slow >100ms: 5, worst 1116ms)
+12-07 08:32:56.529  6345  6404 I TFDBG   : slow frame #8 total=117ms anim=0 layout=25 draw=8 sync=0 issue=2 swap=35 gpu=40
+12-07 08:32:57.992  6345  6404 I TFDBG   : slow frame #13 total=234ms anim=0 layout=0 draw=0 sync=1 issue=44 swap=119 gpu=119
+12-07 08:32:58.010  6345  6404 I TFDBG   : slow frame #14 total=266ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=38 gpu=42
+12-07 08:32:58.053  6345  6345 I TFDBG   : frames so far 14 (slow >100ms: 8, worst 1116ms)
+12-07 08:32:58.103  6345  6404 I TFDBG   : slow frame #15 total=266ms anim=0 layout=0 draw=0 sync=0 issue=18 swap=41 gpu=51
+12-07 08:32:58.117  6345  6404 I TFDBG   : slow frame #16 total=139ms anim=0 layout=0 draw=10 sync=1 issue=5 swap=43 gpu=28
+12-07 08:33:00.054  6345  6345 I TFDBG   : frames so far 18 (slow >100ms: 10, worst 1116ms)
+12-07 08:33:00.610  6345  6404 I TFDBG   : slow frame #19 total=142ms anim=0 layout=30 draw=8 sync=0 issue=2 swap=26 gpu=25
+12-07 08:33:02.054  6345  6345 I TFDBG   : frames so far 21 (slow >100ms: 11, worst 1116ms)
+== ex04-pause
+12-07 08:33:06.173  6757  6757 I TFDBG   : boot start 34 ms
+12-07 08:33:06.175  6757  6757 I TFDBG   : boot content 2 ms
+12-07 08:33:06.211  6757  6757 I TFDBG   : boot explore 36 ms
+12-07 08:33:06.276  6757  6757 I TFDBG   : boot secret 65 ms
+12-07 08:33:06.292  6757  6757 I TFDBG   : boot page nav 13 ms
+12-07 08:33:06.359  6757  6757 I TFDBG   : boot page home 67 ms
+12-07 08:33:06.368  6757  6757 I TFDBG   : boot page profile 9 ms
+12-07 08:33:06.375  6757  6757 I TFDBG   : boot page verify 4 ms
+12-07 08:33:06.378  6757  6757 I TFDBG   : boot page expert 4 ms
+12-07 08:33:06.381  6757  6757 I TFDBG   : boot page dash 3 ms
+12-07 08:33:06.383  6757  6757 I TFDBG   : boot page earn 1 ms
+12-07 08:33:06.389  6757  6757 I TFDBG   : boot page recent 6 ms
+12-07 08:33:06.396  6757  6757 I TFDBG   : boot pages 120 ms
+12-07 08:33:06.398  6757  6757 I TFDBG   : boot calls 2 ms
+12-07 08:33:06.420  6757  6757 I TFDBG   : boot wallet 23 ms
+12-07 08:33:06.422  6757  6757 I TFDBG   : boot games 2 ms
+12-07 08:33:06.425  6757  6757 I TFDBG   : boot dance 3 ms
+12-07 08:33:06.440  6757  6757 I TFDBG   : boot admin 15 ms
+12-07 08:33:06.444  6757  6757 I TFDBG   : boot status 3 ms
+12-07 08:33:06.446  6757  6757 I TFDBG   : boot live 2 ms
+12-07 08:33:06.448  6757  6757 I TFDBG   : boot login 2 ms
+12-07 08:33:06.709  6757  6815 I TFDBG   : slow frame #1 total=600ms anim=0 layout=93 draw=5 sync=0 issue=10 swap=110 gpu=116
+12-07 08:33:06.774  6757  6757 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:33:07.526  6757  6815 I TFDBG   : slow frame #2 total=1000ms anim=0 layout=7 draw=4 sync=0 issue=640 swap=58 gpu=74
+12-07 08:33:07.547  6757  6815 I TFDBG   : slow frame #3 total=703ms anim=0 layout=1 draw=0 sync=1 issue=6 swap=22 gpu=28
+12-07 08:33:08.120  6757  6815 I TFDBG   : slow frame #4 total=500ms anim=0 layout=30 draw=8 sync=0 issue=348 swap=54 gpu=67
+12-07 08:33:08.132  6757  6815 I TFDBG   : slow frame #5 total=341ms anim=0 layout=2 draw=2 sync=0 issue=8 swap=62 gpu=62
+12-07 08:33:08.476  6757  6757 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1000ms)
+12-07 08:33:10.272  6757  6757 I TFDBG   : preview open x,pause
+12-07 08:33:10.272  6757  6757 I TFDBG   : et preview x,pause
+12-07 08:33:10.476  6757  6757 I TFDBG   : frames so far 7 (slow >100ms: 5, worst 1000ms)
+12-07 08:33:10.972  6757  6815 I TFDBG   : slow frame #9 total=143ms anim=0 layout=21 draw=8 sync=0 issue=3 swap=31 gpu=31
+12-07 08:33:12.425  6757  6815 I TFDBG   : slow frame #12 total=300ms anim=0 layout=0 draw=0 sync=0 issue=150 swap=117 gpu=119
+12-07 08:33:12.477  6757  6757 I TFDBG   : frames so far 12 (slow >100ms: 7, worst 1000ms)
+12-07 08:33:14.478  6757  6757 I TFDBG   : frames so far 14 (slow >100ms: 7, worst 1000ms)
+12-07 08:33:14.987  6757  6815 I TFDBG   : slow frame #16 total=150ms anim=0 layout=22 draw=8 sync=0 issue=2 swap=44 gpu=50
+12-07 08:33:16.478  6757  6757 I TFDBG   : frames so far 17 (slow >100ms: 8, worst 1000ms)
+== ex05-leave
+12-07 08:33:20.376  6993  6993 I TFDBG   : boot start 24 ms
+12-07 08:33:20.378  6993  6993 I TFDBG   : boot content 2 ms
+12-07 08:33:20.419  6993  6993 I TFDBG   : boot explore 42 ms
+12-07 08:33:20.484  6993  6993 I TFDBG   : boot secret 64 ms
+12-07 08:33:20.498  6993  6993 I TFDBG   : boot page nav 12 ms
+12-07 08:33:20.557  6993  6993 I TFDBG   : boot page home 59 ms
+12-07 08:33:20.565  6993  6993 I TFDBG   : boot page profile 7 ms
+12-07 08:33:20.568  6993  6993 I TFDBG   : boot page verify 4 ms
+12-07 08:33:20.571  6993  6993 I TFDBG   : boot page expert 3 ms
+12-07 08:33:20.574  6993  6993 I TFDBG   : boot page dash 3 ms
+12-07 08:33:20.576  6993  6993 I TFDBG   : boot page earn 1 ms
+12-07 08:33:20.582  6993  6993 I TFDBG   : boot page recent 6 ms
+12-07 08:33:20.589  6993  6993 I TFDBG   : boot pages 106 ms
+12-07 08:33:20.592  6993  6993 I TFDBG   : boot calls 2 ms
+12-07 08:33:20.612  6993  6993 I TFDBG   : boot wallet 21 ms
+12-07 08:33:20.614  6993  6993 I TFDBG   : boot games 2 ms
+12-07 08:33:20.617  6993  6993 I TFDBG   : boot dance 3 ms
+12-07 08:33:20.631  6993  6993 I TFDBG   : boot admin 12 ms
+12-07 08:33:20.635  6993  6993 I TFDBG   : boot status 5 ms
+12-07 08:33:20.636  6993  6993 I TFDBG   : boot live 2 ms
+12-07 08:33:20.638  6993  6993 I TFDBG   : boot login 1 ms
+12-07 08:33:20.904  6993  7053 I TFDBG   : slow frame #1 total=583ms anim=0 layout=102 draw=1 sync=3 issue=8 swap=121 gpu=125
+12-07 08:33:20.952  6993  6993 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:33:21.875  6993  7053 I TFDBG   : slow frame #2 total=1116ms anim=0 layout=32 draw=14 sync=0 issue=705 swap=57 gpu=67
+12-07 08:33:21.876  6993  7053 I TFDBG   : slow frame #3 total=751ms anim=0 layout=0 draw=3 sync=0 issue=4 swap=39 gpu=57
+12-07 08:33:22.417  6993  7053 I TFDBG   : slow frame #5 total=483ms anim=0 layout=24 draw=8 sync=0 issue=330 swap=48 gpu=48
+12-07 08:33:22.473  6993  7053 I TFDBG   : slow frame #6 total=433ms anim=0 layout=2 draw=1 sync=0 issue=19 swap=39 gpu=46
+12-07 08:33:22.660  6993  6993 I TFDBG   : frames so far 6 (slow >100ms: 5, worst 1116ms)
+12-07 08:33:24.450  6993  6993 I TFDBG   : preview open x,leave
+12-07 08:33:24.450  6993  6993 I TFDBG   : et preview x,leave
+12-07 08:33:24.660  6993  6993 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1116ms)
+12-07 08:33:25.138  6993  7053 I TFDBG   : slow frame #9 total=101ms anim=0 layout=20 draw=7 sync=0 issue=2 swap=31 gpu=33
+12-07 08:33:26.571  6993  7053 I TFDBG   : slow frame #13 total=269ms anim=0 layout=0 draw=0 sync=0 issue=152 swap=82 gpu=87
+12-07 08:33:26.661  6993  6993 I TFDBG   : frames so far 13 (slow >100ms: 7, worst 1116ms)
+12-07 08:33:28.661  6993  6993 I TFDBG   : frames so far 15 (slow >100ms: 7, worst 1116ms)
+12-07 08:33:29.174  6993  7053 I TFDBG   : slow frame #16 total=116ms anim=0 layout=20 draw=8 sync=0 issue=2 swap=38 gpu=48
+12-07 08:33:29.187  6993  7053 I TFDBG   : slow frame #17 total=112ms anim=0 layout=2 draw=2 sync=0 issue=3 swap=84 gpu=83
+12-07 08:33:30.662  6993  6993 I TFDBG   : frames so far 18 (slow >100ms: 9, worst 1116ms)
+== ex06-resched
+12-07 08:33:34.454  7149  7149 I TFDBG   : boot start 32 ms
+12-07 08:33:34.455  7149  7149 I TFDBG   : boot content 2 ms
+12-07 08:33:34.489  7149  7149 I TFDBG   : boot explore 34 ms
+12-07 08:33:34.552  7149  7149 I TFDBG   : boot secret 63 ms
+12-07 08:33:34.570  7149  7149 I TFDBG   : boot page nav 15 ms
+12-07 08:33:34.629  7149  7149 I TFDBG   : boot page home 59 ms
+12-07 08:33:34.637  7149  7149 I TFDBG   : boot page profile 8 ms
+12-07 08:33:34.641  7149  7149 I TFDBG   : boot page verify 4 ms
+12-07 08:33:34.644  7149  7149 I TFDBG   : boot page expert 4 ms
+12-07 08:33:34.647  7149  7149 I TFDBG   : boot page dash 3 ms
+12-07 08:33:34.649  7149  7149 I TFDBG   : boot page earn 1 ms
+12-07 08:33:34.655  7149  7149 I TFDBG   : boot page recent 6 ms
+12-07 08:33:34.662  7149  7149 I TFDBG   : boot pages 110 ms
+12-07 08:33:34.665  7149  7149 I TFDBG   : boot calls 2 ms
+12-07 08:33:34.694  7149  7149 I TFDBG   : boot wallet 29 ms
+12-07 08:33:34.695  7149  7149 I TFDBG   : boot games 2 ms
+12-07 08:33:34.701  7149  7149 I TFDBG   : boot dance 5 ms
+12-07 08:33:34.717  7149  7149 I TFDBG   : boot admin 16 ms
+12-07 08:33:34.720  7149  7149 I TFDBG   : boot status 4 ms
+12-07 08:33:34.722  7149  7149 I TFDBG   : boot live 1 ms
+12-07 08:33:34.724  7149  7149 I TFDBG   : boot login 2 ms
+12-07 08:33:35.004  7149  7210 I TFDBG   : slow frame #1 total=583ms anim=0 layout=93 draw=3 sync=3 issue=26 swap=90 gpu=95
+12-07 08:33:35.012  7149  7149 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:33:35.826  7149  7210 I TFDBG   : slow frame #2 total=1052ms anim=0 layout=8 draw=3 sync=0 issue=676 swap=59 gpu=65
+12-07 08:33:35.888  7149  7210 I TFDBG   : slow frame #3 total=786ms anim=0 layout=0 draw=0 sync=0 issue=16 swap=31 gpu=39
+12-07 08:33:36.452  7149  7210 I TFDBG   : slow frame #5 total=516ms anim=0 layout=23 draw=8 sync=0 issue=339 swap=59 gpu=73
+12-07 08:33:36.470  7149  7210 I TFDBG   : slow frame #6 total=451ms anim=0 layout=2 draw=2 sync=0 issue=9 swap=44 gpu=55
+12-07 08:33:36.746  7149  7149 I TFDBG   : frames so far 6 (slow >100ms: 5, worst 1052ms)
+12-07 08:33:38.508  7149  7149 I TFDBG   : preview open x,resched
+12-07 08:33:38.508  7149  7149 I TFDBG   : et preview x,resched
+12-07 08:33:38.747  7149  7149 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1052ms)
+12-07 08:33:39.208  7149  7210 I TFDBG   : slow frame #10 total=120ms anim=0 layout=20 draw=8 sync=0 issue=1 swap=37 gpu=37
+12-07 08:33:40.635  7149  7210 I TFDBG   : slow frame #13 total=283ms anim=0 layout=0 draw=0 sync=0 issue=162 swap=80 gpu=94
+12-07 08:33:40.746  7149  7149 I TFDBG   : frames so far 13 (slow >100ms: 7, worst 1052ms)
+12-07 08:33:42.747  7149  7149 I TFDBG   : frames so far 15 (slow >100ms: 7, worst 1052ms)
+12-07 08:33:43.203  7149  7210 I TFDBG   : slow frame #16 total=127ms anim=0 layout=20 draw=8 sync=0 issue=1 swap=41 gpu=41
+12-07 08:33:44.748  7149  7149 I TFDBG   : frames so far 17 (slow >100ms: 8, worst 1052ms)
+== ex07-explain
+12-07 08:33:48.688  7316  7316 I TFDBG   : boot start 61 ms
+12-07 08:33:48.689  7316  7316 I TFDBG   : boot content 2 ms
+12-07 08:33:48.744  7316  7316 I TFDBG   : boot explore 54 ms
+12-07 08:33:48.862  7316  7316 I TFDBG   : boot secret 118 ms
+12-07 08:33:48.885  7316  7316 I TFDBG   : boot page nav 15 ms
+12-07 08:33:49.090  7316  7316 I TFDBG   : boot page home 205 ms
+12-07 08:33:49.098  7316  7316 I TFDBG   : boot page profile 8 ms
+12-07 08:33:49.102  7316  7316 I TFDBG   : boot page verify 4 ms
+12-07 08:33:49.105  7316  7316 I TFDBG   : boot page expert 4 ms
+12-07 08:33:49.108  7316  7316 I TFDBG   : boot page dash 3 ms
+12-07 08:33:49.110  7316  7316 I TFDBG   : boot page earn 2 ms
+12-07 08:33:49.118  7316  7316 I TFDBG   : boot page recent 8 ms
+12-07 08:33:49.136  7316  7316 I TFDBG   : boot pages 274 ms
+12-07 08:33:49.140  7316  7316 I TFDBG   : boot calls 4 ms
+12-07 08:33:49.172  7316  7316 I TFDBG   : boot wallet 32 ms
+12-07 08:33:49.174  7316  7316 I TFDBG   : boot games 3 ms
+12-07 08:33:49.178  7316  7316 I TFDBG   : boot dance 3 ms
+12-07 08:33:49.200  7316  7316 I TFDBG   : boot admin 23 ms
+12-07 08:33:49.205  7316  7316 I TFDBG   : boot status 4 ms
+12-07 08:33:49.208  7316  7316 I TFDBG   : boot live 3 ms
+12-07 08:33:49.211  7316  7316 I TFDBG   : boot login 3 ms
+12-07 08:33:49.582  7316  7416 I TFDBG   : slow frame #1 total=1000ms anim=0 layout=137 draw=0 sync=9 issue=21 swap=105 gpu=113
+12-07 08:33:49.711  7316  7316 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:33:50.528  7316  7416 I TFDBG   : slow frame #2 total=1119ms anim=0 layout=12 draw=10 sync=0 issue=626 swap=63 gpu=71
+12-07 08:33:50.549  7316  7416 I TFDBG   : slow frame #3 total=750ms anim=0 layout=0 draw=0 sync=1 issue=11 swap=58 gpu=74
+12-07 08:33:50.614  7316  7416 I TFDBG   : slow frame #4 total=133ms anim=0 layout=4 draw=0 sync=0 issue=0 swap=11 gpu=21
+12-07 08:33:51.296  7316  7416 I TFDBG   : slow frame #5 total=618ms anim=0 layout=31 draw=11 sync=0 issue=432 swap=70 gpu=72
+12-07 08:33:51.306  7316  7416 I TFDBG   : slow frame #6 total=552ms anim=0 layout=1 draw=1 sync=2 issue=8 swap=57 gpu=58
+12-07 08:33:51.313  7316  7316 I TFDBG   : frames so far 6 (slow >100ms: 6, worst 1119ms)
+12-07 08:33:53.208  7316  7316 I TFDBG   : preview open x,explain
+12-07 08:33:53.208  7316  7316 I TFDBG   : et preview x,explain
+12-07 08:33:53.313  7316  7316 I TFDBG   : frames so far 8 (slow >100ms: 6, worst 1119ms)
+12-07 08:33:53.894  7316  7416 I TFDBG   : slow frame #9 total=116ms anim=0 layout=20 draw=8 sync=0 issue=2 swap=34 gpu=42
+12-07 08:33:55.240  7316  7416 I TFDBG   : slow frame #13 total=183ms anim=0 layout=0 draw=0 sync=0 issue=29 swap=117 gpu=126
+12-07 08:33:55.314  7316  7316 I TFDBG   : frames so far 13 (slow >100ms: 8, worst 1119ms)
+12-07 08:33:57.315  7316  7316 I TFDBG   : frames so far 15 (slow >100ms: 8, worst 1119ms)
+12-07 08:33:57.864  7316  7416 I TFDBG   : slow frame #16 total=118ms anim=0 layout=20 draw=8 sync=0 issue=2 swap=41 gpu=43
+12-07 08:33:57.936  7316  7416 I TFDBG   : slow frame #17 total=101ms anim=0 layout=2 draw=1 sync=0 issue=19 swap=49 gpu=48
+12-07 08:33:59.315  7316  7316 I TFDBG   : frames so far 18 (slow >100ms: 10, worst 1119ms)
+== ex08-avail
+12-07 08:34:03.180  7565  7565 I TFDBG   : boot start 32 ms
+12-07 08:34:03.182  7565  7565 I TFDBG   : boot content 1 ms
+12-07 08:34:03.219  7565  7565 I TFDBG   : boot explore 38 ms
+12-07 08:34:03.291  7565  7565 I TFDBG   : boot secret 72 ms
+12-07 08:34:03.306  7565  7565 I TFDBG   : boot page nav 13 ms
+12-07 08:34:03.366  7565  7565 I TFDBG   : boot page home 60 ms
+12-07 08:34:03.374  7565  7565 I TFDBG   : boot page profile 7 ms
+12-07 08:34:03.377  7565  7565 I TFDBG   : boot page verify 4 ms
+12-07 08:34:03.381  7565  7565 I TFDBG   : boot page expert 3 ms
+12-07 08:34:03.384  7565  7565 I TFDBG   : boot page dash 3 ms
+12-07 08:34:03.385  7565  7565 I TFDBG   : boot page earn 1 ms
+12-07 08:34:03.391  7565  7565 I TFDBG   : boot page recent 6 ms
+12-07 08:34:03.398  7565  7565 I TFDBG   : boot pages 107 ms
+12-07 08:34:03.401  7565  7565 I TFDBG   : boot calls 2 ms
+12-07 08:34:03.422  7565  7565 I TFDBG   : boot wallet 21 ms
+12-07 08:34:03.423  7565  7565 I TFDBG   : boot games 2 ms
+12-07 08:34:03.426  7565  7565 I TFDBG   : boot dance 3 ms
+12-07 08:34:03.438  7565  7565 I TFDBG   : boot admin 12 ms
+12-07 08:34:03.444  7565  7565 I TFDBG   : boot status 5 ms
+12-07 08:34:03.447  7565  7565 I TFDBG   : boot live 3 ms
+12-07 08:34:03.449  7565  7565 I TFDBG   : boot login 2 ms
+12-07 08:34:03.755  7565  7636 I TFDBG   : slow frame #1 total=616ms anim=0 layout=111 draw=3 sync=0 issue=14 swap=121 gpu=129
+12-07 08:34:03.793  7565  7565 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:34:04.599  7565  7636 I TFDBG   : slow frame #2 total=1083ms anim=0 layout=8 draw=3 sync=0 issue=663 swap=58 gpu=68
+12-07 08:34:04.615  7565  7636 I TFDBG   : slow frame #3 total=750ms anim=0 layout=1 draw=0 sync=0 issue=8 swap=20 gpu=35
+12-07 08:34:05.181  7565  7636 I TFDBG   : slow frame #4 total=500ms anim=0 layout=25 draw=8 sync=0 issue=330 swap=54 gpu=67
+12-07 08:34:05.200  7565  7636 I TFDBG   : slow frame #5 total=384ms anim=0 layout=2 draw=5 sync=1 issue=2 swap=60 gpu=60
+12-07 08:34:05.476  7565  7565 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1083ms)
+12-07 08:34:07.292  7565  7565 I TFDBG   : preview open avail
+12-07 08:34:07.292  7565  7565 I TFDBG   : et preview avail
+12-07 08:34:07.476  7565  7565 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1083ms)
+12-07 08:34:09.477  7565  7565 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1083ms)
+12-07 08:34:11.477  7565  7565 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1083ms)
+== ex09-myprofile
+12-07 08:34:15.144  7759  7759 I TFDBG   : boot start 28 ms
+12-07 08:34:15.146  7759  7759 I TFDBG   : boot content 1 ms
+12-07 08:34:15.182  7759  7759 I TFDBG   : boot explore 37 ms
+12-07 08:34:15.245  7759  7759 I TFDBG   : boot secret 62 ms
+12-07 08:34:15.261  7759  7759 I TFDBG   : boot page nav 14 ms
+12-07 08:34:15.322  7759  7759 I TFDBG   : boot page home 60 ms
+12-07 08:34:15.329  7759  7759 I TFDBG   : boot page profile 8 ms
+12-07 08:34:15.334  7759  7759 I TFDBG   : boot page verify 4 ms
+12-07 08:34:15.337  7759  7759 I TFDBG   : boot page expert 3 ms
+12-07 08:34:15.341  7759  7759 I TFDBG   : boot page dash 4 ms
+12-07 08:34:15.343  7759  7759 I TFDBG   : boot page earn 2 ms
+12-07 08:34:15.355  7759  7759 I TFDBG   : boot page recent 12 ms
+12-07 08:34:15.371  7759  7759 I TFDBG   : boot pages 126 ms
+12-07 08:34:15.373  7759  7759 I TFDBG   : boot calls 3 ms
+12-07 08:34:15.393  7759  7759 I TFDBG   : boot wallet 20 ms
+12-07 08:34:15.395  7759  7759 I TFDBG   : boot games 1 ms
+12-07 08:34:15.398  7759  7759 I TFDBG   : boot dance 3 ms
+12-07 08:34:15.410  7759  7759 I TFDBG   : boot admin 12 ms
+12-07 08:34:15.413  7759  7759 I TFDBG   : boot status 3 ms
+12-07 08:34:15.414  7759  7759 I TFDBG   : boot live 2 ms
+12-07 08:34:15.416  7759  7759 I TFDBG   : boot login 1 ms
+12-07 08:34:15.713  7759  7819 I TFDBG   : slow frame #1 total=600ms anim=0 layout=98 draw=1 sync=0 issue=20 swap=100 gpu=115
+12-07 08:34:15.741  7759  7759 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:34:16.476  7759  7819 I TFDBG   : slow frame #2 total=966ms anim=0 layout=8 draw=3 sync=3 issue=582 swap=71 gpu=89
+12-07 08:34:16.487  7759  7819 I TFDBG   : slow frame #3 total=700ms anim=0 layout=14 draw=0 sync=0 issue=18 swap=29 gpu=32
+12-07 08:34:17.043  7759  7819 I TFDBG   : slow frame #4 total=500ms anim=0 layout=24 draw=8 sync=0 issue=339 swap=48 gpu=69
+12-07 08:34:17.459  7759  7759 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 966ms)
+12-07 08:34:19.227  7759  7759 I TFDBG   : preview open xprofile
+12-07 08:34:19.227  7759  7759 I TFDBG   : et preview xprofile
+12-07 08:34:19.460  7759  7759 I TFDBG   : frames so far 6 (slow >100ms: 4, worst 966ms)
+12-07 08:34:19.525  7759  7819 I TFDBG   : slow frame #7 total=268ms anim=0 layout=23 draw=7 sync=0 issue=150 swap=44 gpu=48
+12-07 08:34:21.461  7759  7759 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 966ms)
+12-07 08:34:23.461  7759  7759 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 966ms)
+12-07 08:34:25.462  7759  7759 I TFDBG   : frames so far 9 (slow >100ms: 5, worst 966ms)
+== ex10-edit
+12-07 08:34:27.846  7920  7920 I TFDBG   : boot start 27 ms
+12-07 08:34:27.847  7920  7920 I TFDBG   : boot content 2 ms
+12-07 08:34:27.886  7920  7920 I TFDBG   : boot explore 38 ms
+12-07 08:34:27.952  7920  7920 I TFDBG   : boot secret 66 ms
+12-07 08:34:27.968  7920  7920 I TFDBG   : boot page nav 14 ms
+12-07 08:34:28.030  7920  7920 I TFDBG   : boot page home 63 ms
+12-07 08:34:28.038  7920  7920 I TFDBG   : boot page profile 7 ms
+12-07 08:34:28.042  7920  7920 I TFDBG   : boot page verify 4 ms
+12-07 08:34:28.045  7920  7920 I TFDBG   : boot page expert 4 ms
+12-07 08:34:28.048  7920  7920 I TFDBG   : boot page dash 3 ms
+12-07 08:34:28.050  7920  7920 I TFDBG   : boot page earn 2 ms
+12-07 08:34:28.062  7920  7920 I TFDBG   : boot page recent 11 ms
+12-07 08:34:28.074  7920  7920 I TFDBG   : boot pages 122 ms
+12-07 08:34:28.077  7920  7920 I TFDBG   : boot calls 3 ms
+12-07 08:34:28.100  7920  7920 I TFDBG   : boot wallet 23 ms
+12-07 08:34:28.101  7920  7920 I TFDBG   : boot games 2 ms
+12-07 08:34:28.105  7920  7920 I TFDBG   : boot dance 3 ms
+12-07 08:34:28.116  7920  7920 I TFDBG   : boot admin 11 ms
+12-07 08:34:28.119  7920  7920 I TFDBG   : boot status 4 ms
+12-07 08:34:28.122  7920  7920 I TFDBG   : boot live 2 ms
+12-07 08:34:28.124  7920  7920 I TFDBG   : boot login 2 ms
+12-07 08:34:28.393  7920  7981 I TFDBG   : slow frame #1 total=575ms anim=0 layout=147 draw=2 sync=0 issue=6 swap=73 gpu=72
+12-07 08:34:28.441  7920  7920 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:34:29.206  7920  7981 I TFDBG   : slow frame #2 total=966ms anim=0 layout=12 draw=2 sync=0 issue=611 swap=58 gpu=79
+12-07 08:34:29.800  7920  7981 I TFDBG   : slow frame #3 total=500ms anim=0 layout=25 draw=9 sync=0 issue=339 swap=59 gpu=66
+12-07 08:34:29.823  7920  7981 I TFDBG   : slow frame #4 total=353ms anim=0 layout=2 draw=8 sync=1 issue=7 swap=67 gpu=67
+12-07 08:34:30.163  7920  7920 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 966ms)
+12-07 08:34:31.940  7920  7920 I TFDBG   : preview open edit
+12-07 08:34:31.940  7920  7920 I TFDBG   : et preview edit
+12-07 08:34:32.163  7920  7920 I TFDBG   : frames so far 7 (slow >100ms: 4, worst 966ms)
+12-07 08:34:34.164  7920  7920 I TFDBG   : frames so far 7 (slow >100ms: 4, worst 966ms)
+12-07 08:34:36.164  7920  7920 I TFDBG   : frames so far 7 (slow >100ms: 4, worst 966ms)
+== ex11-call
+12-07 08:34:39.895  8092  8092 I TFDBG   : boot start 26 ms
+12-07 08:34:39.897  8092  8092 I TFDBG   : boot content 2 ms
+12-07 08:34:39.935  8092  8092 I TFDBG   : boot explore 39 ms
+12-07 08:34:39.999  8092  8092 I TFDBG   : boot secret 63 ms
+12-07 08:34:40.014  8092  8092 I TFDBG   : boot page nav 13 ms
+12-07 08:34:40.072  8092  8092 I TFDBG   : boot page home 58 ms
+12-07 08:34:40.080  8092  8092 I TFDBG   : boot page profile 7 ms
+12-07 08:34:40.084  8092  8092 I TFDBG   : boot page verify 4 ms
+12-07 08:34:40.087  8092  8092 I TFDBG   : boot page expert 4 ms
+12-07 08:34:40.090  8092  8092 I TFDBG   : boot page dash 3 ms
+12-07 08:34:40.092  8092  8092 I TFDBG   : boot page earn 1 ms
+12-07 08:34:40.100  8092  8092 I TFDBG   : boot page recent 8 ms
+12-07 08:34:40.115  8092  8092 I TFDBG   : boot pages 116 ms
+12-07 08:34:40.117  8092  8092 I TFDBG   : boot calls 3 ms
+12-07 08:34:40.138  8092  8092 I TFDBG   : boot wallet 20 ms
+12-07 08:34:40.139  8092  8092 I TFDBG   : boot games 2 ms
+12-07 08:34:40.142  8092  8092 I TFDBG   : boot dance 3 ms
+12-07 08:34:40.153  8092  8092 I TFDBG   : boot admin 11 ms
+12-07 08:34:40.157  8092  8092 I TFDBG   : boot status 3 ms
+12-07 08:34:40.159  8092  8092 I TFDBG   : boot live 2 ms
+12-07 08:34:40.160  8092  8092 I TFDBG   : boot login 2 ms
+12-07 08:34:40.433  8092  8151 I TFDBG   : slow frame #1 total=583ms anim=0 layout=101 draw=2 sync=0 issue=9 swap=86 gpu=95
+12-07 08:34:40.520  8092  8092 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:34:41.352  8092  8151 I TFDBG   : slow frame #2 total=1083ms anim=0 layout=9 draw=3 sync=0 issue=704 swap=70 gpu=81
+12-07 08:34:41.367  8092  8151 I TFDBG   : slow frame #3 total=800ms anim=0 layout=2 draw=0 sync=1 issue=5 swap=26 gpu=37
+12-07 08:34:41.923  8092  8151 I TFDBG   : slow frame #4 total=483ms anim=0 layout=26 draw=9 sync=0 issue=335 swap=48 gpu=54
+12-07 08:34:41.933  8092  8151 I TFDBG   : slow frame #5 total=400ms anim=0 layout=2 draw=2 sync=1 issue=9 swap=55 gpu=61
+12-07 08:34:42.213  8092  8092 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1083ms)
+12-07 08:34:44.019  8092  8092 I TFDBG   : preview open xcall
+12-07 08:34:44.019  8092  8092 I TFDBG   : et preview xcall
+12-07 08:34:44.197  8092  8151 I TFDBG   : slow frame #8 total=150ms anim=0 layout=3 draw=1 sync=0 issue=71 swap=50 gpu=61
+12-07 08:34:44.217  8092  8151 I TFDBG   : slow frame #9 total=141ms anim=0 layout=6 draw=2 sync=0 issue=9 swap=19 gpu=26
+12-07 08:34:44.218  8092  8092 I TFDBG   : frames so far 9 (slow >100ms: 7, worst 1083ms)
+12-07 08:34:44.225  8092  8151 I TFDBG   : slow frame #10 total=139ms anim=0 layout=0 draw=0 sync=0 issue=1 swap=18 gpu=18
+12-07 08:34:46.219  8092  8092 I TFDBG   : frames so far 15 (slow >100ms: 8, worst 1083ms)
+12-07 08:34:48.219  8092  8092 I TFDBG   : frames so far 18 (slow >100ms: 8, worst 1083ms)
+12-07 08:34:50.219  8092  8092 I TFDBG   : frames so far 21 (slow >100ms: 8, worst 1083ms)
+== ex12-call-report
+12-07 08:34:52.768  8259  8259 I TFDBG   : boot start 23 ms
+12-07 08:34:52.770  8259  8259 I TFDBG   : boot content 2 ms
+12-07 08:34:52.808  8259  8259 I TFDBG   : boot explore 38 ms
+12-07 08:34:52.872  8259  8259 I TFDBG   : boot secret 63 ms
+12-07 08:34:52.887  8259  8259 I TFDBG   : boot page nav 14 ms
+12-07 08:34:52.947  8259  8259 I TFDBG   : boot page home 60 ms
+12-07 08:34:52.954  8259  8259 I TFDBG   : boot page profile 7 ms
+12-07 08:34:52.958  8259  8259 I TFDBG   : boot page verify 4 ms
+12-07 08:34:52.961  8259  8259 I TFDBG   : boot page expert 3 ms
+12-07 08:34:52.964  8259  8259 I TFDBG   : boot page dash 3 ms
+12-07 08:34:52.966  8259  8259 I TFDBG   : boot page earn 1 ms
+12-07 08:34:52.972  8259  8259 I TFDBG   : boot page recent 6 ms
+12-07 08:34:52.979  8259  8259 I TFDBG   : boot pages 107 ms
+12-07 08:34:52.981  8259  8259 I TFDBG   : boot calls 3 ms
+12-07 08:34:53.011  8259  8259 I TFDBG   : boot wallet 30 ms
+12-07 08:34:53.013  8259  8259 I TFDBG   : boot games 1 ms
+12-07 08:34:53.016  8259  8259 I TFDBG   : boot dance 3 ms
+12-07 08:34:53.027  8259  8259 I TFDBG   : boot admin 12 ms
+12-07 08:34:53.030  8259  8259 I TFDBG   : boot status 3 ms
+12-07 08:34:53.032  8259  8259 I TFDBG   : boot live 2 ms
+12-07 08:34:53.034  8259  8259 I TFDBG   : boot login 1 ms
+12-07 08:34:53.335  8259  8318 I TFDBG   : slow frame #1 total=583ms anim=0 layout=97 draw=6 sync=2 issue=9 swap=124 gpu=131
+12-07 08:34:53.357  8259  8259 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:34:54.134  8259  8318 I TFDBG   : slow frame #2 total=1016ms anim=0 layout=12 draw=4 sync=33 issue=601 swap=56 gpu=68
+12-07 08:34:54.138  8259  8318 I TFDBG   : slow frame #3 total=738ms anim=0 layout=0 draw=0 sync=0 issue=8 swap=41 gpu=40
+12-07 08:34:54.734  8259  8318 I TFDBG   : slow frame #5 total=488ms anim=0 layout=33 draw=9 sync=0 issue=335 swap=47 gpu=52
+12-07 08:34:54.749  8259  8318 I TFDBG   : slow frame #6 total=384ms anim=0 layout=2 draw=2 sync=0 issue=6 swap=48 gpu=61
+12-07 08:34:55.056  8259  8259 I TFDBG   : frames so far 6 (slow >100ms: 5, worst 1016ms)
+12-07 08:34:56.847  8259  8259 I TFDBG   : preview open xcall,report
+12-07 08:34:56.847  8259  8259 I TFDBG   : et preview xcall,report
+12-07 08:34:57.031  8259  8318 I TFDBG   : slow frame #9 total=150ms anim=0 layout=3 draw=1 sync=0 issue=71 swap=50 gpu=69
+12-07 08:34:57.050  8259  8318 I TFDBG   : slow frame #10 total=157ms anim=0 layout=6 draw=1 sync=0 issue=6 swap=31 gpu=36
+12-07 08:34:57.056  8259  8259 I TFDBG   : frames so far 10 (slow >100ms: 7, worst 1016ms)
+12-07 08:34:57.069  8259  8318 I TFDBG   : slow frame #11 total=154ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=15 gpu=2
+12-07 08:34:58.910  8259  8318 I TFDBG   : slow frame #17 total=167ms anim=0 layout=0 draw=0 sync=0 issue=28 swap=122 gpu=128
+12-07 08:34:59.055  8259  8259 I TFDBG   : frames so far 18 (slow >100ms: 9, worst 1016ms)
+12-07 08:35:01.056  8259  8259 I TFDBG   : frames so far 21 (slow >100ms: 9, worst 1016ms)
+12-07 08:35:03.055  8259  8259 I TFDBG   : frames so far 24 (slow >100ms: 9, worst 1016ms)
+== d01-dash-member
+12-07 08:35:06.783  8421  8421 I TFDBG   : boot start 40 ms
+12-07 08:35:06.785  8421  8421 I TFDBG   : boot content 1 ms
+12-07 08:35:06.820  8421  8421 I TFDBG   : boot explore 35 ms
+12-07 08:35:06.882  8421  8421 I TFDBG   : boot secret 62 ms
+12-07 08:35:06.896  8421  8421 I TFDBG   : boot page nav 12 ms
+12-07 08:35:06.968  8421  8421 I TFDBG   : boot page home 72 ms
+12-07 08:35:06.976  8421  8421 I TFDBG   : boot page profile 7 ms
+12-07 08:35:06.979  8421  8421 I TFDBG   : boot page verify 4 ms
+12-07 08:35:06.982  8421  8421 I TFDBG   : boot page expert 3 ms
+12-07 08:35:06.985  8421  8421 I TFDBG   : boot page dash 3 ms
+12-07 08:35:06.987  8421  8421 I TFDBG   : boot page earn 1 ms
+12-07 08:35:06.993  8421  8421 I TFDBG   : boot page recent 6 ms
+12-07 08:35:07.000  8421  8421 I TFDBG   : boot pages 118 ms
+12-07 08:35:07.002  8421  8421 I TFDBG   : boot calls 3 ms
+12-07 08:35:07.023  8421  8421 I TFDBG   : boot wallet 20 ms
+12-07 08:35:07.024  8421  8421 I TFDBG   : boot games 2 ms
+12-07 08:35:07.029  8421  8421 I TFDBG   : boot dance 4 ms
+12-07 08:35:07.043  8421  8421 I TFDBG   : boot admin 15 ms
+12-07 08:35:07.046  8421  8421 I TFDBG   : boot status 3 ms
+12-07 08:35:07.048  8421  8421 I TFDBG   : boot live 2 ms
+12-07 08:35:07.050  8421  8421 I TFDBG   : boot login 1 ms
+12-07 08:35:07.332  8421  8480 I TFDBG   : slow frame #1 total=600ms anim=0 layout=81 draw=2 sync=1 issue=25 swap=118 gpu=131
+12-07 08:35:07.402  8421  8421 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:35:08.217  8421  8480 I TFDBG   : slow frame #2 total=968ms anim=0 layout=16 draw=5 sync=0 issue=582 swap=56 gpu=61
+12-07 08:35:08.286  8421  8480 I TFDBG   : slow frame #3 total=833ms anim=0 layout=7 draw=3 sync=0 issue=139 swap=56 gpu=63
+12-07 08:35:09.082  8421  8421 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 968ms)
+12-07 08:35:10.900  8421  8421 I TFDBG   : preview open 
+12-07 08:35:11.083  8421  8421 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 968ms)
+12-07 08:35:13.083  8421  8421 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 968ms)
+12-07 08:35:15.084  8421  8421 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 968ms)
+== d02-dash-creator
+12-07 08:35:18.687  8573  8573 I TFDBG   : boot start 27 ms
+12-07 08:35:18.689  8573  8573 I TFDBG   : boot content 1 ms
+12-07 08:35:18.732  8573  8573 I TFDBG   : boot explore 43 ms
+12-07 08:35:18.795  8573  8573 I TFDBG   : boot secret 64 ms
+12-07 08:35:18.810  8573  8573 I TFDBG   : boot page nav 13 ms
+12-07 08:35:18.869  8573  8573 I TFDBG   : boot page home 58 ms
+12-07 08:35:18.877  8573  8573 I TFDBG   : boot page profile 9 ms
+12-07 08:35:18.881  8573  8573 I TFDBG   : boot page verify 4 ms
+12-07 08:35:18.885  8573  8573 I TFDBG   : boot page expert 3 ms
+12-07 08:35:18.888  8573  8573 I TFDBG   : boot page dash 3 ms
+12-07 08:35:18.889  8573  8573 I TFDBG   : boot page earn 2 ms
+12-07 08:35:18.895  8573  8573 I TFDBG   : boot page recent 6 ms
+12-07 08:35:18.903  8573  8573 I TFDBG   : boot pages 107 ms
+12-07 08:35:18.907  8573  8573 I TFDBG   : boot calls 5 ms
+12-07 08:35:18.941  8573  8573 I TFDBG   : boot wallet 33 ms
+12-07 08:35:18.943  8573  8573 I TFDBG   : boot games 2 ms
+12-07 08:35:18.946  8573  8573 I TFDBG   : boot dance 4 ms
+12-07 08:35:18.958  8573  8573 I TFDBG   : boot admin 11 ms
+12-07 08:35:18.961  8573  8573 I TFDBG   : boot status 4 ms
+12-07 08:35:18.964  8573  8573 I TFDBG   : boot live 2 ms
+12-07 08:35:18.965  8573  8573 I TFDBG   : boot login 2 ms
+12-07 08:35:19.233  8573  8632 I TFDBG   : slow frame #1 total=583ms anim=0 layout=127 draw=1 sync=0 issue=5 swap=74 gpu=92
+12-07 08:35:19.300  8573  8573 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:35:20.477  8573  8632 I TFDBG   : slow frame #2 total=1068ms anim=0 layout=11 draw=13 sync=0 issue=699 swap=57 gpu=64
+12-07 08:35:20.541  8573  8632 I TFDBG   : slow frame #3 total=1166ms anim=0 layout=23 draw=7 sync=0 issue=384 swap=42 gpu=52
+12-07 08:35:20.992  8573  8573 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1166ms)
+12-07 08:35:22.797  8573  8573 I TFDBG   : preview open 
+12-07 08:35:22.992  8573  8573 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1166ms)
+12-07 08:35:24.992  8573  8573 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1166ms)
+12-07 08:35:26.993  8573  8573 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1166ms)
+== d03-dash-month
+12-07 08:35:30.547  8727  8727 I TFDBG   : boot start 45 ms
+12-07 08:35:30.549  8727  8727 I TFDBG   : boot content 1 ms
+12-07 08:35:30.584  8727  8727 I TFDBG   : boot explore 36 ms
+12-07 08:35:30.649  8727  8727 I TFDBG   : boot secret 64 ms
+12-07 08:35:30.663  8727  8727 I TFDBG   : boot page nav 13 ms
+12-07 08:35:30.722  8727  8727 I TFDBG   : boot page home 59 ms
+12-07 08:35:30.730  8727  8727 I TFDBG   : boot page profile 7 ms
+12-07 08:35:30.734  8727  8727 I TFDBG   : boot page verify 4 ms
+12-07 08:35:30.737  8727  8727 I TFDBG   : boot page expert 3 ms
+12-07 08:35:30.740  8727  8727 I TFDBG   : boot page dash 3 ms
+12-07 08:35:30.741  8727  8727 I TFDBG   : boot page earn 2 ms
+12-07 08:35:30.747  8727  8727 I TFDBG   : boot page recent 6 ms
+12-07 08:35:30.755  8727  8727 I TFDBG   : boot pages 106 ms
+12-07 08:35:30.760  8727  8727 I TFDBG   : boot calls 5 ms
+12-07 08:35:30.786  8727  8727 I TFDBG   : boot wallet 27 ms
+12-07 08:35:30.788  8727  8727 I TFDBG   : boot games 2 ms
+12-07 08:35:30.791  8727  8727 I TFDBG   : boot dance 3 ms
+12-07 08:35:30.802  8727  8727 I TFDBG   : boot admin 11 ms
+12-07 08:35:30.806  8727  8727 I TFDBG   : boot status 3 ms
+12-07 08:35:30.807  8727  8727 I TFDBG   : boot live 2 ms
+12-07 08:35:30.809  8727  8727 I TFDBG   : boot login 2 ms
+12-07 08:35:31.092  8727  8787 I TFDBG   : slow frame #1 total=600ms anim=0 layout=154 draw=3 sync=0 issue=6 swap=80 gpu=90
+12-07 08:35:31.190  8727  8727 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:35:32.292  8727  8787 I TFDBG   : slow frame #2 total=1033ms anim=0 layout=11 draw=6 sync=0 issue=605 swap=57 gpu=74
+12-07 08:35:32.376  8727  8787 I TFDBG   : slow frame #3 total=1133ms anim=0 layout=8 draw=4 sync=0 issue=410 swap=62 gpu=72
+12-07 08:35:32.832  8727  8727 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1133ms)
+12-07 08:35:34.667  8727  8727 I TFDBG   : preview open month
+12-07 08:35:34.823  8727  8787 I TFDBG   : slow frame #4 total=101ms anim=0 layout=7 draw=4 sync=0 issue=22 swap=50 gpu=50
+12-07 08:35:34.832  8727  8727 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:36.833  8727  8727 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:38.834  8727  8727 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:40.835  8727  8727 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1133ms)
+== d04-dash-all
+12-07 08:35:43.457  8888  8888 I TFDBG   : boot start 26 ms
+12-07 08:35:43.459  8888  8888 I TFDBG   : boot content 1 ms
+12-07 08:35:43.494  8888  8888 I TFDBG   : boot explore 36 ms
+12-07 08:35:43.561  8888  8888 I TFDBG   : boot secret 66 ms
+12-07 08:35:43.578  8888  8888 I TFDBG   : boot page nav 15 ms
+12-07 08:35:43.646  8888  8888 I TFDBG   : boot page home 69 ms
+12-07 08:35:43.654  8888  8888 I TFDBG   : boot page profile 7 ms
+12-07 08:35:43.658  8888  8888 I TFDBG   : boot page verify 4 ms
+12-07 08:35:43.661  8888  8888 I TFDBG   : boot page expert 3 ms
+12-07 08:35:43.664  8888  8888 I TFDBG   : boot page dash 3 ms
+12-07 08:35:43.665  8888  8888 I TFDBG   : boot page earn 1 ms
+12-07 08:35:43.671  8888  8888 I TFDBG   : boot page recent 6 ms
+12-07 08:35:43.678  8888  8888 I TFDBG   : boot pages 118 ms
+12-07 08:35:43.681  8888  8888 I TFDBG   : boot calls 2 ms
+12-07 08:35:43.706  8888  8888 I TFDBG   : boot wallet 25 ms
+12-07 08:35:43.707  8888  8888 I TFDBG   : boot games 2 ms
+12-07 08:35:43.711  8888  8888 I TFDBG   : boot dance 3 ms
+12-07 08:35:43.724  8888  8888 I TFDBG   : boot admin 13 ms
+12-07 08:35:43.727  8888  8888 I TFDBG   : boot status 3 ms
+12-07 08:35:43.729  8888  8888 I TFDBG   : boot live 2 ms
+12-07 08:35:43.731  8888  8888 I TFDBG   : boot login 2 ms
+12-07 08:35:43.988  8888  8948 I TFDBG   : slow frame #1 total=566ms anim=0 layout=99 draw=2 sync=0 issue=14 swap=88 gpu=99
+12-07 08:35:44.061  8888  8888 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:35:44.959  8888  8948 I TFDBG   : slow frame #2 total=1133ms anim=3 layout=17 draw=5 sync=0 issue=736 swap=62 gpu=77
+12-07 08:35:44.967  8888  8948 I TFDBG   : slow frame #3 total=800ms anim=3 layout=0 draw=0 sync=1 issue=9 swap=48 gpu=54
+12-07 08:35:45.463  8888  8948 I TFDBG   : slow frame #4 total=516ms anim=0 layout=8 draw=4 sync=0 issue=350 swap=41 gpu=54
+12-07 08:35:45.766  8888  8888 I TFDBG   : frames so far 4 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:47.560  8888  8888 I TFDBG   : preview open all
+12-07 08:35:47.766  8888  8888 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:49.766  8888  8888 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:51.766  8888  8888 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1133ms)
+12-07 08:35:53.767  8888  8888 I TFDBG   : frames so far 5 (slow >100ms: 4, worst 1133ms)
+== d05-earn
+12-07 08:35:56.328  9046  9046 I TFDBG   : boot start 25 ms
+12-07 08:35:56.329  9046  9046 I TFDBG   : boot content 2 ms
+12-07 08:35:56.368  9046  9046 I TFDBG   : boot explore 38 ms
+12-07 08:35:56.431  9046  9046 I TFDBG   : boot secret 64 ms
+12-07 08:35:56.446  9046  9046 I TFDBG   : boot page nav 12 ms
+12-07 08:35:56.504  9046  9046 I TFDBG   : boot page home 58 ms
+12-07 08:35:56.511  9046  9046 I TFDBG   : boot page profile 8 ms
+12-07 08:35:56.515  9046  9046 I TFDBG   : boot page verify 3 ms
+12-07 08:35:56.518  9046  9046 I TFDBG   : boot page expert 3 ms
+12-07 08:35:56.521  9046  9046 I TFDBG   : boot page dash 3 ms
+12-07 08:35:56.522  9046  9046 I TFDBG   : boot page earn 1 ms
+12-07 08:35:56.528  9046  9046 I TFDBG   : boot page recent 6 ms
+12-07 08:35:56.535  9046  9046 I TFDBG   : boot pages 104 ms
+12-07 08:35:56.538  9046  9046 I TFDBG   : boot calls 2 ms
+12-07 08:35:56.558  9046  9046 I TFDBG   : boot wallet 20 ms
+12-07 08:35:56.560  9046  9046 I TFDBG   : boot games 2 ms
+12-07 08:35:56.566  9046  9046 I TFDBG   : boot dance 6 ms
+12-07 08:35:56.581  9046  9046 I TFDBG   : boot admin 16 ms
+12-07 08:35:56.585  9046  9046 I TFDBG   : boot status 3 ms
+12-07 08:35:56.586  9046  9046 I TFDBG   : boot live 2 ms
+12-07 08:35:56.588  9046  9046 I TFDBG   : boot login 1 ms
+12-07 08:35:56.808  9046  9107 I TFDBG   : slow frame #1 total=533ms anim=0 layout=85 draw=1 sync=0 issue=6 swap=94 gpu=96
+12-07 08:35:57.022  9046  9046 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:35:57.777  9046  9107 I TFDBG   : slow frame #2 total=1100ms anim=0 layout=14 draw=7 sync=0 issue=611 swap=58 gpu=63
+12-07 08:35:57.789  9046  9107 I TFDBG   : slow frame #3 total=700ms anim=0 layout=20 draw=4 sync=2 issue=22 swap=25 gpu=30
+12-07 08:35:58.610  9046  9046 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1100ms)
+12-07 08:36:00.521  9046  9046 I TFDBG   : preview open 
+12-07 08:36:00.611  9046  9046 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1100ms)
+12-07 08:36:02.610  9046  9046 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1100ms)
+12-07 08:36:04.611  9046  9046 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1100ms)
+== d06-earn-bottom
+12-07 08:36:08.053  9202  9202 I TFDBG   : boot start 26 ms
+12-07 08:36:08.055  9202  9202 I TFDBG   : boot content 1 ms
+12-07 08:36:08.092  9202  9202 I TFDBG   : boot explore 38 ms
+12-07 08:36:08.157  9202  9202 I TFDBG   : boot secret 64 ms
+12-07 08:36:08.180  9202  9202 I TFDBG   : boot page nav 20 ms
+12-07 08:36:08.239  9202  9202 I TFDBG   : boot page home 59 ms
+12-07 08:36:08.247  9202  9202 I TFDBG   : boot page profile 8 ms
+12-07 08:36:08.251  9202  9202 I TFDBG   : boot page verify 4 ms
+12-07 08:36:08.254  9202  9202 I TFDBG   : boot page expert 3 ms
+12-07 08:36:08.257  9202  9202 I TFDBG   : boot page dash 3 ms
+12-07 08:36:08.258  9202  9202 I TFDBG   : boot page earn 2 ms
+12-07 08:36:08.264  9202  9202 I TFDBG   : boot page recent 6 ms
+12-07 08:36:08.271  9202  9202 I TFDBG   : boot pages 115 ms
+12-07 08:36:08.274  9202  9202 I TFDBG   : boot calls 2 ms
+12-07 08:36:08.294  9202  9202 I TFDBG   : boot wallet 21 ms
+12-07 08:36:08.296  9202  9202 I TFDBG   : boot games 1 ms
+12-07 08:36:08.299  9202  9202 I TFDBG   : boot dance 3 ms
+12-07 08:36:08.310  9202  9202 I TFDBG   : boot admin 12 ms
+12-07 08:36:08.314  9202  9202 I TFDBG   : boot status 3 ms
+12-07 08:36:08.316  9202  9202 I TFDBG   : boot live 3 ms
+12-07 08:36:08.318  9202  9202 I TFDBG   : boot login 2 ms
+12-07 08:36:08.601  9202  9261 I TFDBG   : slow frame #1 total=600ms anim=0 layout=111 draw=3 sync=6 issue=17 swap=101 gpu=118
+12-07 08:36:08.675  9202  9202 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:36:09.491  9202  9261 I TFDBG   : slow frame #2 total=1066ms anim=0 layout=9 draw=8 sync=0 issue=671 swap=58 gpu=69
+12-07 08:36:09.515  9202  9261 I TFDBG   : slow frame #3 total=776ms anim=0 layout=15 draw=7 sync=0 issue=5 swap=47 gpu=47
+12-07 08:36:10.347  9202  9202 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1066ms)
+12-07 08:36:12.173  9202  9202 I TFDBG   : preview open bottom
+12-07 08:36:12.376  9202  9261 I TFDBG   : slow frame #7 total=118ms anim=0 layout=0 draw=0 sync=1 issue=11 swap=27 gpu=46
+12-07 08:36:12.384  9202  9261 I TFDBG   : slow frame #8 total=133ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=44 gpu=46
+12-07 08:36:12.420  9202  9202 I TFDBG   : frames so far 8 (slow >100ms: 5, worst 1066ms)
+12-07 08:36:12.460  9202  9261 I TFDBG   : slow frame #9 total=133ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=34 gpu=44
+12-07 08:36:12.474  9202  9261 I TFDBG   : slow frame #10 total=117ms anim=0 layout=0 draw=0 sync=2 issue=2 swap=37 gpu=38
+12-07 08:36:12.559  9202  9261 I TFDBG   : slow frame #11 total=152ms anim=0 layout=0 draw=2 sync=1 issue=11 swap=39 gpu=57
+12-07 08:36:12.602  9202  9261 I TFDBG   : slow frame #12 total=135ms anim=0 layout=0 draw=0 sync=1 issue=8 swap=30 gpu=41
+12-07 08:36:12.621  9202  9261 I TFDBG   : slow frame #13 total=123ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=43 gpu=39
+12-07 08:36:14.421  9202  9202 I TFDBG   : frames so far 13 (slow >100ms: 10, worst 1066ms)
+12-07 08:36:16.422  9202  9202 I TFDBG   : frames so far 13 (slow >100ms: 10, worst 1066ms)
+12-07 08:36:18.421  9202  9202 I TFDBG   : frames so far 13 (slow >100ms: 10, worst 1066ms)
+== d07-earn-admin
+12-07 08:36:21.044  9374  9374 I TFDBG   : boot start 24 ms
+12-07 08:36:21.046  9374  9374 I TFDBG   : boot content 2 ms
+12-07 08:36:21.083  9374  9374 I TFDBG   : boot explore 37 ms
+12-07 08:36:21.146  9374  9374 I TFDBG   : boot secret 63 ms
+12-07 08:36:21.161  9374  9374 I TFDBG   : boot page nav 13 ms
+12-07 08:36:21.220  9374  9374 I TFDBG   : boot page home 60 ms
+12-07 08:36:21.228  9374  9374 I TFDBG   : boot page profile 7 ms
+12-07 08:36:21.231  9374  9374 I TFDBG   : boot page verify 4 ms
+12-07 08:36:21.235  9374  9374 I TFDBG   : boot page expert 3 ms
+12-07 08:36:21.237  9374  9374 I TFDBG   : boot page dash 3 ms
+12-07 08:36:21.239  9374  9374 I TFDBG   : boot page earn 1 ms
+12-07 08:36:21.245  9374  9374 I TFDBG   : boot page recent 6 ms
+12-07 08:36:21.255  9374  9374 I TFDBG   : boot pages 109 ms
+12-07 08:36:21.259  9374  9374 I TFDBG   : boot calls 3 ms
+12-07 08:36:21.280  9374  9374 I TFDBG   : boot wallet 22 ms
+12-07 08:36:21.281  9374  9374 I TFDBG   : boot games 1 ms
+12-07 08:36:21.284  9374  9374 I TFDBG   : boot dance 3 ms
+12-07 08:36:21.295  9374  9374 I TFDBG   : boot admin 12 ms
+12-07 08:36:21.298  9374  9374 I TFDBG   : boot status 3 ms
+12-07 08:36:21.300  9374  9374 I TFDBG   : boot live 2 ms
+12-07 08:36:21.302  9374  9374 I TFDBG   : boot login 2 ms
+12-07 08:36:21.577  9374  9434 I TFDBG   : slow frame #1 total=550ms anim=0 layout=88 draw=2 sync=1 issue=12 swap=100 gpu=106
+12-07 08:36:21.645  9374  9374 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 08:36:22.372  9374  9434 I TFDBG   : slow frame #2 total=1016ms anim=0 layout=10 draw=7 sync=0 issue=618 swap=58 gpu=65
+12-07 08:36:22.437  9374  9434 I TFDBG   : slow frame #3 total=733ms anim=0 layout=27 draw=12 sync=13 issue=10 swap=32 gpu=48
+12-07 08:36:23.326  9374  9374 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1016ms)
+12-07 08:36:25.140  9374  9374 I TFDBG   : preview open 
+12-07 08:36:25.327  9374  9374 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1016ms)
+12-07 08:36:27.328  9374  9374 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1016ms)
+12-07 08:36:29.329  9374  9374 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1016ms)
