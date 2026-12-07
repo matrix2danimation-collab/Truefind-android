@@ -739,12 +739,14 @@ class WalletScreen(
         balanceBox.removeAllViews()
         val col = WV.box(context, true)
         if (secret) {
-            // Reconnect (owner, 30 Nov): "Reconnects left", the number with the green bolt right after it
+            // Reconnect (owner, 30 Nov): "Reconnects left", the number with "token" right after it (owner, 7 Dec 2026: the
+            // green bolt there is now the word "token", small — like the Coins side's "1,240 coins")
             col.addView(WV.text(context, "Reconnects left", 15f, Color.argb(235, 255, 255, 255), true, 20f))
-            val row = WV.box(context, false, Gravity.CENTER_VERTICAL)
+            val row = WV.box(context, false, Gravity.BOTTOM)
             val c = credits
             row.addView(WV.text(context, if (c != null) wRupees(c.num("available_request_credits")) else "–", 38f, Color.WHITE, true, 44f).apply { includeFontPadding = false })
-            row.addView(RcBolt.view(context, 34f), WV.lp(Ui.dpi(34f * RcBolt.ASPECT), Ui.dpi(34f), l = 9f))
+            row.addView(WV.text(context, RcBolt.TOKEN, 15f, Color.argb(235, 255, 255, 255), true, 20f).apply { includeFontPadding = false },
+                WV.lp(WV.WRAP, WV.WRAP, l = 8f, b = 5f))
             col.addView(row, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
         } else {
             col.addView(WV.text(context, "Your balance", 15f, Color.argb(235, 255, 255, 255), true, 20f))
@@ -2316,11 +2318,15 @@ class WalletScreen(
         // the number sits at the left of the balance, under its "Reconnects left" line
         val box = IntArray(2); balanceBox.getLocationInWindow(box)
         val to = floatArrayOf(box[0] - me[0] + Ui.dp(30f), box[1] - me[1] + balanceBox.height / 2f + Ui.dp(12f))
-        val h = Ui.dpi(26f)
-        val w = Ui.dpi(26f * RcBolt.ASPECT)
+        val h = Ui.dpi(22f)
+        val w = Ui.dpi(50f)
         val arc = Ui.dp(90f)
         for (k in 0 until 8) {
-            val c = RcBolt.view(context, 26f)
+            // (owner, 7 Dec 2026: no green bolt any more — a small green "token" tag flies)
+            val c = WV.text(context, RcBolt.TOKEN, 11.5f, Color.WHITE, true, 14f).apply {
+                gravity = Gravity.CENTER; includeFontPadding = false
+                background = WV.round(Ui.c("#16A34A"), 11f)
+            }
             c.alpha = 0f
             addView(c, LayoutParams(w, h))
             val side = (k % 3 - 1) * Ui.dp(12f)

@@ -409,7 +409,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
         leftChip.addView(Tf.t(ctx, "$left", 15f, RC.ink))
-        leftChip.addView(RcBolt.view(ctx, 19f), Tf.ll(Ui.dpi(19f * RcBolt.ASPECT), Ui.dpi(19f), l = 3f))
+        // (owner, 7 Dec 2026: "token", small, in place of the green bolt — "2 token left")
+        leftChip.addView(Tf.t(ctx, RcBolt.TOKEN, 12.5f, RC.ink), Tf.ll(l = 4f))
         leftChip.addView(Tf.t(ctx, "left", 14f, RC.ink), Tf.ll(l = 4f))
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }

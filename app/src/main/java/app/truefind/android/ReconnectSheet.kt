@@ -250,7 +250,8 @@ object ReconnectSheet {
                 background = Tf.box(Ui.c("#EF4444"), 6f); setPadding(Ui.dpi(6f), Ui.dpi(2f), Ui.dpi(6f), Ui.dpi(2f))
             }, Tf.ll(l = 7f))
             left.addView(name)
-            left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits} Reconnects", 14f, 3f) }, Tf.ll(t = 2f))
+            // "1 day · 3 token" (owner, 7 Dec 2026: "token" in place of the green bolt)
+            left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits}", 14f, 3f) }, Tf.ll(t = 2f))
             left.addView(Tf.t(ctx, "Unlimited chat · voice & video call back", 11f, Ui.c("#15803D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, Tf.ll(t = 1f))
             r.addView(left, Tf.ll(0, Tf.W, 1f))
             val price = FrameLayout(ctx).apply {
@@ -302,7 +303,7 @@ object ReconnectSheet {
                 }
                 val t = Tf.col(ctx)
                 t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, Ui.c("#4A2FC5")))
-                t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "$given Reconnect${if (given == 1) "" else "s"}", 14f, 3f) }, Tf.ll(t = 2f))
+                t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "$given", 14f, 3f) }, Tf.ll(t = 2f))
                 offer.addView(t, Tf.ll(0, Tf.W, 1f))
                 offer.addView(Tf.t(ctx, "Try", 14f, Color.WHITE).apply {
                     gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)

@@ -34,13 +34,21 @@ object RcBolt {
         BitmapDrawable(ctx.resources, it).apply { setBounds(0, 0, Ui.dpi(hDp * ASPECT), Ui.dpi(hDp)) }
     }
 
-    /** "[text] ⚡" — the words with the bolt right after them (centred on the letters), in one TextView's text */
+    /**
+     * "[text] token" — after a Reconnect count the word "token", small and lowercase (owner, 7 Dec 2026: "रिकनेक्ट का निशान
+     * … बैटरी वाला, ये हटा दे … टोकन लिख दे छोटे अक्षरों में"), in place of the green bolt that stood there; in one
+     * TextView's text. ([hDp] / [gapDp]: the bolt's size and gap, no longer used.)
+     */
     fun after(ctx: Context, text: CharSequence, hDp: Float, gapDp: Float = 4f): CharSequence {
-        val d = drawable(ctx, hDp) ?: return text
-        val s = SpannableStringBuilder(text).append("⁠￼")
-        s.setSpan(IconSpan(d, Ui.dpi(gapDp), true), s.length - 1, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val s = SpannableStringBuilder(text).append(" ")
+        val a = s.length
+        s.append(TOKEN)
+        s.setSpan(android.text.style.RelativeSizeSpan(0.8f), a, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return s
     }
+
+    /** the word after a Reconnect count (owner, 7 Dec 2026) */
+    const val TOKEN = "token"
 }
 
 /**
