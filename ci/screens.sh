@@ -429,6 +429,9 @@ if [ "$SET" = barfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 19; exit 0; fi
 if [ "$SET" = barfx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 23; exit 0; fi
 # barstress (owner, 3 Dec 2026, "no frame may ever stop"): real taps on the bar both ways and Backs, free-running, with each move's numbers
 if [ "$SET" = barstress ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0; fi
+# rowfx / rowfx2 (owner, 7 Dec 2026): the bar's whole row Home <-> Reconnect, stopped at eight places of the way
+if [ "$SET" = rowfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 24 27; exit 0; fi
+if [ "$SET" = rowfx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 28 31; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)

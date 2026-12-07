@@ -1584,9 +1584,12 @@ class MainActivity : ComponentActivity() {
         val to = intent.getIntExtra("tf_fx_to", 11)
         // (the games list with made-up answers, for the Games button's steps)
         if (to >= 12) app.truefind.android.games.GameApi.demo = true
+        // test set "rowfx" (steps 24 and up, owner 7 Dec 2026: "check once more — nothing may look wrong"): the bar's whole
+        // row Home ⇄ Reconnect stopped at many places of the way, so every page in between is photographed as it passes
+        val rowStops = floatArrayOf(0.08f, 0.2f, 0.32f, 0.44f, 0.56f, 0.68f, 0.8f, 0.92f)
         fun frozenStep(k: Int, what: String, act: () -> Unit) {
             say("$k $what")
-            PageFx.freezeAt = 0.45f
+            PageFx.freezeAt = if (k >= 24) rowStops[(k - 24) % rowStops.size] else 0.45f
             act()
             root.postDelayed({ say("frozen $k"); }, 3000)
             root.postDelayed({ PageFx.finish(); say("now $k: ${router.path}${router.search} (page ${router.idx}) · ${pageStates()}"); say("done $k") }, 12000)
@@ -1619,6 +1622,15 @@ class MainActivity : ComponentActivity() {
             "Expert Talk -> Reconnect (bar tap)" to { PageFx.barTap(); navigate("/chats") },
             "Reconnect -> Live (bar tap, the other way: Expert Talk passes by)" to { PageFx.barTap(); navigate("/live") },
             "Live -> Home (bar tap, the other way: Explore passes by)" to { PageFx.barTap(); navigate("/") },
+            // test set "rowfx" / "rowfx2" (24–31): Home → Reconnect and back, four times, each stopped at another place
+            "Home -> Reconnect (row, stop 8 %)" to { PageFx.barTap(); navigate("/chats") },
+            "Reconnect -> Home (row, stop 20 %)" to { PageFx.barTap(); navigate("/") },
+            "Home -> Reconnect (row, stop 32 %)" to { PageFx.barTap(); navigate("/chats") },
+            "Reconnect -> Home (row, stop 44 %)" to { PageFx.barTap(); navigate("/") },
+            "Home -> Reconnect (row, stop 56 %)" to { PageFx.barTap(); navigate("/chats") },
+            "Reconnect -> Home (row, stop 68 %)" to { PageFx.barTap(); navigate("/") },
+            "Home -> Reconnect (row, stop 80 %)" to { PageFx.barTap(); navigate("/chats") },
+            "Reconnect -> Home (row, stop 92 %)" to { PageFx.barTap(); navigate("/") },
         )
         root.postDelayed({
             say("start"); router.reset("/")
@@ -1692,6 +1704,16 @@ class MainActivity : ComponentActivity() {
             return
         }
         var at = 6000L
+        if (from >= 24) {
+            // every bar page is visited once first (quickly, no pictures), so all five are there, kept ready, as on a phone
+            // a few seconds after Home shows
+            for (p in listOf("/explore", "/live", "/expert-talk", "/chats", "/")) {
+                root.postDelayed({ PageFx.barTap(); navigate(p); root.postDelayed({ PageFx.finish() }, 900) }, at)
+                at += 1800L
+            }
+            root.postDelayed({ say("row ready: ${pageStates()}") }, at)
+            at += 1500L
+        }
         for (k in from..to.coerceAtMost(list.size)) {
             val (what, act) = list[k - 1]
             root.postDelayed({ frozenStep(k, what, act) }, at)
