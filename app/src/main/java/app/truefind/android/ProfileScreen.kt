@@ -970,8 +970,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // ── Photos: every photo of the member, right on the page (owner, 4 Dec 2026; was a sheet from "Photos") ──
         val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C4BFF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
-        phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f), LinearLayout.LayoutParams(0, -2, 1f))
-        phHead.addView(Tf.t(ctx, "${photos.size} / ${PR.MAX_PHOTOS}", 13.5f, GREY, false).lineH(18f))
+        phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
+        // two plain boxes in the Photos line, where the owner drew them (7 Dec 2026): Avatar · Templates. Only a box each —
+        // no cards, no pictures, no animation — so Profile opens as fast as before (the template cards built here made it
+        // hang on 5 Dec). A tap opens the Avatars / Templates page, which builds its cards there.
+        phHead.addView(shopBox(Lu.User, "Avatar") { openShopAll("avatar") }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { rightMargin = Ui.dpi(8f) })
+        phHead.addView(shopBox(Lu.Crown, "Templates") { openShopAll("template") }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { rightMargin = Ui.dpi(10f) })
+        phHead.addView(Tf.t(ctx, "${photos.size} / ${PR.MAX_PHOTOS}", 13.5f, GREY, false).lineH(18f).apply { maxLines = 1 })
         body.addView(phHead, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
         val phBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
         photoInline = phBox
@@ -1001,6 +1006,22 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun gap(dp: Float) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(dp) }
+
+    /** a small white box with a purple icon and its word (Avatar / Templates in the Photos line, owner 7 Dec 2026) */
+    private fun shopBox(icon: String, word: String, go: () -> Unit): View {
+        val ctx = context
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E4DEFF"))
+            setPadding(Ui.dpi(9f), 0, Ui.dpi(11f), 0)
+            contentDescription = word
+            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, Ui.c("#6C4BFF"), 15f, 2.1f)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(5f) })
+            addView(Tf.t(ctx, word, 13f, INK).lineH(17f).apply { maxLines = 1 })
+            // one tap opens one page: a second fast tap while it slides in does nothing
+            setOnClickListener { if (shopPage == null) go() }
+            Ui.pressable(this, .95f)
+        }
+    }
 
     /**
      * "NEW" on Templates with a neon shine, seen from far (owner, 30 Nov): the same purple tag and words, a soft purple glow
@@ -1184,7 +1205,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
     private fun openShopAll(kind: String) {
         shopPageClose?.invoke()
-        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() })
+        // the shop's list not here yet (first visit, slow net): the page shows the loader and fills when it comes
+        if (!shopLoaded) loadShop()
+        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded })
         shopPage = page
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
     }
@@ -1361,6 +1384,12 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "member-following" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("following") }, 1500) }
             "member-followers" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("followers") }, 1500) }
             // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use
+            // the two boxes in the Photos line (7 Dec 2026): a real tap on each
+            "box-avatar", "box-templates" -> {
+                val found = ArrayList<View>()
+                pageCol.findViewsWithText(found, if (what == "box-avatar") "Avatar" else "Templates", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                found.firstOrNull()?.performClick()
+            }
             "templates", "templates2", "tbuy", "tinuse" -> {
                 val go = {
                     when (what) {

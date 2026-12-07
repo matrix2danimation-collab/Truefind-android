@@ -142,7 +142,11 @@ object ShopUi {
 class ShopAllPage(ctx: Context, private val kind: String, private val items: () -> List<ShopItemV>, private val coins: () -> Long?,
                   private val onTap: (ShopItemV) -> Unit, private val close: () -> Unit,
                   /** the member's own first name and Home face, shown on the template cards */
-                  private val myName: () -> String = { "" }, private val myFace: () -> String = { "" }) : FrameLayout(ctx) {
+                  private val myName: () -> String = { "" }, private val myFace: () -> String = { "" },
+                  /** the shop's list has come (until then: the loader, not "Nothing here") */
+                  private val ready: () -> Boolean = { true }) : FrameLayout(ctx) {
+    /** cards still to be put on the page, a row a frame (7 Dec 2026: all 15 cards at once made the page stick as it slid in) */
+    private var fillSeq = 0
     private val grid = Tf.col(ctx)
     private val sv = ScrollView(ctx)
     private val coinText = Tf.t(ctx, "", 14f, Ui.c("#B45309"))
@@ -179,29 +183,51 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val ctx = context
         coinText.text = coins()?.toString() ?: "—"
         grid.removeAllViews()
+        val seq = ++fillSeq
         val list = items().filter { it.kind == kind }
+        if (list.isEmpty() && !ready()) {
+            grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
+            return
+        }
         if (list.isEmpty()) {
             grid.addView(Tf.t(ctx, "Nothing here right now.", 14f, PC.sub, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 40f))
             return
         }
-        if (store && list.all { ShopData.ticket(it) != null }) { storeGrid(list); return }
+        if (store && list.all { ShopData.ticket(it) != null }) { storeGrid(list, seq); return }
         val size = if (ShopUi.isAvatar(kind)) 84f else 92f
-        var row: LinearLayout? = null
-        list.forEachIndexed { i, it ->
-            if (i % 3 == 0) { row = Tf.row(ctx, Gravity.TOP); grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (i > 0) topMargin = Ui.dpi(18f) }) }
-            row?.addView(ShopUi.tile(ctx, it, size, onTap), Tf.ll(0, Tf.W, 1f))
+        val rows = list.chunked(3)
+        fun addRow(r: Int) {
+            val row = Tf.row(ctx, Gravity.TOP)
+            rows[r].forEach { row.addView(ShopUi.tile(ctx, it, size, onTap), Tf.ll(0, Tf.W, 1f)) }
+            // the last line keeps three places, so the tiles never stretch
+            repeat(3 - rows[r].size) { row.addView(View(ctx), Tf.ll(0, 1, 1f)) }
+            grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (r > 0) topMargin = Ui.dpi(18f) })
         }
-        // the last line keeps three places, so the tiles never stretch
-        val left = (3 - list.size % 3) % 3
-        repeat(left) { row?.addView(View(ctx), Tf.ll(0, 1, 1f)) }
+        inSteps(rows.size, 3, seq) { addRow(it) }
     }
+
+    /**
+     * Puts [count] rows on the page: the first [now] at once (what the eye sees as the page slides in), the rest one a
+     * frame, so no single frame builds them all. A newer [refresh] stops an older fill ([seq]).
+     */
+    private fun inSteps(count: Int, now: Int, seq: Int, add: (Int) -> Unit) {
+        var r = 0
+        while (r < count && r < now) add(r++)
+        fun next() {
+            if (seq != fillSeq || !isAttachedToWindow || r >= count) return
+            add(r++)
+            if (r < count) postOnAnimation { next() }
+        }
+        if (r < count) postOnAnimation { next() }
+    }
+    override fun onDetachedFromWindow() { fillSeq++; super.onDetachedFromWindow() }
 
     /**
      * The Templates shop (owner, 4 Dec 2026): every template at once, two across — the member's own card in it (no call
      * button: a template is bought, not called), its name, and its own button: "Buy · 🪙 price", "Use this" (owned) or
      * "In use". The button opens the short Buy sheet (Add coins when short).
      */
-    private fun storeGrid(list: List<ShopItemV>) {
+    private fun storeGrid(list: List<ShopItemV>, seq: Int) {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
         grid.addView(Tf.t(ctx, "Stand out on Home", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
@@ -211,10 +237,13 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val cardW = tileW - 2 * Ui.dpi(12f)
         val zm = Zm(cardW / Ui.dp(118f))   // the card drawn at the tile's size (sharp)
         val name = myName().ifEmpty { "You" }
-        var row: LinearLayout? = null
-        list.forEachIndexed { i, it ->
+        val pairs = list.chunked(2)
+        fun addRow(r: Int) {
+          val row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }
+          grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (r > 0) topMargin = Ui.dpi(12f) })
+          pairs[r].forEachIndexed { j, it ->
+            val i = r * 2 + j
             val st = ShopData.ticket(it) ?: return@forEachIndexed
-            if (i % 2 == 0) { row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }; grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (i > 0) topMargin = Ui.dpi(12f) }) }
             val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
                 background = Tf.box(Color.WHITE, 20f); elevation = Ui.dp(2f); clipChildren = false
                 setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
@@ -223,8 +252,11 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             tile.addView(TK.Card(ctx, zm, st, name, "", false, false, "", TK.Icon.NONE, { onTap(it) }, null), Tf.ll(cardW, zm.pi(TK.HEIGHT_NB)))
             tile.addView(Tf.t(ctx, it.name, 15f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 10f))
             tile.addView(buyButton(ctx, it), Tf.ll(Tf.M, Ui.dpi(38f), t = 8f))
-            row?.addView(tile, LinearLayout.LayoutParams(tileW, -2).apply { if (i % 2 == 1) leftMargin = Ui.dpi(12f) })
+            row.addView(tile, LinearLayout.LayoutParams(tileW, -2).apply { if (i % 2 == 1) leftMargin = Ui.dpi(12f) })
+          }
         }
+        // two rows (4 cards) fill the screen as it slides in; the other cards follow a row a frame
+        inSteps(pairs.size, 2, seq) { addRow(it) }
     }
 
     /** "Buy · 🪙 49" (purple), "Use this" (purple edge) or "✓ In use" (green) */
