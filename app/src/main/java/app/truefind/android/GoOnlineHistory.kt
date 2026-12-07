@@ -259,7 +259,8 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         for ((i, pair) in listOf("Today" to "today", "This week" to "week", "This month" to "month").withIndex()) {
             val cell = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-            cell.addView(gemAmount(if (tot != null) num(tot.optDouble(pair.second, 0.0)) else "–", GREEN, 19f, 15f))
+            // (its own width, so it sits centred over its label)
+            cell.addView(gemAmount(if (tot != null) num(tot.optDouble(pair.second, 0.0)) else "–", GREEN, 19f, 15f), LinearLayout.LayoutParams(-2, -2))
             cell.addView(T36.t(context, pair.first, 11.5f, SUB, 700, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
             row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
             if (i < 2) row.addView(View(context).apply { setBackgroundColor(Ui.c("#EEEAFF")) }, LinearLayout.LayoutParams(Ui.dpi(1f), -1))
