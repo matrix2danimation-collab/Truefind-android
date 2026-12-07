@@ -129,10 +129,11 @@ class GoOnlineScreen(
         val P_INK = Ui.c("#5C1230")
         val P_SUB = Ui.c("#7A1238")
         /**
-         * TF Gem (owner, 7 Dec 2026: "जेम्स ग्रीन में होनी चाहिए"): a green cut gem, a little 3D — a light table on top, darker
-         * facets down to the point, a white sparkle and a soft shadow under it. 48 × 44.
+         * The earnings card's picture (owner, 7 Dec 2026, 16:14 — "जेम को ख़त्म कर दे"; it was the green TF Gem): two green
+         * notes, a little 3D — the back one tilted and darker, the front one with a light edge, a ₹ in a round seal, a
+         * shine on top and a soft shadow under it. 56 × 48.
          */
-        const val GEM_3D = """<svg viewBox="0 0 48 44"><ellipse cx="24" cy="41.6" rx="13" ry="2" fill="#06301F" fill-opacity="0.22"/><path d="M4 15.5 12.5 5h23L44 15.5 24 40z" fill="#0B6B43"/><path d="M12.5 5h23l-5.5 10.5H18z" fill="#A6F4CD"/><path d="M4 15.5 12.5 5 18 15.5z" fill="#5FE0A5"/><path d="M44 15.5 35.5 5 30 15.5z" fill="#2CC183"/><path d="M4 15.5h14L24 40z" fill="#23B573"/><path d="M18 15.5h12L24 40z" fill="#17A066"/><path d="M30 15.5h14L24 40z" fill="#0E8051"/><path d="M4 15.5 12.5 5h23L44 15.5 24 40z" fill="none" stroke="#0A5C39" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.5 7.2h8" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.4" stroke-linecap="round"/><path d="M10 13.5l2.2-3" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/><path d="M33 9.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#FFFFFF" fill-opacity="0.95"/></svg>"""
+        const val CASH_3D = """<svg viewBox="0 0 56 48"><defs><linearGradient id="cash3f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ED598"/><stop offset="1" stop-color="#0E8A5A"/></linearGradient></defs><ellipse cx="28" cy="45.6" rx="20" ry="2" fill="#06301F" fill-opacity="0.22"/><rect x="7" y="9" width="44" height="26" rx="4.5" fill="#0B6B43" transform="rotate(-9 29 22)"/><rect x="4.5" y="15.5" width="47" height="27.5" rx="4.5" fill="url(#cash3f)" stroke="#0A5C39" stroke-width="1.1"/><rect x="8.5" y="19.5" width="39" height="19.5" rx="2.6" fill="none" stroke="#C9FBE4" stroke-opacity="0.75" stroke-width="1.1"/><circle cx="28" cy="29.25" r="7.4" fill="#ECFFF6"/><g transform="translate(21.65 22.9) scale(0.53)" fill="none" stroke="#0E8A5A" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></g><circle cx="13.2" cy="29.25" r="1.9" fill="#C9FBE4"/><circle cx="42.8" cy="29.25" r="1.9" fill="#C9FBE4"/><path d="M9.5 18h13" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/></svg>"""
         /** the My Hearts card's heart, a little 3D: pink → magenta body, a soft dark rim at the bottom, a light shine top-left */
         const val HEART_3D = """<svg viewBox="0 0 48 45"><defs><radialGradient id="h3b" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FF8AD8"/><stop offset="0.55" stop-color="#E23FC8"/><stop offset="1" stop-color="#A3179A"/></radialGradient><linearGradient id="h3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path fill="#2A0E6E" fill-opacity="0.35" d="M24 44.5s-17-10.6-21.2-20.8C-.2 14.3 8.8 4.9 17.2 7.7c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 33.9 24 44.5 24 44.5z"/><path fill="url(#h3b)" d="M24 42s-17-10.6-21.2-20.8C-.2 11.8 8.8 2.4 17.2 5.2c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 31.4 24 42 24 42z"/><ellipse cx="13.5" cy="13" rx="6.5" ry="4.2" fill="url(#h3s)" transform="rotate(-28 13.5 13)"/><circle cx="31.5" cy="11.5" r="1.6" fill="#FFFFFF" fill-opacity="0.7"/></svg>"""
         const val HEART = """<svg viewBox="0 0 24 22"><path fill="#D946EF" d="M12 21s-8.5-5.3-10.6-10.4C-.1 5.9 4.4 1.2 8.6 2.6 10.3 3.2 11.4 4.4 12 5.4c.6-1 1.7-2.2 3.4-2.8 4.2-1.4 8.7 3.3 7.2 8C20.5 15.7 12 21 12 21z"/></svg>"""
@@ -176,6 +177,8 @@ class GoOnlineScreen(
 
         /** "₹1,240" (whole rupees, Indian grouping; paise only when there are any) */
         fun rs(v: Double): String = "₹" + wRupees(Math.floor(v * 100.0 + 0.5) / 100.0)
+        /** "₹1,240" / "₹2.40" — her earnings card's money: paise, always two figures, only when there are any */
+        fun rsPaise(v: Double): String = GoHistoryPage.rupees(v)
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -222,9 +225,11 @@ class GoOnlineScreen(
     private val amount: TextView
     private lateinit var heartsN: TextView
     private lateinit var heartsWorth: TextView
-    private var hearts = 0
+    private lateinit var collectBtn: TextView
+    /** her earnings card: ₹ not collected yet */
+    private var toCollect = 0.0
     private var collecting = false
-    /** the rate chips on the purple card: 1 Gem = ₹1 · Voice 2 gems/min · Video 7 gems/min (wrap on narrow phones) */
+    /** the rate chips on the purple card: Voice ₹2/min · Video ₹7/min (wrap on narrow phones) */
     private val rateChips = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(6f))
     private val today: TextView
     private val week: TextView
@@ -296,8 +301,9 @@ class GoOnlineScreen(
         mascot.visibility = View.GONE
         col.addView(top, LinearLayout.LayoutParams(-1, -2))
 
-        // ═════ TF Gems — the purple card (design B; owner, 7 Dec 2026: My Hearts → TF Gems, 1 gem = ₹1): gems, what they
-        // are worth, gems a minute, Collect ═════
+        // ═════ My earnings — the purple card (design B; owner, 7 Dec 2026, 16:14: no TF Gems any more — everything she
+        // earns, calls, gifts, Super Chat, the Reconnect Bonus, waits here in ₹ until she taps Collect; then it goes into
+        // her cash): the ₹ to collect, what comes here, ₹ a minute of a call, Collect ═════
         cash.background = WalletCardArt()
         cash.elevation = Ui.dp(12f)
         cash.outlineSpotShadowColorCompat(Color.argb(200, 75, 47, 201))
@@ -306,28 +312,30 @@ class GoOnlineScreen(
         val cardCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val heartRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val hCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        hCol.addView(T36.t(ctx, "TF GEMS", 10.5f, Color.argb(191, 255, 255, 255), 700, 1.2f, 1.6f))
-        heartsN = T36.t(ctx, "0 gems", 32f, Color.WHITE, 900, 1.1f).apply { maxLines = 1 }
+        hCol.addView(T36.t(ctx, "MY EARNINGS", 10.5f, Color.argb(191, 255, 255, 255), 700, 1.2f, 1.6f))
+        heartsN = T36.t(ctx, "₹0", 32f, Color.WHITE, 900, 1.1f).apply { maxLines = 1 }
         hCol.addView(heartsN, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
-        heartsWorth = T36.t(ctx, "Worth ₹0", 11.5f, Ui.c("#7DF0C1"), 700, 1.3f).apply {
-            maxLines = 1
+        // what comes into this card (owner, 7 Dec 2026: "गिफ्ट मिले, सुपर चैट मिले, वो सभी यहाँ पर आ जाए")
+        heartsWorth = T36.t(ctx, "Calls, gifts & Super Chat", 11.5f, Ui.c("#7DF0C1"), 700, 1.3f).apply {
+            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             background = CssBox(Color.argb(51, 75, 227, 164), 10f)
             setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
         }
         hCol.addView(heartsWorth, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
         heartRow.addView(hCol, LinearLayout.LayoutParams(0, -2, 1f))
-        // the green TF Gem on its own, a little 3D (owner, 6–7 Dec 2026: no square box behind it)
-        heartRow.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(GEM_3D), 60f, 55f)); contentDescription = "TF Gems" },
-            LinearLayout.LayoutParams(Ui.dpi(60f), Ui.dpi(55f)).apply { leftMargin = Ui.dpi(10f) })
+        // the green notes on their own, a little 3D (owner, 6–7 Dec 2026: no square box behind the picture)
+        heartRow.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(CASH_3D), 62f, 53f)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
+            LinearLayout.LayoutParams(Ui.dpi(62f), Ui.dpi(53f)).apply { leftMargin = Ui.dpi(10f) })
         cardCol.addView(heartRow)
         cardCol.addView(rateChips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
-        cardCol.addView(T36.t(ctx, "Collect gems", 14f, B_PURPLE, 900, 1.2f).apply {
-            gravity = Gravity.CENTER
+        collectBtn = T36.t(ctx, "Collect", 14f, B_PURPLE, 900, 1.2f).apply {
+            gravity = Gravity.CENTER; maxLines = 1
             background = CssBox(Color.WHITE, 14f)
             contentDescription = "Collect"
             setOnClickListener { collect() }
             Ui.pressable(this, 0.97f)
-        }, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { topMargin = Ui.dpi(14f) })
+        }
+        cardCol.addView(collectBtn, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { topMargin = Ui.dpi(14f) })
         cash.addView(cardCol, LayoutParams(-1, -2))
         col.addView(cash, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(18f) })
 
@@ -635,21 +643,20 @@ class GoOnlineScreen(
         amount.text = if (m != null) rs(m.optDouble("balance", 0.0)) else "₹–"
         today.text = if (m != null) rs(m.optDouble("today", 0.0)) else "₹–"
         week.text = if (m != null) rs(m.optDouble("week", 0.0)) else "₹–"
-        // TF Gems not collected yet (owner, 7 Dec 2026: 1 gem = ₹1; a call pays whole gems)
-        val gemsNow = if (m != null) m.optDouble("gems", m.optDouble("hearts_worth", 0.0)) else 0.0
-        hearts = if (gemsNow > 0.0) max(1, gemsNow.roundToInt()) else 0
-        val gemWord = if (gemsNow == 1.0) " gem" else " gems"
-        heartsN.text = SpannableStringBuilder(GoHistoryPage.num(gemsNow)).apply { val st = length; append(gemWord); setSpan(android.text.style.AbsoluteSizeSpan(Ui.dpi(15f / T36.SCALE)), st, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); setSpan(ForegroundColorSpan(Color.argb(204, 255, 255, 255)), st, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-        heartsWorth.text = "Worth ${rs(if (m != null) m.optDouble("gems_worth", gemsNow) else gemsNow)}"
-        // gems a minute of a call: her share of a voice / video minute (the server's rates)
-        val hv = if (m != null) m.optDouble("gem_voice", m.optDouble("heart_voice", 0.0)) else 0.0
-        val hd = if (m != null) m.optDouble("gem_video", m.optDouble("heart_video", 0.0)) else 0.0
-        // the rate chips: always "1 Gem = ₹1"; Voice / Video only when the server sends her rates
+        // her earnings card: ₹ not collected yet (owner, 7 Dec 2026, 16:14: no gems — calls, gifts, Super Chat, the
+        // Reconnect Bonus all come here; older servers sent the same ₹ as "gems")
+        toCollect = if (m != null) max(0.0, m.optDouble("to_collect", m.optDouble("gems", m.optDouble("hearts_worth", 0.0)))) else 0.0
+        heartsN.text = rsPaise(toCollect)
+        heartsN.contentDescription = "My earnings: ${rsPaise(toCollect)} to collect"
+        collectBtn.text = if (toCollect > 0.0) "Collect ${rsPaise(toCollect)}" else "Collect"
+        // ₹ a minute of a call: her share of a voice / video minute (the server's rates)
+        val hv = if (m != null) m.optDouble("voice_rate", m.optDouble("gem_voice", m.optDouble("heart_voice", 0.0))) else 0.0
+        val hd = if (m != null) m.optDouble("video_rate", m.optDouble("gem_video", m.optDouble("heart_video", 0.0))) else 0.0
+        // the rate chips: Voice / Video only when the server sends her rates
         rateChips.removeAllViews()
         val chipTexts = ArrayList<String>()
-        chipTexts.add("1 Gem = ₹1")
-        if (hv > 0) chipTexts.add("🎙️ Voice ${GoHistoryPage.num(hv)} gems/min")
-        if (hd > 0) chipTexts.add("📹 Video ${GoHistoryPage.num(hd)} gems/min")
+        if (hv > 0) chipTexts.add("🎙️ Voice ${rsPaise(hv)}/min")
+        if (hd > 0) chipTexts.add("📹 Video ${rsPaise(hd)}/min")
         for (s in chipTexts) {
             rateChips.addView(T36.t(context, s, 11f, Color.WHITE, 700, 1.2f).apply {
                 maxLines = 1
@@ -669,34 +676,33 @@ class GoOnlineScreen(
     }
 
     /**
-     * Reconnect Bonus (owner, 7 Dec 2026 — replaces Start · Silver · Gold · Diamond and the month-end % bonus): 2 TF Gems
-     * for every new person who reconnects with her, once per person, only people who have bought coins. The card:
-     * the name and "2 gems each", one line, this month's Reconnects and their gems, the small rule.
+     * Reconnect Bonus (owner, 7 Dec 2026 — replaces Start · Silver · Gold · Diamond and the month-end % bonus): ₹2 for
+     * every new person who reconnects with her, once per person, only people who have bought coins (into her earnings
+     * card). The card: the name and "₹2 each", one line, this month's Reconnects and their ₹, the small rule.
      */
     private fun renderBonus(b: JSONObject?) {
         val ctx = context
         bonus.removeAllViews()
         val per = b?.optInt("per", 2)?.takeIf { it > 0 } ?: 2
         val count = b?.optInt("count", 0) ?: 0
-        val gemsMonth = b?.optDouble("gems", count * per.toDouble()) ?: 0.0
+        val rupeesMonth = if (b != null) b.optDouble("rupees", b.optDouble("gems", count * per.toDouble())) else 0.0
 
-        // ── head: Reconnect Bonus · the green "2 gems each" pill ──
+        // ── head: Reconnect Bonus · the green "₹2 each" pill ──
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         head.addView(T36.t(ctx, "Reconnect Bonus", 16.5f, B_INK, 900, 1.2f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(8f) })
         val pill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = CssBox(Ui.c("#E8FBF2"), 12f)
-            setPadding(Ui.dpi(8f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
+            setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
         }
-        pill.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(GEM_3D), 14f, 13f)) }, LinearLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(13f)).apply { rightMargin = Ui.dpi(5f) })
-        pill.addView(T36.t(ctx, "$per gems each", 11f, B_GREEN_DARK, 900, 1.2f).apply { maxLines = 1 })
+        pill.addView(T36.t(ctx, "₹$per each", 11f, B_GREEN_DARK, 900, 1.2f).apply { maxLines = 1 })
         head.addView(pill)
         bonus.addView(head)
-        bonus.addView(T36.t(ctx, "Get $per TF Gems when someone new reconnects with you.", 12.5f, B_SUB, 400, 1.4f),
+        bonus.addView(T36.t(ctx, "Get ₹$per when someone new reconnects with you.", 12.5f, B_SUB, 400, 1.4f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
 
-        // ── this month: Reconnects · gems ──
+        // ── this month: Reconnects · ₹ ──
         val stats = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         fun tile(green: Boolean): LinearLayout = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -710,10 +716,9 @@ class GoOnlineScreen(
         stats.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
         val right = tile(true)
         val gRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        gRow.addView(T36.t(ctx, "+${GoHistoryPage.num(gemsMonth)}", 22f, B_GREEN_DARK, 900, 1.15f).apply { maxLines = 1 })
-        gRow.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(GEM_3D), 20f, 18f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(18f)).apply { leftMargin = Ui.dpi(6f) })
+        gRow.addView(T36.t(ctx, "+${rsPaise(rupeesMonth)}", 22f, B_GREEN_DARK, 900, 1.15f).apply { maxLines = 1 })
         right.addView(gRow)
-        right.addView(T36.t(ctx, "Gems this month", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        right.addView(T36.t(ctx, "Earned this month", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         stats.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(10f) })
         bonus.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
@@ -809,10 +814,10 @@ class GoOnlineScreen(
         }
     }
 
-    /** Collect: her TF Gems go into her cash, 1 gem = ₹1 (server: goOnline "collect") */
+    /** Collect: her earnings card goes into her cash (server: goOnline "collect") */
     private fun collect() {
         if (collecting) return
-        if (hearts <= 0) { toast.show("No gems yet — every call gives you TF Gems", bottomPx = Ui.dpi(88f)); return }
+        if (toCollect <= 0.0) { toast.show("Nothing to collect yet — calls, gifts and Super Chat add up here", bottomPx = Ui.dpi(88f)); return }
         collecting = true
         Api.invoke("goOnline", JSONObject().put("action", "collect")) { r ->
             collecting = false
@@ -1524,17 +1529,20 @@ object GoOnlineDemo {
         if (a == "beat") return Api.Result(200, JSONObject().put("ok", true).put("online", scene in listOf("on", "new", "party", "gold")), null)
         if (a == "history") return Api.Result(200, if (payload.optString("kind") == "payouts") payouts() else earnings(payload.optString("before")), null)
         val on = scene in listOf("on", "new", "party", "gold")
-        // TF Gems (owner, 7 Dec 2026): 2 gems for each new person who reconnects; no levels
+        // Reconnect Bonus (owner, 7 Dec 2026): ₹2 for each new person who reconnects; no levels
         val count = when (scene) { "new", "party", "empty" -> 0; "gold" -> 52; else -> 14 }
         val month = 6480.0
-        val bonus = JSONObject().put("month", "2026-12").put("count", count).put("gems", count * 2).put("total_count", count + 9).put("total_gems", (count + 9) * 2)
+        val bonus = JSONObject().put("month", "2026-12").put("count", count).put("rupees", count * 2).put("total_count", count + 9).put("total_rupees", (count + 9) * 2)
+            .put("gems", count * 2).put("total_gems", (count + 9) * 2)
             .put("per", 2).put("days_left", if (scene == "new" || scene == "party") 30 else 29)
             .put("level", "").put("level_label", "").put("percent", 0).put("so_far", 0).put("next", JSONObject.NULL)
             .put("levels", JSONArray()).put("last", JSONObject.NULL).put("celebrate", JSONObject.NULL)
-        val gems = if (demoCollected) 0 else 161
-        val money = JSONObject().put("balance", if (demoCollected) 2386 else 2225)
-            .put("gems", gems).put("gems_worth", gems).put("gem_rupees", 1).put("gem_voice", 2).put("gem_video", 7)
-            .put("hearts", gems).put("hearts_worth", gems).put("heart_voice", 2).put("heart_video", 7)
+        // her earnings card (owner, 7 Dec 2026: ₹, gifts and Super Chat too — so paise show up)
+        val due = if (demoCollected) 0.0 else 163.4
+        val money = JSONObject().put("balance", if (demoCollected) 2388.4 else 2225.0)
+            .put("to_collect", due).put("voice_rate", 2).put("video_rate", 7)
+            .put("gems", due).put("gems_worth", due).put("gem_rupees", 1).put("gem_voice", 2).put("gem_video", 7)
+            .put("hearts", Math.round(due)).put("hearts_worth", due).put("heart_voice", 2).put("heart_video", 7)
             .put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
             .put("verify", "approved").put("upi", "priya@okaxis").put("upi_name", "Priya Sharma").put("can_withdraw", true)
             .put("payout", JSONObject().put("state", "none").put("amount", 0).put("at", "").put("reason", "")).put("payout_fy", "2026-27").put("payout_fy_share_paid", 1005)
@@ -1545,26 +1553,27 @@ object GoOnlineDemo {
         return Api.Result(200, d, null)
     }
 
-    /** made-up History lines (test pictures): calls, Reconnect Bonus, gifts, a Collect — over three days */
+    /** made-up History lines (test pictures): calls, Reconnect Bonus, gifts, Super Chat, a game, a Collect — over three days */
     private fun earnings(before: String): JSONObject {
-        fun line(id: String, minAgo: Long, kind: String, title: String, sub: String, gems: Double, to: String) =
-            JSONObject().put("id", id).put("at", iso(minAgo)).put("kind", kind).put("title", title).put("sub", sub).put("gems", gems).put("to", to)
+        fun line(id: String, minAgo: Long, kind: String, title: String, sub: String, amount: Double, to: String) =
+            JSONObject().put("id", id).put("at", iso(minAgo)).put("kind", kind).put("title", title).put("sub", sub).put("amount", amount).put("gems", amount).put("to", to)
         val all = listOf(
-            line("e1", 12, "call", "Voice call with Rahul", "6 min", 12.0, "gems"),
-            line("e2", 31, "reconnect", "Reconnect Bonus", "Rahul reconnected with you", 2.0, "gems"),
-            line("e3", 48, "call", "Video call with Aman", "3.5 min", 24.0, "gems"),
-            line("e4", 95, "gift", "Live Room", "Rose from Vikas", 2.0, "cash"),
-            line("e5", 140, "collect", "Moved to your cash", "86 gems → ₹86", 86.0, "moved"),
-            line("e6", 1500, "call", "Voice call with Sahil", "12 min", 24.0, "gems"),
-            line("e7", 1530, "reconnect", "Reconnect Bonus", "Sahil reconnected with you", 2.0, "gems"),
-            line("e8", 1610, "call", "Voice call with Deepak", "1.5 min", 3.0, "gems"),
-            line("e9", 1700, "game", "Game", "Heart Chase Boxes", 3.0, "cash"),
-            line("e10", 3000, "call", "Video call with Karan", "8 min", 56.0, "gems"),
-            line("e11", 3050, "reconnect", "Reconnect Bonus", "Karan reconnected with you", 2.0, "gems"),
+            line("e1", 12, "call", "Voice call with Rahul", "6 min", 12.0, "card"),
+            line("e2", 31, "reconnect", "Reconnect Bonus", "Rahul reconnected with you", 2.0, "card"),
+            line("e3", 48, "call", "Video call with Aman", "3.5 min", 24.0, "card"),
+            line("e4", 95, "gift", "Live Room", "Gifts and Super Chat · Masti Night", 12.4, "card"),
+            line("e4b", 120, "gift", "Chat gift", "From a chat", 0.4, "card"),
+            line("e5", 140, "collect", "Moved to your cash", "From your earnings card", 86.0, "moved"),
+            line("e6", 1500, "call", "Voice call with Sahil", "12 min", 24.0, "card"),
+            line("e7", 1530, "reconnect", "Reconnect Bonus", "Sahil reconnected with you", 2.0, "card"),
+            line("e8", 1610, "call", "Voice call with Deepak", "1.5 min", 3.0, "card"),
+            line("e9", 1700, "game", "Game", "Heart Chase Boxes: your share", 4.0, "card"),
+            line("e10", 3000, "call", "Video call with Karan", "8 min", 56.0, "card"),
+            line("e11", 3050, "reconnect", "Reconnect Bonus", "Karan reconnected with you", 2.0, "card"),
         )
         val arr = JSONArray(); all.forEach { arr.put(it) }
         val r = JSONObject().put("kind", "earnings").put("items", if (before.isEmpty()) arr else JSONArray()).put("more", false).put("next", "")
-        if (before.isEmpty()) r.put("totals", JSONObject().put("today", 40).put("week", 128).put("month", 412).put("gems", if (demoCollected) 0 else 161))
+        if (before.isEmpty()) r.put("totals", JSONObject().put("today", 52.8).put("week", 141.2).put("month", 425.2).put("to_collect", if (demoCollected) 0.0 else 163.4).put("gems", if (demoCollected) 0.0 else 163.4))
         return r
     }
 

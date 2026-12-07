@@ -616,7 +616,7 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
         column.addView(part("renew", DashK.GREEN, DashK.GREEN_BG, "Renewal bonus", data?.let { DashK.inr(rb?.opt("inr_month")) },
             listOf("Renewed" to "${rb?.optInt("count_month") ?: 0}", "From your message" to "${rb?.optInt("messages_renewed") ?: 0}", "All time" to DashK.inr(rb?.opt("inr_all"))), loading), DashK.lp(m, -1f, -2f))
         column.addView(part("gift", DashK.PURPLE, DashK.TINT, "Gift earnings", data?.let { DashK.inr(gf?.opt("inr_month")) },
-            listOf("Gifts" to "${gf?.optInt("count_month") ?: 0}", "Paid as" to "Gems", "All time" to DashK.inr(gf?.opt("inr_all"))), loading), DashK.lp(m, -1f, -2f))
+            listOf("Gifts" to "${gf?.optInt("count_month") ?: 0}", "Paid as" to "Cash", "All time" to DashK.inr(gf?.opt("inr_all"))), loading), DashK.lp(m, -1f, -2f))
         column.addView(part("lock", DashK.AMBER, DashK.AMBER_BG, "Locked-chat messages", lm?.let { "${it.optInt("left_today")} / ${it.optInt("limit")} left" },
             listOf("Sent today" to "${lm?.optInt("sent_today") ?: 0}", "This month" to "${lm?.optInt("sent_month") ?: 0}"), loading), DashK.lp(m, -1f, -2f))
         if (!loading && data != null) {

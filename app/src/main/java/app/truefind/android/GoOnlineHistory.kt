@@ -20,8 +20,9 @@ import java.util.Locale
 /**
  * HISTORY (owner, 7 Dec 2026 — the History button at the top of a girl's Go Online page): a whole page that pops in,
  * like the Wallet's Transactions, with two tabs:
- *  - Earnings: what she earned, newest first, by day — each call (who called, how long, its whole TF Gems), the
- *    Reconnect Bonus (2 gems for each new person), gifts and the rest, and each Collect (gems moved to her cash).
+ *  - Earnings: what she earned, newest first, by day — each call (who called, how long, its whole rupees), the
+ *    Reconnect Bonus (₹2 for each new person), gifts, Super Chat and the rest, and each Collect (her earnings card
+ *    moved to her cash). All in ₹ (owner, 7 Dec 2026, 16:14: no TF Gems any more).
  *    Today / This week / This month on top. 40 lines at a time; more come as she scrolls down.
  *  - Transactions: her withdrawals — in process, paid (to which UPI, the bank reference), not paid (and why).
  * Server: goOnline { action: "history", kind: "earnings" | "payouts", before? } (shared/goOnline.ts).
@@ -52,10 +53,16 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         /** Reconnect's own mark, the two chat bubbles (owner, 7 Dec 2026: no green bolt anywhere) */
         val I_RECONNECT = ic("""<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>""")
 
-        /** "14", "2.5", "0.4" — gems / rupees as she reads them */
+        /** "14", "2.5", "0.4" — a plain number as she reads it */
         fun num(v: Double): String {
             val x = Math.round(Math.abs(v) * 100.0) / 100.0
             return if (x == Math.floor(x)) wRupees(x.toLong()) else String.format(Locale.US, "%.2f", x).trimEnd('0').trimEnd('.')
+        }
+        /** "₹1,240" / "₹2.40" — money as she reads it: Indian grouping, paise (always two figures) only when there are any (no sign) */
+        fun rupees(v: Double): String {
+            val p = Math.round(Math.abs(v) * 100.0)
+            val whole = wRupees(p / 100L)
+            return if (p % 100L == 0L) "₹$whole" else "₹$whole." + String.format(Locale.US, "%02d", p % 100L)
         }
     }
 
@@ -202,18 +209,9 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         setPadding(Ui.dpi(pad), Ui.dpi(pad), Ui.dpi(pad), Ui.dpi(pad))
     }
 
-    /** the small green TF Gem (the same 3D gem as the TF Gems card) */
-    private fun gem(sizeDp: Float): ImageView = ImageView(context).apply {
-        setImageDrawable(SvgDrawable(Svg.of(GoOnlineScreen.GEM_3D), sizeDp, sizeDp * 44f / 48f))
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-
-    /** "+12 💎" in green (the gem drawn, not an emoji) */
-    private fun gemAmount(text: String, color: Int, sizeSp: Float, gemDp: Float): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        addView(T36.t(context, text, sizeSp, color, 900, 1.2f).apply { maxLines = 1 })
-        addView(gem(gemDp), LinearLayout.LayoutParams(Ui.dpi(gemDp), Ui.dpi(gemDp * 44f / 48f)).apply { leftMargin = Ui.dpi(4f) })
-    }
+    /** "+₹12" in green / "−₹2" in red — money, one line */
+    private fun moneyText(text: String, color: Int, sizeSp: Float): TextView =
+        T36.t(context, text, sizeSp, color, 900, 1.2f).apply { maxLines = 1 }
 
     private fun centerNote(title: String, line: String, tryAgain: (() -> Unit)? = null): View {
         val c = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, Ui.dpi(36f), 0, Ui.dpi(20f)) }
@@ -254,21 +252,21 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
 
     private fun renderEarnings() {
         list.removeAllViews()
-        // Today · This week · This month (gems; 1 gem = ₹1)
+        // Today · This week · This month (₹)
         val tot = eTotals
         val sum = card(14f).apply { orientation = LinearLayout.VERTICAL }
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         for ((i, pair) in listOf("Today" to "today", "This week" to "week", "This month" to "month").withIndex()) {
             val cell = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
             // (its own width, so it sits centred over its label)
-            cell.addView(gemAmount(if (tot != null) num(tot.optDouble(pair.second, 0.0)) else "–", GREEN, 19f, 15f), LinearLayout.LayoutParams(-2, -2))
+            cell.addView(moneyText(if (tot != null) rupees(tot.optDouble(pair.second, 0.0)) else "₹–", GREEN, 19f), LinearLayout.LayoutParams(-2, -2))
             cell.addView(T36.t(context, pair.first, 11.5f, SUB, 700, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
             row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
             if (i < 2) row.addView(View(context).apply { setBackgroundColor(Ui.c("#EEEAFF")) }, LinearLayout.LayoutParams(Ui.dpi(1f), -1))
         }
         sum.addView(row, LinearLayout.LayoutParams(-1, -2))
-        val waiting = tot?.optDouble("gems", 0.0) ?: 0.0
-        if (waiting > 0) sum.addView(T36.t(context, "${num(waiting)} gems waiting in your TF Gems card · tap Collect to move them to cash", 11.5f, PURPLE, 700, 1.4f).apply {
+        val waiting = if (tot != null) tot.optDouble("to_collect", tot.optDouble("gems", 0.0)) else 0.0
+        if (waiting > 0) sum.addView(T36.t(context, "${rupees(waiting)} waiting in your earnings card · tap Collect to move it to your cash", 11.5f, PURPLE, 700, 1.4f).apply {
             gravity = Gravity.CENTER; background = CssBox(Ui.c("#F3F0FF"), 10f); setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
         }, lp(t = 12f))
         list.addView(sum, lp(t = 4f, b = 6f))
@@ -277,7 +275,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
             when {
                 eLoading || !eLoaded && !eFailed -> list.addView(loader(40f), lp())
                 eFailed -> list.addView(centerNote("Couldn't load your history", "Check your internet and try again.") { loadEarnings(more = false) }, lp())
-                else -> list.addView(centerNote("No earnings yet", "Go online and talk — every call adds TF Gems here."), lp())
+                else -> list.addView(centerNote("No earnings yet", "Go online and talk — what you earn shows up here."), lp())
             }
             return
         }
@@ -301,7 +299,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
     private fun earnRow(x: JSONObject, t: Long): View {
         val kind = x.optString("kind")
         val title = x.optString("title").ifEmpty { "Earning" }
-        val gems = x.optDouble("gems", 0.0)
+        val amount = x.optDouble("amount", x.optDouble("gems", 0.0))
         val r = card(12f).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val b = when (kind) {
             "call" -> if (title.startsWith("Video") || title.startsWith("Voice + video")) badge(I_VIDEO, Ui.c("#0E7C53"), "#E3F7EE") else badge(I_PHONE, Ui.c("#0E7C53"), "#E3F7EE")
@@ -322,11 +320,11 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val right: View = when {
             kind == "collect" -> LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.END
-                addView(T36.t(context, "₹${num(gems)}", 14.5f, PURPLE, 900, 1.2f).apply { gravity = Gravity.END })
+                addView(T36.t(context, rupees(amount), 14.5f, PURPLE, 900, 1.2f).apply { gravity = Gravity.END })
                 addView(T36.t(context, "to cash", 10.5f, MUTED, 700, 1.2f).apply { gravity = Gravity.END })
             }
-            gems < 0 -> gemAmount("−${num(gems)}", RED, 14.5f, 14f)
-            else -> gemAmount("+${num(gems)}", GREEN, 14.5f, 14f)
+            amount < 0 -> moneyText("−${rupees(amount)}", RED, 14.5f)
+            else -> moneyText("+${rupees(amount)}", GREEN, 14.5f)
         }
         r.addView(right, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(10f) })
         return r
