@@ -171,7 +171,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
             stt == "ringing" -> if (role == "member") "Ringing… try ${minOf(2, missed + 1)} of 2" else "Incoming Expert Talk call"
             stt == "confirmed" && role == "member" -> if (missed > 0) "No answer" else "Ready to call"
             live -> when (voice.state) {
-                "live" -> if (voice.partnerIn) "Connected" else "Waiting for the other side to join…"
+                "live" -> if (voice.partnerIn) "Connected · not recorded" else "Waiting for the other side to join…"
                 "unavailable" -> "Voice is not switched on yet"
                 "error" -> voice.error.ifEmpty { "Voice problem" }
                 else -> "Connecting…"
@@ -195,6 +195,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         when {
             role == "expert" && stt == "ringing" -> ctrls.addView(etCol(ctx, 8f, Gravity.CENTER_HORIZONTAL).apply {
                 put(EtBtn(ctx, "Pick up", "green", EtIcon.Phone, 19f).apply { off = busy; setOnClickListener { if (!busy) act("answer") } }, -1f, -2f)
+                put(etT(ctx, "Only the member can end an Expert Talk call.", 11.5f, Et.MUT))
             }, FrameLayout.LayoutParams(-1, -2))
             role == "member" && stt == "confirmed" -> ctrls.addView(etCol(ctx, 8f).apply {
                 put(EtBtn(ctx, if (missed > 0) "Call again" else "Start call", icon = EtIcon.Phone, iconSize = 19f).apply { off = busy; setOnClickListener { if (!busy) act("call") } }, -1f, -2f)
@@ -258,7 +259,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
     private fun endSheet() {
         val ui = et.ui
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.PhoneOff, "End the call now?", "${Et.mmss(left())} left. It can't be restarted.", null), -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.PhoneOff, "End the call now?", "${Et.mmss(left())} of your session is left. Ended sessions can't be restarted.", null), -1f, -2f)
             p.put(EtBtn(ctx, "End call", "red").apply { setOnClickListener { if (!busy) { off = true; act("end") { close() } } } }, -1f, -2f)
             p.put(EtBtn(ctx, "Keep talking", "s2").apply { setOnClickListener { close() } }, -1f, -2f)
         }
@@ -285,7 +286,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         val ui = et.ui
         var text = ""
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.Flag, "Report the expert", null) { close() }, -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.Flag, "Report the expert", "True Find reads every report. You can also end the call and give a low rating.") { close() }, -1f, -2f)
             val send = EtBtn(ctx, "Send report", "red").apply { off = true }
             p.put(etTextArea(ctx, "What happened?", 1500) { text = it; send.off = busy || it.trim().length < 10 }, -1f, -2f)
             send.setOnClickListener {

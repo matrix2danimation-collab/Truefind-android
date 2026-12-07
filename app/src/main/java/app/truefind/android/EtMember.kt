@@ -35,8 +35,8 @@ object EtM {
     val DONE = listOf("completed", "user_no_show", "cut_by_report")
     val CANCELLED = listOf("refunded", "expert_no_show", "expert_left")
     val STATUS_TXT = mapOf(
-        "completed" to ("" to "ok"), "user_no_show" to ("You didn't call" to "grey"), "cut_by_report" to ("Ended after reports" to "bad"),
-        "refunded" to ("Refunded" to "grey"), "expert_no_show" to ("Expert missed" to "warn"), "expert_left" to ("Expert left" to "grey"),
+        "completed" to ("Completed" to "ok"), "user_no_show" to ("You didn't call" to "grey"), "cut_by_report" to ("Ended after reports" to "bad"),
+        "refunded" to ("Refunded" to "grey"), "expert_no_show" to ("Expert missed · refunded" to "warn"), "expert_left" to ("Expert left · refunded" to "grey"),
     )
 
     class Cat(val k: String, val l: String, val s: String, val icon: String)
@@ -200,11 +200,12 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             b.put(st, -1f, -2f)
             st.put(part("mood", "") { moodCard() }, -1f, -2f, t = -58f)
             home.optJSONObject("next")?.let { nb -> st.put(part("next", nb.toString()) { nextStrip(nb) }, -1f, -2f) }
-            // (7 Dec 2026, owner: simplest version, nothing said twice) the three ticks line repeated the privacy and
-            // refund promises, and "What's on your mind?" repeated the mood card's topics: both gone from Home
+            st.put(part("trust", "") { trust() }, -1f, -2f, t = -6f)
             st.put(part("search", "") { searchRow() }, -1f, -2f, t = -6f)
+            st.put(part("mind", "") { mindSection() }, -1f, -2f)
             st.put(part("today", online.joinToString("~") { it.toString() } + "|" + experts.isNotEmpty()) { availableToday(experts, online) }, -1f, -2f)
-            // "Top Rated Experts" showed the same experts as Available Today again: gone (7 Dec 2026)
+            val top = experts.sortedWith(compareByDescending<JSONObject> { Et.d(it, "rating") }.thenByDescending { Et.i(it, "reviews") }).take(3)
+            if (top.isNotEmpty()) st.put(part("top", top.joinToString("~") { it.toString() }) { topRated(top) }, -1f, -2f)
             st.put(part("end", "") { endQuote() }, -1f, -2f)
             val me = home.optJSONObject("me")
             if (Et.b(me, "creator") && !Et.b(me, "is_expert")) home.optJSONObject("application").let { ap -> st.put(part("become", ap?.toString() ?: "-") { becomeCard(ap) }, -1f, -2f) }
@@ -222,8 +223,12 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val colm = etCol(ctx)
         colm.put(header(home), -1f, -2f)
         val tx = etCol(ctx, 0f)
-        // (7 Dec 2026, owner: simplest version) the "PRIVATE · ANONYMOUS" pill is gone — the line below says it once
-        tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 24f, Color.WHITE, true, 1.1f).apply { letterSpacing = -.01f }, t = 6f)
+        tx.put(etRow(ctx, 5f).apply {
+            background = Tf.box(Color.argb(38, 255, 255, 255), 11f); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+            put(etIcon(ctx, EtIcon.Lock, 11f, Color.WHITE), 11f, 11f)
+            put(etT(ctx, "PRIVATE · ANONYMOUS", 10f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
+        }, -2f, 22f)
+        tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 24f, Color.WHITE, true, 1.1f).apply { letterSpacing = -.01f }, t = 10f)
         tx.put(etRow(ctx, 7f).apply {
             put(EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64, 75, 227, 164)))
             put(etT(ctx, "24/7 Confidential Support", 12.5f, Color.WHITE, true, 1f))
@@ -284,6 +289,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(14f))
         }
         c.put(etT(ctx, "How are you feeling right now?", 15.5f, Et.INK, true, 1.2f))
+        c.put(etT(ctx, "Pick one, we'll show the right experts", 12f, Et.MUT, false, 1.3f), t = 3f)
         val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
         fun moodChip(m: Mood, fixedW: Boolean): View = etCol(ctx, 5f, Gravity.CENTER).apply {
             background = Tf.box(Ui.c("#F6F3FF"), 14f)
@@ -318,7 +324,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val col = etCol(ctx, 2f)
         val date = Et.s(nb, "date"); val sm = Et.i(nb, "start_min")
         col.put(etT(ctx, "${Et.dayLabel(date)}, ${Et.hm(sm)} · ${Et.s(nb, "expert_name")}", 14.5f, Et.INK, true))
-        col.put(etT(ctx, "${Et.i(nb, "dur")} min", 12.5f, Et.MUT))
+        col.put(etT(ctx, "${Et.i(nb, "dur")} min session · call opens at ${Et.hm(sm - 2)}", 12.5f, Et.MUT))
         c.put(col, 0f, -2f, 1f)
         val pill = etPill(ctx, "", "pur")
         nextPill = pill
@@ -346,12 +352,19 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     private fun searchRow(): View {
         val bar = etRow(ctx, 10f).apply {
             background = Tf.box(Color.WHITE, 16f, 1f, Et.PM_LINE); etShadow(2f)
-            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
+            setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0)
             contentDescription = "Search experts, topics"
             setOnClickListener { et.go("experts") { cat = ""; chip = "All"; focus = true } }
         }
         bar.put(etIcon(ctx, EtIcon.Search, 19f, Et.MUT), 19f, 19f)
-        bar.put(etT(ctx, "Search experts or topics", 14.5f, Et.MUT).etEll(), 0f, -2f, 1f)
+        bar.put(etT(ctx, "Search experts, topics…", 14.5f, Et.MUT).etEll(), 0f, -2f, 1f)
+        bar.put(FrameLayout(ctx).apply {
+            background = Tf.box(Et.DEEP, 12f)
+            addView(etIcon(ctx, EtIcon.SlidersHorizontal, 18f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
+            contentDescription = "All experts and filters"
+            setOnClickListener { et.go("experts") { cat = ""; chip = "All"; focus = false } }
+            Ui.pressable(this, .95f)
+        }, 38f, 38f)
         return FrameLayout(ctx).apply { put(bar, -1f, 50f) }
     }
 
@@ -413,6 +426,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }, 44f, 44f)
         val col = etCol(ctx, 2f)
         col.put(etT(ctx, if (anyExperts) "Today's slots are full" else "No expert is online right now", 13.5f, Et.INK, true, 1.25f))
+        col.put(etT(ctx, if (anyExperts) "Pick another day — it takes a minute." else "Please check again soon.", 11.5f, Et.MUT, false, 1.3f))
         c.put(col, 0f, -2f, 1f)
         if (anyExperts) c.put(EtBtn(ctx, "Book", "p", sm = true, pm = true).apply {
             heightDp = 36f; radiusDp = 12f; refreshShape()
@@ -506,13 +520,13 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
                 put(etPill(ctx, if (st == "zoom_set") "Interview set" else "In review", if (st == "zoom_set") "pur" else "warn"))
             })
             val zoomAt = Et.msOf(Et.s(app, "zoom_at"))
-            c.put(etT(ctx, if (st == "zoom_set") "Zoom interview: ${if (zoomAt > 0) Et.dayTime(zoomAt) else "Invalid Date"}" else "True Find will call you for a Zoom interview.", 12.5f, Et.BODY))
+            c.put(etT(ctx, if (st == "zoom_set") "Zoom video interview: ${if (zoomAt > 0) Et.dayTime(zoomAt) else "Invalid Date"}. True Find will send you the link on your phone." else "True Find will call your phone number to set up a Zoom video interview.", 12.5f, Et.BODY))
             return c
         }
         val c = etCol(ctx, 14f).apply { background = Tf.box(Et.INK, 24f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
         c.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.Sparkles, 18f, Ui.c("#C5B8FF")), 18f, 18f); put(etT(ctx, "Become an Expert", 17f, Color.WHITE, true)) })
         val note = Et.s(app, "note")
-        c.put(etT(ctx, if (st == "rejected") "Not approved${if (note.isNotEmpty()) ": $note" else ""}. You can apply again." else "Talk 1-on-1 with members and earn.", 12.5f, Ui.c("#C4CDE1")))
+        c.put(etT(ctx, if (st == "rejected") "Your last application was not approved${if (note.isNotEmpty()) ": $note" else ""}. You can apply again." else "Verified creators can guide members in paid 1-on-1 sessions. Your account becomes Expert Talk only.", 12.5f, Ui.c("#C4CDE1")))
         c.put(EtBtn(ctx, "Apply now", "wht").apply { setOnClickListener { et.go("apply") } }, -1f, -2f)
         return c
     }
@@ -592,8 +606,9 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val home = et.home ?: return
         val n = Et.objs(home.optJSONArray("experts")).size
         rebuild { b ->
-            // (7 Dec 2026, owner: simplest version) no "N verified" pill — every card has its own tick
-            b.put(ui.hdr("Explore Experts", true, { et.go("home") }), -1f, -2f)
+            val vp = etRow(ctx, 5f).apply { background = Tf.box(Et.PM_TINT, 14f); setPadding(Ui.dpi(11f), 0, Ui.dpi(11f), 0)
+                put(etIcon(ctx, EtIcon.ShieldCheck, 13f, Et.PTEXT), 13f, 13f); put(etT(ctx, "$n verified", 12.5f, Et.PTEXT, true, 1f)) }
+            b.put(ui.hdr("Explore Experts", true, { et.go("home") }, vp.also { it.layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(28f)) }), -1f, -2f)
             val st = ui.stack(12f)
             b.put(st, -1f, -2f)
             // search box
@@ -618,7 +633,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             st.put(box, -1f, 52f)
             st.put(chipsBox, -1f, -2f)
             st.put(topicBox, -1f, -2f)
-            // no "N experts found" line (7 Dec 2026)
+            st.put(count, -2f, -2f)
             st.put(list, -1f, -2f)
             builtHead = true
             fillChips(); fillList()
@@ -693,8 +708,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         nm.put(etVerified(ctx, 14f), 14f, 14f)
         nm.put(View(ctx), 0f, 1f, 1f)
         val nx = e.optJSONObject("next")
-        // free today: the green dot on the photo says it (no "Free today" pill as well, 7 Dec 2026)
-        if (!free) nm.put(etPill(ctx, if (nx != null) "Next: ${Et.dayLabel(Et.s(nx, "date"))}" else "Fully booked", "grey"))
+        nm.put(etPill(ctx, if (free) "● Free today" else if (nx != null) "Next: ${Et.dayLabel(Et.s(nx, "date"))}" else "Fully booked", if (free) "ok" else "grey"))
         col.put(nm, -1f, -2f)
         col.put(etT(ctx, Et.s(e, "title"), 12.5f, Et.PTEXT, true))
         col.put(etT(ctx, Et.topicNames(Et.strs(e.optJSONArray("specs"))), 13.5f, Et.BODY))
@@ -703,7 +717,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         c.put(top, -1f, -2f)
         val bottom = etRow(ctx, 10f).apply { background = TopLine(Et.SOFT_LINE); setPadding(0, Ui.dpi(12f), 0, 0) }
         val left = etCol(ctx, 5f)
-        // the 25/35/45 min chips are on the profile and the booking page already (7 Dec 2026)
+        left.put(etRow(ctx, 5f).apply { for (d in Et.ints(e.optJSONArray("durs"))) put(etT(ctx, "$d min", 11.5f, Et.BODY, true, 1f).apply { gravity = Gravity.CENTER; background = Tf.box(Et.PM_PAGE, 12f, 1f, Et.PM_LINE); setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0) }, -2f, 24f) })
         left.put(etRow(ctx, 5f).apply { put(etCoin(ctx, 16f), 16f, 16f); put(etT(ctx, "from ${EtM.minPrice(e)} coins", 14f, Et.INK, true)) })
         bottom.put(left, 0f, -2f, 1f)
         bottom.put(EtBtn(ctx, "View Profile", sm = true, pm = true).apply { setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0); setOnClickListener { et.go("profile") { expertId = Et.s(e, "id"); from = "experts"; stub = e } } })
@@ -846,17 +860,16 @@ object EtProfileBody {
             }
             av.put(wk, -1f, -2f)
             val perDay = Et.i(e, "per_day")
-            // (7 Dec 2026, owner: simplest version) only the days, the hours and the next free time
-            val sp = EtSpan().add("${Et.daysText(days)} · 10 AM – 6 PM")
-            if (view != "member") sp.add(" · up to $perDay a day")
+            val sp = EtSpan().add("${Et.daysText(days)} · 10 AM – 6 PM · up to $perDay session${if (perDay == 1) "" else "s"} a day")
             if (view == "member") {
                 val nx = e.optJSONObject("next")
-                if (nx != null) sp.add(" · next free ").add(Et.whenText(Et.s(nx, "date"), Et.i(nx, "start_min")), Et.INK, true) else sp.add(" · fully booked")
+                if (nx != null) sp.add(" · next free ").add(Et.whenText(Et.s(nx, "date"), Et.i(nx, "start_min")), Et.INK, true) else sp.add(" · no free slot in the next 30 days")
+                sp.add(" · book up to 30 days ahead")
             }
             av.put(etT(ctx, sp.build(), 12.5f, Et.BODY))
             sec("Availability", av)
             val rel = etCol(ctx)
-            // "on time" is in the four numbers at the top already (7 Dec 2026)
+            rel.put(ui.kv2("On time for sessions", "${Et.i(e, "on_time")}%"), -1f, -2f)
             rel.put(ui.kv2("Answers on the first ring", "${Et.i(e, "first_ring")}%"), -1f, -2f)
             rel.put(ui.kv2("Missed sessions", "${Et.i(e, "missed")}", last = true), -1f, -2f)
             sec("Reliability", rel)
@@ -871,6 +884,7 @@ object EtProfileBody {
                 }, -1f, -2f)
                 sec("Reviews${if (reviews > 0) " ($reviews)" else ""}", rc)
             } else sec("Reviews${if (reviews > 0) " ($reviews)" else ""}", etT(ctx, "No reviews yet.", 12.5f, Et.MUT))
+            st.put(etRow(ctx, 6f, Gravity.CENTER).apply { put(etIcon(ctx, EtIcon.Lock, 12f, Et.MUT), 12f, 12f); put(etT(ctx, "Phone numbers and payments are never shown.", 11.5f, Et.MUT)) }, -1f, -2f)
         }
         when {
             onBook != null -> page.setSticky(EtBtn(ctx, "Book a session", icon = EtIcon.CalendarDays).apply { setOnClickListener { onBook() } })
@@ -921,7 +935,7 @@ class EtBook(et: ExpertTalkScreen) : EtPage(et) {
         val rules = et.home?.optJSONObject("rules")
         val conc = et.nav.concerns
         rebuild { b ->
-            b.put(ui.hdr("Book a Session", false, { et.go("profile") }), -1f, -2f)   // the 3-part bar shows the step (no "Step 1 of 3", 7 Dec 2026)
+            b.put(ui.hdr("Book a Session", false, { et.go("profile") }, ui.stepText("Step 1 of 3")), -1f, -2f)
             val st = ui.stack(16f)
             b.put(st, -1f, -2f)
             st.put(etSteps(ctx, 1), -1f, -2f)
@@ -931,6 +945,7 @@ class EtBook(et: ExpertTalkScreen) : EtPage(et) {
             }, -1f, -2f)
             val s1 = etCol(ctx, 10f)
             s1.put(etT(ctx, "What do you want to talk about?", 15f, Et.INK, true))
+            s1.put(etT(ctx, "Pick up to 3. Only your expert sees this.", 11.5f, Et.MUT))
             s1.put(ui.chips(Et.strs(rules?.optJSONArray("concerns")).map { c ->
                 ui.chip(Et.topicName(c), conc.contains(c)) {
                     if (conc.contains(c)) conc.remove(c) else if (conc.size < 3) conc.add(c)
@@ -942,7 +957,7 @@ class EtBook(et: ExpertTalkScreen) : EtPage(et) {
             s2.put(etT(ctx, "Session length", 15f, Et.INK, true))
             for (dd in Et.ints(e.optJSONArray("durs"))) {
                 val content = etRow(ctx, 10f).apply {
-                    put(etCol(ctx).apply { put(etT(ctx, "$dd minutes", 15f, Et.INK, true)) }, 0f, -2f, 1f)
+                    put(etCol(ctx).apply { put(etT(ctx, "$dd minutes", 15f, Et.INK, true)); put(etT(ctx, "Paid time starts only after you connect", 11.5f, Et.MUT)) }, 0f, -2f, 1f)
                     put(etRow(ctx, 4f).apply { put(etCoin(ctx, 15f), 15f, 15f); put(etT(ctx, "${Et.price(rules, dd)}", 15f, Et.INK, true)) })
                 }
                 s2.put(etOpt(ctx, et.nav.dur == dd, content) { et.nav.dur = dd; et.nav.date = null; et.nav.t = null; render() }, -1f, -2f)
@@ -1031,7 +1046,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val rules = et.home?.optJSONObject("rules")
         rebuild { b ->
             if (mv != null) b.put(ui.hdr("Change Date & Time", false, { goBack() }), -1f, -2f)
-            else b.put(ui.hdr("Select Date & Time", false, { goBack() }), -1f, -2f)
+            else b.put(ui.hdr("Select Date & Time", false, { goBack() }, ui.stepText("Step 2 of 3")), -1f, -2f)
             val st = ui.stack(14f)
             b.put(st, -1f, -2f)
             if (mv != null) {
@@ -1046,7 +1061,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
                     put(etT(ctx, "${Et.dayLabel(Et.s(mv, "date"))} · ${Et.hm(Et.i(mv, "start_min"))} – ${Et.hm(Et.i(mv, "start_min") + dur)}", 13.5f, Et.INK, true))
                 }, -1f, -2f)
                 val first = Et.firstName(Et.s(e, "name"))
-                if (reply) c.put(etT(ctx, "$first can't make this time.", 12.5f, Et.BODY))
+                c.put(etT(ctx, if (reply) "$first can't make this time. Pick any open time that suits you." else "Pick a new date and time that suits you. No extra coins.", 12.5f, Et.BODY))
                 st.put(c, -1f, -2f)
             } else {
                 st.put(etSteps(ctx, 2), -1f, -2f)
@@ -1112,6 +1127,7 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val free = slots.filter { !Et.b(it, "taken") && !isCur(Et.i(it, "t")) }
         val head = etT(ctx, "${Et.dayLabel(date)}${if (date <= Et.addDays(t0, 1)) " · ${Et.dateStr(date)}" else ""}", 16.5f, Et.INK, true)
         slotsHolder.put(ui.st(head, etT(ctx, "${free.size} slot${if (free.size == 1) "" else "s"} left", 12.5f, if (free.size <= 3) Et.RED_TEXT else Ui.c("#157F44"), true)), -1f, -2f)
+        if (date == t0) slotsHolder.put(etT(ctx, "Earlier slots have passed. Book at least 30 minutes ahead.", 12.5f, Et.MUT))
         val info = days.firstOrNull { Et.s(it, "date") == date }
         val first = Et.firstName(Et.s(e, "name"))
         if (info != null && Et.b(info, "full") && slots.isNotEmpty()) slotsHolder.put(etT(ctx, EtSpan().add("This day is full.", bold = true).add(" $first takes up to $perDay session${if (perDay == 1) "" else "s"} a day. Please pick another day.").build(), 13.5f, Ui.c("#6B4400")).apply {
@@ -1199,15 +1215,20 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             val next = ui.ib(EtIcon.ChevronRight, 18f, label = "Next month") { if (calYM < kl) { calYM++; draw() } }.apply { alpha = if (calYM >= kl) .35f else 1f; isEnabled = calYM < kl }
             nav.put(prev, 40f, 40f)
             nav.put(etCol(ctx, 1f, Gravity.CENTER_HORIZONTAL).apply {
-                put(etT(ctx, "${Et.MONF[m]} $y", 16.5f, Et.INK, true)); if (open == 0) put(etT(ctx, "No open days", 11.5f, Et.MUT))
+                put(etT(ctx, "${Et.MONF[m]} $y", 16.5f, Et.INK, true)); put(etT(ctx, if (open > 0) "$open day${if (open == 1) "" else "s"} with open slots" else "No open days this month", 11.5f, Et.MUT))
             }, 0f, -2f, 1f)
             nav.put(next, 40f, 40f)
             body.put(nav, -1f, -2f)
             body.put(grid, -1f, -2f)
             body.put(legend(), -2f, -2f, g = Gravity.CENTER_HORIZONTAL)
-            // (7 Dec 2026, owner: simplest version) the long "book any day up to 30 days…" note under the calendar is gone
+            val dt = Et.ints(e.optJSONArray("days")).ifEmpty { workDays }
+            body.put(etRow(ctx, 9f, Gravity.TOP).apply {
+                background = Tf.box(Et.TINT, 18f); setPadding(Ui.dpi(13f), Ui.dpi(10f), Ui.dpi(13f), Ui.dpi(10f))
+                put(etIcon(ctx, EtIcon.Info, 16f, Et.P), 16f, 16f, t = 1f)
+                put(etT(ctx, "Book any day up to 30 days ahead${if (last.isNotEmpty()) ", until ${Et.dateStr(last)}" else ""}. $first works ${Et.daysText(dt)}, 10 AM–6 PM and takes up to $perDay session${if (perDay == 1) "" else "s"} a day.", 12.5f, Ui.c("#353A48")), 0f, -2f, 1f)
+            }, -1f, -2f)
         }
-        panel.put(ui.sheetHead(EtIcon.CalendarDays, "Choose a date", null) { close() }, -1f, -2f)
+        panel.put(ui.sheetHead(EtIcon.CalendarDays, "Choose a date", "Pick any day that suits you") { close() }, -1f, -2f)
         panel.put(body, -1f, -2f)
         draw()
     }
@@ -1230,8 +1251,8 @@ class EtSlot(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             }, -1f, -2f)
             val moveMax = rules?.optInt("move_max", 2) ?: 2
             val left = moveMax - Et.i(m, "moves") - 1
-            // (7 Dec 2026) one line only: what is left
-            val lines = listOf(if (reply) EtIcon.Info to "This replaces $first's suggested time." else EtIcon.RefreshCw to (if (left > 0) "$left change left" else "Last change"))
+            val lines = listOf(EtIcon.Wallet to "No extra coins. Your payment moves with the session.", EtIcon.Bell to "$first is told right away.",
+                if (reply) EtIcon.Info to "This replaces $first's suggested time." else EtIcon.RefreshCw to (if (left > 0) "You can change it $left more time, until 3 hours before it starts." else "This is your last change for this session."))
             for ((ic, tx) in lines) p.put(ui.bullet(ic, tx, iconSize = 17f), -1f, -2f)
             val go = EtBtn(ctx, "Move session")
             go.setOnClickListener {
@@ -1272,7 +1293,7 @@ class EtConfirm(et: ExpertTalkScreen) : EtPage(et) {
         val c = coins
         val short = c != null && c < price
         rebuild { b ->
-            b.put(ui.hdr("Confirm & Pay", false, { et.go("slot") }), -1f, -2f)
+            b.put(ui.hdr("Confirm & Pay", false, { et.go("slot") }, ui.stepText("Step 3 of 3")), -1f, -2f)
             val st = ui.stack(14f)
             b.put(st, -1f, -2f)
             st.put(etSteps(ctx, 3), -1f, -2f)
@@ -1297,8 +1318,8 @@ class EtConfirm(et: ExpertTalkScreen) : EtPage(et) {
             }, -1f, -2f)
             st.put(card, -1f, -2f)
             val info = ui.card(8f, pad = floatArrayOf(12f, 14f, 12f, 14f))
-            // (7 Dec 2026, owner: simplest version) two short lines; "private" and "paid time" are said before the call
-            for ((tx, ic) in listOf("No pickup = full refund" to EtIcon.RefreshCw, "Change date up to 2 times" to EtIcon.CalendarDays))
+            for ((tx, ic) in listOf("Paid time starts only after the expert picks up." to EtIcon.Clock, "If she doesn't pick up twice, you get every coin back." to EtIcon.RefreshCw,
+                    "You can change the date or time 2 times, until 3 hours before." to EtIcon.CalendarDays, "Calls are private and never recorded." to EtIcon.Lock))
                 info.put(etRow(ctx, 9f).apply { put(etIcon(ctx, ic, 15f, Et.P), 15f, 15f); put(etT(ctx, tx, 12.5f, Et.BODY), 0f, -2f, 1f) }, -1f, -2f)
             st.put(info, -1f, -2f)
             if (c != null) st.put(etRow(ctx, 6f).apply {
@@ -1351,9 +1372,10 @@ class EtBooked(et: ExpertTalkScreen) : EtPage(et) {   // theme 36: the ice page 
             }
             st.put(ring, 128f, 128f)
             st.put(etT(ctx, "Session booked!", 22.5f, Et.INK, true).apply { gravity = Gravity.CENTER })
+            st.put(etT(ctx, "${Et.s(ex, "name")} is told. The call opens 2 minutes before the start.", 12.5f, Et.MUT).apply { gravity = Gravity.CENTER })
             val card = ui.card(pad = floatArrayOf(4f, 16f, 4f, 16f))
             val date = Et.s(b, "date"); val sm = Et.i(b, "start_min"); val dur = Et.i(b, "dur")
-            val rows = listOf("Date" to (if (date.isNotEmpty()) Et.dateStr(date) else ""), "Time" to "${Et.hm(sm)} – ${Et.hm(sm + dur)}")   // date and time only (7 Dec 2026)
+            val rows = listOf("Date" to (if (date.isNotEmpty()) Et.dateStr(date) else ""), "Time" to "${Et.hm(sm)} – ${Et.hm(sm + dur)}", "Duration" to "$dur minutes", "Paid" to "${Et.i(b, "coins")} coins")
             rows.forEachIndexed { i, (k, v) -> card.put(ui.kv2(k, v, i == rows.size - 1), -1f, -2f) }
             st.put(card, -1f, -2f)
         }
@@ -1478,8 +1500,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         b.optJSONObject("moved_from")?.let { mf -> if (Et.s(mf, "date").isNotEmpty()) col.put(etT(ctx, "Moved from ${Et.whenText(Et.s(mf, "date"), Et.i(mf, "start_min"))}", 11.5f, Et.PTEXT, true)) }
         top.put(col, 0f, -2f, 1f)
         val stx = EtM.STATUS_TXT[status]
-        // (7 Dec 2026, owner: simplest version) no "Upcoming" / "Completed" pill: the tab above says it already
-        if (stx != null) { if (stx.first.isNotEmpty()) top.put(etPill(ctx, stx.first, stx.second)) } else if (live) top.put(etPill(ctx, "On call", "ok"))
+        top.put(if (stx != null) etPill(ctx, stx.first, stx.second) else etPill(ctx, if (live) "On call" else "Upcoming", if (live) "ok" else "pur"))
         c.put(top, -1f, -2f)
         val concerns = Et.strs(b.optJSONArray("concerns"))
         if (concerns.isNotEmpty()) c.put(ui.chips(concerns.map { x -> etT(ctx, Et.topicName(x), 12.5f, Et.INK, true, 1f).apply { gravity = Gravity.CENTER; background = Tf.box(Et.PAGE, 13f, 1f, Et.LINE); setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0); layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(26f)) } }), -1f, -2f)
@@ -1505,6 +1526,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
                 val movesLeft = moveMax - Et.i(b, "moves")
                 val canMove = movesLeft > 0 && start - System.currentTimeMillis() >= cutoff
                 if (canMove) c.put(mvRow(EtIcon.CalendarDays, "Change date or time", etT(ctx, "$movesLeft change${if (movesLeft == 1) "" else "s"} left", 11.5f, Et.MUT)) { openMove(b, false) }, -1f, -2f)
+                else c.put(etRow(ctx, 6f).apply { put(etIcon(ctx, EtIcon.CalendarDays, 14f, Et.MUT), 14f, 14f); put(etT(ctx, if (movesLeft <= 0) "You've already changed this session $moveMax times." else "Date changes close 3 hours before the session.", 11.5f, Et.MUT), 0f, -2f, 1f) }, -1f, -2f)
             }
         }
         if (status == "completed") {
@@ -1512,7 +1534,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
             if (stars > 0) c.put(etRow(ctx, 8f).apply { put(etStars(ctx, stars.toDouble())); val rv = Et.s(b, "review"); if (rv.isNotEmpty()) put(etT(ctx, "“$rv”", 12.5f, Et.MUT).etEll(), 0f, -2f, 1f) }, -1f, -2f)
             else c.put(EtBtn(ctx, "Rate your expert", "s2", EtIcon.Star, 16f, sm = true).apply { setOnClickListener { rateSheet(b) } }, -1f, -2f)
         }
-        if (status == "expert_no_show" || status == "expert_left" || status == "refunded") c.put(etT(ctx, "${if (status == "refunded" && Et.s(b, "refund_reason").isNotEmpty()) Et.s(b, "refund_reason") + " · " else ""}${Et.i(b, "coins")} coins back in your wallet", 12.5f, Et.MUT))
+        if (status == "expert_no_show" || status == "expert_left" || status == "refunded") c.put(etT(ctx, "${Et.s(b, "refund_reason").ifEmpty { "Refunded" }} · ${Et.i(b, "coins")} coins back in your wallet", 12.5f, Et.MUT))
         if (status == "cut_by_report" && Et.s(b, "case_id").isNotEmpty()) c.put(EtBtn(ctx, "Tell True Find your side", "s2", sm = true).apply { setOnClickListener { sideSheet(b) } }, -1f, -2f)
         if (EtM.DONE.contains(status)) c.put(ui.lnk("Report a problem", red = true) { reportSheet(b) }, -2f, -2f)
         return c
@@ -1535,7 +1557,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val c = etCol(ctx, 12f).apply { background = Tf.box(Color.WHITE, 18f, 1.5f, Ui.c("#F2D49B")); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
         c.put(etRow(ctx, 10f).apply {
             put(etSq(ctx, EtIcon.CalendarDays, 16f, Ui.c("#7A4A00"), Ui.c("#FFF3DC"), 32f, 10f), 32f, 32f)
-            put(etCol(ctx).apply { put(etT(ctx, "$first asked to move your session", 15f, Et.INK, true)); put(etT(ctx, "Reason: ${Et.s(rs, "reason")}", 11.5f, Et.MUT)) }, 0f, -2f, 1f)
+            put(etCol(ctx).apply { put(etT(ctx, "$first asked to move your session", 15f, Et.INK, true)); put(etT(ctx, "Reason: ${Et.s(rs, "reason")} · needs your OK", 11.5f, Et.MUT)) }, 0f, -2f, 1f)
         }, -1f, -2f)
         c.put(etRow(ctx, 8f).apply {
             put(etCol(ctx).apply { background = Tf.box(Et.PAGE, 12f); setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(10f), Ui.dpi(9f))
@@ -1552,6 +1574,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         g.addView(acc); g.addView(keep)
         c.put(g, -1f, -2f)
         c.put(mvRow(EtIcon.CalendarDays, "Pick a different time yourself", etIcon(ctx, EtIcon.ChevronRight, 16f, Et.P)) { openMove(b, true) }, -1f, -2f)
+        c.put(etT(ctx, "If you keep the original time and the expert can't make it, you get a full refund automatically.", 11.5f, Et.MUT))
         return c
     }
 
@@ -1570,10 +1593,10 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val ex = b.optJSONObject("expert") ?: JSONObject()
         sheet { p, close ->
             p.put(ui.sheetHead(EtIcon.ShieldCheck, "Before your call", "${Et.i(b, "dur")} min with ${Et.s(ex, "name")}") { close() }, -1f, -2f)
-            // (7 Dec 2026, owner: simplest version) four short rules; the refund line is on the pay page already
-            for ((h, t) in listOf("Be respectful" to "Misbehaving gets you blocked forever.", "Only you can end the call" to "",
-                    "Expert rude?" to "End the call, rate low and report.", "Stay private" to "Don't share phone numbers or social IDs."))
-                p.put(etRow(ctx, 10f, Gravity.TOP).apply { put(ui.okc(), 22f, 22f, t = 2f); put(etCol(ctx).apply { put(etT(ctx, h, 12.5f, Et.INK, true)); if (t.isNotEmpty()) put(etT(ctx, t, 12.5f, Et.MUT)) }, 0f, -2f, 1f) }, -1f, -2f)
+            for ((h, t) in listOf("Be respectful" to "Misbehaving with an expert gets your account blocked permanently.", "Only you can end the call" to "The expert can't end or decline it.",
+                    "Expert rude?" to "End the call, give a low rating and report. True Find checks every report.", "Private" to "Calls are never recorded. Don't share phone numbers or social IDs.",
+                    "No answer?" to "If she doesn't pick up twice, every coin comes back."))
+                p.put(etRow(ctx, 10f, Gravity.TOP).apply { put(ui.okc(), 22f, 22f, t = 2f); put(etCol(ctx).apply { put(etT(ctx, h, 12.5f, Et.INK, true)); put(etT(ctx, t, 12.5f, Et.MUT)) }, 0f, -2f, 1f) }, -1f, -2f)
             p.put(EtBtn(ctx, "I agree, start call", icon = EtIcon.Phone).apply { setOnClickListener { close(); openCall(b) } }, -1f, -2f)
         }
     }
@@ -1589,7 +1612,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         var stars = 0
         var text = ""
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.Star, "How was ${Et.s(b.optJSONObject("expert"), "name").ifEmpty { "your expert" }}?", null) { close() }, -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.Star, "How was ${Et.s(b.optJSONObject("expert"), "name").ifEmpty { "your expert" }}?", "Your review shows on the expert's profile with your alias.") { close() }, -1f, -2f)
             val row = etRow(ctx, 8f, Gravity.CENTER)
             val send = EtBtn(ctx, "Send review").apply { off = true }
             fun draw() {
@@ -1618,7 +1641,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val ui = et.ui
         var text = ""
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.CircleAlert, "Tell True Find your side", "The expert reported this call twice.") { close() }, -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.CircleAlert, "Tell True Find your side", "The expert reported this call twice, so it ended. True Find reads both sides before deciding.") { close() }, -1f, -2f)
             val send = EtBtn(ctx, "Send my side").apply { off = true }
             val skip = EtBtn(ctx, "Skip", "s2")
             p.put(etTextArea(ctx, "What happened on the call?", 1500) { text = it; send.off = busy || it.trim().length < 10 }, -1f, -2f)
@@ -1641,7 +1664,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
         val ui = et.ui
         var text = ""
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.Flag, "Report a problem", null) { close() }, -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.Flag, "Report a problem", "Tell True Find what went wrong with this session.") { close() }, -1f, -2f)
             val send = EtBtn(ctx, "Send report", "red").apply { off = true }
             p.put(etTextArea(ctx, "What happened?", 1500) { text = it; send.off = busy || it.trim().length < 10 }, -1f, -2f)
             send.setOnClickListener {
@@ -1683,9 +1706,8 @@ class EtApply(et: ExpertTalkScreen) : EtPage(et) {
             b.put(st, -1f, -2f)
             val how = etCol(ctx, 6f).apply { background = Tf.box(Et.TINT, 18f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
             how.put(etT(ctx, "How it works", 12.5f, Et.INK, true))
-            // (7 Dec 2026, owner: simplest version) the same four points, short
-            for (t in listOf("Only verified creators can apply.", "True Find calls you for a Zoom interview.",
-                    "Once approved, your account is Expert Talk only.", "You earn gems for every session."))
+            for (t in listOf("Only verified creators can apply.", "True Find calls your phone number and sets up an interview on a Zoom video call.",
+                    "Once approved, your account becomes Expert Talk only: no other calls, video calls or games.", "You earn gems for every session you complete."))
                 how.put(etRow(ctx, 8f, Gravity.TOP).apply { put(etIcon(ctx, EtIcon.Check, 14f, Et.P), 14f, 14f, t = 2f); put(etT(ctx, t, 12.5f, Et.INK), 0f, -2f, 1f) }, -1f, -2f)
             st.put(how, -1f, -2f)
             st.put(field("Your profession", EtField(ctx, "e.g. Relationship Coach", maxLen = 60).apply { onText = { title = it; refresh() } }), -1f, -2f)
@@ -1706,6 +1728,7 @@ class EtApply(et: ExpertTalkScreen) : EtPage(et) {
             st.put(etCol(ctx).apply {
                 put(etT(ctx, "Mobile number (only True Find sees it)", 13f, Et.BODY, true), b = 6f)
                 put(ph, -1f, -2f)
+                put(etT(ctx, "True Find calls this number to set up your Zoom video interview. Members never see it.", 11.5f, Et.MUT))
             }, -1f, -2f)
             st.put(agreeBox, -1f, -2f)
             fillChips()
@@ -1730,7 +1753,7 @@ class EtApply(et: ExpertTalkScreen) : EtPage(et) {
         specBox.addView(ui.chips(Et.strs(r?.optJSONArray("specs")).map { s -> ui.chip(Et.topicName(s), specs.contains(s)) { tog(specs, s, 5); fillChips(); refresh() } }))
         langBox.addView(ui.chips(Et.strs(r?.optJSONArray("langs")).map { s -> ui.chip(s, langs.contains(s)) { tog(langs, s, 6); fillChips(); refresh() } }))
         durBox.addView(ui.chips(Et.ints(r?.optJSONArray("durs")).map { dd -> ui.chip("$dd min · ${Et.price(r, dd)} coins", durs.contains(dd)) { if (durs.contains(dd)) durs.remove(dd) else if (durs.size < 3) durs.add(dd); fillChips(); refresh() } }))
-        agreeBox.addView(etOpt(ctx, agree, etT(ctx, "I'll pick up every booked call, explain any missed one within 24 hours, and keep calls respectful and private.", 12.5f, Et.INK), check = true) { agree = !agree; fillChips(); refresh() })
+        agreeBox.addView(etOpt(ctx, agree, etT(ctx, "I'll pick up every booked call, explain any missed session within 24 hours, and keep every call respectful and private.", 12.5f, Et.INK), check = true) { agree = !agree; fillChips(); refresh() })
     }
 
     private fun submit() {
