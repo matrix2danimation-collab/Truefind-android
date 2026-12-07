@@ -527,22 +527,29 @@ object HD {
         var onPick: (() -> Unit)? = null
         private val faces = ArrayList<FrameLayout>()
         /**
-         * owner, 7 Dec 2026: the faces do not stand at four fixed places any more. Each one pops up at a place of its
-         * own (some close to Tap to talk, some far), stays a few seconds, goes, and the next person pops up somewhere
-         * else — each at its own moment, on and on.
+         * owner, 7 Dec 2026 (his motion spec): the faces sit on two orbits round Tap to talk (five inner, four outer,
+         * counted clockwise from 12 o'clock) and move in step with the water rings — a face zooms in as a ring passes
+         * its place (the first ones 100 ms apart, clockwise), breathes gently while it shows, and one or two at a time
+         * zoom out, rest 150 ms and come back as someone else a little way along the orbit. At least seven of the nine
+         * always show; none ever sits on Tap to talk or on another face.
          */
-        private class Slot { var on = false; var from = 0L; var stay = 0L; var dx = 0f; var dy = 0f; var face = "" }
-        private val slots = List(12) { Slot() }
+        private class Slot(val deg: Float, val outer: Boolean) {
+            var on = false; var first = true; var from = 0L; var exitAt = 0L; var enterAt = 0L; var rest = 0L
+            var dx = 0f; var dy = 0f; var face = ""
+        }
+        private val slots = listOf(Slot(-90f, false), Slot(-52f, true), Slot(-18f, false), Slot(10f, true), Slot(40f, false),
+            Slot(140f, false), Slot(170f, true), Slot(198f, false), Slot(232f, true))
         private var pool: List<String> = emptyList()
         private var turn = 0
+        private var cursor = 0
+        private var cycleAt = 0L
         private val rnd = java.util.Random()
-        private val pop = android.view.animation.OvershootInterpolator(1.4f)
-        // owner, 7 Dec 2026 (later): how many show together changes all the time (4 … 12, mostly 7–9); every face keeps
-        // an area of its own — none on Tap to talk or its light, none near another face
-        private var target = 8
-        private var targetAt = 0L
-        private var spawnAt = 0L
-        private val counts = intArrayOf(4, 5, 6, 7, 7, 8, 8, 8, 9, 9, 10, 11, 12)
+        /** timings (ms) — change these to tune the motion */
+        private val STAGGER = 100L; private val IN_MS = 450L; private val OUT_MS = 350L; private val REST_MS = 150L
+        private val CYCLE_MIN = 1500L; private val CYCLE_EXTRA = 900
+        private val RING_MS = 4200L; private val RINGS = 5
+        private val zoomIn = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)   // easeOutBack: 0.65 → about 1.04 → 1
+        private val zoomOut = PathInterpolator(0.32f, 0f, 0.67f, 0f)     // easeInCubic
         private val voiceBtn: LinearLayout
         private val videoBtn: LinearLayout
         private val rateWords: TextView
@@ -570,8 +577,8 @@ object HD {
                 c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
-                val period = 4200L
-                val n = 5
+                val period = RING_MS
+                val n = RINGS
                 for (i in 0 until n) {
                     val ph = ((now + i * period / n) % period) / period.toFloat()
                     val e = 1f - (1f - ph) * (1f - ph)          // fast out, slow at the end (water)
@@ -611,8 +618,8 @@ object HD {
             talk.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onTalk(video) }
             Ui.pressable(talk, 0.93f)
             stage.addView(talk, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
-            // up to twelve faces; where each one shows is picked anew every time it pops up (stepFaces)
-            repeat(12) {
+            // nine faces on two orbits (stepFaces)
+            repeat(slots.size) {
                 val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE }
                 box.addView(RoundFace(ctx, m, 44f, 2.5f, Color.WHITE, false), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
                 box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.parseColor("#7440E6")) },
@@ -621,7 +628,7 @@ object HD {
                 faces.add(box)
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
-            val amp = m.px(4f)
+            val amp = m.px(3f)
             stageView = stage; talkView = talk
             radar.onTick = { _ ->
                 stepFaces(amp)
@@ -678,10 +685,10 @@ object HD {
         }
         /** the price per minute (coins) from the server */
         fun setRates(r: IntArray) { if (r.contentEquals(rates)) return; rates = r.copyOf(); paint(false) }
-        /** faces of people online (none when nobody is): four show at a time, the others take their turn */
+        /** faces of people online (none when nobody is): up to nine show, the others take their turn */
         fun setFaces(list: List<String>) {
             pool = list.distinct()
-            if (pool.isEmpty()) { slots.forEachIndexed { i, s -> s.on = false; faces[i].visibility = GONE }; return }
+            if (pool.isEmpty()) { slots.forEachIndexed { i, s -> s.on = false; s.enterAt = 0L; s.first = true; faces[i].visibility = GONE }; return }
             if (Lite.reducedMotion) {
                 // motion turned off on the phone: four still faces round the ring, as before
                 val still = listOf(-103f to -65f, 103f to -65f, -97f to 69f, 97f to 69f)
@@ -699,57 +706,108 @@ object HD {
             f.translationX = m.px(125f + dx - 22f); f.translationY = m.px(105f + dy - 22f) + floatPx
             f.scaleX = scale; f.scaleY = scale; f.alpha = alpha
         }
-        /**
-         * a new place for a face: of 80 tries inside the section, the one farthest from every face showing now (and from
-         * where this one last was). Never on Tap to talk or its light (98 from the middle), never closer than 54 to
-         * another face (they are 44 wide) — when no such place is free, the face waits.
-         */
-        private fun place(s: Slot): Boolean {
-            val half = if (width > 0) width / m.z / 2f - 30f else 150f
-            var best = -1f; var bx = 0f; var by = 0f
-            repeat(80) {
-                val dx = (rnd.nextFloat() * 2f - 1f) * half
-                val dy = -165f + rnd.nextFloat() * 249f
-                if (kotlin.math.hypot(dx, dy) < 98f) return@repeat
-                var near = kotlin.math.hypot(s.dx - dx, s.dy - dy) * 0.8f
-                for (o in slots) if (o !== s && o.on) near = minOf(near, kotlin.math.hypot(o.dx - dx, o.dy - dy))
-                if (near > best) { best = near; bx = dx; by = dy }
-            }
-            if (best < 54f) return false
-            s.dx = bx; s.dy = by
-            return true
+        /** which of the nine places are in use: all of them, or as many as there are people, spread round the orbits */
+        private fun used(i: Int): Boolean {
+            val n = minOf(slots.size, pool.size)
+            if (n >= slots.size) return true
+            for (k in 0 until n) if (k * slots.size / n == i) return true
+            return false
         }
-        /** every frame: pop in (0.42 s) · stay 3–6.5 s · go (0.3 s); new ones come one by one until as many show as wanted now */
+        /**
+         * a slot's place: on its orbit (inner: 112 from the middle; outer: wide as the screen lets it, 160 high), each
+         * time a little way along it — but never on Tap to talk or its light (98), never closer than 60 to another face
+         */
+        private fun place(s: Slot) {
+            val half = if (width > 0) width / m.z / 2f - 30f else 150f
+            fun at(deg: Float, grow: Float): Pair<Float, Float> {
+                val a = Math.toRadians(deg.toDouble())
+                val rx = if (s.outer) minOf(half, 150f) + grow else 112f + grow
+                val ry = if (s.outer) 160f + grow else 112f + grow
+                return (rx * Math.cos(a)).toFloat().coerceIn(-half, half) to (ry * Math.sin(a)).toFloat().coerceIn(-165f, 84f)
+            }
+            repeat(12) {
+                val (dx, dy) = at(s.deg + (rnd.nextFloat() * 2f - 1f) * 13f, (rnd.nextFloat() * 2f - 1f) * 8f)
+                if (kotlin.math.hypot(dx, dy) < 98f) return@repeat
+                if (slots.any { it !== s && (it.on || it.enterAt != 0L) && kotlin.math.hypot(it.dx - dx, it.dy - dy) < 60f }) return@repeat
+                s.dx = dx; s.dy = dy
+                return
+            }
+            val (dx, dy) = at(s.deg, 0f)
+            s.dx = dx; s.dy = dy
+        }
+        /** when the next water ring reaches a place [dist] (design units) from the middle of Tap to talk */
+        private fun ringReaches(dist: Float, now: Long): Long {
+            if (!::talkView.isInitialized || width <= 0) return now
+            val cx = stageView.left + talkView.left + talkView.width / 2f
+            val cy = stageView.top + talkView.top + talkView.height / 2f
+            val top = titleView.bottom + m.px(10f)
+            val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
+            val r0 = m.px(52f)
+            val e = ((m.px(dist) - r0) / (far - r0)).coerceIn(0f, 1f)
+            val at = ((1f - Math.sqrt((1f - e).toDouble()).toFloat()) * RING_MS).toLong()
+            var wait = RING_MS
+            for (i in 0 until RINGS) wait = minOf(wait, ((at - (now + i * RING_MS / RINGS)) % RING_MS + RING_MS) % RING_MS)
+            return now + wait
+        }
+        /** every frame */
         private fun stepFaces(amp: Float) {
             if (Lite.reducedMotion || pool.isEmpty()) return
             val now = android.os.SystemClock.uptimeMillis()
-            if (now >= targetAt) { if (targetAt != 0L) target = counts[rnd.nextInt(counts.size)]; targetAt = now + 5000L + rnd.nextInt(4000) }
-            var showing = 0
+            var moving = 0
             slots.forEachIndexed { i, s ->
-                if (!s.on) return@forEachIndexed
-                val age = now - s.from
-                val fl = HP.float(amp, 3400L, i * .27f)
-                when {
-                    age < 420L -> { val k = age / 420f; put(i, s.dx, s.dy, fl, pop.getInterpolation(k), (k * 2.2f).coerceAtMost(1f)) }
-                    age < 420L + s.stay -> put(i, s.dx, s.dy, fl, 1f, 1f)
-                    age < 720L + s.stay -> { val k = (age - 420L - s.stay) / 300f; put(i, s.dx, s.dy, fl, 1f - 0.45f * k * k, 1f - k) }
-                    else -> { s.on = false; faces[i].visibility = GONE }
+                if (!used(i)) { if (s.on || s.enterAt != 0L) { s.on = false; s.enterAt = 0L; faces[i].visibility = GONE }; return@forEachIndexed }
+                if (!s.on) {
+                    moving++
+                    if (s.enterAt == 0L) {
+                        if (now < s.rest) return@forEachIndexed
+                        // the next person (not one showing now; with few people online, the same one at a new place)
+                        val shown = slots.filter { it !== s && (it.on || it.enterAt != 0L) }.map { it.face }
+                        for (k in pool.indices) { val a = pool[(turn + k) % pool.size]; if (a !in shown) { s.face = a; turn = (turn + k + 1) % pool.size; break } }
+                        if (s.face.isEmpty()) return@forEachIndexed
+                        place(s)
+                        s.enterAt = ringReaches(kotlin.math.hypot(s.dx, s.dy), now) + if (s.first) i * STAGGER else 0L
+                        s.first = false
+                    }
+                    if (now < s.enterAt) return@forEachIndexed
+                    s.on = true; s.from = now; s.exitAt = 0L; s.enterAt = 0L
+                    (faces[i].getChildAt(0) as RoundFace).set(s.face)
+                    put(i, s.dx, s.dy, 0f, 0.65f, 0f)
+                    faces[i].visibility = VISIBLE
                 }
-                if (s.on) showing++
+                val age = now - s.from
+                val fl = HP.float(amp, 3600L, i * .23f)
+                if (s.exitAt != 0L && now >= s.exitAt) {
+                    moving++
+                    val k = (now - s.exitAt) / OUT_MS.toFloat()
+                    if (k >= 1f) { s.on = false; faces[i].visibility = GONE; s.rest = now + REST_MS }
+                    else { val e = zoomOut.getInterpolation(k); put(i, s.dx, s.dy, fl, 1f - 0.3f * e, 1f - e) }
+                } else if (age < IN_MS) {
+                    moving++
+                    val k = age / IN_MS.toFloat()
+                    put(i, s.dx, s.dy, fl * k, 0.65f + 0.35f * zoomIn.getInterpolation(k), (k / 0.6f).coerceAtMost(1f))
+                } else {
+                    // alive: a very small breath (0.98 … 1.02) and the gentle drift, each at its own moment
+                    put(i, s.dx, s.dy, fl, 1f + HP.float(0.02f, 4200L, i * .31f), 1f)
+                }
             }
-            if (showing >= minOf(target, pool.size) || now < spawnAt) return
-            val i = slots.indexOfFirst { !it.on }
-            if (i < 0) return
-            val s = slots[i]
-            val shown = slots.filter { it.on }.map { it.face }
-            var pick: String? = null
-            for (k in pool.indices) { val a = pool[(turn + k) % pool.size]; if (a !in shown) { pick = a; turn = (turn + k + 1) % pool.size; break } }
-            if (pick == null || !place(s)) { spawnAt = now + 400L; return }
-            s.on = true; s.face = pick; s.from = now; s.stay = 3000L + rnd.nextInt(3500)
-            (faces[i].getChildAt(0) as RoundFace).set(pick)
-            put(i, s.dx, s.dy, 0f, 0f, 0f)
-            faces[i].visibility = VISIBLE
-            spawnAt = now + 220L + rnd.nextInt(420)
+            // the turn goes round clockwise: one face at a time (now and then the one across from it too), never more
+            // than two away at once
+            if (cycleAt == 0L) cycleAt = now + 3200L
+            if (now >= cycleAt && moving == 0) {
+                val n = slots.size
+                var sent = 0
+                for (step in 0 until n) {
+                    val s = slots[(cursor + step) % n]
+                    if (s.on && s.exitAt == 0L && now - s.from > IN_MS + 1500L) {
+                        s.exitAt = now; sent++
+                        val o = slots[(cursor + step + n / 2) % n]
+                        if (rnd.nextFloat() < 0.35f && o !== s && o.on && o.exitAt == 0L && now - o.from > IN_MS + 1500L) o.exitAt = now + STAGGER
+                        cursor = (cursor + step + 1) % n
+                        break
+                    }
+                }
+                cycleAt = now + CYCLE_MIN + rnd.nextInt(CYCLE_EXTRA)
+            }
         }
     }
 }
