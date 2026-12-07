@@ -26,7 +26,7 @@ import kotlin.math.sin
  */
 @SuppressLint("ViewConstructor")
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
-    private val row = LinearLayout(ctx).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false }
+    private val row = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false; clipToPadding = false }
     private var drawnKey: String? = null
     /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
     private var lastHome: JSONObject? = null
@@ -50,18 +50,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
         addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
-        val scroller = StretchRow(ctx).apply {
-            clipChildren = false; clipToPadding = false
-            isHorizontalScrollBarEnabled = false
-            setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
-            addView(row, LayoutParams(-2, -2))
-        }
-        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
+        // owner, 8 Dec 2026 (design 5 "Pastel Clay"): Late Night Talks, under it the game box, under that the coin strip —
+        // one under the other, full width (no sideways row any more)
+        row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(12f))
+        addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
         for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i))
     }
 
-    private fun cardLp(i: Int) = LayoutParams(m.pi(CARD_W), m.pi(CARD_H)).apply { if (i > 0) leftMargin = m.pi(12f) }
+    private fun cardLp(i: Int) = LayoutParams(-1, m.pi(CARD_H)).apply { if (i > 0) topMargin = m.pi(16f) }
 
     /**
      * [home]: liveRoom "home"'s answer (rooms, can_host), or null when it could not be had (then the two lounges
@@ -77,12 +74,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
+        // (stacked one under the other there is room for two boxes: up to two live rooms; with none, Late Night Talks and the
+        // game box; with one, that room and the game box)
         var i = 0
-        rooms.forEach { row.addView(roomCard(it), cardLp(i++)) }
-        if (rooms.size < 2) {
-            row.addView(lounge(false, canHost), cardLp(i++))
-            row.addView(lounge(true, canHost), cardLp(i++))
-        }
+        val shown = rooms.take(2)
+        shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
+        if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
+        if (shown.size < 2) row.addView(lounge(true, canHost), cardLp(i++))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -97,7 +95,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val card = shell(game)
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(game, true))
-        col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
+        col.addView(title(r.optString("name").ifBlank { "Audio Room" }, game), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
         val sub = listOf(host.optString("name"), r.optString("language")).filter { it.isNotBlank() }.joinToString(" · ")
         col.addView(subLine(sub.ifEmpty { "Live now" }, game), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
@@ -114,7 +112,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         bottom.addView(faceStack(shown, shown.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
         // live social proof (owner, 5 Dec 2026): the room's real listener count from the server, never a made-up one
         val n = r.optLong("viewers")
-        bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
+        bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true, game), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { go("/live/${r.optString("id")}") }
         bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
@@ -134,7 +132,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         col.addView(topLine(game, false))
         // owner, 5 Dec 2026: the game room shows the app's two games by name (not Truth & Dare)
         val name = if (game) "Heart Chase & Mood Changer" else "Late Night Talks"
-        col.addView(title(name).apply { if (game) (this as android.widget.TextView).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, m.px(17f)) } },
+        col.addView(title(name, game).apply { if (game) (this as android.widget.TextView).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, m.px(17f)) } },
             LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
         col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls", game), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
@@ -143,7 +141,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val mine = if (game) faces.drop(4).take(3) else faces.take(4)
         bottom.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
         // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
-        bottom.addView(proofPill("Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
+        bottom.addView(proofPill("Open now", false, game), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         // owner, 6 Dec 2026: the game box opens the Games page (not a live room) and its button reads "Play" — white words
         // on a neon-red pill whose glow stays inside the pill (nothing spills out of it)
@@ -159,30 +157,36 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         return card
     }
 
-    /** the card itself: deep purple (the game room a little brighter), a thin neon-green edge, a soft ring in the corner */
+    /**
+     * The box (owner, 8 Dec 2026: design 5 "Pastel Clay"): a soft pastel box (live lavender, game blush pink) with puffy
+     * clay bubbles at its top-right — the live box a violet bubble under its sound bars and a small pink one, the game
+     * box a pink bubble with a white game pad and a small gold one — a thin white light on its top edge and a soft shadow.
+     */
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
-        // each card is one flat colour: live = the purple (#8A42FE), game = the pink (#FF3CA4) of the owner's FRND pictures
-        // owner, 7 Dec 2026: the game card a softer pastel berry-pink run (#F06292 → #EC407A) that sits well beside the purple
-        val bg = if (game) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#F06292"), Color.parseColor("#EC407A")))
-            else GradientDrawable().apply { setColor(LIVE_PURPLE) }
         val f = FrameLayout(ctx).apply {
-            background = bg.apply {
-                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
-            }
-            setPadding(m.pi(15f), m.pi(12f), m.pi(15f), m.pi(12f))
-            clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            background = if (game) ClayBox(m.px(1f), 28f, Color.parseColor("#FFEDF3"), Color.parseColor("#FFC9DC"), Color.argb(46, 219, 39, 119))
+                else ClayBox(m.px(1f), 28f, Color.parseColor("#F1EAFF"), Color.parseColor("#DCCBFF"), Color.argb(46, 124, 58, 237))
+            setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
+            clipChildren = false; clipToPadding = false
         }
-        // the game room: a soft neon ring peeking in at the top-right corner (the live room has its sound bars there)
-        if (game) f.addView(View(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(24, 255, 255, 255)) }
+        // the bubbles sit in their own layer, cut by the box's round edge (the box itself is not cut: its shadow shows)
+        val deco = FrameLayout(ctx).apply {
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, m.px(28f)) }
+            }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
-        // the live room card: a silver shine sweeps across it now and then (owner, 5 Dec 2026, from his video — exactly that)
-        // (owner, 5 Dec 2026, from his phone video: the shine stopped short of the card's edges — the card cut it at its
-        // inner padding. It now runs over the whole card, edge to edge; only the card's round corners cut it)
-        // (owner, 7 Dec 2026: no shine over the big box any more — only the Join button shines)
+        }
+        if (game) {
+            deco.addView(ClayBubble(ctx, Color.parseColor("#F9A8D4"), Color.parseColor("#EC4899")), FrameLayout.LayoutParams(m.pi(118f), m.pi(118f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(22f); rightMargin = -m.pi(14f) })
+            deco.addView(HD.svg(ctx, PAD, Color.WHITE), FrameLayout.LayoutParams(m.pi(58f), m.pi(58f), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(14f); rightMargin = m.pi(16f) })
+            deco.addView(ClayBubble(ctx, Color.parseColor("#FDE68A"), Color.parseColor("#F59E0B")), FrameLayout.LayoutParams(m.pi(34f), m.pi(34f), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(84f); rightMargin = m.pi(110f) })
+        } else {
+            deco.addView(ClayBubble(ctx, Color.parseColor("#C4B5FD"), Color.parseColor("#8B5CF6")), FrameLayout.LayoutParams(m.pi(124f), m.pi(124f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(30f); rightMargin = -m.pi(22f) })
+            deco.addView(ClayBubble(ctx, Color.parseColor("#FBCFE8"), Color.parseColor("#F472B6")), FrameLayout.LayoutParams(m.pi(38f), m.pi(38f), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(80f); rightMargin = m.pi(112f) })
+        }
+        f.addView(deco, FrameLayout.LayoutParams(-1, -1).apply { setMargins(-m.pi(16f), -m.pi(14f), -m.pi(16f), -m.pi(14f)) })
         return f
     }
 
@@ -192,12 +196,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val pill = LinearLayout(ctx).apply {
             orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
+            background = CssBox(Color.argb(210, 255, 255, 255), 999f)   // (owner, 8 Dec 2026, clay: a soft white pill)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
         // (owner, 6 Dec 2026: the LIVE ROOM tag stays still — no blink, no pulsing dot; a plain green dot)
-        pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
-        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
+        pill.addView(View(ctx).apply { background = CssBox(DOT_GREEN, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
+        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, if (game) GAME_DEEP else LIVE_DEEP, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
         // owner, 7 Dec 2026 (later): the LIVE ROOM tag is back to white-on-glass, its green light blinking
         if (!game && !Lite.reducedMotion) blink(pill.getChildAt(0))
@@ -223,7 +227,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** up to [n] small round faces overlapping (photos first, then soft colours), with the card's colour round each */
     private fun faceStack(photos: List<String>, n: Int, game: Boolean): View {
         val ctx = context
-        val edge = Color.parseColor(if (game) "#3A1275" else "#2A0D5A")
+        val edge = Color.WHITE   // (owner, 8 Dec 2026, clay: a white ring)
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         for (i in 0 until maxOf(n, photos.size).coerceAtMost(4)) {
             // (owner, 5 Dec 2026: the photo is the circle — a thin white ring and the card's own colour round it, no pastel fill)
@@ -237,9 +241,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         return line
     }
 
-    private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    private fun title(s: String, game: Boolean = false): View = HD.tx(context, m, s, 20f, if (game) GAME_INK else LIVE_INK, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     // (on the live card's bright purple the soft lavender line was hard to read: there it is near-white)
-    private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, Color.argb(225, 255, 255, 255), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, if (game) GAME_SUB else LIVE_SUB, 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     /**
      * Join on the Video Lounge boxes (owner, 7 Dec 2026: option "7A" he picked): the Celeb-orange pill with white words
@@ -268,7 +272,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      */
     private inner class BeatPill(ctx: Context) : LoopView(ctx, 2000) {
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JOIN_ORANGE }
+        private val top = Paint(Paint.ANTI_ALIAS_FLAG)
         private val shine = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            // owner, 8 Dec 2026 (clay): a soft orange run, lighter at the top, with a white light just inside the top
+            fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), Color.parseColor("#FDBA74"), Color.parseColor("#F97316"), android.graphics.Shader.TileMode.CLAMP)
+            top.shader = android.graphics.LinearGradient(0f, 0f, 0f, h * .5f, Color.argb(120, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+        }
         private val r = RectF()
         private val clear = Color.argb(0, 255, 255, 255)
         private val cols = intArrayOf(clear, Color.argb(230, 255, 255, 255), clear)
@@ -305,6 +316,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             if (w <= 0f || h <= 0f) return
             r.set(0f, 0f, w, h)
             c.drawRoundRect(r, h / 2, h / 2, fill)
+            c.drawRoundRect(r, h / 2, h / 2, top)
             val host = parent as? View ?: return
             if (Lite.reducedMotion) { host.scaleX = 1f; host.scaleY = 1f; return }
             val s = beat(t)
@@ -381,16 +393,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * The small see-through pill beside the faces (owner, 5 Dec 2026: "+18 listening" / "24 Live"): a frosted white pill
      * with a thin light edge; on a live room a tiny pulsing neon dot before the real listener count.
      */
-    private fun proofPill(words: String, live: Boolean): View {
+    private fun proofPill(words: String, live: Boolean, game: Boolean = false): View {
         val ctx = context
         val pill = LinearLayout(ctx).apply {
             orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.argb(40, 255, 255, 255), 999f, 1f * m.z, Color.argb(60, 255, 255, 255))
+            background = CssBox(Color.argb(190, 255, 255, 255), 999f)   // (owner, 8 Dec 2026, clay)
             setPadding(m.pi(8f), 0, m.pi(9f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         if (live) pill.addView(PulseDot(ctx), LayoutParams(m.pi(6f), m.pi(6f)).apply { rightMargin = m.pi(5f) })
-        pill.addView(HD.tx(ctx, m, words, 11f, Color.WHITE, 800))
+        pill.addView(HD.tx(ctx, m, words, 11f, if (game) GAME_DEEP else LIVE_DEEP, 800))
         return pill
     }
 
@@ -428,7 +440,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     /** the neon dot that pulses on a live room's tag */
     private inner class PulseDot(ctx: Context) : LoopView(ctx, 1400) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = NEON }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = DOT_GREEN }
         override fun onDraw(c: Canvas) {
             val k = if (Lite.reducedMotion) 1f else .55f + .45f * (0.5f + 0.5f * sin(t * 2f * Math.PI).toFloat())
             p.alpha = (255 * k).toInt()
@@ -470,8 +482,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** owner, 7 Dec 2026 night: wider (was 270), the purple box reaching where the pink one began */
         private const val CARD_W = 300f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
-        private const val CARD_H = 186f
+        private const val CARD_H = 172f
         private const val TITLE_GAP = 9f
+        /** the clay colours (owner, 8 Dec 2026, design 5) */
+        private val LIVE_INK = Color.parseColor("#2E1065")
+        private val LIVE_SUB = Color.parseColor("#6B5B95")
+        private val LIVE_DEEP = Color.parseColor("#5B21B6")
+        private val GAME_INK = Color.parseColor("#831843")
+        private val GAME_SUB = Color.parseColor("#9D5C7A")
+        private val GAME_DEEP = Color.parseColor("#BE185D")
+        private val DOT_GREEN = Color.parseColor("#22C55E")
+        private const val PAD = """<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1.5A3.5 3.5 0 0 1 18.5 17c-1 0-1.9-.5-2.6-1.2L14.5 14h-5l-1.4 1.8A3.4 3.4 0 0 1 5.5 17 3.5 3.5 0 0 1 2 13.5V12a5 5 0 0 1 5-5z" fill="currentColor"/><path d="M7 10v4M5 12h4" stroke="#EC4899" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="11" r="1.1" fill="#EC4899"/><circle cx="18" cy="13" r="1.1" fill="#EC4899"/></svg>"""
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
         /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
