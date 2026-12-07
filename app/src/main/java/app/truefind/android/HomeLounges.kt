@@ -99,7 +99,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         col.addView(topLine(game, true))
         col.addView(title(r.optString("name").ifBlank { "Audio Room" }), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
         val sub = listOf(host.optString("name"), r.optString("language")).filter { it.isNotBlank() }.joinToString(" · ")
-        col.addView(subLine(sub.ifEmpty { "Live now" }), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        col.addView(subLine(sub.ifEmpty { "Live now" }, game), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         // the small round faces: the host and the people on the room's seats (their photos), the rest soft colours
@@ -136,7 +136,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val name = if (game) "Heart Chase & Mood Changer" else "Late Night Talks"
         col.addView(title(name).apply { if (game) (this as android.widget.TextView).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, m.px(17f)) } },
             LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
-        col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls"), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls", game), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         // the two lounges show different faces (talk: the first four, game: the next three)
@@ -161,10 +161,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** the card itself: deep purple (the game room a little brighter), a thin neon-green edge, a soft ring in the corner */
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
-        val cols = if (game) intArrayOf(Color.parseColor("#240A47"), Color.parseColor("#5B21B6"), Color.parseColor("#7C3AED"))
-            else intArrayOf(Color.parseColor("#16072E"), Color.parseColor("#3B0F7A"), Color.parseColor("#5B21B6"))
+        // the game card keeps its deep purple; the live card is one flat colour, exactly the purple of the owner's
+        // picture (FRND's top banner: #8A42FE, owner 7 Dec 2026)
+        val bg = if (game) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#240A47"), Color.parseColor("#5B21B6"), Color.parseColor("#7C3AED")))
+            else GradientDrawable().apply { setColor(LIVE_PURPLE) }
         val f = FrameLayout(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, cols).apply {
+            background = bg.apply {
                 cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
             }
             setPadding(m.pi(15f), m.pi(12f), m.pi(15f), m.pi(12f))
@@ -236,7 +238,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
-    private fun subLine(s: String): View = HD.tx(context, m, s, 12.5f, Color.parseColor("#C4B5FD"), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    // (on the live card's bright purple the soft lavender line was hard to read: there it is near-white)
+    private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, if (game) Color.parseColor("#C4B5FD") else Color.argb(225, 255, 255, 255), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#3A1A8F"), 900).apply {
         gravity = Gravity.CENTER
@@ -396,6 +399,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val TITLE_GAP = 9f
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
+        /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
+        private val LIVE_PURPLE = Color.parseColor("#8A42FE")
         private val NEON_TEXT = Color.parseColor("#5CFF9F")
     }
 }
