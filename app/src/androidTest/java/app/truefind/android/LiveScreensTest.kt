@@ -417,6 +417,24 @@ class LiveScreensTest {
         tap("Try again"); pause(2200)
         check(fake.count("join") > j, "Try again did not ask again")
 
+        // ═══════ moved out while watching: the Live fund could not pay for more free watchers (owner, 7 Dec 2026) ═══════
+        note("step: moved out")
+        act { it.open("/live/v8") }; pause(2400)
+        check(!seesText("This live is full"), "v8 was full at once")
+        fake.moveOut("v8", true)
+        var waited = 0
+        while (waited < 14 && !seesText("This live is full")) { pause(1000); waited++ }
+        shot("L30b_moved_out")
+        check(seesText("This live is full"), "moved out: no 'This live is full' (waited $waited s)")
+        check(seesText("Try again in a little while"), "moved out: no 'Try again in a little while'")
+        check(has("Try again"), "moved out: no Try again")
+        fake.moveOut("v8", false)
+        val j2 = fake.count("join")
+        tap("Try again"); pause(2600)
+        check(fake.count("join") > j2, "moved out: Try again did not ask again")
+        check(!seesText("This live is full"), "moved out: still full after Try again")
+        shot("L30c_back_in")
+
         // ═══════ not enough coins for a seat ═══════
         note("step: no coins")
         fake.balance = 5

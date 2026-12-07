@@ -62,6 +62,8 @@ class FakeLive {
         var spotlight = ""
         var full = false
         var joinTries = 0
+        /** moved out while watching: the Live fund could not pay for more free watchers (the next poll says so) */
+        var movedOut = false
     }
 
     private val rooms = LinkedHashMap<String, Room>()
@@ -125,6 +127,8 @@ class FakeLive {
     fun log(): List<String> = synchronized(calls) { calls.toList() }
     fun bodiesOf(action: String): List<String> = synchronized(calls) { bodies.filter { it.startsWith("$action ") } }
     fun count(action: String) = log().count { it == action }
+    /** the host's round moves me out of [id] (the Live fund ran low) — or lets me back in */
+    fun moveOut(id: String, on: Boolean) { rooms[id]?.movedOut = on }
 
     /** the host of [roomId] puts me on the seat I asked for (video or audio only): the first minute is paid */
     fun acceptMe(roomId: String) = synchronized(this) {
@@ -145,7 +149,8 @@ class FakeLive {
         r.msgs.add(msg(r, "cohost", "me", "Vikas", if (media == "audio") "joined on audio" else "joined on video", now))
     }
 
-    private fun capOf(r: Room) = 10 + r.cohosts.sumOf { c -> if (c.optBoolean("paid")) (if (c.optString("media") == "audio") 12 else 30).toInt() else 0 }
+    // the viewer cap (owner, 7 Dec 2026 — the Live fund): 27 per paid video seat + 11 per paid audio seat + up to 30 from the fund
+    private fun capOf(r: Room) = 30 + r.cohosts.sumOf { c -> if (c.optBoolean("paid")) (if (c.optString("media") == "audio") 11 else 27).toInt() else 0 }
     private fun showRoom(r: Room): JSONObject {
         val o = JSONObject().put("id", r.id).put("code", r.code).put("name", r.name).put("category", r.category).put("language", r.language)
             .put("description", r.description).put("mode", r.mode).put("live", r.live).put("live_since", iso(t0 - 25 * 60_000)).put("session_id", "s_${r.id}")
@@ -231,6 +236,9 @@ class FakeLive {
                     r.joinTries++
                     return fail(409, "room_full", JSONObject().put("reason", "This live is full right now (${capOf(r)} watching). Try again in a little while.").put("cap", capOf(r)).put("watching", capOf(r)))
                 }
+                // moved out by the host's round: the Live fund could not pay for more free watchers
+                if (action == "state" && r.live && r.movedOut && !isHost)
+                    return fail(403, "room_full", JSONObject().put("reason", "This live is full right now. Try again in a little while.").put("full", true))
                 // a busy room: someone else writes, sends a gift or a like now and then
                 if (action == "state" && r.live && r.id == "v1") {
                     val n = (now / 2000) % 6
