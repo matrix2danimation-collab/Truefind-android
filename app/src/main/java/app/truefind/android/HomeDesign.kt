@@ -536,7 +536,7 @@ object HD {
         private var pool: List<String> = emptyList()
         private val shownAt = IntArray(8) { -1 }
         /** timings — change these to tune the motion */
-        private val SLOTS = 8; private val LOOP_MS = 4800L; private val STEP_MS = 600L
+        private val SLOTS = 8; private val LOOP_MS = 9600L; private val STEP_MS = 1200L   // (owner, 8 Dec 2026: 50% slower — was 4.8 s / 0.6 s)
         // (owner, 8 Dec 2026: a little more room from Tap to talk — inner places 110 away, outer 135)
         private val PLACES = listOf(315f to 135f, 0f to 110f, 45f to 135f, 90f to 110f, 135f to 135f, 180f to 110f, 225f to 135f, 270f to 110f)
         private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
