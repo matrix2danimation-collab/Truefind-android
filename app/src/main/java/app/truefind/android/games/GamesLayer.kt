@@ -15,7 +15,7 @@ import app.truefind.android.T36
  *   /games/heart-chase  → Heart Chase Boxes
  *   /games/mood-changer → Mood Changer
  *   /games/clue-me      → ClueMe page
- * ClueMe (one phone / two phones) and Dress Code open from the hub, like on the web.
+ * ClueMe (one phone / two phones) opens from the hub, like on the web. (Dress Code was removed, owner 7 Dec 2026.)
  * Every game talks to the same Base44 functions as the web, so the rules and coins are the same.
  *
  * [go]      opens a web page of the app: go(path, stateJson)
@@ -98,7 +98,6 @@ class GamesLayer(
             }
             "clue-local" -> overlay(NameGuessLocal(context, this))
             "clue-online" -> overlay(NameGuessOnline(context, this))
-            "dress-code" -> overlay(DressCodeScreen(context, this))
             "clue-sheet" -> hub?.showClueSheet()
         }
     }

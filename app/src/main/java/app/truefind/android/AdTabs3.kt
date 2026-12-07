@@ -445,7 +445,7 @@ class AdSettings(a: AdminScreen) : AdTab(a) {
         root.addView(AU.card(ctx).apply {
             addView(head(AdIc.ToggleRight, "Turn big features on or off", "If something breaks, switch it off here at once — no update needed. You (admin) can still use it to test."))
             addView(switchRow("calls_enabled", "Calls", "Voice / video calls and Random Match", first = true))
-            addView(switchRow("games_enabled", "Games", "Heart Chase, Mood Changer, ClueMe, Dress Code"))
+            addView(switchRow("games_enabled", "Games", "Heart Chase, Mood Changer, ClueMe"))
             addView(switchRow("live_enabled", "Live rooms", "Going live and joining lives"))
             addView(switchRow("signups_enabled", "New sign-ups", "New people can create a profile"))
         })

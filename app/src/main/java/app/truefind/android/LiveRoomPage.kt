@@ -38,9 +38,11 @@ import kotlin.math.min
  * (2 coins, no normal chat), Heart (5 coins), free hearts, gifts, Join list → Pay & Join, Follow,
  * Block / Report, End Live. Asks the server like the web page: every 2 s, slower (up to 5 s, 3 s on a seat)
  * while nothing happens, back to 2 s on any news or tap.
+ * A video room (Video Lounge, owner 7 Dec 2026) is drawn by VideoRoomViews with its camera video (LoungeVideo):
+ * the host + 3 guest seats on video or audio only, paid by the minute; the data and actions here are the same.
  */
 @SuppressLint("ViewConstructor")
-class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String) : FrameLayout(ctx), LiveVoice.Listener {
+class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String) : FrameLayout(ctx), LiveVoice.Listener, LoungeVideo.Listener {
     companion object {
         const val POLL_MS = 2000L
         const val POLL_MAX_MS = 5000L
@@ -95,7 +97,16 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
 
     private val loop = Runnable { pollRound() }
     private val content = FrameLayout(ctx)
-    private var live: LiveViews? = null
+    private var live: LiveRoomViews? = null
+    /** a Video Lounge's camera video (null in an audio room) */
+    var video: LoungeVideo? = null
+        private set
+    /** a Video Lounge that let nobody new in (the viewer cap): the end screen offers Try again */
+    private var full = false
+    private var wasWishing = false
+    private var cancelling = false
+    private var lowShown = false
+    private var seatEndShown = false
 
     init {
         setBackgroundColor(Ui.c("#091229"))
@@ -120,6 +131,18 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun canJoin() = !onSeat() && seatsLeft() > 0
     fun wishlist(): List<JSONObject> = DK.arr(st?.optJSONArray("wishlist"))
     fun visibleMsgs(): List<JSONObject> = msgs.filter { !blocked.contains(it.optString("user_id")) }
+    // ── Video Lounge ──
+    fun isVideoRoom() = mode() == "video"
+    /** the guest in the big box ("" = the host) */
+    fun spotlightId(): String = st?.optString("spotlight").orEmpty()
+    /** the Super Chats pinned above the chat, whose time is not over */
+    fun pins(): List<JSONObject> = DK.arr(st?.optJSONArray("pins")).filter { DK.ms(it.optString("until")) > System.currentTimeMillis() }
+    /** how many people watch now (the host and the guests not counted) */
+    fun watching(): Long = maxOf(st?.optLong("watching") ?: 0L, (room()?.optLong("viewers") ?: 0L) - 1 - cohosts().size, 0L)
+    /** a girl sits free on a seat */
+    fun freeSeat(): Boolean = st?.optBoolean("free_seat") == true
+    /** "video" / "audio" for a guest on a seat, "" otherwise */
+    fun mySeatMedia(): String = if (isCo()) me()?.optString("seat_media").orEmpty().ifEmpty { "video" } else ""
 
     // ───────────────────────── server ─────────────────────────
     fun start() {
@@ -127,7 +150,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         started = true
         LiveApi.call("join", JSONObject().put("room_id", roomId)) { r ->
             if (closed) return@call
-            if (!r.ok) { setFatal(r.text("Could not open this room.")); return@call }
+            if (!r.ok) { full = r.code == "room_full"; setFatal(r.text("Could not open this room.")); return@call }
             val d = r.data
             d.optJSONArray("blocked")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { blocked.add(it) } }
             followed = d.optBoolean("followed")
@@ -225,7 +248,35 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             }
             wishSeen = ids
         }
+        if (isVideoRoom()) seatNotes()
         syncVoice()
+    }
+
+    /** Video Lounge: my request answered, coins running out, off the seat when they did */
+    private fun seatNotes() {
+        val m = me() ?: return
+        val end = m.optString("seat_end")
+        if (end == "coins" && !seatEndShown) { seatEndShown = true; screen.showToast("Your coins finished, so you left the seat. Top up to join again.") }
+        if (end != "coins" && !isCo()) seatEndShown = false
+        val rate = m.optInt("seat_rate")
+        if (isCo() && rate > 0 && m.has("balance") && m.optLong("balance") < rate && !lowShown) {
+            lowShown = true
+            screen.showToast("Your coins run out in under a minute. Top up to stay on the seat.")
+        }
+        if (!isCo()) lowShown = false
+        val wish = m.optBoolean("wish")
+        if (wasWishing && isCo()) screen.showToast(if (mySeatMedia() == "audio") "You're on the seat now · audio only, your mic is on" else "You're on video now")
+        else if (wasWishing && !wish && !isCo() && !cancelling && end.isEmpty()) screen.showToast("The host didn't add you this time")
+        if (!wish) cancelling = false
+        wasWishing = wish && !isCo()
+    }
+
+    /** a full Video Lounge: ask to come in again */
+    private fun retryJoin() {
+        if (closed) return
+        fatal = ""; full = false; started = false; ended = false
+        showLoading()
+        start()
     }
 
     private fun setFatal(msg: String) {
@@ -289,7 +340,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
                 }
                 done(true)
             } else {
-                screen.showToast(if (r.noCoins) "A Super Chat costs ${LK.SUPER_CHAT_COINS} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Message not sent."))
+                screen.showToast(if (r.noCoins) "${if (isVideoRoom()) "A message" else "A Super Chat"} costs ${LK.SUPER_CHAT_COINS} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Message not sent."))
                 done(false)
             }
         }
@@ -347,7 +398,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         live?.update()
         syncVoice()
         // mic on again: if the microphone was not allowed before, it is asked again now
-        if (muted) voice?.retryStage()
+        if (muted) { voice?.retryStage(); video?.retryStage() }
         act("mute", JSONObject().put("muted", !muted))
     }
 
@@ -370,6 +421,103 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             if (closed) return@call
             if (r.ok) {
                 screen.showToast("You're on a seat now. Your mic is on.")
+                refresh()
+                done(null)
+            } else done(r)
+        }
+    }
+
+    // ───────────────────────── Video Lounge seats ─────────────────────────
+    /** camera on / off for the host or a video guest (an audio-only guest keeps the face hidden) */
+    fun toggleCam() {
+        val m = me() ?: return
+        if (!onSeat()) return
+        if (mySeatMedia() == "audio") { screen.showToast("You joined on audio only, so your face stays hidden."); return }
+        val off = !m.optBoolean("cam_off")
+        m.put("cam_off", off)
+        stSig = ""
+        live?.update(); live?.videoChanged()
+        syncVoice()
+        if (!off) video?.retryStage()
+        act("camera", JSONObject().put("off", off))
+    }
+
+    /** ask the host for a seat on video or audio only; [done] gets the failed answer (null = asked, or seated in a demo room) */
+    fun requestSeat(media: String, done: (LiveApi.Res?) -> Unit) {
+        quiet = 0
+        LiveApi.call("wish", JSONObject().put("room_id", roomId).put("on", true).put("media", media)) { r ->
+            if (closed) return@call
+            if (r.ok) {
+                if (!r.data.optBoolean("seated")) { me()?.put("wish", true)?.put("wish_media", media); wasWishing = true }
+                stSig = ""
+                live?.update()
+                screen.showToast(if (r.data.optBoolean("seated")) (if (media == "audio") "You're on the seat now · audio only" else "You're on video now")
+                    else "Request sent to ${DK.first(host()?.optString("name")).ifEmpty { "the host" }}")
+                refresh()
+                done(null)
+            } else done(r)
+        }
+    }
+
+    fun cancelRequest() {
+        cancelling = true
+        me()?.put("wish", false)
+        stSig = ""
+        live?.update()
+        act("wish", JSONObject().put("on", false), "Request cancelled")
+    }
+
+    fun leaveSeat() {
+        me()?.put("role", "viewer")
+        stSig = ""
+        syncVoice()
+        act("cohost_leave", ok = "You left the seat")
+    }
+
+    /** the host: a request is answered (it leaves the list at once) */
+    private fun dropWish(id: String) {
+        val a = st?.optJSONArray("wishlist") ?: return
+        val keep = JSONArray()
+        for (i in 0 until a.length()) a.optJSONObject(i)?.let { if (it.optString("user_id") != id) keep.put(it) }
+        st?.put("wishlist", keep)
+        stSig = ""
+        live?.update()
+    }
+    fun acceptRequest(u: JSONObject, done: () -> Unit) {
+        quiet = 0
+        LiveApi.call("seat_accept", JSONObject().put("room_id", roomId).put("user_id", u.optString("user_id"))) { r ->
+            if (closed) return@call
+            if (r.ok) { dropWish(u.optString("user_id")); screen.showToast("${DK.first(u.optString("name"))} is on a seat now") }
+            else { if (r.code == "insufficient_coins" || r.status == 404) dropWish(u.optString("user_id")); screen.showToast(r.text()) }
+            refresh()
+            done()
+        }
+    }
+    fun declineRequest(u: JSONObject, done: () -> Unit) {
+        LiveApi.call("seat_reject", JSONObject().put("room_id", roomId).put("user_id", u.optString("user_id"))) { r ->
+            if (closed) return@call
+            if (r.ok) dropWish(u.optString("user_id")) else screen.showToast(r.text())
+            refresh()
+            done()
+        }
+    }
+
+    /** the host puts a video guest in the big box ("" = back to the host) */
+    fun setSpotlight(userId: String) {
+        st?.put("spotlight", userId)
+        stSig = ""
+        live?.update(); live?.videoChanged()
+        act("spotlight", JSONObject().put("user_id", userId), if (userId.isEmpty()) "You are back in the big box" else "In the big box now")
+    }
+
+    /** a pinned Super Chat of 10–500 coins; [done] gets the failed answer (null = sent) */
+    fun superChat(amount: Int, text: String, done: (LiveApi.Res?) -> Unit) {
+        quiet = 0
+        LiveApi.call("super_chat", JSONObject().put("room_id", roomId).put("amount", amount).put("text", text).put("client_id", DK.newId())) { r ->
+            if (closed) return@call
+            if (r.ok) {
+                screen.showToast("Super Chat sent · pinned for ${LK.pinLabel(LK.scTier(amount).pinSec)}")
+                live?.hearts?.add(5)
                 refresh()
                 done(null)
             } else done(r)
@@ -400,18 +548,31 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private fun syncVoice() {
         if (closed) return
         if (!joined || ended || fatal.isNotEmpty()) { stopVoice(); return }
+        if (isVideoRoom()) {
+            val lv = video ?: LoungeVideo(context, roomId, this).also { video = it; it.start() }
+            lv.setSeat(onSeat(), mySeatMedia() == "audio")
+            lv.setMuted(myMuted())
+            lv.setCamOff(me()?.optBoolean("cam_off") == true)
+            lv.setPaused(!soundOn)
+            return
+        }
         val v = voice ?: LiveVoice(context, roomId, this).also { voice = it; it.start() }
         v.setPublisher(onSeat())
         v.setMuted(myMuted())
         v.setPaused(!soundOn)
     }
-    private fun stopVoice() { voice?.stop(); voice = null }
+    private fun stopVoice() { voice?.stop(); voice = null; video?.stop(); video = null }
 
     override fun onVoiceEnabled(on: Boolean) { voiceOn = on; live?.update() }
     override fun onSpeaking(uids: Set<Int>) { speaking = uids; live?.updateSpeaking() }
     override fun onVoiceError(msg: String) { screen.showToast(msg) }
     override fun askMic(done: (Boolean) -> Unit) = screen.nav.askMic(done)
     fun speakingNow(uid: Int) = speaking.contains(uid)
+    // ── the Video Lounge's video ──
+    override fun onVideoEnabled(on: Boolean) { voiceOn = on; live?.update(); live?.videoChanged() }
+    override fun onRemoteVideo(uid: Int, on: Boolean) { live?.videoChanged() }
+    override fun onVideoError(msg: String) { screen.showToast(msg) }
+    override fun askCameraMic(done: (Boolean) -> Unit) = screen.nav.askCameraMic(done)
 
     // ───────────────────────── life ─────────────────────────
     /**
@@ -420,7 +581,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
      * a host who is away from the server for 75 s loses the live.
      */
     fun setActive(poll: Boolean, sound: Boolean = poll) {
-        if (sound != soundOn) { soundOn = sound; voice?.setPaused(!sound) }
+        if (sound != soundOn) { soundOn = sound; voice?.setPaused(!sound); video?.setPaused(!sound) }
         if (poll == active) return
         active = poll
         if (poll && started && !closed) { quiet = 0; main.removeCallbacks(loop); pollRound() } else main.removeCallbacks(loop)
@@ -492,7 +653,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     private fun showLive() {
-        val l = LiveViews()
+        val l: LiveRoomViews = if (isVideoRoom()) VideoRoomViews(this) else LiveViews()
         live = l
         swap(l.root)
         l.update()
@@ -520,11 +681,16 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             val h = r?.optJSONObject("host")
             if (h != null) box.addView(AvatarView(context, 110f, Ui.ca("#ffffff", 0.6f), 5.5f).apply { set(h.optString("photo")) })
             val isFatal = fatal.isNotEmpty()
-            box.addView(DK.t(context, if (isFatal) "Can't open this room" else "This live has ended", 23f, Color.WHITE, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 18f, b = 6f))
+            box.addView(DK.t(context, if (full) "This live is full" else if (isFatal) "Can't open this room" else "This live has ended", 23f, Color.WHITE, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 18f, b = 6f))
             val line = if (isFatal) fatal else if (r != null) "${h?.optString("name").orEmpty()} is offline now. Follow ${r.optString("name")} to find it again." else ""
             box.addView(DK.t(context, line, 15.5f, Ui.ca("#ffffff", 0.85f), false, 0).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(320f); setLineSpacing(0f, 1.2f) })
             followBtn = if (r != null && !isFatal) DK.button(context, "", null).apply { setOnClickListener { toggleFollow(false) } } else null
             followBtn?.let { box.addView(it, DK.llp(DK.WRAP, Ui.dpi(50f), t = 22f)) }
+            // a full Video Lounge (the viewer cap): try again a little later
+            if (full) box.addView(DK.button(context, "Try again", null).apply {
+                setPadding(Ui.dpi(30f), 0, Ui.dpi(30f), 0); contentDescription = "Try again"
+                setOnClickListener { retryJoin() }
+            }, DK.llp(DK.WRAP, Ui.dpi(50f), t = 22f))
             box.addView(DK.lineButton(context, "Back to Live Rooms", color = Color.WHITE, stroke = Ui.ca("#ffffff", 0.5f)).apply {
                 background = DK.pill(Color.TRANSPARENT, Ui.ca("#ffffff", 0.5f), 1.5f)
                 setPadding(Ui.dpi(30f), 0, Ui.dpi(30f), 0)
@@ -549,9 +715,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     // ════════════════════════ LIVE ════════════════════════
-    private inner class LiveViews {
-        val root = FrameLayout(context).apply { background = LiveBg.room(); clipChildren = false }
-        val hearts = HeartsView(context)
+    private inner class LiveViews : LiveRoomViews {
+        override val root = FrameLayout(context).apply { background = LiveBg.room(); clipChildren = false }
+        override val hearts = HeartsView(context)
         private val burstFx = BurstView(context)
         private val giftLayer = FrameLayout(context)
         // header
@@ -797,11 +963,11 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             input.contentDescription = if (host) "Message" else "Super Chat, ${LK.SUPER_CHAT_COINS} coins"
         }
 
-        fun burst(v: View) = burstFx.burst(v)
+        override fun burst(v: View) = burstFx.burst(v)
 
-        fun onBack(): Boolean = false
+        override fun onBack(): Boolean = false
 
-        fun update() {
+        override fun update() {
             val s = st ?: return
             val r = s.optJSONObject("room") ?: return
             val h = s.optJSONObject("host") ?: JSONObject()
@@ -890,7 +1056,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             }
         }
 
-        fun updateSpeaking() {
+        override fun updateSpeaking() {
             val h = host() ?: return
             hostBig.speaking = speakingNow(h.optInt("agora_uid")) || (voiceOn != true && !h.optBoolean("muted"))
             waveL.on = hostBig.speaking; waveR.on = hostBig.speaking
@@ -898,7 +1064,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         }
 
         // ── chat over the stage ──
-        fun chatChanged() {
+        override fun chatChanged() {
             val list = visibleMsgs().takeLast(7)
             val sig = list.joinToString(",") { it.optString("id") }
             if (sig == chatSig) return
@@ -911,7 +1077,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         }
 
         // ── gift pop-up ──
-        fun giftBurst(g: JSONObject) {
+        override fun giftBurst(g: JSONObject) {
             val gift = LK.gift(g.optString("gift_id")) ?: return
             giftLayer.removeAllViews()
             val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }

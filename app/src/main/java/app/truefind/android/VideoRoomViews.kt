@@ -1,0 +1,1123 @@
+package app.truefind.android
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import org.json.JSONObject
+import kotlin.math.max
+import kotlin.math.min
+
+/** What LiveRoomPage needs from the screen of a live: the audio room's LiveViews or the Video Lounge's VideoRoomViews. */
+interface LiveRoomViews {
+    val root: View
+    val hearts: HeartsView
+    fun update()
+    fun chatChanged()
+    fun updateSpeaking()
+    fun giftBurst(g: JSONObject)
+    fun burst(v: View)
+    fun onBack(): Boolean
+    /** a person's video started or stopped (uid 0 = me) */
+    fun videoChanged() {}
+}
+
+/**
+ * VIDEO LOUNGE — inside a video live room (owner, 5–7 Dec 2026, his canvas design "Live Video Room"):
+ *  - the host in the big box (60%) and 3 guest seats beside it (40%); the host can put a guest in the big box
+ *  - an empty seat: "+ Join" → ask the host on video (20 coins/min) or audio only (10 coins/min, face hidden)
+ *  - pinned Super Chats (10–500 coins, 1/2/10 min) above the chat; chat lines; floating hearts; gifts
+ *  - the host: Requests (accept / decline), a guest's controls (mute, big box, remove), end live
+ * The room's data, polling and actions are LiveRoomPage's (the same as the audio rooms).
+ */
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
+    private val ctx: Context = page.context
+    private val main = Handler(Looper.getMainLooper())
+
+    companion object {
+        val BG_TOP = Ui.c("#0F071E")
+        val BG_BOTTOM = Ui.c("#1A0B2E")
+        val SUBTLE = Ui.c("#B8A9C9")
+        val GOLD = Ui.c("#FFD200")
+        val GOLD_GRAD = intArrayOf(Ui.c("#FFD200"), Ui.c("#F7971E"))
+        val PINK_GRAD = intArrayOf(Ui.c("#FF4D8D"), Ui.c("#9D4EDD"))
+        /** a box's colours when it shows no video (from the design: each person has their own glow) */
+        private val TINTS = listOf(
+            intArrayOf(Ui.c("#3A1C6E"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#5B1A4F"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#0F4C5C"), Ui.c("#1A0B2E")),
+            intArrayOf(Ui.c("#4A3410"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#14452C"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#3B1F5E"), Ui.c("#1A0B2E")),
+        )
+        private val NAME_COLORS = listOf("#F9A8D4", "#5EEAD4", "#FCD34D", "#86EFAC", "#D8B4FE", "#93C5FD", "#FDBA74")
+        fun tintOf(id: String): IntArray = TINTS[(id.hashCode() and 0x7fffffff) % TINTS.size]
+        fun nameColor(id: String): Int = Ui.c(NAME_COLORS[(id.hashCode() and 0x7fffffff) % NAME_COLORS.size])
+        fun glassPill(a: Float = 0.45f): GradientDrawable = GradientDrawable().apply { setColor(Ui.ca("#000000", a)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+    }
+
+    // ═════════════════════════ the screen ═════════════════════════
+    private val stage = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+    override val root: FrameLayout = object : FrameLayout(ctx) {
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            // the boxes take 58% of the screen's height (the design)
+            val sh = (h * 0.58f).toInt()
+            val lp = stage.layoutParams as? LinearLayout.LayoutParams ?: return
+            if (lp.height != sh) post { lp.height = sh; stage.layoutParams = lp }
+            pinW = max(Ui.dpi(230f), (w * 0.72f).toInt())
+        }
+    }
+    override val hearts = HeartsView(ctx)
+    private val burstFx = BurstView(ctx)
+    private val giftLayer = FrameLayout(ctx)
+    private var pinW = Ui.dpi(270f)
+
+    // header
+    private val hostAv = AvatarView(ctx, 34f, GOLD, 2f)
+    private val hostName = Ui.text(ctx, "", 13f, Color.WHITE)
+    private val roomTitle = Ui.text(ctx, "", 10.5f, SUBTLE, false)
+    private val followBtn = Ui.text(ctx, "Follow", 11f, Color.WHITE)
+    private val tops = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    private val viewersTv = Ui.text(ctx, "", 11f, Color.WHITE)
+
+    // the boxes
+    private val mainBox = SeatBox(true)
+    private val sideBoxes = List(3) { SeatBox(false) }
+
+    // pinned Super Chats + chat
+    private val pinScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+    private val pinRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+    private val pinCards = LinkedHashMap<String, PinCard>()
+    private val chatFrame = FadeTopFrame(ctx)
+    private val chatCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private val chatViews = LinkedHashMap<String, View>()
+
+    // the bar at the bottom
+    private val input = EditText(ctx)
+    private val sendBtn = FrameLayout(ctx)
+    private val micBtn = roundIcon(DIcon.MIC, "Mic")
+    private val camBtn = roundIcon(DIcon.VIDEO, "Camera")
+    private val scBtn = LinearLayout(ctx)
+    private val giftBtn = roundIcon(DIcon.GIFT, "Gifts", GOLD)
+    private val heartBtn = roundIcon(DIcon.HEART, "Send hearts", Ui.c("#FF4D8D"))
+    private val usersBtn = roundIcon(DIcon.USERS, "People in the room")
+    private val meAv = AvatarView(ctx, 30f, Ui.ca("#ffffff", 0.35f), 1.5f)
+
+    private val ticker = object : Runnable { override fun run() { tickPins(); main.postDelayed(this, 1000) } }
+
+    init {
+        root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(BG_TOP, BG_BOTTOM))
+        root.clipChildren = false
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(header(), DK.llp(DK.MATCH, Ui.dpi(44f), l = 8f, t = 10f, r = 8f))
+
+        // stage: the big box (3) and the three seats (2), the design's 60 / 40
+        stage.addView(mainBox, DK.llp(0, DK.MATCH, 3f))
+        val side = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        sideBoxes.forEachIndexed { i, b -> side.addView(b, DK.llp(DK.MATCH, 0, 1f, t = if (i > 0) 6f else 0f)) }
+        stage.addView(side, DK.llp(0, DK.MATCH, 2f, l = 6f))
+        col.addView(stage, DK.llp(DK.MATCH, Ui.dpi(440f), l = 6f, t = 10f, r = 6f))
+
+        pinScroll.addView(pinRow)
+        pinScroll.visibility = View.GONE
+        col.addView(pinScroll, DK.llp(DK.MATCH, DK.WRAP, l = 8f, t = 8f, r = 8f))
+
+        // (the chat fades out at the top of the room left for it: the newest lines stay at the bottom)
+        val chatArea = object : FrameLayout(ctx) {
+            override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+                super.onSizeChanged(w, h, ow, oh)
+                if (chatFrame.maxH != h) post { chatFrame.maxH = h }
+            }
+        }
+        chatFrame.addView(chatCol)
+        chatArea.addView(chatFrame, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, r = 62f))
+        col.addView(chatArea, DK.llp(DK.MATCH, 0, 1f, l = 8f, t = 6f, r = 8f))
+        col.addView(bar(), DK.llp(DK.MATCH, DK.WRAP))
+        root.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(hearts, DK.flp(Ui.dpi(60f), Ui.dpi(320f), Gravity.BOTTOM or Gravity.END, r = 4f, b = 64f))
+        root.addView(burstFx, DK.flp())
+        root.addView(giftLayer, DK.flp())
+        giftLayer.isClickable = false
+        main.postDelayed(ticker, 1000)
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) { main.removeCallbacks(ticker); main.postDelayed(ticker, 1000) }
+            override fun onViewDetachedFromWindow(v: View) { main.removeCallbacks(ticker) }
+        })
+    }
+
+    // ───────── header: the host · supporters · watching · close ─────────
+    private fun header(): View {
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val chip = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply { setColor(Ui.ca("#241242", 0.72f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+            setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(8f), Ui.dpi(4f))
+            isClickable = true; contentDescription = "Host profile"
+            setOnClickListener { page.room()?.let { LiveSheets.hostProfile(page.screen, page.roomId, { LiveRoomSheets.panel(page, "gifts") }, page.isHost()) } }
+        }
+        chip.addView(hostAv, DK.llp(DK.WRAP, DK.WRAP))
+        val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(8f), 0, Ui.dpi(6f), 0) }
+        LK.ellipsize(hostName).maxWidth = Ui.dpi(130f)
+        LK.ellipsize(roomTitle).maxWidth = Ui.dpi(130f)
+        tx.addView(hostName); tx.addView(roomTitle)
+        chip.addView(tx, DK.llp(DK.WRAP, DK.WRAP))
+        followBtn.apply {
+            gravity = Gravity.CENTER; setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0); isClickable = true
+            setOnClickListener { page.toggleFollow(true) }
+        }
+        chip.addView(followBtn, DK.llp(DK.WRAP, Ui.dpi(26f)))
+        row.addView(chip, DK.llp(DK.WRAP, DK.WRAP))
+        row.addView(View(ctx), DK.llp(0, 1, 1f))
+        tops.isClickable = true; tops.contentDescription = "Top supporters"
+        tops.setOnClickListener { LiveRoomSheets.panel(page, "users") }
+        row.addView(tops, DK.llp(DK.WRAP, DK.WRAP, r = 6f))
+        viewersTv.apply {
+            gravity = Gravity.CENTER_VERTICAL; background = glassPill(0.4f); setPadding(Ui.dpi(8f), 0, Ui.dpi(9f), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.EYE, Color.WHITE, 13f, stroke = 2.2f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
+            isClickable = true; setOnClickListener { LiveRoomSheets.panel(page, "users") }
+        }
+        row.addView(viewersTv, DK.llp(DK.WRAP, Ui.dpi(26f), r = 6f))
+        row.addView(FrameLayout(ctx).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.4f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.X, Color.WHITE, 14f, stroke = 2.8f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            isClickable = true; contentDescription = "Leave room"
+            setOnClickListener { page.leave() }
+        }, DK.llp(Ui.dpi(32f), Ui.dpi(32f)))
+        return row
+    }
+
+    // ───────── the bar at the bottom ─────────
+    private fun roundIcon(icon: String, desc: String, tint: Int = Color.WHITE): FrameLayout = FrameLayout(ctx).apply {
+        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f)) }
+        addView(ImageView(ctx).apply { setImageDrawable(DIcon(icon, tint, 18f, stroke = 2.1f)); scaleType = ImageView.ScaleType.CENTER; tag = "icon" }, DK.flp())
+        isClickable = true; contentDescription = desc
+        Ui.pressable(this, 0.92f)
+    }
+    private fun setIcon(b: FrameLayout, icon: String, tint: Int, bg: Int) {
+        (b.findViewWithTag<ImageView>("icon"))?.setImageDrawable(DIcon(icon, tint, 18f, stroke = 2.1f))
+        (b.background as? GradientDrawable)?.setColor(bg)
+    }
+
+    private fun bar(): View {
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(Ui.dpi(8f), Ui.dpi(6f), Ui.dpi(8f), Ui.dpi(10f))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#0F071E", 0.92f)))
+        }
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply { setColor(Ui.ca("#ffffff", 0.08f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+            setPadding(Ui.dpi(12f), 0, Ui.dpi(4f), 0)
+        }
+        input.apply {
+            background = null; setPadding(0, 0, 0, 0)
+            setTextColor(Color.WHITE); setHintTextColor(Ui.ca("#ffffff", 0.55f)); textSize = 12.5f; typeface = Ui.regular
+            isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            filters = arrayOf(android.text.InputFilter.LengthFilter(200))
+            contentDescription = "Chat message"
+            setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { doSend(); true } else false }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) { sendBtn.visibility = if (s.isNullOrBlank()) View.GONE else View.VISIBLE }
+            })
+        }
+        box.addView(input, DK.llp(0, DK.MATCH, 1f))
+        sendBtn.apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.c("#9D4EDD")) }
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.SEND, Color.WHITE, 14f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            visibility = View.GONE; isClickable = true; contentDescription = "Send message"
+            setOnClickListener { doSend() }
+        }
+        box.addView(sendBtn, DK.llp(Ui.dpi(30f), Ui.dpi(30f)))
+        bar.addView(box, DK.llp(0, Ui.dpi(38f), 1f))
+        micBtn.setOnClickListener { page.toggleMic() }
+        camBtn.setOnClickListener { page.toggleCam() }
+        bar.addView(micBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
+        bar.addView(camBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
+        // Super Chat: the design's small gradient bubble with its name under it
+        scBtn.apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; isClickable = true; contentDescription = "Super Chat"
+            addView(ImageView(ctx).apply { setImageDrawable(ScBubble(30f)) }, DK.llp(Ui.dpi(30f), Ui.dpi(28f)))
+            addView(Ui.text(ctx, "Super Chat", 9f, Color.WHITE).apply { isSingleLine = true }, DK.llp(DK.WRAP, DK.WRAP))
+            setOnClickListener { LoungeSheets.superChat(page) }
+            Ui.pressable(this, 0.92f)
+        }
+        bar.addView(scBtn, DK.llp(Ui.dpi(52f), DK.WRAP, l = 4f))
+        giftBtn.setOnClickListener { LiveRoomSheets.panel(page, "gifts") }
+        bar.addView(giftBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 4f))
+        heartBtn.setOnClickListener { v -> page.like(); burst(v) }
+        bar.addView(heartBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
+        usersBtn.setOnClickListener { LiveRoomSheets.panel(page, "users") }
+        bar.addView(usersBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
+        meAv.isClickable = true; meAv.contentDescription = "Room menu"
+        meAv.setOnClickListener { LiveRoomSheets.menu(page) }
+        bar.addView(meAv, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
+        return bar
+    }
+
+    private fun doSend() {
+        val t = input.text.toString().trim()
+        if (t.isEmpty()) return
+        page.send(t) { ok -> if (ok) input.setText("") }
+    }
+
+    // ═════════════════════════ who sits where ═════════════════════════
+    /** one person on the stage */
+    class P(val o: JSONObject, val host: Boolean, val me: Boolean) {
+        val id: String = o.optString("user_id")
+        val uid: Int = o.optInt("agora_uid")
+        val name: String = o.optString("name")
+        val photo: String = o.optString("photo")
+        val muted: Boolean = o.optBoolean("muted")
+        val camOff: Boolean = o.optBoolean("cam_off")
+        val audio: Boolean = o.optString("media") == "audio"
+        fun user(): JSONObject = JSONObject().put("user_id", id).put("profile_id", o.optString("profile_id")).put("name", name).put("photo", photo)
+    }
+
+    /** the big box and the three seats as they are now */
+    private fun seating(): Pair<P?, List<P?>> {
+        val myId = page.myId()
+        val hostO = page.host()
+        val host = hostO?.let { P(it, true, it.optString("user_id") == myId) }
+        val guests = page.cohosts().take(LK.VIDEO_SEATS).map { P(it, false, it.optString("user_id") == myId) }
+        val spot = page.spotlightId()
+        val star = guests.firstOrNull { it.id == spot && !it.audio }
+        val side = ArrayList<P?>()
+        if (star != null) guests.forEach { side.add(if (it === star) host else it) } else side.addAll(guests)
+        while (side.size < LK.VIDEO_SEATS) side.add(null)
+        return Pair(star ?: host, side)
+    }
+
+    // ═════════════════════════ updates ═════════════════════════
+    override fun update() {
+        val r = page.room() ?: return
+        val h = page.host()
+        val isHost = page.isHost()
+        hostAv.set(h?.optString("photo"))
+        hostName.text = "${DK.first(h?.optString("name")).ifEmpty { "Host" }} • Host"
+        roomTitle.text = r.optString("name")
+        followBtn.visibility = if (isHost) View.GONE else View.VISIBLE
+        followBtn.text = if (page.followed) "Following" else "Follow"
+        followBtn.background = if (page.followed) glassPill(0.25f) else DK.grad(PINK_GRAD, 99f)
+        followBtn.contentDescription = followBtn.text
+        val watching = page.watching()
+        viewersTv.text = LK.c(watching)
+        viewersTv.contentDescription = "$watching watching"
+        renderTops()
+        val (big, side) = seating()
+        mainBox.bind(big)
+        // my own request waits in the first empty seat
+        var pendingShown = false
+        side.forEachIndexed { i, p ->
+            val pending = p == null && !pendingShown && page.me()?.optBoolean("wish") == true && !page.onSeat()
+            if (pending) pendingShown = true
+            sideBoxes[i].bind(p, pending)
+        }
+        mainBox.setRequests(if (isHost) page.wishlist().size else -1)
+        // the bar: mic / camera for the people on a seat, Super Chat · gifts · hearts for everyone but the host
+        val onSeat = page.onSeat()
+        val audioSeat = page.mySeatMedia() == "audio"
+        micBtn.visibility = if (onSeat) View.VISIBLE else View.GONE
+        camBtn.visibility = if (onSeat && !audioSeat) View.VISIBLE else View.GONE
+        val m = page.me()
+        val muted = m?.optBoolean("muted") == true
+        setIcon(micBtn, if (muted) DIcon.MIC_OFF else DIcon.MIC, Color.WHITE, if (muted) Ui.ca("#FF1E42", 0.55f) else Ui.ca("#ffffff", 0.10f))
+        micBtn.contentDescription = if (muted) "Turn mic on" else "Turn mic off"
+        val camOff = m?.optBoolean("cam_off") == true
+        setIcon(camBtn, if (camOff) DIcon.VIDEO_OFF else DIcon.VIDEO, Color.WHITE, if (camOff) Ui.ca("#FF1E42", 0.55f) else Ui.ca("#ffffff", 0.10f))
+        camBtn.contentDescription = if (camOff) "Turn camera on" else "Turn camera off"
+        scBtn.visibility = if (isHost) View.GONE else View.VISIBLE
+        giftBtn.visibility = if (isHost) View.GONE else View.VISIBLE
+        heartBtn.visibility = if (isHost) View.GONE else View.VISIBLE
+        usersBtn.visibility = if (isHost) View.VISIBLE else View.GONE
+        meAv.set(m?.optString("photo"))
+        input.hint = if (isHost) "Say something…" else "Say something · ${LK.SUPER_CHAT_COINS} coins"
+        syncPins()
+    }
+
+    override fun videoChanged() {
+        val (big, side) = seating()
+        mainBox.bind(big)
+        var pendingShown = false
+        side.forEachIndexed { i, p ->
+            val pending = p == null && !pendingShown && page.me()?.optBoolean("wish") == true && !page.onSeat()
+            if (pending) pendingShown = true
+            sideBoxes[i].bind(p, pending)
+        }
+    }
+
+    override fun updateSpeaking() {
+        mainBox.paintSpeaking()
+        sideBoxes.forEach { it.paintSpeaking() }
+    }
+
+    /** the three biggest givers among the recent lines */
+    private fun renderTops() {
+        val sum = HashMap<String, Pair<JSONObject, Long>>()
+        for (m in page.visibleMsgs()) {
+            val coins = when (m.optString("kind")) {
+                "gift" -> (LK.gift(m.optString("gift_id"))?.price ?: 0).toLong() * max(1, m.optInt("count"))
+                "sc", "text" -> m.optLong("coins")
+                else -> 0L
+            }
+            if (coins <= 0) continue
+            val id = m.optString("user_id")
+            val was = sum[id]
+            sum[id] = Pair(m, (was?.second ?: 0L) + coins)
+        }
+        val top = sum.values.sortedByDescending { it.second }.take(3)
+        val sig = top.joinToString { it.first.optString("user_id") }
+        if (tops.tag == sig) return
+        tops.tag = sig
+        tops.removeAllViews()
+        top.forEachIndexed { i, (m, _) ->
+            tops.addView(AvatarView(ctx, 20f, BG_BOTTOM, 1.5f).apply { set(m.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, l = if (i == 0) 0f else -6f))
+        }
+        tops.visibility = if (top.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    // ═════════════════════════ a box on the stage ═════════════════════════
+    private inner class SeatBox(val big: Boolean) : FrameLayout(ctx) {
+        private val radius = if (big) 16f else 12f
+        private val bg = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#2A1450"), BG_BOTTOM)).apply { cornerRadius = Ui.dp(radius) }
+        private val frame = GradientDrawable().apply { cornerRadius = Ui.dp(radius); setColor(Color.TRANSPARENT) }
+        private val video = FrameLayout(ctx)
+        private val cover = CoverView(ctx).apply { fallbackFace = false }
+        private val shade = ShadeView(ctx, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#0F071E", 0.65f)), floatArrayOf(0f, 1f))
+        private val center = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        private val centerAv = AvatarView(ctx, if (big) 64f else 40f, Ui.ca("#ffffff", 0.3f), 1.5f)
+        private val centerTx = Ui.text(ctx, "", if (big) 12f else 10f, SUBTLE, false)
+        private val badge = Ui.text(ctx, "HOST", if (big) 10f else 9f, Ui.c("#1A0B2E"))
+        private val ratePill = Ui.text(ctx, "", 10f, Ui.c("#1A0B2E"))
+        private val namePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        private val nameTx = Ui.text(ctx, "", if (big) 12f else 11f, Color.WHITE)
+        private val micIc = ImageView(ctx)
+        private val empty = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        private val pending = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        private val reqBtn = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        private val reqCount = Ui.text(ctx, "", 10f, Color.WHITE)
+        private var p: P? = null
+        private var showsVideo = false
+
+        init {
+            background = bg
+            foreground = frame
+            DK.roundClip(this, radius)
+            addView(cover, DK.flp())
+            addView(video, DK.flp())
+            addView(center, DK.flp(DK.MATCH, DK.MATCH))
+            center.addView(centerAv)
+            center.addView(centerTx, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
+            addView(shade, DK.flp(DK.MATCH, Ui.dpi(if (big) 120f else 60f), Gravity.BOTTOM))
+            badge.apply { gravity = Gravity.CENTER; background = DK.grad(GOLD_GRAD, 99f); letterSpacing = 0.08f; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) }
+            addView(badge, DK.flp(DK.WRAP, Ui.dpi(if (big) 20f else 17f), Gravity.TOP or Gravity.START, l = 8f, t = 8f))
+            ratePill.apply {
+                gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.ca("#FFD200", 0.92f)); setPadding(Ui.dpi(5f), 0, Ui.dpi(7f), 0)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(12f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
+            }
+            addView(ratePill, DK.flp(DK.WRAP, Ui.dpi(18f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
+            namePill.background = GradientDrawable().apply { setColor(Ui.ca("#000000", 0.45f)); cornerRadius = Ui.dp(99f) }
+            namePill.setPadding(Ui.dpi(8f), Ui.dpi(3f), Ui.dpi(8f), Ui.dpi(3f))
+            LK.ellipsize(nameTx)
+            namePill.addView(nameTx, DK.llp(DK.WRAP, DK.WRAP))
+            namePill.addView(micIc, DK.llp(Ui.dpi(12f), Ui.dpi(12f), l = 5f))
+            addView(namePill, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 7f, b = 7f))
+            // an empty seat: "+ Join"
+            empty.addView(FrameLayout(ctx).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.22f)) }
+                addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            }, DK.llp(Ui.dpi(40f), Ui.dpi(40f)))
+            empty.addView(Ui.text(ctx, "+ Join", 11f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 8f))
+            addView(empty, DK.flp())
+            // my request is waiting
+            pending.addView(DotsSpinner(ctx, GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
+            pending.addView(Ui.text(ctx, "Request sent", 11f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
+            pending.addView(Ui.text(ctx, "Waiting for host…", 10f, SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+            addView(pending, DK.flp())
+            // the host's Requests button (big box)
+            reqBtn.apply {
+                background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.55f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.16f)) }
+                setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0)
+                addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.USER_PLUS, Color.WHITE, 13f, stroke = 2.2f)) }, DK.llp(Ui.dpi(13f), Ui.dpi(13f), r = 5f))
+                addView(Ui.text(ctx, "Requests", 11f, Color.WHITE))
+                reqCount.apply { gravity = Gravity.CENTER; background = DK.pill(Ui.c("#FF1E42")); setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0); minWidth = Ui.dpi(16f) }
+                addView(reqCount, DK.llp(DK.WRAP, Ui.dpi(16f), l = 5f))
+                isClickable = true; contentDescription = "Join requests"
+                setOnClickListener { LoungeSheets.requests(page) }
+                visibility = View.GONE
+            }
+            addView(reqBtn, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
+            isClickable = true
+            setOnClickListener { tapped() }
+            Ui.pressable(this, 0.985f)
+        }
+
+        fun setRequests(n: Int) {
+            reqBtn.visibility = if (n >= 0) View.VISIBLE else View.GONE
+            reqCount.text = "$n"
+            reqCount.visibility = if (n > 0) View.VISIBLE else View.GONE
+            reqBtn.contentDescription = if (n > 0) "Join requests: $n" else "Join requests"
+            // the host's own rate pill never shows on the big box (the Requests button is there)
+            if (n >= 0) ratePill.visibility = View.GONE
+        }
+
+        fun bind(person: P?, waiting: Boolean = false) {
+            p = person
+            val demo = page.room()?.optBoolean("demo") == true
+            empty.visibility = if (person == null && !waiting) View.VISIBLE else View.GONE
+            pending.visibility = if (person == null && waiting) View.VISIBLE else View.GONE
+            if (person == null) {
+                bg.colors = intArrayOf(Ui.ca("#ffffff", 0.06f), Ui.ca("#ffffff", 0.03f))
+                cover.visibility = View.GONE; center.visibility = View.GONE; shade.visibility = View.GONE
+                badge.visibility = View.GONE; namePill.visibility = View.GONE; ratePill.visibility = View.GONE
+                setVideo(null)
+                contentDescription = if (waiting) "Your request is waiting for the host" else if (page.isHost()) "Empty seat: see requests" else "Empty seat: join"
+                paintSpeaking()
+                return
+            }
+            bg.colors = tintOf(person.id)
+            shade.visibility = View.VISIBLE
+            namePill.visibility = View.VISIBLE
+            nameTx.maxWidth = if (big) Ui.dpi(150f) else Ui.dpi(86f)
+            nameTx.text = if (person.me) "${DK.first(person.name)} (you)" else DK.first(person.name)
+            micIc.setImageDrawable(DIcon(if (person.muted) DIcon.MIC_OFF else DIcon.MIC, if (person.muted) Ui.c("#FF6B81") else Color.WHITE, 12f, stroke = 2.4f))
+            badge.visibility = if (person.host) View.VISIBLE else View.GONE
+            // my own paid seat shows its price a minute
+            val rate = if (person.me && !person.host) page.me()?.optInt("seat_rate") ?: 0 else 0
+            ratePill.visibility = if (rate > 0) View.VISIBLE else View.GONE
+            ratePill.text = "$rate/min"
+            // what shows: the video, or the photo (a demo room's "video", or while the video starts), or camera off / audio only
+            val v = page.video
+            val tv: View? = when {
+                person.audio || person.camOff -> null
+                person.me -> v?.takeIf { it.sendingVideo }?.localView()
+                v != null && v.hasVideo(person.uid) -> v.viewFor(person.uid)
+                else -> null
+            }
+            setVideo(tv)
+            val noFace = person.audio || person.camOff
+            cover.visibility = if (tv == null && !noFace) View.VISIBLE else View.GONE
+            if (tv == null && !noFace) { cover.set(person.photo); cover.dim = if (demo) 1f else 0.9f }
+            center.visibility = if (noFace) View.VISIBLE else View.GONE
+            if (noFace) {
+                centerAv.set(person.photo)
+                centerTx.text = if (person.audio) "🎙 Audio only" else "Camera off"
+            }
+            contentDescription = "${person.name}${if (person.host) ", host" else ""}${if (person.audio) ", audio only" else ""}"
+            paintSpeaking()
+        }
+
+        private fun setVideo(tv: View?) {
+            if (tv == null) { if (showsVideo) { video.removeAllViews(); showsVideo = false }; return }
+            if (tv.parent === video) { showsVideo = true; return }
+            (tv.parent as? ViewGroup)?.removeView(tv)
+            video.removeAllViews()
+            video.addView(tv, DK.flp())
+            showsVideo = true
+        }
+
+        fun paintSpeaking() {
+            val person = p
+            val on = person != null && !person.muted && page.speakingNow(person.uid)
+            frame.setStroke(Ui.dpi(if (on) 2.5f else 1f), if (on) GOLD else Ui.ca("#ffffff", 0.12f))
+        }
+
+        private fun tapped() {
+            val person = p
+            when {
+                person == null && page.isHost() -> LoungeSheets.requests(page)
+                person == null && page.onSeat() -> page.screen.showToast("You are already on a seat")
+                person == null && page.me()?.optBoolean("wish") == true -> LoungeSheets.cancelRequest(page)
+                person == null -> LoungeSheets.joinSeat(page)
+                person.me -> LoungeSheets.mySeat(page)
+                else -> LiveRoomSheets.person(page, person.user())
+            }
+        }
+    }
+
+    // ═════════════════════════ pinned Super Chats ═════════════════════════
+    private inner class PinCard(val id: String) : FrameLayout(ctx) {
+        private val av = AvatarView(ctx, 20f, Ui.ca("#ffffff", 0.75f), 1.5f)
+        private val name = Ui.text(ctx, "", 12.5f, Color.WHITE)
+        private val amount = Ui.text(ctx, "", 11f, Color.WHITE)
+        private val text = Ui.text(ctx, "", 12.5f, Color.WHITE, false)
+        private val note = Ui.text(ctx, "✓ Converted to host gems", 9.5f, Color.WHITE)
+        private val timer = Ui.text(ctx, "", 12f, Color.WHITE)
+        private val track = View(ctx)
+        private val fill = View(ctx)
+        var until = 0L; var total = 60_000L
+
+        init {
+            DK.roundClip(this, 14f)
+            val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(11f), Ui.dpi(9f), Ui.dpi(11f), Ui.dpi(12f)) }
+            val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            head.addView(av)
+            LK.ellipsize(name)
+            head.addView(name, DK.llp(0, DK.WRAP, 1f, l = 7f))
+            amount.apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(3f), 0, Ui.dpi(8f), 0); setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f) }
+            head.addView(amount, DK.llp(DK.WRAP, Ui.dpi(20f), l = 6f))
+            col.addView(head)
+            text.maxLines = 2; text.ellipsize = TextUtils.TruncateAt.END; text.setLineSpacing(0f, 1.1f)
+            col.addView(text, DK.llp(DK.MATCH, DK.WRAP, t = 5f))
+            val foot = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            note.alpha = 0.92f
+            foot.addView(note, DK.llp(0, DK.WRAP, 1f))
+            foot.addView(timer)
+            col.addView(foot, DK.llp(DK.MATCH, DK.WRAP, t = 6f))
+            addView(col, DK.flp(DK.MATCH, DK.WRAP))
+            addView(track, DK.flp(DK.MATCH, Ui.dpi(3f), Gravity.BOTTOM))
+            addView(fill, DK.flp(0, Ui.dpi(3f), Gravity.BOTTOM or Gravity.START))
+            isClickable = true
+        }
+
+        fun bind(o: JSONObject) {
+            val amt = o.optInt("amount")
+            val t = LK.scTier(amt)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, t.bg)
+            for (tv in listOf(name, amount, text, note, timer)) tv.setTextColor(t.fg)
+            av.set(o.optString("photo"))
+            name.text = o.optString("name")
+            amount.text = "$amt"
+            amount.background = DK.pill(if (t.n == 2) Ui.ca("#1A0B2E", 0.12f) else Ui.ca("#ffffff", 0.22f))
+            text.text = o.optString("text")
+            text.typeface = if (t.n >= 2) Ui.bold else Ui.regular
+            track.setBackgroundColor(if (t.n == 2) Ui.ca("#1A0B2E", 0.18f) else Ui.ca("#ffffff", 0.3f))
+            fill.setBackgroundColor(t.bar)
+            until = DK.ms(o.optString("until"))
+            total = t.pinSec * 1000L
+            contentDescription = "Super Chat from ${o.optString("name")}, $amt coins: ${o.optString("text")}"
+            setOnClickListener { page.openUser(JSONObject().put("user_id", o.optString("user_id")).put("name", o.optString("name")).put("photo", o.optString("photo"))) }
+            tick()
+        }
+
+        /** false = its time is over */
+        fun tick(): Boolean {
+            val left = until - System.currentTimeMillis()
+            if (left <= 0) return false
+            val s = (left / 1000).toInt()
+            timer.text = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+            val w = width
+            if (w > 0) (fill.layoutParams as LayoutParams).let { lp -> val nw = (w * min(1f, left.toFloat() / total)).toInt(); if (lp.width != nw) { lp.width = nw; fill.layoutParams = lp } }
+            return true
+        }
+    }
+
+    private fun syncPins() {
+        val list = page.pins()
+        val ids = list.map { it.optString("id") }
+        // gone from the server (or their time is over): taken away
+        pinCards.keys.filter { it !in ids }.forEach { k -> pinCards.remove(k)?.let { pinRow.removeView(it) } }
+        list.forEachIndexed { i, o ->
+            val id = o.optString("id")
+            val c = pinCards[id] ?: PinCard(id).also { card ->
+                pinCards[id] = card
+                pinRow.addView(card, i.coerceAtMost(pinRow.childCount), LinearLayout.LayoutParams(pinW, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = Ui.dpi(8f) })
+                card.alpha = 0f; card.translationX = -Ui.dp(40f)
+                card.animate().alpha(1f).translationX(0f).setDuration(420).setInterpolator(DK.EASE).start()
+            }
+            c.bind(o)
+        }
+        pinScroll.visibility = if (pinCards.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun tickPins() {
+        val gone = pinCards.filter { (_, c) -> !c.tick() }.keys.toList()
+        gone.forEach { k -> pinCards.remove(k)?.let { pinRow.removeView(it) } }
+        if (gone.isNotEmpty() && pinCards.isEmpty()) pinScroll.visibility = View.GONE
+    }
+
+    // ═════════════════════════ chat ═════════════════════════
+    override fun chatChanged() {
+        val list = page.visibleMsgs().takeLast(30)
+        val ids = list.map { it.optString("id") }.toSet()
+        chatViews.keys.filter { it !in ids }.forEach { k -> chatViews.remove(k)?.let { chatCol.removeView(it) } }
+        for (m in list) {
+            val id = m.optString("id")
+            if (chatViews.containsKey(id)) continue
+            val v = chatLine(m)
+            chatViews[id] = v
+            chatCol.addView(v, DK.llp(DK.WRAP, DK.WRAP, t = 5f))
+        }
+        renderTops()
+    }
+
+    /** one compact chat line (the design: "Name: text" bubbles; gifts gold; Super Chats in their tier colours) */
+    private fun chatLine(m: JSONObject): View {
+        val kind = m.optString("kind")
+        val name = m.optString("name")
+        val uid = m.optString("user_id")
+        val user = JSONObject().put("user_id", uid).put("profile_id", m.optString("profile_id")).put("name", name).put("photo", m.optString("photo"))
+        fun sys(s: CharSequence, color: Int = SUBTLE): TextView = Ui.text(ctx, s, 11f, color, false).apply { setPadding(Ui.dpi(4f), Ui.dpi(2f), Ui.dpi(4f), Ui.dpi(2f)); setLineSpacing(0f, 1.15f) }
+        fun who(sb: SpannableStringBuilder, color: Int) { val a = sb.length; sb.append(name); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0); sb.setSpan(ForegroundColorSpan(color), a, sb.length, 0) }
+        val v: View = when (kind) {
+            "system" -> sys(m.optString("text"))
+            "join" -> sys(SpannableStringBuilder().also { who(it, SUBTLE); it.append(" joined") })
+            "wish" -> sys(SpannableStringBuilder().also { who(it, Ui.c("#FDE68A")); it.append(if (m.optString("text").contains("audio")) " wants to join on audio 🙋" else " wants to join on video 🙋") }, Ui.c("#FDE68A"))
+            "cohost" -> sys(SpannableStringBuilder().also { who(it, Ui.c("#C9BDFF")); it.append(when { m.optString("text").contains("audio") -> " joined on audio 🎙"; m.optString("text").contains("video") -> " joined on video 🎥"; else -> " joined a seat" }) }, Ui.c("#C9BDFF"))
+            "gift" -> {
+                val g = LK.gift(m.optString("gift_id"))
+                val sb = SpannableStringBuilder(); who(sb, nameColor(uid))
+                sb.append(" sent ${g?.name ?: "a gift"} ${g?.e ?: "🎁"}")
+                if (m.optInt("count") > 1) sb.append(" ×${m.optInt("count")}")
+                Ui.text(ctx, sb, 12f, Ui.c("#FFE27A"), false).apply {
+                    background = GradientDrawable().apply { setColor(Ui.ca("#FFD200", 0.12f)); cornerRadius = Ui.dp(12f); setStroke(Ui.dpi(1f), Ui.ca("#FFD200", 0.32f)) }
+                    setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
+                }
+            }
+            "sc" -> {
+                val amt = m.optInt("coins")
+                val t = LK.scTier(amt)
+                LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR, t.bg).apply { cornerRadius = Ui.dp(12f) }
+                    setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
+                    val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                    head.addView(Ui.text(ctx, name, 12f, t.fg))
+                    head.addView(Ui.text(ctx, "$amt", 10.5f, t.fg).apply {
+                        gravity = Gravity.CENTER_VERTICAL; background = DK.pill(if (t.n == 2) Ui.ca("#1A0B2E", 0.12f) else Ui.ca("#ffffff", 0.22f))
+                        setPadding(Ui.dpi(3f), 0, Ui.dpi(7f), 0); setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(12f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
+                    }, DK.llp(DK.WRAP, Ui.dpi(17f), l = 6f))
+                    addView(head)
+                    addView(Ui.text(ctx, m.optString("text"), 12f, t.fg, t.n >= 2).apply { setLineSpacing(0f, 1.15f) }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+                }
+            }
+            else -> {
+                val sb = SpannableStringBuilder(); who(sb, nameColor(uid))
+                sb.append(":  ")
+                val a = sb.length; sb.append(m.optString("text")); sb.setSpan(ForegroundColorSpan(Ui.c("#F3EEFF")), a, sb.length, 0)
+                Ui.text(ctx, sb, 12f, Color.WHITE, false).apply {
+                    background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.55f)); cornerRadius = Ui.dp(12f) }
+                    setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f)); setLineSpacing(0f, 1.15f)
+                }
+            }
+        }
+        if (uid.isNotEmpty() && kind != "system") { v.isClickable = true; v.setOnClickListener { page.openUser(user) } }
+        return v
+    }
+
+    // ═════════════════════════ gifts and hearts ═════════════════════════
+    override fun burst(v: View) = burstFx.burst(v)
+
+    override fun giftBurst(g: JSONObject) {
+        val gift = LK.gift(g.optString("gift_id"))
+        val n = max(1, g.optInt("count"))
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        box.addView(FrameLayout(ctx).apply {
+            background = GradientDrawable().apply { gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(60f); colors = intArrayOf(Ui.ca("#FFD200", 0.35f), Ui.ca("#FFD200", 0f)) }
+            addView(Ui.text(ctx, gift?.e ?: "🎁", 58f, Color.WHITE, false).apply { gravity = Gravity.CENTER }, DK.flp())
+        }, DK.llp(Ui.dpi(120f), Ui.dpi(120f)))
+        val label = "${DK.first(g.optString("name")).ifEmpty { "Someone" }} sent ${gift?.name ?: "a gift"}${if (n > 1) " ×$n" else ""}"
+        box.addView(Ui.text(ctx, label, 13f, Color.WHITE).apply {
+            background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.75f)); cornerRadius = Ui.dp(99f) }
+            setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
+        }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
+        giftLayer.addView(box, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.TOP, t = 190f))
+        box.alpha = 0f; box.scaleX = 0.3f; box.scaleY = 0.3f
+        box.animate().alpha(1f).scaleX(1.1f).scaleY(1.1f).setDuration(420).withEndAction {
+            box.animate().scaleX(1f).scaleY(1f).setDuration(500).withEndAction {
+                box.animate().alpha(0f).scaleX(1.2f).scaleY(1.2f).setStartDelay(500).setDuration(380).withEndAction { giftLayer.removeView(box) }.start()
+            }.start()
+        }.start()
+        hearts.add(3)
+    }
+
+    override fun onBack(): Boolean {
+        if (input.hasFocus()) {
+            input.clearFocus()
+            try { (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0) } catch (e: Exception) { }
+            return true
+        }
+        return false
+    }
+
+    /** the Super Chat button's picture: a speech bubble from gold to purple (the design) */
+    private class ScBubble(sizeDp: Float) : android.graphics.drawable.Drawable() {
+        private val px = Ui.dpi(sizeDp)
+        private val path = androidx.core.graphics.PathParser.createPathFromPathData("M16 2C8.8 2 3 7 3 13.2c0 3.5 1.9 6.7 4.9 8.7L6.5 28l6.3-3.4c1 .2 2.1.3 3.2.3 7.2 0 13-5 13-11.7S23.2 2 16 2z")
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun getIntrinsicWidth() = px
+        override fun getIntrinsicHeight() = (px * 30f / 32f).toInt()
+        override fun draw(c: android.graphics.Canvas) {
+            val b = bounds
+            c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 32f, b.height() / 30f)
+            paint.shader = android.graphics.LinearGradient(0f, 0f, 32f, 30f, Ui.c("#FFD200"), Ui.c("#9D4EDD"), android.graphics.Shader.TileMode.CLAMP)
+            c.drawPath(path, paint)
+            c.restore()
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+}
+
+/** The sheets of a Video Lounge: join a seat, cancel the request, my seat, the host's requests, Super Chat. */
+object LoungeSheets {
+    private fun coinsLine(ctx: Context): TextView = DK.t(ctx, "", 13.5f, DK.SUB, false).apply { visibility = View.GONE }
+    private fun loadCoins(tv: TextView, done: ((Long) -> Unit)? = null) {
+        LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
+            if (!r.ok) return@other
+            val c = r.data.optJSONObject("wallet")?.optLong("coins") ?: 0L
+            tv.text = "Your coins: ${LK.n(c)}"; tv.visibility = View.VISIBLE
+            done?.invoke(c)
+        }
+    }
+
+    // ───────── an empty seat: ask the host on video or audio only ─────────
+    fun joinSeat(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val s = LiveSheets.sheet(screen, "Join the live")
+        val free = page.freeSeat()
+        var media = "video"
+        s.note("Ask ${DK.first(page.host()?.optString("name")).ifEmpty { "the host" }} for a seat. Join on video, or on audio only — then your face stays hidden.")
+        val cards = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        val views = HashMap<String, LinearLayout>()
+        fun card(key: String, icon: String, title: String, sub: String): LinearLayout {
+            val c = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f))
+                isClickable = true; contentDescription = title
+                Ui.pressable(this, 0.97f)
+            }
+            c.addView(FrameLayout(ctx).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
+                addView(ImageView(ctx).apply { setImageDrawable(DIcon(icon, Color.WHITE, 22f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
+            c.addView(DK.t(ctx, title, 15.5f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
+            c.addView(DK.t(ctx, sub, 12.5f, DK.SUB, false, 2).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+            val price = if (free) "Free for you" else "${LK.seatRate(key)} coins / min"
+            c.addView(Ui.text(ctx, price, 13f, Ui.c("#92400e")).apply {
+                gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.c("#fff7e6")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+                if (!free) { setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f) }
+            }, DK.llp(DK.WRAP, Ui.dpi(26f), t = 10f))
+            views[key] = c
+            return c
+        }
+        fun paint() {
+            views.forEach { (k, c) ->
+                val on = k == media
+                c.background = GradientDrawable().apply { setColor(if (on) DK.SOFT else Color.WHITE); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
+                c.isSelected = on
+            }
+        }
+        cards.addView(card("video", DIcon.VIDEO, "Video", "Camera and mic on").apply { setOnClickListener { media = "video"; paint() } }, DK.llp(0, DK.WRAP, 1f))
+        cards.addView(card("audio", DIcon.MIC, "Audio only", "Your face stays hidden").apply { setOnClickListener { media = "audio"; paint() } }, DK.llp(0, DK.WRAP, 1f, l = 10f))
+        paint()
+        s.body.addView(cards, DK.llp(DK.MATCH, DK.WRAP, t = 4f))
+        val coins = coinsLine(ctx)
+        s.body.addView(coins, DK.llp(DK.WRAP, DK.WRAP, t = 12f, gravity = Gravity.CENTER_HORIZONTAL))
+        if (!free) loadCoins(coins)
+        val err = DK.t(ctx, "", 14f, Ui.c("#be123c"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        s.body.addView(err, DK.llp(DK.MATCH, DK.WRAP, t = 8f))
+        val send = LiveSheets.busyButton(ctx, "Send request", DIcon(LK.USER_PLUS, Color.WHITE, 19f))
+        send.btn.contentDescription = "Send request"
+        s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 12f))
+        s.body.addView(DK.t(ctx, if (free) "The host decides who joins." else "The host decides. Coins are taken only while you are on the seat, one minute at a time. Leave any time.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(t = 10f))
+        send.btn.setOnClickListener {
+            if (send.busy) return@setOnClickListener
+            send.set(true); err.visibility = View.GONE
+            page.requestSeat(media) { r ->
+                send.set(false)
+                if (r == null) { s.close(); return@requestSeat }
+                if (r.noCoins) {
+                    val sb = SpannableStringBuilder("You need ${LK.n(r.data.optLong("need"))} coins for a minute. You have ${LK.n(r.data.optLong("balance"))}.  Top up")
+                    sb.setSpan(ForegroundColorSpan(DK.PURPLE), sb.length - 6, sb.length, 0)
+                    err.text = sb
+                    err.setOnClickListener { s.close(); screen.nav.go("/wallet") }
+                } else { err.text = r.text(); err.setOnClickListener(null) }
+                err.visibility = View.VISIBLE
+            }
+        }
+        screen.sheets.open(s)
+    }
+
+    fun cancelRequest(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val s = LiveSheets.sheet(screen, "Your request")
+        val media = page.me()?.optString("wish_media").orEmpty()
+        s.note("You asked to join on ${if (media == "audio") "audio only" else "video"}. The host will see it and decide.")
+        s.body.addView(DK.lineButton(ctx, "Cancel my request", DIcon(DIcon.X, DK.PURPLE, 18f)).apply {
+            contentDescription = "Cancel my request"
+            setOnClickListener { s.close(); page.cancelRequest() }
+        }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 6f))
+        s.body.addView(DK.button(ctx, "Keep waiting").apply { setOnClickListener { s.close() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        screen.sheets.open(s)
+    }
+
+    // ───────── my seat: mic, camera, leave ─────────
+    fun mySeat(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val host = page.isHost()
+        val audio = page.mySeatMedia() == "audio"
+        val s = LiveSheets.sheet(screen, if (host) "You are live" else "Your seat")
+        val rate = page.me()?.optInt("seat_rate") ?: 0
+        s.note(when {
+            host -> "You are in the big box. Tap a guest to mute them, put them in the big box or take them off the seat."
+            rate > 0 -> "You are on ${if (audio) "audio only" else "video"}: $rate coins a minute, paid one minute at a time."
+            else -> "You are on ${if (audio) "audio only" else "video"}."
+        })
+        val muted = page.me()?.optBoolean("muted") == true
+        s.body.addView(DK.lineButton(ctx, if (muted) "Turn mic on" else "Turn mic off", DIcon(if (muted) DIcon.MIC else DIcon.MIC_OFF, DK.PURPLE, 19f)).apply {
+            setOnClickListener { s.close(); page.toggleMic() }
+        }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 4f))
+        if (!audio) {
+            val off = page.me()?.optBoolean("cam_off") == true
+            s.body.addView(DK.lineButton(ctx, if (off) "Turn camera on" else "Turn camera off", DIcon(if (off) DIcon.VIDEO else DIcon.VIDEO_OFF, DK.PURPLE, 19f)).apply {
+                setOnClickListener { s.close(); page.toggleCam() }
+            }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        }
+        if (host) s.body.addView(DK.button(ctx, "End live", colors = LK.RED_GRAD).apply { setOnClickListener { s.close(); LiveRoomSheets.endConfirm(page) } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        else s.body.addView(DK.button(ctx, "Leave seat", colors = LK.RED_GRAD).apply {
+            contentDescription = "Leave seat"
+            setOnClickListener { s.close(); leaveSeat(page) }
+        }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        screen.sheets.open(s)
+    }
+
+    fun leaveSeat(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val s = LiveSheets.sheet(screen, "Leave the seat?")
+        s.note("You will watch the live again as a viewer. The minute you are in is already paid.")
+        s.body.addView(DK.button(ctx, "Leave seat", colors = LK.RED_GRAD).apply { contentDescription = "Yes, leave the seat"; setOnClickListener { s.close(); page.leaveSeat() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 4f))
+        s.body.addView(DK.lineButton(ctx, "Stay on the seat").apply { setOnClickListener { s.close() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
+        screen.sheets.open(s)
+    }
+
+    // ───────── the host: who wants to join ─────────
+    fun requests(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val s = LiveSheets.sheet(screen, "Join requests")
+        val list = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val head = DK.t(ctx, "", 13.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }
+        s.body.addView(head, DK.llp(DK.MATCH, DK.WRAP, b = 10f))
+        s.body.addView(list, DK.llp(DK.MATCH, DK.WRAP))
+        val busy = HashSet<String>()
+        fun render() {
+            val taken = page.cohosts().size
+            head.text = "$taken of ${LK.VIDEO_SEATS} seats taken · guests pay for their seat by the minute"
+            list.removeAllViews()
+            val wl = page.wishlist()
+            if (wl.isEmpty()) {
+                list.addView(DK.t(ctx, "No requests right now. People who tap an empty seat show up here.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(18f), 0, Ui.dpi(18f)) })
+                return
+            }
+            for (u in wl) {
+                val id = u.optString("user_id")
+                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(8f), 0, Ui.dpi(8f)) }
+                row.addView(AvatarView(ctx, 44f).apply { set(u.optString("photo")); isClickable = true; setOnClickListener { s.close(); LiveRoomSheets.person(page, u) } })
+                val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(10f), 0, Ui.dpi(6f), 0) }
+                tx.addView(LK.ellipsize(DK.t(ctx, u.optString("name"), 15.5f, DK.INK)))
+                val audio = u.optString("media") == "audio"
+                val girl = u.optString("gender") == "f"
+                tx.addView(Ui.text(ctx, (if (audio) "🎙 Audio only" else "🎥 Video") + if (girl) " · free seat" else " · ${LK.seatRate(if (audio) "audio" else "video")} coins/min", 12.5f, if (audio) Ui.c("#0f766e") else DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+                row.addView(tx, DK.llp(0, DK.WRAP, 1f))
+                val decline = Ui.text(ctx, "Decline", 13.5f, DK.SUB).apply {
+                    gravity = Gravity.CENTER; background = DK.pill(Color.WHITE, DK.LINE, 1.5f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
+                    isClickable = true; contentDescription = "Decline ${u.optString("name")}"
+                }
+                val accept = Ui.text(ctx, "Accept", 13.5f, Color.WHITE).apply {
+                    gravity = Gravity.CENTER; background = DK.grad(DK.GRAD, 99f); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
+                    isClickable = true; contentDescription = "Accept ${u.optString("name")}"
+                }
+                decline.setOnClickListener {
+                    if (!busy.add(id)) return@setOnClickListener
+                    page.declineRequest(u) { busy.remove(id); if (s.isOpen) render() }
+                }
+                accept.setOnClickListener {
+                    if (!busy.add(id)) return@setOnClickListener
+                    accept.alpha = 0.6f
+                    page.acceptRequest(u) { busy.remove(id); if (s.isOpen) render() }
+                }
+                row.addView(decline, DK.llp(DK.WRAP, Ui.dpi(34f)))
+                row.addView(accept, DK.llp(DK.WRAP, Ui.dpi(34f), l = 8f))
+                list.addView(row)
+                list.addView(View(ctx).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
+            }
+        }
+        render()
+        page.wishRender = { if (s.isOpen) render() else page.wishRender = null }
+        screen.sheets.open(s)
+    }
+
+    // ───────── Super Chat: 10–500 coins, pinned on top ─────────
+    fun superChat(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = screen.context
+        val s = LiveSheets.sheet(screen, "Send a Super Chat")
+        var amount = 50
+        val coins = coinsLine(ctx)
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(coins, DK.llp(0, DK.WRAP, 1f))
+        top.addView(Ui.text(ctx, "+ Top up", 13.5f, DK.PURPLE).apply {
+            gravity = Gravity.CENTER; background = DK.pill(DK.SOFT); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
+            isClickable = true; contentDescription = "Top up"; setOnClickListener { s.close(); screen.nav.go("/wallet") }
+        }, DK.llp(DK.WRAP, Ui.dpi(30f)))
+        s.body.addView(top, DK.llp(DK.MATCH, DK.WRAP, b = 10f))
+        coins.visibility = View.VISIBLE; coins.text = " "
+        var balance = -1L
+        // the amount: quick picks, a slider and the number itself
+        val presets = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        val chips = HashMap<Int, TextView>()
+        LK.SC_PRESETS.forEachIndexed { i, v ->
+            val c = Ui.text(ctx, "$v", 14f, DK.INK).apply { gravity = Gravity.CENTER; isClickable = true; contentDescription = "$v coins" }
+            chips[v] = c
+            presets.addView(c, DK.llp(0, Ui.dpi(36f), 1f, l = if (i > 0) 6f else 0f))
+        }
+        s.body.addView(presets, DK.llp(DK.MATCH, DK.WRAP))
+        val slideRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val seek = SeekBar(ctx).apply { max = LK.SC_MAX - LK.SC_MIN; contentDescription = "Super Chat amount" }
+        slideRow.addView(seek, DK.llp(0, DK.WRAP, 1f))
+        val amt = EditText(ctx).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER; textSize = 16f; typeface = Ui.bold; setTextColor(DK.INK)
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL; isSingleLine = true
+            background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(12f) }
+            setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0); filters = arrayOf(android.text.InputFilter.LengthFilter(3))
+            contentDescription = "Amount in coins"
+        }
+        slideRow.addView(amt, DK.llp(Ui.dpi(78f), Ui.dpi(40f), l = 8f))
+        s.body.addView(slideRow, DK.llp(DK.MATCH, DK.WRAP, t = 10f))
+        s.body.addView(DK.t(ctx, "Min ${LK.SC_MIN} · Max ${LK.SC_MAX} coins", 11.5f, DK.SUB, false).apply { gravity = Gravity.CENTER }, DK.llp(DK.MATCH, DK.WRAP, t = 2f))
+        // the live preview, in the colours it will have
+        LiveSheets.label(s.body, "LIVE PREVIEW", 14f)
+        val pv = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(12f)) }
+        val pvHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val pvName = Ui.text(ctx, "You", 12.5f, Color.WHITE)
+        val pvAmt = Ui.text(ctx, "", 11f, Color.WHITE).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(3f), 0, Ui.dpi(8f), 0); setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f) }
+        val pvTier = Ui.text(ctx, "", 10f, Color.WHITE).apply { letterSpacing = 0.06f }
+        pvHead.addView(AvatarView(ctx, 22f, Ui.ca("#ffffff", 0.75f), 1.5f).apply { set(page.me()?.optString("photo")) })
+        pvHead.addView(pvName, DK.llp(DK.WRAP, DK.WRAP, l = 7f))
+        pvHead.addView(pvAmt, DK.llp(DK.WRAP, Ui.dpi(20f), l = 6f))
+        pvHead.addView(View(ctx), DK.llp(0, 1, 1f))
+        pvHead.addView(pvTier)
+        pv.addView(pvHead)
+        val pvText = Ui.text(ctx, "", 13f, Color.WHITE, false).apply { setLineSpacing(0f, 1.15f) }
+        pv.addView(pvText, DK.llp(DK.MATCH, DK.WRAP, t = 6f))
+        val pvFoot = Ui.text(ctx, "", 10.5f, Color.WHITE)
+        pv.addView(pvFoot, DK.llp(DK.MATCH, DK.WRAP, t = 8f))
+        DK.roundClip(pv, 14f)
+        s.body.addView(pv, DK.llp(DK.MATCH, DK.WRAP))
+        // the message
+        val msgRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1.5f), DK.LINE) }
+            setPadding(Ui.dpi(12f), 0, Ui.dpi(10f), 0)
+        }
+        val msg = EditText(ctx).apply {
+            background = null; hint = "Write your highlighted message…"; textSize = 14f; typeface = Ui.regular; setTextColor(DK.INK); setHintTextColor(DK.SUB)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            maxLines = 3; contentDescription = "Super Chat message"
+        }
+        msgRow.addView(msg, DK.llp(0, DK.WRAP, 1f))
+        val counter = Ui.text(ctx, "", 11.5f, DK.SUB)
+        msgRow.addView(counter, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
+        s.body.addView(msgRow, DK.llp(DK.MATCH, Ui.dpi(52f), t = 12f))
+        val err = DK.t(ctx, "", 13.5f, Ui.c("#be123c"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        s.body.addView(err, DK.llp(DK.MATCH, DK.WRAP, t = 8f))
+        val send = LiveSheets.busyButton(ctx, "Send", null, 50f, colors = intArrayOf(Ui.c("#F7971E"), Ui.c("#FFB300"), Ui.c("#F7971E")))
+        send.btn.contentDescription = "Send Super Chat"
+        s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 12f))
+        s.body.addView(DK.t(ctx, "Your Super Chat is pinned above the chat. The host gets it as gems.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 8f))
+
+        var syncing = false
+        fun paint() {
+            val t = LK.scTier(amount)
+            chips.forEach { (v, c) ->
+                val on = v == amount
+                c.setTextColor(if (on) Color.WHITE else DK.INK)
+                c.background = if (on) DK.grad(t.bg, 12f) else GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(12f) }
+            }
+            syncing = true
+            if (seek.progress != amount - LK.SC_MIN) seek.progress = amount - LK.SC_MIN
+            if (amt.text.toString() != "$amount" && !amt.hasFocus()) amt.setText("$amount")
+            syncing = false
+            pv.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, t.bg)
+            for (tv in listOf(pvName, pvAmt, pvTier, pvText, pvFoot)) tv.setTextColor(t.fg)
+            pvAmt.text = "$amount"
+            pvAmt.background = DK.pill(if (t.n == 2) Ui.ca("#1A0B2E", 0.12f) else Ui.ca("#ffffff", 0.22f))
+            pvTier.text = "TIER ${t.n}"
+            val m = msg.text.toString().trim()
+            pvText.text = m.ifEmpty { "Your message shows here" }
+            pvText.alpha = if (m.isEmpty()) 0.75f else 1f
+            pvText.typeface = if (t.n >= 2) Ui.bold else Ui.regular
+            pvFoot.text = "📌 Pinned for ${LK.pinLabel(t.pinSec)} · up to ${t.limit} letters"
+            val len = msg.text.toString().length
+            counter.text = "$len/${t.limit}"
+            counter.setTextColor(if (len > t.limit) Ui.c("#be123c") else DK.SUB)
+            val lack = balance in 0 until amount
+            send.btn.text = if (lack) "Not enough coins" else "Send · $amount coins"
+            send.btn.alpha = if (lack || m.isEmpty() || len > t.limit) 0.6f else 1f
+        }
+        chips.forEach { (v, c) -> c.setOnClickListener { amount = v; amt.clearFocus(); paint() } }
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, user: Boolean) { if (user && !syncing) { amount = LK.SC_MIN + p; amt.clearFocus(); paint() } }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        amt.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(e: Editable?) {
+                if (syncing) return
+                val v = e?.toString()?.toIntOrNull() ?: return
+                if (v in LK.SC_MIN..LK.SC_MAX && v != amount) { amount = v; paint() }
+            }
+        })
+        msg.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(e: Editable?) { paint() }
+        })
+        paint()
+        loadCoins(coins) { c -> balance = c; paint() }
+        send.btn.setOnClickListener {
+            if (send.busy) return@setOnClickListener
+            val t = LK.scTier(amount)
+            val m = msg.text.toString().trim()
+            err.visibility = View.GONE
+            when {
+                m.isEmpty() -> { err.text = "Write your message."; err.visibility = View.VISIBLE; return@setOnClickListener }
+                m.length > t.limit -> { err.text = "Up to ${t.limit} letters for $amount coins. Pick more coins for a longer message."; err.visibility = View.VISIBLE; return@setOnClickListener }
+                balance in 0 until amount -> {
+                    val sb = SpannableStringBuilder("You have ${LK.n(balance)} coins.  Top up")
+                    sb.setSpan(ForegroundColorSpan(DK.PURPLE), sb.length - 6, sb.length, 0)
+                    err.text = sb; err.setOnClickListener { s.close(); screen.nav.go("/wallet") }; err.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+            }
+            send.set(true)
+            page.superChat(amount, m) { r ->
+                send.set(false)
+                if (r == null) { s.hideKeyboard(); s.close(); return@superChat }
+                err.text = if (r.noCoins) "You need ${LK.n(r.data.optLong("need"))} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Super Chat not sent.")
+                err.visibility = View.VISIBLE
+            }
+        }
+        screen.sheets.open(s)
+    }
+
+}

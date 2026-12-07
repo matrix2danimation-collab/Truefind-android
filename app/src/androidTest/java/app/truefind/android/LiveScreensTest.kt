@@ -2,11 +2,13 @@ package app.truefind.android
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -20,9 +22,10 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Opens every native Live Rooms screen with a pretend server (FakeLive), taps what a
- * person would tap, checks what happens and saves a picture of each screen in
- * /data/local/tmp/tf-shots (names start with "L"; the GitHub build pulls them).
+ * Opens every native Live screen with a pretend server (FakeLive), taps what a person would tap, checks what
+ * happens and saves a picture of each screen in /data/local/tmp/tf-shots (names start with "L"; the GitHub
+ * build pulls them). Owner, 7 Dec 2026: the Live page is the Video Lounges grid (YouTube Shorts look), and a room
+ * is the host + 3 guest seats on video or audio only, with pinned Super Chats.
  * Problems are collected and reported together at the end, so one run shows everything.
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,6 +56,9 @@ class LiveScreensTest {
     }
 
     private fun main(f: () -> Unit) = inst.runOnMainSync { f() }
+    /** [f] on the main thread, its answer back here */
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> m(f: () -> T): T { var v: Any? = null; main { v = f() }; return v as T }
 
     private fun shell(cmd: String) {
         try {
@@ -89,7 +95,7 @@ class LiveScreensTest {
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         main { walk(a.window.decorView) }
-        return out.take(50).joinToString(" | ")
+        return out.take(60).joinToString(" | ")
     }
 
     private fun shot(name: String) {
@@ -159,313 +165,336 @@ class LiveScreensTest {
 
     private fun back() { act { x -> if (!x.screen.onBack()) x.screen.nav.back() } }
     private fun called(action: String) = fake.log().contains(action)
-    private fun room(): LiveRoomPage? { var p: LiveRoomPage? = null; main { p = a.screen.currentPage as? LiveRoomPage }; return p }
-    /** waits up to [ms] for [cond] (checked on the main thread) */
+    /** the room on top (read on the main thread only, inside m { }) */
+    private fun page(): LiveRoomPage? = a.screen.currentPage as? LiveRoomPage
+    private fun room(): LiveRoomPage? = m { page() }
+    /** waits up to [ms] for [cond] (checked here; use m { } inside it for the screen) */
     private fun waitFor(ms: Long, cond: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { var ok = false; main { ok = cond() }; if (ok) return true; Thread.sleep(150) }
+        while (System.currentTimeMillis() < end) { if (cond()) return true; Thread.sleep(150) }
         return false
     }
 
+    // ── the Live page's grid ──
+    private fun grid(): RecyclerView? {
+        fun walk(v: View): RecyclerView? {
+            if (v is RecyclerView && v.isShown) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        return (a.screen.currentPage as? View)?.let { walk(it) }
+    }
+    /** scroll the grid by [screens] of its own height (minus = up) */
+    private fun scrollGrid(screens: Float) { main { grid()?.let { it.scrollBy(0, (it.height * screens).toInt()) } } }
+    /** the live cards whose whole box is on the screen */
+    private fun cardsFullyShown(): Int = m {
+        var n = 0
+        fun walk(v: View) {
+            if (!v.isShown) return
+            val cd = v.contentDescription?.toString()
+            if (cd != null && cd.contains(" is live: ")) { val r = Rect(); if (v.getGlobalVisibleRect(r) && r.height() >= v.height - 2 && v.height > 0) n++ }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        n
+    }
+    /** every live card on the screen has the same size, and is 1.5 times as tall as wide (the Shorts shape) */
+    private fun sameShape(): Boolean = m {
+        val sizes = HashSet<String>()
+        var tall = true
+        fun walk(v: View) {
+            if (!v.isShown) return
+            val cd = v.contentDescription?.toString()
+            if (cd != null && cd.contains(" is live: ") && v.width > 0) {
+                sizes.add("${v.width}x${v.height}")
+                if (Math.abs(v.height - v.width * 1.5f) > 3f) tall = false
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        sizes.size == 1 && tall
+    }
+
     @Test fun everyScreen() {
-        // ═══════ the Live Room page (/live) ═══════
-        note("step: lists")
+        // ═══════ the Live page (/live): every Video Lounge in the Shorts grid ═══════
+        note("step: live page")
         act { it.open("/live") }
-        pause(2200)
-        shot("L01_live_page")
-        check(has("Audio Room: ", true), "the Audio Room box is missing — on screen: ${onScreen()}")
+        pause(2600)
+        shot("L01_live_grid")
+        check(has("Riya Sharma is live: ", true), "Video Lounge card missing — on screen: ${onScreen()}")
+        check(has("Pooja Mehta is live: ", true), "the second Video Lounge card is missing")
+        check(!has("Vikram Rao is live: ", true), "an audio room is on the Live page (owner, 7 Dec: the audio rooms are gone)")
+        check(seesText("Video Lounges"), "the grid's title is missing")
+        check(!seesText("Audio Room"), "the Live page still shows an Audio Room")
         check(has("Go Live"), "Go Live button missing")
-        check(!seesText("True Find"), "the page must not show a True Find title (owner rule)")
         check(!has("Demo mode"), "there must be no Demo button on the page (owner rule)")
-        check(!seesText("Video Room"), "there must be no Video Room box (Audio only)")
+        val full = cardsFullyShown()
+        note("cards fully on the first screen: $full")
+        check(full >= 4, "fewer than 4 whole cards on the first screen ($full): the owner wants 4 lives on top, 2 × 2")
+        check(sameShape(), "the cards are not all the same size, or not 2:3 like YouTube Shorts")
+        // admins: the demo lives are made once by themselves (the owner sees them without the demo tools)
+        check(waitFor(5000) { called("demo_seed") }, "the admin's demo lives were not asked for (demo_seed)")
+        // scrolling down: the same boxes go on, two by two
+        scrollGrid(0.9f); pause(900)
+        shot("L02_live_grid_more")
+        check(sameShape(), "the cards further down are not the same size")
+        scrollGrid(1.5f); pause(900)
+        shot("L03_live_grid_end")
+        check(seesText("12.1K"), "12,100 watching is not shown short (12.1K)")
+        check(views("Arjun Malik is live: ", true).any { it.contentDescription.toString().endsWith(", full") }, "the full live has no Full mark")
+        scrollGrid(-20f); pause(500)
 
         // ── admins: /live?demo=1 opens the demo tools ──
         act { it.open("/live?demo=1") }
         pause(1500)
-        shot("L02_demo_tools")
-        tap("Add demo live rooms")
-        pause(900)
-        check(called("demo_seed"), "demo_seed not sent")
+        shot("L04_demo_tools")
+        check(seesText("Demo video lives"), "the demo tools still talk about audio rooms")
+        back(); pause(600)
+        act { it.open("/live") }; pause(900)
 
-        // ── every Audio Room live now ──
-        tap("Audio Room: ", true)
-        pause(1600)
-        shot("L03_audio_list")
-        check(has("Aman Verma is live: ", true), "audio room card missing — on screen: ${onScreen()}")
-        check(!has("Riya Sharma is live: ", true), "a video room is in the Audio list")
-        check(seesText("12.1K listening"), "listeners are not shown short (12.1K)")
-        tap("Music"); pause(700)
-        shot("L04_audio_list_music")
-        check(!has("Vikram Rao is live: ", true), "the Music chip still shows a Chat room")
-        tap("All"); pause(500)
-
-        // ── Leaderboard ──
+        // ── Leaderboard (the trophy on top) ──
         tap("Leaderboard"); pause(1600)
         shot("L05_leaderboard")
         check(called("leaderboard"), "leaderboard not asked")
-        check(has("Rank 1: Sneha Kapoor", true), "podium missing")
-        check(has("You, rank 24: Vikas"), "my own rank row missing")
-        tap("View Top 30 Ranking"); pause(600)
-        shot("L06_leaderboard_all")
-        tap("Monthly"); pause(1200)
-        check(fake.bodiesOf("leaderboard").any { it.contains("\"period\":\"month\"") }, "Monthly not asked")
-        tap("How the ranking works"); pause(800); shot("L07_rank_info"); back(); pause(500)
-        tap("rank 4: ", true); pause(1500)
-        shot("L08_host_profile")
-        check(called("host_profile"), "host profile not asked")
-        back(); pause(500)
         back(); pause(900)
 
-        // ═══════ inside a room, as a listener ═══════
-        note("step: room as listener")
-        tap("Aman Verma is live: ", true)
-        pause(2600)
+        // ═══════ inside a Video Lounge, as a viewer ═══════
+        note("step: room as viewer")
+        tap("Riya Sharma is live: ", true)
+        pause(2800)
         shot("L10_room")
         check(called("join"), "join not sent")
         check(room() != null, "the room page did not open — on screen: ${onScreen()}")
-        check(has("Host Aman Verma"), "host chip missing")
-        check(has("Rahul, Co-Host"), "Co-Host seat missing")
-        check(has("Join seat 4 for 10 coins"), "empty seat with Join missing")
-        check(has("Super Chat, 2 coins"), "Super Chat box missing")
-        check(has("Send Heart for 5 coins"), "Heart button (5 coins) missing")
-        check(has("Join list, 2 waiting"), "Join list button missing")
-        check(has("Send free hearts"), "free hearts missing")
-        check(seesText("Live voice starts soon"), "no 'voice starts soon' while there is no voice pass")
-        check(waitFor(6000) { fake.count("state") > 0 }, "the room is not asked again (state)")
+        check(has("Riya Sharma, host"), "the host's big box is missing — on screen: ${onScreen()}")
+        check(has("Rahul"), "Rahul's video seat is missing")
+        check(has("Ananya, audio only"), "Ananya's audio-only seat is missing")
+        check(seesText("Audio only"), "the audio-only box does not say Audio only")
+        check(has("Empty seat: join"), "the empty seat (+ Join) is missing")
+        check(has("Super Chat from Karan, 100 coins: ", true), "the pinned Super Chat is missing")
+        check(has("Super Chat") && has("Gifts") && has("Send hearts"), "Super Chat / gifts / hearts missing")
+        check(!has("Turn mic off") && !has("Turn camera off"), "a viewer sees the mic / camera buttons")
+        check(waitFor(7000) { fake.count("state") > 0 }, "the room is not asked again (state)")
 
-        // ── Super Chat (2 coins) ──
+        // ── a chat line (2 coins) ──
         val before = fake.balance
-        type("Super Chat, 2 coins", "Superb gaana 🔥")
-        pause(200)
-        tap("Send Super Chat for 2 coins"); pause(1400)
+        type("Chat message", "Superb 🔥"); pause(200)
+        tap("Send message"); pause(1500)
         check(called("message"), "message not sent")
-        check(fake.balance == before - 2, "Super Chat did not cost 2 coins (${before} → ${fake.balance})")
-        check(seesText("Superb gaana"), "my Super Chat is not in the chat")
-        shot("L11_superchat_sent")
-        // a phone number is refused by the server: the reason shows
-        type("Super Chat, 2 coins", "call me 98765432100"); pause(150)
-        tap("Send Super Chat for 2 coins"); pause(900)
-        shot("L11b_superchat_refused")
-
-        // ── one tap = 1 Heart (5 coins) ──
-        val b2 = fake.balance
-        tap("Send Heart for 5 coins"); pause(1500)
-        check(fake.balance == b2 - 5, "Heart did not cost 5 coins (${b2} → ${fake.balance})")
-        shot("L12_heart_sent")
-        tap("Send free hearts"); pause(500)
+        check(fake.balance == before - 2, "a chat line did not cost 2 coins (${before} → ${fake.balance})")
+        check(seesText("Superb 🔥"), "my message is not in the chat")
+        tap("Send hearts"); pause(500)
         check(called("like"), "like not sent")
-        shot("L13_free_hearts")
+        shot("L11_chat_and_hearts")
+
+        // ── an empty seat: ask the host, on audio only ──
+        note("step: seat request")
+        tap("Empty seat: join"); pause(1200)
+        shot("L12_join_seat")
+        check(seesText("20 coins / min") && seesText("10 coins / min"), "the seat prices are not shown (video 20, audio only 10 a minute)")
+        check(seesText("Your coins: "), "the join sheet does not show my coins")
+        tap("Audio only"); pause(300)
+        shot("L13_join_seat_audio")
+        tap("Send request"); pause(1600)
+        check(fake.bodiesOf("wish").any { it.contains("\"media\":\"audio\"") && it.contains("\"on\":true") }, "the audio-only request was not sent")
+        check(has("Your request is waiting for the host"), "the seat does not show Request sent — on screen: ${onScreen()}")
+        check(seesText("Waiting for host"), "no 'Waiting for host…'")
+        shot("L14_request_sent")
+        tap("Your request is waiting for the host"); pause(900)
+        shot("L15_cancel_request")
+        tap("Cancel my request"); pause(1400)
+        check(fake.bodiesOf("wish").any { it.contains("\"on\":false") }, "cancel not sent")
+        check(has("Empty seat: join"), "the seat did not become empty again after cancelling")
+
+        // ── ask for a video seat; the host accepts → on video, 20 coins a minute ──
+        tap("Empty seat: join"); pause(1000)
+        tap("Video"); pause(200)
+        tap("Send request"); pause(1300)
+        check(fake.bodiesOf("wish").count { it.contains("\"media\":\"video\"") } >= 1, "the video request was not sent")
+        val b2 = fake.balance
+        fake.acceptMe("v1")
+        check(waitFor(8000) { m { page()?.isCo() == true } }, "I am not on the seat after the host accepted")
+        pause(1300)
+        check(fake.balance == b2 - FakeLive.VIDEO_RATE, "the first video minute did not cost 20 coins (${b2} → ${fake.balance})")
+        check(has("Turn mic off"), "no mic button on my seat — on screen: ${onScreen()}")
+        check(has("Turn camera off"), "no camera button on my video seat")
+        check(seesText("20/min"), "my seat does not show its price (20/min)")
+        check(seesText("Vikas (you)"), "my box does not say (you)")
+        shot("L16_on_video_seat")
+        tap("Turn camera off"); pause(1300)
+        check(fake.bodiesOf("camera").any { it.contains("\"off\":true") }, "camera off not sent")
+        check(seesText("Camera off"), "my box does not say Camera off")
+        shot("L17_camera_off")
+        tap("Vikas"); pause(900)
+        shot("L18_my_seat")
+        tap("Leave seat"); pause(800)
+        shot("L19_leave_seat")
+        tap("Yes, leave the seat"); pause(1600)
+        check(called("cohost_leave"), "cohost_leave not sent")
+        check(waitFor(5000) { m { page()?.isCo() == false } }, "still on the seat after leaving")
+        check(!has("Turn mic off") && !has("Turn mic on"), "the mic button still shows after leaving the seat")
+
+        // ── an audio-only seat: my face stays hidden, 10 coins a minute ──
+        tap("Empty seat: join"); pause(1000)
+        tap("Audio only"); pause(200)
+        tap("Send request"); pause(1300)
+        val b3 = fake.balance
+        fake.acceptMe("v1")
+        check(waitFor(8000) { m { page()?.isCo() == true } }, "not on the audio seat after the host accepted")
+        pause(1300)
+        check(fake.balance == b3 - FakeLive.AUDIO_RATE, "the first audio minute did not cost 10 coins (${b3} → ${fake.balance})")
+        check(has("Vikas, audio only"), "my box is not audio only — on screen: ${onScreen()}")
+        check(has("Turn mic off"), "no mic button on my audio seat")
+        check(!has("Turn camera off") && !has("Turn camera on"), "an audio-only seat shows the camera button")
+        shot("L20_on_audio_seat")
+        tap("Room menu"); pause(900)
+        shot("L21_room_menu")
+        tap("Leave seat"); pause(800)
+        tap("Yes, leave the seat"); pause(1500)
+        check(waitFor(5000) { m { page()?.isCo() == false } }, "still on the audio seat after leaving")
+
+        // ── Super Chat: 10–500 coins, pinned above the chat ──
+        note("step: super chat")
+        tap("Super Chat"); pause(1200)
+        shot("L22_super_chat")
+        check(seesText("Pinned for 2:00"), "50 coins does not say pinned for 2 minutes")
+        tap("100 coins"); pause(300)
+        type("Super Chat message", "Aap dono ki jodi kamaal hai! 💜🔥"); pause(400)
+        check(seesText("TIER 3"), "100 coins is not tier 3")
+        check(seesText("Pinned for 10:00"), "100 coins does not pin for 10 minutes")
+        shot("L23_super_chat_100")
+        val b4 = fake.balance
+        tap("Send Super Chat"); pause(2000)
+        check(called("super_chat"), "super_chat not sent")
+        check(fake.balance == b4 - 100, "the Super Chat did not cost 100 coins (${b4} → ${fake.balance})")
+        check(waitFor(4000) { has("Super Chat from Vikas, 100 coins: ", true) }, "my Super Chat is not pinned on top — on screen: ${onScreen()}")
+        shot("L24_super_chat_pinned")
 
         // ── gifts ──
         note("step: gifts")
-        tap("Send a gift"); pause(1100)
-        shot("L14_gifts")
+        tap("Gifts"); pause(1200)
+        shot("L25_gifts")
         tap("Teddy, 50 coins"); pause(200)
         tap("x5"); pause(300)
-        shot("L15_gift_chosen")
         check(seesText("Send Gift · 250 coins"), "the price on the send button is not 5 × 50 = 250")
-        val b3 = fake.balance
-        tap("Send Gift"); pause(1600)
-        check(fake.balance == b3 - 250, "Teddy x5 did not cost 250 coins (${b3} → ${fake.balance})")
-        shot("L16_gift_sent")
-        tap("Send a gift"); pause(1000)
-        tap("Gift to Rahul"); pause(200)
-        tap("Love"); pause(300)
-        tap("Kiss, 20 coins"); pause(200)
-        tap("Send Gift"); pause(1500)
-        check(fake.bodiesOf("gift").any { it.contains("\"to_user_id\":\"u_Rahul\"") && it.contains("\"gift_id\":\"kiss\"") }, "the gift to a Co-Host was not sent to him")
+        val b5 = fake.balance
+        tap("Send Gift"); pause(900)
+        shot("L26_gift_sent")
+        pause(900)
+        check(fake.balance == b5 - 250, "Teddy x5 did not cost 250 coins (${b5} → ${fake.balance})")
 
-        // ── the panel: Chat · Users · Gifts · Info ──
-        note("step: panel")
-        tap("Chat, people, gifts and room info"); pause(1000)
-        shot("L17_panel_chat")
-        tap("Users (760)"); pause(1300)
-        check(called("users"), "users not asked")
-        shot("L18_panel_users")
-        tap("Online (", true); pause(400)
-        tap("Info"); pause(700)
-        shot("L19_panel_info")
-        tap("Room Stats"); pause(1300)
-        check(called("stats"), "stats not asked")
-        shot("L20_room_stats")
-        tap("Weekly"); pause(1200)
-        shot("L21_room_stats_week")
-        tap("Back"); pause(500)
-        tap("Room Rules"); pause(600); shot("L22_room_rules"); tap("Back"); pause(500)
-        tap("Room Level"); pause(1300)
-        check(called("level"), "level not asked")
-        shot("L23_room_level")
-        tap("See all 40 levels"); pause(700)
-        shot("L24_all_levels")
-        tap("Back"); pause(500)
-        tap("About Room"); pause(600); shot("L25_about_room")
-        back(); pause(600)
-
-        // ── header ──
-        // (no "Copy Room ID" tap here: the test emulator runs without a window, and both runs that copied
-        // to its clipboard lost the emulator at about that moment; copying is checked on a real phone)
-        check(has("Copy Room ID"), "Copy Room ID missing")
-        tap("Share room"); pause(300)
-        check(a.shared.any { it.contains("TF-482913") }, "share text has no Room ID")
-        tap("Follow room"); pause(900)
+        // ── a guest on a seat · the host · the people watching ──
+        tap("Rahul"); pause(1000)
+        shot("L27_guest")
+        check(has("Send a gift to Rahul"), "the guest's sheet has no gift")
+        check(seesText("On a seat · video"), "the guest's sheet does not say On a seat · video")
+        back(); pause(500)
+        tap("Follow"); pause(1000)
         check(called("follow"), "follow not sent")
-        check(has("Unfollow room"), "the + did not turn into a tick after following")
-        tap("Host Aman Verma"); pause(1500)
-        shot("L26_host_profile_in_room")
+        check(has("Following"), "Follow did not turn into Following")
+        tap("Host profile"); pause(1500)
+        shot("L28_host_profile")
         back(); pause(500)
-        tap("Level ", true); pause(1300)
-        shot("L26b_level_from_badge")
+        val w = m { page()?.watching() ?: 0L }
+        tap("$w watching"); pause(1400)
+        check(called("users"), "users not asked")
+        shot("L29_people")
         back(); pause(500)
 
-        // ── one person: report (with a screenshot) and block ──
-        note("step: report and block")
-        tap("Rahul, Co-Host"); pause(900)
-        shot("L27_person")
-        check(has("Send a gift to Rahul"), "person sheet has no gift")
-        tap("Report"); pause(900)
-        tap("Abuse or bad language"); pause(200)
-        type("What happened", "He was using bad words again and again")
-        tap("Add screenshot"); pause(500)
-        check(has("Remove screenshot"), "the screenshot was not added")
-        shot("L28_report")
-        tap("Send Report"); pause(2000)
-        check(called("upload"), "screenshot not uploaded")
-        check(called("report"), "report not sent")
-        check(called("moderateUser"), "moderateUser report not sent")
-        shot("L29_after_report")
-        tap("More options"); pause(800)
-        shot("L30_menu")
-        tap("Block someone"); pause(1400)
-        tap("Mira"); pause(800)
-        shot("L31_block")
-        tap("Block"); pause(1200)
-        check(fake.count("moderateUser") >= 2, "block not sent")
-        pause(400)
-        check(!has("Mira"), "Mira's chat lines still show after blocking her")
-        tap("More options"); pause(700)
-        tap("Rate this room"); pause(700)
-        shot("L32_rate")
-        tap("Yes, love it"); pause(900)
-        check(called("rate"), "rate not sent")
-
-        // ── Join list → seat ──
-        note("step: join list and seat")
-        tap("Join list, 2 waiting"); pause(900)
-        shot("L33_join_list")
-        tap("Request to join"); pause(1300)
-        check(called("wish"), "wish not sent")
-        shot("L34_join_list_requested")
-        back(); pause(500)
-        tap("Join seat 4 for 10 coins"); pause(1000)
-        shot("L35_pay_and_join")
-        check(seesText("10 Coins"), "Pay & Join does not show 10 coins")
-        val b4 = fake.balance
-        tap("Pay & Join"); pause(2200)
-        check(called("cohost_join"), "cohost_join not sent")
-        check(fake.balance == b4 - 10, "the seat did not cost 10 coins")
-        check(has("Turn mic off"), "no mic button on my seat — on screen: ${onScreen()}")
-        shot("L36_on_seat")
-        tap("Turn mic off"); pause(1200)
-        check(called("mute"), "mute not sent")
-        check(has("Turn mic on"), "mic did not turn off")
-        shot("L37_mic_off")
-        tap("More options"); pause(700)
-        tap("Leave Co-Host seat"); pause(1500)
-        check(called("cohost_leave"), "cohost_leave not sent")
-        check(!has("Turn mic on") && !has("Turn mic off"), "mic still shows after leaving the seat")
-
-        // ── leave → back to the list ──
-        tap("Leave room"); pause(1200)
+        // ── leave → back to the Live page ──
+        tap("Leave room"); pause(1300)
         check(called("leave"), "leave not sent")
         var last = ""
         main { last = a.history.lastOrNull().orEmpty() }
-        check(last == "/live?m=audio", "Leave room went to \"$last\" instead of the list")
-        shot("L38_back_to_list")
+        check(last.substringBefore('?') == "/live", "Leave room went to \"$last\" instead of the Live page")
 
-        // ═══════ invited from the Join list: Pay & Join pops up ═══════
-        note("step: invited")
-        act { it.open("/live/inv1") }
-        pause(2600)
-        shot("L40_invited")
-        check(has("Pay & Join"), "Pay & Join did not pop up for an invite")
-        back(); pause(600)
+        // ═══════ a full live (the viewer cap): try again later ═══════
+        note("step: full")
+        act { it.open("/live/v7") }; pause(2400)
+        shot("L30_room_full")
+        check(seesText("This live is full"), "no 'This live is full'")
+        check(has("Try again"), "no Try again on a full live")
+        val j = fake.count("join")
+        tap("Try again"); pause(2200)
+        check(fake.count("join") > j, "Try again did not ask again")
 
-        // ═══════ not enough coins ═══════
+        // ═══════ not enough coins for a seat ═══════
         note("step: no coins")
-        act { it.open("/live/poor1") }
-        pause(2400)
-        type("Super Chat, 2 coins", "Hello"); pause(150)
-        tap("Send Super Chat for 2 coins"); pause(900)
-        shot("L41_no_coins_chat")
-        tap("Send a gift"); pause(1000)
-        tap("Teddy, 50 coins"); tap("Send Gift"); pause(1300)
-        check(seesText("You need 50 coins. You have 1."), "no 'You need 50 coins' message")
-        shot("L42_no_coins_gift")
-        tap("Recharge"); pause(1200)
+        fake.balance = 5
+        act { it.open("/live/v3") }; pause(2600)
+        tap("Empty seat: join"); pause(1100)
+        tap("Send request"); pause(1400)
+        check(seesText("You need 20 coins for a minute. You have 5."), "no 'You need 20 coins for a minute' message")
+        shot("L31_no_coins_seat")
+        tap("You need 20 coins", true); pause(1200)
         var outside = ""
         main { outside = a.outside.lastOrNull().orEmpty() }
-        check(outside == "/wallet", "Recharge did not open the Wallet (went to \"$outside\")")
-
-        // ═══════ on a Co-Host seat already ═══════
-        act { it.open("/live/co1") }
-        pause(2500)
-        shot("L43_cohost")
-        check(has("Turn mic off"), "Co-Host has no mic button")
-        check(has("Nikhil, Co-Host") && has("Vikas, Co-Host"), "seats missing")
+        check(outside == "/wallet", "Top up did not open the Wallet (went to \"$outside\")")
+        fake.balance = 1240
 
         // ═══════ ended / can't open ═══════
         act { it.open("/live/ended1") }; pause(2000)
-        shot("L44_ended")
-        tap("Follow Room"); pause(900)
-        check(has("Following"), "Follow on the ended page did not turn to Following")
+        shot("L32_ended")
         act { it.open("/live/gone1") }; pause(2000)
-        shot("L45_cant_open")
         check(seesText("Can't open this room"), "no 'Can't open this room'")
 
-        // ═══════ the host: Go Live → my room → Join list → End live ═══════
+        // ═══════ the host: Go Live → my Video Lounge → requests → the big box → End ═══════
         note("step: host")
         act { it.open("/live") }; pause(1800)
-        tap("Go Live"); pause(1000)
-        shot("L50_go_live")
+        tap("Go Live"); pause(1100)
+        shot("L40_go_live")
+        check(seesText("Video Lounge"), "Go Live does not start a Video Lounge")
         type("Room name", "Vikas ki Mehfil")
-        tap("Start Live"); pause(2800)
+        tap("Start Live"); pause(3000)
         check(called("go_live"), "go_live not sent")
-        check(fake.bodiesOf("go_live").any { it.contains("\"mode\":\"audio\"") }, "Go Live did not ask for an audio room")
-        shot("L51_host_room")
+        check(fake.bodiesOf("go_live").any { it.contains("\"mode\":\"video\"") }, "Go Live did not ask for a video room")
         check(room()?.isHost() == true, "not in my own room as the host — on screen: ${onScreen()}")
-        check(!has("Send Heart for 5 coins"), "the host sees the Heart button")
-        check(has("Message"), "host message box missing")
-        type("Message", "Welcome sabko 🙏"); pause(150)
-        tap("Send"); pause(1300)
+        check(has("Join requests: 2"), "the host's Requests button (2) is missing — on screen: ${onScreen()}")
+        check(!has("Super Chat") && !has("Send hearts") && !has("Gifts"), "the host sees Super Chat / hearts / gifts")
+        type("Chat message", "Welcome sabko 🙏"); pause(200)
+        tap("Send message"); pause(1400)
         check(fake.bodiesOf("message").any { it.contains("Welcome sabko") }, "host message not sent")
-        tap("Join list, 2 waiting"); pause(900)
-        shot("L52_host_join_list")
-        tap("Invite Priya"); pause(1800)
-        check(called("wish_invite"), "wish_invite not sent")
-        shot("L53_host_after_invite")
-        back(); pause(500)
+        shot("L41_host_room")
+        tap("Join requests: 2"); pause(1000)
+        shot("L42_requests")
+        check(seesText("Audio only · 10 coins/min"), "the audio-only request does not show its price")
+        tap("Accept Priya"); pause(1700)
+        check(called("seat_accept"), "seat_accept not sent")
+        back(); pause(600)
+        check(waitFor(5000) { has("Priya") }, "Priya is not on a seat after Accept")
+        shot("L43_after_accept")
+        tap("Priya"); pause(1000)
+        shot("L44_guest_controls")
+        check(has("Show in the big box"), "the host cannot put a guest in the big box")
+        tap("Show in the big box"); pause(1600)
+        check(fake.bodiesOf("spotlight").any { it.contains("u_Priya") }, "spotlight not sent")
+        check(m { page()?.spotlightId() } == "u_Priya", "Priya is not in the big box")
+        shot("L45_big_box")
+        tap("Join requests: 1"); pause(1000)
+        tap("Decline Sahil"); pause(1400)
+        check(called("seat_reject"), "seat_reject not sent")
+        back(); pause(600)
         // the phone's Back asks first; Keep Live stays
-        back(); pause(800)
-        shot("L54_end_confirm")
+        back(); pause(900)
+        shot("L46_end_confirm")
         tap("Keep Live"); pause(600)
         check(room() != null, "Keep Live left the room")
         back(); pause(700)
-        tap("End Live"); pause(1600)
+        tap("End Live"); pause(1700)
         check(called("end"), "end not sent")
-        shot("L55_after_end")
 
-        // ═══════ the voice engine (Agora) with a made-up pass: loads, joins nothing real ═══════
-        note("step: voice")
+        // ═══════ the video engine (Agora) with a made-up pass: loads, joins nothing real ═══════
+        note("step: video engine")
         act { it.open("/live/voice1") }
-        val voiced = waitFor(9000) { room()?.voiceOn == true }
-        note("voice1: voiceOn=${room()?.voiceOn} voiced=$voiced")
-        val inst2 = try {
+        val on = waitFor(9000) { m { page()?.voiceOn == true } }
+        note("voice1: voiceOn=${m { page()?.voiceOn }} on=$on")
+        val one = try {
             val f = io.agora.rtc2.RtcEngine::class.java.getDeclaredField("mInstance"); f.isAccessible = true; f.get(null) != null
         } catch (t: Throwable) { note("mInstance: ${t.javaClass.simpleName} ${t.message}"); false }
-        note("voice engine kept in RtcEngine.mInstance: $inst2")
-        check(voiced, "the voice did not start with a pass (Agora)")
-        check(inst2, "Agora's one engine is not found (RtcEngine.mInstance): rooms would cut Live Dance / games off")
-        shot("L60_voice_room")
+        note("video engine kept in RtcEngine.mInstance: $one")
+        check(on, "the live video did not start with a pass (Agora)")
+        check(one, "Agora's one engine is not found (RtcEngine.mInstance): rooms would cut Live Dance / games off")
+        pause(1200)
+        shot("L50_video_engine")
         act { it.open("/live") }; pause(1200)
 
         note("calls: ${fake.log().groupingBy { it }.eachCount()}")

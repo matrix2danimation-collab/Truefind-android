@@ -448,8 +448,8 @@ class MainActivity : ComponentActivity() {
             override fun replace(path: String) = navigate(path, null, true)
             override fun back() {
                 if (goBack()) return
-                // opened straight on this page: a room / the list / the Leaderboard → Live Room page → Home
-                val atTop = pathOnly(this@MainActivity.path) == "/live" && !search.contains("m=")
+                // opened straight on this page: a room / the Leaderboard → the Live page → Home
+                val atTop = pathOnly(this@MainActivity.path) == "/live"
                 replace(if (atTop) "/" else "/live")
             }
             override fun askMic(done: (Boolean) -> Unit) {
@@ -457,6 +457,13 @@ class MainActivity : ComponentActivity() {
                 micDone?.invoke(false)
                 micDone = done
                 try { askMic.launch(Manifest.permission.RECORD_AUDIO) } catch (e: Exception) { micDone = null; done(false) }
+            }
+            // a Video Lounge's seat: camera + mic (the same ask as Live Dance)
+            override fun askCameraMic(done: (Boolean) -> Unit) {
+                if (has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO)) { done(true); return }
+                avCb?.invoke(false)
+                avCb = done
+                try { askAv.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) } catch (e: Exception) { avCb = null; done(false) }
             }
             override fun share(title: String, text: String) {
                 try {

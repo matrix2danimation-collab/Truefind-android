@@ -12,14 +12,14 @@ import android.widget.FrameLayout
 import org.json.JSONObject
 
 /**
- * LIVE ROOMS — native screens of src/pages/LiveRooms.jsx and LiveRoom.jsx (Audio rooms; owner rule,
- * Nov 17: Live Room is Audio only, video lives are in Live Dance).
- *   /live                → the Live Room page (the big Audio Room box, Go Live)
- *   /live?m=audio        → every Audio Room that is live now, in big cards
+ * LIVE ROOMS — the Live page and its rooms. Owner, 7 Dec 2026: the audio rooms are gone from the Live page; it shows
+ * the Video Lounges (host + 3 guest seats on video or audio only) in a 2-column grid exactly like YouTube Shorts.
+ *   /live                → the Live page (every video live in the Shorts grid, Go Live)
+ *   /live?m=…            → the same page (the old Audio list's address)
  *   /live/leaderboard    → the hosts' Leaderboard
- *   /live/:roomId        → inside a room (voice, seats, Super Chat, gifts, Join list …)
+ *   /live/:roomId        → inside a room (video, seats, Super Chat, gifts, join requests …)
  *   /live?demo=1         → (admins) the demo tools, there is no Demo button on the page
- *   /live?golive=talk|game → Go Live opens at once, filled in for Home's Audio Lounges cards (owner, 4 Dec 2026):
+ *   /live?golive=talk|game → Go Live opens at once, filled in for Home's lounge cards (owner, 4 Dec 2026):
  *                          "Late Night Talks" (Chat) or "Truth & Dare Room" (Fun)
  * The web page's address stays the single list of where the person is (so the phone's Back and the
  * web app agree); this screen draws it natively, and the web page under it stays quiet (WebBridge).
@@ -34,6 +34,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         /** one step back in the web history */
         fun back()
         fun askMic(done: (Boolean) -> Unit)
+        /** camera + mic for a Video Lounge's seat (the host and the guests on video) */
+        fun askCameraMic(done: (Boolean) -> Unit) = askMic(done)
         fun share(title: String, text: String)
         /** a photo from the phone (report screenshots): bytes + type, or null */
         fun pickImage(done: (ByteArray?, String) -> Unit)
@@ -49,7 +51,6 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     var dialog: LiveDialog? = null
 
     private var homePage: LiveHomePage? = null
-    private var listPage: LiveListPage? = null
     private var boardPage: LiveBoardPage? = null
     private var roomPage: LiveRoomPage? = null
     private var current: View? = null
@@ -82,8 +83,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         val u = try { Uri.parse("https://x$full") } catch (e: Exception) { return null }
         val p = (u.path ?: "").trimEnd('/')
         if (p == "/live") {
-            val m = u.getQueryParameter("m").orEmpty()
-            return Target(if (m.isNotEmpty()) "list" else "home", demo = u.getQueryParameter("demo") == "1", goLive = u.getQueryParameter("golive").orEmpty())
+            // (the old Audio list, /live?m=audio, is the Live page itself now)
+            return Target("home", demo = u.getQueryParameter("demo") == "1", goLive = u.getQueryParameter("golive").orEmpty())
         }
         if (p == "/live/leaderboard") return Target("board")
         if (p.startsWith("/live/")) {
@@ -113,11 +114,6 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
                 tryGoLive()
                 if (t.demo) main.postDelayed({ if (current === hp) hp.openDemoIfAdmin() }, 300)
             }
-            "list" -> {
-                val lp = listPage ?: LiveListPage(context, this).also { listPage = it }
-                closeRoom()
-                show(lp, !back)
-            }
             "board" -> {
                 val bp = boardPage ?: LiveBoardPage(context, this).also { boardPage = it }
                 closeRoom()
@@ -134,7 +130,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
                 page.start()
             }
         }
-        if (t.kind == "home" || t.kind == "list") { if (home == null || System.currentTimeMillis() - homeAt > 4000) loadHome() }
+        if (t.kind == "home") { if (home == null || System.currentTimeMillis() - homeAt > 4000) loadHome() }
         syncActive()
     }
 
@@ -143,13 +139,13 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         val on = shown && appVisible
         // a room keeps asking the server under a web pop-up (shown = false), only its sound stops
         roomPage?.setActive(appVisible && current === roomPage, sound = on && current === roomPage)
-        val listOn = on && (current === homePage || current === listPage)
+        val listOn = on && current === homePage
         main.removeCallbacks(homePoll)
         if (listOn) scheduleHome()
     }
     private fun scheduleHome() {
         main.removeCallbacks(homePoll)
-        if (shown && appVisible && (current === homePage || current === listPage)) main.postDelayed(homePoll, 10_000)
+        if (shown && appVisible && current === homePage) main.postDelayed(homePoll, 10_000)
     }
 
     /**
@@ -167,7 +163,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     fun refreshHome(done: () -> Unit) { homeWaiters.add(done); loadHome(auto = false) }
     private fun homeTold() { val w = ArrayList(homeWaiters); homeWaiters.clear(); w.forEach { it() } }
     private fun loadHome(auto: Boolean) {
-        if (!auto) { homeTries = 0; main.removeCallbacks(homeRetry); if (home == null && homeErr.isNotEmpty()) { homeErr = ""; homePage?.render(); listPage?.render() } }
+        if (!auto) { homeTries = 0; main.removeCallbacks(homeRetry); if (home == null && homeErr.isNotEmpty()) { homeErr = ""; homePage?.render() } }
         if (homeLoading) return
         homeLoading = true
         LiveApi.call("home") { r0 -> PageFx.whenStill("Live list") { homeAnswer(r0) } }
@@ -187,10 +183,32 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
             homeTries = 0
             homeErr = homeError(r)
         }
-        homePage?.render(); listPage?.render()
+        homePage?.render()
         homeTold()
         tryGoLive()
+        if (r.ok) demoForAdmin()
     }
+
+    /**
+     * Admins see the demo lives by themselves (owner, 7 Dec 2026: "show me in the demo how the lives look"): the first
+     * time an admin's Live page has no demo Video Lounge, the demo lives are made once on this phone. Real members never
+     * see demo rooms. Removing them from the demo tools (/live?demo=1) keeps them removed.
+     */
+    private fun demoForAdmin() {
+        val h = home ?: return
+        if (!h.optBoolean("is_admin") || demoAsked) return
+        val prefs = context.getSharedPreferences("tf_live", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("demo_v2", false)) return
+        val hasDemo = DK.arr(h.optJSONArray("rooms")).any { it.optBoolean("demo") && it.optString("mode") == "video" }
+        demoAsked = true
+        if (hasDemo) { prefs.edit().putBoolean("demo_v2", true).apply(); return }
+        LiveApi.call("demo_seed") { r ->
+            if (!r.ok) { demoAsked = false; return@call }
+            prefs.edit().putBoolean("demo_v2", true).apply()
+            loadHome()
+        }
+    }
+    private var demoAsked = false
 
     /** Home's Audio Lounges "Start" (owner, 4 Dec 2026): Go Live filled in for that lounge, once the list is here */
     private var pendingGoLive = ""
@@ -300,7 +318,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     fun onAppVisible(v: Boolean) {
         appVisible = v
         syncActive()
-        if (v && shown && (current === homePage || current === listPage) && System.currentTimeMillis() - homeAt > 4000) loadHome()
+        if (v && shown && current === homePage && System.currentTimeMillis() - homeAt > 4000) loadHome()
     }
 
     /** phone back: a pop-up or sheet closes first; true = handled here */

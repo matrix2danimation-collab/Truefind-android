@@ -42,8 +42,28 @@ object LK {
     const val MAX_COHOSTS = 5
     /** owner rule (Nov 16): no normal chat in Live Rooms — every message is a 2-coin Super Chat */
     const val SUPER_CHAT_COINS = 2
-    fun seatsOf(mode: String) = if (mode == "audio") MAX_COHOSTS else 1
+    fun seatsOf(mode: String) = if (mode == "audio") MAX_COHOSTS else VIDEO_SEATS
     fun feeOf(mode: String) = COHOST_FEE[if (mode == "video") "video" else "audio"] ?: 10
+
+    // ── Video Lounges (owner, 7 Dec 2026): the host + 3 guest seats; the server (liveRoom) sends the same numbers ──
+    const val VIDEO_SEATS = 3
+    /** a seat costs this many coins a minute (paid one minute ahead); girls sit free */
+    val SEAT_RATE = mapOf("video" to 20, "audio" to 10)
+    fun seatRate(media: String) = SEAT_RATE[if (media == "audio") "audio" else "video"] ?: 20
+    /** watching is free, but a room lets in 10 + 30 per paid video seat + 12 per paid audio seat */
+    const val CAP_BASE = 10
+    /** Super Chat of a video room: 10–500 coins, pinned above the chat (bigger = longer, longer message) */
+    const val SC_MIN = 10
+    const val SC_MAX = 500
+    val SC_PRESETS = listOf(10, 25, 50, 100, 250, 500)
+    class ScTier(val n: Int, val pinSec: Int, val limit: Int, val bg: IntArray, val fg: Int, val bar: Int)
+    fun scTier(amount: Int): ScTier = when {
+        amount >= 100 -> ScTier(3, 600, 200, intArrayOf(Ui.c("#FF0844"), Ui.c("#D4145A")), Color.WHITE, Color.WHITE)
+        amount >= 50 -> ScTier(2, 120, 100, intArrayOf(Ui.c("#F7971E"), Ui.c("#FFD200")), Ui.c("#1A0B2E"), Ui.c("#1A0B2E"))
+        else -> ScTier(1, 60, 50, intArrayOf(Ui.c("#0072FF"), Ui.c("#00C6FF")), Color.WHITE, Color.WHITE)
+    }
+    /** "1:00", "10:00" — how long a Super Chat stays pinned */
+    fun pinLabel(sec: Int): String = "${sec / 60}:${(sec % 60).toString().padStart(2, '0')}"
 
     /** gifts: the same list as Live Dance, but the Heart costs 5 coins here (owner rule, Nov 16: the cheapest gift) */
     val GIFTS: List<DK.Gift> = DK.GIFTS.map { if (it.id == "heart") DK.Gift("heart", it.e, it.name, 5, it.g) else it }

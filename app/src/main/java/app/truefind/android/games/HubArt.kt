@@ -1,7 +1,7 @@
 package app.truefind.android.games
 
 /**
- * The Games page pictures — the same SVG as Games.jsx (TgLogo, PadArt, ClueArt, DressArt,
+ * The Games page pictures — the same SVG as Games.jsx (TgLogo, PadArt, ClueArt,
  * MoodArt, HeartArt, MiniPad, coming-soon icons). The web's drop shadows (feDropShadow) are
  * drawn by Svg.Shadow from the parts that carry them.
  */
@@ -73,36 +73,6 @@ $CLUE_CARD $CLUE_LENS
 ${spark(24f, 30f, 6f, "#f5b301")}${spark(140f, 58f, 4f, "#ff5c9a")}${spark(30f, 110f, 3.4f, "#a996ff")}
 </svg>"""
     val clueShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$CLUE_DEFS$CLUE_CARD$CLUE_LENS</svg>""", 0f, 6f, 5f, G.c("#492ad4"), 0.28f))
-
-    // ── Dress Code ──
-    private const val DRESS_DEFS = """<defs>
-<radialGradient id="bg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6dcf6"/><stop offset=".7" stop-color="#e9e4ff" stop-opacity=".6"/><stop offset="1" stop-color="#efecff" stop-opacity="0"/></radialGradient>
-<linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef7cf3"/><stop offset="1" stop-color="#b01ec0"/></linearGradient>
-<linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d02ad6"/><stop offset=".55" stop-color="#603efb"/><stop offset="1" stop-color="#462eb3"/></linearGradient>
-<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28f"/><stop offset="1" stop-color="#d99a1e"/></linearGradient></defs>"""
-    private val dressBody: String = run {
-        val dots = listOf(52 to 100, 62 to 104, 74 to 106, 86 to 106, 98 to 104, 108 to 100, 70 to 86, 90 to 86, 80 to 96)
-            .joinToString("") { (x, y) -> "<circle cx=\"$x\" cy=\"$y\" r=\"1.25\" fill=\"#fff\" opacity=\".7\"/>" }
-        """<g><path d="M67.5 38.5h6.2c1.7 6.4 10.9 6.4 12.6 0h6.2l3.4 22h-31.8z" fill="url(#tp)"/>
-<path d="M64.6 64h30.8c10.4 13.4 18.4 29 22.6 45.4-13 6.6-63 6.6-76 0 4.2-16.4 12.2-32 22.6-45.4z" fill="url(#sk)"/>
-<path d="M74.5 66 62 111.5M85.5 66 98 111.5M80 66v48" stroke="#fff" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M42.6 108.6c12.4 5.4 62.4 5.4 74.8 0" fill="none" stroke="url(#gd)" stroke-width="2.6" stroke-linecap="round"/>
-<rect x="63.2" y="58.2" width="33.6" height="7.4" rx="3.7" fill="url(#gd)"/>
-<circle cx="80" cy="61.9" r="3.2" fill="#fff" stroke="#d99a1e" stroke-width="1.2"/>$dots
-<circle cx="74" cy="47" r="1.1" fill="#fff" opacity=".75"/><circle cx="86" cy="47" r="1.1" fill="#fff" opacity=".75"/><circle cx="80" cy="53" r="1.1" fill="#fff" opacity=".75"/></g>"""
-    }
-    val dress = """<svg $NS viewBox="0 0 150 130">$DRESS_DEFS
-<circle cx="80" cy="68" r="62" fill="url(#bg)"/>
-<path d="M80 21.5c0-4.6 6.4-5.2 6.8-1.2.3 3-2.8 3.7-6.8 6.4" fill="none" stroke="url(#gd)" stroke-width="2.8" stroke-linecap="round"/>
-<path d="M80 26.5 53.5 40.5h53z" fill="none" stroke="url(#gd)" stroke-width="3.2" stroke-linejoin="round"/>
-$dressBody
-<g transform="translate(18 26) rotate(-14 13 9)">
-<path d="M1.6 5.6 7.4 10 13 2.2 18.6 10l5.8-4.4-2 10.6H3.6z" fill="url(#gd)" stroke="#c98a14" stroke-width=".8" stroke-linejoin="round"/>
-<circle cx="1.6" cy="4.8" r="1.9" fill="url(#gd)"/><circle cx="13" cy="1.6" r="2" fill="url(#gd)"/><circle cx="24.4" cy="4.8" r="1.9" fill="url(#gd)"/>
-<rect x="3.4" y="17.4" width="19.2" height="2.6" rx="1.3" fill="url(#gd)"/></g>
-${spark(128f, 36f, 6f, "#f5b301")}${spark(138f, 92f, 3.6f, "#ff5c9a")}${spark(26f, 86f, 3.2f, "#a996ff")}
-</svg>"""
-    val dressShadow = listOf(Svg.Shadow("""<svg $NS viewBox="0 0 150 130">$DRESS_DEFS$dressBody</svg>""", 0f, 7f, 5f, G.c("#462eb3"), 0.3f))
 
     // ── Mood Changer ──
     private const val MOOD_DEFS = """<defs>

@@ -93,8 +93,8 @@ object LiveSheets {
         return BusyButton(box, btn, spin)
     }
 
-    // ───────── Go Live (GoLiveSheet) — Audio only (owner rule, Nov 17) ─────────
-    /** [presetName] / [presetCats]: Home's Audio Lounges fill in the room's name and the first of these categories the server has */
+    // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
+    /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
     fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {
         val home = screen.home ?: return
         val ctx = screen.context
@@ -108,7 +108,7 @@ object LiveSheets {
                 addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
             }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
             box.addView(DK.t(ctx, "Only approved ${who}s can go live", 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-            box.addView(DK.t(ctx, "Become a verified $who to start your own audio room, get up to ${LK.MAX_COHOSTS} Co-Hosts and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+            box.addView(DK.t(ctx, "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
             box.addView(DK.button(ctx, "Become a $who").apply {
                 setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
             }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
@@ -122,7 +122,7 @@ object LiveSheets {
         val preset = presetCats.firstOrNull { cats.contains(it) }
         var category = preset ?: mine?.optString("category")?.takeIf { cats.contains(it) } ?: "Chat"
         var language = mine?.optString("language")?.takeIf { langs.contains(it) } ?: "Hindi"
-        // the room kind: Audio Room only
+        // the room kind: a Video Lounge
         val kind = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(2f), DK.PURPLE) }
@@ -130,11 +130,11 @@ object LiveSheets {
         }
         kind.addView(FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.MIC, Color.WHITE, 23f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, Color.WHITE, 23f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
         }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
         val kt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
-        kt.addView(DK.t(ctx, "Audio Room", 15.5f, DK.INK))
-        kt.addView(DK.t(ctx, "Voice only · up to ${LK.MAX_COHOSTS} Co-Hosts", 12.5f, DK.SUB, false))
+        kt.addView(DK.t(ctx, "Video Lounge", 15.5f, DK.INK))
+        kt.addView(DK.t(ctx, "Live video · you + ${LK.VIDEO_SEATS} guest seats", 12.5f, DK.SUB, false))
         kind.addView(kt, DK.llp(0, DK.WRAP, 1f))
         s.body.addView(kind, DK.llp(t = 4f))
         label(s.body, "Room name")
@@ -156,8 +156,7 @@ object LiveSheets {
             setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f))
         }
         note.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.USERS, DK.PURPLE, 19f)) }, DK.llp(Ui.dpi(19f), Ui.dpi(19f), t = 1f))
-        val fee = home.optJSONObject("fee")?.optInt("audio")?.takeIf { it > 0 } ?: LK.feeOf("audio")
-        note.addView(DK.t(ctx, "Up to ${LK.MAX_COHOSTS} people can join you as Co-Host: $fee coins each. You get ${(LK.GIFT_SHARE * 100).toInt()}% of every gift and ${((LK.FEE_SHARE["audio"] ?: 0.6) * 100).toInt()}% of every Co-Host fee.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
+        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into gems for you.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
             DK.llp(0, DK.WRAP, 1f, l = 10f))
         s.body.addView(note, DK.llp(t = 14f))
         val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE }
@@ -171,7 +170,7 @@ object LiveSheets {
             val n = name.text.toString().trim()
             if (n.length < 3) { err.text = "Give your room a name (at least 3 letters)."; err.visibility = View.VISIBLE; return@setOnClickListener }
             start.set(true); err.visibility = View.GONE
-            val body = JSONObject().put("mode", "audio").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim())
+            val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim())
             LiveApi.call("go_live", body) { r ->
                 start.set(false)
                 val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
@@ -188,8 +187,8 @@ object LiveSheets {
         s.note("Only admins see this. Demo rooms show only on admin accounts: real members never see them.")
         class It(val action: String, val icon: String, val title: String, val sub: String, val ok: (JSONObject) -> String)
         val items = listOf(
-            It("demo_seed", LK.SPARKLES, "Add demo live rooms", "Demo audio rooms with demo people sending Super Chats, gifts and join requests") { r -> if (r.has("already")) "${r.optInt("already")} demo rooms are already live" else "${r.optInt("created")} demo rooms are live now" },
-            It("demo_coins", DIcon.COINS, "Give me 5,000 test coins", "Free coins in your own wallet to try gifts and Co-Host seats") { "5,000 test coins added" },
+            It("demo_seed", LK.SPARKLES, "Add demo live rooms", "Demo video lives with demo people on the seats, Super Chats, gifts and join requests") { r -> if (r.has("already")) "${r.optInt("already")} demo rooms are already live" else "${r.optInt("created")} demo rooms are live now" },
+            It("demo_coins", DIcon.COINS, "Give me 5,000 test coins", "Free coins in your own wallet to try gifts, seats and Super Chats") { "5,000 test coins added" },
             It("demo_host", DIcon.CROWN, "Make me an approved Host", "Your account can Go Live without verification (for testing)") { "You are an approved Host now" },
             It("demo_clear", DIcon.TRASH, "Remove all demo rooms", "Deletes the fake rooms and their chats") { r -> "${r.optInt("removed")} demo rooms removed" },
         )

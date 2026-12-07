@@ -62,7 +62,8 @@ object LiveRoomSheets {
         add(DIcon.TROPHY, "Leaderboard") { screen.nav.go("/live/leaderboard") }
         add(DIcon.SHARE, "Share room") { page.share() }
         if (!host) add(LK.THUMBS_UP, "Rate this room") { rate(page) }
-        if (page.isCo()) add(DIcon.MIC_OFF, "Leave Co-Host seat") { page.act("cohost_leave", ok = "You left the seat") }
+        if (page.isCo() && page.isVideoRoom()) add(DIcon.LOG_OUT, "Leave seat") { LoungeSheets.leaveSeat(page) }
+        else if (page.isCo()) add(DIcon.MIC_OFF, "Leave Co-Host seat") { page.act("cohost_leave", ok = "You left the seat") }
         add(DIcon.FLAG, "Report someone") { pickPerson(page, "report") }
         add(DIcon.BAN, "Block someone") { pickPerson(page, "block") }
         add(DIcon.LOG_OUT, if (host) "End live" else "Leave room", true) { page.leave() }
@@ -87,7 +88,17 @@ object LiveRoomSheets {
         head.addView(AvatarView(ctx, 58f).apply { set(u.optString("photo")) })
         val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
         tx.addView(DK.t(ctx, u.optString("name") + if (self) " (you)" else "", 18f, DK.INK))
-        tx.addView(if (hostP) LK.hostTag(ctx, false, true) else if (co) LK.hostTag(ctx, true, true) else DK.t(ctx, "In the room", 13.5f, DK.SUB, false), DK.llp(DK.WRAP, DK.WRAP, t = 4f))
+        val video = page.isVideoRoom()
+        val audioGuest = co && live.optString("media") == "audio"
+        tx.addView(when {
+            hostP -> LK.hostTag(ctx, false, true)
+            co && video -> Ui.text(ctx, if (audioGuest) "🎙 On a seat · audio only" else "🎥 On a seat · video", 11.5f, Ui.c("#4a2fc5")).apply {
+                gravity = Gravity.CENTER; isSingleLine = true; minHeight = Ui.dpi(20f); setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0)
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#e1dbff"), Ui.c("#bfb0ff"))).apply { cornerRadius = Ui.dp(99f) }
+            }
+            co -> LK.hostTag(ctx, true, true)
+            else -> DK.t(ctx, "In the room", 13.5f, DK.SUB, false)
+        }, DK.llp(DK.WRAP, DK.WRAP, t = 4f))
         head.addView(tx, DK.llp(0, DK.WRAP, 1f))
         s.body.addView(head)
         fun add(icon: String, label: String, red: Boolean = false, f: () -> Unit) {
@@ -95,11 +106,17 @@ object LiveRoomSheets {
             s.body.addView(menuRow(ctx, icon, label, red) { f() }, DK.llp(DK.MATCH, DK.WRAP))
         }
         val isHost = page.isHost()
-        if (self && co) add(DIcon.MIC_OFF, "Leave Co-Host seat") { s.close(); page.act("cohost_leave", ok = "You left the seat") }
+        if (self && co && video) add(DIcon.LOG_OUT, "Leave seat") { s.close(); LoungeSheets.leaveSeat(page) }
+        else if (self && co) add(DIcon.MIC_OFF, "Leave Co-Host seat") { s.close(); page.act("cohost_leave", ok = "You left the seat") }
         if (!self && (co || hostP)) add(DIcon.GIFT, "Send a gift to ${DK.first(u.optString("name"))}") { s.close(); panel(page, "gifts", giftTo = u.optString("user_id")) }
         if (!self && isHost && co) {
             val hm = live.optBoolean("host_muted")
             add(if (hm) DIcon.MIC else DIcon.MIC_OFF, if (hm) "Allow to speak" else "Mute") { s.close(); page.act("mute", JSONObject().put("user_id", u.optString("user_id")).put("muted", !hm), if (hm) "They can speak again" else "Muted") }
+            // a Video Lounge: the host puts a video guest in the big box (and back)
+            if (video && !audioGuest) {
+                val star = page.spotlightId() == u.optString("user_id")
+                add(DIcon.VIDEO, if (star) "Back to the small box" else "Show in the big box") { s.close(); page.setSpotlight(if (star) "" else u.optString("user_id")) }
+            }
             add(DIcon.X, "Remove from seat") { s.close(); page.act("cohost_remove", JSONObject().put("user_id", u.optString("user_id")), "Removed from the seat") }
         }
         if (!self && isHost) add(DIcon.LOG_OUT, "Remove from room", true) { s.close(); page.act("kick", JSONObject().put("user_id", u.optString("user_id")), "Removed from the room") }
@@ -376,7 +393,7 @@ object LiveRoomSheets {
         val screen = page.screen
         val ctx = ctxOf(page)
         val s = LiveSheets.sheet(screen, "End your live?")
-        s.body.addView(DK.t(ctx, "Everyone in the room will leave. Your gifts and Co-Host coins are added to your earnings.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
+        s.body.addView(DK.t(ctx, if (page.isVideoRoom()) "Everyone in the room will leave. The gems from your gifts and Super Chats stay in your earnings." else "Everyone in the room will leave. Your gifts and Co-Host coins are added to your earnings.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
         s.body.addView(DK.button(ctx, "End Live", colors = LK.RED_GRAD).apply { contentDescription = "End Live"; setOnClickListener { s.close(); page.endLive() } }, DK.llp(DK.MATCH, Ui.dpi(50f)))
         s.body.addView(DK.lineButton(ctx, "Keep Live").apply { setOnClickListener { s.close() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
         screen.sheets.open(s)
@@ -503,7 +520,7 @@ object LiveRoomSheets {
                 gravity = Gravity.CENTER; tag = "empty"; visibility = if (a.items.isEmpty()) View.VISIBLE else View.GONE
             }, DK.flp(DK.MATCH, DK.WRAP, Gravity.CENTER))
             col.addView(frame, DK.llp(DK.MATCH, (screenH(ctx) * 0.5f).toInt()))
-            col.addView(DK.t(ctx, "Every message here is a Super Chat · ${LK.SUPER_CHAT_COINS} coins to the host", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f))
+            col.addView(DK.t(ctx, if (page.isVideoRoom()) "A message costs ${LK.SUPER_CHAT_COINS} coins · the host's messages are free" else "Every message here is a Super Chat · ${LK.SUPER_CHAT_COINS} coins to the host", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f))
             content.addView(col)
             chatAdapter = a; chatRv = rv
             s.scrollTarget = rv
@@ -525,7 +542,7 @@ object LiveRoomSheets {
                     col.removeAllViews()
                     col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(chips) }, DK.llp(b = 10f))
                     col.addView(rv, DK.llp(DK.MATCH, DK.WRAP))
-                    if (page.isHost()) col.addView(DK.t(ctx, "Tap a person to mute a Co-Host, remove them from the seat or from the room.", 12.5f, DK.SUB, false, 0), DK.llp(l = 2f, t = 10f))
+                    if (page.isHost()) col.addView(DK.t(ctx, if (page.isVideoRoom()) "Tap a person to mute a guest, show them in the big box, or remove them from the seat or the room." else "Tap a person to mute a Co-Host, remove them from the seat or from the room.", 12.5f, DK.SUB, false, 0), DK.llp(l = 2f, t = 10f))
                     s.scrollTarget = rv
                 }
                 chips.removeAllViews()
