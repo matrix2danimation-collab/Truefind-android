@@ -474,7 +474,9 @@ object TK {
     // owner, 5 Dec 2026 (later): simple flat buttons, no 3D look — Voice call plain purple, Video call black again
     // owner, 7 Dec 2026: Voice call #7C4DFF; Video call no longer black — a royal purple → indigo run (#6C3CE9 → #4A1FB8)
     private val VOICE_K = Kind(c("#7C4DFF"), c("#E3DAFB"), c("#CBBDF6"))
-    private val VIDEO_K = Kind(c("#6C3CE9"), c("#E0D6FB"), c("#C7B8F5"), c("#4A1FB8"))
+    // OWNER RULE (7 Dec 2026, said again because it kept changing): the Video call button is BLACK. Do not change its
+    // colour in any palette / polish pass unless the owner himself asks for a new colour.
+    private val VIDEO_K = Kind(c("#15141F"), c("#E6E4EC"), c("#CFCDD8"))
     private val CHAT_K = Kind(c("#FF2E7E"), c("#FCDCE8"), c("#F7B9D0"))
     private fun kindOf(icon: Icon) = when (icon) { Icon.VIDEO -> VIDEO_K; Icon.CHAT -> CHAT_K; else -> VOICE_K }
 
