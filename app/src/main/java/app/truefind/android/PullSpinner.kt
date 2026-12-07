@@ -39,6 +39,7 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) :
     var spinning = false
         private set
     private var t0 = 0L
+    private var turn0 = 0f         // the spinning arc starts where the pulled arrow's arc was (no jump)
     private var back: ValueAnimator? = null
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 1332; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
@@ -73,7 +74,12 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) :
         alpha = 1f
         animate().translationY(Ui.dp(restDp)).scaleX(1f).scaleY(1f).setDuration(260)
             .setInterpolator(PathInterpolator(0.2f, 0f, 0f, 1f)).start()
-        t0 = android.os.SystemClock.uptimeMillis()
+        // start 0.5 s into the arc's cycle: it is long already (like the full arrow), and turned to the arrow's place
+        val f = frac.coerceAtLeast(1f)
+        val over = (f - 1f).coerceIn(0f, 2f)
+        val arrowStart = (-0.25f + 0.4f + (over - over * over / 4f) * 2f) * 0.5f * 360f
+        turn0 = arrowStart - (500f / 6660f * 5f * 216f + 286f * 500f / 1332f - 90f)
+        t0 = android.os.SystemClock.uptimeMillis() - 500
         if (!anim.isStarted) anim.start()
     }
 
@@ -108,7 +114,7 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) :
             val base = 286f * local / 1332f
             val endP = 290f * FOSI.getInterpolation((local / 666f).coerceAtMost(1f))
             val startP = if (local < 666f) 0f else 290f * FOSI.getInterpolation((local - 666f) / 666f)
-            val start = turns * 216f + startP + base - 90f
+            val start = turns * 216f + startP + base - 90f + turn0
             arc.alpha = 255
             c.drawArc(box, start, (endP - startP).coerceAtLeast(1f), false, arc)
             return
