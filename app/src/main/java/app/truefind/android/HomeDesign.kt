@@ -700,14 +700,14 @@ object HD {
             f.scaleX = scale; f.scaleY = scale; f.alpha = alpha
         }
         /**
-         * a new place for a face: of 30 tries inside the section, the one farthest from every face showing now (and from
-         * where this one last was). Never on Tap to talk or its light (98 from the middle), never closer than 60 to
+         * a new place for a face: of 80 tries inside the section, the one farthest from every face showing now (and from
+         * where this one last was). Never on Tap to talk or its light (98 from the middle), never closer than 54 to
          * another face (they are 44 wide) — when no such place is free, the face waits.
          */
         private fun place(s: Slot): Boolean {
             val half = if (width > 0) width / m.z / 2f - 30f else 150f
             var best = -1f; var bx = 0f; var by = 0f
-            repeat(30) {
+            repeat(80) {
                 val dx = (rnd.nextFloat() * 2f - 1f) * half
                 val dy = -165f + rnd.nextFloat() * 249f
                 if (kotlin.math.hypot(dx, dy) < 98f) return@repeat
@@ -715,7 +715,7 @@ object HD {
                 for (o in slots) if (o !== s && o.on) near = minOf(near, kotlin.math.hypot(o.dx - dx, o.dy - dy))
                 if (near > best) { best = near; bx = dx; by = dy }
             }
-            if (best < 60f) return false
+            if (best < 54f) return false
             s.dx = bx; s.dy = by
             return true
         }
