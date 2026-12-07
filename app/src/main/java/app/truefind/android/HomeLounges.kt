@@ -161,10 +161,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** the card itself: deep purple (the game room a little brighter), a thin neon-green edge, a soft ring in the corner */
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
-        // the game card keeps its deep purple; the live card is one flat colour, exactly the purple of the owner's
-        // picture (FRND's top banner: #8A42FE, owner 7 Dec 2026)
-        val bg = if (game) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#240A47"), Color.parseColor("#5B21B6"), Color.parseColor("#7C3AED")))
-            else GradientDrawable().apply { setColor(LIVE_PURPLE) }
+        // each card is one flat colour: live = the purple (#8A42FE), game = the pink (#FF3CA4) of the owner's FRND pictures
+        val bg = GradientDrawable().apply { setColor(if (game) GAME_PINK else LIVE_PURPLE) }
         val f = FrameLayout(ctx).apply {
             background = bg.apply {
                 cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
@@ -239,7 +237,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     private fun title(s: String): View = HD.tx(context, m, s, 19.5f, Color.WHITE, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     // (on the live card's bright purple the soft lavender line was hard to read: there it is near-white)
-    private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, if (game) Color.parseColor("#C4B5FD") else Color.argb(225, 255, 255, 255), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+    private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, Color.argb(225, 255, 255, 255), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
     private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#3A1A8F"), 900).apply {
         gravity = Gravity.CENTER
@@ -401,6 +399,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val NEON = Color.parseColor("#39FF88")
         /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
         private val LIVE_PURPLE = Color.parseColor("#8A42FE")
+        /** the game card's colour: exactly the pink of the owner's second picture (7 Dec 2026) */
+        private val GAME_PINK = Color.parseColor("#FF3CA4")
         private val NEON_TEXT = Color.parseColor("#5CFF9F")
     }
 }
