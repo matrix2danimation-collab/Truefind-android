@@ -29,7 +29,7 @@ import kotlin.math.min
 object Press {
     private const val BUTTON_SCALE = 0.88f
     private const val MIN_DIP_MS = 110L
-    private class St(val x: SpringAnimation, val y: SpringAnimation) { var downAt = 0L; var pendingUp: Runnable? = null }
+    private class St(val x: SpringAnimation, val y: SpringAnimation) { var downAt = 0L; var pendingUp: Runnable? = null; var firm = false }
     private val states = WeakHashMap<View, St>()
 
     private fun stateOf(v: View): St = states.getOrPut(v) {
@@ -42,18 +42,38 @@ object Press {
         val h = v.height
         val to = if (h in 1..Ui.dpi(64f)) min(scale, BUTTON_SCALE) else scale
         st.downAt = SystemClock.uptimeMillis()
+        st.firm = false
         go(st, to, SpringForce.DAMPING_RATIO_NO_BOUNCY, 1500f)
+    }
+
+    /**
+     * The firm press (owner, 7 Dec 2026, Settings' buttons: "बहुत सॉफ्ट हैं … 80% हार्ड … 20% स्मूथ"): the same press,
+     * but it sinks only a fifth as deep as [down] would, moves quicker and comes back with no bounce.
+     */
+    fun downFirm(v: View, scale: Float = 0.96f) {
+        val st = stateOf(v)
+        st.pendingUp?.let { v.removeCallbacks(it) }; st.pendingUp = null
+        val h = v.height
+        val soft = if (h in 1..Ui.dpi(64f)) min(scale, BUTTON_SCALE) else scale
+        val to = 1f - (1f - soft) * 0.2f
+        st.downAt = SystemClock.uptimeMillis()
+        st.firm = true
+        go(st, to, SpringForce.DAMPING_RATIO_NO_BOUNCY, 3000f)
     }
 
     fun up(v: View) {
         val st = states[v] ?: return
-        val left = MIN_DIP_MS - (SystemClock.uptimeMillis() - st.downAt)
+        val minMs = if (st.firm) FIRM_DIP_MS else MIN_DIP_MS
+        val damping = if (st.firm) SpringForce.DAMPING_RATIO_NO_BOUNCY else 0.55f
+        val stiff = if (st.firm) 1800f else 700f
+        val left = minMs - (SystemClock.uptimeMillis() - st.downAt)
         if (left > 0) {
-            val r = Runnable { st.pendingUp = null; go(st, 1f, 0.55f, 700f) }
+            val r = Runnable { st.pendingUp = null; go(st, 1f, damping, stiff) }
             st.pendingUp = r
             v.postDelayed(r, left)
-        } else go(st, 1f, 0.55f, 700f)
+        } else go(st, 1f, damping, stiff)
     }
+    private const val FIRM_DIP_MS = 70L
 
     private fun go(st: St, to: Float, damping: Float, stiffness: Float) {
         for (a in listOf(st.x, st.y)) {
