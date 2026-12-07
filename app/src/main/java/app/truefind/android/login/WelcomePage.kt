@@ -13,8 +13,8 @@ import java.util.TimeZone
 
 /**
  * True Find · Welcome (/welcome), native — pages/Welcome.jsx:
- * Get Started (3 screens) → mobile number → WhatsApp OTP → gender → profile (name, date of birth,
- * state, city) → Home. Since the move to Supabase (24 Nov 2026) the sign-in is Supabase Auth itself:
+ * Get Started (3 screens) → mobile number → WhatsApp OTP → gender → (girls: Voice Check, VoiceStep.kt) → profile
+ * (name, date of birth, state, city) → Home. Since the move to Supabase (24 Nov 2026) the sign-in is Supabase Auth itself:
  *  - the OTP goes out through Supabase Auth (its WhatsApp sender, Edge Function "send-sms"); the right OTP
  *    makes the session at once ([Auth]) — there is no Google step and no e-mail sign-in any more;
  *  - one mobile number = one account: the number IS the account (Supabase Auth), so a number that already has
@@ -28,8 +28,8 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
         const val OTP_LENGTH = 6
         /** Supabase Auth sends a new code to the same number once a minute at most: the Resend timer waits as long */
         const val RESEND_SECONDS = 60
-        val STEPS = listOf("intro", "login", "verify", "gender", "profile")
-        val BACK_TO = mapOf("login" to "intro", "verify" to "login", "gender" to "login", "profile" to "gender")
+        val STEPS = listOf("intro", "login", "verify", "gender", "voice", "profile")
+        val BACK_TO = mapOf("login" to "intro", "verify" to "login", "gender" to "login", "voice" to "gender", "profile" to "gender")
 
         fun onlyDigits(v: String?) = (v ?: "").replace(Regex("\\D"), "")
         fun cleanPhone(raw: String): String {
@@ -132,6 +132,21 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
     var profileBusy = false
     var profileMsg = ""
     var profileMsgType = ""
+    // Voice Check of a girl (VoiceStep): ready · recording · checking · pass · again · error
+    var voiceState = "ready"
+    var voiceLine = ""
+    var voiceTitle = ""
+    var voiceMsg = ""
+    var voicePassed = false
+    /** tries that did not pass (after two she may go on without it) */
+    var voiceFails = 0
+    /** tries the server still allows today (-1: not known yet) */
+    var voiceTriesLeft = -1
+    /** she goes on without a passed Voice Check: her profile is saved as a member; the team listens to her recording */
+    fun voiceSkip() { android.util.Log.i("TFDBG", "login: voice check skipped after $voiceFails tries") }
+    /** after Gender: girls read a line aloud first (owner, 7 Dec 2026), boys go straight to the profile */
+    fun afterGender() { if (gender == "female") go("voice") else go("profile") }
+
     private var otpSent = false
     private var seq = 0
     private var booted = ""
@@ -340,6 +355,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
         "login" -> PhoneStep(context, this)
         "verify" -> OtpStep(context, this)
         "gender" -> GenderStep(context, this)
+        "voice" -> VoiceStep(context, this)
         else -> ProfileStep(context, this)
     }
 
@@ -414,6 +430,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
             variant.startsWith("phone") -> "login"
             variant.startsWith("verify") -> "verify"
             variant.startsWith("gender") -> "gender"
+            variant.startsWith("voice") -> "voice"
             variant.startsWith("profile") -> "profile"
             variant.startsWith("boot") -> "boot"
             else -> "intro"

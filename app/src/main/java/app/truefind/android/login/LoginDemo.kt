@@ -29,6 +29,7 @@ internal object LoginDemo {
                 "verifyPhoneOtp" -> ok(JSONObject().put("success", false).put("error", "Invalid or expired OTP."))
                 "checkPhoneLogin" -> ok(JSONObject().put("status", "ok"))
                 "createMyProfile" -> ok(JSONObject().put("success", true))
+                "voiceCheck" -> ok(JSONObject().put("result", if (scene.contains("fail")) "fail" else "pass").put("pitch_hz", 214).put("voiced_seconds", 6.4).put("tries_left", 6))
                 "updateMyProfile" -> ok(JSONObject().put("success", true).put("profile", JSONObject().put("photo_queue", JSONArray())))
                 "support" -> ok(JSONObject().put("success", true))
                 else -> ok()
@@ -49,7 +50,8 @@ internal object LoginDemo {
 
     /** sets up the Welcome flow for a test picture */
     fun welcome(page: WelcomePage, variant: String) {
-        if (variant.startsWith("verify") || variant.startsWith("gender") || variant.startsWith("profile")) page.phone = "9876543210"
+        if (variant.startsWith("verify") || variant.startsWith("gender") || variant.startsWith("voice") || variant.startsWith("profile")) page.phone = "9876543210"
+        if (variant.startsWith("voice")) page.gender = "female"
         if (variant.startsWith("verify")) { page.sentAt = SystemClock.elapsedRealtime(); page.otpPhone = page.phone }
         if (variant.contains("demo")) page.demoOtp = "482913"
         if (variant.startsWith("profile")) page.gender = if (variant.contains("female")) "female" else "male"

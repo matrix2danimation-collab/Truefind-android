@@ -50,6 +50,13 @@ shot w13-verify-demo 4 welcome-verify-demo
 shot w14-verify-resend 4 welcome-verify-resend
 shot w15-gender 4 welcome-gender
 shot w16-gender-female 4 welcome-gender-female
+# Voice Check of a girl (owner, 7 Dec 2026): after Female, before the profile
+shot w16a-voice 4 welcome-voice
+shot w16b-voice-recording 4 welcome-voice-rec
+shot w16c-voice-checking 4 welcome-voice-checking
+shot w16d-voice-pass 4 welcome-voice-pass
+shot w16e-voice-silent 4 welcome-voice-silent
+shot w16f-voice-fail 4 welcome-voice-fail
 shot w17-profile 4 welcome-profile
 shot w18-profile-filled 4 welcome-profile-filled
 shot w19-profile-errors 4 welcome-profile-errors

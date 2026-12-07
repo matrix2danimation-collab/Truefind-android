@@ -7,13 +7,15 @@ import android.widget.LinearLayout
 import org.json.JSONObject
 import kotlin.math.max
 
-/** Verify (VerifyTab.jsx): Creators (live video + UPI), Hosts (video + call time) and new profile Photos. */
+/** Verify (VerifyTab.jsx): Creators (live video + UPI; since 7 Dec 2026 also the face check a Creator by voice sends
+ *  before her first withdrawal), Voice (the sign-up Voice Check of girls), Hosts (video + call time) and new Photos. */
 class AdVerify(a: AdminScreen) : AdTab(a) {
     companion object {
         const val HOST_MIN_VIDEO_HOURS = 5      // girls: video-call hours
         const val MALE_MIN_CALL_MINUTES = 200   // boys: call minutes (voice + video)
         val HOST_LABEL = mapOf("audio_room" to "Audio room", "video_room" to "Video room", "single" to "Single entry (1-on-1)", "game" to "Game host")
         val REJECT_REASONS = listOf("Selfie is blurry or dark", "Pose not done", "Face not clearly visible", "Name doesn't match UPI", "Looks fake / not the same person")
+        val VOICE_REMOVE = listOf("Voice is a man's", "Recording is someone else / played from a phone", "Face check shows a man", "Fake profile")
         val PHOTO_REJECT = listOf("AI-generated photo", "Fake / not the same person", "Celebrity or someone else", "Face not visible / blurry", "Inappropriate photo")
 
         fun photoOf(p: JSONObject?): String = AF.s(p, "profile_picture").ifEmpty { p?.optJSONArray("images")?.let { PR.srcOf(it.opt(0)) } ?: "" }
@@ -41,9 +43,9 @@ class AdVerify(a: AdminScreen) : AdTab(a) {
         if (a.profError.isNotEmpty()) root.addView(a.profilesErrorLine())
         if (a.profLoading && a.profiles.isEmpty()) { root.addView(AU.loading(ctx)); return }
         val st = a.stats()
-        root.addView(AU.filters(ctx, listOf(Triple("creators", "Creators", st.pending), Triple("hosts", "Hosts", st.hostPending), Triple("photos", "Photos", st.photoPending)), kind) { kind = it; filter = "pending"; render() })
+        root.addView(AU.filters(ctx, listOf(Triple("creators", "Creators", st.pending), Triple("voice", "Voice", st.voicePending), Triple("hosts", "Hosts", st.hostPending), Triple("photos", "Photos", st.photoPending)), kind) { kind = it; filter = if (it == "voice") "review" else "pending"; render() })
         box.removeAllViews()
-        when (kind) { "creators" -> creators(); "hosts" -> hosts(); else -> photos() }
+        when (kind) { "creators" -> creators(); "voice" -> voices(); "hosts" -> hosts(); else -> photos() }
         root.addView(box, AU.lp(-1, -2))
     }
 
@@ -74,14 +76,17 @@ class AdVerify(a: AdminScreen) : AdTab(a) {
     // ───────── Creators ─────────
     private fun creators() {
         val subs = a.subs()
-        val pending = subs.count { PR.creatorStatus(it) == "pending" }
+        val pending = subs.count { a.subStatus(it) == "pending" }
         box.addView(AU.filters(ctx, listOf(Triple("pending", "Pending", pending), Triple("approved", "Approved", 0), Triple("rejected", "Rejected", 0)), filter) { filter = it; render() })
-        val list = subs.filter { PR.creatorStatus(it) == filter }
+        val list = subs.filter { a.subStatus(it) == filter }
         if (list.isEmpty()) { box.addView(AU.empty(ctx, AdIc.ShieldCheck, "Nothing here", "No $filter verifications.")); return }
         list.forEachIndexed { i, p ->
-            val status = PR.creatorStatus(p)
+            val face = a.isFaceApp(p)
+            val status = a.subStatus(p)
             val c = AU.card(ctx)
-            c.addView(head(p, "Submitted ${AF.fmt(AF.s(p, "creator_submitted_at"))}", status, true))
+            c.addView(head(p, "Submitted ${AF.fmt(a.subAt(p))}", status, true))
+            // a Creator by voice: this video only unlocks her withdrawals (she is a Creator already)
+            if (face) c.addView(AU.warn(ctx, "Creator by voice · face check before her first withdrawal", "amber"), AU.lp(-1, -2, b = 10f))
             val video = AF.s(p, "creator_video_uri")
             if (video.isNotEmpty()) {
                 c.addView(label("Live video (turn sound on)"))
@@ -122,23 +127,75 @@ class AdVerify(a: AdminScreen) : AdTab(a) {
                 c.addView(w, AU.lp(-1, -2, b = 10f))
             }
             if (status != "pending") {
-                val at = AF.s(p, "creator_reviewed_at"); val by = AF.s(p, "creator_reviewed_by")
-                c.addView(AU.t(ctx, "${if (status == "approved") "Approved" else "Rejected"}${if (at.isNotEmpty()) " on ${AF.fmt(at)}" else ""}${if (by.isNotEmpty()) " by $by" else ""}", 12f, AK.sub), AU.lp(-1, -2, b = if (status == "rejected" && AF.s(p, "creator_reject_reason").isNotEmpty()) 0f else 10f))
-                if (status == "rejected" && AF.s(p, "creator_reject_reason").isNotEmpty()) c.addView(AU.t(ctx, "Reason: ${AF.s(p, "creator_reject_reason")}", 12f, AK.red), AU.lp(-1, -2, b = 10f))
+                val pre = if (face) "face" else "creator"
+                val at = AF.s(p, "${pre}_reviewed_at"); val by = AF.s(p, "${pre}_reviewed_by"); val why = AF.s(p, "${pre}_reject_reason")
+                c.addView(AU.t(ctx, "${if (status == "approved") "Approved" else "Rejected"}${if (at.isNotEmpty()) " on ${AF.fmt(at)}" else ""}${if (by.isNotEmpty()) " by $by" else ""}", 12f, AK.sub), AU.lp(-1, -2, b = if (status == "rejected" && why.isNotEmpty()) 0f else 10f))
+                if (status == "rejected" && why.isNotEmpty()) c.addView(AU.t(ctx, "Reason: $why", 12f, AK.red), AU.lp(-1, -2, b = 10f))
             }
             c.addView(decide(status, busy == p.optString("id"), { act(p, "approved", "") }, { askReject(p) }))
+            // a fake (e.g. a man) found by the face check: Creator taken away for good
+            if (face && PR.creatorStatus(p) == "approved") c.addView(AU.btn(ctx, "Remove Creator (fake)", "dangerLight", icon = AdIc.XCircle) { askRemove(p) }, AU.lp(-1, -2, t = 8f))
             box.addView(c, AU.lp(-1, -2, t = if (i > 0) 12f else 0f))
         }
     }
 
     private fun act(p: JSONObject, status: String, reason: String) {
         busy = p.optString("id"); render()
-        a.decideCreator(p, status, reason) { e -> busy = ""; if (e != null) say(e, true); render() }
+        if (a.isFaceApp(p)) a.decideFace(p, status, reason) { e -> busy = ""; if (e != null) say(e, true); render() }
+        else a.decideCreator(p, status, reason) { e -> busy = ""; if (e != null) say(e, true); render() }
     }
     private fun askReject(p: JSONObject) {
         AdAsk(a, "Reject verification", "She will see this reason and can submit again.", REJECT_REASONS, "Reason (she sees this)", "Reject", true) { r, done ->
-            a.decideCreator(p, "rejected", r) { e -> if (e != null) { say(e, true); done(false) } else { done(true); render() } }
+            val after = { e: String? -> if (e != null) { say(e, true); done(false) } else { done(true); render() } }
+            if (a.isFaceApp(p)) a.decideFace(p, "rejected", r, after) else a.decideCreator(p, "rejected", r, after)
         }.open()
+    }
+    private fun askRemove(p: JSONObject) {
+        AdAsk(a, "Remove Creator", "She stops being a Creator (no hosting, no going live, no withdrawals).", VOICE_REMOVE, "Reason", "Remove Creator", true) { r, done ->
+            a.decideVoice(p, false, r) { e -> if (e != null) { say(e, true); done(false) } else { done(true); render() } }
+        }.open()
+    }
+
+    // ───────── Voice (sign-up Voice Check of girls, owner 7 Dec 2026) ─────────
+    private fun voices() {
+        val all = a.voices()
+        val review = all.count { a.voiceToReview(it) }
+        box.addView(AU.filters(ctx, listOf(Triple("review", "To listen", review), Triple("passed", "Creators by voice", 0), Triple("removed", "Removed", 0)), filter) { filter = it; render() })
+        val list = all.filter {
+            when (filter) {
+                "review" -> a.voiceToReview(it)
+                "removed" -> PR.creatorStatus(it) == "rejected"
+                else -> PR.creatorStatus(it) == "approved"
+            }
+        }
+        if (list.isEmpty()) { box.addView(AU.empty(ctx, AdIc.ShieldCheck, "Nothing here", if (filter == "review") "No voices waiting." else "No one here yet.")); return }
+        list.forEachIndexed { i, p ->
+            val creator = PR.creatorStatus(p)
+            val result = AF.s(p, "voice_result")
+            val pill = when { creator == "approved" -> "approved"; creator == "rejected" -> "rejected"; else -> "pending" }
+            val c = AU.card(ctx)
+            c.addView(head(p, "Voice check ${AF.fmt(AF.s(p, "voice_checked_at"))}", pill, true))
+            val uri = AF.s(p, "voice_sample_uri")
+            if (uri.isNotEmpty()) {
+                c.addView(label("Her recording (turn sound on)"))
+                c.addView(AdVideo(ctx, src).also { it.set(uri) }, AU.lp(-1, -2, b = 10f))
+            }
+            val hz = AF.n(p, "voice_pitch_hz").toInt()
+            c.addView(AU.rows(ctx, 3f,
+                AU.kv(ctx, "Pitch", if (hz > 0) "$hz Hz  (women usually 165–255, men 85–155)" else "—"),
+                AU.kv(ctx, "Result", when (result) { "pass" -> "Passed: Creator at once"; "unclear" -> "Not sure"; "fail" -> "Sounds like a man"; "silent" -> "Too quiet"; else -> result.ifEmpty { "—" } }),
+                AU.kv(ctx, "Withdrawal check", when (PR.faceStatus(p)) { "approved" -> "Approved"; "pending" -> "Waiting (Creators tab)"; "rejected" -> "Rejected"; else -> "Not sent yet" }),
+                AU.kv(ctx, "Phone", AF.s(p, "phone")),
+            ), AU.lp(-1, -2, b = 10f))
+            if (AF.s(p, "gender") != "female") c.addView(AU.warn(ctx, "Profile gender is not female"), AU.lp(-1, -2, b = 10f))
+            val b = busy == p.optString("id")
+            if (creator == "approved") c.addView(AU.btn(ctx, "Remove Creator (fake)", "dangerLight", icon = AdIc.XCircle) { askRemove(p) }.also { it.off = b }, AU.lp(-1, -2))
+            else c.addView(AU.btn(ctx, "Make Creator", "dark", icon = AdIc.CheckCircle2) {
+                busy = p.optString("id"); render()
+                a.decideVoice(p, true, "") { e -> busy = ""; if (e != null) say(e, true); render() }
+            }.also { it.busy = b }, AU.lp(-1, -2))
+            box.addView(c, AU.lp(-1, -2, t = if (i > 0) 12f else 0f))
+        }
     }
 
     // ───────── Hosts ─────────
@@ -286,6 +343,8 @@ class AdVerify(a: AdminScreen) : AdTab(a) {
         when (action) {
             "hosts" -> { kind = "hosts"; filter = "pending"; render() }
             "photos" -> { kind = "photos"; render() }
+            "voice" -> { kind = "voice"; filter = "review"; render() }
+            "voice-passed" -> { kind = "voice"; filter = "passed"; render() }
             "reject" -> a.subs().firstOrNull { PR.creatorStatus(it) == "pending" }?.let { askReject(it) }
         }
     }

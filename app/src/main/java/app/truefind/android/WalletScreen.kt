@@ -1725,7 +1725,7 @@ class WalletScreen(
         // Girls are verified as Creators; boys are verified as Hosts.
         val isMaleHost = p.str("gender") != "female"
         val status = if (isMaleHost) WData.reviewStatus(p.str("host_applied_at"), p.str("host_reviewed_for"), p.str("host_status"))
-            else WData.reviewStatus(p.str("creator_submitted_at"), p.str("creator_reviewed_for"), p.str("creator_status"))
+            else PR.faceStatus(p)   // her withdrawal check (a Creator by voice sends her face check before her first withdrawal)
         val S = STATUS_UI.getValue(status)
         val payout = WData.payout(p.num("payout_paid_total"), p.num("payout_request_amount"), p.str("payout_requested_at"), p.str("payout_paid_for"), p.str("payout_rejected_for"))
         val pendingAmount = if (payout.state == "pending") payout.amount else 0.0
@@ -1740,7 +1740,7 @@ class WalletScreen(
         ib.addView(WIcons.view(ctx, S[3], Ui.c(S[1]), 24f).apply { layoutParams = LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER) })
         head.addView(ib, WV.lp(Ui.dpi(44f), Ui.dpi(44f)))
         val hc = WV.box(ctx, true)
-        hc.addView(WV.text(ctx, if (isMaleHost) "Host verification" else "Creator verification", 16f, WC.ink, true))
+        hc.addView(WV.text(ctx, if (isMaleHost) "Host verification" else "Withdrawal verification", 16f, WC.ink, true))
         hc.addView(WV.text(ctx, S[0], 13f, Ui.c(S[1]), true))
         head.addView(hc, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
         c1.addView(head)
@@ -1748,10 +1748,10 @@ class WalletScreen(
             "approved" -> "You are verified. Earnings and withdrawals are unlocked."
             "pending" -> "Our team is checking your video. You can withdraw once you are verified."
             "rejected" -> if (isMaleHost) "Your host application was not approved. Please apply again." else "Your verification was not approved. Please submit a new live video."
-            else -> if (isMaleHost) "Apply as a Host with a selfie video and your UPI to start earning." else "Verify with a live video and your UPI to start earning."
+            else -> if (isMaleHost) "Apply as a Host with a selfie video and your UPI to start earning." else "Before your first withdrawal, verify once with a short live video and your UPI."
         }
         c1.addView(WV.text(ctx, line, 13.5f, WC.sub, false, 19f), WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-        val reason = if (isMaleHost) p.str("host_reject_reason") else p.str("creator_reject_reason")
+        val reason = if (isMaleHost) p.str("host_reject_reason") else PR.faceReason(p)
         if (status == "rejected" && reason.isNotEmpty()) c1.addView(alertBox("Reason: $reason", "#FDECEC", "#F6C3C3", "#991B1B"), WV.lp(WV.MATCH, WV.WRAP, t = 12f))
         if (status == "rejected" || status == "none") {
             val label = if (isMaleHost) (if (status == "rejected") "Apply again" else "Become a Host") else (if (status == "rejected") "Verify again" else "Verify now")

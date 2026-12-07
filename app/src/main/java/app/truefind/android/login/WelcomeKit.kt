@@ -191,6 +191,8 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
     private val content = LK.row(ctx, Gravity.CENTER)
     private val text = T36.t(ctx, label, 17f, Color.WHITE, 700)
     private val loader = TfLoader(ctx, 20f, Color.WHITE).apply { visibility = View.GONE }
+    /** a new label (Voice Check: Start recording → Try again → Continue) */
+    fun setLabel(s: String) { text.text = s }
     var busy = false
         set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false

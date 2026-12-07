@@ -316,21 +316,34 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     }
 
     // ── counts for the tabs ──
-    fun subs(): List<JSONObject> = profiles.filter { AF.s(it, "creator_submitted_at").isNotEmpty() }.sortedByDescending { AF.ms(AF.s(it, "creator_submitted_at")) }
-    class Stats(val pending: Int, val hostPending: Int, val photoPending: Int)
+    private val VOICE_REVIEWER = "voice-check"
+    // Creators (live video + UPI): the old Become-a-Creator applications and, since 7 Dec 2026, the face checks a
+    // Creator by voice sends before her first withdrawal (face_*). A Creator made by the voice check alone has no
+    // video: she is in Voice, not here.
+    fun isFaceApp(p: JSONObject): Boolean = AF.s(p, "face_submitted_at").isNotEmpty()
+    fun subStatus(p: JSONObject): String = if (isFaceApp(p)) PR.faceStatus(p) else PR.creatorStatus(p)
+    fun subAt(p: JSONObject): String = if (isFaceApp(p)) AF.s(p, "face_submitted_at") else AF.s(p, "creator_submitted_at")
+    fun subs(): List<JSONObject> = profiles.filter { isFaceApp(it) || (AF.s(it, "creator_submitted_at").isNotEmpty() && AF.s(it, "creator_reviewed_by") != VOICE_REVIEWER) }
+        .sortedByDescending { AF.ms(subAt(it)) }
+    /** girls who took the Voice Check at sign-up (owner, 7 Dec 2026) */
+    fun voices(): List<JSONObject> = profiles.filter { AF.s(it, "voice_checked_at").isNotEmpty() }.sortedByDescending { AF.ms(AF.s(it, "voice_checked_at")) }
+    /** a voice that did not pass and is not a Creator yet: an admin listens */
+    fun voiceToReview(p: JSONObject): Boolean = AF.s(p, "voice_result") != "pass" && PR.creatorStatus(p) != "approved" && PR.creatorStatus(p) != "rejected"
+    class Stats(val pending: Int, val hostPending: Int, val photoPending: Int, val voicePending: Int = 0)
     fun stats(): Stats {
         val s = subs()
         return Stats(
-            s.count { PR.creatorStatus(it) == "pending" },
+            s.count { subStatus(it) == "pending" },
             profiles.count { PR.hostStatus(it) == "pending" },
             profiles.sumOf { p -> Tf.arr(p.optJSONArray("photo_queue")).count { AF.s(it, "status") != "rejected" } },
+            voices().count { voiceToReview(it) },
         )
     }
     private fun badges(): Map<String, Int> {
         val t = AF.o(overview, "todo")
         val st = stats()
         return mapOf(
-            "verify" to st.pending + st.hostPending + st.photoPending,
+            "verify" to st.pending + st.hostPending + st.photoPending + st.voicePending,
             "reports" to AF.n(t, "reports").toInt(),
             "live" to (AF.n(t, "billing") + AF.n(AF.o(overview, "live"), "stuck_calls")).toInt(),
             "payouts" to AF.n(t, "payouts").toInt(),
@@ -482,6 +495,47 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
             if (!r.ok) { done(AF.err(r, "Action failed.")); return@update }
             patchLocal(p.optString("id"), patch)
             say(if (approved) "Approved ✓" else "Rejected")
+            renderTabs(); loadOverview(); done(null)
+        }
+    }
+
+    /** the face check of a Creator by voice (before her first withdrawal): approving sets the UPI her money goes to;
+     *  turning it down keeps her a Creator (she can send a new video) */
+    fun decideFace(p: JSONObject, status: String, reason: String, done: (String?) -> Unit) {
+        val approved = status == "approved"
+        val patch = JSONObject()
+            .put("face_status", status)
+            .put("face_reject_reason", if (status == "rejected") reason else "")
+            .put("face_reviewed_at", nowIso())
+            .put("face_reviewed_by", reviewer())
+            .put("face_reviewed_for", p.opt("face_submitted_at") ?: JSONObject.NULL)
+            .put("creator_approved_upi_id", if (approved) AF.s(p, "creator_upi_id") else "")
+        if (approved) patch.put("identity_verification_status", "verified")
+        src.update("UserProfile", p.optString("id"), patch) { r ->
+            if (!r.ok) { done(AF.err(r, "Action failed.")); return@update }
+            patchLocal(p.optString("id"), patch)
+            say(if (approved) "Approved ✓" else "Rejected")
+            renderTabs(); loadOverview(); done(null)
+        }
+    }
+
+    /** Voice: make her a Creator after listening (her voice check was not sure), or take Creator away from a fake */
+    fun decideVoice(p: JSONObject, makeCreator: Boolean, reason: String, done: (String?) -> Unit) {
+        val t = nowIso()
+        val patch = if (makeCreator) JSONObject()
+            .put("creator_submitted_at", t).put("creator_reviewed_for", t).put("creator_status", "approved")
+            .put("creator_reviewed_at", t).put("creator_reviewed_by", reviewer()).put("creator_reject_reason", "")
+            .put("account_type", "creator").put("voice_verification_status", "verified")
+        else JSONObject()
+            .put("creator_status", "rejected").put("creator_reject_reason", reason)
+            .put("creator_reviewed_at", t).put("creator_reviewed_by", reviewer())
+            .put("creator_reviewed_for", p.opt("creator_submitted_at") ?: JSONObject.NULL)
+            .put("creator_approved_upi_id", "").put("account_type", "user")
+            .put("voice_verification_status", "rejected").put("go_online", false)
+        src.update("UserProfile", p.optString("id"), patch) { r ->
+            if (!r.ok) { done(AF.err(r, "Action failed.")); return@update }
+            patchLocal(p.optString("id"), patch)
+            say(if (makeCreator) "Creator ✓" else "Creator removed")
             renderTabs(); loadOverview(); done(null)
         }
     }

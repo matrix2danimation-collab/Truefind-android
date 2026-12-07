@@ -1048,7 +1048,7 @@ class GoOnlineScreen(
             verify != "approved" -> {
                 c.addView(note(if (verify == "pending") "Our team is checking your verification. You can withdraw once you are verified."
                     else if (verify == "rejected") "Your verification was not approved. Please verify again to unlock withdrawals."
-                    else "Withdrawals unlock after your verification is approved. Verify with a live video and your UPI to start earning."), lp(16f))
+                    else "Before your first withdrawal, verify once with a short live video and your UPI. Your earnings stay safe meanwhile."), lp(16f))
                 if (verify != "pending") c.addView(bigButton(if (verify == "rejected") "Verify again" else "Verify now", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) {
                     closeLayer(); go("/register/verification", null)
                 }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(16f) })

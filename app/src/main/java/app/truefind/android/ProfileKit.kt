@@ -108,6 +108,20 @@ object PR {
     }
     fun hostStatus(p: JSONObject?): String = reviewed(p?.opt("host_applied_at"), p?.opt("host_reviewed_for"), p?.opt("host_status"))
     fun creatorStatus(p: JSONObject?): String = reviewed(p?.opt("creator_submitted_at"), p?.opt("creator_reviewed_for"), p?.opt("creator_status"))
+    /**
+     * A girl's withdrawal check (owner, 7 Dec 2026: Creator by her voice at sign-up, her face only before she
+     * withdraws): none · pending · approved · rejected. A face check sent (face_*): the admin's decision on it. None
+     * sent: a Creator with an approved payout UPI is "approved", a Creator by voice (no UPI yet) "none", else her
+     * Creator application decides. (Same rule as the server's faceReview, shared/payout.ts.)
+     */
+    fun faceStatus(p: JSONObject?): String {
+        if (truthy(p?.opt("face_submitted_at"))) return reviewed(p?.opt("face_submitted_at"), p?.opt("face_reviewed_for"), p?.opt("face_status"))
+        val c = creatorStatus(p)
+        if (c == "approved") return if (truthy(p?.opt("creator_approved_upi_id"))) "approved" else "none"
+        return c
+    }
+    /** the reason she sees when her withdrawal check was not approved */
+    fun faceReason(p: JSONObject?): String = if (truthy(p?.opt("face_submitted_at"))) s(p, "face_reject_reason") else s(p, "creator_reject_reason")
 
     class VInfo(val verified: Boolean, val pending: Boolean, val at: String)
     private val VERIFIED_AT = listOf("identity_verified_at", "verified_at", "verification_completed_at", "age_verified_at", "creator_verified_at", "creator_approved_at", "host_approved_at", "host_verified_at")
