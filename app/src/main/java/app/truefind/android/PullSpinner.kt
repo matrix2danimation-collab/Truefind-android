@@ -9,10 +9,13 @@ import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 
 /**
- * The pull-down-to-refresh loader: the five blue dots come down with the finger (still, turning with the pull);
- * while refreshing they run round as the "long train" loader (TfSpinner, chosen Nov 16).
- * Owner, 23 Nov: only the dots — no white round button (and no shadow) behind them, for a cleaner, more
- * professional look. [ring] is no longer drawn (kept so every page's call stays the same).
+ * The pull-down-to-refresh button — owner, 7 Dec 2026: an exact copy of the Claude app's refresh (his screen
+ * recording): a small round white button slides down from the top over the page (the page itself stays still),
+ * with a circular arrow in it that grows and turns as the finger pulls (faint until the pull is far enough, then
+ * full colour); let go far enough and it settles and turns as a spinning arc, then slides back up when done.
+ * Drawn the way Android's own Material 3 pull-to-refresh draws it (40 dp button, 2.5 dp line, 10 × 5 dp arrow
+ * head, the 1.332 s spinning arc). Replaces the five-dot loader (Nov 16 / Nov 23). [dots] = the arrow's colour
+ * (True Find purple; Reconnect pink); [ring] is no longer drawn (kept so every page's call stays the same).
  */
 class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) : View(ctx) {
     companion object {
@@ -20,88 +23,120 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) :
         /** Reconnect: its own pink, not the blue (owner, 19 Nov evening) */
         val PINK get() = K.rose
         val PINK_RING get() = K.line
+        private val FOSI = PathInterpolator(0.4f, 0f, 0.2f, 1f)   // Material "fast out, slow in"
     }
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = dots }
-    private var pullDeg = 0f
-    private var ready = false
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        setShadowLayer(Ui.dp(1.6f), 0f, Ui.dp(0.6f), 0x40000000)
+    }
+    private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = dots; style = Paint.Style.STROKE; strokeWidth = Ui.dp(2.5f); strokeCap = Paint.Cap.BUTT
+    }
+    private val head = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = dots; style = Paint.Style.FILL }
+    private val headPath = android.graphics.Path()
+    private val box = android.graphics.RectF()
+    private var frac = 0f          // how far pulled, 1 = far enough to refresh
     var spinning = false
         private set
-    private var t = 0f
-    private val ease = PathInterpolator(0.5f, 0f, 0.5f, 1f)
+    private var t0 = 0L
+    private var back: ValueAnimator? = null
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 1300; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { t = it.animatedValue as Float; invalidate() }
+        duration = 1332; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
+        addUpdateListener { invalidate() }
     }
 
     init {
-        // no background: nothing behind the dots, so no outline and no shadow either (the page's elevation still
-        // keeps the dots above the page's content)
         background = null
-        outlineProvider = null
+        outlineProvider = null          // its own soft shadow (drawn), not the page-level one
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
         alpha = 0f
-        translationY = -Ui.dp(64f)
-        scaleX = 0.7f; scaleY = 0.7f
+        translationY = -Ui.dp(48f)
     }
 
-    /** d = how far it has come down (dp), as on the web. */
+    /** d = how far it has come down (dp). The button follows the finger 1 : 1. */
     fun pull(d: Float, readyAt: Float) {
-        animate().cancel()
-        val k = (d / readyAt).coerceAtMost(1f)
-        alpha = (d / 26f).coerceAtMost(1f)
-        translationY = Ui.dp(d - 52f)
-        scaleX = 0.7f + 0.3f * k; scaleY = scaleX
-        ready = k >= 1f
-        pullDeg = d * 3.2f
+        animate().cancel(); back?.cancel(); back = null
+        place(d, readyAt)
+    }
+
+    private fun place(d: Float, readyAt: Float) {
+        frac = (d / readyAt).coerceAtLeast(0f)
+        alpha = if (d <= 0.5f) 0f else 1f
+        translationY = Ui.dp(d - 46f)
+        scaleX = 1f; scaleY = 1f
         invalidate()
     }
 
     fun spin(restDp: Float) {
+        back?.cancel(); back = null
         spinning = true
-        animate().alpha(1f).translationY(Ui.dp(restDp)).scaleX(1f).scaleY(1f).setDuration(320)
-            .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f)).start()
+        alpha = 1f
+        animate().translationY(Ui.dp(restDp)).scaleX(1f).scaleY(1f).setDuration(260)
+            .setInterpolator(PathInterpolator(0.2f, 0f, 0f, 1f)).start()
+        t0 = android.os.SystemClock.uptimeMillis()
         if (!anim.isStarted) anim.start()
     }
 
     fun hide() {
-        animate().alpha(0f).translationY(-Ui.dp(64f)).scaleX(0.7f).scaleY(0.7f).setDuration(320)
-            .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f))
-            .withEndAction { anim.cancel(); spinning = false }.start()
+        if (spinning) {
+            // done: slides back up under the top, still turning
+            animate().translationY(-Ui.dp(48f)).setDuration(280).setInterpolator(PathInterpolator(0.3f, 0f, 0.8f, 0.15f))
+                .withEndAction { anim.cancel(); spinning = false; alpha = 0f; frac = 0f }.start()
+        } else {
+            // let go too early: the button goes back up the way it came, its arrow shrinking
+            val from = translationY / Ui.density + 46f
+            if (from <= 0.5f) { place(0f, 64f); return }
+            back?.cancel()
+            back = ValueAnimator.ofFloat(from, 0f).apply {
+                duration = 220; interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+                addUpdateListener { place(it.animatedValue as Float, 64f) }
+                start()
+            }
+        }
     }
 
     override fun onDraw(c: Canvas) {
         val cx = width / 2f; val cy = height / 2f
-        if (!spinning) {
-            // still dots (24-unit drawing): r 2.7 → 1.3, turning with the pull
-            val s = Ui.dp(24f) / 24f
-            val radii = floatArrayOf(2.7f, 2.35f, 2f, 1.65f, 1.3f)
-            val rot = floatArrayOf(0f, -26f, -50f, -72f, -92f)
-            val op = floatArrayOf(1f, 0.8f, 0.62f, 0.45f, 0.3f)
-            val base = if (ready) 1f else 0.75f
-            for (i in 0 until 5) {
-                c.save()
-                c.translate(cx, cy)
-                c.rotate(pullDeg + rot[i])
-                p.alpha = (255 * op[i] * base).toInt()
-                c.drawCircle(0f, (3.6f - 12f) * s, radii[i] * s, p)
-                c.restore()
-            }
-        } else {
-            // the "long train": 26 box, dots 12 % from the top, big to small
-            val size = Ui.dp(26f)
-            val sizes = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
-            val op = floatArrayOf(1f, 0.8f, 0.62f, 0.45f, 0.3f)
-            for (i in 0 until 5) {
-                val f = ((t - (-0.08f * i) / 1.3f) % 1f + 1f) % 1f
-                val ang = 360f * ease.getInterpolation(f)
-                c.save()
-                c.translate(cx, cy)
-                c.rotate(ang)
-                p.alpha = (255 * op[i]).toInt()
-                c.drawCircle(0f, -size / 2f + size * 0.12f, size * sizes[i] / 2f, p)
-                c.restore()
-            }
+        c.drawCircle(cx, cy, min(cx, cy) - Ui.dp(1.6f), disc)
+        val r = Ui.dp(6.75f) * (min(cx, cy) - Ui.dp(1.6f)) / Ui.dp(19f)
+        box.set(cx - r, cy - r, cx + r, cy + r)
+        if (spinning) {
+            // Material 3's spinning arc: grows to 290°, shrinks again, the whole turning on
+            val t = android.os.SystemClock.uptimeMillis() - t0
+            val local = (t % 1332).toFloat()
+            val turns = (t % 6660).toFloat() / 1332f
+            val base = 286f * local / 1332f
+            val endP = 290f * FOSI.getInterpolation((local / 666f).coerceAtMost(1f))
+            val startP = if (local < 666f) 0f else 290f * FOSI.getInterpolation((local - 666f) / 666f)
+            val start = turns * 216f + startP + base - 90f
+            arc.alpha = 255
+            c.drawArc(box, start, (endP - startP).coerceAtLeast(1f), false, arc)
+            return
+        }
+        // the pull: an arc with an arrow head, growing and turning with the finger
+        val f = frac
+        val adjusted = ((min(1f, f) - 0.4f).coerceAtLeast(0f)) * 5f / 3f
+        val over = (abs(f) - 1f).coerceIn(0f, 2f)
+        val tension = over - over * over / 4f
+        val rotation = (-0.25f + 0.4f * adjusted + tension * 2f) * 0.5f
+        val startA = rotation * 360f
+        val endA = (rotation + adjusted * 0.8f) * 360f
+        val a = if (f < 1f) 77 else 255
+        arc.alpha = a; head.alpha = a
+        val sweep = endA - startA
+        if (sweep > 0.1f) c.drawArc(box, startA, sweep, false, arc)
+        val scale = min(1f, adjusted)
+        if (scale > 0f) {
+            val w = Ui.dp(10f) * scale * (r / Ui.dp(6.75f)); val h = Ui.dp(5f) * scale * (r / Ui.dp(6.75f))
+            headPath.reset()
+            headPath.moveTo(0f, 0f); headPath.lineTo(w, 0f); headPath.lineTo(w / 2f, h); headPath.close()
+            headPath.offset(cx + r - w / 2f, cy - arc.strokeWidth / 2f)
+            c.save(); c.rotate(endA, cx, cy); c.drawPath(headPath, head); c.restore()
         }
     }
+
+    private fun min(a: Float, b: Float) = if (a < b) a else b
+    private fun abs(a: Float) = if (a < 0f) -a else a
 }
 
 

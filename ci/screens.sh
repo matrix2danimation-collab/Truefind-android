@@ -81,7 +81,7 @@ if [ "$SET" = rc5 ]; then bash ci/rc5-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc6 ]; then bash ci/rc6-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -139,8 +139,18 @@ rshot() {
       for k in 1 2 3 4 5 6 7 8; do T 10 adb shell input motionevent MOVE $(( dx0 + (dx1 - dx0) * k / 8 )) $dy; done
       sleep 0.3
     fi
+    # PULL="x y0 y1 up": a finger pulls down from y0 to y1 and is held for the picture ("up": let go first, picture
+    # 0.25 s later — the refresh turning)
+    if [ -n "${PULL:-}" ]; then
+      set -- $PULL; px=$1; py0=$2; py1=$3; pup=${4:-}
+      T 10 adb shell input motionevent DOWN $px $py0
+      for k in 1 2 3 4 5 6 7 8 9 10; do T 10 adb shell input motionevent MOVE $px $(( py0 + (py1 - py0) * k / 10 )); done
+      sleep 0.3
+      [ -n "$pup" ] && { T 10 adb shell input motionevent UP $px $py1; sleep 0.25; }
+    fi
     T 60 adb exec-out screencap -p > "$OUT/$name.png" || { echo "$name: no picture" >> "$OUT/problems.txt"; bad=1; }
     [ -n "${DRAG:-}" ] && T 10 adb shell input motionevent UP $dx1 $dy
+    [ -n "${PULL:-}" ] && [ -z "${pup:-}" ] && T 10 adb shell input motionevent UP $px $py1
     # the app must still be open (Back must never close it while a pop-up is open)
     T 20 adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | grep -q "$PKG" || { echo "$name: app not on top" >> "$OUT/problems.txt"; bad=1; }
     T 20 adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$name.crash.txt"
@@ -338,6 +348,20 @@ if [ "$SET" = homepol ]; then
   rshot hp06-demo 9
   rshot hp07-girl 9 --ez tf_girl true
   rshot hp08-girl-cards 10 --es tf_open cards1 --ez tf_girl true
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# pullq (owner, 7 Dec 2026): the refresh copied from the Claude app — Home pulled a little (faint arrow), pulled far
+# enough (full arrow), let go (the turning arc); Call Back and Profile pulled far enough
+if [ "$SET" = pullq ]; then
+  R="--es tf_preview home"
+  PULL="540 700 900" rshot q01-home-pull-little 9
+  PULL="540 700 1250" rshot q02-home-pull-ready 9
+  PULL="540 700 1250 up" rshot q03-home-refreshing 9
+  R="--es tf_preview recent"
+  PULL="540 700 1250" rshot q04-recent-pull 8
+  R="--es tf_preview profile"
+  PULL="540 900 1450" rshot q05-profile-pull 9
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

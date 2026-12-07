@@ -2713,7 +2713,7 @@ class WalletScreen(
             }
         }
         when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> { ptrD = travel(e.y - ptrY); spinner.pull(ptrD, 64f); scroll.follow(Ui.dp(ptrD) * 0.8f) }
+            MotionEvent.ACTION_MOVE -> { ptrD = travel(e.y - ptrY); spinner.pull(ptrD, 64f) }   // the page stays still, like the Claude app (owner, 7 Dec)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 ptrPull = false; ptrTrack = false
                 scroll.settle()
