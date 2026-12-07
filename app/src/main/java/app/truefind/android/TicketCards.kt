@@ -186,6 +186,18 @@ object TK {
         premAnim("pt_gold_marble", 39, "Gold Marble", 5, "#121212", "#0E0E0E", "#D4AF37", "#D4AF37", GOLD, frame = c("#D4AF37")),
     )
     fun byNo(no: Int): Style = ALL.first { it.no == no }
+
+    /**
+     * Explore's ticket (owner, 7 Dec 2026): Home's everyday lavender ticket — soft lavender top with the thin doodles, the
+     * half-round cuts, the dashed line, the light-purple edge — but with no call button; drawn round each profile.
+     * Its top is the same 104 as Home's; the card is as wide and as tall as the caller lays it out ([bounds]).
+     */
+    fun exploreBg(): Drawable {
+        val st = byNo(2)   // the Lavender style: its purple gives the doodles their colour, as on Home
+        return TicketBg(Zm(1f), shown(st, VOICE_K), CLASSIC.dashW, doodleColor(st))
+    }
+    /** where Explore's ticket top ends (its dashed line), in dp from the card's top */
+    const val EXPLORE_DASH_Y = EDGE + TOP + DASH_SLOT
     /** a bought premium template by its shop id (the server's card_style), or null */
     fun premium(id: String?): Style? = if (id.isNullOrEmpty()) null else PREMIUM.firstOrNull { it.id == id }
 

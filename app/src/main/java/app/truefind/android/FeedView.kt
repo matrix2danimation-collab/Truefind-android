@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
@@ -23,7 +22,6 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -45,18 +43,25 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // ── geometry (in dp) ── the pattern is the web's; the sizes are the native app's own since 20 Nov (bigger bubbles:
     // the owner wanted the "Moti · Dil" design in the native app only, the web's Explore keeps its older look)
-    private val ROW = Ui.dp(125f)
-    private val TOPPAD = Ui.dp(30f)
+    // 7 Dec 2026 (owner): every profile sits in Home's lavender ticket (no call button). A card is CARD_W × CARD_H; the
+    // rows are a card's height + ROW_GAP apart, so a centre card and the side cards above / below it never touch
+    // (they are diagonal to each other with open space between), and the left / right pair is far apart sideways.
+    private val CARD_W = Ui.dp(118f)
+    private val CARD_H = Ui.dp(160f)
+    private val ROW_GAP = Ui.dp(20f)
+    private val ROW = CARD_H + ROW_GAP
+    private val TOPPAD = Ui.dp(14f)
     private val SLOT_X = floatArrayOf(0.24f, 0.76f, 0.50f)
     private val AVA = Ui.dp(84f)       // bubble size (20 Nov: 66 → 84)
     private val AHEAD = Ui.dp(600f)
     private val BEHIND = Ui.dp(220f)
     private val AUTO = Ui.dp(25f)      // per second, upward
-    private val BLOCK_W = Ui.dp(128f)
-    private val NAME_H = Ui.dp(23f)    // name line 18 + gap 5
-    private val BLOCK_H = Ui.dp(150f)
-    private val TAG_GAP = Ui.dp(5f)    // a city never comes closer than this to the name pill beside it
-    private val HALO_R = Ui.dp(88f)    // the soft patch behind a bubble
+    private val BLOCK_W = CARD_W
+    private val BLOCK_H = CARD_H
+    private val PHOTO_TOP = Ui.dp(10.5f)   // the photo's top, from the card's top (inside the lavender top)
+    private val MARK_R = Ui.dp(14f)        // the call mark at the photo's foot …
+    private val MARK_IN = Ui.dp(5f)        // … its middle this far above the photo's lowest point (it stays above the dashed line)
+    private val SIDE_IN = Ui.dp(10f)       // the name and the city keep this far from the card's sides
     private val DOT = Ui.dp(7f)        // the blinking dot after the name…
     private val DOT_GAP = Ui.dp(6f)    // …and its gap
     private val WARM_AHEAD = 14
@@ -151,18 +156,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    // the soft patch of the wallpaper's ground colour behind a bubble: 70 % in the middle, fading out to its edge
-    // (it calms the doodles around the name and the photo)
-    private val pHalo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        val clear = Wallpaper.GROUND and 0x00FFFFFF
-        val full = clear or (179 shl 24)
-        shader = RadialGradient(0f, 0f, HALO_R, intArrayOf(full, full, clear), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP)
-    }
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
     private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B0BAD1")
     private val RING_LINE = Ui.c("#D9D2FF")   // 4 Dec (owner, "Sparkle Night"): one clean thin lavender ring outside the white ring, no glow
-    private val PILL = Color.WHITE   // the name pill: plain white (Sparkle Night)
-    private val PILL_LINE = Ui.c("#E9E2FA")   // …and its light outline
 
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
@@ -242,13 +238,11 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         for (v in order) {
             if (!assigned.containsKey(v) && pool.isNotEmpty()) pickFor(v, onScreen)?.let { onScreen.add(it.id) }
         }
-        // first the soft patches of all bubbles, then the bubbles themselves: a patch never lies over a neighbour's name or city
-        for (pass in 0..1) for (v in slots) {
+        for (v in slots) {
             val id = assigned[v] ?: continue
             val p = byId[id] ?: continue
             val top = slotY(v) - y
             if (top > height + Ui.dp(10f) || top < -BLOCK_H) continue
-            if (pass == 0) { drawHalo(canvas, slotX(v), top); continue }
             if (!born.containsKey(v)) born[v] = now
             drawBubble(canvas, v, p, slotX(v), top, now)
         }
@@ -261,25 +255,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         return min(kTop, kBot)
     }
 
-    private fun drawHalo(c: Canvas, cx: Float, top: Float) {
-        val k = fade(top)
-        if (k <= 0f) return
-        val sc = 0.72f + 0.28f * k
-        c.save()
-        c.translate(cx, top)
-        if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
-        c.translate(0f, NAME_H + AVA / 2f)
-        pHalo.alpha = (k * 255).roundToInt()
-        c.drawCircle(0f, 0f, HALO_R, pHalo)
-        c.restore()
-    }
-
-    // ── the city (top, a little right of the middle) and the name pill (under the photo) never touch ──
-    // Rows are 125 apart and a bubble is 150 tall, so the name pill of a bubble and the city of a bubble in the next
-    // row are on the same line. The name pill takes the width its text needs (cut with … only past NAME_MAX); the city
-    // gives way: it is cut (…) so that it keeps TAG_GAP from every name pill beside it (never narrower than CITY_MIN).
-    private val CITY_O = Ui.dp(14f)      // the city's middle sits this far right of the bubble's middle (owner, 20 Nov)
-    private val CITY_MIN = Ui.dp(44f)
+    // ── the name and the city sit under the ticket's dashed line, each in the middle and cut with … if too long ──
     private val PIN_W = Ui.dp(10f); private val PIN_H = Ui.dp(12.5f); private val PIN_GAP = Ui.dp(3f)
     private val PIN_RED = Ui.c("#EF4444")
     /** a location pin in a 24 × 30 box: round head, pointed foot */
@@ -291,37 +267,23 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         cubicTo(23f, 18.5f, 12f, 30f, 12f, 30f)
         close()
     }
-    private val PILL_PAD = Ui.dp(12f)    // the name pill's side padding (+ 1 + 1 outline)
-    private val nameWidths = HashMap<Person, Float>()   // (a new list of people brings new Person objects: the old ones go when it is emptied)
-
-    /** the widest a name pill may be: room for the shortest city beside it on the tighter side */
-    private fun pillMax(): Float = min(BLOCK_W, 2f * (abs(SLOT_X[2] - SLOT_X[0]) * width - CITY_O - CITY_MIN / 2f - TAG_GAP))
-
-    /** how wide the name pill of the bubble in slot [u] is drawn (0 = nobody there) */
-    private fun pillWidthAt(u: Int): Float {
-        val p = assigned[u]?.let { byId[it] } ?: return 0f
-        val full = nameWidths[p] ?: run {
-            if (nameWidths.size > 600) nameWidths.clear()
-            // (no age after the name any more: owner, 30 Nov)
-            val w = pText.measureText(p.firstName.ifBlank { "Someone" }) + DOT_GAP + DOT + 2 * PILL_PAD + Ui.dp(2f)
-            nameWidths[p] = w
-            w
-        }
-        return min(full, pillMax())
+    /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
+    private var ticket: Bitmap? = null
+    private fun ticketPic(): Bitmap? {
+        ticket?.let { return it }
+        return try {
+            val w = Math.round(CARD_W); val h = Math.round(CARD_H)
+            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            TK.exploreBg().apply { setBounds(0, 0, w, h); draw(Canvas(b)) }
+            ticket = b
+            b
+        } catch (e: Throwable) { null }
     }
-
-    /** the widest the city of slot [u] may be: it keeps TAG_GAP from the name pills of the row above it */
-    private fun cityRoom(u: Int): Float {
-        val g = Math.floorDiv(u, 3)
-        val above = if (Math.floorMod(u, 3) == 2) intArrayOf(3 * g, 3 * g + 1) else intArrayOf(3 * g - 1)
-        val cx = slotX(u) + CITY_O
-        var half = BLOCK_W / 2f
-        for (v in above) {
-            val pw = pillWidthAt(v)
-            if (pw <= 0f) continue
-            half = min(half, abs(cx - slotX(v)) - pw / 2f - TAG_GAP)
-        }
-        return max(CITY_MIN, 2f * half)
+    private fun cut(text: String, paint: Paint, max: Float): String {
+        if (paint.measureText(text) <= max) return text
+        var t = text
+        while (t.length > 1 && paint.measureText("$t…") > max) t = t.dropLast(1)
+        return "$t…"
     }
 
     private fun drawBubble(c: Canvas, v: Int, p: Person, cx: Float, top: Float, now: Long) {
@@ -337,26 +299,11 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         c.translate(cx, top)
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
-        // ── the city: top, a little right of the middle (owner, 20 Nov) ──
-        // a small red location pin in front of the city (owner, 20 Nov)
-        var place = p.place.ifBlank { "India" }
-        val room = cityRoom(v) - PIN_W - PIN_GAP
-        if (pLoc.measureText(place) > room) {
-            while (place.length > 1 && pLoc.measureText("$place…") > room) place = place.dropLast(1)
-            place = "$place…"
-        }
-        val cw = PIN_W + PIN_GAP + pLoc.measureText(place)
-        val cx0 = CITY_O - cw / 2f
-        c.save()
-        c.translate(cx0, Ui.dp(13f) - PIN_H + Ui.dp(1f))
-        c.scale(PIN_W / 24f, PIN_H / 30f)
-        pFill.color = PIN_RED; c.drawPath(pinPath, pFill)
-        pFill.color = Color.WHITE; c.drawCircle(12f, 11.5f, 4.2f, pFill)
-        c.restore()
-        c.drawText(place, cx0 + PIN_W + PIN_GAP, Ui.dp(13f), pLoc)
+        // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
+        ticketPic()?.let { c.drawBitmap(it, -CARD_W / 2f, 0f, pBmp) }
 
         // ── avatar ──
-        val cy = NAME_H + AVA / 2f
+        val cy = PHOTO_TOP + AVA / 2f
         c.save()
         c.translate(0f, cy)
         tapAt[v]?.let { t ->
@@ -377,7 +324,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
         // call mark at the bottom of the photo: purple camera = video, green phone = voice
         val video = p.callType == "video"
-        val br = Ui.dp(15f); val by = r + Ui.dp(13f) - br
+        val br = MARK_R; val by = r - MARK_IN
         pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
         pFill.color = if (gone) GREY else if (video) VIOLET else GREEN
         c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
@@ -392,32 +339,32 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (no blue verified tick on the photo any more: owner, 30 Nov)
         c.restore()
 
-        // ── name and the blinking dot, in the pill under the photo (owner, 20 Nov: where the city was; 30 Nov: no age) ──
-        val name = p.firstName.ifBlank { "Someone" }
+        // ── under the dashed line: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
+        val dashY = Ui.dp(TK.EXPLORE_DASH_Y)
+        val room = CARD_W - 2 * SIDE_IN
         val dot = DOT; val gap = DOT_GAP
-        var nw = pText.measureText(name)
-        val maxText = pillWidthAt(v).takeIf { it > 0f }?.let { it - 2 * PILL_PAD - Ui.dp(2f) - dot - gap } ?: (BLOCK_W - 2 * PILL_PAD)
-        var shown = name
-        if (nw > maxText) {
-            while (shown.length > 1 && pText.measureText("$shown…") > maxText) shown = shown.dropLast(1)
-            shown = "$shown…"; nw = pText.measureText(shown)
-        }
+        val shown = cut(p.firstName.ifBlank { "Someone" }, pText, room - dot - gap)
+        val nw = pText.measureText(shown)
         val tw = nw + gap + dot
-        val pillTop = NAME_H + AVA + Ui.dp(18f); val pillH = Ui.dp(25f)
-        tmpRect.set(-tw / 2f - PILL_PAD - Ui.dp(1f), pillTop, tw / 2f + PILL_PAD + Ui.dp(1f), pillTop + pillH)
-        pFill.color = PILL
-        c.drawRoundRect(tmpRect, pillH / 2f, pillH / 2f, pFill)
-        pStroke.color = PILL_LINE; pStroke.strokeWidth = Ui.dp(1f)
-        tmpRect.inset(Ui.dp(0.5f), Ui.dp(0.5f))
-        c.drawRoundRect(tmpRect, pillH / 2f, pillH / 2f, pStroke)
+        val nameBase = dashY + Ui.dp(22f)
         var x = -tw / 2f
-        val base = pillTop + Ui.dp(17.3f)
-        c.drawText(shown, x, base, pText); x += nw
-        x += gap
+        c.drawText(shown, x, nameBase, pText); x += nw + gap
         pFill.color = if (gone) DOT_OFF else GREEN
         if (!gone) pFill.alpha = (255 * blink(now)).roundToInt()
-        c.drawCircle(x + dot / 2f, pillTop + pillH / 2f, dot / 2f, pFill)
+        c.drawCircle(x + dot / 2f, nameBase - Ui.dp(5f), dot / 2f, pFill)
         pFill.alpha = 255
+
+        val place = cut(p.place.ifBlank { "India" }, pLoc, room - PIN_W - PIN_GAP)
+        val cw = PIN_W + PIN_GAP + pLoc.measureText(place)
+        val cityBase = nameBase + Ui.dp(20f)
+        val cx0 = -cw / 2f
+        c.save()
+        c.translate(cx0, cityBase - PIN_H + Ui.dp(1f))
+        c.scale(PIN_W / 24f, PIN_H / 30f)
+        pFill.color = PIN_RED; c.drawPath(pinPath, pFill)
+        pFill.color = Color.WHITE; c.drawCircle(12f, 11.5f, 4.2f, pFill)
+        c.restore()
+        c.drawText(place, cx0 + PIN_W + PIN_GAP, cityBase, pLoc)
 
         c.restoreToCount(save)
     }
@@ -485,12 +432,12 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             if (k <= 0f) continue
             val sc = 0.72f + 0.28f * k
             val pivot = top + BLOCK_H * 0.4f
-            val cy = pivot + (NAME_H + AVA / 2f - BLOCK_H * 0.4f) * sc
+            val cy = pivot + (PHOTO_TOP + AVA / 2f - BLOCK_H * 0.4f) * sc
             val r = AVA / 2f * sc
             val dx = px - cx; val dyC = py - cy
             val inPhoto = dx * dx + dyC * dyC <= r * r
             // the call mark (radius 15) sits on the photo's foot, its middle r - 2 below the photo's middle
-            val bR = Ui.dp(15f) * sc; val bY = cy + (AVA / 2f - Ui.dp(2f)) * sc
+            val bR = MARK_R * sc; val bY = cy + (AVA / 2f - MARK_IN) * sc
             val inMark = dx * dx + (py - bY) * (py - bY) <= bR * bR
             if (inPhoto || inMark) {
                 tapAt[v] = SystemClock.uptimeMillis()
