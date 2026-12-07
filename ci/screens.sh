@@ -828,6 +828,8 @@ shot 43-chat-row-opens-chat open --es tf_preview secret-chat --ez tf_premium tru
 # one chat (/chat/:id)
 shot 50-room home --es tf_preview chatroom --ez tf_premium true
 shot 51-room-gifs open --es tf_preview chatroom --ez tf_premium true --es tf_open gif
+# the list rebuilt by a server answer: already at the end in the next frame (owner, 8 Dec 2026)
+shot 59-room-rebuild open --es tf_preview chatroom --ez tf_premium true --es tf_open rebuild
 shot 52-room-gifs-premium open --es tf_preview chatroom --ez tf_premium true --es tf_open gifpremium
 shot 53-room-gift open --es tf_preview chatroom --ez tf_premium true --es tf_open gift
 shot 54-room-gift-low open --es tf_preview chatroom --ez tf_premium true --es tf_open giftlow
