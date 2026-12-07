@@ -562,7 +562,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         private val name = Ui.text(ctx, "", 12.5f, Color.WHITE)
         private val amount = Ui.text(ctx, "", 11f, Color.WHITE)
         private val text = Ui.text(ctx, "", 12.5f, Color.WHITE, false)
-        private val note = Ui.text(ctx, "✓ Converted to host gems", 9.5f, Color.WHITE)
+        private val note = Ui.text(ctx, "✓ Added to the host's earnings", 9.5f, Color.WHITE)
         private val timer = Ui.text(ctx, "", 12f, Color.WHITE)
         private val track = View(ctx)
         private val fill = View(ctx)
@@ -1041,7 +1041,7 @@ object LoungeSheets {
         val send = LiveSheets.busyButton(ctx, "Send", null, 50f, colors = intArrayOf(Ui.c("#F7971E"), Ui.c("#FFB300"), Ui.c("#F7971E")))
         send.btn.contentDescription = "Send Super Chat"
         s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 12f))
-        s.body.addView(DK.t(ctx, "Your Super Chat is pinned above the chat. The host gets it as gems.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 8f))
+        s.body.addView(DK.t(ctx, "Your Super Chat is pinned above the chat, and the host earns from it.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 8f))
 
         var syncing = false
         fun paint() {

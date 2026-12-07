@@ -393,7 +393,7 @@ object LiveRoomSheets {
         val screen = page.screen
         val ctx = ctxOf(page)
         val s = LiveSheets.sheet(screen, "End your live?")
-        s.body.addView(DK.t(ctx, if (page.isVideoRoom()) "Everyone in the room will leave. The gems from your gifts and Super Chats stay in your earnings." else "Everyone in the room will leave. Your gifts and Co-Host coins are added to your earnings.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
+        s.body.addView(DK.t(ctx, if (page.isVideoRoom()) "Everyone in the room will leave. The money from your gifts and Super Chats stays in your earnings." else "Everyone in the room will leave. Your gifts and Co-Host coins are added to your earnings.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
         s.body.addView(DK.button(ctx, "End Live", colors = LK.RED_GRAD).apply { contentDescription = "End Live"; setOnClickListener { s.close(); page.endLive() } }, DK.llp(DK.MATCH, Ui.dpi(50f)))
         s.body.addView(DK.lineButton(ctx, "Keep Live").apply { setOnClickListener { s.close() } }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
         screen.sheets.open(s)
