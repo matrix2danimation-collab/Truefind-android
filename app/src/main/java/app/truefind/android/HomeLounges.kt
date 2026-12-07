@@ -241,15 +241,74 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     // (on the live card's bright purple the soft lavender line was hard to read: there it is near-white)
     private fun subLine(s: String, game: Boolean): View = HD.tx(context, m, s, 12.5f, Color.argb(225, 255, 255, 255), 600).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
-    private fun joinButton(label: String, onTap: () -> Unit): View = HD.tx(context, m, label, 13.5f, Color.parseColor("#3A1A8F"), 900).apply {
-        gravity = Gravity.CENTER
-        background = CssBox(Color.WHITE, 999f)   // (owner, 5 Dec 2026: Join is white, not green)
-        setPadding(m.pi(18f), 0, m.pi(18f), 0)
-        minHeight = m.pi(32f)
-        layoutParams = LayoutParams(-2, m.pi(32f))
-        contentDescription = label
-        setOnClickListener { onTap() }
-        Ui.noPress(this)
+    /**
+     * Join on the Video Lounge boxes (owner, 7 Dec 2026: option "7A" he picked): the Celeb-orange pill with white words
+     * that beats like a heart — lub-dub — and right after the beat a white shine sweeps across it, every 2 s.
+     */
+    private fun joinButton(label: String, onTap: () -> Unit): View {
+        val ctx = context
+        val f = FrameLayout(ctx).apply {
+            contentDescription = label
+            setOnClickListener { onTap() }
+            minimumHeight = m.pi(32f)
+        }
+        f.addView(BeatPill(ctx), FrameLayout.LayoutParams(-1, -1))
+        f.addView(HD.tx(ctx, m, label, 13.5f, Color.WHITE, 900).apply {
+            gravity = Gravity.CENTER
+            setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
+        Ui.noPress(f)
+        return f
+    }
+
+    /**
+     * The 7A pill: draws the orange fill and the sweeping shine, and gives its button the heartbeat (scale 1 → 1.08 →
+     * 0.98 → 1.06 → 1, then rest). The shine starts 0.35 s into the round and crosses in 0.7 s; both ease in and out.
+     */
+    private inner class BeatPill(ctx: Context) : LoopView(ctx, 2000) {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JOIN_ORANGE }
+        private val shine = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val r = RectF()
+        private val clear = Color.argb(0, 255, 255, 255)
+        private val cols = intArrayOf(clear, Color.argb(230, 255, 255, 255), clear)
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            // the beat grows the button a little past its own box: let the rows around it show that, not cut it
+            var v: android.view.ViewParent? = parent?.parent
+            repeat(2) { (v as? android.view.ViewGroup)?.clipChildren = false; v = v?.parent }
+        }
+        private fun ez(x: Float) = 0.5f - 0.5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
+        private fun beat(x: Float): Float {
+            // keyframes (share of the 2 s round → size), eased between each pair
+            val k = floatArrayOf(0f, .08f, .16f, .24f, .40f)
+            val v = floatArrayOf(1f, 1.08f, .98f, 1.06f, 1f)
+            if (x >= k[4]) return 1f
+            var i = 0; while (x > k[i + 1]) i++
+            return v[i] + (v[i + 1] - v[i]) * ez((x - k[i]) / (k[i + 1] - k[i]))
+        }
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            r.set(0f, 0f, w, h)
+            c.drawRoundRect(r, h / 2, h / 2, fill)
+            val host = parent as? View ?: return
+            if (Lite.reducedMotion) { host.scaleX = 1f; host.scaleY = 1f; return }
+            val s = beat(t)
+            host.scaleX = s; host.scaleY = s
+            // the shine: a slanted white band (60% of the pill wide) from just off the left to just off the right
+            val sp = phase(350) / .35f
+            if (sp >= 1f) return
+            val cx = (-.8f + 2.6f * ez(sp)) * w
+            val half = .3f * w
+            val dy = h * .36f   // the -20° lean
+            shine.shader = android.graphics.LinearGradient(cx - half, h / 2 + dy, cx + half, h / 2 - dy, cols, null, android.graphics.Shader.TileMode.CLAMP)
+            c.save()
+            c.clipRect(r)
+            c.drawRoundRect(r, h / 2, h / 2, shine)
+            c.restore()
+        }
     }
 
     /** "Play" on the game box (owner, 6 Dec 2026): white words on a neon-red pill; its light is drawn inside the pill only */
@@ -393,6 +452,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     companion object {
+        /** Join (owner, 7 Dec 2026, "7A"): the orange of the "Celeb" chip in his reference video */
+        private val JOIN_ORANGE = Color.rgb(235, 158, 30)
         private const val CARD_W = 270f
         /** owner, 5 Dec 2026 (Home polish): 23 % lower than before (178) so Online shows on the first screen */
         private const val CARD_H = 136f
