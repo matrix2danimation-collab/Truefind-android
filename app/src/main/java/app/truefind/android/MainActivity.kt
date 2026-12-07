@@ -1064,9 +1064,12 @@ class MainActivity : ComponentActivity() {
         val fromIdx = fxIdx
         PageFx.release()
         updateNow()
+        // What the app shows now, read before the pages of a running move are put back on screen (reassert): the page you
+        // go to may itself be one of them — a tap in the middle of a slide of the bar's row, on a page that is passing by
+        // (7 Dec 2026: it was then not seen as the page shown, and the row did not go on to it)
+        val after = pageViews().filter { it.visibility == View.VISIBLE && it.parent === root }.maxByOrNull { root.indexOfChild(it) }
+        val navAfter = pages.nav.visibility == View.VISIBLE
         PageFx.reassert()
-        val after = shownPage()
-        val navAfter = pages.nav.visibility == View.VISIBLE && !PageFx.isHeld(pages.nav)
         // the bottom bar came back (e.g. after reading a chat): the red number on Find is asked again
         if (navAfter && !navBefore) work.barBack()
         val toPath = path
