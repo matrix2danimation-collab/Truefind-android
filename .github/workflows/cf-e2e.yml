@@ -6,11 +6,13 @@ name: Cloudflare live, real test (no release)
 
 on:
   workflow_dispatch:
+  # (a run starts when the branch "cf-e2e-run" is pushed: a workflow only on a work branch can't be started by hand)
   push:
-    branches: ["claude/live-cf"]
+    branches: ["cf-e2e-run"]
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: cf-e2e-${{ github.ref }}
@@ -48,8 +50,6 @@ jobs:
         run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
 
       - name: Test people and a live on Cloudflare (real server)
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: python3 ci/cf_e2e_setup.py
 
       - name: Send and watch through Cloudflare on an emulator

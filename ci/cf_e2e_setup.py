@@ -5,12 +5,11 @@
          live with rtc "cf"; writes CF_API, CF_ROOM, CF_HOST_JWT, CF_VIEWER_JWT to $GITHUB_ENV (all masked)
   end:   the test live ends
 
-Needs SUPABASE_ACCESS_TOKEN (the deploy token): it reads the project's keys from Supabase's own API. Nothing secret is
-ever printed (every key, password and sign-in is masked first).
+The sign-ins come from the server's e2eSession, which gives them only to True Find's own GitHub runs (GitHub's signed
+OIDC token — no stored key or password). Nothing secret is ever printed (every token is masked first).
 """
 import json
 import os
-import secrets
 import sys
 import time
 import urllib.error
@@ -19,10 +18,6 @@ import urllib.request
 REF = "ltffzgmnhjeqoguquovf"
 URL = f"https://{REF}.supabase.co"
 API = f"{URL}/functions/v1/api/apps/truefind/functions"
-PEOPLE = {
-    "host": {"email": "tf-cf-test-host@truefindapp.com", "phone": "919999007701", "name": "TF Test Host", "female": True},
-    "viewer": {"email": "tf-cf-test-viewer@truefindapp.com", "phone": "919999007702", "name": "TF Test Viewer", "female": False},
-}
 
 
 def mask(v: str):
@@ -50,54 +45,17 @@ def req(method, url, body=None, headers=None):
             time.sleep(3)
 
 
-def keys():
-    st, ks = req("GET", f"https://api.supabase.com/v1/projects/{REF}/api-keys?reveal=true",
-                 headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}"})
-    if st != 200 or not isinstance(ks, list):
-        sys.exit(f"could not read the project keys ({st})")
-    by = {k.get("name"): k.get("api_key") for k in ks}
-    service, anon = by.get("service_role"), by.get("anon")
-    if not service or not anon:
-        sys.exit("service_role / anon key missing")
-    mask(service)
-    mask(anon)
-    return service, anon
-
-
-def person(p, service, anon):
-    H = {"apikey": service, "Authorization": f"Bearer {service}"}
-    pw = secrets.token_urlsafe(24)
-    mask(pw)
-    st, b = req("POST", f"{URL}/auth/v1/admin/users", {"email": p["email"], "password": pw, "email_confirm": True}, H)
-    if st in (200, 201) and b and b.get("id"):
-        uid = b["id"]
-    else:
-        st2, rows = req("GET", f"{URL}/rest/v1/User?email=eq.{p['email']}&select=id", None, H)
-        if st2 != 200 or not rows:
-            sys.exit(f"test person {p['name']}: not made ({st}) and not found ({st2})")
-        uid = rows[0]["id"]
-        st3, _ = req("PUT", f"{URL}/auth/v1/admin/users/{uid}", {"password": pw}, H)
-        if st3 not in (200, 201):
-            sys.exit(f"test person {p['name']}: password not set ({st3})")
-    st, s = req("POST", f"{URL}/auth/v1/token?grant_type=password", {"email": p["email"], "password": pw}, {"apikey": anon})
-    jwt = (s or {}).get("access_token", "")
-    if not jwt:
-        sys.exit(f"test person {p['name']}: sign-in failed ({st})")
-    mask(jwt)
-    when = "2026-12-01T00:00:00Z"
-    prof = {
-        "id": f"p-cftest-{p['phone'][-2:]}", "created_by_id": uid, "phone": p["phone"], "full_name": p["name"],
-        "state": "Haryana", "city": "Rohtak", "gender": "female" if p["female"] else "male", "age": 26,
-        "date_of_birth": "2000-01-01", "profile_complete": True, "phone_verified": True, "apps": ["truefind"],
-        "call_status": "free", "online_status": False, "profile_picture": "",
-    }
-    if p["female"]:
-        prof.update({"creator_submitted_at": when, "creator_reviewed_for": when, "creator_status": "approved", "account_type": "creator"})
-    st, b = req("POST", f"{URL}/rest/v1/UserProfile?on_conflict=id", prof,
-                {**H, "Prefer": "resolution=merge-duplicates,return=minimal"})
-    if st not in (200, 201, 204):
-        sys.exit(f"test person {p['name']}: profile not saved ({st} {json.dumps(b)[:200]})")
-    return uid, jwt
+def github_token():
+    """GitHub's signed token for this run (needs permissions: id-token: write) — proves the run is True Find's"""
+    url, bearer = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", ""), os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "")
+    if not url or not bearer:
+        sys.exit("no GitHub OIDC token (the workflow needs permissions: id-token: write)")
+    st, b = req("GET", f"{url}&audience=truefind-cf-e2e", None, {"Authorization": f"bearer {bearer}"})
+    tok = (b or {}).get("value", "")
+    if st != 200 or not tok:
+        sys.exit(f"GitHub OIDC token not given ({st})")
+    mask(tok)
+    return tok
 
 
 def fn(name, body, jwt):
@@ -105,9 +63,12 @@ def fn(name, body, jwt):
 
 
 def setup():
-    service, anon = keys()
-    _, host_jwt = person(PEOPLE["host"], service, anon)
-    _, viewer_jwt = person(PEOPLE["viewer"], service, anon)
+    st, r = req("POST", f"{API}/e2eSession", {}, {"x-github-oidc": github_token(), "X-App-Id": "truefind"})
+    if st != 200:
+        sys.exit(f"test sign-ins refused ({st} {json.dumps(r)[:200]})")
+    host_jwt, viewer_jwt = r["host"]["token"], r["viewer"]["token"]
+    mask(host_jwt)
+    mask(viewer_jwt)
     st, r = fn("liveRoom", {"action": "go_live", "mode": "video", "rtc": "cf", "name": "TF Cloudflare test",
                             "category": "Chat", "language": "Hindi"}, host_jwt)
     room = ((r or {}).get("room") or {}).get("id", "")
