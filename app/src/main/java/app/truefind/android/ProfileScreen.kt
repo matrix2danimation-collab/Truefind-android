@@ -101,6 +101,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         center.visibility = GONE
     }
 
+    /** the pull-down refresh of Settings: the same as Profile's own */
+    fun pullReload(done: () -> Unit) { load(); loadShop(); loadCounts(true, done) }
+
     // ═════════════════ derived (same as the web) ═════════════════
     val gender: String get() = PR.s(profile, "gender").lowercase()
     val isFemale: Boolean get() = gender.startsWith("f")

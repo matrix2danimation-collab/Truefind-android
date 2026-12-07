@@ -1020,6 +1020,8 @@ class WalletScreen(
         // (WV.box), so the list was never cut at its own top edge. The list now sits in a holder that cuts it there.
         val scHold = FrameLayout(ctx).apply { clipChildren = true; clipToPadding = true }
         scHold.addView(sc, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // pull down at the top: the history loads again — the Claude-style refresh button (owner, 8 Dec 2026)
+        PullRefresh.inPlace(sc) { done -> load(quiet = true) { done() } }
         col.addView(scHold, WV.lp(WV.MATCH, 0, t = 8f, weight = 1f))
         pg.addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txSeg = seg; txList = list; txScroll = sc

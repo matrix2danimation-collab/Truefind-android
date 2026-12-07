@@ -145,7 +145,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         listBox.clipChildren = false; listBox.clipToPadding = false
         column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
 
-        // pull down at the top: the list loads again (five-dot True Find loader)
+        // pull down at the top: the list loads again (the Claude-style refresh button, 7 Dec 2026)
         spinner.elevation = Ui.dp(20f)
         addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })
         pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }

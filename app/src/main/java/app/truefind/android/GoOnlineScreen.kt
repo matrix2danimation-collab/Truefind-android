@@ -263,6 +263,8 @@ class GoOnlineScreen(
         scroll.clipChildren = false
         scroll.addView(col, FrameLayout.LayoutParams(-1, -2))
         addView(scroll, LayoutParams(-1, -1))
+        // pull down at the top: where she stands loads again — the Claude-style refresh button (owner, 8 Dec 2026)
+        PullRefresh.inPlace(scroll, canPull = { shown && !switching }) { done -> load { done() } }
 
         // ═════ the top (owner, 6 Dec 2026 — his pick "4", design B "Earnings card"): no coloured band any more —
         // the big title on the light page, the line under it, and History as a white square on the right ═════

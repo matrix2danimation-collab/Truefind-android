@@ -85,6 +85,9 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
     private var pLoaded = false
     private var pFailed = false
     private var pTotals: JSONObject? = null
+    /** the pull-down refresh waiting for its list */
+    private var pullDone: (() -> Unit)? = null
+    private fun pulled() { val d = pullDone; pullDone = null; d?.invoke() }
 
     init {
         background = T36.page()
@@ -122,6 +125,11 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         // the list sits in a holder that cuts it at its top edge (rows never slide over the tabs)
         val hold = FrameLayout(ctx).apply { clipChildren = true; clipToPadding = true }
         hold.addView(scroll, LayoutParams(-1, -1))
+        // pull down at the top: the open tab loads again — the Claude-style refresh button (owner, 8 Dec 2026)
+        PullRefresh.inPlace(scroll, canPull = { !eLoading && !pLoading }) { done ->
+            pullDone = done
+            if (tab == "earnings") loadEarnings(more = false) else loadPayouts()
+        }
         col.addView(hold, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = Ui.dpi(8f) })
         addView(col, LayoutParams(-1, -1))
         paintSeg()
@@ -170,6 +178,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         if (more) body.put("before", eNext)
         Api.invoke("goOnline", body) { r ->
             eLoading = false
+            if (!more) pulled()
             if (!r.ok || !r.data.has("items")) { eFailed = true; if (tab == "earnings") renderEarnings(); return@invoke }
             val arr = r.data.optJSONArray("items")
             if (!more) eItems.clear()
@@ -188,6 +197,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         renderPayouts()
         Api.invoke("goOnline", JSONObject().put("action", "history").put("kind", "payouts")) { r ->
             pLoading = false
+            pulled()
             if (!r.ok || !r.data.has("items")) { pFailed = true; if (tab == "payouts") renderPayouts(); return@invoke }
             pItems.clear()
             val arr = r.data.optJSONArray("items")

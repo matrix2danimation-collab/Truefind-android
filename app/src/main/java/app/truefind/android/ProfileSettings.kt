@@ -82,6 +82,8 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         dim.setOnClickListener { ps.closeDrawer() }
         listScroll.addView(listCol, LayoutParams(-1, -2))
         aside.addView(listScroll, LayoutParams(-1, -1))
+        // pull down at the top: the profile behind the list loads again — the Claude-style refresh (owner, 8 Dec 2026)
+        PullRefresh.inPlace(listScroll, canPull = { panel == null && !leaving && query.isEmpty() }) { done -> ps.pullReload(done) }
         addView(aside, LayoutParams(-1, -1))
         renderList()
     }

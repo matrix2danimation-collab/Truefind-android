@@ -396,6 +396,10 @@ if [ "$SET" = pullq ]; then
   PULL="540 700 1250" rshot q04-recent-pull 8
   R="--es tf_preview profile"
   PULL="540 900 1450" rshot q05-profile-pull 9
+  PULL="540 800 1350" rshot q06-settings-pull 9 --es tf_open settings=1
+  R="--es tf_preview goonline"
+  PULL="540 900 1450" rshot q07-go-online-pull 10 --es tf_open off
+  PULL="540 900 1450" rshot q08-go-online-history-pull 10 --es tf_open history
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
