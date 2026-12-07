@@ -86,7 +86,25 @@ object PageFx {
     /** ViewPager's own curve: 1 − (1 − t)⁵ */
     private fun quint(t: Float): Float { val u = 1f - t.coerceIn(0f, 1f); return 1f - u * u * u * u * u }
     /** how long FRND's row of pages takes to slide [pages] pages on */
-    fun tabMs(pages: Int): Float = minOf((pages + 1) * TAB_PAGE_MS, TAB_MAX_MS)
+    fun tabMs(pages: Float): Float = minOf((pages + 1f) * TAB_PAGE_MS, TAB_MAX_MS)
+
+    // the row of bar pages that is sliding now, and where it stands (in places of the row: 1.5 = half way between its
+    // second and third page) — a tap on the bar in the middle of a slide goes on from there, as FRND's ViewPager does
+    private var rowViews: List<View>? = null
+    private var rowPos = 0f
+    /**
+     * Where the row slide that is running now stands, in places of [views] (the bar's pages in the bar's order); null when
+     * no row is sliding (or its pages are not among [views]).
+     */
+    fun rowAt(views: List<View>): Float? {
+        val row = rowViews ?: return null
+        if (ticker == null || row.size < 2) return null
+        val k = Math.floor(rowPos.toDouble()).toInt().coerceIn(0, row.size - 2)
+        val f = rowPos - k
+        val a = views.indexOf(row[k]); val b = views.indexOf(row[k + 1])
+        if (a < 0 || b < 0) return null
+        return a + f * (b - a)
+    }
     // QUICK: FRND's Profile
     private const val PUSH_MS = 150f
     private const val BACK_MS = 300f
@@ -108,6 +126,7 @@ object PageFx {
     private val lifted = ArrayList<Lift>()    // views lifted above the others for the move
     private val clipped = ArrayList<View>()   // views drawn only where the upper page doesn't cover them
     private val dimmed = HashMap<View, android.graphics.Paint>() // pages darkened for the move (the page under, SCREEN)
+    private val shaded = HashMap<View, android.graphics.drawable.ColorDrawable>() // … and those darkened by a black sheet over them
     private val pictured = ArrayList<View>()  // pages that are one finished picture for the move (tabs, opening)
     private val iced = ArrayList<KeepPage>()  // pages held still inside while they slide (tabs): KeepPage.freeze
     private val circled = ArrayList<Circle>() // pages shown only inside a growing circle (REVEAL)
@@ -221,6 +240,7 @@ object PageFx {
         main.removeCallbacks(watchdog)
         ticker?.let { Choreographer.getInstance().removeFrameCallback(it) }
         ticker = null
+        rowViews = null
         Perf.moveEnd()
         for (v in moved) v.translationX = 0f
         moved.clear()
@@ -234,6 +254,8 @@ object PageFx {
         // (the darkened pages get their own brightness back before their picture is let go)
         for (v in dimmed.keys) v.setLayerPaint(null)
         dimmed.clear()
+        for ((v, d) in shaded) v.overlay.remove(d)
+        shaded.clear()
         for (v in pictured) if (v.layerType == View.LAYER_TYPE_HARDWARE) v.setLayerType(View.LAYER_TYPE_NONE, null)
         pictured.clear()
         // what changed inside the moving pages meanwhile is drawn now (once, after the move)
@@ -264,6 +286,8 @@ object PageFx {
      * [origin]: REVEAL only — where the circle starts (in [container]).
      * [style]: PUSH and POP — FRND's own screens (SCREEN: 440 ms, the page under moves and darkens) or FRND's
      *   Profile (QUICK: 150 ms in, 300 ms back, the page under stands still).
+     * [row] / [rowStart]: TAB of the bottom bar — the bar's pages that take part, side by side in the bar's order
+     *   ([to] is one of them), and where the row stands when the slide starts, in places of [row] (not given: at [from]).
      * [withFrom] / [withTo]: TAB only — views that slide with the page you leave / the page you go to (the bottom
      *   bar, when only one of the two pages has it: Live and Expert Talk have none).
      */
@@ -273,6 +297,7 @@ object PageFx {
         between: List<View> = emptyList(), onEnd: (() -> Unit)? = null, origin: android.graphics.PointF? = null,
         withFrom: List<View> = emptyList(), withTo: List<View> = emptyList(),
         barTap: Boolean = false, style: Style = Style.SCREEN,
+        row: List<View> = emptyList(), rowStart: Float = Float.NaN,
     ) {
         finish()
         val w = container.width.toFloat()
@@ -317,12 +342,23 @@ object PageFx {
         }
         /**
          * [v] is shown [dark] darker (0: as it is · 1: black) — the same on the screen as a black sheet of that strength
-         * over it. Only how its finished picture is put on the screen changes: nothing is drawn again. (A page that is
-         * not a picture for this move — one with a video inside — keeps its brightness.)
+         * over it. For a page that is a finished picture, only how that picture is put on the screen changes:
+         * nothing is drawn again.
          */
         fun dim(v: View, dark: Float) {
-            if (!pictured.contains(v) || v.layerType != View.LAYER_TYPE_HARDWARE) return
-            val k = Math.round(255f * (1f - dark.coerceIn(0f, 1f)))
+            val d = dark.coerceIn(0f, 1f)
+            if (!pictured.contains(v) || v.layerType != View.LAYER_TYPE_HARDWARE) {
+                // not a picture for this move (a page with a video inside, or one that keeps a layer of its own): a black
+                // sheet of that strength over it — the same on the screen (a video itself is shown by the phone under the
+                // app and keeps its brightness)
+                if (v is WebView) return
+                val sheet = shaded.getOrPut(v) { android.graphics.drawable.ColorDrawable(Color.BLACK).also { v.overlay.add(it) } }
+                sheet.setBounds(0, 0, v.width, v.height)
+                sheet.alpha = Math.round(255f * d)
+                v.invalidate()
+                return
+            }
+            val k = Math.round(255f * (1f - d))
             val p = dimmed.getOrPut(v) { android.graphics.Paint() }
             p.colorFilter = if (k >= 255) null else android.graphics.LightingColorFilter(Color.rgb(k, k, k), 0)
             v.setLayerPaint(p)
@@ -333,11 +369,28 @@ object PageFx {
         val ease: (Float) -> Float
         val step: (Float) -> Unit
         when (kind) {
-            Kind.TAB -> {
+            Kind.TAB -> if (row.size >= 2 && row.indexOf(to) >= 0) {
+                // the bottom bar's pages: one row side by side, exactly FRND's ViewPager — the row slides from where it
+                // stands to the tapped page, every page in between passes by, and the time goes by how far that is
+                val target = row.indexOf(to).toFloat()
+                val start = if (!rowStart.isNaN()) rowStart.coerceIn(0f, (row.size - 1).toFloat()) else row.indexOf(from).coerceAtLeast(0).toFloat()
+                ms = tabMs(Math.abs(target - start)) * slow
+                ease = ::quint
+                for (v in row) { if (v !== to) hold(v); move(v) }
+                // every page of the row is one finished picture already in the frame of the tap, and what moves by itself
+                // inside them waits until the slide ends
+                for (v in row) { picture(v); ice(v) }
+                rowViews = row
+                step = { t ->
+                    val pos = start + (target - start) * t
+                    rowPos = pos
+                    for (i in row.indices) row[i].translationX = (i - pos) * w
+                }
+            } else {
                 // side by side, like the pages of FRND's ViewPager: [from] | between … | [to]
                 val mid = between.filter { it !== from && it !== to && it !is WebView }
                 val n = mid.size + 1
-                ms = tabMs(n) * slow
+                ms = tabMs(n.toFloat()) * slow
                 ease = ::quint
                 val wf = withFrom.filter { it !== from && it !== to }
                 val wt = withTo.filter { it !== from && it !== to && !wf.contains(it) }
@@ -536,7 +589,7 @@ object PageFx {
                 val p = ease(spent / ms)
                 step(p)
                 // (test runs: where the move is on each frame, to hold against FRND's measured frames)
-                if (trace) android.util.Log.i("TFFX", "trace $kind ${ms.toInt()}ms at ${"%.1f".format(java.util.Locale.US, spent)} -> ${"%.4f".format(java.util.Locale.US, p)}")
+                if (trace) android.util.Log.i("TFFX", "trace $kind ${ms.toInt()}ms at ${"%.1f".format(java.util.Locale.US, spent)} -> ${"%.4f".format(java.util.Locale.US, p)}" + (if (rowViews != null) " row ${rowViews?.size} at ${"%.4f".format(java.util.Locale.US, rowPos)}" else ""))
                 Choreographer.getInstance().postFrameCallback(this)
             }
         }

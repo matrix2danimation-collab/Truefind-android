@@ -1111,9 +1111,17 @@ class MainActivity : ComponentActivity() {
         // screen way (the page under moves a quarter to the left and darkens) — owner, 7 Dec 2026
         fun styleOf(upper: View?) = if (upper != null && upper === pages.profile) PageFx.Style.QUICK else PageFx.Style.SCREEN
         when (kind) {
-            PageFx.Kind.TAB -> if (barRow) PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
-                between = barBetween(bA, bB, fromV, toV), barTap = barTab, onEnd = { settle() })
-            else PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
+            PageFx.Kind.TAB -> if (barRow) {
+                // the bar's pages that are there (the two of this move, and every other one kept ready), in the bar's order
+                val all = (0..4).mapNotNull { barPage(it) }.filter { it === fromV || it === toV || barReady(it) }
+                // a tap in the middle of a slide: the row goes on from where it stands
+                val at = PageFx.rowAt(all) ?: all.indexOf(fromV).toFloat()
+                val goal = all.indexOf(toV)
+                val lo = Math.floor(minOf(at, goal.toFloat()).toDouble()).toInt().coerceIn(0, all.size - 1)
+                val hi = Math.ceil(maxOf(at, goal.toFloat()).toDouble()).toInt().coerceIn(0, all.size - 1)
+                PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
+                    row = all.subList(lo, hi + 1).toList(), rowStart = at - lo, barTap = barTab, onEnd = { settle() })
+            } else PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
                 between = (if (GoOnlineMode.isGirl(this)) goOnline else explore).let { mid -> if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && mid.parked) listOf(mid) else emptyList() },
                 // (the bar slides with the page that has it, when only one of the two has)
@@ -1149,21 +1157,11 @@ class MainActivity : ComponentActivity() {
         else -> null
     }
     /**
-     * The bar pages lying between place [a] and place [b] of the bar, in the order they pass by on the way — the ones
-     * that are kept ready off the screen (every bar page is, a few seconds after Home first shows: readyTabs). A page
-     * that was never made yet is left out: the row is then that one page shorter for this slide.
+     * A bar page that can take part in a slide of the row: kept ready off the screen (every bar page is, a few seconds
+     * after Home first shows: readyTabs) — or still on it from a slide that the next one cuts short. A page that was
+     * never made yet is left out: the row is then that one page shorter for this slide.
      */
-    private fun barBetween(a: Int, b: Int, from: View?, to: View?): List<View> {
-        val out = ArrayList<View>()
-        val d = if (b > a) 1 else -1
-        var i = a + d
-        while (i != b) {
-            val v = barPage(i)
-            if (v != null && v !== from && v !== to && v.parent === root && v is KeepPage && v.parked) out.add(v)
-            i += d
-        }
-        return out
-    }
+    private fun barReady(v: View): Boolean = v.parent === root && v is KeepPage && (v.parked || PageFx.isHeld(v))
     /**
      * [work] at a quiet moment [delay] from now or later: no finger on the screen for a moment, no page moving, nothing
      * else to do (Quiet) — making a page ready holds the screen up while it runs (owner, 3 Dec 2026: "never a hang")
@@ -1642,6 +1640,12 @@ class MainActivity : ComponentActivity() {
                 }, t + 2200)
                 t += 2600L
             }
+            // a second tap in the middle of a slide (owner, 7 Dec 2026: exactly FRND): Home → Reconnect, and while the row is
+            // still sliding, Explore — the row must go on from where it stands (the log's "row … at"), not start again
+            root.postDelayed({ say("bar cut 1 recent (at ${router.path})"); pages.nav.testTap("recent") }, t)
+            root.postDelayed({ say("bar cut 2 explore (at ${router.path}) moving=${PageFx.running}"); pages.nav.testTap("explore") }, t + 250)
+            root.postDelayed({ say("bar cut done: at=${router.path} moving=${PageFx.running} · ${pageStates()}"); pages.nav.testTap("home") }, t + 2600)
+            t += 5200L
             // then Reconnect, left alone for a few seconds: what still draws by itself shows in the report (3 Dec 2026)
             root.postDelayed({ say("bar idle recent (at ${router.path})"); pages.nav.testTap("recent") }, t)
             root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("barstress end") }, t + 9000)
