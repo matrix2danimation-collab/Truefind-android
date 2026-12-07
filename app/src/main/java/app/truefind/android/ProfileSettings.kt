@@ -133,7 +133,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             // test builds: how smoothly the pages really move on this phone (numbers to copy)
             if (BuildConfig.SELF_UPDATE && Perf.on) Item("speed", "Page speed report", "Test build · how smoothly pages move on this phone", Lu.Clock, PC.tHelp, action = { ps.pages.speedReport() }) else null,
             // test builds: how long page moves take, to try on the phone
-            if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND and Claude" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null)
+            if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null)
         // (owner, 4 Dec 2026) Profile now shows only the top, Edit / Share / Dashboard, Templates, Photos and Log out:
         // everything else that was on it lives here
         val vi = ps.vInfo

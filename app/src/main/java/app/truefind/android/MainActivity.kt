@@ -1045,10 +1045,8 @@ class MainActivity : ComponentActivity() {
         "/" -> 0; "/explore" -> 1; "/chats" -> 2; else -> -1   // the bar: Home · Explore · Reconnect · Wallet (owner, 30 Nov)
     }
     /**
-     * Where a page sits on the bottom bar, in the bar's order (Home · Explore / Go Online · Live · Expert Talk · Reconnect,
-     * owner 3 Dec 2026) — for a tap on the bar: every bar page then slides in one screen side by side, the same short
-     * move as Home ↔ Go Online (owner, 3 Dec 2026: Live and Expert Talk slid in over the page instead).
-     * Live and Expert Talk count only for a tap on the bar; reached any other way (Home's tiles, Back) they move as before.
+     * Where a page sits on the bottom bar, in the bar's order (Home · Explore / Go Online · Live · Expert Talk · Reconnect).
+     * Between two of them the whole row slides, as FRND's bar pages do (owner, 7 Dec 2026) — see update().
      */
     private fun barIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
         "/" -> 0; "/explore" -> 1; "/live" -> 2; "/expert-talk" -> 3; "/chats" -> 4; else -> -1
@@ -1066,9 +1064,12 @@ class MainActivity : ComponentActivity() {
         val fromIdx = fxIdx
         PageFx.release()
         updateNow()
+        // What the app shows now, read before the pages of a running move are put back on screen (reassert): the page you
+        // go to may itself be one of them — a tap in the middle of a slide of the bar's row, on a page that is passing by
+        // (7 Dec 2026: it was then not seen as the page shown, and the row did not go on to it)
+        val after = pageViews().filter { it.visibility == View.VISIBLE && it.parent === root }.maxByOrNull { root.indexOfChild(it) }
+        val navAfter = pages.nav.visibility == View.VISIBLE
         PageFx.reassert()
-        val after = shownPage()
-        val navAfter = pages.nav.visibility == View.VISIBLE && !PageFx.isHeld(pages.nav)
         // the bottom bar came back (e.g. after reading a chat): the red number on Find is asked again
         if (navAfter && !navBefore) work.barBack()
         val toPath = path
@@ -1090,14 +1091,14 @@ class MainActivity : ComponentActivity() {
         val barTab = PageFx.takeBarTap() && bA >= 0 && bB >= 0 && bA != bB && !goingBack
         val toGames = pathOnly(toPath).let { it == "/games" || it.startsWith("/games/") }
         val reveal = if (toGames && !goingBack && after != null) PageFx.takeReveal() else null
+        // two pages of the bottom bar, both with the bar (owner, 7 Dec 2026: "exactly FRND"): FRND's bar pages are one row
+        // side by side — a tap, the phone's Back or any other way from one to the other slides that row, and the pages
+        // in between pass by
+        val barRow = bA >= 0 && bB >= 0 && bA != bB && before != null && after != null && navBefore && navAfter
         val kind = when {
             reveal != null -> PageFx.Kind.REVEAL
-            // Back goes the Claude app's way everywhere, between the bar's pages too (owner, 19 Nov evening: Wallet →
-            // Recent dissolved, but Recent → Explore → Home still slid sideways like a tab tap). A tab tap still slides.
+            barRow -> PageFx.Kind.TAB
             native && hint == Router.Move.POP -> PageFx.Kind.POP
-            // a tap on the bar (owner, 3 Dec 2026, second time): every bar page opens the way Profile opens — it comes in
-            // from the right over the page you are on, which stays still; the bar stays still on top
-            barTab -> PageFx.Kind.PUSH
             tA >= 0 && tB >= 0 && tA != tB -> PageFx.Kind.TAB
             goingBack -> PageFx.Kind.POP
             tA < 0 && tB >= 0 -> PageFx.Kind.POP
@@ -1109,45 +1110,61 @@ class MainActivity : ComponentActivity() {
         val toV: View? = after ?: if (native) null else web
         // (test builds: the frames of this move are counted under this name — Settings → Page speed report)
         Perf.nextLabel = Perf.pageName(pathOnly(fromPath)) + " → " + Perf.pageName(pathOnly(toPath), search)
+        // Profile opens and closes FRND's Profile way (quick, the page under stands still); every other page FRND's
+        // screen way (the page under moves a quarter to the left and darkens) — owner, 7 Dec 2026
+        fun styleOf(upper: View?) = if (upper != null && upper === pages.profile) PageFx.Style.QUICK else PageFx.Style.SCREEN
         when (kind) {
-            // a tap on the bar: one screen side by side, the same short move for every bar page (owner, 3 Dec 2026: "sab
-            // mein same") — no page passes by in between any more; the bar slides with the page that has it (Live and
-            // Expert Talk have none)
-            PageFx.Kind.TAB -> if (barTab) PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
-                withFrom = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
-                withTo = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
-                onEnd = { settle() })
-            else PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
+            PageFx.Kind.TAB -> if (barRow) {
+                // the bar's pages that are there (the two of this move, and every other one kept ready), in the bar's order
+                val all = (0..4).mapNotNull { barPage(it) }.filter { it === fromV || it === toV || barReady(it) }
+                // a tap in the middle of a slide: the row goes on from where it stands
+                val at = PageFx.rowAt(all) ?: all.indexOf(fromV).toFloat()
+                val goal = all.indexOf(toV)
+                val lo = Math.floor(minOf(at, goal.toFloat()).toDouble()).toInt().coerceIn(0, all.size - 1)
+                val hi = Math.ceil(maxOf(at, goal.toFloat()).toDouble()).toInt().coerceIn(0, all.size - 1)
+                PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
+                    row = all.subList(lo, hi + 1).toList(), rowStart = at - lo, barTap = barTab, onEnd = { settle() })
+            } else PageFx.run(root, kind, fromV, toV, dir = if (tB > tA) 1 else -1,
                 // Home ↔ Recent: Explore lies between them and passes by (as the tab between does in FRND)
                 between = (if (GoOnlineMode.isGirl(this)) goOnline else explore).let { mid -> if (minOf(tA, tB) == 0 && maxOf(tA, tB) == 2 && mid.parked) listOf(mid) else emptyList() },
+                // (the bar slides with the page that has it, when only one of the two has)
+                withFrom = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
+                withTo = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
                 onEnd = { settle() })
             PageFx.Kind.REVEAL -> PageFx.run(root, kind, fromV, toV,
                 // the bar (with the button) stays under the circle until Games covers it
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 origin = reveal, onEnd = { settle() })
-            PageFx.Kind.PUSH -> if (barTab) PageFx.run(root, kind, fromV, toV, dir = if (bB > bA) 1 else -1,
-                above = if (navAfter) listOf(pages.nav) else emptyList(), barTap = true,
-                lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
-                onEnd = { settle() })
-            else PageFx.run(root, kind, fromV, toV,
+            PageFx.Kind.PUSH -> PageFx.run(root, kind, fromV, toV,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 // Reconnect's pink bar comes in with its page
                 upperExtras = if (after === secret && before != null) listOf(sdNav) else emptyList(),
-                moveLower = before != null || nativeLed, onEnd = { settle() })
+                moveLower = before != null || nativeLed, style = styleOf(after), onEnd = { settle() })
             PageFx.Kind.POP -> {
                 backAt = 0L
-                // Back between two of the bar's pages (owner, 3 Dec 2026): the way it came, played backwards — the page slides
-                // out to the right over the one under it, the bar stays still on top (as the bar's pages open, like Profile)
-                val barBack = bA >= 0 && bB >= 0 && bA != bB && before != null && after != null && navBefore && navAfter
-                PageFx.run(root, kind, before, toV, dir = if (bA > bB) 1 else -1,
-                    above = if (barBack) listOf(pages.nav) else emptyList(), barBack = barBack,
+                PageFx.run(root, kind, before, toV,
                     lowerExtras = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
                     // … and leaves with it
                     upperExtras = if (before === secret && after != null) listOf(sdNav) else emptyList(),
-                    onEnd = { settle() })
+                    style = styleOf(before), onEnd = { settle() })
             }
         }
     }
+    /** the page of the bottom bar at place [i] of the bar (Home · Explore / Go Online · Live · Expert Talk · Reconnect) */
+    private fun barPage(i: Int): View? = when (i) {
+        0 -> pages.home
+        1 -> if (GoOnlineMode.isGirl(this)) goOnline else explore
+        2 -> if (::live.isInitialized) live else null
+        3 -> pages.expert
+        4 -> pages.recent
+        else -> null
+    }
+    /**
+     * A bar page that can take part in a slide of the row: kept ready off the screen (every bar page is, a few seconds
+     * after Home first shows: readyTabs) — or still on it from a slide that the next one cuts short. A page that was
+     * never made yet is left out: the row is then that one page shorter for this slide.
+     */
+    private fun barReady(v: View): Boolean = v.parent === root && v is KeepPage && (v.parked || PageFx.isHeld(v))
     /**
      * [work] at a quiet moment [delay] from now or later: no finger on the screen for a moment, no page moving, nothing
      * else to do (Quiet) — making a page ready holds the screen up while it runs (owner, 3 Dec 2026: "never a hang")
@@ -1550,6 +1567,8 @@ class MainActivity : ComponentActivity() {
     private fun startFxTest() {
         fxTest = true
         Perf.logTasks = true
+        // every frame of every move goes to the log: its clock → how far along (held against FRND's measured frames)
+        PageFx.trace = true
         Demo.on = true; DemoHome.on = true; DemoHome.dailyTaken = true
         Api.origin = "https://true-find.base44.app"; Api.appId = "demo"; Api.token = "demo"
         watchFrames()
@@ -1590,16 +1609,16 @@ class MainActivity : ComponentActivity() {
             "Home -> Explore (tab: the button rises above Voice / Video / Random)" to { navigate("/explore") },
             "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
             // test set "barfx" (16–19, owner 3 Dec 2026): all five bar pages keep the bar and slide side by side; Back as on Go Online
-            "Home -> Live (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/live") },
+            "Home -> Live (bar tap: the row slides, Explore passes by, the bar stays)" to { PageFx.barTap(); navigate("/live") },
             "Live -> Expert Talk (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/expert-talk") },
-            "Expert Talk -> Live (back: the bar stays still)" to { goBack() },
-            "Live -> Home (back: the bar stays still)" to { goBack() },
+            "Expert Talk -> Live (back: the row slides back)" to { goBack() },
+            "Live -> Home (back: the row slides back, Explore passes by)" to { goBack() },
             // test set "barfx2" (16–23, owner 3 Dec 2026, "heavy"): the same, then Live and Expert Talk again from the bar — both
             // must still be there, kept ready off the screen ("parked"), not made again — and the slide the other way round
-            "Home -> Expert Talk (bar tap: the page kept from before)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Home -> Expert Talk (bar tap: Explore and Live pass by)" to { PageFx.barTap(); navigate("/expert-talk") },
             "Expert Talk -> Reconnect (bar tap)" to { PageFx.barTap(); navigate("/chats") },
-            "Reconnect -> Live (bar tap, the other way: the page kept from before)" to { PageFx.barTap(); navigate("/live") },
-            "Live -> Home (bar tap, the other way)" to { PageFx.barTap(); navigate("/") },
+            "Reconnect -> Live (bar tap, the other way: Expert Talk passes by)" to { PageFx.barTap(); navigate("/live") },
+            "Live -> Home (bar tap, the other way: Explore passes by)" to { PageFx.barTap(); navigate("/") },
         )
         root.postDelayed({
             say("start"); router.reset("/")
@@ -1613,6 +1632,24 @@ class MainActivity : ComponentActivity() {
             val seq = listOf("live", "expert", "recent", "expert", "live", "explore", "home", "recent", "home", "expert",
                 "BACK", "BACK", "live", "home", "explore", "live", "expert", "recent", "BACK", "BACK", "BACK", "explore", "home")
             var t = 7000L
+            // a second tap in the middle of a slide (owner, 7 Dec 2026: exactly FRND): Home → Reconnect, and while the row is
+            // still sliding, Explore — the row must go on from where it stands (the log's "row … at"), not start again
+            root.postDelayed({
+                say("bar cut 1 recent (at ${router.path})")
+                PageFx.barTap(); navigate("/chats")
+                // … and on the third frame of that slide, the tap on Explore
+                var seen = 0
+                val watch = object : Runnable {
+                    override fun run() {
+                        if (PageFx.running) seen++
+                        if (seen >= 3) { say("bar cut 2 explore (at ${router.path}) moving=${PageFx.running}"); PageFx.barTap(); navigate("/explore") }
+                        else root.postDelayed(this, 8)
+                    }
+                }
+                root.postDelayed(watch, 8)
+            }, t)
+            root.postDelayed({ say("bar cut done: at=${router.path} moving=${PageFx.running} · ${pageStates()}"); pages.nav.testTap("home") }, t + 2600)
+            t += 5200L
             seq.forEachIndexed { i, k ->
                 root.postDelayed({
                     say("bar ${i + 1} $k (at ${router.path})")

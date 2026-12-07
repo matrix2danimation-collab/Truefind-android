@@ -245,7 +245,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
             when (key) { "home" -> home.scrollTop(); "recent" -> recent.scrollTop(); else -> {} }
             return
         }
-        // every page of the bar slides in the same way, one screen side by side (owner, 3 Dec 2026)
+        // the bar's pages are one row side by side, as in FRND: the row slides to the tapped page (owner, 7 Dec 2026)
         PageFx.barTap()
         // the Wallet opened from the bar keeps its fixed Back step (→ Recent); opened from a button it goes back to that page
         go(path, if (key == "wallet") JSONObject().put(Router.TAB, true) else null)
