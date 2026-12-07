@@ -288,6 +288,18 @@ if [ "$SET" = ticketq ]; then
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
+# avbox (owner, 7 Dec 2026): two boxes in Profile's Photos line — Avatar and Templates; a real tap on each opens its page
+if [ "$SET" = avbox ]; then
+  R="--es tf_preview profile"
+  rshot a01-profile 9
+  rshot a02-profile-photos 9 --es tf_open mid
+  rshot a03-tap-avatar 10 --es tf_open box-avatar
+  rshot a04-tap-templates 10 --es tf_open box-templates
+  rshot a05-templates-down 10 --es tf_open templates2
+  rshot a06-profile-girl 9 --ez tf_girl true --es tf_open mid
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 # followq (owner, 7 Dec 2026): a tap on Followers / Following opens the list on every profile — his own, another
 # member's (with my own Follow buttons; me marked "You"), and a profile opened from a chat
 if [ "$SET" = followq ]; then
