@@ -5,6 +5,8 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -25,8 +27,6 @@ import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import app.truefind.android.login.CssBox
-import app.truefind.android.login.Sh
 import kotlin.math.min
 
 /**
@@ -75,7 +75,11 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = EDGE }
         private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = DASH; strokeCap = Paint.Cap.ROUND }
-        private val shadow = CssBox(Color.TRANSPARENT, RADIUS * z, shadows = listOf(Sh(0f, 3f * z, 6f * z, 0f, Color.argb(51, 108, 60, 233))))
+        // the soft purple shadow, made once per size: the ticket's own shape (with its cuts) blurred, so it goes round
+        // the half-round cuts too instead of running straight under them (owner, 7 Dec 2026: "ticket wali line, golakar")
+        private var shadowPic: Bitmap? = null
+        private var shadowAt = 0f
+        private val shadowDraw = Paint(Paint.FILTER_BITMAP_FLAG)
         private var tearX = 0f
 
         override fun onBoundsChange(b: Rect) {
@@ -94,22 +98,37 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
             line.strokeWidth = EDGE_W * u
             dash.strokeWidth = 1.4f * u
             dash.pathEffect = DashPathEffect(floatArrayOf(3f * u, 3f * u), 0f)
-            shadow.setBounds(b)
+            makeShadow(b, u)
+        }
+
+        private fun makeShadow(b: Rect, u: Float) {
+            shadowPic?.recycle(); shadowPic = null
+            val pad = SHADOW_BLUR * 2f * u
+            val w = Math.ceil(b.width() + pad * 2.0).toInt(); val h = Math.ceil(b.height() + pad * 2.0).toInt()
+            if (w <= 0 || h <= 0) return
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = SHADOW
+                maskFilter = BlurMaskFilter(SHADOW_BLUR * u, BlurMaskFilter.Blur.NORMAL)
+            }
+            val sc = Canvas(bmp)
+            sc.translate(pad - b.left, pad - b.top + SHADOW_Y * u)
+            sc.drawPath(shape, p)   // a software canvas, so the blur works on every phone
+            shadowPic = bmp; shadowAt = pad
         }
 
         override fun draw(c: Canvas) {
             val b = bounds
             if (b.width() <= 0 || b.height() <= 0) return
             val u = Ui.dp(z)
-            // the shadow shows only outside the ticket (CssBox keeps it off its own box): the cuts stay the page's colour, and
-            // under the lower cut the shadow runs straight on (cut out there too, it left a pale round under the ticket)
-            shadow.draw(c)
+            // the shadow follows the ticket's shape, cuts included, so each cut reads as a round bite out of the ticket
+            shadowPic?.let { c.drawBitmap(it, b.left - shadowAt, b.top - shadowAt, shadowDraw) }
             c.drawPath(shape, fill)
             c.drawPath(edge, line)
             c.drawLine(tearX, b.top + 9f * u, tearX, b.bottom - 9f * u, dash)
         }
 
-        override fun setAlpha(alpha: Int) { fill.alpha = alpha }
+        override fun setAlpha(alpha: Int) { fill.alpha = alpha; shadowDraw.alpha = alpha }
         override fun setColorFilter(cf: ColorFilter?) { fill.colorFilter = cf }
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
@@ -122,6 +141,9 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
         private const val RADIUS = 12f
         private const val CUT = 5f        // the half-round cuts
         private const val EDGE_W = 1.3f
+        private const val SHADOW_Y = 3f    // the shadow sits this far below the ticket …
+        private const val SHADOW_BLUR = 3.5f   // … this soft (the old CSS shadow 0 3 6)
+        private val SHADOW = Color.argb(51, 108, 60, 233)
         /** the coins' dark purple (the palette's dark purple) */
         val INK = Color.parseColor("#2D1657")
         private val EDGE = Color.parseColor("#D2C4FA")
