@@ -527,17 +527,18 @@ object HD {
         var onPick: (() -> Unit)? = null
         private val faces = ArrayList<FrameLayout>()
         /**
-         * owner, 7 Dec 2026 (his reference page "Sequential Radar Match"): eight faces stay on one circle round Tap to
-         * talk (125 from its middle, 45° apart, starting at 3 o'clock and going clockwise); a wave runs round them — each
-         * one in turn grows (0.95 → 1.28) with a soft white glow and settles back, 0.4 s after the one before, the whole
-         * round taking 3.2 s. An inner dashed orbit and a thin outer orbit show the track.
+         * owner, 7 Dec 2026 (his reference page "Clean Sequential Pop-up Radar"): eight places round Tap to talk — four
+         * on the outer track at the corners (125 away: top-right, bottom-right, bottom-left, top-left) and four on the
+         * inner track straight out (95 away: right, bottom, left, top). Going round clockwise, outer and inner by turns,
+         * a face pops up every 0.6 s: 0.2 → 1.15 → 1 while it fades in, stays, then shrinks to 0.3 and fades out; each
+         * place's round is 4.8 s, so about three show at a time. Each time a place comes round it shows the next person.
          */
-        private val glows = ArrayList<View>()
         private var pool: List<String> = emptyList()
-        /** timings — change these to tune the wave */
-        private val ORBIT = 125f; private val SLOTS = 8; private val LOOP_MS = 3200L; private val STEP_MS = 400L
-        private val SMALL = 0.95f; private val BIG = 1.28f
-        private val ease = PathInterpolator(0.42f, 0f, 0.58f, 1f)   // ease-in-out
+        private val shownAt = IntArray(8) { -1 }
+        /** timings — change these to tune the motion */
+        private val SLOTS = 8; private val LOOP_MS = 4800L; private val STEP_MS = 600L
+        private val PLACES = listOf(315f to 125f, 0f to 95f, 45f to 125f, 90f to 95f, 135f to 125f, 180f to 95f, 225f to 125f, 270f to 95f)
+        private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
         private val orbitLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val RING_MS = 4200L; private val RINGS = 5
         private val voiceBtn: LinearLayout
@@ -564,9 +565,12 @@ object HD {
                 val top = titleView.bottom + m.px(10f)
                 val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
                 val r0 = m.px(52f)
-                // the outer orbit (thin, solid): 145 from the middle, as in his page
+                // the two tracks, as in his page: outer thin solid (140), inner dashed (95)
                 orbitLine.strokeWidth = m.px(1f); orbitLine.color = Color.argb(64, 255, 255, 255); orbitLine.pathEffect = null
-                c.drawCircle(cx, cy, m.px(145f), orbitLine)
+                c.drawCircle(cx, cy, m.px(140f), orbitLine)
+                orbitLine.color = Color.argb(115, 255, 255, 255)
+                orbitLine.pathEffect = android.graphics.DashPathEffect(floatArrayOf(m.px(4f), m.px(4f)), 0f)
+                c.drawCircle(cx, cy, m.px(95f), orbitLine)
                 c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
@@ -615,25 +619,13 @@ object HD {
             val talkBox = FrameLayout(ctx).apply { clipChildren = false }
             talkBox.addView(talk, FrameLayout.LayoutParams(-1, -1))
             stage.addView(talkBox, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
-            // eight faces on the circle, each with its soft white glow behind it (stepFaces)
+            // eight places, a face each (stepFaces); 48 round with a white edge and a soft shadow
             repeat(SLOTS) {
-                val glow = View(ctx).apply {
-                    background = android.graphics.drawable.GradientDrawable().apply {
-                        gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT
-                        gradientRadius = m.px(40f)
-                        colors = intArrayOf(Color.argb(230, 255, 255, 255), Color.argb(90, 255, 255, 255), Color.TRANSPARENT)
-                    }
-                    alpha = 0f; visibility = GONE
-                }
-                stage.addView(glow, FrameLayout.LayoutParams(m.pi(80f), m.pi(80f)))
-                glows.add(glow)
-            }
-            repeat(SLOTS) {
-                val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE }
-                box.addView(RoundFace(ctx, m, 44f, 2f, Color.WHITE, true), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+                val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE; alpha = 0f }
+                box.addView(RoundFace(ctx, m, 48f, 2.5f, Color.WHITE, true), FrameLayout.LayoutParams(m.pi(48f), m.pi(48f)))
                 box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.WHITE) },
                     FrameLayout.LayoutParams(m.pi(11f), m.pi(11f), Gravity.END or Gravity.BOTTOM))
-                stage.addView(box, FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+                stage.addView(box, FrameLayout.LayoutParams(m.pi(48f), m.pi(48f)))
                 faces.add(box)
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
@@ -644,7 +636,7 @@ object HD {
                 if (!Lite.reducedMotion) {
                     val now = android.os.SystemClock.uptimeMillis()
                     val b = (now % 2500L) / 2500f
-                    val breath = 1f + 0.05f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * b).toFloat())
+                    val breath = 1f + 0.04f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * b).toFloat())
                     talkBox.scaleX = breath; talkBox.scaleY = breath
                     // the phone's ring: −12° / +12° twice in the first 40 % of the breath, then still
                     // (keyframes as in his page: 0 → −12 → 12 → −12 → 12 → 0 over the first half, then still)
@@ -666,9 +658,8 @@ object HD {
             videoBtn = segBtn(ctx, VIDEO_LINE, "Video") { pick(true) }
             seg.addView(voiceBtn, LayoutParams(-2, m.pi(38f)))
             seg.addView(videoBtn, LayoutParams(-2, m.pi(38f)))
-            // (7 Dec 2026: the full circle needs room below — the lowest face reaches 125 + 28 under the middle — so
-            // Voice | Video moves down 60)
-            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(72f) })
+            // (7 Dec 2026: the lowest face reaches 95 + 28 under the middle, so Voice | Video moves down 18 to stay clear)
+            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(30f) })
             // the rate
             rate = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -707,45 +698,44 @@ object HD {
         }
         /** the price per minute (coins) from the server */
         fun setRates(r: IntArray) { if (r.contentEquals(rates)) return; rates = r.copyOf(); paint(false) }
-        /** faces of people online (none when nobody is): up to eight, spread evenly round the circle */
+        /** faces of people online (none when nobody is): they take turns at the eight places */
         fun setFaces(list: List<String>) {
-            pool = list.distinct().take(SLOTS)
-            faces.forEachIndexed { i, box ->
-                val a = pool.getOrNull(i)
-                box.visibility = if (a == null) GONE else VISIBLE
-                glows[i].visibility = if (a == null || Lite.reducedMotion) GONE else VISIBLE
-                if (a != null) (box.getChildAt(0) as RoundFace).set(a)
-            }
+            pool = list.distinct()
+            shownAt.fill(-1)
+            faces.forEach { it.visibility = if (pool.isEmpty()) GONE else VISIBLE }
             stepFaces(0f)
         }
-        /** where face [i] of [n] sits: 3 o'clock first, then clockwise */
-        private fun spot(i: Int, n: Int): Pair<Float, Float> {
-            val a = Math.toRadians(i * 360.0 / n)
-            return (ORBIT * Math.cos(a)).toFloat() to (ORBIT * Math.sin(a)).toFloat()
-        }
-        /** every frame: the wave — face i starts its grow i × 0.4 s into the 3.2 s round (0–20 %: grow, 20–40 %: settle) */
+        /** every frame: place i pops up i × 0.6 s into its 4.8 s round (0–10 %: in, 10–16 %: settle, 30–40 %: out) */
         private fun stepFaces(amp: Float) {
-            val n = pool.size
-            if (n == 0) return
+            if (pool.isEmpty()) return
             val now = android.os.SystemClock.uptimeMillis()
-            for (i in 0 until n) {
-                val (dx, dy) = spot(i, n)
-                // with fewer than eight people, the wave keeps its pace: they share the round evenly
-                val delay = i * LOOP_MS / n
-                val ph = if (Lite.reducedMotion) 0.5f else (((now - delay) % LOOP_MS + LOOP_MS) % LOOP_MS) / LOOP_MS.toFloat()
-                val k = when {
-                    ph < 0.2f -> ease.getInterpolation(ph / 0.2f)
-                    ph < 0.4f -> 1f - ease.getInterpolation((ph - 0.2f) / 0.2f)
-                    else -> 0f
-                }
-                val sc = if (Lite.reducedMotion) 1f else SMALL + (BIG - SMALL) * k
+            for (i in 0 until SLOTS) {
                 val f = faces[i]
-                f.translationX = m.px(125f + dx - 22f); f.translationY = m.px(105f + dy - 22f)
-                f.scaleX = sc; f.scaleY = sc
-                f.translationZ = k * m.px(2f)   // the big one sits on top
-                val g = glows[i]
-                g.translationX = m.px(125f + dx - 40f); g.translationY = m.px(105f + dy - 40f)
-                g.alpha = k; g.scaleX = 0.8f + 0.3f * k; g.scaleY = g.scaleX
+                val (deg, dist) = PLACES[i]
+                val a = Math.toRadians(deg.toDouble())
+                val dx = (dist * Math.cos(a)).toFloat(); val dy = (dist * Math.sin(a)).toFloat()
+                f.translationX = m.px(125f + dx - 24f); f.translationY = m.px(105f + dy - 24f)
+                if (Lite.reducedMotion) {
+                    // motion turned off on the phone: the faces stay, still
+                    val p = pool.getOrNull(i); f.visibility = if (p == null) GONE else VISIBLE
+                    if (p != null) (f.getChildAt(0) as RoundFace).set(p)
+                    f.alpha = 1f; f.scaleX = 1f; f.scaleY = 1f
+                    continue
+                }
+                val t = now - i * STEP_MS
+                if (t < 0) { f.alpha = 0f; continue }
+                val round = (t / LOOP_MS).toInt()
+                val ph = (t % LOOP_MS) / LOOP_MS.toFloat()
+                // a new round at this place: the next person (with fewer than eight online, they come back in turn)
+                if (shownAt[i] != round) { shownAt[i] = round; (f.getChildAt(0) as RoundFace).set(pool[(round * SLOTS + i) % pool.size]) }
+                val (sc, al) = when {
+                    ph < 0.10f -> { val k = popEase.getInterpolation(ph / 0.10f); (0.2f + (1.15f - 0.2f) * k) to (ph / 0.10f) }
+                    ph < 0.16f -> { val k = popEase.getInterpolation((ph - 0.10f) / 0.06f); (1.15f - 0.15f * k) to 1f }
+                    ph < 0.30f -> 1f to 1f
+                    ph < 0.40f -> { val k = popEase.getInterpolation((ph - 0.30f) / 0.10f).coerceIn(0f, 1f); (1f - 0.7f * k) to (1f - (ph - 0.30f) / 0.10f) }
+                    else -> 0.2f to 0f
+                }
+                f.scaleX = sc; f.scaleY = sc; f.alpha = al.coerceIn(0f, 1f)
             }
         }
     }
