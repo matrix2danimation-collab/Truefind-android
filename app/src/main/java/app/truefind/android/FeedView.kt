@@ -158,7 +158,12 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
     private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B0BAD1")
-    private val RING_LINE = Ui.c("#D9D2FF")   // 4 Dec (owner, "Sparkle Night"): one clean thin lavender ring outside the white ring, no glow
+    /** the metal rings (the same colours as Home's TierRing), drawn round the photo's middle: gold, silver, bronze */
+    private val TIERS: Array<Shader> = arrayOf(
+        intArrayOf(Ui.c("#F9D976"), Ui.c("#C68B12"), Ui.c("#FFF1B0"), Ui.c("#D9A22A"), Ui.c("#F9D976")),
+        intArrayOf(Ui.c("#F1F3F8"), Ui.c("#9AA3B5"), Ui.c("#FFFFFF"), Ui.c("#B8BFCC"), Ui.c("#F1F3F8")),
+        intArrayOf(Ui.c("#F2C29A"), Ui.c("#9A5A2B"), Ui.c("#FFE0C4"), Ui.c("#B8703A"), Ui.c("#F2C29A")),
+    ).map { android.graphics.SweepGradient(0f, 0f, it, null) as Shader }.toTypedArray()
 
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
@@ -314,11 +319,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
         }
         val r = AVA / 2f
-        // 4 Dec (owner): no light going out around the photo any more — only one clean thin ring outside the white one
-        pFill.color = RING_LINE; c.drawCircle(0f, 0f, r + Ui.dp(2f), pFill)
-        // the ring: white when online, grey when gone
+        // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
+        // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
+        pFill.shader = TIERS[Math.floorMod(v + Math.floorDiv(v, 3), 3)]
+        c.drawCircle(0f, 0f, r + Ui.dp(2f), pFill)
+        pFill.shader = null
         pFill.color = if (gone) GREY else Color.WHITE
-        c.drawCircle(0f, 0f, r, pFill)
+        c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
         // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)
         val fr = r - Ui.dp(4f)
         val face = faceOf(p)
