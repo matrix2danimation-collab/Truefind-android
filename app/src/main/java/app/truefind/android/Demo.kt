@@ -21,6 +21,8 @@ object Demo {
     var coinsPaid = 200           // the made-up user's bought coins
     var coinsFree = 10            // … and free coins
     var freeLimit = false         // today's 3 free chats are used up (Chat on Home → the plan card)
+    /** test pictures: Riya's chat started from Home's Chat (no call before it) */
+    var homeChat = false
 
     private val girls = listOf("Anvi" to "Rohtak", "Simran" to "Delhi", "Kavya" to "Jaipur", "Riya" to "Hisar", "Meher" to "Chandigarh", "Ishita" to "Noida", "Pooja" to "Panipat")
     private val boys = listOf("Aarav" to "Rohtak", "Rohan" to "Delhi", "Kabir" to "Jaipur", "Arjun" to "Hisar", "Karan" to "Chandigarh")
@@ -138,7 +140,7 @@ object Demo {
         // no answer, declined — red; their call not picked up — amber
         "m1" -> listOf(RcCall(4, "voice", "ended", 125, true), RcCall(12, "voice", "ended", 36, false), RcCall(26, "video", "missed", 0, false),
             RcCall(33, "voice", "declined", 0, true), RcCall(38, "voice", "missed", 0, true), RcCall(180, "voice", "ended", 720, true), RcCall(1530, "video", "ended", 310, false))
-        "m6" -> listOf(RcCall(1, "voice", "ended", 720, true), RcCall(2900, "video", "ended", 190, false))
+        "m6" -> if (homeChat) emptyList() else listOf(RcCall(1, "voice", "ended", 720, true), RcCall(2900, "video", "ended", 190, false))
         "m2" -> listOf(RcCall(120, "voice", "missed", 0, false))
         "m3" -> listOf(RcCall(1500, "video", "ended", 240, false))
         "m4" -> listOf(RcCall(1450, "video", "missed", 0, true))
@@ -156,6 +158,8 @@ object Demo {
     /** a boy's free messages left in a chat he hasn't reconnected (2: none sent yet) */
     private fun rcFree(id: String) = if (rcOpen(id)) 0 else maxOf(0, 2 - rcFreeSent.count { it == id })
     private val rcFreeSent = ArrayList<String>()
+    /** today's 3 free chats used up (owner, 7 Dec 2026), and none of them was this one */
+    private fun noFreeHere(id: String) = freeLimit && !premium && !rcOpen(id) && rcFreeSent.none { it == id }
     private fun chat(id: String): JSONObject? {
         val o = chatOther(id) ?: return null
         val m = messages(id); val last = m.optJSONObject(m.length() - 1)
@@ -169,7 +173,8 @@ object Demo {
             .put("last_message", last).put("last_message_at", at).put("unread_count", unread).put("unread", unread)
             .put("last", if (last == null) JSONObject.NULL else JSONObject().put("text", if (last.optString("kind") == "gif") "🎁 Gift" else last.optString("text"))
                 .put("mine", last.optString("from_user_id") == "demo-me").put("at", msgAt).put("read", last.optBoolean("read")))
-            .put("open", rcOpen(id)).put("free_left", rcFree(id)).put("opened_by", when { id == "m3" -> "them"; rcOpen(id) -> "me"; else -> "" })
+            .put("open", rcOpen(id)).put("free_left", if (noFreeHere(id)) 0 else rcFree(id)).put("free_limit", noFreeHere(id))
+            .put("opened_by", when { id == "m3" -> "them"; rcOpen(id) -> "me"; else -> "" })
             .put("last_call", call ?: JSONObject.NULL).put("pinned", false).put("typing", false)
     }
     /** Reconnect's own answers (getChats with our calls, reconnect, the plan) — also while the Home test answers are on */
@@ -182,7 +187,7 @@ object Demo {
                 val rows = ids.filter { only.isEmpty() || it == only }.mapNotNull { id ->
                     val c = chat(id) ?: return@mapNotNull null
                     // Riya: only our call so far — no chat yet (until it is opened)
-                    if (id == "m6" && !rcMade) { if (only.isNotEmpty() || !payload.optBoolean("with_calls")) null else c.put("match_id", "") } else c
+                    if (id == "m6" && !rcMade && !homeChat) { if (only.isNotEmpty() || !payload.optBoolean("with_calls")) null else c.put("match_id", "") } else c
                 }.sortedByDescending { it.optString("last_message_at") }
                 ok(JSONObject().put("chats", JSONArray(rows)))
             }
@@ -223,19 +228,15 @@ object Demo {
                     // Chat on Home (owner, 7 Dec 2026): the chat opens and "Hi 👋" goes by itself; a girl who is offline → one
                     // who is online (redirected). The made-up answer: Riya's chat (m6), with the Hi sent
                     "start" -> {
+                        // (the made-up people are all online: the chat is with the girl tapped — the server sends the
+                        // card only when it moved the chat to someone else)
                         rcMade = true
-                        val g = person(3, !girl)
-                        val other = JSONObject().put("id", g.optString("id")).put("user_id", g.optString("user_id")).put("name", g.optString("name"))
-                            .put("photo", "").put("photo_thumb", "").put("verified", true).put("online", true).put("age", g.optInt("age")).put("gender", g.optString("gender"))
-                        val asked = payload.optString("other_user_id")
-                        val moved = !girl && asked.isNotEmpty() && asked != g.optString("user_id")
                         if (freeLimit && !premium) ok(JSONObject().put("ok", true).put("match_id", "m6").put("open", false).put("credits", 0).put("free_left", 0).put("free_limit", true)
-                            .put("hi", false).put("redirected", false).put("other", other))
+                            .put("hi", false).put("redirected", false))
                         else {
                             if (!rcOpen("m6")) rcFreeSent.add("m6")
                             ok(JSONObject().put("ok", true).put("match_id", "m6").put("open", rcOpen("m6")).put("credits", if (premium) maxOf(0, 5 - rcOpened.size) else 0)
-                                .put("free_left", rcFree("m6")).put("hi", true).put("redirected", moved).put("other", other)
-                                .apply { if (moved) put("asked", JSONObject().put("user_id", asked).put("name", "Kavya Sharma")) })
+                                .put("free_left", rcFree("m6")).put("hi", true).put("redirected", false))
                         }
                     }
                     "calls" -> ok(JSONObject().put("calls", JSONArray(rcCalls(id).mapIndexed { k, c -> rcCallJson(id, c, k) })))

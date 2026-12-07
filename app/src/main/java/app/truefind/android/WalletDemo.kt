@@ -35,6 +35,8 @@ class WalletDemo(private val scene: String) : WalletSource {
     private var coins = if (low) 60L else if (isNew) 3153L else 1240L
     private var free = if (low) 40L else if (scene.contains("free")) 20L else 0L
     private var planOn = plan
+    private var planUntil = if (plan) iso(-120.0) else ""
+    private var planName = if (plan) "Weekly" else ""
     private var credits = if (plan) 5 else 0
     private val walletHang = scene.contains("wallethang")
     private val credHang = scene.contains("credhang")
@@ -74,7 +76,7 @@ class WalletDemo(private val scene: String) : WalletSource {
                     .put("chat_rate_coins", if (creator) 5 else 0))
                 "getRequestCredits" -> ok(JSONObject()
                     .put("credits", JSONObject().put("available_request_credits", credits).put("total_requests_sent", 7))
-                    .put("plan", JSONObject().put("active", planOn).put("until", if (planOn) iso(-120.0) else "").put("name", if (planOn) "Weekly" else ""))
+                    .put("plan", JSONObject().put("active", planOn).put("until", if (planOn) planUntil else "").put("name", if (planOn) planName else ""))
                     // the plans in coins and the coins to pay with (owner, 7 Dec 2026)
                     .put("plans", JSONArray(WData.PLANS.map { pl -> JSONObject().put("key", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits", pl.credits).put("days_text", pl.days).apply { pl.tag?.let { put("tag", it) } } }))
                     .put("coins", JSONObject().put("total", coins).put("paid", coins - free).put("free", free))
@@ -97,8 +99,9 @@ class WalletDemo(private val scene: String) : WalletSource {
                         .put("message", if (coins >= pl.coins && free > 0) "Free coins can be used only for voice calls. Add coins to take the ${pl.name} plan (${pl.coins} coins)." else "You need ${pl.coins} coins for the ${pl.name} plan. Add coins in your Wallet."), "insufficient_coins")
                     else {
                         coins -= pl.coins; credits += pl.credits; planOn = true
+                        planUntil = iso(-24.0 * if (pl.key == "day") 1 else if (pl.key == "week") 7 else 30); planName = pl.name
                         ok(JSONObject().put("ok", true).put("plan", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits_added", pl.credits).put("credits", credits)
-                            .put("until", iso(-24.0 * if (pl.key == "day") 1 else if (pl.key == "week") 7 else 30))
+                            .put("until", planUntil)
                             .put("wallet", JSONObject().put("coins", coins).put("free_coins", free).put("paid_coins", coins - free)))
                     }
                 }

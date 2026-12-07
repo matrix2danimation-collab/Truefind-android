@@ -45,11 +45,14 @@ shot r02-chat-locked-plan-card 14 $C --es tf_chat m5 --es tf_open unlock
 shot r03-plan-card-not-enough 14 $C --es tf_chat m5 --es tf_open unlock --ei tf_coins 20 --ei tf_free 40
 shot r04-chat-locked 12 $C --es tf_chat m5
 shot r05-call-reconnect-card 16 --es tf_call voice-liked --es tf_open premium
+# today's 3 free chats used up: the locked chat says why
+shot r06-chat-free-limit 12 $C --es tf_chat m5 --ez tf_freelimit true
 # ── Home ──
 H="--es tf_preview home"
 shot h01-home-new-row 12 $H --es tf_open newrow
-shot h02-home-reconnect-box 12 $H --es tf_open scroll1
-shot h03-home-chat-tapped 16 $H --es tf_open newchat
+shot h02-home-reconnect-box 12 $H --es tf_open rcbox
+# Chat on #New: the chat opens with the Hi already sent (here: she was offline, so it went to a girl who is online)
+shot h03-chat-hi-sent 14 $C --es tf_chat m6 --ez tf_homechat true --es tf_open homehi
 shot h04-home-chat-no-free-left 16 $H --es tf_open newchat --ez tf_freelimit true
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"

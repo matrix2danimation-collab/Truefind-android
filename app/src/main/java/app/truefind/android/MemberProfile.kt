@@ -261,7 +261,9 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
                 credits >= 1 || free < 1 -> {
                     val w = pages.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
                     val h = pages.root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-                    ReconnectSheet.show(context, w, h, ReconnectSheet.Person(userId, id, d.optString("name"), d.optString("photo_thumb").ifEmpty { d.optString("photo") }, ""),
+                    // (today's 3 free chats used up — owner, 7 Dec 2026: the card says why)
+                    val why = if (res.optBoolean("free_limit")) "Free messages are for 3 people a day — used up today" else ""
+                    ReconnectSheet.show(context, w, h, ReconnectSheet.Person(userId, id, d.optString("name"), d.optString("photo_thumb").ifEmpty { d.optString("photo") }, why),
                         { v -> pages.layer.fade(v, 40f) }, onOpen = { cid -> goChat(cid) }, onAddCoins = { close(); postDelayed({ pages.go("/wallet") }, 200) })
                 }
                 else -> {

@@ -727,13 +727,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val free = d.optInt("free_left", 0)
             val chat = JSONObject().put("match_id", id).put("open", open).put("other", other).put("app", "secret")
                 .put("free_left", free).put("free_limit", d.optBoolean("free_limit", false))
-            // the girl he tapped was offline: the chat is with a girl who is online now
+            // the girl he tapped was offline: the chat (and the Hi) went to a girl who is online now — said in the chat
+            // (Home's own note goes the moment Home hides), or here when the plan card opens instead
             val asked = d.optJSONObject("asked")
-            if (d.optBoolean("redirected") && asked != null) {
+            val note = if (d.optBoolean("redirected") && asked != null) {
                 val was = asked.optString("name").trim().split(Regex("\\s+")).firstOrNull().orEmpty().ifEmpty { "She" }
-                say("$was is offline · ${HomeRules.firstName(card).ifEmpty { "someone" }} is online now — say hi 👋")
-            }
-            if (open || free >= 1) { ChatCache.putChat(chat); pages.go("/chat/$id"); return@invoke }
+                val now = HomeRules.firstName(card).ifEmpty { "someone" }
+                if (d.optBoolean("hi")) "$was is offline · Hi 👋 sent to $now, who is online now" else "$was is offline · $now is online now"
+            } else ""
+            if (open || free >= 1) { ChatCache.putChat(chat); if (note.isNotEmpty()) ChatRoom.noteOnOpen = id to note; pages.go("/chat/$id"); return@invoke }
+            if (note.isNotEmpty()) say(note)
             // no free message left here: the plan card (1 Reconnect → unlimited chat + calls), then the chat
             val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
             val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
@@ -1037,6 +1040,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             }, 2500)
             // (a moment later: the cards come with the people, and the page grows)
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
+            // (owner, 7 Dec 2026) the boxes at the top on Reconnect's box — "Plans from 36 coins"
+            "rcbox" -> main.postDelayed({ scroll.scrollTo(0, 0); slider.hold = true; slider.go(2) }, 2500)
             // (owner, 7 Dec 2026) #New's row in view — its Chat pill "36/day"; "newchat": its first card's Chat tapped (the
             // chat opens with the Hi sent, or the plan card when today's free chats are used up)
             "newrow", "newchat" -> main.postDelayed({

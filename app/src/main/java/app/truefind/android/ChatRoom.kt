@@ -424,6 +424,9 @@ class ChatRoom(
         load(g)
         // a demo person's chat (testing only): said once each time the app is opened
         if (SdDemoChat.owns(id) && !demoTold) { demoTold = true; main.postDelayed({ if (shownNow && matchId == id) say("Demo chat, for testing: messages stay on this phone.") }, 700) }
+        // a line Home left for this chat (owner, 7 Dec 2026: the girl he tapped was offline — the chat and the Hi went to a
+        // girl who is online): said here, as Home's own note goes the moment Home hides
+        noteOnOpen?.takeIf { it.first == id }?.let { n -> noteOnOpen = null; main.postDelayed({ if (shownNow && matchId == id) say(n.second, "sent", 4500) }, 450) }
         unsubMsg = Realtime.subscribe("Message") { ev -> onMessageEvent(ev) }
         unsubOut = ChatOutbox.watch { it -> onOutbox(it) }
         unsubMatch = Realtime.subscribe("Match") { ev -> onMatchEvent(ev) }
@@ -514,6 +517,9 @@ class ChatRoom(
             "say" -> { input.setText("Hello! Kaise ho?"); send() }
             // after "Reconnect" without a plan (owner, 2 Dec 2026): the "Hi 👋" that went by itself, 1 free message left
             "hi" -> { input.setText("Hi 👋"); send() }
+            // test shot only (owner, 7 Dec 2026): Chat on Home — she was offline, so the chat and the Hi went to a girl who is
+            // online (the note held on screen for the picture)
+            "homehi" -> { input.setText("Hi 👋"); send(); hideKeyboard(); postDelayed({ say("Kavya is offline · Hi 👋 sent to Riya, who is online now", "sent", 60_000) }, 1200) }
             // test shot only: one message that did not go (red, tap to try again) and one on its way (the clock)
             "outbox" -> {
                 val now = System.currentTimeMillis()
@@ -2663,10 +2669,10 @@ class ChatRoom(
     // ═════════════ toast ═════════════
     private var toastView: View? = null
     private val hideToast = Runnable { toastView?.let { v -> v.animate().alpha(0f).setDuration(200).withEndAction { (v.parent as? ViewGroup)?.removeView(v) }.start() }; toastView = null }
-    private fun say(msg: String, kind: String = "ok") {
+    private fun say(msg: String, kind: String = "ok", ms: Long = 3600) {
         toastView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         val t = hbox(context, 10f).apply { background = rounded(Color.WHITE, 18f, 1f, if (kind == "err") pc("#F8B4C2") else pk.line); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); elevation = Ui.dp(12f) }
-        val ic = when (kind) { "premium", "verify" -> Icon(Lucide.Lock, pk.rose, 18f); "err" -> Icon(Lucide.AlertTriangle, CK.red, 18f); else -> Icon(Lucide.ShieldCheck, pc("#17803A"), 18f) }
+        val ic = when (kind) { "premium", "verify" -> Icon(Lucide.Lock, pk.rose, 18f); "err" -> Icon(Lucide.AlertTriangle, CK.red, 18f); "sent" -> Icon(Lucide.Send, VIOLET, 18f); else -> Icon(Lucide.ShieldCheck, pc("#17803A"), 18f) }
         t.addView(ImageView(context).apply { setImageDrawable(ic) }, lp(dpi(18f), dpi(18f)))
         t.addView(sdText(context, msg, 15f, pk.ink, bold = false).lineHeight(1.1f), lp(0, WRAP, 1f))
         if (kind == "premium") t.addView(sdText(context, "Unlock", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(if (sdLook) Rs.M else CK.PILL_END, 16f); setPadding(dpi(12f), dpi(7f), dpi(12f), dpi(7f)) }.onTap { main.removeCallbacks(hideToast); hideToast.run(); go("/wallet?app=secret", null) })
@@ -2676,13 +2682,15 @@ class ChatRoom(
         host.addView(wrap, LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dpi(16f), 0, dpi(16f), dpi(92f)) })
         wrap.alpha = 0f; wrap.animate().alpha(1f).setDuration(200).start()
         toastView = wrap
-        main.removeCallbacks(hideToast); main.postDelayed(hideToast, 3600)
+        main.removeCallbacks(hideToast); main.postDelayed(hideToast, ms)
     }
 
     private fun roundOutline(r: Float) = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(r)) } }
 
     // ═════════════ helpers (same as the web) ═════════════
     companion object {
+        /** Home → this chat: one line to say when it opens (match id → the words) */
+        @Volatile var noteOnOpen: Pair<String, String>? = null
         /** the row of quick emojis (Reconnect's chat) */
         val EMOJIS = listOf("😊", "😂", "❤️", "😍", "🙂", "🥰", "😉", "👍", "🙏", "😎", "🤗", "🔥", "👏", "✨", "🎉", "👋", "😇", "🤔", "😋", "😢")
         /** Reconnect's chat (the owner's picture, 30 Nov; theme 36, 1 Dec 2026: the panel is the 36 ice blue): its buttons'

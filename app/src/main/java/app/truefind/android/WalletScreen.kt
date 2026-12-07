@@ -1249,7 +1249,8 @@ class WalletScreen(
     private fun secureLine(): View {
         val r = WV.box(context, false, Gravity.CENTER)
         r.addView(WIcons.view(context, WIcons.LOCK, T.muted, 14f), WV.lp(Ui.dpi(14f), Ui.dpi(14f)))
-        r.addView(muted("Secure UPI payment · GPay, PhonePe, Paytm"), WV.lp(WV.WRAP, WV.WRAP, l = 6f))
+        // (owner, 7 Dec 2026: Reconnect is paid with True Find coins — no UPI payment on this side any more)
+        r.addView(muted("Paid with your True Find coins"), WV.lp(WV.WRAP, WV.WRAP, l = 6f))
         return r
     }
 
@@ -2610,7 +2611,8 @@ class WalletScreen(
     /** the Pay bar's line when the bought coins are not enough: "You have 20 coins · need 149" */
     private fun shortLine(need: Int): String {
         val paid = Math.floor(tfPaid ?: 0.0)
-        return "You have ${wRupees(paid)} coins · need $need"
+        // (free coins are for voice calls only: with some, the line says these are the bought ones)
+        return if ((tfFree ?: 0.0) >= 1) "${wRupees(paid)} bought coins · need $need" else "You have ${wRupees(paid)} coins · need $need"
     }
 
     /** First-time offer (owner, 1 Dec): 5 True Find coins → 1 Reconnect (once). The numbers come from the server. */

@@ -617,7 +617,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             val chat = JSONObject(it.raw.toString()).put("match_id", id).put("open", open)
             when {
                 open -> { ChatCache.putChat(chat); load(); pages.go("/chat/$id") }
-                credits >= 1 || free < 1 -> openUnlock(Item(JSONObject(it.raw.toString()).put("match_id", id)))
+                credits >= 1 || free < 1 -> openUnlock(Item(JSONObject(it.raw.toString()).put("match_id", id)), d.optBoolean("free_limit"))
                 else -> {
                     // the first of his 2 free messages, sent by itself (the second he types himself)
                     if (free >= 2) ChatOutbox.add(id, "Hi 👋", null)
@@ -630,10 +630,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /** "Reconnect with Riya" (after a call): the plan card for her; the chat opens once she is reconnected */
-    private fun openUnlock(it: Item) {
+    private fun openUnlock(it: Item, freeLimit: Boolean = false) {
         val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-        val line = it.call?.let { c -> talkedLine(c) }.orEmpty()
+        // (today's 3 free chats used up — owner, 7 Dec 2026: the card says why there is no free message)
+        val line = if (freeLimit) "Free messages are for 3 people a day — used up today" else it.call?.let { c -> talkedLine(c) }.orEmpty()
         ReconnectSheet.show(context, w, h, ReconnectSheet.Person(it.otherId, it.matchId, it.name, it.photo.ifEmpty { it.full }, line),
             { v -> pages.layer.fade(v, 40f) },
             onOpen = { id -> load(); pages.go("/chat/$id") },
