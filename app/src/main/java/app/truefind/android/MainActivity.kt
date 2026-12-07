@@ -1642,8 +1642,20 @@ class MainActivity : ComponentActivity() {
             }
             // a second tap in the middle of a slide (owner, 7 Dec 2026: exactly FRND): Home → Reconnect, and while the row is
             // still sliding, Explore — the row must go on from where it stands (the log's "row … at"), not start again
-            root.postDelayed({ say("bar cut 1 recent (at ${router.path})"); pages.nav.testTap("recent") }, t)
-            root.postDelayed({ say("bar cut 2 explore (at ${router.path}) moving=${PageFx.running}"); pages.nav.testTap("explore") }, t + 250)
+            root.postDelayed({
+                say("bar cut 1 recent (at ${router.path})")
+                PageFx.barTap(); navigate("/chats")
+                // … and on the third frame of that slide, the tap on Explore
+                var seen = 0
+                val watch = object : Runnable {
+                    override fun run() {
+                        if (PageFx.running) seen++
+                        if (seen >= 3) { say("bar cut 2 explore (at ${router.path}) moving=${PageFx.running}"); PageFx.barTap(); navigate("/explore") }
+                        else root.postDelayed(this, 8)
+                    }
+                }
+                root.postDelayed(watch, 8)
+            }, t)
             root.postDelayed({ say("bar cut done: at=${router.path} moving=${PageFx.running} · ${pageStates()}"); pages.nav.testTap("home") }, t + 2600)
             t += 5200L
             // then Reconnect, left alone for a few seconds: what still draws by itself shows in the report (3 Dec 2026)
