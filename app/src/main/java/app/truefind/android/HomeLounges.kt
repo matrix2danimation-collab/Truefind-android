@@ -468,8 +468,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** Join (owner, 7 Dec 2026, "7A"): the orange of the "Celeb" chip in his reference video */
         private val JOIN_ORANGE = Color.rgb(235, 158, 30)
         private const val CARD_W = 270f
-        /** owner, 5 Dec 2026 (Home polish): 23 % lower than before (178) so Online shows on the first screen */
-        private const val CARD_H = 136f
+        /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
+        private const val CARD_H = 186f
         private const val TITLE_GAP = 9f
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
