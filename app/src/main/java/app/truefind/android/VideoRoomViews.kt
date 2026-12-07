@@ -479,7 +479,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             addView(reqBtn, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
             isClickable = true
             setOnClickListener { tapped() }
-            Ui.pressable(this, 0.985f)
+            // no press: a seat box stays still when tapped (owner, 7 Dec 2026)
         }
 
         fun setRequests(n: Int) {

@@ -336,7 +336,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             bottom.addView(who, DK.llp(DK.MATCH, DK.WRAP, t = 6f))
             addView(bottom, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, l = 10f, r = 10f, b = 10f))
             isClickable = true
-            Ui.pressable(this, 0.97f)
+            // no press: the live box stays still when tapped (owner, 7 Dec 2026)
         }
 
         fun bind(r: JSONObject, open: (JSONObject) -> Unit, share: (JSONObject) -> Unit) {
