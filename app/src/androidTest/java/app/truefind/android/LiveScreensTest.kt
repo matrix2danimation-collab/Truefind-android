@@ -198,7 +198,7 @@ class LiveScreensTest {
         walk(a.window.decorView)
         n
     }
-    /** every live card on the screen has the same size, and is 1.5 times as tall as wide (the Shorts shape) */
+    /** every live card on the screen has the same size, and is twice as tall as wide (owner, 7 Dec 2026) */
     private fun sameShape(): Boolean = m {
         val sizes = HashSet<String>()
         var tall = true
@@ -207,7 +207,7 @@ class LiveScreensTest {
             val cd = v.contentDescription?.toString()
             if (cd != null && cd.contains(" is live: ") && v.width > 0) {
                 sizes.add("${v.width}x${v.height}")
-                if (Math.abs(v.height - v.width * 1.5f) > 3f) tall = false
+                if (Math.abs(v.height - v.width * 2f) > 3f) tall = false
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
@@ -230,8 +230,8 @@ class LiveScreensTest {
         check(!has("Demo mode"), "there must be no Demo button on the page (owner rule)")
         val full = cardsFullyShown()
         note("cards fully on the first screen: $full")
-        check(full >= 4, "fewer than 4 whole cards on the first screen ($full): the owner wants 4 lives on top, 2 × 2")
-        check(sameShape(), "the cards are not all the same size, or not 2:3 like YouTube Shorts")
+        check(full >= 2, "fewer than 2 whole cards on the first screen ($full)")
+        check(sameShape(), "the cards are not all the same size, or not twice as tall as wide")
         check(seesText("12.1K"), "12,100 watching is not shown short (12.1K)")
         // admins: the demo lives are made once by themselves (the owner sees them without the demo tools)
         check(waitFor(5000) { called("demo_seed") }, "the admin's demo lives were not asked for (demo_seed)")

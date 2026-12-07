@@ -71,7 +71,7 @@ internal fun liveGoLiveButton(ctx: Context): TextView = DK.button(ctx, "Go Live"
 // ═════════════════════════════ /live — the Live page: Video Lounges ═════════════════════════════
 /**
  * The Live page (owner, 5–7 Dec 2026, from his canvas design "Live page – Video Lounges"): every video live in
- * a 2-column grid exactly like YouTube Shorts — the same tall card (2:3) and the same tiny 3 dp gap — one card
+ * a 2-column grid like YouTube Shorts — tall cards (1:2, owner 7 Dec 2026: taller, as he marked) and a tiny 3 dp gap — one card
  * after another, as many as are live. The audio rooms are gone from here (owner, 7 Dec 2026).
  * A card: the host's photo, LIVE, how many watch (Full when the viewer cap is reached), the room's name and
  * the host. Go Live floats at the bottom; pull down to refresh.
@@ -112,7 +112,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         coins.addView(coinText, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
         bar.addView(coins, DK.llp(DK.WRAP, DK.WRAP, l = 4f))
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
-        // the grid: 2 columns, cards 2:3, 3 dp between them (YouTube Shorts)
+        // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
         val glm = GridLayoutManager(ctx, 2)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int = if (adapter.items.getOrNull(position)?.type == T_ROOM || adapter.items.getOrNull(position)?.type == T_SKELETON) 1 else 2
@@ -274,11 +274,11 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         )
     }
 
-    /** a card that keeps the Shorts shape: as tall as 1.5 times its width */
+    /** a card twice as tall as it is wide (owner, 7 Dec 2026: longer than the 2:3 Shorts card, to the line he drew) */
     private open class TallFrame(ctx: Context) : FrameLayout(ctx) {
         override fun onMeasure(w: Int, h: Int) {
             val width = MeasureSpec.getSize(w)
-            super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((width * 1.5f).toInt(), MeasureSpec.EXACTLY))
+            super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec((width * 2f).toInt(), MeasureSpec.EXACTLY))
         }
     }
 
