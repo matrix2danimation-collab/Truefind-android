@@ -164,8 +164,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         st.addView(View(ctx), LayoutParams(1, 0, 1f))
         st.addView(button, LayoutParams(m.pi(BTN), m.pi(BTN)))
         st.addView(View(ctx), LayoutParams(1, m.pi(12f)))
-        if (big != null) st.addView(HD.tx(ctx, m, big, 18f, Color.WHITE, 900))
-        st.addView(HD.tx(ctx, m, small, if (big != null) 10.5f else 11.5f, Color.argb(225, 255, 255, 255), 700))
+        // (a vertical row's default is full width, which put the words at the stub's left edge: they wrap their words)
+        if (big != null) st.addView(HD.tx(ctx, m, big, 18f, Color.WHITE, 900), LayoutParams(-2, -2))
+        st.addView(HD.tx(ctx, m, small, if (big != null) 10.5f else 11.5f, Color.argb(225, 255, 255, 255), 700), LayoutParams(-2, -2))
         st.addView(View(ctx), LayoutParams(1, 0, 1f))
         f.addView(st, FrameLayout.LayoutParams(m.pi(STUB), -1, Gravity.END))
         return f
