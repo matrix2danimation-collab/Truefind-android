@@ -281,9 +281,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
-            // the beat grows the button a little past its own box: let the rows around it show that, not cut it
+            // the beat grows the button a little past its own box: let the rows around it show that, not cut it.
+            // (owner, 7 Dec 2026 bug, from his phone video: Join's right side and top were cut flat at the top of each beat —
+            // the card itself still cut its column at its inner padding. Now every box up to and including the card lets
+            // it show; only the card's own round edge (clipToOutline) still bounds it, and the card's 15 padding leaves room.)
             var v: android.view.ViewParent? = parent?.parent
-            repeat(2) { (v as? android.view.ViewGroup)?.clipChildren = false; v = v?.parent }
+            repeat(3) {
+                (v as? android.view.ViewGroup)?.apply { clipChildren = false; clipToPadding = false }
+                v = v?.parent
+            }
         }
         private fun ez(x: Float) = 0.5f - 0.5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
         private fun beat(x: Float): Float {
