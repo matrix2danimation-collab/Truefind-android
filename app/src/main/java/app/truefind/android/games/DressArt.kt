@@ -249,7 +249,7 @@ object DressArt {
         return Score(total, done, combo, grade)
     }
 
-    const val GIRL_PERCENT = 67
+    const val GIRL_PERCENT = 20   // owner, 7 Dec 2026 (same as the server; was 67)
     const val LOOK_SECONDS = 180
     val DC_RULES = listOf(
         "Ek ladka aur ek ladki (18+). Ladka stylist hai, ladki ki gudiya ko round ki theme ke hisaab se ready karta hai.",
@@ -257,7 +257,7 @@ object DressArt {
         "Normal = 1 coin, Premium = 2 coin, Super Premium = 3-5 coin. Coin sirf \"Confirm\" dabane par katenge.",
         "Li hui cheez ka rang badalna free hai. Dobara pehnana aur utarna bhi free.",
         "Har round ki theme, 3 missions aur 3 minute ka timer. Mission poore karo, Style Score badhao, S rank lao!",
-        "Har kharid ka $GIRL_PERCENT% ladki ko coins me milta hai.",
+        "Har kharid par ladki ko gems milte hain.",
         "Doll ko zoom karo (do ungli ya + / −) aur swipe karke chaaron taraf se dekho.",
         "Pehle 2 minute chat free, phir har nayi kharid par 3 minute. Number, link ya social handle mana hai.",
     )

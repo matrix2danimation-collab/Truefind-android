@@ -826,7 +826,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 val day = HomeRules.num(d.optJSONObject("streak")?.opt("done")).toInt()
                 prefs.edit().putBoolean("tf_daily_ever", true).apply()
                 render()
-                if (!quiet) say(if (day >= 7) "Day 7 streak! $amount free coins added" else "$amount free coins added${if (day > 1) " · day $day streak" else ""}")
+                if (!quiet) say("$amount free coins added")
                 done(true, false, amount, if (day > 0) day else 1, "")
             } else if (d.has("next_at") && !d.isNull("next_at")) {
                 daily = parseDaily(d, false)

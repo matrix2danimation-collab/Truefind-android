@@ -914,7 +914,7 @@ class DcGame(ctx: Context, private val h: DcHandlers, private val practice: Bool
         amt.setSpan(android.text.style.AbsoluteSizeSpan(G.dpi(14f)), a, amt.length, 0); amt.setSpan(ForegroundColorSpan(DC.sub), a, amt.length, 0)
         mid.addView(DC.t(ctx, amt, 26f, DC.ink, true, 1.25f).apply { fontFeatureSettings = "tnum" })
         card.addView(mid, G.lpw(1f))
-        card.addView(DC.t(ctx, "Har kharid ka\n${DressArt.GIRL_PERCENT}% tumhara", 11.5f, DC.sub, false, 1.375f).apply { gravity = Gravity.END })
+        card.addView(DC.t(ctx, "Har kharid par\ngems tumhare", 11.5f, DC.sub, false, 1.375f).apply { gravity = Gravity.END })
         contentCol.addView(card, G.lp(G.MATCH, G.WRAP))
         contentCol.addView(DC.t(ctx, "Usse bolo, kya pehnana hai", 14f, DC.ink, true), G.lp(G.MATCH, G.WRAP).m(t = 16f, b = 6f))
         val asks = theme.wishes.map { "${it.t} chahiye ${it.e}" } + listOf("Premium wala pehnao 👑", "Ye accha hai 😍", "Kuch aur try karo 😎")

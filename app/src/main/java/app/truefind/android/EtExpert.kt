@@ -242,7 +242,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
         c.put(etT(ctx, "₹${Et.num(Et.d(earn, "available"))}", 30f, Color.WHITE, true), t = 4f, b = 10f)
         c.put(etRow(ctx, 18f).apply {
             put(etCol(ctx).apply { put(etT(ctx, "Pending", 11.5f, Color.argb(204, 255, 255, 255))); put(etT(ctx, "₹${Et.num(Et.d(earn, "pending"))}", 15f, Color.WHITE, true)) })
-            put(etCol(ctx).apply { put(etT(ctx, "Your share", 11.5f, Color.argb(204, 255, 255, 255))); put(etT(ctx, "${rules?.optInt("share_pct", 50) ?: 50}%", 15f, Color.WHITE, true)) })
+            put(etCol(ctx).apply { put(etT(ctx, "You earn", 11.5f, Color.argb(204, 255, 255, 255))); put(etT(ctx, "Gems", 15f, Color.WHITE, true)) })
         })
         c.put(EtBtn(ctx, "Earnings & withdraw", "wht", EtIcon.Wallet, 17f).apply { setOnClickListener { et.pages.go("/wallet") } }, -1f, -2f, t = 14f)
         return c

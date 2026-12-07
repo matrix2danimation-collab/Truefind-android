@@ -246,7 +246,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
             collectBox.background = CssBox(green, 999f)
             collect.setTextColor(Color.parseColor("#052E16"))
         }
-        title.text = if (sharing) "Share True Find" else "Daily Free Coins"
+        title.text = if (sharing) "Share True Find" else "Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
         contentDescription = title.text
         val t = android.text.SpannableStringBuilder()
@@ -261,7 +261,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                     t.append(" per friend who recharges")   // (Refer & Earn pays after the friend's first recharge)
                 } else t.append("Invite friends, earn free coins")
             }
-            !known -> t.append("Free coins every day")
+            !known -> t.append("Free coins for new members")
             claiming -> t.append("Collecting…")
             ready -> { t.append("$amount coins ready for you"); t.setSpan(android.text.style.ForegroundColorSpan(green), 0, t.length, 0) }
             else -> {

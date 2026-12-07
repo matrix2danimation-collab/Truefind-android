@@ -351,9 +351,9 @@ class AdSettings(a: AdminScreen) : AdTab(a) {
         save.off = n == 0
         val num = { k: String -> AF.num(draft[k]?.toString()) }
         val pct = { share: Double, rate: Double -> if (rate > 0) Math.round(share / rate * 100) else 0L }
-        pctLine?.text = "Creator gets ${pct(num("voice_creator_rate"), num("voice_rate"))}% of voice and ${pct(num("video_creator_rate"), num("video_rate"))}% of video (before the 33% at withdrawal). Home and Explore show the new prices to members automatically."
+        pctLine?.text = "Creator gets ${pct(num("voice_creator_rate"), num("voice_rate"))}% of voice and ${pct(num("video_creator_rate"), num("video_rate"))}% of video (no charge at withdrawal). Home and Explore show the new prices to members automatically."
         val ref = num("referral_reward")
-        rewardLine?.text = "Day 7 of a streak gives ${AF.nf(num("daily_coins") + num("streak_bonus"))} coins. ${if (ref > 0) "Inviter and friend get ${AF.nf(ref)} coins each." else "Refer & Earn is OFF (0)."}"
+        rewardLine?.text = "A new member gets ${AF.nf(num("daily_coins"))} free coins once (never after buying coins). ${if (ref > 0) "Inviter and friend get ${AF.nf(ref)} coins each." else "Refer & Earn is OFF (0)."}"
         val ann = draft["announcement"]?.toString().orEmpty()
         annCount?.text = "${ann.length}/300"
         annNote?.text = if (ann.isNotEmpty()) "Members will see this" else "No announcement"

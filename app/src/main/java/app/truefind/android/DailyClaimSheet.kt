@@ -88,7 +88,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             sheet.addView(tw, LayoutParams(Ui.dpi(s * 1.4f), Ui.dpi(s * 1.4f)).apply { leftMargin = 0; topMargin = 0 })
             tw.post { tw.x = sheet.width * xf; tw.y = sheetH * yf }
         }
-        title = Tf.t(ctx, "DAILY FREE COINS", 24f, Ui.c("#3D2A10")).apply { gravity = Gravity.CENTER; letterSpacing = 3f / 24f }
+        title = Tf.t(ctx, "FREE COINS", 24f, Ui.c("#3D2A10")).apply { gravity = Gravity.CENTER; letterSpacing = 3f / 24f }
         sheet.addView(title, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
         cong = Tf.t(ctx, "🎉 Congratulations!", 29f, Ui.c("#0F1D42")).apply { gravity = Gravity.CENTER; alpha = 0f; scaleX = .6f; scaleY = .6f }
         sheet.addView(cong, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(34f) })
@@ -121,13 +121,12 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
 
     private fun render() {
         val done = phase == "done" || (phase == "out" && gotAmount > 0)
-        val gd = if (gotDay > 0) gotDay else day
         val first = Tf.firstName(name)
-        msg.text = if (err.isNotEmpty()) err else if (done) (if (gd >= 7) "Streak bonus added to your wallet! A new week starts tomorrow." else "Added to your wallet. Come back tomorrow for Day ${gd + 1}!")
-            else if (firstTime) "Welcome to True Find${if (first.isNotEmpty()) ", $first" else ""}! Your first free coins are ready."
-            else "Welcome back${if (first.isNotEmpty()) ", $first" else ""}! Your free coins for today are ready."
+        // owner, 7 Dec 2026: free coins only once, for a new member (no daily claims, no streak any more)
+        msg.text = if (err.isNotEmpty()) err else if (done) "Added to your wallet. Enjoy your first call!"
+            else "Welcome to True Find${if (first.isNotEmpty()) ", $first" else ""}! Your free coins are ready."
         msg.setTextColor(if (err.isNotEmpty()) Ui.c("#C81E4F") else Ui.c("#6B4A20"))
-        pill.text = if (done) (if (gd >= 7) "7-day streak complete ✓" else "Day $gd claimed ✓") else if (firstTime) "Day 1 of 7 · New member" else if (day >= 7) "Day 7 of 7 · Streak bonus" else "Day $day of 7"
+        pill.text = if (done) "Claimed ✓" else "New member gift"
         amt.text = if (done) "+${if (gotAmount > 0) gotAmount else amount} coins" else "$amount coins"
         btn.text = if (phase == "busy") "CLAIMING…" else if (done) "GREAT!" else "CLAIM NOW"
         btn.isEnabled = phase != "busy" && phase != "out"

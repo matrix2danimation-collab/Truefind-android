@@ -1707,7 +1707,7 @@ class EtApply(et: ExpertTalkScreen) : EtPage(et) {
             val how = etCol(ctx, 6f).apply { background = Tf.box(Et.TINT, 18f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
             how.put(etT(ctx, "How it works", 12.5f, Et.INK, true))
             for (t in listOf("Only verified creators can apply.", "True Find calls your phone number and sets up an interview on a Zoom video call.",
-                    "Once approved, your account becomes Expert Talk only: no other calls, video calls or games.", "You earn ${r?.optInt("share_pct", 50) ?: 50}% of every session you complete."))
+                    "Once approved, your account becomes Expert Talk only: no other calls, video calls or games.", "You earn gems for every session you complete."))
                 how.put(etRow(ctx, 8f, Gravity.TOP).apply { put(etIcon(ctx, EtIcon.Check, 14f, Et.P), 14f, 14f, t = 2f); put(etT(ctx, t, 12.5f, Et.INK), 0f, -2f, 1f) }, -1f, -2f)
             st.put(how, -1f, -2f)
             st.put(field("Your profession", EtField(ctx, "e.g. Relationship Coach", maxLen = 60).apply { onText = { title = it; refresh() } }), -1f, -2f)

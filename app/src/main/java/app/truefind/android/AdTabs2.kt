@@ -605,7 +605,7 @@ class AdPayouts(a: AdminScreen) : AdTab(a) {
         val sum = AU.col(ctx).apply { background = Tf.box(AK.soft, 12f, 1f, AK.line); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }
         sum.addView(AU.rows(ctx, 3f,
             AU.kv(ctx, "Requested", "₹${AF.rup(AF.n(b, "gross"))}"),
-            AU.kv(ctx, "App charge 33% (GST incl.)", "− ₹${AF.rup(AF.n(b, "fee"))}"),
+            AU.kv(ctx, "App charge (GST incl.)", "− ₹${AF.rup(AF.n(b, "fee"))}"),
             AU.kv(ctx, "TDS ${if (tds) "10%" else "0%"}${if (tds) " (deposit to govt.)" else ""}", "− ₹${AF.rup(AF.n(b, "tds"))}")))
         sum.addView(View(ctx).apply { setBackgroundColor(AK.line) }, AU.lp(-1, 1, t = 4f, b = 4f))
         val send = AU.row(ctx)

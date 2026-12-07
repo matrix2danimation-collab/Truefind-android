@@ -1129,7 +1129,7 @@ class GoOnlineScreen(
                 if (off) c.addView(T36.t(ctx, "You need at least ₹${WData.MIN_WITHDRAW} to withdraw.", 12.5f, SUB, 400, 1.35f).apply { gravity = Gravity.CENTER }, lp(8f))
             }
         }
-        c.addView(T36.t(ctx, "True Find keeps ${WData.APP_FEE_PCT}% of every withdrawal (GST included). TDS is cut only as per government rules, when your payouts this year (April–March) go above ₹${wRupees(WData.TDS_YEAR_LIMIT.toLong())}.", 12f, Ui.c("#7A86A3"), 400, 1.4f), lp(14f))
+        c.addView(T36.t(ctx, "${if (WData.APP_FEE_PCT > 0) "True Find keeps ${WData.APP_FEE_PCT}% of every withdrawal (GST included). " else "No charge on withdrawals. "}TDS is cut only as per government rules, when your payouts this year (April–March) go above ₹${wRupees(WData.TDS_YEAR_LIMIT.toLong())}.", 12f, Ui.c("#7A86A3"), 400, 1.4f), lp(14f))
         sheet("withdraw", c)
     }
 
@@ -1158,7 +1158,7 @@ class GoOnlineScreen(
             box.addView(r, LinearLayout.LayoutParams(-1, -2).apply { if (!first) topMargin = Ui.dpi(6f) })
         }
         row("Withdraw amount", "₹${wRupees(b.gross)}", first = true)
-        row("True Find charge (${WData.APP_FEE_PCT}%, GST included)", "− ₹${wRupees(b.fee)}", red)
+        if (WData.APP_FEE_PCT > 0) row("True Find charge (${WData.APP_FEE_PCT}%, GST included)", "− ₹${wRupees(b.fee)}", red)
         row("Govt. TDS (${if (b.tdsApplies) WData.TDS_PCT else 0}%)", "− ₹${wRupees(b.tds)}", red)
         box.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E6E1FF")) }, LinearLayout.LayoutParams(-1, max(1, Ui.dpi(1f))).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(2f) })
         row("You receive", "₹${wRupees(b.net)}", Ui.c("#0B7F47"), strong = true)

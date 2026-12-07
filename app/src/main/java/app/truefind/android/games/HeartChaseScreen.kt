@@ -523,8 +523,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer)
         } else {
             coins.addView(G.text(ctx, "Free for you", 15f, C.gold).lineH(1.45f))
             val share = rules?.let { if (it.hasNum("her_share")) it.long("her_share") else if (it.hasNum("her_lose")) it.long("her_lose") else 4L } ?: 4L
-            val giftPct = Math.round((rules?.optDouble("gift_share", 1.0)?.takeIf { !it.isNaN() } ?: 1.0) * 100)
-            coins.addView(G.text(ctx, "You earn $share coins for every game, whoever wins, plus $giftPct% of every gift he sends.", 15f, Color.WHITE, bold = false).lineH(1.45f))
+            coins.addView(G.text(ctx, "You earn $share coins for every game, whoever wins, plus gems for every gift he sends.", 15f, Color.WHITE, bold = false).lineH(1.45f))
         }
         body.addView(coins, G.lp(G.MATCH, G.WRAP))
         body.addView(Btn(ctx, "pink", if (host) "Find a partner · ${entry()} coins" else "Wait for a game", icon = "Play", iconFill = true) { start() }, btnLp())

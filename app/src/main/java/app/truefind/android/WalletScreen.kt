@@ -134,6 +134,8 @@ class WalletScreen(
     private var rate = 0.0
     private var rateDraft = "0"
     private var firstOffer = false
+    /** the New user offer packs this member has already bought (owner, 7 Dec 2026: each one only once) */
+    private var boughtOffers: Set<String> = emptySet()
     /** when the new user offer ends (from the server), 0 = not known */
     private var offerUntilMs = 0L
     private var offerClock: TextView? = null
@@ -523,6 +525,7 @@ class WalletScreen(
             rateDraft = jsNum(rate)
             if (rateEditReady) rateEdit.setText(rateDraft)
             firstOffer = forApp == "truefind" && d.opt("first_offer") == true
+            if (forApp == "truefind") boughtOffers = d.optJSONArray("offers_bought")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.toSet() } ?: emptySet()
             if (forApp == "truefind") offerUntilMs = wParseDate(d.str("offer_until")) ?: 0L
             cache[forApp] = Cached(wallet, transactions, accountType, profileId, rate, firstOffer)
             loading = false
@@ -676,15 +679,17 @@ class WalletScreen(
     // Reconnect (owner, 30 Nov): the same plans for boys and girls — no free chat for anyone
     private val sdGirl get() = false
     private val sdMustVerify get() = sdGirl && sdMember?.opt("free") != true
-    private val offerOn get() = !secret && firstOffer
+    private val offerOn get() = !secret && firstOffer && openOffers.isNotEmpty()
+    /** the offer packs still open for this member (each New user offer pack can be bought only once) */
+    private val openOffers: List<WPack> get() = WData.OFFERS.filter { it.id !in boughtOffers }
     private val sdOffer get() = sdIntro != null && !truthy(sdIntro?.opt("used")) && !truthy(sdIntro?.opt("had_plan"))
 
     /** Which pack the Pay button is for. New users start on the ₹49 offer, others on ₹259. */
     private val selPack: WPack
         get() {
             val p = WData.findPack(sel)
-            if (p != null && (!p.offer || offerOn)) return p
-            return if (offerOn) WData.OFFERS[1] else WData.findPack(WData.DEFAULT_PACK)!!
+            if (p != null && (!p.offer || (offerOn && p.id !in boughtOffers))) return p
+            return if (offerOn) (openOffers.find { it.id == "n49" } ?: openOffers.first()) else WData.findPack(WData.DEFAULT_PACK)!!
         }
     /** The Pay bar appears only after a pack is tapped. */
     private val picked: WPack? get() { val s = sel ?: return null; return if (WData.findPack(s) != null && selPack.id == s) selPack else null }
@@ -1164,9 +1169,9 @@ class WalletScreen(
             main.post(offerTick)
         }
         box.addView(head, WV.lp(WV.MATCH, WV.WRAP))
-        box.addView(packGrid(WData.OFFERS, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
+        box.addView(packGrid(openOffers, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
         // 30 Nov (owner, from his screen recording): the light that runs round the box's outer edge, as it is there
-        BorderBeam.attach(box, 24f, WData.OFFERS.mapNotNull { packTiles[it.id] })
+        BorderBeam.attach(box, 24f, openOffers.mapNotNull { packTiles[it.id] })
         return box
     }
 
@@ -1818,7 +1823,7 @@ class WalletScreen(
         how.addView(WV.text(ctx, "How charges work", 13f, WC.sub, true))
         val fy = WData.currentFY()
         val lines = arrayListOf(
-            "• True Find keeps ${WData.APP_FEE_PCT}% of every withdrawal. GST is already included in this.",
+            if (WData.APP_FEE_PCT > 0) "• True Find keeps ${WData.APP_FEE_PCT}% of every withdrawal. GST is already included in this." else "• No charge on withdrawals: the amount you withdraw is yours.",
             "• TDS is deducted only as per government rules: when your total payouts in a financial year (April–March) go above ₹${wRupees(WData.TDS_YEAR_LIMIT.toDouble())}, ${WData.TDS_PCT}% TDS is cut from your share.",
             "• TDS is deposited with the government against your PAN, and you can claim it in your income tax return.",
         )
@@ -1871,7 +1876,7 @@ class WalletScreen(
             box.addView(r, WV.lp(WV.MATCH, WV.WRAP, t = if (first) 0f else 6f))
         }
         row("Withdraw amount", "₹${wRupees(b.gross)}", first = true)
-        row("True Find charge (${WData.APP_FEE_PCT}%, GST included)", "− ₹${wRupees(b.fee)}", color = red)
+        if (WData.APP_FEE_PCT > 0) row("True Find charge (${WData.APP_FEE_PCT}%, GST included)", "− ₹${wRupees(b.fee)}", color = red)
         row("Govt. TDS (${if (b.tdsApplies) WData.TDS_PCT else 0}%)", "− ₹${wRupees(b.tds)}", color = red)
         box.addView(View(context).apply { setBackgroundColor(WC.line) }, WV.lp(WV.MATCH, Math.max(1, Ui.dpi(1f)), t = 8f, b = 2f))
         row("You receive", "₹${wRupees(b.net)}", strong = true)
@@ -2181,7 +2186,7 @@ class WalletScreen(
                 PlayBilling.Outcome.Cancelled -> closeFlow()
                 is PlayBilling.Outcome.NotReady -> { f.step = "soon"; f.error = o.message; showFlow() }
                 is PlayBilling.Outcome.Failed -> {
-                    if (o.code == "offer_used") { sel = null; load() }
+                    if (o.code == "offer_used" || o.code == "offer_bought") { sel = null; load() }
                     f.step = "failed"; f.error = o.message; showFlow()
                 }
             }
@@ -2529,7 +2534,7 @@ class WalletScreen(
                 }
             } else {
                 topUpBusy = false
-                if (d.str("error") == "offer_used") { sel = null; load() }
+                if (d.str("error") == "offer_used" || d.str("error") == "offer_bought") { sel = null; load() }
                 val cur = flow ?: return@fn
                 cur.step = "failed"
                 cur.error = d.str("message").ifEmpty { d.str("error") }.ifEmpty { axiosMessage(r) }.ifEmpty { "Payment could not be completed." }

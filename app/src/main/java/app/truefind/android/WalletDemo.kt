@@ -27,6 +27,8 @@ class WalletDemo(private val scene: String) : WalletSource {
     private val plan = scene.contains("plan")
     private val admin = scene.contains("admin")
     private val empty = scene.contains("empty") || isNew
+    /** test only: the member has already bought the ₹49 offer pack (each offer pack only once, 7 Dec 2026) */
+    private val bought = scene.contains("bought")
     private var coins = if (isNew) 3153L else 1240L
     private val walletHang = scene.contains("wallethang")
     private val credHang = scene.contains("credhang")
@@ -59,6 +61,7 @@ class WalletDemo(private val scene: String) : WalletSource {
                     .put("wallet", JSONObject().put("coins", if (app == "secret") 80 else coins).put("earned_coins", if (creator) 8650 else 0))
                     .put("transactions", if (empty) JSONArray() else txs(app))
                     .put("first_offer", isNew)
+                    .put("offers_bought", if (bought) JSONArray().put("n49") else JSONArray())
                     .put("offer_until", if (isNew) java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(System.currentTimeMillis() + 6L * 86_400_000L + 13L * 3_600_000L + 25L * 60_000L)) else "")
                     .put("my_profile_id", "demo-profile")
                     .put("account_type", if (creator) "creator" else "user")
