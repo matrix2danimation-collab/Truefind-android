@@ -710,6 +710,19 @@ class CfLounge(
         }
     }
 
+    /** (the real-Cloudflare test) bytes received so far on the watching connection, and how many video frames shown */
+    fun receivedBytes(done: (Long) -> Unit) {
+        w.post {
+            val pc = recvPc
+            if (pc == null || dead) { done(0L); return@post }
+            pc.getStats { rep ->
+                var n = 0L
+                for (s in rep.statsMap.values) if (s.type == "inbound-rtp") n += (s.members["bytesReceived"] as? Number)?.toLong() ?: 0L
+                done(n)
+            }
+        }
+    }
+
     // ───────────────────────── sound to the loudspeaker (like Agora did) ─────────────────────────
     @Suppress("DEPRECATION")
     private fun routeAudio(on: Boolean) {
