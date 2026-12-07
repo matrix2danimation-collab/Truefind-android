@@ -1359,6 +1359,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "member" -> MemberProfile.open(pages, "u1")
             "member-nophoto" -> MemberProfile.open(pages, "u5")
             "member-following" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("following") }, 1500) }
+            "member-followers" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("followers") }, 1500) }
             // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use
             "templates", "templates2", "tbuy", "tinuse" -> {
                 val go = {
