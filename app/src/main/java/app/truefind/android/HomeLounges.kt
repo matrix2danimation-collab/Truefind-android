@@ -122,7 +122,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "${r.optString("name")}, ${host.optString("name")} is live, ${r.optLong("viewers")} listening. Join"
         card.setOnClickListener { open() }
-        Ui.pressable(card, 0.97f)
+        Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return card
     }
 
@@ -154,7 +154,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
         card.setOnClickListener { open() }
-        Ui.pressable(card, 0.97f)
+        Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return card
     }
 
@@ -246,7 +246,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         layoutParams = LayoutParams(-2, m.pi(32f))
         contentDescription = label
         setOnClickListener { onTap() }
-        Ui.pressable(this, 0.94f)
+        Ui.noPress(this)
     }
 
     /** "Play" on the game box (owner, 6 Dec 2026): white words on a neon-red pill; its light is drawn inside the pill only */
@@ -263,7 +263,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             setPadding(m.pi(20f), 0, m.pi(20f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        Ui.pressable(f, 0.94f)
+        Ui.noPress(f)
         return f
     }
 
