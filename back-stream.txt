@@ -1,0 +1,65 @@
+--------- beginning of main
+12-07 13:40:32.551 I/TFBACK  ( 3631): start
+12-07 13:40:36.535 I/TFBACK  ( 3631): case 1 Explore: start at /
+12-07 13:40:42.885 I/TFBACK  ( 3631): case 1 open /explore -> at /
+12-07 13:40:45.978 I/TFBACK  ( 3631): case 1 back 1: /explore -> /  ok
+12-07 13:40:55.834 I/TFBACK  ( 3631): case 2 Expert Talk: start at /
+12-07 13:41:01.884 I/TFBACK  ( 3631): case 2 open /expert-talk -> at /
+12-07 13:41:05.063 I/TFBACK  ( 3631): case 2 back 1: /expert-talk -> /  ok
+12-07 13:41:14.975 I/TFBACK  ( 3631): case 3 Reconnect: start at /
+12-07 13:41:20.886 I/TFBACK  ( 3631): case 3 open /chats -> at /explore
+12-07 13:41:23.983 I/TFBACK  ( 3631): case 3 back 1: /chats -> /explore  ok
+12-07 13:41:27.482 I/TFBACK  ( 3631): case 3 back 2: /explore -> /home  PROBLEM landed on a page that was never open
+12-07 13:41:34.088 I/TFBACK  ( 3631): case 4 Games: start at /
+12-07 13:41:41.290 I/TFBACK  ( 3631): case 4 open /games -> at /
+12-07 13:41:43.607 I/TFBACK  ( 3631): case 4 back 1: /games -> /  ok
+12-07 13:41:53.288 I/TFBACK  ( 3631): case 5 Wallet: start at /
+12-07 13:42:00.046 I/TFBACK  ( 3631): case 5 open /wallet -> at /
+12-07 13:42:02.240 I/TFBACK  ( 3631): case 5 back 1: /wallet -> /  ok
+12-07 13:42:12.315 I/TFBACK  ( 3631): case 6 Profile: start at /
+12-07 13:42:19.514 I/TFBACK  ( 3631): case 6 open /profile -> at /
+12-07 13:42:21.689 I/TFBACK  ( 3631): case 6 back 1: /profile -> /  ok
+12-07 13:42:31.840 I/TFBACK  ( 3631): case 7 Profile > Edit profile: start at /
+12-07 13:42:37.850 I/TFBACK  ( 3631): case 7 open /profile -> at /profile?edit=1
+12-07 13:42:40.463 I/TFBACK  ( 3631): case 7 open /profile?edit=1 -> at /profile?edit=1
+12-07 13:42:43.556 I/TFBACK  ( 3631): case 7 back 1: /profile?edit=1 -> /profile  ok
+12-07 13:42:47.316 I/TFBACK  ( 3631): case 7 back 2: /profile -> /  ok
+12-07 13:42:54.003 I/TFBACK  ( 3631): case 8 Profile > Settings: start at /
+12-07 13:43:00.717 I/TFBACK  ( 3631): case 8 open /profile -> at /profile?settings=1
+12-07 13:43:02.882 I/TFBACK  ( 3631): case 8 open /profile?settings=1 -> at /profile?settings=1
+12-07 13:43:05.994 I/TFBACK  ( 3631): case 8 back 1: /profile?settings=1 -> /profile  ok
+12-07 13:43:09.642 I/TFBACK  ( 3631): case 8 back 2: /profile -> /  ok
+12-07 13:43:16.231 I/TFBACK  ( 3631): case 9 Profile > Followers: start at /
+12-07 13:43:22.673 I/TFBACK  ( 3631): case 9 open /profile -> at /profile?people=followers
+12-07 13:43:25.143 I/TFBACK  ( 3631): case 9 open /profile?people=followers -> at /profile?people=followers
+12-07 13:43:28.337 I/TFBACK  ( 3631): case 9 back 1: /profile?people=followers -> /profile  ok
+12-07 13:43:31.897 I/TFBACK  ( 3631): case 9 back 2: /profile -> /  ok
+12-07 13:43:38.751 I/TFBACK  ( 3631): case 10 Dashboard: start at /
+12-07 13:43:44.984 I/TFBACK  ( 3631): case 10 open /dashboard -> at /
+12-07 13:43:48.151 I/TFBACK  ( 3631): case 10 back 1: /dashboard -> /  ok
+12-07 13:43:57.884 I/TFBACK  ( 3631): case 11 Live Room: start at /
+12-07 13:44:04.124 I/TFBACK  ( 3631): case 11 open /live -> at /
+12-07 13:44:07.184 I/TFBACK  ( 3631): case 11 back 1: /live -> /  ok
+12-07 13:44:17.013 I/TFBACK  ( 3631): case 12 Live Dance: start at /
+12-07 13:44:23.836 I/TFBACK  ( 3631): case 12 open /dance -> at /
+12-07 13:44:26.671 I/TFBACK  ( 3631): case 12 back 1: /dance -> /  ok
+12-07 13:44:36.621 I/TFBACK  ( 3631): case 13 Verification: start at /
+12-07 13:44:42.983 I/TFBACK  ( 3631): case 13 open /register/verification -> at /
+12-07 13:44:45.651 I/TFBACK  ( 3631): case 13 back 1: /register/verification -> /  ok
+12-07 13:44:55.530 I/TFBACK  ( 3631): case 14 Explore > Wallet: start at /
+12-07 13:45:01.965 I/TFBACK  ( 3631): case 14 open /explore -> at /wallet
+12-07 13:45:04.622 I/TFBACK  ( 3631): case 14 open /wallet -> at /wallet
+12-07 13:45:07.693 I/TFBACK  ( 3631): case 14 back 1: /wallet -> /explore  PROBLEM landed on a page that was never open
+12-07 13:45:11.277 I/TFBACK  ( 3631): case 14 back 2: /explore -> /  ok
+12-07 13:45:17.868 I/TFBACK  ( 3631): case 15 Reconnect > Wallet: start at /
+12-07 13:45:24.364 I/TFBACK  ( 3631): case 15 open /chats -> at /wallet
+12-07 13:45:26.821 I/TFBACK  ( 3631): case 15 open /wallet -> at /wallet
+12-07 13:45:29.949 I/TFBACK  ( 3631): case 15 back 1: /wallet -> /chats  PROBLEM landed on a page that was never open
+12-07 13:45:33.447 I/TFBACK  ( 3631): case 15 back 2: /chats -> /explore  PROBLEM landed on a page that was never open
+12-07 13:45:37.000 I/TFBACK  ( 3631): case 15 back 3: /explore -> /home  PROBLEM landed on a page that was never open
+12-07 13:45:40.572 I/TFBACK  ( 3631): case 16 Expert Talk > Wallet: start at /
+12-07 13:45:46.364 I/TFBACK  ( 3631): case 16 open /expert-talk -> at /expert-talk
+12-07 13:45:49.191 I/TFBACK  ( 3631): case 16 open /wallet -> at /wallet
+12-07 13:45:52.485 I/TFBACK  ( 3631): case 16 back 1: /wallet -> /expert-talk  ok
+12-07 13:45:56.271 I/TFBACK  ( 3631): case 16 back 2: /expert-talk -> /  ok
+12-07 13:46:03.779 I/TFBACK  ( 3631): end

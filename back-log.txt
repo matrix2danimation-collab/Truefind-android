@@ -1,0 +1,64 @@
+start
+case 1 Explore: start at /
+case 1 open /explore -> at /
+case 1 back 1: /explore -> /  ok
+case 2 Expert Talk: start at /
+case 2 open /expert-talk -> at /
+case 2 back 1: /expert-talk -> /  ok
+case 3 Reconnect: start at /
+case 3 open /chats -> at /explore
+case 3 back 1: /chats -> /explore  ok
+case 3 back 2: /explore -> /home  PROBLEM landed on a page that was never open
+case 4 Games: start at /
+case 4 open /games -> at /
+case 4 back 1: /games -> /  ok
+case 5 Wallet: start at /
+case 5 open /wallet -> at /
+case 5 back 1: /wallet -> /  ok
+case 6 Profile: start at /
+case 6 open /profile -> at /
+case 6 back 1: /profile -> /  ok
+case 7 Profile > Edit profile: start at /
+case 7 open /profile -> at /profile?edit=1
+case 7 open /profile?edit=1 -> at /profile?edit=1
+case 7 back 1: /profile?edit=1 -> /profile  ok
+case 7 back 2: /profile -> /  ok
+case 8 Profile > Settings: start at /
+case 8 open /profile -> at /profile?settings=1
+case 8 open /profile?settings=1 -> at /profile?settings=1
+case 8 back 1: /profile?settings=1 -> /profile  ok
+case 8 back 2: /profile -> /  ok
+case 9 Profile > Followers: start at /
+case 9 open /profile -> at /profile?people=followers
+case 9 open /profile?people=followers -> at /profile?people=followers
+case 9 back 1: /profile?people=followers -> /profile  ok
+case 9 back 2: /profile -> /  ok
+case 10 Dashboard: start at /
+case 10 open /dashboard -> at /
+case 10 back 1: /dashboard -> /  ok
+case 11 Live Room: start at /
+case 11 open /live -> at /
+case 11 back 1: /live -> /  ok
+case 12 Live Dance: start at /
+case 12 open /dance -> at /
+case 12 back 1: /dance -> /  ok
+case 13 Verification: start at /
+case 13 open /register/verification -> at /
+case 13 back 1: /register/verification -> /  ok
+case 14 Explore > Wallet: start at /
+case 14 open /explore -> at /wallet
+case 14 open /wallet -> at /wallet
+case 14 back 1: /wallet -> /explore  PROBLEM landed on a page that was never open
+case 14 back 2: /explore -> /  ok
+case 15 Reconnect > Wallet: start at /
+case 15 open /chats -> at /wallet
+case 15 open /wallet -> at /wallet
+case 15 back 1: /wallet -> /chats  PROBLEM landed on a page that was never open
+case 15 back 2: /chats -> /explore  PROBLEM landed on a page that was never open
+case 15 back 3: /explore -> /home  PROBLEM landed on a page that was never open
+case 16 Expert Talk > Wallet: start at /
+case 16 open /expert-talk -> at /expert-talk
+case 16 open /wallet -> at /wallet
+case 16 back 1: /wallet -> /expert-talk  ok
+case 16 back 2: /expert-talk -> /  ok
+end
