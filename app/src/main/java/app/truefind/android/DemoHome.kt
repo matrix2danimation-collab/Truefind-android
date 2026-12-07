@@ -33,15 +33,22 @@ object DemoHome {
     }
     private fun people(): JSONArray { val a = JSONArray(); for (i in 0 until if (girl) 8 else 14) a.put(person(i, !girl)); return a }
 
+    /** test pictures only: how many approved photos the made-up profile has (-1: the usual two + one in review) */
+    @Volatile var photoCount = -1
+    private fun myImages(): List<String> {
+        val all = if (girl) listOf("asset:home/faces/g04.jpg", "asset:home/faces/g09.jpg", "asset:home/faces/g02.jpg", "asset:home/faces/g06.jpg", "asset:home/faces/g11.jpg")
+            else listOf("asset:home/faces/b04.jpg", "asset:home/faces/b11.jpg", "asset:home/faces/b02.jpg", "asset:home/faces/b06.jpg", "asset:home/faces/b09.jpg")
+        return if (photoCount < 0) all.take(2) else all.take(photoCount.coerceAtMost(5))
+    }
     private val myProfile: JSONObject get() = JSONObject().put("id", "demo-myprofile").put("created_by_id", "demo-me")
         .put("full_name", if (girl) "Neha Verma" else "Aman Verma").put("gender", if (girl) "female" else "male").put("date_of_birth", "1999-04-12")
         .put("state", "Haryana").put("city", "Rohtak").put("phone", "919876543210").put("phone_verified", true)
         .put("bio", "Simple person, family first. Love long drives, chai and old songs.")
         .put("hobbies", JSONArray(listOf("Music", "Travel", "Movies")))
         .put("apps", JSONArray(listOf("truefind", "secret")))
-        .put("images", JSONArray(if (girl) listOf("asset:home/faces/g04.jpg", "asset:home/faces/g09.jpg") else listOf("asset:home/faces/b04.jpg", "asset:home/faces/b11.jpg")))
-        .put("profile_picture", if (girl) "asset:home/faces/g04.jpg" else "asset:home/faces/b04.jpg")
-        .put("photo_queue", JSONArray().put(JSONObject().put("url", if (girl) "asset:home/faces/g13.jpg" else "asset:home/faces/b15.jpg").put("status", "pending")))
+        .put("images", JSONArray(myImages()))
+        .put("profile_picture", myImages().firstOrNull() ?: "")
+        .put("photo_queue", if (photoCount >= 0) JSONArray() else JSONArray().put(JSONObject().put("url", if (girl) "asset:home/faces/g13.jpg" else "asset:home/faces/b15.jpg").put("status", "pending")))
         .put("age", 27).put("preferred_gender", if (girl) "male" else "female")
         .put("location_visible", true)
         .put("created_date", "2026-11-02T10:15:00.000")

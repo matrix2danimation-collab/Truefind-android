@@ -1073,7 +1073,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         return frame
     }
 
-    /** Photos (1 big + 4 small, the "only real photos" note) — now in a sheet from the "Photos" line */
+    /** Photos (five places of one size, three across; the "only real photos" note) — now in a sheet from the "Photos" line */
     private fun photoSheet() {
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         photoSheetBox = box
@@ -1086,7 +1086,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val box = photoSheetBox ?: return
         fillPhotos(box)
     }
-    /** the photo places (1 big + 4) and the "only real photos" note, into [box] */
+    /** the photo places (five, all one size) and the "only real photos" note, into [box] */
     private fun fillPhotos(box: LinearLayout) {
         val ctx = context
         box.removeAllViews()
@@ -1257,8 +1257,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     private fun photoCell(ph: Ph?, i: Int, count: Int): View {
         val ctx = context
-        val big = i == 0
-        val r = if (big) 14f else 12f
+        val big = i == 0   // the first place: the main photo (its "Main" tag, "Add main photo")
+        val r = 14f        // every place the same (7 Dec 2026), as on a member's profile
         if (ph == null) {
             val next = i == count
             val cell = LinearLayout(ctx).apply {
@@ -1270,12 +1270,15 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             }
             val busy = uploading && next && replacing.isEmpty()
             if (big) {
-                val t = FrameLayout(ctx).apply { background = Tf.box(PC.head, 12f) }
-                if (busy) t.addView(TfLoader(ctx, 18f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
-                else t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Plus, Color.WHITE, 20f, 2.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-                cell.addView(t, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { bottomMargin = Ui.dpi(9f) })
-                cell.addView(Tf.t(ctx, if (busy) "Uploading…" else "Add main photo", 14f, PC.head).lineH(18f).apply { gravity = Gravity.CENTER })
-                cell.addView(Tf.t(ctx, "${PR.MAX_PHOTOS - count} left", 12.5f, PC.sub, false).lineH(16f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(3f) })
+                // (the place is now a third of the row, not two-thirds: the same parts, a little smaller, so they fit
+                // even on a small phone)
+                cell.setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
+                val t = FrameLayout(ctx).apply { background = Tf.box(PC.head, 10f) }
+                if (busy) t.addView(TfLoader(ctx, 16f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
+                else t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Plus, Color.WHITE, 18f, 2.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                cell.addView(t, LinearLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f)).apply { bottomMargin = Ui.dpi(6f) })
+                cell.addView(Tf.t(ctx, if (busy) "Uploading…" else "Add main photo", 12.5f, PC.head).lineH(15f).apply { gravity = Gravity.CENTER; maxLines = 2 })
+                cell.addView(Tf.t(ctx, "${PR.MAX_PHOTOS - count} left", 11.5f, PC.sub, false).lineH(14f).apply { gravity = Gravity.CENTER; maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
             } else {
                 if (busy) cell.addView(TfLoader(ctx, 18f, PC.wine), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
                 else cell.addView(PUi.icon(ctx, PUi.lu(Lu.Plus, PC.headBtn, 18f, 2.2f), 18f))
@@ -1318,30 +1321,24 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * the 1 big + 4 small photo grid, two rows, gap 8. Every place is a square (owner, 19 Nov: the main photo's
-     * circle was cut at its sides — the big place was taller than wide): the big one is as tall as the two rows.
+     * the photos, every place the same size (owner, 7 Dec 2026: "the first photo is big and the others small — make them
+     * all equal"): three across, square, gap 8 — the same way other members see them on his profile. Was 1 big + 4 small.
      */
     private class PhotoGrid(ctx: Context) : ViewGroup(ctx) {
         private val g = Ui.dpi(8f)
-        private fun cols(w: Int): IntArray { val a = w - 2 * g; val c = (a - g) / 4; val c0 = a - 2 * c; return intArrayOf(c0, c, a - c0 - c) }
+        private fun cell(w: Int) = (w - 2 * g) / 3
         override fun onMeasure(ws: Int, hs: Int) {
             val w = MeasureSpec.getSize(ws)
-            val h = if (MeasureSpec.getMode(hs) == MeasureSpec.EXACTLY) MeasureSpec.getSize(hs) else cols(w)[0]
-            val c = cols(w); val rh = (h - g) / 2
-            for (i in 0 until childCount) {
-                val cw = when (i) { 0 -> c[0]; 1, 3 -> c[1]; else -> c[2] }
-                val ch = if (i == 0) h else rh
-                getChildAt(i).measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ch, MeasureSpec.EXACTLY))
-            }
-            setMeasuredDimension(w, h)
+            val c = cell(w)
+            for (i in 0 until childCount) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY))
+            val rows = (childCount + 2) / 3
+            setMeasuredDimension(w, if (rows == 0) 0 else rows * c + (rows - 1) * g)
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            val w = r - l; val h = b - t; val c = cols(w); val rh = (h - g) / 2
-            val x1 = c[0] + g; val x2 = x1 + c[1] + g
+            val c = cell(r - l)
             for (i in 0 until childCount) {
-                val v = getChildAt(i)
-                val (x, y) = when (i) { 0 -> 0 to 0; 1 -> x1 to 0; 2 -> x2 to 0; 3 -> x1 to rh + g; else -> x2 to rh + g }
-                v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight)
+                val x = (i % 3) * (c + g); val y = (i / 3) * (c + g)
+                getChildAt(i).layout(x, y, x + c, y + c)
             }
         }
     }
