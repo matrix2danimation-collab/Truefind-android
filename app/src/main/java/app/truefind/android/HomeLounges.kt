@@ -467,7 +467,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     companion object {
         /** Join (owner, 7 Dec 2026, "7A"): the orange of the "Celeb" chip in his reference video */
         private val JOIN_ORANGE = Color.rgb(235, 158, 30)
-        private const val CARD_W = 270f
+        /** owner, 7 Dec 2026 night: wider (was 270), the purple box reaching where the pink one began */
+        private const val CARD_W = 300f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
         private const val CARD_H = 186f
         private const val TITLE_GAP = 9f
