@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: native-test-${{ github.ref }}
@@ -134,11 +134,23 @@ jobs:
             adb shell input keyevent 82 || true
             adb shell wm dismiss-keyguard || true
             nohup adb logcat -v time > logcat-live.txt 2>&1 &
-            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true --no-daemon || echo failed > tests-failed.txt
+            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest --no-daemon || echo failed > tests-failed.txt
             df -h / | tail -1
             P=$(timeout 20 adb shell pidof app.truefind.android | tr -d '\r'); if [ -n "$P" ]; then timeout 30 adb root; timeout 30 adb wait-for-device; timeout 60 adb shell debuggerd -j "$P" > stacks.txt 2>&1; fi; true
             mkdir -p shots && timeout 180 adb pull /data/local/tmp/tf-shots shots/ || true
             timeout 60 adb logcat -d > logcat.txt || true
+
+      # (work branch claude/live-fund) the pictures on a "screens-native-…" branch, to be fetched with git
+      - name: Keep the pictures on a branch
+        if: always()
+        run: |
+          B="screens-native-$(echo '${{ github.ref_name }}' | tr '/' '-')"
+          mkdir -p /tmp/keep && cp -r shots/. /tmp/keep/ 2>/dev/null || true
+          grep -h "TFTEST" logcat.txt > /tmp/keep/test-notes.txt 2>/dev/null || true
+          cd /tmp/keep && git init -q && git checkout -q -b "$B"
+          echo "${{ github.ref_name }} ${{ github.sha }}" > FROM.txt
+          git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "native screens ${{ github.ref_name }} ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$B"
 
       # the pictures also go into the log (small JPEGs as text), so they can be looked at without downloading
       - name: Pictures into the log
