@@ -47,7 +47,7 @@ import kotlin.math.sin
  */
 object TK {
     /** the Home page behind the tickets (his editor's page colour): the white bottom of a ticket stands out on it */
-    val PAGE = Color.parseColor("#F7F5FC")
+    val PAGE = Color.parseColor("#F6F4FF")   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
     val GREEN = Color.parseColor("#22C55E")
 
     // ── the ticket's measures (design px; the same for every style) ──
@@ -74,7 +74,7 @@ object TK {
     /** a Home card with its coin rate */
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
-    val PAPER = Color.parseColor("#FAF8FF")
+    val PAPER = Color.WHITE   // (owner, 7 Dec 2026: the profile cards pure white on the #F6F4FF page; was #FAF8FF)
     private val PAPER_TOP = Grad(160f, intArrayOf(Color.parseColor("#FDFBFF"), Color.parseColor("#F2ECFF")))
     /** owner, 7 Dec 2026: the profile cards' doodle top is pure white (Online, #New and the other profile tickets; Explore keeps lavender) */
     private val WHITE_TOP = Grad(0f, intArrayOf(Color.WHITE))
@@ -395,12 +395,12 @@ object TK {
             if (rateH > 0f) {
                 val pill = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = CssBox(Color.parseColor("#EFE8FF"), 999f, 1f * m.z, Color.parseColor("#DDD0FA"))
+                    background = CssBox(Color.parseColor("#FFF8E1"), 999f, 1f * m.z, Color.parseColor("#FDE7A9"))   // (owner, 7 Dec 2026: warm gold rate badge)
                     setPadding(m.pi(5f), 0, m.pi(7f), 0)
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
-                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, Color.parseColor("#5B21B6")), LinearLayout.LayoutParams(-2, -2))
+                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, Color.parseColor("#D97706")), LinearLayout.LayoutParams(-2, -2))
                 addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f) })
             }
 
@@ -472,8 +472,9 @@ object TK {
     // owner, 5 Dec 2026 (Home polish): Voice call a vivid purple run; Video call no longer harsh black — a dark indigo →
     // royal magenta run that belongs to the purple theme; Chat stays pink with its white inner edge
     // owner, 5 Dec 2026 (later): simple flat buttons, no 3D look — Voice call plain purple, Video call black again
-    private val VOICE_K = Kind(c("#7B4DF0"), c("#E3DAFB"), c("#CBBDF6"))
-    private val VIDEO_K = Kind(c("#15141F"), c("#E6E4EC"), c("#CFCDD8"))
+    // owner, 7 Dec 2026: Voice call #7C4DFF; Video call no longer black — a royal purple → indigo run (#6C3CE9 → #4A1FB8)
+    private val VOICE_K = Kind(c("#7C4DFF"), c("#E3DAFB"), c("#CBBDF6"))
+    private val VIDEO_K = Kind(c("#6C3CE9"), c("#E0D6FB"), c("#C7B8F5"), c("#4A1FB8"))
     private val CHAT_K = Kind(c("#FF2E7E"), c("#FCDCE8"), c("#F7B9D0"))
     private fun kindOf(icon: Icon) = when (icon) { Icon.VIDEO -> VIDEO_K; Icon.CHAT -> CHAT_K; else -> VOICE_K }
 
@@ -563,7 +564,7 @@ object TK {
         private val shadow: CssBox? = if (st.premium)
             CssBox(Color.TRANSPARENT, RADIUS * m.z, shadows = listOf(Sh(0f, 10f * m.z, 24f * m.z, 0f, Color.argb(26, 20, 16, 10))))
             // everyday cards (owner, 5 Dec 2026): a soft purple drop shadow so they lift off the page
-            else CssBox(Color.TRANSPARENT, RADIUS * m.z, shadows = listOf(Sh(0f, 6f * m.z, 16f * m.z, 0f, Color.argb(30, 91, 59, 232))))
+            else CssBox(Color.TRANSPARENT, RADIUS * m.z, shadows = listOf(Sh(0f, 6f * m.z, 16f * m.z, 0f, Color.argb(20, 108, 60, 233))))   // (owner, 7 Dec 2026: rgba(108,60,233,.08))
 
         override fun onBoundsChange(b: Rect) {
             super.onBoundsChange(b)

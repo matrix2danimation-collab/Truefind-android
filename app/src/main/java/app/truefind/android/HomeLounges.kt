@@ -162,7 +162,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
         // each card is one flat colour: live = the purple (#8A42FE), game = the pink (#FF3CA4) of the owner's FRND pictures
-        val bg = GradientDrawable().apply { setColor(if (game) GAME_PINK else LIVE_PURPLE) }
+        // owner, 7 Dec 2026: the game card a softer pastel berry-pink run (#F06292 → #EC407A) that sits well beside the purple
+        val bg = if (game) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#F06292"), Color.parseColor("#EC407A")))
+            else GradientDrawable().apply { setColor(LIVE_PURPLE) }
         val f = FrameLayout(ctx).apply {
             background = bg.apply {
                 cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
