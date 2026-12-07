@@ -517,7 +517,7 @@ object HD {
     }
 
     /**
-     * Random match: the title, the ring with four faces of people online, Tap to talk, Voice | Video and the rate
+     * Random match: the title in the corner, faces of people online popping up around Tap to talk, Voice | Video and the rate
      * (it fades in again when Voice / Video changes), "We connect you with someone online".
      */
     @SuppressLint("ViewConstructor")
@@ -526,6 +526,23 @@ object HD {
         /** Voice / Video changed (the Online cards' buttons follow it) */
         var onPick: (() -> Unit)? = null
         private val faces = ArrayList<FrameLayout>()
+        /**
+         * owner, 7 Dec 2026 (his reference page "Clean Sequential Pop-up Radar"): eight places round Tap to talk — four
+         * on the outer track at the corners (125 away: top-right, bottom-right, bottom-left, top-left) and four on the
+         * inner track straight out (95 away: right, bottom, left, top). Going round clockwise, outer and inner by turns,
+         * a face pops up every 0.6 s: 0.2 → 1.15 → 1 while it fades in, stays, then shrinks to 0.3 and fades out; each
+         * place's round is 4.8 s, so about three show at a time. Each time a place comes round it shows the next person.
+         */
+        private var pool: List<String> = emptyList()
+        private val shownAt = IntArray(8) { -1 }
+        /** timings — change these to tune the motion */
+        private val SLOTS = 8; private val LOOP_MS = 9600L; private val STEP_MS = 1200L   // (owner, 8 Dec 2026: 50% slower — was 4.8 s / 0.6 s)
+        // (owner, 8 Dec 2026: a little more room from Tap to talk — inner places 110 away, outer 135)
+        // (owner, 8 Dec 2026, later: a bigger circle — inner 125, outer 155)
+        private val PLACES = listOf(315f to 155f, 0f to 125f, 45f to 155f, 90f to 125f, 135f to 155f, 180f to 125f, 225f to 155f, 270f to 125f)
+        private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
+        private val orbitLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val RING_MS = 4200L; private val RINGS = 5
         private val voiceBtn: LinearLayout
         private val videoBtn: LinearLayout
         private val rateWords: TextView
@@ -550,11 +567,12 @@ object HD {
                 val top = titleView.bottom + m.px(10f)
                 val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
                 val r0 = m.px(52f)
+                // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
                 c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
-                val period = 4200L
-                val n = 5
+                val period = RING_MS
+                val n = RINGS
                 for (i in 0 until n) {
                     val ph = ((now + i * period / n) % period) / period.toFloat()
                     val e = 1f - (1f - ph) * (1f - ph)          // fast out, slow at the end (water)
@@ -573,12 +591,14 @@ object HD {
             orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             background = FadeBg().apply { footPx = m.px(110f) }
             clipChildren = false
-            setPadding(m.pi(16f), m.pi(90f), m.pi(16f), m.pi(30f) + m.pi(110f))
-            titleView = fr(ctx, m, "Random match", 22f, Color.WHITE)
-            addView(titleView, LayoutParams(-2, -2).apply { bottomMargin = m.pi(14f) })
+            setPadding(m.pi(16f), m.pi(8f), m.pi(16f), m.pi(30f) + m.pi(110f))
+            // owner, 7 Dec 2026: the title in the corner, dark, like "Online" and "#New" (it was white, in the middle);
+            // the ring below stays where it was
+            titleView = fr(ctx, m, "Random match", 20f, INK)
+            addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(96f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
-            val radar = HP.Radar(ctx).apply { ripples = false }
+            val radar = HP.Radar(ctx).apply { ripples = false; dashed = false }
             stage.addView(radar, FrameLayout.LayoutParams(-1, -1))
             val talk = LinearLayout(ctx).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER
@@ -591,26 +611,34 @@ object HD {
             talk.addView(tx(ctx, m, "Tap to talk", 13f, Color.WHITE, 900), LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
             talk.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onTalk(video) }
             Ui.pressable(talk, 0.93f)
-            stage.addView(talk, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
-            // the four faces: top-left, top-right, bottom-left, bottom-right
-            val spots = listOf(Triple(Gravity.START or Gravity.TOP, 0f, 18f), Triple(Gravity.END or Gravity.TOP, 0f, 18f),
-                Triple(Gravity.START or Gravity.BOTTOM, 6f, 14f), Triple(Gravity.END or Gravity.BOTTOM, 6f, 14f))
-            for ((g, side, vert) in spots) {
-                val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE }
-                box.addView(RoundFace(ctx, m, 44f, 2.5f, Color.WHITE, false), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
-                box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.parseColor("#7440E6")) },
-                    FrameLayout.LayoutParams(m.pi(12f), m.pi(12f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = -m.pi(1f); bottomMargin = -m.pi(1f) })
-                stage.addView(box, FrameLayout.LayoutParams(m.pi(44f), m.pi(44f), g).apply {
-                    if (g and Gravity.START == Gravity.START) leftMargin = m.pi(side) else rightMargin = m.pi(side)
-                    if (g and Gravity.TOP == Gravity.TOP) topMargin = m.pi(vert) else bottomMargin = m.pi(vert)
-                })
+            // owner, 7 Dec 2026 (his reference page): the button breathes (1 → 1.05 → 1, 2.5 s) and its phone rings
+            // (a small shake at the start of each breath); the breath sits on a holder, so the press still works the same
+            val talkBox = FrameLayout(ctx).apply { clipChildren = false }
+            talkBox.addView(talk, FrameLayout.LayoutParams(-1, -1))
+            stage.addView(talkBox, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
+            // eight places, a face each (stepFaces); 48 round with a white edge and a soft shadow
+            repeat(SLOTS) {
+                val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE; alpha = 0f }
+                box.addView(RoundFace(ctx, m, 48f, 2.5f, Color.WHITE, true), FrameLayout.LayoutParams(m.pi(48f), m.pi(48f)))
+                box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.WHITE) },
+                    FrameLayout.LayoutParams(m.pi(11f), m.pi(11f), Gravity.END or Gravity.BOTTOM))
+                stage.addView(box, FrameLayout.LayoutParams(m.pi(48f), m.pi(48f)))
                 faces.add(box)
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
-            val amp = m.px(4f)
-            stageView = stage; talkView = talk
+            val amp = 0f
+            stageView = stage; talkView = talkBox
             radar.onTick = { _ ->
-                faces.forEachIndexed { i, f -> if (f.visibility == VISIBLE) f.translationY = HP.float(amp, 3400L, i * .27f) }
+                stepFaces(amp)
+                if (!Lite.reducedMotion) {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    val b = (now % 2500L) / 2500f
+                    val breath = 1f + 0.04f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * b).toFloat())
+                    talkBox.scaleX = breath; talkBox.scaleY = breath
+                    // the phone's ring: −12° / +12° twice in the first 40 % of the breath, then still
+                    // (owner, 8 Dec 2026: the phone icon stays still — no ringing shake)
+
+                }
                 invalidate()   // the water rings across the section move with the radar's clock
             }
             // Voice | Video
@@ -625,7 +653,8 @@ object HD {
             videoBtn = segBtn(ctx, VIDEO_LINE, "Video") { pick(true) }
             seg.addView(voiceBtn, LayoutParams(-2, m.pi(38f)))
             seg.addView(videoBtn, LayoutParams(-2, m.pi(38f)))
-            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(12f) })
+            // (the lowest face reaches 125 + 28 under the middle, so Voice | Video sits lower, clear of it)
+            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(58f) })
             // the rate
             rate = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -664,12 +693,45 @@ object HD {
         }
         /** the price per minute (coins) from the server */
         fun setRates(r: IntArray) { if (r.contentEquals(rates)) return; rates = r.copyOf(); paint(false) }
-        /** up to four faces of people online (none when nobody is) */
+        /** faces of people online (none when nobody is): they take turns at the eight places */
         fun setFaces(list: List<String>) {
-            faces.forEachIndexed { i, box ->
-                val a = list.getOrNull(i)
-                box.visibility = if (a == null) GONE else VISIBLE
-                if (a != null) (box.getChildAt(0) as RoundFace).set(a)
+            pool = list.distinct()
+            shownAt.fill(-1)
+            faces.forEach { it.visibility = if (pool.isEmpty()) GONE else VISIBLE }
+            stepFaces(0f)
+        }
+        /** every frame: place i pops up i × 0.6 s into its 4.8 s round (0–10 %: in, 10–16 %: settle, 30–40 %: out) */
+        private fun stepFaces(amp: Float) {
+            if (pool.isEmpty()) return
+            val now = android.os.SystemClock.uptimeMillis()
+            for (i in 0 until SLOTS) {
+                val f = faces[i]
+                val (deg, dist) = PLACES[i]
+                val a = Math.toRadians(deg.toDouble())
+                val dx = (dist * Math.cos(a)).toFloat(); val dy = (dist * Math.sin(a)).toFloat()
+                f.translationX = m.px(125f + dx - 24f); f.translationY = m.px(105f + dy - 24f)
+                if (Lite.reducedMotion) {
+                    // motion turned off on the phone: the faces stay, still
+                    val p = pool.getOrNull(i); f.visibility = if (p == null) GONE else VISIBLE
+                    if (p != null) (f.getChildAt(0) as RoundFace).set(p)
+                    f.alpha = 1f; f.scaleX = 1f; f.scaleY = 1f
+                    continue
+                }
+                val t = now - i * STEP_MS
+                if (t < 0) { f.alpha = 0f; continue }
+                val round = (t / LOOP_MS).toInt()
+                val ph = (t % LOOP_MS) / LOOP_MS.toFloat()
+                // a new round at this place: the next person (with fewer than eight online, they come back in turn)
+                if (shownAt[i] != round) { shownAt[i] = round; (f.getChildAt(0) as RoundFace).set(pool[(round * SLOTS + i) % pool.size]) }
+                val (sc, al) = when {
+                    ph < 0.10f -> { val k = popEase.getInterpolation(ph / 0.10f); (0.2f + (1.15f - 0.2f) * k) to (ph / 0.10f) }
+                    ph < 0.16f -> { val k = popEase.getInterpolation((ph - 0.10f) / 0.06f); (1.15f - 0.15f * k) to 1f }
+                    // (owner, 8 Dec 2026: four at a time — each stays till 40 % of its round, goes by 50 %)
+                    ph < 0.40f -> 1f to 1f
+                    ph < 0.50f -> { val k = popEase.getInterpolation((ph - 0.40f) / 0.10f).coerceIn(0f, 1f); (1f - 0.7f * k) to (1f - (ph - 0.40f) / 0.10f) }
+                    else -> 0.2f to 0f
+                }
+                f.scaleX = sc; f.scaleY = sc; f.alpha = al.coerceIn(0f, 1f)
             }
         }
     }

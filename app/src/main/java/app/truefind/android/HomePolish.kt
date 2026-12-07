@@ -202,6 +202,8 @@ object HP {
         var onTick: ((Float) -> Unit)? = null
         /** false: the rings are drawn by the section itself, across the whole page (owner, 5 Dec 2026, later) */
         var ripples = true
+        /** false: no still dashed ring (owner, 8 Dec 2026: remove the lines that don't move, on Random match) */
+        var dashed = true
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(60, 255, 255, 255) }
@@ -210,7 +212,7 @@ object HP {
             val cx = 125f * k; val cy = 105f * k
             dash.strokeWidth = 1.5f * k
             dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4.5f * k, 4.5f * k), 0f)
-            c.drawCircle(cx, cy, 104.25f * k, dash)
+            if (dashed) c.drawCircle(cx, cy, 104.25f * k, dash)
             if (ripples && !Lite.reducedMotion) for (i in 0 until 3) {
                 val ph = phase(i * 800L)
                 val e = OUT.getInterpolation(ph)
