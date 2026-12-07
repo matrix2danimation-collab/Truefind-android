@@ -115,7 +115,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                 put(etT(ctx, "Expert Talk", 21f, Et.INK, true, 1f).apply { letterSpacing = -.01f })
                 put(etT(ctx, "by True Find", 10.5f, Et.MUT, true, 1f).apply { letterSpacing = .04f }, t = 2f)
             }, 0f, -2f, 1f)
-            h.put(etPill(ctx, "Professional", "solid", EtIcon.ShieldCheck))
+            // (7 Dec 2026, owner: simplest version) no "Professional" pill
             b.put(h, -1f, -2f)
             val st = ui.stack(14f)
             b.put(st, -1f, -2f)
@@ -123,7 +123,6 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
             st.put(ui.card(12f, shadow = true, row = true, pad = floatArrayOf(14f, 14f, 14f, 14f)).apply {
                 put(EtPhoto(ctx, 54f).apply { demoKey = Et.s(ex, "id"); set(Et.s(ex, "photo")) }, 54f, 54f)
                 put(etCol(ctx).apply {
-                    put(etT(ctx, "Expert Dashboard", 11.5f, Et.MUT))
                     put(etRow(ctx, 5f).apply { put(etT(ctx, "Hi, ${Et.firstName(Et.s(ex, "name"))}", 17f, Et.INK, true)); put(etVerified(ctx, 15f), 15f, 15f) })
                     put(etT(ctx, Et.s(ex, "title"), 11.5f, Et.MUT))
                 }, 0f, -2f, 1f)
@@ -146,7 +145,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                     val upd = {
                         val n = System.currentTimeMillis()
                         val w = Et.i(bk, "warns")
-                        note.text = "You didn't pick up, so the member got a full refund. " + if (due > n) "Explain within ${Et.countdown(due - n)}." else "Overdue · $w warning${if (w == 1) "" else "s"} so far."
+                        note.text = if (due > n) "Explain within ${Et.countdown(due - n)}." else "Overdue · $w warning${if (w == 1) "" else "s"} so far."
                     }
                     upd(); tickers.add(upd)
                     c.put(note)
@@ -194,11 +193,11 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
             st.put(menu, -1f, -2f)
             val rulesC = etCol(ctx, 8f).apply { background = Tf.box(Et.INK, 22f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
             rulesC.put(etRow(ctx, 8f).apply { put(etIcon(ctx, EtIcon.ShieldCheck, 18f, Ui.c("#C5B8FF")), 18f, 18f); put(etT(ctx, "Expert rules", 15f, Color.WHITE, true)) })
-            for (t in listOf("Never ask for a member's phone number, address or social IDs.", "Pick up every booked call. You can't decline or end a call.",
-                    "Rude member? Report once to warn them; a second report ends the call.", "Missed a session? Explain within 24 hours or you get warnings."))
+            // (7 Dec 2026, owner: simplest version) three short rules; the missed-session rule is in the yellow warning box
+            for (t in listOf("Never ask for phone numbers or social IDs.", "Pick up every booked call.",
+                    "Rude member? Report once to warn, twice to end the call."))
                 rulesC.put(etT(ctx, "• $t", 12.5f, Ui.c("#C4CDE1")))
             st.put(rulesC, -1f, -2f)
-            st.put(etRow(ctx, 6f, Gravity.CENTER).apply { put(etIcon(ctx, EtIcon.Lock, 12f, Et.MUT), 12f, 12f); put(etT(ctx, "Members see only your profile, never your earnings or phone.", 11.5f, Et.MUT)) }, -1f, -2f)
         }
     }
 
@@ -211,7 +210,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
         val row = etRow(ctx, 10f)
         row.put(etCol(ctx).apply {
             put(etRow(ctx, 8f).apply { put(View(ctx).apply { background = Tf.circle(if (on) Et.GREEN else Ui.c("#9AA1B1")) }, 8f, 8f); put(etT(ctx, "Accepting bookings", 15f, Et.INK, true)) })
-            put(etT(ctx, if (on) "Members can find your profile and book you" else "Your profile is hidden from members", 12.5f, Et.MUT))
+            if (!on) put(etT(ctx, "Your profile is hidden from members", 12.5f, Et.MUT))
         }, 0f, -2f, 1f)
         val disabled = busy || Et.b(ex, "admin_paused") || Et.s(ex, "leave_status") == "pending"
         row.put(EtSwitch(ctx, on).apply {
@@ -242,7 +241,6 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
         c.put(etT(ctx, "₹${Et.num(Et.d(earn, "available"))}", 30f, Color.WHITE, true), t = 4f, b = 10f)
         c.put(etRow(ctx, 18f).apply {
             put(etCol(ctx).apply { put(etT(ctx, "Pending", 11.5f, Color.argb(204, 255, 255, 255))); put(etT(ctx, "₹${Et.num(Et.d(earn, "pending"))}", 15f, Color.WHITE, true)) })
-            put(etCol(ctx).apply { put(etT(ctx, "You earn", 11.5f, Color.argb(204, 255, 255, 255))); put(etT(ctx, "Gems", 15f, Color.WHITE, true)) })
         })
         c.put(EtBtn(ctx, "Earnings & withdraw", "wht", EtIcon.Wallet, 17f).apply { setOnClickListener { et.pages.go("/wallet") } }, -1f, -2f, t = 14f)
         return c
@@ -284,7 +282,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
     private fun pauseSheet() {
         val ui = et.ui
         sheet { p, close ->
-            p.put(ui.sheetHead(EtIcon.Pause, "Turn off bookings?", "Your profile is hidden from members until you turn bookings back on. Booked sessions stay.") { close() }, -1f, -2f)
+            p.put(ui.sheetHead(EtIcon.Pause, "Turn off bookings?", "Booked sessions stay.") { close() }, -1f, -2f)
             val now = System.currentTimeMillis()
             val restOfToday = maxOf(1, Math.ceil((Et.dayMs(Et.todayIST()) + (23 * 60 + 59) * 60_000L - Et.IST - now) / 3_600_000.0).toInt())
             for ((l, h) in listOf("For 2 hours" to 2, "For the rest of today" to restOfToday, "For 1 day" to 24, "For 3 days" to 72, "Until I turn them on" to 0)) {
@@ -306,7 +304,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
             p.put(ui.sheetHead(EtIcon.CalendarDays, "Ask the member to move", "${Et.s(bk, "user_alias")} · ${Et.whenText(Et.s(bk, "date"), Et.i(bk, "start_min"))}. True Find suggests your next free time; the member can accept, keep the time or pick another.") { close() }, -1f, -2f)
             p.put(etTextArea(ctx, "Reason (e.g. Scheduling conflict)", 120, 2) { text = it }, -1f, -2f)
             p.put(EtBtn(ctx, "Send request").apply { setOnClickListener { if (!busy) { off = true; act { fin -> Et.call("resched_request", JSONObject().put("booking_id", Et.s(bk, "id")).put("reason", text)) { r -> if (r.ok) { toast("Request sent to the member"); close() } else { toast(r.error); off = false }; fin() } } } } }, -1f, -2f)
-            p.put(etT(ctx, "If the member keeps the original time and you can't make it, they get a full refund and it counts as a missed session.", 11.5f, Et.MUT))
+            p.put(etT(ctx, "If the member keeps the time and you miss it, it counts as missed.", 11.5f, Et.MUT))
         }
     }
 
@@ -331,9 +329,9 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                 p.put(ui.sheetHead(EtIcon.LogOut, "Your request is with True Find", "Reason: ${Et.s(ex, "leave_reason")}") { close() }, -1f, -2f)
                 p.put(EtBtn(ctx, "Cancel my request", "s2").apply { setOnClickListener { if (!busy) { off = true; act { fin -> Et.call("leave_cancel") { r -> if (r.ok) { toast("Request cancelled"); close() } else { toast(r.error); off = false }; fin() } } } } }, -1f, -2f)
             } else {
-                p.put(ui.sheetHead(EtIcon.LogOut, "Leave Expert Talk?", "When True Find accepts, your account becomes a normal member account (not a creator). Your booked sessions are refunded to the members.") { close() }, -1f, -2f)
+                p.put(ui.sheetHead(EtIcon.LogOut, "Leave Expert Talk?", "Your account becomes a normal member account. Booked sessions are refunded.") { close() }, -1f, -2f)
                 if (Et.s(ex, "leave_status") == "declined") p.put(etT(ctx, "Your last request was declined. You can ask again.", 12.5f, Et.RED_TEXT))
-                p.put(etT(ctx, EtSpan().add("Withdraw your earnings first.", bold = true).add(" After you leave, withdrawals as an expert stop.").build(), 12.5f, Ui.c("#6B4400")).apply {
+                p.put(etT(ctx, EtSpan().add("Withdraw your earnings first.", bold = true).build(), 12.5f, Ui.c("#6B4400")).apply {
                     background = Tf.box(Ui.c("#FFF6E8"), 16f, 1f, Ui.c("#F6DDB0")); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
                 }, -1f, -2f)
                 val send = EtBtn(ctx, "Send request", "red").apply { off = true }
@@ -421,7 +419,7 @@ class EtXAvail(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et) {
             st.put(ui.card(12f, pad = floatArrayOf(14f, 16f, 14f, 16f)).apply {
                 put(ui.st(etT(ctx, "Sessions per day", 15f, Et.INK, true), etT(ctx, "Today: ${Et.i(d, "today_count")} booked", 12.5f, Et.MUT)), -1f, -2f)
                 put(etRow(ctx, 0f).apply {
-                    put(etT(ctx, "The most bookings you take in one day", 12.5f, Et.BODY), 0f, -2f, 1f)
+                    put(etT(ctx, "Max per day", 12.5f, Et.BODY), 0f, -2f, 1f)
                     put(etRow(ctx, 12f).apply {
                         put(step("−", "Fewer sessions a day") { per = (per - 1).coerceAtLeast(1); render() }, 36f, 36f)
                         put(etT(ctx, "$per", 18f, Et.INK, true).apply { gravity = Gravity.CENTER; minWidth = Ui.dpi(28f) })
@@ -429,13 +427,11 @@ class EtXAvail(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et) {
                     })
                 }, -1f, -2f)
                 put(ui.chips(listOf(3, 5, 7, 10).map { n -> ui.chip("$n a day", per == n) { per = n; render() } }), -1f, -2f)
-                put(etT(ctx, "When a day reaches this number, your other slots that day show as full. Sessions already booked are not affected.", 11.5f, Et.MUT))
             }, -1f, -2f)
             st.put(ui.card(10f, pad = floatArrayOf(14f, 16f, 14f, 16f)).apply {
                 put(etT(ctx, "Session lengths", 15f, Et.INK, true))
                 put(ui.chips(listOf(25, 35, 45).map { m -> ui.chip("$m min · ${Et.price(rules, m)} coins", durs.contains(m)) { if (durs.contains(m)) durs.remove(m) else durs.add(m); render() } }), -1f, -2f)
             }, -1f, -2f)
-            st.put(etT(ctx, "Members can book you any working day up to 30 days ahead.", 12.5f, Et.MUT))
         }
         save.off = !changed() || busy || days.isEmpty() || durs.isEmpty()
         save.setOnClickListener {
