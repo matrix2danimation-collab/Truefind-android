@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -334,6 +334,14 @@ if [ "$SET" = ringq ]; then
   rshot r05-templates-12 10 --es tf_open templates --ez tf_shop12 true
   rshot r06-crystal-sheet 10 --es tf_open tcrystal
   rshot r07-silver-in-use 10 --es tf_open tsilver-in-use
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# ringhome (owner, 8 Dec 2026): only Home's pictures of ringq (Aarav in Crystal Glow first) — a boy's and a girl's Home
+if [ "$SET" = ringhome ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot r01-home 10
+  rshot r02-home-girl 10 --ez tf_girl true
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

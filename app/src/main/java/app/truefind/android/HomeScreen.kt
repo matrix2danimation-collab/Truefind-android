@@ -637,6 +637,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (each person's "free" worked out once, not again at every comparison of the sort)
         val list = otherGender(others.filter { HomeRules.isOnline(it) }).map { it to HomeRules.isFree(it) }
             .sortedWith(compareByDescending<Pair<JSONObject, Boolean>> { if (it.second) 1 else 0 }).map { it.first }
+            // the owner's demo Aarav in Crystal Glow is the first card (owner, 8 Dec 2026: "डेमो वाली प्रोफाइल पर … लगा के भी दिखा")
+            .let { l -> l.partition { Showcase.isShow(it) && it.optString("card_style") == "pr_crystal" }.let { (a, b) -> a + b } }
         rm.setFaces(list.take(4).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
         val top = list.take(20)
