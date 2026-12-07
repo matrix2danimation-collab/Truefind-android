@@ -1656,6 +1656,13 @@ class MainActivity : ComponentActivity() {
         root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("end") }, at)
     }
 
+    /** test pictures (owner, 7 Dec 2026 — Reconnect paid with coins): the made-up bought / free coins, today's free chats used up */
+    private fun demoCoins() {
+        Demo.coinsPaid = intent.getIntExtra("tf_coins", 200)
+        Demo.coinsFree = intent.getIntExtra("tf_free", 10)
+        Demo.freeLimit = intent.getBooleanExtra("tf_freelimit", false)
+    }
+
     private fun startPreview() {
         if (preview == "fx") { startFxTest(); return }
         if (preview == "backtest") { startBackTest(); return }
@@ -1666,6 +1673,7 @@ class MainActivity : ComponentActivity() {
             if (intent.getBooleanExtra("tf_daily_taken", false)) DemoHome.dailyTaken = true   // (test: today's coins collected → the Share strip)
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
+            demoCoins()
             watchFrames()
             // test pictures / test film of the round Games button's opening (owner, 1 Dec): "games-intro-<ms>" = Home, then the
             // opening stopped at that time; "games-intro-film" = the opening one frame at a time (filmGamesIntro)
@@ -1720,6 +1728,7 @@ class MainActivity : ComponentActivity() {
         Demo.girl = intent.getBooleanExtra("tf_girl", false)
         Demo.noBlur = intent.getBooleanExtra("tf_noblur", false)
         Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
+        demoCoins()
         Demo.notJoined = intent.getBooleanExtra("tf_notjoined", false)
         Demo.tfChat = intent.getBooleanExtra("tf_tfchat", false)
         intent.getStringExtra("tf_lite")?.let { Lite.forceForTests(it == "1") }

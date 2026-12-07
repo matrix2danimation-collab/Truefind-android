@@ -22,9 +22,11 @@ import org.json.JSONObject
  * (messages, voice and video calls back) is locked until one of the two reconnects. This card opens in the middle
  * of the screen — from a locked chat (its message box, call buttons or gifts) or from Reconnect's "Get more":
  *   - with Reconnects left in a running plan: "Reconnect with Riya" uses 1 of them, and the chat opens at once;
- *   - without: the Reconnect plans (1 Dec: Daily ₹19 · 3, Weekly ₹79 · 8, Monthly ₹179 · 15 Reconnects — the same
- *     for boys and girls), paid on Google Play; the chat opens by itself once the plan is there. The first-time
- *     offer (1 Reconnect for 5 coins) shows when it is still open for this member.
+ *   - without: the Reconnect plans — paid with True Find coins in one tap (owner, 7 Dec 2026: "रिकनेक्ट का वॉलेट ख़त्म …
+ *     कॉइन से ही पेमेंट"): Daily 36 · 3, Weekly 149 · 8, Monthly 339 · 15 Reconnects (buyReconnectPlan); the chat opens
+ *     by itself once the plan is there. Bought coins only — free coins work only on voice calls; without enough of
+ *     them the button says "Add coins" ([show]'s onAddCoins: the coin Wallet). The first-time offer (1 Reconnect for
+ *     5 coins) shows when it is still open for this member.
  * [show] puts the card over the page (a layer's fade) and gives back its close function.
  */
 object ReconnectSheet {
@@ -48,7 +50,7 @@ object ReconnectSheet {
      */
     @SuppressLint("SetTextI18n")
     fun show(ctx: Context, hostWidth: Int, hostHeight: Int, person: Person?, show: (View) -> (() -> Unit),
-             onOpen: (String) -> Unit = {}, onChanged: () -> Unit = {}) {
+             onOpen: (String) -> Unit = {}, onChanged: () -> Unit = {}, onAddCoins: (() -> Unit)? = null) {
         if (openNow) return
         openNow = true
         val main = Handler(Looper.getMainLooper())
@@ -158,28 +160,40 @@ object ReconnectSheet {
             }
         }
 
+        // not enough bought coins: the coin Wallet (the page that opened this card takes the member there)
+        fun addCoins() {
+            if (busy) return
+            val go = onAddCoins
+            if (go != null) { close(); go() }
+            else { say("Add coins in your Wallet first, then come back here.", true); render() }
+        }
+
+        // the plan, paid with True Find coins in one tap (owner, 7 Dec 2026 — no separate Reconnect payment)
         fun buy() {
             if (busy) return
             val plan = WData.PLANS.find { it.key == planKey } ?: return
-            if (Demo.on) { say("Online payments are coming soon.", true); render(); return }
+            val paid = RcCoins.paidOf(data)
+            if (paid != null && paid < plan.coins) { addCoins(); return }
             busy = true; say("", false); render()
-            PlayBilling.buy(ctx, PlayBilling.productForPlan(plan.key), "secret", paid = {
-                say("Payment received — adding your plan…", false); render()
-            }) { o ->
+            Api.invoke("buyReconnectPlan", JSONObject().put("plan", plan.key)) { r ->
                 busy = false
-                when (o) {
-                    is PlayBilling.Outcome.Done -> {
-                        say("Payment received — your Reconnect plan is active!", false)
-                        onChanged()
-                        // with a person: their chat opens with the new plan's first Reconnect
-                        if (person != null) { render(); main.postDelayed({ unlock() }, 400); return@buy }
-                        load()
-                        return@buy
+                val d = r.data
+                if (r.ok && d.optBoolean("ok")) {
+                    onChanged()
+                    // with a person: their chat opens with the new plan's first Reconnect
+                    if (person != null) { say("", false); render(); main.postDelayed({ unlock() }, 250); return@invoke }
+                    say("Done — your ${d.optString("name").ifEmpty { plan.name }} plan is on: ${d.optInt("credits_added", plan.credits)} Reconnects.", false)
+                    load()
+                    return@invoke
+                }
+                when (d.optString("error")) {
+                    "insufficient_coins" -> {
+                        say(d.optString("message").ifEmpty { "You need ${plan.coins} coins. Add coins in your Wallet." }, true)
+                        // (the coins as the server just counted them: the button turns into "Add coins")
+                        data?.put("coins", JSONObject().put("total", d.optDouble("coins", 0.0)).put("paid", d.optDouble("paid_coins", 0.0)).put("free", d.optDouble("free_coins", 0.0)))
                     }
-                    PlayBilling.Outcome.Pending -> say("Payment pending — your plan starts as soon as Google confirms the payment.", false)
-                    PlayBilling.Outcome.Cancelled -> say("", false)
-                    is PlayBilling.Outcome.NotReady -> say(o.message.ifEmpty { "Online payments are coming soon." }, true)
-                    is PlayBilling.Outcome.Failed -> say(o.message.ifEmpty { "Payment could not be completed." }, true)
+                    "free_for_girls" -> say(d.optString("message").ifEmpty { "Reconnect is free for you — no plan needed." }, false)
+                    else -> say(d.optString("message").ifEmpty { d.optString("error") }.ifEmpty { "Could not take the plan. Please try again." }, true)
                 }
                 render()
             }
@@ -208,10 +222,10 @@ object ReconnectSheet {
             }
         }
 
-        fun bigButton(label: String, fill: Int, onTap: () -> Unit): View {
+        fun bigButton(label: CharSequence, fill: Int, onTap: () -> Unit): View {
             val b = FrameLayout(ctx).apply {
                 background = Tf.box(fill, 14f); elevation = Ui.dp(4f); outlineSpotShadowColorCompat(fill)
-                isClickable = true; contentDescription = label
+                isClickable = true; contentDescription = label.toString().replace("\uFFFC", "coins").replace("\u2060", "")
                 setOnClickListener { onTap() }
             }
             if (busy) b.addView(ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
@@ -226,7 +240,7 @@ object ReconnectSheet {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 background = Tf.box(Color.WHITE, 14f, if (on) 2f else 1.5f, if (on) GREEN else LINE)
                 clipToOutline = true
-                isClickable = true; contentDescription = "${p.name} plan, ₹${p.price}, ${p.days}, ${p.credits} Reconnects"
+                isClickable = true; contentDescription = "${p.name} plan, ${p.coins} coins, ${p.days}, ${p.credits} Reconnects"
                 setOnClickListener { if (!busy && planKey != p.key) { planKey = p.key; render() } }
             }
             val left = Tf.col(ctx).apply { setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0) }
@@ -244,7 +258,8 @@ object ReconnectSheet {
                     setColor(if (on) GREEN else Ui.c("#F8F7FF"))
                     val rr = Ui.dp(12.5f); cornerRadii = floatArrayOf(0f, 0f, rr, rr, rr, rr, 0f, 0f)
                 }
-                addView(Tf.t(ctx, "₹${p.price}", 17f, if (on) Color.WHITE else Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                // the price in True Find coins: "149 ⬤" (owner, 7 Dec 2026)
+                addView(Tf.t(ctx, "", 17f, if (on) Color.WHITE else Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER; text = RcCoins.after(ctx, "${p.coins}", 15f, 3f) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             }
             r.addView(price, Tf.ll(Ui.dpi(82f), Tf.M))
             return r
@@ -302,9 +317,24 @@ object ReconnectSheet {
             for (p in WData.PLANS) body.addView(planRow(p), Tf.ll(Tf.M, Ui.dpi(68f), t = 8f))
             body.addView(Tf.t(ctx, "1 Reconnect = 1 person. Calls cost coins per minute, as always.", 11.5f, SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
                 Tf.ll(Tf.M, Tf.W, t = 10f))
+            // the coins to pay with: bought ones only (free coins work only on voice calls — owner, 7 Dec 2026)
+            val paid = RcCoins.paidOf(d)
+            val free = RcCoins.freeOf(d)
+            if (paid != null) {
+                val line = if (free > 0) "You have ${RcCoins.num(paid)} coins to use here · ${RcCoins.num(free)} free coins work only on voice calls"
+                    else "You have ${RcCoins.num(paid)} coins"
+                body.addView(Tf.t(ctx, line, 11.5f, if (free > 0) Ui.c("#B45309") else SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
+                    Tf.ll(Tf.M, Tf.W, t = 6f))
+            }
             val plan2 = WData.PLANS.find { it.key == planKey }
-            val payLabel = if (plan2 == null) "Pay" else if (person != null) "Pay ₹${plan2.price} · Reconnect with $first" else "Pay ₹${plan2.price}"
-            body.addView(bigButton(payLabel, GREEN) { buy() }, Tf.ll(Tf.M, Ui.dpi(52f), t = 12f))
+            val short = plan2 != null && paid != null && paid < plan2.coins
+            val payLabel: CharSequence = when {
+                plan2 == null -> "Pay"
+                short -> RcCoins.price(ctx, "Add coins · need ", plan2.coins, 15f)
+                person != null -> RcCoins.price(ctx, "Pay ", plan2.coins, 15f, " · Reconnect with $first")
+                else -> RcCoins.price(ctx, "Pay ", plan2.coins, 15f)
+            }
+            body.addView(bigButton(payLabel, if (short) PURPLE else GREEN) { if (short) addCoins() else buy() }, Tf.ll(Tf.M, Ui.dpi(52f), t = 12f))
         }
 
         load = {
@@ -313,7 +343,11 @@ object ReconnectSheet {
                 if (!r.ok) {
                     data = JSONObject().put("credits", JSONObject().put("available_request_credits", 0)).put("plan", JSONObject().put("active", false))
                     say(r.data.optString("message").ifEmpty { "Couldn't read your plan. Check your internet and try again." }, true)
-                } else data = r.data
+                } else {
+                    data = r.data
+                    // the plans as the server prices them (coins)
+                    r.data.optJSONArray("plans")?.let { a -> WData.setPlans((0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { o -> o.keys().asSequence().associateWith { k -> o.opt(k) } } }) }
+                }
                 render()
             }
         }

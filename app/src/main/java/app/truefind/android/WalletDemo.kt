@@ -17,6 +17,8 @@ import java.util.TimeZone
  * yet), "plan" (a Reconnect plan running), "admin", "empty" (no history),
  * "wallethang" (the Reconnect coin wallet never answers), "credhang" (the
  * credits never answer), "fail" (both answer 500) — the owner's endless loading, 21 Nov.
+ * Owner, 7 Dec 2026 (Reconnect is paid with True Find coins; free coins work only on voice calls): "free" (20 of the
+ * coins are free), "low" (only 20 bought coins + 40 free: a plan's button says "Add coins").
  */
 class WalletDemo(private val scene: String) : WalletSource {
     private val main = Handler(Looper.getMainLooper())
@@ -29,7 +31,11 @@ class WalletDemo(private val scene: String) : WalletSource {
     private val empty = scene.contains("empty") || isNew
     /** test only: the member has already bought the ₹49 offer pack (each offer pack only once, 7 Dec 2026) */
     private val bought = scene.contains("bought")
-    private var coins = if (isNew) 3153L else 1240L
+    private val low = scene.contains("low")
+    private var coins = if (low) 60L else if (isNew) 3153L else 1240L
+    private var free = if (low) 40L else if (scene.contains("free")) 20L else 0L
+    private var planOn = plan
+    private var credits = if (plan) 5 else 0
     private val walletHang = scene.contains("wallethang")
     private val credHang = scene.contains("credhang")
     private val fail = scene.contains("fail")
@@ -58,7 +64,7 @@ class WalletDemo(private val scene: String) : WalletSource {
         later {
             done(when (name) {
                 "getWallet" -> ok(JSONObject()
-                    .put("wallet", JSONObject().put("coins", if (app == "secret") 80 else coins).put("earned_coins", if (creator) 8650 else 0))
+                    .put("wallet", JSONObject().put("coins", if (app == "secret") 80 else coins).put("free_coins", if (app == "secret") 0 else free).put("earned_coins", if (creator) 8650 else 0))
                     .put("transactions", if (empty) JSONArray() else txs(app))
                     .put("first_offer", isNew)
                     .put("offers_bought", if (bought) JSONArray().put("n49") else JSONArray())
@@ -67,8 +73,11 @@ class WalletDemo(private val scene: String) : WalletSource {
                     .put("account_type", if (creator) "creator" else "user")
                     .put("chat_rate_coins", if (creator) 5 else 0))
                 "getRequestCredits" -> ok(JSONObject()
-                    .put("credits", JSONObject().put("available_request_credits", if (plan) 5 else 0).put("total_requests_sent", 7))
-                    .put("plan", JSONObject().put("active", plan).put("until", if (plan) iso(-120.0) else "").put("name", if (plan) "Weekly" else ""))
+                    .put("credits", JSONObject().put("available_request_credits", credits).put("total_requests_sent", 7))
+                    .put("plan", JSONObject().put("active", planOn).put("until", if (planOn) iso(-120.0) else "").put("name", if (planOn) "Weekly" else ""))
+                    // the plans in coins and the coins to pay with (owner, 7 Dec 2026)
+                    .put("plans", JSONArray(WData.PLANS.map { pl -> JSONObject().put("key", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits", pl.credits).put("days_text", pl.days).apply { pl.tag?.let { put("tag", it) } } }))
+                    .put("coins", JSONObject().put("total", coins).put("paid", coins - free).put("free", free))
                     .put("member", JSONObject().put("verified", !girl).put("free", girl && false).put("gender", if (girl) "female" else "male"))
                     .put("intro", JSONObject().put("available", !girl).put("verified", !girl).put("used", plan).put("had_plan", plan))
                     .put("purchases", if (plan) JSONArray()
@@ -79,7 +88,20 @@ class WalletDemo(private val scene: String) : WalletSource {
                     coins += 500
                     ok(JSONObject().put("wallet", JSONObject().put("coins", coins)).put("transaction_id", "tx_demo_77a1b2c3d4e5"))
                 }
-                "claimIntroOffer" -> ok(JSONObject().put("ok", true).put("wallet", JSONObject().put("coins", coins - 1)))
+                "claimIntroOffer" -> if (coins - free < 5) Api.Result(402, JSONObject().put("error", "insufficient_coins").put("message", "Free coins can be used only for voice calls. Add coins to continue."), "insufficient_coins")
+                    else { coins -= 5; credits += 1; ok(JSONObject().put("ok", true).put("credits", 1).put("wallet", JSONObject().put("coins", coins).put("free_coins", free))) }
+                "buyReconnectPlan" -> {
+                    val pl = WData.PLANS.firstOrNull { it.key == body.optString("plan") }
+                    if (pl == null) Api.Result(400, JSONObject().put("error", "unknown_plan"), "unknown_plan")
+                    else if (coins - free < pl.coins) Api.Result(402, JSONObject().put("error", "insufficient_coins").put("need", pl.coins).put("coins", coins).put("paid_coins", coins - free).put("free_coins", free)
+                        .put("message", if (coins >= pl.coins && free > 0) "Free coins can be used only for voice calls. Add coins to take the ${pl.name} plan (${pl.coins} coins)." else "You need ${pl.coins} coins for the ${pl.name} plan. Add coins in your Wallet."), "insufficient_coins")
+                    else {
+                        coins -= pl.coins; credits += pl.credits; planOn = true
+                        ok(JSONObject().put("ok", true).put("plan", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits_added", pl.credits).put("credits", credits)
+                            .put("until", iso(-24.0 * if (pl.key == "day") 1 else if (pl.key == "week") 7 else 30))
+                            .put("wallet", JSONObject().put("coins", coins).put("free_coins", free).put("paid_coins", coins - free)))
+                    }
+                }
                 "createPremiumCheckout" -> Api.Result(503, JSONObject().put("error", "Payments are not configured yet."), "Payments are not configured yet.")
                 "updateMyProfile" -> ok(JSONObject().put("ok", true).put("payout_request_amount", body.optJSONObject("withdraw")?.optInt("amount") ?: 0).put("payout_requested_at", iso(0.0)))
                 else -> Api.Result(404, JSONObject().put("error", "Not found"), "Not found")

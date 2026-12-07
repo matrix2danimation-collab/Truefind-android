@@ -174,6 +174,10 @@ class WalletScreen(
     private var sdIntro: JSONObject? = null
     private var sdMember: JSONObject? = null
     private var tfCoins: Double? = null
+    /** the free part of the True Find coins (owner, 7 Dec 2026: free coins work only on voice calls — never on Reconnect) */
+    private var tfFree: Double = 0.0
+    /** the True Find coins a Reconnect plan can be paid with: the bought ones (null: not known yet) */
+    private val tfPaid: Double? get() = tfCoins?.let { c -> Math.max(0.0, c - Math.min(Math.max(0.0, tfFree), c)) }
     private var claimingIntro = false
     private var me: JSONObject? = null
     // What the page was last drawn from (per wallet, and the own profile). Coming back to the Wallet asks the
@@ -479,6 +483,9 @@ class WalletScreen(
         return true
     }
     private fun applyCredits(d: JSONObject) {
+        // the plans as the server prices them (coins — owner, 7 Dec 2026), and the coins to pay with (bought / free)
+        d.optJSONArray("plans")?.let { a -> WData.setPlans((0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { o -> o.keys().asSequence().associateWith { k -> o.opt(k) } } }) }
+        d.optJSONObject("coins")?.let { c -> if (c.has("total")) { tfCoins = c.num("total"); tfFree = c.num("free") } }
         credits = d.optJSONObject("credits")
         creditsPurchases = list(d.optJSONArray("purchases"))
         sdPlan = d.optJSONObject("plan")
@@ -569,7 +576,7 @@ class WalletScreen(
         // a fresh number matters: the button is off at 0).
         val known = cache["truefind"]?.wallet?.num("coins")
         val askTf = known == null || known <= 0.0
-        if (known != null) tfCoins = known
+        if (known != null) { tfCoins = known; tfFree = cache["truefind"]?.wallet?.num("free_coins") ?: 0.0 }
         var left = if (askTf) 2 else 1
         var res: Api.Result? = null
         var tf: Api.Result? = null
@@ -596,7 +603,7 @@ class WalletScreen(
                 creditsFailed = credits == null
             }
             val w = tf?.takeIf { it.ok }?.data?.optJSONObject("wallet")
-            if (w != null) tfCoins = w.num("coins")
+            if (w != null) { tfCoins = w.num("coins"); tfFree = w.num("free_coins") }
             if (app == "secret") { renderHeader(); renderBody(); renderPayBar() }
             done?.invoke()
             Unit
@@ -746,6 +753,11 @@ class WalletScreen(
             row.addView(WV.text(context, "coins", 15f, Color.argb(235, 255, 255, 255), true, 20f).apply { includeFontPadding = false },
                 WV.lp(WV.WRAP, WV.WRAP, l = 8f, b = 5f))
             col.addView(row, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
+            // the free part (owner, 7 Dec 2026: free coins work only on voice calls) — said only when there is one
+            val free = Math.min(Math.max(0.0, wallet.num("free_coins")), Math.max(0.0, coins))
+            if (free > 0) col.addView(WV.text(context, "Includes ${wRupees(Math.floor(free))} free coins · voice calls only", 12.5f, Color.argb(225, 255, 255, 255), true, 17f).apply {
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+            }, WV.lp(WV.WRAP, WV.WRAP, t = 4f))
         }
         balanceBox.addView(col)
         // design 1: the coin picture and the minute chips — True Find wallet only
@@ -778,8 +790,10 @@ class WalletScreen(
             val voice = hp.getInt("rate_voice", 10).coerceAtLeast(1)
             val video = hp.getInt("rate_video", 40).coerceAtLeast(1)
             val have = Math.max(0.0, Math.floor(coins))
+            // video: bought coins only (free coins work only on voice calls — owner, 7 Dec 2026)
+            val bought = Math.max(0.0, Math.floor(coins - Math.min(Math.max(0.0, wallet.num("free_coins")), Math.max(0.0, coins))))
             minuteChips.addView(minuteChip(WFillIcon.PHONE, "≈ ${wRupees(Math.floor(have / voice))} min voice"))
-            minuteChips.addView(minuteChip(WFillIcon.VIDEO, "≈ ${wRupees(Math.floor(have / video))} min video"), WV.lp(WV.WRAP, WV.WRAP, l = 14f))
+            minuteChips.addView(minuteChip(WFillIcon.VIDEO, "≈ ${wRupees(Math.floor(bought / video))} min video"), WV.lp(WV.WRAP, WV.WRAP, l = 14f))
         }
     }
 
@@ -1402,7 +1416,8 @@ class WalletScreen(
                 WV.lp(WV.MATCH, WV.WRAP, t = 14f, l = 4f, r = 4f))
         }
         WData.PLANS.forEach { p ->
-            val row = Ticket(p.key, p.name, p.days, "₹${p.price}", p.credits, tag = p.tag)
+            // priced in True Find coins (owner, 7 Dec 2026: "पैसे की जगह कॉइन"): "149 ⬤", like the first-time offer
+            val row = Ticket(p.key, p.name, p.days, "${p.coins}", p.credits, tag = p.tag, coinPrice = true)
             planRows[p.key] = row
             plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(78f), t = if (first) 16f else 12f))
             first = false
@@ -1419,7 +1434,7 @@ class WalletScreen(
      * on the right the price and "8 ⚡"; a dashed line with a notch top and bottom between them. Picked: green.
      * The first-time offer is a lavender ticket ("5 [coin]" for its price).
      */
-    private inner class Ticket(val key: String, name: String, line: String, price: String, credits: Int, tag: String? = null, val offer: Boolean = false) : LinearLayout(context) {
+    private inner class Ticket(val key: String, name: String, line: String, price: String, credits: Int, tag: String? = null, val offer: Boolean = false, coinPrice: Boolean = false) : LinearLayout(context) {
         private val bg = TicketBg(0, 0, 0, 0, Ui.dp(108f), Ui.dp(16f), Ui.dp(9f))
         private val nameV: TextView
         private val lineV: TextView
@@ -1434,7 +1449,7 @@ class WalletScreen(
             background = bg
             isClickable = true
             setOnClickListener { pickPlan(key) }
-            contentDescription = if (offer) "First time offer, $price coins for $credits Reconnect" else "$name plan, $line, $price, $credits Reconnects"
+            contentDescription = if (offer) "First time offer, $price coins for $credits Reconnect" else "$name plan, $line, $price coins, $credits Reconnects"
             val left = WV.box(context, true).apply { setPadding(Ui.dpi(18f), 0, Ui.dpi(8f), 0) }
             val top = WV.box(context, false, Gravity.CENTER_VERTICAL)
             nameV = WV.text(context, name, 18f, Ui.c("#0D1A3A"), true, 23f)
@@ -1451,8 +1466,8 @@ class WalletScreen(
             addView(left, WV.lp(0, WV.WRAP, weight = 1f))
             val right = WV.box(context, true, Gravity.CENTER)
             priceV = WV.text(context, price, if (offer) 19f else 22f, Ui.c("#0D1A3A"), true, 26f).apply { gravity = Gravity.CENTER }
-            if (offer) {
-                // "5 [coin]"
+            if (offer || coinPrice) {
+                // "5 [coin]" · "149 [coin]"
                 val coin = WCoins.small(context)?.let { b -> android.graphics.drawable.BitmapDrawable(resources, WCoins.sharp(b, Ui.dpi(20f))).apply { setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f)) } }
                 if (coin != null) priceV.text = SpannableStringBuilder("$price ￼").apply { setSpan(IconSpan(coin, 0, true), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             }
@@ -1999,21 +2014,29 @@ class WalletScreen(
         }
         // like the web's key={…}: a new pack / plan slides in again; other changes just redraw it
         val identity = if (secret) "plan:${planSel}" else "pack:${picked!!.id}"
-        val key = "$identity:${buyingCredits || opening || claimingIntro}:$sdMustVerify:${sdPlan?.opt("active") == true}"
+        // (the bought coins too: a plan's button turns into "Add coins" when they are not enough — owner, 7 Dec 2026)
+        val paidNow = if (secret) (tfPaid?.let { Math.floor(it).toLong() } ?: -1L) else -1L
+        val key = "$identity:${buyingCredits || opening || claimingIntro}:$sdMustVerify:${sdPlan?.opt("active") == true}:$paidNow"
         if (key == payKey && payBar != null) return
-        val animate = payBar == null || payKey.substringBeforeLast(':').substringBeforeLast(':').substringBeforeLast(':') != identity
+        val animate = payBar == null || payKey.substringBeforeLast(':').substringBeforeLast(':').substringBeforeLast(':').substringBeforeLast(':') != identity
         payBar?.let { payHost.removeView(it) }
         payKey = key
         val ctx = context
         val bar: LinearLayout
         if (secret && introPicked) {
-            // the first-time offer: paid with True Find coins, no Google Play (owner, 1 Dec)
-            val tc = tfCoins
+            // the first-time offer: paid with True Find coins, no Google Play (owner, 1 Dec) — bought coins only (owner,
+            // 7 Dec 2026: free coins work only on voice calls); not enough: "Add coins" opens the Coins side
+            val tc = tfPaid
             val short = tc != null && tc < introCoins
-            bar = rcPayBar("First time · once", introCredits, if (short) "Need $introCoins coins" else "Pay $introCoins coins", claimingIntro, claimingIntro || short) { claimIntro() }
+            bar = rcPayBar("First time · once", introCredits, if (short) "Add coins" else "Pay $introCoins coins", claimingIntro, claimingIntro,
+                if (short) shortLine(introCoins) else null) { if (short) switchApp("truefind") else claimIntro() }
         } else if (secret) {
+            // a plan: paid with True Find coins in one tap (owner, 7 Dec 2026: "रिकनेक्ट का वॉलेट ख़त्म … कॉइन से ही पेमेंट")
             val p = planPicked!!
-            bar = rcPayBar("${p.name} · ${p.days}", p.credits, "Pay ₹${p.price}", buyingCredits, buyingCredits || sdMustVerify) { buyPlan(p.key) }
+            val tc = tfPaid
+            val short = tc != null && tc < p.coins
+            bar = rcPayBar("${p.name} · ${p.days}", p.credits, if (short) "Add coins" else "Pay ${p.coins} coins", buyingCredits, buyingCredits || sdMustVerify,
+                if (short) shortLine(p.coins) else null) { if (short) switchApp("truefind") else buyPlan(p.key) }
         } else {
             val p = picked!!
             bar = coinPayBar(p, opening)
@@ -2071,7 +2094,7 @@ class WalletScreen(
      * बनाना है"), in black (his pick of 8 colours): the green bolt on the left, "Weekly · 7 days" and "New balance: 13 ⚡", and a white
      * "Pay ₹79" on the right. [busy]: a spinner in the button; [off]: can't be tapped (a lighter button).
      */
-    private fun rcPayBar(title: String, adds: Int, payText: String, busy: Boolean, off: Boolean, go: () -> Unit): LinearLayout {
+    private fun rcPayBar(title: String, adds: Int, payText: String, busy: Boolean, off: Boolean, line2: String? = null, go: () -> Unit): LinearLayout {
         val ctx = context
         // black, with the white Pay button (owner, 1 Dec: colour 6 of 8)
         val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
@@ -2086,7 +2109,8 @@ class WalletScreen(
         val col = WV.box(ctx, true)
         col.addView(WV.text(ctx, title, 15f, Color.WHITE, true, 20f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
         val now = credits?.num("available_request_credits")?.toInt() ?: 0
-        col.addView(WV.text(ctx, RcBolt.after(ctx, "New balance: ${now + adds}", 15f, 3f), 12.5f, Color.argb(225, 255, 255, 255), true, 17f).apply {
+        // (not enough bought coins: what there is — "You have 20 coins · need 149")
+        col.addView(WV.text(ctx, if (line2 != null) line2 else RcBolt.after(ctx, "New balance: ${now + adds}", 15f, 3f), 12.5f, Color.argb(225, 255, 255, 255), true, 17f).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
         bar.addView(col, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
@@ -2549,49 +2573,44 @@ class WalletScreen(
         }
     }
 
-    /** Reconnect plan (Daily ₹12 · Starter ₹39 · Pro ₹79 · Elite ₹169): Google Play's payment screen (25 Nov),
-     *  then the server gives the plan's days and credits. (The emulator pictures keep the old checkout call.) */
+    /**
+     * A Reconnect plan, paid with True Find coins in one tap (owner, 7 Dec 2026: "रिकनेक्ट का वॉलेट ख़त्म … कॉइन से ही
+     * पेमेंट … 1 टैप में खरीदा जा सके"): buyReconnectPlan takes the coins (bought ones only — free coins work only on
+     * voice calls) and gives the plan's days and Reconnects at once. No Google Play payment any more.
+     */
     private fun buyPlan(planKey: String) {
         if (buyingCredits) return
+        val plan = WData.PLANS.firstOrNull { it.key == planKey } ?: return
         buyingCredits = true
         note = ""
         renderBody(); renderPayBar()
-        if (source === WalletNet) {
-            PlayBilling.buy(context, PlayBilling.productForPlan(planKey), "secret", paid = {
-                note = "Payment received — adding your plan…"; renderBody()
-            }) { o ->
-                buyingCredits = false
-                note = when (o) {
-                    is PlayBilling.Outcome.Done -> "Payment received — your Reconnect plan is active!"
-                    PlayBilling.Outcome.Pending -> "Payment pending — your plan starts as soon as Google confirms the payment."
-                    PlayBilling.Outcome.Cancelled -> ""
-                    is PlayBilling.Outcome.NotReady -> "Online payments are coming soon."
-                    is PlayBilling.Outcome.Failed ->
-                        if (o.code == "verify_first") "Complete your Creator verification first — then Reconnect is free for you." else o.message
-                }
-                if (o is PlayBilling.Outcome.Done) { load(); loadCredits { renderBody() } }
-                renderBody(); renderPayBar()
-                // the bolts fly once the page is drawn again (the plan rows are new views)
-                if (o is PlayBilling.Outcome.Done) post { boltsFly(planKey, WData.PLANS.firstOrNull { it.key == planKey }?.credits ?: 0) }
-            }
-            return
-        }
-        source.fn("createPremiumCheckout", JSONObject().put("app", "secret").put("plan", planKey)) { r ->
-            val url = if (r.ok) r.data.str("url") else ""
-            if (url.isNotEmpty()) {
-                openCheckout(url) // the phone's browser opens the payment page; back in the app the plan is read again
+        source.fn("buyReconnectPlan", JSONObject().put("plan", planKey)) { r ->
+            buyingCredits = false
+            val d = r.data
+            if (r.ok && d.opt("ok") == true) {
+                d.optJSONObject("wallet")?.let { w -> tfCoins = w.num("coins"); tfFree = w.num("free_coins") }
+                // the Coins side shows the new balance at once
+                cache["truefind"]?.wallet?.let { w -> d.optJSONObject("wallet")?.let { nw -> w.put("coins", nw.num("coins")); w.put("free_coins", nw.num("free_coins")) } }
+                note = "Done — your ${d.str("name").ifEmpty { plan.name }} plan is on: ${d.optInt("credits_added", plan.credits)} Reconnects for ${plan.coins} coins."
+                loadCredits { renderHeader(); renderBody(); renderPayBar(); post { boltsFly(planKey, d.optInt("credits_added", plan.credits)) } }
                 return@fn
             }
-            val d = r.data
-            note = when {
-                r.status == 503 -> "Online payments are coming soon."
-                d.str("error") == "verify_first" -> "Complete your Creator verification first — then Reconnect is free for you."
-                r.ok -> d.str("error").ifEmpty { "Could not start checkout." }
-                else -> d.str("message").ifEmpty { d.str("error") }.ifEmpty { axiosMessage(r) }.ifEmpty { "Could not start checkout." }
+            note = when (d.str("error")) {
+                "insufficient_coins" -> {
+                    if (d.has("coins")) { tfCoins = d.num("coins"); tfFree = d.num("free_coins") }
+                    d.str("message").ifEmpty { "You need ${plan.coins} coins for the ${plan.name} plan. Add coins on the Coins side." }
+                }
+                "free_for_girls" -> d.str("message").ifEmpty { "Reconnect is free for you — no plan needed." }
+                else -> d.str("message").ifEmpty { d.str("error") }.ifEmpty { axiosMessage(r) }.ifEmpty { "Could not take the plan. Please try again." }
             }
-            buyingCredits = false
             renderBody(); renderPayBar()
         }
+    }
+
+    /** the Pay bar's line when the bought coins are not enough: "You have 20 coins · need 149" */
+    private fun shortLine(need: Int): String {
+        val paid = Math.floor(tfPaid ?: 0.0)
+        return "You have ${wRupees(paid)} coins · need $need"
     }
 
     /** First-time offer (owner, 1 Dec): 5 True Find coins → 1 Reconnect (once). The numbers come from the server. */
@@ -2606,14 +2625,14 @@ class WalletScreen(
             val d = r.data
             if (r.ok) {
                 if (d.opt("ok") == true) {
-                    d.optJSONObject("wallet")?.let { tfCoins = it.num("coins") }
+                    d.optJSONObject("wallet")?.let { tfCoins = it.num("coins"); tfFree = it.num("free_coins") }
                     note = "Done — you have $introCredits Reconnect${if (introCredits == 1) "" else "s"}. Open Reconnect to use it."
                     loadCredits { claimingIntro = false; if (planSel == "first") planSel = null; renderBody(); renderPayBar(); post { boltsFly("", introCredits) } }
                     return@fn
                 }
             } else {
                 note = when {
-                    d.str("error") == "insufficient_coins" -> "You need $introCoins True Find coins. Add coins on the Coins side first."
+                    d.str("error") == "insufficient_coins" -> d.str("message").ifEmpty { "You need $introCoins True Find coins. Add coins on the Coins side first." }
                     d.str("error") == "verify_first" -> "Complete your verification first to get this offer."
                     truthy(d.opt("needs_membership")) -> "Join Reconnect first, then come back for the offer."
                     else -> d.str("message").ifEmpty { d.str("error") }.ifEmpty { "Could not start the offer. Please try again." }

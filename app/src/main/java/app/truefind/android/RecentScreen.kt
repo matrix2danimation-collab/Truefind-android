@@ -593,7 +593,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun openPlans() {
         val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-        ReconnectSheet.show(context, w, h, null, { v -> pages.layer.fade(v, 40f) }, onChanged = { load() })
+        ReconnectSheet.show(context, w, h, null, { v -> pages.layer.fade(v, 40f) }, onChanged = { load() }, onAddCoins = { pages.go("/wallet") })
     }
 
     /**
@@ -637,7 +637,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         ReconnectSheet.show(context, w, h, ReconnectSheet.Person(it.otherId, it.matchId, it.name, it.photo.ifEmpty { it.full }, line),
             { v -> pages.layer.fade(v, 40f) },
             onOpen = { id -> load(); pages.go("/chat/$id") },
-            onChanged = { load() })
+            onChanged = { load() },
+            onAddCoins = { pages.go("/wallet") })
     }
 
     /** press and hold: delete this chat from my list (only for me) */

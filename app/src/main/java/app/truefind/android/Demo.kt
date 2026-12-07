@@ -17,6 +17,10 @@ object Demo {
     var noChats = false           // test runs only: no chats yet (the empty Chats page)
     var notJoined = false         // test runs only: not a member of Reconnect yet (the Join card)
     var tfChat = false            // test runs only: the chats are True Find's own (they keep the pink look)
+    // test runs only (owner, 7 Dec 2026: Reconnect is paid with True Find coins; free coins work only on voice calls)
+    var coinsPaid = 200           // the made-up user's bought coins
+    var coinsFree = 10            // … and free coins
+    var freeLimit = false         // today's 3 free chats are used up (Chat on Home → the plan card)
 
     private val girls = listOf("Anvi" to "Rohtak", "Simran" to "Delhi", "Kavya" to "Jaipur", "Riya" to "Hisar", "Meher" to "Chandigarh", "Ishita" to "Noida", "Pooja" to "Panipat")
     private val boys = listOf("Aarav" to "Rohtak", "Rohan" to "Delhi", "Kabir" to "Jaipur", "Arjun" to "Hisar", "Karan" to "Chandigarh")
@@ -186,7 +190,24 @@ object Demo {
                 val left = if (premium) maxOf(0, 5 - rcOpened.size) else 0
                 ok(JSONObject().put("credits", JSONObject().put("available_request_credits", left))
                     .put("plan", if (premium) JSONObject().put("active", true).put("key", "week").put("name", "Weekly").put("until", iso(-5 * 24 * 60)) else JSONObject().put("active", false))
-                    .put("member", JSONObject().put("verified", true).put("free", false).put("gender", if (girl) "f" else "m")).put("intro", JSONObject().put("available", !premium)))
+                    .put("member", JSONObject().put("verified", true).put("free", false).put("gender", if (girl) "f" else "m")).put("intro", JSONObject().put("available", !premium).put("coins", 5).put("credits", 1))
+                    // the plans in coins and the coins to pay with (owner, 7 Dec 2026)
+                    .put("plans", JSONArray(WData.PLANS.map { pl -> JSONObject().put("key", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits", pl.credits).put("days_text", pl.days).apply { pl.tag?.let { put("tag", it) } } }))
+                    .put("coins", JSONObject().put("total", coinsPaid + coinsFree).put("paid", coinsPaid).put("free", coinsFree)))
+            }
+            // a plan with coins in one tap (owner, 7 Dec 2026): bought coins only
+            "buyReconnectPlan" -> {
+                val pl = WData.PLANS.firstOrNull { it.key == payload.optString("plan") }
+                when {
+                    pl == null -> Api.Result(400, JSONObject().put("error", "unknown_plan"), "unknown_plan")
+                    coinsPaid < pl.coins -> Api.Result(402, JSONObject().put("error", "insufficient_coins").put("need", pl.coins).put("coins", coinsPaid + coinsFree).put("paid_coins", coinsPaid).put("free_coins", coinsFree)
+                        .put("message", "You need ${pl.coins} coins for the ${pl.name} plan. Add coins in your Wallet."), "insufficient_coins")
+                    else -> {
+                        coinsPaid -= pl.coins; premium = true
+                        ok(JSONObject().put("ok", true).put("plan", pl.key).put("name", pl.name).put("coins", pl.coins).put("credits_added", pl.credits).put("credits", pl.credits)
+                            .put("wallet", JSONObject().put("coins", coinsPaid + coinsFree).put("free_coins", coinsFree).put("paid_coins", coinsPaid)))
+                    }
+                }
             }
             "reconnect" -> {
                 val action = payload.optString("action")
@@ -199,6 +220,24 @@ object Demo {
                         else -> { rcOpened.add(id); if (id == "m6") rcMade = true; ok(JSONObject().put("ok", true).put("match_id", id).put("open", true).put("credits", maxOf(0, 5 - rcOpened.size))) }
                     }
                     "hide" -> { rcHidden.add(id.ifEmpty { "m6" }); ok(JSONObject().put("ok", true)) }
+                    // Chat on Home (owner, 7 Dec 2026): the chat opens and "Hi 👋" goes by itself; a girl who is offline → one
+                    // who is online (redirected). The made-up answer: Riya's chat (m6), with the Hi sent
+                    "start" -> {
+                        rcMade = true
+                        val g = person(3, !girl)
+                        val other = JSONObject().put("id", g.optString("id")).put("user_id", g.optString("user_id")).put("name", g.optString("name"))
+                            .put("photo", "").put("photo_thumb", "").put("verified", true).put("online", true).put("age", g.optInt("age")).put("gender", g.optString("gender"))
+                        val asked = payload.optString("other_user_id")
+                        val moved = !girl && asked.isNotEmpty() && asked != g.optString("user_id")
+                        if (freeLimit && !premium) ok(JSONObject().put("ok", true).put("match_id", "m6").put("open", false).put("credits", 0).put("free_left", 0).put("free_limit", true)
+                            .put("hi", false).put("redirected", false).put("other", other))
+                        else {
+                            if (!rcOpen("m6")) rcFreeSent.add("m6")
+                            ok(JSONObject().put("ok", true).put("match_id", "m6").put("open", rcOpen("m6")).put("credits", if (premium) maxOf(0, 5 - rcOpened.size) else 0)
+                                .put("free_left", rcFree("m6")).put("hi", true).put("redirected", moved).put("other", other)
+                                .apply { if (moved) put("asked", JSONObject().put("user_id", asked).put("name", "Kavya Sharma")) })
+                        }
+                    }
                     "calls" -> ok(JSONObject().put("calls", JSONArray(rcCalls(id).mapIndexed { k, c -> rcCallJson(id, c, k) })))
                     else -> null
                 }

@@ -17,8 +17,11 @@ data class WPack(
     val tag: String? = null, val was: Long = 0, val offer: Boolean = false,
 )
 
-/** A Reconnect plan (Premium + request credits; credits end with the plan). */
-data class WPlan(val key: String, val name: String, val price: Int, val credits: Int, val days: String, val tag: String? = null)
+/**
+ * A Reconnect plan (Premium + request credits; credits end with the plan). [coins]: its price in True Find coins
+ * (owner, 7 Dec 2026: bought with coins in one tap — no separate Reconnect payment; bought coins only).
+ */
+data class WPlan(val key: String, val name: String, val coins: Int, val credits: Int, val days: String, val tag: String? = null)
 
 /** Withdraw sums (Wallet.jsx payoutBreakdown). */
 data class WBreakdown(
@@ -76,14 +79,34 @@ object WData {
 
     fun findPack(id: String?): WPack? = OFFERS.find { it.id == id } ?: PACKS.find { it.id == id }
 
-    // Reconnect plans (the server's shared/secretPlans.ts has the same list).
-    val PLANS = listOf(
-        // (owner, 1 Dec: ₹19 a day, ₹79 a week, ₹179 a month — 3, 8 and 15 Reconnects; Google Play products
-        // sd_day / sd_week / sd_month)
-        WPlan("day", "Daily", 19, 3, "1 day"),
-        WPlan("week", "Weekly", 79, 8, "7 days", "Most popular"),
-        WPlan("month", "Monthly", 179, 15, "30 days"),
+    // Reconnect plans (the server's shared/secretPlans.ts has the same list, and getRequestCredits sends it: [setPlans]).
+    // Owner, 7 Dec 2026 ("रिकनेक्ट का वॉलेट ख़त्म … कॉइन से ही पेमेंट … जितने हमारे पैसे हम चार्ज कर रहे थे … उसके हिसाब से"):
+    // paid with True Find coins — 36, 149 and 339 coins (the old ₹19 / ₹79 / ₹179 at the big packs' rate); 3, 8 and 15
+    // Reconnects.
+    private val DEFAULT_PLANS = listOf(
+        WPlan("day", "Daily", 36, 3, "1 day"),
+        WPlan("week", "Weekly", 149, 8, "7 days", "Most popular"),
+        WPlan("month", "Monthly", 339, 15, "30 days"),
     )
+    @Volatile var PLANS: List<WPlan> = DEFAULT_PLANS
+        private set
+
+    /** the plans as the server sends them (getRequestCredits "plans"): prices can change without a new app */
+    fun setPlans(list: List<Map<String, Any?>>) {
+        val got = list.mapNotNull { m ->
+            val key = (m["key"] as? String).orEmpty()
+            val coins = (m["coins"] as? Number)?.toInt() ?: 0
+            val credits = (m["credits"] as? Number)?.toInt() ?: 0
+            if (key.isEmpty() || coins <= 0 || credits <= 0) null
+            else WPlan(key, (m["name"] as? String).orEmpty().ifEmpty { key }, coins, credits,
+                (m["days_text"] as? String).orEmpty().ifEmpty { DEFAULT_PLANS.find { it.key == key }?.days ?: "" },
+                (m["tag"] as? String)?.takeIf { it.isNotEmpty() })
+        }
+        if (got.isNotEmpty()) PLANS = got
+    }
+
+    /** the cheapest plan's coins ("Plans from 36 coins") */
+    val fromCoins: Int get() = PLANS.minOfOrNull { it.coins } ?: 36
 
     val FAQ = listOf(
         "Paid, but coins not added?" to "Coins usually reach your wallet within a few seconds. Open the wallet again to refresh. If they are still not there after 30 minutes, contact support with the time of payment.",

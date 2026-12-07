@@ -118,6 +118,8 @@ class ChatRoom(
     private val locked get() = sdLook && !open
     /** a boy's free messages still left in a chat that is not open for him (2: none sent yet) */
     private var freeLeft = 0
+    /** no free messages here because today's 3 free chats are used up (owner, 7 Dec 2026: "रोज़ सिर्फ़ 3 लड़कियों तक") */
+    private var freeLimit = false
     /** the message box too (no free message left) */
     private val boxLocked get() = locked && freeLeft < 1
     // ── like Instagram (owner, 1 Dec) ──
@@ -392,11 +394,12 @@ class ChatRoom(
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
         // follows quietly (owner, 20 Nov: the chat took half a minute to show anything)
         pinned = false; pinBusy = false
-        open = true; freeLeft = 0; calls.clear(); callBusy = ""; callHandle = null
+        open = true; freeLeft = 0; freeLimit = false; calls.clear(); callBusy = ""; callHandle = null
         ChatCache.chat(id)?.let { c ->
             pinned = c.optBoolean("pinned", false)
             open = c.optBoolean("open", true)
             freeLeft = c.optInt("free_left", 0)
+            freeLimit = c.optBoolean("free_limit", false)
             other = JSONObject((c.optJSONObject("other") ?: JSONObject()).toString())
             chatApp = if (c.optString("app") == "truefind") "truefind" else "secret"
             otherPhotoRaw = SdRules.s(other, "photo")
@@ -592,6 +595,7 @@ class ChatRoom(
                 open = chat.optBoolean("open", true)
                 // (my own messages on their way are counted already by the server once saved)
                 freeLeft = if (open) 0 else (chat.optInt("free_left", 0) - ChatOutbox.of(matchId).count { it.state == "sending" }).coerceAtLeast(0)
+                freeLimit = !open && chat.optBoolean("free_limit", false)
                 other = chat.optJSONObject("other") ?: JSONObject()
                 chatApp = if (chat.optString("app") == "truefind") "truefind" else "secret"
                 if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit().putString("chat_app_$matchId", "truefind").apply()
@@ -828,7 +832,7 @@ class ChatRoom(
         when (d.optString("error")) {
             "insufficient_coins" -> { error = "Not enough balance. This chat costs ₹${d.opt("rate")} per message and you have ₹${d.opt("balance")}."; lowCoins = true; renderError() }
             "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
-            "reconnect_required" -> { open = false; freeLeft = 0; ChatCache.chat(matchId)?.put("open", false)?.put("free_left", 0); renderAll(); openUnlock() }
+            "reconnect_required" -> { open = false; freeLeft = 0; freeLimit = d.optBoolean("free_limit", false); ChatCache.chat(matchId)?.put("open", false)?.put("free_left", 0)?.put("free_limit", freeLimit); renderAll(); openUnlock() }
             "verify_required" -> say(d.optString("message").ifEmpty { "Verify your profile to chat." }, "verify")
             "premium_required" -> say(d.optString("message").ifEmpty { "Chat is for Premium members." }, "premium")
             "profile_incomplete" -> say(d.optString("message").ifEmpty { "Add your name, age, state and city to chat." }, "err")
@@ -1361,6 +1365,7 @@ class ChatRoom(
         // free messages left (not reconnected yet — owner, 2 Dec 2026): "1 free message left", then the lock
         t.addView(sdText(context, if (free) "$freeLeft free message${if (freeLeft == 1) "" else "s"} left" else "Chat locked", 14.5f, T36.INK))
         t.addView(sdText(context, if (free) "Reconnect for unlimited chat, voice call and video call with ${firstName.ifEmpty { "them" }}."
+            else if (freeLimit) "Free messages are for 3 people a day. Reconnect with ${firstName.ifEmpty { "them" }} to chat and call."
             else "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 12.5f, LAV, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
         lockBar.addView(t, lp(0, WRAP, 1f, l = 10f, r = 8f))
         lockBar.addView(sdText(context, "Unlock", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(T36.PRI, 12f); setPadding(dpi(14f), 0, dpi(14f), 0); contentDescription = "Unlock chat" }
@@ -1378,14 +1383,18 @@ class ChatRoom(
         val id = matchId
         val w = host.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val h = host.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
-        ReconnectSheet.show(context, w, h, ReconnectSheet.Person(uid, id, SdRules.s(o, "name"), otherPhotoRaw, calls.firstOrNull()?.let { RecentScreen.talkedLine(it) }.orEmpty()),
+        // (today's 3 free chats used up — owner, 7 Dec 2026: the card says why there is no free message here)
+        val line = if (freeLimit && !open) "Free messages are for 3 people a day — used up today" else calls.firstOrNull()?.let { RecentScreen.talkedLine(it) }.orEmpty()
+        ReconnectSheet.show(context, w, h, ReconnectSheet.Person(uid, id, SdRules.s(o, "name"), otherPhotoRaw, line),
             { v -> layer.fade(v, z = 86f) },
             onOpen = { got ->
                 if (got == id && shownNow && matchId == id) {
                     open = true; freeLeft = 0; ChatCache.chat(id)?.put("open", true); renderAll()
                     say("Chat unlocked. Say hi to ${firstName.ifEmpty { "them" }} 👋")
                 }
-            })
+            },
+            // (owner, 7 Dec 2026: Reconnect is paid with True Find coins — not enough: the coin Wallet)
+            onAddCoins = { go("/wallet", null) })
     }
 
     private val firstName get() = SdRules.s(other, "name").trim().split(Regex("\\s+")).firstOrNull().orEmpty()

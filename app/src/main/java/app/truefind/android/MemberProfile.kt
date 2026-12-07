@@ -262,7 +262,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
                     val w = pages.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
                     val h = pages.root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
                     ReconnectSheet.show(context, w, h, ReconnectSheet.Person(userId, id, d.optString("name"), d.optString("photo_thumb").ifEmpty { d.optString("photo") }, ""),
-                        { v -> pages.layer.fade(v, 40f) }, onOpen = { cid -> goChat(cid) })
+                        { v -> pages.layer.fade(v, 40f) }, onOpen = { cid -> goChat(cid) }, onAddCoins = { close(); postDelayed({ pages.go("/wallet") }, 200) })
                 }
                 else -> {
                     // a boy's first of his 2 free messages, sent by itself (as in Reconnect)

@@ -328,7 +328,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         Api.invoke("referral", JSONObject().put("action", "mine")) { r -> PageFx.whenStill("Home Share box") { if (r.ok) { refer = r.data; refreshBoxes() } } }
     }
 
-    /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from ₹19 → */
+    /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from 36 coins → */
     private fun reconnectPage(): View {
         val ctx = context
         // owner, 3 Dec 2026: no light circle behind the bolt; Reconnect's own chat mark (small) before RECONNECT
@@ -344,7 +344,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         row.addView(RcBolt.view(ctx, 60f), LinearLayout.LayoutParams(m.pi(60f * RcBolt.ASPECT), m.pi(60f)).apply { leftMargin = m.pi(12f) })
         col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
         b.addView(col, LayoutParams(-1, -2))
-        footButton(b, HD.boxButton(ctx, m, "Plans from ₹19", Ui.c("#39FF78"), Ui.c("#052E16")) { pages.go("/chats") })
+        // (owner, 7 Dec 2026: Reconnect is paid with True Find coins — "पैसे की जगह कॉइन")
+        footButton(b, HD.boxButton(ctx, m, "Plans from ${WData.fromCoins} coins", Ui.c("#39FF78"), Ui.c("#052E16")) { pages.go("/chats") })
         return b
     }
 
@@ -662,11 +663,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }) { pages.go("/explore") }
     }
 
-    /** #New: the newest people who joined (the other gender) — three cards; Chat opens their card (Voice / Video) */
+    /** #New: the newest people who joined (the other gender) — three cards; Chat opens the chat with them ([chatWith]) */
     private fun renderNew(others: List<JSONObject>) {
         val myG = myGender()
         // (each date read once, not again at every comparison of the sort)
         val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
+        newPeople = list
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates[0]
         if (keys == newKeys) return
@@ -674,7 +676,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p ->
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { person(p) }, tierOf(p, i), langOf(p), rate = 19, rateUnit = "day")   // (owner, 5 Dec 2026: chat is 19 coins a day)
+                "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day")   // (owner, 7 Dec 2026: the day plan, 36 coins)
         }) { pages.go("/explore") }
     }
 
@@ -693,6 +695,56 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     /** a person's card (Voice / Video) — a showcase person only says it is a demo */
     private fun person(p: JSONObject) { if (Showcase.isShow(p)) say(Showcase.SAY) else sheets.person(p) }
+
+    /**
+     * Chat on Home (owner, 7 Dec 2026: "होम पेज पर … चैट क्लिक करता है, तो ऑटो हाय चला जाए"): the chat with this person
+     * opens at once and "Hi 👋" goes by itself — the server sends it (reconnect "start"; no earlier call needed). A boy's
+     * new chat with a girl who is offline goes to a girl who is online ("दूसरे के पास चली जाए जो ऑनलाइन है"): the chat that
+     * opens is hers, and a short note says so. Out of free messages (2 a chat, 3 new chats a day): the plan card.
+     */
+    private var chatOpening = ""
+    /** the people on #New's cards (test pictures tap the first one's Chat) */
+    private var newPeople: List<JSONObject> = emptyList()
+    private fun chatWith(p: JSONObject) {
+        if (Showcase.isShow(p)) { say(Showcase.SAY); return }
+        val uid = HomeRules.idOf(p)
+        if (uid.isEmpty() || chatOpening.isNotEmpty()) return
+        chatOpening = uid
+        Api.invoke("reconnect", JSONObject().put("action", "start").put("other_user_id", uid)) { r ->
+            chatOpening = ""
+            val d = r.data
+            val id = d.optString("match_id")
+            if (!r.ok || id.isEmpty()) {
+                say(d.optString("message").ifEmpty { d.optString("error") }.takeIf { it.isNotEmpty() && it.length < 120 } ?: "Could not open the chat. Please try again.")
+                return@invoke
+            }
+            val card = d.optJSONObject("other") ?: p
+            val other = JSONObject().put("user_id", HomeRules.idOf(card).ifEmpty { uid }).put("name", HomeRules.fullName(card))
+                .put("photo", card.optString("photo")).put("photo_thumb", card.optString("photo_thumb")).put("verified", card.optBoolean("verified"))
+                .put("online", HomeRules.isOnline(card)).put("age", card.opt("age") ?: JSONObject.NULL).put("gender", card.optString("gender"))
+                .put("profile_id", card.optString("id"))
+            val open = d.optBoolean("open")
+            val free = d.optInt("free_left", 0)
+            val chat = JSONObject().put("match_id", id).put("open", open).put("other", other).put("app", "secret")
+                .put("free_left", free).put("free_limit", d.optBoolean("free_limit", false))
+            // the girl he tapped was offline: the chat is with a girl who is online now
+            val asked = d.optJSONObject("asked")
+            if (d.optBoolean("redirected") && asked != null) {
+                val was = asked.optString("name").trim().split(Regex("\\s+")).firstOrNull().orEmpty().ifEmpty { "She" }
+                say("$was is offline · ${HomeRules.firstName(card).ifEmpty { "someone" }} is online now — say hi 👋")
+            }
+            if (open || free >= 1) { ChatCache.putChat(chat); pages.go("/chat/$id"); return@invoke }
+            // no free message left here: the plan card (1 Reconnect → unlimited chat + calls), then the chat
+            val w = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            val h = pages.rootView().height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+            ChatCache.putChat(chat)
+            val line = if (d.optBoolean("free_limit")) "Free messages are for 3 people a day — used up today" else ""
+            ReconnectSheet.show(context, w, h, ReconnectSheet.Person(HomeRules.idOf(card).ifEmpty { uid }, id, HomeRules.fullName(card), card.optString("photo_thumb").ifEmpty { card.optString("photo") }, line),
+                { v -> pages.layer.fade(v, 40f) },
+                onOpen = { cid -> pages.go("/chat/$cid") },
+                onAddCoins = { pages.go("/wallet") })
+        }
+    }
 
     /**
      * Each card's ticket (owner, 3 Dec 2026): a premium template the person bought (card_style); the owner's demo
@@ -985,6 +1037,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             }, 2500)
             // (a moment later: the cards come with the people, and the page grows)
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
+            // (owner, 7 Dec 2026) #New's row in view — its Chat pill "36/day"; "newchat": its first card's Chat tapped (the
+            // chat opens with the Hi sent, or the plan card when today's free chats are used up)
+            "newrow", "newchat" -> main.postDelayed({
+                (newGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(40f)).coerceAtLeast(0)) }
+                if (what == "newchat") main.postDelayed({ newPeople.firstOrNull { !Showcase.isShow(it) }?.let { chatWith(it) } }, 800)
+            }, 2500)
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
             // the rows' ends (4 Dec 2026): both rows slid to the end (See more); "stretch": the end pulled and held;
