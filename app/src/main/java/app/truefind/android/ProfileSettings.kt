@@ -123,7 +123,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         // only the owner (admin) sees this: the Control Center
         if (PR.s(ps.me, "role") == "admin") g1.add(Item("admin", "Control Center", "Only you can see this", Lu.LayoutDashboard, Ui.c("#12161F"), go = "/admin"))
         g1.add(Item("wallet", "Wallet", if (coins != null) "${jsNum(coins)} coins · top-ups and history" else "Balance, top-ups and history", Lu.Wallet, PC.tWallet, go = "/wallet"))
-        g1.add(Item("memberships", "Memberships & premium", if (ps.premiumActive) "Reconnect premium active" else "True Find, Reconnect", Lu.Crown, PC.tMemberships))
+        // (owner, 7 Dec 2026: "Memberships & premium" taken out of Your account)
         val g2 = listOf(
             Item("blocked", "Blocked users", "${ps.blocked.size} blocked", Lu.Ban, PC.tBlocked),
             Item("security", "Security & guidelines", "Stay safe on the app", Lu.Lock, PC.tSecurity))
@@ -180,7 +180,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private fun roundBack(desc: String, onClick: () -> Unit): View = FrameLayout(context).apply {
         background = Tf.circle(Color.WHITE); elevation = Ui.dp(1.5f); contentDescription = desc
         addView(ImageView(context).apply { setImageDrawable(PUi.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", INK, 20f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
-        setOnClickListener { onClick() }; Ui.pressable(this, .94f)
+        setOnClickListener { onClick() }; Ui.pressableFirm(this, .94f)
     }
     /** the top of Settings and of each screen: light purple, back button, title (the clock's strip above it is the same
      *  light purple — MainActivity's pageStrip, like Profile) */
@@ -230,7 +230,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val me = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(68f)
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); background = Tf.box(Color.WHITE, 16f)
-            contentDescription = "Back to my profile"; setOnClickListener { ps.closeDrawer() }; Ui.pressable(this, .97f)
+            contentDescription = "Back to my profile"; setOnClickListener { ps.closeDrawer() }; Ui.pressableFirm(this, .97f)
         }
         val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
         val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
@@ -265,7 +265,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val clear = FrameLayout(ctx).apply {
             contentDescription = "Clear search"; visibility = View.GONE
             addView(PUi.icon(ctx, PUi.lu(Lu.X, PC.sub, 16f, 2.4f), 16f), FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-            Ui.pressable(this, .9f)
+            Ui.pressableFirm(this, .9f)
         }
         val input = EditText(ctx).apply {
             background = null; setPadding(Ui.dpi(42f), 0, Ui.dpi(44f), 0)
@@ -335,7 +335,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(58f)
                     setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
                     contentDescription = it.title
-                    setOnClickListener { _ -> hideKeyboard(); onItem(it) }; Ui.pressable(this, .97f)
+                    setOnClickListener { _ -> hideKeyboard(); onItem(it) }; Ui.pressableFirm(this, .97f)
                 }
                 row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(it.icon, if (it.danger) red else INK, 21f, 1.7f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
                 val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -558,7 +558,7 @@ class PBlocked(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             r.addView(Tf.t(ctx, name.ifEmpty { "User" }, 14f, PC.ink).ell(), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
             r.addView(Tf.t(ctx, "Unblock", 13f, PC.wine).apply {
                 gravity = Gravity.CENTER; background = Tf.box(Color.TRANSPARENT, 10f, 1.5f, PC.line); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
-                setOnClickListener { ps.unblock(b) }; Ui.pressable(this, .97f)
+                setOnClickListener { ps.unblock(b) }; Ui.pressableFirm(this, .97f)
             }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)))
             view.addView(r, lp())
             view.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
@@ -753,7 +753,7 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         ag.addView(box, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
         ag.addView(Tf.t(ctx, "My UPI name matches my profile name", 13f, PC.ink), LinearLayout.LayoutParams(0, -2, 1f))
         ag.setOnClickListener { agree = !agree; paintAgree() }
-        Ui.pressable(ag, .97f)
+        Ui.pressableFirm(ag, .97f)
         view.addView(ag, LinearLayout.LayoutParams(-1, Ui.dpi(36f)).apply { topMargin = Ui.dpi(8f) })
         val err = Tf.t(ctx, "", 13f, PC.red).apply { visibility = View.GONE }
         errView = err

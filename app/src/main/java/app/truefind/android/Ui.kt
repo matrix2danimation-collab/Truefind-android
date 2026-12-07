@@ -93,6 +93,17 @@ object Ui {
             false
         }
     }
+    /** Settings' firm press (owner, 7 Dec 2026): sinks only a fifth as deep, no bounce — see [Press.downFirm] */
+    fun pressableFirm(v: View, scale: Float = 0.96f) {
+        v.setTag(R_PRESS, true)
+        v.setOnTouchListener { view, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> Press.downFirm(view, scale)
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> Press.up(view)
+            }
+            false
+        }
+    }
     /** marks a view whose press is already handled (so [Press.net] leaves it alone) */
     val R_PRESS: Int get() = R.id.tf_press
 }
