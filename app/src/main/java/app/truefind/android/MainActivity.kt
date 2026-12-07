@@ -1737,15 +1737,17 @@ class MainActivity : ComponentActivity() {
             return
         }
         // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on ("Finding match…") · off · new · party ·
-        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · gold · withdraw · battery (the tip)
+        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · gold · withdraw · battery (the tip) ·
+        // history (her earnings) · history-tx (her withdrawals) — owner, 7 Dec 2026
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            GoOnlineDemo.scene = if (scene == "withdraw" || scene == "battery" || scene == "collect") "off" else scene
+            val pageScene = scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx"
+            GoOnlineDemo.scene = if (pageScene) "off" else scene
             pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
             // (the strips follow "Finding match…" here without a page move)
             goOnline.onFinding = { root.post { if (!isDestroyed) { pageStrip(goOnline.topColor); navStrip(goOnline.bottomColor ?: Color.WHITE) } } }
-            goOnline.startPreview(if (scene == "withdraw" || scene == "battery" || scene == "collect") scene else "")
+            goOnline.startPreview(if (pageScene) scene else "")
             root.post { val innerH = root.height - root.paddingTop - root.paddingBottom; if (innerH > 0) sizeTo(goOnline, innerH - pages.nav.barPx) }
             pageStrip(goOnline.topColor)
             root.postDelayed({ android.util.Log.i("TFDBG", "preview open goonline $scene") }, 3500)

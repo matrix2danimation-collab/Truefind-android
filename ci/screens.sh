@@ -564,9 +564,13 @@ shot g04-new-month home --es tf_preview goonline --es tf_open new
 shot g05-auto-offline home --es tf_preview goonline --es tf_open auto
 shot g06-withdraw home --es tf_preview goonline --es tf_open withdraw
 shot g07-gold home --es tf_preview goonline --es tf_open gold
+# History (owner, 7 Dec 2026): her earnings (TF Gems) and her withdrawals
+shot g11-history home --es tf_preview goonline --es tf_open history
+shot g12-history-tx home --es tf_preview goonline --es tf_open history-tx
 adb shell wm density 480 < /dev/null; sleep 4
 shot g08-online-360 home --es tf_preview goonline --es tf_open on
 shot g09-offline-360 home --es tf_preview goonline --es tf_open off
+shot g13-history-360 home --es tf_preview goonline --es tf_open history
 adb shell wm density reset < /dev/null; sleep 3
 shot g10-boy-explore home --es tf_preview explore
 fi
