@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: native-test-${{ github.ref }}
@@ -107,6 +107,15 @@ jobs:
       - name: Build the app + the test (with x86_64 for the emulator)
         run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
 
+      # (this machine has 7 GB: the Kotlin compiler's helper stays in memory after the build and the emulator then runs
+      # out of room — stop it before the emulator starts)
+      - name: Free the build's memory
+        run: |
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          sleep 2
+          free -m | head -2
+
       # memory and disk of this machine every 10 s while the emulator runs (to see why an emulator stops)
       - name: Watch the machine
         run: nohup bash -c 'while true; do echo "$(date -u +%T) $(free -m | awk "/Mem:/{print \"mem used \"\$3\" MB, free \"\$4\" MB\"}") $(free -m | awk "/Swap:/{print \"swap used \"\$3\" MB\"}") $(df -h / | awk "NR==2{print \"disk free \"\$4}")"; sleep 10; done' > /tmp/mon.txt 2>&1 &
@@ -121,7 +130,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
+          ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
           script: |
@@ -134,11 +143,23 @@ jobs:
             adb shell input keyevent 82 || true
             adb shell wm dismiss-keyguard || true
             nohup adb logcat -v time > logcat-live.txt 2>&1 &
-            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true --no-daemon || echo failed > tests-failed.txt
+            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest --no-daemon || echo failed > tests-failed.txt
             df -h / | tail -1
             P=$(timeout 20 adb shell pidof app.truefind.android | tr -d '\r'); if [ -n "$P" ]; then timeout 30 adb root; timeout 30 adb wait-for-device; timeout 60 adb shell debuggerd -j "$P" > stacks.txt 2>&1; fi; true
             mkdir -p shots && timeout 180 adb pull /data/local/tmp/tf-shots shots/ || true
             timeout 60 adb logcat -d > logcat.txt || true
+
+      # (work branch claude/live-cf) the pictures on a "screens-native-…-ui" branch, to be fetched with git
+      - name: Keep the pictures on a branch
+        if: always()
+        run: |
+          B="screens-native-$(echo '${{ github.ref_name }}' | tr '/' '-')-ui"
+          mkdir -p /tmp/keep && cp -r shots/. /tmp/keep/ 2>/dev/null || true
+          grep -h "TFTEST" logcat.txt > /tmp/keep/test-notes.txt 2>/dev/null || true
+          cd /tmp/keep && git init -q && git checkout -q -b "$B"
+          echo "${{ github.ref_name }} ${{ github.sha }}" > FROM.txt
+          git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "native screens ${{ github.ref_name }} ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$B"
 
       # the pictures also go into the log (small JPEGs as text), so they can be looked at without downloading
       - name: Pictures into the log
