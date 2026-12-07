@@ -149,7 +149,7 @@ object LiveRoomSheets {
                 }
                 row.addView(AvatarView(ctx, 44f).apply { set(u.optString("photo")) })
                 row.addView(DK.t(ctx, u.optString("name"), 15.5f, DK.INK), DK.llp(0, DK.WRAP, 1f, l = 12f))
-                if (u.optString("role") != "viewer") row.addView(LK.hostTag(ctx, u.optString("role") == "cohost", true), DK.llp(DK.WRAP, Ui.dpi(20f)))
+                if (u.optString("role") != "viewer") row.addView(LK.hostTag(ctx, u.optString("role") == "cohost", true, page.isVideoRoom()), DK.llp(DK.WRAP, Ui.dpi(20f)))
                 s.body.addView(row, DK.llp(b = 8f))
             }
             if (!r.ok && people.isEmpty()) fail(r.text())
@@ -592,7 +592,7 @@ object LiveRoomSheets {
             val host = page.host() ?: JSONObject()
             val people = (listOf(host) + page.cohosts()).filter { it.optString("user_id") != page.myId() && it.optString("user_id").isNotEmpty() }
             if (people.isEmpty()) {
-                col.addView(DK.t(ctx, "Gifts go to the host and Co-Hosts. You are the host here, so viewers send gifts to you.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(l = 10f, t = 30f, r = 10f, b = 30f))
+                col.addView(DK.t(ctx, if (page.isVideoRoom()) "Gifts go to the host and the guests on the seats. You are the host here, so viewers send gifts to you." else "Gifts go to the host and Co-Hosts. You are the host here, so viewers send gifts to you.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(l = 10f, t = 30f, r = 10f, b = 30f))
                 return
             }
             var to = people.firstOrNull { it.optString("user_id") == giftTo }?.optString("user_id") ?: people.first().optString("user_id")
@@ -1187,7 +1187,7 @@ object LiveRoomSheets {
                 compoundDrawablePadding = Ui.dpi(5f)
             }, DK.llp(DK.WRAP, DK.WRAP, t = 3f))
             row.addView(c, DK.llp(0, DK.WRAP, 1f))
-            if (u.optString("role") != "viewer") row.addView(LK.hostTag(ctx, u.optString("role") == "cohost", true), DK.llp(DK.WRAP, Ui.dpi(20f), r = 8f))
+            if (u.optString("role") != "viewer") row.addView(LK.hostTag(ctx, u.optString("role") == "cohost", true, page.isVideoRoom()), DK.llp(DK.WRAP, Ui.dpi(20f), r = 8f))
             row.addView(FrameLayout(ctx).apply {
                 background = DK.oval(Color.WHITE, DK.LINE, 1.5f)
                 addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.MORE, DK.PURPLE, 19f, DK.PURPLE)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())

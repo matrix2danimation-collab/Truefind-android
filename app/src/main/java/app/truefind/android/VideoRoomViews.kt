@@ -1056,6 +1056,9 @@ object LoungeSheets {
             if (amt.text.toString() != "$amount" && !amt.hasFocus()) amt.setText("$amount")
             syncing = false
             pv.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, t.bg)
+            // the slider in the tier's colour (not the phone's default)
+            seek.progressTintList = android.content.res.ColorStateList.valueOf(t.bg[0])
+            seek.thumbTintList = android.content.res.ColorStateList.valueOf(t.bg[0])
             for (tv in listOf(pvName, pvAmt, pvTier, pvText, pvFoot)) tv.setTextColor(t.fg)
             pvAmt.text = "$amount"
             pvAmt.background = DK.pill(if (t.n == 2) Ui.ca("#1A0B2E", 0.12f) else Ui.ca("#ffffff", 0.22f))

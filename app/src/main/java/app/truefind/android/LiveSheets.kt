@@ -148,7 +148,7 @@ object LiveSheets {
         val a0 = about.length; about.append("(optional)")
         about.setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a0, about.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         label(s.body, about)
-        val desc = input(ctx, "Fun talks, new friends, voice chat.", 180, 2).apply { setText(mine?.optString("description").orEmpty()); contentDescription = "About your room" }
+        val desc = input(ctx, "Fun talks, new friends, video chat.", 180, 2).apply { setText(mine?.optString("description").orEmpty()); contentDescription = "About your room" }
         s.body.addView(desc, DK.llp(DK.MATCH, DK.WRAP))
         val note = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL

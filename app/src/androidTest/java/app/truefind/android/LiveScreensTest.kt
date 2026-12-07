@@ -232,6 +232,7 @@ class LiveScreensTest {
         note("cards fully on the first screen: $full")
         check(full >= 4, "fewer than 4 whole cards on the first screen ($full): the owner wants 4 lives on top, 2 × 2")
         check(sameShape(), "the cards are not all the same size, or not 2:3 like YouTube Shorts")
+        check(seesText("12.1K"), "12,100 watching is not shown short (12.1K)")
         // admins: the demo lives are made once by themselves (the owner sees them without the demo tools)
         check(waitFor(5000) { called("demo_seed") }, "the admin's demo lives were not asked for (demo_seed)")
         // scrolling down: the same boxes go on, two by two
@@ -240,7 +241,6 @@ class LiveScreensTest {
         check(sameShape(), "the cards further down are not the same size")
         scrollGrid(1.5f); pause(900)
         shot("L03_live_grid_end")
-        check(seesText("12.1K"), "12,100 watching is not shown short (12.1K)")
         check(views("Arjun Malik is live: ", true).any { it.contentDescription.toString().endsWith(", full") }, "the full live has no Full mark")
         scrollGrid(-20f); pause(500)
 

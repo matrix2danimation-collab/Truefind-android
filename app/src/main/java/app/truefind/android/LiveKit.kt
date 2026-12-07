@@ -243,8 +243,9 @@ object LK {
     }
 
     /** "👑 Host" / "👥 Co-Host" tag (HostTag) */
-    fun hostTag(ctx: Context, co: Boolean, small: Boolean = false): TextView =
-        Ui.text(ctx, if (co) "👥 Co-Host" else "👑 Host", if (small) 11.5f else 13f, if (co) Ui.c("#4a2fc5") else Color.WHITE).apply {
+    /** [video]: a Video Lounge's guest is "On seat" (not a Co-Host) */
+    fun hostTag(ctx: Context, co: Boolean, small: Boolean = false, video: Boolean = false): TextView =
+        Ui.text(ctx, if (co && video) "🎥 On seat" else if (co) "👥 Co-Host" else "👑 Host", if (small) 11.5f else 13f, if (co) Ui.c("#4a2fc5") else Color.WHITE).apply {
             gravity = Gravity.CENTER; isSingleLine = true
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, if (co) intArrayOf(Ui.c("#e1dbff"), Ui.c("#bfb0ff")) else intArrayOf(Ui.c("#9178ff"), Ui.c("#6d4cff"))).apply { cornerRadius = Ui.dp(99f) }
             setPadding(Ui.dpi(if (small) 7f else 10f), 0, Ui.dpi(if (small) 7f else 10f), 0)
