@@ -131,29 +131,23 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }
         meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
         Ui.pressable(meCol, 0.96f)
-        header.addView(meCol, LinearLayout.LayoutParams(-2, -2))
-        header.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+        // the name's side takes only the room the wallet · Leaderboard · bell leave (they are measured first, so a long
+        // name is cut short with "…" and can never push the bell off the screen); the tap still belongs to photo + name only
+        val meBox = FrameLayout(ctx).apply { clipChildren = false }
+        meBox.addView(meCol, LayoutParams(-2, -2, Gravity.START))
+        header.addView(meBox, LinearLayout.LayoutParams(0, -2, 1f))
         // the right side lines up with the photo (same 44 tall row)
         val right = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
-        // owner, 5 Dec 2026 (Home polish): the coins pill in a richer gold — a gold-amber edge, a soft inner shadow,
-        // the crisp (big) TF coin picture — so it feels like a reward; the round bell sits beside it
-        val wallet = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            // (owner, 5 Dec 2026, later: not 3D — one flat gold, no edge run, no inner or outer shadow)
-            background = CssBox(Ui.c("#FFD23F"), 999f)
-            setPadding(m.pi(6f), m.pi(6f), m.pi(7f), m.pi(6f))
+        // owner, 7 Dec 2026: the wallet is the white "ticket" (design 7 of the eight wallet designs) — the TF coin picture
+        // with a soft light crossing it, the coins, a dashed tear line and a purple "+" — the same on every page that shows
+        // a wallet ([WalletTicket]; 5 Dec – 7 Dec: a flat gold pill)
+        val wallet = WalletTicket(ctx, m.z).apply {
             contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
-        wallet.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
-        coinText = HD.tx(ctx, m, "…", 15f, HD.INK, 900)
-        wallet.addView(coinText, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(6f); rightMargin = m.pi(6f) })
-        wallet.addView(FrameLayout(ctx).apply {
-            background = CssBox(HD.INK, 11f * m.z)
-            addView(HD.svg(ctx, HD.PLUS, Color.WHITE), LayoutParams(m.pi(12f), m.pi(12f), Gravity.CENTER))
-        }, LinearLayout.LayoutParams(m.pi(22f), m.pi(22f)))
+        coinText = wallet.amount
         Ui.pressable(wallet, 0.95f)
-        right.addView(wallet, LinearLayout.LayoutParams(-2, -2))
+        right.addView(wallet, LinearLayout.LayoutParams(-2, m.pi(WalletTicket.H)))
         // the Leaderboard button (owner, 6 Dec 2026): a round white button with a gold trophy, after the wallet
         val board = HP.Round(ctx, m, HP.TROPHY, Ui.c("#F59E0B")).apply {
             contentDescription = "Leaderboard"

@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -170,6 +170,22 @@ rshot() {
 # a phone that stops is started again, and the phone's log is kept for a picture that went wrong
 # topq: Home → Weekly Top Creators → See all (owner, 1 Dec: like his "Final Scoreboard" picture) — the podium,
 # the list scrolled, and the same page for a girl
+# walletq (owner, 7 Dec 2026): the wallet "ticket" (design 7 of 8, the TF coin with its light) on every page that shows
+# a wallet — Home, Explore, Expert Talk, Reconnect ("5 token left"), and Home again for a girl
+if [ "$SET" = walletq ]; then
+  R="--es tf_preview home"
+  rshot w01-home 9
+  R="--es tf_preview explore"
+  rshot w02-explore 9
+  R="--es tf_preview et"
+  rshot w03-expert 9
+  R="--es tf_preview recent"
+  rshot w04-reconnect 8 --ez tf_premium true
+  R="--es tf_preview home"
+  rshot w05-home-girl 9 --ez tf_girl true
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 # playq (owner, 6 Dec 2026): "Hi, name" under the photo, the Leaderboard button after the wallet, the game box's
 # neon-red Play — the Home top, the row slid to the game box, Play tapped (Games opens), Leaderboard tapped, a girl's Home
 if [ "$SET" = playq ]; then

@@ -253,16 +253,15 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         name.put(etT(ctx, "by True Find", 12f, Color.argb(191, 255, 255, 255), true), t = 3f)
         r.put(name, 0f, -2f, 1f)
         val glass = { rr: Float -> Tf.box(Color.argb(41, 255, 255, 255), rr, 1f, Color.argb(64, 255, 255, 255)) }
-        val coins = etRow(ctx, 6f).apply {
-            background = glass(19f)
-            setPadding(Ui.dpi(6f), 0, Ui.dpi(13f), 0)
-            put(etCoin(ctx, 20f), 20f, 20f)
-            put(etT(ctx, Et.num(Et.d(home, "coins").toLong()), 14.5f, Color.WHITE, true, 1f))
+        // owner, 7 Dec 2026: the same wallet as Home and every other page — the white ticket with the TF coin picture
+        // ([WalletTicket]; before: a see-through pill with no "+")
+        val coins = WalletTicket(ctx).apply {
+            amount.text = Et.num(Et.d(home, "coins").toLong())
             contentDescription = "Wallet"
             setOnClickListener { et.pages.go("/wallet") }
             Ui.pressable(this, .97f)
         }
-        r.put(coins, -2f, 38f)
+        r.put(coins, -2f, WalletTicket.H)
         val cal = FrameLayout(ctx).apply {
             background = glass(12f)
             addView(etIcon(ctx, EtIcon.CalendarDays, 19f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))

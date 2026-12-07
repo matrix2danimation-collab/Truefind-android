@@ -91,7 +91,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val scroll = ScrollView(ctx)
     private val column = RecentMaxWidth(ctx, 480f)
     /** "⚡ 2 left" at the top right (owner, 30 Nov: the big purple plan card is gone; a tap opens the plans in the Wallet) */
-    private val leftChip = LinearLayout(ctx)
+    // owner, 7 Dec 2026: the chip is drawn as the wallet's ticket, the same design as on every other page ([WalletTicket])
+    private val leftChip = WalletTicket(ctx, coin = false)
     private val promptBox = FrameLayout(ctx)
     private val seg = LinearLayout(ctx)
     private val listBox = LinearLayout(ctx)
@@ -124,15 +125,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val titleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; contentDescription = "Reconnect" }
         titleRow.addView(ImageView(ctx).apply { setImageDrawable(RcMark.drawable(27f)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(Ui.dpi(27f), Ui.dpi(27f)))
         titleRow.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(9f) })
-        leftChip.orientation = LinearLayout.HORIZONTAL; leftChip.gravity = Gravity.CENTER_VERTICAL
-        leftChip.background = Tf.box(Color.WHITE, 99f, 1f, Ui.c("#DBD4FF"))
-        leftChip.elevation = Ui.dp(2f)
-        leftChip.setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0)
-        leftChip.isClickable = true
         leftChip.setOnClickListener { pages.go("/wallet?app=secret") }
         Ui.pressable(leftChip, .95f)
         leftChip.visibility = View.INVISIBLE
-        titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { leftMargin = Ui.dpi(10f) })
+        // (the ticket's soft shadow falls a little under it: the rows above it let it show)
+        titleRow.clipChildren = false; top.clipChildren = false
+        titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(WalletTicket.H)).apply { leftMargin = Ui.dpi(10f) })
         top.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
         top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#525D77"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
         column.addView(top, LinearLayout.LayoutParams(-1, -2))
@@ -402,16 +400,16 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** the chip at the top right: the green bolt and "2 left" (Reconnects left in the plan; 0 without one) */
     private fun drawPlan() {
         val ctx = context
-        leftChip.removeAllViews()
+        leftChip.words.removeAllViews()
         val d = credits
         // Reconnect is free for girls (owner, 2 Dec 2026): no plans, no "2 left" for her
         if (d == null || GoOnlineMode.isGirl(ctx)) { leftChip.visibility = View.INVISIBLE; return }
         leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
-        leftChip.addView(Tf.t(ctx, "$left", 15f, RC.ink))
+        leftChip.words.addView(Tf.t(ctx, "$left", 15f, WalletTicket.INK))
         // (owner, 7 Dec 2026: "token", small, in place of the green bolt — "2 token left")
-        leftChip.addView(Tf.t(ctx, RcBolt.TOKEN, 12.5f, RC.ink), Tf.ll(l = 4f))
-        leftChip.addView(Tf.t(ctx, "left", 14f, RC.ink), Tf.ll(l = 4f))
+        leftChip.words.addView(Tf.t(ctx, RcBolt.TOKEN, 12.5f, WalletTicket.INK), Tf.ll(l = 4f))
+        leftChip.words.addView(Tf.t(ctx, "left", 14f, WalletTicket.INK), Tf.ll(l = 4f))
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 

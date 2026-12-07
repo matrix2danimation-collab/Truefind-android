@@ -119,21 +119,14 @@ class ExploreScreen(
         // 30 Nov (owner): the page's own name, "Explore", for everyone (20 Nov – 30 Nov: the signed-in person's name)
         myName = Ui.text(ctx, "Explore", 18f, Color.WHITE).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
         row.addView(myName, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dpi(8f) })
-        val coin = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Ui.round(Color.argb(36, 255, 255, 255), 20f, Color.argb(64, 255, 255, 255))
-            setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(4f), Ui.dpi(3f))
+        // owner, 7 Dec 2026: the same wallet as Home and every other page — the white ticket with the TF coin picture
+        // ([WalletTicket]; before: a see-through pill with a drawn coin)
+        val coin = WalletTicket(ctx).apply {
             contentDescription = "Wallet balance, add coins"
             setOnClickListener { go("/wallet", null) }
         }
-        coin.addView(ImageView(ctx).apply { setImageDrawable(CoinDrawable(20f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)))
-        coinText = Ui.text(ctx, "–", 13f, Color.WHITE).apply { setPadding(Ui.dpi(5f), 0, Ui.dpi(5f), 0) }
-        coin.addView(coinText)
-        coin.addView(Ui.text(ctx, "+", 12f, ExploreArt.NIGHT_TOP).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
-        }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { leftMargin = Ui.dpi(2f) })
-        row.addView(coin)
+        coinText = coin.amount.apply { text = "–" }
+        row.addView(coin, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(WalletTicket.H)))
         header.addView(row)
         val chipsScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }

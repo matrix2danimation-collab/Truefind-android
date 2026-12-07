@@ -85,7 +85,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val rv = RecyclerView(ctx)
     private val adapter = Adapter()
     private val goLive = liveGoLiveButton(ctx)
-    private val coinText = Ui.text(ctx, "…", 14f, DK.INK)
+    // owner, 7 Dec 2026: the same wallet as Home and every other page — the white ticket with the TF coin picture
+    // ([WalletTicket]; before: a lavender pill with a coin that was not the TF coin)
+    private val wallet = WalletTicket(ctx)
+    private val coinText = wallet.amount
     private var coinsAsked = 0L
 
     init {
@@ -100,17 +103,13 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         }
         bar.addView(Ui.text(ctx, "Live", 22f, Ui.c("#1E1B4B")).apply { letterSpacing = -0.01f }, DK.llp(0, DK.WRAP, 1f))
         bar.addView(DK.iconButton(ctx, DIcon(DIcon.TROPHY, Ui.c("#1E1B4B"), 22f), 40f, null, "Leaderboard").apply { setOnClickListener { screen.nav.go("/live/leaderboard") } })
-        val coins = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(Ui.c("#F6F3FF")); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.c("#E5DEFF")) }
-            setPadding(Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(12f), Ui.dpi(5f))
-            isClickable = true; contentDescription = "Your coins"
+        wallet.apply {
+            contentDescription = "Your coins"
             setOnClickListener { screen.nav.go("/wallet") }
             Ui.pressable(this, 0.95f)
         }
-        coins.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(22f)) }, DK.llp(Ui.dpi(22f), Ui.dpi(22f)))
-        coins.addView(coinText, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
-        bar.addView(coins, DK.llp(DK.WRAP, DK.WRAP, l = 4f))
+        bar.clipChildren = false   // (the ticket's soft shadow falls a little under it, inside the bar)
+        bar.addView(wallet, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H), l = 4f))
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
         // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
         val glm = GridLayoutManager(ctx, 2)

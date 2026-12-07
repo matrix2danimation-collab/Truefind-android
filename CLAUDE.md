@@ -3,5 +3,9 @@
 - Video call button (Home Online / #New ticket cards, `TicketCards.kt` `VIDEO_K`): **black** (#15141F). It was changed
   in palette passes more than once and the owner had to ask again (7 Dec 2026). Never recolour it on your own.
 - Shine on Home: only the Video Lounge **Join** button shines (7A: orange, heartbeat + white shine). No shine on the big
-  lounge box, the Share / Collect button or anything else (7 Dec 2026).
+  lounge box, the Share / Collect button or anything else (7 Dec 2026). One thing the owner asked for himself later that
+  day: the **wallet's TF coin** has a soft light crossing it, like a reflection (`WalletTicket.kt` `ShineCoin`).
+- Wallet (7 Dec 2026, night): the white **ticket** (`WalletTicket.kt`, his pick "7" of eight designs) — TF coin picture,
+  coins, dashed tear line, purple "+" — and the **same on every page that shows a wallet**: Home, Explore, Live, Expert
+  Talk; Reconnect's "N token left" chip is drawn as the same ticket. Always the TF coin picture, never another coin.
 - LIVE ROOM tag: white-on-glass with a **green, blinking** dot. Game box **Play** button: white (7 Dec 2026).

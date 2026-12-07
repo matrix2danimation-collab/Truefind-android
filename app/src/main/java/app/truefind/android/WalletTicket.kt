@@ -1,0 +1,203 @@
+package app.truefind.android
+
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.drawable.Drawable
+import android.view.Gravity
+import android.view.View
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import app.truefind.android.login.CssBox
+import app.truefind.android.login.Sh
+import kotlin.math.min
+
+/**
+ * The wallet "ticket" (owner, 7 Dec 2026: design 7 of the eight wallet designs — "premium, and the same wallet wherever
+ * it shows: Home, Explore, Live, Expert Talk, Reconnect; the True Find coin must show with it"). A small white ticket,
+ * like the profile cards: the TF coin picture and the coins on its left, a dashed tear line with a half-round cut above
+ * and below it, and a purple "+" on its stub. The cuts are real holes, so the page under it (light or purple) shows
+ * through them. A soft light crosses the coin every few seconds, like a reflection ([ShineCoin]).
+ *
+ * Sizes are design px × [z]: Home is drawn zoomed (its Zm.z); the other pages pass 1 (plain dp).
+ * [coin] = false: a ticket with a page's own words in [words] instead of the coin and the coins (Reconnect's "2 token left").
+ */
+@SuppressLint("ViewConstructor")
+class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true) : LinearLayout(ctx) {
+    /** the ticket's left part: the coin and the coins, or a page's own words */
+    val words = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    /** the coins (each page sets its text) */
+    val amount: TextView = T36.t(ctx, "…", 15f * z, INK, 900).apply { maxLines = 1 }
+
+    init {
+        orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        background = Paper(z)
+        isClickable = true
+        if (coin) {
+            words.addView(ShineCoin(ctx), LayoutParams(px(COIN), px(COIN)).apply { leftMargin = px(6f) })
+            words.addView(amount, LayoutParams(-2, -2).apply { leftMargin = px(7f); rightMargin = px(9f) })
+        } else words.setPadding(px(12f), 0, px(10f), 0)
+        addView(words, LayoutParams(-2, -1))
+        // the stub after the tear line: the purple "+"
+        addView(FrameLayout(ctx).apply {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            addView(SvgView(ctx, Svg.of(PLUS), PLUS_COLOR), FrameLayout.LayoutParams(px(15f), px(15f), Gravity.CENTER))
+        }, LayoutParams(px(STUB), -1))
+    }
+
+    private fun px(v: Float): Int = Math.round(Ui.dp(v * z))
+
+    /**
+     * The ticket's paper: white, a thin lavender edge that follows the cuts, the dashed tear line, and a soft purple
+     * shadow under it (drawn outside the ticket: a parent that should show it lets its children spill, clipChildren off).
+     */
+    private class Paper(private val z: Float) : Drawable() {
+        private val shape = Path()
+        private val edge = Path()
+        private val cuts = Path()
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = EDGE }
+        private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = DASH; strokeCap = Paint.Cap.ROUND }
+        private val shadow = CssBox(Color.TRANSPARENT, RADIUS * z, shadows = listOf(Sh(0f, 3f * z, 6f * z, 0f, Color.argb(51, 108, 60, 233))))
+        private var tearX = 0f
+
+        override fun onBoundsChange(b: Rect) {
+            super.onBoundsChange(b)
+            val u = Ui.dp(z)
+            val l = b.left.toFloat(); val t = b.top.toFloat(); val r = b.right.toFloat(); val bt = b.bottom.toFloat()
+            tearX = r - STUB * u
+            // the ticket with its two cuts (real holes), and the edge just inside it, round the cuts too
+            val card = Path().apply { addRoundRect(RectF(l, t, r, bt), RADIUS * u, RADIUS * u, Path.Direction.CW) }
+            val holes = Path().apply { addCircle(tearX, t, CUT * u, Path.Direction.CW); addCircle(tearX, bt, CUT * u, Path.Direction.CW) }
+            shape.reset(); shape.op(card, holes, Path.Op.DIFFERENCE)
+            val e = EDGE_W * u / 2f
+            val inner = Path().apply { addRoundRect(RectF(l + e, t + e, r - e, bt - e), RADIUS * u - e, RADIUS * u - e, Path.Direction.CW) }
+            val holes2 = Path().apply { addCircle(tearX, t, CUT * u + e, Path.Direction.CW); addCircle(tearX, bt, CUT * u + e, Path.Direction.CW) }
+            edge.reset(); edge.op(inner, holes2, Path.Op.DIFFERENCE)
+            // no shadow where the cuts are (the page shows there)
+            cuts.reset(); cuts.addCircle(tearX, t, CUT * u, Path.Direction.CW); cuts.addCircle(tearX, bt, CUT * u, Path.Direction.CW)
+            line.strokeWidth = EDGE_W * u
+            dash.strokeWidth = 1.4f * u
+            dash.pathEffect = DashPathEffect(floatArrayOf(3f * u, 3f * u), 0f)
+            shadow.setBounds(b)
+        }
+
+        override fun draw(c: Canvas) {
+            val b = bounds
+            if (b.width() <= 0 || b.height() <= 0) return
+            val u = Ui.dp(z)
+            c.save()
+            if (android.os.Build.VERSION.SDK_INT >= 26) c.clipOutPath(cuts) else @Suppress("DEPRECATION") c.clipPath(cuts, android.graphics.Region.Op.DIFFERENCE)
+            shadow.draw(c)
+            c.restore()
+            c.drawPath(shape, fill)
+            c.drawPath(edge, line)
+            c.drawLine(tearX, b.top + 9f * u, tearX, b.bottom - 9f * u, dash)
+        }
+
+        override fun setAlpha(alpha: Int) { fill.alpha = alpha }
+        override fun setColorFilter(cf: ColorFilter?) { fill.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    companion object {
+        /** the ticket's height (design px) */
+        const val H = 36f
+        private const val COIN = 24f
+        private const val STUB = 34f      // the part after the tear line
+        private const val RADIUS = 12f
+        private const val CUT = 5f        // the half-round cuts
+        private const val EDGE_W = 1.3f
+        /** the coins' dark purple (the palette's dark purple) */
+        val INK = Color.parseColor("#2D1657")
+        private val EDGE = Color.parseColor("#D2C4FA")
+        private val DASH = Color.parseColor("#C3B3F5")
+        private val PLUS_COLOR = Color.parseColor("#6C3CE9")
+        private const val PLUS = """<svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>"""
+    }
+}
+
+/**
+ * The TF coin picture with a soft light that crosses it every few seconds, like a reflection on the coin
+ * (owner, 7 Dec 2026: "shining … coin par reflection ki tarah"). The light lies only on the coin itself (never on the
+ * clear corners of its picture): a broad soft band and a thin bright line behind it, leaning. It asks for new frames
+ * only while the light is crossing (under a second), only while the coin can be seen, and not at all when the phone
+ * has animations turned off.
+ */
+class ShineCoin(ctx: Context, private val asset: String = "home/tf_coin_sm.png") : View(ctx) {
+    private val pic = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP) }
+    private val box = RectF()
+    private val seen = Rect()
+    private var t = -1f   // 0..1 while the light crosses; -1 = at rest
+    private var live = false   // on the screen's view tree (between attach and detach)
+    private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = CROSS_MS; interpolator = EASE
+        addUpdateListener { t = it.animatedValue as Float; invalidate() }
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) { t = -1f; invalidate(); next(REST_MS) }
+        })
+    }
+    private val go = Runnable { if (canRun()) { if (getGlobalVisibleRect(seen)) anim.start() else next(REST_MS) } }
+
+    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    private fun canRun(): Boolean = live && isAttachedToWindow && isShown && windowVisibility == VISIBLE && !Lite.reducedMotion
+    private fun next(ms: Long) { removeCallbacks(go); if (canRun()) postDelayed(go, ms) }
+    private fun sync() {
+        if (canRun()) { if (!anim.isStarted) next(FIRST_MS) }
+        else { removeCallbacks(go); if (anim.isStarted) anim.cancel() }
+    }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); live = true; post { sync() } }
+    override fun onDetachedFromWindow() { live = false; removeCallbacks(go); if (anim.isStarted) anim.cancel(); super.onDetachedFromWindow() }
+    override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); sync() }
+    override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); sync() }
+
+    override fun onDraw(c: Canvas) {
+        val b = Tf.pic(context, asset) ?: return
+        val w = width.toFloat(); val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val k = min(w / b.width, h / b.height)
+        val bw = b.width * k; val bh = b.height * k
+        box.set((w - bw) / 2f, (h - bh) / 2f, (w + bw) / 2f, (h + bh) / 2f)
+        if (t < 0f) { c.drawBitmap(b, null, box, pic); return }
+        // the coin, then the light kept to the coin's own shape (SRC_ATOP inside a layer the coin's size)
+        val layer = c.saveLayer(0f, 0f, w, h, null)
+        c.drawBitmap(b, null, box, pic)
+        val band = w * .62f
+        val x = -band + (w + h * LEAN + band) * t   // from just off the coin's left to just off its right
+        light.shader = LinearGradient(x, 0f, x + band, 0f,
+            intArrayOf(0x00FFFFFF, 0xCCFFFFFF.toInt(), 0x00FFFFFF, 0x73FFFFFF, 0x00FFFFFF),
+            floatArrayOf(0f, .16f, .34f, .66f, 1f), Shader.TileMode.CLAMP)
+        c.save()
+        c.skew(-LEAN, 0f)   // the light leans: its foot trails its head
+        c.drawRect(x, 0f, x + band, h, light)
+        c.restore()
+        c.restoreToCount(layer)
+    }
+
+    private companion object {
+        const val CROSS_MS = 950L    // the light takes this long to cross the coin …
+        const val REST_MS = 2600L    // … then the coin rests this long
+        const val FIRST_MS = 900L    // the first light, a moment after the coin shows
+        const val LEAN = .5f
+        val EASE = PathInterpolator(.42f, 0f, .58f, 1f)
+    }
+}
