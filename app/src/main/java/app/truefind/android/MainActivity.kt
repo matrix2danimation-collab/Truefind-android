@@ -1628,6 +1628,22 @@ class MainActivity : ComponentActivity() {
         // test set "barstress" (owner, 3 Dec 2026: "no frame may ever stop — test it in depth"): real finger taps on the
         // bottom bar, both ways, quickly one after another, and the phone's Back in between — each must end on the right
         // page with the others kept ready; the log gets each move's numbers and the full page speed report at the end
+        // test set "chatfx" (owner, 8 Dec 2026: opening a chat the second time stopped half way in for half a second):
+        // Reconnect's list → a chat → Back, eight times, the moves running freely; every main-thread task over 16 ms is
+        // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
+        if (intent.getBooleanExtra("tf_fx_chat", false)) {
+            var t = 6000L
+            root.postDelayed({ PageFx.barTap(); navigate("/chats") }, t); t += 4000L
+            for (k in 1..8) {
+                root.postDelayed({ say("chat open $k (at ${router.path})"); navigate("/chat/m1") }, t)
+                root.postDelayed({ say("chat open $k done: ${router.path}") }, t + 2500L)
+                t += 3500L
+                root.postDelayed({ say("chat back $k"); goBack() }, t)
+                t += 3000L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("chat end") }, t)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_bar", false)) {
             val seq = listOf("live", "expert", "recent", "expert", "live", "explore", "home", "recent", "home", "expert",
                 "BACK", "BACK", "live", "home", "explore", "live", "expert", "recent", "BACK", "BACK", "BACK", "explore", "home")

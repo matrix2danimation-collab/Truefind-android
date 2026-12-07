@@ -461,6 +461,8 @@ if [ "$SET" = barfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 19; exit 0; fi
 if [ "$SET" = barfx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 23; exit 0; fi
 # barstress (owner, 3 Dec 2026, "no frame may ever stop"): real taps on the bar both ways and Backs, free-running, with each move's numbers
 if [ "$SET" = barstress ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0; fi
+# chatfx (owner, 8 Dec 2026: the chat stopped half way in when opened a second time): Reconnect ⇄ a chat, eight times
+if [ "$SET" = chatfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 chat; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)
