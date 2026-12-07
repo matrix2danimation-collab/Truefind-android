@@ -221,7 +221,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.orientation = LinearLayout.VERTICAL
         newBox.clipChildren = false
         // no green bolt by #New (owner, 2 Dec)
-        newBox.addView(HD.head(ctx, m, "#New", View(ctx), 0f, 0f) { pages.go("/explore") }, LinearLayout.LayoutParams(-1, -2))
+        // owner, 7 Dec 2026: #New's "See all" opens Reconnect
+        newBox.addView(HD.head(ctx, m, "#New", View(ctx), 0f, 0f) { pages.go("/chats") }, LinearLayout.LayoutParams(-1, -2))
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })

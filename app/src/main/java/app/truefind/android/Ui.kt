@@ -104,6 +104,8 @@ object Ui {
             false
         }
     }
+    /** owner, 7 Dec 2026: no press motion at all on this view (no shrink / spring) — the global net leaves it alone too */
+    fun noPress(v: View) { v.setTag(R_PRESS, true) }
     /** marks a view whose press is already handled (so [Press.net] leaves it alone) */
     val R_PRESS: Int get() = R.id.tf_press
 }

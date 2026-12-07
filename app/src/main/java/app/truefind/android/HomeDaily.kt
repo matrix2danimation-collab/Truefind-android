@@ -207,12 +207,12 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         }
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
         collectBox.addView(HP.Glint(ctx), LayoutParams(-1, -1))
-        Ui.pressable(collectBox, 0.94f)
+        Ui.noPress(collectBox)   // owner, 7 Dec 2026: no smooth press motion
         row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
         setOnClickListener { tapped() }
-        Ui.pressable(this, 0.98f)
+        Ui.noPress(this)   // owner, 7 Dec 2026: no smooth press motion on the Daily / Share strip
     }
 
     /** the server's daily coins (null: not known yet) */
