@@ -617,11 +617,15 @@ object HD {
             talk.addView(tx(ctx, m, "Tap to talk", 13f, Color.WHITE, 900), LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
             talk.setOnClickListener { it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); onTalk(video) }
             Ui.pressable(talk, 0.93f)
-            stage.addView(talk, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
+            // owner, 7 Dec 2026 (his reference page): the button breathes (1 → 1.05 → 1, 2.5 s) and its phone rings
+            // (a small shake at the start of each breath); the breath sits on a holder, so the press still works the same
+            val talkBox = FrameLayout(ctx).apply { clipChildren = false }
+            talkBox.addView(talk, FrameLayout.LayoutParams(-1, -1))
+            stage.addView(talkBox, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
             // nine faces on two orbits (stepFaces)
             repeat(slots.size) {
                 val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE }
-                box.addView(RoundFace(ctx, m, 44f, 2.5f, Color.WHITE, false), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
+                box.addView(RoundFace(ctx, m, 44f, 2.5f, Color.WHITE, true), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))   // (soft shadow under each face, 7 Dec)
                 box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.parseColor("#7440E6")) },
                     FrameLayout.LayoutParams(m.pi(12f), m.pi(12f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = -m.pi(1f); bottomMargin = -m.pi(1f) })
                 stage.addView(box, FrameLayout.LayoutParams(m.pi(44f), m.pi(44f)))
@@ -629,9 +633,23 @@ object HD {
             }
             addView(stage, LayoutParams(m.pi(250f), m.pi(210f)))
             val amp = m.px(3f)
-            stageView = stage; talkView = talk
+            stageView = stage; talkView = talkBox
             radar.onTick = { _ ->
                 stepFaces(amp)
+                if (!Lite.reducedMotion) {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    val b = (now % 2500L) / 2500f
+                    val breath = 1f + 0.05f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * b).toFloat())
+                    talkBox.scaleX = breath; talkBox.scaleY = breath
+                    // the phone's ring: −12° / +12° twice in the first 40 % of the breath, then still
+                    // (keyframes as in his page: 0 → −12 → 12 → −12 → 12 → 0 over the first half, then still)
+                    val keys = floatArrayOf(0f, -12f, 12f, -12f, 12f, 0f)
+                    talkIcon.rotation = if (b >= 0.5f) 0f else { val q = b / 0.1f; val k = q.toInt().coerceAtMost(4); keys[k] + (keys[k + 1] - keys[k]) * (q - k) }
+                    // the green dots glow softly (0.9 ↔ 1.1, 1.5 s each way)
+                    val d = (now % 3000L) / 3000f
+                    val dot = 0.9f + 0.2f * (0.5f - 0.5f * Math.cos(2.0 * Math.PI * d).toFloat())
+                    faces.forEach { f -> if (f.visibility == VISIBLE) f.getChildAt(1).let { it.scaleX = dot; it.scaleY = dot } }
+                }
                 invalidate()   // the water rings across the section move with the radar's clock
             }
             // Voice | Video
