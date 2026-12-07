@@ -429,6 +429,9 @@ if [ "$SET" = barfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 19; exit 0; fi
 if [ "$SET" = barfx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 23; exit 0; fi
 # barstress (owner, 3 Dec 2026, "no frame may ever stop"): real taps on the bar both ways and Backs, free-running, with each move's numbers
 if [ "$SET" = barstress ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0; fi
+# backbar: the same set on the test phone's other drawing engine (the name makes the workflow pick it): the plain one
+# stopped the test phone itself twice on 7 Dec 2026, in the middle of a slide of three and of four pages
+if [ "$SET" = backbar ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)

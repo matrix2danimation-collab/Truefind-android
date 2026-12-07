@@ -1632,17 +1632,6 @@ class MainActivity : ComponentActivity() {
             val seq = listOf("live", "expert", "recent", "expert", "live", "explore", "home", "recent", "home", "expert",
                 "BACK", "BACK", "live", "home", "explore", "live", "expert", "recent", "BACK", "BACK", "BACK", "explore", "home")
             var t = 7000L
-            seq.forEachIndexed { i, k ->
-                root.postDelayed({
-                    say("bar ${i + 1} $k (at ${router.path})")
-                    if (k == "BACK") onBackPressedDispatcher.onBackPressed() else pages.nav.testTap(k)
-                }, t)
-                root.postDelayed({
-                    say("bar done ${i + 1}: at=${router.path} moving=${PageFx.running} · ${pageStates()}")
-                    say("perf| ${Perf.lastMove()}")
-                }, t + 2200)
-                t += 2600L
-            }
             // a second tap in the middle of a slide (owner, 7 Dec 2026: exactly FRND): Home → Reconnect, and while the row is
             // still sliding, Explore — the row must go on from where it stands (the log's "row … at"), not start again
             root.postDelayed({
@@ -1661,6 +1650,17 @@ class MainActivity : ComponentActivity() {
             }, t)
             root.postDelayed({ say("bar cut done: at=${router.path} moving=${PageFx.running} · ${pageStates()}"); pages.nav.testTap("home") }, t + 2600)
             t += 5200L
+            seq.forEachIndexed { i, k ->
+                root.postDelayed({
+                    say("bar ${i + 1} $k (at ${router.path})")
+                    if (k == "BACK") onBackPressedDispatcher.onBackPressed() else pages.nav.testTap(k)
+                }, t)
+                root.postDelayed({
+                    say("bar done ${i + 1}: at=${router.path} moving=${PageFx.running} · ${pageStates()}")
+                    say("perf| ${Perf.lastMove()}")
+                }, t + 2200)
+                t += 2600L
+            }
             // then Reconnect, left alone for a few seconds: what still draws by itself shows in the report (3 Dec 2026)
             root.postDelayed({ say("bar idle recent (at ${router.path})"); pages.nav.testTap("recent") }, t)
             root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("barstress end") }, t + 9000)
