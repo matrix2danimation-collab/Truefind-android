@@ -201,7 +201,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
         val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
-        line.addView(pill)
+        if (game) line.addView(pill) else {
+            // owner, 7 Dec 2026: the LIVE ROOM tag takes the Join button's look — Celeb orange, white words and dot,
+            // the same heartbeat and white shine (7A)
+            pill.background = null
+            (pill.getChildAt(0)).background = CssBox(Color.WHITE, 3f * m.z)
+            val box = FrameLayout(ctx).apply { contentDescription = "Live room" }
+            box.addView(BeatPill(ctx), FrameLayout.LayoutParams(-1, -1))
+            box.addView(pill, FrameLayout.LayoutParams(-2, -2))
+            line.addView(box)
+        }
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(62f), m.pi(28f)))
