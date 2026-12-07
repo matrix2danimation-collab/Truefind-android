@@ -34,14 +34,18 @@ import kotlin.math.roundToInt
  * Get Started button and the rules line stay still. Screen 2 shows people all over India by city (owner: cities,
  * never distances). Drawn on the design's 390-wide board and scaled to fit the phone.
  * v2 (owner, 6 Dec 2026): the redesigned pictures (IntroArt.kt) — the white pills stand still, only the pictures move.
+ * v3 (owner, 7 Dec 2026): "True Find" written at the very top of the page (text only, it stays still); the card,
+ * the dots and the words sit [TOP] lower, the board is that much taller.
  */
 @SuppressLint("ViewConstructor")
 internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
 
     companion object {
         const val BW = 390f
-        /** the design's 844 minus the 34 of its phone status bar (the app's page starts under the phone's own) */
-        const val BH = 810f
+        /** room for the "True Find" title above the card */
+        const val TOP = 42f
+        /** the design's 844 minus the 34 of its phone status bar (the app's page starts under the phone's own), + the title */
+        const val BH = 810f + TOP
         /** the still part at the bottom: Get Started (56) and the rules line */
         const val FOOT_H = 132f
         const val REST_MS = 3000L     // each screen stays still this long
@@ -85,13 +89,15 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         setBackgroundColor(T36.BG)
         for (i in 0..2) {
             val b = Board(ctx, BW, BH)
-            b.addView(card(ctx, i), LK.flp(Ui.dpi(350f), Ui.dpi(412f), Gravity.TOP or Gravity.START, l = 20f, t = 20f))
-            b.addView(words(ctx, i), LK.flp(Ui.dpi(342f), -2, Gravity.TOP or Gravity.START, l = 24f, t = 476f))
+            b.addView(card(ctx, i), LK.flp(Ui.dpi(350f), Ui.dpi(412f), Gravity.TOP or Gravity.START, l = 20f, t = 20f + TOP))
+            b.addView(words(ctx, i), LK.flp(Ui.dpi(342f), -2, Gravity.TOP or Gravity.START, l = 24f, t = 476f + TOP))
             val p = Panel(ctx, b)
             panels.add(p); track.addView(p)
         }
         // the dots stay in place above the moving strip
-        over.addView(dots, LK.flp(-2, Ui.dpi(8f), Gravity.TOP or Gravity.START, l = 24f, t = 452f))
+        over.addView(dots, LK.flp(-2, Ui.dpi(8f), Gravity.TOP or Gravity.START, l = 24f, t = 452f + TOP))
+        // "True Find" at the top, still (it does not slide with the screens)
+        over.addView(wordmark(ctx), LK.flp(Ui.dpi(BW), -2, Gravity.TOP or Gravity.START, t = 14f))
         over.isClickable = false
         // Get Started and the rules line
         foot.isClickable = true
@@ -101,6 +107,16 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         stage.addView(snow); stage.addView(track); stage.addView(over); stage.addView(foot)
         addView(stage, LayoutParams(-1, -1))
         dots.set(0, false)
+    }
+
+    /** "True Find": the app's name, text only (no heart, owner 9 Nov) — "True" dark ink, "Find" in the purple; ExtraBold */
+    private fun wordmark(ctx: Context): View {
+        val name = android.text.SpannableString("True Find")
+        name.setSpan(android.text.style.ForegroundColorSpan(T36.PRI), 5, 9, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return T36.t(ctx, name, 26f, T36.INK, 900, 1.2f, -0.2f).apply {
+            gravity = Gravity.CENTER_HORIZONTAL; maxLines = 1
+            contentDescription = "True Find"
+        }
     }
 
     // ═════════════════ the three screens ═════════════════
