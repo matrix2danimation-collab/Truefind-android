@@ -144,6 +144,8 @@ dependencies {
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
     // Live Dance video: Agora's Android engine, basic part only (no extensions) to keep the app small
     implementation("io.agora.rtc:full-rtc-basic:$agoraVersion")
+    // Video Lounge video through Cloudflare Realtime (owner, 8 Dec 2026): Google's WebRTC, built by Stream
+    implementation("io.getstream:stream-webrtc-android:1.3.8")
 
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test:runner:1.6.2")

@@ -557,7 +557,10 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         if (closed) return
         if (!joined || ended || fatal.isNotEmpty()) { stopVoice(); return }
         if (isVideoRoom()) {
-            val lv = video ?: LoungeVideo(context, roomId, this).also { video = it; it.start() }
+            val lv = video ?: LoungeVideo(context, roomId, this).also { video = it }
+            // Cloudflare or Agora, and who sends (owner, 8 Dec 2026): the room says, every time
+            lv.setRtc(st?.optJSONObject("rtc"), bigUid(), me()?.optInt("agora_uid") ?: 0)
+            lv.start()
             lv.setSeat(onSeat(), mySeatMedia() == "audio")
             lv.setMuted(myMuted())
             lv.setCamOff(me()?.optBoolean("cam_off") == true)
@@ -570,6 +573,13 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         v.setPaused(!soundOn)
     }
     private fun stopVoice() { voice?.stop(); voice = null; video?.stop(); video = null }
+    /** the person in the big box: the guest the host put there, else the host */
+    private fun bigUid(): Int {
+        val s = st ?: return 0
+        val id = spotlightId()
+        if (id.isNotEmpty()) DK.arr(s.optJSONArray("cohosts")).firstOrNull { it.optString("user_id") == id }?.let { return it.optInt("agora_uid") }
+        return s.optJSONObject("host")?.optInt("agora_uid") ?: 0
+    }
 
     override fun onVoiceEnabled(on: Boolean) { voiceOn = on; live?.update() }
     override fun onSpeaking(uids: Set<Int>) { speaking = uids; live?.updateSpeaking() }

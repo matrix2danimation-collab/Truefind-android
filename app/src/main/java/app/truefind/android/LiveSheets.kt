@@ -170,7 +170,8 @@ object LiveSheets {
             val n = name.text.toString().trim()
             if (n.length < 3) { err.text = "Give your room a name (at least 3 letters)."; err.visibility = View.VISIBLE; return@setOnClickListener }
             start.set(true); err.visibility = View.GONE
-            val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim())
+            // rtc "cf": this app can carry the live's video through Cloudflare (owner, 8 Dec 2026)
+            val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim()).put("rtc", "cf")
             LiveApi.call("go_live", body) { r ->
                 start.set(false)
                 val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
