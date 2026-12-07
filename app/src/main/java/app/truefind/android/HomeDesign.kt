@@ -537,7 +537,8 @@ object HD {
         private val shownAt = IntArray(8) { -1 }
         /** timings — change these to tune the motion */
         private val SLOTS = 8; private val LOOP_MS = 4800L; private val STEP_MS = 600L
-        private val PLACES = listOf(315f to 125f, 0f to 95f, 45f to 125f, 90f to 95f, 135f to 125f, 180f to 95f, 225f to 125f, 270f to 95f)
+        // (owner, 8 Dec 2026: a little more room from Tap to talk — inner places 110 away, outer 135)
+        private val PLACES = listOf(315f to 135f, 0f to 110f, 45f to 135f, 90f to 110f, 135f to 135f, 180f to 110f, 225f to 135f, 270f to 110f)
         private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
         private val orbitLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val RING_MS = 4200L; private val RINGS = 5
@@ -565,12 +566,7 @@ object HD {
                 val top = titleView.bottom + m.px(10f)
                 val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
                 val r0 = m.px(52f)
-                // the two tracks, as in his page: outer thin solid (140), inner dashed (95)
-                orbitLine.strokeWidth = m.px(1f); orbitLine.color = Color.argb(64, 255, 255, 255); orbitLine.pathEffect = null
-                c.drawCircle(cx, cy, m.px(140f), orbitLine)
-                orbitLine.color = Color.argb(115, 255, 255, 255)
-                orbitLine.pathEffect = android.graphics.DashPathEffect(floatArrayOf(m.px(4f), m.px(4f)), 0f)
-                c.drawCircle(cx, cy, m.px(95f), orbitLine)
+                // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
                 c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
@@ -601,7 +597,7 @@ object HD {
             addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(96f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
-            val radar = HP.Radar(ctx).apply { ripples = false }
+            val radar = HP.Radar(ctx).apply { ripples = false; dashed = false }
             stage.addView(radar, FrameLayout.LayoutParams(-1, -1))
             val talk = LinearLayout(ctx).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER
@@ -658,8 +654,8 @@ object HD {
             videoBtn = segBtn(ctx, VIDEO_LINE, "Video") { pick(true) }
             seg.addView(voiceBtn, LayoutParams(-2, m.pi(38f)))
             seg.addView(videoBtn, LayoutParams(-2, m.pi(38f)))
-            // (7 Dec 2026: the lowest face reaches 95 + 28 under the middle, so Voice | Video moves down 18 to stay clear)
-            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(30f) })
+            // (the lowest face reaches 110 + 28 under the middle, so Voice | Video sits 32 lower than before 7 Dec, clear of it)
+            addView(seg, LayoutParams(-2, -2).apply { topMargin = m.pi(44f) })
             // the rate
             rate = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
