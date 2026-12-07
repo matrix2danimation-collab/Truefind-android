@@ -76,6 +76,8 @@ object TK {
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
     val PAPER = Color.parseColor("#FAF8FF")
     private val PAPER_TOP = Grad(160f, intArrayOf(Color.parseColor("#FDFBFF"), Color.parseColor("#F2ECFF")))
+    /** owner, 7 Dec 2026: the profile cards' doodle top is pure white (Online, #New and the other profile tickets; Explore keeps lavender) */
+    private val WHITE_TOP = Grad(0f, intArrayOf(Color.WHITE))
     private val PAPER_EDGE = Color.parseColor("#E2D8FB")
     private const val NAME_Y = EDGE + TOP + DASH_SLOT + NAME_GAP
     private const val BTN_Y = NAME_Y + NAME_H + BTN_GAP
@@ -333,8 +335,8 @@ object TK {
             val g = geo(style.look)
             val icon = if (icon0 == Icon.NONE && label == "Chat") Icon.CHAT else icon0
             val kind = kindOf(icon)
-            val vis = shown(style, kind)
-            background = TicketBg(m, vis, g.dashW, doodleColor(style))
+            val vis = shown(style, kind, white = true)
+            background = TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium))
             if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
@@ -479,7 +481,7 @@ object TK {
     private fun blend(a: Int, b: Int, k: Float) = Color.rgb(
         Math.round(Color.red(b) + (Color.red(a) - Color.red(b)) * k), Math.round(Color.green(b) + (Color.green(a) - Color.green(b)) * k), Math.round(Color.blue(b) + (Color.blue(a) - Color.blue(b)) * k))
     /** the doodles' colour: everyday = the style's own colour, very light; premium = its foil (dark tops: gold sunk into the dark) */
-    private fun doodleColor(st: Style): Int {
+    private fun doodleColor(st: Style, onWhite: Boolean = false): Int {
         if (st.anim != 0) return 0                       // the moving tops have their own art
         if (st.id == "pt_midnight_black") return c("#3E3C48")
         if (st.premium) {
@@ -488,7 +490,7 @@ object TK {
         }
         val cand = st.top.cols.filter { lum(it) < .82f }
         val acc = if (cand.isEmpty()) st.dash else cand.minByOrNull { abs(lum(it) - .45f) }!!
-        return faint(acc, Color.parseColor("#F7F3FF"))   // (on the soft lavender top now)
+        return faint(acc, if (onWhite) Color.WHITE else Color.parseColor("#F7F3FF"))   // (on the soft lavender top / on the white top)
     }
     /** how much darker than the white the doodles are — the same on every card (contrast 1.42 : 1), whatever its colour */
     private const val DOODLE_CONTRAST = 1.42
@@ -513,8 +515,8 @@ object TK {
      * what the ticket draws: premium as bought; everyday (owner, 5 Dec 2026) a soft lavender card — a light lavender
      * run on the top, #FAF8FF below — with one thin light-purple edge; the dashed line keeps its button's light shade
      */
-    private fun shown(st: Style, k: Kind): Style = if (st.premium) st else
-        Style(st.id, st.no, st.title, st.look, PAPER_TOP, PAPER_EDGE, PAPER, k.dash, c("#15153A"), st.btn, 0f, 0, Color.WHITE)
+    private fun shown(st: Style, k: Kind, white: Boolean = false): Style = if (st.premium) st else
+        Style(st.id, st.no, st.title, st.look, if (white) WHITE_TOP else PAPER_TOP, PAPER_EDGE, PAPER, k.dash, c("#15153A"), st.btn, 0f, 0, Color.WHITE)
 
     // ═════════════════ drawing ═════════════════
 
