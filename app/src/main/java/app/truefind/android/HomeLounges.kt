@@ -282,6 +282,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val clear = Color.argb(0, 255, 255, 255)
         private val cols = intArrayOf(clear, Color.argb(230, 255, 255, 255), clear)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        // (owner, 7 Dec 2026 bug: the pill asked for all the room it was offered, so Join stretched over "Start it" and
+        // its word went off the card.) It asks for nothing itself: the button's word sets the size and the pill fills it.
+        override fun onMeasure(wSpec: Int, hSpec: Int) {
+            fun pick(spec: Int) = if (MeasureSpec.getMode(spec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(spec) else 0
+            setMeasuredDimension(pick(wSpec), pick(hSpec))
+        }
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
             // the beat grows the button a little past its own box: let the rows around it show that, not cut it
