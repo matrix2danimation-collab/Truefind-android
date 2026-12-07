@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
 import java.util.UUID
+import kotlin.math.min
 
 /**
  * Profile → Avatar / Templates (owner, 19 Nov evening): the rows scroll sideways, "See all" opens a page with
@@ -32,13 +33,19 @@ object ShopData {
     fun items(d: JSONObject?): List<ShopItemV> {
         val a = d?.optJSONArray("items") ?: return emptyList()
         val inUse = active(d)
+        // the photo rings (owner, 8 Dec 2026): a free one (Bronze) is everybody's; the ring in use is Bronze when none is
+        val ringInUse = if (PRing.isRing(inUse)) inUse else "pr_bronze"
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { o ->
-            val id = o.optString("id"); val kind = o.optString("kind"); val price = o.optInt("price", 0)
-            if (id.isEmpty() || (kind != "avatar" && kind != "template") || price < 1) null
-            else ShopItemV(id, kind, o.optString("name").ifEmpty { if (kind == "avatar") "Avatar" else "Template" }, o.optString("art"), price, o.optBoolean("owned"),
+            val id = o.optString("id"); val kind = o.optString("kind"); val price = o.optInt("price", -1); val art = o.optString("art")
+            val ring = kind == "template" && PRing.isRingItem(art)
+            if (id.isEmpty() || (kind != "avatar" && kind != "template") || price < 0 || (price == 0 && !ring)) null
+            else if (ring) ShopItemV(id, kind, o.optString("name").ifEmpty { "Ring" }, art, price, o.optBoolean("owned") || price == 0, id == ringInUse)
+            else ShopItemV(id, kind, o.optString("name").ifEmpty { if (kind == "avatar") "Avatar" else "Template" }, art, price, o.optBoolean("owned"),
                 kind == "template" && o.optBoolean("owned") && id == inUse)
         }
     }
+    /** a photo ring (Premium Profile Templates, 8 Dec 2026), not a picture */
+    fun isRing(item: ShopItemV?): Boolean = item != null && item.kind == "template" && PRing.isRingItem(item.art)
     /** the template the member's Home card is in now ("" = none) */
     fun active(d: JSONObject?): String = d?.optString("active").orEmpty().takeIf { it != "null" }.orEmpty()
     /** a template drawn as a ticket card (the premium Home cards; their ids are TK's "pt_…") */
@@ -47,13 +54,14 @@ object ShopData {
 
     sealed class Buy {
         class Done(val coins: Long?) : Buy()
-        class Short(val need: Int, val coins: Long?) : Buy()
+        /** [note]: why, when the coins are there but free (free coins work only for voice calls) */
+        class Short(val need: Int, val coins: Long?, val note: String = "") : Buy()
         class Failed(val message: String) : Buy()
     }
     /** what a Buy answer means: bought (or already mine), not enough coins, or a failure to show */
     fun buy(status: Int, d: JSONObject): Buy = when {
         status in 200..299 && d.optBoolean("ok") -> Buy.Done(coins(d))
-        status == 402 && d.optString("error") == "coins" -> Buy.Short(d.optInt("need", 0).coerceAtLeast(1), coins(d))
+        status == 402 && d.optString("error") == "coins" -> Buy.Short(d.optInt("need", 0).coerceAtLeast(1), coins(d), d.optString("note").takeIf { it != "null" }.orEmpty())
         status == 429 && (d.optString("error") == "busy" || d.optBoolean("server_busy")) -> Buy.Failed("The shop is busy right now. Please try again in a moment.")
         status == 0 -> Buy.Failed("No internet. Check your connection and try again — you were not charged twice.")
         else -> Buy.Failed(d.optString("error").takeIf { it.isNotEmpty() && it != "coins" && it.length < 120 } ?: "Could not buy it. Please try again.")
@@ -184,9 +192,17 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         coinText.text = coins()?.toString() ?: "—"
         grid.removeAllViews()
         val seq = ++fillSeq
-        // Templates (owner, 7 Dec 2026): the old background templates are gone; only the empty "Premium Profile
-        // Templates" section for now (the new ones go in later)
-        if (store) { profileTemplatesSection(); return }
+        // Templates (owner, 7 Dec 2026): the old background templates are gone. Owner, 8 Dec 2026: the Premium Profile
+        // Templates are the photo rings, shown like a game's shop (ringGrid); the empty section while none is for sale
+        if (store) {
+            val rings = items().filter { ShopData.isRing(it) }
+            if (rings.isEmpty() && !ready()) {
+                grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
+                return
+            }
+            if (rings.isEmpty()) profileTemplatesSection() else ringGrid(rings)
+            return
+        }
         val list = items().filter { it.kind == kind }
         if (list.isEmpty() && !ready()) {
             grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
@@ -262,6 +278,76 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         inSteps(pairs.size, 2, seq) { addRow(it) }
     }
 
+    /**
+     * Premium Profile Templates (owner, 8 Dec 2026: "जैसे कि हम गेम में कोई चीज़ खरीदते हैं तो वो कैसे दिखती है, वैसे ही"): the
+     * rings in a game shop's grid — three across, small tiles (not too small) so 10–12 fit on one screen without
+     * scrolling. A tile: the ring on its own soft colours with the member's own Home face in it, its name, and its chip —
+     * the price with the TF coin (purple), "Free" (green), "Use" (an owned one) or "✓ In use". A tap opens the Buy sheet.
+     */
+    private fun ringGrid(list: List<ShopItemV>) {
+        val ctx = context
+        grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
+        grid.addView(Tf.t(ctx, "Premium Profile Templates", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(Tf.t(ctx, "A ring round your photo on Home — everyone sees it.", 13f, PC.sub, false), Tf.ll(Tf.M, Tf.W, t = 2f, b = 12f))
+        val gap = Ui.dpi(10f)
+        val tileW = (resources.displayMetrics.widthPixels - 2 * Ui.dpi(14f) - 2 * gap) / 3
+        val face = myFace()
+        list.chunked(3).forEachIndexed { r, three ->
+            val row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }
+            three.forEachIndexed { j, it -> row.addView(ringTile(it, tileW, face), LinearLayout.LayoutParams(tileW, -2).apply { if (j > 0) leftMargin = gap }) }
+            grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (r > 0) topMargin = gap })
+        }
+    }
+
+    /** one game-shop tile (see [ringGrid]) */
+    private fun ringTile(it: ShopItemV, tileW: Int, face: String): View {
+        val ctx = context
+        val tier = PRing.tierOf(PRing.idOfArt(it.art))
+        val look = PRing.look(tier)
+        val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
+            background = Tf.box(Color.WHITE, 16f, 1.5f, look.edge); elevation = Ui.dp(2f); clipChildren = false
+            setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(8f))
+            contentDescription = "${it.name}, ${when { it.active -> "in use"; it.price == 0 -> "free"; it.owned -> "owned"; else -> "${it.price} coins" }}"
+            setOnClickListener { _ -> onTap(it) }
+        }
+        val ringPx = min(Ui.dpi(62f), tileW - Ui.dpi(30f))
+        val stage = FrameLayout(ctx).apply { background = PRing.stage(tier, Ui.dp(12f)); clipChildren = false; clipToPadding = false }
+        stage.addView(PRing.preview(ctx, tier, face, ringPx), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
+        tile.addView(stage, Tf.ll(Tf.M, ringPx + Ui.dpi(22f)))
+        tile.addView(Tf.t(ctx, it.name, 13f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 6f))
+        tile.addView(ringChip(it), Tf.ll(Tf.M, Ui.dpi(26f), t = 6f))
+        Ui.pressable(tile, .97f)
+        return tile
+    }
+
+    /** a tile's chip: "✓ In use" (green), "Free" (green), "Use" (purple edge) or 🪙 price (purple) */
+    private fun ringChip(it: ShopItemV): View {
+        val ctx = context
+        val b = Tf.row(ctx, Gravity.CENTER)
+        when {
+            it.active -> {
+                b.background = Tf.box(Ui.c("#E7F8EE"), 99f)
+                b.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Ui.c("#0E9F55"), 13f, 3f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f))
+                b.addView(Tf.t(ctx, "In use", 12.5f, Ui.c("#0E9F55")))
+            }
+            it.price == 0 -> {
+                b.background = Tf.box(Ui.c("#22C55E"), 99f)
+                b.addView(Tf.t(ctx, "Free", 12.5f, Color.WHITE))
+            }
+            it.owned -> {
+                b.background = Tf.box(Color.WHITE, 99f, 1.5f, Ui.c("#7B4DF0"))
+                b.addView(Tf.t(ctx, "Use", 12.5f, Ui.c("#7B4DF0")))
+            }
+            else -> {
+                b.background = Tf.box(Ui.c("#7B4DF0"), 99f)
+                b.addView(WCoins.flat(ctx, 15f), Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
+                b.addView(Tf.t(ctx, "${it.price}", 13f, Color.WHITE))
+            }
+        }
+        b.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        return b
+    }
+
     /** the Templates page now: the "Premium Profile Templates" heading and an empty place under it */
     private fun profileTemplatesSection() {
         val ctx = context
@@ -316,11 +402,15 @@ object ShopBuySheet {
              myName: String = "", myFace: String = ""): () -> Unit {
         val ctx = layer.ctx
         val ticket = ShopData.ticket(item)
+        // a photo ring (Premium Profile Templates, owner 8 Dec 2026): shown on the member's own Home face, Bronze is free
+        val ring = ShopData.isRing(item)
         val tap = ShopData.newTap()
         var close: () -> Unit = {}
         var busy = false
         var have = coins
-        var shortBy: Int? = coins?.let { if (it < item.price) (item.price - it).toInt() else null }
+        var shortBy: Int? = coins?.let { if (!item.owned && it < item.price) (item.price - it).toInt() else null }
+        /** the server's reason when coins are there but free ones (free coins work only for voice calls) */
+        var shortNote = ""
 
         val panel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.topRound(Color.WHITE, 26f); isClickable = true }
         val head = Tf.row(ctx).apply { background = Tf.topRound(WC.head, 26f); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(40f)) }
@@ -329,7 +419,7 @@ object ShopBuySheet {
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Color.WHITE, 18f, 2.4f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { if (!busy) close() }
         }, Tf.ll(Ui.dpi(36f), Ui.dpi(36f)))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else if (item.owned) "Template" else "Buy template", 18f, Color.WHITE), Tf.ll(l = 10f))
+        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else if (ring) "Profile ring" else if (item.owned) "Template" else "Buy template", 18f, Color.WHITE), Tf.ll(l = 10f))
         panel.addView(head, Tf.ll(Tf.M, Tf.W))
 
         val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
@@ -337,7 +427,14 @@ object ShopBuySheet {
             setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(18f))
         }
         val round = ShopUi.isAvatar(item.kind)
-        if (ticket != null) {
+        if (ring) {
+            // the ring, big, on its game-shop colours, with the member's own Home face in it
+            val tier = PRing.tierOf(PRing.idOfArt(item.art))
+            val ringPx = Ui.dpi(112f)
+            val stage = FrameLayout(ctx).apply { background = PRing.stage(tier, Ui.dp(18f)); clipChildren = false; clipToPadding = false }
+            stage.addView(PRing.preview(ctx, tier, myFace, ringPx), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
+            card.addView(stage, Tf.ll(Ui.dpi(184f), ringPx + Ui.dpi(44f)))
+        } else if (ticket != null) {
             // a premium template: the very ticket it gives on Home, Home's size, on Home's page colour
             val m = ctx.resources.displayMetrics.let { Zm(kotlin.math.min(it.widthPixels / it.density, 480f) / 390f) }
             val cw = (ctx.resources.displayMetrics.widthPixels - 4 * m.pi(9f)) / 3
@@ -355,8 +452,11 @@ object ShopBuySheet {
         }
         card.addView(Tf.t(ctx, item.name, 18f, WC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
         val priceRow = Tf.row(ctx, Gravity.CENTER)
-        priceRow.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
-        priceRow.addView(Tf.t(ctx, "${item.price} coins", 16f, Ui.c("#B45309")))
+        if (item.price == 0) priceRow.addView(Tf.t(ctx, "Free", 16f, Ui.c("#0E9F55")))
+        else {
+            priceRow.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
+            priceRow.addView(Tf.t(ctx, "${item.price} coins", 16f, Ui.c("#B45309")))
+        }
         card.addView(priceRow, Tf.ll(Tf.M, Tf.W, t = 4f))
         val note = Tf.t(ctx, "", 13.5f, WC.sub, false).apply { gravity = Gravity.CENTER }
         card.addView(note, Tf.ll(Tf.M, Tf.W, t = 10f))
@@ -377,10 +477,15 @@ object ShopBuySheet {
         fun paint() {
             when {
                 // a template: in use on Home, or owned and can be put back on (owner, 3 Dec 2026)
+                ring && item.owned && item.active -> { note.text = "Your photo on Home has this ring."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
+                ring && item.owned && use != null -> {
+                    note.text = if (item.price == 0) "Free for everyone." else "You own this."; note.setTextColor(PC.green)
+                    barText.text = if (item.price == 0) "Use for free" else "Use this ring"; bar.contentDescription = barText.text
+                }
                 item.owned && item.active -> { note.text = "Your card on Home shows in this style."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
                 item.owned && use != null && item.kind == "template" -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "Use this card"; bar.contentDescription = "Use this card" }
                 item.owned -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
-                shortBy != null -> { note.text = "You have ${have ?: 0} coins — ${shortBy} more needed."; note.setTextColor(PC.red); barText.text = "Add coins"; bar.contentDescription = "Add coins" }
+                shortBy != null -> { note.text = shortNote.ifEmpty { "You have ${have ?: 0} coins — ${shortBy} more needed." }; note.setTextColor(PC.red); barText.text = "Add coins"; bar.contentDescription = "Add coins" }
                 else -> { note.text = if (have != null) "You have $have coins." else ""; note.setTextColor(WC.sub); barText.text = "Buy for ${item.price} coins"; bar.contentDescription = "Buy for ${item.price} coins" }
             }
             barText.visibility = if (busy) View.INVISIBLE else View.VISIBLE
@@ -394,7 +499,7 @@ object ShopBuySheet {
                     use { ok, error ->
                         busy = false
                         if (ok) { item.active = true; paint(); close(); used(item) }
-                        else { paint(); note.text = error ?: "Could not change your card. Please try again."; note.setTextColor(PC.red) }
+                        else { paint(); note.text = error ?: if (ring) "Could not change your ring. Please try again." else "Could not change your card. Please try again."; note.setTextColor(PC.red) }
                     }
                 }
                 item.owned -> close()
@@ -405,7 +510,7 @@ object ShopBuySheet {
                         busy = false
                         when (res) {
                             is ShopData.Buy.Done -> { item.owned = true; if (item.kind == "template") item.active = true; have = res.coins ?: have; paint(); close(); bought(item, res.coins) }
-                            is ShopData.Buy.Short -> { have = res.coins ?: have; shortBy = res.need; paint() }
+                            is ShopData.Buy.Short -> { have = res.coins ?: have; shortBy = res.need; shortNote = res.note; paint() }
                             is ShopData.Buy.Failed -> { paint(); note.text = res.message; note.setTextColor(PC.red) }
                         }
                     }

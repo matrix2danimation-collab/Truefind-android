@@ -675,11 +675,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * the metal ring round a card's photo (owner, 4 Dec 2026): gold · silver · bronze in turn along the row, so two
-     * cards side by side never have the same ring (a premium card keeps its own foil ring)
+     * the ring round a card's photo. Owner, 8 Dec 2026: the rings are Premium Profile Templates (PhotoRings.kt) — the one
+     * the person uses (card_style "pr_…": Silver 5, Gold 15, Crystal Glow 49 coins), Bronze (free) when they have none.
+     * The owner's demo people keep gold · silver · bronze in turn along the row (4 Dec 2026), and Aarav wears Crystal
+     * Glow (owner, 8 Dec 2026: "डेमो वाली प्रोफाइल पर एक पर लगा के भी दिखा", Showcase).
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun tierOf(p: JSONObject, i: Int): Int = i % 3
+    private fun tierOf(p: JSONObject, i: Int): Int {
+        val cs = p.optString("card_style")
+        if (Showcase.isShow(p) && !PRing.isRing(cs)) return i % 3
+        return PRing.tierOf(cs)
+    }
     /** the language on a person's profile (their first one); "Hindi" when they have not set one */
     private fun langOf(p: JSONObject): String {
         val a = p.optJSONArray("languages")
@@ -809,6 +814,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     /** a person's picture: the design's illustrated girls (six), the app's faces for boys; by their id, neighbours differ */
     private fun faceOf(p: JSONObject, i: Int, myG: String): String {
+        // a demo person with a face of their own (Aarav, owner 8 Dec 2026)
+        p.optString("card_face").takeIf { it.isNotEmpty() && it != "null" }?.let { return it }
         val boy = HomeRules.genderOf(p) == "m" || (HomeRules.genderOf(p).isEmpty() && myG == "f")
         val set = if (boy) boys else girlAv
         val n = ((HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id") }) + i) % set.size).toInt()

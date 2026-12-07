@@ -46,9 +46,18 @@ class Zm(val z: Float) {
 /** A view running one looping animation, only while it is on screen (saves battery, keeps scrolling smooth). */
 abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
     protected var t = 0f   // 0..1 within the loop
+    /** the fewest ms between two drawn frames (0 = every frame); a picture with many parts can draw ~30 a second */
+    protected open val minFrameMs: Long = 0L
+    private var lastFrameAt = 0L
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { t = it.animatedValue as Float; if (onScreen()) invalidate() else offScreen() }
+        addUpdateListener {
+            t = it.animatedValue as Float
+            if (onScreen()) {
+                val now = android.os.SystemClock.uptimeMillis()
+                if (minFrameMs <= 0L || now - lastFrameAt >= minFrameMs) { lastFrameAt = now; invalidate() }
+            } else offScreen()
+        }
     }
     // runs only while it can be seen (not when hidden, scrolled into a GONE parent, or the app is in the background)
     private fun sync() { if (isAttachedToWindow && isShown && windowVisibility == VISIBLE && onScreen()) { stopWatch(); if (!anim.isStarted) anim.start() else if (anim.isPaused) anim.resume() } else { if (anim.isRunning) anim.pause(); if (isAttachedToWindow && isShown) watch() } }
