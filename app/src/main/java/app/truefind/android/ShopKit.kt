@@ -184,6 +184,9 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         coinText.text = coins()?.toString() ?: "—"
         grid.removeAllViews()
         val seq = ++fillSeq
+        // Templates (owner, 7 Dec 2026): the old background templates are gone; only the empty "Premium Profile
+        // Templates" section for now (the new ones go in later)
+        if (store) { profileTemplatesSection(); return }
         val list = items().filter { it.kind == kind }
         if (list.isEmpty() && !ready()) {
             grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
@@ -259,6 +262,19 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         inSteps(pairs.size, 2, seq) { addRow(it) }
     }
 
+    /** the Templates page now: the "Premium Profile Templates" heading and an empty place under it */
+    private fun profileTemplatesSection() {
+        val ctx = context
+        grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
+        grid.addView(Tf.t(ctx, "Premium Profile Templates", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        val empty = Tf.col(ctx, Gravity.CENTER).apply {
+            background = Tf.box(Color.WHITE, 20f); elevation = Ui.dp(2f)
+            setPadding(Ui.dpi(16f), Ui.dpi(28f), Ui.dpi(16f), Ui.dpi(28f))
+        }
+        empty.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, Ui.c("#B9A9F5"), 30f, 2f)) }, Tf.ll(Ui.dpi(30f), Ui.dpi(30f)))
+        empty.addView(Tf.t(ctx, "Coming soon", 15f, PC.sub).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
+        grid.addView(empty, Tf.ll(Tf.M, Tf.W, t = 14f))
+    }
     /** "Buy · 🪙 49" (purple), "Use this" (purple edge) or "✓ In use" (green) */
     private fun buyButton(ctx: Context, it: ShopItemV): View {
         val b = Tf.row(ctx, Gravity.CENTER)

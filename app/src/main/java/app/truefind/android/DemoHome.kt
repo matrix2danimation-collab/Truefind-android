@@ -119,7 +119,7 @@ object DemoHome {
             "buy" -> { if (shopOwned.add(id)) shopCoins -= demoPrice(id); shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
             "use" -> { if (id in shopOwned) shopActive = id; JSONObject().put("ok", id in shopOwned).put("active", shopActive) }
             else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
-                for (st in TK.PREMIUM) put(JSONObject().put("id", st.id).put("kind", "template").put("name", st.title).put("art", "ticket:${st.id}").put("price", demoPrice(st.id)).put("owned", st.id in shopOwned))
+                // (owner, 7 Dec 2026: the old background templates are gone; nothing is for sale in Templates yet)
             })
         }
     }
