@@ -72,7 +72,20 @@ object Showcase {
      * 40 people: 20 online (Online) and 20 who just joined (#New). Made once and kept 10 minutes (3 Dec 2026): Home
      * asked for them on every server answer, and making 40 people with their dates each time held the screen.
      */
-    fun people(viewerGirl: Boolean): List<JSONObject> = kept(if (viewerGirl) 0 else 1) { (0 until 40).map { person(viewerGirl, it) } }
+    fun people(viewerGirl: Boolean): List<JSONObject> = kept(if (viewerGirl) 0 else 1) {
+        (0 until 40).map { person(viewerGirl, it) }.also { crystalAarav(viewerGirl, it[0]) }
+    }
+
+    /**
+     * Crystal Glow on a demo profile (owner, 8 Dec 2026: "उसके एक डेमो वाली प्रोफाइल पर एक पर लगा के भी दिखा … इसका नाम
+     * कुछ भी रख दे, आरव रख दे"): the first Online card is Aarav, in his own face, with the Crystal Glow ring — on a boy's
+     * Home too (there the demo people are girls, so he is put in their place, with no gender that would hide him).
+     */
+    private fun crystalAarav(viewerGirl: Boolean, p: JSONObject) {
+        if (!viewerGirl) p.put("full_name", "Aarav Sharma").put("name", "Aarav Sharma").put("gender", "").put("city", "Delhi")
+            .put("photo", "asset:home/faces/b00.jpg")
+        p.put("card_face", "home/faces/b00.jpg").put("card_style", "pr_crystal")
+    }
 
     private class Kept(val at: Long, val list: List<JSONObject>)
     private val keep = arrayOfNulls<Kept>(4)

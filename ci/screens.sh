@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -317,6 +317,23 @@ if [ "$SET" = avbox ]; then
   rshot a03-tap-avatar 10 --es tf_open box-avatar
   rshot a04-tap-templates 10 --es tf_open box-templates
   rshot a06-profile-girl 9 --ez tf_girl true --es tf_open mid
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# ringq (owner, 8 Dec 2026): Premium Profile Templates = photo rings (Bronze free, Silver 5, Gold 15, Crystal Glow 49):
+# Home with the demo people (Aarav in Crystal Glow first; a girl's Home too), Home's made-up people (no ring bought:
+# Bronze), the Templates shop like a game's (and 12 tiles on one screen), Crystal Glow's Buy sheet, Silver in use
+if [ "$SET" = ringq ]; then
+  R="--es tf_preview home --ez tf_showcase true"
+  rshot r01-home 10
+  rshot r02-home-girl 10 --ez tf_girl true
+  R="--es tf_preview home"
+  rshot r03-home-no-ring 10
+  R="--es tf_preview profile"
+  rshot r04-templates 10 --es tf_open templates
+  rshot r05-templates-12 10 --es tf_open templates --ez tf_shop12 true
+  rshot r06-crystal-sheet 10 --es tf_open tcrystal
+  rshot r07-silver-in-use 10 --es tf_open tsilver-in-use
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

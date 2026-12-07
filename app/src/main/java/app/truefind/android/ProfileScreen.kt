@@ -1231,7 +1231,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 }
                 if (coins != null) shopCoins = coins
                 refreshShop()
-                say(if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
+                say(if (ShopData.isRing(got)) (if (got.price == 0) "Your photo on Home now has this ring." else "Bought! Your photo on Home now has this ring.")
+                    else if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
             },
             use = { done ->
                 Api.invoke("shop", JSONObject().put("action", "use").put("item_id", item.id)) { r ->
@@ -1242,7 +1243,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             used = { got ->
                 shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (x.kind == "template") x.id == got.id else x.active) }
                 refreshShop()
-                say("Your card on Home now shows in this style.")
+                say(if (ShopData.isRing(got)) "Your photo on Home now has this ring." else "Your card on Home now shows in this style.")
             },
             myName = myCardName(), myFace = myCardFace())
     }
@@ -1387,10 +1388,16 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 pageCol.findViewsWithText(found, if (what == "box-avatar") "Avatar" else "Templates", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
                 found.firstOrNull()?.performClick()
             }
-            "templates", "templates2", "tbuy", "tinuse" -> {
+            "templates", "templates2", "tbuy", "tinuse", "tcrystal", "tsilver-in-use" -> {
                 val go = {
                     when (what) {
                         "templates" -> openShopAll("template")
+                        // the rings (owner, 8 Dec 2026): Crystal Glow's Buy sheet; the shop after Silver was bought
+                        "tcrystal" -> shopItems.firstOrNull { it.id == "pr_crystal" }?.let { openShopBuy(it) }
+                        "tsilver-in-use" -> {
+                            shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned || x.id == "pr_silver", x.id == "pr_silver") }
+                            openShopAll("template")
+                        }
                         "templates2" -> { openShopAll("template"); main.postDelayed({ shopPage?.previewScroll() }, 600) }
                         "tbuy" -> shopItems.firstOrNull { it.kind == "template" && !it.owned }?.let { openShopBuy(it) }
                         else -> shopItems.firstOrNull { it.kind == "template" && it.active }?.let { openShopBuy(it) }

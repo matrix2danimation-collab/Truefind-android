@@ -320,7 +320,8 @@ object TK {
     @SuppressLint("ViewConstructor")
     class Card(ctx: Context, private val m: Zm, val style: Style, name: String, face: String, online: Boolean, isNew: Boolean,
                label: String, icon0: Icon, onCard: (() -> Unit)?, onButton: (() -> Unit)?,
-               /** the ring round an everyday card's photo (owner, 4 Dec 2026): 0 gold · 1 silver · 2 bronze; -1 the plain white ring */
+               /** the ring round an everyday card's photo (owner, 4 Dec 2026): 0 gold · 1 silver · 2 bronze; -1 the plain white ring;
+                *  3 Crystal Glow (owner, 8 Dec 2026: the rings are Premium Profile Templates — PhotoRings.kt) */
                tier: Int = -1,
                /** the small language pill between the photo and the name (owner, 4 Dec 2026), e.g. "Hindi" / "हिन्दी"; "" none */
                lang: String = "",
@@ -353,6 +354,13 @@ object TK {
             if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
+            } else if (tier == PRing.CRYSTAL) {
+                // Crystal Glow (owner, 8 Dec 2026, 49 coins): the photo 3/4 of the ring's box, the crystal ring over its edge,
+                // its glow round it (the view is bigger than the box; nothing here clips it); the soft shadow under it as the metal rings
+                val shade = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
+                photo.background = shade
+                photo.addView(pic, LayoutParams(m.pi(g.photo * PRing.CRYSTAL_PHOTO), m.pi(g.photo * PRing.CRYSTAL_PHOTO), Gravity.CENTER))
+                photo.addView(CrystalRingView(ctx), LayoutParams(m.pi(g.photo * PRing.CRYSTAL_VIEW), m.pi(g.photo * PRing.CRYSTAL_VIEW), Gravity.CENTER))
             } else if (tier >= 0) {
                 // owner, 6 Dec 2026 (replaces the 5 Dec purple → pink ring): the gold · silver · bronze metal rings of 4 Dec
                 // are back, at the same size as the purple ring (metal 3.5, thin white edge 1.5), its soft shadow under it
