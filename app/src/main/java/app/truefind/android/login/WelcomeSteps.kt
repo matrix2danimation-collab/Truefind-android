@@ -409,7 +409,7 @@ internal class GenderStep(ctx: Context, private val page: WelcomePage) : Welcome
         }
         sheet.addView(row, LK.lp(-1, -2, t = 8f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("info", 2f), "You can't change your gender later.", 13f, false), LK.lp(-1, -2, t = 10f))
-        cta.setOnClickListener { page.go("profile") }
+        cta.setOnClickListener { page.afterGender() }
         sheet.addView(cta, LK.lp(-1, -2, t = 20f))
         val why = LK.col(ctx).apply { background = CssBox(T36.TINT, 14f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
         why.addView(T36.t(ctx, "Why we ask", 13f, T36.INK, 700, 1.4f))

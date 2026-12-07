@@ -145,6 +145,8 @@ if [ "$SET" = admin ]; then
   shot a05-verify-creators 4 admin-verify
   shot a06-verify-creator-more 3 admin-verify scroll
   shot a07-verify-reject 3 admin-verify reject
+  shot a07v-verify-voice 4 admin-verify voice
+  shot a07w-verify-voice-passed 4 admin-verify voice-passed
   shot a08-verify-hosts 4 admin-verify hosts
   shot a09-verify-photos 4 admin-verify photos
   shot a10-members 3 admin-members

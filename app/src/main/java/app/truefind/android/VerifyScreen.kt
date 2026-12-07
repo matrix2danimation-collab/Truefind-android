@@ -160,7 +160,8 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         }
         if (p == null) return
         val isFemale = PR.s(p, "gender") == "female"
-        val status = PR.creatorStatus(p)
+        // girls: the withdrawal check (a Creator by voice sends her face check here before her first withdrawal)
+        val status = if (isFemale) PR.faceStatus(p) else PR.creatorStatus(p)
         val showForm = isFemale && (status == "none" || resubmit)
         // title
         val hd = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(4f)) }
@@ -169,7 +170,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         hd.addView(t, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         tc.addView(Tf.t(ctx, if (isFemale) "Live video verification" else "Age verification", 19f, VC.ink).lineH(24f))
-        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. This keeps True Find safe and unlocks earning." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
+        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. Needed once before your first withdrawal." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         hd.addView(tc, LinearLayout.LayoutParams(0, -2, 1f))
         body.addView(hd, LinearLayout.LayoutParams(-1, -2))
@@ -189,7 +190,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
             if (status == "rejected") {
                 val c = card()
                 c.addView(cardHead(Lu.XCircle, "Verification not approved", "Please record a new, clear live video.", badge(ctx, "rejected")))
-                val reason = PR.s(p, "creator_reject_reason")
+                val reason = PR.faceReason(p)
                 if (reason.isNotEmpty()) c.addView(PUi.para(ctx, "Reason: $reason", 13f, Ui.c("#991B1B"), 18f).apply { background = Tf.box(VC.redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) },
                     LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
                 c.addView(vBtn(ctx, "Try again", "primary", Lu.RefreshCw, 16f) { resubmit = true; render() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
@@ -198,7 +199,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
                 val c = card()
                 val ok = status == "approved"
                 c.addView(cardHead(if (ok) Lu.CheckCircle2 else Lu.Clock, if (ok) "You are verified" else "Submitted for review",
-                    if (ok) "Earning features are unlocked for you." else "Our team will check your video soon. You can use the app meanwhile.", badge(ctx, status)))
+                    if (ok) "Withdrawals are unlocked for you." else "Our team will check your video soon. You can keep earning meanwhile.", badge(ctx, status)))
                 c.addView(vBtn(ctx, "Continue") { goNext() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
                 body.addView(c, gap()); riseIn(c)
             }
@@ -533,7 +534,8 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
                     submitting = false; render(); return@invoke
                 }
                 val fields = JSONObject()
-                for (k in listOf("creator_video_uri", "creator_selfie_uri", "creator_pose", "creator_code", "creator_upi_name", "creator_upi_id", "creator_submitted_at", "creator_status"))
+                for (k in listOf("creator_video_uri", "creator_selfie_uri", "creator_pose", "creator_code", "creator_upi_name", "creator_upi_id", "creator_submitted_at", "creator_status",
+                        "face_status", "face_submitted_at", "face_reviewed_for", "face_reject_reason"))
                     fields.put(k, saved.opt(k) ?: JSONObject.NULL)
                 onSubmitted(fields)
             }

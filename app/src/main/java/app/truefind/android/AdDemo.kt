@@ -52,6 +52,13 @@ class AdDemo(private val ctx: Context) : AdSrc {
             }
             if (i == 5) p.put("photo_queue", arr(JSONObject().put("uri", face(true, 9)).put("status", "pending").put("at", iso(12.0)).put("main", true)))
             if (i == 6) p.put("banned", true)
+            // Creator by voice (7 Dec 2026): Simran passed the Voice Check and sent her face check before withdrawing;
+            // Neha's voice was not sure (waits for the team to listen)
+            if (i == 7) iso(3000.0).let { at -> p.put("creator_submitted_at", at).put("creator_status", "approved").put("creator_reviewed_for", at).put("creator_reviewed_by", "voice-check")
+                .put("account_type", "creator").put("voice_verification_status", "verified").put("voice_result", "pass").put("voice_pitch_hz", 223).put("voice_checked_at", at).put("voice_sample_uri", "asset:demo-video")
+                .put("face_status", "pending").put("face_submitted_at", iso(20.0)).put("creator_video_uri", "asset:demo-video").put("creator_selfie_uri", face(true, 8))
+                .put("creator_pose", "Give a thumbs up").put("creator_code", "5 2 8 1").put("creator_upi_name", n).put("creator_upi_id", "simran@okhdfc") }
+            if (i == 5) p.put("voice_verification_status", "pending").put("voice_result", "unclear").put("voice_pitch_hz", 156).put("voice_checked_at", iso(15.0)).put("voice_sample_uri", "asset:demo-video")
             out.add(p)
         }
         boys.forEachIndexed { i, n ->
