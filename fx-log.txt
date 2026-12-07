@@ -1,0 +1,613 @@
+--------- beginning of main
+12-07 19:58:06.766 I/TFDBG   ( 3583): boot start 415 ms
+12-07 19:58:06.771 I/TFDBG   ( 3583): boot content 6 ms
+12-07 19:58:06.929 I/TFDBG   ( 3583): boot explore 158 ms
+12-07 19:58:07.214 I/TFDBG   ( 3583): boot secret 285 ms
+12-07 19:58:07.275 I/TFDBG   ( 3583): boot page nav 54 ms
+12-07 19:58:07.542 I/TFDBG   ( 3583): boot page home 267 ms
+12-07 19:58:07.580 I/TFDBG   ( 3583): boot page profile 38 ms
+12-07 19:58:07.590 I/TFDBG   ( 3583): boot page verify 10 ms
+12-07 19:58:07.600 I/TFDBG   ( 3583): boot page expert 10 ms
+12-07 19:58:07.617 I/TFDBG   ( 3583): boot page dash 17 ms
+12-07 19:58:07.623 I/TFDBG   ( 3583): boot page earn 6 ms
+12-07 19:58:07.651 I/TFDBG   ( 3583): boot page recent 28 ms
+12-07 19:58:07.697 I/TFDBG   ( 3583): boot pages 482 ms
+12-07 19:58:07.700 I/TFDBG   ( 3583): boot calls 4 ms
+12-07 19:58:07.788 I/TFDBG   ( 3583): boot wallet 88 ms
+12-07 19:58:07.791 I/TFDBG   ( 3583): boot games 3 ms
+12-07 19:58:07.801 I/TFDBG   ( 3583): boot dance 10 ms
+12-07 19:58:07.836 I/TFDBG   ( 3583): boot admin 35 ms
+12-07 19:58:07.844 I/TFDBG   ( 3583): boot status 8 ms
+12-07 19:58:07.848 I/TFDBG   ( 3583): boot live 4 ms
+12-07 19:58:07.852 I/TFDBG   ( 3583): boot login 3 ms
+12-07 19:58:08.460 I/TFDBG   ( 3583): slow task 469 ms: a frame (layout + drawing)
+12-07 19:58:08.479 I/TFDBG   ( 3583): slow frame #1 total=2212ms anim=0 layout=253 draw=5 sync=8 issue=21 swap=177 gpu=177
+12-07 19:58:08.565 I/TFDBG   ( 3583): slow task 69 ms: app.ActivityThread$H
+12-07 19:58:08.646 I/TFDBG   ( 3583): slow task 80 ms: app.ActivityThread$H
+12-07 19:58:08.650 I/TFDBG   ( 3583): secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-07 19:58:08.793 I/TFDBG   ( 3583): slow task 106 ms: MainActivity$$ExternalSyntheticLambda107
+12-07 19:58:09.366 I/TFDBG   ( 3583): slow task 531 ms: a frame (layout + drawing)
+12-07 19:58:09.578 I/TFDBG   ( 3583): slow task 179 ms: answer of claimDailyCoins put on the page
+12-07 19:58:09.764 I/TFDBG   ( 3583): slow task 162 ms: answer of liveRoom put on the page
+12-07 19:58:11.325 I/TFDBG   ( 3583): slow task 1553 ms: answer of getDiscoverProfiles put on the page
+12-07 19:58:13.926 I/TFDBG   ( 3583): slow task 2587 ms: a frame (layout + drawing)
+12-07 19:58:13.945 I/TFDBG   ( 3583): fx step start
+12-07 19:58:15.683 I/TFDBG   ( 3583): slow frame #2 total=5223ms anim=0 layout=263 draw=91 sync=11 issue=4585 swap=121 gpu=127
+12-07 19:58:15.805 I/TFDBG   ( 3583): slow task 1831 ms: a frame (layout + drawing)
+12-07 19:58:15.825 I/TFDBG   ( 3583): fx step 1 Home -> Explore (tab)
+12-07 19:58:16.004 I/TFDBG   ( 3583): slow frame #3 total=6600ms anim=0 layout=169 draw=106 sync=11 issue=1757 swap=90 gpu=96
+12-07 19:58:16.170 I/TFDBG   ( 3583): slow task 323 ms: a frame (layout + drawing)
+12-07 19:58:16.821 I/TFDBG   ( 3583): slow frame #4 total=4816ms anim=387 layout=3 draw=27 sync=0 issue=230 swap=146 gpu=158
+12-07 19:58:17.053 I/TFDBG   ( 3583): slow task 863 ms: a frame (layout + drawing)
+12-07 19:58:17.356 I/TFDBG   ( 3583): slow frame #5 total=2494ms anim=3 layout=11 draw=14 sync=12 issue=665 swap=28 gpu=28
+12-07 19:58:17.383 I/TFDBG   ( 3583): slow task 302 ms: a frame (layout + drawing)
+12-07 19:58:17.447 I/TFDBG   ( 3583): slow frame #6 total=1518ms anim=1 layout=5 draw=6 sync=193 issue=307 swap=22 gpu=22
+12-07 19:58:17.450 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:17.470 I/TFDBG   ( 3583): slow frame #7 total=369ms anim=0 layout=1 draw=0 sync=0 issue=9 swap=56 gpu=54
+12-07 19:58:17.856 I/TFDBG   ( 3583): slow task 373 ms: a frame (layout + drawing)
+12-07 19:58:17.887 I/TFDBG   ( 3583): slow frame #8 total=456ms anim=1 layout=20 draw=5 sync=27 issue=348 swap=27 gpu=27
+12-07 19:58:17.942 I/TFDBG   ( 3583): slow task 42 ms: a frame (layout + drawing)
+12-07 19:58:18.007 I/TFDBG   ( 3583): slow frame #9 total=468ms anim=1 layout=6 draw=0 sync=5 issue=31 swap=51 gpu=57
+12-07 19:58:18.048 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:18.059 I/TFDBG   ( 3583): slow frame #10 total=148ms anim=14 layout=4 draw=4 sync=7 issue=59 swap=36 gpu=36
+12-07 19:58:18.319 I/TFDBG   ( 3583): slow frame #11 total=317ms anim=3 layout=10 draw=0 sync=132 issue=6 swap=97 gpu=97
+12-07 19:58:18.719 I/TFDBG   ( 3583): slow task 663 ms: answer of getChats put on the page
+12-07 19:58:18.789 I/TFDBG   ( 3583): slow frame #12 total=716ms anim=2 layout=1 draw=1 sync=0 issue=2 swap=32 gpu=41
+12-07 19:58:18.996 I/TFDBG   ( 3583): slow task 149 ms: a frame (layout + drawing)
+12-07 19:58:19.002 I/TFDBG   ( 3583): fx step frozen 1
+12-07 19:58:19.047 I/TFDBG   ( 3583): slow frame #13 total=183ms anim=0 layout=2 draw=14 sync=0 issue=134 swap=21 gpu=26
+12-07 19:58:19.281 I/TFDBG   ( 3583): slow task 148 ms: a frame (layout + drawing)
+12-07 19:58:19.314 I/TFDBG   ( 3583): slow frame #14 total=252ms anim=16 layout=17 draw=1 sync=7 issue=152 swap=33 gpu=37
+12-07 19:58:19.386 I/TFDBG   ( 3583): slow frame #15 total=233ms anim=1 layout=1 draw=0 sync=5 issue=53 swap=10 gpu=25
+12-07 19:58:19.483 I/TFDBG   ( 3583): slow frame #16 total=107ms anim=11 layout=1 draw=0 sync=6 issue=33 swap=33 gpu=33
+12-07 19:58:19.533 I/TFDBG   ( 3583): slow task 44 ms: a frame (layout + drawing)
+12-07 19:58:19.638 I/TFDBG   ( 3583): slow frame #18 total=150ms anim=0 layout=5 draw=0 sync=6 issue=46 swap=44 gpu=47
+12-07 19:58:19.644 I/TFDBG   ( 3583): slow task 96 ms: a frame (layout + drawing)
+12-07 19:58:19.746 I/TFDBG   ( 3583): slow frame #19 total=176ms anim=13 layout=9 draw=2 sync=0 issue=7 swap=88 gpu=88
+12-07 19:58:19.747 I/TFDBG   ( 3583): slow task 46 ms: a frame (layout + drawing)
+12-07 19:58:19.889 I/TFDBG   ( 3583): slow task 107 ms: a frame (layout + drawing)
+12-07 19:58:20.086 I/TFDBG   ( 3583): slow frame #20 total=216ms anim=2 layout=4 draw=0 sync=119 issue=22 swap=23 gpu=31
+12-07 19:58:20.124 I/TFDBG   ( 3583): slow task 226 ms: a frame (layout + drawing)
+12-07 19:58:20.181 I/TFDBG   ( 3583): slow frame #21 total=350ms anim=33 layout=8 draw=2 sync=11 issue=187 swap=35 gpu=42
+12-07 19:58:20.207 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:20.280 I/TFDBG   ( 3583): slow frame #22 total=319ms anim=1 layout=1 draw=0 sync=3 issue=56 swap=22 gpu=33
+12-07 19:58:20.287 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:20.311 I/TFDBG   ( 3583): slow frame #23 total=134ms anim=1 layout=5 draw=0 sync=3 issue=9 swap=62 gpu=76
+12-07 19:58:20.366 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:20.475 I/TFDBG   ( 3583): slow frame #24 total=151ms anim=1 layout=1 draw=0 sync=6 issue=28 swap=43 gpu=46
+12-07 19:58:20.531 I/TFDBG   ( 3583): slow task 107 ms: a frame (layout + drawing)
+12-07 19:58:20.554 I/TFDBG   ( 3583): slow frame #25 total=231ms anim=1 layout=1 draw=0 sync=12 issue=101 swap=52 gpu=52
+12-07 19:58:20.617 I/TFDBG   ( 3583): slow task 50 ms: a frame (layout + drawing)
+12-07 19:58:20.677 I/TFDBG   ( 3583): slow frame #26 total=219ms anim=0 layout=7 draw=1 sync=26 issue=28 swap=33 gpu=33
+12-07 19:58:20.698 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:20.712 I/TFDBG   ( 3583): slow frame #27 total=132ms anim=3 layout=1 draw=0 sync=7 issue=53 swap=18 gpu=18
+12-07 19:58:20.780 I/TFDBG   ( 3583): slow task 66 ms: a frame (layout + drawing)
+12-07 19:58:20.854 I/TFDBG   ( 3583): slow frame #28 total=149ms anim=17 layout=9 draw=1 sync=31 issue=15 swap=36 gpu=36
+12-07 19:58:20.874 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:21.108 I/TFDBG   ( 3583): slow frame #29 total=159ms anim=0 layout=12 draw=0 sync=9 issue=57 swap=26 gpu=26
+12-07 19:58:21.111 I/TFDBG   ( 3583): slow task 214 ms: a frame (layout + drawing)
+12-07 19:58:21.154 I/TFDBG   ( 3583): slow frame #30 total=313ms anim=1 layout=21 draw=7 sync=10 issue=200 swap=25 gpu=25
+12-07 19:58:21.323 I/TFDBG   ( 3583): slow frame #31 total=301ms anim=3 layout=3 draw=0 sync=1 issue=39 swap=46 gpu=46
+12-07 19:58:21.369 I/TFDBG   ( 3583): slow task 73 ms: a frame (layout + drawing)
+12-07 19:58:21.396 I/TFDBG   ( 3583): slow frame #33 total=127ms anim=2 layout=1 draw=0 sync=0 issue=78 swap=25 gpu=25
+12-07 19:58:21.477 I/TFDBG   ( 3583): slow frame #34 total=153ms anim=54 layout=12 draw=0 sync=0 issue=25 swap=44 gpu=44
+12-07 19:58:21.610 I/TFDBG   ( 3583): slow frame #36 total=101ms anim=2 layout=5 draw=0 sync=3 issue=33 swap=45 gpu=52
+12-07 19:58:21.659 I/TFDBG   ( 3583): slow task 61 ms: a frame (layout + drawing)
+12-07 19:58:21.678 I/TFDBG   ( 3583): slow frame #37 total=112ms anim=2 layout=6 draw=0 sync=9 issue=28 swap=46 gpu=46
+12-07 19:58:21.757 I/TFDBG   ( 3583): slow task 74 ms: a frame (layout + drawing)
+12-07 19:58:21.843 I/TFDBG   ( 3583): slow frame #38 total=166ms anim=3 layout=2 draw=0 sync=36 issue=28 swap=26 gpu=39
+12-07 19:58:21.847 I/TFDBG   ( 3583): slow task 73 ms: a frame (layout + drawing)
+12-07 19:58:21.852 I/TFDBG   ( 3583): slow frame #39 total=166ms anim=5 layout=1 draw=0 sync=9 issue=2 swap=83 gpu=83
+12-07 19:58:21.923 I/TFDBG   ( 3583): slow task 56 ms: a frame (layout + drawing)
+12-07 19:58:22.103 I/TFDBG   ( 3583): slow frame #40 total=166ms anim=1 layout=1 draw=0 sync=30 issue=16 swap=28 gpu=36
+12-07 19:58:22.121 I/TFDBG   ( 3583): slow task 191 ms: a frame (layout + drawing)
+12-07 19:58:22.188 I/TFDBG   ( 3583): slow frame #41 total=254ms anim=2 layout=5 draw=2 sync=5 issue=168 swap=20 gpu=20
+12-07 19:58:22.214 I/TFDBG   ( 3583): slow task 92 ms: a frame (layout + drawing)
+12-07 19:58:22.220 I/TFDBG   ( 3583): slow frame #42 total=267ms anim=0 layout=11 draw=3 sync=4 issue=8 swap=57 gpu=66
+12-07 19:58:22.426 I/TFDBG   ( 3583): slow task 45 ms: a frame (layout + drawing)
+12-07 19:58:22.511 I/TFDBG   ( 3583): slow frame #46 total=116ms anim=0 layout=1 draw=0 sync=2 issue=8 swap=47 gpu=60
+12-07 19:58:22.566 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:22.614 I/TFDBG   ( 3583): slow frame #47 total=118ms anim=11 layout=1 draw=5 sync=34 issue=20 swap=26 gpu=26
+12-07 19:58:22.641 I/TFDBG   ( 3583): slow task 60 ms: a frame (layout + drawing)
+12-07 19:58:22.689 I/TFDBG   ( 3583): slow frame #48 total=143ms anim=0 layout=1 draw=0 sync=5 issue=44 swap=24 gpu=23
+12-07 19:58:22.734 I/TFDBG   ( 3583): slow task 58 ms: a frame (layout + drawing)
+12-07 19:58:22.783 I/TFDBG   ( 3583): slow frame #49 total=152ms anim=5 layout=12 draw=0 sync=9 issue=41 swap=42 gpu=41
+12-07 19:58:22.811 I/TFDBG   ( 3583): slow task 64 ms: a frame (layout + drawing)
+12-07 19:58:22.824 I/TFDBG   ( 3583): slow frame #50 total=150ms anim=3 layout=4 draw=0 sync=8 issue=42 swap=21 gpu=29
+12-07 19:58:22.908 I/TFDBG   ( 3583): slow task 77 ms: a frame (layout + drawing)
+12-07 19:58:23.126 I/TFDBG   ( 3583): slow frame #51 total=133ms anim=2 layout=3 draw=0 sync=17 issue=9 swap=26 gpu=33
+12-07 19:58:23.148 I/TFDBG   ( 3583): slow task 149 ms: a frame (layout + drawing)
+12-07 19:58:23.231 I/TFDBG   ( 3583): slow frame #52 total=217ms anim=0 layout=9 draw=3 sync=2 issue=167 swap=18 gpu=19
+12-07 19:58:23.269 I/TFDBG   ( 3583): slow frame #53 total=241ms anim=2 layout=6 draw=0 sync=2 issue=3 swap=85 gpu=85
+12-07 19:58:23.270 I/TFDBG   ( 3583): slow task 86 ms: a frame (layout + drawing)
+12-07 19:58:23.389 I/TFDBG   ( 3583): slow frame #54 total=150ms anim=1 layout=47 draw=1 sync=39 issue=15 swap=25 gpu=37
+12-07 19:58:23.391 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:23.400 I/TFDBG   ( 3583): slow frame #55 total=110ms anim=2 layout=2 draw=0 sync=2 issue=4 swap=65 gpu=54
+12-07 19:58:23.463 I/TFDBG   ( 3583): slow task 64 ms: a frame (layout + drawing)
+12-07 19:58:23.515 I/TFDBG   ( 3583): slow frame #56 total=116ms anim=1 layout=9 draw=0 sync=13 issue=12 swap=42 gpu=47
+12-07 19:58:23.553 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:23.618 I/TFDBG   ( 3583): slow frame #57 total=168ms anim=0 layout=1 draw=0 sync=13 issue=43 swap=31 gpu=49
+12-07 19:58:23.645 I/TFDBG   ( 3583): slow frame #58 total=141ms anim=1 layout=16 draw=0 sync=13 issue=6 swap=55 gpu=54
+12-07 19:58:23.690 I/TFDBG   ( 3583): slow task 56 ms: a frame (layout + drawing)
+12-07 19:58:23.749 I/TFDBG   ( 3583): slow frame #59 total=109ms anim=1 layout=9 draw=0 sync=1 issue=21 swap=44 gpu=44
+12-07 19:58:23.774 I/TFDBG   ( 3583): slow frame #60 total=133ms anim=0 layout=1 draw=0 sync=2 issue=7 swap=54 gpu=63
+12-07 19:58:23.835 I/TFDBG   ( 3583): slow task 51 ms: a frame (layout + drawing)
+12-07 19:58:23.907 I/TFDBG   ( 3583): slow frame #61 total=121ms anim=0 layout=4 draw=0 sync=23 issue=27 swap=30 gpu=29
+12-07 19:58:23.941 I/TFDBG   ( 3583): slow frame #62 total=133ms anim=0 layout=1 draw=0 sync=4 issue=3 swap=65 gpu=70
+12-07 19:58:24.144 I/TFDBG   ( 3583): slow frame #63 total=133ms anim=0 layout=3 draw=0 sync=3 issue=29 swap=34 gpu=38
+12-07 19:58:24.164 I/TFDBG   ( 3583): slow task 150 ms: a frame (layout + drawing)
+12-07 19:58:24.209 I/TFDBG   ( 3583): slow frame #64 total=216ms anim=0 layout=1 draw=2 sync=1 issue=170 swap=15 gpu=32
+12-07 19:58:24.294 I/TFDBG   ( 3583): slow frame #65 total=220ms anim=1 layout=1 draw=0 sync=3 issue=42 swap=23 gpu=23
+12-07 19:58:24.314 I/TFDBG   ( 3583): slow task 51 ms: a frame (layout + drawing)
+12-07 19:58:24.385 I/TFDBG   ( 3583): slow frame #66 total=133ms anim=0 layout=7 draw=0 sync=24 issue=37 swap=18 gpu=18
+12-07 19:58:24.386 I/TFDBG   ( 3583): slow task 56 ms: a frame (layout + drawing)
+12-07 19:58:24.446 I/TFDBG   ( 3583): slow frame #67 total=124ms anim=0 layout=5 draw=4 sync=5 issue=5 swap=61 gpu=63
+12-07 19:58:24.482 I/TFDBG   ( 3583): slow frame #68 total=124ms anim=0 layout=2 draw=0 sync=2 issue=3 swap=62 gpu=61
+12-07 19:58:24.627 I/TFDBG   ( 3583): slow task 52 ms: a frame (layout + drawing)
+12-07 19:58:24.703 I/TFDBG   ( 3583): slow frame #70 total=133ms anim=2 layout=1 draw=2 sync=0 issue=74 swap=23 gpu=32
+12-07 19:58:24.759 I/TFDBG   ( 3583): slow task 109 ms: a frame (layout + drawing)
+12-07 19:58:24.800 I/TFDBG   ( 3583): slow frame #71 total=184ms anim=6 layout=1 draw=8 sync=21 issue=98 swap=7 gpu=7
+12-07 19:58:24.832 I/TFDBG   ( 3583): slow task 49 ms: a frame (layout + drawing)
+12-07 19:58:24.900 I/TFDBG   ( 3583): slow frame #72 total=182ms anim=0 layout=29 draw=0 sync=9 issue=36 swap=28 gpu=28
+12-07 19:58:24.910 I/TFDBG   ( 3583): slow task 61 ms: a frame (layout + drawing)
+12-07 19:58:24.967 I/TFDBG   ( 3583): slow frame #73 total=129ms anim=2 layout=1 draw=0 sync=4 issue=37 swap=37 gpu=37
+12-07 19:58:24.998 I/TFDBG   ( 3583): slow task 49 ms: a frame (layout + drawing)
+12-07 19:58:25.058 I/TFDBG   ( 3583): slow frame #74 total=166ms anim=0 layout=1 draw=0 sync=5 issue=59 swap=22 gpu=38
+12-07 19:58:25.150 I/TFDBG   ( 3583): slow task 131 ms: a frame (layout + drawing)
+12-07 19:58:25.378 I/TFDBG   ( 3583): slow frame #75 total=203ms anim=3 layout=3 draw=0 sync=87 issue=29 swap=35 gpu=35
+12-07 19:58:25.406 I/TFDBG   ( 3583): slow task 215 ms: a frame (layout + drawing)
+12-07 19:58:25.430 I/TFDBG   ( 3583): slow frame #76 total=392ms anim=39 layout=11 draw=8 sync=1 issue=226 swap=27 gpu=27
+12-07 19:58:25.486 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:25.518 I/TFDBG   ( 3583): slow frame #77 total=305ms anim=2 layout=5 draw=0 sync=1 issue=45 swap=32 gpu=32
+12-07 19:58:25.569 I/TFDBG   ( 3583): slow task 71 ms: a frame (layout + drawing)
+12-07 19:58:25.644 I/TFDBG   ( 3583): slow frame #78 total=150ms anim=0 layout=1 draw=0 sync=10 issue=22 swap=48 gpu=61
+12-07 19:58:25.677 I/TFDBG   ( 3583): slow task 69 ms: a frame (layout + drawing)
+12-07 19:58:25.693 I/TFDBG   ( 3583): slow frame #79 total=184ms anim=1 layout=1 draw=11 sync=4 issue=72 swap=29 gpu=37
+12-07 19:58:25.767 I/TFDBG   ( 3583): slow task 44 ms: a frame (layout + drawing)
+12-07 19:58:25.835 I/TFDBG   ( 3583): slow frame #80 total=200ms anim=1 layout=8 draw=0 sync=21 issue=46 swap=23 gpu=38
+12-07 19:58:25.838 I/TFDBG   ( 3583): slow task 51 ms: a frame (layout + drawing)
+12-07 19:58:25.869 I/TFDBG   ( 3583): slow frame #81 total=124ms anim=1 layout=13 draw=0 sync=5 issue=22 swap=44 gpu=39
+12-07 19:58:25.907 I/TFDBG   ( 3583): slow task 45 ms: a frame (layout + drawing)
+12-07 19:58:25.925 I/TFDBG   ( 3583): slow frame #82 total=126ms anim=0 layout=1 draw=3 sync=2 issue=40 swap=25 gpu=25
+12-07 19:58:25.978 I/TFDBG   ( 3583): slow task 57 ms: a frame (layout + drawing)
+12-07 19:58:26.014 I/TFDBG   ( 3583): slow frame #83 total=133ms anim=1 layout=2 draw=0 sync=19 issue=14 swap=29 gpu=40
+12-07 19:58:26.077 I/TFDBG   ( 3583): slow frame #84 total=150ms anim=0 layout=4 draw=0 sync=5 issue=58 swap=11 gpu=26
+12-07 19:58:26.157 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:26.328 I/TFDBG   ( 3583): slow frame #85 total=150ms anim=1 layout=20 draw=0 sync=35 issue=44 swap=28 gpu=34
+12-07 19:58:26.350 I/TFDBG   ( 3583): slow task 186 ms: a frame (layout + drawing)
+12-07 19:58:26.417 I/TFDBG   ( 3583): slow frame #86 total=283ms anim=0 layout=11 draw=16 sync=5 issue=167 swap=20 gpu=34
+12-07 19:58:26.435 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:26.490 I/TFDBG   ( 3583): slow frame #87 total=271ms anim=0 layout=1 draw=0 sync=1 issue=67 swap=16 gpu=16
+12-07 19:58:26.530 I/TFDBG   ( 3583): slow task 82 ms: a frame (layout + drawing)
+12-07 19:58:26.548 I/TFDBG   ( 3583): slow frame #88 total=166ms anim=0 layout=26 draw=0 sync=10 issue=44 swap=35 gpu=39
+12-07 19:58:26.665 I/TFDBG   ( 3583): slow frame #89 total=163ms anim=0 layout=17 draw=0 sync=36 issue=5 swap=41 gpu=41
+12-07 19:58:26.700 I/TFDBG   ( 3583): slow task 62 ms: a frame (layout + drawing)
+12-07 19:58:26.751 I/TFDBG   ( 3583): slow frame #90 total=116ms anim=1 layout=11 draw=1 sync=13 issue=47 swap=23 gpu=26
+12-07 19:58:26.777 I/TFDBG   ( 3583): slow task 42 ms: a frame (layout + drawing)
+12-07 19:58:26.805 I/TFDBG   ( 3583): slow frame #91 total=144ms anim=0 layout=9 draw=0 sync=6 issue=48 swap=20 gpu=20
+12-07 19:58:26.857 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:26.909 I/TFDBG   ( 3583): slow frame #92 total=126ms anim=0 layout=11 draw=2 sync=34 issue=22 swap=23 gpu=23
+12-07 19:58:26.941 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:26.984 I/TFDBG   ( 3583): slow frame #93 total=119ms anim=1 layout=1 draw=0 sync=21 issue=17 swap=37 gpu=37
+12-07 19:58:27.023 I/TFDBG   ( 3583): slow task 76 ms: a frame (layout + drawing)
+12-07 19:58:27.059 I/TFDBG   ( 3583): slow frame #94 total=142ms anim=4 layout=1 draw=0 sync=10 issue=41 swap=38 gpu=37
+12-07 19:58:27.092 I/TFDBG   ( 3583): slow task 62 ms: a frame (layout + drawing)
+12-07 19:58:27.144 I/TFDBG   ( 3583): slow frame #95 total=145ms anim=0 layout=9 draw=0 sync=4 issue=26 swap=37 gpu=37
+12-07 19:58:27.173 I/TFDBG   ( 3583): slow task 71 ms: a frame (layout + drawing)
+12-07 19:58:27.314 I/TFDBG   ( 3583): slow frame #96 total=150ms anim=0 layout=11 draw=0 sync=4 issue=46 swap=20 gpu=37
+12-07 19:58:27.338 I/TFDBG   ( 3583): slow task 140 ms: a frame (layout + drawing)
+12-07 19:58:27.398 I/TFDBG   ( 3583): slow frame #97 total=250ms anim=0 layout=12 draw=5 sync=0 issue=151 swap=23 gpu=32
+12-07 19:58:27.405 I/TFDBG   ( 3583): slow task 58 ms: a frame (layout + drawing)
+12-07 19:58:27.417 I/TFDBG   ( 3583): slow frame #98 total=235ms anim=1 layout=114 draw=0 sync=0 issue=3 swap=56 gpu=73
+12-07 19:58:27.501 I/TFDBG   ( 3583): slow task 68 ms: a frame (layout + drawing)
+12-07 19:58:27.521 I/TFDBG   ( 3583): slow frame #99 total=168ms anim=0 layout=1 draw=0 sync=23 issue=41 swap=35 gpu=50
+12-07 19:58:27.585 I/TFDBG   ( 3583): slow task 69 ms: a frame (layout + drawing)
+12-07 19:58:27.655 I/TFDBG   ( 3583): slow frame #100 total=167ms anim=21 layout=2 draw=0 sync=22 issue=10 swap=51 gpu=64
+12-07 19:58:27.678 I/TFDBG   ( 3583): slow task 65 ms: a frame (layout + drawing)
+12-07 19:58:27.742 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:27.746 I/TFDBG   ( 3583): slow frame #101 total=164ms anim=1 layout=4 draw=0 sync=5 issue=63 swap=24 gpu=23
+12-07 19:58:27.762 I/TFDBG   ( 3583): slow frame #102 total=150ms anim=1 layout=1 draw=3 sync=0 issue=11 swap=56 gpu=57
+12-07 19:58:27.866 I/TFDBG   ( 3583): fx step now 1: /explore (page 1) · home=parked explore=shown live=gone expert=gone recent=gone
+12-07 19:58:27.868 I/TFDBG   ( 3583): fx step done 1
+12-07 19:58:28.021 I/TFDBG   ( 3583): slow frame #104 total=204ms anim=0 layout=5 draw=0 sync=5 issue=145 swap=27 gpu=27
+12-07 19:58:28.034 I/TFDBG   ( 3583): slow task 165 ms: a frame (layout + drawing)
+12-07 19:58:28.157 I/TFDBG   ( 3583): slow task 122 ms: a frame (layout + drawing)
+12-07 19:58:28.195 I/TFDBG   ( 3583): slow frame #105 total=292ms anim=0 layout=0 draw=94 sync=33 issue=22 swap=98 gpu=96
+12-07 19:58:28.274 I/TFDBG   ( 3583): slow task 112 ms: a frame (layout + drawing)
+12-07 19:58:28.307 I/TFDBG   ( 3583): slow frame #106 total=393ms anim=2 layout=0 draw=8 sync=4 issue=31 swap=79 gpu=79
+12-07 19:58:28.385 I/TFDBG   ( 3583): slow task 108 ms: a frame (layout + drawing)
+12-07 19:58:28.484 I/TFDBG   ( 3583): slow frame #107 total=350ms anim=0 layout=0 draw=10 sync=4 issue=24 swap=82 gpu=94
+12-07 19:58:28.504 I/TFDBG   ( 3583): slow task 116 ms: a frame (layout + drawing)
+12-07 19:58:28.535 I/TFDBG   ( 3583): slow frame #108 total=338ms anim=3 layout=0 draw=4 sync=1 issue=15 swap=99 gpu=98
+12-07 19:58:28.705 I/TFDBG   ( 3583): slow task 197 ms: a frame (layout + drawing)
+12-07 19:58:28.715 I/TFDBG   ( 3583): slow frame #109 total=350ms anim=0 layout=1 draw=4 sync=5 issue=29 swap=79 gpu=93
+12-07 19:58:28.744 I/TFDBG   ( 3583): slow frame #110 total=336ms anim=0 layout=0 draw=16 sync=0 issue=4 swap=99 gpu=110
+12-07 19:58:28.753 I/TFDBG   ( 3583): slow task 45 ms: a frame (layout + drawing)
+12-07 19:58:28.876 I/TFDBG   ( 3583): slow task 122 ms: a frame (layout + drawing)
+12-07 19:58:28.886 I/TFDBG   ( 3583): slow frame #111 total=353ms anim=1 layout=0 draw=11 sync=4 issue=12 swap=104 gpu=104
+12-07 19:58:28.986 I/TFDBG   ( 3583): slow task 101 ms: a frame (layout + drawing)
+12-07 19:58:28.990 I/TFDBG   ( 3583): slow frame #112 total=266ms anim=0 layout=0 draw=2 sync=0 issue=20 swap=90 gpu=93
+12-07 19:58:29.079 I/TFDBG   ( 3583): slow task 91 ms: a frame (layout + drawing)
+12-07 19:58:29.201 I/TFDBG   ( 3583): slow task 121 ms: a frame (layout + drawing)
+12-07 19:58:29.228 I/TFDBG   ( 3583): slow frame #113 total=311ms anim=0 layout=0 draw=5 sync=0 issue=12 swap=83 gpu=83
+12-07 19:58:29.267 I/TFDBG   ( 3583): slow frame #114 total=300ms anim=0 layout=0 draw=3 sync=0 issue=17 swap=103 gpu=103
+12-07 19:58:29.380 I/TFDBG   ( 3583): slow task 177 ms: a frame (layout + drawing)
+12-07 19:58:29.508 I/TFDBG   ( 3583): slow frame #115 total=365ms anim=33 layout=1 draw=7 sync=0 issue=62 swap=115 gpu=115
+12-07 19:58:29.616 I/TFDBG   ( 3583): slow task 227 ms: a frame (layout + drawing)
+12-07 19:58:29.707 I/TFDBG   ( 3583): slow frame #116 total=485ms anim=0 layout=0 draw=35 sync=9 issue=119 swap=106 gpu=104
+12-07 19:58:29.797 I/TFDBG   ( 3583): slow task 179 ms: a frame (layout + drawing)
+12-07 19:58:29.824 I/TFDBG   ( 3583): slow frame #117 total=581ms anim=1 layout=6 draw=9 sync=2 issue=89 swap=87 gpu=87
+12-07 19:58:29.905 I/TFDBG   ( 3583): slow task 106 ms: a frame (layout + drawing)
+12-07 19:58:30.017 I/TFDBG   ( 3583): slow frame #118 total=491ms anim=0 layout=0 draw=2 sync=3 issue=27 swap=77 gpu=77
+12-07 19:58:30.022 I/TFDBG   ( 3583): slow task 116 ms: a frame (layout + drawing)
+12-07 19:58:30.061 I/TFDBG   ( 3583): slow frame #119 total=391ms anim=0 layout=0 draw=6 sync=10 issue=16 swap=90 gpu=90
+12-07 19:58:30.149 I/TFDBG   ( 3583): slow task 125 ms: a frame (layout + drawing)
+12-07 19:58:30.261 I/TFDBG   ( 3583): slow task 110 ms: a frame (layout + drawing)
+12-07 19:58:30.281 I/TFDBG   ( 3583): slow frame #120 total=350ms anim=0 layout=0 draw=7 sync=2 issue=37 swap=84 gpu=101
+12-07 19:58:30.307 I/TFDBG   ( 3583): slow frame #121 total=345ms anim=0 layout=1 draw=8 sync=3 issue=15 swap=92 gpu=90
+12-07 19:58:30.390 I/TFDBG   ( 3583): slow task 125 ms: a frame (layout + drawing)
+12-07 19:58:30.442 I/TFDBG   ( 3583): slow frame #122 total=350ms anim=0 layout=0 draw=4 sync=1 issue=39 swap=89 gpu=96
+12-07 19:58:30.536 I/TFDBG   ( 3583): slow task 135 ms: a frame (layout + drawing)
+12-07 19:58:30.555 I/TFDBG   ( 3583): slow frame #123 total=372ms anim=0 layout=0 draw=2 sync=11 issue=44 swap=90 gpu=90
+12-07 19:58:30.673 I/TFDBG   ( 3583): slow task 131 ms: a frame (layout + drawing)
+12-07 19:58:30.708 I/TFDBG   ( 3583): slow frame #124 total=372ms anim=0 layout=0 draw=6 sync=20 issue=12 swap=101 gpu=100
+12-07 19:58:30.798 I/TFDBG   ( 3583): slow task 123 ms: a frame (layout + drawing)
+12-07 19:58:30.881 I/TFDBG   ( 3583): slow frame #125 total=334ms anim=0 layout=0 draw=1 sync=5 issue=45 swap=76 gpu=76
+12-07 19:58:30.987 I/TFDBG   ( 3583): slow frame #126 total=419ms anim=0 layout=0 draw=16 sync=7 issue=57 swap=103 gpu=84
+12-07 19:58:30.994 I/TFDBG   ( 3583): slow task 184 ms: a frame (layout + drawing)
+12-07 19:58:31.079 I/TFDBG   ( 3583): slow frame #127 total=350ms anim=0 layout=0 draw=4 sync=0 issue=6 swap=82 gpu=90
+12-07 19:58:31.082 I/TFDBG   ( 3583): slow task 87 ms: a frame (layout + drawing)
+12-07 19:58:31.246 I/TFDBG   ( 3583): slow frame #128 total=400ms anim=0 layout=0 draw=2 sync=61 issue=4 swap=81 gpu=92
+12-07 19:58:31.260 I/TFDBG   ( 3583): slow task 157 ms: a frame (layout + drawing)
+12-07 19:58:31.333 I/TFDBG   ( 3583): slow task 72 ms: a frame (layout + drawing)
+12-07 19:58:31.374 I/TFDBG   ( 3583): slow frame #129 total=266ms anim=6 layout=0 draw=16 sync=5 issue=21 swap=98 gpu=100
+12-07 19:58:31.447 I/TFDBG   ( 3583): slow task 110 ms: a frame (layout + drawing)
+12-07 19:58:31.505 I/TFDBG   ( 3583): slow frame #130 total=349ms anim=5 layout=0 draw=2 sync=0 issue=32 swap=85 gpu=84
+12-07 19:58:31.579 I/TFDBG   ( 3583): slow task 131 ms: a frame (layout + drawing)
+12-07 19:58:31.653 I/TFDBG   ( 3583): slow frame #131 total=298ms anim=0 layout=0 draw=41 sync=1 issue=56 swap=74 gpu=74
+12-07 19:58:31.742 I/TFDBG   ( 3583): slow task 127 ms: a frame (layout + drawing)
+12-07 19:58:31.849 I/TFDBG   ( 3583): slow frame #132 total=390ms anim=7 layout=0 draw=6 sync=35 issue=26 swap=96 gpu=96
+12-07 19:58:31.859 I/TFDBG   ( 3583): slow task 115 ms: a frame (layout + drawing)
+12-07 19:58:31.961 I/TFDBG   ( 3583): slow frame #133 total=371ms anim=3 layout=0 draw=7 sync=6 issue=4 swap=102 gpu=102
+12-07 19:58:31.965 I/TFDBG   ( 3583): slow task 98 ms: a frame (layout + drawing)
+12-07 19:58:31.986 I/TFDBG   ( 3583): slow frame #134 total=330ms anim=0 layout=0 draw=7 sync=10 issue=19 swap=80 gpu=77
+12-07 19:58:32.094 I/TFDBG   ( 3583): slow task 128 ms: a frame (layout + drawing)
+12-07 19:58:32.129 I/TFDBG   ( 3583): slow frame #135 total=230ms anim=0 layout=0 draw=2 sync=0 issue=23 swap=107 gpu=107
+12-07 19:58:32.210 I/TFDBG   ( 3583): slow task 114 ms: a frame (layout + drawing)
+12-07 19:58:32.262 I/TFDBG   ( 3583): slow frame #136 total=329ms anim=3 layout=0 draw=4 sync=2 issue=31 swap=81 gpu=81
+12-07 19:58:32.341 I/TFDBG   ( 3583): slow task 128 ms: a frame (layout + drawing)
+12-07 19:58:32.361 I/TFDBG   ( 3583): slow frame #137 total=366ms anim=0 layout=0 draw=1 sync=8 issue=44 swap=78 gpu=84
+12-07 19:58:32.465 I/TFDBG   ( 3583): slow task 120 ms: a frame (layout + drawing)
+12-07 19:58:32.497 I/TFDBG   ( 3583): slow frame #138 total=351ms anim=0 layout=0 draw=2 sync=4 issue=11 swap=107 gpu=89
+12-07 19:58:32.574 I/TFDBG   ( 3583): slow task 107 ms: a frame (layout + drawing)
+12-07 19:58:32.594 I/TFDBG   ( 3583): slow frame #139 total=350ms anim=0 layout=0 draw=12 sync=8 issue=24 swap=75 gpu=82
+12-07 19:58:32.797 I/TFDBG   ( 3583): slow task 222 ms: a frame (layout + drawing)
+12-07 19:58:32.798 I/TFDBG   ( 3583): slow frame #140 total=315ms anim=0 layout=0 draw=5 sync=0 issue=8 swap=113 gpu=113
+12-07 19:58:32.851 I/TFDBG   ( 3583): slow frame #141 total=333ms anim=0 layout=0 draw=19 sync=0 issue=5 swap=112 gpu=112
+12-07 19:58:32.942 I/TFDBG   ( 3583): slow task 127 ms: a frame (layout + drawing)
+12-07 19:58:32.962 I/TFDBG   ( 3583): slow frame #142 total=361ms anim=0 layout=0 draw=2 sync=3 issue=9 swap=114 gpu=114
+12-07 19:58:33.051 I/TFDBG   ( 3583): slow task 108 ms: a frame (layout + drawing)
+12-07 19:58:33.080 I/TFDBG   ( 3583): slow frame #143 total=237ms anim=0 layout=0 draw=1 sync=1 issue=20 swap=87 gpu=87
+12-07 19:58:33.176 I/TFDBG   ( 3583): slow task 123 ms: a frame (layout + drawing)
+12-07 19:58:33.305 I/TFDBG   ( 3583): slow frame #144 total=350ms anim=0 layout=0 draw=2 sync=0 issue=22 swap=99 gpu=106
+12-07 19:58:33.312 I/TFDBG   ( 3583): slow task 133 ms: a frame (layout + drawing)
+12-07 19:58:33.324 I/TFDBG   ( 3583): slow frame #145 total=367ms anim=0 layout=1 draw=1 sync=5 issue=52 swap=79 gpu=82
+12-07 19:58:33.444 I/TFDBG   ( 3583): slow task 120 ms: a frame (layout + drawing)
+12-07 19:58:33.549 I/TFDBG   ( 3583): slow frame #146 total=380ms anim=0 layout=0 draw=10 sync=23 issue=23 swap=84 gpu=84
+12-07 19:58:33.599 I/TFDBG   ( 3583): slow frame #147 total=375ms anim=0 layout=1 draw=6 sync=0 issue=9 swap=118 gpu=95
+12-07 19:58:33.712 I/TFDBG   ( 3583): slow task 101 ms: a frame (layout + drawing)
+12-07 19:58:33.740 I/TFDBG   ( 3583): slow frame #148 total=381ms anim=0 layout=0 draw=24 sync=13 issue=4 swap=87 gpu=86
+12-07 19:58:33.853 I/TFDBG   ( 3583): slow task 112 ms: a frame (layout + drawing)
+12-07 19:58:33.864 I/TFDBG   ( 3583): slow frame #149 total=273ms anim=0 layout=0 draw=1 sync=28 issue=34 swap=76 gpu=77
+12-07 19:58:33.959 I/TFDBG   ( 3583): slow task 104 ms: a frame (layout + drawing)
+12-07 19:58:33.986 I/TFDBG   ( 3583): slow frame #150 total=334ms anim=0 layout=3 draw=2 sync=13 issue=11 swap=80 gpu=86
+12-07 19:58:34.056 I/TFDBG   ( 3583): slow task 91 ms: a frame (layout + drawing)
+12-07 19:58:34.168 I/TFDBG   ( 3583): slow frame #151 total=291ms anim=0 layout=0 draw=2 sync=5 issue=22 swap=67 gpu=67
+12-07 19:58:34.317 I/TFDBG   ( 3583): slow task 253 ms: a frame (layout + drawing)
+12-07 19:58:34.402 I/TFDBG   ( 3583): slow frame #152 total=466ms anim=0 layout=0 draw=5 sync=11 issue=102 swap=146 gpu=161
+12-07 19:58:34.407 I/TFDBG   ( 3583): slow task 88 ms: a frame (layout + drawing)
+12-07 19:58:34.429 I/TFDBG   ( 3583): slow frame #153 total=433ms anim=0 layout=0 draw=2 sync=3 issue=13 swap=74 gpu=80
+12-07 19:58:34.530 I/TFDBG   ( 3583): slow task 119 ms: a frame (layout + drawing)
+12-07 19:58:34.646 I/TFDBG   ( 3583): slow frame #154 total=454ms anim=4 layout=0 draw=2 sync=10 issue=13 swap=98 gpu=104
+12-07 19:58:34.659 I/TFDBG   ( 3583): slow frame #155 total=328ms anim=3 layout=0 draw=2 sync=5 issue=21 swap=102 gpu=90
+12-07 19:58:34.664 I/TFDBG   ( 3583): slow task 129 ms: a frame (layout + drawing)
+12-07 19:58:34.792 I/TFDBG   ( 3583): slow task 101 ms: a frame (layout + drawing)
+12-07 19:58:34.815 I/TFDBG   ( 3583): slow frame #156 total=389ms anim=3 layout=1 draw=4 sync=52 issue=3 swap=76 gpu=88
+12-07 19:58:34.958 I/TFDBG   ( 3583): slow task 122 ms: a frame (layout + drawing)
+12-07 19:58:34.986 I/TFDBG   ( 3583): slow frame #157 total=417ms anim=3 layout=0 draw=7 sync=65 issue=12 swap=88 gpu=94
+12-07 19:58:35.071 I/TFDBG   ( 3583): slow task 111 ms: a frame (layout + drawing)
+12-07 19:58:35.110 I/TFDBG   ( 3583): slow frame #158 total=356ms anim=4 layout=1 draw=3 sync=20 issue=9 swap=82 gpu=82
+12-07 19:58:35.245 I/TFDBG   ( 3583): slow frame #159 total=354ms anim=2 layout=9 draw=5 sync=12 issue=25 swap=93 gpu=90
+12-07 19:58:35.247 I/TFDBG   ( 3583): slow task 168 ms: a frame (layout + drawing)
+12-07 19:58:35.350 I/TFDBG   ( 3583): slow task 102 ms: a frame (layout + drawing)
+12-07 19:58:35.408 I/TFDBG   ( 3583): slow frame #160 total=368ms anim=0 layout=0 draw=1 sync=1 issue=27 swap=117 gpu=117
+12-07 19:58:35.505 I/TFDBG   ( 3583): slow task 152 ms: a frame (layout + drawing)
+12-07 19:58:35.607 I/TFDBG   ( 3583): slow frame #161 total=406ms anim=1 layout=0 draw=7 sync=16 issue=45 swap=92 gpu=92
+12-07 19:58:35.609 I/TFDBG   ( 3583): slow task 103 ms: a frame (layout + drawing)
+12-07 19:58:35.620 I/TFDBG   ( 3583): slow frame #162 total=328ms anim=4 layout=0 draw=6 sync=3 issue=15 swap=86 gpu=86
+12-07 19:58:35.732 I/TFDBG   ( 3583): slow task 121 ms: a frame (layout + drawing)
+12-07 19:58:35.827 I/TFDBG   ( 3583): slow frame #163 total=383ms anim=4 layout=0 draw=1 sync=20 issue=23 swap=79 gpu=94
+12-07 19:58:35.828 I/TFDBG   ( 3583): slow task 93 ms: a frame (layout + drawing)
+12-07 19:58:35.855 I/TFDBG   ( 3583): slow frame #164 total=300ms anim=0 layout=1 draw=14 sync=2 issue=2 swap=90 gpu=93
+12-07 19:58:35.934 I/TFDBG   ( 3583): slow task 105 ms: a frame (layout + drawing)
+12-07 19:58:35.950 I/TFDBG   ( 3583): slow frame #165 total=320ms anim=0 layout=0 draw=2 sync=5 issue=25 swap=75 gpu=72
+12-07 19:58:36.059 I/TFDBG   ( 3583): slow task 121 ms: a frame (layout + drawing)
+12-07 19:58:36.089 I/TFDBG   ( 3583): slow frame #166 total=295ms anim=1 layout=0 draw=1 sync=17 issue=10 swap=97 gpu=96
+12-07 19:58:36.173 I/TFDBG   ( 3583): slow task 108 ms: a frame (layout + drawing)
+12-07 19:58:36.197 I/TFDBG   ( 3583): slow frame #167 total=318ms anim=0 layout=0 draw=2 sync=3 issue=30 swap=71 gpu=71
+12-07 19:58:36.325 I/TFDBG   ( 3583): slow task 148 ms: a frame (layout + drawing)
+12-07 19:58:36.353 I/TFDBG   ( 3583): slow frame #168 total=383ms anim=4 layout=0 draw=10 sync=61 issue=6 swap=89 gpu=95
+12-07 19:58:36.457 I/TFDBG   ( 3583): slow task 131 ms: a frame (layout + drawing)
+12-07 19:58:36.478 I/TFDBG   ( 3583): slow frame #169 total=375ms anim=0 layout=0 draw=29 sync=1 issue=28 swap=101 gpu=100
+12-07 19:58:36.578 I/TFDBG   ( 3583): slow task 120 ms: a frame (layout + drawing)
+12-07 19:58:36.601 I/TFDBG   ( 3583): slow frame #170 total=381ms anim=0 layout=0 draw=5 sync=1 issue=22 swap=98 gpu=98
+12-07 19:58:36.677 I/TFDBG   ( 3583): slow task 76 ms: a frame (layout + drawing)
+12-07 19:58:36.700 I/TFDBG   ( 3583): slow frame #171 total=333ms anim=0 layout=0 draw=8 sync=24 issue=2 swap=69 gpu=75
+12-07 19:58:36.774 I/TFDBG   ( 3583): slow task 96 ms: a frame (layout + drawing)
+12-07 19:58:36.817 I/TFDBG   ( 3583): slow frame #172 total=293ms anim=0 layout=0 draw=12 sync=30 issue=3 swap=65 gpu=65
+12-07 19:58:36.886 I/TFDBG   ( 3583): slow task 110 ms: a frame (layout + drawing)
+12-07 19:58:36.928 I/TFDBG   ( 3583): slow frame #173 total=239ms anim=3 layout=0 draw=2 sync=5 issue=35 swap=71 gpu=71
+12-07 19:58:37.001 I/TFDBG   ( 3583): slow task 114 ms: a frame (layout + drawing)
+12-07 19:58:37.110 I/TFDBG   ( 3583): slow frame #174 total=333ms anim=0 layout=0 draw=1 sync=1 issue=42 swap=70 gpu=83
+12-07 19:58:37.132 I/TFDBG   ( 3583): slow frame #175 total=332ms anim=0 layout=0 draw=31 sync=0 issue=12 swap=97 gpu=97
+12-07 19:58:37.209 I/TFDBG   ( 3583): slow task 110 ms: a frame (layout + drawing)
+12-07 19:58:37.240 I/TFDBG   ( 3583): slow frame #176 total=312ms anim=0 layout=1 draw=1 sync=0 issue=23 swap=72 gpu=71
+12-07 19:58:37.320 I/TFDBG   ( 3583): slow task 83 ms: a frame (layout + drawing)
+12-07 19:58:37.418 I/TFDBG   ( 3583): slow frame #177 total=316ms anim=0 layout=0 draw=15 sync=6 issue=16 swap=66 gpu=77
+12-07 19:58:37.427 I/TFDBG   ( 3583): slow task 106 ms: a frame (layout + drawing)
+12-07 19:58:37.430 I/TFDBG   ( 3583): slow frame #178 total=205ms anim=0 layout=0 draw=1 sync=0 issue=10 swap=87 gpu=88
+12-07 19:58:37.516 I/TFDBG   ( 3583): slow task 88 ms: a frame (layout + drawing)
+12-07 19:58:37.617 I/TFDBG   ( 3583): slow frame #179 total=269ms anim=0 layout=0 draw=4 sync=3 issue=2 swap=87 gpu=91
+12-07 19:58:37.624 I/TFDBG   ( 3583): slow task 107 ms: a frame (layout + drawing)
+12-07 19:58:37.700 I/TFDBG   ( 3583): slow frame #180 total=289ms anim=0 layout=8 draw=2 sync=1 issue=8 swap=97 gpu=97
+12-07 19:58:37.709 I/TFDBG   ( 3583): slow task 82 ms: a frame (layout + drawing)
+12-07 19:58:37.747 I/TFDBG   ( 3583): slow frame #181 total=269ms anim=0 layout=0 draw=1 sync=0 issue=1 swap=77 gpu=74
+12-07 19:58:37.848 I/TFDBG   ( 3583): slow task 138 ms: a frame (layout + drawing)
+12-07 19:58:37.944 I/TFDBG   ( 3583): slow frame #182 total=317ms anim=0 layout=0 draw=1 sync=1 issue=43 swap=102 gpu=102
+12-07 19:58:37.966 I/TFDBG   ( 3583): slow task 109 ms: a frame (layout + drawing)
+12-07 19:58:37.992 I/TFDBG   ( 3583): slow frame #183 total=334ms anim=0 layout=0 draw=2 sync=0 issue=8 swap=95 gpu=107
+12-07 19:58:38.082 I/TFDBG   ( 3583): slow frame #184 total=350ms anim=0 layout=70 draw=1 sync=12 issue=31 swap=67 gpu=68
+12-07 19:58:38.084 I/TFDBG   ( 3583): slow task 116 ms: a frame (layout + drawing)
+12-07 19:58:38.181 I/TFDBG   ( 3583): slow task 94 ms: a frame (layout + drawing)
+12-07 19:58:38.181 I/TFDBG   ( 3583): fx step 2 Explore -> Home (tab back)
+12-07 19:58:38.205 I/TFDBG   ( 3583): slow frame #185 total=316ms anim=0 layout=0 draw=1 sync=0 issue=18 swap=93 gpu=97
+12-07 19:58:38.288 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:38.353 I/TFDBG   ( 3583): slow frame #186 total=316ms anim=0 layout=0 draw=2 sync=25 issue=12 swap=69 gpu=78
+12-07 19:58:38.710 I/TFDBG   ( 3583): slow task 399 ms: a frame (layout + drawing)
+12-07 19:58:38.927 I/TFDBG   ( 3583): slow frame #187 total=595ms anim=3 layout=7 draw=11 sync=70 issue=263 swap=86 gpu=86
+12-07 19:58:38.992 I/TFDBG   ( 3583): slow task 271 ms: a frame (layout + drawing)
+12-07 19:58:39.001 I/TFDBG   ( 3583): slow frame #188 total=739ms anim=22 layout=14 draw=5 sync=11 issue=211 swap=53 gpu=53
+12-07 19:58:39.246 I/TFDBG   ( 3583): slow task 230 ms: a frame (layout + drawing)
+12-07 19:58:39.419 I/TFDBG   ( 3583): slow frame #189 total=900ms anim=4 layout=5 draw=5 sync=41 issue=191 swap=24 gpu=27
+12-07 19:58:39.433 I/TFDBG   ( 3583): slow task 151 ms: a frame (layout + drawing)
+12-07 19:58:39.622 I/TFDBG   ( 3583): slow frame #190 total=685ms anim=0 layout=3 draw=2 sync=0 issue=163 swap=23 gpu=23
+12-07 19:58:39.690 I/TFDBG   ( 3583): slow task 225 ms: a frame (layout + drawing)
+12-07 19:58:39.695 I/TFDBG   ( 3583): slow frame #191 total=361ms anim=3 layout=5 draw=5 sync=0 issue=167 swap=24 gpu=24
+12-07 19:58:39.869 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:39.926 I/TFDBG   ( 3583): slow frame #193 total=117ms anim=5 layout=5 draw=0 sync=0 issue=27 swap=59 gpu=75
+12-07 19:58:39.947 I/TFDBG   ( 3583): slow task 53 ms: a frame (layout + drawing)
+12-07 19:58:39.973 I/TFDBG   ( 3583): slow frame #194 total=132ms anim=1 layout=1 draw=0 sync=0 issue=6 swap=73 gpu=72
+12-07 19:58:40.047 I/TFDBG   ( 3583): slow task 83 ms: a frame (layout + drawing)
+12-07 19:58:40.079 I/TFDBG   ( 3583): slow frame #195 total=166ms anim=0 layout=1 draw=7 sync=0 issue=32 swap=66 gpu=67
+12-07 19:58:40.119 I/TFDBG   ( 3583): slow task 46 ms: a frame (layout + drawing)
+12-07 19:58:40.151 I/TFDBG   ( 3583): slow frame #196 total=154ms anim=0 layout=1 draw=0 sync=3 issue=27 swap=40 gpu=40
+12-07 19:58:40.197 I/TFDBG   ( 3583): slow task 54 ms: a frame (layout + drawing)
+12-07 19:58:40.242 I/TFDBG   ( 3583): slow frame #197 total=133ms anim=1 layout=2 draw=0 sync=5 issue=24 swap=48 gpu=48
+12-07 19:58:40.294 I/TFDBG   ( 3583): slow task 79 ms: a frame (layout + drawing)
+12-07 19:58:40.319 I/TFDBG   ( 3583): slow frame #198 total=149ms anim=0 layout=1 draw=0 sync=5 issue=37 swap=39 gpu=38
+12-07 19:58:40.578 I/TFDBG   ( 3583): slow task 185 ms: a frame (layout + drawing)
+12-07 19:58:40.639 I/TFDBG   ( 3583): slow frame #199 total=148ms anim=0 layout=6 draw=0 sync=27 issue=30 swap=23 gpu=23
+12-07 19:58:40.640 I/TFDBG   ( 3583): slow frame #200 total=264ms anim=2 layout=7 draw=2 sync=18 issue=174 swap=23 gpu=23
+12-07 19:58:40.657 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:40.720 I/TFDBG   ( 3583): slow frame #201 total=283ms anim=1 layout=11 draw=0 sync=1 issue=34 swap=42 gpu=50
+12-07 19:58:40.733 I/TFDBG   ( 3583): slow task 69 ms: a frame (layout + drawing)
+12-07 19:58:40.796 I/TFDBG   ( 3583): slow frame #202 total=119ms anim=7 layout=1 draw=0 sync=3 issue=28 swap=44 gpu=44
+12-07 19:58:40.847 I/TFDBG   ( 3583): slow frame #203 total=134ms anim=14 layout=2 draw=0 sync=5 issue=4 swap=51 gpu=55
+12-07 19:58:40.877 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:40.949 I/TFDBG   ( 3583): slow frame #204 total=129ms anim=1 layout=12 draw=0 sync=1 issue=48 swap=33 gpu=32
+12-07 19:58:40.952 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:40.984 I/TFDBG   ( 3583): slow frame #205 total=137ms anim=0 layout=7 draw=0 sync=4 issue=14 swap=55 gpu=44
+12-07 19:58:41.038 I/TFDBG   ( 3583): slow task 57 ms: a frame (layout + drawing)
+12-07 19:58:41.087 I/TFDBG   ( 3583): slow frame #206 total=140ms anim=0 layout=5 draw=0 sync=40 issue=5 swap=40 gpu=40
+12-07 19:58:41.143 I/TFDBG   ( 3583): slow task 94 ms: a frame (layout + drawing)
+12-07 19:58:41.193 I/TFDBG   ( 3583): slow frame #207 total=176ms anim=1 layout=2 draw=0 sync=14 issue=37 swap=50 gpu=50
+12-07 19:58:41.233 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:41.252 I/TFDBG   ( 3583): fx step frozen 2
+12-07 19:58:41.329 I/TFDBG   ( 3583): slow frame #208 total=184ms anim=2 layout=1 draw=0 sync=7 issue=47 swap=24 gpu=35
+12-07 19:58:41.347 I/TFDBG   ( 3583): slow task 80 ms: a frame (layout + drawing)
+12-07 19:58:41.497 I/TFDBG   ( 3583): slow frame #209 total=200ms anim=7 layout=4 draw=0 sync=18 issue=103 swap=4 gpu=4
+12-07 19:58:41.514 I/TFDBG   ( 3583): slow task 149 ms: a frame (layout + drawing)
+12-07 19:58:41.723 I/TFDBG   ( 3583): slow frame #210 total=246ms anim=0 layout=7 draw=0 sync=10 issue=116 swap=35 gpu=35
+12-07 19:58:41.756 I/TFDBG   ( 3583): slow task 218 ms: a frame (layout + drawing)
+12-07 19:58:41.836 I/TFDBG   ( 3583): slow frame #211 total=391ms anim=1 layout=24 draw=2 sync=6 issue=207 swap=30 gpu=30
+12-07 19:58:41.843 I/TFDBG   ( 3583): slow task 79 ms: a frame (layout + drawing)
+12-07 19:58:41.861 I/TFDBG   ( 3583): slow frame #212 total=312ms anim=2 layout=1 draw=2 sync=4 issue=17 swap=65 gpu=65
+12-07 19:58:41.928 I/TFDBG   ( 3583): slow frame #213 total=143ms anim=1 layout=2 draw=0 sync=4 issue=45 swap=13 gpu=13
+12-07 19:58:41.995 I/TFDBG   ( 3583): slow task 61 ms: a frame (layout + drawing)
+12-07 19:58:42.052 I/TFDBG   ( 3583): slow frame #214 total=133ms anim=2 layout=1 draw=5 sync=4 issue=14 swap=62 gpu=71
+12-07 19:58:42.072 I/TFDBG   ( 3583): slow frame #215 total=133ms anim=1 layout=4 draw=0 sync=0 issue=39 swap=24 gpu=34
+12-07 19:58:42.167 I/TFDBG   ( 3583): slow frame #216 total=132ms anim=3 layout=5 draw=0 sync=0 issue=21 swap=51 gpu=51
+12-07 19:58:42.228 I/TFDBG   ( 3583): slow task 49 ms: a frame (layout + drawing)
+12-07 19:58:42.305 I/TFDBG   ( 3583): slow frame #217 total=118ms anim=1 layout=2 draw=0 sync=6 issue=7 swap=59 gpu=71
+12-07 19:58:42.312 I/TFDBG   ( 3583): slow task 65 ms: a frame (layout + drawing)
+12-07 19:58:42.322 I/TFDBG   ( 3583): slow frame #218 total=143ms anim=7 layout=19 draw=0 sync=4 issue=5 swap=69 gpu=69
+12-07 19:58:42.435 I/TFDBG   ( 3583): slow task 101 ms: a frame (layout + drawing)
+12-07 19:58:42.444 I/TFDBG   ( 3583): slow frame #219 total=180ms anim=1 layout=6 draw=0 sync=39 issue=44 swap=35 gpu=34
+12-07 19:58:42.538 I/TFDBG   ( 3583): slow frame #220 total=189ms anim=6 layout=93 draw=0 sync=29 issue=14 swap=42 gpu=42
+12-07 19:58:42.766 I/TFDBG   ( 3583): slow task 218 ms: a frame (layout + drawing)
+12-07 19:58:42.803 I/TFDBG   ( 3583): slow frame #221 total=284ms anim=4 layout=2 draw=15 sync=25 issue=197 swap=21 gpu=21
+12-07 19:58:42.861 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:42.945 I/TFDBG   ( 3583): slow frame #222 total=311ms anim=10 layout=2 draw=0 sync=2 issue=35 swap=55 gpu=55
+12-07 19:58:43.036 I/TFDBG   ( 3583): slow frame #223 total=186ms anim=1 layout=1 draw=0 sync=5 issue=6 swap=95 gpu=95
+12-07 19:58:43.064 I/TFDBG   ( 3583): slow task 48 ms: a frame (layout + drawing)
+12-07 19:58:43.120 I/TFDBG   ( 3583): slow frame #224 total=183ms anim=14 layout=8 draw=0 sync=1 issue=68 swap=26 gpu=26
+12-07 19:58:43.152 I/TFDBG   ( 3583): slow frame #225 total=116ms anim=9 layout=9 draw=0 sync=6 issue=3 swap=48 gpu=56
+12-07 19:58:43.255 I/TFDBG   ( 3583): slow task 53 ms: a frame (layout + drawing)
+12-07 19:58:43.285 I/TFDBG   ( 3583): slow frame #226 total=174ms anim=1 layout=25 draw=0 sync=5 issue=24 swap=70 gpu=70
+12-07 19:58:43.348 I/TFDBG   ( 3583): slow task 81 ms: a frame (layout + drawing)
+12-07 19:58:43.392 I/TFDBG   ( 3583): slow frame #227 total=150ms anim=1 layout=26 draw=0 sync=34 issue=13 swap=45 gpu=44
+12-07 19:58:43.425 I/TFDBG   ( 3583): slow task 60 ms: a frame (layout + drawing)
+12-07 19:58:43.467 I/TFDBG   ( 3583): slow frame #228 total=166ms anim=0 layout=20 draw=0 sync=13 issue=32 swap=31 gpu=37
+12-07 19:58:43.507 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:43.529 I/TFDBG   ( 3583): slow frame #229 total=142ms anim=0 layout=1 draw=0 sync=3 issue=46 swap=32 gpu=31
+12-07 19:58:43.584 I/TFDBG   ( 3583): slow task 53 ms: a frame (layout + drawing)
+12-07 19:58:43.711 I/TFDBG   ( 3583): slow frame #230 total=166ms anim=1 layout=1 draw=0 sync=10 issue=28 swap=35 gpu=51
+12-07 19:58:43.746 I/TFDBG   ( 3583): slow task 133 ms: a frame (layout + drawing)
+12-07 19:58:43.765 I/TFDBG   ( 3583): slow frame #231 total=210ms anim=3 layout=7 draw=2 sync=0 issue=133 swap=25 gpu=25
+12-07 19:58:43.849 I/TFDBG   ( 3583): slow frame #232 total=218ms anim=0 layout=27 draw=0 sync=27 issue=7 swap=40 gpu=40
+12-07 19:58:43.905 I/TFDBG   ( 3583): slow task 54 ms: a frame (layout + drawing)
+12-07 19:58:43.940 I/TFDBG   ( 3583): slow frame #233 total=107ms anim=6 layout=5 draw=0 sync=20 issue=24 swap=45 gpu=41
+12-07 19:58:43.970 I/TFDBG   ( 3583): slow task 48 ms: a frame (layout + drawing)
+12-07 19:58:43.991 I/TFDBG   ( 3583): slow frame #234 total=133ms anim=0 layout=1 draw=0 sync=5 issue=31 swap=27 gpu=38
+12-07 19:58:44.075 I/TFDBG   ( 3583): slow frame #235 total=145ms anim=0 layout=8 draw=0 sync=24 issue=14 swap=50 gpu=46
+12-07 19:58:44.133 I/TFDBG   ( 3583): slow task 48 ms: a frame (layout + drawing)
+12-07 19:58:44.176 I/TFDBG   ( 3583): slow frame #236 total=133ms anim=4 layout=6 draw=3 sync=3 issue=14 swap=55 gpu=69
+12-07 19:58:44.223 I/TFDBG   ( 3583): slow task 71 ms: a frame (layout + drawing)
+12-07 19:58:44.296 I/TFDBG   ( 3583): slow frame #237 total=142ms anim=6 layout=10 draw=0 sync=4 issue=42 swap=42 gpu=42
+12-07 19:58:44.305 I/TFDBG   ( 3583): slow task 58 ms: a frame (layout + drawing)
+12-07 19:58:44.352 I/TFDBG   ( 3583): slow frame #238 total=158ms anim=0 layout=4 draw=0 sync=10 issue=8 swap=63 gpu=55
+12-07 19:58:44.383 I/TFDBG   ( 3583): slow task 69 ms: a frame (layout + drawing)
+12-07 19:58:44.442 I/TFDBG   ( 3583): slow frame #239 total=133ms anim=0 layout=4 draw=0 sync=6 issue=41 swap=25 gpu=26
+12-07 19:58:44.461 I/TFDBG   ( 3583): slow frame #240 total=136ms anim=5 layout=10 draw=3 sync=7 issue=8 swap=47 gpu=54
+12-07 19:58:44.539 I/TFDBG   ( 3583): slow frame #241 total=122ms anim=2 layout=1 draw=0 sync=2 issue=16 swap=57 gpu=53
+12-07 19:58:44.599 I/TFDBG   ( 3583): slow task 65 ms: a frame (layout + drawing)
+12-07 19:58:44.766 I/TFDBG   ( 3583): slow frame #242 total=117ms anim=2 layout=11 draw=1 sync=35 issue=3 swap=38 gpu=39
+12-07 19:58:44.791 I/TFDBG   ( 3583): slow task 177 ms: a frame (layout + drawing)
+12-07 19:58:44.817 I/TFDBG   ( 3583): slow frame #243 total=260ms anim=0 layout=7 draw=12 sync=10 issue=161 swap=22 gpu=22
+12-07 19:58:44.862 I/TFDBG   ( 3583): slow task 48 ms: app.job.JobServiceEngine$JobHandler
+12-07 19:58:44.892 I/TFDBG   ( 3583): slow frame #244 total=250ms anim=2 layout=1 draw=0 sync=4 issue=19 swap=46 gpu=49
+12-07 19:58:44.985 I/TFDBG   ( 3583): slow frame #245 total=105ms anim=1 layout=1 draw=2 sync=0 issue=9 swap=44 gpu=44
+12-07 19:58:45.010 I/TFDBG   ( 3583): slow task 44 ms: a frame (layout + drawing)
+12-07 19:58:45.032 I/TFDBG   ( 3583): slow frame #246 total=101ms anim=1 layout=1 draw=0 sync=5 issue=46 swap=22 gpu=27
+12-07 19:58:45.130 I/TFDBG   ( 3583): slow frame #247 total=126ms anim=6 layout=7 draw=2 sync=2 issue=56 swap=21 gpu=21
+12-07 19:58:45.177 I/TFDBG   ( 3583): slow task 56 ms: a frame (layout + drawing)
+12-07 19:58:45.222 I/TFDBG   ( 3583): slow frame #248 total=113ms anim=1 layout=1 draw=0 sync=2 issue=41 swap=43 gpu=43
+12-07 19:58:45.264 I/TFDBG   ( 3583): slow task 64 ms: a frame (layout + drawing)
+12-07 19:58:45.301 I/TFDBG   ( 3583): slow frame #249 total=148ms anim=0 layout=1 draw=0 sync=4 issue=41 swap=38 gpu=38
+12-07 19:58:45.353 I/TFDBG   ( 3583): slow task 63 ms: a frame (layout + drawing)
+12-07 19:58:45.469 I/TFDBG   ( 3583): slow frame #250 total=166ms anim=9 layout=8 draw=0 sync=6 issue=35 swap=48 gpu=59
+12-07 19:58:45.570 I/TFDBG   ( 3583): slow task 206 ms: a frame (layout + drawing)
+12-07 19:58:45.613 I/TFDBG   ( 3583): slow frame #251 total=289ms anim=1 layout=7 draw=0 sync=5 issue=112 swap=99 gpu=99
+12-07 19:58:45.642 I/TFDBG   ( 3583): slow frame #252 total=268ms anim=0 layout=1 draw=0 sync=1 issue=3 swap=40 gpu=58
+12-07 19:58:45.868 I/TFDBG   ( 3583): slow task 183 ms: a frame (layout + drawing)
+12-07 19:58:45.901 I/TFDBG   ( 3583): slow frame #253 total=252ms anim=0 layout=4 draw=14 sync=7 issue=186 swap=35 gpu=35
+12-07 19:58:45.943 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:45.977 I/TFDBG   ( 3583): slow frame #254 total=266ms anim=1 layout=2 draw=0 sync=2 issue=33 swap=40 gpu=44
+12-07 19:58:46.012 I/TFDBG   ( 3583): slow task 44 ms: a frame (layout + drawing)
+12-07 19:58:46.071 I/TFDBG   ( 3583): slow frame #255 total=133ms anim=0 layout=9 draw=0 sync=3 issue=32 swap=29 gpu=34
+12-07 19:58:46.091 I/TFDBG   ( 3583): slow task 57 ms: a frame (layout + drawing)
+12-07 19:58:46.179 I/TFDBG   ( 3583): slow frame #256 total=126ms anim=4 layout=1 draw=0 sync=5 issue=58 swap=15 gpu=15
+12-07 19:58:46.238 I/TFDBG   ( 3583): slow task 122 ms: a frame (layout + drawing)
+12-07 19:58:46.365 I/TFDBG   ( 3583): slow frame #257 total=216ms anim=6 layout=7 draw=0 sync=10 issue=79 swap=56 gpu=66
+12-07 19:58:46.397 I/TFDBG   ( 3583): slow task 125 ms: a frame (layout + drawing)
+12-07 19:58:46.468 I/TFDBG   ( 3583): slow frame #258 total=300ms anim=1 layout=1 draw=0 sync=7 issue=120 swap=31 gpu=48
+12-07 19:58:46.480 I/TFDBG   ( 3583): slow task 64 ms: a frame (layout + drawing)
+12-07 19:58:46.507 I/TFDBG   ( 3583): slow frame #259 total=215ms anim=0 layout=8 draw=0 sync=0 issue=4 swap=77 gpu=77
+12-07 19:58:46.548 I/TFDBG   ( 3583): slow task 66 ms: a frame (layout + drawing)
+12-07 19:58:46.599 I/TFDBG   ( 3583): slow frame #260 total=134ms anim=0 layout=1 draw=0 sync=0 issue=26 swap=39 gpu=41
+12-07 19:58:46.664 I/TFDBG   ( 3583): slow frame #261 total=150ms anim=0 layout=1 draw=2 sync=0 issue=7 swap=45 gpu=59
+12-07 19:58:46.717 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:46.720 I/TFDBG   ( 3583): slow frame #262 total=150ms anim=0 layout=2 draw=0 sync=10 issue=55 swap=37 gpu=48
+12-07 19:58:46.930 I/TFDBG   ( 3583): slow task 196 ms: a frame (layout + drawing)
+12-07 19:58:46.986 I/TFDBG   ( 3583): slow frame #263 total=284ms anim=1 layout=6 draw=3 sync=23 issue=176 swap=24 gpu=28
+12-07 19:58:47.016 I/TFDBG   ( 3583): slow task 57 ms: a frame (layout + drawing)
+12-07 19:58:47.065 I/TFDBG   ( 3583): slow frame #264 total=285ms anim=3 layout=2 draw=2 sync=4 issue=54 swap=28 gpu=28
+12-07 19:58:47.098 I/TFDBG   ( 3583): slow task 48 ms: a frame (layout + drawing)
+12-07 19:58:47.149 I/TFDBG   ( 3583): slow frame #265 total=150ms anim=10 layout=2 draw=0 sync=4 issue=45 swap=32 gpu=32
+12-07 19:58:47.183 I/TFDBG   ( 3583): slow frame #266 total=121ms anim=0 layout=9 draw=0 sync=5 issue=5 swap=42 gpu=42
+12-07 19:58:47.231 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:47.287 I/TFDBG   ( 3583): slow frame #267 total=116ms anim=2 layout=5 draw=0 sync=4 issue=28 swap=46 gpu=46
+12-07 19:58:47.325 I/TFDBG   ( 3583): slow task 66 ms: a frame (layout + drawing)
+12-07 19:58:47.374 I/TFDBG   ( 3583): slow frame #268 total=161ms anim=0 layout=2 draw=0 sync=15 issue=44 swap=35 gpu=33
+12-07 19:58:47.451 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:47.480 I/TFDBG   ( 3583): slow frame #269 total=204ms anim=0 layout=8 draw=1 sync=71 issue=5 swap=49 gpu=49
+12-07 19:58:47.524 I/TFDBG   ( 3583): slow task 59 ms: a frame (layout + drawing)
+12-07 19:58:47.580 I/TFDBG   ( 3583): slow frame #270 total=142ms anim=2 layout=7 draw=2 sync=8 issue=24 swap=38 gpu=38
+12-07 19:58:47.607 I/TFDBG   ( 3583): slow task 75 ms: a frame (layout + drawing)
+12-07 19:58:47.661 I/TFDBG   ( 3583): slow frame #271 total=150ms anim=8 layout=1 draw=0 sync=6 issue=52 swap=24 gpu=32
+12-07 19:58:47.681 I/TFDBG   ( 3583): slow task 50 ms: a frame (layout + drawing)
+12-07 19:58:47.850 I/TFDBG   ( 3583): slow frame #272 total=150ms anim=2 layout=1 draw=0 sync=9 issue=46 swap=17 gpu=17
+12-07 19:58:47.875 I/TFDBG   ( 3583): slow task 176 ms: a frame (layout + drawing)
+12-07 19:58:47.951 I/TFDBG   ( 3583): slow frame #273 total=244ms anim=0 layout=9 draw=2 sync=8 issue=161 swap=23 gpu=23
+12-07 19:58:47.994 I/TFDBG   ( 3583): slow frame #274 total=263ms anim=0 layout=2 draw=0 sync=3 issue=11 swap=70 gpu=70
+12-07 19:58:48.145 I/TFDBG   ( 3583): slow task 82 ms: a frame (layout + drawing)
+12-07 19:58:48.157 I/TFDBG   ( 3583): slow frame #276 total=131ms anim=1 layout=6 draw=0 sync=2 issue=8 swap=96 gpu=96
+12-07 19:58:48.261 I/TFDBG   ( 3583): slow frame #277 total=136ms anim=0 layout=1 draw=0 sync=0 issue=10 swap=43 gpu=43
+12-07 19:58:48.291 I/TFDBG   ( 3583): slow frame #278 total=117ms anim=0 layout=5 draw=0 sync=0 issue=7 swap=60 gpu=72
+12-07 19:58:48.354 I/TFDBG   ( 3583): slow task 40 ms: a frame (layout + drawing)
+12-07 19:58:48.392 I/TFDBG   ( 3583): slow frame #279 total=140ms anim=0 layout=10 draw=18 sync=0 issue=40 swap=19 gpu=18
+12-07 19:58:48.427 I/TFDBG   ( 3583): slow task 62 ms: a frame (layout + drawing)
+12-07 19:58:48.443 I/TFDBG   ( 3583): slow frame #280 total=117ms anim=0 layout=1 draw=4 sync=14 issue=24 swap=33 gpu=38
+12-07 19:58:48.507 I/TFDBG   ( 3583): slow task 67 ms: a frame (layout + drawing)
+12-07 19:58:48.528 I/TFDBG   ( 3583): slow frame #281 total=143ms anim=1 layout=1 draw=0 sync=17 issue=6 swap=56 gpu=56
+12-07 19:58:48.661 I/TFDBG   ( 3583): slow frame #282 total=153ms anim=0 layout=2 draw=0 sync=28 issue=4 swap=42 gpu=42
+12-07 19:58:48.683 I/TFDBG   ( 3583): slow frame #283 total=119ms anim=1 layout=17 draw=0 sync=4 issue=5 swap=69 gpu=73
+12-07 19:58:48.875 I/TFDBG   ( 3583): slow task 143 ms: a frame (layout + drawing)
+12-07 19:58:48.929 I/TFDBG   ( 3583): slow frame #284 total=217ms anim=0 layout=5 draw=9 sync=8 issue=151 swap=23 gpu=35
+12-07 19:58:48.954 I/TFDBG   ( 3583): slow task 53 ms: a frame (layout + drawing)
+12-07 19:58:48.987 I/TFDBG   ( 3583): slow frame #285 total=223ms anim=1 layout=2 draw=0 sync=11 issue=52 swap=20 gpu=20
+12-07 19:58:49.040 I/TFDBG   ( 3583): slow task 71 ms: a frame (layout + drawing)
+12-07 19:58:49.125 I/TFDBG   ( 3583): slow frame #286 total=150ms anim=2 layout=2 draw=17 sync=4 issue=29 swap=46 gpu=58
+12-07 19:58:49.126 I/TFDBG   ( 3583): slow task 62 ms: a frame (layout + drawing)
+12-07 19:58:49.196 I/TFDBG   ( 3583): slow frame #287 total=166ms anim=0 layout=3 draw=0 sync=13 issue=12 swap=65 gpu=70
+12-07 19:58:49.198 I/TFDBG   ( 3583): slow task 47 ms: a frame (layout + drawing)
+12-07 19:58:49.204 I/TFDBG   ( 3583): slow frame #288 total=134ms anim=0 layout=6 draw=0 sync=2 issue=4 swap=65 gpu=62
+12-07 19:58:49.283 I/TFDBG   ( 3583): slow task 50 ms: a frame (layout + drawing)
+12-07 19:58:49.346 I/TFDBG   ( 3583): slow frame #289 total=133ms anim=1 layout=8 draw=0 sync=9 issue=38 swap=33 gpu=34
+12-07 19:58:49.379 I/TFDBG   ( 3583): slow task 60 ms: a frame (layout + drawing)
+12-07 19:58:49.422 I/TFDBG   ( 3583): slow frame #290 total=164ms anim=6 layout=3 draw=0 sync=13 issue=54 swap=29 gpu=29
+12-07 19:58:49.459 I/TFDBG   ( 3583): slow task 60 ms: a frame (layout + drawing)
+12-07 19:58:49.512 I/TFDBG   ( 3583): slow frame #291 total=150ms anim=0 layout=15 draw=1 sync=5 issue=39 swap=33 gpu=40
+12-07 19:58:49.551 I/TFDBG   ( 3583): slow task 70 ms: a frame (layout + drawing)
+12-07 19:58:49.572 I/TFDBG   ( 3583): slow frame #292 total=153ms anim=3 layout=9 draw=0 sync=7 issue=53 swap=32 gpu=32
+12-07 19:58:49.624 I/TFDBG   ( 3583): slow task 40 ms: a frame (layout + drawing)
+12-07 19:58:49.687 I/TFDBG   ( 3583): slow frame #293 total=140ms anim=3 layout=3 draw=0 sync=5 issue=21 swap=43 gpu=43
+12-07 19:58:49.706 I/TFDBG   ( 3583): slow task 58 ms: a frame (layout + drawing)
+12-07 19:58:49.726 I/TFDBG   ( 3583): slow frame #294 total=133ms anim=1 layout=1 draw=17 sync=8 issue=10 swap=65 gpu=73
+12-07 19:58:49.802 I/TFDBG   ( 3583): slow task 55 ms: a frame (layout + drawing)
+12-07 19:58:49.951 I/TFDBG   ( 3583): slow frame #295 total=153ms anim=0 layout=6 draw=0 sync=49 issue=8 swap=36 gpu=36
+12-07 19:58:49.979 I/TFDBG   ( 3583): slow task 146 ms: a frame (layout + drawing)
+12-07 19:58:50.008 I/TFDBG   ( 3583): slow frame #296 total=265ms anim=0 layout=2 draw=4 sync=12 issue=146 swap=19 gpu=19
+12-07 19:58:50.078 I/TFDBG   ( 3583): slow frame #297 total=216ms anim=1 layout=5 draw=0 sync=8 issue=23 swap=33 gpu=35
+12-07 19:58:50.113 I/TFDBG   ( 3583): slow task 43 ms: a frame (layout + drawing)
+12-07 19:58:50.193 I/TFDBG   ( 3583): slow task 58 ms: a frame (layout + drawing)
+12-07 19:58:50.368 I/TFDBG   ( 3583): slow frame #299 total=124ms anim=2 layout=2 draw=0 sync=6 issue=43 swap=25 gpu=23
+12-07 19:58:50.392 I/TFDBG   ( 3583): slow task 194 ms: a frame (layout + drawing)
+12-07 19:58:50.402 I/TFDBG   ( 3583): fx step now 2: / (page 2) · home=shown explore=parked live=gone expert=gone recent=gone
+12-07 19:58:50.404 I/TFDBG   ( 3583): fx step done 2
+12-07 19:58:50.429 I/TFDBG   ( 3583): slow frame #300 total=261ms anim=0 layout=28 draw=1 sync=12 issue=169 swap=22 gpu=22
+12-07 19:58:50.469 I/TFDBG   ( 3583): slow task 51 ms: a frame (layout + drawing)
+12-07 19:58:50.508 I/TFDBG   ( 3583): slow frame #301 total=271ms anim=0 layout=1 draw=0 sync=2 issue=35 swap=38 gpu=38
+12-07 19:58:50.674 I/TFDBG   ( 3583): slow task 202 ms: a frame (layout + drawing)
+12-07 19:58:50.822 I/TFDBG   ( 3583): slow task 146 ms: a frame (layout + drawing)
+12-07 19:58:50.893 I/TFDBG   ( 3583): slow frame #302 total=389ms anim=6 layout=7 draw=1 sync=2 issue=42 swap=101 gpu=101
+12-07 19:58:50.994 I/TFDBG   ( 3583): slow task 169 ms: a frame (layout + drawing)
+12-07 19:58:51.065 I/TFDBG   ( 3583): slow frame #303 total=513ms anim=5 layout=2 draw=4 sync=4 issue=67 swap=101 gpu=101
+12-07 19:58:51.159 I/TFDBG   ( 3583): slow task 162 ms: a frame (layout + drawing)
+12-07 19:58:51.220 I/TFDBG   ( 3583): slow frame #304 total=462ms anim=11 layout=6 draw=1 sync=3 issue=69 swap=92 gpu=92
+12-07 19:58:51.330 I/TFDBG   ( 3583): slow task 169 ms: a frame (layout + drawing)
+12-07 19:58:51.397 I/TFDBG   ( 3583): slow frame #305 total=465ms anim=3 layout=3 draw=8 sync=2 issue=62 swap=106 gpu=105
+12-07 19:58:51.498 I/TFDBG   ( 3583): slow task 162 ms: a frame (layout + drawing)
+12-07 19:58:51.569 I/TFDBG   ( 3583): slow frame #306 total=465ms anim=3 layout=1 draw=1 sync=6 issue=64 swap=94 gpu=94
+12-07 19:58:51.680 I/TFDBG   ( 3583): slow task 181 ms: a frame (layout + drawing)
+12-07 19:58:51.762 I/TFDBG   ( 3583): slow frame #307 total=481ms anim=7 layout=2 draw=1 sync=4 issue=73 swap=105 gpu=105
+12-07 19:58:51.860 I/TFDBG   ( 3583): slow task 178 ms: a frame (layout + drawing)
+12-07 19:58:51.926 I/TFDBG   ( 3583): slow frame #308 total=496ms anim=10 layout=1 draw=14 sync=3 issue=83 swap=93 gpu=90
+12-07 19:58:52.028 I/TFDBG   ( 3583): slow task 167 ms: a frame (layout + drawing)
+12-07 19:58:52.084 I/TFDBG   ( 3583): slow frame #309 total=501ms anim=2 layout=4 draw=22 sync=1 issue=67 swap=98 gpu=103
+12-07 19:58:52.189 I/TFDBG   ( 3583): slow task 159 ms: a frame (layout + drawing)
+12-07 19:58:52.237 I/TFDBG   ( 3583): slow frame #310 total=490ms anim=2 layout=1 draw=0 sync=0 issue=55 swap=103 gpu=103
+12-07 19:58:52.322 I/TFDBG   ( 3583): slow task 130 ms: a frame (layout + drawing)
+12-07 19:58:52.379 I/TFDBG   ( 3583): slow frame #311 total=440ms anim=5 layout=1 draw=9 sync=2 issue=41 swap=89 gpu=89
+12-07 19:58:52.478 I/TFDBG   ( 3583): slow task 155 ms: a frame (layout + drawing)
+12-07 19:58:52.524 I/TFDBG   ( 3583): slow frame #312 total=433ms anim=17 layout=19 draw=15 sync=0 issue=53 swap=102 gpu=105
+12-07 19:58:52.635 I/TFDBG   ( 3583): slow task 154 ms: a frame (layout + drawing)
+12-07 19:58:52.684 I/TFDBG   ( 3583): slow frame #313 total=416ms anim=13 layout=1 draw=1 sync=0 issue=41 swap=114 gpu=126
+12-07 19:58:52.801 I/TFDBG   ( 3583): slow task 164 ms: a frame (layout + drawing)
+12-07 19:58:52.896 I/TFDBG   ( 3583): slow frame #314 total=470ms anim=2 layout=1 draw=1 sync=0 issue=47 swap=117 gpu=134
+12-07 19:58:53.010 I/TFDBG   ( 3583): slow task 208 ms: a frame (layout + drawing)
+12-07 19:58:53.120 I/TFDBG   ( 3583): slow frame #315 total=517ms anim=7 layout=8 draw=1 sync=0 issue=103 swap=104 gpu=108
+12-07 19:58:53.206 I/TFDBG   ( 3583): slow task 187 ms: a frame (layout + drawing)
+12-07 19:58:53.330 I/TFDBG   ( 3583): slow frame #316 total=566ms anim=2 layout=10 draw=14 sync=8 issue=110 swap=75 gpu=84
+12-07 19:58:53.425 I/TFDBG   ( 3583): slow task 214 ms: a frame (layout + drawing)
+12-07 19:58:53.521 I/TFDBG   ( 3583): slow frame #317 total=611ms anim=3 layout=13 draw=1 sync=2 issue=118 swap=97 gpu=97
