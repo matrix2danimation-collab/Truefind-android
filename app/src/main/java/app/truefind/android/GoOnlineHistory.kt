@@ -105,10 +105,11 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         scroll.isFillViewport = true
         scroll.addView(list, LayoutParams(-1, -2))
         // more lines as she comes near the bottom
-        scroll.viewTreeObserver.addOnScrollChangedListener {
-            if (tab != "earnings" || !eMore || eLoading) return@addOnScrollChangedListener
-            val child = scroll.getChildAt(0) ?: return@addOnScrollChangedListener
-            if (scroll.scrollY + scroll.height >= child.height - Ui.dpi(400f)) loadEarnings(more = true)
+        // (the scroll view's own listener: it goes with the page — a window-wide one would stay after the page closed)
+        scroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            if (tab != "earnings" || !eMore || eLoading) return@setOnScrollChangeListener
+            val child = scroll.getChildAt(0) ?: return@setOnScrollChangeListener
+            if (y + scroll.height >= child.height - Ui.dpi(400f)) loadEarnings(more = true)
         }
         // the list sits in a holder that cuts it at its top edge (rows never slide over the tabs)
         val hold = FrameLayout(ctx).apply { clipChildren = true; clipToPadding = true }
