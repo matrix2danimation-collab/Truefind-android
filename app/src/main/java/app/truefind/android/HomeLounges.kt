@@ -138,6 +138,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun hero(open: List<JSONObject>): View {
         val ctx = context
         val card = shell(false)
+        card.clipChildren = false   // the faces' row runs past the box's padding (the box's outline still clips at its edges)
         card.addView(RainbowLights(ctx), FrameLayout.LayoutParams(-1, -1).apply {
             leftMargin = -m.pi(22f); rightMargin = -m.pi(22f); topMargin = -m.pi(12f); bottomMargin = -m.pi(12f)
         })
