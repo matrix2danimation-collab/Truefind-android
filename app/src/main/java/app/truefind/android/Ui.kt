@@ -104,6 +104,23 @@ object Ui {
             false
         }
     }
+    /**
+     * Home's lounge / coins buttons (owner, 8 Dec 2026: "थोड़े कम smooth … ज़्यादा मत कर"): a short, plain press — it sinks
+     * to [scale] quickly and comes straight back, no spring, no bounce. [pivotEnd]: it sinks into its bottom-right corner.
+     */
+    fun pressShort(v: View, scale: Float = 0.94f, pivotEnd: Boolean = false) {
+        v.setTag(R_PRESS, true)
+        if (pivotEnd) v.addOnLayoutChangeListener { x, l, t, r, b, _, _, _, _ -> x.pivotX = (r - l).toFloat(); x.pivotY = (b - t).toFloat() }
+        v.setOnTouchListener { view, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> view.animate().scaleX(scale).scaleY(scale).setDuration(70L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> view.animate().scaleX(1f).scaleY(1f)
+                    .setStartDelay(0L).setDuration(120L).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            }
+            false
+        }
+    }
     /** owner, 7 Dec 2026: no press motion at all on this view (no shrink / spring) — the global net leaves it alone too */
     fun noPress(v: View) { v.setTag(R_PRESS, true) }
     /** marks a view whose press is already handled (so [Press.net] leaves it alone) */

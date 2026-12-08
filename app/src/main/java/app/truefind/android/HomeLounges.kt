@@ -225,12 +225,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         var pressK = 1f
             set(v) { field = v; invalidate() }
         private var pressAnim: android.animation.ValueAnimator? = null
-        /** finger down: PLAY sinks to .88 quickly; finger up: it springs back with a small bounce (like the app's buttons) */
+        /** finger down: PLAY sinks to .94 quickly; finger up: it comes straight back (owner, 8 Dec 2026: short, no bounce) */
         fun press(down: Boolean) {
             pressAnim?.cancel()
-            pressAnim = android.animation.ValueAnimator.ofFloat(pressK, if (down) .88f else 1f).apply {
-                duration = if (down) 110L else 320L
-                interpolator = if (down) android.view.animation.DecelerateInterpolator() else android.view.animation.OvershootInterpolator(2.2f)
+            pressAnim = android.animation.ValueAnimator.ofFloat(pressK, if (down) .94f else 1f).apply {
+                duration = if (down) 70L else 120L
+                interpolator = android.view.animation.DecelerateInterpolator()   // (owner: less smooth — no bounce)
                 addUpdateListener { pressK = it.animatedValue as Float }
                 start()
             }
@@ -497,7 +497,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.restore()
             // PLAY: square (small round corners), the Aurora pink run, a glass light, a thin white edge, the word
             val r = 11f * u
-            // owner, 8 Dec 2026: PLAY sinks in while the line is pressed and springs back ([pressK] 1 → .88 → 1)
+            // owner, 8 Dec 2026: PLAY sinks in while the line is pressed ([pressK] 1 → .94 → 1)
             c.save(); c.scale(pressK, pressK, play.centerX(), play.centerY())
             c.drawRoundRect(play, r, r, playFill)
             c.save(); c.clipRect(play.left, play.top, play.right, play.centerY()); c.drawRoundRect(play, r, r, playSheen); c.restore()
@@ -624,9 +624,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun cornerTab(onTap: () -> Unit): View = CornerTab(context).apply {
         contentDescription = "Join"
         setOnClickListener { onTap() }
-        Ui.pressable(this)   // owner, 8 Dec 2026: the tab sinks in when pressed and springs back
-        // it sinks into its corner (not toward its middle), so it never comes away from the box's edges
-        addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.pivotX = (r - l).toFloat(); v.pivotY = (b - t).toFloat() }
+        // owner, 8 Dec 2026: a short plain press (no spring), sinking into its corner so it never leaves the box's edges
+        Ui.pressShort(this, pivotEnd = true)
     }
 
     private inner class CornerTab(ctx: Context) : View(ctx) {

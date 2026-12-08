@@ -211,7 +211,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         }
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
         // (owner, 7 Dec 2026: no shine on this button — only the Video Lounge Join shines)
-        Ui.pressable(collectBox)   // owner, 8 Dec 2026: Collect / Share sinks in when pressed and springs back (7 Dec: none)
+        Ui.pressShort(collectBox)   // owner, 8 Dec 2026: Collect / Share — a short plain press, no spring (7 Dec: none)
         row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(37f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
