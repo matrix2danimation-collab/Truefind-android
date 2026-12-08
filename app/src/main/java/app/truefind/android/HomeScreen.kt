@@ -67,7 +67,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val avatar = FacePic(ctx)
     private val coinText: TextView
     private val hiText: TextView
-    private val bell: HP.Bell
     private val slider: HD.Slider
     private lateinit var dailySlide: DailySlide
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
@@ -113,7 +112,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         })
         // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए");
         // the page is his editor's light lavender (3 Dec 2026, the ticket cards: "टिकट के नीचे का व्हाइट… अलग से दिखना चाहिए")
-        setBackgroundColor(TK.PAGE)
+        // owner, 8 Dec 2026: tiny "TF" doodles packed over the whole page, behind everything (the lavender stays)
+        background = TfDoodles(TK.PAGE, m.z)
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
@@ -129,6 +129,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── the photo (Hi, name under it) ········ the coins pill · Leaderboard · bell ──
         // (owner, 6 Dec 2026: "Hi, name" moves under the photo so there is good space between the name and the wallet,
         // and a Leaderboard button sits after the wallet; it opens the Weekly Top leaderboard page)
+        // owner, 8 Dec 2026: the photo always wears its ring (Bronze when none is bought), "Hi, name" bigger, the trophy
+        // beside the photo, the bell gone and the wallet moved to the right end where the bell was — the wallet as it is
         val header = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; clipChildren = false }
         val meCol = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.START
@@ -136,54 +138,47 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             clipChildren = false
         }
         val me = FrameLayout(ctx).apply { clipChildren = false }
-        val face = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 22f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
-        }
+        val face = FrameLayout(ctx).apply { clipChildren = false }
         avatar.bg = Ui.c("#DBEAFE")
-        face.addView(avatar, LayoutParams(m.pi(44f), m.pi(44f), Gravity.CENTER))
-        me.addView(face, LayoutParams(m.pi(44f), m.pi(44f)))
+        face.addView(avatar, LayoutParams(m.pi(FACE), m.pi(FACE), Gravity.CENTER))
+        me.addView(face, LayoutParams(m.pi(FACE), m.pi(FACE)))
         myFace = face
+        setMyRing("")   // Bronze at once, so the ring is there before the profile arrives
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
-            LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
-        meCol.addView(me, LinearLayout.LayoutParams(m.pi(44f), m.pi(44f)))
-        hiText = HD.tx(ctx, m, "Hi there", 15f, HD.INK, 900).apply {
-            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(150f)
+            LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(2f); bottomMargin = m.pi(2f) })
+        // the photo's row: the photo, and the trophy right beside it
+        val faceRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
+        faceRow.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
+        meCol.addView(faceRow, LinearLayout.LayoutParams(-2, m.pi(FACE)))
+        hiText = HD.tx(ctx, m, "Hi there", 20f, HD.INK, 900).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(190f)
         }
         meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
         Ui.pressable(meCol, 0.96f)
-        // the name's side takes only the room the wallet · Leaderboard · bell leave (they are measured first, so a long
-        // name is cut short with "…" and can never push the bell off the screen); the tap still belongs to photo + name only
+        // the left side takes only the room the wallet leaves, so a long name is cut short with "…" and never pushes the
+        // wallet off the screen
         val meBox = FrameLayout(ctx).apply { clipChildren = false }
         meBox.addView(meCol, LayoutParams(-2, -2, Gravity.START))
+        // the Leaderboard button (owner, 6 Dec 2026): a round white button with a gold trophy — now beside the photo
+        val board = HP.Round(ctx, m, HP.TROPHY, Ui.c("#F59E0B")).apply {
+            contentDescription = "Leaderboard"
+            setOnClickListener { sheets.allCreators() }
+        }
+        Ui.pressable(board, 0.92f)
+        faceRow.addView(board, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(12f) })
         header.addView(meBox, LinearLayout.LayoutParams(0, -2, 1f))
-        // the right side lines up with the photo (same 44 tall row)
-        val right = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
-        // owner, 7 Dec 2026: the wallet is the white "ticket" (design 7 of the eight wallet designs) — the TF coin picture
-        // with a soft light crossing it, the coins, a dashed tear line and a purple "+" — the same on every page that shows
-        // a wallet ([WalletTicket]; 5 Dec – 7 Dec: a flat gold pill)
+        // owner, 7 Dec 2026: the wallet is the white "ticket" (design 7 of the eight wallet designs) — unchanged; it sits
+        // at the right end, in line with the photo
         val wallet = WalletTicket(ctx, m.z).apply {
             contentDescription = "Wallet"
             setOnClickListener { pages.go("/wallet") }
         }
         coinText = wallet.amount
         Ui.pressable(wallet, 0.95f)
-        right.addView(wallet, LinearLayout.LayoutParams(-2, m.pi(WalletTicket.H)))
-        // the Leaderboard button (owner, 6 Dec 2026): a round white button with a gold trophy, after the wallet
-        val board = HP.Round(ctx, m, HP.TROPHY, Ui.c("#F59E0B")).apply {
-            contentDescription = "Leaderboard"
-            setOnClickListener { sheets.allCreators() }
-        }
-        Ui.pressable(board, 0.92f)
-        right.addView(board, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
-        // the bell: Reconnect's unread messages (the same count as the bottom bar's red number) light its pink dot;
-        // a tap opens Reconnect, where the messages and missed calls are
-        bell = HP.Bell(ctx, m).apply { setOnClickListener { pages.go("/chats") } }
-        Ui.pressable(bell, 0.92f)
-        right.addView(bell, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(8f) })
-        header.addView(right, LinearLayout.LayoutParams(-2, m.pi(44f)).apply { leftMargin = m.pi(10f) })
-        pages.nav.onUnread = { n -> bell.setUnread(n) }
-        bell.setUnread(pages.nav.unread)
+        val right = FrameLayout(ctx).apply { clipChildren = false }
+        right.addView(wallet, LayoutParams(-2, m.pi(WalletTicket.H), Gravity.CENTER_VERTICAL or Gravity.END))
+        header.addView(right, LinearLayout.LayoutParams(-2, m.pi(FACE)).apply { leftMargin = m.pi(10f) })
         column.addView(header, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(15f); leftMargin = m.pi(20f); rightMargin = m.pi(20f) })
 
         // ── the three sliding boxes: Earn · Daily Free Coins · Reconnect ──
@@ -588,20 +583,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * My own ring on Home's photo (owner, 8 Dec 2026: "अगर मैंने परचेस कर रखी है कोई सी टेम्पलेट, तो वो मेरी खुद की
      * प्रोफाइल के ऊपर भी दिखेगी"): the Premium Profile Template I bought and use (my card_style "pr_…") goes round my
      * own photo at the top-left too, the same ring others see on my Home card — Gold, Silver, Bronze or his still Crystal
-     * Glow picture. No ring bought: the photo stays as it was (the white round edge with its soft shadow).
+     * Glow picture. No ring bought: the free Bronze ring (owner, 8 Dec 2026: the ring must always show).
      */
     private fun setMyRing(style: String) {
         val face = myFace ?: return
-        val st = if (PRing.isRing(style)) style else ""
+        // (owner, 8 Dec 2026: the ring always shows — no ring bought means the free Bronze one, as on his Home card)
+        val st = if (PRing.isRing(style)) style else "pr_bronze"
         if (st == myRingNow) return
         myRingNow = st
-        val box = m.pi(44f)
+        val box = m.pi(FACE)
         face.findViewWithTag<View>("myRing")?.let { face.removeView(it) }
-        if (st.isEmpty()) {
-            face.background = CssBox(Color.WHITE, 22f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
-            avatar.layoutParams = LayoutParams(box, box, Gravity.CENTER)
-            return
-        }
         val tier = PRing.tierOf(st)
         if (tier == PRing.CRYSTAL) {
             face.background = null
@@ -1142,6 +1133,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     override fun onAttachedToWindow() { super.onAttachedToWindow() }
 
     companion object {
+        /** the photo's box at the top-left, ring included (owner, 8 Dec 2026: 44 → 54, so the ring shows and the photo keeps its size) */
+        const val FACE = 54f
         /** render(): the people not drawn yet */
         private val NOT_YET = Any()
         private const val SKELETON = "\u0000skeleton"
