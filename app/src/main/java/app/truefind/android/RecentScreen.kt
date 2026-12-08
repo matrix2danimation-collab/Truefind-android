@@ -154,6 +154,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         render()
     }
 
+    /** test set "scale": a quick finger fling down (1) or up (-1) the list, as a person looking through 200 chats */
+    fun flingTest(dir: Int) { scroll.fling(dir * Ui.dpi(7000f)) }
+
     // ═════════════════ shown / hidden ═════════════════
     fun setShown(on: Boolean) {
         if (on == shown) return
