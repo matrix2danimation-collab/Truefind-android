@@ -92,12 +92,18 @@ object PRing {
  * Later that morning (owner: "इसमें फ्लो होना चाहिए पेरीफेरी पे राउंडेड में एनिमेशन का, लाइटनिंग का"): a streak of
  * light flows round and round inside the crystal band — a bright white-blue head with a fading tail, two of them
  * opposite each other, one turn in [TURN_MS]. Only on the band: never on the photo, never outside the ring.
+ *
+ * 8 Dec 2026, afternoon (owner sent a blue fire ring picture: "क्रिस्टल वाली टेम्पलेट में ये लुक जोड़", picked "B"):
+ * the crystal goes — the ring is now his blue fire ring (assets home/rings/crystal_fire.png: his picture with the
+ * checkered back taken out and its glowing middle cleared for the photo), flames reaching out to the view's edge.
+ * It stands still everywhere (the crystal band's light flow above is off: it was drawn for the crystal band).
  */
 class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, TURN_MS) {
-    // owner, 8 Dec 2026: on Home's profile cards the ring stands still (flow = false): his picture only, no light going round
-    override val minFrameMs: Long get() = if (flow) 0L else Long.MAX_VALUE
+    // the blue fire ring stands still (owner, 8 Dec 2026, afternoon): no frames are drawn again
+    override val minFrameMs: Long get() = Long.MAX_VALUE
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_glow.png")
+    private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_fire.png")
+    private val flowOn = false   // (the crystal band's light flow — off with the fire ring)
     private val dst = android.graphics.RectF()
     private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT
@@ -125,7 +131,7 @@ class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView
         val s = min(width, height).toFloat()
         dst.set((width - s) / 2f, (height - s) / 2f, (width + s) / 2f, (height + s) / 2f)
         c.drawBitmap(bmp, null, dst, paint)
-        if (!flow) return
+        if (!flow || !flowOn) return
         // the crystal band of the picture: from 0.593 to 0.724 of the view's half (measured on his image)
         val half = s / 2f
         val rIn = half * .593f; val rOut = half * .724f
