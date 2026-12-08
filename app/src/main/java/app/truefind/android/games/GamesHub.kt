@@ -303,19 +303,20 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     private fun topCard(ctx: Context): View {
         val card = PctFrame(ctx)
-        card.background = CssBg(26f, listOf(
+        // the aurora, and along the bottom the frosted band the chips sit on (edge to edge; the card's round outline clips it)
+        card.background = android.graphics.drawable.LayerDrawable(arrayOf(CssBg(26f, listOf(
             CssBg.Linear(120f, intArrayOf(G.c("#FF8FC6"), G.c("#A78BFA"), G.c("#7DD3FC")), floatArrayOf(0f, 0.5f, 1f)),
             CssBg.Radial(0.18f, 0.93f, 0.34f, 0.64f, intArrayOf(G.ca("#FF5CA8", 0.35f), G.ca("#FF5CA8", 0f))),
             CssBg.Radial(0.84f, 0.39f, 0.32f, 0.59f, intArrayOf(G.ca("#ffffff", 0.45f), G.ca("#ffffff", 0f))),
-        ))
+        )), android.graphics.drawable.ColorDrawable(G.ca("#ffffff", 0.14f)))).apply {
+            setLayerGravity(1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
+            setLayerHeight(1, G.dpi(64f))
+        }
         G.shadow(card, 12f, G.ca("#A78BFA", 0.7f), 26f)
         card.clipChildren = true
         card.clipToOutline = true
         card.pad(16f, 16f, 16f, 16f)
         rise(card, 0)
-        // the frosted band the chips sit on
-        card.addView(View(ctx).apply { background = android.graphics.drawable.ColorDrawable(G.ca("#ffffff", 0.14f)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-            FrameLayout.LayoutParams(G.MATCH, G.dpi(64f), Gravity.BOTTOM).apply { leftMargin = -G.dpi(16f); rightMargin = -G.dpi(16f); bottomMargin = -G.dpi(16f) })
 
         // the floating game pad — the white pad of the round Games button (the opening's pad flies in and sticks right here)
         val pad = SvgView(ctx, GamePad.CARD, GamePad.CARD_VB_W, GamePad.CARD_VB_H).apply { shadows = cardPadShadow }
