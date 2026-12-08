@@ -109,10 +109,8 @@ class ExploreScreen(
         // foot ([ExploreArt.NIGHT_TOP] → [ExploreArt.NIGHT_FOOT]), a clean run with only the thin line of light
         // along its rounded foot ([TopLight]); its words and chips are light on it. (20 Nov: dark purple.)
         // 4 Dec (owner): design "2 · Sparkle Night" — a clean, flat deep purple box, no light line, no doodles
-        header.background = GradientDrawable().apply {
-            setColor(ExploreArt.NIGHT_TOP)
-            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(22f), Ui.dp(22f), Ui.dp(22f), Ui.dp(22f))
-        }
+        // 8 Dec 2026 (owner): small white "TF" doodles over the box, faint
+        header.background = SparkleSky.topBox(ExploreArt.NIGHT_TOP, Ui.dp(22f))
         header.elevation = Ui.dp(10f)
         header.isClickable = true // touches on the bar stay on the bar (pull to refresh)
         header.outlineSpotShadowColorCompat(Ui.c("#0C1836"))
