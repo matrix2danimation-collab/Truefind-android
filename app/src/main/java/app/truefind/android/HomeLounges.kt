@@ -54,7 +54,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
         addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
-        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i, if (i == 0) CARD_H else GAME_H))
+        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i, if (i == 0) CARD_H else LINE_H))
     }
 
     private fun cardLp(i: Int, h: Float = CARD_H) = LayoutParams(-1, m.pi(h)).apply { if (i > 0) topMargin = m.pi(12f) }
@@ -73,13 +73,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
-        // (one under the other there is room for two boxes: up to two live rooms; with none, Late Night Talks and the small
-        // game box; with one, that room and the small game box)
+        // (one under the other there is room for two: up to two live rooms; with none, Late Night Talks and the game line;
+        // with one, that room and the game line)
         var i = 0
         val shown = rooms.take(2)
         shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
         if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
-        if (shown.size < 2) row.addView(gameBox(), cardLp(i++, GAME_H))
+        if (shown.size < 2) row.addView(gameLine(), cardLp(i++, LINE_H))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -157,85 +157,231 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /**
-     * The game box, small (owner, 8 Dec 2026: half its height — the size he drew — with the game first, then the faces,
-     * then Play moved up into the same line, and motion in it): the same pink box, GAME ROOM (its green light blinking)
-     * and the two games' names, three faces, the white Play; behind them little hearts float up and the soft ring in the
-     * corner breathes. The whole box opens the Games page.
+     * The game line (owner, 8 Dec 2026, from his own drawing: game → wire → faces → wire → PLAY): no box and no border —
+     * only the things themselves, in the Aurora Glass colours. A glossy violet game pad that sways while its two buttons
+     * light up in turn (someone is playing), a glowing wire to five faces (a green "online" light blinking by the first),
+     * another wire to a square PLAY with a red live light blinking at its corner. A light runs down the wires: pad → the
+     * faces (each one lights up as it passes) → PLAY. No game name. The whole line opens the Games page.
      */
-    private fun gameBox(): View {
-        val ctx = context
-        val open = { go("/games") }
-        val f = FrameLayout(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#F06292"), Color.parseColor("#EC407A"))).apply {
-                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))
+    private fun gameLine(): View {
+        val photos = (faces.drop(4) + faces.take(4)).take(5).map { "asset:$it" }
+        val v = GameLine(context, photos)
+        v.contentDescription = "Games: play with someone now. Play"
+        v.setOnClickListener { android.util.Log.i("TFDBG", "lounge game line tapped: opening /games"); go("/games") }
+        Ui.noPress(v)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
+        return v
+    }
+
+    /** the game line: the drawn parts underneath, the five faces (photos) laid on top at their places */
+    private inner class GameLine(ctx: Context, photos: List<String>) : FrameLayout(ctx) {
+        private val art = GameArt(ctx, photos.size)
+        private val heads = photos.map { p ->
+            PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(p)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        }
+        init {
+            clipChildren = false; clipToPadding = false
+            addView(art, LayoutParams(-1, -1))
+            heads.forEach { addView(it, LayoutParams(m.pi(FACE), m.pi(FACE))) }
+        }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val w = r - l; val h = b - t
+            art.layout(0, 0, w, h)
+            art.geo(w, h)
+            heads.forEachIndexed { i, v ->
+                val x = art.faceLeft(i).toInt(); val y = art.faceTop().toInt()
+                v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight)
             }
-            clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         }
-        f.addView(GameMotion(ctx), FrameLayout.LayoutParams(-1, -1))
-        val line = LinearLayout(ctx).apply {
-            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(m.pi(15f), m.pi(10f), m.pi(14f), m.pi(10f))
-        }
-        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
-        col.addView(topLine(true, false))
-        col.addView(HD.tx(ctx, m, "Heart Chase & Mood Changer", 16f, Color.WHITE, 900).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END },
-            LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
-        line.addView(col, LayoutParams(0, -2, 1f))
-        // the faces (the same three as before: the app's own pictures 5–7)
-        val mine = faces.drop(4).take(3)
-        line.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), true), LayoutParams(-2, -2).apply { leftMargin = m.pi(8f) })
-        // (owner, 7 Dec 2026: Play stays white, its word in the game box's deep pink)
-        line.addView(playButton(open), LayoutParams(m.pi(76f), m.pi(32f)).apply { leftMargin = m.pi(10f) })
-        f.addView(line, FrameLayout.LayoutParams(-1, -1))
-        f.contentDescription = "Heart Chase & Mood Changer. Play"
-        f.setOnClickListener { open() }
-        Ui.noPress(f)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
-        return f
     }
 
     /**
-     * The small game box's motion (owner, 8 Dec 2026): the soft white ring in its top-right corner breathes (a little
-     * bigger and brighter, then back, every 3.9 s) and four little white hearts float up from its bottom edge behind the
-     * faces and Play, swaying a little and fading out near the top — one every ~1 s, each 3.9 s long. One 7.8 s round,
-     * so it joins up without a jump. Drawn as one picture, only while it can be seen; with "Remove animations" only the
-     * still ring shows. No shine.
+     * The drawn parts of the game line. One 2.6 s round: the light runs along the first wire (0 – 36 %), the faces light
+     * up one after another (38 – 60 %), the light runs along the second wire into PLAY (64 – 100 %). The pad sways every
+     * 1.3 s and presses its buttons in turn; the two small lights blink every 1.3 s, the red one sending out a ring.
+     * With "Remove animations" everything stands still.
      */
-    private inner class GameMotion(ctx: Context) : LoopView(ctx, 7800) {
-        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE }
-        private val heart = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        private val heartPath = android.graphics.Path().apply {
-            moveTo(.5f, .9f)
-            cubicTo(.1f, .62f, 0f, .38f, .12f, .22f)
-            cubicTo(.24f, .06f, .44f, .1f, .5f, .26f)
-            cubicTo(.56f, .1f, .76f, .06f, .88f, .22f)
-            cubicTo(1f, .38f, .9f, .62f, .5f, .9f)
-            close()
-        }
+    private inner class GameArt(ctx: Context, private val count: Int) : LoopView(ctx, 2600) {
+        private var u = 1f; private var cy = 0f
+        private var padCx = 0f; private var padS = 1f
+        private var fx0 = 0f; private var fstep = 0f; private var fsize = 0f
+        private val play = RectF()
+        private val wire1 = android.graphics.Path(); private val wire2 = android.graphics.Path()
+        private val pm1 = android.graphics.PathMeasure(); private val pm2 = android.graphics.PathMeasure()
+        private val wireCore1 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        private val wireGlow1 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; alpha = 60 }
+        private val wireCore2 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+        private val wireGlow2 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; alpha = 60 }
+        private val node = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val nodeEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#A855F7") }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private var rings: Array<android.graphics.Shader?> = arrayOfNulls(count)
+        private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#B8F4FF") }
+        private val pulseGlow = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pulseCore = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val padBody = Svg.of(PAD_BODY)
+        private val padFill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val padSheen = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val padTint = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN) }
+        private val padGloss = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
+        private val cross = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
+        private val button = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val playFill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val playSheen = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val playRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(110, 255, 255, 255) }
+        private val playWord = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER }
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val dotRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private var glowPic: android.graphics.Bitmap? = null
+        private val glowDraw = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val pos = FloatArray(2)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
 
-        override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            if (w <= 0f) return
-            val u = m.px(1f)
-            val still = Lite.reducedMotion
-            val sec = if (still) 0f else t * 7.8f
-            // the ring: the same soft ring as the big game box's corner (116 across, 12 thick, its middle just off the corner)
-            val breathe = if (still) 0f else .5f + .5f * sin(2.0 * Math.PI * sec / 3.9).toFloat()
-            ring.strokeWidth = 12f * u
-            ring.alpha = (24 + 14 * breathe).toInt()
-            c.drawCircle(w - 12f * u, 12f * u, 52f * u * (1f + .06f * breathe), ring)
-            if (still) return
-            // the hearts float up behind the faces and Play
-            for (i in 0 until 4) {
-                val p = ((sec + i * .975f) / 3.9f) % 1f
-                val a = sin(Math.PI * p).toFloat()
-                val size = (10f + 2f * (i % 3)) * u * (.75f + .35f * p)
-                val x = w * LANES[i] + 4f * u * sin(2.0 * Math.PI * (p * 1.5 + i * .25)).toFloat()
-                val y = h + 6f * u - (h * .9f) * p
-                heart.alpha = (165 * a).toInt()
-                c.save(); c.translate(x - size / 2f, y - size / 2f); c.scale(size, size); c.drawPath(heartPath, heart); c.restore()
+        fun faceLeft(i: Int) = fx0 + i * fstep
+        fun faceTop() = cy - fsize / 2f
+
+        fun geo(w: Int, h: Int) {
+            if (w <= 0 || h <= 0) return
+            u = m.px(1f); cy = h / 2f
+            padS = 56f * u / 20f              // the pad's body is 20 of its 24 units wide: 56 dp across
+            padCx = 30f * u
+            val padRight = padCx + 28f * u + 2f * u
+            val pw = 84f * u; val ph = 40f * u
+            play.set(w - pw - 3f * u, cy - ph / 2f, w - 3f * u, cy + ph / 2f)
+            fsize = FACE * u; fstep = (FACE - 9f) * u
+            val facesW = fsize + (count - 1) * fstep
+            val free = play.left - padRight - facesW
+            fx0 = padRight + free / 2f
+            // the wires: a gentle S between the parts
+            fun wave(p: android.graphics.Path, x1: Float, x2: Float) {
+                val d = x2 - x1
+                p.reset(); p.moveTo(x1, cy); p.cubicTo(x1 + d * .35f, cy - 8f * u, x1 + d * .65f, cy + 8f * u, x2, cy)
             }
+            val a1 = padRight + 4f * u; val b1 = fx0 - 4f * u
+            val a2 = fx0 + facesW + 4f * u; val b2 = play.left - 5f * u
+            wave(wire1, a1, b1); wave(wire2, a2, b2)
+            pm1.setPath(wire1, false); pm2.setPath(wire2, false)
+            val cyan = Color.parseColor("#22D3EE"); val violet = Color.parseColor("#A855F7"); val pink = Color.parseColor("#F472B6")
+            val g1 = android.graphics.LinearGradient(a1, 0f, b1, 0f, cyan, violet, android.graphics.Shader.TileMode.CLAMP)
+            val g2 = android.graphics.LinearGradient(a2, 0f, b2, 0f, violet, pink, android.graphics.Shader.TileMode.CLAMP)
+            wireCore1.shader = g1; wireGlow1.shader = g1; wireCore2.shader = g2; wireGlow2.shader = g2
+            wireCore1.strokeWidth = 2.2f * u; wireCore2.strokeWidth = 2.2f * u
+            wireGlow1.strokeWidth = 6.5f * u; wireGlow2.strokeWidth = 6.5f * u
+            nodeEdge.strokeWidth = 1.6f * u
+            ring.strokeWidth = 2.4f * u; halo.strokeWidth = 3f * u
+            rings = Array(count) { i ->
+                val l = faceLeft(i); val t = faceTop()
+                android.graphics.LinearGradient(l, t, l + fsize, t + fsize, intArrayOf(cyan, violet, pink), null, android.graphics.Shader.TileMode.CLAMP)
+            }
+            pulseGlow.shader = android.graphics.RadialGradient(0f, 0f, 8f * u, intArrayOf(Color.argb(230, 255, 255, 255), Color.argb(150, 120, 230, 255), Color.argb(0, 120, 230, 255)), floatArrayOf(0f, .35f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            // the pad: violet → magenta, a glass light over its top half
+            padFill.shader = android.graphics.LinearGradient(0f, 7f, 0f, 17f, Color.parseColor("#8B5CF6"), Color.parseColor("#C026D3"), android.graphics.Shader.TileMode.CLAMP)
+            padSheen.shader = android.graphics.LinearGradient(0f, 7f, 0f, 12.5f, Color.argb(120, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            padTint.shader = padFill.shader; padGloss.shader = padSheen.shader
+            cross.strokeWidth = 1.7f
+            // PLAY: the game card's Aurora run (deep pink → pink → orange), a glass light over its top half
+            playFill.shader = android.graphics.LinearGradient(play.left, play.top, play.right, play.bottom, intArrayOf(Color.parseColor("#E11D74"), Color.parseColor("#FF3CA4"), Color.parseColor("#FB923C")), null, android.graphics.Shader.TileMode.CLAMP)
+            playSheen.shader = android.graphics.LinearGradient(0f, play.top, 0f, play.centerY(), Color.argb(95, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            playRim.strokeWidth = 1f * u
+            playWord.typeface = Ui.black; playWord.textSize = 15f * u; playWord.letterSpacing = .1f
+            dotRing.strokeWidth = 1.4f * u
+            makeGlow(w, h)
+        }
+
+        /** the soft coloured light under the pad (violet) and under PLAY (pink), blurred once */
+        private fun makeGlow(w: Int, h: Int) {
+            glowPic?.recycle(); glowPic = null
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(8f * u, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+            p.color = Color.argb(120, 168, 85, 247)
+            c.drawRoundRect(RectF(padCx - 24f * u, cy - 9f * u, padCx + 24f * u, cy + 17f * u), 14f * u, 14f * u, p)
+            p.color = Color.argb(120, 255, 60, 164)
+            c.drawRoundRect(RectF(play.left + 6f * u, play.top + 8f * u, play.right - 6f * u, play.bottom + 5f * u), 11f * u, 11f * u, p)
+            glowPic = bmp
+        }
+
+        private fun ez(x: Float) = .5f - .5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
+
+        private fun pulse(c: Canvas, pm: android.graphics.PathMeasure, f: Float) {
+            if (!pm.getPosTan(pm.length * f, pos, null)) return
+            val a = (kotlin.math.sin(Math.PI * f).toFloat() * 1.4f).coerceAtMost(1f)
+            c.save(); c.translate(pos[0], pos[1])
+            pulseGlow.alpha = (255 * a).toInt(); c.drawCircle(0f, 0f, 8f * u, pulseGlow)
+            pulseCore.alpha = (255 * a).toInt(); c.drawCircle(0f, 0f, 2.6f * u, pulseCore)
+            c.restore()
+        }
+
+        override fun onDraw(c: Canvas) {
+            if (width == 0) return
+            val still = Lite.reducedMotion
+            val tt = if (still) .5f else t
+            glowPic?.let { c.drawBitmap(it, 0f, 0f, glowDraw) }
+            // the wires and their small end knobs
+            c.drawPath(wire1, wireGlow1); c.drawPath(wire1, wireCore1)
+            c.drawPath(wire2, wireGlow2); c.drawPath(wire2, wireCore2)
+            for ((pm, k) in listOf(pm1 to 0f, pm1 to 1f, pm2 to 0f, pm2 to 1f)) {
+                if (pm.getPosTan(pm.length * k, pos, null)) { c.drawCircle(pos[0], pos[1], 3f * u, node); c.drawCircle(pos[0], pos[1], 3f * u, nodeEdge) }
+            }
+            // the faces' rings (the photos lie on top) and their light as the run passes
+            for (i in 0 until count) {
+                val cx = faceLeft(i) + fsize / 2f
+                ring.shader = rings[i]
+                c.drawCircle(cx, cy, fsize / 2f + 1.6f * u, ring)
+                if (!still) {
+                    val d = kotlin.math.abs(tt - (.38f + i * .055f)) / .09f
+                    if (d < 1f) { halo.alpha = (230 * (1f - d)).toInt(); c.drawCircle(cx, cy, fsize / 2f + 3.6f * u, halo) }
+                }
+            }
+            // the light running down the wires
+            if (!still) {
+                if (tt < .36f) pulse(c, pm1, ez(tt / .36f))
+                if (tt >= .64f) pulse(c, pm2, ez((tt - .64f) / .36f))
+            }
+            // the pad: sways and bobs, its two buttons pressed in turn
+            val sway = if (still) 0f else kotlin.math.sin(2.0 * Math.PI * tt * 2).toFloat()
+            val press = if (still) 0f else kotlin.math.sin(2.0 * Math.PI * tt * 4).toFloat()
+            val lift = if (still) 0f else 1.5f * u * (.5f + .5f * press)
+            c.save()
+            c.translate(padCx, cy - lift)
+            c.rotate(5f * sway)
+            c.scale(padS, padS)
+            c.translate(-12f, -12f)
+            val layer = c.saveLayer(1.5f, 6f, 22.5f, 18f, null)
+            padBody.draw(c, 0f, 0f, 24f, 24f, Color.WHITE)
+            c.drawRect(0f, 6f, 24f, 18f, padTint)
+            c.drawRect(0f, 6f, 24f, 18f, padGloss)
+            c.restoreToCount(layer)
+            // the cross and the two buttons (they light up in turn: cyan, then pink)
+            c.drawLine(7f, 10.2f, 7f, 13.8f, cross); c.drawLine(5.2f, 12f, 8.8f, 12f, cross)
+            button.color = if (press > .3f) Color.parseColor("#67E8F9") else Color.WHITE
+            c.drawCircle(16f, 11f, 1.25f, button)
+            button.color = if (press < -.3f) Color.parseColor("#FBCFE8") else Color.WHITE
+            c.drawCircle(18f, 13f, 1.25f, button)
+            c.restore()
+            // PLAY: square (small round corners), the Aurora pink run, a glass light, a thin white edge, the word
+            val r = 11f * u
+            c.drawRoundRect(play, r, r, playFill)
+            c.save(); c.clipRect(play.left, play.top, play.right, play.centerY()); c.drawRoundRect(play, r, r, playSheen); c.restore()
+            c.drawRoundRect(play.left + .5f * u, play.top + .5f * u, play.right - .5f * u, play.bottom - .5f * u, r, r, playRim)
+            val fm = playWord.fontMetrics
+            c.drawText("PLAY", play.centerX() + 1f * u, play.centerY() - (fm.ascent + fm.descent) / 2f, playWord)
+            // the two small lights: green "online" by the first face, red "live" at PLAY's corner (it sends out a ring)
+            val blinkK = if (still) 1f else .45f + .55f * (.5f + .5f * kotlin.math.cos(2.0 * Math.PI * tt * 2).toFloat())
+            val gx = faceLeft(0) + fsize / 2f - 14.5f * u; val gy = cy - 14.5f * u
+            c.drawCircle(gx, gy, 5f * u, white)
+            dot.color = Color.parseColor("#22C55E"); dot.alpha = (255 * blinkK).toInt(); c.drawCircle(gx, gy, 3.6f * u, dot)
+            val rx = play.left + 3f * u; val ry = play.top + 3f * u
+            if (!still) {
+                val p = ((tt * 2f) % 1f) / .75f
+                if (p < 1f) {
+                    val e = 1f - (1f - p) * (1f - p)
+                    dotRing.color = LIVE_RED; dotRing.alpha = (200 * (1f - p)).toInt()
+                    c.drawCircle(rx, ry, 4f * u + 5.5f * u * e, dotRing)
+                }
+            }
+            c.drawCircle(rx, ry, 5.2f * u, white)
+            dot.color = LIVE_RED; dot.alpha = (255 * blinkK).toInt(); c.drawCircle(rx, ry, 3.8f * u, dot)
         }
     }
 
@@ -583,10 +729,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
         private const val CARD_H = 186f
         private const val TITLE_GAP = 9f
-        /** the small game box (owner, 8 Dec 2026): half the big box's height, the size he drew */
-        private const val GAME_H = 93f
-        /** where the game box's four hearts float up, across its width */
-        private val LANES = floatArrayOf(.56f, .68f, .9f, .79f)
+        /** the game line (owner, 8 Dec 2026): its height and its faces' size */
+        private const val LINE_H = 64f
+        private const val FACE = 32f
+        /** the game line's pad: its body only (filled, the cross and buttons are drawn over it) */
+        private const val PAD_BODY = """<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1.5A3.5 3.5 0 0 1 18.5 17c-1 0-1.9-.5-2.6-1.2L14.5 14h-5l-1.4 1.8A3.4 3.4 0 0 1 5.5 17 3.5 3.5 0 0 1 2 13.5V12a5 5 0 0 1 5-5z" fill="currentColor"/></svg>"""
         /** the LIVE ROOM light (owner, 8 Dec 2026: red, it was green) */
         private val LIVE_RED = Color.parseColor("#FF3B30")
         private const val MAX = 8
