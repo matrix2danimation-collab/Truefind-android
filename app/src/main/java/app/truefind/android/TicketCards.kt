@@ -360,7 +360,7 @@ object TK {
                 // shadow behind it: his picture has only the glow (8 Dec morning: "एग्जैक्टली … इसी तरह")
                 photo.background = null
                 photo.addView(pic, LayoutParams(m.pi(g.photo * PRing.CRYSTAL_PHOTO), m.pi(g.photo * PRing.CRYSTAL_PHOTO), Gravity.CENTER))
-                photo.addView(CrystalRingView(ctx), LayoutParams(m.pi(g.photo * PRing.CRYSTAL_VIEW), m.pi(g.photo * PRing.CRYSTAL_VIEW), Gravity.CENTER))
+                photo.addView(CrystalRingView(ctx, flow = false), LayoutParams(m.pi(g.photo * PRing.CRYSTAL_VIEW), m.pi(g.photo * PRing.CRYSTAL_VIEW), Gravity.CENTER))
             } else if (tier >= 0) {
                 // owner, 6 Dec 2026 (replaces the 5 Dec purple → pink ring): the gold · silver · bronze metal rings of 4 Dec
                 // are back, at the same size as the purple ring (metal 3.5, thin white edge 1.5), its soft shadow under it

@@ -534,7 +534,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // takes no extra height and the word stays where it was.)
         if (!game) {
             pill.setPadding(m.pi(5f), m.pi(4f), m.pi(10f), m.pi(4f))
-            pill.addView(LiveDot(ctx), LayoutParams(m.pi(16f), m.pi(16f)).apply { topMargin = -m.pi(2.5f); bottomMargin = -m.pi(2.5f) })
+            // owner, 8 Dec 2026: the red light bigger and its blink plainer to see (box 24, light 10 across; was 16 / 6)
+            pill.addView(LiveDot(ctx), LayoutParams(m.pi(24f), m.pi(24f)).apply { topMargin = -m.pi(6.5f); bottomMargin = -m.pi(6.5f); rightMargin = -m.pi(2f) })
         } else {
             pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
         }
@@ -592,7 +593,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             setOnClickListener { onTap() }
             minimumHeight = m.pi(42f)
         }
-        f.addView(BeatPill(ctx), FrameLayout.LayoutParams(-1, -1))
+        // owner, 8 Dec 2026: Join stands still — no heartbeat, no shine; just the gold → orange pill
+        f.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor("#FCD34D"), Color.parseColor("#F59E0B"), Color.parseColor("#EA8A0C"))).apply { cornerRadius = m.px(999f) }
         // owner, 8 Dec 2026: Join bigger (it looked small on the box): 42 dp tall, a bigger word, more room either side
         f.addView(HD.tx(ctx, m, label, 16.5f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
@@ -601,72 +604,6 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
         Ui.noPress(f)
         return f
-    }
-
-    /**
-     * The 7A pill: draws the orange fill and the sweeping shine, and gives its button the heartbeat (scale 1 → 1.08 →
-     * 0.98 → 1.06 → 1, then rest). The shine starts 0.35 s into the round and crosses in 0.7 s; both ease in and out.
-     */
-    private inner class BeatPill(ctx: Context) : LoopView(ctx, 2000) {
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JOIN_ORANGE }
-        private val shine = Paint(Paint.ANTI_ALIAS_FLAG)
-        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-            super.onSizeChanged(w, h, ow, oh)
-            // owner, 8 Dec 2026 (Aurora Glass): a gold → orange run, top to bottom
-            fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(Color.parseColor("#FCD34D"), Color.parseColor("#F59E0B"), Color.parseColor("#EA8A0C")), null, android.graphics.Shader.TileMode.CLAMP)
-        }
-        private val r = RectF()
-        private val clear = Color.argb(0, 255, 255, 255)
-        private val cols = intArrayOf(clear, Color.argb(230, 255, 255, 255), clear)
-        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-        // (owner, 7 Dec 2026 bug: the pill asked for all the room it was offered, so Join stretched over "Start it" and
-        // its word went off the card.) It asks for nothing itself: the button's word sets the size and the pill fills it.
-        override fun onMeasure(wSpec: Int, hSpec: Int) {
-            fun pick(spec: Int) = if (MeasureSpec.getMode(spec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(spec) else 0
-            setMeasuredDimension(pick(wSpec), pick(hSpec))
-        }
-        override fun onAttachedToWindow() {
-            super.onAttachedToWindow()
-            // the beat grows the button a little past its own box: let the rows around it show that, not cut it.
-            // (owner, 7 Dec 2026 bug, from his phone video: Join's right side and top were cut flat at the top of each beat —
-            // the card itself still cut its column at its inner padding. Now every box up to and including the card lets
-            // it show; only the card's own round edge (clipToOutline) still bounds it, and the card's 15 padding leaves room.)
-            var v: android.view.ViewParent? = parent?.parent
-            repeat(3) {
-                (v as? android.view.ViewGroup)?.apply { clipChildren = false; clipToPadding = false }
-                v = v?.parent
-            }
-        }
-        private fun ez(x: Float) = 0.5f - 0.5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
-        private fun beat(x: Float): Float {
-            // keyframes (share of the 2 s round → size), eased between each pair
-            val k = floatArrayOf(0f, .08f, .16f, .24f, .40f)
-            val v = floatArrayOf(1f, 1.08f, .98f, 1.06f, 1f)
-            if (x >= k[4]) return 1f
-            var i = 0; while (x > k[i + 1]) i++
-            return v[i] + (v[i + 1] - v[i]) * ez((x - k[i]) / (k[i + 1] - k[i]))
-        }
-        override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            if (w <= 0f || h <= 0f) return
-            r.set(0f, 0f, w, h)
-            c.drawRoundRect(r, h / 2, h / 2, fill)
-            val host = parent as? View ?: return
-            if (Lite.reducedMotion) { host.scaleX = 1f; host.scaleY = 1f; return }
-            val s = beat(t)
-            host.scaleX = s; host.scaleY = s
-            // the shine: a slanted white band (60% of the pill wide) from just off the left to just off the right
-            val sp = phase(350) / .35f
-            if (sp >= 1f) return
-            val cx = (-.8f + 2.6f * ez(sp)) * w
-            val half = .3f * w
-            val dy = h * .36f   // the -20° lean
-            shine.shader = android.graphics.LinearGradient(cx - half, h / 2 + dy, cx + half, h / 2 - dy, cols, null, android.graphics.Shader.TileMode.CLAMP)
-            c.save()
-            c.clipRect(r)
-            c.drawRoundRect(r, h / 2, h / 2, shine)
-            c.restore()
-        }
     }
 
     /** "Play" on the game box (owner, 6 Dec 2026): white words on a neon-red pill; its light is drawn inside the pill only */
@@ -782,17 +719,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         override fun onDraw(c: Canvas) {
             val cx = width / 2f; val cy = height / 2f
-            val r = m.px(3f)
+            val r = m.px(5f)
             if (Lite.reducedMotion) { dot.alpha = 255; c.drawCircle(cx, cy, r, dot); return }
             val lit = .5f + .5f * kotlin.math.cos(2.0 * Math.PI * t).toFloat()   // 1 at the start of the round, 0 halfway
             val p = t / .75f
             if (p < 1f) {
                 val ease = 1f - (1f - p) * (1f - p)
-                ring.strokeWidth = m.px(1.3f)
-                ring.alpha = (190 * (1f - p)).toInt()
+                ring.strokeWidth = m.px(1.8f)
+                ring.alpha = (220 * (1f - p)).toInt()
                 c.drawCircle(cx, cy, r + (minOf(cx, cy) - r - m.px(.8f)) * ease, ring)
             }
-            dot.alpha = (255 * (.45f + .55f * lit)).toInt()
+            dot.alpha = (255 * (.25f + .75f * lit)).toInt()
             c.drawCircle(cx, cy, r, dot)
         }
     }

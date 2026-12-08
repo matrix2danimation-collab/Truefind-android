@@ -93,7 +93,9 @@ object PRing {
  * light flows round and round inside the crystal band — a bright white-blue head with a fading tail, two of them
  * opposite each other, one turn in [TURN_MS]. Only on the band: never on the photo, never outside the ring.
  */
-class CrystalRingView(ctx: Context) : LoopView(ctx, TURN_MS) {
+class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, TURN_MS) {
+    // owner, 8 Dec 2026: on Home's profile cards the ring stands still (flow = false): his picture only, no light going round
+    override val minFrameMs: Long get() = if (flow) 0L else Long.MAX_VALUE
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_glow.png")
     private val dst = android.graphics.RectF()
@@ -123,6 +125,7 @@ class CrystalRingView(ctx: Context) : LoopView(ctx, TURN_MS) {
         val s = min(width, height).toFloat()
         dst.set((width - s) / 2f, (height - s) / 2f, (width + s) / 2f, (height + s) / 2f)
         c.drawBitmap(bmp, null, dst, paint)
+        if (!flow) return
         // the crystal band of the picture: from 0.593 to 0.724 of the view's half (measured on his image)
         val half = s / 2f
         val rIn = half * .593f; val rOut = half * .724f
