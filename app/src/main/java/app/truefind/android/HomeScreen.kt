@@ -197,7 +197,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
-        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
+        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
         dailyStrip = DailyStrip(ctx, m, { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }, { shareApp() })

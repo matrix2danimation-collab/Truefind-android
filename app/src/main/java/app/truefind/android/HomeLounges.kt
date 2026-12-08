@@ -49,15 +49,22 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (owner, 5 Dec 2026: the title's last letters were cut at the bottom — "g" lost its tail. The line is taller now
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
-        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
+        // (owner, 8 Dec 2026: the lounges take the whole width so the Video Lounge box can go edge to edge; the heading keeps
+        // its old place)
+        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
         // owner, 8 Dec 2026: the Video Lounge box on top, the small game box under it (one under the other, full width)
-        row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
+        row.setPadding(0, m.pi(4f), 0, m.pi(10f))
         addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
-        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i, if (i == 0) CARD_H else LINE_H))
+        row.addView(TfShimmer.Block(ctx, 0f), cardLp(0))
+        row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(1, LINE_H, true))
     }
 
-    private fun cardLp(i: Int, h: Float = CARD_H) = LayoutParams(-1, m.pi(h)).apply { if (i > 0) topMargin = m.pi(12f) }
+    /** a place in the column: the Video Lounge boxes edge to edge; the game line ([inset]) as far in as everything else */
+    private fun cardLp(i: Int, h: Float = CARD_H, inset: Boolean = false) = LayoutParams(-1, m.pi(h)).apply {
+        if (i > 0) topMargin = m.pi(12f)
+        if (inset) { leftMargin = m.pi(17f); rightMargin = m.pi(17f) }
+    }
 
     /**
      * [home]: liveRoom "home"'s answer (rooms, can_host), or null when it could not be had (then the two lounges
@@ -79,7 +86,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val shown = rooms.take(2)
         shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
         if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
-        if (shown.size < 2) row.addView(gameLine(), cardLp(i++, LINE_H))
+        if (shown.size < 2) row.addView(gameLine(), cardLp(i++, LINE_H, true))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -235,7 +242,65 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private var glowPic: android.graphics.Bitmap? = null
         private val glowDraw = Paint(Paint.FILTER_BITMAP_FLAG)
         private val pos = FloatArray(2)
+        private val tan = FloatArray(2)
+        // the electricity: each wire sampled at N points (place and the way across it), a zigzag drawn through them
+        private val w1x = FloatArray(N); private val w1y = FloatArray(N); private val w1nx = FloatArray(N); private val w1ny = FloatArray(N)
+        private val w2x = FloatArray(N); private val w2y = FloatArray(N); private val w2nx = FloatArray(N); private val w2ny = FloatArray(N)
+        private val bolt = android.graphics.Path()
+        private val boltCore = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
+        private val boltGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#67E8F9"); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
+        private val boltHaze = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#A855F7"); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
+        private val spark = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
+        private val reflect = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val reflectCols = intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(225, 255, 255, 255), Color.argb(0, 255, 255, 255))
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
+
+        /** a fixed "random" number 0..1 for (a, b): the same every time, so the crackle needs no random maker each frame */
+        private fun noise(a: Int, b: Int): Float {
+            var h = a * 374761393 + b * 668265263
+            h = (h xor (h ushr 13)) * 1274126177
+            return ((h xor (h ushr 16)) and 0xFFFF) / 65535f
+        }
+
+        private fun sample(pm: android.graphics.PathMeasure, xs: FloatArray, ys: FloatArray, nxs: FloatArray, nys: FloatArray) {
+            for (k in 0 until N) {
+                pm.getPosTan(pm.length * k / (N - 1), pos, tan)
+                xs[k] = pos[0]; ys[k] = pos[1]; nxs[k] = -tan[1]; nys[k] = tan[0]
+            }
+        }
+
+        /**
+         * The electric current on a wire, from its start up to [head] (0..1): a zigzag that changes 18 times a second
+         * (white core, cyan glow, violet haze); with [withHead] a bright spark at its front throwing off three little sparks.
+         */
+        private fun current(c: Canvas, wi: Int, xs: FloatArray, ys: FloatArray, nxs: FloatArray, nys: FloatArray, pm: android.graphics.PathMeasure, head: Float, alpha: Float, tick: Int, withHead: Boolean) {
+            if (alpha <= 0f || head <= 0f) return
+            bolt.reset()
+            bolt.moveTo(xs[0], ys[0])
+            val last = (head * (N - 1)).toInt()
+            for (k in 1..minOf(last, N - 1)) {
+                val j = if (k == N - 1) 0f else (noise(tick, k + wi * 31) - .5f) * 2f * 3.4f * u
+                bolt.lineTo(xs[k] + nxs[k] * j, ys[k] + nys[k] * j)
+            }
+            if (!pm.getPosTan(pm.length * head, pos, null)) return
+            bolt.lineTo(pos[0], pos[1])
+            boltHaze.alpha = (70 * alpha).toInt(); c.drawPath(bolt, boltHaze)
+            boltGlow.alpha = (190 * alpha).toInt(); c.drawPath(bolt, boltGlow)
+            boltCore.alpha = (255 * alpha).toInt(); c.drawPath(bolt, boltCore)
+            if (!withHead) return
+            c.save(); c.translate(pos[0], pos[1])
+            pulseGlow.alpha = (255 * alpha).toInt(); c.drawCircle(0f, 0f, 8f * u, pulseGlow)
+            pulseCore.alpha = (255 * alpha).toInt(); c.drawCircle(0f, 0f, 2.4f * u, pulseCore)
+            spark.alpha = (230 * alpha).toInt()
+            for (sp in 0 until 3) {
+                val ang = noise(tick, 100 + sp + wi * 7) * 6.2832f
+                val len = (2.5f + 3f * noise(tick, 200 + sp + wi * 7)) * u
+                val r0 = 3.4f * u
+                val ca = kotlin.math.cos(ang); val sa = kotlin.math.sin(ang)
+                c.drawLine(ca * r0, sa * r0, ca * (r0 + len), sa * (r0 + len), spark)
+            }
+            c.restore()
+        }
 
         fun faceLeft(i: Int) = fx0 + i * fstep
         fun faceTop() = cy - fsize / 2f
@@ -261,6 +326,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val a2 = fx0 + facesW + 4f * u; val b2 = play.left - 5f * u
             wave(wire1, a1, b1); wave(wire2, a2, b2)
             pm1.setPath(wire1, false); pm2.setPath(wire2, false)
+            sample(pm1, w1x, w1y, w1nx, w1ny); sample(pm2, w2x, w2y, w2nx, w2ny)
+            boltCore.strokeWidth = 1.4f * u; boltGlow.strokeWidth = 3.6f * u; boltHaze.strokeWidth = 7f * u; spark.strokeWidth = 1.1f * u
             val cyan = Color.parseColor("#22D3EE"); val violet = Color.parseColor("#A855F7"); val pink = Color.parseColor("#F472B6")
             val g1 = android.graphics.LinearGradient(a1, 0f, b1, 0f, cyan, violet, android.graphics.Shader.TileMode.CLAMP)
             val g2 = android.graphics.LinearGradient(a2, 0f, b2, 0f, violet, pink, android.graphics.Shader.TileMode.CLAMP)
@@ -303,15 +370,6 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
         private fun ez(x: Float) = .5f - .5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
 
-        private fun pulse(c: Canvas, pm: android.graphics.PathMeasure, f: Float) {
-            if (!pm.getPosTan(pm.length * f, pos, null)) return
-            val a = (kotlin.math.sin(Math.PI * f).toFloat() * 1.4f).coerceAtMost(1f)
-            c.save(); c.translate(pos[0], pos[1])
-            pulseGlow.alpha = (255 * a).toInt(); c.drawCircle(0f, 0f, 8f * u, pulseGlow)
-            pulseCore.alpha = (255 * a).toInt(); c.drawCircle(0f, 0f, 2.6f * u, pulseCore)
-            c.restore()
-        }
-
         override fun onDraw(c: Canvas) {
             if (width == 0) return
             val still = Lite.reducedMotion
@@ -329,14 +387,18 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 ring.shader = rings[i]
                 c.drawCircle(cx, cy, fsize / 2f + 1.6f * u, ring)
                 if (!still) {
-                    val d = kotlin.math.abs(tt - (.38f + i * .055f)) / .09f
+                    val d = kotlin.math.abs(tt - (.36f + i * .05f)) / .08f
                     if (d < 1f) { halo.alpha = (230 * (1f - d)).toInt(); c.drawCircle(cx, cy, fsize / 2f + 3.6f * u, halo) }
                 }
             }
-            // the light running down the wires
+            // the electricity (owner, 8 Dec 2026): it runs from the pad along the first wire (0 – 32 % of the round) and dies
+            // away; the faces light up one by one; then it runs along the second wire into PLAY (58 – 86 %) and dies away
             if (!still) {
-                if (tt < .36f) pulse(c, pm1, ez(tt / .36f))
-                if (tt >= .64f) pulse(c, pm2, ez((tt - .64f) / .36f))
+                val tick = (tt * 2.6f * 18f).toInt()
+                if (tt < .32f) current(c, 1, w1x, w1y, w1nx, w1ny, pm1, ez(tt / .32f), 1f, tick, true)
+                else if (tt < .42f) current(c, 1, w1x, w1y, w1nx, w1ny, pm1, 1f, 1f - (tt - .32f) / .10f, tick, false)
+                if (tt >= .58f && tt < .86f) current(c, 2, w2x, w2y, w2nx, w2ny, pm2, ez((tt - .58f) / .28f), 1f, tick, true)
+                else if (tt >= .86f && tt < .96f) current(c, 2, w2x, w2y, w2nx, w2ny, pm2, 1f, 1f - (tt - .86f) / .10f, tick, false)
             }
             // the pad: sways and bobs, its two buttons pressed in turn
             val sway = if (still) 0f else kotlin.math.sin(2.0 * Math.PI * tt * 2).toFloat()
@@ -364,6 +426,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.drawRoundRect(play, r, r, playFill)
             c.save(); c.clipRect(play.left, play.top, play.right, play.centerY()); c.drawRoundRect(play, r, r, playSheen); c.restore()
             c.drawRoundRect(play.left + .5f * u, play.top + .5f * u, play.right - .5f * u, play.bottom - .5f * u, r, r, playRim)
+            // the reflection (owner, 8 Dec 2026: PLAY "blinks like a reflection"): as the electricity reaches it, a slanted
+            // white light slides across it once (84 – 99 % of the round)
+            if (!still && tt >= .84f && tt < .99f) {
+                val sp = (tt - .84f) / .15f
+                val pw = play.width()
+                val cx = play.left + (-.4f + 1.8f * ez(sp)) * pw
+                val half = .22f * pw
+                val dy = play.height() * .5f
+                reflect.shader = android.graphics.LinearGradient(cx - half, play.centerY() + dy, cx + half, play.centerY() - dy, reflectCols, null, android.graphics.Shader.TileMode.CLAMP)
+                c.save(); c.clipRect(play); c.drawRoundRect(play, r, r, reflect); c.restore()
+            }
             val fm = playWord.fontMetrics
             c.drawText("PLAY", play.centerX() + 1f * u, play.centerY() - (fm.ascent + fm.descent) / 2f, playWord)
             // the two small lights: green "online" by the first face, red "live" at PLAY's corner (it sends out a ring)
@@ -388,27 +461,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** the card itself: deep purple (the game room a little brighter), a thin neon-green edge, a soft ring in the corner */
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
-        // each card is one flat colour: live = the purple (#8A42FE), game = the pink (#FF3CA4) of the owner's FRND pictures
-        // owner, 7 Dec 2026: the game card a softer pastel berry-pink run (#F06292 → #EC407A) that sits well beside the purple
-        val bg = if (game) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#F06292"), Color.parseColor("#EC407A")))
-            else GradientDrawable().apply { setColor(LIVE_PURPLE) }
+        // owner, 8 Dec 2026: the Video Lounge box in Aurora Glass (his design 1) and edge to edge — no space at either side,
+        // so no round corners; its words a little further in than before so they sit where the rest of Home's words do
+        // (a live game room: the same in the Aurora pink run)
         val f = FrameLayout(ctx).apply {
-            background = bg.apply {
-                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))   // (owner, 5 Dec 2026: lounge cards 20 round; the thin edge is white, not green)
-            }
-            setPadding(m.pi(15f), m.pi(12f), m.pi(15f), m.pi(12f))
+            background = AuroraBox(m.px(1f), 0f, game)
+            setPadding(m.pi(22f), m.pi(12f), m.pi(22f), m.pi(12f))
             clipToOutline = true
-            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            outlineProvider = android.view.ViewOutlineProvider.BOUNDS
         }
-        // the game room: a soft neon ring peeking in at the top-right corner (the live room has its sound bars there)
-        if (game) f.addView(View(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(m.pi(12f), Color.argb(24, 255, 255, 255)) }
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, FrameLayout.LayoutParams(m.pi(116f), m.pi(116f), Gravity.TOP or Gravity.END).apply { topMargin = -m.pi(46f); rightMargin = -m.pi(46f) })
-        // the live room card: a silver shine sweeps across it now and then (owner, 5 Dec 2026, from his video — exactly that)
-        // (owner, 5 Dec 2026, from his phone video: the shine stopped short of the card's edges — the card cut it at its
-        // inner padding. It now runs over the whole card, edge to edge; only the card's round corners cut it)
-        // (owner, 7 Dec 2026: no shine over the big box any more — only the Join button shines)
         return f
     }
 
@@ -418,7 +479,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val pill = LinearLayout(ctx).apply {
             orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
+            background = CssBox(Color.argb(46, 255, 255, 255), 999f, 1f * m.z, Color.argb(77, 255, 255, 255))   // (owner, 8 Dec 2026: Aurora Glass — white glass with a thin white edge)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
         // owner, 8 Dec 2026: the LIVE ROOM light is red — blinking, with a soft ring going out from it (it was green);
@@ -501,6 +562,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private inner class BeatPill(ctx: Context) : LoopView(ctx, 2000) {
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = JOIN_ORANGE }
         private val shine = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            // owner, 8 Dec 2026 (Aurora Glass): a gold → orange run, top to bottom
+            fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(Color.parseColor("#FCD34D"), Color.parseColor("#F59E0B"), Color.parseColor("#EA8A0C")), null, android.graphics.Shader.TileMode.CLAMP)
+        }
         private val r = RectF()
         private val clear = Color.argb(0, 255, 255, 255)
         private val cols = intArrayOf(clear, Color.argb(230, 255, 255, 255), clear)
@@ -731,6 +797,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */
         private const val LINE_H = 64f
+        /** the points along each wire the electricity's zigzag goes through */
+        private const val N = 16
         private const val FACE = 32f
         /** the game line's pad: its body only (filled, the cross and buttons are drawn over it) */
         private const val PAD_BODY = """<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1.5A3.5 3.5 0 0 1 18.5 17c-1 0-1.9-.5-2.6-1.2L14.5 14h-5l-1.4 1.8A3.4 3.4 0 0 1 5.5 17 3.5 3.5 0 0 1 2 13.5V12a5 5 0 0 1 5-5z" fill="currentColor"/></svg>"""
