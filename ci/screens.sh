@@ -581,6 +581,10 @@ if [ "$SET" = barfx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 16 23; exit 0; fi
 if [ "$SET" = barstress ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0; fi
 # chatfx (owner, 8 Dec 2026: the chat stopped half way in when opened a second time): Reconnect ⇄ a chat, eight times
 if [ "$SET" = chatfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 chat; exit 0; fi
+# audit (owner, 8 Dec 2026: "check the whole app, nothing may hang"): every page and action, every slow task named
+if [ "$SET" = audit ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 audit; exit 0; fi
+# scale (owner, 8 Dec 2026: "5,000 / 10,000 / 50,000 / 1 lakh online — when does the app hang?"): the full lists a big crowd brings
+if [ "$SET" = scale ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 scale; exit 0; fi
 # signed out ⇄ signed in against the real server (no account): the sign-in page, the app's own pages, signing out
 if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 # the native sign-in pages (their own list of screens, from the Login work)

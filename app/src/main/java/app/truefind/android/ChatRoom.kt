@@ -235,6 +235,8 @@ class ChatRoom(
 
     init {
         isClickable = true
+        // the safety rules (many large patterns) are built now, off the main thread — not at the first "Send" (ChatSafety.warm)
+        safetyWarm()
         addView(backdrop, LayoutParams(-1, -1))
         addView(panel, LayoutParams(-1, -1))
         val colv = vbox(ctx)
@@ -962,18 +964,23 @@ class ChatRoom(
         if (editing != null) { saveEdit(); return }
         val t = input.text.toString().trim()
         if (t.isEmpty() || other == null || blockRow != null) return
+        Perf.lap("<")
         main.removeCallbacks(typingOff); setTyping(false)
         input.setText("")
+        Perf.lap("send: the box emptied")
         val problem = ChatSafety.problem(t)
+        Perf.lap("send: safety check")
         if (problem.isNotEmpty()) { holdBack(t, problem); return }
         // swipe to reply: the message goes with the one it answers (owner, 1 Dec)
         val answering = replyTo?.let { ChatExtras.snapshot(it) }
         if (replyTo != null) { replyTo = null; renderReplyBar() }
         val item = ChatOutbox.add(matchId, t, answering)
+        Perf.lap("send: on its way (outbox)")
         messages.add(localOf(item))
         // a free message (not reconnected yet): one less — the box locks after the last one
         if (locked) freeLeft = (freeLeft - 1).coerceAtLeast(0)
         renderAll(); scrollToEnd(true)
+        Perf.lap("send: shown")
     }
     private val isoOut = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
     /** the message as it shows while on its way (its "_local": sending / failed) */
@@ -2815,6 +2822,16 @@ class ChatRoom(
 
     // ═════════════ helpers (same as the web) ═════════════
     companion object {
+        /**
+         * the chat safety rules built once per app run, on a background thread: a few seconds after the app starts
+         * (MainActivity) and, at the latest, when the first chat opens — never on the first "Send"
+         */
+        @Volatile private var safetyBuilt = false
+        fun safetyWarm() {
+            if (safetyBuilt) return
+            safetyBuilt = true
+            Thread({ try { ChatSafety.warm() } catch (e: Throwable) { } }, "tf-safety").start()
+        }
         /** Home → this chat: one line to say when it opens (match id → the words) */
         @Volatile var noteOnOpen: Pair<String, String>? = null
         /** the row of quick emojis (Reconnect's chat) */
@@ -2911,7 +2928,7 @@ class ChatRoom(
             val h = m / 60
             if (h < 24) return "Last seen ${h}h ago"
             val d = h / 24
-            return if (d < 7) "Last seen ${d}d ago" else "Last seen ${java.text.SimpleDateFormat("d MMM", Locale.US).format(java.util.Date(t))}"
+            return if (d < 7) "Last seen ${d}d ago" else "Last seen ${IsoTime.format("d MMM", Locale.US, t)}"
         }
         val REPORT_REASONS = listOf(
             Triple("spam", "Spam or scam", "Ads, money requests, fake offers"),

@@ -128,8 +128,15 @@ object Perf {
     inline fun <T> timed(name: String, block: () -> T): T {
         if (!on) return block()
         val t = System.nanoTime()
-        try { return block() } finally { val ms = (System.nanoTime() - t) / 1_000_000L; if (ms >= 40L) timedNote(ms, name) }
+        try { return block() } finally {
+            val ns = System.nanoTime() - t; val ms = ns / 1_000_000L
+            if (logAnswers) took(ns, name)
+            if (ms >= 40L) timedNote(ms, name)
+        }
     }
+    /** test set "scale": every timed piece of work is written to the log with its exact time ("took N ms: …") */
+    @Volatile var logAnswers = false
+    fun took(ns: Long, name: String) { android.util.Log.i("TFDBG", "took ${"%.1f".format(java.util.Locale.US, ns / 1e6)} ms: $name") }
     fun timedNote(ms: Long, name: String) {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) namedInMsgMs += ms
         noteTask(ms, name)

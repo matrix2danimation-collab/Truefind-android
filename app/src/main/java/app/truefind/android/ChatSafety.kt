@@ -49,23 +49,38 @@ object ChatSafety {
     private val SOCIAL_HI = Regex("(इंस्टा|इन्स्टा|टेलीग्राम|व्हाट्स|वॉट्स|स्नैप|फेसबुक)")
     private val NUMBER_ASK = Regex("$I\\b(mera|my|apna|tera|your|tumhara|call)\\s*(no\\.?|num|number|nmbr|numbr|contact)\\b")
     private val NUMBER_ASK_HI = Regex("(मेरा|अपना)\\s*(नंबर|नम्बर)")
+    // (8 Dec 2026: made once, not again for every message — each one used to be built anew at every send)
+    private val INVISIBLE = Regex("[\\u00ad\\u180e\\u200b-\\u200f\\u2060-\\u2064\\ufeff]")
+    private val LEET_A = Regex("[@4]")
+    private val LEET_I = Regex("[1!|]")
+    private val LEET_S = Regex("[\$5]")
+    private val REPEATS = Regex("(.)\\1{2,}")
+    private val GAPS = Regex("[\\s.*_-]+")
+    private val SEVEN_DIGITS = Regex("\\d{7,}")
+    private val NOT_WORD = Regex("[^a-z0-9]+")
+
+    /**
+     * Builds every rule now, off the main thread (a chat calls it when it opens): the rules are many large patterns,
+     * and building them all on the first "Send" held that tap up (owner, 8 Dec 2026: "मैसेज सेंड करते टाइम … कहीं भी हैंग ना हो").
+     */
+    fun warm() { problem("warm up 1 2 3 @ www.a.com") }
 
     fun problem(input: String?): String {
         if (input.isNullOrEmpty()) return ""
-        val raw = input.replace(Regex("[\\u00ad\\u180e\\u200b-\\u200f\\u2060-\\u2064\\ufeff]"), "")
+        val raw = input.replace(INVISIBLE, "")
         var t = Normalizer.normalize(raw, Normalizer.Form.NFKC)
         t = buildString(t.length) { for (ch in t) append(LOOKALIKE[ch] ?: ch) }.lowercase().replace("️", "").replace("⃣", "")
         t = buildString(t.length) { for (ch in t) append(if (ch in '०'..'९') ('0' + (ch - '०')) else ch) }
         for ((w, d) in HI_WORDS) t = t.split(w).joinToString(" $d ")
         // abuse (also l33t-speak like "f@ck", "ch00tiya", "b!tch")
-        val plain = t.replace(Regex("[@4]"), "a").replace("0", "o").replace(Regex("[1!|]"), "i").replace(Regex("[\$5]"), "s").replace("3", "e").replace(Regex("(.)\\1{2,}"), "\$1\$1")
-        if (ABUSE.containsMatchIn(plain) || ABUSE.containsMatchIn(plain.replace(Regex("[\\s.*_-]+"), "")) || ABUSE_HI.containsMatchIn(raw)) return "Abusive words aren't allowed. Please be respectful."
+        val plain = t.replace(LEET_A, "a").replace("0", "o").replace(LEET_I, "i").replace(LEET_S, "s").replace("3", "e").replace(REPEATS, "\$1\$1")
+        if (ABUSE.containsMatchIn(plain) || ABUSE.containsMatchIn(plain.replace(GAPS, "")) || ABUSE_HI.containsMatchIn(raw)) return "Abusive words aren't allowed. Please be respectful."
         // digits split by spaces, dots, dashes…
         var squeezed = t
         repeat(6) { squeezed = squeezed.replace(SQUEEZE, "\$1\$2") }
-        if (Regex("\\d{7,}").containsMatchIn(squeezed)) return "Phone numbers aren't allowed."
+        if (SEVEN_DIGITS.containsMatchIn(squeezed)) return "Phone numbers aren't allowed."
         // numbers in words ("nine eight…", "nau aath…", "double nine…") or Roman numerals ("ix viii vii…")
-        val tokens = t.split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+        val tokens = t.split(NOT_WORD).filter { it.isNotEmpty() }
         var run = ""; var words = 0; var times = 1
         for (tok in tokens) {
             if (tok == "double" || tok == "dubble") { times = 2; continue }

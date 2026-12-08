@@ -13,9 +13,14 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && X="$X --ez tf_fx_live true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
 [ "$LIVE" = chat ] && X="$X --ez tf_fx_chat true"
+# LIVE "audit" (set audit, owner 8 Dec 2026): the whole app walked through, every slow task named
+[ "$LIVE" = audit ] && X="$X --ez tf_fx_audit true"
+# LIVE "scale" (set scale, owner 8 Dec 2026: "5,000 … 1 lakh online — when does it hang?"): Explore, Home and Reconnect
+# with a small crowd and with the full lists the server sends from about a thousand online on; every answer's time logged
+[ "$LIVE" = scale ] && X="$X --ez tf_fx_scale true"
 [ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
@@ -28,10 +33,28 @@ adb shell settings put global hide_error_dialogs 1
 # animations on, as on most phones (the emulator starts with them off)
 for k in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $k 1; done
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
+# the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
+# up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
-"$ADB" logcat -v time -s TFDBG:I TFFX:I AndroidRuntime:E > "$OUT/fx-stream.txt" 2>/dev/null &
+# (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
+# while the app goes on — so each stream starts again by itself, from the time of the last line it got)
+follow() {  # follow FILE FILTER…
+  local f="$1"; shift
+  : > "$f"
+  while true; do
+    local last; last=$(tail -1 "$f" 2>/dev/null | grep -oE '^[0-9]{2}-[0-9]{2} [0-9:.]{12}')
+    if [ -n "$last" ]; then "$ADB" logcat -v time -T "$last" "$@" >> "$f" 2>/dev/null
+    else "$ADB" logcat -v time "$@" >> "$f" 2>/dev/null; fi
+    sleep 1
+  done
+}
+follow "$OUT/fx-stream.txt" -s TFDBG:I TFFX:I AndroidRuntime:E &
 STREAM=$!
+# every error of the phone and why a process ended (a native crash, low memory, Android closing the app)
+follow "$OUT/fx-errors.txt" '*:E' ActivityManager:I lowmemorykiller:I lmkd:I libc:F DEBUG:F &
+ERRS=$!
 # waits until the app has written [1] ([2] seconds at most)
 waitlog() {
   local t=0
@@ -59,7 +82,13 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = chat ]; then
+if [ "$LIVE" = scale ]; then
+  for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
+  waitlog "fx step scale end" 200
+elif [ "$LIVE" = audit ]; then
+  for k in 5 10 16 19 27 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
+  waitlog "fx step audit end" 200
+elif [ "$LIVE" = chat ]; then
   for k in 2 4 6 8; do waitlog "fx step chat open $k done" 120 && shot fx-chat-$k || { alive || break; }; done
   waitlog "fx step chat end" 150
 elif [ "$LIVE" = bar ]; then
@@ -83,7 +112,8 @@ else
   done
 fi
 sleep 1
-kill $STREAM 2>/dev/null
+kill $STREAM $ERRS 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
+grep -E "Process app.truefind|truefind.*(died|crash|kill|ANR)|Fatal signal|FATAL|lowmemory|backtrace|Abort message|has died|Killing" "$OUT/fx-errors.txt" | head -60 > "$OUT/fx-why.txt" 2>/dev/null
 grep -v "frames so far" "$OUT/fx-stream.txt" > "$OUT/fx-log.txt"; rm -f "$OUT/fx-stream.txt"
 timeout 30 "$ADB" logcat -d -b crash > "$OUT/crash-log.txt" 2>/dev/null
 grep -q "FATAL EXCEPTION" "$OUT/crash-log.txt" "$OUT/fx-log.txt" 2>/dev/null && { grep -h -A30 "FATAL EXCEPTION" "$OUT/crash-log.txt" "$OUT/fx-log.txt" > "$OUT/fx.crash.txt"; }

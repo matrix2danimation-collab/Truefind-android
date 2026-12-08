@@ -370,6 +370,6 @@ object ReconnectSheet {
     private fun dateText(iso: String): String {
         val t = Tf.ms(iso)
         if (t <= 0L) return ""
-        return java.text.SimpleDateFormat("d MMM", java.util.Locale("en", "IN")).format(java.util.Date(t))
+        return IsoTime.format("d MMM", java.util.Locale("en", "IN"), t)
     }
 }

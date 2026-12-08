@@ -54,6 +54,8 @@ class ExploreScreen(
     }
 
     private val main = Handler(Looper.getMainLooper())
+    /** reads the online list into cards (off the main thread) */
+    private val parse = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "tf-explore-list") }
     private val INK = Ui.c("#142757")
 
     // ── data ──
@@ -426,9 +428,9 @@ class ExploreScreen(
         lastLoadAt = System.currentTimeMillis()
         val fn = if (oldFeed) "getDiscoverProfiles" else "getOnlineNow"
         Api.invoke(fn) { r ->
-            loading = false
-            if (!oldFeed && r.status == 404) { oldFeed = true; load(done); return@invoke }
+            if (!oldFeed && r.status == 404) { loading = false; oldFeed = true; load(done); return@invoke }
             if (!r.ok) {
+                loading = false
                 error = r.error ?: "Could not load who is online."
                 refreshEmpty()
                 done?.invoke()
@@ -436,12 +438,26 @@ class ExploreScreen(
             }
             val d = r.data
             val arr = d.optJSONArray("profiles") ?: d.optJSONArray("items")
-            val fresh = ArrayList<Person>()
-            if (arr != null) for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val p = Person.from(o)
-                if (p.id.isNotEmpty() && p.online) fresh.add(p)
+            // the people are read into cards off the main thread (8 Dec 2026, scale: from about a thousand online the
+            // server sends 500 — reading them held the screen up a quarter of a second at every refresh, while the
+            // bubbles were moving); the rest goes on the page as before
+            parse.execute {
+                val fresh = ArrayList<Person>(arr?.length() ?: 0)
+                try {
+                    if (arr != null) for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        val p = Person.from(o)
+                        if (p.id.isNotEmpty() && p.online) fresh.add(p)
+                    }
+                } catch (e: Throwable) { }
+                main.post { loading = false; took(d, fresh, done) }
             }
+        }
+    }
+
+    /** a list of who is online, read into cards, goes on the page */
+    private fun took(d: JSONObject, fresh: ArrayList<Person>, done: (() -> Unit)?) {
+        run {
             if (!oldFeed) {
                 val pm = d.optLong("poll_ms", 0L)
                 pollMs = if (pm > 0) pm.coerceIn(POLL_MIN, POLL_MAX) else POLL_MS

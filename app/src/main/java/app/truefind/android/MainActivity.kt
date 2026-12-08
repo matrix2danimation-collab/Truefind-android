@@ -357,6 +357,9 @@ class MainActivity : ComponentActivity() {
         pages.moveSpeed = { askMoveSpeed() }
         if (BuildConfig.SELF_UPDATE) PageFx.slow = try { getSharedPreferences("tf_test", MODE_PRIVATE).getFloat("fx_slow", 1f).coerceIn(1f, 3f) } catch (e: Exception) { 1f }
         if (BuildConfig.SELF_UPDATE) Perf.start(this)
+        // the chat safety rules are built in the background a few seconds after the start, so the first "Send" in a
+        // chat never waits for them (owner, 8 Dec 2026: "मैसेज सेंड करते टाइम … कहीं भी हैंग ना हो")
+        root.postDelayed({ ChatRoom.safetyWarm() }, 4000)
         pages.onWallet = { d -> if (::wallet.isInitialized && !walletPreviewing) wallet.offer(d) }
         secret.onCredits = { d -> if (::wallet.isInitialized && !walletPreviewing) wallet.offerCredits(d) }
         pages.askCamera = { cb ->
@@ -1233,6 +1236,9 @@ class MainActivity : ComponentActivity() {
         whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
         // Expert Talk from its last kept answer (no server call): its first visit is only a slide too
         whenQuiet(4200, "Expert Talk") { if (!pages.onExpert) pages.expert.prepare() }
+        // the chat page itself, made once off the screen (nothing opened, nothing asked from the server): the first chat
+        // opened is then only filled and slid in, not built first (owner, 8 Dec 2026: "चैट … प्रोफाइल खोलते टाइम … कहीं भी हैंग ना हो")
+        whenQuiet(5200, "a chat") { if (chatRoom == null) room() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {
@@ -1678,6 +1684,106 @@ class MainActivity : ComponentActivity() {
         // test set "chatfx" (owner, 8 Dec 2026: opening a chat the second time stopped half way in for half a second):
         // Reconnect's list → a chat → Back, eight times, the moves running freely; every main-thread task over 16 ms is
         // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
+        // test set "audit" (owner, 8 Dec 2026: "open every single thing — chat, sending a message, profile, settings, log
+        // out, log in — nothing may hang"): the whole app walked through, one step every few seconds; every piece of
+        // main-thread work of 40 ms and more is written to the log by name (Perf.logTasks), after the step's own line
+        // test set "scale" (owner, 8 Dec 2026: "if 5,000, 10,000, 50,000, 1 lakh people come online, when will the app
+        // hang?"): the server never sends more than 500 people on Explore, 200 on Home or 200 chats on Reconnect, so from
+        // about a thousand online on the phone gets the same full lists as at a lakh (DemoCrowd). Each page is shown with a
+        // small crowd (40) and then with the full lists and asked again several times while on the screen; every answer's
+        // main-thread time goes to the log ("took N ms: answer of …"), and every main-thread task of 40 ms and more
+        if (intent.getBooleanExtra("tf_fx_scale", false)) {
+            Perf.logAnswers = true
+            val big = 100_000
+            val steps: List<Pair<String, () -> Unit>> = listOf(
+                "crowd 40: bar Explore" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/explore") },
+                "crowd 40: Explore asks again" to { explore.load() },
+                "crowd 40: Explore asks again" to { explore.load() },
+                "crowd 1 lakh: Explore asks again (500 people)" to { DemoCrowd.crowd = big; explore.load() },
+                "crowd 1 lakh: Explore asks again" to { explore.load() },
+                "crowd 1 lakh: Explore asks again" to { explore.load() },
+                "crowd 40: bar Home" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/") },
+                "crowd 40: Home asks again" to { pages.home.previewData() },
+                "crowd 40: Home asks again" to { pages.home.previewData() },
+                "crowd 1 lakh: Home asks again (200 people)" to { DemoCrowd.crowd = big; pages.home.previewData() },
+                "crowd 1 lakh: Home asks again" to { pages.home.previewData() },
+                "crowd 1 lakh: Home asks again" to { pages.home.previewData() },
+                "crowd 40: bar Reconnect" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/chats") },
+                "crowd 40: Reconnect asks again" to { pages.recent.load() },
+                "crowd 40: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again (200 chats)" to { DemoCrowd.crowd = big; pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect flung down the list" to { pages.recent.flingTest(1) },
+                "crowd 1 lakh: Reconnect flung up again" to { pages.recent.flingTest(-1) },
+                "crowd 1 lakh: bar Explore" to { PageFx.barTap(); navigate("/explore") },
+                "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
+                "crowd 1 lakh: bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
+                "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
+            )
+            var t = 9000L
+            steps.forEachIndexed { k, (name, act) ->
+                root.postDelayed({ say("scale ${k + 1} $name (at ${router.path})"); act() }, t)
+                t += 3600L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("scale end") }, t + 1000L)
+            return
+        }
+        if (intent.getBooleanExtra("tf_fx_audit", false)) {
+            val steps: List<Pair<String, () -> Unit>> = listOf(
+                "bar Explore" to { PageFx.barTap(); navigate("/explore") },
+                "bar Live" to { PageFx.barTap(); navigate("/live") },
+                "bar Expert Talk" to { PageFx.barTap(); navigate("/expert-talk") },
+                "bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
+                "chat open" to { navigate("/chat/m1") },
+                "chat send a message" to { chatRoom?.preview("say", -1) },
+                "chat send another" to { chatRoom?.preview("say", -1) },
+                "chat emoji tray" to { chatRoom?.preview("emoji", -1) },
+                "chat GIF tray" to { chatRoom?.preview("gif", -1) },
+                "chat back to the list" to { goBack() },
+                "Reconnect map" to { navigate("/reconnect-map") },
+                "map back" to { goBack() },
+                "bar Home" to { PageFx.barTap(); navigate("/") },
+                "Wallet" to { navigate("/wallet") },
+                "Wallet back" to { goBack() },
+                "Profile" to { navigate("/profile") },
+                "Edit profile" to { navigate("/profile?edit=1") },
+                "Edit profile back" to { goBack() },
+                "Settings" to { navigate("/profile?settings=1") },
+                "Settings > Notifications" to { navigate("/profile?settings=notifications") },
+                "Settings > Privacy" to { navigate("/profile?settings=privacy") },
+                "Settings > Blocked" to { navigate("/profile?settings=blocked") },
+                "Settings > Memberships" to { navigate("/profile?settings=memberships") },
+                "Settings > Verification" to { navigate("/profile?settings=verification") },
+                "Settings > Apply" to { navigate("/profile?settings=apply") },
+                "Followers" to { navigate("/profile?people=followers") },
+                "another member's profile" to { pages.profile.previewOpen("member") },
+                "Dashboard" to { router.reset("/"); navigate("/dashboard") },
+                "Verification" to { navigate("/register/verification") },
+                "Games" to { router.reset("/"); navigate("/games") },
+                "Heart Chase" to { navigate("/games/heart-chase") },
+                "Mood Changer" to { router.reset("/games"); navigate("/games/mood-changer") },
+                "Live Dance" to { router.reset("/"); navigate("/dance") },
+                "Home again" to { router.reset("/") },
+                // logging out ends on the sign-in pages; the test shows them with made-up answers (no real server)
+                "log out: the sign-in page" to {
+                    app.truefind.android.login.LoginApi.demo = app.truefind.android.login.LoginDemo::answer
+                    app.truefind.android.login.LoginDemo.scene = "welcome-phone-demo"
+                    showLogin("/welcome")
+                },
+                "log in: phone number" to { login.startPreview("welcome-phone-demo", "") },
+                "log in: the code" to { login.startPreview("welcome-verify-demo", "") },
+                "log in: gender" to { login.startPreview("welcome-gender", "") },
+                "log in: profile" to { login.startPreview("welcome-profile", "") },
+            )
+            var t = 9000L
+            steps.forEachIndexed { k, (name, act) ->
+                root.postDelayed({ say("audit ${k + 1} $name (at ${router.path}${router.search})"); act() }, t)
+                t += 3600L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("audit end") }, t + 1000L)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_chat", false)) {
             Demo.bigChat = true
             // as on a real phone that has opened this chat before: 120 of its messages are kept (ChatCache) and show at once
