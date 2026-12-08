@@ -22,6 +22,12 @@ import app.truefind.android.T36
 
 /** Mood Changer look (mcStyles.js): white + violet, Calibri, flat 2D. */
 object MC {
+    /** Style B "Pearl Light" (owner, 8 Dec 2026): the in-game page — near-white with soft pink, periwinkle and lilac lights */
+    fun pearlPage(): android.graphics.drawable.Drawable = CssBg(0f, listOf(
+        CssBg.Radial(0.17f, 0.10f, 0.36f, 0.16f, intArrayOf(G.ca("#FBCFE8", 0.7f), G.ca("#FBCFE8", 0f))),
+        CssBg.Radial(0.87f, 0.12f, 0.34f, 0.15f, intArrayOf(G.ca("#C7D2FE", 0.7f), G.ca("#C7D2FE", 0f))),
+        CssBg.Radial(0.56f, 0.80f, 0.46f, 0.16f, intArrayOf(G.ca("#EDE9FE", 0.8f), G.ca("#EDE9FE", 0f))),
+    ), fill = G.c("#FBFAFF"))
     val bg = Color.WHITE
     val wash = G.c("#F6F4FF"); val line = G.c("#E5DFFF"); val ink = G.c("#0D1938"); val inkSoft = G.c("#5F6B87")
     val accent = G.c("#6B4AFE"); val accentDeep = G.c("#4929D7"); val accentTint = G.c("#EBE6FF")
@@ -98,7 +104,7 @@ object MC {
         val body = G.vbox(ctx)
         val foot = G.vbox(ctx, 8f)
         init {
-            root.background = T36.page()
+            root.background = pearlPage()
             top.pad(14f, 18f, 14f, 8f)
             root.addView(top, G.lp(G.MATCH, G.WRAP))
             val side = sidePad(ctx) // @media (max-width: 380px): 16 instead of 20

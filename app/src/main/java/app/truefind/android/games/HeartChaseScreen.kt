@@ -38,9 +38,11 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
 
     private object C {
-        val purple = G.c("#6D4CFF"); val pink = G.c("#FF4FA3"); val blue = G.c("#38A8FF"); val gold = G.c("#FFD477")
-        val bg = G.c("#081125"); val panel = G.c("#0D1937"); val line = G.ca("#ffffff", 0.12f); val muted = G.c("#B09EFF")
-        val ok = G.c("#5BE3A4"); val miss = G.c("#FF5C7C")
+        // style B "Pearl Light" (owner, 8 Dec 2026): light page, white cards, ink words, violet buttons
+        val purple = G.c("#6C4BFF"); val pink = G.c("#EC407A"); val blue = G.c("#38A8FF"); val gold = G.c("#B7740A")
+        val bg = G.c("#FBFAFF"); val panel = Color.WHITE; val line = G.c("#E7E1F5"); val muted = G.c("#6B6F8E")
+        val ok = G.c("#16A34A"); val miss = G.c("#E8364A")
+        val ink = G.c("#141B3D"); val body = G.c("#3A4663"); val lilac = G.c("#F3F0FF"); val lilacLine = G.c("#E4DCFF")
     }
     private val giftArt = linkedMapOf("rose" to ("🌹" to "Rose"), "choco" to ("🍫" to "Chocolate"), "teddy" to ("🧸" to "Teddy"), "bouquet" to ("💐" to "Bouquet"), "ring" to ("💍" to "Ring"))
     private val quickGifts = listOf("rose", "choco", "teddy")
@@ -109,7 +111,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     private var ticker: ValueAnimator? = null
 
     init {
-        background = CssBg(0f, listOf(CssBg.Radial(0.5f, 0f, 0.9f, 0.4f, intArrayOf(G.c("#342577"), C.bg), floatArrayOf(0f, 0.7f))), fill = C.bg)
+        background = MC.pearlPage()
         scroll.addView(page, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         addView(scroll, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
         addView(overlay, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
@@ -468,19 +470,19 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val row = G.hbox(ctx, 10f)
         row.pad(14f, 10f, 14f, 6f)
         val back = FrameLayout(ctx).apply {
-            background = G.oval(G.ca("#ffffff", 0.06f), C.line, 1f)
+            background = G.oval(Color.WHITE, C.line, 1f)
             contentDescription = "Back"
-            addView(G.icon(ctx, "ChevronLeft", Color.WHITE, 23f), FrameLayout.LayoutParams(G.dpi(23f), G.dpi(23f), Gravity.CENTER))
+            addView(G.icon(ctx, "ChevronLeft", C.ink, 23f), FrameLayout.LayoutParams(G.dpi(23f), G.dpi(23f), Gravity.CENTER))
         }
         G.click(back) { onBack() }
         row.addView(back, LinearLayout.LayoutParams(G.dpi(42f), G.dpi(42f)))
         val col = G.vbox(ctx)
-        col.addView(G.text(ctx, title, 21f, Color.WHITE).lineH(1.15f))
+        col.addView(G.text(ctx, title, 21f, C.ink).lineH(1.15f))
         if (!sub.isNullOrEmpty()) col.addView(G.text(ctx, sub, 12.5f, C.muted, bold = false))
         row.addView(col, G.lpw(1f))
         if (balance != null && me.str("role") == "host") {
             val pill = G.hbox(ctx, 5f).apply {
-                background = G.round(G.ca("#ffd477", 0.12f), 16f, G.ca("#ffd477", 0.4f), 1f)
+                background = G.round(G.c("#FFF6E0"), 16f, G.c("#F2D48A"), 1f)
                 pad(12f, 0f, 12f, 0f)
             }
             pill.addView(G.icon(ctx, "Coins", C.gold, 15f))
@@ -499,7 +501,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val col = G.vbox(ctx)
         col.addView(header("Heart Chase Boxes", null) { layer.close(this) })
         val body = content()
-        body.addView(G.text(ctx, problem.str("message"), 17f, Color.WHITE, bold = false).lineH(1.4f))
+        body.addView(G.text(ctx, problem.str("message"), 17f, C.ink, bold = false).lineH(1.4f))
         if (problem.str("membership") == "truefind") body.addView(Btn(ctx, "pink", "Join True Find") { joinApp("truefind") { enter() } }, btnLp())
         if (problem.str("code") == "profile") body.addView(Btn(ctx, "purple", "Complete my profile") { layer.openWeb("/profile/edit") }, btnLp())
         body.addView(Btn(ctx, "quiet", "Back to Games") { layer.close(this) }, btnLp())
@@ -522,7 +524,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             val hot = i == 5
             val tile = FrameLayout(ctx)
             tile.background = if (hot) CssBg(floatArrayOf(13f, 13f, 13f, 13f), listOf(CssBg.Radial(0.5f, 0.38f, 0f, 0f, intArrayOf(G.c("#FF86C2"), G.c("#6B4AFE")), floatArrayOf(0f, 0.75f), circle = true)), border = G.ca("#ffffff", 0.5f), borderDp = 1.5f)
-            else CssBg(13f, emptyList(), fill = G.c("#122451"), border = if (i % 2 == 1) G.ca("#FF4FA3", 0.5f) else G.ca("#38A8FF", 0.5f), borderDp = 1.5f)
+            else CssBg(13f, emptyList(), fill = Color.WHITE, border = if (i % 2 == 1) G.ca("#FF4FA3", 0.5f) else G.ca("#38A8FF", 0.5f), borderDp = 1.5f)
             if (hot) G.shadow(tile, 8f, C.pink, 13f)
             val c = if (hot) Color.WHITE else if (i % 2 == 1) G.ca("#FF4FA3", 0.7f) else G.ca("#38A8FF", 0.7f)
             val hv = HeartIcon(ctx, c, if (hot) Color.WHITE else null)
@@ -533,7 +535,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         G.rise(demo)
         body.addView(demo, G.lp(G.MATCH, G.WRAP).m(t = 6f, b = 2f))
         // how it works
-        val info = G.vbox(ctx, 10f).apply { background = G.round(G.ca("#ffffff", 0.05f), 18f, C.line, 1f); pad(14f) }
+        val info = G.vbox(ctx, 10f).apply { background = G.round(Color.WHITE, 18f, C.line, 1f); pad(14f) }
         val turnS = ((rules?.let { if (it.hasNum("turn_ms")) it.long("turn_ms") else 15000L } ?: 15000L) / 1000.0).roundToInt()
         listOf("Users2" to "You are matched with a ${if (host) "girl" else "boy"} who is on this game right now",
             "Lock" to "Both of you secretly pick 4 of the 16 boxes",
@@ -542,25 +544,25 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             "Mic" to "The call stays on after the game, so you can talk").forEach { (ic, t) ->
             val row = G.hbox(ctx, 10f)
             row.addView(G.icon(ctx, ic, C.pink, 19f))
-            row.addView(G.text(ctx, t, 15f, Color.WHITE, bold = false).lineH(1.3f), G.lpw(1f))
+            row.addView(G.text(ctx, t, 15f, C.ink, bold = false).lineH(1.3f), G.lpw(1f))
             info.addView(row, G.lp(G.MATCH, G.WRAP))
         }
         body.addView(info, G.lp(G.MATCH, G.WRAP))
         // coins
-        val coins = G.vbox(ctx).apply { background = G.round(G.ca("#ffd477", 0.07f), 18f, G.ca("#ffd477", 0.35f), 1f); pad(14f) }
+        val coins = G.vbox(ctx).apply { background = G.round(C.lilac, 18f, C.lilacLine, 1f); pad(14f) }
         if (host) {
-            coins.addView(G.text(ctx, "Entry ${entry()} coins", 15f, C.gold).lineH(1.45f))
-            coins.addView(G.text(ctx, "The entry is the same whoever wins — the game is just for fun. Your partner earns her share for every game.", 15f, Color.WHITE, bold = false).lineH(1.45f))
+            coins.addView(G.text(ctx, "Entry ${entry()} coins", 15f, C.purple).lineH(1.45f))
+            coins.addView(G.text(ctx, "The entry is the same whoever wins — the game is just for fun. Your partner earns her share for every game.", 15f, C.body, bold = false).lineH(1.45f))
         } else {
-            coins.addView(G.text(ctx, "Free for you", 15f, C.gold).lineH(1.45f))
+            coins.addView(G.text(ctx, "Free for you", 15f, C.purple).lineH(1.45f))
             val share = rules?.let { if (it.hasNum("her_share")) it.long("her_share") else if (it.hasNum("her_lose")) it.long("her_lose") else 4L } ?: 4L
-            coins.addView(G.text(ctx, "You earn ₹$share for every game, whoever wins, plus more for every gift he sends.", 15f, Color.WHITE, bold = false).lineH(1.45f))
+            coins.addView(G.text(ctx, "You earn ₹$share for every game, whoever wins, plus more for every gift he sends.", 15f, C.body, bold = false).lineH(1.45f))
         }
         body.addView(coins, G.lp(G.MATCH, G.WRAP))
         body.addView(Btn(ctx, "pink", if (host) "Find a partner · ${entry()} coins" else "Wait for a game", icon = "Play", iconFill = true) { start() }, btnLp())
         val bal = balance
         if (host && bal != null && bal < entry()) {
-            val add = G.text(ctx, "You have $bal coins · add more", 14f, C.gold, bold = false).apply {
+            val add = G.text(ctx, "You have $bal coins · add more", 14f, C.purple, bold = false).apply {
                 paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG; gravity = Gravity.CENTER
             }
             G.click(add) { layer.openWeb("/wallet") }
@@ -593,7 +595,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         anims.add(G.beat(center)); anims.add(G.beat(halo))
         body.addView(radar, LinearLayout.LayoutParams(G.dpi(210f), G.dpi(210f)).m(t = 24f))
         body.addView(G.text(ctx, if (host) "Looking for a player who is on this game right now." else "A player will be matched with you in a moment. Keep this screen open.", 15f, C.muted, bold = false).apply { gravity = Gravity.CENTER; maxWidth = G.dpi(280f) })
-        if (host) body.addView(G.text(ctx, "${entry()} coins taken · all back if no one is found", 13f, C.muted, bold = false).apply { gravity = Gravity.CENTER; maxWidth = G.dpi(280f) })
+        if (host) body.addView(coinsTakenCard(ctx, entry()), G.lp(G.MATCH, G.WRAP))
         body.addView(Btn(ctx, "quiet", "Cancel") { leaveGame() }, btnLp())
         col.addView(body)
         page.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
@@ -609,11 +611,11 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         col.minimumHeight = scrollHeight()
 
         // players
-        val players = G.hbox(ctx, 8f)
+        val players = G.hbox(ctx, 8f).apply { background = G.round(Color.WHITE, 20f, C.line, 1f); pad(12f, 10f, 12f, 10f); G.shadow(this, 2f, G.ca("#6C4BFF", 0.25f)) }
         val left = G.hbox(ctx, 8f)
         myAvatar = AvatarView(ctx, 44f, C.blue).also { it.setPhoto(me.str("photo")); left.addView(it, LinearLayout.LayoutParams(G.dpi(44f), G.dpi(44f))) }
         val lc = G.vbox(ctx)
-        lc.addView(G.text(ctx, "You", 15f, Color.WHITE))
+        lc.addView(G.text(ctx, "You", 15f, C.ink))
         foundMe = G.text(ctx, "", 12f, C.muted, bold = false).also { lc.addView(it) }
         left.addView(lc)
         players.addView(left, G.lpw(1f))
@@ -621,7 +623,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         players.addView(statusLabel)
         val right = G.hbox(ctx, 8f, Gravity.CENTER_VERTICAL or Gravity.END)
         val rc = G.vbox(ctx, 0f, Gravity.END)
-        rc.addView(G.text(ctx, pn, 15f, Color.WHITE).ellipsize1().apply { gravity = Gravity.END })
+        rc.addView(G.text(ctx, pn, 15f, C.ink).ellipsize1().apply { gravity = Gravity.END })
         foundPartner = G.text(ctx, "", 12f, C.muted, bold = false).also { it.gravity = Gravity.END; rc.addView(it) }
         right.addView(rc, G.lpw(1f))
         prAvatar = AvatarView(ctx, 44f, C.pink).also { it.setPhoto(s.obj("partner").str("photo")); right.addView(it, LinearLayout.LayoutParams(G.dpi(44f), G.dpi(44f))) }
@@ -639,12 +641,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         bcol.addView(boardHint, G.lp(G.MATCH, G.WRAP).m(t = 2f, b = 10f))
         board = Board(ctx) { i -> onTile(i) }.also { bcol.addView(it, G.lp(G.MATCH, G.WRAP)) }
         if (st == "secret") {
-            selectedLabel = G.text(ctx, "", 15f, Color.WHITE).apply { gravity = Gravity.CENTER }
+            selectedLabel = G.text(ctx, "", 15f, C.ink).apply { gravity = Gravity.CENTER }
             bcol.addView(selectedLabel, G.lp(G.MATCH, G.WRAP).m(t = 10f))
         } else {
             val tg = G.hbox(ctx, 8f, Gravity.CENTER)
             for (v in listOf("theirs", "mine")) {
-                val b = G.text(ctx, if (v == "theirs") "$pn's board" else "My board", 13f, Color.WHITE).apply { gravity = Gravity.CENTER; tag = v; pad(14f, 0f, 14f, 0f) }
+                val b = G.text(ctx, if (v == "theirs") "$pn's board" else "My board", 13f, C.ink).apply { gravity = Gravity.CENTER; tag = v; pad(14f, 0f, 14f, 0f) }
                 G.click(b) { view = v; bindGame() }
                 toggles.add(b)
                 tg.addView(b, LinearLayout.LayoutParams(G.WRAP, G.dpi(30f)))
@@ -669,7 +671,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         // the call keeps running (pinned to the bottom)
         if (st in listOf("secret", "play", "over")) {
             col.addView(View(ctx), G.lpw(1f, 0).apply { width = G.MATCH; height = 0; weight = 1f })
-            val bar = G.hbox(ctx, 8f).apply { background = G.round(G.ca("#ffffff", 0.05f), 23f, C.line, 1f); pad(14f, 0f, 6f, 0f) }
+            val bar = G.hbox(ctx, 8f).apply { background = G.round(Color.WHITE, 23f, C.line, 1f); pad(14f, 0f, 6f, 0f) }
             voiceDot = View(ctx).apply { background = G.oval(C.muted) }
             bar.addView(voiceDot, LinearLayout.LayoutParams(G.dpi(8f), G.dpi(8f)))
             voiceText = G.text(ctx, "", 13.5f, C.muted, bold = false).ellipsize1()
@@ -682,6 +684,17 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     }
 
     private fun partnerName() = session.obj("partner").str("name").ifEmpty { "Partner" }
+
+    /** Style B: "20 coins taken / All 20 come back if no one is found" while the boy looks */
+    private fun coinsTakenCard(ctx: Context, coins: Long): View = G.hbox(ctx, 12f).apply {
+        background = G.round(Color.WHITE, 18f, C.line, 1f); G.shadow(this, 2f, G.ca("#6C4BFF", 0.25f)); pad(14f, 12f, 14f, 12f)
+        addView(FrameLayout(ctx).apply { background = G.oval(C.lilac); addView(G.icon(ctx, "Coins", C.purple, 18f), FrameLayout.LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER)) }, LinearLayout.LayoutParams(G.dpi(38f), G.dpi(38f)))
+        addView(G.vbox(ctx).apply {
+            addView(G.text(ctx, "$coins coins taken", 15f, C.ink))
+            addView(G.text(ctx, "All $coins come back if no one is found", 12.5f, C.muted, bold = false))
+        }, G.lpw(1f))
+        addView(G.icon(ctx, "ShieldCheck", C.purple, 18f), LinearLayout.LayoutParams(G.dpi(18f), G.dpi(18f)))
+    }
 
     private fun onTile(i: Int) {
         val s = session ?: return
@@ -736,7 +749,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             b.setCells(cells, disabled = view == "mine" || !myTurn || st != "play" || busy)
             for (t in toggles) {
                 val on = t.tag == view
-                t.background = G.round(if (on) G.ca("#ffffff", 0.14f) else Color.TRANSPARENT, 15f, if (on) Color.WHITE else C.line, 1f)
+                t.background = G.round(if (on) C.purple else Color.WHITE, 15f, if (on) C.purple else C.line, 1f)
+                t.setTextColor(if (on) Color.WHITE else C.ink)
             }
             revealBtn?.let {
                 val cell = sel
@@ -763,7 +777,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val pn = partnerName()
         val host = me.str("role") == "host"
         val iWon = res.str("winner") == "me"
-        box.addView(G.text(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 34f, if (iWon) C.gold else G.c("#D3C9FF"), bold = true, italic = true).apply { gravity = Gravity.CENTER })
+        box.addView(G.text(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 34f, if (iWon) C.purple else C.ink, bold = true, italic = true).apply { gravity = Gravity.CENTER })
         if (res != null) {
             box.addView(G.text(ctx, if (iWon) "All 4 hearts found in ${res.int("tries")} tries" else "$pn found all 4 first", 15f, C.muted, bold = false).apply { gravity = Gravity.CENTER })
             val grid = G.hbox(ctx, 10f)
@@ -774,15 +788,15 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         }
         // gift moment
         if (host && st == "over") {
-            val gm = G.vbox(ctx).apply { background = G.round(G.ca("#ffffff", 0.05f), 16f, C.line, 1f); pad(10f, 8f, 10f, 10f) }
-            gm.addView(G.text(ctx, "Send $pn a gift", 13f, C.muted), G.lp(G.WRAP, G.WRAP).m(b = 7f))
+            val gm = G.vbox(ctx).apply { background = G.round(Color.WHITE, 16f, C.line, 1f); pad(10f, 8f, 10f, 10f) }
+            gm.addView(G.text(ctx, "Send $pn a gift", 13f, C.ink), G.lp(G.WRAP, G.WRAP).m(b = 7f))
             val row = G.hbox(ctx, 8f)
             for (id in quickGifts) {
-                val b = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = G.round(G.ca("#ffffff", 0.06f), 13f, C.line, 1.5f) }
+                val b = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = G.round(C.lilac, 13f, C.lilacLine, 1.5f) }
                 b.addView(G.text(ctx, giftArt[id]!!.first, 22f, Color.WHITE, bold = false))
                 val price = G.hbox(ctx, 3f)
-                price.addView(G.icon(ctx, "Coins", C.gold, 12f))
-                price.addView(G.text(ctx, "${rules.obj("gifts").int(id)}", 14f, C.gold))
+                price.addView(G.icon(ctx, "Coins", C.purple, 12f))
+                price.addView(G.text(ctx, "${rules.obj("gifts").int(id)}", 14f, C.purple))
                 b.addView(price)
                 G.click(b) { sendGift(id) }
                 row.addView(b, G.lpw(1f, G.dpi(46f)))
@@ -801,7 +815,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     }
 
     private fun statBox(ctx: Context, t: String, color: Int): View =
-        G.text(ctx, t, 15f, color).apply { gravity = Gravity.CENTER; background = G.round(G.ca("#ffffff", 0.06f), 16f, C.line, 1f); pad(10f) }
+        G.text(ctx, t, 15f, color).apply { gravity = Gravity.CENTER; background = G.round(Color.WHITE, 16f, C.line, 1f); pad(10f) }
 
     private fun bindClock() {
         val bar = clockBar ?: return
@@ -846,7 +860,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             voiceRightKey = key
             right.removeAllViews()
             if (voice.state == "error") {
-                val r = G.text(context, "Retry", 13f, G.c("#3A2400")).apply { gravity = Gravity.CENTER; background = G.round(C.gold, 16f); pad(12f, 0f, 12f, 0f) }
+                val r = G.text(context, "Retry", 13f, Color.WHITE).apply { gravity = Gravity.CENTER; background = G.round(C.gold, 16f); pad(12f, 0f, 12f, 0f) }
                 G.click(r) { voice.retry() }
                 right.addView(r, FrameLayout.LayoutParams(G.WRAP, G.dpi(32f)))
             } else {
@@ -863,12 +877,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val ctx = context
         val box = G.vbox(ctx, 2f, Gravity.CENTER_HORIZONTAL).apply {
             background = if (hit) CssBg(20f, listOf(CssBg.Linear(180f, intArrayOf(G.ca("#D63BB8", 0.95f), G.ca("#6D4CFF", 0.95f)))), border = G.c("#FF9BD0"), borderDp = 1.5f)
-            else CssBg(20f, emptyList(), fill = G.ca("#340E2C", 0.95f), border = C.miss, borderDp = 1.5f)
+            else CssBg(20f, emptyList(), fill = Color.WHITE, border = C.miss, borderDp = 1.5f)
             pad(16f, 12f, 16f, 12f)
             elevation = G.dp(6f)
         }
-        box.addView(G.text(ctx, title, 22f, Color.WHITE).apply { letterSpacing = 0.03f; gravity = Gravity.CENTER })
-        box.addView(G.text(ctx, text, 14f, Color.WHITE, bold = false).apply { gravity = Gravity.CENTER })
+        box.addView(G.text(ctx, title, 22f, if (hit) Color.WHITE else C.miss).apply { letterSpacing = 0.03f; gravity = Gravity.CENTER })
+        box.addView(G.text(ctx, text, 14f, if (hit) Color.WHITE else C.ink, bold = false).apply { gravity = Gravity.CENTER })
         val w = min(host.width * 0.92f, G.dp(310f)).toInt().coerceAtLeast(G.dpi(200f))
         host.addView(box, FrameLayout.LayoutParams(w, G.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply { bottomMargin = (host.height * 0.08f).toInt() })
         G.rise(box)
@@ -930,7 +944,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val ctx = context
         val pn = partnerName()
         var self: Sheet? = null
-        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, onClosed = {
+        val s = Sheet(this, sheetBg(), G.ca("#141B3D", 0.45f), 16f, 16f, 16f, 18f, 12f, onClosed = {
             if (sheet != null && sheet === self) { sheet = null; sheetBtn = null } // closed by a tap outside it
             if (sheet == null) sheetName = ""
             if (sheet == null && direct && alive && boot == "ready" && screen == "intro" && session == null) layer.close(this)
@@ -940,18 +954,18 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val p = s.panel
         fun head(t: String, closable: Boolean = true) {
             val row = G.hbox(ctx, 10f)
-            row.addView(G.text(ctx, t, 21f, Color.WHITE), G.lpw(1f))
+            row.addView(G.text(ctx, t, 21f, C.ink), G.lpw(1f))
             if (closable) {
                 val x = FrameLayout(ctx).apply {
                     background = G.oval(Color.TRANSPARENT, C.line, 1f); contentDescription = "Close"
-                    addView(G.icon(ctx, "X", Color.WHITE, 16f), FrameLayout.LayoutParams(G.dpi(16f), G.dpi(16f), Gravity.CENTER))
+                    addView(G.icon(ctx, "X", C.ink, 16f), FrameLayout.LayoutParams(G.dpi(16f), G.dpi(16f), Gravity.CENTER))
                 }
                 G.click(x) { closeSheet() }
                 row.addView(x, LinearLayout.LayoutParams(G.dpi(36f), G.dpi(36f)))
             }
             p.addView(row, G.lp(G.MATCH, G.WRAP))
         }
-        fun para(t: String) = p.addView(G.text(ctx, t, 15.5f, G.c("#F4D9E8"), bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
+        fun para(t: String) = p.addView(G.text(ctx, t, 15.5f, C.body, bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
         fun link(t: String, f: () -> Unit) {
             val l = G.text(ctx, t, 14f, C.muted, bold = false).apply { gravity = Gravity.CENTER; paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG; pad(6f) }
             G.click(l) { f() }
@@ -964,12 +978,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 val ids = rules.obj("gifts")?.keys()?.asSequence()?.toList() ?: giftArt.keys.toList()
                 for (id in ids) {
                     val art = giftArt[id]
-                    val b = G.vbox(ctx, 3f, Gravity.CENTER_HORIZONTAL).apply { background = G.round(G.ca("#ffffff", 0.05f), 14f, C.line, 1.5f); pad(2f, 8f, 2f, 6f) }
+                    val b = G.vbox(ctx, 3f, Gravity.CENTER_HORIZONTAL).apply { background = G.round(Color.WHITE, 14f, C.line, 1.5f); pad(2f, 8f, 2f, 6f) }
                     b.addView(G.text(ctx, art?.first ?: "", 26f, Color.WHITE, bold = false).lineH(1.5f).apply { gravity = Gravity.CENTER })
-                    b.addView(G.text(ctx, art?.second ?: "", 12f, Color.WHITE).lineH(1.5f).apply { gravity = Gravity.CENTER })
+                    b.addView(G.text(ctx, art?.second ?: "", 12f, C.ink).lineH(1.5f).apply { gravity = Gravity.CENTER })
                     val pr = G.hbox(ctx, 3f, Gravity.CENTER)
-                    pr.addView(G.icon(ctx, "Coins", C.gold, 11f))
-                    pr.addView(G.text(ctx, "${rules.obj("gifts").int(id)}", 9.6f, C.gold).lineH(1.5f)) // <small>: 80 % of 12 px
+                    pr.addView(G.icon(ctx, "Coins", C.purple, 11f))
+                    pr.addView(G.text(ctx, "${rules.obj("gifts").int(id)}", 9.6f, C.purple).lineH(1.5f)) // <small>: 80 % of 12 px
                     b.addView(pr)
                     G.click(b) { sendGift(id) }
                     row.addView(b, G.lpw(1f, G.MATCH))
@@ -990,9 +1004,9 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             }
             "offer" -> {
                 head("Open Reconnect")
-                val box = G.vbox(ctx).apply { background = G.round(G.ca("#ffd477", 0.08f), 16f, G.ca("#ffd477", 0.6f), 1.5f); pad(12f) }
-                box.addView(G.text(ctx, "First-time offer · 1 coin", 17f, C.gold))
-                box.addView(G.text(ctx, "Reconnect for 1 day · 3 invitations · unlimited chat", 14f, G.c("#F4D9E8"), bold = false))
+                val box = G.vbox(ctx).apply { background = G.round(C.lilac, 16f, C.lilacLine, 1.5f); pad(12f) }
+                box.addView(G.text(ctx, "First-time offer · 1 coin", 17f, C.purple))
+                box.addView(G.text(ctx, "Reconnect for 1 day · 3 invitations · unlimited chat", 14f, C.body, bold = false))
                 p.addView(box, G.lp(G.MATCH, G.WRAP))
                 sheetBtn = Btn(ctx, "pink", if (sending) "Opening…" else "Unlock for 1 coin & send") { claimOffer() }.also { it.isEnabled = !sending; p.addView(it, btnLp()) }
                 link("See Reconnect plans") { closeSheet(); layer.openWeb("/secret-app") }
@@ -1021,11 +1035,11 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     private fun buildInvite() {
         val ctx = context
         val pn = partnerName()
-        val s = Sheet(this, sheetBg(), G.ca("#081125", 0.66f), 16f, 16f, 16f, 18f, 12f, dismissable = false)
+        val s = Sheet(this, sheetBg(), G.ca("#141B3D", 0.45f), 16f, 16f, 16f, 18f, 12f, dismissable = false)
         inviteSheet = s
         val p = s.panel
-        p.addView(G.text(ctx, "$pn invites you", 21f, Color.WHITE), G.lp(G.MATCH, G.WRAP))
-        p.addView(G.text(ctx, "“Will you Reconnect with me?” Reconnect is free for you — if you accept, your private chat opens right away.", 15.5f, G.c("#F4D9E8"), bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
+        p.addView(G.text(ctx, "$pn invites you", 21f, C.ink), G.lp(G.MATCH, G.WRAP))
+        p.addView(G.text(ctx, "“Will you Reconnect with me?” Reconnect is free for you — if you accept, your private chat opens right away.", 15.5f, C.body, bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
         inviteAccept = Btn(ctx, "pink", "Accept") { answerSecret(true) }.also { p.addView(it, btnLp()) }
         val no = G.text(ctx, "Not now", 14f, C.muted, bold = false).apply { gravity = Gravity.CENTER; paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG; pad(6f) }
         G.click(no) { answerSecret(false) }
@@ -1146,10 +1160,10 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                     val s = 0.52f * pop.coerceAtLeast(0f)
                     drawHeart(c, w / 2f, h / 2f, w * s, Color.WHITE, true)
                 } else {
-                    p.shader = null; p.color = G.c("#0B1632"); c.drawRoundRect(rect, r, r, p)
-                    sp.color = G.alpha(C.miss, 0x55 / 255f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
+                    p.shader = null; p.color = G.c("#F3F1F9"); c.drawRoundRect(rect, r, r, p)
+                    sp.color = G.c("#E6E1F2"); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
                     c.drawRoundRect(rect, r, r, sp)
-                    drawX(c, w / 2f, h / 2f, w * 0.42f, C.miss)
+                    drawX(c, w / 2f, h / 2f, w * 0.42f, G.c("#A9A3BF"))
                 }
                 c.restore()
                 return
@@ -1167,16 +1181,16 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 p.color = tc; c.drawRoundRect(rect, r, r, p)
             } else {
                 // drop (web: 0 3px 0 rgba(0,0,0,.35))
-                p.shader = null; p.color = G.ca("#000000", 0.35f)
+                p.shader = null; p.color = G.ca("#6C4BFF", 0.10f)
                 c.drawRoundRect(RectF(rect.left, rect.top + G.dp(3f), rect.right, rect.bottom + G.dp(3f)), r, r, p)
-                p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.3f) else G.ca("#FF4FA3", 0.26f), G.c("#0C1837")), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
+                p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.10f) else G.ca("#FF4FA3", 0.08f), Color.WHITE), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
                 // under the gradient: the page colour, so the drop never shows through
-                val under = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = G.c("#0C1837") }
+                val under = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
                 c.drawRoundRect(rect, r, r, under)
                 c.drawRoundRect(rect, r, r, p); p.shader = null
             }
             sp.strokeWidth = G.dp(1.5f)
-            sp.color = when { ghost -> tc; selected -> Color.WHITE; mine -> G.ca("#38A8FF", 0.6f); else -> G.ca("#FF4FA3", 0.6f) }
+            sp.color = when { ghost -> tc; selected -> Color.WHITE; mine -> G.ca("#38A8FF", 0.45f); else -> G.ca("#FF4FA3", 0.4f) }
             sp.pathEffect = if (ghost) DashPathEffect(floatArrayOf(G.dp(4f), G.dp(3f)), 0f) else null
             c.drawRoundRect(rect, r, r, sp)
             val ic = if (selected) Color.WHITE else if (mine) G.ca("#38A8FF", 0.85f) else G.ca("#FF4FA3", 0.85f)
@@ -1209,8 +1223,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     /** Turn clock: the bar empties as the 15 seconds run out; glows red in my last 5 seconds. */
     private inner class ClockBar(ctx: Context) : FrameLayout(ctx) {
         private val fill = View(ctx)
-        private val label = G.text(ctx, "", 15f, Color.WHITE)
-        private val secsT = G.text(ctx, "", 14f, Color.WHITE).apply { background = G.round(G.ca("#000000", 0.3f), 9f); pad(7f, 1f, 7f, 1f) }
+        private val label = G.text(ctx, "", 15f, C.ink)
+        private val secsT = G.text(ctx, "", 14f, C.ink).apply { background = G.round(Color.WHITE, 9f, C.line, 1f); pad(7f, 1f, 7f, 1f) }
         private var hurry: ValueAnimator? = null
         private var lastKey = ""
         init {
@@ -1229,8 +1243,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             val key = "$myTurn|$text"
             if (key != lastKey) {
                 lastKey = key
-                background = G.round(G.alpha(col, 0x22 / 255f), 19f, col, 1.5f)
-                fill.setBackgroundColor(G.alpha(col, 0x55 / 255f))
+                background = G.round(G.alpha(col, 0x14 / 255f), 19f, G.alpha(col, 0.6f), 1.5f)
+                fill.setBackgroundColor(G.alpha(col, 0x38 / 255f))
                 label.text = text
             }
             val s = "$secs"
@@ -1251,7 +1265,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
     /** Pill buttons of the game (pink / purple / ghost / quiet), 52 high. */
     inner class Btn(ctx: Context, private val kind: String, text: String, icon: String? = null, iconFill: Boolean = false, iconColor: Int? = null, private val f: () -> Unit) : LinearLayout(ctx) {
-        private val tv = G.text(ctx, text, 18f, if (kind == "ghost") C.gold else Color.WHITE)
+        private val tv = G.text(ctx, text, 18f, when (kind) { "ghost" -> C.gold; "pink", "purple" -> Color.WHITE; else -> C.ink })
         var label: String
             get() = tv.text.toString()
             set(v) { if (tv.text.toString() != v) tv.text = v }
@@ -1259,12 +1273,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             orientation = HORIZONTAL; gravity = Gravity.CENTER
             G.gap(this, 8f)
             background = when (kind) {
-                "pink" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#FF6BB3"), G.c("#F03C92")))))
+                "pink" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#7C5CFF"), G.c("#6C4BFF")))))
                 "purple" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#896FFF"), G.c("#6D4CFF")))))
                 "ghost" -> CssBg(26f, emptyList(), border = C.gold, borderDp = 1.5f)
-                else -> G.round(G.ca("#ffffff", 0.08f), 26f)
+                else -> G.round(Color.WHITE, 26f, C.line, 1f)
             }
-            if (icon != null) addView(G.icon(ctx, icon, iconColor ?: Color.WHITE, 18f, 2f, if (iconFill) Color.WHITE else null))
+            if (icon != null) addView(G.icon(ctx, icon, iconColor ?: (if (kind == "pink" || kind == "purple") Color.WHITE else C.ink), 18f, 2f, if (iconFill) Color.WHITE else null))
             addView(tv)
             G.click(this) { f() }
         }
@@ -1283,8 +1297,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         }
         fun setIcon(name: String) { if (name != iconName) { iconName = name; paint() } }
         private fun paint() {
-            background = G.oval(G.ca("#ffffff", 0.07f), if (active) C.line else G.alpha(C.miss, 0x80 / 255f), 1f)
-            img.setImageDrawable(SvgDrawable(Svg.icon(iconName, if (active) (iconColor ?: Color.WHITE) else C.miss), iconSize))
+            background = G.oval(Color.WHITE, if (active) C.line else G.alpha(C.miss, 0x80 / 255f), 1f)
+            img.setImageDrawable(SvgDrawable(Svg.icon(iconName, if (active) (iconColor ?: C.ink) else C.miss), iconSize))
         }
     }
 

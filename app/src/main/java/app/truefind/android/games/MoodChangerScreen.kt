@@ -740,7 +740,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         val title: String; val lede: String
         when {
             timed -> { title = "No partner available right now"; lede = if (GamePrice.entry(context, "mood-changer") > 0) "Everyone is busy at the moment. Your ${GamePrice.entry(context, "mood-changer")} coins are back — try again in a minute." else "Everyone is busy at the moment. Try again in a minute." }
-            host -> { title = "Finding your mood partner…"; lede = if (GamePrice.entry(context, "mood-changer") > 0) "Looking for someone who’s free to talk right now. ${GamePrice.entry(context, "mood-changer")} coins taken · all back if no one is found. " else "Looking for someone who’s free to talk right now. " }
+            host -> { title = "Finding your mood partner…"; lede = "Looking for someone who’s free to talk right now. " }
             else -> { title = "Waiting for a player…"; lede = "You’re available for Mood Changer. Keep this screen open — we’ll connect you when someone starts a game. " }
         }
         b.addView(MC.h1(ctx, title, true), G.lp(G.MATCH, G.WRAP).m(t = 6f, b = 6f))
@@ -755,6 +755,8 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
                 matchTick = later(500) { upd() }
             }
             upd()
+            val fee = if (host) GamePrice.entry(context, "mood-changer") else 0
+            if (fee > 0) b.addView(coinsTakenCard(fee), G.lp(G.MATCH, G.WRAP).m(b = 12f))
             val sl = MC.StatusList(ctx)
             sl.add(if (host) "Checking who’s available" else "You’re online for games", checked, !checked)
             sl.add(if (host) "Finding a partner for you" else "Waiting for a player to start", false, checked)
@@ -766,6 +768,20 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
             sc.addFoot(MC.Btn(ctx, "secondary", "Back to Games") { backToGames() }, G.dpi(50f))
         } else sc.addFoot(MC.Btn(ctx, "secondary", "Cancel") { cancelSearch() }, G.dpi(50f))
         return sc.root
+    }
+
+    /** Style B (owner, 8 Dec 2026): "20 coins taken / All 20 come back if no one is found" while the boy looks */
+    private fun coinsTakenCard(coins: Int): View {
+        val ctx = context
+        return G.hbox(ctx, 12f).apply {
+            background = G.round(Color.WHITE, 18f, MC.line, 1f); G.shadow(this, 2f, G.ca("#6B4AFE", 0.25f)); pad(14f, 12f, 14f, 12f)
+            addView(FrameLayout(ctx).apply { background = G.oval(MC.accentTint); addView(G.icon(ctx, "Coins", MC.accent, 18f), FrameLayout.LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER)) }, LinearLayout.LayoutParams(G.dpi(38f), G.dpi(38f)))
+            addView(G.vbox(ctx).apply {
+                addView(G.text(ctx, "$coins coins taken", MC.LG, MC.ink, true))
+                addView(G.text(ctx, "All $coins come back if no one is found", MC.SM, MC.inkSoft, false))
+            }, G.lpw(1f))
+            addView(G.icon(ctx, "ShieldCheck", MC.accent, 18f), LinearLayout.LayoutParams(G.dpi(18f), G.dpi(18f)))
+        }
     }
 
     /** .pair: you · link with a heart · partner (the link sits 15 px above the row's middle, web margin-top −30) */
