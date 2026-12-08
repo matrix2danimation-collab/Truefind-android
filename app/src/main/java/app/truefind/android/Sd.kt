@@ -362,9 +362,53 @@ object SdRules {
         override fun initialValue(): List<SimpleDateFormat> = ISO.map { SimpleDateFormat(it, Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") } }
     }
     private fun iso(): List<SimpleDateFormat> = isoTl.get()!!
+    /**
+     * The server's usual form, read by hand: 2026-12-08T01:05:33.123Z / …+05:30 / …123456 / no zone (= UTC, as the readers
+     * below). Null for anything else, which the readers then take. (Owner, 8 Dec 2026: a chat took long to open — every
+     * message's time went through a pattern and up to five date readers.)
+     */
+    private fun fastIso(v: String): Long? {
+        val t = v.trim()
+        val n = t.length
+        if (n < 19 || t[4] != '-' || t[7] != '-' || (t[10] != 'T' && t[10] != ' ') || t[13] != ':' || t[16] != ':') return null
+        fun num(a: Int, b: Int): Int { var x = 0; for (i in a until b) { val c = t[i]; if (c !in '0'..'9') return -1; x = x * 10 + (c - '0') }; return x }
+        val y = num(0, 4); val mo = num(5, 7); val d = num(8, 10); val h = num(11, 13); val mi = num(14, 16); val s = num(17, 19)
+        if (y < 0 || mo !in 1..12 || d !in 1..31 || h !in 0..23 || mi !in 0..59 || s !in 0..60) return null
+        var i = 19
+        var milli = 0
+        if (i < n && t[i] == '.') {
+            i++
+            var digits = 0
+            while (i < n && t[i] in '0'..'9') { if (digits < 3) milli = milli * 10 + (t[i] - '0'); digits++; i++ }
+            if (digits == 0) return null
+            while (digits < 3) { milli *= 10; digits++ }
+        }
+        var off = 0
+        if (i < n) {
+            when (t[i]) {
+                'Z', 'z' -> { if (i + 1 != n) return null }
+                '+', '-' -> {
+                    if (n - i != 6 || t[i + 3] != ':') return null
+                    val oh = num(i + 1, i + 3); val om = num(i + 4, i + 6)
+                    if (oh < 0 || om < 0) return null
+                    off = (oh * 60 + om) * 60_000 * (if (t[i] == '-') -1 else 1)
+                }
+                else -> return null
+            }
+        }
+        // days from 1970-01-01 (Howard Hinnant's days_from_civil)
+        val yy = if (mo <= 2) y - 1 else y
+        val era = (if (yy >= 0) yy else yy - 399) / 400
+        val yoe = yy - era * 400
+        val doy = (153 * (if (mo > 2) mo - 3 else mo + 9) + 2) / 5 + d - 1
+        val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+        val days = era.toLong() * 146097 + doe - 719468
+        return days * 86_400_000L + h * 3_600_000L + mi * 60_000L + s * 1000L + milli - off
+    }
     /** a date as milliseconds (0 = not a date) */
     fun ms(v: String?): Long {
         if (v.isNullOrBlank()) return 0L
+        fastIso(v)?.let { return it }
         var t = v.trim()
         if (t.endsWith("Z")) t = t.dropLast(1) + "+00:00"
         // 6-digit fractions (Python style) → 3

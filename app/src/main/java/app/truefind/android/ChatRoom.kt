@@ -1562,7 +1562,7 @@ class ChatRoom(
         if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
         Perf.lap("renderList: start")
         val all = entries()
-        Perf.lap("renderList: entries() for ${messages.size} messages + ${calls.size} calls")
+        Perf.lap("renderList: entries()")
         if (trimmed < 0) { trimmed = maxOf(0, all.size - OPEN_ROWS); if (trimmed > 0) fillTop(gen) }
         if (trimmed > all.size) trimmed = maxOf(0, all.size - OPEN_ROWS)
         val es = if (trimmed > 0) all.drop(trimmed) else all
@@ -1586,7 +1586,7 @@ class ChatRoom(
             for (k in shownKeys.drop(same)) ticks.remove(k.substringBefore('|'))
             if (same < listCol.childCount) listCol.removeViews(same, listCol.childCount - same)
             for (e in es.drop(same)) add(e)
-            Perf.lap("renderList: ${es.size - same} rows made")
+            Perf.lap("renderList: rows made")
             shownKeys = keys
         }
         for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
@@ -2835,20 +2835,44 @@ class ChatRoom(
         const val SEND_SOLID = "M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
         fun kindOf(m: JSONObject): String {
             val k = (listOf("kind", "type", "message_type").map { m.optString(it) }.firstOrNull { it.isNotEmpty() } ?: "").lowercase()
-            if (Regex("voice|audio").containsMatchIn(k)) return "voice"
-            if (Regex("photo|image").containsMatchIn(k)) return "photo"
-            if (Regex("gif|sticker").containsMatchIn(k)) return "gif"
+            // (plain look-ups: three patterns were compiled again for every message, owner 8 Dec 2026 — a chat took long to open)
+            if (k.contains("voice") || k.contains("audio")) return "voice"
+            if (k.contains("photo") || k.contains("image")) return "photo"
+            if (k.contains("gif") || k.contains("sticker")) return "gif"
             if (k.isEmpty() && m.optString("media_uri").isNotEmpty() && m.optString("text").isEmpty()) return "photo"
             return "text"
         }
-        fun timeOf(ms: Long): String = if (ms == 0L) "" else java.text.SimpleDateFormat("h:mm a", Locale.US).format(java.util.Date(ms)).uppercase()
+        // (owner, 8 Dec 2026: a chat took long to open — every message made two new calendars and a new date writer for
+        // its day, and another for its time. They are made once now (one set per thread) and only reused; the words
+        // are the same as before.)
+        private class DateKit {
+            val time = java.text.SimpleDateFormat("h:mm a", Locale.US)
+            val dm = java.text.SimpleDateFormat("d MMM", Locale.US)
+            val dmy = java.text.SimpleDateFormat("d MMM yyyy", Locale.US)
+            val cal: Calendar = Calendar.getInstance()
+            var tz: java.util.TimeZone = java.util.TimeZone.getDefault()
+        }
+        private val dateKit = object : ThreadLocal<DateKit>() { override fun initialValue() = DateKit() }
+        /** the kit, set to the phone's time zone of now (it may have changed while the app ran) */
+        private fun kit(): DateKit {
+            val k = dateKit.get()!!
+            val z = java.util.TimeZone.getDefault()
+            if (k.tz.id != z.id) { k.tz = z; k.time.timeZone = z; k.dm.timeZone = z; k.dmy.timeZone = z; k.cal.timeZone = z }
+            return k
+        }
+        /** the day number of [ms] in the phone's time zone (days since 1970) */
+        private fun dayNo(ms: Long, z: java.util.TimeZone): Long = Math.floorDiv(ms + z.getOffset(ms), 86_400_000L)
+        fun timeOf(ms: Long): String = if (ms == 0L) "" else kit().time.format(java.util.Date(ms)).uppercase()
         fun dayOf(ms: Long): String {
             if (ms == 0L) return ""
-            val t = Calendar.getInstance().apply { timeInMillis = ms }; val now = Calendar.getInstance()
-            fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-            if (same(t, now)) return "Today"
-            if (same(t, (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) })) return "Yesterday"
-            return java.text.SimpleDateFormat(if (t.get(Calendar.YEAR) == now.get(Calendar.YEAR)) "d MMM" else "d MMM yyyy", Locale.US).format(t.time)
+            val k = kit()
+            val now = System.currentTimeMillis()
+            val d = dayNo(ms, k.tz); val today = dayNo(now, k.tz)
+            if (d == today) return "Today"
+            if (d == today - 1) return "Yesterday"
+            k.cal.timeInMillis = now; val yNow = k.cal.get(Calendar.YEAR)
+            k.cal.timeInMillis = ms
+            return (if (k.cal.get(Calendar.YEAR) == yNow) k.dm else k.dmy).format(java.util.Date(ms))
         }
         /** the web's photoListOf: images + photos (not the ones still waiting for review) */
         fun photoListOf(d: JSONObject?): List<String> {
