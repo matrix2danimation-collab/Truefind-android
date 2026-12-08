@@ -60,7 +60,7 @@ object ProfileHead {
                     box.background = null
                     val gap = Math.round(boxPx * (1f - PRing.CRYSTAL_PHOTO) / 2f)
                     inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
-                    val v = Math.round(boxPx * PRing.CRYSTAL_VIEW)
+                    val v = Math.round(boxPx * PRing.CRYSTAL_ROOM)
                     val cv = CrystalRingView(ctx).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
                     // over the photo, under the camera badge
                     box.addView(cv, box.indexOfChild(inner) + 1, FrameLayout.LayoutParams(v, v, Gravity.CENTER))

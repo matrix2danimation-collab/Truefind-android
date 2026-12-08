@@ -611,7 +611,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             face.background = null
             val ph = Math.round(box * PRing.CRYSTAL_PHOTO)
             avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-            val v = Math.round(box * PRing.CRYSTAL_VIEW)
+            val v = Math.round(box * PRing.CRYSTAL_ROOM)
             face.addView(CrystalRingView(context).apply { tag = "myRing" }, LayoutParams(v, v, Gravity.CENTER))
         } else {
             val rm = Zm(box / Ui.dp(76f))

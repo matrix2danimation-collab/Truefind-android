@@ -40,6 +40,9 @@ object PRing {
     const val CRYSTAL_PHOTO = .75f
     /** the Crystal view is this much bigger than the ring's box: room for the glow round it */
     const val CRYSTAL_VIEW = 1.3f
+    /** the fire ring's view where its smoke can rise (8 Dec 2026): bigger than the ring itself, the ring drawn at
+     *  [CRYSTAL_VIEW] of the box inside it, the rest is room for the smoke going up and fading */
+    const val CRYSTAL_ROOM = 1.75f
 
     /**
      * The game-shop tile's soft colours (top → bottom) and its edge, by ring — like an item's rarity colour in a game:
@@ -66,7 +69,7 @@ object PRing {
         if (tier == CRYSTAL) {
             val ph = Math.round(sizePx * CRYSTAL_PHOTO)
             box.addView(pic, FrameLayout.LayoutParams(ph, ph, Gravity.CENTER))
-            val v = Math.round(sizePx * CRYSTAL_VIEW)
+            val v = Math.round(sizePx * CRYSTAL_ROOM)
             box.addView(CrystalRingView(ctx), FrameLayout.LayoutParams(v, v, Gravity.CENTER))
         } else {
             box.background = TK.TierRing(m, tier)
@@ -98,73 +101,86 @@ object PRing {
  * checkered back taken out and its glowing middle cleared for the photo), flames reaching out to the view's edge.
  * It stands still everywhere (the crystal band's light flow above is off: it was drawn for the crystal band).
  */
-class CrystalRingView(ctx: Context, @Suppress("unused") private val flow: Boolean = true) : LoopView(ctx, LOOP_MS) {
-    // 8 Dec 2026, afternoon (owner: "बिल्कुल स्लो मूवमेंट … स्मोक जैसी डिसअपियर होने वाली … लूप में"): the fire moves,
-    // very slowly, on every page — the flames sway a little to and fro, and soft smoke wisps rise off the flame tips,
-    // grow a little and melt away, one after another, round and round. ~30 frames a second is plenty for this slow a move.
-    override val minFrameMs: Long get() = 33L
+class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, LOOP_MS) {
+    // 8 Dec 2026, afternoon (owner: "ये सर्कल में क्यों घूम रही है? … धुआं सा निकलता है, आराम आराम से ख़त्म हो जाता है अपने
+    // आप, वैसे धुआं सा निकलता रहे"): nothing turns. His fire ring stands still and soft blue smoke keeps coming off the
+    // flames: each puff starts in the flames, rises slowly upward (a little outward too), spreads and fades away by
+    // itself; a new one comes up all the time, each from a different place, in a loop.
+    // On Home's profile cards (flow = false, owner's rule) the ring stands still with no smoke, and fills its view.
+    override val minFrameMs: Long get() = if (flow) 33L else Long.MAX_VALUE
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val sway = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val wisp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val pic: Bitmap? = firePic(ctx)
-    private val smoke: Bitmap? = pic?.let { smokeOf(it) }
+    private val puffP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_fire.png")
     private val dst = android.graphics.RectF()
+    private val pd = android.graphics.RectF()
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     override fun onDraw(c: Canvas) {
         val bmp = pic ?: return
-        val s = min(width, height).toFloat()
         val cx = width / 2f; val cy = height / 2f
-        dst.set(cx - s / 2f, cy - s / 2f, cx + s / 2f, cy + s / 2f)
-        val turn = (t * 2.0 * Math.PI)
-        // 1) his fire ring, as it is
+        // the fire ring: the whole view on the cards; inside the smoke's room elsewhere ([PRing.CRYSTAL_ROOM])
+        val fs = min(width, height).toFloat() * (if (flow) PRing.CRYSTAL_VIEW / PRing.CRYSTAL_ROOM else 1f)
+        dst.set(cx - fs / 2f, cy - fs / 2f, cx + fs / 2f, cy + fs / 2f)
         c.drawBitmap(bmp, null, dst, paint)
-        // 2) the flames alive: the same fire, half seen, swaying a couple of degrees to and fro over the whole loop
-        sway.alpha = 105
-        c.save(); c.rotate((2.4 * Math.sin(turn)).toFloat(), cx, cy); c.drawBitmap(bmp, null, dst, sway); c.restore()
-        // 3) the smoke: three soft wisps off the flame tips, each rising (growing ~9 %), drifting round a few degrees and
-        //    fading away like smoke; a new one comes up as the last melts
-        val sm = smoke ?: return
-        for (k in 0 until WISPS) {
-            val p = ((t + k.toFloat() / WISPS) % 1f)
-            val a = if (p < .3f) p / .3f else 1f - (p - .3f) / .7f          // comes up gently, melts away slowly
-            val ease = 1f - (1f - p) * (1f - p)
-            wisp.alpha = (205f * a * a.coerceAtLeast(0f)).toInt().coerceIn(0, 255)
-            val sc = 1f + .09f * ease
-            c.save()
-            c.rotate(k * (360f / WISPS) + 9f * ease, cx, cy)
-            c.scale(sc, sc, cx, cy)
-            c.drawBitmap(sm, null, dst, wisp)
-            c.restore()
+        if (!flow) return
+        val puffs = puffs()
+        val rr = fs / 2f
+        for (k in 0 until PUFFS) {
+            val u = t * LIVES + k.toFloat() / PUFFS
+            val life = Math.floor(u.toDouble()).toInt()
+            val p = u - life                                    // 0..1 through this puff's life
+            val seed = k * 31 + life * 7
+            val th = hash(seed) * 2.0 * Math.PI                 // where on the ring it comes off
+            val r0 = rr * (.72f + .13f * hash(seed + 1))         // in the flames
+            val e = 1f - (1f - p) * (1f - p)                    // fast at first, slower and slower
+            val out = r0 + .10f * rr * e
+            val x = cx + Math.cos(th).toFloat() * out + Math.sin(p * 2.0 * Math.PI + k).toFloat() * .03f * rr
+            val y = cy + Math.sin(th).toFloat() * out - .30f * rr * e   // smoke goes up
+            val half = rr * (.14f + .22f * e)                   // spreads as it rises
+            val a = if (p < .15f) p / .15f else Math.pow((1.0 - (p - .15f) / .85f), 1.4).toFloat()
+            puffP.alpha = (255f * .42f * a).toInt().coerceIn(0, 255)
+            pd.set(x - half, y - half, x + half, y + half)
+            c.drawBitmap(puffs[(k + life) % puffs.size], null, pd, puffP)
         }
     }
 
     private companion object {
-        const val LOOP_MS = 9000L   // one wisp's whole life: very slow
-        const val WISPS = 3
-        @Volatile private var picCache: Bitmap? = null
-        @Volatile private var smokeCache: Bitmap? = null
-        fun firePic(ctx: Context): Bitmap? = picCache ?: Tf.pic(ctx, "home/rings/crystal_fire.png")?.also { picCache = it }
-        /**
-         * The smoke picture, made once from his fire: only the flame tips (out past the ring's band), a little paler, and
-         * soft — drawn small and stretched back up, so it reads as smoke, not as a second fire.
-         */
-        fun smokeOf(src: Bitmap): Bitmap? = smokeCache ?: runCatching {
-            val n = 128
-            val small = Bitmap.createScaledBitmap(src, n, n, true)
-            val px = IntArray(n * n); small.getPixels(px, 0, n, 0, 0, n, n)
-            val half = n / 2f
-            for (y in 0 until n) for (x in 0 until n) {
-                val i = y * n + x
-                val r = Math.hypot((x + .5 - half), (y + .5 - half)).toFloat() / half
-                val keep = ((r - .74f) / .14f).coerceIn(0f, 1f)          // flame tips only, never the band or the photo
-                val col = px[i]
-                val al = (Color.alpha(col) * keep * .9f).toInt()
-                fun pale(v: Int, to: Int) = (v + (to - v) * .45f).toInt()
-                px[i] = Color.argb(al, pale(Color.red(col), 215), pale(Color.green(col), 236), pale(Color.blue(col), 255))
+        const val LOOP_MS = 12_000L
+        const val LIVES = 3          // each puff lives 4 s
+        const val PUFFS = 22
+        fun hash(i: Int): Float { val v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)).toFloat() }
+        @Volatile private var puffCache: Array<Bitmap>? = null
+        /** three soft cloudy puffs (a few blurred blobs each), smoke blue, made once */
+        fun puffs(): Array<Bitmap> = puffCache ?: Array(3) { v -> puff(v + 1) }.also { puffCache = it }
+        private fun puff(seed: Int): Bitmap {
+            val n = 64
+            val rnd = java.util.Random(seed * 7919L)
+            val acc = FloatArray(n * n)
+            repeat(7) {
+                val bx = n / 2f + (rnd.nextFloat() * .36f - .18f) * n
+                val by = n / 2f + (rnd.nextFloat() * .36f - .18f) * n
+                val br = (.16f + rnd.nextFloat() * .14f) * n
+                val w = .5f + rnd.nextFloat() * .5f
+                for (y in 0 until n) for (x in 0 until n) {
+                    val f = (1f - Math.hypot((x - bx).toDouble(), (y - by).toDouble()).toFloat() / br).coerceAtLeast(0f)
+                    acc[y * n + x] += f * f * w
+                }
             }
-            Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888)
-        }.getOrNull()?.also { smokeCache = it }
+            // soften: three box-blur passes
+            val tmp = FloatArray(n * n)
+            repeat(3) {
+                for (y in 0 until n) for (x in 0 until n) {
+                    var sum = 0f; var cnt = 0
+                    for (dy in -2..2) for (dx in -2..2) { val xx = x + dx; val yy = y + dy
+                        if (xx in 0 until n && yy in 0 until n) { sum += acc[yy * n + xx]; cnt++ } }
+                    tmp[y * n + x] = sum / cnt
+                }
+                System.arraycopy(tmp, 0, acc, 0, acc.size)
+            }
+            val mx = acc.maxOrNull()?.takeIf { it > 0f } ?: 1f
+            val px = IntArray(n * n) { i -> Color.argb((255f * (acc[i] / mx)).toInt().coerceIn(0, 255), 86, 150, 226) }
+            return Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888)
+        }
     }
 }
