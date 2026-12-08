@@ -514,7 +514,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             badge.visibility = if (person.host) View.VISIBLE else View.GONE
             // my own paid seat shows its price a minute
             val rate = if (person.me && !person.host) page.me()?.optInt("seat_rate") ?: 0 else 0
-            ratePill.visibility = if (rate > 0) View.VISIBLE else View.GONE
+            ratePill.visibility = View.GONE   // owner, 8 Dec 2026: no "N/min" on the seat box (not for me, not for others)
             ratePill.text = "$rate/min"
             // what shows: the video, or the photo (a demo room's "video", or while the video starts), or camera off / audio only
             val v = page.video
@@ -1051,6 +1051,9 @@ object LoungeSheets {
         s.body.addView(err, DK.llp(DK.MATCH, DK.WRAP, t = 8f))
         val send = LiveSheets.busyButton(ctx, "Send", null, 50f, colors = intArrayOf(Ui.c("#F7971E"), Ui.c("#FFB300"), Ui.c("#F7971E")))
         send.btn.contentDescription = "Send Super Chat"
+        // owner, 8 Dec 2026: no purple-blue band over the button — it was the button's own shadow showing through it
+        // while it is faded (no message yet); the button has no shadow now
+        send.btn.elevation = 0f; send.btn.outlineProvider = null
         s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 12f))
         s.body.addView(DK.t(ctx, "Your Super Chat is pinned above the chat, and the host earns from it.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 8f))
 

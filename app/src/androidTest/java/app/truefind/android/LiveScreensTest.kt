@@ -250,7 +250,6 @@ class LiveScreensTest {
         shot("L01_live_grid")
         check(has("Riya Sharma is live: ", true), "Video Lounge card missing — on screen: ${onScreen()}")
         check(!has("Vikram Rao is live: ", true), "an audio room is on the Live page (owner, 7 Dec: the audio rooms are gone)")
-        check(seesText("Video Lounges"), "the grid's title is missing")
         check(!seesText("Audio Room"), "the Live page still shows an Audio Room")
         check(has("Go Live"), "Go Live button missing")
         check(!has("Demo mode"), "there must be no Demo button on the page (owner rule)")

@@ -175,7 +175,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         goLive.text = if (mine != null) "Open My Live" else "Go Live"
         goLive.contentDescription = goLive.text
         val items = ArrayList<Item>()
-        items.add(Item(T_TITLE))
+        // (owner, 8 Dec 2026: no "Video Lounges · N live" title row — the lives start right under the top bar)
         if (mine != null) items.add(Item(T_MINE, mine))
         when {
             h == null && screen.homeErr.isEmpty() -> repeat(6) { items.add(Item(T_SKELETON, key = "s$it")) }
