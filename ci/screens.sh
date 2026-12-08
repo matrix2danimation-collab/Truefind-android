@@ -388,10 +388,9 @@ fi
 # pullq (owner, 7 Dec 2026): the refresh copied from the Claude app — Home pulled a little (faint arrow), pulled far
 # enough (full arrow), let go (the turning arc); Call Back and Profile pulled far enough
 if [ "$SET" = loaderq ]; then
-  for k in 1 2 3; do
-    adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity --es tf_loaders 1 > /dev/null 2>&1
-    sleep $((1 + k)); T 60 adb exec-out screencap -p > "$OUT/l0$k-loaders.png"
-  done
+  R="--es tf_loaders 1"
+  rshot l01-loaders 1
+  rshot l02-loaders 2
   exit 0
 fi
 if [ "$SET" = pullq ]; then
