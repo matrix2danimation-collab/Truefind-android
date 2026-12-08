@@ -21,6 +21,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.transformer.Composition
@@ -45,6 +46,7 @@ import kotlin.math.roundToInt
  * seconds instead of the camera's 40–60 MB, so it goes up quickly on mobile data and the storage lasts — with a
  * cover picture from its start. Then the reel is on the profile at once (no review, like photos).
  */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 object ReelMaker {
     const val MAX_SECONDS = 30
     const val MAX_REELS = 5
@@ -199,6 +201,7 @@ object ReelMaker {
  * until the first picture of the video is ready.
  */
 @SuppressLint("ViewConstructor")
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 class ReelPage(ctx: Context, private val video: String, thumb: String, title: String, private val onDelete: (() -> Unit)?) : FrameLayout(ctx) {
     var close: () -> Unit = {}
     private var player: ExoPlayer? = null
