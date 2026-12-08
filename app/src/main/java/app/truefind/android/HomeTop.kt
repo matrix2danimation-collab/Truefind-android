@@ -48,6 +48,16 @@ object TopRank {
         val h = m / 60; val r = m % 60
         return when { h > 0 && r > 0 -> "$h h $r min"; h > 0 -> "$h h"; else -> "$r min" }
     }
+    /** what a creator earns for each minute talked (owner, 8 Dec 2026: "1 minute = ₹2") */
+    const val RUPEES_PER_MIN = 2
+    /** the week's earnings from the minutes: 1,860 min → "₹3,720" (Indian grouping: ₹1,23,456) */
+    fun moneyText(minutes: Int): String = "₹" + indian(minutes.coerceAtLeast(0).toLong() * RUPEES_PER_MIN)
+    fun indian(n: Long): String {
+        val s = n.toString()
+        if (s.length <= 3) return s
+        val head = s.dropLast(3); val tail = s.takeLast(3)
+        return head.reversed().chunked(2).joinToString(",").reversed() + "," + tail
+    }
     fun amongText(among: String): String = when (among) { "creators" -> "among the creators"; "boys" -> "among the boys"; else -> "" }
 }
 
@@ -91,7 +101,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         }.also { Ui.pressable(it, 0.92f) }, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         val tcol = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
         tcol.addView(Tf.t(ctx, "Weekly Top Creators", 19f, Color.WHITE).apply { gravity = Gravity.CENTER })
-        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#E4DEFF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
+        tcol.addView(Tf.t(ctx, "Most earned on calls · last 7 days", 12f, Ui.c("#E4DEFF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
         head.addView(tcol, Tf.ll(0, Tf.W, 1f))
         head.addView(View(ctx), Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         page.addView(head, Tf.ll(Tf.M, Tf.W))
@@ -192,14 +202,14 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
             c.addView(Tf.t(ctx, "${HomeRules.firstName(r.p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", if (first) 16f else 14.5f, Color.WHITE).apply {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
             }, Tf.ll(Tf.M, Tf.W, l = 4f, t = 4f, r = 4f))
-            // the white pill with the talk time
-            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#8266FF")).apply {
+            // the white pill with the week's earnings (owner, 8 Dec 2026: money, not talk time)
+            c.addView(Tf.t(ctx, TopRank.moneyText(r.minutes), 12.5f, Ui.c("#8266FF")).apply {
                 gravity = Gravity.CENTER; maxLines = 1
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
             }, Tf.ll(Tf.W, Tf.W, t = 7f, b = 12f))
             c.setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
-            c.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)} this week"
+            c.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.moneyText(r.minutes)} earned this week"
             Ui.pressable(c, 0.97f)
         }
         // the block it stands on: the middle one is the tallest
@@ -223,8 +233,10 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         t.addView(Tf.t(ctx, "Your rank", 15.5f, INK))
         TopRank.amongText(res.among).takeIf { it.isNotEmpty() }?.let { t.addView(Tf.t(ctx, it.replaceFirstChar { ch -> ch.uppercase() }, 12.5f, SUB, false), Tf.ll(t = 3f)) }
         box.addView(t, Tf.ll(0, Tf.W, 1f))
-        box.addView(Tf.t(ctx, TopRank.timeText(res.myMinutes), 15f, PURPLE).apply { maxLines = 1 }, Tf.ll(l = 8f))
-        box.contentDescription = "Your rank " + (res.myRank?.toString() ?: "not known") + ", " + TopRank.timeText(res.myMinutes) + " this week"
+        // a creator sees what she earned; a boy earns nothing on calls, so his own row keeps his talk time
+        val mine = if (res.among == "boys") TopRank.timeText(res.myMinutes) else TopRank.moneyText(res.myMinutes)
+        box.addView(Tf.t(ctx, mine, 15f, PURPLE).apply { maxLines = 1 }, Tf.ll(l = 8f))
+        box.contentDescription = "Your rank " + (res.myRank?.toString() ?: "not known") + ", " + mine + " this week"
         return box
     }
 
@@ -246,8 +258,8 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         row.addView(Tf.t(ctx, "${HomeRules.firstName(r.p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 16f, INK).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, Tf.ll(0, Tf.W, 1f))
-        row.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 15f, INK).apply { maxLines = 1 }, Tf.ll(l = 10f))
-        row.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)} this week"
+        row.addView(Tf.t(ctx, TopRank.moneyText(r.minutes), 15f, INK).apply { maxLines = 1 }, Tf.ll(l = 10f))
+        row.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.moneyText(r.minutes)} earned this week"
         return row
     }
 }
