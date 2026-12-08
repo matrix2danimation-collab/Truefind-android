@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
  * Explore's moving feed, drawn natively (no web page): round profile bubbles
  * in the same fixed pattern as the web — one left + one right, then one in the
  * centre, again and again — over the still wallpaper (pearl white with thin purple heart doodles, [Wallpaper]).
- *  - Moves up on its own (25 per second) each time Explore is opened; once you
+ *  - Moves up on its own (32.5 per second; 25 until 8 Dec 2026) each time Explore is opened; once you
  *    touch it, it stops drifting until Explore is opened again.
  *  - Drag up or down; it glides on after you let go (the phone's own fling).
  *  - Its own clock ([clock]) moves it: one tick per screen frame while Explore shows.
@@ -55,7 +55,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val AVA = Ui.dp(84f)       // bubble size (20 Nov: 66 → 84)
     private val AHEAD = Ui.dp(600f)
     private val BEHIND = Ui.dp(220f)
-    private val AUTO = Ui.dp(25f)      // per second, upward
+    private val AUTO = Ui.dp(32.5f)    // per second, upward (8 Dec 2026, owner: 30% faster than 25)
     private val BLOCK_W = CARD_W
     private val BLOCK_H = CARD_H
     private val PHOTO_TOP = Ui.dp(10.5f)   // the photo's top, from the card's top (inside the lavender top)
