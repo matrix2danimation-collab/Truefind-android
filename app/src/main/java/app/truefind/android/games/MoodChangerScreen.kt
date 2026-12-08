@@ -176,6 +176,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
                     "mc-reason" -> { moodStep = "reason"; myMood = "stressed"; myInt = 4; myPrefs.add("listen"); render() }
                     "mc-rules" -> { screen = "rules"; render() }
                     "mc-guidelines" -> { screen = "guidelines"; render() }
+                    "mc-search" -> { screen = "search"; render() } // a boy finding a partner (20 coins taken)
                 }
                 searchLoop()
             } else {

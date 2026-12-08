@@ -23,7 +23,7 @@ object GamesDemoMore {
         JSONObject().put("mood", m).put("intensity", n).put("prefs", JSONArray(prefs))
 
     private fun mcSession(): JSONObject? {
-        if (!scene.startsWith("mc-") || scene in listOf("mc-intro", "mc-rules", "mc-guidelines")) return null
+        if (!scene.startsWith("mc-") || scene in listOf("mc-intro", "mc-rules", "mc-guidelines", "mc-search")) return null
         val call = scene.startsWith("mc-call")
         val myMood = moodOf("stressed", 4, listOf("listen"))
         val herMood = moodOf("tired", 3, listOf("laugh", "light"))

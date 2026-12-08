@@ -55,6 +55,8 @@ shot 17-mc-call-girl 11 --es tf_games mc-call-girl --ez tf_girl true
 shot 18-mc-final 10 --es tf_games mc-final
 shot 19-mc-summary 10 --es tf_games mc-summary
 shot 27-hc-search 10 --es tf_games hc-search
+# a boy finding a Mood Changer partner: "20 coins taken · all back if no one is found" (owner, 8 Dec 2026)
+shot 27b-mc-search-boy 10 --es tf_games mc-search
 shot 28-mc-rules 10 --es tf_games mc-rules
 shot 29-mc-guidelines 10 --es tf_games mc-guidelines
 shot 30-mc-pick 10 --es tf_games mc-pick
