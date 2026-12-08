@@ -179,6 +179,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val v = GameLine(context, photos)
         v.contentDescription = "Games: play with someone now. Play"
         v.setOnClickListener { android.util.Log.i("TFDBG", "lounge game line tapped: opening /games"); go("/games") }
+        // owner, 8 Dec 2026: a tap on the line presses PLAY in (only PLAY moves; the line itself stays still)
+        v.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> v.pressPlay(true)
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.pressPlay(false)
+            }
+            false
+        }
         Ui.noPress(v)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return v
     }
@@ -186,6 +194,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** the game line: the drawn parts underneath, the five faces (photos) laid on top at their places */
     private inner class GameLine(ctx: Context, photos: List<String>) : FrameLayout(ctx) {
         private val art = GameArt(ctx, photos.size)
+        fun pressPlay(down: Boolean) = art.press(down)
         private val heads = photos.map { p ->
             PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(p)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         }
@@ -212,6 +221,20 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * With "Remove animations" everything stands still.
      */
     private inner class GameArt(ctx: Context, private val count: Int) : LoopView(ctx, 2600) {
+        /** how far PLAY is pressed in (1 = not pressed); set by the line's touch */
+        var pressK = 1f
+            set(v) { field = v; invalidate() }
+        private var pressAnim: android.animation.ValueAnimator? = null
+        /** finger down: PLAY sinks to .88 quickly; finger up: it springs back with a small bounce (like the app's buttons) */
+        fun press(down: Boolean) {
+            pressAnim?.cancel()
+            pressAnim = android.animation.ValueAnimator.ofFloat(pressK, if (down) .88f else 1f).apply {
+                duration = if (down) 110L else 320L
+                interpolator = if (down) android.view.animation.DecelerateInterpolator() else android.view.animation.OvershootInterpolator(2.2f)
+                addUpdateListener { pressK = it.animatedValue as Float }
+                start()
+            }
+        }
         private var u = 1f; private var cy = 0f
         private var padCx = 0f; private var padS = 1f
         private var fx0 = 0f; private var fstep = 0f; private var fsize = 0f
@@ -474,6 +497,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.restore()
             // PLAY: square (small round corners), the Aurora pink run, a glass light, a thin white edge, the word
             val r = 11f * u
+            // owner, 8 Dec 2026: PLAY sinks in while the line is pressed and springs back ([pressK] 1 → .88 → 1)
+            c.save(); c.scale(pressK, pressK, play.centerX(), play.centerY())
             c.drawRoundRect(play, r, r, playFill)
             c.save(); c.clipRect(play.left, play.top, play.right, play.centerY()); c.drawRoundRect(play, r, r, playSheen); c.restore()
             c.drawRoundRect(play.left + .5f * u, play.top + .5f * u, play.right - .5f * u, play.bottom - .5f * u, r, r, playRim)
@@ -490,6 +515,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             }
             val fm = playWord.fontMetrics
             c.drawText("PLAY", play.centerX() + 1f * u, play.centerY() - (fm.ascent + fm.descent) / 2f, playWord)
+            c.restore()
             // the two small lights: green "online" by the first face, red "live" at PLAY's corner (it sends out a ring)
             val blinkK = if (still) 1f else .45f + .55f * (.5f + .5f * kotlin.math.cos(2.0 * Math.PI * tt * 2).toFloat())
             // (owner, 8 Dec 2026: no green dot on the first face any more)
@@ -598,7 +624,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun cornerTab(onTap: () -> Unit): View = CornerTab(context).apply {
         contentDescription = "Join"
         setOnClickListener { onTap() }
-        Ui.noPress(this)
+        Ui.pressable(this)   // owner, 8 Dec 2026: the tab sinks in when pressed and springs back
+        // it sinks into its corner (not toward its middle), so it never comes away from the box's edges
+        addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ -> v.pivotX = (r - l).toFloat(); v.pivotY = (b - t).toFloat() }
     }
 
     private inner class CornerTab(ctx: Context) : View(ctx) {
