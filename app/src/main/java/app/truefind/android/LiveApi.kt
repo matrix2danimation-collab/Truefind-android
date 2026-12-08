@@ -43,6 +43,12 @@ object LiveApi {
         fn("liveRoom", payload) { done(Res(it)) }
     }
 
+    /** a Video Lounge's video through Cloudflare (liveRtc — owner, 8 Dec 2026) */
+    fun rtc(action: String, body: JSONObject, done: (Res) -> Unit) {
+        val payload = JSONObject(body.toString()).put("action", action)
+        fn("liveRtc", payload) { done(Res(it)) }
+    }
+
     /** the voice pass for a room (liveRoomToken) */
     fun token(roomId: String, done: (Res) -> Unit) = fn("liveRoomToken", JSONObject().put("room_id", roomId)) { done(Res(it)) }
 

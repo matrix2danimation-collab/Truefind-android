@@ -1,0 +1,120 @@
+name: Cloudflare live, real test (no release)
+
+# Video Lounge video through the REAL Cloudflare and the REAL server (owner, 8 Dec 2026): two test people
+# (ci/cf_e2e_setup.py), an emulator whose app sends its camera as the host and watches as the viewer
+# (CfRealTest). Pictures go to the branch screens-native-<branch>, the notes into this log.
+
+on:
+  workflow_dispatch:
+  # (a run starts when the branch "cf-e2e-run" is pushed: a workflow only on a work branch can't be started by hand)
+  push:
+    branches: ["cf-e2e-run"]
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: cf-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/share/powershell || true
+
+      - name: Emulator speed-up (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the app + the test (with x86_64 for the emulator)
+        run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
+
+      # (this machine has 7 GB: the Kotlin compiler's helper stays in memory after the build and the emulator then runs
+      # out of room — stop it before the emulator starts)
+      - name: Free the build's memory
+        run: |
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          sleep 2
+          free -m | head -2
+
+      - name: Test people and a live on Cloudflare (real server)
+        run: python3 ci/cf_e2e_setup.py
+
+      - name: Send and watch through Cloudflare on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 30
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front emulated
+          disable-animations: false
+          script: |
+            adb shell settings put global hide_error_dialogs 1 || true
+            sleep 15
+            adb logcat -c || true
+            adb shell svc power stayon true || true
+            adb shell input keyevent 82 || true
+            adb shell wm dismiss-keyguard || true
+            nohup adb logcat -v time > logcat-live.txt 2>&1 &
+            timeout 20m gradle connectedDebugAndroidTest -PtfAllAbis=true --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.CfRealTest -Pandroid.testInstrumentationRunnerArguments.cfApi="$CF_API" -Pandroid.testInstrumentationRunnerArguments.cfHost="$CF_HOST_JWT" -Pandroid.testInstrumentationRunnerArguments.cfViewer="$CF_VIEWER_JWT" || echo failed > tests-failed.txt
+            mkdir -p shots && timeout 120 adb pull /data/local/tmp/tf-shots shots/ || true
+            timeout 60 adb logcat -d > logcat.txt || true
+
+      - name: End the test live
+        if: always()
+        run: python3 ci/cf_e2e_setup.py end || true
+
+      - name: Test notes
+        if: always()
+        run: |
+          echo "---- test notes ----"
+          grep -h "TFTEST" logcat.txt logcat-live.txt 2>/dev/null | sort -u | head -200 || true
+          echo "---- timings (TFCF) ----"
+          grep -h "TFCF" logcat-live.txt 2>/dev/null | head -80 || true
+          echo "---- WebRTC / crashes ----"
+          grep -hE "FATAL EXCEPTION|AndroidRuntime|Fatal signal" -A8 logcat-live.txt 2>/dev/null | head -80 || true
+          grep -hiE "webrtc|PeerConnection|Camera2|JavaAudio" logcat-live.txt 2>/dev/null | grep -iE "error|fail|exception" | head -40 || true
+          if [ -f tests-failed.txt ]; then echo "THE TEST FAILED"; fi
+
+      - name: Keep the pictures on a branch
+        if: always()
+        run: |
+          B="screens-native-$(echo '${{ github.ref_name }}' | tr '/' '-')"
+          mkdir -p /tmp/keep && cp -r shots/. /tmp/keep/ 2>/dev/null || true
+          grep -h "TFTEST" logcat.txt logcat-live.txt 2>/dev/null | sort -u > /tmp/keep/test-notes.txt || true
+          grep -h "TFCF" logcat-live.txt 2>/dev/null > /tmp/keep/timings.txt || true
+          cd /tmp/keep && git init -q && git checkout -q -b "$B"
+          echo "${{ github.ref_name }} ${{ github.sha }}" > FROM.txt
+          git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "cf e2e ${{ github.ref_name }} ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$B"
+
+      - name: Fail if the test failed (or never ran to its end)
+        if: always()
+        run: |
+          test ! -f tests-failed.txt
+          grep -hq "RESULT: all good" logcat.txt logcat-live.txt
