@@ -322,7 +322,7 @@ class LiveScreensTest {
         tap("Send request"); pause(1600)
         check(fake.bodiesOf("wish").any { it.contains("\"media\":\"audio\"") && it.contains("\"on\":true") }, "the audio-only request was not sent")
         check(has("Your request is waiting for the host"), "the seat does not show Request sent — on screen: ${onScreen()}")
-        check(seesText("Waiting for host"), "no 'Waiting for host…'")
+        check(seesText("Request sent") && seesText("Waiting…"), "no 'Request sent · Waiting…' in my seat box")
         shot("L14_request_sent")
         tap("Your request is waiting for the host"); pause(900)
         shot("L15_cancel_request")
