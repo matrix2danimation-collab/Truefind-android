@@ -281,7 +281,7 @@ class SecretHome(
             // every 90 s while the page is on screen (45 s before 23 Nov night: four lists every 45 s from every phone used up
             // the platform's shared allowance, and then chat messages were "busy") — not the people on the Chats page
             if (shown) { if (page != "chat") loadPeople(); loadActivity() }
-            main.postDelayed(this, 90_000)
+            main.postDelayed(this, Api.pace(90_000))
         }
     }
     // a new message arrives: Notifications updates at once (no need to wait for the next check)

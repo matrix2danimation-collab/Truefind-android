@@ -143,7 +143,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private val retryRun = Runnable { if (shown && appVisible) load() else main.postDelayed({ if (shown) load() }, 5000) }
     private val soon = Runnable { refresh() }
     private val later = Runnable { refresh() }
-    private val tick = object : Runnable { override fun run() { refresh(); main.postDelayed(this, 30_000) } }
+    private val tick = object : Runnable { override fun run() { refresh(); main.postDelayed(this, Api.pace(30_000)) } }
 
     init {
         background = T36.page()

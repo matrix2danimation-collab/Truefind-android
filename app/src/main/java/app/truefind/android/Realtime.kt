@@ -2,6 +2,7 @@ package app.truefind.android
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -9,25 +10,35 @@ import okhttp3.WebSocketListener
 import org.json.JSONObject
 
 /**
- * Live updates — the same as the web SDK's entities.X.subscribe(), on Supabase Realtime (since 24 Nov 2026):
- * one websocket to Supabase ({URL}/realtime/v1/websocket, the Phoenix protocol), one channel per table
- * ("realtime:tf-{Entity}") listening to that table's row changes (postgres_changes), with the member's sign-in
- * as access_token — so each member only gets the rows the table's rules let them read. Every INSERT / UPDATE /
- * DELETE arrives as an [Event] "create" / "update" / "delete" with the row, as Base44's "update_model" did.
- * One connection for the whole app; it closes itself half a minute after the last screen stops listening.
- * The tables must be in the supabase_realtime publication (Call, Match, Message, Typing, Wallet, WalletTransaction).
+ * Live updates — the same as the web SDK's entities.X.subscribe(), on Supabase Realtime: one websocket to Supabase
+ * ({URL}/realtime/v1/websocket, the Phoenix protocol), with the member's sign-in as access_token. Every INSERT /
+ * UPDATE / DELETE of a row arrives as an [Event] "create" / "update" / "delete" with the row, as Base44's
+ * "update_model" did. One connection for the whole app; it closes itself half a minute after the last screen stops
+ * listening.
+ *
+ * Since 8 Dec 2026 (scale: "1 lakh online at once"): the member's OWN channel. The server sends every change that
+ * belongs to a member (their calls, messages, chats, typing, wallet, wallet lines) into one private channel,
+ * "u:<their id>" (Realtime Broadcast from the database, supabase/migrations/20261208100000_scale_lakh.sql), and the
+ * phone joins only that one channel, whatever screens listen. Before, the phone joined one channel per table and
+ * Realtime checked EVERY change of that table against EVERY phone online (a lakh phones × every change a second):
+ * that would have stopped calls ringing long before a lakh people. The screens are told exactly as before.
+ * If the server turns the own channel down (an older server), the phone falls back to the per-table channels
+ * (postgres_changes) and tries its own channel again 10 minutes later.
+ * Reconnects and re-joins wait a random part of their time (jitter): a lakh phones that lost the connection
+ * together (a network blip, a server restart) must not all knock again in the same second.
  */
 object Realtime {
     class Event(val type: String, val data: JSONObject?, val id: String)
 
     private const val HEARTBEAT_MS = 25_000L
+    private const val LEGACY_RETRY_MS = 10 * 60_000L
 
     private val main = Handler(Looper.getMainLooper())
     /** the sign-in is renewed here (off the main thread) before a channel is joined with it */
     private val io = java.util.concurrent.Executors.newSingleThreadExecutor()
     /** listeners per table */
     private val rooms = LinkedHashMap<String, MutableList<(Event) -> Unit>>()
-    /** tables whose channel the server has joined */
+    /** tables whose channel the server has joined (the older per-table way) */
     private val joinedRooms = HashSet<String>()
     /** the join request sent per table (its ref), to match the server's answer */
     private val joinRefs = HashMap<String, String>()
@@ -39,13 +50,23 @@ object Realtime {
     private var ref = 0
     private var pendingBeat = ""        // the heartbeat not answered yet
 
+    // ── the member's own channel ──
+    /** "realtime:u:<id>" of the account this socket joined (or is joining) for; "" = none */
+    private var userTopic = ""
+    private var userJoinRef = ""        // "" = not asked; "…" = asked (its ref)
+    private var userJoined = false
+    /** the server turned the own channel down: per-table channels until then (elapsedRealtime) */
+    private var legacyUntil = 0L
+    private var userFails = 0
+
     /** Listen to one entity (Message, Match …). Returns the "stop listening" function. */
     fun subscribe(entity: String, cb: (Event) -> Unit): () -> Unit {
         if (Demo.on) return {}
         val list = rooms.getOrPut(entity) { mutableListOf() }
         list.add(cb)
         main.removeCallbacks(closeIdle)
-        if (ws == null) connect() else if (open && list.size == 1) join(entity)
+        if (ws == null) connect()
+        else if (open && list.size == 1 && !userMode()) join(entity)
         var off = false
         return {
             if (!off) {
@@ -70,6 +91,16 @@ object Realtime {
         for (cb in stateCbs.toList()) try { cb(v) } catch (e: Exception) { }
     }
 
+    /** the signed-in member's id (the server's user id: "u:<id>" is their channel) */
+    private fun myId(): String = Auth.userId.ifEmpty { subOf(Api.token) }
+    private fun subOf(token: String): String = try {
+        val p = token.split(".").getOrNull(1) ?: ""
+        JSONObject(String(android.util.Base64.decode(p, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP))).optString("sub")
+    } catch (e: Throwable) { "" }
+    /** this socket uses the member's own channel (not the per-table ones) */
+    private fun userMode(): Boolean = userTopic.isNotEmpty()
+    private fun wantUser(): Boolean = SystemClock.elapsedRealtime() >= legacyUntil && myId().isNotEmpty()
+
     /**
      * The sign-in changed (another account, or the hourly renewal): the channels get the new one. A new
      * account connects again; a renewed token is handed to the joined channels (no reconnect needed).
@@ -77,8 +108,11 @@ object Realtime {
     fun tokenChanged() {
         val t = Api.token
         if (ws == null || t == usedToken) return
-        if (t.isEmpty() || !open) { close(); if (rooms.isNotEmpty() && t.isNotEmpty()) connect(); return }
+        // another account: its own channel is another one — a fresh connection
+        val otherAccount = userMode() && userTopic != "realtime:u:${myId()}"
+        if (t.isEmpty() || !open || otherAccount) { close(); if (rooms.isNotEmpty() && t.isNotEmpty()) connect(); return }
         usedToken = t
+        if (userJoined) send(userTopic, "access_token", JSONObject().put("access_token", t))
         for (entity in joinedRooms.toList()) send(topic(entity), "access_token", JSONObject().put("access_token", t))
     }
 
@@ -91,19 +125,25 @@ object Realtime {
         val url = "$base/realtime/v1/websocket?apikey=${enc(Supa.KEY)}&vsn=1.0.0"
         usedToken = Api.token
         open = false; joinedRooms.clear(); joinRefs.clear(); pendingBeat = ""
+        userTopic = ""; userJoinRef = ""; userJoined = false
         setJoined(false)
         ws = Api.http.newWebSocket(Request.Builder().url(url).build(), listener)
     }
 
     private fun close() {
         main.removeCallbacks(reopen); main.removeCallbacks(beat)
-        val w = ws; ws = null; open = false; joinedRooms.clear(); joinRefs.clear(); setJoined(false)
+        val w = ws; ws = null; open = false; joinedRooms.clear(); joinRefs.clear()
+        userTopic = ""; userJoinRef = ""; userJoined = false
+        setJoined(false)
         try { w?.close(1000, null) } catch (e: Exception) { /* gone */ }
     }
 
+    /** a wait with jitter: [base] ± half of it, never under 300 ms (a lakh phones must not knock in the same second) */
+    private fun spread(base: Long): Long = maxOf(300L, (base * (0.5 + Math.random())).toLong())
+
     private fun later() {
         main.removeCallbacks(reopen)
-        val wait = minOf(30_000L, 1000L shl minOf(tries, 5))
+        val wait = spread(minOf(30_000L, 1000L shl minOf(tries, 5)))
         tries++
         main.postDelayed(reopen, wait)
     }
@@ -115,13 +155,17 @@ object Realtime {
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { main.post { if (webSocket === ws) { lost(); later() } } }
     }
 
-    private fun lost() { ws = null; open = false; joinedRooms.clear(); joinRefs.clear(); main.removeCallbacks(beat); setJoined(false) }
+    private fun lost() {
+        ws = null; open = false; joinedRooms.clear(); joinRefs.clear()
+        userTopic = ""; userJoinRef = ""; userJoined = false
+        main.removeCallbacks(beat); setJoined(false)
+    }
 
     private fun opened() {
         open = true
         // a sign-in renewed while the socket was connecting is used from the start
         usedToken = Api.token
-        for (entity in rooms.keys.toList()) join(entity)
+        if (wantUser()) joinUser() else for (entity in rooms.keys.toList()) join(entity)
         main.removeCallbacks(beat); main.postDelayed(beat, HEARTBEAT_MS)
     }
 
@@ -137,6 +181,43 @@ object Realtime {
 
     private fun topic(entity: String) = "realtime:tf-$entity"
 
+    // ═════════════════ the member's own channel ═════════════════
+    private fun joinUser() {
+        val id = myId()
+        if (!open || id.isEmpty() || (userTopic.isNotEmpty() && (userJoined || userJoinRef.isNotEmpty()))) return
+        userTopic = "realtime:u:$id"
+        userJoinRef = "…"
+        io.execute {
+            val tok = try { Auth.fresh() } catch (e: Throwable) { Api.token }
+            main.post {
+                if (!open || userJoinRef != "…" || userTopic != "realtime:u:$id") return@post
+                val config = JSONObject()
+                    .put("broadcast", JSONObject().put("ack", false).put("self", false))
+                    .put("presence", JSONObject().put("key", ""))
+                    .put("postgres_changes", org.json.JSONArray())
+                    .put("private", true)
+                if (tok.isNotEmpty()) usedToken = tok
+                userJoinRef = send(userTopic, "phx_join", JSONObject().put("config", config).put("access_token", tok), joinRef = true)
+            }
+        }
+    }
+
+    /** the server turned the own channel down: the per-table channels for now (asked again in 10 minutes) */
+    private fun toLegacy(why: String) {
+        android.util.Log.w("TFLive", "own channel refused ($why): per-table channels for now")
+        legacyUntil = SystemClock.elapsedRealtime() + LEGACY_RETRY_MS
+        userTopic = ""; userJoinRef = ""; userJoined = false
+        for (entity in rooms.keys.toList()) join(entity)
+    }
+
+    private fun rejoinUserLater() {
+        userJoined = false; userJoinRef = ""
+        userFails++
+        val wait = spread(minOf(60_000L, 3000L shl minOf(userFails - 1, 5)))
+        main.postDelayed({ if (open && rooms.isNotEmpty() && userMode() && !userJoined && userJoinRef.isEmpty()) { val t = userTopic; userTopic = ""; if (t.isNotEmpty()) joinUser() } }, wait)
+    }
+
+    // ═════════════════ the older per-table channels (fallback) ═════════════════
     /** joins [entity]'s channel with a fresh sign-in (renewed first when its hour is nearly up) */
     private fun join(entity: String) {
         if (!open || joinRefs.containsKey(entity) || joinedRooms.contains(entity)) return
@@ -144,7 +225,7 @@ object Realtime {
         io.execute {
             val tok = try { Auth.fresh() } catch (e: Throwable) { Api.token }
             main.post {
-                if (!open || !rooms.containsKey(entity) || joinedRooms.contains(entity) || joinRefs[entity] != "") { if (joinRefs[entity] == "") joinRefs.remove(entity); return@post }
+                if (!open || userMode() || !rooms.containsKey(entity) || joinedRooms.contains(entity) || joinRefs[entity] != "") { if (joinRefs[entity] == "") joinRefs.remove(entity); return@post }
                 sendJoin(entity, tok)
             }
         }
@@ -165,7 +246,7 @@ object Realtime {
     private fun leave(entity: String) {
         joinRefs.remove(entity)
         if (joinedRooms.remove(entity) && open) send(topic(entity), "phx_leave", JSONObject())
-        if (joinedRooms.isEmpty()) setJoined(false)
+        if (joinedRooms.isEmpty() && !userJoined) setJoined(false)
     }
 
     /** sends one Phoenix message; returns its ref */
@@ -183,6 +264,7 @@ object Realtime {
         val event = m.optString("event")
         val payload = m.optJSONObject("payload") ?: JSONObject()
         if (topic == "phoenix") { if (event == "phx_reply" && m.optString("ref") == pendingBeat) pendingBeat = ""; return }
+        if (userTopic.isNotEmpty() && topic == userTopic) { userMessage(event, m, payload); return }
         val entity = topic.removePrefix("realtime:tf-").takeIf { topic.startsWith("realtime:tf-") } ?: return
         when (event) {
             "phx_reply" -> {
@@ -198,23 +280,55 @@ object Realtime {
                 }
             }
             "postgres_changes" -> deliver(entity, payload.optJSONObject("data") ?: return)
-            "phx_error", "phx_close" -> { joinedRooms.remove(entity); joinRefs.remove(entity); if (joinedRooms.isEmpty()) setJoined(false); rejoinLater(entity) }
+            "phx_error", "phx_close" -> { joinedRooms.remove(entity); joinRefs.remove(entity); if (joinedRooms.isEmpty() && !userJoined) setJoined(false); rejoinLater(entity) }
             "system" -> {
                 // e.g. the token ran out before the renewal reached the channel: the channel is joined again
                 if (payload.optString("status") == "error") {
                     android.util.Log.w("TFLive", "channel $entity: ${payload.optString("message").take(160)}")
-                    joinedRooms.remove(entity); joinRefs.remove(entity); if (joinedRooms.isEmpty()) setJoined(false); rejoinLater(entity)
+                    joinedRooms.remove(entity); joinRefs.remove(entity); if (joinedRooms.isEmpty() && !userJoined) setJoined(false); rejoinLater(entity)
                 }
             }
         }
     }
 
-    /** a channel the server turned away or closed is joined again: 3 s, then longer each time (1 min at most) */
+    /** a message on the member's own channel */
+    private fun userMessage(event: String, m: JSONObject, payload: JSONObject) {
+        when (event) {
+            "phx_reply" -> {
+                if (userJoinRef != m.optString("ref")) return
+                if (payload.optString("status") == "ok") {
+                    userJoined = true; userJoinRef = ""; tries = 0; userFails = 0
+                    android.util.Log.i("TFDBG", "live: joined own channel")
+                    setJoined(true)
+                } else {
+                    // refused: not allowed (an older server without the rule) → the per-table way; anything else → again later
+                    val why = payload.optJSONObject("response")?.toString().orEmpty()
+                    if (Regex("unauthori|permission|not allowed|denied|private", RegexOption.IGNORE_CASE).containsMatchIn(why)) toLegacy(why.take(120))
+                    else { android.util.Log.w("TFLive", "own channel: ${why.take(160)}"); rejoinUserLater() }
+                }
+            }
+            // a change that belongs to me: { event: "<Table>", payload: { type, table, record, old_record } }
+            "broadcast" -> {
+                val entity = payload.optString("event")
+                val d = payload.optJSONObject("payload") ?: return
+                if (entity.isNotEmpty()) deliver(entity, d)
+            }
+            "phx_error", "phx_close" -> { userJoined = false; if (joinedRooms.isEmpty()) setJoined(false); rejoinUserLater() }
+            "system" -> {
+                if (payload.optString("status") == "error") {
+                    android.util.Log.w("TFLive", "own channel: ${payload.optString("message").take(160)}")
+                    userJoined = false; if (joinedRooms.isEmpty()) setJoined(false); rejoinUserLater()
+                }
+            }
+        }
+    }
+
+    /** a channel the server turned away or closed is joined again: 3 s, then longer each time (1 min at most), with jitter */
     private val fails = HashMap<String, Int>()
     private fun rejoinLater(entity: String) {
         val n = (fails[entity] ?: 0) + 1
         fails[entity] = n
-        main.postDelayed({ if (open && rooms.containsKey(entity)) join(entity) }, minOf(60_000L, 3000L shl minOf(n - 1, 5)))
+        main.postDelayed({ if (open && rooms.containsKey(entity) && !userMode()) join(entity) }, spread(minOf(60_000L, 3000L shl minOf(n - 1, 5))))
     }
 
     /** a row change → "create" / "update" / "delete" with the row, to every listener of that table */

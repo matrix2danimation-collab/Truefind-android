@@ -444,7 +444,7 @@ class ChatRoom(
     private var demoTold = false
     // if the live connection is down, look for new messages every few seconds instead
     // (every 8 s, not 4: each look is a read from the platform's shared allowance, and too many of them made sending "busy")
-    private val fallback = object : Runnable { override fun run() { main.postDelayed(this, 8000); if (shownNow && appVisible && !loading && error.isEmpty() && !Realtime.connected && !Demo.on) refreshLatest() } }
+    private val fallback = object : Runnable { override fun run() { main.postDelayed(this, Api.pace(8000)); if (shownNow && appVisible && !loading && error.isEmpty() && !Realtime.connected && !Demo.on) refreshLatest() } }
     /** by time; my messages still on their way stay at the end (the phone's clock may differ from the server's) */
     private fun sortMessages() { messages.sortWith(compareBy<JSONObject>({ if (it.has("_local")) 1 else 0 }, { SdRules.ms(it.optString("created_date")) })) }
     private fun refreshLatest() {
@@ -767,7 +767,7 @@ class ChatRoom(
     // keep "Online now" / "Last seen …" fresh while the chat is open
     private val presence = object : Runnable {
         override fun run() {
-            main.postDelayed(this, 60_000)
+            main.postDelayed(this, Api.pace(60_000))
             if (!shownNow || !appVisible) return
             val g = gen
             Api.invoke("getChats", JSONObject().put("match_id", matchId).put("only", true)) { r ->

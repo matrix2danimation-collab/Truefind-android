@@ -186,7 +186,7 @@ class AppStatus(
 
     // ═════════════════ settings from the server ═════════════════
     private val tick = object : Runnable {
-        override fun run() { if (appVisible) refresh(false); main.postDelayed(this, 120_000) }
+        override fun run() { if (appVisible) refresh(false); main.postDelayed(this, Api.pace(120_000)) }
     }
 
     /** getAppConfig again (at most every 30 s unless [force]) */

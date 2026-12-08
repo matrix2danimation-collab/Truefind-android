@@ -174,7 +174,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
 
     private fun schedule(ms: Long) {
         main.removeCallbacks(loop)
-        if (!closed && active && !ended && fatal.isEmpty()) main.postDelayed(loop, ms)
+        // (8 Dec 2026, scale) spread ± 15 % and the owner's brake: a full room's viewers don't all ask in the same instant
+        if (!closed && active && !ended && fatal.isEmpty()) main.postDelayed(loop, Api.pace(ms))
     }
 
     private fun pollRound() {

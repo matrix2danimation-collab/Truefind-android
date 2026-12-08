@@ -117,6 +117,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
     private var meId = ""
     private var token = ""
     private var unsub: (() -> Unit)? = null
+    /** the phone's beat (SessionWork → [Beat]) also says when a call rings for me (8 Dec 2026, scale) */
+    private var beatOff: (() -> Unit)? = null
     private var visible = true
     private var preview = false
 
@@ -277,6 +279,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         if (tok.isNotEmpty() && !Api.ready) return
         token = tok
         unsub?.invoke(); unsub = null
+        beatOff?.invoke(); beatOff = null
         meId = ""
         pillCall = null
         clearIncoming("")
@@ -289,6 +292,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
             // call ends still waiting on this phone go now (CallEnder)
             CallEnder.flush()
             unsub = Realtime.subscribe("Call") { ev -> onEvent(ev) }
+            beatOff = Beat.listen { d -> onBeat(d) }
             pendingOpen?.let { (cid, a) -> pendingOpen = null; fromNotification(cid, a) }
             catchUp()
             findActive()
@@ -299,9 +303,18 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
     private val check = object : Runnable {
         override fun run() {
             if (meId.isEmpty()) return
-            if (incoming == null) catchUp()
+            // (8 Dec 2026, scale) while the phone's beat answers (every ~30 s) it brings the ringing call itself
+            // ([onBeat]): no extra question to the server; when the beat fails, this check asks as before
+            if (incoming == null && !Beat.covers) catchUp()
             main.postDelayed(this, CHECK_MS)
         }
+    }
+
+    /** the beat's answer: a call ringing for me that this phone did not show yet (the live update was lost) */
+    private fun onBeat(d: JSONObject) {
+        if (meId.isEmpty() || !visible || incoming != null) return
+        val c = d.optJSONObject("ring") ?: return
+        showIncoming(c)
     }
 
     fun onAppVisible(v: Boolean) {
@@ -625,6 +638,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         ringer.stop()
         view?.dispose(); view = null
         unsub?.invoke(); unsub = null
+        beatOff?.invoke(); beatOff = null
     }
 
     // ═════════════════ test pictures (emulator, made-up data) ═════════════════

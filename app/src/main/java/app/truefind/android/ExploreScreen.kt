@@ -417,7 +417,7 @@ class ExploreScreen(
 
     private fun schedulePoll() {
         main.removeCallbacks(pollTick)
-        if (shown) main.postDelayed(pollTick, pollMs)
+        if (shown) main.postDelayed(pollTick, Api.pace(pollMs))   // (8 Dec 2026: spread ± 15 %, the owner's brake)
     }
 
     // ═════════════════ data ═════════════════

@@ -53,6 +53,68 @@ object Supa {
     /** Supabase Auth's own words for an error ({ msg } / { message } / { error_description }) */
     fun authMessage(j: JSONObject): String =
         j.optString("msg").ifBlank { j.optString("message") }.ifBlank { j.optString("error_description") }.ifBlank { j.optString("error") }
+
+    /**
+     * A True Find database function, straight from the database's own web door (…/rest/v1/rpc/<name>, PostgREST)
+     * with the member's sign-in — no api function in between (8 Dec 2026, scale: the phone's background questions,
+     * tf_beat). Off the main thread only. A sign-in whose hour was up is renewed and asked once more.
+     * Errors come as { code, message, details }: 403 "banned", 503 "maintenance", 404 = an older server without it.
+     */
+    fun rpc(name: String, args: JSONObject, timeoutMs: Int = 15000): Api.Result {
+        if (Api.token.isEmpty() || Demo.on) return Api.Result(0, JSONObject(), "Not signed in yet")
+        val first = rpcOnce(name, args, timeoutMs)
+        if (first.status == 401 && Auth.renew(true)) return rpcOnce(name, args, timeoutMs)
+        return first
+    }
+
+    private fun rpcOnce(name: String, args: JSONObject, timeoutMs: Int): Api.Result {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL("$URL/rest/v1/rpc/$name").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 10000
+                readTimeout = timeoutMs
+                doOutput = true
+                setRequestProperty("apikey", KEY)
+                setRequestProperty("Authorization", "Bearer ${Auth.fresh()}")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Accept", "application/json")
+            }
+            conn.outputStream.use { it.write(args.toString().toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val json = try { val t = text.trim(); if (t.startsWith("{")) JSONObject(t) else if (t.startsWith("[")) JSONObject().put("items", org.json.JSONArray(t)) else JSONObject() } catch (e: Exception) { JSONObject() }
+            if (code !in 200..299) android.util.Log.w("TFApi", "rpc $name → $code ${text.take(160)}")
+            Api.Result(code, json, if (code in 200..299) null else json.optString("message").ifBlank { "Something went wrong. Please try again." })
+        } catch (e: Exception) {
+            Api.Result(0, JSONObject(), "Please check your internet and try again.")
+        } finally { conn?.disconnect() }
+    }
+}
+
+/**
+ * The answer of the phone's background beat (tf_beat, every ~30 s while True Find is on screen — SessionWork),
+ * shared with the screens that used to ask for the same things themselves (8 Dec 2026, scale):
+ *  - "ring": a call ringing for me → CallManager (its own check every 25 s is skipped while the beat covers it);
+ *  - "coins" / "earned": the True Find coins → Home (its minute's getWallet is skipped while the beat covers it);
+ *  - "unread": the red number on the Reconnect tab → SessionWork itself.
+ * [covers]: a beat answered in the last 90 s. When beats fail (no internet, an older server) the screens ask for
+ * themselves again, exactly as before.
+ */
+object Beat {
+    @Volatile var lastOkAt = 0L
+        private set
+    val covers: Boolean get() = lastOkAt > 0L && android.os.SystemClock.elapsedRealtime() - lastOkAt < 90_000L
+    private val listeners = mutableListOf<(JSONObject) -> Unit>()
+    /** told of every beat answer (main thread); returns "stop telling me" */
+    fun listen(cb: (JSONObject) -> Unit): () -> Unit { listeners.add(cb); return { listeners.remove(cb) } }
+    /** SessionWork, main thread: a beat answered */
+    fun publish(d: JSONObject) {
+        lastOkAt = android.os.SystemClock.elapsedRealtime()
+        for (cb in listeners.toList()) try { cb(d) } catch (e: Exception) { /* one screen's error */ }
+    }
+    /** signed out / another account: nothing covered until the next beat */
+    fun reset() { lastOkAt = 0L }
 }
 
 /**

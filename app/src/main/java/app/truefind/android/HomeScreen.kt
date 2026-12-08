@@ -88,9 +88,26 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var loungesAt = 0L
     private var loungesLoading = false
     private var drawnFor = ""
+    /** the beat's coins ([Beat]), listened to while Home is on the window */
+    private var beatOff: (() -> Unit)? = null
 
     init {
         Showcase.init(ctx)
+        // (8 Dec 2026, scale) the phone's beat brings the coins every ~30 s: Home no longer asks for the wallet every
+        // minute; when the coins changed, the wallet is read once (so the Wallet page's copy is fresh too)
+        // (listened to while Home is on the window: a Home made again never leaves an old listener behind)
+        addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                if (beatOff != null) return
+                beatOff = Beat.listen { d ->
+                    if (!d.has("coins") || Demo.on || coins == null) return@listen
+                    val c = HomeRules.num(d.opt("coins")).toLong()
+                    val e = HomeRules.num(d.opt("earned")).toLong()
+                    if (c != coins || (earned != null && e != earned)) loadWallet()
+                }
+            }
+            override fun onViewDetachedFromWindow(v: View) { beatOff?.invoke(); beatOff = null }
+        })
         // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए");
         // the page is his editor's light lavender (3 Dec 2026, the ticket cards: "टिकट के नीचे का व्हाइट… अलग से दिखना चाहिए")
         setBackgroundColor(TK.PAGE)
@@ -382,11 +399,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     // every minute: coins and people; the daily coins (they change once a day) every 10 minutes — fewer server
     // calls from everyone's Home (20 Nov: the app's shared server allowance ran out → "busy" everywhere)
     private var dailyAt = 0L
+    // (8 Dec 2026, scale) the coins come with the phone's beat ([Beat]) — the wallet is asked here only when the beat
+    // doesn't answer; the minute is spread ± 15 % and follows the owner's brake (Api.pace)
     private val poll = Runnable {
-        if (shown && appVisible) { loadWallet(); loadPeople(); if (android.os.SystemClock.elapsedRealtime() - dailyAt > 10 * 60_000L) loadDaily(); if (loungesDue()) loadLounges() }
+        if (shown && appVisible) { if (!Beat.covers) loadWallet(); loadPeople(); if (android.os.SystemClock.elapsedRealtime() - dailyAt > 10 * 60_000L) loadDaily(); if (loungesDue()) loadLounges() }
         schedulePoll()
     }
-    private fun schedulePoll() { main.removeCallbacks(poll); if (shown) main.postDelayed(poll, 60_000) }
+    private fun schedulePoll() { main.removeCallbacks(poll); if (shown) main.postDelayed(poll, Api.pace(60_000)) }
 
     fun onBack(): Boolean = sheets.onBack()
 

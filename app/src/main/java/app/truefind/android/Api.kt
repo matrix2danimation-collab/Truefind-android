@@ -52,6 +52,31 @@ object Api {
 
     val ready: Boolean get() = Demo.on || (appId.isNotEmpty() && token.isNotEmpty())
 
+    // ── the owner's brake and a spread-out clock (8 Dec 2026, scale: "1 lakh online at once") ──
+    /**
+     * The owner's brake (AppConfig.poll_pace, sent with every answer as X-TF-Pace and in tf_beat): 1 = normal,
+     * 2 = every background refresh of the screens (online people, chats, lists …) waits twice as long. For a sudden
+     * flood of people: the server is never asked more than it can answer, and the screens keep what they show.
+     */
+    @Volatile var serverPace: Double = 1.0
+        private set
+    fun takePace(v: Double) { if (!v.isNaN() && v >= 1.0) serverPace = minOf(10.0, v) }
+    /**
+     * A background screen refresh's wait: [ms] × the owner's brake, ± 15 % — a lakh phones that opened True Find at
+     * the same moment (a notification to everyone, the server back after a blip) must not all ask in the same second.
+     * Only for refreshes of what is already on screen, never for a call's own steps.
+     */
+    fun pace(ms: Long): Long = (ms * serverPace * (0.85 + Math.random() * 0.3)).toLong()
+
+    /** the bytes of an answer: unpacked when the server sent them gzip-packed (it does when asked: X-TF-Gzip) */
+    private fun textOf(bytes: ByteArray?): String {
+        if (bytes == null || bytes.isEmpty()) return ""
+        if (bytes.size > 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
+            return try { java.util.zip.GZIPInputStream(java.io.ByteArrayInputStream(bytes)).use { it.readBytes() }.toString(Charsets.UTF_8) } catch (e: Exception) { "" }
+        }
+        return bytes.toString(Charsets.UTF_8)
+    }
+
     fun invoke(name: String, payload: JSONObject = JSONObject(), timeoutMs: Int = 30000, done: (Result) -> Unit) =
         invokeOn(pool, name, payload, timeoutMs, done)
     /** the same as [invoke], on the front lane: for the page the member is looking at and waiting for */
@@ -143,7 +168,8 @@ object Api {
         ex.execute {
             val r = work()
             main.post {
-                if (tries < 2 && ready && !Demo.on && passing(r)) main.postDelayed({ readWithRetry(work, done, tries + 1, ex, label) }, if (r.status == 429) spreadWaitMs(r) else if (tries == 0) 700L else 1800L)
+                // (8 Dec 2026: the waits are spread — 0.7 s / 1.8 s ± 30 % — so phones that met the same busy moment don't all ask again together)
+                if (tries < 2 && ready && !Demo.on && passing(r)) main.postDelayed({ readWithRetry(work, done, tries + 1, ex, label) }, if (r.status == 429) spreadWaitMs(r) else ((if (tries == 0) 700L else 1800L) * (0.7 + Math.random() * 0.6)).toLong())
                 else PageFx.whenStill(label) { done(r) }
             }
         }
@@ -189,6 +215,8 @@ object Api {
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("X-App-Id", appId)
                 setRequestProperty("Authorization", "Bearer $bearer")
+                // big list answers come gzip-packed (about 4× smaller), unpacked below (textOf)
+                setRequestProperty("X-TF-Gzip", "1")
                 if (body != null) {
                     doOutput = true
                     setRequestProperty("Content-Type", contentType ?: "application/json")
@@ -202,7 +230,8 @@ object Api {
             if (body != null) conn.outputStream.use { it.write(body) }
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
+            val text = textOf(stream?.use { it.readBytes() })
+            conn.getHeaderField("X-TF-Pace")?.toDoubleOrNull()?.let { takePace(it) }
             // a public function answered without the sign-in (its hour was up): the next request goes with a new one
             if (conn.getHeaderField("X-Session-Expired") == "1") pool.execute { Auth.renew(true) }
             val json = markBusy(code, try {
@@ -337,9 +366,11 @@ object Api {
         return try {
             val rb = body?.toString()?.toRequestBody("application/json".toMediaType())
             val req = okhttp3.Request.Builder().url("$base$path").method(method, rb)
-                .header("Accept", "application/json").header("X-App-Id", appId).header("Authorization", "Bearer ${Auth.fresh()}").build()
+                .header("Accept", "application/json").header("X-App-Id", appId).header("Authorization", "Bearer ${Auth.fresh()}")
+                .header("X-TF-Gzip", "1").build()
             http.newCall(req).execute().use { res ->
-                val text = res.body?.string() ?: ""
+                val text = textOf(res.body?.bytes())
+                res.header("X-TF-Pace")?.toDoubleOrNull()?.let { takePace(it) }
                 val json = markBusy(res.code, try { val t = text.trim(); if (t.startsWith("[")) JSONObject().put("items", org.json.JSONArray(t)) else JSONObject(t) } catch (e: Exception) { JSONObject() }, text)
                 val err = if (res.isSuccessful) null else (json.optString("error").ifBlank { json.optString("message") }.ifBlank { "Something went wrong. Please try again." + tag(res.code, path) })
                 if (!res.isSuccessful) { note(method, path, res.code, text); signal(res.code, json) }

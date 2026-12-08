@@ -91,7 +91,17 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     }
 
     companion object {
-        private const val BEAT_MS = 60_000L
+        /**
+         * The beat (8 Dec 2026, scale): every 30 s one database call, tf_beat (PostgREST, no api function), says
+         * "online" and brings back what the phone used to ask separately — a call ringing for me (CallManager asked
+         * every 25 s), the unread Reconnect messages (every 2 minutes) and the coins (Home, every minute): [Beat].
+         * Before: "online" every 60 s through the api function. The owner's brake can stretch it, never past 60 s
+         * (online lasts 150 s after the last mark).
+         */
+        private const val BEAT_MS = 30_000L
+        private const val BEAT_MAX_MS = 60_000L
+        /** tf_beat missing on the server (an older one): the api function's updatePresence for this long */
+        private const val RPC_OFF_MS = 10 * 60_000L
         private val RETRY_WAITS = longArrayOf(700, 1500, 3000, 5000)   // about 10 s in all, as the web
         /** test runs only (ci/session-test.sh): "who am I" is not asked, so a made-up sign-in is not thrown out */
         @Volatile var skipCheck = false
@@ -127,6 +137,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
 
     private fun halt() {
         running = false
+        Beat.reset()
         stopBeating()
         main.removeCallbacksAndMessages(null)
         liveStop?.invoke(); liveStop = null
@@ -211,8 +222,13 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     private var said = ""          // the last thing told to the server: "online" | "offline"
     private var offlineAt = 0L
     private var deviceSent = false
-    private val beatTick = object : Runnable { override fun run() { if (beating && visible) beat(); if (beating) main.postDelayed(this, BEAT_MS) } }
+    private fun nextBeatMs() = minOf(BEAT_MAX_MS, Api.pace(BEAT_MS))
+    private val beatTick = object : Runnable { override fun run() { if (beating && visible) beat(); if (beating) main.postDelayed(this, nextBeatMs()) } }
     private val beatAgain = Runnable { if (beating && visible) beat() }
+    /** tf_beat runs off the main thread, one at a time */
+    private val io = java.util.concurrent.Executors.newSingleThreadExecutor()
+    @Volatile private var beatBusy = false
+    private var rpcOffUntil = 0L
 
     private fun beat() {
         if (!running || Api.token.isEmpty()) return
@@ -222,8 +238,39 @@ class SessionWork(private val ctx: Context, private val host: Host) {
         // App Health (25 Nov): about every 5 minutes the phone's numbers go along (no extra request)
         val stats = AppHealth.takeBatch(false)
         if (stats != null) body.put("stats", stats)
-        // (a blocked account: the answer is 403 "banned" — Api tells the "blocked" screen)
-        Api.invoke("updatePresence", body) { r -> if (stats != null) AppHealth.ack(stats, r.ok) }
+        val rpc = android.os.SystemClock.elapsedRealtime() >= rpcOffUntil
+        // the api function only when it has something only it can do: the phone's id (the first beat after the app
+        // opens), the App Health numbers (every few minutes; it also clears a game's leftover "busy" mark), or an
+        // older server without tf_beat. (a blocked account: the answer is 403 "banned" — Api tells the "blocked" screen)
+        if (body.length() > 0 || !rpc) Api.invoke("updatePresence", body) { r -> if (stats != null) AppHealth.ack(stats, r.ok) }
+        if (rpc) beatRpc()
+    }
+
+    /** tf_beat: "online" + a ringing call + unread + coins, in one database call (see [BEAT_MS]) */
+    private fun beatRpc() {
+        if (beatBusy) return
+        beatBusy = true
+        val tok = token
+        io.execute {
+            val r = try { Supa.rpc("tf_beat", JSONObject().put("p", JSONObject())) } catch (e: Throwable) { Api.Result(0, JSONObject(), null) }
+            beatBusy = false
+            main.post {
+                if (!running || tok != token) return@post
+                val d = r.data
+                when {
+                    r.ok && d.optBoolean("ok") -> {
+                        Api.takePace(d.optDouble("pace", 1.0))
+                        if (d.has("unread")) setCount(d.optInt("unread", count))
+                        Beat.publish(d)
+                    }
+                    // an older server: the api function does the beat for the next 10 minutes
+                    r.status == 404 -> { rpcOffUntil = android.os.SystemClock.elapsedRealtime() + RPC_OFF_MS }
+                    r.status == 403 && d.optString("message") == "banned" -> AppStatusHooks.server("banned")
+                    r.status == 503 && d.optString("message") == "maintenance" -> AppStatusHooks.server("maintenance")
+                    // no internet / busy for a moment: the next beat asks again
+                }
+            }
+        }
     }
 
     private fun startBeating() {
@@ -234,7 +281,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
         // in case the two messages crossed on the way
         main.removeCallbacks(beatAgain)
         if (System.currentTimeMillis() - offlineAt < 5000) main.postDelayed(beatAgain, 3000)
-        main.removeCallbacks(beatTick); main.postDelayed(beatTick, BEAT_MS)
+        main.removeCallbacks(beatTick); main.postDelayed(beatTick, nextBeatMs())
     }
     private fun stopBeating() {
         beating = false
@@ -278,7 +325,8 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     private var liveStop: (() -> Unit)? = null
     private var lastBarAsk = 0L
     private val unreadLoad = Runnable { loadUnread() }
-    private val unreadTick = object : Runnable { override fun run() { if (running) { unreadSoon(0); main.postDelayed(this, 120_000) } } }
+    // every 2 minutes — unless the beat brings the number (then nothing extra is asked: tf_beat "unread")
+    private val unreadTick = object : Runnable { override fun run() { if (running) { if (!Beat.covers) unreadSoon(0); main.postDelayed(this, Api.pace(120_000)) } } }
 
     private fun setCount(n: Int) { count = maxOf(0, n); host.unread(count) }
 

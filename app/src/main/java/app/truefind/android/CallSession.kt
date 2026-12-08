@@ -456,6 +456,8 @@ class CallSession(
                 if (c != null) setCall(c) else emit()
                 return@invoke
             }
+            // (8 Dec 2026, scale) the payer's coins come with the keep-alive: the wallet is not asked every 20 s too
+            if (d.has("coins") && !d.isNull("coins")) { coins = d.optLong("coins"); coinsAt = SystemClock.elapsedRealtime() }
             if (d.has("remaining_seconds") && !d.isNull("remaining_seconds")) {
                 tickAt = SystemClock.elapsedRealtime()
                 remaining = d.optLong("remaining_seconds")
@@ -465,15 +467,21 @@ class CallSession(
         }
     }
 
-    /** the coin balance on the call screen (the wallet of this call's app), kept fresh while talking */
+    /**
+     * the coin balance on the call screen (the wallet of this call's app), kept fresh while talking. (8 Dec 2026,
+     * scale) the payer's coins come with the keep-alive every 15 s ([tick]): the wallet is asked only when no
+     * keep-alive brought them in the last 40 s; the other side's coins don't change during a call: once a minute.
+     */
+    private var coinsAt = 0L
     private val walletRun = object : Runnable {
         override fun run() {
             if (disposed || status != "active") return
-            Api.invoke("getWallet", JSONObject().put("app", callApp)) { r ->
+            val fromTick = isPayer && coinsAt > 0L && SystemClock.elapsedRealtime() - coinsAt < 40_000L
+            if (!fromTick) Api.invoke("getWallet", JSONObject().put("app", callApp)) { r ->
                 val v = r.data.optJSONObject("wallet")?.opt("coins")
                 if (!disposed && v is Number) { coins = v.toLong(); emit() }
             }
-            main.postDelayed(this, 20000)
+            main.postDelayed(this, if (isPayer) 20000L else 60000L)
         }
     }
 

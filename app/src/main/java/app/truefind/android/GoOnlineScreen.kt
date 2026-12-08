@@ -554,7 +554,7 @@ class GoOnlineScreen(
     }
 
     private val pollTick = Runnable { if (shown && appOn) load(); schedulePoll() }
-    private fun schedulePoll() { main.removeCallbacks(pollTick); if (shown && appOn) main.postDelayed(pollTick, POLL_MS) }
+    private fun schedulePoll() { main.removeCallbacks(pollTick); if (shown && appOn) main.postDelayed(pollTick, Api.pace(POLL_MS)) }
     /** "Online · 25 min" counts on by itself */
     private val tick: Runnable = object : Runnable { override fun run() { if (shown) { paintButton(); main.postDelayed(this, TICK_MS) } } }
 

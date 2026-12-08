@@ -180,7 +180,7 @@ class SdChatsPage(private val h: SecretHome) : FrameLayout(h.context) {
     fun atTop(): Boolean = !scroll.canScrollVertically(-1)
     private var unsub: (() -> Unit)? = null
     private val soon = Runnable { load() }
-    private val poll = object : Runnable { override fun run() { load(); postDelayed(this, 30_000) } }
+    private val poll = object : Runnable { override fun run() { load(); postDelayed(this, Api.pace(30_000)) } }
     fun setActive(on: Boolean) {
         removeCallbacks(poll); removeCallbacks(soon); unsub?.invoke(); unsub = null
         if (!on) return
