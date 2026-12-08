@@ -143,8 +143,9 @@ class DailySlide(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
  */
 @SuppressLint("ViewConstructor")
 class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Unit, private val onShare: () -> Unit = {}) : FrameLayout(ctx) {
-    private val green = Color.parseColor("#3DFF7A")
-    private val soft = Color.parseColor("#DDD6FE")
+    // owner, 8 Dec 2026: the strip in his picture — warm cream box, brown title, green line, green Collect / Share
+    private val green = Color.parseColor("#16803E")
+    private val soft = Color.parseColor("#16803E")
     private val line2: TextView
     private val title: TextView
     /** Refer & Earn's coins per friend (the server's own number; 0 = not known yet) */
@@ -165,40 +166,43 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
     }
 
     init {
+        // owner, 8 Dec 2026: exactly his picture — a cream-to-honey box (#FFF8E0 → #FFE9B3) with a thin white edge
         background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.parseColor("#6C3CF0"), Color.parseColor("#4B1FC2"), Color.parseColor("#2E0F7E"))).apply { cornerRadius = m.px(18f) }
+            intArrayOf(Color.parseColor("#FFF8E0"), Color.parseColor("#FFF0C6"), Color.parseColor("#FFE9B3"))).apply {
+            cornerRadius = m.px(20f); setStroke(m.pi(1.5f), Color.parseColor("#FFFEFA"))
+        }
         elevation = m.px(3f)
-        // owner, 5 Dec 2026 (Home polish): slimmer — less padding above and below
-        setPadding(m.pi(12f), m.pi(6f), m.pi(10f), m.pi(6f))
+        outlineSpotShadowColorCompat(Color.parseColor("#F59E0B"))
+        setPadding(m.pi(12f), m.pi(11f), m.pi(12f), m.pi(11f))
         clipChildren = false
-        // two small sparkles (gold, green) near the right
-        addView(HD.svg(ctx, HD.sparkle("#FFD84D")).apply { alpha = .9f }, LayoutParams(m.pi(12f), m.pi(12f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(98f); topMargin = -m.pi(2f) })
-        addView(HD.svg(ctx, HD.sparkle("#3DFF7A")).apply { alpha = .9f }, LayoutParams(m.pi(8f), m.pi(8f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(110f); bottomMargin = -m.pi(1f) })
+        // two small sparkles (gold, lavender) left of the button
+        addView(HD.svg(ctx, HD.sparkle("#F5B82E")).apply { alpha = .95f }, LayoutParams(m.pi(12f), m.pi(12f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(104f); topMargin = m.pi(1f) })
+        addView(HD.svg(ctx, HD.sparkle("#A78BFA")).apply { alpha = .9f }, LayoutParams(m.pi(8f), m.pi(8f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(118f); bottomMargin = m.pi(1f) })
 
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val coinBox = FrameLayout(ctx).apply { clipChildren = false }
-        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(32f), m.pi(32f), Gravity.CENTER))
+        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(38f), m.pi(38f), Gravity.CENTER))
         tick = FrameLayout(ctx).apply {
-            background = CssBox(HD.GREEN, 8f * m.z, 2f * m.z, Color.parseColor("#4B1FC2"))
+            background = CssBox(HD.GREEN, 8f * m.z, 2f * m.z, Color.parseColor("#FFF0C6"))
             addView(HD.svg(ctx, DailySlide.TICK, Color.WHITE), LayoutParams(m.pi(8f), m.pi(8f), Gravity.CENTER))
             visibility = GONE
         }
         coinBox.addView(tick, LayoutParams(m.pi(16f), m.pi(16f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = -m.pi(3f); bottomMargin = -m.pi(3f) })
-        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(32f), m.pi(32f)))
+        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(38f), m.pi(38f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        title = HD.tx(ctx, m, "Daily Free Coins", 15f, Color.WHITE, 900).apply { maxLines = 1 }
+        title = HD.tx(ctx, m, "Daily Free Coins", 16f, Color.parseColor("#78350F"), 900).apply { maxLines = 1 }
         words.addView(title)
-        line2 = HD.tx(ctx, m, " ", 12f, soft, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        line2 = HD.tx(ctx, m, " ", 12.5f, soft, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         words.addView(line2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
-        collect = HD.tx(ctx, m, "Collect", 13.5f, Color.parseColor("#052E16"), 900).apply {
+        collect = HD.tx(ctx, m, "Collect", 15f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
-            setPadding(m.pi(16f), 0, m.pi(16f), 0)
+            setPadding(m.pi(20f), 0, m.pi(20f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         // the green pill with a diagonal glint sweeping across it every few seconds (owner, 5 Dec 2026)
         collectBox = FrameLayout(ctx).apply {
-            background = CssBox(green, 999f)
+            background = greenPill()
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             contentDescription = "Collect daily free coins"
@@ -208,7 +212,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
         // (owner, 7 Dec 2026: no shine on this button — only the Video Lounge Join shines)
         Ui.noPress(collectBox)   // owner, 7 Dec 2026: no smooth press motion
-        row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
+        row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(37f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
         setOnClickListener { tapped() }
@@ -221,6 +225,9 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
      * the app; a friend who joins with my invite brings the Refer & Earn coins — until the next day's coins are ready
      */
     private val sharing: Boolean get() = known && !ready && !claiming
+    /** the green button of his picture (light green on top, deeper below) — the same for Collect and Share */
+    private fun greenPill() = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(Color.parseColor("#44D779"), Color.parseColor("#2DBD61"), Color.parseColor("#18A54C"))).apply { cornerRadius = m.px(999f) }
     private var sharedLook = false
     private fun tapped() { if (sharing) onShare() else if (ready && !claiming) onClaim() }
     fun setShare(coins: Int) { if (coins != reward) { reward = coins; paint() } }
@@ -240,14 +247,8 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         tick.visibility = GONE
         collectBox.visibility = if (known && (ready || sharing)) VISIBLE else GONE
         collect.text = if (claiming) "…" else if (sharing) "Share" else "Collect"
-        // owner, 5 Dec 2026 (later; replaces "Share white"): the Share button is green, the same as Collect
-        // owner, 7 Dec 2026: Share is a warm gold run (#FFD54F → #FFB300) with dark purple words, like the coin badge; Collect stays green
-        if (sharedLook != sharing) {
-            sharedLook = sharing
-            collectBox.background = if (sharing) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.parseColor("#FFD54F"), Color.parseColor("#FFB300"))).apply { cornerRadius = m.px(999f) } else CssBox(green, 999f)
-            collect.setTextColor(Color.parseColor(if (sharing) "#2D1657" else "#052E16"))
-        }
+        // owner, 8 Dec 2026 (replaces the gold Share of 7 Dec): Share looks the same as Collect — the green button of his picture
+        if (sharedLook != sharing) sharedLook = sharing
         title.text = if (sharing) "Share True Find" else "Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
         contentDescription = title.text
@@ -258,7 +259,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                     t.append("Get ")
                     val st = t.length
                     t.append("$reward coins")
-                    t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#FFD76A")), st, t.length, 0)   // (gold, as the coins)
+                    t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#B45309")), st, t.length, 0)   // (deep gold, as the coins, readable on cream)
                     t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
                     t.append(" per friend who recharges")   // (Refer & Earn pays after the friend's first recharge)
                 } else t.append("Invite friends, earn free coins")
@@ -271,7 +272,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                 val st = t.length
                 val left = ((nextAt - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
                 t.append("${left / 3600}h ${(left % 3600) / 60}m ${left % 60}s")
-                t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#FCD34D")), st, t.length, 0)
+                t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#B45309")), st, t.length, 0)
                 t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
             }
         }
