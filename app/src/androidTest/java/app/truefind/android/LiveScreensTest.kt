@@ -331,7 +331,7 @@ class LiveScreensTest {
         check(fake.bodiesOf("wish").any { it.contains("\"on\":false") }, "cancel not sent")
         check(has("Empty seat: join"), "the seat did not become empty again after cancelling")
 
-        // ── ask for a video seat; the host accepts → on video, 20 coins a minute ──
+        // ── ask for a video seat; the host accepts → on video, 5 coins a minute ──
         tap("Empty seat: join"); pause(1000)
         tap("Video"); pause(200)
         tap("Send request"); pause(1300)
@@ -359,7 +359,7 @@ class LiveScreensTest {
         check(waitFor(5000) { m { page()?.isCo() == false } }, "still on the seat after leaving")
         check(!has("Turn mic off") && !has("Turn mic on"), "the mic button still shows after leaving the seat")
 
-        // ── an audio-only seat: my face stays hidden, 10 coins a minute ──
+        // ── an audio-only seat: my face stays hidden, 3 coins a minute ──
         tap("Empty seat: join"); pause(1000)
         tap("Audio only"); pause(200)
         tap("Send request"); pause(1300)
@@ -544,7 +544,7 @@ class LiveScreensTest {
         shot("L41_host_room")
         tap("Join requests: 2"); pause(1000)
         shot("L42_requests")
-        check(seesText("Audio only · 10 coins/min"), "the audio-only request does not show its price")
+        check(seesText("Audio only · 3 coins/min"), "the audio-only request does not show its price")
         tap("Accept Priya"); pause(1700)
         check(called("seat_accept"), "seat_accept not sent")
         back(); pause(600)
