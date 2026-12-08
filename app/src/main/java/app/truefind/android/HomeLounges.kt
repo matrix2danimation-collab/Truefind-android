@@ -51,7 +51,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
         // (owner, 8 Dec 2026: the lounges take the whole width so the Video Lounge box can go edge to edge; the heading keeps
         // its old place)
-        addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        // (owner, 8 Dec 2026: no "Video Lounges" heading over the box any more)
         // owner, 8 Dec 2026: the Video Lounge box on top, the small game box under it (one under the other, full width)
         row.setPadding(0, m.pi(4f), 0, m.pi(10f))
         addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
@@ -243,6 +243,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val dotRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         private var glowPic: android.graphics.Bitmap? = null
+        private var padGlowPic: android.graphics.Bitmap? = null
+        private val padGlow = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val hsv = floatArrayOf(0f, .9f, 1f)
         private val glowDraw = Paint(Paint.FILTER_BITMAP_FLAG)
         private val pos = FloatArray(2)
         private val tan = FloatArray(2)
@@ -365,11 +368,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(8f * u, android.graphics.BlurMaskFilter.Blur.NORMAL) }
-            p.color = Color.argb(120, 168, 85, 247)
-            c.drawRoundRect(RectF(padCx - 24f * u, cy - 9f * u, padCx + 24f * u, cy + 17f * u), 14f * u, 14f * u, p)
             p.color = Color.argb(120, 255, 60, 164)
             c.drawRoundRect(RectF(play.left + 6f * u, play.top + 8f * u, play.right - 6f * u, play.bottom + 5f * u), 11f * u, 11f * u, p)
             glowPic = bmp
+            // the controller's light (owner, 8 Dec 2026: RGB, under it only): its shape kept as a mask, coloured as it is drawn
+            padGlowPic?.recycle(); padGlowPic = null
+            val mask = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ALPHA_8)
+            val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(9f * u, android.graphics.BlurMaskFilter.Blur.NORMAL); color = Color.WHITE }
+            Canvas(mask).drawRoundRect(RectF(padCx - 25f * u, cy - 6f * u, padCx + 25f * u, cy + 19f * u), 14f * u, 14f * u, mp)
+            padGlowPic = mask
         }
 
         private fun ez(x: Float) = .5f - .5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
@@ -379,6 +386,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val still = Lite.reducedMotion
             val tt = if (still) .5f else t
             glowPic?.let { c.drawBitmap(it, 0f, 0f, glowDraw) }
+            // the controller's RGB light (owner, 8 Dec 2026): under it only, its colour sliding round red → yellow → green →
+            // blue → violet → red once a round, and breathing on and off softly (it never goes fully dark)
+            padGlowPic?.let {
+                if (still) { padGlow.color = Color.argb(150, 168, 85, 247) }
+                else {
+                    hsv[0] = (tt * 360f) % 360f
+                    padGlow.color = Color.HSVToColor(hsv)
+                    padGlow.alpha = (95 + 140 * (.5f + .5f * kotlin.math.sin(2.0 * Math.PI * tt * 2).toFloat())).toInt()
+                }
+                c.drawBitmap(it, 0f, 0f, padGlow)
+            }
             // the wires and their small end knobs
             c.drawPath(wire1, wireGlow1); c.drawPath(wire1, wireCore1)
             c.drawPath(wire2, wireGlow2); c.drawPath(wire2, wireCore2)
