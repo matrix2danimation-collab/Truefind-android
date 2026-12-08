@@ -94,6 +94,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var want: List<Any> = emptyList()
     /** for each of [want]: its view when it is made already ([rows], made from the same data) */
     private var ready: Array<View?> = arrayOfNulls(0)
+    /** for each chat of [want] whose row is to be made again: its old row, left in its place until the new one is put
+     *  (the list keeps its length meanwhile — nothing under the finger jumps) */
+    private var stale: Array<View?> = arrayOfNulls(0)
     /** for each chat of [want]: what its row is made from ([fromOf]) */
     private var froms: Array<String?> = arrayOfNulls(0)
     /** the views already in the right order — they stay where they are; the others are moved ([staying]) */
@@ -461,6 +464,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         placeMore?.let { listBox.removeCallbacks(it) }; placeMore = null
         want = w
         ready = arrayOfNulls(w.size)
+        stale = arrayOfNulls(w.size)
         froms = arrayOfNulls(w.size)
         for (i in w.indices) {
             val e = w[i]
@@ -469,11 +473,13 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 val f = fromOf(e); froms[i] = f
                 val had = rows[e.key]
                 if (had != null && had.first == f) ready[i] = had.second
+                else if (had != null) stale[i] = had.second
             }
         }
-        // what is no longer wanted goes: a row made from old data, the loading cards, an old message
+        // what is no longer wanted goes: a chat no longer in the list, the loading cards, an old message (a chat whose
+        // row is made again keeps its old row until then)
         val wanted = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<View, Boolean>())
-        for (v in ready) if (v != null) wanted.add(v)
+        for (i in ready.indices) (ready[i] ?: stale[i])?.let { wanted.add(it) }
         for (i in listBox.childCount - 1 downTo 0) if (listBox.getChildAt(i) !in wanted) listBox.removeViewAt(i)
         stay = staying()
         placed = 0
@@ -487,9 +493,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun staying(): Set<View> {
         val at = java.util.IdentityHashMap<View, Int>()
         for (i in 0 until listBox.childCount) at[listBox.getChildAt(i)] = i
-        // the places in the list, in the wanted order (views not in the list are left out)
+        // the places in the list, in the wanted order (views not in the list are left out; an old row stands for its chat)
         val seq = ArrayList<View>()
-        for (v in ready) if (v != null && at.containsKey(v)) seq.add(v)
+        for (i in ready.indices) { val v = ready[i] ?: stale[i]; if (v != null && at.containsKey(v)) seq.add(v) }
         if (seq.isEmpty()) return emptySet()
         // longest increasing run of places (patience sorting, with the way back)
         val tails = IntArray(seq.size)
@@ -530,9 +536,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         while (i < upTo) {
             if (i > lastSeen && (!shown || android.os.SystemClock.uptimeMillis() - t0 >= 5L)) break
             // a view here that is not staying is taken off now; it is put back in its own place when its turn comes
+            val old = stale[i]
             while (i < box.childCount) {
                 val c = box.getChildAt(i)
-                if (c === ready[i] || c in stay) break
+                if (c === ready[i] || c === old || c in stay) break
                 box.removeViewAt(i)
             }
             var v = ready[i]
@@ -541,6 +548,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 v = rowView(it).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) } }
                 rows[it.key] = froms[i]!! to v
                 ready[i] = v
+                // its old row goes as the new one comes
+                if (old != null) { (old.parent as? android.view.ViewGroup)?.removeView(old); stale[i] = null }
             }
             if (i < box.childCount && box.getChildAt(i) === v) { i++; continue }
             (v.parent as? android.view.ViewGroup)?.removeView(v)
