@@ -12,7 +12,9 @@ import org.json.JSONObject
  *
  * Each answer is the same JSON text the server would send, read into objects again for every call on the answer's
  * own thread (as a real answer is), so the main thread does exactly the work it does with a real one. Photos are
- * the app's own face pictures ("asset:" — no download), each person a different card.
+ * the app's own face pictures ("asset:" — no download; read off the main thread like a downloaded photo on Explore and
+ * Home). The chats carry no photo: a Reconnect row reads an "asset:" picture on the main thread (a test-only shortcut
+ * that a real photo never takes), which would have counted test work as the app's.
  */
 object DemoCrowd {
     @Volatile var crowd = 0
@@ -77,7 +79,7 @@ object DemoCrowd {
                         val last = JSONObject().put("text", if (i % 5 == 0) "🎁 Rose" else "Kal baat karte hain, abhi busy hoon 😊").put("mine", mine).put("at", at).put("read", i % 3 != 0)
                         a.put(JSONObject().put("match_id", "crowd-m$i").put("app", "secret")
                             .put("other", JSONObject().put("user_id", c.optString("user_id")).put("profile_id", c.optString("id")).put("name", c.optString("name"))
-                                .put("age", c.optInt("age")).put("city", c.optString("city")).put("photo", c.optString("photo")).put("photo_thumb", c.optString("photo_thumb"))
+                                .put("age", c.optInt("age")).put("city", c.optString("city")).put("photo", "").put("photo_thumb", "")
                                 .put("verified", i % 3 == 0).put("premium", false).put("online", i % 4 == 0).put("last_active", iso(i * 600_000L))
                                 .put("account_type", "user").put("chat_rate_coins", 0))
                             .put("last", last)
