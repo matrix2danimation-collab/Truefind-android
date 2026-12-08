@@ -452,11 +452,11 @@ object HD {
 
     /**
      * the page → purple fade under Random match (the design's 7 colour stops); it starts and ends in Home's page colour
-     * (TK.PAGE, 3 Dec 2026: the page is light lavender now, so the fade has no white band)
+     * (TK.HOME_PAGE: pure white since 8 Dec 2026, so the fade has no band)
      */
     class FadeBg : Drawable() {
         private val p = Paint()
-        private val cols = intArrayOf(TK.PAGE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
+        private val cols = intArrayOf(TK.HOME_PAGE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
             Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
         // (owner, 8 Dec 2026: a longer, softer white → purple run at the top, no band where it starts)
         private val stops = floatArrayOf(0f, .16f, .30f, .43f, .56f, .78f, 1f)
@@ -469,7 +469,7 @@ object HD {
         var headPx = -1f
         var topFadePx = 0f
         private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
-            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), TK.PAGE)
+            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), TK.HOME_PAGE)
         private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds
@@ -480,7 +480,7 @@ object HD {
             val cs: MutableList<Int>; val ss: MutableList<Float>
             if (headPx >= 0f && topFadePx > 0f) {
                 val h0 = (headPx / h).coerceIn(0f, k); val h1 = ((headPx + topFadePx) / h).coerceIn(h0, k)
-                cs = mutableListOf(TK.PAGE); ss = mutableListOf(0f)
+                cs = mutableListOf(TK.HOME_PAGE); ss = mutableListOf(0f)
                 for (i in back.indices.reversed()) { cs.add(back[i]); ss.add(h0 + (1f - backStops[i]) * (h1 - h0)) }
                 cs.add(Color.parseColor("#7440E6")); ss.add(k)
             } else { cs = cols.toMutableList(); ss = stops.map { it * k }.toMutableList() }
