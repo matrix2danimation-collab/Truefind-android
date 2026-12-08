@@ -26,7 +26,7 @@ import kotlin.math.sin
  */
 @SuppressLint("ViewConstructor")
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
-    private val row = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false; clipToPadding = false }
+    private val row = LinearLayout(ctx).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false }
     private var drawnKey: String? = null
     /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
     private var lastHome: JSONObject? = null
@@ -50,15 +50,20 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
         addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
-        // owner, 8 Dec 2026 (design 5 "Pastel Clay"): Late Night Talks, under it the game box, under that the coin strip —
-        // one under the other, full width (no sideways row any more)
-        row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(12f))
-        addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
+        // owner, 8 Dec 2026 (morning): the clay boxes side by side again in a sideways row, a little narrower so a part of
+        // the next box shows at the right
+        val scroller = StretchRow(ctx).apply {
+            clipChildren = false; clipToPadding = false
+            isHorizontalScrollBarEnabled = false
+            setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(14f))
+            addView(row, LayoutParams(-2, -2))
+        }
+        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
         for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i))
     }
 
-    private fun cardLp(i: Int) = LayoutParams(-1, m.pi(CARD_H)).apply { if (i > 0) topMargin = m.pi(16f) }
+    private fun cardLp(i: Int) = LayoutParams(m.pi(CARD_W), m.pi(CARD_H)).apply { if (i > 0) leftMargin = m.pi(12f) }
 
     /**
      * [home]: liveRoom "home"'s answer (rooms, can_host), or null when it could not be had (then the two lounges
@@ -74,13 +79,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
-        // (stacked one under the other there is room for two boxes: up to two live rooms; with none, Late Night Talks and the
-        // game box; with one, that room and the game box)
+        // (a sideways row again: every live room, and the two lounges when fewer than two rooms are live)
         var i = 0
-        val shown = rooms.take(2)
-        shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
-        if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
-        if (shown.size < 2) row.addView(lounge(true, canHost), cardLp(i++))
+        rooms.forEach { row.addView(roomCard(it), cardLp(i++)) }
+        if (rooms.size < 2) {
+            row.addView(lounge(false, canHost), cardLp(i++))
+            row.addView(lounge(true, canHost), cardLp(i++))
+        }
     }
 
     // ═════════════════ the cards ═════════════════
@@ -480,7 +485,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** Join (owner, 7 Dec 2026, "7A"): the orange of the "Celeb" chip in his reference video */
         private val JOIN_ORANGE = Color.rgb(235, 158, 30)
         /** owner, 7 Dec 2026 night: wider (was 270), the purple box reaching where the pink one began */
-        private const val CARD_W = 300f
+        private const val CARD_W = 284f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
         private const val CARD_H = 172f
         private const val TITLE_GAP = 9f
