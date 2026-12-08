@@ -53,6 +53,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
     private var searchSince = System.currentTimeMillis()
     private var searchChecked = false
     private var timedOut = false
+    private var herShare = 0 // ₹ a girl earns for each game (owner, 8 Dec 2026: 4), from the server's rules
     private var moodStep = "matched"
     // mine
     private var myMood: String? = null; private var myInt = 3; private val myPrefs = ArrayList<String>(); private var myReason: String? = null
@@ -163,6 +164,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
                 val d = r.data
                 me = d.obj("me")
                 GamePrice.remember(context, "mood-changer", d)
+                herShare = d.obj("rules").int("her_share")
                 history = ArrayList(d.arr("history").objs().map { McData.Hist(it.str("mood"), it.int("intensity"), it.str("final_mood").ifEmpty { null }, if (it.hasNum("final_intensity")) it.int("final_intensity") else null) })
                 val s = d.obj("session")
                 boot = "ready"
@@ -645,7 +647,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         free.addView(G.icon(ctx, "ShieldCheck", MC.ok, 16f))
         // a boy pays the entry (owner, 8 Dec 2026: 20 coins, all back if no one is found); girls play free
         val fee = if (isHost) GamePrice.entry(ctx, "mood-changer") else 0
-        free.addView(MC.t(ctx, if (fee > 0) "Entry $fee coins, the same whoever you talk to. All $fee come back if no one is found. Safety tools and support are always free." else "Free to play for you. Safety tools and support are always free.", MC.SM, MC.inkSoft), G.lpw(1f))
+        free.addView(MC.t(ctx, if (fee > 0) "Entry $fee coins, the same whoever you talk to. All $fee come back if no one is found. Safety tools and support are always free." else if (herShare > 0) "Free for you. You earn ₹$herShare for every game you talk through. Safety tools and support are always free." else "Free to play for you. Safety tools and support are always free.", MC.SM, MC.inkSoft), G.lpw(1f))
         sc.body.addView(free, G.lp(G.MATCH, G.WRAP).m(t = 18f))
         sc.addFoot(MC.Btn(ctx, "primary", if (isHost) (if (fee > 0) "Find a partner · $fee coins" else "Find a partner") else "I’m ready to play", iconRight = "ArrowRight") { onStart() }, G.dpi(50f))
         return sc.root
@@ -1246,6 +1248,16 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         bold(rf, McData.moodOf(sMood).label.lowercase()); rf.append(" (${McData.INTENSITY[sInt - 1].lowercase()}) and now feel ")
         bold(rf, McData.moodOf(fMood).label.lowercase()); rf.append(" (${McData.INTENSITY[fInt - 1].lowercase()}). ${changeLine[change] ?: ""}")
         sc.body.addView(MC.t(ctx, rf, MC.MD, MC.ink), G.lp(G.MATCH, G.WRAP).m(2f, 14f, 2f, 0f))
+        // her share (owner, 8 Dec 2026: ₹4 a game, into her earnings card when the game ends)
+        if (!isHost && s.obj("entry").bool("paid") && s.bool("started")) {
+            val e = s.obj("entry"); val amt = e.int("her_earned").takeIf { it > 0 } ?: e.int("her_share", herShare)
+            if (amt > 0) {
+                val earn = G.hbox(ctx, 8f)
+                earn.addView(G.icon(ctx, "Coins", MC.ok, 16f))
+                earn.addView(MC.t(ctx, "₹$amt from this game goes to your earnings card.", MC.SM, MC.ok), G.lpw(1f))
+                sc.body.addView(earn, G.lp(G.MATCH, G.WRAP).m(2f, 12f, 2f, 0f))
+            }
+        }
         if (support) {
             val sup = G.vbox(ctx).apply { background = G.round(G.c("#F8F7FF"), 18f, G.c("#E0D9FF"), 1f); pad(16f) }
             sup.addView(G.text(ctx, "Thanks for being honest", MC.LG, MC.ink, true), G.lp(G.MATCH, G.WRAP).m(b = 4f))

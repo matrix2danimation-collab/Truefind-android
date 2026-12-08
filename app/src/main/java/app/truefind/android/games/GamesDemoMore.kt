@@ -46,6 +46,7 @@ object GamesDemoMore {
             .put("lighten", false).put("lighter_by", "").put("paused_ms", 0).put("pause_by", "").put("reaction", "")
             .put("seconds", if (started) 214 else 0).put("secret", JSONObject.NULL).put("ended", JSONObject.NULL)
             .put("stats", JSONObject().put("rounds", 2).put("answered", 2).put("skipped", 0).put("topic_changes", 0))
+            .put("entry", JSONObject().put("coins", 20).put("paid", true).put("refunded", false).put("her_share", 4).put("her_earned", if (scene == "mc-summary") 4 else 0))
         s.put("status", when {
             scene == "mc-wait" -> "waiting"
             scene in listOf("mc-matched", "mc-pick", "mc-detail", "mc-reason") -> "mood"
@@ -70,7 +71,7 @@ object GamesDemoMore {
     private fun mood(action: String): Api.Result = when (action) {
         "enter" -> ok(JSONObject().put("me", JSONObject().put("role", if (girl) "creator" else "host").put("name", if (girl) "Priya" else "Ankit").put("photo", ""))
             .put("history", JSONArray().put(JSONObject().put("mood", "sad").put("intensity", 4).put("final_mood", "relaxed").put("final_intensity", 2)))
-            .put("rules", JSONObject().put("entry", if (girl) 0 else 20)).put("balance", if (girl) JSONObject.NULL else 120)
+            .put("rules", JSONObject().put("entry", if (girl) 0 else 20).put("her_share", 4)).put("balance", if (girl) JSONObject.NULL else 120)
             .apply { mcSession()?.let { put("session", it) } })
         "secret_info" -> ok(JSONObject().put("session", mcSession())
             .put("secret_offer", JSONObject().put("can", true).put("mode", "offer").put("coins", 120).put("credits", 0).put("plan", false).put("member", true)))

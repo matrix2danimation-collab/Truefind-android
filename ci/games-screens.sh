@@ -46,6 +46,8 @@ shot 08-cm-local 11 --es tf_games hub --es tf_open clue-local
 shot 09-cm-online 11 --es tf_games hub --es tf_open clue-online
 shot 10-cm-page 10 --es tf_games cm
 shot 11-mc-intro 10 --es tf_games mc-intro
+# a girl: free, and her ₹4 for each game (owner, 8 Dec 2026)
+shot 11b-mc-intro-girl 10 --es tf_games mc-intro --ez tf_girl true
 shot 12-mc-wait-girl 10 --es tf_games mc-wait --ez tf_girl true
 shot 13-mc-matched-girl 10 --es tf_games mc-matched --ez tf_girl true
 shot 14-mc-detail 10 --es tf_games mc-detail
@@ -54,6 +56,7 @@ shot 16-mc-call 11 --es tf_games mc-call
 shot 17-mc-call-girl 11 --es tf_games mc-call-girl --ez tf_girl true
 shot 18-mc-final 10 --es tf_games mc-final
 shot 19-mc-summary 10 --es tf_games mc-summary
+shot 19b-mc-summary-girl 10 --es tf_games mc-summary --ez tf_girl true
 shot 27-hc-search 10 --es tf_games hc-search
 # a boy finding a Mood Changer partner: "20 coins taken · all back if no one is found" (owner, 8 Dec 2026)
 shot 27b-mc-search-boy 10 --es tf_games mc-search
