@@ -151,10 +151,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val faceRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         faceRow.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
         meCol.addView(faceRow, LinearLayout.LayoutParams(-2, m.pi(FACE)))
-        hiText = HD.tx(ctx, m, "Hi there", 20f, HD.INK, 900).apply {
-            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(190f)
+        // (owner, 8 Dec 2026: "Welcome, name" in place of "Hi, name", a little bigger, a little lower and a little to the right)
+        hiText = HD.tx(ctx, m, "Welcome", 22f, HD.INK, 900).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(230f)
         }
-        meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
+        meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(9f); leftMargin = m.pi(6f) })
         Ui.pressable(meCol, 0.96f)
         // the left side takes only the room the wallet leaves, so a long name is cut short with "…" and never pushes the
         // wallet off the screen
@@ -623,7 +624,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         avatar.setPhoto(myPhotoRaws())
         setMyRing(me?.optString("card_style").orEmpty())
         // (only when the words change: setting the same words again lays the page out again)
-        setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
+        setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Welcome" else "Welcome, $it" })
         setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")
         rm.setRates(rates)
         // join card instead of the page body (not a member of this app yet)
