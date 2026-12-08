@@ -458,7 +458,8 @@ object HD {
         private val p = Paint()
         private val cols = intArrayOf(TK.PAGE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
             Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
-        private val stops = floatArrayOf(0f, .09f, .20f, .32f, .46f, .72f, 1f)
+        // (owner, 8 Dec 2026: a longer, softer white → purple run at the top, no band where it starts)
+        private val stops = floatArrayOf(0f, .16f, .30f, .43f, .56f, .78f, 1f)
         /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
         var footPx = 0f
         private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
@@ -568,7 +569,9 @@ object HD {
                 val far = maxOf(kotlin.math.hypot(cx.toDouble(), (cy - top).toDouble()), kotlin.math.hypot((width - cx).toDouble(), (height - cy).toDouble())).toFloat()
                 val r0 = m.px(52f)
                 // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
-                c.save(); c.clipRect(0f, top, width.toFloat(), height.toFloat())
+                // (owner, 8 Dec 2026, later: no straight cut under the title — the rings fade out softly going up, over
+                // the 150 below the title)
+                val fadeTo = top + m.px(150f)
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
                 val period = RING_MS
@@ -580,10 +583,11 @@ object HD {
                     val a = Math.pow((1f - ph).toDouble(), 0.7).toFloat()
                     // (rings only, no filled discs: a filled disc showed a hard straight cut under the title)
                     wave.strokeWidth = m.px(2.6f - 1.3f * e)
-                    wave.color = Color.argb((200 * a).toInt(), 255, 255, 255)
+                    val al = (200 * a).toInt()
+                    wave.shader = LinearGradient(0f, top, 0f, fadeTo, Color.argb(0, 255, 255, 255), Color.argb(al, 255, 255, 255), Shader.TileMode.CLAMP)
                     c.drawCircle(cx, cy, rad, wave)
                 }
-                c.restore()
+                wave.shader = null
             }
             super.dispatchDraw(c)
         }
@@ -595,7 +599,8 @@ object HD {
             // owner, 7 Dec 2026: the title in the corner, dark, like "Online" and "#New" (it was white, in the middle);
             // the ring below stays where it was
             titleView = fr(ctx, m, "Random match", 20f, INK)
-            addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(96f) })
+            // (owner, 8 Dec 2026: Tap to talk and its circle a little lower — 24 more room under the title)
+            addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(120f) })
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
             val radar = HP.Radar(ctx).apply { ripples = false; dashed = false }
