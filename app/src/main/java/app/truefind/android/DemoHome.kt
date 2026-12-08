@@ -35,6 +35,8 @@ object DemoHome {
 
     /** test pictures only: how many approved photos the made-up profile has (-1: the usual two + one in review) */
     @Volatile var photoCount = -1
+    /** test: the made-up member's own ring (card_style "pr_…"), extra tf_myring (8 Dec 2026) */
+    @Volatile var myRing = ""
     private fun myImages(): List<String> {
         val all = if (girl) listOf("asset:home/faces/g04.jpg", "asset:home/faces/g09.jpg", "asset:home/faces/g02.jpg", "asset:home/faces/g06.jpg", "asset:home/faces/g11.jpg")
             else listOf("asset:home/faces/b04.jpg", "asset:home/faces/b11.jpg", "asset:home/faces/b02.jpg", "asset:home/faces/b06.jpg", "asset:home/faces/b09.jpg")
@@ -48,6 +50,7 @@ object DemoHome {
         .put("apps", JSONArray(listOf("truefind", "secret")))
         .put("images", JSONArray(myImages()))
         .put("profile_picture", myImages().firstOrNull() ?: "")
+        .apply { if (myRing.isNotEmpty()) put("card_style", myRing) }
         .put("photo_queue", if (photoCount >= 0) JSONArray() else JSONArray().put(JSONObject().put("url", if (girl) "asset:home/faces/g13.jpg" else "asset:home/faces/b15.jpg").put("status", "pending")))
         .put("age", 27).put("preferred_gender", if (girl) "male" else "female")
         .put("location_visible", true)

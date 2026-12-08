@@ -43,6 +43,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     // ── data (same names as the web) ──
     var me: JSONObject? = null; private set
+    /** Home's own photo (top-left) and the ring now round it — see [setMyRing] (declared before init: set while building) */
+    private var myFace: FrameLayout? = null
+    private var myRingNow: String? = null
     var coins: Long? = null; private set
     private var earned: Long? = null
     private var daily: Daily? = null
@@ -139,6 +142,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         avatar.bg = Ui.c("#DBEAFE")
         face.addView(avatar, LayoutParams(m.pi(44f), m.pi(44f), Gravity.CENTER))
         me.addView(face, LayoutParams(m.pi(44f), m.pi(44f)))
+        myFace = face
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END))
@@ -580,6 +584,38 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     fun myGender() = HomeRules.genderOf(me)
     fun rateOf(type: String) = if (type == "video") rates[1] else rates[0]
+    /**
+     * My own ring on Home's photo (owner, 8 Dec 2026: "अगर मैंने परचेस कर रखी है कोई सी टेम्पलेट, तो वो मेरी खुद की
+     * प्रोफाइल के ऊपर भी दिखेगी"): the Premium Profile Template I bought and use (my card_style "pr_…") goes round my
+     * own photo at the top-left too, the same ring others see on my Home card — Gold, Silver, Bronze or his still Crystal
+     * Glow picture. No ring bought: the photo stays as it was (the white round edge with its soft shadow).
+     */
+    private fun setMyRing(style: String) {
+        val face = myFace ?: return
+        val st = if (PRing.isRing(style)) style else ""
+        if (st == myRingNow) return
+        myRingNow = st
+        val box = m.pi(44f)
+        face.findViewWithTag<View>("myRing")?.let { face.removeView(it) }
+        if (st.isEmpty()) {
+            face.background = CssBox(Color.WHITE, 22f * m.z, shadows = listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(46, 20, 30, 90))))
+            avatar.layoutParams = LayoutParams(box, box, Gravity.CENTER)
+            return
+        }
+        val tier = PRing.tierOf(st)
+        if (tier == PRing.CRYSTAL) {
+            face.background = null
+            val ph = Math.round(box * PRing.CRYSTAL_PHOTO)
+            avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
+            val v = Math.round(box * PRing.CRYSTAL_VIEW)
+            face.addView(CrystalRingView(context).apply { tag = "myRing" }, LayoutParams(v, v, Gravity.CENTER))
+        } else {
+            val rm = Zm(box / Ui.dp(76f))
+            face.background = TK.TierRing(rm, tier)
+            val ph = rm.pi(66f)
+            avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
+        }
+    }
     fun myPhotoRaws(): List<String> { val full = HomeRules.photoOf(me); return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() } }
 
     // ═════════════════ drawing the data ═════════════════
@@ -594,6 +630,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
         avatar.setPhoto(myPhotoRaws())
+        setMyRing(me?.optString("card_style").orEmpty())
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
         setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")
