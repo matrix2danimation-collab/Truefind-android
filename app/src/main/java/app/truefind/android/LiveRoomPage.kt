@@ -50,6 +50,11 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         const val POLL_MS = 2000L
         const val POLL_MAX_MS = 5000L
         const val POLL_MAX_ON_SEAT_MS = 3000L
+        /** a viewer (not the host, not on a seat) asks every 8 s, 10 s in a quiet room (owner, 8 Dec 2026: "आठ से दस" —
+         *  the load test: the small server answers ~200 asks a second, so 2–5 s let only a few hundred watch at once).
+         *  Video and voice come from Cloudflare and are not slowed; their own chat / gift / like still shows at once. */
+        const val POLL_VIEWER_MS = 8000L
+        const val POLL_VIEWER_MAX_MS = 10000L
         val TAGS = listOf("⭐", "💜", "🔥", "🌸", "💖", "✨", "🌙", "🦋")
         /** the little sign after a name in the chat (the same for the same person, like the web) */
         fun tagOf(id: String): String {
@@ -165,7 +170,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             syncVoice()
             if (screen.giftOnJoin == roomId) { screen.giftOnJoin = null; main.postDelayed({ if (!closed && !ended) LiveRoomSheets.panel(this, "gifts") }, 350) }
             lastSig = roomSig(d)
-            schedule(POLL_MS)
+            schedule(if (onSeat()) POLL_MS else POLL_VIEWER_MS)
         }
     }
 
@@ -198,8 +203,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
                 quiet = if (sig == lastSig && !news) quiet + 1 else 0
                 lastSig = sig
             }
-            val max = if (onSeat()) POLL_MAX_ON_SEAT_MS else POLL_MAX_MS
-            schedule(min(max, POLL_MS + quiet * 1000L))
+            if (onSeat()) schedule(min(POLL_MAX_ON_SEAT_MS, POLL_MS + quiet * 1000L))
+            else schedule(min(POLL_VIEWER_MAX_MS, POLL_VIEWER_MS + quiet * 1000L))
         }
     }
 
