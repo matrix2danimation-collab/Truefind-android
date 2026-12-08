@@ -28,8 +28,8 @@ class FakeLive {
     private var demoSeeded = false
 
     companion object {
-        const val VIDEO_RATE = 20
-        const val AUDIO_RATE = 10
+        const val VIDEO_RATE = 5
+        const val AUDIO_RATE = 3
         fun pic(seed: String) = "https://api.dicebear.com/9.x/lorelei/png?seed=${java.net.URLEncoder.encode(seed, "UTF-8")}&size=256&backgroundColor=e9d5ff,fbcfe8,c7d2fe,fde68a"
         fun uid(id: String): Int { var h = 2166136261L.toInt(); for (c in id) { h = h xor c.code; h *= 16777619 }; return ((h.toLong() and 0xffffffffL) % 2_000_000_000L + 1000).toInt() }
         fun iso(t: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(t))
