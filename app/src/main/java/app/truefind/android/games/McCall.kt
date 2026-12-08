@@ -95,7 +95,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
     private val qAnims = ArrayList<ValueAnimator>()
 
     init {
-        background = CssBg(0f, listOf(CssBg.Linear(180f, intArrayOf(MC.call1, MC.call2, MC.call3), floatArrayOf(0f, 0.55f, 1f))))
+        background = MC.pearlPage() // style B "Pearl Light" (owner, 8 Dec 2026): the call on the light pearl page
         isClickable = true
         addView(col, LayoutParams(G.MATCH, G.MATCH))
         val hNow = if (sc.height > 0) sc.height else resources.displayMetrics.heightPixels
@@ -143,9 +143,9 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         top.pad(14f, 18f, 14f, 0f)
         val glassBox = FrameLayout(ctx)
         val glass = FrameLayout(ctx).apply {
-            background = G.round(G.ca("#ffffff", 0.12f), 12f, G.ca("#ffffff", 0.18f), 1f)
+            background = G.round(Color.WHITE, 12f, MC.line, 1f)
             contentDescription = "Safety options"
-            addView(G.icon(ctx, "ShieldCheck", Color.WHITE, 18f), LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER))
+            addView(G.icon(ctx, "ShieldCheck", MC.accent, 18f), LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER))
         }
         G.click(glass) { openSheet("safety") }
         glassBox.addView(glass, LayoutParams(G.dpi(38f), G.dpi(38f), Gravity.START or Gravity.CENTER_VERTICAL))
@@ -153,7 +153,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         val wmBox = FrameLayout(ctx)
         wmBox.addView(MC.wordmark(ctx, true, 14f), LayoutParams(G.WRAP, G.WRAP, Gravity.CENTER))
         top.addView(wmBox, G.lpw(1f))
-        val timer = G.hbox(ctx, 6f).apply { background = G.round(G.ca("#ffffff", 0.13f), 99f); pad(10f, 6f, 10f, 6f) }
+        val timer = G.hbox(ctx, 6f).apply { background = G.round(Color.WHITE, 99f, MC.line, 1f); pad(10f, 6f, 10f, 6f) }
         val dot = View(ctx).apply { background = G.oval(G.c("#FF5A6E")) }
         timer.addView(dot, LinearLayout.LayoutParams(G.dpi(7f), G.dpi(7f)))
         anims.add(ValueAnimator.ofFloat(0f, 1f).apply {
@@ -161,7 +161,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
             addUpdateListener { val t = it.animatedValue as Float; dot.alpha = 1f - 0.65f * G.ease(if (t < 0.5f) t * 2 else (1 - t) * 2) }
             start()
         })
-        timerT = G.text(ctx, "00:00", MC.SM, Color.WHITE, true).apply { fontFeatureSettings = "tnum" }
+        timerT = G.text(ctx, "00:00", MC.SM, MC.ink, true).apply { fontFeatureSettings = "tnum" }
         timer.addView(timerT)
         top.addView(timer)
         col.addView(top, G.lp(G.MATCH, G.WRAP))
@@ -171,8 +171,8 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         vbar.pad(14f, 6f, 14f, 0f)
         vbar.minimumHeight = G.dpi(22f)
         voiceDot = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(G.dpi(13f), G.dpi(13f)).m(l = -3f, r = -3f) } // 7 + 3 px ring
-        voiceText = G.text(ctx, "", MC.XS, G.ca("#ffffff", 0.86f), false).lineH(1.5f).apply { gravity = Gravity.CENTER }
-        voiceRetry = G.text(ctx, "Retry", MC.SM, Color.WHITE, true).apply { pad(6f, 2f, 6f, 2f); visibility = View.GONE }
+        voiceText = G.text(ctx, "", MC.XS, MC.inkSoft, false).lineH(1.5f).apply { gravity = Gravity.CENTER }
+        voiceRetry = G.text(ctx, "Retry", MC.SM, MC.accent, true).apply { pad(6f, 2f, 6f, 2f); visibility = View.GONE }
         G.click(voiceRetry) { sc.voice.retry() }
         voiceRow = packRow(ctx, 8f, listOf(voiceDot, voiceText, voiceRetry), 1)
         voiceRow.clipChildren = false
@@ -183,9 +183,9 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         // round n of 7 · pause · progress
         val roundbar = G.vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
         roundbar.pad(20f, if (compact) 8f else 12f, 20f, 0f)
-        val pill = G.hbox(ctx, 8f).apply { background = G.round(G.ca("#ffffff", 0.14f), 99f); pad(12f, 5f, 12f, 5f) }
-        roundNum = G.text(ctx, "", MC.SM, Color.WHITE, true).lineH(1.5f)
-        roundTitle = G.text(ctx, "", MC.SM, Color.WHITE, false).lineH(1.5f).apply { alpha = 0.78f }
+        val pill = G.hbox(ctx, 8f).apply { background = G.round(Color.WHITE, 99f, MC.line, 1f); pad(12f, 5f, 12f, 5f) }
+        roundNum = G.text(ctx, "", MC.SM, MC.ink, true).lineH(1.5f)
+        roundTitle = G.text(ctx, "", MC.SM, MC.inkSoft, false).lineH(1.5f).apply { alpha = 0.78f }
         pill.addView(roundNum); pill.addView(roundTitle)
         roundbar.addView(pill, G.lp(G.WRAP, G.WRAP))
         val rrow = G.hbox(ctx, 10f)
@@ -216,8 +216,8 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         myAv = McAvatar(ctx, avSize, null).also { it.setPhoto(sc.me.str("photo")); it.contentDescription = "You" }
         prAv = McAvatar(ctx, avSize, null).also { it.setPhoto(s.obj("partner").str("photo")) }
         myTag = G.hbox(ctx, 6f); prTag = G.hbox(ctx, 6f)
-        prName = G.text(ctx, partnerName(), MC.SM, Color.WHITE, true).lineH(1.5f).apply { gravity = Gravity.CENTER; maxLines = 2 }
-        players.addView(player(myAv, G.text(ctx, "You", MC.SM, Color.WHITE, true).lineH(1.5f), myTag), G.lpw(1f))
+        prName = G.text(ctx, partnerName(), MC.SM, MC.ink, true).lineH(1.5f).apply { gravity = Gravity.CENTER; maxLines = 2 }
+        players.addView(player(myAv, G.text(ctx, "You", MC.SM, MC.ink, true).lineH(1.5f), myTag), G.lpw(1f))
         wave = Waveform(ctx, 16, true)
         players.addView(wave, LinearLayout.LayoutParams(G.dpi(84f), G.dpi(34f)).m(t = if (compact) 18f else 30f))
         players.addView(player(prAv, prName, prTag), G.lpw(1f))
@@ -235,7 +235,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         qcol.clipChildren = false; qcol.clipToPadding = false
         qzone.addView(qcol, LayoutParams(G.MATCH, G.WRAP))
         col.addView(qzone, G.lpw(1f, 0).apply { width = G.MATCH; height = 0 })
-        qcard = G.vbox(ctx).apply { background = G.round(Color.WHITE, 22f); pad(if (compact) 14f else 16f) }
+        qcard = G.vbox(ctx).apply { background = G.round(Color.WHITE, 22f, MC.line, 1f); pad(if (compact) 14f else 16f) }
         G.shadow(qcard, 10f, G.c("#091229"), 22f)
 
         // controls: mute · speaker · report · end
@@ -244,12 +244,12 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         val cs = if (compact) 46f else 54f
         fun ctl(icon: String, label: String, end: Boolean, f: () -> Unit): Triple<LinearLayout, FrameLayout, TextView> {
             val b = G.vbox(ctx, 6f, Gravity.CENTER_HORIZONTAL)
-            val c = FrameLayout(ctx).apply { background = G.oval(if (end) MC.danger else Color.WHITE) }
+            val c = FrameLayout(ctx).apply { background = if (end) G.oval(MC.danger) else G.oval(Color.WHITE, MC.line, 1f) }
             G.shadow(c, 8f, G.c("#091229"))
             c.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             c.addView(G.icon(ctx, icon, if (end) Color.WHITE else MC.accentDeep, if (icon == "Flag") 21f else 22f), LayoutParams(G.dpi(if (icon == "Flag") 21f else 22f), G.dpi(if (icon == "Flag") 21f else 22f), Gravity.CENTER))
             b.addView(c, LinearLayout.LayoutParams(G.dpi(cs), G.dpi(cs)))
-            val t = G.text(ctx, label, MC.XS, Color.WHITE, false).lineH(1.5f).apply { gravity = Gravity.CENTER }
+            val t = G.text(ctx, label, MC.XS, MC.inkSoft, false).lineH(1.5f).apply { gravity = Gravity.CENTER }
             b.addView(t)
             G.click(b, 0.97f) { f() }
             controls.addView(b, G.lpw(1f))
@@ -264,12 +264,12 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
 
     private fun sideChip(ctx: Context, real: Boolean): LinearLayout {
         val c = G.hbox(ctx, 5f, Gravity.CENTER).apply {
-            background = G.round(G.ca("#ffffff", 0.1f), 99f, G.ca("#ffffff", 0.22f), 1f); pad(10f, 0f, 10f, 0f)
+            background = G.round(Color.WHITE, 99f, MC.line, 1f); pad(10f, 0f, 10f, 0f)
             minimumWidth = G.dpi(88f)
             contentDescription = if (real) "Pause the game for a minute" else null
         }
-        c.addView(G.icon(ctx, "Pause", Color.WHITE, 13f))
-        c.addView(G.text(ctx, "Pause", MC.XS, Color.WHITE, true))
+        c.addView(G.icon(ctx, "Pause", MC.ink, 13f))
+        c.addView(G.text(ctx, "Pause", MC.XS, MC.ink, true))
         return c
     }
 
@@ -301,7 +301,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         roundTitle.text = "· " + if (round in 1..7) McData.LEVELS[round - 1].title else ""
         for (i in 0 until 7) {
             val n = i + 1
-            progress[i].background = G.round(when { n < round -> Color.WHITE; n == round -> G.ca("#ffffff", 0.62f); else -> G.ca("#ffffff", 0.22f) }, 2f)
+            progress[i].background = G.round(when { n < round -> MC.accent; n == round -> G.alpha(MC.accent, 0.55f); else -> MC.line }, 2f)
         }
         prName.text = partnerName()
         val myMood = ss.obj("mine").obj("mood").str("mood", "neutral")
@@ -327,7 +327,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
     private fun moodTag(box: LinearLayout, mood: String, k: String) {
         val ctx = context
         box.removeAllViews()
-        box.background = G.round(Color.WHITE, 12f)
+        box.background = G.round(Color.WHITE, 12f, MC.line, 1f)
         box.pad(6f, 5f, 10f, 5f)
         box.addView(MC.face(ctx, mood, 20f))
         val c = G.vbox(ctx)
@@ -354,7 +354,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         if (key == voiceKey) return
         voiceKey = key
         voiceText.text = text
-        voiceText.setTextColor(if (warn) G.c("#FFD9A8") else G.ca("#ffffff", 0.86f))
+        voiceText.setTextColor(if (warn) G.c("#B45309") else MC.inkSoft)
         voiceDot.removeAllViews()
         val dc = if (warn) "#FFB547" else "#4ADE80"
         voiceDot.addView(View(context).apply { background = G.oval(G.ca(dc, 0.22f)) }, LayoutParams(G.MATCH, G.MATCH))
@@ -372,7 +372,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
     }
 
     private fun paintCtl(c: FrameLayout, icon: String, pressed: Boolean, size: Float) {
-        c.background = G.oval(if (pressed) G.c("#101F46") else Color.WHITE)
+        c.background = if (pressed) G.oval(MC.accent) else G.oval(Color.WHITE, MC.line, 1f)
         c.removeAllViews()
         c.addView(G.icon(context, icon, if (pressed) Color.WHITE else MC.accentDeep, size), LayoutParams(G.dpi(size), G.dpi(size), Gravity.CENTER))
     }
@@ -419,14 +419,14 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         } else nextBtnLabel = null
         if (showQ && !isHost) {
             val w = G.hbox(ctx, 10f, Gravity.CENTER).apply { alpha = 0.92f }
-            w.addView(TfSpinner(ctx, 14f, white = true), LinearLayout.LayoutParams(G.dpi(14f), G.dpi(14f)))
-            w.addView(G.text(ctx, "${hostLabel(ss)} · when $pn taps Next", MC.SM, Color.WHITE, false).lineH(1.5f), LinearLayout.LayoutParams(G.WRAP, G.WRAP).apply { weight = 0f })
+            w.addView(TfSpinner(ctx, 14f), LinearLayout.LayoutParams(G.dpi(14f), G.dpi(14f)))
+            w.addView(G.text(ctx, "${hostLabel(ss)} · when $pn taps Next", MC.SM, MC.inkSoft, false).lineH(1.5f), LinearLayout.LayoutParams(G.WRAP, G.WRAP).apply { weight = 0f })
             qcol.addView(w, G.lp(G.MATCH, G.WRAP))
         }
         if (ss.str("lighter_by") == "partner" && isHost && ss.bool("lighten") && showQ) {
             val w = G.hbox(ctx, 10f, Gravity.CENTER).apply { alpha = 0.92f }
-            w.addView(G.icon(ctx, "Info", Color.WHITE, 14f))
-            w.addView(G.text(ctx, "$pn would like lighter questions.", MC.SM, Color.WHITE, false).lineH(1.5f))
+            w.addView(G.icon(ctx, "Info", MC.accent, 14f))
+            w.addView(G.text(ctx, "$pn would like lighter questions.", MC.SM, MC.ink, false).lineH(1.5f))
             qcol.addView(w, G.lp(G.MATCH, G.WRAP))
         }
         bindBusy()
