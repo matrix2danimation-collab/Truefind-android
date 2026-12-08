@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -317,6 +317,26 @@ if [ "$SET" = avbox ]; then
   rshot a03-tap-avatar 10 --es tf_open box-avatar
   rshot a04-tap-templates 10 --es tf_open box-templates
   rshot a06-profile-girl 9 --ez tf_girl true --es tf_open mid
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# reelq (owner, 8 Dec 2026): Profile's photos and reels like his Instagram screenshot — New (Photo / Reel), the grid /
+# reels tabs, three across in tall 3:4 places edge to edge, no empty "+" places, no admin review; a reel full screen;
+# at the end when the member joined and "© 2026 True Find. All rights reserved." — his own profile and a member's
+if [ "$SET" = reelq ]; then
+  R="--es tf_preview profile"
+  rshot p01-grid 9 --es tf_open grid
+  rshot p02-new 10 --es tf_open new
+  rshot p03-five-and-five 9 --es tf_open grid --ei tf_photos 5 --ei tf_reels 5
+  rshot p04-reels-tab 9 --es tf_open reels-tab --ei tf_reels 3
+  rshot p05-nothing-yet 9 --es tf_open grid --ei tf_photos 0 --ei tf_reels 0
+  rshot p06-reel 10 --es tf_open reel
+  rshot p07-reel-going-up 9 --es tf_open reel-busy
+  rshot p08-photo 10 --es tf_open viewer
+  rshot p09-end 9 --es tf_open scroll
+  rshot p10-member-grid 12 --es tf_open member-grid
+  rshot p11-member-end 12 --es tf_open member-end
+  rshot p12-girl 9 --ez tf_girl true --es tf_open grid
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

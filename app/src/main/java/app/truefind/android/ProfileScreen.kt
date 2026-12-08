@@ -25,7 +25,7 @@ import kotlin.math.min
 /**
  * True Find · Profile (pages/Profile.jsx), native. Everything of the page:
  * photo, name, Online, Dashboard, location, Followers / Following, Edit Profile, Share,
- * Bio, Photos (1 main + 4, in review, make main, remove), Interests, Joined, Verification,
+ * Bio, Photos & reels (Instagram grid: New → Photo / Reel; make main, replace, remove), Interests, Joined, Verification,
  * and — kept in the address like the web (?edit=1, ?people=…, ?settings=…) — the Edit
  * Profile page, the Followers / Following page and the Settings drawer with its screens.
  */
@@ -130,18 +130,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         var mainList = (0 until arr.length()).map { it to arr.opt(it) }.filter { PR.srcOf(it.second).isNotEmpty() }
         val pic = PR.srcOf(p.opt("profile_picture"))
         if (pic.isNotEmpty()) mainList = mainList.sortedByDescending { PR.srcOf(it.second) == pic }
-        val out = ArrayList(mainList.map { (i, raw) -> Ph(PR.srcOf(raw), PR.PENDING_WORDS.contains(PR.statusOfItem(raw)), i, true) })
-        val queued = Tf.arr(p.optJSONArray("photo_queue")).filter { PR.str(it.opt("status")).ifEmpty { "pending" } == "pending" }
-        val extra = ArrayList<Any?>()
-        p.optJSONArray("pending_images")?.let { a -> for (i in 0 until a.length()) extra.add(a.opt(i)) }
-        p.optJSONArray("pending_photos")?.let { a -> for (i in 0 until a.length()) extra.add(a.opt(i)) }
-        extra.addAll(queued)
-        for (raw in extra) {
-            val ref = PR.srcOf(raw)
-            if (ref.isNotEmpty() && out.none { it.ref == ref }) out.add(Ph(ref, true, -1, false))
-        }
+        // (owner, 8 Dec 2026: photos go live at once — nothing waits for a review any more)
+        val out = ArrayList(mainList.map { (i, raw) -> Ph(PR.srcOf(raw), false, i, true) }.distinctBy { it.ref })
+        if (pic.isNotEmpty() && out.none { it.ref == pic }) out.add(0, Ph(pic, false, -1, false))
         return out.take(PR.MAX_PHOTOS)
     }
+    /** my reels, newest first (owner, 8 Dec 2026: "और रील भी डाल सकते हैं") */
+    val reels: List<PostGrid.Post> get() = PostGrid.reelsOf(profile?.optJSONArray("reels"))
     /** the round photo: the main photo, else the first photo that is not in review */
     val avatarRaws: List<String> get() = listOfNotNull(PR.srcOf(profile?.opt("profile_picture")).ifEmpty { null }, photos.firstOrNull { !it.pending }?.ref)
     val unread: Int get() = notifications.count { !PR.truthy(it.opt("read")) && !PR.truthy(it.opt("is_read")) }
@@ -384,7 +379,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     } catch (e: Exception) { false }
 
     private fun objectStyle(): Boolean { val a = currentList(); return (0 until a.length()).any { a.opt(it) is JSONObject } }
-    private fun makeItem(url: String): Any = if (objectStyle()) JSONObject().put("url", url).put("status", "pending").put("uploaded_at", isoNow()) else url
+    private fun makeItem(url: String): Any = if (objectStyle()) JSONObject().put("url", url).put("uploaded_at", isoNow()) else url
     private fun isoNow() = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date())
     private fun thumbsOf(url: String, thumb: String): JSONArray? = if (thumb.isEmpty()) null else JSONArray().put(JSONObject().put("uri", url).put("thumb", thumb))
 
@@ -409,12 +404,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 val trimmed = JSONArray(); for (i in 0 until min(next.length(), PR.MAX_PHOTOS)) trimmed.put(next.opt(i))
                 val updates = JSONObject().put(photoField, trimmed)
                 thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
-                // a new main photo replaces the one already waiting for review, so only ask when none is waiting
-                val mainWaiting = Tf.arr(p.optJSONArray("photo_queue")).any { PR.truthy(it.opt("main")) && PR.str(it.opt("status")).ifEmpty { "pending" } == "pending" }
-                if (!PR.truthy(p.opt("profile_picture")) && !mainWaiting) updates.put("profile_picture", up.url)
+                if (!PR.truthy(p.opt("profile_picture"))) updates.put("profile_picture", up.url)
                 saveUpdates(updates) { _, err ->
                     uploading = false; renderPage()
-                    if (err == null) say("Photo added. Our team will check it soon.") else say(PR.errText(err, "Could not add the photo. Please try again."), true)
+                    // (owner, 8 Dec 2026: no review — the photo is on the profile at once)
+                    if (err == null) say("Photo added.") else say(PR.errText(err, "Could not add the photo. Please try again."), true)
                 }
             }
         }
@@ -422,7 +416,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     fun changeAvatar() {
         if (uploadingAvatar) return
-        // an approved profile photo is replaced (it shows until the new one is approved, then it goes)
+        // the profile photo is replaced by the new one at once
         mainPhoto()?.let { m -> if (m.own) { replacePhoto(m); return } }
         pick { bytes, type ->
             if (profile == null) return@pick
@@ -435,11 +429,10 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
                 val cur = currentList()
                 if (cur.length() < PR.MAX_PHOTOS) { val a = JSONArray().put(makeItem(up.url)); for (i in 0 until cur.length()) a.put(cur.opt(i)); updates.put(photoField, a) }
-                saveUpdates(updates) { next, err ->
+                saveUpdates(updates) { _, err ->
                     uploadingAvatar = false; renderPage(); edit?.profileChanged()
                     if (err != null) say(PR.errText(err, "Could not change your photo. Please try again."), true)
-                    // a new photo is checked by the team first; it is not live yet
-                    else say(if (next != null && PR.s(next, "profile_picture") != up.url) "Photo sent for review. It shows after our team approves it." else "Profile photo updated.")
+                    else say("Profile photo updated.")
                 }
             }
         }
@@ -455,7 +448,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
     }
 
-    /** the server's photo_action (updateMyProfile): delete / main / replace — on approved photos and on photos still in review */
+    /** the server's photo_action (updateMyProfile): delete / main / replace */
     private fun photoAction(action: JSONObject, done: (JSONObject?, Api.Result?) -> Unit) {
         Api.invoke("updateMyProfile", JSONObject().put("photo_action", action)) { r ->
             val next = r.data.optJSONObject("profile")
@@ -468,14 +461,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** a server from before 19 Nov does not know "replace" / deleting a photo in review */
     private fun oldServer(r: Api.Result?): Boolean = r != null && r.status == 400 && PR.s(r.data, "error") == "Invalid photo action."
 
-    /**
-     * Delete a photo (owner, 19 Nov): an approved one leaves the profile; one still in review leaves the review
-     * (before, a photo in review could not be removed at all).
-     */
+    /** Delete a photo (owner, 19 Nov): it leaves the profile; the main photo's place goes to the next one. */
     private fun removePhoto(ph: Ph) {
         val isMain = ph.ref == PR.s(profile, "profile_picture")
         PConfirm(pages.layer, "Delete this photo?",
-            if (ph.pending) "It is still being checked. It will be removed and never shown." else if (isMain) "It will be removed from your profile. Your next photo becomes your profile photo." else "It will be removed from your profile.",
+            if (isMain) "It will be removed from your profile. Your next photo becomes your profile photo." else "It will be removed from your profile.",
             "Delete", danger = true, onConfirm = { box ->
             photoAction(JSONObject().put("type", "delete").put("uri", ph.ref)) { _, err ->
                 if (err == null) { box.close(); viewerClose?.invoke(); viewerClose = null; say("Photo deleted."); return@photoAction }
@@ -498,9 +488,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * Replace a photo with a new one from the phone (owner, 19 Nov). The new photo is checked by the team first,
-     * like every new photo. The main photo keeps showing until its replacement is approved (then it goes); any other
-     * photo makes room at once; a photo still in review is simply swapped.
+     * Replace a photo with a new one from the phone (owner, 19 Nov). The new photo is on the profile at once, in the
+     * old one's place (owner, 8 Dec 2026: no review); the main photo stays the main photo.
      */
     private var replacing = ""
     fun replacePhoto(ph: Ph) {
@@ -518,9 +507,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 val act = JSONObject().put("type", "replace").put("uri", ph.ref).put("new_uri", up.url)
                 if (up.thumb.isNotEmpty()) act.put("thumb", up.thumb)
                 photoAction(act) { _, err ->
-                    if (err == null) { end(); viewerClose?.invoke(); viewerClose = null; say("New photo sent for review. It shows after our team approves it."); return@photoAction }
+                    if (err == null) { end(); viewerClose?.invoke(); viewerClose = null; say("Photo changed."); return@photoAction }
                     if (ph.own && oldServer(err)) {
-                        // (an older server: the new photo goes in for review in the old photo's place, the old way)
+                        // (an older server: the new photo goes in the old photo's place, the old way)
                         val cur = currentList()
                         val a = JSONArray()
                         if (isMain) { a.put(makeItem(up.url)); for (i in 0 until cur.length()) a.put(cur.opt(i)) }
@@ -530,7 +519,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                         thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
                         saveUpdates(updates) { _, e2 ->
                             end()
-                            if (e2 == null) { viewerClose?.invoke(); viewerClose = null; say("New photo sent for review. It shows after our team approves it.") }
+                            if (e2 == null) { viewerClose?.invoke(); viewerClose = null; say("Photo changed.") }
                             else say(PR.errText(e2, "Could not replace the photo."), true)
                         }
                         return@photoAction
@@ -671,13 +660,14 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun viewAvatar() {
         viewerClose = PViewer.open(pages.layer, avatarRaws, "Profile photo", emptyList()) { viewerClose = null }
     }
-    /** a photo full screen with what can be done with it: every photo — main, other, still in review — can be replaced or deleted */
+    /** a photo full screen with what can be done with it: every photo — main or other — can be replaced or deleted */
     private fun viewPhoto(ph: Ph) {
         val acts = ArrayList<PViewer.Action>()
-        if (ph.own && !ph.pending && ph.ref != PR.s(profile, "profile_picture")) acts.add(PViewer.Action("Make main", Lu.Star, false) { makeMain(ph) })
+        val isMain = ph.ref == PR.s(profile, "profile_picture")
+        if (ph.own && !isMain) acts.add(PViewer.Action("Make main", Lu.Star, false) { makeMain(ph) })
         acts.add(PViewer.Action("Replace", Lu.RefreshCw, false) { replacePhoto(ph) })
         acts.add(PViewer.Action("Delete", Lu.Trash2, true) { removePhoto(ph) })
-        viewerClose = PViewer.open(pages.layer, listOf(ph.ref), if (ph.pending) "Photo in review" else "Photo", acts) { viewerClose = null }
+        viewerClose = PViewer.open(pages.layer, listOf(ph.ref), if (isMain) "Main photo" else "Photo", acts) { viewerClose = null }
     }
     private fun bioSheet() {
         val ctx = context
@@ -971,7 +961,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
         // (owner, 5 Dec 2026: the Templates row and the premium template cards are gone from Profile — they were no use, and building the ticket cards made the page hang on open)
 
-        // ── Photos: every photo of the member, right on the page (owner, 4 Dec 2026; was a sheet from "Photos") ──
+        // ── Photos & reels: every post of the member, right on the page (owner, 4 Dec 2026; Instagram's grid 8 Dec 2026) ──
         val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C4BFF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
         phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -982,10 +972,12 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         phHead.addView(shopBox(Lu.Crown, "Templates") { openShopAll("template") }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { rightMargin = Ui.dpi(10f) })
         phHead.addView(Tf.t(ctx, "${photos.size} / ${PR.MAX_PHOTOS}", 13.5f, GREY, false).lineH(18f).apply { maxLines = 1 })
         body.addView(phHead, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
-        val phBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
+        // the New button, the tabs and the grid run from edge to edge of the screen, like Instagram's
+        val phBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         photoInline = phBox
         fillPhotos(phBox)
-        body.addView(phBox, gap(10f))
+        body.clipToPadding = false
+        body.addView(phBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); leftMargin = -Ui.dpi(14f); rightMargin = -Ui.dpi(14f) })
 
         // ── Log out, last (everything else is in Settings, top right) ──
         val lo = LinearLayout(ctx).apply {
@@ -997,11 +989,14 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         lo.addView(Tf.t(ctx, "Log out", 15.5f, Ui.c("#DC2626")).lineH(20f))
         body.addView(lo, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(22f) })
 
-        // ── True Find + the version, grey, at the very bottom ──
+        // ── at the very bottom: when I joined, True Find + the version, grey, and the rights line (owner, 8 Dec 2026:
+        // "बंदा कब ज्वाइन करा था, और ऑल रिजर्व 2026 फ्रॉम ट्रू फाइंड") ──
         val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        PostGrid.joinedLine(ctx, joinedAt)?.let { foot.addView(it, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(14f) }) }
         foot.addView(Tf.t(ctx, "True Find", 30f, Ui.c("#B1B8C9")).lineH(36f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
         val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
         if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 14f, Ui.c("#B1B8C9")).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+        foot.addView(PostGrid.rightsLine(ctx), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         body.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f); bottomMargin = Ui.dpi(20f) })
 
         pageCol.addView(body, LinearLayout.LayoutParams(-1, -2))
@@ -1077,7 +1072,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         return frame
     }
 
-    /** Photos (five places of one size, three across; the "only real photos" note) — now in a sheet from the "Photos" line */
+    /** Photos & reels in a sheet (test screens only now: the grid is on the page itself) */
     private fun photoSheet() {
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         photoSheetBox = box
@@ -1090,18 +1085,161 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val box = photoSheetBox ?: return
         fillPhotos(box)
     }
-    /** the photo places (five, all one size) and the "only real photos" note, into [box] */
+    /** which tab of the grid shows: 0 = photos and reels, 1 = reels only */
+    private var postTab = 0
+    /** a reel on its way up: its cover and the words in its place ("Making reel 40%", "Uploading…") */
+    private var reelBusy = false
+    private var reelLabel = ""
+    private var reelCover: android.graphics.Bitmap? = null
+    private var reelBusyText: TextView? = null
+    private var reelClose: (() -> Unit)? = null
+
+    /**
+     * Photos and reels like Instagram (owner, 8 Dec 2026, his screenshot): the New button, the grid / reels tabs and
+     * the posts three across in tall 3 : 4 places — the photos (main first), then the reels (newest first). No empty
+     * "+" places. Into [box].
+     */
     private fun fillPhotos(box: LinearLayout) {
         val ctx = context
         box.removeAllViews()
         val ph = photos
-        val grid = PhotoGrid(ctx)
-        for (i in 0 until PR.MAX_PHOTOS) grid.addView(photoCell(ph.getOrNull(i), i, ph.size))
-        box.addView(grid, LinearLayout.LayoutParams(-1, -2))
-        val note = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(12f), 0, 0) }
-        note.addView(PUi.icon(ctx, PUi.lu(Lu.ShieldCheck, PC.nGreen, 16f), 16f), LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(10f); topMargin = Ui.dpi(1f) })
-        note.addView(PUi.para(ctx, "Only real photos of you. Our team checks every new photo before others can see it. AI-made or fake photos are rejected.", 12.5f, PC.sub, 17f), LinearLayout.LayoutParams(0, -2, 1f))
-        box.addView(note)
+        val rl = reels
+        val newRow = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0) }
+        newRow.addView(PostGrid.newButton(ctx) { newSheet() }, FrameLayout.LayoutParams(-2, -2, Gravity.START))
+        box.addView(newRow, LinearLayout.LayoutParams(-1, -2))
+        box.addView(PostGrid.tabs(ctx, postTab) { t -> if (t != postTab) { postTab = t; fillPhotoSheet() } }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(14f) })
+        val grid = PostGrid.Grid(ctx)
+        reelBusyText = null
+        if (postTab == 0) {
+            ph.forEachIndexed { i, p -> grid.addView(photoTile(p, i)) }
+            if (uploading && replacing.isEmpty()) grid.addView(PostGrid.busyTile(ctx, null, "Uploading…"))
+        }
+        if (reelBusy) grid.addView(PostGrid.busyTile(ctx, reelCover, reelLabel).also { reelBusyText = it.tag as? TextView })
+        rl.forEachIndexed { i, r -> grid.addView(reelTile(r, i)) }
+        if (grid.childCount == 0) {
+            box.addView(PostGrid.empty(ctx, if (postTab == 0) "Your photos and reels show here. Tap New to add one." else "No reels yet. Tap New to add one."), LinearLayout.LayoutParams(-1, -2))
+        } else box.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+    }
+
+    /** a photo's place: a tap opens it (Make main / Replace / Delete), holding shows it big (owner, 21 Nov) */
+    private fun photoTile(ph: Ph, i: Int): View {
+        val swapping = replacing.isNotEmpty() && replacing == ph.ref
+        val main0 = ph.ref == PR.s(profile, "profile_picture") || (i == 0 && PR.s(profile, "profile_picture").isEmpty())
+        val cell = PostGrid.tile(context, PostGrid.Post(false, ph.ref, ""), if (main0) "Main photo" else "Photo ${i + 1}", dim = swapping)
+        if (swapping) cell.addView(TfLoader(context, 20f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
+        cell.setOnClickListener { if (!uploading) viewPhoto(ph) }
+        PhotoPeek.attach(cell, listOf(ph.ref), { PostGrid.imgOf(cell)?.bitmap }, this@ProfileScreen, .97f)
+        return cell
+    }
+
+    /** a reel's place: a tap plays it full screen, with Delete */
+    private fun reelTile(r: PostGrid.Post, i: Int): View {
+        val cell = PostGrid.tile(context, r, "Reel ${i + 1}")
+        cell.setOnClickListener { openReel(r) }
+        return cell
+    }
+
+    private fun openReel(r: PostGrid.Post) {
+        if (reelClose != null) return
+        reelClose = ReelPage.open(pages.layer, r.ref, r.thumb, "Your reel", { removeReel(r) }) { reelClose = null }
+    }
+
+    /** test screens: the Photos line near the top */
+    private fun scrollToGrid() {
+        val box = photoInline ?: return
+        box.post {
+            var y = 0; var v: View = box
+            while (v !== pageCol) { y += v.top; v = (v.parent as? View) ?: break }
+            scroll.scrollTo(0, (y - Ui.dpi(130f)).coerceAtLeast(0))
+        }
+    }
+
+    /** New (owner, 8 Dec 2026): Instagram's New — a photo or a reel */
+    private fun newSheet() {
+        if (uploading || uploadingAvatar || reelBusy) { say("Please wait, your last one is still going up."); return }
+        val ctx = context
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val ph = photos.size; val rl = reels.size
+        col.addView(newRow(Lu.Image, "Photo", if (ph >= PR.MAX_PHOTOS) "All ${PR.MAX_PHOTOS} added. Delete one to add another." else "${PR.MAX_PHOTOS - ph} of ${PR.MAX_PHOTOS} left") {
+            sheetClose?.invoke(); main.postDelayed({ addPhoto() }, 10)
+        }, LinearLayout.LayoutParams(-1, -2))
+        col.addView(newRow(PostGrid.REEL_ICON, "Reel", if (rl >= ReelMaker.MAX_REELS) "All ${ReelMaker.MAX_REELS} added. Delete one to add another." else "Up to ${ReelMaker.MAX_SECONDS} seconds · ${ReelMaker.MAX_REELS - rl} of ${ReelMaker.MAX_REELS} left") {
+            sheetClose?.invoke(); main.postDelayed({ addReel() }, 10)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+        sheetClose = PUi.sheet(pages.layer, "New", "It shows on your profile at once.", col) { sheetClose = null }
+    }
+    private fun newRow(icon: String, title: String, sub: String, go: () -> Unit): View {
+        val ctx = context
+        val r = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = Tf.box(Color.WHITE, 16f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+            contentDescription = title; setOnClickListener { go() }; Ui.pressable(this, .97f)
+        }
+        val ic = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#F1EDFF")) }
+        ic.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, INK, 22f, 1.8f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
+        r.addView(ic, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
+        val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        t.addView(Tf.t(ctx, title, 16f, INK).lineH(20f))
+        t.addView(Tf.t(ctx, sub, 12.5f, GREY, false).lineH(16f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
+        r.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
+        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, GREY, 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)))
+        return r
+    }
+
+    /**
+     * A reel from the phone (owner, 8 Dec 2026): its first 30 seconds made into a 720p reel with a cover (Reels.kt),
+     * uploaded, then on the profile at once — newest first, 5 at most. Its place in the grid shows how far it is.
+     */
+    private fun addReel() {
+        if (uploading || uploadingAvatar || reelBusy) return
+        if (reels.size >= ReelMaker.MAX_REELS) { say("You can add up to ${ReelMaker.MAX_REELS} reels. Delete one to add another.", true); return }
+        val pick = ReelMaker.pick ?: return
+        pick { uri ->
+            if (uri == null || profile == null) return@pick
+            reelBusy = true; reelLabel = "Getting ready…"; reelCover = null; postTab = 0
+            fillPhotoSheet()
+            val ctx = context
+            Api.async({ ReelMaker.inspect(ctx, uri) }) { info ->
+                fun stop(msg: String) { reelBusy = false; reelCover = null; fillPhotoSheet(); say(msg, true) }
+                when {
+                    info == null -> stop("This video can't be used. Please choose another one.")
+                    info.ms < 1000L -> stop("This video is too short. Please choose another one.")
+                    else -> {
+                        reelCover = info.cover; fillPhotoSheet()
+                        ReelMaker.make(ctx, uri, info, { label -> reelLabel = label; reelBusyText?.text = label }) { d, err ->
+                            if (d == null) { stop(err); return@make }
+                            reelLabel = "Saving…"; reelBusyText?.text = reelLabel
+                            val add = JSONObject().put("video", d.video).put("thumb", d.thumb).put("sec", d.sec).put("w", d.w).put("h", d.h)
+                            Api.invoke("updateMyProfile", JSONObject().put("reel_add", add), 30000) { r ->
+                                val next = r.data.optJSONObject("profile")
+                                reelBusy = false; reelCover = null
+                                if (r.ok && next != null) {
+                                    profile = next
+                                    renderPage(); drawer?.refresh(); edit?.profileChanged()
+                                    say(if (d.cut) "Reel added. Its first ${ReelMaker.MAX_SECONDS} seconds are used." else "Reel added.")
+                                } else { fillPhotoSheet(); say(PR.errText(r.data, "Could not add the reel. Please try again."), true) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Delete a reel (from its full-screen page): off the profile, and its files are deleted on the server */
+    private fun removeReel(r: PostGrid.Post) {
+        PConfirm(pages.layer, "Delete this reel?", "It will be removed from your profile.", "Delete", danger = true, onConfirm = { box ->
+            Api.invoke("updateMyProfile", JSONObject().put("reel_delete", JSONObject().put("video", r.ref))) { res ->
+                box.close()
+                val next = res.data.optJSONObject("profile")
+                if (res.ok && next != null) {
+                    profile = next
+                    reelClose?.invoke(); reelClose = null
+                    renderPage(); drawer?.refresh()
+                    say("Reel deleted.")
+                } else say(PR.errText(res.data, "Could not delete the reel. Please try again."), true)
+            }
+        })
     }
 
     private fun gap() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f) }
@@ -1273,94 +1411,6 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         return TK.faceFor(girl, HomeRules.idOf(p).ifEmpty { p?.optString("id").orEmpty() })
     }
 
-    private fun photoCell(ph: Ph?, i: Int, count: Int): View {
-        val ctx = context
-        val big = i == 0   // the first place: the main photo (its "Main" tag, "Add main photo")
-        val r = 14f        // every place the same (7 Dec 2026), as on a member's profile
-        if (ph == null) {
-            val next = i == count
-            val cell = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = Tf.dashedBox(if (big) Ui.c("#F2EFFF") else Ui.c("#F9F8FF"), r, 1.5f, if (big) PC.dash else PC.dashSoft)
-                contentDescription = if (big) "Add main photo" else "Add photo"
-                setOnClickListener { if (!uploading) addPhoto() }
-                Ui.pressable(this, .97f)
-            }
-            val busy = uploading && next && replacing.isEmpty()
-            if (big) {
-                // (the place is now a third of the row, not two-thirds: the same parts, a little smaller, so they fit
-                // even on a small phone)
-                cell.setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
-                val t = FrameLayout(ctx).apply { background = Tf.box(PC.head, 10f) }
-                if (busy) t.addView(TfLoader(ctx, 16f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-                else t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Plus, Color.WHITE, 18f, 2.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-                cell.addView(t, LinearLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f)).apply { bottomMargin = Ui.dpi(6f) })
-                cell.addView(Tf.t(ctx, if (busy) "Uploading…" else "Add main photo", 12.5f, PC.head).lineH(15f).apply { gravity = Gravity.CENTER; maxLines = 2 })
-                cell.addView(Tf.t(ctx, "${PR.MAX_PHOTOS - count} left", 11.5f, PC.sub, false).lineH(14f).apply { gravity = Gravity.CENTER; maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
-            } else {
-                if (busy) cell.addView(TfLoader(ctx, 18f, PC.wine), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
-                else cell.addView(PUi.icon(ctx, PUi.lu(Lu.Plus, PC.headBtn, 18f, 2.2f), 18f))
-            }
-            return cell
-        }
-        val cell = FrameLayout(ctx).apply {
-            background = Tf.box(PC.tint, r); clipToOutline = true
-            contentDescription = if (big) "Main photo" else "Photo ${i + 1}"
-            setOnClickListener { if (!uploading) viewPhoto(ph) }
-            Ui.pressable(this, .97f)
-        }
-        val swapping = replacing.isNotEmpty() && replacing == ph.ref
-        val img = PImg(ctx, r).apply { empty = "none"; shimmer = true; alpha = if (ph.pending || swapping) 0.6f else 1f }
-        // (while it loads the photo's place shimmers; the spinner stays only for a photo being replaced)
-        val spin = TfLoader(ctx, 18f, PC.wine).apply { if (!swapping) visibility = GONE }
-        cell.addView(img, FrameLayout.LayoutParams(-1, -1))
-        cell.addView(spin, FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
-        img.onLoaded = { ok -> spin.visibility = if (ok && !swapping) GONE else spin.visibility }
-        img.set(listOf(ph.ref))
-        if (img.hasPhoto && !swapping) spin.visibility = GONE
-        // hold: the photo big, like Instagram (owner, 21 Nov); a tap still opens it with Make main / Replace / Delete
-        PhotoPeek.attach(cell, listOf(ph.ref), { img.bitmap }, this@ProfileScreen, .97f)
-        if (ph.pending) {
-            val badge = Tf.t(ctx, "In review", if (big) 10.5f else 10f, PC.amber).apply {
-                gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 6f); maxLines = 1
-                if (big) { setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0); compoundDrawablePadding = Ui.dpi(3f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Clock, PC.amber, 10f, 2.6f), null, null, null) }
-            }
-            cell.addView(badge, if (big) FrameLayout.LayoutParams(-2, Ui.dpi(20f), Gravity.END or Gravity.TOP).apply { topMargin = Ui.dpi(6f); rightMargin = Ui.dpi(6f) }
-                else FrameLayout.LayoutParams(-1, Ui.dpi(20f), Gravity.TOP).apply { topMargin = Ui.dpi(4f); leftMargin = Ui.dpi(4f); rightMargin = Ui.dpi(4f) })
-        }
-        if (big) {
-            val m = Tf.t(ctx, "Main", 11.5f, Color.WHITE).apply {
-                gravity = Gravity.CENTER_VERTICAL; background = Tf.box(PC.head, 7f); setPadding(Ui.dpi(7f), 0, Ui.dpi(9f), 0)
-                compoundDrawablePadding = Ui.dpi(4f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Star, Color.WHITE, 11f, 0f, "#fff"), null, null, null)
-            }
-            cell.addView(m, FrameLayout.LayoutParams(-2, Ui.dpi(22f), Gravity.START or Gravity.BOTTOM).apply { leftMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(8f) })
-        }
-        return cell
-    }
-
-    /**
-     * the photos, every place the same size (owner, 7 Dec 2026: "the first photo is big and the others small — make them
-     * all equal"): three across, square, gap 8 — the same way other members see them on his profile. Was 1 big + 4 small.
-     */
-    private class PhotoGrid(ctx: Context) : ViewGroup(ctx) {
-        private val g = Ui.dpi(8f)
-        private fun cell(w: Int) = (w - 2 * g) / 3
-        override fun onMeasure(ws: Int, hs: Int) {
-            val w = MeasureSpec.getSize(ws)
-            val c = cell(w)
-            for (i in 0 until childCount) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY))
-            val rows = (childCount + 2) / 3
-            setMeasuredDimension(w, if (rows == 0) 0 else rows * c + (rows - 1) * g)
-        }
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            val c = cell(r - l)
-            for (i in 0 until childCount) {
-                val x = (i % 3) * (c + g); val y = (i / 3) * (c + g)
-                getChildAt(i).layout(x, y, x + c, y + c)
-            }
-        }
-    }
-
     // ═════════════════ test screens (emulator only) ═════════════════
     fun previewOpen(what: String) {
         when (what) {
@@ -1370,10 +1420,16 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "viewer" -> photos.firstOrNull()?.let { viewPhoto(it) }
             "logout" -> doLogout()
             "delete" -> doDelete()
-            "toast" -> say("Photo added. Our team will check it soon.")
+            "toast" -> say("Photo added.")
             "scroll" -> scroll.scrollTo(0, pageCol.height)
             "mid" -> scroll.scrollTo(0, Ui.dpi(560f))
             "photos" -> photoSheet()
+            // Photos & reels like Instagram (owner, 8 Dec 2026): the grid, the reels tab, New, a reel full screen, the end
+            "grid" -> scrollToGrid()
+            "reels-tab" -> { postTab = 1; fillPhotoSheet(); scrollToGrid() }
+            "new" -> { scrollToGrid(); main.postDelayed({ newSheet() }, 300) }
+            "reel" -> reels.firstOrNull()?.let { openReel(it) }
+            "reel-busy" -> { reelBusy = true; reelLabel = "Making reel 40%"; reelCover = null; fillPhotoSheet(); scrollToGrid() }
             // the "Settings does nothing" bug (4 Dec 2026): scroll down, up, down and up fast (the sticky bar's fade cut
             // short), then a real finger tap on the Settings button: the Settings screen must open
             "stickbug" -> {
@@ -1396,6 +1452,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             // another member's profile (owner, 4 Dec 2026): with photos, and one without any
             "member" -> MemberProfile.open(pages, "u1")
             "member-nophoto" -> MemberProfile.open(pages, "u5")
+            "member-grid", "member-end" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.previewScroll(what == "member-end") }, 1500) }
             "member-following" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("following") }, 1500) }
             "member-followers" -> { MemberProfile.open(pages, "u1"); main.postDelayed({ MemberProfile.last?.get()?.openList("followers") }, 1500) }
             // Profile → Templates (3 Dec 2026): the page, the Buy sheet of one not bought yet, of the one in use

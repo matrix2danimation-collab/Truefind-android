@@ -33,8 +33,15 @@ object DemoHome {
     }
     private fun people(): JSONArray { val a = JSONArray(); for (i in 0 until if (girl) 8 else 14) a.put(person(i, !girl)); return a }
 
-    /** test pictures only: how many approved photos the made-up profile has (-1: the usual two + one in review) */
+    /** test pictures only: how many photos the made-up profile has (-1: the usual two) */
     @Volatile var photoCount = -1
+    /** test pictures only: how many reels it has (-1: one) — made-up reels show their cover only */
+    @Volatile var reelCount = -1
+    private fun demoReels(n: Int, faces: List<String>): JSONArray = JSONArray().apply {
+        for (i in 0 until n.coerceIn(0, 5)) put(JSONObject().put("video", "demo://reel$i.mp4").put("thumb", "asset:home/faces/${faces[i % faces.size]}.jpg")
+            .put("sec", listOf(18.4, 29.9, 12.0, 24.5, 9.2)[i]).put("w", 720).put("h", 1280).put("at", iso(60L * (i + 1))))
+    }
+    private fun myReels(): JSONArray = demoReels(if (reelCount < 0) 1 else reelCount, if (girl) listOf("g13", "g07", "g15", "g03", "g12") else listOf("b15", "b07", "b13", "b03", "b12"))
     /** test: the made-up member's own ring (card_style "pr_…"), extra tf_myring (8 Dec 2026) */
     @Volatile var myRing = ""
     /** test: the ring of the member whose profile is opened (card_style "pr_…"), extra tf_memberring (8 Dec 2026) */
@@ -53,7 +60,8 @@ object DemoHome {
         .put("images", JSONArray(myImages()))
         .put("profile_picture", myImages().firstOrNull() ?: "")
         .apply { if (myRing.isNotEmpty()) put("card_style", myRing) }
-        .put("photo_queue", if (photoCount >= 0) JSONArray() else JSONArray().put(JSONObject().put("url", if (girl) "asset:home/faces/g13.jpg" else "asset:home/faces/b15.jpg").put("status", "pending")))
+        .put("photo_queue", JSONArray())
+        .put("reels", myReels())
         .put("age", 27).put("preferred_gender", if (girl) "male" else "female")
         .put("location_visible", true)
         .put("created_date", "2026-11-02T10:15:00.000")
@@ -106,6 +114,7 @@ object DemoHome {
         if (r.face.isNotEmpty()) for (f in listOf(r.face, "g09", "g10")) photos.put(JSONObject().put("uri", "asset:home/faces/$f.jpg").put("thumb", ""))
         return JSONObject().put("user_id", r.id).put("name", r.name).put("age", r.age).put("gender", "female").put("city", "Rohtak").put("state", "Haryana")
             .put("photo", if (r.face.isEmpty()) "" else "asset:home/faces/${r.face}.jpg").put("photo_thumb", "").put("photos", photos)
+            .put("reels", if (r.face.isEmpty()) JSONArray() else demoReels(2, listOf("g11", "g05")))
             .put("bio", "Simple girl, family first. Love long drives, chai and old songs.").put("interests", JSONArray(listOf("Music", "Travel", "Movies", "Shayari")))
             .put("verified", r.verified).put("creator", true).put("host", false).put("online", r.online).put("busy", r.busy)
             .put("last_active", if (r.seenMin < 0) "" else iso(r.seenMin)).put("joined", "2026-11-02T10:15:00.000")
