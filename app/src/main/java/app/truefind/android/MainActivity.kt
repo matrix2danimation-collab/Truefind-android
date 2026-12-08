@@ -1678,6 +1678,64 @@ class MainActivity : ComponentActivity() {
         // test set "chatfx" (owner, 8 Dec 2026: opening a chat the second time stopped half way in for half a second):
         // Reconnect's list → a chat → Back, eight times, the moves running freely; every main-thread task over 16 ms is
         // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
+        // test set "audit" (owner, 8 Dec 2026: "open every single thing — chat, sending a message, profile, settings, log
+        // out, log in — nothing may hang"): the whole app walked through, one step every few seconds; every piece of
+        // main-thread work of 40 ms and more is written to the log by name (Perf.logTasks), after the step's own line
+        if (intent.getBooleanExtra("tf_fx_audit", false)) {
+            val steps: List<Pair<String, () -> Unit>> = listOf(
+                "bar Explore" to { PageFx.barTap(); navigate("/explore") },
+                "bar Live" to { PageFx.barTap(); navigate("/live") },
+                "bar Expert Talk" to { PageFx.barTap(); navigate("/expert-talk") },
+                "bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
+                "chat open" to { navigate("/chat/m1") },
+                "chat send a message" to { chatRoom?.preview("say", -1) },
+                "chat send another" to { chatRoom?.preview("say", -1) },
+                "chat emoji tray" to { chatRoom?.preview("emoji", -1) },
+                "chat GIF tray" to { chatRoom?.preview("gif", -1) },
+                "chat back to the list" to { goBack() },
+                "Reconnect map" to { navigate("/reconnect-map") },
+                "map back" to { goBack() },
+                "bar Home" to { PageFx.barTap(); navigate("/") },
+                "Wallet" to { navigate("/wallet") },
+                "Wallet back" to { goBack() },
+                "Profile" to { navigate("/profile") },
+                "Edit profile" to { navigate("/profile?edit=1") },
+                "Edit profile back" to { goBack() },
+                "Settings" to { navigate("/profile?settings=1") },
+                "Settings > Notifications" to { navigate("/profile?settings=notifications") },
+                "Settings > Privacy" to { navigate("/profile?settings=privacy") },
+                "Settings > Blocked" to { navigate("/profile?settings=blocked") },
+                "Settings > Memberships" to { navigate("/profile?settings=memberships") },
+                "Settings > Verification" to { navigate("/profile?settings=verification") },
+                "Settings > Apply" to { navigate("/profile?settings=apply") },
+                "Followers" to { navigate("/profile?people=followers") },
+                "another member's profile" to { pages.profile.previewOpen("member") },
+                "Dashboard" to { router.reset("/"); navigate("/dashboard") },
+                "Verification" to { navigate("/register/verification") },
+                "Games" to { router.reset("/"); navigate("/games") },
+                "Heart Chase" to { navigate("/games/heart-chase") },
+                "Mood Changer" to { router.reset("/games"); navigate("/games/mood-changer") },
+                "Live Dance" to { router.reset("/"); navigate("/dance") },
+                "Home again" to { router.reset("/") },
+                // logging out ends on the sign-in pages; the test shows them with made-up answers (no real server)
+                "log out: the sign-in page" to {
+                    app.truefind.android.login.LoginApi.demo = app.truefind.android.login.LoginDemo::answer
+                    app.truefind.android.login.LoginDemo.scene = "welcome-phone-demo"
+                    showLogin("/welcome")
+                },
+                "log in: phone number" to { login.startPreview("welcome-phone-demo", "") },
+                "log in: the code" to { login.startPreview("welcome-verify-demo", "") },
+                "log in: gender" to { login.startPreview("welcome-gender", "") },
+                "log in: profile" to { login.startPreview("welcome-profile", "") },
+            )
+            var t = 9000L
+            steps.forEachIndexed { k, (name, act) ->
+                root.postDelayed({ say("audit ${k + 1} $name (at ${router.path}${router.search})"); act() }, t)
+                t += 3600L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("audit end") }, t + 1000L)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_chat", false)) {
             Demo.bigChat = true
             // as on a real phone that has opened this chat before: 120 of its messages are kept (ChatCache) and show at once
