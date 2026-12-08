@@ -15,9 +15,10 @@ import org.json.JSONObject
 
 /**
  * Another member's profile (owner, 4 Dec 2026): the same Instagram-style top as his own Profile — big photo on the
- * left, name, Online, place, Followers · Following — then Follow and Message, the bio, the interests and every photo
- * they put up. Opens from the Followers / Following list. The data: the server's follow { action: "profile" }
- * (public fields only: never phone, e-mail, UPI or verification files).
+ * left, name, Online, place, Followers · Following — then Follow and Message, the bio, the interests and their photos
+ * and reels in Instagram's grid (8 Dec 2026), and at the end when they joined and the rights line. Opens from the
+ * Followers / Following list. The data: the server's follow { action: "profile" } (public fields only: never phone,
+ * e-mail, UPI or verification files).
  */
 object MemberProfile {
     /**
@@ -160,11 +161,19 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
             })
             body.addView(flow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }
-        // ── Photos: every photo they put up (approved ones only) ──
-        if (photos.isNotEmpty()) {
+        // ── Photos & reels like Instagram (owner, 8 Dec 2026): the grid / reels tabs, three across in tall places from
+        // edge to edge; a tap shows the photo big or plays the reel ──
+        val reels = PostGrid.reelsOf(d.optJSONArray("reels"))
+        if (photos.isNotEmpty() || reels.isNotEmpty()) {
             body.addView(secHead(Lu.Image, "Photos"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
-            body.addView(photoGrid(photos, name), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
-        }
+            val posts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            postsBox = posts
+            fillPosts(posts, photos, reels, name)
+            body.clipToPadding = false
+            body.addView(posts, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); leftMargin = -Ui.dpi(16f); rightMargin = -Ui.dpi(16f) })
+        } else postsBox = null
+        // ── the end: when they joined, and the rights line (owner, 8 Dec 2026) ──
+        body.addView(PostGrid.footer(ctx, d.optString("joined")), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(36f) })
         col.addView(body, LinearLayout.LayoutParams(-1, -2))
     }
 
@@ -176,32 +185,37 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         return r
     }
 
-    /** three across, square, rounded; a tap shows the photo big */
-    private fun photoGrid(photos: List<String>, name: String): View {
+    /** which tab of the grid shows: 0 = photos and reels, 1 = reels only */
+    private var postTab = 0
+    private var postsBox: LinearLayout? = null
+    private fun fillPosts(box: LinearLayout, photos: List<String>, reels: List<PostGrid.Post>, name: String) {
         val ctx = context
-        val grid = object : ViewGroup(ctx) {
-            val g = Ui.dpi(8f)
-            override fun onMeasure(ws: Int, hs: Int) {
-                val w = MeasureSpec.getSize(ws); val c = (w - 2 * g) / 3
-                for (i in 0 until childCount) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(c, MeasureSpec.EXACTLY))
-                val rows = (childCount + 2) / 3
-                setMeasuredDimension(w, if (rows == 0) 0 else rows * c + (rows - 1) * g)
-            }
-            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-                val c = (r - l - 2 * g) / 3
-                for (i in 0 until childCount) { val x = (i % 3) * (c + g); val y = (i / 3) * (c + g); getChildAt(i).layout(x, y, x + c, y + c) }
-            }
-        }
-        photos.forEachIndexed { i, uri ->
-            val cell = FrameLayout(ctx).apply { background = Tf.box(PC.tint, 14f); clipToOutline = true; contentDescription = "Photo ${i + 1} of $name" }
-            val img = PImg(ctx, 14f).apply { empty = "none" }
-            cell.addView(img, LayoutParams(-1, -1))
-            img.set(listOf(uri))
+        box.removeAllViews()
+        box.addView(PostGrid.tabs(ctx, postTab) { t -> if (t != postTab) { postTab = t; fillPosts(box, photos, reels, name) } }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
+        val grid = PostGrid.Grid(ctx)
+        if (postTab == 0) photos.forEachIndexed { i, uri ->
+            val cell = PostGrid.tile(ctx, PostGrid.Post(false, uri, ""), "Photo ${i + 1} of $name")
             cell.setOnClickListener { PViewer.open(pages.layer, listOf(uri), name, emptyList()) }
-            Ui.pressable(cell, .97f)
             grid.addView(cell)
         }
-        return grid
+        reels.forEachIndexed { i, r ->
+            val cell = PostGrid.tile(ctx, r, "Reel ${i + 1} of $name")
+            cell.setOnClickListener { ReelPage.open(pages.layer, r.ref, r.thumb, "Reel of $name", null) }
+            grid.addView(cell)
+        }
+        if (grid.childCount == 0) box.addView(PostGrid.empty(ctx, "No reels yet."), LinearLayout.LayoutParams(-1, -2))
+        else box.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+    }
+
+    /** test screens: the grid near the top, or the very end of the page */
+    fun previewScroll(toEnd: Boolean) {
+        post {
+            val box = postsBox
+            if (toEnd || box == null) { scroll.scrollTo(0, col.height); return@post }
+            var y = 0; var v: View = box
+            while (v !== col) { y += v.top; v = (v.parent as? View) ?: break }
+            scroll.scrollTo(0, (y - Ui.dpi(120f)).coerceAtLeast(0))
+        }
     }
 
     /** their Followers / Following, Instagram style (owner, 4 Dec 2026) */

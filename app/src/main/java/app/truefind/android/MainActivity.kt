@@ -189,6 +189,13 @@ class MainActivity : ComponentActivity() {
         val type = contentResolver.getType(uri) ?: "image/jpeg"
         Api.async({ try { contentResolver.openInputStream(uri)?.use { it.readBytes() } } catch (e: Exception) { null } }) { bytes -> cb(bytes, type) }
     }
+    // a video from the phone for a reel (owner, 8 Dec 2026): only its address — the reel is made from it (Reels.kt)
+    private var videoDone: ((android.net.Uri?) -> Unit)? = null
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val cb = videoDone ?: return@registerForActivityResult
+        videoDone = null
+        cb(uri)
+    }
     // the microphone for the games' voice (native Agora)
     private var micDone: ((Boolean) -> Unit)? = null
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -328,6 +335,7 @@ class MainActivity : ComponentActivity() {
         sdNav.visibility = View.GONE
         root.addView(sdNav, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM))
         SdSheets.pickImage = { cb -> pickDone = cb; try { pickPhoto.launch("image/*") } catch (e: Exception) { pickDone = null; cb(null, "") } }
+        ReelMaker.pick = { cb -> videoDone?.invoke(null); videoDone = cb; try { pickVideo.launch("video/*") } catch (e: Exception) { videoDone = null; cb(null) } }
         // native Home, Profile, Recent … and the bottom bar
         boot("secret")
         pages = NativePages(this, root) { update() }
@@ -1789,6 +1797,7 @@ class MainActivity : ComponentActivity() {
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
             Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
             DemoHome.photoCount = intent.getIntExtra("tf_photos", -1)   // (test: how many photos the made-up profile has)
+            DemoHome.reelCount = intent.getIntExtra("tf_reels", -1)     // (test: how many reels it has; -1: one)
             DemoHome.shop12 = intent.getBooleanExtra("tf_shop12", false)   // (test: 12 tiles in the Templates shop, 8 Dec 2026)
             DemoHome.myRing = intent.getStringExtra("tf_myring").orEmpty()   // (test: my own bought ring on Home's photo, 8 Dec 2026)
             demoCoins()

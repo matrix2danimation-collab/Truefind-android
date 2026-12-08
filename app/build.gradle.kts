@@ -170,4 +170,10 @@ dependencies {
     implementation("com.android.billingclient:billing:9.1.0")
     // native games: the web's SVG pictures drawn by the phone, and the games' voice room
     implementation("com.caverock:androidsvg-aar:1.4")
+    // Reels on the profile (owner, 8 Dec 2026): a phone video made into a short 720p reel before it goes up
+    // (Transformer), and the reel played full screen (ExoPlayer) — Reels.kt
+    implementation("androidx.media3:media3-transformer:1.5.1")
+    implementation("androidx.media3:media3-effect:1.5.1")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-common:1.5.1")
 }

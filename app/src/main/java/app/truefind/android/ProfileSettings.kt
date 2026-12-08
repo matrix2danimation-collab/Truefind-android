@@ -585,7 +585,7 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
             infoList(view, listOf(
                 "How do I add coins?" to "Open Wallet from the bottom bar and choose a top-up.",
                 "How do I report someone?" to "Open their profile or chat, tap the menu and choose Report.",
-                "Why is my photo “In review”?" to "Every new photo is checked by our team. It shows to others after approval.",
+                "How many photos and reels can I add?" to "Up to 5 photos and 5 reels (each up to 30 seconds). Tap New on your Profile. They show on your profile at once.",
                 (if (f) "How do I become a Creator?" else "How do I become a Host?") to "Open Profile → " + (if (f) "Become a Creator" else "Become a Host") + " and follow the steps.",
                 "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever."))
             val s = PSupport(ctx, ps)

@@ -222,14 +222,14 @@ object PUp {
     } catch (e: Throwable) { null }
 
     /** POST a file to Core/UploadFile (public) or Core/UploadPrivateFile — runs on the caller's (background) thread. */
-    fun send(private: Boolean, bytes: ByteArray, name: String, mime: String): Api.Result {
+    fun send(private: Boolean, bytes: ByteArray, name: String, mime: String, timeoutMs: Int = 90000): Api.Result {
         if (Demo.on) return Api.Result(200, JSONObject().put("file_url", "demo://up/$name").put("file_uri", "demo://up/$name"), null)
         val boundary = "----TrueFind" + System.nanoTime()
         val out = ByteArrayOutputStream()
         out.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"$name\"\r\nContent-Type: $mime\r\n\r\n".toByteArray())
         out.write(bytes)
         out.write("\r\n--$boundary--\r\n".toByteArray())
-        return Api.request("POST", "/integration-endpoints/Core/${if (private) "UploadPrivateFile" else "UploadFile"}", out.toByteArray(), "multipart/form-data; boundary=$boundary", 90000)
+        return Api.request("POST", "/integration-endpoints/Core/${if (private) "UploadPrivateFile" else "UploadFile"}", out.toByteArray(), "multipart/form-data; boundary=$boundary", timeoutMs)
     }
 
     class Up(val url: String, val thumb: String, val error: Api.Result?)
@@ -259,7 +259,7 @@ object PUp {
             if (url.isEmpty()) Up("", "", r) else Up(url, thumbUrl, null)
         }, done)
     }
-    private fun urlOf(r: Api.Result): String = if (!r.ok) "" else PR.s(r.data, "file_url").ifEmpty { PR.s(r.data, "url") }.ifEmpty { PR.s(r.data.optJSONObject("data"), "file_url") }
+    fun urlOf(r: Api.Result): String = if (!r.ok) "" else PR.s(r.data, "file_url").ifEmpty { PR.s(r.data, "url") }.ifEmpty { PR.s(r.data.optJSONObject("data"), "file_url") }
 
     /** photoUpload.js uploadProfilePhoto (screenshots for support): 1440 px / 0.82, private. Returns the file uri ("" = failed). */
     fun privatePhoto(bytes: ByteArray, mime: String, done: (String) -> Unit) {
