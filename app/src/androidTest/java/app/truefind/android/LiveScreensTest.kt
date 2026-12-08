@@ -343,7 +343,7 @@ class LiveScreensTest {
         check(fake.balance == b2 - FakeLive.VIDEO_RATE, "the first video minute did not cost 5 coins (${b2} → ${fake.balance})")
         check(has("Turn mic off"), "no mic button on my seat — on screen: ${onScreen()}")
         check(has("Turn camera off"), "no camera button on my video seat")
-        check(seesText("20/min"), "my seat does not show its price (20/min)")
+        check(seesText("${FakeLive.VIDEO_RATE}/min"), "my seat does not show its price (${FakeLive.VIDEO_RATE}/min)")
         check(seesText("Vikas (you)"), "my box does not say (you)")
         shot("L16_on_video_seat")
         tap("Turn camera off"); pause(1300)
