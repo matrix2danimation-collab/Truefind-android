@@ -72,21 +72,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      */
     fun set(home: JSONObject?) {
         loaded = true; lastHome = home
-        val rooms = DK.arr(home?.optJSONArray("rooms")).filter { it.optString("mode", "audio") == "audio" && it.optString("id").isNotEmpty() }
-            .sortedWith(compareByDescending<JSONObject> { if (it.optBoolean("followed")) 1 else 0 }.thenByDescending { it.optLong("viewers") })
-            .take(MAX)
+        // owner, 8 Dec 2026 20:03: one tall Live box on top — its bottom a moving row of the people live now whose rooms
+        // still have a free seat (full rooms are left out; my own live too) — and the game line under it
+        val mine = liveMine(home)?.optString("id")
+        val open = liveOrder(home).filter { !it.optBoolean("full") && it.optString("id") != mine }.take(MAX_STRIP)
         val canHost = home?.optBoolean("can_host") == true
-        val key = rooms.joinToString("|") { "${it.optString("id")}:${it.optString("name")}:${it.optLong("viewers")}:${it.optString("category")}" } + "|$canHost|" + (if (rooms.size < 2) faces.joinToString(",") else "")
+        val key = open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" } + "|$canHost|" + faces.joinToString(",")
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
-        // (one under the other there is room for two: up to two live rooms; with none, Late Night Talks and the game line;
-        // with one, that room and the game line)
-        var i = 0
-        val shown = rooms.take(2)
-        shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
-        if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
-        if (shown.size < 2) row.addView(gameLine(), cardLp(i++, LINE_H, true))
+        row.addView(hero(open), cardLp(0))
+        row.addView(gameLine(), cardLp(1, LINE_H, true))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -131,6 +127,204 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         card.setOnClickListener { open() }
         Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return card
+    }
+
+    /**
+     * The Live box (owner, 8 Dec 2026 20:03): taller, the same Aurora colours and motion, soft VIBGYOR lights breathing in
+     * its glow, a slightly bigger voice wave; no Join and no small faces — its bottom is a row of the people live now with
+     * a free seat in their room, moving by itself (a finger stops it, and it can be pushed either way). A face opens that
+     * room; the rest of the box opens the Live page. With nobody live, the row shows the app's faces and opens the Live page.
+     */
+    private fun hero(open: List<JSONObject>): View {
+        val ctx = context
+        val card = shell(false)
+        card.addView(RainbowLights(ctx), FrameLayout.LayoutParams(-1, -1).apply {
+            leftMargin = -m.pi(22f); rightMargin = -m.pi(22f); topMargin = -m.pi(12f); bottomMargin = -m.pi(12f)
+        })
+        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
+        col.addView(topLine(false, false))
+        col.addView(title("Late Night Talks"), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
+        col.addView(subLine("Slow, easy talks for night owls", false), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        col.addView(View(ctx), LayoutParams(-1, 0, 1f))
+        val strip = LiveStrip(ctx)
+        if (open.isNotEmpty()) {
+            open.forEach { r ->
+                val host = r.optJSONObject("host") ?: JSONObject()
+                strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { go("/live/${r.optString("id")}") }
+            }
+        } else {
+            faces.take(8).forEach { f -> strip.add("asset:$f", null, false) { go("/live") } }
+        }
+        strip.done()
+        // the row runs out to the box's edges (the box's padding is 22 either side)
+        col.addView(strip, LayoutParams(-1, m.pi(STRIP_H)).apply { leftMargin = -m.pi(22f); rightMargin = -m.pi(22f) })
+        card.addView(col, FrameLayout.LayoutParams(-1, -1))
+        card.contentDescription = if (open.isEmpty()) "Late Night Talks. Open the live rooms" else "Late Night Talks. ${open.size} live with a free seat"
+        card.setOnClickListener { go("/live") }
+        Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
+        return card
+    }
+
+    /**
+     * The moving row of live faces: by itself it slides slowly to the left, round and round (the row is laid out three
+     * times and the middle one is kept in view, so it never ends either way); a finger stops it and can push it either
+     * way, and it starts moving again a moment after the finger lets go. Few faces (they all fit) stand still.
+     */
+    private inner class LiveStrip(ctx: Context) : android.widget.HorizontalScrollView(ctx) {
+        private val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
+        private class Item(val pic: String, val name: String?, val live: Boolean, val tap: () -> Unit)
+        private val items = ArrayList<Item>()
+        private var setW = 0
+        private var copies = 1
+        private var held = false
+        private var resumeAt = 0L
+        private var lastFrame = 0L
+        private var carry = 0f
+        private val speed = m.px(26f)   // dp a second
+        init {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = OVER_SCROLL_NEVER
+            clipToPadding = false
+            setPadding(m.pi(16f), 0, m.pi(16f), 0)
+            addView(line, LayoutParams(-2, -1))
+        }
+        fun add(pic: String, name: String?, live: Boolean, tap: () -> Unit) { items.add(Item(pic, name, live, tap)) }
+        fun done() { build(1) }
+        private fun build(n: Int) {
+            copies = n
+            line.removeAllViews()
+            repeat(n) { items.forEach { line.addView(chip(it), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)) } }
+        }
+        private fun chip(it: Item): View {
+            val ctx = context
+            val box = LinearLayout(ctx).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
+            val ph = FrameLayout(ctx).apply { clipChildren = false }
+            val ring = FrameLayout(ctx).apply {
+                background = CssBox(Color.WHITE, 999f)
+                setPadding(m.pi(2f), m.pi(2f), m.pi(2f), m.pi(2f))
+            }
+            ring.addView(PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(it.pic)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }, FrameLayout.LayoutParams(-1, -1))
+            ph.addView(ring, FrameLayout.LayoutParams(m.pi(PHOTO), m.pi(PHOTO), Gravity.CENTER_HORIZONTAL))
+            if (it.live) {
+                val tag = HD.tx(ctx, m, "LIVE", 8.5f, Color.WHITE, 900, .08f).apply {
+                    gravity = Gravity.CENTER
+                    background = CssBox(Color.parseColor("#FF3B30"), 999f, 1.5f * m.z, Color.WHITE)
+                    setPadding(m.pi(6f), m.pi(1.5f), m.pi(6f), m.pi(1.5f))
+                }
+                ph.addView(tag, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = -m.pi(5f) })
+            }
+            box.addView(ph, LinearLayout.LayoutParams(-1, m.pi(PHOTO)).apply { topMargin = m.pi(4f) })
+            if (it.name != null) {
+                box.addView(HD.tx(ctx, m, it.name, 11.5f, Color.WHITE, 800).apply {
+                    maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(7f); leftMargin = m.pi(2f); rightMargin = m.pi(2f) })
+            }
+            box.contentDescription = if (it.name != null) "${it.name} is live, a seat is free" else "Live rooms"
+            box.setOnClickListener { _ -> it.tap() }
+            Ui.pressShort(box)
+            return box
+        }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            post { arrange() }
+        }
+        /** enough faces to overflow: three copies, the middle one in view; else one copy, standing still */
+        private fun arrange() {
+            if (items.isEmpty() || width == 0) return
+            val one = items.size * m.pi(CHIP_W)
+            val moving = !Lite.reducedMotion && one > width - paddingLeft - paddingRight
+            val want = if (moving) 3 else 1
+            if (want != copies) build(want)
+            setW = if (moving) one else 0
+            if (moving) post { scrollTo(setW, 0); tick() }
+        }
+        private val frame = object : Runnable {
+            override fun run() {
+                if (!isAttachedToWindow || setW == 0) return
+                val now = android.os.SystemClock.uptimeMillis()
+                val dt = if (lastFrame == 0L) 16L else (now - lastFrame).coerceAtMost(48L)
+                lastFrame = now
+                if (!held && now >= resumeAt && isShown) {
+                    carry += speed * dt / 1000f
+                    val step = carry.toInt()
+                    if (step > 0) { carry -= step; scrollBy(step, 0) }
+                }
+                wrap()
+                postOnAnimation(this)
+            }
+        }
+        private fun tick() { removeCallbacks(frame); lastFrame = 0L; postOnAnimation(frame) }
+        /** keeps the middle copy in view: past it either way, it jumps back by one copy (the same faces, so no one sees it) */
+        private fun wrap() {
+            if (setW == 0) return
+            if (scrollX >= 2 * setW) scrollTo(scrollX - setW, 0)
+            else if (scrollX < setW / 2) scrollTo(scrollX + setW, 0)
+        }
+        override fun onScrollChanged(l: Int, t: Int, ol: Int, ot: Int) { super.onScrollChanged(l, t, ol, ot); if (held) wrap() }
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> held = true
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { held = false; resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
+            }
+            return super.onTouchEvent(e)
+        }
+        override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) held = true
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { held = false; resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
+            return super.onInterceptTouchEvent(e)
+        }
+        override fun onAttachedToWindow() { super.onAttachedToWindow(); if (setW > 0) tick() }
+        override fun onDetachedFromWindow() { removeCallbacks(frame); super.onDetachedFromWindow() }
+    }
+
+    /**
+     * Soft VIBGYOR lights in the Live box's glow (owner, 8 Dec 2026 20:03): three blurred lights that slowly walk through
+     * violet · indigo · blue · green · yellow · orange · red and grow and shrink with the voice wave; faint, so the
+     * Aurora colours stay the box's own.
+     */
+    private inner class RainbowLights(ctx: Context) : LoopView(ctx, 1600) {
+        private val cols = intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#4F46E5"), Color.parseColor("#38BDF8"),
+            Color.parseColor("#34D399"), Color.parseColor("#FDE047"), Color.parseColor("#FB923C"), Color.parseColor("#F43F5E"))
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        private val dot: android.graphics.Bitmap by lazy {
+            val n = 128
+            val b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ALPHA_8)
+            val c = Canvas(b)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.RadialGradient(n / 2f, n / 2f, n / 2f, intArrayOf(Color.WHITE, Color.argb(110, 255, 255, 255), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            }
+            c.drawCircle(n / 2f, n / 2f, n / 2f, p)
+            b
+        }
+        private val dst = RectF()
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        private fun hue(k: Float): Int {
+            val x = ((k % 1f) + 1f) % 1f * cols.size
+            val i = x.toInt() % cols.size
+            val f = x - x.toInt()
+            val p = cols[i]; val q = cols[(i + 1) % cols.size]
+            return Color.rgb((Color.red(p) + (Color.red(q) - Color.red(p)) * f).toInt(), (Color.green(p) + (Color.green(q) - Color.green(p)) * f).toInt(), (Color.blue(p) + (Color.blue(q) - Color.blue(p)) * f).toInt())
+        }
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            val still = Lite.reducedMotion
+            val walk = if (still) 0f else (android.os.SystemClock.uptimeMillis() % 14000L) / 14000f
+            // the voice wave's beat (the bars run twice a loop): grow and shrink with it
+            val beat = if (still) .5f else .5f + .5f * sin(t * 2.0 * 2.0 * Math.PI).toFloat()
+            val spots = floatArrayOf(
+                .84f, .16f, .34f, 0f,     // behind the voice wave, top right
+                .46f, .55f, .30f, .33f,   // the middle
+                .10f, .90f, .32f, .66f)   // bottom left
+            for (k in 0 until 3) {
+                val cx = spots[k * 4] * w; val cy = spots[k * 4 + 1] * h
+                val r = spots[k * 4 + 2] * w * (.86f + .22f * beat)
+                paint.color = hue(walk + spots[k * 4 + 3])
+                paint.alpha = (58 + 34 * beat).toInt()
+                dst.set(cx - r, cy - r * .8f, cx + r, cy + r * .8f)
+                c.drawBitmap(dot, null, dst, paint)
+            }
+        }
     }
 
     /** one of the two lounges of the preview, when few rooms are live */
@@ -574,7 +768,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         line.addView(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
-        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(62f), m.pi(28f)))
+        // (owner, 8 Dec 2026 20:03: the voice wave a little bigger — 62 × 28 → 74 × 34)
+        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(74f), m.pi(34f)))
         return line
     }
 
@@ -848,7 +1043,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** owner, 7 Dec 2026 night: wider (270 → 300); 8 Dec 2026 morning: back to the purple / pink boxes, wider again to where he drew (300 → 330), the next box still peeking */
         private const val CARD_W = 330f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
-        private const val CARD_H = 186f
+        // owner, 8 Dec 2026 20:03: the Live box taller (186 → 246) for its row of live faces
+        private const val CARD_H = 246f
+        private const val STRIP_H = 84f
+        private const val CHIP_W = 70f
+        private const val PHOTO = 54f
+        private const val MAX_STRIP = 24
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */
         private const val LINE_H = 64f

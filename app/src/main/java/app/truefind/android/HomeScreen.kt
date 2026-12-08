@@ -210,7 +210,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
-        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
+        // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
+        column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
         dailyStrip = DailyStrip(ctx, m, { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }, { shareApp() })
