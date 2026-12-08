@@ -37,6 +37,10 @@ adb logcat -c
 # what the app writes, as it happens
 "$ADB" logcat -v time -s TFDBG:I TFFX:I AndroidRuntime:E > "$OUT/fx-stream.txt" 2>/dev/null &
 STREAM=$!
+# every error of the phone and why a process ended (a native crash, low memory, Android closing the app): the walks
+# "audit" and "scale" stopped twice on 8 Dec right after Explore opened, with no Java crash in the log
+"$ADB" logcat -v time '*:E' ActivityManager:I lowmemorykiller:I lmkd:I libc:F DEBUG:F > "$OUT/fx-errors.txt" 2>/dev/null &
+ERRS=$!
 # waits until the app has written [1] ([2] seconds at most)
 waitlog() {
   local t=0
@@ -94,7 +98,8 @@ else
   done
 fi
 sleep 1
-kill $STREAM 2>/dev/null
+kill $STREAM $ERRS 2>/dev/null
+grep -E "Process app.truefind|truefind.*(died|crash|kill|ANR)|Fatal signal|FATAL|lowmemory|backtrace|Abort message|has died|Killing" "$OUT/fx-errors.txt" | head -60 > "$OUT/fx-why.txt" 2>/dev/null
 grep -v "frames so far" "$OUT/fx-stream.txt" > "$OUT/fx-log.txt"; rm -f "$OUT/fx-stream.txt"
 timeout 30 "$ADB" logcat -d -b crash > "$OUT/crash-log.txt" 2>/dev/null
 grep -q "FATAL EXCEPTION" "$OUT/crash-log.txt" "$OUT/fx-log.txt" 2>/dev/null && { grep -h -A30 "FATAL EXCEPTION" "$OUT/crash-log.txt" "$OUT/fx-log.txt" > "$OUT/fx.crash.txt"; }
