@@ -1,0 +1,59 @@
+package app.truefind.android
+
+import android.os.SystemClock
+import org.json.JSONObject
+
+/**
+ * My own photo ring — the Premium Profile Template I use (owner, 8 Dec 2026: "जो भी हम टेम्पलेट परचेज करें, हमें
+ * अपडेट होनी चाहिए होम पेज पर … और प्रोफाइल पर"). The server keeps it in my shop purchases (the shop's "active"), not on
+ * my profile row — so Home's photo, which is read from the profile row, always showed Bronze. Now Home and my Profile
+ * both take it from here: the shop's answer (asked at most every 5 minutes), the last one kept on this phone at once,
+ * and a Buy / Use on the Templates page straight away.
+ *
+ * [style]: "pr_…" in use, "" none (= the free Bronze), null not known yet.
+ */
+object MyRing {
+    var style: String? = null
+        private set
+    private var forAcc = ""
+    private var askedAt = 0L
+    private var asking = false
+    private val watchers = LinkedHashSet<(String) -> Unit>()
+    private const val KEY = "my.ring"
+    private const val EVERY_MS = 5 * 60_000L
+
+    /** [f] runs on every change (main thread); the answer stops it (a screen made again leaves no old one behind) */
+    fun watch(f: (String) -> Unit): () -> Unit { watchers.add(f); return { watchers.remove(f) } }
+
+    /** the ring in use now (from the shop's answer, a Buy or a Use) */
+    fun set(s: String, fromServer: Boolean = false) {
+        val acc = ReadCache.account()
+        if (acc.isEmpty()) return   // test mode / signed out: the screens use their own data
+        if (acc != forAcc) { forAcc = acc; style = null }
+        if (fromServer) askedAt = SystemClock.elapsedRealtime()
+        val v = s.takeIf { it != "null" }.orEmpty()
+        if (v == style) return
+        style = v
+        ReadCache.put(KEY, JSONObject().put("s", v))
+        for (w in watchers.toList()) w(v)
+    }
+
+    /** the signed-in member's ring: the one kept on this phone at once, the server's when the last is old */
+    fun load() {
+        val acc = ReadCache.account()
+        if (acc.isEmpty()) return
+        if (acc != forAcc) { forAcc = acc; style = null; askedAt = 0L }
+        if (style == null) ReadCache.get(KEY) { j ->
+            if (j != null && style == null && ReadCache.account() == acc) {
+                val v = j.optString("s"); style = v
+                for (w in watchers.toList()) w(v)
+            }
+        }
+        if (asking || (askedAt != 0L && SystemClock.elapsedRealtime() - askedAt < EVERY_MS)) return
+        asking = true
+        Api.invoke("shop", JSONObject().put("action", "list")) { r ->
+            asking = false
+            if (r.ok && r.data.optBoolean("ok") && ReadCache.account() == acc) set(ShopData.active(r.data), fromServer = true)
+        }
+    }
+}

@@ -37,6 +37,8 @@ object DemoHome {
     @Volatile var photoCount = -1
     /** test: the made-up member's own ring (card_style "pr_…"), extra tf_myring (8 Dec 2026) */
     @Volatile var myRing = ""
+    /** test: the ring of the member whose profile is opened (card_style "pr_…"), extra tf_memberring (8 Dec 2026) */
+    @Volatile var memberRing = ""
     private fun myImages(): List<String> {
         val all = if (girl) listOf("asset:home/faces/g04.jpg", "asset:home/faces/g09.jpg", "asset:home/faces/g02.jpg", "asset:home/faces/g06.jpg", "asset:home/faces/g11.jpg")
             else listOf("asset:home/faces/b04.jpg", "asset:home/faces/b11.jpg", "asset:home/faces/b02.jpg", "asset:home/faces/b06.jpg", "asset:home/faces/b09.jpg")
@@ -108,6 +110,7 @@ object DemoHome {
             .put("verified", r.verified).put("creator", true).put("host", false).put("online", r.online).put("busy", r.busy)
             .put("last_active", if (r.seenMin < 0) "" else iso(r.seenMin)).put("joined", "2026-11-02T10:15:00.000")
             .put("followers", 128).put("following", 36).put("i_follow", r.id == "u2").put("follows_me", true).put("me", false)
+            .apply { if (memberRing.isNotEmpty()) put("card_style", memberRing) }
     }
 
     // Profile → Templates (test screens). Owner, 8 Dec 2026: the photo rings — Bronze free, Silver 5, Gold 15, Crystal
@@ -118,6 +121,7 @@ object DemoHome {
     @Volatile var shop12 = false
     private val shopOwned = mutableSetOf<String>()
     private var shopActive = ""
+        get() = field.ifEmpty { myRing }   // (test: the made-up member's own ring is the one in use)
     private var shopCoins = 1250L
     private fun shop(payload: JSONObject): JSONObject {
         val id = payload.optString("item_id")
