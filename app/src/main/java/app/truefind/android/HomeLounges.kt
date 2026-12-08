@@ -170,9 +170,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * times and the middle one is kept in view, so it never ends either way); a finger stops it and can push it either
      * way, and it starts moving again a moment after the finger lets go. Few faces (they all fit) stand still.
      */
+    private class Item(val pic: String, val name: String?, val live: Boolean, val tap: () -> Unit)
+
     private inner class LiveStrip(ctx: Context) : android.widget.HorizontalScrollView(ctx) {
         private val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
-        private class Item(val pic: String, val name: String?, val live: Boolean, val tap: () -> Unit)
         private val items = ArrayList<Item>()
         private var setW = 0
         private var copies = 1
