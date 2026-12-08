@@ -80,11 +80,12 @@ object Showcase {
      * Crystal Glow on a demo profile (owner, 8 Dec 2026: "उसके एक डेमो वाली प्रोफाइल पर एक पर लगा के भी दिखा … इसका नाम
      * कुछ भी रख दे, आरव रख दे"): the first Online card is Aarav, in his own face, with the Crystal Glow ring — on a boy's
      * Home too (there the demo people are girls, so he is put in their place, with no gender that would hide him).
+     * His face is the very Aarav of the owner's Crystal Glow picture, same face and pose (8 Dec morning).
      */
     private fun crystalAarav(viewerGirl: Boolean, p: JSONObject) {
         if (!viewerGirl) p.put("full_name", "Aarav Sharma").put("name", "Aarav Sharma").put("gender", "").put("city", "Delhi")
-            .put("photo", "asset:home/faces/b00.jpg")
-        p.put("card_face", "home/faces/b00.jpg").put("card_style", "pr_crystal")
+            .put("photo", "asset:home/faces/aarav_crystal.jpg")
+        p.put("card_face", "home/faces/aarav_crystal.jpg").put("card_style", "pr_crystal")
     }
 
     private class Kept(val at: Long, val list: List<JSONObject>)
