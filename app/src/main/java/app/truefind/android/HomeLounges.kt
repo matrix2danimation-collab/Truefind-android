@@ -617,7 +617,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      */
     /** where the corner tab sits: flush with the box's right and bottom edges (out past the box's inner padding) */
     private fun cornerLp() = FrameLayout.LayoutParams(m.pi(114f), m.pi(43f), Gravity.BOTTOM or Gravity.END).apply {
-        rightMargin = -m.pi(22f); bottomMargin = -m.pi(12f)
+        rightMargin = -m.pi(22f); bottomMargin = m.pi(2f)   // owner, 8 Dec 2026 17:12: a little higher — 14 dp up from the box's bottom, in line with the faces
     }
 
     /** Join as the owner's "Corner tab" (8 Dec 2026, pick 7): white, the top-left corner round, "JOIN →" in purple, still */
@@ -642,7 +642,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val w = width.toFloat(); val h = height.toFloat()
             val r = m.px(21f)
             shape.reset()
-            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, 0f, 0f), android.graphics.Path.Direction.CW)
+            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)   // both left corners round now that it floats off the bottom, android.graphics.Path.Direction.CW)
             c.drawPath(shape, bg)
             val tw = word.measureText("JOIN"); val aw = m.px(13f); val gap = m.px(8f)
             val x0 = (w - tw - gap - aw) / 2f
