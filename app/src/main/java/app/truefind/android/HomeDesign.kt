@@ -571,7 +571,7 @@ object HD {
                 // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
                 // (owner, 8 Dec 2026, later: no straight cut under the title — the rings fade out softly going up, over
                 // the 150 below the title)
-                val fadeTo = top + m.px(150f)
+                val fadeTo = top + m.px(90f)
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
                 val period = RING_MS
@@ -600,7 +600,7 @@ object HD {
             // the ring below stays where it was
             titleView = fr(ctx, m, "Random match", 20f, INK)
             // (owner, 8 Dec 2026: Tap to talk and its circle a little lower — 24 more room under the title)
-            addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(120f) })
+            addView(titleView, LayoutParams(-2, -2).apply { gravity = Gravity.START; leftMargin = m.pi(5f); bottomMargin = m.pi(170f) })   // (later 8 Dec: 50 lower again, so the waves show whole round the button)
             val stage = FrameLayout(ctx).apply { clipChildren = false }
             // owner, 5 Dec 2026 (Home polish): radar rings going out from Tap to talk; the four faces float gently
             val radar = HP.Radar(ctx).apply { ripples = false; dashed = false }
