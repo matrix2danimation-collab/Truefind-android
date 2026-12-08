@@ -567,7 +567,7 @@ class BlinkDot(ctx: Context, private val color: Int) : View(ctx) {
     override fun onDraw(c: Canvas) { c.drawCircle(width / 2f, height / 2f, min(width, height) / 2f, p) }
 }
 
-/** The five-dot "long train" loader (TfSpinner), blue or white. */
+/** The True Find loader, blue or white: the Claude-style spinning arc (owner, 8 Dec 2026; was five dots). */
 class DotsSpinner(ctx: Context, private val color: Int = Ui.c("#6C4BFF")) : View(ctx) {
     private companion object {
         val SIZES = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
@@ -579,17 +579,7 @@ class DotsSpinner(ctx: Context, private val color: Int = Ui.c("#6C4BFF")) : View
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start = SystemClock.uptimeMillis(); postInvalidateOnAnimation() }
     override fun onDraw(c: Canvas) {
         if (!isShown) return
-        val size = min(width, height).toFloat()
-        val cx = width / 2f; val cy = height / 2f
-        val t = ((SystemClock.uptimeMillis() - start) % 1300L) / 1300f
-        for (i in 0 until 5) {
-            val f = ((t + 0.08f * i / 1.3f) % 1f + 1f) % 1f
-            val ang = 360f * ease.getInterpolation(f)
-            c.save(); c.translate(cx, cy); c.rotate(ang)
-            p.alpha = (255 * OP[i]).toInt()
-            c.drawCircle(0f, -size / 2f + size * 0.12f, size * SIZES[i] / 2f, p)
-            c.restore()
-        }
+        LoadArc.draw(c, width / 2f, height / 2f, min(width, height).toFloat(), color, p)
         postInvalidateOnAnimation()
     }
 }

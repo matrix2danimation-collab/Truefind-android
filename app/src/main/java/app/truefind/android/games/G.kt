@@ -382,19 +382,7 @@ class TfSpinner(ctx: Context, private val sizeDp: Float, white: Boolean = false)
     }
     override fun onDraw(c: android.graphics.Canvas) {
         if (!anim.isStarted && isAttachedToWindow) anim.start() // drawn = on screen
-        val size = kotlin.math.min(width, height).toFloat()
-        if (size <= 0f) return
-        val cx = width / 2f; val cy = height / 2f
-        for (i in 0 until 5) {
-            // CSS: animation-delay -0.08 s × i (each smaller dot a little ahead)
-            val f = ((t + 0.08f * i / 1.3f) % 1f + 1f) % 1f
-            c.save()
-            c.translate(cx, cy)
-            c.rotate(360f * ease.getInterpolation(f))
-            p.alpha = (255 * DOT_OPACITY[i]).toInt()
-            c.drawCircle(0f, -size / 2f + size * 0.12f, size * DOT_SIZE[i] / 2f, p)
-            c.restore()
-        }
+        app.truefind.android.LoadArc.draw(c, width / 2f, height / 2f, kotlin.math.min(width, height).toFloat(), p.color, p)
     }
     private companion object {
         val DOT_SIZE = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
