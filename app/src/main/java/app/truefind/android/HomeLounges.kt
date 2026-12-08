@@ -121,7 +121,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { go("/live/${r.optString("id")}") }
-        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(32f)))
+        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(42f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "${r.optString("name")}, ${host.optString("name")} is live, ${r.optLong("viewers")} listening. Join"
@@ -154,7 +154,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 7 Dec 2026: Join opens the Live page with every live on it (never Go Live)
         val open = if (game) ({ go("/games") }) else ({ go("/live") })
         // (the Play pill has its own fixed width: its drawn light must not stretch it across the card)
-        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(if (game) m.pi(76f) else -2, m.pi(32f)))
+        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(if (game) m.pi(76f) else -2, m.pi(if (game) 32f else 42f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
         card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
@@ -314,9 +314,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         fun geo(w: Int, h: Int) {
             if (w <= 0 || h <= 0) return
             u = m.px(1f); cy = h / 2f
-            padS = 56f * u / 20f              // the pad's body is 20 of its 24 units wide: 56 dp across
-            padCx = 30f * u
-            val padRight = padCx + 28f * u + 2f * u
+            // owner, 8 Dec 2026: the controller bigger (it looked small in the line): 72 dp across (was 56)
+            padS = 72f * u / 20f              // the pad's body is 20 of its 24 units wide: 72 dp across
+            padCx = 38f * u
+            val padRight = padCx + 36f * u + 2f * u
             val pw = 84f * u; val ph = 40f * u
             play.set(w - pw - 3f * u, cy - ph / 2f, w - 3f * u, cy + ph / 2f)
             fsize = FACE * u; fstep = (FACE - 9f) * u
@@ -375,7 +376,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             padGlowPic?.recycle(); padGlowPic = null
             val mask = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ALPHA_8)
             val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(9f * u, android.graphics.BlurMaskFilter.Blur.NORMAL); color = Color.WHITE }
-            Canvas(mask).drawRoundRect(RectF(padCx - 25f * u, cy - 6f * u, padCx + 25f * u, cy + 19f * u), 14f * u, 14f * u, mp)
+            Canvas(mask).drawRoundRect(RectF(padCx - 32f * u, cy - 8f * u, padCx + 32f * u, cy + 24f * u), 18f * u, 18f * u, mp)
             padGlowPic = mask
         }
 
@@ -589,12 +590,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val f = FrameLayout(ctx).apply {
             contentDescription = label
             setOnClickListener { onTap() }
-            minimumHeight = m.pi(32f)
+            minimumHeight = m.pi(42f)
         }
         f.addView(BeatPill(ctx), FrameLayout.LayoutParams(-1, -1))
-        f.addView(HD.tx(ctx, m, label, 13.5f, Color.WHITE, 900).apply {
+        // owner, 8 Dec 2026: Join bigger (it looked small on the box): 42 dp tall, a bigger word, more room either side
+        f.addView(HD.tx(ctx, m, label, 16.5f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
-            setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            setPadding(m.pi(28f), 0, m.pi(28f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-2, -1, Gravity.CENTER))
         Ui.noPress(f)
