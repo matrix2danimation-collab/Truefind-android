@@ -23,10 +23,6 @@
   dot is bigger (10 dp across) with a plainer blink; the game controller is 72 dp across.
 - Home Live box (8 Dec 2026, 20:03–21:19): one tall Aurora "Late Night Talks" box (262 dp; no Join tab, no small faces,
   no "Open now"); its bottom is a row of the people live now whose rooms still have a free seat (full rooms and my own
-  left out), each a 68 dp photo in its profile ring (Bronze when none), red LIVE tag, name under it; the row moves left
+  left out), each a 68 dp photo in its profile ring (Bronze when none), red LIVE tag with a blinking white dot (21:23), name under it; the row moves left
   by itself, a finger stops it and pushes it either way, it moves again ~2 s after. With nobody live: the app's faces,
   opening the Live page. The voice wave 74 × 34 dp; soft VIBGYOR lights breathe in the box's glow. The game line under it.
-- Home Live box (8 Dec 2026, 20:03–21:23): one tall Aurora box (262 dp, 6 dp under the header) — LIVE ROOM tag, a slightly
-  bigger voice wave (74 × 34), soft VIBGYOR lights breathing in its glow, "Late Night Talks"; **no Join, no small faces**;
-  its bottom is a row of the people live now whose rooms have a free seat (68 dp faces in their profile ring, a red "LIVE"
-  tag with a blinking white dot, name under), moving by itself, stopped by a finger, scrollable both ways, edge to edge.
