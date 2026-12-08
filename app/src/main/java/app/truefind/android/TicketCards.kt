@@ -48,6 +48,8 @@ import kotlin.math.sin
 object TK {
     /** the Home page behind the tickets (his editor's page colour): the white bottom of a ticket stands out on it */
     val PAGE = Color.parseColor("#F6F4FF")   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
+    /** Home's own page (owner, 8 Dec 2026: "बैकग्राउंड को बिल्कुल वाइट बना दे" — only the background, pure white) */
+    val HOME_PAGE = Color.WHITE
     val GREEN = Color.parseColor("#22C55E")
 
     // ── the ticket's measures (design px; the same for every style) ──
