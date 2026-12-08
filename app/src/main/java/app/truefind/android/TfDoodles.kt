@@ -28,7 +28,7 @@ class TfDoodles(private val page: Int, z: Float) : Drawable() {
         val c = Canvas(tile)
         c.drawColor(page)
         val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            color = Color.argb(30, 108, 60, 233)   // the app's purple, very faint
+            color = Color.argb(48, 108, 60, 233)   // the app's purple, very faint
             textSize = 8.5f * z
             typeface = Ui.black
             textAlign = Paint.Align.CENTER

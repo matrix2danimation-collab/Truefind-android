@@ -147,23 +147,26 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(2f); bottomMargin = m.pi(2f) })
-        meCol.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
+        // the photo's row: the photo, and the trophy right beside it
+        val faceRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
+        faceRow.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
+        meCol.addView(faceRow, LinearLayout.LayoutParams(-2, m.pi(FACE)))
         hiText = HD.tx(ctx, m, "Hi there", 20f, HD.INK, 900).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(190f)
         }
         meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
         Ui.pressable(meCol, 0.96f)
-        // the left side: photo (name under it) and the trophy right beside the photo; it takes only the room the wallet
-        // leaves, so a long name is cut short with "…" and never pushes the wallet off the screen
-        val meBox = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP; clipChildren = false }
-        meBox.addView(meCol, LinearLayout.LayoutParams(-2, -2))
+        // the left side takes only the room the wallet leaves, so a long name is cut short with "…" and never pushes the
+        // wallet off the screen
+        val meBox = FrameLayout(ctx).apply { clipChildren = false }
+        meBox.addView(meCol, LayoutParams(-2, -2, Gravity.START))
         // the Leaderboard button (owner, 6 Dec 2026): a round white button with a gold trophy — now beside the photo
         val board = HP.Round(ctx, m, HP.TROPHY, Ui.c("#F59E0B")).apply {
             contentDescription = "Leaderboard"
             setOnClickListener { sheets.allCreators() }
         }
         Ui.pressable(board, 0.92f)
-        meBox.addView(board, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(10f); topMargin = m.pi((FACE - 40f) / 2f) })
+        faceRow.addView(board, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)).apply { leftMargin = m.pi(12f) })
         header.addView(meBox, LinearLayout.LayoutParams(0, -2, 1f))
         // owner, 7 Dec 2026: the wallet is the white "ticket" (design 7 of the eight wallet designs) — unchanged; it sits
         // at the right end, in line with the photo
