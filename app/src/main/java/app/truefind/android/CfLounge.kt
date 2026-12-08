@@ -423,7 +423,7 @@ class CfLounge(
 
     private fun pull(keys: List<String>) {
         val want = JSONArray()
-        keys.take(12).forEach { k ->
+        keys.take(16).forEach { k ->   // a full lounge: host + 6 seats, voice and camera = 14 tracks (owner, 8 Dec 2026)
             val i = k.lastIndexOf(':')
             want.put(JSONObject().put("session", k.substring(0, i)).put("track", k.substring(i + 1)))
         }

@@ -315,7 +315,7 @@ class LiveScreensTest {
         note("step: seat request")
         tap("Empty seat: join"); pause(1200)
         shot("L12_join_seat")
-        check(seesText("5 coins / min") && seesText("3 coins / min"), "the seat prices are not shown (video 5, audio only 3 a minute)")
+        check(seesText("6 coins / min") && seesText("4 coins / min"), "the seat prices are not shown (video 6, audio only 4 a minute)")
         check(seesText("Your coins: "), "the join sheet does not show my coins")
         tap("Audio only"); pause(300)
         shot("L13_join_seat_audio")
@@ -510,13 +510,22 @@ class LiveScreensTest {
         act { it.open("/live/v3") }; pause(2600)
         tap("Empty seat: join"); pause(1100)
         tap("Send request"); pause(1400)
-        check(seesText("You need 5 coins for a minute. You have 2."), "no 'You need 5 coins for a minute' message")
+        check(seesText("You need 6 coins for a minute. You have 2."), "no 'You need 6 coins for a minute' message")
         shot("L31_no_coins_seat")
-        tap("You need 5 coins", true); pause(1200)
+        tap("You need 6 coins", true); pause(1200)
         var outside = ""
         main { outside = a.outside.lastOrNull().orEmpty() }
         check(outside == "/wallet", "Top up did not open the Wallet (went to \"$outside\")")
         fake.balance = 1240
+
+        // ═══════ a full lounge: the host and all 6 seats (owner, 8 Dec 2026: "होस्ट के अलावा 6") ═══════
+        note("step: six seats")
+        act { it.open("/live/v2") }; pause(2800)
+        shot("L10b_six_seats")
+        check(has("Pooja Mehta, host"), "the host's big box is missing in a full lounge — on screen: ${onScreen()}")
+        for (n in listOf("Dev", "Tara", "Arjun", "Rohan")) check(has(n), "$n's seat is missing in a full lounge")
+        check(has("Kabir, audio only") && has("Nisha, audio only"), "the audio-only seats are missing in a full lounge")
+        check(!has("Empty seat: join"), "a full lounge shows an empty seat")
 
         // ═══════ ended / can't open ═══════
         act { it.open("/live/ended1") }; pause(2000)
@@ -543,7 +552,7 @@ class LiveScreensTest {
         shot("L41_host_room")
         tap("Join requests: 2"); pause(1000)
         shot("L42_requests")
-        check(seesText("Audio only · 3 coins/min"), "the audio-only request does not show its price")
+        check(seesText("Audio only · 4 coins/min"), "the audio-only request does not show its price")
         tap("Accept Priya"); pause(1700)
         check(called("seat_accept"), "seat_accept not sent")
         back(); pause(600)

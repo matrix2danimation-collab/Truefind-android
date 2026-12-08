@@ -44,12 +44,14 @@ object LK {
     fun seatsOf(mode: String) = if (mode == "audio") MAX_COHOSTS else VIDEO_SEATS
     fun feeOf(mode: String) = COHOST_FEE[if (mode == "video") "video" else "audio"] ?: 10
 
-    // ── Video Lounges (owner, 7 Dec 2026): the host + 3 guest seats; the server (liveRoom) sends the same numbers ──
-    const val VIDEO_SEATS = 3
+    // ── Video Lounges: the host + 6 guest seats (owner, 8 Dec 2026: "होस्ट के अलावा 6" — 3 from 7 Dec); the server
+    //    (liveRoom) sends the same numbers ──
+    const val VIDEO_SEATS = 6
     /** a seat costs this many coins a minute (paid one minute ahead) — the room's own "rates" from the server come first
-     *  (LiveRoomPage.seatRate); these are only for before the room answered (owner, 8 Dec 2026: video 5, audio only 3) */
-    val SEAT_RATE = mapOf("video" to 5, "audio" to 3)
-    fun seatRate(media: String) = SEAT_RATE[if (media == "audio") "audio" else "video"] ?: 5
+     *  (LiveRoomPage.seatRate); these are only for before the room answered (owner, 8 Dec 2026, 20:11: video 6, audio
+     *  only 4 — it was 5 / 3 that morning) */
+    val SEAT_RATE = mapOf("video" to 6, "audio" to 4)
+    fun seatRate(media: String) = SEAT_RATE[if (media == "audio") "audio" else "video"] ?: 6
     /** watching is free, but a room lets in 10 + 30 per paid video seat + 12 per paid audio seat */
     const val CAP_BASE = 10
     /** Super Chat of a video room: 10–500 coins, pinned above the chat (bigger = longer, longer message) */

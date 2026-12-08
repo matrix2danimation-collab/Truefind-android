@@ -10,9 +10,10 @@ import java.util.TimeZone
 /**
  * A pretend "liveRoom" server for the automatic screen checks: the same answers (fields and shapes) as
  * base44/functions/liveRoom/entry.ts, plus liveRoomToken, getWallet, moderateUser and the screenshot upload.
- * Owner, 7 Dec 2026: the Live page shows only Video Lounges (the host + 3 guest seats, on video or audio only).
+ * Owner, 7 Dec 2026: the Live page shows only Video Lounges (the host + 6 guest seats since 8 Dec — 3 before — on video or
+ * audio only).
  *   v1 … v10  Video Lounges — v1: Rahul on video, Ananya on audio only, one empty seat, 2 join requests,
- *             2 pinned Super Chats · v2: all 3 seats taken · v7: full (the viewer cap is reached) · v10: 12,100 watching
+ *             2 pinned Super Chats · v2: all 6 seats taken · v7: full (the viewer cap is reached) · v10: 12,100 watching
  *   a1        an old audio room (the Live page must not list it)
  *   h1        my own room (I am the host) — goes live with "go_live" (a Video Lounge); Priya and Sahil ask for seats
  *   ended1    the live has ended · gone1  the room does not exist
@@ -28,8 +29,9 @@ class FakeLive {
     private var demoSeeded = false
 
     companion object {
-        const val VIDEO_RATE = 5
-        const val AUDIO_RATE = 3
+        const val VIDEO_RATE = 6
+        const val AUDIO_RATE = 4
+        const val SEATS = 6
         fun pic(seed: String) = "https://api.dicebear.com/9.x/lorelei/png?seed=${java.net.URLEncoder.encode(seed, "UTF-8")}&size=256&backgroundColor=e9d5ff,fbcfe8,c7d2fe,fde68a"
         fun uid(id: String): Int { var h = 2166136261L.toInt(); for (c in id) { h = h xor c.code; h *= 16777619 }; return ((h.toLong() and 0xffffffffL) % 2_000_000_000L + 1000).toInt() }
         fun iso(t: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(t))
@@ -88,6 +90,7 @@ class FakeLive {
         })
         add(Room("v2", "TF-551208", "Fun & Friends 🎉", "host_pooja", "Pooja Mehta", "Fun", "Hinglish", 10, 132).apply {
             cohosts.add(guest("Dev")); cohosts.add(guest("Tara", gender = "f")); cohosts.add(guest("Kabir", "audio"))
+            cohosts.add(guest("Arjun")); cohosts.add(guest("Nisha", "audio", gender = "f")); cohosts.add(guest("Rohan"))
         })
         add(Room("v3", "TF-310877", "Late Night Talk 🌙", "host_neha", "Neha Singh", "Advice", "Hindi", 18, 246))
         add(Room("v4", "TF-907344", "Punjabi Masti", "host_simran", "Simran Kaur", "Fun", "Punjabi", 6, 64).apply { cohosts.add(guest("Gurpreet")) })
@@ -150,7 +153,7 @@ class FakeLive {
     }
 
     // the viewer cap (owner, 7 Dec 2026 — the Live fund): 27 per paid video seat + 11 per paid audio seat + up to 30 from the fund
-    private fun capOf(r: Room) = 30 + r.cohosts.sumOf { c -> if (c.optBoolean("paid")) (if (c.optString("media") == "audio") 11 else 27).toInt() else 0 }
+    private fun capOf(r: Room) = 30 + r.cohosts.sumOf { c -> if (c.optBoolean("paid")) (if (c.optString("media") == "audio") 11 else 20).toInt() else 0 }
     private fun showRoom(r: Room): JSONObject {
         val o = JSONObject().put("id", r.id).put("code", r.code).put("name", r.name).put("category", r.category).put("language", r.language)
             .put("description", r.description).put("mode", r.mode).put("live", r.live).put("live_since", iso(t0 - 25 * 60_000)).put("session_id", "s_${r.id}")
@@ -334,7 +337,7 @@ class FakeLive {
                 if (isHost) return fail(422, "You are the host.")
                 if (p.optBoolean("on", true)) {
                     if (r.myRole == "cohost") return fail(422, "You are already on a seat.")
-                    if (video && r.cohosts.size >= 3) return fail(409, "All 3 seats are taken. Try again when one is free.")
+                    if (video && r.cohosts.size >= SEATS) return fail(409, "All $SEATS seats are taken. Try again when one is free.")
                     val media = if (video && p.optString("media") == "audio") "audio" else "video"
                     val rate = if (media == "audio") AUDIO_RATE else VIDEO_RATE
                     if (video && balance < rate) return fail(402, "insufficient_coins", JSONObject().put("need", rate).put("balance", balance))
@@ -350,7 +353,7 @@ class FakeLive {
             }
             "seat_accept" -> {
                 if (!isHost) return fail(403, "Only the host can add people to the seats.")
-                if (r.cohosts.size >= 3) return fail(409, "All 3 seats are taken.")
+                if (r.cohosts.size >= SEATS) return fail(409, "All $SEATS seats are taken.")
                 val w = r.wish.firstOrNull { it.optString("user_id") == p.optString("user_id") } ?: return fail(404, "This person is not asking for a seat any more.")
                 r.wish.remove(w)
                 val media = w.optString("media", "video")

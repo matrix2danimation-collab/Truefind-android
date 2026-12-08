@@ -45,8 +45,10 @@ interface LiveRoomViews {
 
 /**
  * VIDEO LOUNGE — inside a video live room (owner, 5–7 Dec 2026, his canvas design "Live Video Room"):
- *  - the host in the big box (60%) and 3 guest seats beside it (40%); the host can put a guest in the big box
- *  - an empty seat: "+ Join" → ask the host on video (5 coins/min) or audio only (3 coins/min, face hidden — the server's rates)
+ *  - the host in the big box (left half, full height) and 6 guest seats beside it in 2 columns × 3 rows (owner, 8 Dec
+ *    2026, 20:11: "होस्ट के अलावा 6 … होस्ट भी अच्छी तरह से दिखे पूरा" — it was 3 seats, 60 / 40); the host can put a guest
+ *    in the big box
+ *  - an empty seat: "+ Join" → ask the host on video (6 coins/min) or audio only (4 coins/min, face hidden — the server's rates)
  *  - pinned Super Chats (10–500 coins, 1/2/10 min) above the chat; chat lines; floating hearts; gifts
  *  - the host: Requests (accept / decline), a guest's controls (mute, big box, remove), end live
  * The room's data, polling and actions are LiveRoomPage's (the same as the audio rooms).
@@ -75,7 +77,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     }
 
     // ═════════════════════════ the screen ═════════════════════════
-    private val stage = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+    private val stage = Stage()
     override val root: FrameLayout = object : FrameLayout(ctx) {
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
@@ -101,7 +103,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
 
     // the boxes
     private val mainBox = SeatBox(true)
-    private val sideBoxes = List(3) { SeatBox(false) }
+    private val sideBoxes = List(LK.VIDEO_SEATS) { SeatBox(false) }
 
     // pinned Super Chats + chat
     private val pinScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
@@ -137,11 +139,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         col.addView(header(), DK.llp(DK.MATCH, Ui.dpi(44f), l = 8f, t = 10f, r = 8f))
 
-        // stage: the big box (3) and the three seats (2), the design's 60 / 40
-        stage.addView(mainBox, DK.llp(0, DK.MATCH, 3f))
-        val side = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        sideBoxes.forEachIndexed { i, b -> side.addView(b, DK.llp(DK.MATCH, 0, 1f, t = if (i > 0) 6f else 0f)) }
-        stage.addView(side, DK.llp(0, DK.MATCH, 2f, l = 6f))
+        // stage: the big box on the left, full height, and the 6 seats beside it, 2 × 3 (Stage lays them out)
+        stage.addView(mainBox)
+        sideBoxes.forEach { stage.addView(it) }
         col.addView(stage, DK.llp(DK.MATCH, Ui.dpi(440f), l = 6f, t = 10f, r = 6f))
 
         pinScroll.addView(pinRow)
@@ -406,6 +406,46 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         tops.visibility = if (top.isEmpty()) View.GONE else View.VISIBLE
     }
 
+    // ═════════════════════════ the stage ═════════════════════════
+    /** the stage (owner, 8 Dec 2026, 20:11: "होस्ट के अलावा 6 … होस्ट भी अच्छी तरह से दिखे पूरा"): the big box runs the
+     *  full height on the left and takes half the width, so a phone's upright camera shows the host whole; the 6 seats sit
+     *  beside it in 2 columns × 3 rows, all the same size. Children: the big box first, then the seats in reading order. */
+    private inner class Stage : ViewGroup(ctx) {
+        private val gap = Ui.dpi(6f)
+        private fun exact(px: Int) = MeasureSpec.makeMeasureSpec(max(0, px), MeasureSpec.EXACTLY)
+        private fun bigW(w: Int) = (w - gap) / 2
+
+        override fun onMeasure(wSpec: Int, hSpec: Int) {
+            val w = MeasureSpec.getSize(wSpec)
+            val h = if (MeasureSpec.getMode(hSpec) == MeasureSpec.UNSPECIFIED) Ui.dpi(360f) else MeasureSpec.getSize(hSpec)
+            val bw = bigW(w)
+            val sw = (w - bw - 2 * gap) / 2
+            val sh = (h - 2 * gap) / 3
+            for (i in 0 until childCount) {
+                if (i == 0) getChildAt(i).measure(exact(bw), exact(h)) else getChildAt(i).measure(exact(sw), exact(sh))
+            }
+            setMeasuredDimension(w, h)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val w = r - l
+            val h = b - t
+            val bw = bigW(w)
+            val sw = (w - bw - 2 * gap) / 2
+            val sh = (h - 2 * gap) / 3
+            for (i in 0 until childCount) {
+                val c = getChildAt(i)
+                if (i == 0) { c.layout(0, 0, bw, h); continue }
+                val col = (i - 1) % 2
+                val row = (i - 1) / 2
+                val x = bw + gap + col * (sw + gap)
+                val y = row * (sh + gap)
+                // the last column and row take what rounding left over, so the edges line up
+                c.layout(x, y, if (col == 1) w else x + sw, if (row == 2) h else y + sh)
+            }
+        }
+    }
+
     // ═════════════════════════ a box on the stage ═════════════════════════
     private inner class SeatBox(val big: Boolean) : FrameLayout(ctx) {
         private val radius = if (big) 16f else 12f
@@ -420,7 +460,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         private val badge = Ui.text(ctx, "HOST", if (big) 10f else 9f, Ui.c("#1A0B2E"))
         private val ratePill = Ui.text(ctx, "", 10f, Ui.c("#1A0B2E"))
         private val namePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        private val nameTx = Ui.text(ctx, "", if (big) 12f else 11f, Color.WHITE)
+        private val nameTx = Ui.text(ctx, "", if (big) 12f else 10f, Color.WHITE)
+        /** a seat box's name can be this wide (6 seats, 8 Dec 2026: the boxes are narrower — onSizeChanged) */
+        private var nameMax = Ui.dpi(46f)
         private val micIc = ImageView(ctx)
         private val empty = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         private val pending = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
@@ -447,11 +489,11 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             }
             addView(ratePill, DK.flp(DK.WRAP, Ui.dpi(18f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
             namePill.background = GradientDrawable().apply { setColor(Ui.ca("#000000", 0.45f)); cornerRadius = Ui.dp(99f) }
-            namePill.setPadding(Ui.dpi(8f), Ui.dpi(3f), Ui.dpi(8f), Ui.dpi(3f))
+            namePill.setPadding(Ui.dpi(if (big) 8f else 6f), Ui.dpi(3f), Ui.dpi(if (big) 8f else 6f), Ui.dpi(3f))
             LK.ellipsize(nameTx)
             namePill.addView(nameTx, DK.llp(DK.WRAP, DK.WRAP))
-            namePill.addView(micIc, DK.llp(Ui.dpi(12f), Ui.dpi(12f), l = 5f))
-            addView(namePill, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 7f, b = 7f))
+            namePill.addView(micIc, DK.llp(Ui.dpi(12f), Ui.dpi(12f), l = if (big) 5f else 4f))
+            addView(namePill, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = if (big) 7f else 5f, b = if (big) 7f else 5f))
             // an empty seat: "+ Join"
             empty.addView(FrameLayout(ctx).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.22f)) }
@@ -461,8 +503,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             addView(empty, DK.flp())
             // my request is waiting
             pending.addView(DotsSpinner(ctx, GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
-            pending.addView(Ui.text(ctx, "Request sent", 11f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
-            pending.addView(Ui.text(ctx, "Waiting for host…", 10f, SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+            pending.addView(Ui.text(ctx, "Request sent", if (big) 11f else 10f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
+            pending.addView(Ui.text(ctx, if (big) "Waiting for host…" else "Waiting…", 10f, SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
             addView(pending, DK.flp())
             // the host's Requests button (big box)
             reqBtn.apply {
@@ -480,6 +522,12 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             isClickable = true
             setOnClickListener { tapped() }
             // no press: a seat box stays still when tapped (owner, 7 Dec 2026)
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            // the name fits the box: its pill's padding, the mic and the gaps take about 34 dp
+            if (!big) { val m = max(Ui.dpi(30f), w - Ui.dpi(36f)); if (m != nameMax) { nameMax = m; nameTx.maxWidth = m } }
         }
 
         fun setRequests(n: Int) {
@@ -508,8 +556,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             bg.colors = tintOf(person.id)
             shade.visibility = View.VISIBLE
             namePill.visibility = View.VISIBLE
-            nameTx.maxWidth = if (big) Ui.dpi(150f) else Ui.dpi(86f)
-            nameTx.text = if (person.me) "${DK.first(person.name)} (you)" else DK.first(person.name)
+            nameTx.maxWidth = if (big) Ui.dpi(150f) else nameMax
+            nameTx.text = if (person.me) (if (big) "${DK.first(person.name)} (you)" else "You") else DK.first(person.name)
             micIc.setImageDrawable(DIcon(if (person.muted) DIcon.MIC_OFF else DIcon.MIC, if (person.muted) Ui.c("#FF6B81") else Color.WHITE, 12f, stroke = 2.4f))
             badge.visibility = if (person.host) View.VISIBLE else View.GONE
             // my own paid seat shows its price a minute
