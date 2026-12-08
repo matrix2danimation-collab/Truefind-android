@@ -580,6 +580,30 @@ class MainActivity : ComponentActivity() {
         val walletScene = intent?.getStringExtra("tf_wallet").orEmpty()
         if (walletScene.isNotEmpty() && BuildConfig.SELF_UPDATE) { startWalletPreview(walletScene); return }
         // test mode (emulator pictures on GitHub only): the Control Center / status screens / notifications card, made-up data
+        // test mode (emulator pictures only): every loader of the app side by side (owner, 8 Dec 2026)
+        if (BuildConfig.SELF_UPDATE && intent?.getStringExtra("tf_loaders") != null) {
+            val col = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+                setBackgroundColor(T36.BG)
+            }
+            fun row(label: String, v: android.view.View, sz: Float, dark: Boolean = false) {
+                val r = android.widget.LinearLayout(this).apply {
+                    gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(24f), Ui.dpi(14f), Ui.dpi(24f), Ui.dpi(14f))
+                    if (dark) setBackgroundColor(Ui.c("#5B3DE6"))
+                }
+                r.addView(v, android.widget.LinearLayout.LayoutParams(Ui.dpi(sz), Ui.dpi(sz)))
+                r.addView(T36.t(this, label, 15f, if (dark) android.graphics.Color.WHITE else Ui.c("#111111"), 700, 1.3f),
+                    android.widget.LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(18f) })
+                col.addView(r, android.widget.LinearLayout.LayoutParams(-1, -2))
+            }
+            row("TfLoader (Expert Talk, Profile…)", TfLoader(this, 30f), 30f)
+            row("WSpinner (Wallet)", WSpinner(this, 26f, Ui.c("#6C4BFF")), 26f)
+            row("DotsSpinner (Live Dance)", DotsSpinner(this), 28f)
+            row("Games loader", app.truefind.android.games.TfSpinner(this, 28f), 28f)
+            row("Games loader on purple", app.truefind.android.games.TfSpinner(this, 22f, true), 22f, dark = true)
+            setContentView(col)
+            return
+        }
         val miscScene = intent?.getStringExtra("tf_misc").orEmpty()
         if (miscScene.isNotEmpty() && BuildConfig.SELF_UPDATE) { startMiscPreview(miscScene); return }
         // test mode (emulator screenshots on GitHub only): a native screen with made-up data, no web page

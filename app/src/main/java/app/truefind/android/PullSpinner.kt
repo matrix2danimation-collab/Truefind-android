@@ -236,3 +236,29 @@ class PagePull(page: android.view.ViewGroup, dots: Int = PullSpinner.BLUE, ring:
         try { refresh { main.post { end() } } } catch (e: Exception) { end() }
     }
 }
+
+
+/**
+ * The loading loader everywhere (owner, 8 Dec 2026: "dal de"): the same spinning arc as the Claude-style refresh
+ * button — Material 3's arc that grows to 290°, shrinks again and keeps turning (1.332 s) — in place of the old
+ * five-dot "long train". Every loader class (TfLoader, WSpinner, DotsSpinner, games TfSpinner) draws through this.
+ */
+object LoadArc {
+    private val FOSI = PathInterpolator(0.4f, 0f, 0.2f, 1f)
+    private val box = android.graphics.RectF()
+    fun draw(c: Canvas, cx: Float, cy: Float, size: Float, color: Int, p: Paint) {
+        if (size <= 0f) return
+        val stroke = maxOf(Ui.dp(2f), size * 0.1f)
+        val r = size / 2f - stroke / 2f - size * 0.06f
+        val t = android.os.SystemClock.uptimeMillis()
+        val local = (t % 1332).toFloat()
+        val turns = (t % 6660).toFloat() / 1332f
+        val base = 286f * local / 1332f
+        val endP = 290f * FOSI.getInterpolation((local / 666f).coerceAtMost(1f))
+        val startP = if (local < 666f) 0f else 290f * FOSI.getInterpolation((local - 666f) / 666f)
+        p.style = Paint.Style.STROKE; p.strokeWidth = stroke; p.strokeCap = Paint.Cap.BUTT
+        p.color = color
+        box.set(cx - r, cy - r, cx + r, cy + r)
+        c.drawArc(box, turns * 216f + startP + base - 90f, (endP - startP).coerceAtLeast(1f), false, p)
+    }
+}

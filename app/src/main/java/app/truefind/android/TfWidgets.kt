@@ -28,7 +28,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** The True Find "long train" loader (TfSpinner): five dots, big to small, running round. */
+/** The True Find loader: the Claude-style spinning arc (owner, 8 Dec 2026; was the five-dot "long train"). */
 class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = Tf.BLUE) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
@@ -51,18 +51,7 @@ class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = T
         if (v == VISIBLE && isShown) { if (!anim.isStarted) anim.start() } else anim.cancel()
     }
     override fun onDraw(c: Canvas) {
-        val size = minOf(width, height).toFloat()
-        val cx = width / 2f; val cy = height / 2f
-        val sizes = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
-        val op = floatArrayOf(1f, 0.8f, 0.62f, 0.45f, 0.3f)
-        p.color = color
-        for (i in 0 until 5) {
-            val f = ((t + 0.08f * i / 1.3f) % 1f + 1f) % 1f
-            c.save(); c.translate(cx, cy); c.rotate(360f * ease.getInterpolation(f))
-            p.alpha = (255 * op[i] * Color.alpha(color) / 255f).toInt()
-            c.drawCircle(0f, -size / 2f + size * 0.12f, size * sizes[i] / 2f, p)
-            c.restore()
-        }
+        LoadArc.draw(c, width / 2f, height / 2f, minOf(width, height).toFloat(), color, p)
     }
 }
 
