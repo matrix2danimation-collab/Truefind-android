@@ -2378,12 +2378,7 @@ class WalletScreen(
                     14f, WC.sub, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 6f))
                 s.content.addView(c, WV.lp(WV.MATCH, WV.WRAP))
                 s.content.addView(WV.primary(ctx, "OK").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 14f))
-                // the admin can still add demo coins (no money) while Google Play payments are being set up
-                if (isAdmin) s.content.addView(WV.text(ctx, "Admin: demo top-up (no money)", 14f, WC.vivid, true).apply {
-                    gravity = Gravity.CENTER
-                    isClickable = true
-                    setOnClickListener { f.step = "method"; f.method = "upi"; showFlow() }
-                }, WV.lp(WV.MATCH, Ui.dpi(44f), t = 6f))
+                // (the admin's demo top-up is switched off — owner, 8 Dec 2026: demo coins had no real money behind them)
                 sheetUi = s; s.show()
             }
             "pack" -> {

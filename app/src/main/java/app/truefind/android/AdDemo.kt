@@ -226,6 +226,8 @@ class AdDemo(private val ctx: Context) : AdSrc {
         issue("i10", "call", "call_dropped", "NET_LOST_14", "Voice call · This phone lost the call's connection", "u-b5", 80.0, ref = "call-41", device = "OnePlus CPH2491", net = "mobile", op = "Jio"),
         issue("i11", "server", "server_error", "getWallet · 500", "Something went wrong. Please try again. · 412 ms", "u-g6", 95.0, source = "server", device = "", android = "", net = "", op = ""),
         issue("i12", "crash", "anr", "ANR", "The app froze and Android closed it", "u-g3", 130.0, 1, "Live Rooms", "Oppo CPH2387", "12 (31)", status = "resolved"),
+        issue("i13", "payment", "coins_removed", "demo", "225 demo coins removed (DEMO top-up, no real money was paid). Wallet 470 → 245 coins.", "u-b2", 3.0, source = "server", device = "", android = "", net = "", op = ""),
+        issue("i14", "payment", "coins_blocked", "+5000", "5000 coins tried to come in without a history line (no purchase, reward or refund) and were stopped. The wallet stays at 120 coins.", "u-b4", 11.0, source = "server", device = "", android = "", net = "", op = ""),
     ) }
     private val demoPages: JSONArray by lazy {
         val rows = listOf(
@@ -252,10 +254,12 @@ class AdDemo(private val ctx: Context) : AdSrc {
                 .put("calls", JSONObject().put("total", n(2840)).put("voice", n(2210)).put("video", n(630)).put("connected", n(2164)).put("minutes", n(21840)).put("not_answered", n(402)).put("declined", n(188)).put("not_started", n(6)).put("billing_problems", 1))
                 .put("messages", JSONObject().put("sent", n(18230)).put("senders", n(2104)))
                 .put("problems", JSONObject().put("call_dropped", n(12)).put("call_failed", n(7)).put("call_no_audio", n(4)).put("call_no_video", n(2)).put("msg_failed", n(9)).put("msg_slow", n(14))
-                    .put("payment_stuck", 2).put("payment_not_added", 1).put("crash", n(3)).put("anr", 1).put("hang", n(11)).put("page_slow", n(6)).put("server_error", n(5)).put("server_timeout", n(8)).put("no_internet", n(41)))
+                    .put("payment_stuck", 2).put("payment_not_added", 1).put("coins_removed", 2).put("coins_blocked", 1).put("crash", n(3)).put("anr", 1).put("hang", n(11)).put("page_slow", n(6)).put("server_error", n(5)).put("server_timeout", n(8)).put("no_internet", n(41)))
                 .put("pages", JSONObject().put("slow_opens", n(87)).put("hangs", n(11)).put("opens", n(51230)))
                 .put("top", arr(
                     JSONObject().put("kind", "payment_stuck").put("area", "payment").put("n", 2).put("members", 2).put("line", "2 payments are stuck (money may be taken, coins / plans not given yet) ${rg.optString("when")}").put("hint", "2 members · Google Play"),
+                    JSONObject().put("kind", "coins_blocked").put("area", "payment").put("n", 1).put("members", 1).put("line", "1 time coins tried to come in without a history line and were stopped ${rg.optString("when")}").put("hint", "1 member"),
+                    JSONObject().put("kind", "coins_removed").put("area", "payment").put("n", 2).put("members", 2).put("line", "2 times coins without a purchase or reward behind them were removed (demo / no history line) ${rg.optString("when")}").put("hint", "2 members"),
                     JSONObject().put("kind", "call_dropped").put("area", "call").put("n", n(12)).put("members", n(11)).put("line", "${n(12)} calls dropped in the middle ${rg.optString("when")}").put("hint", "Mostly on Jio (${n(9)}) · ${n(11)} members · Xiaomi 23021RAAEG (${n(4)}) · app 0.1.252"),
                     JSONObject().put("kind", "crash").put("area", "crash").put("n", n(3)).put("members", n(3)).put("line", "${n(3)} app crashes ${rg.optString("when")}").put("hint", "Mostly on Airtel (${n(2)}) · ${n(3)} members · Samsung SM-A155F (${n(2)}) · page Explore · app 0.1.252"),
                     JSONObject().put("kind", "call_failed").put("area", "call").put("n", n(7)).put("members", n(6)).put("line", "${n(7)} calls could not connect ${rg.optString("when")}").put("hint", "Mostly on Vi (${n(4)}) · ${n(6)} members · Realme RMX3830 (${n(3)})"),

@@ -189,7 +189,6 @@ object LiveSheets {
         class It(val action: String, val icon: String, val title: String, val sub: String, val ok: (JSONObject) -> String)
         val items = listOf(
             It("demo_seed", LK.SPARKLES, "Add demo live rooms", "Demo video lives with demo people on the seats, Super Chats, gifts and join requests") { r -> if (r.has("already")) "${r.optInt("already")} demo rooms are already live" else "${r.optInt("created")} demo rooms are live now" },
-            It("demo_coins", DIcon.COINS, "Give me 5,000 test coins", "Free coins in your own wallet to try gifts, seats and Super Chats") { "5,000 test coins added" },
             It("demo_host", DIcon.CROWN, "Make me an approved Host", "Your account can Go Live without verification (for testing)") { "You are an approved Host now" },
             It("demo_clear", DIcon.TRASH, "Remove all demo rooms", "Deletes the fake rooms and their chats") { r -> "${r.optInt("removed")} demo rooms removed" },
         )

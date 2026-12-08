@@ -932,7 +932,8 @@ class AdSystem(a: AdminScreen) : AdTab(a) {
         fun b(key: String, icon: String, label: String, calls: List<Pair<String, JSONObject>>, msg: String, kind: String = "light") =
             AU.btn(ctx, label, kind, true, icon, 14f) { runTest(key, calls, msg) }.also { it.busy = testKey == key; it.off = testKey.isNotEmpty() && testKey != key }
         c.addView(AU.wrap(ctx, 6f,
-            b("coins", AdIc.Coins, "Give me 5,000 test coins", listOf("demoData" to JSONObject().put("action", "demo_coins")), "5,000 test coins added ✓"),
+            // (the 5,000 test coins are switched off — owner, 8 Dec 2026: demo coins had no real money behind them; testers buy
+            // coins with a Google Play test purchase)
             b("host", AdIc.Radio, "Make me an approved Host", listOf("demoData" to JSONObject().put("action", "demo_host")), "You're an approved Host now ✓"),
             b("clear", AdIc.Trash2, "Remove all demo data", listOf("liveRoom" to JSONObject().put("action", "demo_clear"), "liveDance" to JSONObject().put("action", "demo_clear"), "demoData" to JSONObject().put("action", "clear")), "All demo data removed ✓", "dangerLight")))
         testBox.addView(c)

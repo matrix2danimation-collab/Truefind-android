@@ -39,10 +39,8 @@ object DanceSheets {
         class It(val action: String, val icon: String, val title: String, val sub: String, val ok: (JSONObject) -> String)
         val items = if (inRoom) listOf(
             It("demo_fill", DIcon.USERS, "Add fake people to my live", "6 fake viewers + dance requests (battles) or song requests (solo), fake chat & votes") { "Fake people added" },
-            It("demo_coins", DIcon.COINS, "Give me 5,000 test coins", "Free coins to test gifts") { "5,000 test coins added" },
         ) else listOf(
             It("demo_seed", DIcon.RADIO, "Add demo dance lives", "30 fake lives: 10 Solo, 10 1 vs 1, 10 2 Dancer Battle — with fake chat, gifts and votes") { r -> if (r.has("already")) "Demo lives are already there" else "${r.optInt("created")} demo lives added" },
-            It("demo_coins", DIcon.COINS, "Give me 5,000 test coins", "Free coins to test entry fees, gifts and votes") { "5,000 test coins added" },
             It("demo_host", DIcon.CROWN, "Make me an approved Host", "Your account can Go Live without verification (for testing)") { "You are an approved Host now" },
             It("demo_clear", DIcon.TRASH, "Remove all demo data", "Deletes the fake rooms and fake people") { r -> "${r.optInt("removed")} demo rooms removed" },
         )

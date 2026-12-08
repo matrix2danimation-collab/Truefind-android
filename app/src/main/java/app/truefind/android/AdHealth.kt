@@ -22,6 +22,8 @@ object AH {
         "call_no_audio" to "No sound on a call", "call_no_video" to "No picture on a video call", "call_billing_failed" to "Call bill not settled",
         "msg_failed" to "Message did not send", "msg_slow" to "Message slow to send",
         "payment_stuck" to "Payment stuck", "payment_not_added" to "Paid, but not added", "payment_failed" to "Payment failed", "payment_start_failed" to "Payment could not start",
+        // coins that did not match the history (owner, 8 Dec 2026): demo coins / coins with no history line removed, or stopped
+        "coins_removed" to "Coins removed (no purchase behind them)", "coins_blocked" to "Coins stopped (no history line)", "coins_check_unknown" to "Coin check: needs a look",
         "crash" to "App crashed", "crash_native" to "App crashed (phone code)", "crash_memory" to "Closed for low memory",
         "anr" to "App froze and was closed", "hang" to "App froze", "page_slow" to "Page very slow to open",
         "server_error" to "Server error", "server_down" to "Server could not be reached", "server_timeout" to "Server timed out", "server_slow" to "Server slow to answer",
@@ -226,6 +228,10 @@ class AdHealth(a: AdminScreen) : AdTab(a) {
                 AH.line(ctx, "Paid but not added", p("payment_not_added"), true) { a.openIssues(kind = "payment_not_added", range = range) },
                 AH.line(ctx, "Failed", AF.n(m, "failed").coerceAtLeast(p("payment_failed")), true) { a.openIssues(areas = "payment", range = range) },
                 AH.line(ctx, "Refunded", AF.n(m, "refunded"), text = "${AF.nf(AF.n(m, "refunded"))} · ${AH.rupees(AF.n(m, "refunded_inr"))}"),
+                // coins that did not match the member's history (owner, 8 Dec 2026): demo coins / coins with no line taken
+                // out by the coin check, or a rise without a line stopped by the database — tap: who, how many, when
+                AH.line(ctx, "Coins removed (demo / no record)", p("coins_removed"), true) { a.openIssues(kind = "coins_removed", range = range) },
+                AH.line(ctx, "Coins stopped (no record)", p("coins_blocked"), true) { a.openIssues(kind = "coins_blocked", range = range) },
             )
             // Google Play licence testers' buys: no money, so kept out of "Paid"
             if (AF.n(m, "test_paid") > 0) rows.add(1, AH.line(ctx, "Test purchases (no money)", AF.n(m, "test_paid")))
