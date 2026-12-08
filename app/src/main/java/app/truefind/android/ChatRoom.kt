@@ -1560,7 +1560,9 @@ class ChatRoom(
         renderEmpty(noMsgs && error.isEmpty())
         // (a chat with no messages yet still shows our calls)
         if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
+        Perf.lap("renderList: start")
         val all = entries()
+        Perf.lap("renderList: entries() for ${messages.size} messages + ${calls.size} calls")
         if (trimmed < 0) { trimmed = maxOf(0, all.size - OPEN_ROWS); if (trimmed > 0) fillTop(gen) }
         if (trimmed > all.size) trimmed = maxOf(0, all.size - OPEN_ROWS)
         val es = if (trimmed > 0) all.drop(trimmed) else all
@@ -1584,9 +1586,11 @@ class ChatRoom(
             for (k in shownKeys.drop(same)) ticks.remove(k.substringBefore('|'))
             if (same < listCol.childCount) listCol.removeViews(same, listCol.childCount - same)
             for (e in es.drop(same)) add(e)
+            Perf.lap("renderList: ${es.size - same} rows made")
             shownKeys = keys
         }
         for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
+        Perf.lap("renderList: ticks")
     }
     /** the older rows of an opened chat, added above after it has slid in: [FILL_ROWS] per frame, the screen held still */
     private fun fillTop(g: Int) {
