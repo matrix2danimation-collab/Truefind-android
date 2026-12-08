@@ -643,9 +643,11 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         }
         val free = G.hbox(ctx, 8f)
         free.addView(G.icon(ctx, "ShieldCheck", MC.ok, 16f))
-        free.addView(MC.t(ctx, "Free to play while True Find is in testing. Safety tools and support are always free.", MC.SM, MC.inkSoft), G.lpw(1f))
+        // a boy pays the entry (owner, 8 Dec 2026: 20 coins, all back if no one is found); girls play free
+        val fee = if (isHost) GamePrice.entry(ctx, "mood-changer") else 0
+        free.addView(MC.t(ctx, if (fee > 0) "Entry $fee coins, the same whoever you talk to. All $fee come back if no one is found. Safety tools and support are always free." else "Free to play for you. Safety tools and support are always free.", MC.SM, MC.inkSoft), G.lpw(1f))
         sc.body.addView(free, G.lp(G.MATCH, G.WRAP).m(t = 18f))
-        sc.addFoot(MC.Btn(ctx, "primary", if (isHost) "Find a partner" else "I’m ready to play", iconRight = "ArrowRight") { onStart() }, G.dpi(50f))
+        sc.addFoot(MC.Btn(ctx, "primary", if (isHost) (if (fee > 0) "Find a partner · $fee coins" else "Find a partner") else "I’m ready to play", iconRight = "ArrowRight") { onStart() }, G.dpi(50f))
         return sc.root
     }
 
