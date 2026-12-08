@@ -321,7 +321,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val cx = spots[k * 4] * w; val cy = spots[k * 4 + 1] * h
                 val r = spots[k * 4 + 2] * w * (.86f + .22f * beat)
                 paint.color = hue(walk + spots[k * 4 + 3])
-                paint.alpha = (58 + 34 * beat).toInt()
+                paint.alpha = (78 + 42 * beat).toInt()
                 dst.set(cx - r, cy - r * .8f, cx + r, cy + r * .8f)
                 c.drawBitmap(dot, null, dst, paint)
             }
