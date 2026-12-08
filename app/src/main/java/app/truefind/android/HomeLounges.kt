@@ -186,7 +186,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             isHorizontalScrollBarEnabled = false
             overScrollMode = OVER_SCROLL_NEVER
             clipToPadding = false
-            setPadding(m.pi(16f), 0, m.pi(16f), 0)
+            // no padding: the faces run right out to the box's edges (a padded edge cut them off short of the edge)
             addView(line, LayoutParams(-2, -1))
         }
         fun add(pic: String, name: String?, live: Boolean, tap: () -> Unit) { items.add(Item(pic, name, live, tap)) }
@@ -233,7 +233,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private fun arrange() {
             if (items.isEmpty() || width == 0) return
             val one = items.size * m.pi(CHIP_W)
-            val moving = !Lite.reducedMotion && one > width - paddingLeft - paddingRight
+            val moving = !Lite.reducedMotion && one > width
             val want = if (moving) 3 else 1
             if (want != copies) build(want)
             setW = if (moving) one else 0
