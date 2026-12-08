@@ -141,7 +141,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         card.addView(RainbowLights(ctx), FrameLayout.LayoutParams(-1, -1).apply {
             leftMargin = -m.pi(22f); rightMargin = -m.pi(22f); topMargin = -m.pi(12f); bottomMargin = -m.pi(12f)
         })
-        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
+        val col = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false }   // the faces' row reaches past it to the box's edges
         col.addView(topLine(false, false))
         col.addView(title("Late Night Talks"), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
         col.addView(subLine("Slow, easy talks for night owls", false), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
