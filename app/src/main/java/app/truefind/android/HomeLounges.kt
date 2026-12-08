@@ -26,7 +26,7 @@ import kotlin.math.sin
  */
 @SuppressLint("ViewConstructor")
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
-    private val row = LinearLayout(ctx).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false }
+    private val row = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false; clipToPadding = false }
     private var drawnKey: String? = null
     /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
     private var lastHome: JSONObject? = null
@@ -50,18 +50,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
         addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
-        val scroller = StretchRow(ctx).apply {
-            clipChildren = false; clipToPadding = false
-            isHorizontalScrollBarEnabled = false
-            setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
-            addView(row, LayoutParams(-2, -2))
-        }
-        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
+        // owner, 8 Dec 2026: the Video Lounge box on top, the small game box under it (one under the other, full width)
+        row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(10f))
+        addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
-        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i))
+        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i, if (i == 0) CARD_H else GAME_H))
     }
 
-    private fun cardLp(i: Int) = LayoutParams(m.pi(CARD_W), m.pi(CARD_H)).apply { if (i > 0) leftMargin = m.pi(12f) }
+    private fun cardLp(i: Int, h: Float = CARD_H) = LayoutParams(-1, m.pi(h)).apply { if (i > 0) topMargin = m.pi(12f) }
 
     /**
      * [home]: liveRoom "home"'s answer (rooms, can_host), or null when it could not be had (then the two lounges
@@ -77,12 +73,13 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
+        // (one under the other there is room for two boxes: up to two live rooms; with none, Late Night Talks and the small
+        // game box; with one, that room and the small game box)
         var i = 0
-        rooms.forEach { row.addView(roomCard(it), cardLp(i++)) }
-        if (rooms.size < 2) {
-            row.addView(lounge(false, canHost), cardLp(i++))
-            row.addView(lounge(true, canHost), cardLp(i++))
-        }
+        val shown = rooms.take(2)
+        shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
+        if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
+        if (shown.size < 2) row.addView(gameBox(), cardLp(i++, GAME_H))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -159,6 +156,89 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         return card
     }
 
+    /**
+     * The game box, small (owner, 8 Dec 2026: half its height — the size he drew — with the game first, then the faces,
+     * then Play moved up into the same line, and motion in it): the same pink box, GAME ROOM (its green light blinking)
+     * and the two games' names, three faces, the white Play; behind them little hearts float up and the soft ring in the
+     * corner breathes. The whole box opens the Games page.
+     */
+    private fun gameBox(): View {
+        val ctx = context
+        val open = { go("/games") }
+        val f = FrameLayout(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#F06292"), Color.parseColor("#EC407A"))).apply {
+                cornerRadius = m.px(20f); setStroke(m.pi(1f), Color.argb(46, 255, 255, 255))
+            }
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        }
+        f.addView(GameMotion(ctx), FrameLayout.LayoutParams(-1, -1))
+        val line = LinearLayout(ctx).apply {
+            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(m.pi(15f), m.pi(10f), m.pi(14f), m.pi(10f))
+        }
+        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
+        col.addView(topLine(true, false))
+        col.addView(HD.tx(ctx, m, "Heart Chase & Mood Changer", 16f, Color.WHITE, 900).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END },
+            LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
+        line.addView(col, LayoutParams(0, -2, 1f))
+        // the faces (the same three as before: the app's own pictures 5–7)
+        val mine = faces.drop(4).take(3)
+        line.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), true), LayoutParams(-2, -2).apply { leftMargin = m.pi(8f) })
+        // (owner, 7 Dec 2026: Play stays white, its word in the game box's deep pink)
+        line.addView(playButton(open), LayoutParams(m.pi(76f), m.pi(32f)).apply { leftMargin = m.pi(10f) })
+        f.addView(line, FrameLayout.LayoutParams(-1, -1))
+        f.contentDescription = "Heart Chase & Mood Changer. Play"
+        f.setOnClickListener { open() }
+        Ui.noPress(f)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
+        return f
+    }
+
+    /**
+     * The small game box's motion (owner, 8 Dec 2026): the soft white ring in its top-right corner breathes (a little
+     * bigger and brighter, then back, every 3.9 s) and four little white hearts float up from its bottom edge behind the
+     * faces and Play, swaying a little and fading out near the top — one every ~1 s, each 3.9 s long. One 7.8 s round,
+     * so it joins up without a jump. Drawn as one picture, only while it can be seen; with "Remove animations" only the
+     * still ring shows. No shine.
+     */
+    private inner class GameMotion(ctx: Context) : LoopView(ctx, 7800) {
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE }
+        private val heart = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val heartPath = android.graphics.Path().apply {
+            moveTo(.5f, .9f)
+            cubicTo(.1f, .62f, 0f, .38f, .12f, .22f)
+            cubicTo(.24f, .06f, .44f, .1f, .5f, .26f)
+            cubicTo(.56f, .1f, .76f, .06f, .88f, .22f)
+            cubicTo(1f, .38f, .9f, .62f, .5f, .9f)
+            close()
+        }
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
+
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f) return
+            val u = m.px(1f)
+            val still = Lite.reducedMotion
+            val sec = if (still) 0f else t * 7.8f
+            // the ring: the same soft ring as the big game box's corner (116 across, 12 thick, its middle just off the corner)
+            val breathe = if (still) 0f else .5f + .5f * sin(2.0 * Math.PI * sec / 3.9).toFloat()
+            ring.strokeWidth = 12f * u
+            ring.alpha = (24 + 14 * breathe).toInt()
+            c.drawCircle(w - 12f * u, 12f * u, 52f * u * (1f + .06f * breathe), ring)
+            if (still) return
+            // the hearts float up behind the faces and Play
+            for (i in 0 until 4) {
+                val p = ((sec + i * .975f) / 3.9f) % 1f
+                val a = sin(Math.PI * p).toFloat()
+                val size = (9f + 2f * (i % 3)) * u * (.75f + .35f * p)
+                val x = w * LANES[i] + 4f * u * sin(2.0 * Math.PI * (p * 1.5 + i * .25)).toFloat()
+                val y = h + 6f * u - (h * .9f) * p
+                heart.alpha = (120 * a).toInt()
+                c.save(); c.translate(x - size / 2f, y - size / 2f); c.scale(size, size); c.drawPath(heartPath, heart); c.restore()
+            }
+        }
+    }
+
     /** the card itself: deep purple (the game room a little brighter), a thin neon-green edge, a soft ring in the corner */
     private fun shell(game: Boolean): FrameLayout {
         val ctx = context
@@ -195,12 +275,18 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             background = CssBox(Color.argb(36, 255, 255, 255), 999f)   // (owner, 5 Dec 2026: the tag is white-on-glass; only its small dot stays green)
             setPadding(m.pi(9f), m.pi(4f), m.pi(10f), m.pi(4f))
         }
-        // (owner, 6 Dec 2026: the LIVE ROOM tag stays still — no blink, no pulsing dot; a plain green dot)
-        pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
+        // owner, 8 Dec 2026: the LIVE ROOM light is red — blinking, with a soft ring going out from it (it was green);
+        // the GAME ROOM light stays green and blinks too. (The red light's own box is a little bigger for its ring; it
+        // takes no extra height and the word stays where it was.)
+        if (!game) {
+            pill.setPadding(m.pi(5f), m.pi(4f), m.pi(10f), m.pi(4f))
+            pill.addView(LiveDot(ctx), LayoutParams(m.pi(16f), m.pi(16f)).apply { topMargin = -m.pi(2.5f); bottomMargin = -m.pi(2.5f) })
+        } else {
+            pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
+        }
         val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
-        pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
-        // owner, 7 Dec 2026 (later): the LIVE ROOM tag is back to white-on-glass, its green light blinking
-        if (!game && !Lite.reducedMotion) blink(pill.getChildAt(0))
+        pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(if (game) 6f else 1f) })
+        if (game && !Lite.reducedMotion) blink(pill.getChildAt(0))
         line.addView(pill)
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
@@ -426,6 +512,31 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
     }
 
+    /**
+     * The LIVE ROOM light (owner, 8 Dec 2026): a red dot that blinks (full → 45 % → full, every 1.4 s) and, as it lights
+     * up, a thin red ring that goes out from it and fades. Stands still (a plain red dot) with "Remove animations".
+     */
+    private inner class LiveDot(ctx: Context) : LoopView(ctx, 1400) {
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED; style = Paint.Style.STROKE }
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onDraw(c: Canvas) {
+            val cx = width / 2f; val cy = height / 2f
+            val r = m.px(3f)
+            if (Lite.reducedMotion) { dot.alpha = 255; c.drawCircle(cx, cy, r, dot); return }
+            val lit = .5f + .5f * kotlin.math.cos(2.0 * Math.PI * t).toFloat()   // 1 at the start of the round, 0 halfway
+            val p = t / .75f
+            if (p < 1f) {
+                val ease = 1f - (1f - p) * (1f - p)
+                ring.strokeWidth = m.px(1.3f)
+                ring.alpha = (190 * (1f - p)).toInt()
+                c.drawCircle(cx, cy, r + (minOf(cx, cy) - r - m.px(.8f)) * ease, ring)
+            }
+            dot.alpha = (255 * (.45f + .55f * lit)).toInt()
+            c.drawCircle(cx, cy, r, dot)
+        }
+    }
+
     /** the neon dot that pulses on a live room's tag */
     private inner class PulseDot(ctx: Context) : LoopView(ctx, 1400) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = NEON }
@@ -472,6 +583,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
         private const val CARD_H = 186f
         private const val TITLE_GAP = 9f
+        /** the small game box (owner, 8 Dec 2026): half the big box's height, the size he drew */
+        private const val GAME_H = 93f
+        /** where the game box's four hearts float up, across its width */
+        private val LANES = floatArrayOf(.56f, .68f, .9f, .79f)
+        /** the LIVE ROOM light (owner, 8 Dec 2026: red, it was green) */
+        private val LIVE_RED = Color.parseColor("#FF3B30")
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
         /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
