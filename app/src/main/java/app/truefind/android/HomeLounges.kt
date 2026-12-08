@@ -221,11 +221,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             }
             ph.addView(ring, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER_HORIZONTAL))
             if (it.live) {
-                val tag = HD.tx(ctx, m, "LIVE", 8.5f, Color.WHITE, 900, .08f).apply {
-                    gravity = Gravity.CENTER
+                // owner, 8 Dec 2026 21:23: a white dot blinking in the LIVE tag, like a live light
+                val tag = LinearLayout(ctx).apply {
+                    orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     background = CssBox(Color.parseColor("#FF3B30"), 999f, 1.5f * m.z, Color.WHITE)
-                    setPadding(m.pi(6f), m.pi(1.5f), m.pi(6f), m.pi(1.5f))
+                    setPadding(m.pi(6f), m.pi(1.5f), m.pi(7f), m.pi(1.5f))
                 }
+                val dot = View(ctx).apply { background = CssBox(Color.WHITE, 999f) }
+                tag.addView(dot, LinearLayout.LayoutParams(m.pi(5f), m.pi(5f)))
+                tag.addView(HD.tx(ctx, m, "LIVE", 8.5f, Color.WHITE, 900, .08f), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(3.5f) })
+                if (!Lite.reducedMotion) blink(dot)
                 ph.addView(tag, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = -m.pi(5f) })
             }
             box.addView(ph, LinearLayout.LayoutParams(-1, m.pi(PHOTO)).apply { topMargin = m.pi(4f) })
