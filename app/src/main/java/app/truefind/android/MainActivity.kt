@@ -1632,6 +1632,7 @@ class MainActivity : ComponentActivity() {
         // Reconnect's list → a chat → Back, eight times, the moves running freely; every main-thread task over 16 ms is
         // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
         if (intent.getBooleanExtra("tf_fx_chat", false)) {
+            Demo.bigChat = true
             var t = 6000L
             root.postDelayed({ PageFx.barTap(); navigate("/chats") }, t); t += 4000L
             for (k in 1..8) {

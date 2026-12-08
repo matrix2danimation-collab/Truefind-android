@@ -102,6 +102,8 @@ object Demo {
 
     // ── chats ──
     /** [mineR] / [theirR]: my / their reaction on it; [edited]; [reply]: the index of the line it answers (1 Dec) */
+    /** test only (set chatfx): chat m1 is a long chat */
+    @Volatile var bigChat = false
     private class Line(val minAgo: Long, val mine: Boolean, val text: String = "", val gif: String = "", val mineR: String = "", val theirR: String = "",
                        val edited: Boolean = false, val reply: Int = -1)
     private fun chatOther(id: String): JSONObject? = when (id) {
@@ -120,7 +122,8 @@ object Demo {
     private fun messages(id: String): JSONArray {
         val o = chatOther(id) ?: return JSONArray()
         val ou = o.optString("user_id"); val first = o.optString("name").substringBefore(" ")
-        val all = lines(id, first)
+        // (test set chatfx: a long chat, 100 older messages more, as a real chat that has gone on for days)
+        val all = lines(id, first) + (if (bigChat && id == "m1") (0 until 100).map { k -> Line(3000L + k * 37, k % 3 == 0, if (k % 7 == 0) "😂😂" else "Purani baat ${k + 1} — kal kya kiya?") } else emptyList())
         val a = JSONArray()
         for ((k, l) in all.withIndex()) a.put(JSONObject().put("id", "msg-$id-$k").put("match_id", id).put("from_user_id", if (l.mine) "demo-me" else ou).put("to_user_id", if (l.mine) ou else "demo-me")
             .put("kind", if (l.gif.isNotEmpty()) "gif" else "text").put("text", l.text).put("gif_id", l.gif).put("created_date", iso(l.minAgo)).put("read", !l.mine || k < all.size - 1)
