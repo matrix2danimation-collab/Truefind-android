@@ -518,6 +518,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             setPadding(m.pi(22f), m.pi(12f), m.pi(22f), m.pi(12f))
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BOUNDS
+            clipToPadding = false   // the Join corner tab sits out in the padding, flush with the box's edges
         }
         return f
     }
