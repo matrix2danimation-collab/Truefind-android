@@ -85,21 +85,61 @@ object PRing {
 /**
  * Crystal Glow (owner, 8 Dec 2026, morning: "लाइव एनिमेशन नहीं चाहिए … एग्जैक्टली हर एक कलर, हर एक शाइनिंग इसी तरह"):
  * his own "Crystal Glow" picture itself, cut out round the photo — every colour, every shine and the soft purple glow
- * exactly as in his image (assets home/rings/crystal_glow.png). Nothing moves: no flashing pieces, no twinkling stars,
- * no breathing glow. The picture is [PRing.CRYSTAL_VIEW] × the ring's box; its empty middle is the photo's place
- * ([PRing.CRYSTAL_PHOTO] of the box), the glow goes round it.
+ * exactly as in his image (assets home/rings/crystal_glow.png); the picture itself never changes (no flashing pieces,
+ * no twinkling stars, no breathing glow). The picture is [PRing.CRYSTAL_VIEW] × the ring's box; its empty middle is
+ * the photo's place ([PRing.CRYSTAL_PHOTO] of the box), the glow goes round it.
+ *
+ * Later that morning (owner: "इसमें फ्लो होना चाहिए पेरीफेरी पे राउंडेड में एनिमेशन का, लाइटनिंग का"): a streak of
+ * light flows round and round inside the crystal band — a bright white-blue head with a fading tail, two of them
+ * opposite each other, one turn in [TURN_MS]. Only on the band: never on the photo, never outside the ring.
  */
-class CrystalRingView(ctx: Context) : View(ctx) {
+class CrystalRingView(ctx: Context) : LoopView(ctx, TURN_MS) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_glow.png")
     private val dst = android.graphics.RectF()
+    private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT
+    }
+    private val head = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rot = android.graphics.Matrix()
+    private var wide: android.graphics.SweepGradient? = null
+    private var core: android.graphics.SweepGradient? = null
+    private var cx = 0f; private var cy = 0f
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        cx = w / 2f; cy = h / 2f
+        // each half of the circle: nothing, then the tail growing brighter, the head, and nothing right after it
+        val pos = floatArrayOf(0f, .22f, .46f, .495f, .5f, .5f, .72f, .96f, .995f, 1f)
+        fun cols(tail: Int, top: Int) = intArrayOf(0, 0, tail, top, 0, 0, 0, tail, top, 0)
+        wide = android.graphics.SweepGradient(cx, cy, cols(Color.argb(120, 110, 200, 255), Color.argb(210, 190, 235, 255)), pos)
+        core = android.graphics.SweepGradient(cx, cy, cols(Color.argb(170, 200, 240, 255), Color.argb(255, 255, 255, 255)), pos)
+    }
 
     override fun onDraw(c: Canvas) {
         val bmp = pic ?: return
         val s = min(width, height).toFloat()
         dst.set((width - s) / 2f, (height - s) / 2f, (width + s) / 2f, (height + s) / 2f)
         c.drawBitmap(bmp, null, dst, paint)
+        // the crystal band of the picture: from 0.593 to 0.724 of the view's half (measured on his image)
+        val half = s / 2f
+        val rIn = half * .593f; val rOut = half * .724f
+        val mid = (rIn + rOut) / 2f; val band = rOut - rIn
+        rot.setRotate(t * 360f, cx, cy)
+        wide?.setLocalMatrix(rot); core?.setLocalMatrix(rot)
+        light.shader = wide; light.strokeWidth = band * .92f; c.drawCircle(cx, cy, mid, light)
+        light.shader = core; light.strokeWidth = band * .5f; c.drawCircle(cx, cy, mid, light)
+        light.shader = null
+        // the two heads: a small bright spot of light where each streak is
+        for (k in 0..1) {
+            val a = Math.toRadians((t * 360.0 + k * 180.0 - 1.5))
+            val hx = cx + mid * Math.cos(a).toFloat(); val hy = cy + mid * Math.sin(a).toFloat()
+            head.color = Color.argb(130, 200, 240, 255); c.drawCircle(hx, hy, band * .8f, head)
+            head.color = Color.argb(255, 255, 255, 255); c.drawCircle(hx, hy, band * .32f, head)
+        }
     }
+
+    private companion object { const val TURN_MS = 2600L }
 }
