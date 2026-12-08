@@ -48,7 +48,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val openedBy: String = raw.optString("opened_by")
         val unread: Int = raw.optInt("unread")
         val typing: Boolean = raw.optBoolean("typing")
-        private val last: JSONObject? = raw.optJSONObject("last")
+        // (chats keep 3 days — owner, 8 Dec 2026: a last message older than that is not shown, also from the saved list)
+        private val last: JSONObject? = raw.optJSONObject("last")?.takeIf { ChatKeep.fresh(it.optString("at")) }
         val lastText: String = last?.optString("text").orEmpty()
         val lastMine: Boolean = last?.optBoolean("mine") == true
         val lastRead: Boolean = last?.optBoolean("read") == true

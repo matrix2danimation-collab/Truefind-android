@@ -415,7 +415,7 @@ class ChatRoom(
         // does not flash Reconnect's maroon first
         if (ChatCache.chat(id) == null && prefs.getString("chat_app_$id", "") == "truefind") chatApp = "truefind"
         Perf.lap("chat open: reset, chat details")
-        ChatCache.messages(id)?.let { list -> messages.addAll(list); loading = false }
+        ChatCache.messages(id)?.let { list -> messages.addAll(list.filter { ChatKeep.fresh(it) }); loading = false }
         Perf.lap("chat open: messages from the cache")
         restoreLocals()
         ChatCache.me().takeIf { it.isNotEmpty() }?.let { meId = it }
@@ -601,7 +601,8 @@ class ChatRoom(
             if (!meReady || g != gen) return
             items = null
             val fresh = ArrayList<JSONObject>()
-            for (i in a.length() - 1 downTo 0) a.optJSONObject(i)?.let { fresh.add(it) }
+            // (chats keep 3 days — owner, 8 Dec 2026: a message older than that is not shown; the server deletes it then)
+            for (i in a.length() - 1 downTo 0) a.optJSONObject(i)?.let { if (ChatKeep.fresh(it)) fresh.add(it) }
             val same = !loading && fresh.size == messages.size && fresh.indices.all { fresh[it].optString("id") == messages[it].optString("id") && fresh[it].optBoolean("read") == messages[it].optBoolean("read") && ChatExtras.version(fresh[it]) == ChatExtras.version(messages[it]) }
             ChatCache.putMessages(matchId, fresh)
             if (!same) {
@@ -1504,6 +1505,8 @@ class ChatRoom(
         if (loading || error.isNotEmpty()) return
         // (no "Chat open till … · … left" any more: a chat once opened stays open — owner, 20 Nov)
         infoBox.addView(infoPill("Numbers, links, IDs, email & abusive words are not sent", Lucide.ShieldCheck, pk.sub, false), lp(WRAP, WRAP, t = 2f, b = 8f))
+        // (owner, 8 Dec 2026: chats keep 3 days, then go for both — from the server too)
+        infoBox.addView(infoPill("Messages disappear after 3 days", Lucide.Clock, pk.sub, false), lp(WRAP, WRAP, b = 8f))
     }
     private fun infoPill(t: String, icon: String, color: Int, bold: Boolean) = sdText(context, t, if (bold) 13.5f else 13f, if (sdLook) LAV else color, bold = bold).icon(Icon(icon, if (sdLook) LAV else pk.rose, 15f), 7f).apply {
         gravity = Gravity.CENTER_VERTICAL; background = if (sdLook) rounded(Color.WHITE, 99f) else rounded(Color.WHITE, 99f, 1f, pk.line2)
@@ -3150,6 +3153,19 @@ object Voice {
         player?.let { p -> try { if (p.isPlaying) p.stop() } catch (e: Exception) { }; p.release(); cb?.invoke(false, 0.0, 0.0) }
         player = null; uri = ""
     }
+}
+
+/**
+ * Chats keep 3 days (owner, 8 Dec 2026: "3 दिन तक सेव रहेगी चैट, उसके बाद ऑटो डिलीट — सर्वर से भी"): the server deletes
+ * every message 72 hours after it was sent (its timed jobs, every 5 minutes); the phone never shows one older than that,
+ * also not from what it kept (ChatCache, Reconnect's saved list).
+ */
+object ChatKeep {
+    const val HOURS = 72L
+    /** a time [at] still inside the 3 days (no time known: shown) */
+    fun fresh(at: String?): Boolean { val t = Tf.ms(at); return t <= 0L || System.currentTimeMillis() - t < HOURS * 3_600_000L }
+    /** a message still inside its 3 days (one still being sent from this phone: always) */
+    fun fresh(m: JSONObject): Boolean = m.has("_local") || fresh(m.optString("created_date"))
 }
 
 /**
