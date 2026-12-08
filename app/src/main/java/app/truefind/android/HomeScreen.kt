@@ -112,8 +112,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         })
         // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए");
         // the page is his editor's light lavender (3 Dec 2026, the ticket cards: "टिकट के नीचे का व्हाइट… अलग से दिखना चाहिए")
-        // owner, 8 Dec 2026: tiny "TF" doodles packed over the whole page, behind everything (the lavender stays)
-        background = TfDoodles(TK.PAGE, m.z)
+        // (owner, 8 Dec 2026: the tiny "TF" doodles behind Home taken off again — plain lavender page)
+        setBackgroundColor(TK.PAGE)
         clipChildren = false
         scroll.isVerticalScrollBarEnabled = false
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
