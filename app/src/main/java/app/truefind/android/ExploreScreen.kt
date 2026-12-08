@@ -42,6 +42,8 @@ class ExploreScreen(
         const val POLL_MS = 15000L
         const val POLL_MIN = 12000L
         const val POLL_MAX = 60000L
+        /** the filter chips under "Explore" (off since 8 Dec 2026, owner) */
+        const val SHOW_CHIPS = false
         val CHIPS = listOf(
             "all" to "For You", "near" to "Nearby", "ver" to "Verified",
             "t:Hindi" to "Hindi", "t:English" to "English", "t:Punjabi" to "Punjabi", "t:Haryanvi" to "Haryanvi",
@@ -140,7 +142,9 @@ class ExploreScreen(
             chips.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) leftMargin = Ui.dpi(7f) })
         }
         chipsScroll.addView(chips)
-        header.addView(chipsScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(10f) })
+        // 8 Dec 2026 (owner): the filter chips (For You, Nearby, Verified, languages …) taken off the top box — Explore
+        // always shows everyone online ("For You"); the chips are kept here, unused, so they can come back in one line
+        if (SHOW_CHIPS) header.addView(chipsScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(10f) })
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.TOP))
         paintChips()
 
