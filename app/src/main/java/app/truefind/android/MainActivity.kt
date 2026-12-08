@@ -1633,6 +1633,20 @@ class MainActivity : ComponentActivity() {
         // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
         if (intent.getBooleanExtra("tf_fx_chat", false)) {
             Demo.bigChat = true
+            // as on a real phone that has opened this chat before: 120 of its messages are kept (ChatCache) and show at once
+            run {
+                val now = System.currentTimeMillis()
+                val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", java.util.Locale.US)
+                val list = (0 until 120).map { k ->
+                    val mine = k % 3 == 0
+                    JSONObject().put("id", "seed-$k").put("match_id", "m1").put("from_user_id", if (mine) "demo-me" else "demo-other")
+                        .put("to_user_id", if (mine) "demo-other" else "demo-me").put("kind", "text")
+                        .put("text", if (k % 9 == 0) "😂😂" else if (k % 11 == 0) "❤️" else "Message ${k + 1}: aaj kya kiya? Kal milte hain")
+                        .put("created_date", iso.format(java.util.Date(now - (120 - k) * 9 * 60_000L))).put("read", true)
+                }
+                ChatCache.setMe("demo-me")
+                ChatCache.putMessages("m1", list)
+            }
             var t = 6000L
             root.postDelayed({ PageFx.barTap(); navigate("/chats") }, t); t += 4000L
             for (k in 1..8) {

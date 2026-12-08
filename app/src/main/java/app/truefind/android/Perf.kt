@@ -116,6 +116,14 @@ object Perf {
         return name.removePrefix("app.truefind.android.").removePrefix("android.")
     }
     /** runs [block] and keeps its time under [name] when it was slow (work that is not a message: an idle moment's work) */
+    private var lapAt = 0L
+    fun lap(name: String) {
+        if (!logTasks) return
+        val n = System.nanoTime()
+        if (name == "<") { lapAt = n; return }
+        val ms = (n - lapAt) / 1e6; lapAt = n
+        if (ms >= 1.5) android.util.Log.i("TFDBG", "lap ${"%.1f".format(java.util.Locale.US, ms)} ms: $name")
+    }
     inline fun <T> timed(name: String, block: () -> T): T {
         if (!on) return block()
         val t = System.nanoTime()

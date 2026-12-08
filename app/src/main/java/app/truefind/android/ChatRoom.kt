@@ -1536,7 +1536,9 @@ class ChatRoom(
         renderEmpty(noMsgs && error.isEmpty())
         // (a chat with no messages yet still shows our calls)
         if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
+        Perf.lap("<")
         val es = entries(); val keys = es.map { it.first }
+        Perf.lap("renderList: entries() for ${messages.size} messages + ${calls.size} calls")
         if (keys != shownKeys) {
             // a bubble whose time moved on to the next one is the same bubble (only its key's "|t" changed): no fade
             val before = shownKeys.map { it.substringBefore('|') }.toHashSet()
@@ -1554,6 +1556,7 @@ class ChatRoom(
             for (k in shownKeys.drop(same)) ticks.remove(k.substringBefore('|'))
             if (same < listCol.childCount) listCol.removeViews(same, listCol.childCount - same)
             for (e in es.drop(same)) add(e)
+            Perf.lap("renderList: ${es.size - same} rows made")
             shownKeys = keys
         }
         for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
