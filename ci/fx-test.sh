@@ -13,11 +13,14 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && X="$X --ez tf_fx_live true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
 [ "$LIVE" = chat ] && X="$X --ez tf_fx_chat true"
 # LIVE "audit" (set audit, owner 8 Dec 2026): the whole app walked through, every slow task named
 [ "$LIVE" = audit ] && X="$X --ez tf_fx_audit true"
+# LIVE "scale" (set scale, owner 8 Dec 2026: "5,000 … 1 lakh online — when does it hang?"): Explore, Home and Reconnect
+# with a small crowd and with the full lists the server sends from about a thousand online on; every answer's time logged
+[ "$LIVE" = scale ] && X="$X --ez tf_fx_scale true"
 [ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
@@ -61,7 +64,10 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = audit ]; then
+if [ "$LIVE" = scale ]; then
+  for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
+  waitlog "fx step scale end" 200
+elif [ "$LIVE" = audit ]; then
   for k in 5 10 16 19 27 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
   waitlog "fx step audit end" 200
 elif [ "$LIVE" = chat ]; then

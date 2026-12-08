@@ -1681,6 +1681,48 @@ class MainActivity : ComponentActivity() {
         // test set "audit" (owner, 8 Dec 2026: "open every single thing — chat, sending a message, profile, settings, log
         // out, log in — nothing may hang"): the whole app walked through, one step every few seconds; every piece of
         // main-thread work of 40 ms and more is written to the log by name (Perf.logTasks), after the step's own line
+        // test set "scale" (owner, 8 Dec 2026: "if 5,000, 10,000, 50,000, 1 lakh people come online, when will the app
+        // hang?"): the server never sends more than 500 people on Explore, 200 on Home or 200 chats on Reconnect, so from
+        // about a thousand online on the phone gets the same full lists as at a lakh (DemoCrowd). Each page is shown with a
+        // small crowd (40) and then with the full lists and asked again several times while on the screen; every answer's
+        // main-thread time goes to the log ("took N ms: answer of …"), and every main-thread task of 40 ms and more
+        if (intent.getBooleanExtra("tf_fx_scale", false)) {
+            Perf.logAnswers = true
+            val big = 100_000
+            val steps: List<Pair<String, () -> Unit>> = listOf(
+                "crowd 40: bar Explore" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/explore") },
+                "crowd 40: Explore asks again" to { explore.load() },
+                "crowd 40: Explore asks again" to { explore.load() },
+                "crowd 1 lakh: Explore asks again (500 people)" to { DemoCrowd.crowd = big; explore.load() },
+                "crowd 1 lakh: Explore asks again" to { explore.load() },
+                "crowd 1 lakh: Explore asks again" to { explore.load() },
+                "crowd 40: bar Home" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/") },
+                "crowd 40: Home asks again" to { pages.home.previewData() },
+                "crowd 40: Home asks again" to { pages.home.previewData() },
+                "crowd 1 lakh: Home asks again (200 people)" to { DemoCrowd.crowd = big; pages.home.previewData() },
+                "crowd 1 lakh: Home asks again" to { pages.home.previewData() },
+                "crowd 1 lakh: Home asks again" to { pages.home.previewData() },
+                "crowd 40: bar Reconnect" to { DemoCrowd.crowd = 40; PageFx.barTap(); navigate("/chats") },
+                "crowd 40: Reconnect asks again" to { pages.recent.load() },
+                "crowd 40: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again (200 chats)" to { DemoCrowd.crowd = big; pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect asks again" to { pages.recent.load() },
+                "crowd 1 lakh: Reconnect flung down the list" to { pages.recent.flingTest(1) },
+                "crowd 1 lakh: Reconnect flung up again" to { pages.recent.flingTest(-1) },
+                "crowd 1 lakh: bar Explore" to { PageFx.barTap(); navigate("/explore") },
+                "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
+                "crowd 1 lakh: bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
+                "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
+            )
+            var t = 9000L
+            steps.forEachIndexed { k, (name, act) ->
+                root.postDelayed({ say("scale ${k + 1} $name (at ${router.path})"); act() }, t)
+                t += 3600L
+            }
+            root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("scale end") }, t + 1000L)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_audit", false)) {
             val steps: List<Pair<String, () -> Unit>> = listOf(
                 "bar Explore" to { PageFx.barTap(); navigate("/explore") },

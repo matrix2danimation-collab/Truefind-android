@@ -266,6 +266,7 @@ object Demo {
     fun core(endpoint: String, payload: JSONObject) = DemoHome.core(endpoint, payload) ?: Api.Result(200, JSONObject().put("signed_url", ""), null)
 
     fun function(name: String, payload: JSONObject): Api.Result {
+        DemoCrowd.answer(name, payload, girl)?.let { return it }   // test set "scale": the full lists of a big crowd
         GoOnlineDemo.function(name, payload)?.let { return it }
         EtDemo.function(name, payload)?.let { return it }
         reconnectAnswer(name, payload)?.let { return it }
