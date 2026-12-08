@@ -922,9 +922,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val n = maxOf(3, cards.size)
         fun lp(i: Int) = LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) }
         fun card(i: Int): View = cards.getOrNull(i)?.invoke() ?: View(context)
-        // (8 Dec 2026, scale) the cards in view (three, and the one peeking in) are made at once; the rest — the row slides
-        // sideways to them — a few in each next frame: 20 + 20 cards at once held the screen when the people changed
-        val now = minOf(n, 4)
+        // (8 Dec 2026, scale) the three cards in view are made at once; the rest — the row slides sideways to them (the
+        // fourth starts right at the screen's edge) — a few in each next frame: 20 + 20 cards at once held the screen
+        val now = minOf(n, 3)
         for (i in 0 until now) grid.addView(card(i), lp(i))
         if (cards.size > 3) grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = m.pi(9f) })
         if (now >= n) return
