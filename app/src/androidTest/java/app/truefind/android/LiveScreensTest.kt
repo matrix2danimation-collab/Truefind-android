@@ -507,13 +507,13 @@ class LiveScreensTest {
 
         // ═══════ not enough coins for a seat ═══════
         note("step: no coins")
-        fake.balance = 5
+        fake.balance = 2
         act { it.open("/live/v3") }; pause(2600)
         tap("Empty seat: join"); pause(1100)
         tap("Send request"); pause(1400)
-        check(seesText("You need 20 coins for a minute. You have 5."), "no 'You need 20 coins for a minute' message")
+        check(seesText("You need 5 coins for a minute. You have 2."), "no 'You need 5 coins for a minute' message")
         shot("L31_no_coins_seat")
-        tap("You need 20 coins", true); pause(1200)
+        tap("You need 5 coins", true); pause(1200)
         var outside = ""
         main { outside = a.outside.lastOrNull().orEmpty() }
         check(outside == "/wallet", "Top up did not open the Wallet (went to \"$outside\")")
