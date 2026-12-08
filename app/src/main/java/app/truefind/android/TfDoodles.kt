@@ -22,14 +22,14 @@ class TfDoodles(private val page: Int, z: Float) : Drawable() {
 
     init {
         // a tile of two rows: the second row sits half a step over, so the marks lie like bricks, close together
-        val stepX = 26f * z; val stepY = 18f * z
+        val stepX = 36f * z; val stepY = 25f * z
         val w = Math.round(stepX * 2); val h = Math.round(stepY * 2)
         tile = Bitmap.createBitmap(w.coerceAtLeast(2), h.coerceAtLeast(2), Bitmap.Config.ARGB_8888)
         val c = Canvas(tile)
         c.drawColor(page)
         val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             color = Color.argb(48, 108, 60, 233)   // the app's purple, very faint
-            textSize = 8.5f * z
+            textSize = 12f * z   // (owner, 8 Dec 2026: 8.5 was too small — a little bigger)
             typeface = Ui.black
             textAlign = Paint.Align.CENTER
             letterSpacing = -.02f
