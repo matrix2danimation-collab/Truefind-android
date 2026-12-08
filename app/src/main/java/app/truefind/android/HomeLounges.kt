@@ -216,7 +216,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             }
             box.addView(ph, LinearLayout.LayoutParams(-1, m.pi(PHOTO)).apply { topMargin = m.pi(4f) })
             if (it.name != null) {
-                box.addView(HD.tx(ctx, m, it.name, 11.5f, Color.WHITE, 800).apply {
+                box.addView(HD.tx(ctx, m, it.name, 12.5f, Color.WHITE, 800).apply {
                     maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
                 }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(7f); leftMargin = m.pi(2f); rightMargin = m.pi(2f) })
             }
@@ -1044,11 +1044,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** owner, 7 Dec 2026 night: wider (270 → 300); 8 Dec 2026 morning: back to the purple / pink boxes, wider again to where he drew (300 → 330), the next box still peeking */
         private const val CARD_W = 330f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
-        // owner, 8 Dec 2026 20:03: the Live box taller (186 → 246) for its row of live faces
-        private const val CARD_H = 246f
-        private const val STRIP_H = 84f
-        private const val CHIP_W = 70f
-        private const val PHOTO = 54f
+        // owner, 8 Dec 2026 20:03: the Live box taller (186 → 246) for its row of live faces; 20:23: the faces bigger (54 → 68)
+        // and closer together, the names bigger — the box 262
+        private const val CARD_H = 262f
+        private const val STRIP_H = 102f
+        private const val CHIP_W = 78f
+        private const val PHOTO = 68f
         private const val MAX_STRIP = 24
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */
