@@ -232,6 +232,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val padGloss = Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP) }
         private val cross = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
         private val button = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val part = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = .18f }
+        private val glowDot = Paint(Paint.ANTI_ALIAS_FLAG)
         private val playFill = Paint(Paint.ANTI_ALIAS_FLAG)
         private val playSheen = Paint(Paint.ANTI_ALIAS_FLAG)
         private val playRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(110, 255, 255, 255) }
@@ -342,8 +345,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             }
             pulseGlow.shader = android.graphics.RadialGradient(0f, 0f, 8f * u, intArrayOf(Color.argb(230, 255, 255, 255), Color.argb(150, 120, 230, 255), Color.argb(0, 120, 230, 255)), floatArrayOf(0f, .35f, 1f), android.graphics.Shader.TileMode.CLAMP)
             // the pad: violet → magenta, a glass light over its top half
-            padFill.shader = android.graphics.LinearGradient(0f, 7f, 0f, 17f, Color.parseColor("#8B5CF6"), Color.parseColor("#C026D3"), android.graphics.Shader.TileMode.CLAMP)
-            padSheen.shader = android.graphics.LinearGradient(0f, 7f, 0f, 12.5f, Color.argb(120, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+            // owner, 8 Dec 2026 (from his controller picture): a black body — dark graphite at the top to near-black below
+            padFill.shader = android.graphics.LinearGradient(0f, 7f, 0f, 17f, Color.parseColor("#3B3B47"), Color.parseColor("#0B0B10"), android.graphics.Shader.TileMode.CLAMP)
+            padSheen.shader = android.graphics.LinearGradient(0f, 7f, 0f, 12f, Color.argb(95, 220, 230, 255), Color.argb(0, 220, 230, 255), android.graphics.Shader.TileMode.CLAMP)
             padTint.shader = padFill.shader; padGloss.shader = padSheen.shader
             cross.strokeWidth = 1.7f
             // PLAY: the game card's Aurora run (deep pink → pink → orange), a glass light over its top half
@@ -414,12 +418,25 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.drawRect(0f, 6f, 24f, 18f, padTint)
             c.drawRect(0f, 6f, 24f, 18f, padGloss)
             c.restoreToCount(layer)
-            // the cross and the two buttons (they light up in turn: cyan, then pink)
-            c.drawLine(7f, 10.2f, 7f, 13.8f, cross); c.drawLine(5.2f, 12f, 8.8f, 12f, cross)
-            button.color = if (press > .3f) Color.parseColor("#67E8F9") else Color.WHITE
-            c.drawCircle(16f, 11f, 1.25f, button)
-            button.color = if (press < -.3f) Color.parseColor("#FBCFE8") else Color.WHITE
-            c.drawCircle(18f, 13f, 1.25f, button)
+            // the controller's parts (owner, 8 Dec 2026, from his picture: a black pad with Xbox-coloured buttons): a small
+            // touchpad, the D-pad on the left, two sticks, and the four face buttons — Y yellow, B red, A green, X blue —
+            // pressed one after another (the pressed one lights up and sinks a little)
+            part.color = Color.parseColor("#15151B"); c.drawRoundRect(10.3f, 8.3f, 13.7f, 10.5f, .5f, .5f, part)
+            edge.color = Color.argb(90, 200, 210, 230); c.drawRoundRect(10.3f, 8.3f, 13.7f, 10.5f, .5f, .5f, edge)
+            part.color = Color.parseColor("#4A4A57")
+            c.drawRoundRect(5.15f, 10.95f, 8.45f, 12.05f, .3f, .3f, part); c.drawRoundRect(6.25f, 9.85f, 7.35f, 13.15f, .3f, .3f, part)
+            for (sx in floatArrayOf(9.9f, 14.1f)) {
+                part.color = Color.parseColor("#101015"); c.drawCircle(sx, 13f, .95f, part)
+                edge.color = Color.argb(120, 160, 170, 190); c.drawCircle(sx, 13f, .95f, edge)
+            }
+            val down = if (still) -1 else ((tt * 8f).toInt() % 4)
+            for (i in 0 until 4) {
+                val bx = 17.2f + XB_DX[i] * 1.3f; val by = 11.4f + XB_DY[i] * 1.3f
+                val on = i == down
+                if (on) { glowDot.color = XB_COLS[i]; glowDot.alpha = 120; c.drawCircle(bx, by, 1.25f, glowDot) }
+                button.color = XB_COLS[i]; button.alpha = if (on) 255 else 215
+                c.drawCircle(bx, by, if (on) .52f else .6f, button)
+            }
             c.restore()
             // PLAY: square (small round corners), the Aurora pink run, a glass light, a thin white edge, the word
             val r = 11f * u
@@ -799,6 +816,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val LINE_H = 64f
         /** the points along each wire the electricity's zigzag goes through */
         private const val N = 16
+        /** the controller's face buttons (Xbox colours): Y top, B right, A bottom, X left */
+        private val XB_COLS = intArrayOf(Color.parseColor("#FFC93C"), Color.parseColor("#F0453A"), Color.parseColor("#3CCB5A"), Color.parseColor("#2F8CFF"))
+        private val XB_DX = floatArrayOf(0f, 1f, 0f, -1f)
+        private val XB_DY = floatArrayOf(-1f, 0f, 1f, 0f)
         private const val FACE = 32f
         /** the game line's pad: its body only (filled, the cross and buttons are drawn over it) */
         private const val PAD_BODY = """<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1.5A3.5 3.5 0 0 1 18.5 17c-1 0-1.9-.5-2.6-1.2L14.5 14h-5l-1.4 1.8A3.4 3.4 0 0 1 5.5 17 3.5 3.5 0 0 1 2 13.5V12a5 5 0 0 1 5-5z" fill="currentColor"/></svg>"""

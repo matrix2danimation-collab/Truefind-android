@@ -14,6 +14,6 @@
   the old game box's Play was white).
 - Home lounges (8 Dec 2026): the Video Lounge box in **Aurora Glass** (his design 1: violet → magenta run, cyan and pink
   soft lights, glass sheen; gold-orange Join) running **edge to edge** (no side space, square edges); under it the
-  **game line** from the owner's own drawing — no box, no border, Aurora colours: game pad → wire → five faces → wire → a
+  **game line** from the owner's own drawing — no box, no border, Aurora colours: a **black game controller with Xbox-coloured buttons** (Y yellow, B red, A green, X blue; from his picture) → wire → five faces → wire → a
   square **PLAY** (Aurora pink run, white word) with a red live light blinking at its corner; **electricity** crackles
   down the wires to PLAY, no game name. Then the Share / Free Coins strip unchanged.
