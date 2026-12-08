@@ -380,6 +380,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
 
         private fun ez(x: Float) = .5f - .5f * kotlin.math.cos(Math.PI * x.coerceIn(0f, 1f)).toFloat()
+        private fun blendRgb(a: Int, b: Int, f: Float) = Color.rgb(
+            (Color.red(a) + (Color.red(b) - Color.red(a)) * f).toInt(),
+            (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(),
+            (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt())
 
         override fun onDraw(c: Canvas) {
             if (width == 0) return
@@ -391,9 +395,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             padGlowPic?.let {
                 if (still) { padGlow.color = Color.argb(150, 168, 85, 247) }
                 else {
-                    hsv[0] = (tt * 360f) % 360f
-                    padGlow.color = Color.HSVToColor(hsv)
-                    padGlow.alpha = (95 + 140 * (.5f + .5f * kotlin.math.sin(2.0 * Math.PI * tt * 2).toFloat())).toInt()
+                    // owner, 8 Dec 2026: each time the controller goes up and down the light takes the next colour —
+                    // red, yellow, green, blue — sliding smoothly into it as the controller comes down, brightest when it
+                    // is down and dimmer when it is up (one colour per bob, four bobs a round)
+                    val b = tt * 4f
+                    val k = b.toInt() % 4
+                    val f = b - b.toInt()
+                    val mix = ez(((f - .55f) / .45f).coerceIn(0f, 1f))
+                    padGlow.color = blendRgb(RGB_LIGHT[k], RGB_LIGHT[(k + 1) % 4], mix)
+                    val up = .5f + .5f * kotlin.math.sin(2.0 * Math.PI * tt * 4).toFloat()   // the same rise as the controller's
+                    padGlow.alpha = (120 + 120 * (1f - up)).toInt()
                 }
                 c.drawBitmap(it, 0f, 0f, padGlow)
             }
@@ -834,6 +845,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val LINE_H = 64f
         /** the points along each wire the electricity's zigzag goes through */
         private const val N = 16
+        /** the controller's light, one colour per bob (owner, 8 Dec 2026): red, yellow, green, blue */
+        private val RGB_LIGHT = intArrayOf(Color.parseColor("#FF3B3B"), Color.parseColor("#FFC93C"), Color.parseColor("#3CCB5A"), Color.parseColor("#2F8CFF"))
         /** the controller's face buttons (Xbox colours): Y top, B right, A bottom, X left */
         private val XB_COLS = intArrayOf(Color.parseColor("#FFC93C"), Color.parseColor("#F0453A"), Color.parseColor("#3CCB5A"), Color.parseColor("#2F8CFF"))
         private val XB_DX = floatArrayOf(0f, 1f, 0f, -1f)
