@@ -502,7 +502,7 @@ object SdRules {
     /** "17 Nov, 6:30 pm" (en-IN) */
     fun whenText(t: String?): String {
         val m = ms(t); if (m <= 0) return ""
-        return SimpleDateFormat("d MMM, h:mm a", Locale("en", "IN")).apply { timeZone = TimeZone.getTimeZone("Asia/Kolkata") }.format(java.util.Date(m)).replace("AM", "am").replace("PM", "pm")
+        return IsoTime.format("d MMM, h:mm a", Locale("en", "IN"), m, TimeZone.getTimeZone("Asia/Kolkata")).replace("AM", "am").replace("PM", "pm")
     }
     fun fmtCredits(n: Int?): String = when { n == null -> "–"; n >= 10000 -> "${n / 1000}k"; n >= 1000 -> String.format(Locale.US, "%.1f", n / 1000f).removeSuffix(".0") + "k"; else -> n.toString() }
     fun inr(n: Int): String = rupees(n.toLong())

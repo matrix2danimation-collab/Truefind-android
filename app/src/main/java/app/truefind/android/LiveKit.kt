@@ -22,7 +22,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.max
@@ -189,7 +188,7 @@ object LK {
     fun dateLong(iso: String?): String {
         val t = DK.ms(iso)
         if (t <= 0L) return ""
-        return try { SimpleDateFormat("d MMM yyyy", Locale.ENGLISH).format(java.util.Date(t)) } catch (e: Exception) { "" }
+        return try { IsoTime.format("d MMM yyyy", Locale.ENGLISH, t) } catch (e: Exception) { "" }
     }
 
     // ── colours (C in LiveRooms.jsx) ──
@@ -271,7 +270,7 @@ object LK {
 
     fun round(v: Double): Int = v.roundToInt()
     /** ms → "2026-11-18T07:15:00.000Z" (the server's own time format) */
-    fun iso(ms: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(ms))
+    fun iso(ms: Long): String = IsoTime.isoUtc(ms)
 }
 
 /**

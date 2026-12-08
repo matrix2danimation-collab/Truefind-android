@@ -235,6 +235,8 @@ class ChatRoom(
 
     init {
         isClickable = true
+        // the safety rules (many large patterns) are built now, off the main thread — not at the first "Send" (ChatSafety.warm)
+        safetyWarm()
         addView(backdrop, LayoutParams(-1, -1))
         addView(panel, LayoutParams(-1, -1))
         val colv = vbox(ctx)
@@ -2815,6 +2817,13 @@ class ChatRoom(
 
     // ═════════════ helpers (same as the web) ═════════════
     companion object {
+        /** the chat safety rules built once per app run, on a background thread (the first chat that opens asks) */
+        @Volatile private var safetyBuilt = false
+        private fun safetyWarm() {
+            if (safetyBuilt) return
+            safetyBuilt = true
+            Thread({ try { ChatSafety.warm() } catch (e: Throwable) { } }, "tf-safety").apply { priority = Thread.MIN_PRIORITY }.start()
+        }
         /** Home → this chat: one line to say when it opens (match id → the words) */
         @Volatile var noteOnOpen: Pair<String, String>? = null
         /** the row of quick emojis (Reconnect's chat) */
@@ -2911,7 +2920,7 @@ class ChatRoom(
             val h = m / 60
             if (h < 24) return "Last seen ${h}h ago"
             val d = h / 24
-            return if (d < 7) "Last seen ${d}d ago" else "Last seen ${java.text.SimpleDateFormat("d MMM", Locale.US).format(java.util.Date(t))}"
+            return if (d < 7) "Last seen ${d}d ago" else "Last seen ${IsoTime.format("d MMM", Locale.US, t)}"
         }
         val REPORT_REASONS = listOf(
             Triple("spam", "Spam or scam", "Ads, money requests, fake offers"),

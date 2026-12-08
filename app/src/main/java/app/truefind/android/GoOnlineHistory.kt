@@ -14,7 +14,6 @@ import android.widget.TextView
 import app.truefind.android.login.CssBox
 import app.truefind.android.login.Sh
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -250,15 +249,13 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
     /** Today / Yesterday / "5 December 2026" (the phone's own days) */
     private fun dayLabel(t: Long): String {
         if (t <= 0) return "Earlier"
-        val c = Calendar.getInstance().apply { timeInMillis = t }
-        val now = Calendar.getInstance()
-        fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-        if (same(c, now)) return "Today"
-        now.add(Calendar.DAY_OF_YEAR, -1)
-        if (same(c, now)) return "Yesterday"
-        return java.text.SimpleDateFormat("d MMMM yyyy", Locale.US).format(java.util.Date(t))
+        // (8 Dec 2026: no calendars or new formatters for each row — the same words)
+        val day = IsoTime.dayNo(t); val today = IsoTime.dayNo(System.currentTimeMillis())
+        if (day == today) return "Today"
+        if (day == today - 1) return "Yesterday"
+        return IsoTime.format("d MMMM yyyy", Locale.US, t)
     }
-    private fun clock(t: Long): String = if (t <= 0) "" else java.text.SimpleDateFormat("h:mm a", Locale.US).format(java.util.Date(t)).replace("AM", "am").replace("PM", "pm")
+    private fun clock(t: Long): String = if (t <= 0) "" else IsoTime.format("h:mm a", Locale.US, t).replace("AM", "am").replace("PM", "pm")
 
     private fun renderEarnings() {
         list.removeAllViews()

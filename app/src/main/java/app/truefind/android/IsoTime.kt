@@ -162,6 +162,12 @@ object IsoTime {
         f.timeZone = zone ?: TimeZone.getDefault()
         return f.format(java.util.Date(t))
     }
+    /**
+     * The day [t] falls on, as a plain number (the phone's own time zone, its offset on that day): two times are on the
+     * same day when their numbers match, "yesterday" is one less — the same days a Calendar gives, without making one
+     * (8 Dec 2026: lists made two calendars a row at each draw)
+     */
+    fun dayNo(t: Long, zone: TimeZone = TimeZone.getDefault()): Long = Math.floorDiv(t + zone.getOffset(t), 86_400_000L)
     private val UTC_ZONE: TimeZone = TimeZone.getTimeZone("UTC")
     /** [t] as the server writes it: 2026-12-03T10:54:13.123Z */
     fun isoUtc(t: Long): String = format("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US, t, UTC_ZONE)

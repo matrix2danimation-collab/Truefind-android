@@ -18,7 +18,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -318,11 +317,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             if (m < 60) return "$m min ago"
             val h = m / 60
             if (h < 24) return "$h h ago"
-            val c = Calendar.getInstance().apply { timeInMillis = at }
-            val y = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-            if (c.get(Calendar.YEAR) == y.get(Calendar.YEAR) && c.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR)) return "Yesterday"
+            // (8 Dec 2026: the day by arithmetic — two calendars a row, twice for every row at each draw, were the most
+            // of a long list's time; the same answer: the phone's own time zone, its offset on that day)
+            if (dayNo(at) == dayNo(System.currentTimeMillis()) - 1) return "Yesterday"
             return IsoTime.format("d MMM", IN, at)
         }
+        private fun dayNo(t: Long): Long = Math.floorDiv(t + java.util.TimeZone.getDefault().getOffset(t), 86_400_000L)
 
         /** 12 min · 45 sec */
         fun lengthText(sec: Int): String = if (sec < 60) "$sec sec" else "${(sec + 30) / 60} min"

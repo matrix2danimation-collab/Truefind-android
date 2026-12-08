@@ -15,7 +15,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -39,13 +38,11 @@ class SdChatsPage(private val h: SecretHome) : FrameLayout(h.context) {
         /** "4:05 PM" today · "Yesterday" · "7 Nov" */
         fun chatTime(t: String): String {
             val ms = SdRules.ms(t); if (ms == 0L) return ""
-            val d = Calendar.getInstance().apply { timeInMillis = ms }
-            val now = Calendar.getInstance()
-            fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-            if (same(d, now)) return java.text.SimpleDateFormat("h:mm a", Locale.US).format(d.time).uppercase()
-            val y = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
-            if (same(d, y)) return "Yesterday"
-            return java.text.SimpleDateFormat("d MMM", Locale.US).format(d.time)
+            // (8 Dec 2026: no calendars or new formatters for each row — the same words)
+            val day = IsoTime.dayNo(ms); val today = IsoTime.dayNo(System.currentTimeMillis())
+            if (day == today) return IsoTime.format("h:mm a", Locale.US, ms).uppercase()
+            if (day == today - 1) return "Yesterday"
+            return IsoTime.format("d MMM", Locale.US, ms)
         }
     }
 

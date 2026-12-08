@@ -1,6 +1,5 @@
 package app.truefind.android
 
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -249,4 +248,4 @@ fun wParseDate(v: String?): Long? {
 /** fmtDate(): "17 Nov, 8:26 PM" (date-fns "d MMM, h:mm a"); "" for a bad date. */
 fun wDate(v: String?): String = wParseDate(v)?.let { wDate(it) } ?: ""
 
-fun wDate(t: Long): String = SimpleDateFormat("d MMM, h:mm a", Locale.US).format(java.util.Date(t))
+fun wDate(t: Long): String = IsoTime.format("d MMM, h:mm a", Locale.US, t)
