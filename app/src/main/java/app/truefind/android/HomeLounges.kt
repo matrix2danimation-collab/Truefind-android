@@ -180,8 +180,19 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }, FrameLayout.LayoutParams(-1, -1))
         val col = LinearLayout(ctx).apply { orientation = VERTICAL }
         col.addView(topLine(true, false))
-        col.addView(HD.tx(ctx, m, "Heart Chase & Mood Changer", 17f, GAME_INK, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
-            LayoutParams(-1, -2).apply { topMargin = m.pi(7f) })
+        val name = HD.tx(ctx, m, "Heart Chase & Mood Changer", 17f, GAME_INK, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+        // on a narrow phone the name gets a little smaller (down to 14) rather than being cut short
+        val full = name.textSize
+        name.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or2, _ ->
+            val tv = v as android.widget.TextView
+            if (r - l == or2 - ol) return@addOnLayoutChangeListener
+            val room = (r - l - tv.paddingLeft - tv.paddingRight).toFloat()
+            if (room <= 0f) return@addOnLayoutChangeListener
+            val need = Paint(tv.paint).apply { textSize = full }.measureText(tv.text.toString())
+            val size = if (need <= room) full else maxOf(full * 14f / 17f, full * room / need)
+            if (kotlin.math.abs(tv.textSize - size) > .5f) tv.post { tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size) }
+        }
+        col.addView(name, LayoutParams(-1, -2).apply { topMargin = m.pi(7f) })
         col.addView(subLine("Play together with someone online", true), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         f.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL).apply { leftMargin = m.pi(16f); rightMargin = m.pi(GAME_SIDE) })
         // (owner, 7 Dec 2026: Play stays white, its word in the game box's deep pink)
@@ -256,7 +267,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             if (!still) for (i in 0 until 3) {
                 val p = ((sec + i * .8f) / 2.4f) % 1f
                 val a = sin(Math.PI * p).toFloat()   // 0 → 1 → 0
-                val size = (7f + 2f * (i % 2)) * u * (.65f + .45f * p)
+                val size = (9f + 2f * (i % 2)) * u * (.65f + .45f * p)
                 val x = px + HX[i] * u + 3f * u * sin(2.0 * Math.PI * (p + i * .3)).toFloat()
                 val y = py + 4f * u - 34f * u * p
                 heart.color = if (i == 1) Color.rgb(255, 228, 241) else Color.WHITE
