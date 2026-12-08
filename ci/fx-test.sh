@@ -35,11 +35,22 @@ adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 if [ "$LIVE" = audit ] || [ "$LIVE" = scale ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
-"$ADB" logcat -v time -s TFDBG:I TFFX:I AndroidRuntime:E > "$OUT/fx-stream.txt" 2>/dev/null &
+# (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
+# while the app goes on — so each stream starts again by itself, from the time of the last line it got)
+follow() {  # follow FILE FILTER…
+  local f="$1"; shift
+  : > "$f"
+  while true; do
+    local last; last=$(tail -1 "$f" 2>/dev/null | grep -oE '^[0-9]{2}-[0-9]{2} [0-9:.]{12}')
+    if [ -n "$last" ]; then "$ADB" logcat -v time -T "$last" "$@" >> "$f" 2>/dev/null
+    else "$ADB" logcat -v time "$@" >> "$f" 2>/dev/null; fi
+    sleep 1
+  done
+}
+follow "$OUT/fx-stream.txt" -s TFDBG:I TFFX:I AndroidRuntime:E &
 STREAM=$!
-# every error of the phone and why a process ended (a native crash, low memory, Android closing the app): the walks
-# "audit" and "scale" stopped twice on 8 Dec right after Explore opened, with no Java crash in the log
-"$ADB" logcat -v time '*:E' ActivityManager:I lowmemorykiller:I lmkd:I libc:F DEBUG:F > "$OUT/fx-errors.txt" 2>/dev/null &
+# every error of the phone and why a process ended (a native crash, low memory, Android closing the app)
+follow "$OUT/fx-errors.txt" '*:E' ActivityManager:I lowmemorykiller:I lmkd:I libc:F DEBUG:F &
 ERRS=$!
 # waits until the app has written [1] ([2] seconds at most)
 waitlog() {
@@ -95,7 +106,7 @@ else
   done
 fi
 sleep 1
-kill $STREAM $ERRS 2>/dev/null
+kill $STREAM $ERRS 2>/dev/null; pkill -f "logcat -v time" 2>/dev/null
 grep -E "Process app.truefind|truefind.*(died|crash|kill|ANR)|Fatal signal|FATAL|lowmemory|backtrace|Abort message|has died|Killing" "$OUT/fx-errors.txt" | head -60 > "$OUT/fx-why.txt" 2>/dev/null
 grep -v "frames so far" "$OUT/fx-stream.txt" > "$OUT/fx-log.txt"; rm -f "$OUT/fx-stream.txt"
 timeout 30 "$ADB" logcat -d -b crash > "$OUT/crash-log.txt" 2>/dev/null
