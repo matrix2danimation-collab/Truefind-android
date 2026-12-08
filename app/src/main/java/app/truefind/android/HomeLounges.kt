@@ -121,9 +121,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         bottom.addView(proofPill(if (n > 0) "${Tf.inr(n)} listening" else "Live now", true), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
         bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
         val open = { go("/live/${r.optString("id")}") }
-        bottom.addView(joinButton("Join", open), LayoutParams(-2, m.pi(42f)))
+        // owner, 8 Dec 2026 (his pick 7 "Corner tab"): Join is a white tab in the box's bottom-right corner; its old place
+        // keeps its height so nothing else moves
+        bottom.addView(View(ctx), LayoutParams(1, m.pi(42f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
+        card.addView(cornerTab(open), cornerLp())
         card.contentDescription = "${r.optString("name")}, ${host.optString("name")} is live, ${r.optLong("viewers")} listening. Join"
         card.setOnClickListener { open() }
         Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
@@ -154,9 +157,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 7 Dec 2026: Join opens the Live page with every live on it (never Go Live)
         val open = if (game) ({ go("/games") }) else ({ go("/live") })
         // (the Play pill has its own fixed width: its drawn light must not stretch it across the card)
-        bottom.addView(if (game) playButton(open) else joinButton("Join", open), LayoutParams(if (game) m.pi(76f) else -2, m.pi(if (game) 32f else 42f)))
+        bottom.addView(if (game) playButton(open) else View(ctx), LayoutParams(if (game) m.pi(76f) else 1, m.pi(if (game) 32f else 42f)))
         col.addView(bottom, LayoutParams(-1, -2))
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
+        if (!game) card.addView(cornerTab(open), cornerLp())
         card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
         card.setOnClickListener { open() }
         Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
@@ -488,9 +492,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.drawText("PLAY", play.centerX() + 1f * u, play.centerY() - (fm.ascent + fm.descent) / 2f, playWord)
             // the two small lights: green "online" by the first face, red "live" at PLAY's corner (it sends out a ring)
             val blinkK = if (still) 1f else .45f + .55f * (.5f + .5f * kotlin.math.cos(2.0 * Math.PI * tt * 2).toFloat())
-            val gx = faceLeft(0) + fsize / 2f - 14.5f * u; val gy = cy - 14.5f * u
-            c.drawCircle(gx, gy, 5f * u, white)
-            dot.color = Color.parseColor("#22C55E"); dot.alpha = (255 * blinkK).toInt(); c.drawCircle(gx, gy, 3.6f * u, dot)
+            // (owner, 8 Dec 2026: no green dot on the first face any more)
             val rx = play.left + 3f * u; val ry = play.top + 3f * u
             if (!still) {
                 val p = ((tt * 2f) % 1f) / .75f
@@ -586,6 +588,46 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * Join on the Video Lounge boxes (owner, 7 Dec 2026: option "7A" he picked): the Celeb-orange pill with white words
      * that beats like a heart — lub-dub — and right after the beat a white shine sweeps across it, every 2 s.
      */
+    /** where the corner tab sits: flush with the box's right and bottom edges (out past the box's inner padding) */
+    private fun cornerLp() = FrameLayout.LayoutParams(m.pi(114f), m.pi(43f), Gravity.BOTTOM or Gravity.END).apply {
+        rightMargin = -m.pi(22f); bottomMargin = -m.pi(12f)
+    }
+
+    /** Join as the owner's "Corner tab" (8 Dec 2026, pick 7): white, the top-left corner round, "JOIN →" in purple, still */
+    private fun cornerTab(onTap: () -> Unit): View = CornerTab(context).apply {
+        contentDescription = "Join"
+        setOnClickListener { onTap() }
+        Ui.noPress(this)
+    }
+
+    private inner class CornerTab(ctx: Context) : View(ctx) {
+        private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val word = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = TAB_PURPLE; typeface = Ui.black; textSize = m.px(16f); letterSpacing = .08f
+        }
+        private val arrow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = TAB_PURPLE; style = Paint.Style.STROKE; strokeWidth = m.px(2.2f)
+            strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+        }
+        private val shape = android.graphics.Path()
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            val r = m.px(21f)
+            shape.reset()
+            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, 0f, 0f), android.graphics.Path.Direction.CW)
+            c.drawPath(shape, bg)
+            val tw = word.measureText("JOIN"); val aw = m.px(13f); val gap = m.px(8f)
+            val x0 = (w - tw - gap - aw) / 2f
+            val fm = word.fontMetrics
+            val cy = h / 2f
+            c.drawText("JOIN", x0, cy - (fm.ascent + fm.descent) / 2f, word)
+            val ax = x0 + tw + gap; val ah = m.px(4.5f)
+            c.drawLine(ax, cy, ax + aw, cy, arrow)
+            c.drawLine(ax + aw - ah, cy - ah, ax + aw, cy, arrow)
+            c.drawLine(ax + aw - ah, cy + ah, ax + aw, cy, arrow)
+        }
+    }
+
     private fun joinButton(label: String, onTap: () -> Unit): View {
         val ctx = context
         val f = FrameLayout(ctx).apply {
@@ -797,6 +839,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val LIVE_RED = Color.parseColor("#FF3B30")
         private const val MAX = 8
         private val NEON = Color.parseColor("#39FF88")
+        private val TAB_PURPLE = Color.parseColor("#6D28D9")
         /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
         private val LIVE_PURPLE = Color.parseColor("#8A42FE")
         /** the game card's colour: exactly the pink of the owner's second picture (7 Dec 2026) */
