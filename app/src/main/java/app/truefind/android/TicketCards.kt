@@ -715,28 +715,49 @@ object TK {
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
-    /** an everyday card's metal ring (owner, 4 Dec 2026): a sweep of the metal's light and dark, then a thin white edge */
+    /**
+     * An everyday card's metal ring (owner, 4 Dec 2026): a sweep of the metal's light and dark, then a thin white edge.
+     * Drawn as 90 short arcs, each its own colour (owner, 8 Dec 2026: a thin dark line showed on the ring's right side —
+     * Android's sweep gradient leaves a seam where it starts; the arcs have none).
+     */
     class TierRing(private val m: Zm, private val tier: Int) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var sh: Shader? = null
+        private val arc = RectF()
+        private val seg = IntArray(N)
         private fun cols(): IntArray = when (tier) {
             0 -> intArrayOf(c("#F9D976"), c("#C68B12"), c("#FFF1B0"), c("#D9A22A"), c("#F9D976"))   // gold
             1 -> intArrayOf(c("#F1F3F8"), c("#9AA3B5"), c("#FFFFFF"), c("#B8BFCC"), c("#F1F3F8"))   // silver
             else -> intArrayOf(c("#F2C29A"), c("#9A5A2B"), c("#FFE0C4"), c("#B8703A"), c("#F2C29A")) // bronze
         }
-        override fun onBoundsChange(b: Rect) {
-            super.onBoundsChange(b)
-            sh = android.graphics.SweepGradient(b.exactCenterX(), b.exactCenterY(), cols(), null)
+        init {
+            // the same colours, in the same places, as the sweep had (start at the right, going clockwise)
+            val k = cols(); val n = k.size - 1
+            for (i in 0 until N) {
+                val f = (i + .5f) / N * n; val j = f.toInt().coerceAtMost(n - 1); val t = f - j
+                seg[i] = mix(k[j], k[j + 1], t)
+            }
         }
+        private fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
+            Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t),
+            Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t),
+            Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t))
         override fun draw(c: Canvas) {
             val b = bounds
             val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
-            p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
-            p.color = Color.WHITE; c.drawCircle(cx, cy, r - m.px(3.5f), p)
+            val w = m.px(3.5f)
+            // a little wider than the white edge leaves, so the white circle drawn after it gives the same inner line
+            val sw = w + m.px(.6f); val rr = r - sw / 2f
+            arc.set(cx - rr, cy - rr, cx + rr, cy + rr)
+            p.style = Paint.Style.STROKE; p.strokeWidth = sw; p.strokeCap = Paint.Cap.BUTT
+            val step = 360f / N
+            for (i in 0 until N) { p.color = seg[i]; c.drawArc(arc, i * step - .4f, step + .8f, false, p) }
+            p.style = Paint.Style.FILL
+            p.color = Color.WHITE; c.drawCircle(cx, cy, r - w, p)
         }
         override fun setAlpha(alpha: Int) { p.alpha = alpha }
         override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+        private companion object { const val N = 90 }
     }
 
     /**
