@@ -47,9 +47,10 @@ object LK {
 
     // ── Video Lounges (owner, 7 Dec 2026): the host + 3 guest seats; the server (liveRoom) sends the same numbers ──
     const val VIDEO_SEATS = 3
-    /** a seat costs this many coins a minute (paid one minute ahead); girls sit free */
-    val SEAT_RATE = mapOf("video" to 20, "audio" to 10)
-    fun seatRate(media: String) = SEAT_RATE[if (media == "audio") "audio" else "video"] ?: 20
+    /** a seat costs this many coins a minute (paid one minute ahead) — the room's own "rates" from the server come first
+     *  (LiveRoomPage.seatRate); these are only for before the room answered (owner, 8 Dec 2026: video 5, audio only 3) */
+    val SEAT_RATE = mapOf("video" to 5, "audio" to 3)
+    fun seatRate(media: String) = SEAT_RATE[if (media == "audio") "audio" else "video"] ?: 5
     /** watching is free, but a room lets in 10 + 30 per paid video seat + 12 per paid audio seat */
     const val CAP_BASE = 10
     /** Super Chat of a video room: 10–500 coins, pinned above the chat (bigger = longer, longer message) */

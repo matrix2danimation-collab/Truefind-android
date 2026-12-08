@@ -46,7 +46,7 @@ interface LiveRoomViews {
 /**
  * VIDEO LOUNGE — inside a video live room (owner, 5–7 Dec 2026, his canvas design "Live Video Room"):
  *  - the host in the big box (60%) and 3 guest seats beside it (40%); the host can put a guest in the big box
- *  - an empty seat: "+ Join" → ask the host on video (20 coins/min) or audio only (10 coins/min, face hidden)
+ *  - an empty seat: "+ Join" → ask the host on video (5 coins/min) or audio only (3 coins/min, face hidden — the server's rates)
  *  - pinned Super Chats (10–500 coins, 1/2/10 min) above the chat; chat lines; floating hearts; gifts
  *  - the host: Requests (accept / decline), a guest's controls (mute, big box, remove), end live
  * The room's data, polling and actions are LiveRoomPage's (the same as the audio rooms).
@@ -818,7 +818,7 @@ object LoungeSheets {
             }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
             c.addView(DK.t(ctx, title, 15.5f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
             c.addView(DK.t(ctx, sub, 12.5f, DK.SUB, false, 2).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
-            val price = "${LK.seatRate(key)} coins / min"   // the same for everyone (owner, 7 Dec 2026: girls pay too)
+            val price = "${page.seatRate(key)} coins / min"   // the same for everyone (owner, 7 Dec 2026: girls pay too)
             c.addView(Ui.text(ctx, price, 13f, Ui.c("#92400e")).apply {
                 gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.c("#fff7e6")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
@@ -945,7 +945,7 @@ object LoungeSheets {
                 val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(10f), 0, Ui.dpi(6f), 0) }
                 tx.addView(LK.ellipsize(DK.t(ctx, u.optString("name"), 15.5f, DK.INK)))
                 val audio = u.optString("media") == "audio"
-                tx.addView(Ui.text(ctx, (if (audio) "🎙 Audio only" else "🎥 Video") + " · ${LK.seatRate(if (audio) "audio" else "video")} coins/min", 12.5f, if (audio) Ui.c("#0f766e") else DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+                tx.addView(Ui.text(ctx, (if (audio) "🎙 Audio only" else "🎥 Video") + " · ${page.seatRate(if (audio) "audio" else "video")} coins/min", 12.5f, if (audio) Ui.c("#0f766e") else DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
                 row.addView(tx, DK.llp(0, DK.WRAP, 1f))
                 val decline = Ui.text(ctx, "Decline", 13.5f, DK.SUB).apply {
                     gravity = Gravity.CENTER; background = DK.pill(Color.WHITE, DK.LINE, 1.5f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)

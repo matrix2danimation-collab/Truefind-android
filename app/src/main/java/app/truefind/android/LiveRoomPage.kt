@@ -128,6 +128,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun onSeat() = isHost() || isCo()
     fun myId() = me()?.optString("user_id").orEmpty()
     private fun myMuted() = me()?.optBoolean("muted") == true
+    /** a Video Lounge seat's coins a minute, as the server says (rates) — the app's own numbers only before it answered */
+    fun seatRate(media: String): Int = st?.optJSONObject("rates")?.optInt(if (media == "audio") "audio" else "video", 0)?.takeIf { it > 0 } ?: LK.seatRate(media)
     fun fee(): Int = st?.optInt("fee")?.takeIf { it > 0 } ?: LK.feeOf(mode())
     fun seatsLeft(): Int = st?.optInt("seats_left") ?: 0
     fun canJoin() = !onSeat() && seatsLeft() > 0
