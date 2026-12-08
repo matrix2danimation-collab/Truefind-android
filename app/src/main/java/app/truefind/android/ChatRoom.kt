@@ -385,7 +385,9 @@ class ChatRoom(
     // ═════════════ open / close (the route /chat/:id) ═════════════
     fun open(id: String) {
         if (id == matchId && shownNow) return
+        Perf.lap("<")
         close()
+        Perf.lap("chat open: close the last one")
         matchId = id
         gen++
         val g = gen
@@ -410,7 +412,9 @@ class ChatRoom(
         // a chat not seen in a list yet (opened from a notification): the look it had last time, so a True Find chat
         // does not flash Reconnect's maroon first
         if (ChatCache.chat(id) == null && prefs.getString("chat_app_$id", "") == "truefind") chatApp = "truefind"
+        Perf.lap("chat open: reset, chat details")
         ChatCache.messages(id)?.let { list -> messages.addAll(list); loading = false }
+        Perf.lap("chat open: messages from the cache")
         restoreLocals()
         ChatCache.me().takeIf { it.isNotEmpty() }?.let { meId = it }
         shownNow = true
@@ -421,10 +425,14 @@ class ChatRoom(
             quietText = true; input.setText(d); input.setSelection(d.length); quietText = false
             prefs.edit().remove("chat_draft_$id").apply()
         }
+        Perf.lap("chat open: locals, notifications, draft")
         applyLook()
+        Perf.lap("chat open: applyLook")
         renderAll()
+        Perf.lap("chat open: renderAll")
         if (!loading) scrollToEnd(false)
         load(g)
+        Perf.lap("chat open: load asked")
         // a demo person's chat (testing only): said once each time the app is opened
         if (SdDemoChat.owns(id) && !demoTold) { demoTold = true; main.postDelayed({ if (shownNow && matchId == id) say("Demo chat, for testing: messages stay on this phone.") }, 700) }
         // a line Home left for this chat (owner, 7 Dec 2026: the girl he tapped was offline — the chat and the Hi went to a
@@ -439,6 +447,7 @@ class ChatRoom(
         renderConn()
         main.removeCallbacks(presence); main.postDelayed(presence, 60_000)
         main.removeCallbacks(fallback); main.postDelayed(fallback, 4000)
+        Perf.lap("chat open: live updates")
     }
     private var shownNow = false
     private var demoTold = false
@@ -1477,7 +1486,11 @@ class ChatRoom(
     private fun btn(t: String, onClick: () -> Unit) = sdText(context, t, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = ckBtn(22f) }.press().onTap { onClick() }
 
     // ═════════════ the list ═════════════
-    private fun renderAll() { renderHeader(); renderError(); renderInfo(); renderList(); renderTail(); renderTray(); renderComposer(); renderLock(); refreshFx() }
+    private fun renderAll() {
+        renderHeader(); Perf.lap("renderAll: header"); renderError(); renderInfo(); Perf.lap("renderAll: error, info")
+        renderList(); Perf.lap("renderAll: list"); renderTail(); renderTray(); Perf.lap("renderAll: tail, tray")
+        renderComposer(); Perf.lap("renderAll: composer"); renderLock(); refreshFx(); Perf.lap("renderAll: lock, fx")
+    }
 
     private fun renderInfo() {
         infoBox.removeAllViews()
