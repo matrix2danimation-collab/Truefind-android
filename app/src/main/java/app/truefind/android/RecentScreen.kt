@@ -87,8 +87,23 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var opening = ""
     /** "Reconnect with Riya?" after a call: the calls already answered with "Not now" (this phone) */
     private val prefs = ctx.getSharedPreferences("reconnect", 0)
-    /** the rows made last time ([rowFor]; here, above init, so it exists before init draws) */
+    /** the rows made last time ([place]; here, above init, so it exists before init draws) */
     private val rows = HashMap<String, Pair<String, View>>()
+    // ── the list on the screen ([place]; also above init) ──
+    /** what the list shows, in order: a chat ([Item], its row made when it is put) or a ready view */
+    private var want: List<Any> = emptyList()
+    /** for each of [want]: its view when it is made already ([rows], made from the same data) */
+    private var ready: Array<View?> = arrayOfNulls(0)
+    /** for each chat of [want]: what its row is made from ([fromOf]) */
+    private var froms: Array<String?> = arrayOfNulls(0)
+    /** the views already in the right order — they stay where they are; the others are moved ([staying]) */
+    private var stay: Set<View> = emptySet()
+    /** how much of [want] is on the screen */
+    private var placed = 0
+    private var placeMore: Runnable? = null
+    /** the five grey loading cards, and "Numbers, links and IDs are never shared in chat." under the list (made once) */
+    private var shimmers: List<View>? = null
+    private var lockNote: View? = null
 
     // ── views ──
     private val pull = PullHost(ctx)
@@ -168,6 +183,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (on) {
             visibility = VISIBLE
             checkToken()
+            placeRest()
             restoreSaved()
             load()
             schedulePoll()
@@ -397,26 +413,152 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         drawPlan()
         drawPrompt()
         val ctx = context
-        listBox.removeAllViews()
         val all = items
         val list = all?.filter { filter == "all" || it.unread > 0 }
+        val w = ArrayList<Any>()
         when {
-            all == null -> for (i in 0 until 5) listBox.addView(RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")), LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) })
-            failed && all.isEmpty() -> listBox.addView(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-            all.isEmpty() -> listBox.addView(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-            list!!.isEmpty() -> listBox.addView(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply { gravity = Gravity.CENTER },
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
+            all == null -> w.addAll(shimmers ?: List(5) { i ->
+                RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")).apply { layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) } }
+            }.also { shimmers = it })
+            failed && all.isEmpty() -> w.add(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }.apply {
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) } })
+            all.isEmpty() -> w.add(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}.apply {
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) } })
+            list!!.isEmpty() -> w.add(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply {
+                gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) } })
             else -> {
-                for (it in list) listBox.addView(rowFor(it), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
-                val keep = list.map { it.key }.toHashSet()
+                // (one row per chat: the same chat twice would want the same row in two places — the first one counts)
+                val seen = HashSet<String>()
+                for (it in list) if (seen.add(it.key)) w.add(it)
+                // the rows of every chat stay made — also of those that All / Unread hides now: back on All they are put
+                // back, not made again (8 Dec 2026, scale)
+                val keep = all.map { it.key }.toHashSet()
                 rows.keys.retainAll(keep)
             }
         }
-        if (all != null && all.isNotEmpty()) listBox.addView(Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#636D85"), false).apply {
+        if (all != null && all.isNotEmpty()) w.add(lockNote ?: Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#636D85"), false).apply {
             gravity = Gravity.CENTER
             setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, Ui.c("#636D85"), 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
-        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL })
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL }
+        }.also { lockNote = it })
+        if (all != null) shimmers = null
+        showList(w)
     }
+
+    // ═════════════════ the list on the screen ═════════════════
+    /** what a chat's row is made from: its data, its loader, its "12 min ago" (a row is made again only when one changes) */
+    private fun fromOf(it: Item): String = it.sig + "|" + (opening == it.key) + "|" + agoText(it.activityAt)
+
+    /**
+     * Shows [w] in the list, changing only what is different (owner, 8 Dec 2026: "nothing may hang, also with 1 lakh"):
+     * the whole list was taken off and put back at every new message, every refresh and every tap on a row — with 200
+     * chats that held the screen 0.4–0.7 s on the test phone. Now a row that is the same stays where it is, a chat that
+     * moved up is moved, a changed or new chat gets its row made; what is gone is taken off. The rows on the screen are
+     * put at once; the rest follow a few in each next frame ([place]) — while Reconnect is not open, only the first
+     * screenful (the rest when it opens). The list looks and works the same.
+     */
+    private fun showList(w: List<Any>) {
+        placeMore?.let { listBox.removeCallbacks(it) }; placeMore = null
+        want = w
+        ready = arrayOfNulls(w.size)
+        froms = arrayOfNulls(w.size)
+        for (i in w.indices) {
+            val e = w[i]
+            if (e is View) ready[i] = e
+            else if (e is Item) {
+                val f = fromOf(e); froms[i] = f
+                val had = rows[e.key]
+                if (had != null && had.first == f) ready[i] = had.second
+            }
+        }
+        // what is no longer wanted goes: a row made from old data, the loading cards, an old message
+        val wanted = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<View, Boolean>())
+        for (v in ready) if (v != null) wanted.add(v)
+        for (i in listBox.childCount - 1 downTo 0) if (listBox.getChildAt(i) !in wanted) listBox.removeViewAt(i)
+        stay = staying()
+        placed = 0
+        place(true)
+    }
+
+    /**
+     * The views that can stay where they are: the longest run of the wanted views already in the list in the right
+     * order (a chat with a new message moves up — one view moves, not the 199 under it).
+     */
+    private fun staying(): Set<View> {
+        val at = java.util.IdentityHashMap<View, Int>()
+        for (i in 0 until listBox.childCount) at[listBox.getChildAt(i)] = i
+        // the places in the list, in the wanted order (views not in the list are left out)
+        val seq = ArrayList<View>()
+        for (v in ready) if (v != null && at.containsKey(v)) seq.add(v)
+        if (seq.isEmpty()) return emptySet()
+        // longest increasing run of places (patience sorting, with the way back)
+        val tails = IntArray(seq.size)
+        val prev = IntArray(seq.size) { -1 }
+        var len = 0
+        for (k in seq.indices) {
+            val p = at[seq[k]]!!
+            var lo = 0; var hi = len
+            while (lo < hi) { val mid = (lo + hi) ushr 1; if (at[seq[tails[mid]]]!! < p) lo = mid + 1 else hi = mid }
+            if (lo > 0) prev[k] = tails[lo - 1]
+            tails[lo] = k
+            if (lo == len) len++
+        }
+        val out = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<View, Boolean>())
+        var k = tails[len - 1]
+        while (k >= 0) { out.add(seq[k]); k = prev[k] }
+        return out
+    }
+
+    /**
+     * Puts [want] in the list in order, from [placed] on: a view already in its place is left; a view that moves is
+     * moved; a chat's row not made yet is made. First the rows that are on the screen (and two more), then about 5 ms of
+     * work per frame, each next part in the next frame — never a long hold.
+     */
+    private fun place(first: Boolean) { Perf.timed(if (first) "Reconnect: the rows on the screen" else "Reconnect: more rows") { placeNow(first) } }
+    private fun placeNow(first: Boolean) {
+        val list = want
+        val box = listBox
+        val rowH = Ui.dpi(82f)
+        val viewH = scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        val listTop = column.top + box.top
+        // the last place seen on the screen now (+2): put before anything waits
+        val lastSeen = if (first) ((scroll.scrollY + viewH - listTop) / rowH).coerceAtLeast(0) + 2 else -1
+        // (while Reconnect is not open, the first screenful only: the rest when it opens — see setShown)
+        val upTo = if (shown || first) list.size else 0
+        val t0 = android.os.SystemClock.uptimeMillis()
+        var i = placed
+        while (i < upTo) {
+            if (i > lastSeen && (!shown || android.os.SystemClock.uptimeMillis() - t0 >= 5L)) break
+            // a view here that is not staying is taken off now; it is put back in its own place when its turn comes
+            while (i < box.childCount) {
+                val c = box.getChildAt(i)
+                if (c === ready[i] || c in stay) break
+                box.removeViewAt(i)
+            }
+            var v = ready[i]
+            if (v == null) {
+                val it = list[i] as Item
+                v = rowView(it).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) } }
+                rows[it.key] = froms[i]!! to v
+                ready[i] = v
+            }
+            if (i < box.childCount && box.getChildAt(i) === v) { i++; continue }
+            (v.parent as? android.view.ViewGroup)?.removeView(v)
+            box.addView(v, i)
+            i++
+        }
+        placed = i
+        if (i >= list.size) {
+            while (box.childCount > list.size) box.removeViewAt(box.childCount - 1)
+        } else if (shown) {
+            val r = Runnable { placeMore = null; if (shown) place(false) }
+            placeMore = r
+            box.postOnAnimation(r)
+        }
+    }
+
+    /** Reconnect opened: the rest of the list (only its first screenful was put while it was not open) */
+    private fun placeRest() { if (placed < want.size && placeMore == null) place(true) }
 
     /** the chip at the top right: the green bolt and "2 left" (Reconnects left in the plan; 0 without one) */
     private fun drawPlan() {
@@ -475,20 +617,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * The rows made last time, by person, with what each was made from (owner, 3 Dec 2026: "never a hang"): a new
-     * message, a tap on a row or the 45 s refresh made every row again — 190–220 ms with the screen held on the owner's
-     * phone. Now only a row whose own data, loader or "12 min ago" changed is made again; the others are put back.
+     * One person: photo, name, when; what happened last (a message, or our call), Unlock / the unread count.
+     * (Owner, 3 Dec 2026: "never a hang" — a new message, a tap on a row or the 45 s refresh made every row again,
+     * 190–220 ms with the screen held on the owner's phone: a row is made again only when its own data, loader or
+     * "12 min ago" changed — [rows], [fromOf], [place].)
      */
-    private fun rowFor(it: Item): View {
-        val from = it.sig + "|" + (opening == it.key) + "|" + agoText(it.activityAt)
-        val had = rows[it.key]
-        if (had != null && had.first == from) { (had.second.parent as? android.view.ViewGroup)?.removeView(had.second); return had.second }
-        val v = rowView(it)
-        rows[it.key] = from to v
-        return v
-    }
-
-    /** one person: photo, name, when; what happened last (a message, or our call), Unlock / the unread count */
     private fun rowView(it: Item): View {
         val ctx = context
         val r = LinearLayout(ctx).apply {

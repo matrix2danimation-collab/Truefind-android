@@ -94,6 +94,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var beatOff: (() -> Unit)? = null
     /** my ring's changes ([MyRing]), listened to while Home is on the window */
     private var ringOff: (() -> Unit)? = null
+    /**
+     * (8 Dec 2026, scale) Online and #New sorted off the main thread when the people come ([loadPeople]) — for the list
+     * and the "me" they were sorted for ([Prep]); here, above init, like the other fields render() reads
+     */
+    private var prep: Prep? = null
+    private val sorter = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "tf-home-people") }
+    /** a row's cards still to be made, a few each frame ([fillGrid]) */
+    private val fills = HashMap<LinearLayout, Runnable>()
 
     init {
         Showcase.init(ctx)
@@ -246,7 +254,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
-        rm.onPick = { renderOnline(others()) }
+        rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
         column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
         body.add(rm)
 
@@ -435,7 +443,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             }
         }
         ReadCache.get("home.people", 10 * 60_000L) { j ->
-            if (j != null && profiles == null) { profiles = HomeRules.uniq(Tf.arr(j.optJSONArray("profiles"))); render() }
+            if (j != null && profiles == null) takePeople(j, "", saved = true, done = null)
         }
     }
 
@@ -533,16 +541,41 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // week: the Weekly Top row's minutes (only Home asks for them: the feed elsewhere doesn't read the calls)
         Api.invoke("getDiscoverProfiles", JSONObject().put("week", true)) { r ->
             if (r.ok) {
-                val list = HomeRules.uniq(Tf.arr(r.data.optJSONArray("profiles")))
-                val need = r.data.optString("needs_membership").takeIf { it.isNotEmpty() && it != "secret" && it != "null" && r.data.opt("needs_membership") != false } ?: ""
-                profiles = list
-                needsApp = need
-                if (need.isEmpty()) ReadCache.put("home.people", r.data)
-                render()
-                done?.invoke(list)
+                val data = r.data
+                val need = data.optString("needs_membership").takeIf { it.isNotEmpty() && it != "secret" && it != "null" && data.opt("needs_membership") != false } ?: ""
+                takePeople(data, need, saved = false, done = done)
             } else {
                 if (profiles == null) { profiles = emptyList(); render() }
                 done?.invoke(null)
+            }
+        }
+    }
+
+    /**
+     * The people came — the server's answer, or the list kept on this phone ([saved]): (8 Dec 2026, scale: "1 lakh
+     * online — make it smooth") the 200 people are read and sorted for Online and #New off the main thread; the page
+     * only puts the cards up. Who I am is taken now, on the main thread. The kept list goes up only while no answer
+     * has come meanwhile (as before).
+     */
+    private fun takePeople(data: JSONObject, need: String, saved: Boolean, done: ((List<JSONObject>?) -> Unit)?) {
+        val who = Who(myIds(), myGender(), Showcase.on, rates.copyOf())
+        val show = if (who.show) Showcase.people(who.gender == "f") else emptyList()
+        sorter.execute {
+            val list = try { HomeRules.uniq(Tf.arr(data.optJSONArray("profiles"))) } catch (e: Throwable) { null }
+            val pre = if (list == null) null else try { prepOf(list, show, who) } catch (e: Throwable) { null }
+            main.post {
+                if (saved && profiles != null) { done?.invoke(null); return@post }
+                Perf.timed("Home: the people on the page") {
+                    val got = list ?: HomeRules.uniq(Tf.arr(data.optJSONArray("profiles")))
+                    profiles = got
+                    prep = pre
+                    if (!saved) {
+                        needsApp = need
+                        if (need.isEmpty()) ReadCache.put("home.people", data)
+                    }
+                    render()
+                    done?.invoke(got)
+                }
             }
         }
     }
@@ -572,9 +605,22 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ derived ═════════════════
     private fun myIds(): Set<String> = listOfNotNull(me?.optString("_uid"), me?.optString("_pid"), me?.optString("id")).filter { it.isNotEmpty() }.toSet()
-    fun isMe(p: JSONObject): Boolean { val ids = myIds(); return ids.contains(p.optString("id")) || ids.contains(p.optString("user_id")) || ids.contains(p.optString("created_by_id")) }
-    fun others(): List<JSONObject> = (profiles ?: emptyList()).filter { !isMe(it) } +
-        (if (Showcase.on) Showcase.people(myGender() == "f") else emptyList())   // + the owner's showcase people (Showcase)
+    fun isMe(p: JSONObject): Boolean = isMe(p, myIds())
+    private fun isMe(p: JSONObject, ids: Set<String>): Boolean = ids.contains(p.optString("id")) || ids.contains(p.optString("user_id")) || ids.contains(p.optString("created_by_id"))
+    fun others(): List<JSONObject> { val ids = myIds(); return (profiles ?: emptyList()).filter { !isMe(it, ids) } +
+        (if (Showcase.on) Showcase.people(myGender() == "f") else emptyList()) }   // + the owner's showcase people (Showcase)
+
+    /** who the people are sorted for: my ids, my gender, the owner's showcase on, the rates (the cards show them) */
+    private class Who(val ids: Set<String>, val gender: String, val show: Boolean, val rates: IntArray) {
+        val key: String = ids.sorted().joinToString(",") + "|" + gender + "|" + show + "|" + rates.joinToString(",")
+    }
+    /** Online's and #New's people, sorted (off the main thread) from [profiles] for [forKey] */
+    private class Prep(val profiles: List<JSONObject>, val forKey: String, val online: List<JSONObject>, val news: List<JSONObject>)
+    /** (the sorter's thread) the same lists render() makes — [onlineOf], [newOf] — from the people that just came */
+    private fun prepOf(list: List<JSONObject>, show: List<JSONObject>, who: Who): Prep {
+        val others = list.filter { !isMe(it, who.ids) } + show
+        return Prep(list, who.key, onlineOf(others, who.gender), newOf(others, who.gender))
+    }
     fun creators(): List<JSONObject> {
         fun rank(p: JSONObject) = if (HomeRules.isFree(p)) 2 else if (HomeRules.isBusy(p)) 1 else 0
         return others().sortedWith(Comparator { a, b ->
@@ -649,22 +695,31 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             joinCard?.let { column.removeView(it) }; joinCard = null
             body.forEach { if (it.visibility != VISIBLE) it.visibility = VISIBLE }
         }
-        val forKey = myIds().sorted().joinToString(",") + "|" + myGender() + "|" + Showcase.on + "|" + rates.joinToString(",")   // (the cards show the rate)
+        val forKey = Who(myIds(), myGender(), Showcase.on, rates).key   // (the cards show the rate)
         if (profiles === drawnPeople && forKey == drawnFor) return
         drawnPeople = profiles; drawnFor = forKey
         // the people not here yet (first open): three shimmering cards in each row, not "No one is online" (owner, 4 Dec 2026)
         if (profiles == null) { showSkeleton(); return }
-        val others = others()
-        renderOnline(others)
-        renderNew(others)
+        // sorted already, off the main thread, for these people and this "me" (else — e.g. my profile came after the
+        // people — sorted here, the same way)
+        val pre = prep
+        if (pre != null && pre.profiles === profiles && pre.forKey == forKey) {
+            renderOnline(pre.online)
+            renderNew(pre.news)
+        } else {
+            val others = others()
+            val myG = myGender()
+            renderOnline(onlineOf(others, myG))
+            renderNew(newOf(others, myG))
+        }
     }
     private fun showSkeleton() {
         onlineEmpty.visibility = GONE
         onlineGrid.visibility = VISIBLE
         newBox.visibility = VISIBLE
         onlineKeys = SKELETON; newKeys = SKELETON
-        fillGrid(onlineGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
-        fillGrid(newGrid, List(3) { TfShimmer.homeCard(context, m) }) {}
+        fillGrid(onlineGrid, List(3) { { TfShimmer.homeCard(context, m) } }) {}
+        fillGrid(newGrid, List(3) { { TfShimmer.homeCard(context, m) } }) {}
         // (the skeleton cards are the ticket's height)
         for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HEIGHT_RATE)
     }
@@ -686,19 +741,25 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     private fun loungesDue() = android.os.SystemClock.elapsedRealtime() - loungesAt > 120_000L
 
-    private fun otherGender(list: List<JSONObject>): List<JSONObject> {
-        val myG = myGender()
-        return list.filter { val g = HomeRules.genderOf(it); myG.isEmpty() || g.isEmpty() || g != myG }
-    }
+    private fun otherGender(list: List<JSONObject>, myG: String): List<JSONObject> =
+        list.filter { val g = HomeRules.genderOf(it); myG.isEmpty() || g.isEmpty() || g != myG }
 
-    /** Online: people online right now (free first), the other gender — three cards; Random match's ring shows four of them */
-    private fun renderOnline(others: List<JSONObject>) {
-        val myG = myGender()
+    /** Online's people: online right now (free first), the other gender (the sorter's thread or the main thread) */
+    private fun onlineOf(others: List<JSONObject>, myG: String): List<JSONObject> =
         // (each person's "free" worked out once, not again at every comparison of the sort)
-        val list = otherGender(others.filter { HomeRules.isOnline(it) }).map { it to HomeRules.isFree(it) }
+        otherGender(others.filter { HomeRules.isOnline(it) }, myG).map { it to HomeRules.isFree(it) }
             .sortedWith(compareByDescending<Pair<JSONObject, Boolean>> { if (it.second) 1 else 0 }).map { it.first }
             // the owner's demo Aarav in Crystal Glow is the first card (owner, 8 Dec 2026: "डेमो वाली प्रोफाइल पर … लगा के भी दिखा")
             .let { l -> l.partition { Showcase.isShow(it) && it.optString("card_style") == "pr_crystal" }.let { (a, b) -> a + b } }
+
+    /** #New's people: the newest who joined, the other gender, 20 (the sorter's thread or the main thread) */
+    private fun newOf(others: List<JSONObject>, myG: String): List<JSONObject> =
+        // (each date read once, not again at every comparison of the sort)
+        otherGender(others, myG).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
+
+    /** Online: people online right now (free first), the other gender — three cards; Random match's ring shows four of them */
+    private fun renderOnline(list: List<JSONObject>) {
+        val myG = myGender()
         // (owner, 7 Dec 2026: they take turns popping up round Tap to talk, 4 … 12 at a time)
         rm.setFaces(list.take(20).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
@@ -709,31 +770,29 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
-        fillGrid(onlineGrid, top.mapIndexed { i, p ->
+        fillGrid(onlineGrid, top.mapIndexed { i, p -> {
             // owner, 4 Dec 2026: Voice call and Video call take turns along the row (Voice, Video, Voice …)
             val vid = i % 2 == 1
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
                 { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p),
                 rate = rateOf(if (vid) "video" else "voice"))
-        }) { pages.go("/explore") }
+        } }) { pages.go("/explore") }
     }
 
     /** #New: the newest people who joined (the other gender) — three cards; Chat opens the chat with them ([chatWith]) */
-    private fun renderNew(others: List<JSONObject>) {
+    private fun renderNew(list: List<JSONObject>) {
         val myG = myGender()
-        // (each date read once, not again at every comparison of the sort)
-        val list = otherGender(others).map { it to Tf.ms(it.optString("created_date")) }.sortedByDescending { it.second }.map { it.first }.take(20)
         newPeople = list
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates[0]
         if (keys == newKeys) return
         newKeys = keys
         val styles = ticketStyles(list, true)
-        fillGrid(newGrid, list.mapIndexed { i, p ->
+        fillGrid(newGrid, list.mapIndexed { i, p -> {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
                 "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day")   // (owner, 7 Dec 2026: the day plan, 36 coins)
-        }) { pages.go("/explore") }
+        } }) { pages.go("/explore") }
     }
 
     /**
@@ -839,15 +898,33 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * and after the last one comes a "See more" card (owner, 4 Dec 2026: "20 प्रोफाइल पूरी देखने के बाद … सी मोर
      * आना चाहिए", like FRND's "See More Rooms") that opens the same page as the row's "See all"
      */
-    private fun fillGrid(grid: LinearLayout, cards: List<View>, onMore: () -> Unit) {
+    private fun fillGrid(grid: LinearLayout, cards: List<() -> View>, onMore: () -> Unit) {
+        // (a fill still making the row's cards from last time stops: this one replaces them)
+        fills.remove(grid)?.let { grid.removeCallbacks(it) }
         grid.removeAllViews()
         val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
         val cw = (inner - 2 * m.pi(9f)) / 3
-        for (i in 0 until maxOf(3, cards.size)) {
-            val v = cards.getOrNull(i) ?: View(context)
-            grid.addView(v, LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) })
-        }
+        val n = maxOf(3, cards.size)
+        fun lp(i: Int) = LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) }
+        fun card(i: Int): View = cards.getOrNull(i)?.invoke() ?: View(context)
+        // (8 Dec 2026, scale) the cards in view (three, and the one peeking in) are made at once; the rest — the row slides
+        // sideways to them — a few in each next frame: 20 + 20 cards at once held the screen when the people changed
+        val now = minOf(n, 4)
+        for (i in 0 until now) grid.addView(card(i), lp(i))
         if (cards.size > 3) grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = m.pi(9f) })
+        if (now >= n) return
+        var next = now
+        val more = object : Runnable {
+            override fun run() {
+                if (fills[grid] !== this) return
+                val t0 = android.os.SystemClock.uptimeMillis()
+                // (before "See more", in order)
+                do { grid.addView(card(next), next, lp(next)); next++ } while (next < n && android.os.SystemClock.uptimeMillis() - t0 < 5L)
+                if (next < n) grid.postOnAnimation(this) else fills.remove(grid)
+            }
+        }
+        fills[grid] = more
+        grid.postOnAnimation(more)
     }
 
     /** the "See more" card at the end of a row: the app's purple, a round arrow, "See more" under it */

@@ -39,7 +39,9 @@ class RandomSearch(private val type: String, private val ui: Host, private val i
         /** the microphone (+ camera) asked once before searching — set by MainActivity */
         var perms: (video: Boolean, done: (Boolean) -> Unit) -> Unit = { _, done -> done(true) }
         private const val RING_MS = 12000L       // one creator rings this long, then the next (owner, 16 Nov)
-        private const val AGAIN_MS = 2000L       // nobody free: look again after this
+        // nobody free: look again after this (owner, 8 Dec 2026: 5 s, was 2 s — with many boys searching at once and no girl
+        // free, every ask cost the server ~10 database calls; a girl who comes free is found at most 3 s later)
+        private const val AGAIN_MS = 5000L
         private const val NEXT_MS = 800L         // after a no-answer / busy: the next one
         private const val POLL_MS = 2000L        // the ringing call is also read every 2 s (a lost live update)
     }
