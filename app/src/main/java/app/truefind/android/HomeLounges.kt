@@ -26,7 +26,7 @@ import kotlin.math.sin
  */
 @SuppressLint("ViewConstructor")
 class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> Unit) : LinearLayout(ctx) {
-    private val row = LinearLayout(ctx).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false }
+    private val row = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false; clipToPadding = false }
     private var drawnKey: String? = null
     /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
     private var lastHome: JSONObject? = null
@@ -50,20 +50,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // (1.2 → 1.5 of the size); the extra room is taken back from the margins so the title and the cards stay where they were)
         // (owner, 6 Dec 2026: no "See all" beside "Video Lounges")
         addView(HD.head(ctx, m, "Video Lounges", View(ctx), 0f, 0f, 1.5f, null), LayoutParams(-1, -2).apply { topMargin = -m.pi(3f) })
-        // owner, 8 Dec 2026 (morning): the clay boxes side by side again in a sideways row, a little narrower so a part of
-        // the next box shows at the right
-        val scroller = StretchRow(ctx).apply {
-            clipChildren = false; clipToPadding = false
-            isHorizontalScrollBarEnabled = false
-            setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(14f))
-            addView(row, LayoutParams(-2, -2))
-        }
-        addView(scroller, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
+        // owner, 8 Dec 2026 (design 5 "Pastel Clay"): Late Night Talks, under it the game box, under that the coin strip —
+        // one under the other, full width (no sideways row any more)
+        row.setPadding(m.pi(8f), m.pi(4f), m.pi(8f), m.pi(12f))
+        addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
         // until the rooms are here: two shimmering cards of the cards' own size
-        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i))
+        for (i in 0 until 2) row.addView(TfShimmer.Block(ctx, 22f * m.z), cardLp(i, if (i == 0) CARD_H else GAME_H))
     }
 
-    private fun cardLp(i: Int) = LayoutParams(m.pi(CARD_W), m.pi(CARD_H)).apply { if (i > 0) leftMargin = m.pi(12f) }
+    private fun cardLp(i: Int, h: Float = CARD_H) = LayoutParams(-1, m.pi(h)).apply { if (i > 0) topMargin = m.pi(14f) }
 
     /**
      * [home]: liveRoom "home"'s answer (rooms, can_host), or null when it could not be had (then the two lounges
@@ -79,13 +74,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
-        // (a sideways row again: every live room, and the two lounges when fewer than two rooms are live)
+        // (stacked one under the other there is room for two boxes: up to two live rooms; with none, Late Night Talks and the
+        // game box; with one, that room and the game box)
         var i = 0
-        rooms.forEach { row.addView(roomCard(it), cardLp(i++)) }
-        if (rooms.size < 2) {
-            row.addView(lounge(false, canHost), cardLp(i++))
-            row.addView(lounge(true, canHost), cardLp(i++))
-        }
+        val shown = rooms.take(2)
+        shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
+        if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
+        // owner, 8 Dec 2026: the game box is small now (a short strip under Late Night Talks)
+        if (shown.size < 2) row.addView(gameStrip(), cardLp(i++, GAME_H))
     }
 
     // ═════════════════ the cards ═════════════════
@@ -160,6 +156,125 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         card.setOnClickListener { open() }
         Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return card
+    }
+
+    /**
+     * The game box, small (owner, 8 Dec 2026: "this small" — only as tall as its top part was — made nicely and with
+     * motion): a short blush-pink clay strip with GAME ROOM, the two games' names and the line on the left; at its right
+     * the pink clay bubble with the white game pad that sways as if being played, little hearts rising from behind it,
+     * a small gold bubble floating, and the white Play pill under the pad. The whole strip opens the Games page.
+     */
+    private fun gameStrip(): View {
+        val ctx = context
+        val open = { go("/games") }
+        val f = FrameLayout(ctx).apply {
+            background = ClayBox(m.px(1f), GAME_R, Color.parseColor("#FFEDF3"), Color.parseColor("#FFC9DC"), Color.argb(46, 219, 39, 119), 8f, 11f)
+            clipChildren = false; clipToPadding = false
+        }
+        // the moving picture, cut by the strip's round edge (the strip itself is not cut, so its soft shadow shows)
+        f.addView(GamePlay(ctx).apply {
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, m.px(GAME_R)) }
+            }
+        }, FrameLayout.LayoutParams(-1, -1))
+        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
+        col.addView(topLine(true, false))
+        col.addView(HD.tx(ctx, m, "Heart Chase & Mood Changer", 17f, GAME_INK, 900).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+            LayoutParams(-1, -2).apply { topMargin = m.pi(7f) })
+        col.addView(subLine("Play together with someone online", true), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        f.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL).apply { leftMargin = m.pi(16f); rightMargin = m.pi(GAME_SIDE) })
+        // (owner, 7 Dec 2026: Play stays white, its word in the game box's deep pink)
+        f.addView(playButton(open), FrameLayout.LayoutParams(m.pi(76f), m.pi(32f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(14f); bottomMargin = m.pi(12f) })
+        f.contentDescription = "Heart Chase & Mood Changer. Play"
+        f.setOnClickListener { open() }
+        Ui.noPress(f)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
+        return f
+    }
+
+    /**
+     * The small game box's moving picture (owner, 8 Dec 2026): the pink clay bubble breathes slowly, the white game pad on
+     * it sways and bobs as if someone is playing (its soft shadow growing and shrinking under it), three little hearts
+     * rise out from behind the pad and fade, and a small gold bubble floats at the bubble's upper left. One 7.2 s round —
+     * the pad sways every 1.8 s, the hearts every 2.4 s, the bubble breathes every 3.6 s — so it joins up without a jump.
+     * Drawn as one picture and only while it can be seen; with the phone's "Remove animations" it stands still. No shine.
+     */
+    private inner class GamePlay(ctx: Context) : LoopView(ctx, 7200) {
+        private val pad = Svg.of(PAD)
+        private val big = Paint(Paint.ANTI_ALIAS_FLAG); private val bigDeep = Paint(Paint.ANTI_ALIAS_FLAG); private val bigLight = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val gold = Paint(Paint.ANTI_ALIAS_FLAG); private val goldDeep = Paint(Paint.ANTI_ALIAS_FLAG); private val goldLight = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(157, 23, 77) }
+        private val heart = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val heartPath = android.graphics.Path()
+        private var bx = 0f; private var by = 0f; private var br = 0f   // the big bubble: middle and radius
+        private var gx = 0f; private var gy = 0f; private var gr = 0f   // the gold bubble
+        private var px = 0f; private var py = 0f; private var ps = 0f   // the pad: middle and size
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false }
+
+        private fun clay(fill: Paint, deep: Paint, light: Paint, cx: Float, cy: Float, r: Float, a: String, b: String) {
+            val l = cx - r; val top = cy - r; val d = 2f * r
+            fill.shader = android.graphics.LinearGradient(l, top, l + d, top + d, Color.parseColor(a), Color.parseColor(b), android.graphics.Shader.TileMode.CLAMP)
+            deep.shader = android.graphics.RadialGradient(l + d * .78f, top + d * .82f, d * .55f, Color.argb(60, 40, 0, 60), Color.argb(0, 40, 0, 60), android.graphics.Shader.TileMode.CLAMP)
+            light.shader = android.graphics.RadialGradient(l + d * .32f, top + d * .26f, d * .46f, Color.argb(170, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
+        }
+
+        private fun ball(c: Canvas, cx: Float, cy: Float, r: Float, f: Paint, d: Paint, l: Paint) {
+            c.drawCircle(cx, cy, r, f); c.drawCircle(cx, cy, r, d); c.drawCircle(cx, cy, r, l)
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            val u = m.px(1f)
+            // the bubble hangs off the top-right corner; the pad sits on it, above the Play pill; the gold bubble at its upper left
+            br = 54f * u; bx = w - 42f * u; by = 40f * u
+            ps = 44f * u; px = w - 52f * u; py = 31f * u
+            gr = 9f * u; gx = w - 104f * u; gy = 17f * u
+            clay(big, bigDeep, bigLight, bx, by, br, "#F9A8D4", "#EC4899")
+            clay(gold, goldDeep, goldLight, gx, gy, gr, "#FDE68A", "#F59E0B")
+            // a heart in a 1 × 1 box
+            heartPath.reset()
+            heartPath.moveTo(.5f, .9f)
+            heartPath.cubicTo(.1f, .62f, 0f, .38f, .12f, .22f)
+            heartPath.cubicTo(.24f, .06f, .44f, .1f, .5f, .26f)
+            heartPath.cubicTo(.56f, .1f, .76f, .06f, .88f, .22f)
+            heartPath.cubicTo(1f, .38f, .9f, .62f, .5f, .9f)
+            heartPath.close()
+        }
+
+        override fun onDraw(c: Canvas) {
+            if (width == 0) return
+            val u = m.px(1f)
+            val still = Lite.reducedMotion
+            val sec = if (still) .45f else t * 7.2f   // seconds into the round
+            fun wave(period: Float, shift: Float = 0f) = sin(2.0 * Math.PI * (sec / period + shift)).toFloat()
+            // the big bubble breathes: 3 % bigger and back, every 3.6 s
+            val k = 1f + .03f * (.5f + .5f * wave(3.6f))
+            c.save(); c.scale(k, k, bx, by); ball(c, bx, by, br, big, bigDeep, bigLight); c.restore()
+            // the gold bubble floats up and down 3 dp, every 2.4 s
+            ball(c, gx, gy + 3f * u * wave(2.4f, .25f), gr, gold, goldDeep, goldLight)
+            // three little hearts rise out from behind the pad and fade: one every 0.8 s, each 2.4 s long
+            if (!still) for (i in 0 until 3) {
+                val p = ((sec + i * .8f) / 2.4f) % 1f
+                val a = sin(Math.PI * p).toFloat()   // 0 → 1 → 0
+                val size = (7f + 2f * (i % 2)) * u * (.65f + .45f * p)
+                val x = px + HX[i] * u + 3f * u * sin(2.0 * Math.PI * (p + i * .3)).toFloat()
+                val y = py + 4f * u - 34f * u * p
+                heart.color = if (i == 1) Color.rgb(255, 228, 241) else Color.WHITE
+                heart.alpha = (235 * a).toInt()
+                c.save(); c.translate(x - size / 2f, y - size / 2f); c.scale(size, size); c.drawPath(heartPath, heart); c.restore()
+            }
+            // the pad sways (±7°, every 1.8 s) and bobs (2 dp, every 0.9 s) as if being played; its shadow shrinks as it lifts
+            val lf = if (still) 0f else .5f + .5f * wave(.9f)
+            val tilt = if (still) 0f else 7f * wave(1.8f)
+            shade.alpha = (44f - 16f * lf).toInt()
+            val sw = ps * .3f * (1f - .15f * lf)
+            c.drawOval(px - sw, py + 11f * u, px + sw, py + 15f * u, shade)
+            c.save()
+            c.translate(px, py - 2f * u * lf)
+            c.rotate(tilt)
+            pad.draw(c, -ps / 2f, -ps / 2f, ps, ps, Color.WHITE)
+            c.restore()
+        }
     }
 
     /**
@@ -485,10 +600,16 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** Join (owner, 7 Dec 2026, "7A"): the orange of the "Celeb" chip in his reference video */
         private val JOIN_ORANGE = Color.rgb(235, 158, 30)
         /** owner, 7 Dec 2026 night: wider (was 270), the purple box reaching where the pink one began */
-        private const val CARD_W = 284f
+        private const val CARD_W = 300f
         /** owner, 7 Dec 2026 night: the lounge boxes taller again, down to where the Share strip began (was 136) */
         private const val CARD_H = 172f
         private const val TITLE_GAP = 9f
+        /** the small game box (owner, 8 Dec 2026): its height, its round corners and the room kept at its right for the bubble */
+        private const val GAME_H = 100f
+        private const val GAME_R = 24f
+        private const val GAME_SIDE = 102f
+        /** where the three hearts rise, across from the pad's middle (dp) */
+        private val HX = floatArrayOf(-20f, 19f, -2f)
         /** the clay colours (owner, 8 Dec 2026, design 5) */
         private val LIVE_INK = Color.parseColor("#2E1065")
         private val LIVE_SUB = Color.parseColor("#6B5B95")

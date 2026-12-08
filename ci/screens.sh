@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = gamestripq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -425,6 +425,20 @@ if [ "$SET" = pullq ]; then
   R="--es tf_preview goonline"
   PULL="540 900 1450" rshot q07-go-online-pull 10 --es tf_open off
   PULL="540 900 1450" rshot q08-go-online-history-pull 10 --es tf_open history
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# gamestripq (owner, 8 Dec 2026): Home with the small game box, then a short film of the screen as it is (the game box's
+# moving picture: the pad swaying, hearts rising) — the phone's own recorder, 7 s
+if [ "$SET" = gamestripq ]; then
+  R="--es tf_preview home"
+  rshot h01-home 9
+  if alive; then
+    T 30 adb shell screenrecord --time-limit 7 --bit-rate 6000000 /sdcard/strip.mp4 > "$OUT/strip-rec.txt" 2>&1
+    T 60 adb pull /sdcard/strip.mp4 "$OUT/strip.mp4" >> "$OUT/strip-rec.txt" 2>&1
+  fi
+  rshot h02-home-girl 9 --ez tf_girl true
+  rshot h03-home-scroll1 10 --es tf_open scroll1
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
