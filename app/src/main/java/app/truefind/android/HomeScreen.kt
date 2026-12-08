@@ -136,7 +136,17 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         scroll.addView(content, LayoutParams(-1, -2))
         column.orientation = LinearLayout.VERTICAL
         column.clipChildren = false; column.clipToPadding = false
+        // preview (owner, 8 Dec 2026 19:03): one Aurora box behind the header and the first lounge box, so the header sits
+        // inside it; its height follows the first box's bottom
+        val heroBack = View(ctx).apply { background = AuroraBox(m.px(1f), 0f, false) }
+        content.addView(heroBack, LayoutParams(-1, 0))
         content.addView(column, LayoutParams(-1, -2))
+        val fitHero = {
+            val hb = if (::lounges.isInitialized) lounges.heroBottom() else 0
+            val want = if (hb > 0) column.top + lounges.top + hb else 0
+            if (heroBack.layoutParams.height != want) { heroBack.layoutParams = heroBack.layoutParams.apply { height = want } }
+        }
+        column.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> heroBack.post { fitHero() } }
 
         // ── the photo (Hi, name under it) ········ the coins pill · Leaderboard · bell ──
         // (owner, 6 Dec 2026: "Hi, name" moves under the photo so there is good space between the name and the wallet,
@@ -163,7 +173,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val faceRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         faceRow.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
         meCol.addView(faceRow, LinearLayout.LayoutParams(-2, m.pi(FACE)))
-        hiText = HD.tx(ctx, m, "Hi there", 20f, HD.INK, 900).apply {
+        hiText = HD.tx(ctx, m, "Hi there", 20f, Color.WHITE, 900).apply {   // white: it sits on the Aurora box now
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(190f)
         }
         meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })
@@ -208,6 +218,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         lounges = HomeLounges(ctx, m) { pages.go(it) }
+        lounges.heroBehind = true
         lounges.setFaces(loungeFaces(emptyList()))
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })

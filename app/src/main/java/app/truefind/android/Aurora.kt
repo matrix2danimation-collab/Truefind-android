@@ -21,7 +21,7 @@ import android.graphics.drawable.Drawable
  * like northern lights (cyan at the top right, pink at the bottom left; a game room gold and violet) and a glass sheen
  * over the top half. Drawn once into a picture when its size is known. Sizes in dp × [u]; [radius] 0 = square edges.
  */
-class AuroraBox(private val u: Float, private val radius: Float, private val game: Boolean) : Drawable() {
+class AuroraBox(private val u: Float, private val radius: Float, val game: Boolean) : Drawable() {
     private var pic: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()

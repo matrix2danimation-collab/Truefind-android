@@ -87,6 +87,20 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         shown.forEach { row.addView(roomCard(it), cardLp(i++)) }
         if (shown.isEmpty()) row.addView(lounge(false, canHost), cardLp(i++))
         if (shown.size < 2) row.addView(gameLine(), cardLp(i++, LINE_H, true))
+        // preview (owner, 8 Dec 2026 19:03): Home draws one Aurora box behind its header and the first box, so the first
+        // box itself carries no background of its own
+        if (heroBehind) (row.getChildAt(0) as? FrameLayout)?.let { if (it.background is AuroraBox && !(it.background as AuroraBox).game) it.background = null }
+        onHero?.invoke()
+    }
+
+    /** Home draws the first box's Aurora behind its header too (it then calls [heroBottom] to size it) */
+    var heroBehind = false
+    var onHero: (() -> Unit)? = null
+    /** where the first (Aurora) box ends, from this view's top; 0 when the first box is not an Aurora box */
+    fun heroBottom(): Int {
+        val first = row.getChildAt(0) as? FrameLayout ?: return 0
+        if (first.background != null) return 0
+        return row.top + first.bottom
     }
 
     // ═════════════════ the cards ═════════════════
