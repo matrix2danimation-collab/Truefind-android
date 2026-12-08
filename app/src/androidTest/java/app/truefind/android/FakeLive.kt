@@ -435,7 +435,7 @@ class FakeLive {
         val likes = if (live && since > 0) r.likesNext else 0
         val hostO = JSONObject().put("user_id", r.hostId).put("profile_id", "p_${r.hostId}").put("name", r.hostName).put("photo", pic(r.hostName)).put("gender", "").put("verified", true)
             .put("muted", r.hostMuted).put("cam_off", !video || r.hostCamOff).put("agora_uid", uid(r.hostId)).put("online", live)
-        val co = JSONArray(); if (live) r.cohosts.take(if (video) 3 else 5).forEach { co.put(it) }
+        val co = JSONArray(); if (live) r.cohosts.take(if (video) SEATS else 5).forEach { co.put(it) }
         val wish = JSONArray(); if (live) r.wish.forEach { wish.put(it) }
         val seated = r.myRole == "cohost"
         val me = JSONObject().put("user_id", "me").put("role", if (isHost) "host" else r.myRole).put("in_room", true).put("muted", if (isHost) r.hostMuted else r.myMuted)
