@@ -98,57 +98,73 @@ object PRing {
  * checkered back taken out and its glowing middle cleared for the photo), flames reaching out to the view's edge.
  * It stands still everywhere (the crystal band's light flow above is off: it was drawn for the crystal band).
  */
-class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, TURN_MS) {
-    // the blue fire ring stands still (owner, 8 Dec 2026, afternoon): no frames are drawn again
-    override val minFrameMs: Long get() = Long.MAX_VALUE
+class CrystalRingView(ctx: Context, @Suppress("unused") private val flow: Boolean = true) : LoopView(ctx, LOOP_MS) {
+    // 8 Dec 2026, afternoon (owner: "बिल्कुल स्लो मूवमेंट … स्मोक जैसी डिसअपियर होने वाली … लूप में"): the fire moves,
+    // very slowly, on every page — the flames sway a little to and fro, and soft smoke wisps rise off the flame tips,
+    // grow a little and melt away, one after another, round and round. ~30 frames a second is plenty for this slow a move.
+    override val minFrameMs: Long get() = 33L
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val pic: Bitmap? = Tf.pic(ctx, "home/rings/crystal_fire.png")
-    private val flowOn = false   // (the crystal band's light flow — off with the fire ring)
+    private val sway = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val wisp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val pic: Bitmap? = firePic(ctx)
+    private val smoke: Bitmap? = pic?.let { smokeOf(it) }
     private val dst = android.graphics.RectF()
-    private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT
-    }
-    private val head = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rot = android.graphics.Matrix()
-    private var wide: android.graphics.SweepGradient? = null
-    private var core: android.graphics.SweepGradient? = null
-    private var cx = 0f; private var cy = 0f
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        super.onSizeChanged(w, h, ow, oh)
-        cx = w / 2f; cy = h / 2f
-        // each half of the circle: nothing, then the tail growing brighter, the head, and nothing right after it
-        val pos = floatArrayOf(0f, .22f, .46f, .495f, .5f, .5f, .72f, .96f, .995f, 1f)
-        fun cols(tail: Int, top: Int) = intArrayOf(0, 0, tail, top, 0, 0, 0, tail, top, 0)
-        wide = android.graphics.SweepGradient(cx, cy, cols(Color.argb(120, 110, 200, 255), Color.argb(210, 190, 235, 255)), pos)
-        core = android.graphics.SweepGradient(cx, cy, cols(Color.argb(170, 200, 240, 255), Color.argb(255, 255, 255, 255)), pos)
-    }
 
     override fun onDraw(c: Canvas) {
         val bmp = pic ?: return
         val s = min(width, height).toFloat()
-        dst.set((width - s) / 2f, (height - s) / 2f, (width + s) / 2f, (height + s) / 2f)
+        val cx = width / 2f; val cy = height / 2f
+        dst.set(cx - s / 2f, cy - s / 2f, cx + s / 2f, cy + s / 2f)
+        val turn = (t * 2.0 * Math.PI)
+        // 1) his fire ring, as it is
         c.drawBitmap(bmp, null, dst, paint)
-        if (!flow || !flowOn) return
-        // the crystal band of the picture: from 0.593 to 0.724 of the view's half (measured on his image)
-        val half = s / 2f
-        val rIn = half * .593f; val rOut = half * .724f
-        val mid = (rIn + rOut) / 2f; val band = rOut - rIn
-        rot.setRotate(t * 360f, cx, cy)
-        wide?.setLocalMatrix(rot); core?.setLocalMatrix(rot)
-        light.shader = wide; light.strokeWidth = band * .92f; c.drawCircle(cx, cy, mid, light)
-        light.shader = core; light.strokeWidth = band * .5f; c.drawCircle(cx, cy, mid, light)
-        light.shader = null
-        // the two heads: a small bright spot of light where each streak is
-        for (k in 0..1) {
-            val a = Math.toRadians((t * 360.0 + k * 180.0 - 1.5))
-            val hx = cx + mid * Math.cos(a).toFloat(); val hy = cy + mid * Math.sin(a).toFloat()
-            head.color = Color.argb(130, 200, 240, 255); c.drawCircle(hx, hy, band * .8f, head)
-            head.color = Color.argb(255, 255, 255, 255); c.drawCircle(hx, hy, band * .32f, head)
+        // 2) the flames alive: the same fire, half seen, swaying a couple of degrees to and fro over the whole loop
+        sway.alpha = 105
+        c.save(); c.rotate((2.4 * Math.sin(turn)).toFloat(), cx, cy); c.drawBitmap(bmp, null, dst, sway); c.restore()
+        // 3) the smoke: three soft wisps off the flame tips, each rising (growing ~9 %), drifting round a few degrees and
+        //    fading away like smoke; a new one comes up as the last melts
+        val sm = smoke ?: return
+        for (k in 0 until WISPS) {
+            val p = ((t + k.toFloat() / WISPS) % 1f)
+            val a = if (p < .3f) p / .3f else 1f - (p - .3f) / .7f          // comes up gently, melts away slowly
+            val ease = 1f - (1f - p) * (1f - p)
+            wisp.alpha = (205f * a * a.coerceAtLeast(0f)).toInt().coerceIn(0, 255)
+            val sc = 1f + .09f * ease
+            c.save()
+            c.rotate(k * (360f / WISPS) + 9f * ease, cx, cy)
+            c.scale(sc, sc, cx, cy)
+            c.drawBitmap(sm, null, dst, wisp)
+            c.restore()
         }
     }
 
-    private companion object { const val TURN_MS = 2600L }
+    private companion object {
+        const val LOOP_MS = 9000L   // one wisp's whole life: very slow
+        const val WISPS = 3
+        @Volatile private var picCache: Bitmap? = null
+        @Volatile private var smokeCache: Bitmap? = null
+        fun firePic(ctx: Context): Bitmap? = picCache ?: Tf.pic(ctx, "home/rings/crystal_fire.png")?.also { picCache = it }
+        /**
+         * The smoke picture, made once from his fire: only the flame tips (out past the ring's band), a little paler, and
+         * soft — drawn small and stretched back up, so it reads as smoke, not as a second fire.
+         */
+        fun smokeOf(src: Bitmap): Bitmap? = smokeCache ?: runCatching {
+            val n = 128
+            val small = Bitmap.createScaledBitmap(src, n, n, true)
+            val px = IntArray(n * n); small.getPixels(px, 0, n, 0, 0, n, n)
+            val half = n / 2f
+            for (y in 0 until n) for (x in 0 until n) {
+                val i = y * n + x
+                val r = Math.hypot((x + .5 - half), (y + .5 - half)).toFloat() / half
+                val keep = ((r - .74f) / .14f).coerceIn(0f, 1f)          // flame tips only, never the band or the photo
+                val col = px[i]
+                val al = (Color.alpha(col) * keep * .9f).toInt()
+                fun pale(v: Int, to: Int) = (v + (to - v) * .45f).toInt()
+                px[i] = Color.argb(al, pale(Color.red(col), 215), pale(Color.green(col), 236), pale(Color.blue(col), 255))
+            }
+            Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888)
+        }.getOrNull()?.also { smokeCache = it }
+    }
 }

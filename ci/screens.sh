@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = firemove ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -391,6 +391,25 @@ if [ "$SET" = myring ]; then
   rshot m03-home-no-ring 10
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
+fi
+# firemove (owner, 8 Dec 2026, afternoon): videos of the blue fire ring moving (slow sway + smoke wisps), animations on
+if [ "$SET" = firemove ] || [ "$SET" = firering ]; then
+  vid() {
+    local name="$1"; shift
+    alive || restart "$name"
+    anims 1
+    T 30 adb shell am force-stop $PKG
+    T 30 adb shell pm clear $PKG > /dev/null
+    T 15 adb logcat -c
+    T 90 adb shell am start -W -n $PKG/.MainActivity "$@" >> "$OUT/start.txt" 2>&1
+    rwait "preview open" 60; sleep 10
+    T 60 adb shell screenrecord --time-limit 22 --bit-rate 6000000 --size 720x1600 /sdcard/v.mp4
+    sleep 2
+    T 60 adb pull /sdcard/v.mp4 "$OUT/$name.mp4"
+  }
+  vid fire-profile --es tf_preview profile --es tf_myring pr_crystal
+  vid fire-home --es tf_preview home --ez tf_showcase true --es tf_myring pr_crystal
+  [ "$SET" = firemove ] && exit 0
 fi
 # firering (owner, 8 Dec 2026, afternoon): Crystal Glow is now his blue fire ring (option B) — Home's cards, my Home
 # photo, my Profile, the Templates page and another member's profile
