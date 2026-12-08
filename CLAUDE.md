@@ -8,4 +8,8 @@
 - Wallet (7 Dec 2026, night): the white **ticket** (`WalletTicket.kt`, his pick "7" of eight designs) — TF coin picture,
   coins, dashed tear line, purple "+" — and the **same on every page that shows a wallet**: Home, Explore, Live, Expert
   Talk; Reconnect's "N token left" chip is drawn as the same ticket. Always the TF coin picture, never another coin.
-- LIVE ROOM tag: white-on-glass with a **green, blinking** dot. Game box **Play** button: white (7 Dec 2026).
+- LIVE ROOM tag: white-on-glass with a **red, blinking** dot that sends out a soft ring (8 Dec 2026; it was green on
+  7 Dec). GAME ROOM tag: green dot, blinking. Game box **Play** button: white (7 Dec 2026).
+- Home lounges (8 Dec 2026): the purple Video Lounge box on top (full width), the **small pink game box** under it
+  (half height: game name, then faces, then Play in one line; little hearts float up behind them, its corner ring
+  breathes — motion, not shine), then the Share / Free Coins strip unchanged.
