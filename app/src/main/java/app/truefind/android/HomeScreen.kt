@@ -563,6 +563,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         sorter.execute {
             val list = try { HomeRules.uniq(Tf.arr(data.optJSONArray("profiles"))) } catch (e: Throwable) { null }
             val pre = if (list == null) null else try { prepOf(list, show, who) } catch (e: Throwable) { null }
+            // (the pictures the cards will show — faces, the round faces of Random match, Crystal Glow's ring — are read
+            // here too: each is read once and kept, so the cards find them ready on the main thread)
+            if (pre != null) try { warmPics(pre, who.gender) } catch (e: Throwable) { }
             main.post {
                 if (saved && profiles != null) { done?.invoke(null); return@post }
                 Perf.timed("Home: the people on the page") {
@@ -616,6 +619,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     /** Online's and #New's people, sorted (off the main thread) from [profiles] for [forKey] */
     private class Prep(val profiles: List<JSONObject>, val forKey: String, val online: List<JSONObject>, val news: List<JSONObject>)
+    /** (the sorter's thread) the pictures Online's and #New's cards and Random match's ring will show, read into [Tf.pic]'s keep */
+    private fun warmPics(p: Prep, myG: String) {
+        val ctx = context
+        val top = p.online.take(20)
+        for ((i, x) in top.withIndex()) { Tf.pic(ctx, faceOf(x, i, myG)); Tf.pic(ctx, ringFaceOf(x, i, myG)) }
+        for ((i, x) in p.news.withIndex()) Tf.pic(ctx, faceOf(x, i + 3, myG))
+        if ((top + p.news).any { it.optString("card_style") == "pr_crystal" }) Tf.pic(ctx, "home/rings/crystal_fire.png")
+    }
     /** (the sorter's thread) the same lists render() makes — [onlineOf], [newOf] — from the people that just came */
     private fun prepOf(list: List<JSONObject>, show: List<JSONObject>, who: Who): Prep {
         val others = list.filter { !isMe(it, who.ids) } + show
@@ -676,6 +687,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * the people themselves (or who I am) changed.
      */
     private fun render() {
+        Perf.lap("<")
         refreshBoxes()
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
@@ -702,10 +714,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (profiles == null) { showSkeleton(); return }
         // sorted already, off the main thread, for these people and this "me" (else — e.g. my profile came after the
         // people — sorted here, the same way)
+        Perf.lap("home render: the top, the boxes")
         val pre = prep
         if (pre != null && pre.profiles === profiles && pre.forKey == forKey) {
             renderOnline(pre.online)
+            Perf.lap("home render: Online (sorted off the main thread)")
             renderNew(pre.news)
+            Perf.lap("home render: #New (sorted off the main thread)")
         } else {
             val others = others()
             val myG = myGender()
