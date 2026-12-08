@@ -2,7 +2,8 @@
 
 - Video call button (Home Online / #New ticket cards, `TicketCards.kt` `VIDEO_K`): **black** (#15141F). It was changed
   in palette passes more than once and the owner had to ask again (7 Dec 2026). Never recolour it on your own.
-- Shine on Home: **Join** no longer shines or beats (owner, 8 Dec 2026 11:50: "चमक और धड़कन हटा दो") — a still gold → orange pill, 42 dp tall. (Before that only Join shone: 7A, heartbeat + white shine.) No shine on the big
+- Shine on Home: **Join** no longer shines or beats (owner, 8 Dec 2026 11:50) and since 12:18 it is his pick 7 **"Corner tab"**: a
+  still white tab flush in the Video Lounge box's bottom-right corner (top-left corner round), "JOIN →" in purple. (Before that only Join shone: 7A, heartbeat + white shine.) No shine on the big
   lounge box, the Share / Collect button or anything else (7 Dec 2026). Owner's own later asks: the game line's **PLAY**
   gets a reflection sweep as the electricity reaches it (8 Dec 2026). One thing the owner asked for himself later that
   day: the **wallet's TF coin** has a soft light crossing it, like a reflection (`WalletTicket.kt` `ShineCoin`).
@@ -15,7 +16,7 @@
 - Home lounges (8 Dec 2026): no "Video Lounges" heading; the Video Lounge box in **Aurora Glass** (his design 1: violet → magenta run, cyan and pink
   soft lights, glass sheen; gold-orange Join) running **edge to edge** (no side space, square edges); under it the
   **game line** from the owner's own drawing — no box, no border, Aurora colours: a **black game controller with Xbox-coloured buttons** (Y yellow, B red, A green, X blue; from his picture) with an **RGB light under it** that slides through the colours and breathes → wire → five faces → wire → a
-  square **PLAY** (Aurora pink run, white word) with a red live light blinking at its corner; **electricity** crackles
+  square **PLAY** (Aurora pink run, white word; no green dot on the first face — removed 8 Dec 2026) with a red live light blinking at its corner; **electricity** crackles
   down the wires to PLAY, no game name. Then the Share / Free Coins strip unchanged.
 - Home's profile cards (8 Dec 2026): the Crystal Glow ring stands **still** there (no light going round); the LIVE ROOM red
   dot is bigger (10 dp across) with a plainer blink; the game controller is 72 dp across.
