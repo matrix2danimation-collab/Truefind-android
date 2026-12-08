@@ -230,10 +230,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             for (i in 0 until 4) {
                 val p = ((sec + i * .975f) / 3.9f) % 1f
                 val a = sin(Math.PI * p).toFloat()
-                val size = (9f + 2f * (i % 3)) * u * (.75f + .35f * p)
+                val size = (10f + 2f * (i % 3)) * u * (.75f + .35f * p)
                 val x = w * LANES[i] + 4f * u * sin(2.0 * Math.PI * (p * 1.5 + i * .25)).toFloat()
                 val y = h + 6f * u - (h * .9f) * p
-                heart.alpha = (120 * a).toInt()
+                heart.alpha = (165 * a).toInt()
                 c.save(); c.translate(x - size / 2f, y - size / 2f); c.scale(size, size); c.drawPath(heartPath, heart); c.restore()
             }
         }
