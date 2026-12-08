@@ -431,6 +431,9 @@ fi
 # gamestripq (owner, 8 Dec 2026): Home with the small game box, then a short film of the screen as it is (the game box's
 # moving picture: the pad swaying, hearts rising) — the phone's own recorder, 7 s
 if [ "$SET" = gamestripq ]; then
+  # this test phone starts with its animations off (the app then stands still, like a phone with "Remove animations"):
+  # switch them on, so the film shows the moving picture (the app reads this when it starts)
+  for k in animator_duration_scale transition_animation_scale window_animation_scale; do T 15 adb shell settings put global $k 1; done
   R="--es tf_preview home"
   rshot h01-home 9
   if alive; then

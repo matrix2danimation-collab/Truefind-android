@@ -227,7 +227,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val u = m.px(1f)
             // the bubble hangs off the top-right corner; the pad sits on it, above the Play pill; the gold bubble at its upper left
             br = 54f * u; bx = w - 42f * u; by = 40f * u
-            ps = 44f * u; px = w - 52f * u; py = 31f * u
+            ps = 50f * u; px = w - 52f * u; py = 30f * u
             gr = 9f * u; gx = w - 104f * u; gy = 17f * u
             clay(big, bigDeep, bigLight, bx, by, br, "#F9A8D4", "#EC4899")
             clay(gold, goldDeep, goldLight, gx, gy, gr, "#FDE68A", "#F59E0B")
@@ -268,7 +268,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val tilt = if (still) 0f else 7f * wave(1.8f)
             shade.alpha = (44f - 16f * lf).toInt()
             val sw = ps * .3f * (1f - .15f * lf)
-            c.drawOval(px - sw, py + 11f * u, px + sw, py + 15f * u, shade)
+            c.drawOval(px - sw, py + 12.5f * u, px + sw, py + 16.5f * u, shade)
             c.save()
             c.translate(px, py - 2f * u * lf)
             c.rotate(tilt)
@@ -609,7 +609,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val GAME_R = 24f
         private const val GAME_SIDE = 102f
         /** where the three hearts rise, across from the pad's middle (dp) */
-        private val HX = floatArrayOf(-20f, 19f, -2f)
+        private val HX = floatArrayOf(-23f, 22f, -2f)
         /** the clay colours (owner, 8 Dec 2026, design 5) */
         private val LIVE_INK = Color.parseColor("#2E1065")
         private val LIVE_SUB = Color.parseColor("#6B5B95")
