@@ -288,7 +288,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             val data = r.data
             parse.execute {
                 val base = try { itemsOf(data).also { l -> l.forEach { it.sig } } } catch (e: Throwable) { null }
-                main.post { if (base == null) { done?.invoke() } else apply(base, data, seq, tok, done) }
+                // (8 Dec 2026) the list's sign is made here too, and "12 min ago" is worked out once for each chat here:
+                // the first date of the app made on the main thread read the phone's calendar and time zone data —
+                // a third of a second held on the test phone the first time Reconnect's list came
+                val baseSig = try { base?.joinToString("~") { it.sig } } catch (e: Throwable) { null }
+                try { base?.forEach { agoText(it.activityAt) } } catch (e: Throwable) { }
+                main.post { if (base == null) { done?.invoke() } else apply(base, data, seq, tok, done, baseSig) }
             }
         }
         Api.invoke("getChats", JSONObject().put("app", "secret").put("with_calls", true)) { r -> chats = r; finish() }
@@ -297,17 +302,20 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
 
     /** the chats read off the main thread go on the page (the same steps as before, in the same order) */
-    private fun apply(base: List<Item>, data: JSONObject, seq: Int, tok: String, done: (() -> Unit)?) {
+    private fun apply(base: List<Item>, data: JSONObject, seq: Int, tok: String, done: (() -> Unit)?, baseSig: String? = null) {
         if (seq != loadSeq || tok != Api.token) { done?.invoke(); return }
         Perf.lap("<")
         // + the owner's showcase chats (only on his phone; Showcase)
-        val list = base + (if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList())
+        val shows = if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList()
+        val list = base + shows
         ReadCache.put("reconnect.chats", data)
         credits?.let { ReadCache.put("reconnect.credits", it) }
         // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
         for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
         Perf.lap("reconnect apply: kept (cache, chats)")
-        val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
+        // (the same sign as before — every chat's content, then the credits — the chats' part made off the main thread)
+        val s = (if (baseSig != null) (if (shows.isEmpty()) baseSig else (if (base.isEmpty()) "" else "$baseSig~") + shows.joinToString("~") { it.sig })
+                 else list.joinToString("~") { it.sig }) + "#" + (credits?.toString() ?: "")
         Perf.lap("reconnect apply: the list's sign")
         val wasFailed = failed
         failed = false
