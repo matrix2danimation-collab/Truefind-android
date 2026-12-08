@@ -92,6 +92,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var drawnFor = ""
     /** the beat's coins ([Beat]), listened to while Home is on the window */
     private var beatOff: (() -> Unit)? = null
+    /** my ring's changes ([MyRing]), listened to while Home is on the window */
+    private var ringOff: (() -> Unit)? = null
 
     init {
         Showcase.init(ctx)
@@ -100,6 +102,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (listened to while Home is on the window: a Home made again never leaves an old listener behind)
         addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
+                if (ringOff == null) ringOff = MyRing.watch { setMyRing(myRingStyle()) }
                 if (beatOff != null) return
                 beatOff = Beat.listen { d ->
                     if (!d.has("coins") || Demo.on || coins == null) return@listen
@@ -108,7 +111,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                     if (c != coins || (earned != null && e != earned)) loadWallet()
                 }
             }
-            override fun onViewDetachedFromWindow(v: View) { beatOff?.invoke(); beatOff = null }
+            override fun onViewDetachedFromWindow(v: View) { beatOff?.invoke(); beatOff = null; ringOff?.invoke(); ringOff = null }
         })
         // the Home of the Claude Design board "Home" (owner, 2 Dec 2026: "पूरे का नेटिव बना दे… बिना कोई डिटेल गवाए");
         // the page is his editor's light lavender (3 Dec 2026, the ticket cards: "टिकट के नीचे का व्हाइट… अलग से दिखना चाहिए")
@@ -379,6 +382,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             restoreSaved()
             // back on Home after another page: your name / photo may have changed, and coins after a call
             loadMe()
+            MyRing.load()   // and the ring I use (bought or changed on the Templates page)
             if (System.currentTimeMillis() - lastBack > 2000 || profiles == null) { lastBack = System.currentTimeMillis(); loadWallet(); loadPeople(); loadDaily(); loadRates(); loadLounges() }
             schedulePoll()
         } else {
@@ -586,6 +590,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * own photo at the top-left too, the same ring others see on my Home card — Gold, Silver, Bronze or his still Crystal
      * Glow picture. No ring bought: the free Bronze ring (owner, 8 Dec 2026: the ring must always show).
      */
+    /**
+     * Which ring my photo wears: the shop's "active" ([MyRing]) — the server keeps it in my purchases, not on my
+     * profile row, so the profile row's card_style alone left the photo on Bronze though Silver was in use (owner,
+     * 8 Dec 2026). The test pictures (made-up member) still use the made-up profile's card_style.
+     */
+    private fun myRingStyle(): String =
+        if (Demo.on || pages.preview.isNotEmpty()) me?.optString("card_style").orEmpty()
+        else MyRing.style ?: me?.optString("card_style").orEmpty()
     private fun setMyRing(style: String) {
         val face = myFace ?: return
         // (owner, 8 Dec 2026: the ring always shows — no ring bought means the free Bronze one, as on his Home card)
@@ -622,7 +634,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
         avatar.setPhoto(myPhotoRaws())
-        setMyRing(me?.optString("card_style").orEmpty())
+        setMyRing(myRingStyle())
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
         setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")

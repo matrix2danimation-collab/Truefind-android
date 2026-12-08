@@ -925,7 +925,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         cam.setOnClickListener { avatarSheet() }
         val head = ProfileHead.build(ctx, avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
-            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam)
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow())
+        headRing = head.setRing
         val av = head.photoBox
         val face = head.face
         av.setOnClickListener { avatarSheet() }
@@ -1188,7 +1189,17 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         hs.addView(line, FrameLayout.LayoutParams(-2, -2))
         c.addView(hs, LinearLayout.LayoutParams(-1, -2))
     }
+    /** the photo's ring at the top ([ProfileHead]), changed when the ring in use changes */
+    private var headRing: ((String) -> Unit)? = null
+    /**
+     * The ring I use (owner, 8 Dec 2026: the template bought shows on my Profile as on Home): the shop's answer once it
+     * is here, else the one Home last had ([MyRing]); "" = the free Bronze.
+     */
+    private fun myRingNow(): String =
+        if (shopLoaded && shopItems.isNotEmpty()) shopItems.firstOrNull { ShopData.isRing(it) && it.active }?.id?.substringBefore("~").orEmpty()
+        else MyRing.style ?: PR.s(profile, "card_style")
     private fun refreshShop() {
+        headRing?.invoke(myRingNow())
         tplStrip?.let { fillTplStrip(it) }
         for ((k, c) in shopBoxes) if (c.isAttachedToWindow) fillShopBox(k, c)
         shopPage?.refresh()
@@ -1203,6 +1214,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             shopItems = ShopData.items(r.data)
             shopLoaded = true
             shopCoins = ShopData.coins(r.data)
+            MyRing.set(ShopData.active(r.data), fromServer = true)   // Home's photo takes the same ring
             refreshShop()
         }
     }
@@ -1233,6 +1245,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                     else ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (tpl && x.kind == "template") false else x.active)
                 }
                 if (coins != null) shopCoins = coins
+                if (tpl) MyRing.set(got.id)   // Home's photo wears it at once too
                 refreshShop()
                 say(if (ShopData.isRing(got)) (if (got.price == 0) "Your photo on Home now has this ring." else "Bought! Your photo on Home now has this ring.")
                     else if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
@@ -1245,6 +1258,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             },
             used = { got ->
                 shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (x.kind == "template") x.id == got.id else x.active) }
+                MyRing.set(got.id)   // Home's photo wears it at once too
                 refreshShop()
                 say(if (ShopData.isRing(got)) "Your photo on Home now has this ring." else "Your card on Home now shows in this style.")
             },
