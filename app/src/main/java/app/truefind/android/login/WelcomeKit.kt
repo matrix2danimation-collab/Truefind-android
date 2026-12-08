@@ -146,9 +146,12 @@ internal object WK {
         LK.click(back, 0.94f) { onBack() }
         top.addView(back, LK.lp(Ui.dpi(44f), Ui.dpi(44f)))
         top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
-        for (i in 1..4) top.addView(View(ctx).apply { background = CssBox(if (i <= step) T36.PRI else T36.TINT2, 2.5f) }, LK.lp(Ui.dpi(34f), Ui.dpi(5f), r = if (i < 4) 8f else 0f))
-        top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
-        top.addView(T36.t(ctx, "$step/4", 14f, T36.MUT, 700))
+        // step 0: no step bars (the Voice Check opened from Go Online, outside sign-up)
+        if (step > 0) {
+            for (i in 1..4) top.addView(View(ctx).apply { background = CssBox(if (i <= step) T36.PRI else T36.TINT2, 2.5f) }, LK.lp(Ui.dpi(34f), Ui.dpi(5f), r = if (i < 4) 8f else 0f))
+            top.addView(View(ctx), LK.lp(0, 1, weight = 1f))
+            top.addView(T36.t(ctx, "$step/4", 14f, T36.MUT, 700))
+        }
         col.addView(top, LK.lp(-1, -2))
         if (picture != null) col.addView(picSpot(ctx, picture, circle), LK.lp(Ui.dpi(180f), Ui.dpi(160f), t = 18f))
         col.addView(T36.t(ctx, title, 30f, T36.INK, 900, 1.14f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 14f))

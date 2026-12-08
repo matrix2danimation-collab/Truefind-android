@@ -1879,7 +1879,8 @@ class MainActivity : ComponentActivity() {
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            val pageScene = scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx"
+            val pageScene = scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx" || scene.startsWith("voice")
+            GoOnlineDemo.voiceScene = scene.startsWith("voice")
             GoOnlineDemo.scene = if (pageScene) "off" else scene
             pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
             // (the strips follow "Finding match…" here without a page move)

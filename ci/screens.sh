@@ -739,6 +739,12 @@ shot g13-history-360 home --es tf_preview goonline --es tf_open history
 adb shell wm density reset < /dev/null; sleep 3
 shot g10-boy-explore home --es tf_preview explore
 fi
+# Only a Creator goes online (owner, 8 Dec 2026): Go Online asks a girl who is not a Creator for her Voice Check
+if [ "$SET" = voicegate ]; then
+shot v01-voice-needed home --es tf_preview goonline --es tf_open voice-ask
+shot v02-voice-check home --es tf_preview goonline --es tf_open voice
+shot v03-voice-pass home --es tf_preview goonline --es tf_open voice-pass
+fi
 # Go Online, direct connect (owner, 2 Dec 2026 evening): "Finding match…" (calls connect by themselves), the page offline,
 # put offline after 2 short calls / 2 calls not connected, the one-time battery tip, a narrow phone; a boy's chat with
 # his 2 free messages (before / after the automatic "Hi"), the call screen when a Reconnect call can't reach her

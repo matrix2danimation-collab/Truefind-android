@@ -22,7 +22,7 @@ import java.util.TimeZone
  *    (createMyProfile), then Home;
  *  - a profile from before that belongs to another account (checkPhoneLogin "taken") signs out with the reason.
  */
-internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) {
+internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer), VoiceHost {
 
     companion object {
         const val OTP_LENGTH = 6
@@ -133,17 +133,19 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) 
     var profileMsg = ""
     var profileMsgType = ""
     // Voice Check of a girl (VoiceStep): ready · recording · checking · pass · again · error
-    var voiceState = "ready"
-    var voiceLine = ""
-    var voiceTitle = ""
-    var voiceMsg = ""
-    var voicePassed = false
+    override var voiceState = "ready"
+    override var voiceLine = ""
+    override var voiceTitle = ""
+    override var voiceMsg = ""
+    override var voicePassed = false
     /** tries that did not pass (after two she may go on without it) */
-    var voiceFails = 0
+    override var voiceFails = 0
     /** tries the server still allows today (-1: not known yet) */
-    var voiceTriesLeft = -1
+    override var voiceTriesLeft = -1
     /** she goes on without a passed Voice Check: her profile is saved as a member; the team listens to her recording */
-    fun voiceSkip() { android.util.Log.i("TFDBG", "login: voice check skipped after $voiceFails tries") }
+    override fun voiceSkip() { android.util.Log.i("TFDBG", "login: voice check skipped after $voiceFails tries") }
+    override fun voiceNext() = go("profile")
+    override fun voiceBack() = goBack("voice")
     /** after Gender: girls read a line aloud first (owner, 7 Dec 2026), boys go straight to the profile */
     fun afterGender() { if (gender == "female") go("voice") else go("profile") }
 
