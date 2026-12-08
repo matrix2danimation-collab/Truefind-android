@@ -64,9 +64,16 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     // each game's Play button word ("Play · 20 coins" for a boy — see paintPlay)
     private val playLabels = mutableMapOf<String, Pair<TextView, View>>()
+    // "No match? All 20 coins come back" under the cards — a boy's only (girls play free)
+    private lateinit var trust: View
+    private lateinit var trustT: TextView
     init {
-        background = T36.page()
-        // owner, 7 Dec 2026: Games page in the Home look (Figma design 1 "Lounge Cards"): plain Home page colour
+        // owner, 8 Dec 2026: Games page in design P8 "Aurora" (picked from the 12 premium options): soft lavender with a pink
+        // and a sky light at the top, an aurora Top Games banner and white game cards with an aurora edge
+        background = CssBg(0f, listOf(
+            CssBg.Radial(0.22f, 0.066f, 0.46f, 0.175f, intArrayOf(G.ca("#FBCFE8", 0.8f), G.ca("#FBCFE8", 0f))),
+            CssBg.Radial(0.874f, 0.098f, 0.39f, 0.164f, intArrayOf(G.ca("#BAE6FD", 0.8f), G.ca("#BAE6FD", 0f))),
+        ), fill = G.c("#F6F4FF"))
 
 
         val scroll = scrollPage(ctx)
@@ -83,7 +90,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             background = G.oval(Color.WHITE, G.c("#ECE6FB"), 1f)
             G.shadow(this, 3f, G.ca("#3C288C", 0.35f))
             contentDescription = "Back"
-            addView(G.icon(ctx, "ChevronLeft", H1.ink, 22f, 2.4f), FrameLayout.LayoutParams(G.dpi(22f), G.dpi(22f), Gravity.CENTER))
+            addView(G.icon(ctx, "ChevronLeft", P8.ink, 22f, 2.4f), FrameLayout.LayoutParams(G.dpi(22f), G.dpi(22f), Gravity.CENTER))
         }
         G.click(back, 0.97f) { layer.back() }
         header.addView(back, FrameLayout.LayoutParams(G.dpi(40f), G.dpi(40f), Gravity.START or Gravity.CENTER_VERTICAL))
@@ -96,12 +103,19 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
         // ── Play now ──
         col.addView(G.hbox(ctx).apply {
-            addView(H1.t(ctx, "Play now", 20f, H1.ink, Ui.black), G.lpw(1f))
-            addView(H1.t(ctx, "${live.size} games", 13f, G.c("#8B5CF6"), Ui.black))
+            addView(P8.t(ctx, "Play now", 20f, P8.ink, Ui.black), G.lpw(1f))
+            addView(P8.t(ctx, "${live.size} games", 13f, P8.violet, Ui.black))
         }, G.lp(G.MATCH, G.WRAP).m(16f, 24f, 16f, 0f))
         val cards = G.vbox(ctx, 14f)
         live.forEachIndexed { i, g -> cards.addView(gameCard(ctx, g, i).also { gameCards.add(it) }, G.lp(G.MATCH, G.WRAP)) }
         col.addView(cards, G.lp(G.MATCH, G.WRAP).m(16f, 12f, 16f, 0f))
+        trustT = P8.t(ctx, "", 12f, P8.sub, Ui.bold)
+        trust = G.hbox(ctx, 6f, Gravity.CENTER).apply {
+            addView(G.icon(ctx, "ShieldCheck", P8.violet, 15f, 2.2f), LinearLayout.LayoutParams(G.dpi(15f), G.dpi(15f)))
+            addView(trustT)
+            visibility = View.GONE
+        }
+        col.addView(trust, G.lp(G.MATCH, G.WRAP).m(16f, 20f, 16f, 0f))
 
         // ── More games coming soon (hidden for now: SHOW_SOON_GAMES) ──
         if (SHOW_SOON_GAMES) {
@@ -225,6 +239,11 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         val label = GamePrice.label(context, key)
         t.text = label
         box.contentDescription = label
+        if (::trust.isInitialized) {
+            val e = maxOf(GamePrice.entry(context, "heart-chase"), GamePrice.entry(context, "mood-changer"))
+            trustT.text = "No match? All $e coins come back"
+            trust.visibility = if (e > 0) View.VISIBLE else View.GONE
+        }
     }
     /** Asks the game who this member is and what a game costs (read only), so the button is right even the first time. */
     private fun loadPrice(key: String) {
@@ -249,50 +268,55 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         return row
     }
 
-    /** Figma design 1 "Lounge Cards" (owner, 7 Dec 2026): the Games page in the Home look — the Top Games banner is a
-     *  Video Lounges box (LIVE purple) and each game a lounge box (Heart Chase = the Game Room pink, Mood Changer = the
-     *  Daily Free Coins purple), white Play buttons, white-on-glass tags. The white pad still sits top-right (the opening lands there). */
-    private object H1 {
-        val ink = G.c("#141B3D"); val gold = G.c("#FFD877"); val neon = G.c("#39FF88")
+    /** Design P8 "Aurora" (owner, 8 Dec 2026, from the 12 premium options): an aurora Top Games banner (pink → violet → sky)
+     *  with a frosted band under white chips, and white game cards with a 5 dp aurora edge, the game's picture in its own
+     *  soft light and a Play button in the same aurora (Heart Chase pink, Mood Changer violet → sky). The white pad still
+     *  sits top-right in the banner (the opening lands there). */
+    private object P8 {
+        val ink = G.c("#141B3D"); val sub = G.c("#6B6F8E"); val violet = G.c("#8B5CF6"); val neon = G.c("#39FF88")
+        val hc = intArrayOf(G.c("#FF8FC6"), G.c("#EC407A")); val mc = intArrayOf(G.c("#A78BFA"), G.c("#38BDF8"))
         fun t(ctx: Context, s: String, size: Float, color: Int, face: android.graphics.Typeface, ls: Float = 0f): TextView =
             G.text(ctx, s, size, color).lineH(1.25f).apply { typeface = face; if (ls != 0f) letterSpacing = ls; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        /** GAME ZONE on the banner: white glass, a green dot */
         fun pill(ctx: Context, label: String): View = G.hbox(ctx, 6f).apply {
-            background = G.round(G.ca("#ffffff", 0.14f), 99f)
+            background = G.round(G.ca("#ffffff", 0.22f), 99f, G.ca("#ffffff", 0.3f), 1f)
             pad(9f, 0f, 10f, 0f)
             addView(View(ctx).apply { background = G.oval(neon) }, LinearLayout.LayoutParams(G.dpi(6f), G.dpi(6f)))
             addView(t(ctx, label, 10f, Color.WHITE, Ui.black, 0.1f))
         }
-        fun chip(ctx: Context, ic: String, label: String, iconColor: Int, alpha: Float): View = G.hbox(ctx, 6f).apply {
-            background = G.round(G.ca("#ffffff", alpha), 99f)
+        /** a white chip on the banner's frosted band */
+        fun chip(ctx: Context, ic: String, label: String): View = G.hbox(ctx, 6f).apply {
+            background = G.round(G.ca("#ffffff", 0.88f), 99f, G.ca("#ffffff", 0.95f), 1f)
+            G.shadow(this, 2f, G.ca("#5A3CB4", 0.45f))
             pad(9f, 0f, 11f, 0f)
-            addView(G.icon(ctx, ic, iconColor, 14f, 2.3f), LinearLayout.LayoutParams(G.dpi(14f), G.dpi(14f)))
-            addView(t(ctx, label, 11.5f, Color.WHITE, Ui.bold))
+            addView(G.icon(ctx, ic, violet, 14f, 2.3f), LinearLayout.LayoutParams(G.dpi(14f), G.dpi(14f)))
+            addView(t(ctx, label, 11.5f, ink, Ui.bold))
         }
-        /** a soft white ring peeking in at the top-right corner (Home's Game Room box) */
-        fun ring(ctx: Context, d: Float, stroke: Float, a: Float, out: Float): Pair<View, FrameLayout.LayoutParams> =
-            View(ctx).apply { background = G.oval(Color.TRANSPARENT, G.ca("#ffffff", a), stroke); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO } to
-                FrameLayout.LayoutParams(G.dpi(d), G.dpi(d), Gravity.TOP or Gravity.END).apply { topMargin = -G.dpi(out); rightMargin = -G.dpi(out) }
+        /** a soft lilac chip on a white game card */
+        fun lchip(ctx: Context, ic: String, label: String): View = G.hbox(ctx, 5f).apply {
+            background = G.round(G.c("#F3F0FF"), 99f)
+            pad(8f, 0f, 10f, 0f)
+            addView(G.icon(ctx, ic, G.c("#6C4BFF"), 13f, 2.3f), LinearLayout.LayoutParams(G.dpi(13f), G.dpi(13f)))
+            addView(t(ctx, label, 11f, G.c("#4B33C9"), Ui.bold))
+        }
     }
 
     private fun topCard(ctx: Context): View {
         val card = PctFrame(ctx)
-        card.background = CssBg(20f, listOf(
-            CssBg.Linear(135f, intArrayOf(G.c("#8A42FE"), G.c("#8A42FE"))),
-            CssBg.Radial(0.75f, 0.34f, 0.3f, 0.5f, intArrayOf(G.ca("#C4B5FD", 0.55f), G.ca("#C4B5FD", 0f))),
-        ), border = G.ca("#ffffff", 0.18f), borderDp = 1f)
-        G.shadow(card, 10f, G.ca("#8A42FE", 0.6f), 20f)
+        card.background = CssBg(26f, listOf(
+            CssBg.Linear(120f, intArrayOf(G.c("#FF8FC6"), G.c("#A78BFA"), G.c("#7DD3FC")), floatArrayOf(0f, 0.5f, 1f)),
+            CssBg.Radial(0.18f, 0.93f, 0.34f, 0.64f, intArrayOf(G.ca("#FF5CA8", 0.35f), G.ca("#FF5CA8", 0f))),
+            CssBg.Radial(0.84f, 0.39f, 0.32f, 0.59f, intArrayOf(G.ca("#ffffff", 0.45f), G.ca("#ffffff", 0f))),
+        ))
+        G.shadow(card, 12f, G.ca("#A78BFA", 0.7f), 26f)
         card.clipChildren = true
         card.clipToOutline = true
-        card.pad(15f, 15f, 15f, 16f)
+        card.pad(16f, 16f, 16f, 16f)
         rise(card, 0)
-        H1.ring(ctx, 200f, 16f, 0.07f, 70f).let { (v, lp) -> lp.topMargin = -G.dpi(70f); lp.rightMargin = -G.dpi(56f); card.addView(v, lp) }
+        // the frosted band the chips sit on
+        card.addView(View(ctx).apply { background = android.graphics.drawable.ColorDrawable(G.ca("#ffffff", 0.14f)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            FrameLayout.LayoutParams(G.MATCH, G.dpi(64f), Gravity.BOTTOM).apply { leftMargin = -G.dpi(16f); rightMargin = -G.dpi(16f); bottomMargin = -G.dpi(16f) })
 
-        // twinkling dots
-        listOf(Triple(0.46f, 0.62f, 4f), Triple(0.96f, 0.10f, 5f), Triple(0.94f, 0.78f, 4f), Triple(0.50f, 0.12f, 3f)).forEachIndexed { n, (l, t, s) ->
-            val dot = View(ctx).apply { background = G.oval(Color.WHITE); G.shadow(this, 2f, Color.WHITE) }
-            card.place(dot, PctFrame.Spec(left = l, top = t), FrameLayout.LayoutParams(G.dpi(s), G.dpi(s)))
-            twinkle(dot, n * 600L)
-        }
         // the floating game pad — the white pad of the round Games button (the opening's pad flies in and sticks right here)
         val pad = SvgView(ctx, GamePad.CARD, GamePad.CARD_VB_W, GamePad.CARD_VB_H).apply { shadows = cardPadShadow }
         padView = pad
@@ -300,58 +324,58 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         float(pad)
 
         val col = G.vbox(ctx)
-        col.addView(H1.pill(ctx, "GAME ZONE"), LinearLayout.LayoutParams(G.WRAP, G.dpi(22f)))
-        col.addView(H1.t(ctx, "Top Games", 28f, Color.WHITE, Ui.black), G.lp(G.WRAP, G.WRAP).m(t = 10f))
-        col.addView(H1.t(ctx, "Play together on call", 13f, G.ca("#ffffff", 0.84f), Ui.bold), G.lp(G.WRAP, G.WRAP).m(t = 2f))
+        col.addView(P8.pill(ctx, "GAME ZONE"), LinearLayout.LayoutParams(G.WRAP, G.dpi(22f)))
+        col.addView(P8.t(ctx, "Top Games", 30f, Color.WHITE, Ui.black), G.lp(G.WRAP, G.WRAP).m(t = 10f))
+        col.addView(P8.t(ctx, "Play together on call", 13f, G.ca("#ffffff", 0.92f), Ui.bold), G.lp(G.WRAP, G.WRAP).m(t = 2f))
         val chips = G.hbox(ctx, 8f)
         listOf("Mic" to "On call", "Timer" to "Quick rounds", "Trophy" to "Score & win").forEach { (ic, t) ->
-            chips.addView(H1.chip(ctx, ic, t, H1.gold, 0.14f), LinearLayout.LayoutParams(G.WRAP, G.dpi(30f)))
+            chips.addView(P8.chip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(30f)))
         }
-        col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 48f))
+        col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 46f))
         card.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         return card
     }
 
     private fun gameCard(ctx: Context, g: Live, i: Int): View {
         val heart = g.key == "heart-chase"
+        val aurora = if (heart) P8.hc else P8.mc
         val card = FrameLayout(ctx)
-        card.minimumHeight = G.dpi(188f)
-        card.background = CssBg(20f, listOf(if (heart) CssBg.Linear(135f, intArrayOf(G.c("#F06292"), G.c("#EC407A")))
-            else CssBg.Linear(135f, intArrayOf(G.c("#6C3CF0"), G.c("#4B1FC2"), G.c("#2E0F7E")), floatArrayOf(0f, 0.6f, 1f))),
-            border = G.ca("#ffffff", 0.18f), borderDp = 1f)
-        G.shadow(card, 10f, G.ca(if (heart) "#EC407A" else "#4B1FC2", 0.5f), 20f)
+        card.minimumHeight = G.dpi(166f)
+        card.background = CssBg(24f, listOf(CssBg.Radial(0.78f, 0.5f, 0.26f, 0.56f, intArrayOf(G.ca("#E9D5FF", 0.8f), G.ca("#E9D5FF", 0f)))),
+            fill = Color.WHITE, border = G.c("#EEE9FB"), borderDp = 1f)
+        G.shadow(card, 8f, G.ca("#7C5CDC", 0.4f), 24f)
         card.clipToOutline = true
         card.contentDescription = "Play ${g.title}. ${g.sub}. ${g.tags.joinToString(", ") { it.second }}"
-        H1.ring(ctx, 116f, 12f, 0.09f, 46f).let { (v, lp) -> card.addView(v, lp) }
+        // the aurora edge along the top
+        card.addView(View(ctx).apply { background = CssBg(0f, listOf(CssBg.Linear(120f, aurora))); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            FrameLayout.LayoutParams(G.MATCH, G.dpi(5f), Gravity.TOP))
 
-        // the picture on a soft white plate at the right
-        val plate = FrameLayout(ctx).apply { background = G.oval(G.ca("#ffffff", 0.16f)) }
-        val art = SvgView(ctx, g.art.replace(Regex("<circle cx=\"7[68]\" cy=\"6[68]\" r=\"62\" fill=\"url\\(#bg\\)\"/>"), ""), 150f, 130f).apply { shadows = g.shadow }
-        plate.addView(art, FrameLayout.LayoutParams(G.dpi(128f), G.dpi(111f), Gravity.CENTER))
-        card.addView(plate, FrameLayout.LayoutParams(G.dpi(140f), G.dpi(140f), Gravity.END or Gravity.TOP).apply { topMargin = G.dpi(22f); rightMargin = G.dpi(8f) })
+        // the game's picture in its own soft light, at the right
+        val art = SvgView(ctx, g.art, 150f, 130f).apply { shadows = g.shadow }
+        card.addView(art, FrameLayout.LayoutParams(G.dpi(142f), G.dpi(123f), Gravity.END or Gravity.TOP).apply { topMargin = G.dpi(18f); rightMargin = G.dpi(12f) })
 
         val col = G.vbox(ctx)
-        col.pad(15f, 15f, 15f, 16f)
-        col.addView(H1.pill(ctx, "1 VS 1"), LinearLayout.LayoutParams(G.WRAP, G.dpi(22f)))
-        col.addView(H1.t(ctx, g.title, 19.5f, Color.WHITE, Ui.black), G.lp(G.WRAP, G.WRAP).m(t = 10f))
-        col.addView(H1.t(ctx, g.sub, 12.5f, G.ca("#ffffff", 0.9f), Ui.bold), G.lp(G.WRAP, G.WRAP).m(t = 2f))
-        val row = G.hbox(ctx, 8f)
-        val word = G.c(if (heart) "#D10F72" else "#4B1FC2")
+        col.pad(16f, 22f, 16f, 16f)
+        col.addView(P8.t(ctx, g.title, 19f, P8.ink, Ui.black))
+        col.addView(P8.t(ctx, g.sub, 12.5f, P8.sub, Ui.medium), G.lp(G.WRAP, G.WRAP).m(t = 3f))
+        val chips = G.hbox(ctx, 6f)
+        chips.addView(P8.lchip(ctx, "Users", "1 vs 1"), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f)))
+        g.tags.lastOrNull()?.let { (ic, t) -> chips.addView(P8.lchip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f))) }
+        col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 9f))
         val play = G.hbox(ctx, 6f, Gravity.CENTER).apply {
-            background = G.round(Color.WHITE, 99f)
-            pad(13f, 0f, 16f, 0f)
+            background = CssBg(18f, listOf(CssBg.Linear(120f, aurora)))
+            G.shadow(this, 6f, G.ca("#A78BFA", 0.8f), 18f)
+            pad(14f, 0f, 16f, 0f)
             contentDescription = "Play now"
         }
-        play.addView(G.icon(ctx, "Play", word, 12f, 0f, word), LinearLayout.LayoutParams(G.dpi(12f), G.dpi(12f)))
-        val playT = H1.t(ctx, "Play now", 13.5f, word, Ui.black)
+        play.addView(G.icon(ctx, "Play", Color.WHITE, 12f, 0f, Color.WHITE), LinearLayout.LayoutParams(G.dpi(12f), G.dpi(12f)))
+        val playT = P8.t(ctx, "Play now", 13.5f, Color.WHITE, Ui.black)
         play.addView(playT)
         G.click(play, 0.96f) { openGame(g.key) }
         playLabels[g.key] = playT to play
         paintPlay(g.key)
         post { loadPrice(g.key) }
-        row.addView(play, LinearLayout.LayoutParams(G.WRAP, G.dpi(36f)))
-        g.tags.lastOrNull()?.let { (ic, t) -> row.addView(H1.chip(ctx, ic, t, Color.WHITE, 0.16f), LinearLayout.LayoutParams(G.WRAP, G.dpi(30f))) }
-        col.addView(row, G.lp(G.WRAP, G.WRAP).m(t = 42f))
+        col.addView(play, G.lp(G.WRAP, G.dpi(36f)).m(t = 14f))
         card.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
 
         G.click(card, 0.97f) { openGame(g.key) }
