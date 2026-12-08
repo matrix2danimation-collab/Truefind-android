@@ -137,6 +137,13 @@ if [ "$SET" = cc ]; then
   shot a36-system-end 3 admin-system scrollend
 fi
 
+# Control Center → Live: the Live fund card and its two sheets (owner, 8 Dec 2026, 21:23)
+if [ "$SET" = fund ]; then
+  shot f01-live-fund 3 admin-live
+  shot f02-live-fund-add 3 admin-live fund-add
+  shot f03-live-fund-out 3 admin-live fund-out
+fi
+
 if [ "$SET" = admin ]; then
   shot a01-overview 3 admin-overview
   shot a02-overview-end 3 admin-overview scrollend

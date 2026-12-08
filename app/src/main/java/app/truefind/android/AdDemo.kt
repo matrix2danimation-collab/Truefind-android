@@ -140,6 +140,10 @@ class AdDemo(private val ctx: Context) : AdSrc {
                 JSONObject().put("id", "call3").put("type", "voice").put("status", "ringing").put("created_date", iso(0.3)).put("rate", 10).put("caller", JSONObject().put("id", "u-b2").put("name", "Vikas Yadav")).put("callee", JSONObject().put("id", "u-g1").put("name", "Ananya Verma"))))
             .put("rooms", arr(JSONObject().put("id", "r1").put("kind", "live").put("name", "Late night songs 🎶").put("host_name", "Kavya Singh").put("host_photo", face(true, 3)).put("since", iso(38.0))))
             .put("dance", arr(JSONObject().put("id", "d1").put("kind", "dance").put("name", "Bollywood battle").put("host_name", "Riya Kapoor").put("host_photo", face(true, 5)).put("since", iso(12.0)).put("viewers", 84)))
+        "live_fund" -> JSONObject().put("balance", 742.35).put("watchers_now", 2271).put("watch_hours", 189).put("rs_per_watcher_hour", 3.92).put("day", "2026-12-08")
+            .put("today", JSONObject().put("live", 96.4).put("calls", 41.25).put("added", 0).put("spent", 58.7).put("taken_out", 0))
+            .put("month", JSONObject().put("live", 318.9).put("calls", 120.75).put("added", 500).put("spent", 197.3).put("taken_out", 0))
+            .put("all", JSONObject().put("live", 318.9).put("calls", 120.75).put("added", 500).put("spent", 197.3).put("taken_out", 0).put("short", 0))
         "billing_issues" -> JSONObject().put("calls", arr(JSONObject().put("id", "bill1").put("type", "video").put("ended_at", iso(95.0)).put("duration_seconds", 412).put("charged_coins", 150).put("creator_earned", 25).put("uncollected_coins", 60)
             .put("caller", JSONObject().put("id", "u-b3").put("name", "Rohit Singh")).put("callee", JSONObject().put("id", "u-g2").put("name", "Kavya Singh"))))
         "errors" -> JSONObject().put("errors", arr(

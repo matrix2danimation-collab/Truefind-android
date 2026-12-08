@@ -381,15 +381,19 @@ class AdLive(a: AdminScreen) : AdTab(a) {
     private val bills = AdLoad(this, "adminOps", { JSONObject().put("action", "billing_issues").put("reviewed", reviewed) }) { renderBills() }
     private val callsBox = AU.col(ctx)
     private val billBox = AU.col(ctx)
+    /** the Live fund (owner, 8 Dec 2026, 21:23: see it, put money in, take money out — in simple English) */
+    private val fund = AdLoad(this, "adminOps", { JSONObject().put("action", "live_fund") }) { renderFund() }
+    private val fundBox = AU.col(ctx)
     private var visible = true
-    private val poll = object : Runnable { override fun run() { if (alive && visible) load.load(); main.postDelayed(this, 10_000) } }
+    private val poll = object : Runnable { override fun run() { if (alive && visible) { load.load(); fund.load() }; main.postDelayed(this, 10_000) } }
     private val tick = object : Runnable { override fun run() { if (alive) { updateClocks(); main.postDelayed(this, 1000) } } }
     private val clocks = ArrayList<Pair<android.widget.TextView, JSONObject>>()
 
     override fun build() {
+        root.addView(fundBox, AU.lp(-1, -2))
         root.addView(callsBox, AU.lp(-1, -2))
         root.addView(billBox, AU.lp(-1, -2))
-        render(); load.load(); bills.load()
+        render(); renderFund(); load.load(); bills.load(); fund.load()
         main.postDelayed(poll, 10_000)
         main.post(tick)
     }
@@ -403,7 +407,7 @@ class AdLive(a: AdminScreen) : AdTab(a) {
         val d = load.data
         val calls = AF.list(d, "calls")
         val rooms = AF.list(d, "rooms") + AF.list(d, "dance")
-        callsBox.addView(AU.section(ctx, "Calls now · ${calls.size}", AU.t(ctx, "updates every 10 s", 11.5f, AK.faint)).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = 0 })
+        callsBox.addView(AU.section(ctx, "Calls now · ${calls.size}", AU.t(ctx, "updates every 10 s", 11.5f, AK.faint)))
         if (load.loading && d == null) { callsBox.addView(AU.loading(ctx)); return }
         if (calls.isEmpty()) callsBox.addView(AU.empty(ctx, AdIc.Phone, "No calls right now"))
         else callsBox.addView(AU.listCard(ctx, calls.map { callRow(it) }))
@@ -413,6 +417,95 @@ class AdLive(a: AdminScreen) : AdTab(a) {
             else callsBox.addView(AU.listCard(ctx, rooms.map { roomRow(it) }))
         }
         updateClocks()
+    }
+
+    // ── Live fund ──
+    private fun renderFund() {
+        if (!alive) return
+        fundBox.removeAllViews()
+        fundBox.addView(AU.section(ctx, "Live fund").apply { (layoutParams as? LinearLayout.LayoutParams)?.topMargin = 0 })
+        fundBox.addView(AU.errorLine(ctx, fund.error) { fund.load() })
+        val d = fund.data
+        if (fund.loading && d == null) { fundBox.addView(AU.loading(ctx, 20f)); return }
+        if (d == null) return
+        val card = AU.card(ctx)
+        card.addView(AU.t(ctx, "Money in the fund now", 12.5f, AK.sub))
+        card.addView(AU.t(ctx, AF.money2(AF.n(d, "balance")), 30f, AK.ink, true), AU.lp(-1, -2, t = 2f))
+        card.addView(AU.t(ctx, "Enough for about ${AF.nf(AF.n(d, "watchers_now"))} free viewers at the same time, or about " +
+            "${AF.nf(AF.n(d, "watch_hours"))} hours of watching in total.", 13f, AK.sub, false, 18f), AU.lp(-1, -2, t = 4f))
+        card.addView(AU.t(ctx, "When it reaches ₹0, new free viewers see \"This live is full\". People on paid seats can still join.",
+            12f, AK.faint, false, 17f), AU.lp(-1, -2, t = 6f))
+        // today / this month
+        val grid = AU.row(ctx, Gravity.TOP)
+        grid.addView(periodBox("Today", AF.o(d, "today")), AU.lp(0, -2, 1f, r = 5f))
+        grid.addView(periodBox("This month", AF.o(d, "month")), AU.lp(0, -2, 1f, l = 5f))
+        card.addView(grid, AU.lp(-1, -2, t = 12f))
+        val add = AU.btn(ctx, "Add money", "dark", true) { askFund(true) }
+        val out = AU.btn(ctx, "Take money out", "light", true) { askFund(false) }
+        card.addView(AU.btnRow(ctx, 10f, true, add, out), AU.lp(-1, -2, t = 12f))
+        card.addView(AU.t(ctx, "Taking money out moves it from the fund to your profit. It does not send money to your bank — " +
+            "all app money already reaches your bank through Google Play.", 12f, AK.faint, false, 17f), AU.lp(-1, -2, t = 8f))
+        fundBox.addView(card, AU.lp(-1, -2))
+    }
+
+    private fun periodBox(title: String, o: JSONObject?): LinearLayout {
+        val box = AU.col(ctx).apply { background = Tf.box(AK.tint, 12f); setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(10f), Ui.dpi(9f)) }
+        box.addView(AU.t(ctx, title, 12.5f, AK.deep, true))
+        val cameIn = AF.n(o, "live") + AF.n(o, "calls") + AF.n(o, "added")
+        fun line(label: String, v: Double, minus: Boolean) {
+            val r = AU.row(ctx)
+            r.addView(AU.t(ctx, label, 12f, AK.sub), AU.lp(0, -2, 1f))
+            r.addView(AU.t(ctx, (if (minus && v > 0) "−" else "") + AF.money2(v), 12.5f, if (minus) AK.ink else AK.deep, true))
+            box.addView(r, AU.lp(-1, -2, t = 5f))
+        }
+        line("Came in", cameIn, false)
+        line("Spent on free viewers", AF.n(o, "spent"), true)
+        line("You took out", AF.n(o, "taken_out"), true)
+        return box
+    }
+
+    /** Add money / Take money out: an amount, a few quick picks, then the server */
+    private fun askFund(add: Boolean) {
+        val sh = AdSheet(a.layer, if (add) "Add money to the Live fund" else "Take money out of the Live fund")
+        val b = sh.body
+        val bal = AF.n(fund.data, "balance")
+        b.addView(AU.t(ctx, if (add) "More money in the fund lets more people watch lives for free." else
+            "There is ${AF.money2(bal)} in the fund. What you take out counts as your profit; fewer people can then watch for free.",
+            13.5f, AK.sub, false, 19f), AU.lp(-1, -2, b = 12f))
+        val input = AU.input(ctx, "Amount in ₹", "", android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val picks = if (add) listOf(500, 1000, 2000) else listOf(100, 500).filter { it <= bal } + listOf(-1)
+        val flow = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(6f))
+        for (p in picks) {
+            val label = if (p < 0) "All ${AF.money2(bal)}" else "₹${AF.nf(p)}"
+            flow.addView(AU.t(ctx, label, 12.5f, AK.deep, true).apply {
+                gravity = Gravity.CENTER; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0); height = Ui.dpi(32f)
+                background = Tf.box(AK.tint, 999f)
+                setOnClickListener { val v = if (p < 0) (Math.floor(bal * 100) / 100).toString() else p.toString(); input.setText(v); input.setSelection(input.text.length) }
+            })
+        }
+        b.addView(flow, AU.lp(-1, -2, b = 10f))
+        b.addView(AU.label(ctx, "Amount (₹)"))
+        b.addView(input, AU.lp(-1, -2))
+        val go = AU.btn(ctx, if (add) "Add money" else "Take out", "dark")
+        fun amount(): Double = input.text.toString().trim().toDoubleOrNull() ?: 0.0
+        go.off = true
+        input.onText = { go.off = amount() < 1 }
+        val cancel = AU.btn(ctx, "Cancel", "light") { sh.close() }
+        go.setOnClickListener {
+            if (go.busy || go.off) return@setOnClickListener
+            go.busy = true
+            val amt = amount()
+            src.fn("adminOps", JSONObject().put("action", if (add) "live_fund_add" else "live_fund_out").put("amount", amt)) { r ->
+                go.busy = false
+                if (r.ok) {
+                    val now = AF.money2(AF.n(r.data, "balance"))
+                    say(if (add) "${AF.money2(amt)} added ✓ · fund now $now" else "${AF.money2(AF.n(r.data, "taken"))} taken out ✓ · fund now $now")
+                    sh.close(); fund.load(); a.changed()
+                } else say(AF.err(r), true)
+            }
+        }
+        b.addView(AU.btnRow(ctx, 10f, true, cancel, go), AU.lp(-1, -2, t = 12f))
+        sh.show()
     }
 
     private fun callRow(c: JSONObject): LinearLayout {
@@ -534,7 +627,11 @@ class AdLive(a: AdminScreen) : AdTab(a) {
     }
 
     override fun previewOpen(action: String) {
-        if (action == "end") AF.list(load.data, "calls").firstOrNull()?.let { end("call", it) }
+        when (action) {
+            "end" -> AF.list(load.data, "calls").firstOrNull()?.let { end("call", it) }
+            "fund-add" -> askFund(true)
+            "fund-out" -> askFund(false)
+        }
     }
 }
 
