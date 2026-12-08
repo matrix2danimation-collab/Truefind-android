@@ -642,7 +642,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val w = width.toFloat(); val h = height.toFloat()
             val r = m.px(21f)
             shape.reset()
-            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r), android.graphics.Path.Direction.CW)   // both left corners round (it floats off the bottom)
+            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, 0f, 0f), android.graphics.Path.Direction.CW)   // owner: only the top-left round, the bottom-left square ("खड़ी शेप")
             c.drawPath(shape, bg)
             val tw = word.measureText("JOIN"); val aw = m.px(13f); val gap = m.px(8f)
             val x0 = (w - tw - gap - aw) / 2f
