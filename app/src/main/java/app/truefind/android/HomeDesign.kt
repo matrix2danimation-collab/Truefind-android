@@ -571,7 +571,10 @@ object HD {
                 // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
                 // (owner, 8 Dec 2026, later: no straight cut under the title — the rings fade out softly going up, over
                 // the 150 below the title)
-                val fadeTo = top + m.px(90f)
+                // (owner, 8 Dec 2026, later: the top should have depth like the bottom — on the light part the rings are
+                // drawn soft purple instead of white, so their arcs show there too; they turn white where the purple deepens)
+                val fadeIn = top + m.px(28f)
+                val whiteAt = maxOf(fadeIn + m.px(60f), height * 0.42f)
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
                 val period = RING_MS
@@ -584,7 +587,10 @@ object HD {
                     // (rings only, no filled discs: a filled disc showed a hard straight cut under the title)
                     wave.strokeWidth = m.px(2.6f - 1.3f * e)
                     val al = (200 * a).toInt()
-                    wave.shader = LinearGradient(0f, top, 0f, fadeTo, Color.argb(0, 255, 255, 255), Color.argb(al, 255, 255, 255), Shader.TileMode.CLAMP)
+                    val pal = (al * 0.85f).toInt()
+                    wave.shader = LinearGradient(0f, top, 0f, whiteAt,
+                        intArrayOf(Color.argb(0, 139, 92, 246), Color.argb(pal, 139, 92, 246), Color.argb(pal, 170, 140, 250), Color.argb(al, 255, 255, 255)),
+                        floatArrayOf(0f, (fadeIn - top) / (whiteAt - top), 0.6f, 1f), Shader.TileMode.CLAMP)
                     c.drawCircle(cx, cy, rad, wave)
                 }
                 wave.shader = null
