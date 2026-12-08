@@ -33,6 +33,9 @@ adb shell settings put global hide_error_dialogs 1
 # animations on, as on most phones (the emulator starts with them off)
 for k in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $k 1; done
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
+# the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
+# up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
 "$ADB" logcat -v time -s TFDBG:I TFFX:I AndroidRuntime:E > "$OUT/fx-stream.txt" 2>/dev/null &
