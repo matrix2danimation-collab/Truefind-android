@@ -21,3 +21,8 @@
   down the wires to PLAY, no game name. Then the Share / Free Coins strip unchanged.
 - Home's profile cards (8 Dec 2026): the Crystal Glow ring stands **still** there (no light going round); the LIVE ROOM red
   dot is bigger (10 dp across) with a plainer blink; the game controller is 72 dp across.
+- Home Live box (8 Dec 2026, 20:03–21:19): one tall Aurora "Late Night Talks" box (262 dp; no Join tab, no small faces,
+  no "Open now"); its bottom is a row of the people live now whose rooms still have a free seat (full rooms and my own
+  left out), each a 68 dp photo in its profile ring (Bronze when none), red LIVE tag, name under it; the row moves left
+  by itself, a finger stops it and pushes it either way, it moves again ~2 s after. With nobody live: the app's faces,
+  opening the Live page. The voice wave 74 × 34 dp; soft VIBGYOR lights breathe in the box's glow. The game line under it.
