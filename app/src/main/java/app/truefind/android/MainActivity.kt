@@ -1081,13 +1081,16 @@ class MainActivity : ComponentActivity() {
     private fun update() {
         // while the screens are still being made (onCreate), just show what fits
         if (!::dance.isInitialized || !::live.isInitialized || !::wallet.isInitialized || !::games.isInitialized || !::login.isInitialized || !::work.isInitialized) { updateNow(); return }
+        Perf.lap("<")
         val hint = moveHint; moveHint = null
         val before = shownPage()
         val navBefore = pages.nav.visibility == View.VISIBLE && !PageFx.isHeld(pages.nav)
         val fromPath = fxPath
         val fromIdx = fxIdx
         PageFx.release()
+        Perf.lap("update: before updateNow")
         updateNow()
+        Perf.lap("update: updateNow")
         // What the app shows now, read before the pages of a running move are put back on screen (reassert): the page you
         // go to may itself be one of them — a tap in the middle of a slide of the bar's row, on a page that is passing by
         // (7 Dec 2026: it was then not seen as the page shown, and the row did not go on to it)
@@ -1137,6 +1140,7 @@ class MainActivity : ComponentActivity() {
         // Profile opens and closes FRND's Profile way (quick, the page under stands still); every other page FRND's
         // screen way (the page under moves a quarter to the left and darkens) — owner, 7 Dec 2026
         fun styleOf(upper: View?) = if (upper != null && upper === pages.profile) PageFx.Style.QUICK else PageFx.Style.SCREEN
+        Perf.lap("update: after updateNow, before the move")
         when (kind) {
             PageFx.Kind.TAB -> if (barRow) {
                 // the bar's pages that are there (the two of this move, and every other one kept ready), in the bar's order
@@ -1173,6 +1177,7 @@ class MainActivity : ComponentActivity() {
                     style = styleOf(before), onEnd = { settle() })
             }
         }
+        Perf.lap("update: the move set going (PageFx.run)")
     }
     /** the page of the bottom bar at place [i] of the bar (Home · Explore / Go Online · Live · Expert Talk · Reconnect) */
     private fun barPage(i: Int): View? = when (i) {
@@ -1395,7 +1400,9 @@ class MainActivity : ComponentActivity() {
         pages.nav.girlExplore = girl
         pages.nav.girlOnline = girl && GoOnlineMode.online(this)
         pages.expertAccount = ::work.isInitialized && work.isExpert
+        Perf.lap("updateNow: dance, live")
         val navTop = pages.update(inApp)
+        Perf.lap("updateNow: pages.update")
         val p = path.trimEnd('/')
         val onExplore = p == "/explore"
         // Reconnect: which page (the web's SecretApp view)
@@ -1408,6 +1415,7 @@ class MainActivity : ComponentActivity() {
         // one chat: over the whole screen (no bar on that page)
         val showRoom = chatId.isNotEmpty() && inApp
         if (showRoom) room().open(chatId) else chatRoom?.close()
+        Perf.lap("updateNow: chat open/close")
         chatRoom?.let { r -> if (showRoom != (r.visibility == View.VISIBLE)) r.visibility = if (showRoom) View.VISIBLE else View.GONE }
         // Explore ends where the bottom bar starts; the Reconnect pages end where their own bar starts
         sizeTo(explore, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
@@ -1415,13 +1423,16 @@ class MainActivity : ComponentActivity() {
         // the Live Room page ends where the bar starts too (owner, 3 Dec 2026: the bar stays on all five bar pages); a room is full screen
         if (::live.isInitialized) sizeTo(live, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
         sizeSecretPage()
+        Perf.lap("updateNow: sizes")
         // (its own "open" state counts too: a page move may hold its view visible or hidden for a moment, and the
         // two must never be left disagreeing — that left Explore on screen with its bubbles stopped. While Explore
         // is open, every screen update also makes sure its bubbles are moving: setShown(true) again only checks that.)
         if (show || explore.visibility == View.VISIBLE || explore.isOn) explore.setShown(show)
         if (showGirl || goOnline.visibility == View.VISIBLE || goOnline.isOn) goOnline.setShown(showGirl)
+        Perf.lap("updateNow: explore setShown")
         exploreStatusBar(show)
         secret.setShown(showSecret, secretView.ifEmpty { secret.page }, search)
+        Perf.lap("updateNow: reconnect setShown")
         if (secretView.isNotEmpty()) sdNav.current = secretView
         sdNav.visibility = if (showSecret) View.VISIBLE else View.GONE
         // the bar's grey runs on down under the phone's own button strip (it may draw over the padding there; owner, 21 Nov)
@@ -1434,10 +1445,13 @@ class MainActivity : ComponentActivity() {
             pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
         // native Wallet: full screen
+        Perf.lap("updateNow: bars, strips")
         val showWallet = p == "/wallet" && inApp
         // opened afresh (a tap, not Back): the Wallet starts at its top on the tab its address asks for (owner, 19 Nov)
         wallet.setShown(showWallet, search.removePrefix("?"), fresh = lastMove != Router.Move.POP)
+        Perf.lap("updateNow: wallet")
         if (!previewing) games.setRoute(path, inApp, false)
+        Perf.lap("updateNow: games")
         // the Control Center (/admin, admins only), maintenance / announcement / blocked / error screens, "Never miss a call"
         val wantAdmin = p == "/admin" && inApp
         if (wantAdmin || ::admin.isInitialized) ensureAdmin().setShown(wantAdmin, search)
@@ -1446,6 +1460,7 @@ class MainActivity : ComponentActivity() {
             notify.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
             rules.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
         }
+        Perf.lap("updateNow: admin, status, notify, rules")
     }
 
     /** Test mode: the Control Center, a status screen or the notifications card with made-up data (no web page, no login). */
@@ -1656,6 +1671,21 @@ class MainActivity : ComponentActivity() {
         // Reconnect's list → a chat → Back, eight times, the moves running freely; every main-thread task over 16 ms is
         // written to the log with its name (Perf.logTasks), and each move's frames (PageFx.trace)
         if (intent.getBooleanExtra("tf_fx_chat", false)) {
+            Demo.bigChat = true
+            // as on a real phone that has opened this chat before: 120 of its messages are kept (ChatCache) and show at once
+            run {
+                val now = System.currentTimeMillis()
+                val iso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", java.util.Locale.US)
+                val list = (0 until 120).map { k ->
+                    val mine = k % 3 == 0
+                    JSONObject().put("id", "seed-$k").put("match_id", "m1").put("from_user_id", if (mine) "demo-me" else "demo-other")
+                        .put("to_user_id", if (mine) "demo-other" else "demo-me").put("kind", "text")
+                        .put("text", if (k % 9 == 0) "😂😂" else if (k % 11 == 0) "❤️" else "Message ${k + 1}: aaj kya kiya? Kal milte hain")
+                        .put("created_date", iso.format(java.util.Date(now - (120 - k) * 9 * 60_000L))).put("read", true)
+                }
+                ChatCache.setMe("demo-me")
+                ChatCache.putMessages("m1", list)
+            }
             var t = 6000L
             root.postDelayed({ PageFx.barTap(); navigate("/chats") }, t); t += 4000L
             for (k in 1..8) {

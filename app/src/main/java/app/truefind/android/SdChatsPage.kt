@@ -189,7 +189,17 @@ class SdChatsPage(private val h: SecretHome) : FrameLayout(h.context) {
         postDelayed(poll, 30_000)
     }
     /** opened: its unread count goes to 0 at once */
-    fun markRead(id: String) { chats?.firstOrNull { it.id == id }?.unread = 0; renderList() }
+    /**
+     * The chat just tapped is read. (Owner, 8 Dec 2026: the whole list was made again on every tap, before the chat could
+     * even begin to slide in — also when nothing was unread.) Now: nothing at all when it had nothing unread; otherwise
+     * its count goes and the list is made again after the chat has slid in over it.
+     */
+    fun markRead(id: String) {
+        val c = chats?.firstOrNull { it.id == id } ?: return
+        if (c.unread == 0) return
+        c.unread = 0
+        PageFx.whenStill("the chat list, a chat read") { renderList() }
+    }
     /** pinned / unpinned in the chat (ChatRoom's ⋮ menu): moved at once, the server's list follows */
     fun setPinned(id: String, on: Boolean) {
         val all = chats ?: return

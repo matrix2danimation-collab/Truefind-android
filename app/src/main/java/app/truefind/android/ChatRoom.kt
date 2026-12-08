@@ -298,7 +298,7 @@ class ChatRoom(
         val rose = sdLook
         if (lookNow == rose) return
         // bubbles already drawn in the other look are drawn again (the next renderList builds them afresh)
-        if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList() }
+        if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList(); trimmed = -1 }
         lookNow = rose
         // Reconnect (owner's picture, 30 Nov): the white page with the purple panel; True Find's own chats: the pink
         panel.visibility = if (rose) VISIBLE else GONE
@@ -385,13 +385,15 @@ class ChatRoom(
     // ═════════════ open / close (the route /chat/:id) ═════════════
     fun open(id: String) {
         if (id == matchId && shownNow) return
+        Perf.lap("<")
         close()
+        Perf.lap("chat open: close the last one")
         matchId = id
         gen++
         val g = gen
         other = null; otherPhotoRaw = ""; messages.clear(); pending.clear(); held = readHeld(id)
         loading = true; error = ""; sendFailed = false; balance = null; lowCoins = false; chatApp = "secret"; otherTyping = false
-        blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList()
+        blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList(); trimmed = -1
         closeReactions(); actionsFor = ""; replyTo = null; editing = null; rowViews.clear(); renderReplyBar()
         listCol.removeAllViews(); tailCol.removeAllViews()
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
@@ -410,7 +412,9 @@ class ChatRoom(
         // a chat not seen in a list yet (opened from a notification): the look it had last time, so a True Find chat
         // does not flash Reconnect's maroon first
         if (ChatCache.chat(id) == null && prefs.getString("chat_app_$id", "") == "truefind") chatApp = "truefind"
+        Perf.lap("chat open: reset, chat details")
         ChatCache.messages(id)?.let { list -> messages.addAll(list); loading = false }
+        Perf.lap("chat open: messages from the cache")
         restoreLocals()
         ChatCache.me().takeIf { it.isNotEmpty() }?.let { meId = it }
         shownNow = true
@@ -421,10 +425,14 @@ class ChatRoom(
             quietText = true; input.setText(d); input.setSelection(d.length); quietText = false
             prefs.edit().remove("chat_draft_$id").apply()
         }
+        Perf.lap("chat open: locals, notifications, draft")
         applyLook()
+        Perf.lap("chat open: applyLook")
         renderAll()
+        Perf.lap("chat open: renderAll")
         if (!loading) scrollToEnd(false)
         load(g)
+        Perf.lap("chat open: load asked")
         // a demo person's chat (testing only): said once each time the app is opened
         if (SdDemoChat.owns(id) && !demoTold) { demoTold = true; main.postDelayed({ if (shownNow && matchId == id) say("Demo chat, for testing: messages stay on this phone.") }, 700) }
         // a line Home left for this chat (owner, 7 Dec 2026: the girl he tapped was offline — the chat and the Hi went to a
@@ -439,6 +447,7 @@ class ChatRoom(
         renderConn()
         main.removeCallbacks(presence); main.postDelayed(presence, 60_000)
         main.removeCallbacks(fallback); main.postDelayed(fallback, 4000)
+        Perf.lap("chat open: live updates")
     }
     private var shownNow = false
     private var demoTold = false
@@ -1250,6 +1259,8 @@ class ChatRoom(
     private fun jumpTo(id: String) {
         closeExtras()
         val v = rowViews[id]
+        // (an older message not made yet: the rest of the chat is made now, then the jump)
+        if ((v == null || v.parent == null) && trimmed > 0) { trimmed = 0; renderList(); main.post { jumpTo(id) }; return }
         if (v == null || v.parent == null || !v.isAttachedToWindow) { say("That message is further up in the chat."); return }
         val y = (v.top + listCol.top - dpi(90f)).coerceAtLeast(0)
         scroll.smoothScrollTo(0, y)
@@ -1475,7 +1486,11 @@ class ChatRoom(
     private fun btn(t: String, onClick: () -> Unit) = sdText(context, t, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = ckBtn(22f) }.press().onTap { onClick() }
 
     // ═════════════ the list ═════════════
-    private fun renderAll() { renderHeader(); renderError(); renderInfo(); renderList(); renderTail(); renderTray(); renderComposer(); renderLock(); refreshFx() }
+    private fun renderAll() {
+        renderHeader(); Perf.lap("renderAll: header"); renderError(); renderInfo(); Perf.lap("renderAll: error, info")
+        renderList(); Perf.lap("renderAll: list"); renderTail(); renderTray(); Perf.lap("renderAll: tail, tray")
+        renderComposer(); Perf.lap("renderAll: composer"); renderLock(); refreshFx(); Perf.lap("renderAll: lock, fx")
+    }
 
     private fun renderInfo() {
         infoBox.removeAllViews()
@@ -1489,6 +1504,15 @@ class ChatRoom(
     }
 
     private var shownKeys: List<String> = emptyList()
+    /**
+     * How many of the oldest rows are not made yet (owner, 8 Dec 2026: a chat took 0.8–1 s after the tap before it even
+     * began to slide in, because every message and call — up to 160 rows — was made first). A chat now opens with only
+     * its newest [OPEN_ROWS] rows; the older ones are added above them after the chat has slid in, a few per frame, with
+     * the screen held where it is. -1: decided at the next fill.
+     */
+    private var trimmed = -1
+    private val OPEN_ROWS = 24
+    private val FILL_ROWS = 12
     private val ticks = HashMap<String, ImageView>()
     private fun myHeld() = held.filter { it.optString("by").isEmpty() || meId.isEmpty() || it.optString("by") == meId }
     /** one place in the chat: a message, or (Reconnect) one of our calls */
@@ -1536,14 +1560,22 @@ class ChatRoom(
         renderEmpty(noMsgs && error.isEmpty())
         // (a chat with no messages yet still shows our calls)
         if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
-        val es = entries(); val keys = es.map { it.first }
+        Perf.lap("renderList: start")
+        val all = entries()
+        Perf.lap("renderList: entries()")
+        if (trimmed < 0) { trimmed = maxOf(0, all.size - OPEN_ROWS); if (trimmed > 0) fillTop(gen) }
+        if (trimmed > all.size) trimmed = maxOf(0, all.size - OPEN_ROWS)
+        val es = if (trimmed > 0) all.drop(trimmed) else all
+        val keys = es.map { it.first }
         if (keys != shownKeys) {
             // a bubble whose time moved on to the next one is the same bubble (only its key's "|t" changed): no fade
             val before = shownKeys.map { it.substringBefore('|') }.toHashSet()
+            // (the first fill of an opened chat: no fade on every row — only messages that come in later fade in)
+            val firstFill = shownKeys.isEmpty()
             fun add(e: Pair<String, () -> View>) {
                 val v = e.second()
                 listCol.addView(v, lp(MATCH, WRAP))
-                if (e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
+                if (!firstFill && e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
             }
             // (owner, 30 Nov — sending must feel instant: a new message used to draw the whole chat again, every
             // bubble, because the time moved from the last bubble to the new one; now only from the first change on)
@@ -1554,9 +1586,39 @@ class ChatRoom(
             for (k in shownKeys.drop(same)) ticks.remove(k.substringBefore('|'))
             if (same < listCol.childCount) listCol.removeViews(same, listCol.childCount - same)
             for (e in es.drop(same)) add(e)
+            Perf.lap("renderList: rows made")
             shownKeys = keys
         }
         for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
+        Perf.lap("renderList: ticks")
+    }
+    /** the older rows of an opened chat, added above after it has slid in: [FILL_ROWS] per frame, the screen held still */
+    private fun fillTop(g: Int) {
+        PageFx.whenStill("the chat's older messages") {
+            main.post {
+                if (g != gen || trimmed <= 0 || loading) return@post
+                val all = entries()
+                // (the list changed under it — a rebuild: then everything at once, the ordinary way)
+                if (trimmed > all.size || all.drop(trimmed).map { it.first } != shownKeys || listCol.childCount != shownKeys.size) {
+                    trimmed = 0; renderList(); return@post
+                }
+                val from = maxOf(0, trimmed - FILL_ROWS)
+                val oldH = listWrap.height; val oldY = scroll.scrollY
+                for ((i, e) in all.subList(from, trimmed).withIndex()) listCol.addView(e.second(), i, lp(MATCH, WRAP))
+                shownKeys = all.drop(from).map { it.first }
+                trimmed = from
+                for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
+                // the rows went in above: the screen stays on what it showed (unless it is on its way to the end anyway)
+                scroll.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        scroll.viewTreeObserver.removeOnPreDrawListener(this)
+                        if (endWanted == 0) scroll.scrollTo(0, oldY + (listWrap.height - oldH))
+                        return true
+                    }
+                })
+                if (trimmed > 0) main.postDelayed({ fillTop(g) }, 16)
+            }
+        }
     }
     private fun renderEmpty(show: Boolean) {
         emptyBox.removeAllViews()
@@ -2773,20 +2835,44 @@ class ChatRoom(
         const val SEND_SOLID = "M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
         fun kindOf(m: JSONObject): String {
             val k = (listOf("kind", "type", "message_type").map { m.optString(it) }.firstOrNull { it.isNotEmpty() } ?: "").lowercase()
-            if (Regex("voice|audio").containsMatchIn(k)) return "voice"
-            if (Regex("photo|image").containsMatchIn(k)) return "photo"
-            if (Regex("gif|sticker").containsMatchIn(k)) return "gif"
+            // (plain look-ups: three patterns were compiled again for every message, owner 8 Dec 2026 — a chat took long to open)
+            if (k.contains("voice") || k.contains("audio")) return "voice"
+            if (k.contains("photo") || k.contains("image")) return "photo"
+            if (k.contains("gif") || k.contains("sticker")) return "gif"
             if (k.isEmpty() && m.optString("media_uri").isNotEmpty() && m.optString("text").isEmpty()) return "photo"
             return "text"
         }
-        fun timeOf(ms: Long): String = if (ms == 0L) "" else java.text.SimpleDateFormat("h:mm a", Locale.US).format(java.util.Date(ms)).uppercase()
+        // (owner, 8 Dec 2026: a chat took long to open — every message made two new calendars and a new date writer for
+        // its day, and another for its time. They are made once now (one set per thread) and only reused; the words
+        // are the same as before.)
+        private class DateKit {
+            val time = java.text.SimpleDateFormat("h:mm a", Locale.US)
+            val dm = java.text.SimpleDateFormat("d MMM", Locale.US)
+            val dmy = java.text.SimpleDateFormat("d MMM yyyy", Locale.US)
+            val cal: Calendar = Calendar.getInstance()
+            var tz: java.util.TimeZone = java.util.TimeZone.getDefault()
+        }
+        private val dateKit = object : ThreadLocal<DateKit>() { override fun initialValue() = DateKit() }
+        /** the kit, set to the phone's time zone of now (it may have changed while the app ran) */
+        private fun kit(): DateKit {
+            val k = dateKit.get()!!
+            val z = java.util.TimeZone.getDefault()
+            if (k.tz.id != z.id) { k.tz = z; k.time.timeZone = z; k.dm.timeZone = z; k.dmy.timeZone = z; k.cal.timeZone = z }
+            return k
+        }
+        /** the day number of [ms] in the phone's time zone (days since 1970) */
+        private fun dayNo(ms: Long, z: java.util.TimeZone): Long = Math.floorDiv(ms + z.getOffset(ms), 86_400_000L)
+        fun timeOf(ms: Long): String = if (ms == 0L) "" else kit().time.format(java.util.Date(ms)).uppercase()
         fun dayOf(ms: Long): String {
             if (ms == 0L) return ""
-            val t = Calendar.getInstance().apply { timeInMillis = ms }; val now = Calendar.getInstance()
-            fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-            if (same(t, now)) return "Today"
-            if (same(t, (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) })) return "Yesterday"
-            return java.text.SimpleDateFormat(if (t.get(Calendar.YEAR) == now.get(Calendar.YEAR)) "d MMM" else "d MMM yyyy", Locale.US).format(t.time)
+            val k = kit()
+            val now = System.currentTimeMillis()
+            val d = dayNo(ms, k.tz); val today = dayNo(now, k.tz)
+            if (d == today) return "Today"
+            if (d == today - 1) return "Yesterday"
+            k.cal.timeInMillis = now; val yNow = k.cal.get(Calendar.YEAR)
+            k.cal.timeInMillis = ms
+            return (if (k.cal.get(Calendar.YEAR) == yNow) k.dm else k.dmy).format(java.util.Date(ms))
         }
         /** the web's photoListOf: images + photos (not the ones still waiting for review) */
         fun photoListOf(d: JSONObject?): List<String> {
