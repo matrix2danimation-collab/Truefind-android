@@ -1,0 +1,21 @@
+== m01-home-my-crystal 05:58:40
+               total        used        free      shared  buff/cache   available
+Mem:           15982        4418        4480          47        7475       11563
+    PID   RSS    VSZ %CPU COMMAND
+   2933 3546872 5077300 225 qemu-system-x86
+   2327 174568 274704432 2.9 Runner.Worker
+   2187 117444 1440272 0.5 provjobd3587269
+== m02-home-my-gold 05:59:07
+               total        used        free      shared  buff/cache   available
+Mem:           15982        4554        4318          47        7502       11427
+    PID   RSS    VSZ %CPU COMMAND
+   2933 3672092 5231516 255 qemu-system-x86
+   2327 173108 274704436 2.4 Runner.Worker
+   2187 117572 1440272 0.6 provjobd3587269
+== m03-home-no-ring 05:59:30
+               total        used        free      shared  buff/cache   available
+Mem:           15982        4560        4240          47        7573       11421
+    PID   RSS    VSZ %CPU COMMAND
+   2933 3672504 5188600 269 qemu-system-x86
+   2327 173436 274704420 2.1 Runner.Worker
+   2187 121308 1440272 0.6 provjobd3587269
