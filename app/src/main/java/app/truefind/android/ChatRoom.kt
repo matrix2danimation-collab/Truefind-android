@@ -298,7 +298,7 @@ class ChatRoom(
         val rose = sdLook
         if (lookNow == rose) return
         // bubbles already drawn in the other look are drawn again (the next renderList builds them afresh)
-        if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList() }
+        if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList(); trimmed = -1 }
         lookNow = rose
         // Reconnect (owner's picture, 30 Nov): the white page with the purple panel; True Find's own chats: the pink
         panel.visibility = if (rose) VISIBLE else GONE
@@ -391,7 +391,7 @@ class ChatRoom(
         val g = gen
         other = null; otherPhotoRaw = ""; messages.clear(); pending.clear(); held = readHeld(id)
         loading = true; error = ""; sendFailed = false; balance = null; lowCoins = false; chatApp = "secret"; otherTyping = false
-        blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList()
+        blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList(); trimmed = -1
         closeReactions(); actionsFor = ""; replyTo = null; editing = null; rowViews.clear(); renderReplyBar()
         listCol.removeAllViews(); tailCol.removeAllViews()
         // what was seen of this chat before (the chat list, the last visit) shows at once; the server's answer
@@ -1250,6 +1250,8 @@ class ChatRoom(
     private fun jumpTo(id: String) {
         closeExtras()
         val v = rowViews[id]
+        // (an older message not made yet: the rest of the chat is made now, then the jump)
+        if ((v == null || v.parent == null) && trimmed > 0) { trimmed = 0; renderList(); main.post { jumpTo(id) }; return }
         if (v == null || v.parent == null || !v.isAttachedToWindow) { say("That message is further up in the chat."); return }
         val y = (v.top + listCol.top - dpi(90f)).coerceAtLeast(0)
         scroll.smoothScrollTo(0, y)
@@ -1489,6 +1491,15 @@ class ChatRoom(
     }
 
     private var shownKeys: List<String> = emptyList()
+    /**
+     * How many of the oldest rows are not made yet (owner, 8 Dec 2026: a chat took 0.8–1 s after the tap before it even
+     * began to slide in, because every message and call — up to 160 rows — was made first). A chat now opens with only
+     * its newest [OPEN_ROWS] rows; the older ones are added above them after the chat has slid in, a few per frame, with
+     * the screen held where it is. -1: decided at the next fill.
+     */
+    private var trimmed = -1
+    private val OPEN_ROWS = 24
+    private val FILL_ROWS = 12
     private val ticks = HashMap<String, ImageView>()
     private fun myHeld() = held.filter { it.optString("by").isEmpty() || meId.isEmpty() || it.optString("by") == meId }
     /** one place in the chat: a message, or (Reconnect) one of our calls */
@@ -1536,14 +1547,20 @@ class ChatRoom(
         renderEmpty(noMsgs && error.isEmpty())
         // (a chat with no messages yet still shows our calls)
         if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
-        val es = entries(); val keys = es.map { it.first }
+        val all = entries()
+        if (trimmed < 0) { trimmed = maxOf(0, all.size - OPEN_ROWS); if (trimmed > 0) fillTop(gen) }
+        if (trimmed > all.size) trimmed = maxOf(0, all.size - OPEN_ROWS)
+        val es = if (trimmed > 0) all.drop(trimmed) else all
+        val keys = es.map { it.first }
         if (keys != shownKeys) {
             // a bubble whose time moved on to the next one is the same bubble (only its key's "|t" changed): no fade
             val before = shownKeys.map { it.substringBefore('|') }.toHashSet()
+            // (the first fill of an opened chat: no fade on every row — only messages that come in later fade in)
+            val firstFill = shownKeys.isEmpty()
             fun add(e: Pair<String, () -> View>) {
                 val v = e.second()
                 listCol.addView(v, lp(MATCH, WRAP))
-                if (e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
+                if (!firstFill && e.first.substringBefore('|') !in before && !Lite.reducedMotion) { v.alpha = 0f; v.translationY = Ui.dp(6f); v.animate().alpha(1f).translationY(0f).setDuration(220).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
             }
             // (owner, 30 Nov — sending must feel instant: a new message used to draw the whole chat again, every
             // bubble, because the time moved from the last bubble to the new one; now only from the first change on)
@@ -1557,6 +1574,34 @@ class ChatRoom(
             shownKeys = keys
         }
         for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
+    }
+    /** the older rows of an opened chat, added above after it has slid in: [FILL_ROWS] per frame, the screen held still */
+    private fun fillTop(g: Int) {
+        PageFx.whenStill("the chat's older messages") {
+            main.post {
+                if (g != gen || trimmed <= 0 || loading) return@post
+                val all = entries()
+                // (the list changed under it — a rebuild: then everything at once, the ordinary way)
+                if (trimmed > all.size || all.drop(trimmed).map { it.first } != shownKeys || listCol.childCount != shownKeys.size) {
+                    trimmed = 0; renderList(); return@post
+                }
+                val from = maxOf(0, trimmed - FILL_ROWS)
+                val oldH = listWrap.height; val oldY = scroll.scrollY
+                for ((i, e) in all.subList(from, trimmed).withIndex()) listCol.addView(e.second(), i, lp(MATCH, WRAP))
+                shownKeys = all.drop(from).map { it.first }
+                trimmed = from
+                for (m in messages) ticks[keyOf(m)]?.let { paintTick(it, m) }
+                // the rows went in above: the screen stays on what it showed (unless it is on its way to the end anyway)
+                scroll.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        scroll.viewTreeObserver.removeOnPreDrawListener(this)
+                        if (endWanted == 0) scroll.scrollTo(0, oldY + (listWrap.height - oldH))
+                        return true
+                    }
+                })
+                if (trimmed > 0) main.postDelayed({ fillTop(g) }, 16)
+            }
+        }
     }
     private fun renderEmpty(show: Boolean) {
         emptyBox.removeAllViews()
