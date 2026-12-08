@@ -299,13 +299,16 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** the chats read off the main thread go on the page (the same steps as before, in the same order) */
     private fun apply(base: List<Item>, data: JSONObject, seq: Int, tok: String, done: (() -> Unit)?) {
         if (seq != loadSeq || tok != Api.token) { done?.invoke(); return }
+        Perf.lap("<")
         // + the owner's showcase chats (only on his phone; Showcase)
         val list = base + (if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList())
         ReadCache.put("reconnect.chats", data)
         credits?.let { ReadCache.put("reconnect.credits", it) }
         // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
         for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
+        Perf.lap("reconnect apply: kept (cache, chats)")
         val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
+        Perf.lap("reconnect apply: the list's sign")
         val wasFailed = failed
         failed = false
         loaded = true
@@ -412,9 +415,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun render() {
+        Perf.lap("<")
         drawSeg()
         drawPlan()
+        Perf.lap("reconnect render: All/Unread, the token chip")
         drawPrompt()
+        Perf.lap("reconnect render: \"Reconnect with …?\"")
         val ctx = context
         val all = items
         val list = all?.filter { filter == "all" || it.unread > 0 }
@@ -481,7 +487,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val wanted = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<View, Boolean>())
         for (i in ready.indices) (ready[i] ?: stale[i])?.let { wanted.add(it) }
         for (i in listBox.childCount - 1 downTo 0) if (listBox.getChildAt(i) !in wanted) listBox.removeViewAt(i)
+        Perf.lap("reconnect list: what is made, what goes")
         stay = staying()
+        Perf.lap("reconnect list: what stays")
         placed = 0
         place(true)
     }
