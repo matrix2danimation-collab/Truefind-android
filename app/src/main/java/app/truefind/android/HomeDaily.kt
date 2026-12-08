@@ -165,40 +165,40 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
     }
 
     init {
-        // owner, 8 Dec 2026 (design 5 "Pastel Clay", the same as the lounge boxes above it): a soft cream clay strip
-        background = ClayBox(m.px(1f), 24f, Color.parseColor("#FFF8E1"), Color.parseColor("#FFE7AA"), Color.argb(46, 217, 119, 6), 7f, 10f)
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.parseColor("#6C3CF0"), Color.parseColor("#4B1FC2"), Color.parseColor("#2E0F7E"))).apply { cornerRadius = m.px(18f) }
+        elevation = m.px(3f)
         // owner, 5 Dec 2026 (Home polish): slimmer — less padding above and below
-        setPadding(m.pi(14f), m.pi(12f), m.pi(12f), m.pi(12f))
+        setPadding(m.pi(12f), m.pi(6f), m.pi(10f), m.pi(6f))
         clipChildren = false
         // two small sparkles (gold, green) near the right
-        addView(HD.svg(ctx, HD.sparkle("#F59E0B")).apply { alpha = .9f }, LayoutParams(m.pi(12f), m.pi(12f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(98f); topMargin = -m.pi(2f) })
-        addView(HD.svg(ctx, HD.sparkle("#A78BFA")).apply { alpha = .9f }, LayoutParams(m.pi(8f), m.pi(8f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(110f); bottomMargin = -m.pi(1f) })
+        addView(HD.svg(ctx, HD.sparkle("#FFD84D")).apply { alpha = .9f }, LayoutParams(m.pi(12f), m.pi(12f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(98f); topMargin = -m.pi(2f) })
+        addView(HD.svg(ctx, HD.sparkle("#3DFF7A")).apply { alpha = .9f }, LayoutParams(m.pi(8f), m.pi(8f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(110f); bottomMargin = -m.pi(1f) })
 
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         val coinBox = FrameLayout(ctx).apply { clipChildren = false }
-        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(40f), m.pi(40f), Gravity.CENTER))
+        coinBox.addView(HD.coin(ctx, true), LayoutParams(m.pi(32f), m.pi(32f), Gravity.CENTER))
         tick = FrameLayout(ctx).apply {
-            background = CssBox(HD.GREEN, 8f * m.z, 2f * m.z, Color.WHITE)
+            background = CssBox(HD.GREEN, 8f * m.z, 2f * m.z, Color.parseColor("#4B1FC2"))
             addView(HD.svg(ctx, DailySlide.TICK, Color.WHITE), LayoutParams(m.pi(8f), m.pi(8f), Gravity.CENTER))
             visibility = GONE
         }
         coinBox.addView(tick, LayoutParams(m.pi(16f), m.pi(16f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = -m.pi(3f); bottomMargin = -m.pi(3f) })
-        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(40f), m.pi(40f)))
+        row.addView(coinBox, LinearLayout.LayoutParams(m.pi(32f), m.pi(32f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        title = HD.tx(ctx, m, "Daily Free Coins", 15f, Color.parseColor("#78350F"), 900).apply { maxLines = 1 }
+        title = HD.tx(ctx, m, "Daily Free Coins", 15f, Color.WHITE, 900).apply { maxLines = 1 }
         words.addView(title)
-        line2 = HD.tx(ctx, m, " ", 12f, Color.parseColor("#A16207"), 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        line2 = HD.tx(ctx, m, " ", 12f, soft, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         words.addView(line2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
-        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f) })
-        collect = HD.tx(ctx, m, "Collect", 14.5f, Color.WHITE, 900).apply {
+        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(10f) })
+        collect = HD.tx(ctx, m, "Collect", 13.5f, Color.parseColor("#052E16"), 900).apply {
             gravity = Gravity.CENTER
-            setPadding(m.pi(18f), 0, m.pi(18f), 0)
+            setPadding(m.pi(16f), 0, m.pi(16f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         // the green pill with a diagonal glint sweeping across it every few seconds (owner, 5 Dec 2026)
         collectBox = FrameLayout(ctx).apply {
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#4ADE80"), Color.parseColor("#16A34A"))).apply { cornerRadius = m.px(999f) }
+            background = CssBox(green, 999f)
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             contentDescription = "Collect daily free coins"
@@ -208,7 +208,7 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         collectBox.addView(collect, LayoutParams(-2, -1, Gravity.CENTER))
         // (owner, 7 Dec 2026: no shine on this button — only the Video Lounge Join shines)
         Ui.noPress(collectBox)   // owner, 7 Dec 2026: no smooth press motion
-        row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(36f)).apply { leftMargin = m.pi(8f) })
+        row.addView(collectBox, LinearLayout.LayoutParams(-2, m.pi(31f)).apply { leftMargin = m.pi(8f) })
         addView(row, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
         contentDescription = "Daily free coins"
         setOnClickListener { tapped() }
@@ -244,10 +244,9 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
         // owner, 7 Dec 2026: Share is a warm gold run (#FFD54F → #FFB300) with dark purple words, like the coin badge; Collect stays green
         if (sharedLook != sharing) {
             sharedLook = sharing
-            // owner, 8 Dec 2026 (clay): Share is a soft violet clay pill with white words; Collect a green clay pill
-            collectBox.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                if (sharing) intArrayOf(Color.parseColor("#A78BFA"), Color.parseColor("#7C3AED")) else intArrayOf(Color.parseColor("#4ADE80"), Color.parseColor("#16A34A"))).apply { cornerRadius = m.px(999f) }
-            collect.setTextColor(Color.WHITE)
+            collectBox.background = if (sharing) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.parseColor("#FFD54F"), Color.parseColor("#FFB300"))).apply { cornerRadius = m.px(999f) } else CssBox(green, 999f)
+            collect.setTextColor(Color.parseColor(if (sharing) "#2D1657" else "#052E16"))
         }
         title.text = if (sharing) "Share True Find" else "Free Coins"
         collectBox.contentDescription = if (sharing) "Share True Find" else "Collect daily free coins"
@@ -259,20 +258,20 @@ class DailyStrip(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
                     t.append("Get ")
                     val st = t.length
                     t.append("$reward coins")
-                    t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#D97706")), st, t.length, 0)   // (gold, as the coins)
+                    t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#FFD76A")), st, t.length, 0)   // (gold, as the coins)
                     t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
                     t.append(" per friend who recharges")   // (Refer & Earn pays after the friend's first recharge)
                 } else t.append("Invite friends, earn free coins")
             }
             !known -> t.append("Free coins for new members")
             claiming -> t.append("Collecting…")
-            ready -> { t.append("$amount coins ready for you"); t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#15803D")), 0, t.length, 0) }
+            ready -> { t.append("$amount coins ready for you"); t.setSpan(android.text.style.ForegroundColorSpan(green), 0, t.length, 0) }
             else -> {
                 t.append("Claimed ✓ · Next in ")
                 val st = t.length
                 val left = ((nextAt - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
                 t.append("${left / 3600}h ${(left % 3600) / 60}m ${left % 60}s")
-                t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#B45309")), st, t.length, 0)
+                t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#FCD34D")), st, t.length, 0)
                 t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
             }
         }
