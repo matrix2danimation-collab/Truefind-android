@@ -536,13 +536,28 @@ class GoOnlineScreen(
             if (!online) return
             if (finding != null || inCall()) {
                 if (Demo.on) Unit
-                else Api.invoke("goOnline", JSONObject().put("action", "beat")) { r ->
-                    if (r.ok && r.data.has("online") && !r.data.optBoolean("online") && online) load()
+                else {
+                    // (scale, 8 Dec 2026) on "Finding match…" with the page on the screen, the page comes with the check-in:
+                    // it was asked for separately every 30 s as well ("status") — two requests where one does
+                    val withPage = beatBringsPage()
+                    val ask = JSONObject().put("action", "beat")
+                    if (withPage) ask.put("page", true)
+                    Api.invoke("goOnline", ask) { r ->
+                        val page = if (withPage && r.ok) r.data.optJSONObject("page") else null
+                        when {
+                            page != null -> { lastLoad = System.currentTimeMillis(); PageFx.whenStill("Go Online") { take(Api.Result(r.status, page, null), quiet = true) } }
+                            // (a server without it, or the check-in failed: the page asks the usual way)
+                            withPage -> load()
+                            r.ok && r.data.has("online") && !r.data.optBoolean("online") && online -> load()
+                        }
+                    }
                 }
             }
             main.postDelayed(this, BEAT_MS)
         }
     }
+    /** the page's own 30 s look is left out while the check-in brings the page (on "Finding match…", no call on) */
+    private fun beatBringsPage(): Boolean = online && finding != null && !inCall() && shown && appOn && !Demo.on
     private fun startBeat() { main.removeCallbacks(beatTick); main.postDelayed(beatTick, BEAT_MS) }
 
     private var appOn = true
@@ -553,7 +568,7 @@ class GoOnlineScreen(
         else { main.removeCallbacks(pollTick); main.removeCallbacks(tick) }
     }
 
-    private val pollTick = Runnable { if (shown && appOn) load(); schedulePoll() }
+    private val pollTick = Runnable { if (shown && appOn && !beatBringsPage()) load(); schedulePoll() }
     private fun schedulePoll() { main.removeCallbacks(pollTick); if (shown && appOn) main.postDelayed(pollTick, Api.pace(POLL_MS)) }
     /** "Online · 25 min" counts on by itself */
     private val tick: Runnable = object : Runnable { override fun run() { if (shown) { paintButton(); main.postDelayed(this, TICK_MS) } } }
