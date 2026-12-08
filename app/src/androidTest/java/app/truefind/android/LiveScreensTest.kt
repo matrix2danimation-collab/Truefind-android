@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
@@ -164,6 +166,31 @@ class LiveScreensTest {
     }
 
     private fun back() { act { x -> if (!x.screen.onBack()) x.screen.nav.back() } }
+    /** a finger moving up or down the screen ([fromY] → [toY], parts of its height) at [x] (part of its width), like a person */
+    private fun swipeV(fromY: Float, toY: Float, x: Float = 0.3f, ms: Long = 180) {
+        val dm = inst.targetContext.resources.displayMetrics
+        val w = dm.widthPixels.toFloat(); val h = dm.heightPixels.toFloat()
+        val t0 = SystemClock.uptimeMillis()
+        val steps = 10
+        fun send(action: Int, t: Long, y: Float) { val e = MotionEvent.obtain(t0, t, action, w * x, h * y, 0); try { inst.sendPointerSync(e) } finally { e.recycle() } }
+        send(MotionEvent.ACTION_DOWN, t0, fromY)
+        for (i in 1..steps) send(MotionEvent.ACTION_MOVE, t0 + ms * i / steps, fromY + (toY - fromY) * i / steps)
+        send(MotionEvent.ACTION_UP, t0 + ms + 15, toY)
+    }
+    /** a finger that stops half way through a swipe ([fromY] → [midY]), a picture of that moment, then goes on to [toY] */
+    private fun swipeWithShot(fromY: Float, midY: Float, toY: Float, name: String, x: Float = 0.3f) {
+        val dm = inst.targetContext.resources.displayMetrics
+        val w = dm.widthPixels.toFloat(); val h = dm.heightPixels.toFloat()
+        val t0 = SystemClock.uptimeMillis()
+        var t = t0
+        fun send(action: Int, y: Float) { val e = MotionEvent.obtain(t0, t, action, w * x, h * y, 0); try { inst.sendPointerSync(e) } finally { e.recycle() } }
+        send(MotionEvent.ACTION_DOWN, fromY)
+        for (i in 1..8) { t += 25; send(MotionEvent.ACTION_MOVE, fromY + (midY - fromY) * i / 8) }
+        Thread.sleep(500)
+        shot(name)
+        for (i in 1..4) { t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_MOVE, midY + (toY - midY) * i / 4); Thread.sleep(16) }
+        t = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_UP, toY)
+    }
     private fun called(action: String) = fake.log().contains(action)
     /** the room on top (read on the main thread only, inside m { }) */
     private fun page(): LiveRoomPage? = a.screen.currentPage as? LiveRoomPage
@@ -409,6 +436,47 @@ class LiveScreensTest {
         main { last = a.history.lastOrNull().orEmpty() }
         check(last.substringBefore('?') == "/live", "Leave room went to \"$last\" instead of the Live page")
 
+        // ═══════ Shorts: swipe up / down to the next / previous live (owner, 8 Dec 2026) ═══════
+        note("step: swipe")
+        act { it.open("/live") }; pause(1400)
+        val order = m { liveOrder(a.screen.home).filter { it.optString("id") != liveMine(a.screen.home)?.optString("id") && !it.optBoolean("full") }.map { it.optString("id") } }
+        check(order.size >= 3, "not enough lives to swipe through: $order")
+        if (order.size >= 3) {
+            act { it.open("/live/${order[0]}") }; pause(2600)
+            check(room()?.roomId == order[0], "the first live did not open")
+            val leaves = fake.count("leave")
+            swipeV(0.42f, 0.08f)                                   // up: the next live
+            check(waitFor(5000) { m { page()?.roomId } == order[1] }, "swipe up did not open the next live (${order[1]}): on ${m { page()?.roomId }}")
+            check(waitFor(3000) { fake.count("leave") > leaves }, "the live swiped away was not left")
+            pause(2200)
+            check(has("Super Chat") && has("Gifts"), "the next live is not drawn after the swipe — on screen: ${onScreen()}")
+            shot("L12a_swiped_to_next")
+            swipeWithShot(0.42f, 0.22f, 0.04f, "L12b_swiping_to_the_next")   // up again (a picture half way): the third
+            check(waitFor(5000) { m { page()?.roomId } == order[2] }, "the second swipe up did not open the third live (${order[2]})")
+            pause(2200)
+            shot("L12c_the_next_live")
+            swipeV(0.14f, 0.52f)                                   // down: back to the second
+            check(waitFor(5000) { m { page()?.roomId } == order[1] }, "swipe down did not go back to the live before (${order[1]}): on ${m { page()?.roomId }}")
+            pause(1500)
+            swipeV(0.14f, 0.52f)                                   // down: the first
+            check(waitFor(5000) { m { page()?.roomId } == order[0] }, "swipe down did not reach the first live")
+            pause(1500)
+            swipeV(0.14f, 0.52f)                                   // down from the first: it only gives a little
+            pause(1400)
+            check(m { page()?.roomId } == order[0], "a swipe down from the first live went somewhere")
+            check(m { page()?.translationY ?: 1f } == 0f, "the first live did not settle back after the swipe down")
+            swipeV(0.42f, 0.36f, ms = 400)                        // a small slow move is not a swipe
+            pause(900)
+            check(m { page()?.roomId } == order[0], "a small move changed the live")
+            check(waitFor(5000) { fake.count("state") > 0 }, "the live after the swipes is not asked again")
+            // Back after swiping: the exit question, then the Live page (not the lives swiped through)
+            back(); pause(900)
+            tap("Exit"); pause(1300)
+            var lastPath = ""
+            main { lastPath = a.history.lastOrNull().orEmpty() }
+            check(lastPath.substringBefore('?') == "/live", "after the swipes Back went to \"$lastPath\" instead of the Live page")
+        }
+
         // ═══════ a full live (the viewer cap): try again later ═══════
         note("step: full")
         act { it.open("/live/v7") }; pause(2400)
@@ -502,17 +570,18 @@ class LiveScreensTest {
         tap("End Live"); pause(1700)
         check(called("end"), "end not sent")
 
-        // ═══════ the video engine (Agora) with a made-up pass: loads, joins nothing real ═══════
+        // ═══════ the video engine: Cloudflare only (owner, 8 Dec 2026 — Agora is out of Live) ═══════
         note("step: video engine")
         act { it.open("/live/voice1") }
         val on = waitFor(9000) { m { page()?.voiceOn == true } }
-        note("voice1: voiceOn=${m { page()?.voiceOn }} on=$on")
+        note("voice1: voiceOn=${m { page()?.voiceOn }} on=$on engine=${m { page()?.video?.engineNow }}")
         val one = try {
             val f = io.agora.rtc2.RtcEngine::class.java.getDeclaredField("mInstance"); f.isAccessible = true; f.get(null) != null
         } catch (t: Throwable) { note("mInstance: ${t.javaClass.simpleName} ${t.message}"); false }
-        note("video engine kept in RtcEngine.mInstance: $one")
-        check(on, "the live video did not start with a pass (Agora)")
-        check(one, "Agora's one engine is not found (RtcEngine.mInstance): rooms would cut Live Dance / games off")
+        note("Agora engine made: $one")
+        check(on && m { page()?.video?.engineNow } == "cf", "the live video did not start on Cloudflare")
+        check(!one, "Live made an Agora engine (Live is Cloudflare only since 8 Dec 2026)")
+        check(!fake.log().contains("liveRoomToken"), "Live still asked for an Agora pass (liveRoomToken)")
         pause(1200)
         shot("L50_video_engine")
         act { it.open("/live") }; pause(1200)

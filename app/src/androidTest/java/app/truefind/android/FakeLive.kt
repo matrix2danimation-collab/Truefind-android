@@ -183,6 +183,8 @@ class FakeLive {
                     .put("token", JSONObject.NULL).put("channel", "tf_voice1").put("uid", uid("me")).put("role", if (r.myRole == "cohost") "host" else "audience"), null)
                 return Api.Result(200, JSONObject().put("ok", true).put("enabled", false), null)
             }
+            // (Cloudflare: a pretend room sends no real video — the phone stops trying quietly)
+            "liveRtc" -> return if (action == "fail") ok() else fail(403, "pretend room: no live video")
             "getWallet" -> return ok(JSONObject().put("wallet", JSONObject().put("coins", balance).put("earned_coins", 0)))
             "moderateUser" -> return ok()
             "upload" -> return Api.Result(200, JSONObject().put("file_uri", "private/report_${now}.png"), null)

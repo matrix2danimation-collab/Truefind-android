@@ -17,7 +17,8 @@ import org.json.JSONObject
  *   /live                → the Live page (every video live in the Shorts grid, Go Live)
  *   /live?m=…            → the same page (the old Audio list's address)
  *   /live/leaderboard    → the hosts' Leaderboard
- *   /live/:roomId        → inside a room (video, seats, Super Chat, gifts, join requests …)
+ *   /live/:roomId        → inside a room (video, seats, Super Chat, gifts, join requests …); someone watching swipes
+ *                          up / down to the next / previous live like Shorts (owner, 8 Dec 2026 — LiveSwipe.kt)
  *   /live?demo=1         → (admins) the demo tools, there is no Demo button on the page
  *   /live?golive=talk|game → Go Live opens at once, filled in for Home's lounge cards (owner, 4 Dec 2026):
  *                          "Late Night Talks" (Chat) or "Truth & Dare Room" (Fun)
@@ -102,6 +103,9 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         currentPath = full
         // Back = the page before this one in my own list; anything else is a new page (it slides in from the right)
         val k = key(t)
+        // a live reached by a swipe takes the place of the one before it (Back goes to the Live page, like Shorts)
+        val swiped = t.kind == "room" && swipeTo == t.roomId
+        if (swiped && stack.lastOrNull()?.startsWith("room:") == true) stack.removeAt(stack.size - 1)
         val back = stack.size >= 2 && stack[stack.size - 2] == k
         // Go Live opens by itself only when the page is newly opened for it — never on the way back to the Live page
         // (owner, 7 Dec 2026: it kept popping up after the Leaderboard or a live)
@@ -125,11 +129,15 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
             "room" -> {
                 val rp = roomPage
                 if (rp != null && rp.roomId == t.roomId) { show(rp, false); return }
+                val pv = if (swiped) swipeRoom else null
+                swipeTo = null; swipeRoom = null
                 closeRoom()
-                val page = LiveRoomPage(context, this, t.roomId)
+                val page = LiveRoomPage(context, this, t.roomId, pv)
                 roomPage = page
-                show(page, !back)
+                if (swiped) showInPlace(page) else show(page, !back)
                 page.start()
+                // the order for the next swipe: a fresh list when the one here is old
+                if (home == null || System.currentTimeMillis() - homeAt > 10_000) loadHome(auto = true)
             }
         }
         if (t.kind == "home") { if (home == null || System.currentTimeMillis() - homeAt > 4000) loadHome() }
@@ -236,6 +244,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     private fun show(v: View, forward: Boolean) {
         val old = current
         if (old === v) { syncActive(); return }
+        dropPeeks(); peekShown?.let { pages.removeView(it) }; peekShown = null
+        v.translationY = 0f; old?.translationY = 0f
         if (v.parent == null) pages.addView(v, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         v.bringToFront()
         current = v
@@ -274,6 +284,116 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         roomPage = null
     }
 
+    // ═══════════════ Shorts: swipe up / down inside a live → the next / previous live (owner, 8 Dec 2026) ═══════════════
+    private var swipeTo: String? = null          // the live a swipe is opening (shown in place, no sideways slide)
+    private var swipeRoom: JSONObject? = null    // …and its card from the list (its "Joining…" look)
+    private var swNext: JSONObject? = null
+    private var swPrev: JSONObject? = null
+    private var peekNext: LivePeek? = null
+    private var peekPrev: LivePeek? = null
+    private var peekShown: LivePeek? = null      // the card that slid in, until the new room page covers it
+    private var swMoving = false
+
+    /** the lives a swipe goes through: the Live page's own order, without my own live and the full ones */
+    private fun swipeList(): List<JSONObject> {
+        val h = home ?: return emptyList()
+        val mine = liveMine(h)?.optString("id")
+        return liveOrder(h).filter { it.optString("id") != mine && !it.optBoolean("full") }
+    }
+
+    /** a finger may start moving [p] (LiveRoomPage asks on every touch) */
+    fun swipeAllowed(p: LiveRoomPage): Boolean = shown && !swMoving && swipeTo == null && current === p && roomPage === p &&
+        sheets.current?.isOpen != true && dialog?.isOpen != true && p.panel == null && p.canSwipe()
+
+    fun swipeBegin(p: LiveRoomPage) {
+        val list = swipeList()
+        val i = list.indexOfFirst { it.optString("id") == p.roomId }
+        swNext = if (i >= 0) list.getOrNull(i + 1) else list.firstOrNull { it.optString("id") != p.roomId }
+        swPrev = if (i > 0) list[i - 1] else null
+        dropPeeks()
+        peekNext = swNext?.let { addPeek(it, p) }
+        peekPrev = swPrev?.let { addPeek(it, p) }
+        // the list ages while someone watches: a fresh one for the swipe after this
+        if (System.currentTimeMillis() - homeAt > 10_000) loadHome(auto = true)
+    }
+    private fun addPeek(r: JSONObject, p: LiveRoomPage): LivePeek {
+        val v = LivePeek(context, r)
+        val h = pages.height.toFloat()
+        v.translationY = h * 2 // off the screen until the finger brings it
+        pages.addView(v, maxOf(0, pages.indexOfChild(p)), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        return v
+    }
+    private fun dropPeeks() {
+        peekNext?.let { pages.removeView(it) }; peekPrev?.let { pages.removeView(it) }
+        peekNext = null; peekPrev = null
+    }
+
+    /** the finger moved [dy] px (up < 0): the live goes with it, the next / previous one comes in behind it */
+    fun swipeDrag(p: LiveRoomPage, dy: Float) {
+        val h = pages.height.toFloat()
+        if (h <= 0f) return
+        // nothing that way: it only gives a little (the end of the list)
+        val d = if ((dy < 0 && peekNext == null) || (dy > 0 && peekPrev == null)) dy * 0.3f else dy
+        p.translationY = d
+        peekNext?.translationY = h + d
+        peekPrev?.translationY = -h + d
+    }
+
+    /** the finger let go after [dy] px at [vy] px/s: on to the next / previous live, or back */
+    fun swipeRelease(p: LiveRoomPage, dy: Float, vy: Float) {
+        val h = pages.height.toFloat()
+        val fast = Ui.dp(900f)
+        val next = peekNext; val prev = peekPrev
+        val goNext = next != null && dy < 0 && (dy < -h * 0.2f || vy < -fast)
+        val goPrev = prev != null && dy > 0 && (dy > h * 0.2f || vy > fast)
+        if (goNext || goPrev) {
+            val peek = if (goNext) next!! else prev!!
+            val room = (if (goNext) swNext else swPrev) ?: return
+            (if (goNext) prev else next)?.let { pages.removeView(it) }
+            peekNext = null; peekPrev = null
+            swMoving = true
+            p.animate().translationY(if (goNext) -h else h).setDuration(230).setInterpolator(DK.EASE).start()
+            peek.animate().translationY(0f).setDuration(230).setInterpolator(DK.EASE).withEndAction {
+                swMoving = false
+                peekShown?.let { pages.removeView(it) }
+                peekShown = peek
+                swipeTo = room.optString("id")
+                swipeRoom = room
+                nav.replace("/live/${room.optString("id")}")
+            }.start()
+            return
+        }
+        if ((dy < -h * 0.12f && next == null) || (dy > h * 0.12f && prev == null)) showToast(if (dy < 0) "No more lives right now" else "This is the first live")
+        swMoving = true
+        p.animate().translationY(0f).setDuration(200).setInterpolator(DK.EASE).start()
+        next?.animate()?.translationY(h)?.setDuration(200)?.setInterpolator(DK.EASE)?.start()
+        val end = Runnable { swMoving = false; if (peekNext === next && peekPrev === prev) dropPeeks() }
+        if (prev != null) prev.animate().translationY(-h).setDuration(200).setInterpolator(DK.EASE).withEndAction(end).start()
+        else main.postDelayed(end, 210)
+    }
+
+    /** a live reached by a swipe: it takes the screen where its card already is (no sideways slide) */
+    private fun showInPlace(v: View) {
+        val old = current
+        if (v.parent == null) pages.addView(v, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        v.animate().cancel()
+        v.translationX = 0f; v.translationY = 0f; v.alpha = 1f; v.visibility = View.VISIBLE
+        v.bringToFront()
+        current = v
+        sheets.close()
+        dialog?.close()
+        syncActive()
+        if (old != null && old !== v) {
+            old.animate().cancel()
+            old.translationX = 0f; old.translationY = 0f
+            if (old is LiveRoomPage) pages.removeView(old) else old.visibility = View.GONE
+        }
+        // the card stays under the new page for a moment (its own "Joining…" looks the same), then goes
+        val card = peekShown
+        peekShown = null
+        if (card != null) main.postDelayed({ pages.removeView(card) }, 120)
+    }
+
     /** visible or not (another page of the app / a web pop-up such as an incoming call is on top) */
     fun setShown(on: Boolean) {
         if (on == shown) return
@@ -303,6 +423,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         sheets.close()
         dialog?.close()
         closeRoom()
+        dropPeeks(); peekShown?.let { pages.removeView(it) }; peekShown = null
+        swipeTo = null; swipeRoom = null; swMoving = false
         currentPath = ""
         stack.clear()
         // the Live Room page itself stays made and ready while hidden (KeepPage, owner 3 Dec 2026: the bar's pages must

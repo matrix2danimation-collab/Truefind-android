@@ -6,7 +6,7 @@ import android.os.Looper
 import android.view.TextureView
 import org.json.JSONObject
 
-/** One way of carrying a Video Lounge's video: AgoraLounge (until 8 Dec 2026, and the way back) or CfLounge. */
+/** What carries a Video Lounge's video (CfLounge — Cloudflare, the only one since 8 Dec 2026). */
 interface LoungeEngine {
     val enabled: Boolean?
     fun start()
@@ -24,17 +24,17 @@ interface LoungeEngine {
 
 /**
  * The live video of a Video Lounge (owner, 7 Dec 2026): the host in the big box and up to 3 guests beside, each on
- * video or on audio only. Since 8 Dec 2026 a live goes through Cloudflare Realtime (CfLounge — several times cheaper
- * for the people watching); the server says which in the room's "rtc" (engine "cf" or "agora"). When a person SENDING
- * can't use Cloudflare, the server puts the whole live back on Agora and every phone follows it here (AgoraLounge) —
- * the live never stops for that. Same calls for LiveRoomPage / VideoRoomViews either way.
+ * video or on audio only. It goes through Cloudflare Realtime only (CfLounge — owner, 8 Dec 2026: Agora was taken out of
+ * Live, "लाइव वाले अगोरा को हटा दे"). When Cloudflare doesn't work for a person sending, the server is told (it writes it
+ * down for the owner) and the phone tries again by itself, a little later each time — the live stays on Cloudflare.
+ * LiveRoomPage / VideoRoomViews make the same calls as before.
  */
 class LoungeVideo(private val ctx: Context, private val roomId: String, private val listener: Listener) {
     interface Listener {
         fun onVideoEnabled(on: Boolean)
         /** a person's picture started (true) or stopped (false); uid 0 = my own camera */
         fun onRemoteVideo(uid: Int, on: Boolean)
-        /** who is talking now (Agora uids — Cloudflare lives use the same numbers; my own uid while I talk) */
+        /** who is talking now (the room's uids — "agora_uid" in the room state, the same numbers; my own uid while I talk) */
         fun onSpeaking(uids: Set<Int>)
         fun onVideoError(msg: String)
         fun askCameraMic(done: (Boolean) -> Unit)
@@ -42,41 +42,34 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private var inner: LoungeEngine? = null
-    private var engine = ""
+    private var inner: CfLounge? = null
     private var started = false
     private var dead = false
-    // remembered, so the other engine starts where this one was
-    private var seatOn = false
-    private var seatAudio = false
-    private var muted = false
-    private var camOff = false
-    private var paused = false
     private var rtc: JSONObject? = null
     private var bigUid = 0
     private var myUid = 0
+    private var retries = 0
 
     val enabled: Boolean? get() = inner?.enabled
-    /** "cf" or "agora": the service this live's video uses now */
-    val engineNow: String get() = engine
+    /** the service this live's video uses: "cf" (Cloudflare, the only one since 8 Dec 2026), "" before start() */
+    val engineNow: String get() = if (inner != null) "cf" else ""
 
     /** the room's "rtc" from the server, who is in the big box, and me (call before start(), then on every state) */
     fun setRtc(r: JSONObject?, big: Int, me: Int) {
         rtc = r
         bigUid = big
         myUid = me
-        if (!started || dead) return
-        val want = wanted()
-        if (want != engine) { switchTo(want); return }
-        (inner as? CfLounge)?.setRtc(r, big, me)
+        inner?.setRtc(r, big, me)
     }
-
-    private fun wanted(): String = if (rtc?.optString("engine") == "cf" && CfLounge.supported(ctx)) "cf" else "agora"
 
     fun start() {
         if (started || dead) return
         started = true
-        switchTo(wanted())
+        val n = CfLounge(ctx, roomId, listener) { publisher, stage, why -> cfFailed(publisher, stage, why) }
+        inner = n
+        n.setRtc(rtc, bigUid, myUid)
+        n.start()
+        listener.onRemoteVideo(0, n.sendingVideo)
     }
 
     fun stop() {
@@ -87,44 +80,24 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
         inner = null
     }
 
-    private fun switchTo(e: String) {
-        if (dead) return
-        inner?.stop()
-        engine = e
-        val n: LoungeEngine = if (e == "cf") CfLounge(ctx, roomId, listener) { publisher, stage, why -> cfFailed(publisher, stage, why) }
-            else AgoraLounge(ctx, roomId, listener)
-        inner = n
-        if (n is CfLounge) n.setRtc(rtc, bigUid, myUid)
-        n.start()
-        n.setSeat(seatOn, seatAudio)
-        n.setMuted(muted)
-        n.setCamOff(camOff)
-        n.setPaused(paused)
-        listener.onRemoteVideo(0, n.sendingVideo)
-    }
-
     /**
-     * Cloudflare didn't work on this phone. A sender: the server puts the live back on Agora (everyone follows on their
-     * next state). A watcher alone never switches a live: it is told, and tries again on its own.
+     * Cloudflare didn't work on this phone: the server writes it down for the owner. A person sending tries again by
+     * itself (3 s, 6 s, 9 s … at most every 30 s); a watcher already tries again on its own (CfLounge).
      */
     private fun cfFailed(publisher: Boolean, stage: String, why: String) {
-        LiveApi.rtc("fail", JSONObject().put("room_id", roomId).put("stage", stage).put("reason", why)) { r ->
-            if (dead) return@rtc
-            if (publisher && r.data.optString("engine") == "agora") {
-                rtc = JSONObject().put("engine", "agora")
-                if (engine != "agora") switchTo("agora")
-            }
-        }
+        LiveApi.rtc("fail", JSONObject().put("room_id", roomId).put("stage", stage).put("reason", why)) { }
+        if (!publisher || dead) return
+        retries += 1
+        main.postDelayed({ if (!dead) inner?.retryStage() }, minOf(30_000L, 3_000L * retries))
     }
 
-    // ── the same calls as before, for whichever engine is on ──
     fun viewFor(uid: Int): TextureView = inner?.viewFor(uid) ?: TextureView(ctx)
     fun hasVideo(uid: Int): Boolean = inner?.hasVideo(uid) == true
     fun localView(): TextureView? = inner?.localView()
     val sendingVideo: Boolean get() = inner?.sendingVideo == true
-    fun setSeat(on: Boolean, audio: Boolean) { seatOn = on; seatAudio = audio; inner?.setSeat(on, audio) }
+    fun setSeat(on: Boolean, audio: Boolean) { if (!on) retries = 0; inner?.setSeat(on, audio) }
     fun retryStage() { inner?.retryStage() }
-    fun setMuted(m: Boolean) { muted = m; inner?.setMuted(m) }
-    fun setCamOff(off: Boolean) { camOff = off; inner?.setCamOff(off) }
-    fun setPaused(p: Boolean) { paused = p; inner?.setPaused(p) }
+    fun setMuted(m: Boolean) { inner?.setMuted(m) }
+    fun setCamOff(off: Boolean) { inner?.setCamOff(off) }
+    fun setPaused(p: Boolean) { inner?.setPaused(p) }
 }

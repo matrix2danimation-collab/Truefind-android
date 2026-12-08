@@ -330,21 +330,15 @@ class CfRealTest {
         pause(2000)
         shot("CF06_live_page_camera_on")
         if (round == rounds) {
-            // ── Cloudflare trouble for a sender: the live goes back to Agora for everyone, the page switches by itself ──
+            // ── a sender's Cloudflare trouble is written down for the owner; the live stays on Cloudflare (no Agora in Live) ──
             val (fc, fj) = post("liveRtc", JSONObject().put("action", "fail").put("room_id", room).put("stage", "test")
-                .put("reason", "the real-Cloudflare test checks the way back to Agora"), hostJwt)
-            check(fc == 200 && fj.optString("engine") == "agora", "a sender's Cloudflare failure puts the live on Agora ($fc ${fj.toString().take(120)})")
-            var agora = false
-            for (i in 0 until 14) {
-                pause(1500)
-                if (i % 4 == 0) post("liveRoom", JSONObject().put("action", "state").put("room_id", room), hostJwt)
-                if (onMain { page()?.video?.engineNow == "agora" }) { agora = true; break }
-            }
-            check(agora, "the Live page switched to Agora by itself")
+                .put("reason", "the real-Cloudflare test checks a failure report"), hostJwt)
+            check(fc == 200 && fj.optString("engine") == "cf", "a sender's failure report keeps the live on Cloudflare ($fc ${fj.toString().take(120)})")
+            pause(4000)
+            post("liveRoom", JSONObject().put("action", "state").put("room_id", room), hostJwt)
+            check(onMain { page()?.video?.engineNow == "cf" && page()?.video?.hasVideo(hostUid) == true }, "the Live page still plays the host through Cloudflare after the report")
             val (tc, tj) = post("liveRoomToken", JSONObject().put("room_id", room), viewerJwt)
-            check(tc == 200 && tj.optBoolean("enabled"), "the viewer gets an Agora pass for this live now ($tc)")
-            pause(5000) // Agora starts on the page: nothing breaks
-            check(onMain { page() != null && page()?.video?.engineNow == "agora" }, "the Live page carries on with Agora")
+            check(tc == 200 && !tj.optBoolean("enabled"), "no Agora pass for a live any more ($tc ${tj.toString().take(80)})")
         }
         // going to another page of the app closes the room: its video stops (and nothing breaks)
         val pg = onMain { page() }

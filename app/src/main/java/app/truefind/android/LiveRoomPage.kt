@@ -22,7 +22,10 @@ import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -42,7 +45,7 @@ import kotlin.math.min
  * the host + 3 guest seats on video or audio only, paid by the minute; the data and actions here are the same.
  */
 @SuppressLint("ViewConstructor")
-class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String) : FrameLayout(ctx), LiveVoice.Listener, LoungeVideo.Listener {
+class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String, private val preview: JSONObject? = null) : FrameLayout(ctx), LoungeVideo.Listener {
     companion object {
         const val POLL_MS = 2000L
         const val POLL_MAX_MS = 5000L
@@ -86,7 +89,6 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private var heartBusy = false
     private val giftQ = ArrayList<JSONObject>()
     private var giftShowing = false
-    private var voice: LiveVoice? = null
     var voiceOn: Boolean? = null
         private set
     private var speaking: Set<Int> = emptySet()
@@ -149,7 +151,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         if (started) return
         started = true
         LiveApi.call("join", JSONObject().put("room_id", roomId)) { r ->
-            if (closed) return@call
+            // swiped on before the room answered (Shorts): leave it again at once, so nobody stays counted in it
+            if (closed) { if (r.ok && !r.data.optBoolean("ended") && r.data.optJSONObject("me")?.optString("role") == "viewer") LiveApi.call("leave", JSONObject().put("room_id", roomId)) { }; return@call }
             if (!r.ok) { full = r.code == "room_full"; setFatal(r.text("Could not open this room.")); return@call }
             val d = r.data
             d.optJSONArray("blocked")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { blocked.add(it) } }
@@ -407,7 +410,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         live?.update()
         syncVoice()
         // mic on again: if the microphone was not allowed before, it is asked again now
-        if (muted) { voice?.retryStage(); video?.retryStage() }
+        if (muted) video?.retryStage()
         act("mute", JSONObject().put("muted", !muted))
     }
 
@@ -557,23 +560,18 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private fun syncVoice() {
         if (closed) return
         if (!joined || ended || fatal.isNotEmpty()) { stopVoice(); return }
-        if (isVideoRoom()) {
-            val lv = video ?: LoungeVideo(context, roomId, this).also { video = it }
-            // Cloudflare or Agora, and who sends (owner, 8 Dec 2026): the room says, every time
-            lv.setRtc(st?.optJSONObject("rtc"), bigUid(), me()?.optInt("agora_uid") ?: 0)
-            lv.start()
-            lv.setSeat(onSeat(), mySeatMedia() == "audio")
-            lv.setMuted(myMuted())
-            lv.setCamOff(me()?.optBoolean("cam_off") == true)
-            lv.setPaused(!soundOn)
-            return
-        }
-        val v = voice ?: LiveVoice(context, roomId, this).also { voice = it; it.start() }
-        v.setPublisher(onSeat())
-        v.setMuted(myMuted())
-        v.setPaused(!soundOn)
+        // (the old audio rooms are gone — owner, 7 Dec 2026 — and Live has no Agora any more — owner, 8 Dec 2026)
+        if (!isVideoRoom()) { stopVoice(); return }
+        val lv = video ?: LoungeVideo(context, roomId, this).also { video = it }
+        // Cloudflare, and who sends now: the room says, every time
+        lv.setRtc(st?.optJSONObject("rtc"), bigUid(), me()?.optInt("agora_uid") ?: 0)
+        lv.start()
+        lv.setSeat(onSeat(), mySeatMedia() == "audio")
+        lv.setMuted(myMuted())
+        lv.setCamOff(me()?.optBoolean("cam_off") == true)
+        lv.setPaused(!soundOn)
     }
-    private fun stopVoice() { voice?.stop(); voice = null; video?.stop(); video = null }
+    private fun stopVoice() { video?.stop(); video = null }
     /** the person in the big box: the guest the host put there, else the host */
     private fun bigUid(): Int {
         val s = st ?: return 0
@@ -582,9 +580,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         return s.optJSONObject("host")?.optInt("agora_uid") ?: 0
     }
 
-    override fun onVoiceEnabled(on: Boolean) { voiceOn = on; live?.update() }
     override fun onSpeaking(uids: Set<Int>) { speaking = uids; live?.updateSpeaking() }
-    override fun onVoiceError(msg: String) { screen.showToast(msg) }
     override fun askMic(done: (Boolean) -> Unit) = screen.nav.askMic(done)
     fun speakingNow(uid: Int) = speaking.contains(uid)
     // ── the Video Lounge's video ──
@@ -600,7 +596,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
      * a host who is away from the server for 75 s loses the live.
      */
     fun setActive(poll: Boolean, sound: Boolean = poll) {
-        if (sound != soundOn) { soundOn = sound; voice?.setPaused(!sound); video?.setPaused(!sound) }
+        if (sound != soundOn) { soundOn = sound; video?.setPaused(!sound) }
         if (poll == active) return
         active = poll
         if (poll && started && !closed) { quiet = 0; main.removeCallbacks(loop); pollRound() } else main.removeCallbacks(loop)
@@ -645,6 +641,54 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         main.postDelayed({ nextGift() }, 2800)
     }
 
+    // ───────────────────────── Shorts: swipe to the next / previous live (owner, 8 Dec 2026) ─────────────────────────
+    private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+    private var swX = 0f
+    private var swY = 0f
+    private var swMaybe = false
+    private var swiping = false
+    private var swVt: VelocityTracker? = null
+
+    /** may this page be swiped away now: only someone watching (never the host or a guest on a seat), not while typing */
+    fun canSwipe(): Boolean = !closed && !leaving && !isHost() && !isCo() && findFocus() !is EditText &&
+        liveMine(screen.home)?.optString("id") != roomId
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            swX = e.rawX; swY = e.rawY; swiping = false
+            swMaybe = screen.swipeAllowed(this)
+            swVt?.recycle(); swVt = if (swMaybe) VelocityTracker.obtain() else null
+        }
+        swVt?.let { t -> val c = MotionEvent.obtain(e); c.setLocation(e.rawX, e.rawY); t.addMovement(c); c.recycle() }
+        if (swiping) {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_MOVE -> screen.swipeDrag(this, e.rawY - swY)
+                MotionEvent.ACTION_UP -> { val t = swVt; t?.computeCurrentVelocity(1000); swipeEnd(); screen.swipeRelease(this, e.rawY - swY, t?.yVelocity ?: 0f) }
+                MotionEvent.ACTION_CANCEL -> { swipeEnd(); screen.swipeRelease(this, 0f, 0f) }
+            }
+            return true
+        }
+        if (swMaybe && e.actionMasked == MotionEvent.ACTION_MOVE) {
+            val dx = e.rawX - swX
+            val dy = e.rawY - swY
+            if (Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx) * 1.4f) {
+                // the chat scrolls first when it still can that way
+                if (scrollsUnder(this, e.rawX, e.rawY, if (dy < 0) 1 else -1)) swMaybe = false
+                else {
+                    swiping = true
+                    // whatever was under the finger lets go of it (a box, a button, the chat)
+                    val c = MotionEvent.obtain(e); c.action = MotionEvent.ACTION_CANCEL; super.dispatchTouchEvent(c); c.recycle()
+                    screen.swipeBegin(this)
+                    screen.swipeDrag(this, dy)
+                    return true
+                }
+            } else if (Math.abs(dx) > slop * 1.5f) swMaybe = false
+        }
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { swVt?.recycle(); swVt = null }
+        return super.dispatchTouchEvent(e)
+    }
+    private fun swipeEnd() { swiping = false; swMaybe = false; swVt?.recycle(); swVt = null }
+
     // ───────────────────────── screens ─────────────────────────
     private fun swap(v: View) {
         content.removeAllViews()
@@ -652,6 +696,15 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     private fun showLoading() {
+        // a live opened by a swipe (Shorts): the card that slid in stays until the room is in
+        preview?.let { pv ->
+            val f = FrameLayout(context)
+            f.addView(LivePeek(context, pv), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            f.addView(LK.roundBtn(context, DIcon(DIcon.CHEVRON_LEFT, Color.WHITE, 26f), 44f, false, "Back").apply { setOnClickListener { goBack() } },
+                DK.flp(Ui.dpi(44f), Ui.dpi(44f), Gravity.TOP or Gravity.START, l = 8f, t = 8f))
+            swap(f)
+            return
+        }
         val f = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#122450"), Ui.c("#081125"))) }
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         col.addView(DotsSpinner(context, Ui.c("#c9bdff")), DK.llp(Ui.dpi(34f), Ui.dpi(34f)))

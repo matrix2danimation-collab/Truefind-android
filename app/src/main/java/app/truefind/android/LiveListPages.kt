@@ -21,6 +21,9 @@ import org.json.JSONObject
 /** the lives of the Live page: Video Lounges only (owner, 7 Dec 2026: the audio rooms are gone from the Live page) */
 internal fun liveVideoRooms(home: JSONObject?): List<JSONObject> = DK.arr(home?.optJSONArray("rooms")).filter { it.optString("mode", "audio") == "video" }
 internal fun liveMine(home: JSONObject?): JSONObject? = home?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+/** the Live page's order: the ones you follow first, then by level, then by how many watch (the swipe follows it too) */
+internal fun liveOrder(home: JSONObject?): List<JSONObject> = liveVideoRooms(home).sortedWith(compareByDescending<JSONObject> { if (it.optBoolean("followed")) 1 else 0 }
+    .thenByDescending { it.optInt("level") }.thenByDescending { it.optLong("viewers") })
 
 /** "You are live: … · tap to go back" (the purple banner of the list) */
 internal fun liveMineBanner(ctx: Context, r: JSONObject, open: () -> Unit): View {
@@ -179,8 +182,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             h == null -> items.add(Item(T_ERROR))
             else -> {
                 // the ones you follow first, then by level, then by how many watch
-                val list = liveVideoRooms(h).sortedWith(compareByDescending<JSONObject> { if (it.optBoolean("followed")) 1 else 0 }
-                    .thenByDescending { it.optInt("level") }.thenByDescending { it.optLong("viewers") })
+                val list = liveOrder(h)
                 if (list.isEmpty()) items.add(Item(T_EMPTY)) else list.forEach { items.add(Item(T_ROOM, it)) }
             }
         }

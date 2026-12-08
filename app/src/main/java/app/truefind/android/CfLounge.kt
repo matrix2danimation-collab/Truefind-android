@@ -48,8 +48,9 @@ import java.util.concurrent.ConcurrentHashMap
  *  - sending (host / guest on a seat): a second session; the phone offers its microphone (and camera unless the seat
  *    is audio only), Cloudflare answers. The big box sends 640 × 360 at 450 kbit/s, a small box 320 × 180 at 150.
  *  - the token stays on the server; the phone only sends its offer/answer there.
- *  - a sender who can't get through twice → onFail(publisher = true): the server puts the live back on Agora and
- *    LoungeVideo switches to AgoraLounge. A watcher who can't → told, tries again by itself.
+ *  - a sender who can't get through twice → onFail(publisher = true): the server writes it down and LoungeVideo tries
+ *    again a little later (Cloudflare is Live's only video service since 8 Dec 2026 — no Agora). A watcher who can't →
+ *    told, tries again by itself.
  * Everything below runs on its own thread ("tf-cf"); the room page is told things on the main thread.
  */
 class CfLounge(
@@ -113,8 +114,8 @@ class CfLounge(
         private set
 
     private val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    // the phone's internet: a drop is not Cloudflare's fault — wait for it to come back, then carry on (never the
-    // switch to Agora for that)
+    // the phone's internet: a drop is not Cloudflare's fault — wait for it to come back, then carry on (never counted
+    // as a Cloudflare failure)
     private val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     @Volatile private var online = true
     private var wasOffline = false
@@ -685,8 +686,8 @@ class CfLounge(
         if (!online) { tlog("send: $stage $why while the phone has no internet — waiting for it"); return }
         sendFails += 1
         if (sendFails < 2) { w.postDelayed({ if (!dead && publisher) publish() }, 1500); return }
-        // twice: the live goes back to Agora for everyone (LoungeVideo switches over when the server says so)
-        ui { listener.onVideoError("Live video is switching to the backup service…") }
+        // twice: tell the person; LoungeVideo tries again a little later (there is no other video service for Live)
+        ui { listener.onVideoError("Your live video couldn't connect. Trying again…") }
         onFail(true, stage, why)
     }
 
