@@ -462,6 +462,12 @@ object HD {
         private val stops = floatArrayOf(0f, .16f, .30f, .43f, .56f, .78f, 1f)
         /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
         var footPx = 0f
+        /**
+         * owner, 8 Dec 2026: the top like the foot — white only behind the title ([headPx]), then the same short fade
+         * into deep purple over [topFadePx], so the white waves show at the top too
+         */
+        var headPx = -1f
+        var topFadePx = 0f
         private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
             Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), TK.PAGE)
         private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
@@ -471,7 +477,13 @@ object HD {
             if (h <= 0f) return
             // one run from top to foot (no seam): the top's stops in the upper part, then back to white in the foot
             val k = ((h - footPx) / h).coerceIn(0f, 1f)
-            val cs = cols.toMutableList(); val ss = stops.map { it * k }.toMutableList()
+            val cs: MutableList<Int>; val ss: MutableList<Float>
+            if (headPx >= 0f && topFadePx > 0f) {
+                val h0 = (headPx / h).coerceIn(0f, k); val h1 = ((headPx + topFadePx) / h).coerceIn(h0, k)
+                cs = mutableListOf(TK.PAGE); ss = mutableListOf(0f)
+                for (i in back.indices.reversed()) { cs.add(back[i]); ss.add(h0 + (1f - backStops[i]) * (h1 - h0)) }
+                cs.add(Color.parseColor("#7440E6")); ss.add(k)
+            } else { cs = cols.toMutableList(); ss = stops.map { it * k }.toMutableList() }
             if (footPx > 0f) for (i in 1 until back.size) { cs.add(back[i]); ss.add(k + backStops[i] * (1f - k)) }
             p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cs.toIntArray(), ss.toFloatArray(), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
@@ -537,13 +549,13 @@ object HD {
         private var pool: List<String> = emptyList()
         private val shownAt = IntArray(8) { -1 }
         /** timings — change these to tune the motion */
-        private val SLOTS = 8; private val LOOP_MS = 9600L; private val STEP_MS = 1200L   // (owner, 8 Dec 2026: 50% slower — was 4.8 s / 0.6 s)
+        private val SLOTS = 8; private val LOOP_MS = 11520L; private val STEP_MS = 1440L   // (8 Dec, later: 20% slower again)   // (owner, 8 Dec 2026: 50% slower — was 4.8 s / 0.6 s)
         // (owner, 8 Dec 2026: a little more room from Tap to talk — inner places 110 away, outer 135)
         // (owner, 8 Dec 2026, later: a bigger circle — inner 125, outer 155)
         private val PLACES = listOf(315f to 155f, 0f to 125f, 45f to 155f, 90f to 125f, 135f to 155f, 180f to 125f, 225f to 155f, 270f to 125f)
         private val popEase = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
         private val orbitLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        private val RING_MS = 4200L; private val RINGS = 5
+        private val RING_MS = 5250L; private val RINGS = 5   // (owner, 8 Dec 2026: waves 25% slower — was 4.2 s)
         private val voiceBtn: LinearLayout
         private val videoBtn: LinearLayout
         private val rateWords: TextView
@@ -571,7 +583,9 @@ object HD {
                 // (owner, 8 Dec 2026: the still track lines are gone — only the moving rings stay)
                 // (owner, 8 Dec 2026, later: no straight cut under the title — the rings fade out softly going up, over
                 // the 150 below the title)
-                val fadeTo = top + m.px(90f)
+                // (owner, 8 Dec 2026: the top is deep purple now, like the foot — the rings stay white and only fade in
+                // softly just under the title)
+                val fadeIn = top + m.px(40f)
                 // (motion turned off on the phone: the rings stay still at even steps)
                 val now = if (Lite.reducedMotion) 0L else android.os.SystemClock.uptimeMillis()
                 val period = RING_MS
@@ -584,7 +598,7 @@ object HD {
                     // (rings only, no filled discs: a filled disc showed a hard straight cut under the title)
                     wave.strokeWidth = m.px(2.6f - 1.3f * e)
                     val al = (200 * a).toInt()
-                    wave.shader = LinearGradient(0f, top, 0f, fadeTo, Color.argb(0, 255, 255, 255), Color.argb(al, 255, 255, 255), Shader.TileMode.CLAMP)
+                    wave.shader = LinearGradient(0f, top, 0f, fadeIn, Color.argb(0, 255, 255, 255), Color.argb(al, 255, 255, 255), Shader.TileMode.CLAMP)
                     c.drawCircle(cx, cy, rad, wave)
                 }
                 wave.shader = null
@@ -593,7 +607,7 @@ object HD {
         }
         init {
             orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = FadeBg().apply { footPx = m.px(110f) }
+            background = FadeBg().apply { footPx = m.px(110f); headPx = m.px(46f); topFadePx = m.px(110f) }
             clipChildren = false
             setPadding(m.pi(16f), m.pi(8f), m.pi(16f), m.pi(30f) + m.pi(110f))
             // owner, 7 Dec 2026: the title in the corner, dark, like "Online" and "#New" (it was white, in the middle);
