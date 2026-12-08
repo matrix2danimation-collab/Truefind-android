@@ -37,7 +37,24 @@ import kotlin.math.sqrt
  * Not sure / failed: she can try again; after two tries she may go on as a member (the team listens to her
  * recording and can approve her later).
  */
-internal class VoiceStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
+/** who shows the Voice Check: sign-up (WelcomePage, step 3) or the Go Online page (a girl who is not a Creator yet) */
+internal interface VoiceHost {
+    var voiceState: String
+    var voiceLine: String
+    var voiceTitle: String
+    var voiceMsg: String
+    var voicePassed: Boolean
+    var voiceFails: Int
+    var voiceTriesLeft: Int
+    /** outside sign-up: no step bars, no "continue without it" (her profile is made already) */
+    val voiceStandalone: Boolean get() = false
+    fun voiceSkip()
+    /** after a pass (or going on without one at sign-up) */
+    fun voiceNext()
+    fun voiceBack()
+}
+
+internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeStep(ctx) {
     companion object {
         const val SECONDS = 8
         const val RATE = 16000
@@ -65,7 +82,7 @@ internal class VoiceStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private val timer = T36.t(ctx, "0:0$SECONDS", 15f, T36.MUT, 700)
     private val note = LK.col(ctx)
     private val cta = Cta(ctx, "Start recording", arrow = false)
-    private val skip = WK.link(ctx, "Continue — our team will listen to my recording", 14f) { page.voiceSkip(); page.go("profile") }.apply { gravity = Gravity.CENTER_HORIZONTAL }
+    private val skip = WK.link(ctx, "Continue — our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }
     private var rec: Thread? = null
     @Volatile private var stopRec = false
     private var alive = true
@@ -103,7 +120,7 @@ internal class VoiceStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         sheet.addView(skip, LK.lp(-1, -2, t = 12f))
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it.", 13f, true), LK.lp(-1, -2))
-        addView(WK.page(ctx, WK.head(ctx, 3, "Voice Check", "Read one short line aloud. It takes $SECONDS seconds.", ART_MIC, false) { if (page.voiceState != "checking") { stop(); page.goBack("voice") } }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, WK.head(ctx, if (page.voiceStandalone) 0 else 3, "Voice Check", "Read one short line aloud. It takes $SECONDS seconds.", ART_MIC, false) { if (page.voiceState != "checking") { stop(); page.voiceBack() } }, sheet), LayoutParams(-1, -1))
         draw()
     }
 
@@ -119,18 +136,18 @@ internal class VoiceStep(ctx: Context, private val page: WelcomePage) : WelcomeS
             "checking" -> { bars.live = false; note.addView(box("Checking your voice…", "This takes a few seconds.", T36.PRI, T36.TINT, "clock")) }
             "pass" -> {
                 bars.live = false; bars.done = true
-                note.addView(box("Voice verified", "You are a True Find Creator. Finish your profile to start taking calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
+                note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. You can go online and earn now." else "You are a True Find Creator. Finish your profile to start taking calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
                 setCta("Continue")
             }
             "again", "error" -> {
                 bars.live = false
                 note.addView(box(page.voiceTitle, page.voiceMsg, if (st == "error") LK.err else LK.c(AMBER), if (st == "error") T36.a(LK.err, 0.08f) else LK.c(AMBER_BG), "info"))
-                setCta(if (page.voiceTriesLeft == 0) "Continue" else "Try again")
+                setCta(if (page.voiceTriesLeft == 0) (if (page.voiceStandalone) "Close" else "Continue") else "Try again")
             }
             else -> { bars.live = false; bars.done = false; setCta("Start recording") }
         }
         // after two tries that did not pass (or no tries left) she may go on: the team listens to her recording
-        skip.visibility = if ((st == "again" || st == "error") && page.voiceTriesLeft != 0 && page.voiceFails >= 2) View.VISIBLE else View.GONE
+        skip.visibility = if (!page.voiceStandalone && (st == "again" || st == "error") && page.voiceTriesLeft != 0 && page.voiceFails >= 2) View.VISIBLE else View.GONE
         timer.text = if (st == "recording") timer.text else "0:0$SECONDS"
     }
     private fun setCta(label: String) { cta.setLabel(label) }
@@ -146,10 +163,10 @@ internal class VoiceStep(ctx: Context, private val page: WelcomePage) : WelcomeS
 
     private fun onCta() {
         when (page.voiceState) {
-            "pass" -> page.go("profile")
+            "pass" -> page.voiceNext()
             "recording", "checking" -> {}
             else -> {
-                if (page.voiceTriesLeft == 0) { page.voiceSkip(); page.go("profile"); return }
+                if (page.voiceTriesLeft == 0) { if (page.voiceStandalone) { page.voiceBack(); return }; page.voiceSkip(); page.voiceNext(); return }
                 if (page.voiceState == "again" || page.voiceState == "error") page.voiceLine = LINES.filter { it != page.voiceLine }.random()
                 askMicThenRecord()
             }

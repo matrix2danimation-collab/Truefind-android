@@ -439,7 +439,7 @@ class GoOnlineScreen(
 
     /** the phone's Back while this page is on screen: closes a pop-up first; on "Finding match…" she goes offline */
     fun onBack(): Boolean {
-        if (layer != null) { if (layerKind == "party") collect?.invoke() else closeLayer(); return true }
+        if (layer != null) { if (layerKind == "party") collect?.invoke() else if (voiceStep?.onBack() == true) Unit else closeLayer(); return true }
         if (historyPage != null) { closeHistory(animated = true); return true }
         if (finding != null) { goOff("self"); return true }
         return false
@@ -831,6 +831,8 @@ class GoOnlineScreen(
         if (switching) return
         if (data == null) { load(); return }
         if (online) { goOff("self"); return }
+        // only a Creator goes online (owner, 8 Dec 2026): first her Voice Check
+        if (data?.optBoolean("creator", true) == false) { voiceSheet(); return }
         // (owner, 2 Dec 2026 night: no "One quick setting" battery pop-up before going online)
         // her calls connect by themselves, so the microphone and the camera are asked for now, not when a call comes
         askPerms { ok ->
@@ -841,6 +843,7 @@ class GoOnlineScreen(
             Api.invoke("goOnline", JSONObject().put("action", "on")) { r ->
                 switching = false
                 drawnBtn = ""
+                if (!r.ok && r.data.optString("code") == "need_voice") { data?.put("creator", false); paintButton(); voiceSheet(); return@invoke }
                 take(r, quiet = false)
                 if (r.ok && r.data.optBoolean("online")) button.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
             }
@@ -897,6 +900,7 @@ class GoOnlineScreen(
     }
 
     private fun closeLayer() {
+        voiceStep?.dispose(); voiceStep = null
         layer?.let { v -> hideKeyboard(v); host.removeView(v) }
         layer = null; layerKind = ""; collect = null
     }
@@ -937,6 +941,52 @@ class GoOnlineScreen(
         c.addView(T36.t(context, text, 14.5f, SUB, 400, 1.45f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         c.addView(bigButton("OK", Ui.c("#EEF2FF"), INK) { closeLayer() }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(20f) })
         sheet("message", c)
+    }
+
+    // ── Voice Check (owner, 8 Dec 2026): only a Creator goes online and earns ──
+    private var voiceStep: app.truefind.android.login.VoiceStep? = null
+
+    /** "Voice Check needed": tapping Go Online before she is a Creator */
+    private fun voiceSheet() {
+        val ctx = context
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        c.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(app.truefind.android.login.VoiceStep.ART_MIC), 96f, 96f)) },
+            LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(96f)).apply { topMargin = Ui.dpi(18f) })
+        c.addView(T36.t(ctx, "Voice Check needed", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(12f) })
+        c.addView(T36.t(ctx, "Only verified creators can go online and earn. Read one short line aloud — it takes 8 seconds.", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        c.addView(bigButton("Start Voice Check", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) { openVoiceCheck() },
+            LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
+        c.addView(T36.t(ctx, "Not now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
+            LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        sheet("voice-ask", c)
+    }
+
+    /** the Voice Check over the whole page; a pass makes her a Creator on the server at once (voiceCheck) */
+    private fun openVoiceCheck(preview: String = "") {
+        closeLayer()
+        val ctx = context
+        val vh = object : app.truefind.android.login.VoiceHost {
+            override var voiceState = "ready"
+            override var voiceLine = ""
+            override var voiceTitle = ""
+            override var voiceMsg = ""
+            override var voicePassed = false
+            override var voiceFails = 0
+            override var voiceTriesLeft = -1
+            override val voiceStandalone = true
+            override fun voiceSkip() {}
+            override fun voiceNext() { closeLayer(); load() }
+            override fun voiceBack() { closeLayer(); if (voicePassed) load() }
+        }
+        val v = app.truefind.android.login.VoiceStep(ctx, vh)
+        val l = FrameLayout(ctx).apply { elevation = Ui.dp(40f); isClickable = true; setBackgroundColor(T36.BG) }
+        l.addView(v, LayoutParams(-1, -1))
+        host.addView(l, LayoutParams(-1, -1))
+        l.translationX = host.width.toFloat()
+        l.animate().translationX(0f).setDuration(300).setInterpolator(android.view.animation.PathInterpolator(0.22f, 0.61f, 0.36f, 1f)).start()
+        layer = l; layerKind = "voice"; voiceStep = v
+        if (preview.isNotEmpty()) v.preview(preview, "")
     }
 
     private fun bigButton(label: String, bg: Int, color: Int, shadow: Int = 0, click: () -> Unit): TextView =
@@ -1182,6 +1232,9 @@ class GoOnlineScreen(
         if (open == "withdraw") main.postDelayed({ openWithdraw() }, 2500)
         if (open == "battery") main.postDelayed({ batteryTip() }, 2500)
         if (open == "collect") main.postDelayed({ collect() }, 2500)
+        if (open == "voice-ask") main.postDelayed({ toggle() }, 2500)
+        if (open == "voice") main.postDelayed({ openVoiceCheck("voice") }, 2500)
+        if (open == "voice-pass") main.postDelayed({ openVoiceCheck("voice-pass") }, 2500)
     }
 }
 
@@ -1518,6 +1571,8 @@ class GoBar(ctx: Context, private val frac: Float) : View(ctx) {
 
 object GoOnlineDemo {
     var scene = "on"
+    /** test pictures: a girl who is not a Creator yet (Voice Check needed) */
+    var voiceScene = false
     var demoCollected = false
     private fun iso(minAgo: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
         .format(java.util.Date(System.currentTimeMillis() - minAgo * 60_000L))
@@ -1548,7 +1603,7 @@ object GoOnlineDemo {
             .put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
             .put("verify", "approved").put("upi", "priya@okaxis").put("upi_name", "Priya Sharma").put("can_withdraw", true)
             .put("payout", JSONObject().put("state", "none").put("amount", 0).put("at", "").put("reason", "")).put("payout_fy", "2026-27").put("payout_fy_share_paid", 1005)
-        val d = JSONObject().put("female", true).put("online", on).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
+        val d = JSONObject().put("female", true).put("online", on).put("creator", !voiceScene).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
             .put("offline_reason", if (scene == "auto") "missed_calls" else if (scene == "short") "short_calls" else if (!on) "self" else "").put("offline_at", if (on) "" else iso(3)).put("went_online_at", iso(if (scene == "auto" || scene == "short") 73 else 25))
             .put("me", JSONObject().put("profile_id", "demo-myprofile").put("name", "Priya Sharma").put("first_name", "Priya").put("photo", "").put("photo_thumb", "").put("gender", "female"))
             .put("money", money).put("bonus", bonus).put("now", iso(0))
