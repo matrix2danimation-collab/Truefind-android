@@ -151,7 +151,7 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         glassBox.addView(glass, LayoutParams(G.dpi(38f), G.dpi(38f), Gravity.START or Gravity.CENTER_VERTICAL))
         top.addView(glassBox, LinearLayout.LayoutParams(G.dpi(44f), G.dpi(38f)))
         val wmBox = FrameLayout(ctx)
-        wmBox.addView(MC.wordmark(ctx, true, 14f), LayoutParams(G.WRAP, G.WRAP, Gravity.CENTER))
+        wmBox.addView(MC.wordmark(ctx, false, 14f), LayoutParams(G.WRAP, G.WRAP, Gravity.CENTER))
         top.addView(wmBox, G.lpw(1f))
         val timer = G.hbox(ctx, 6f).apply { background = G.round(Color.WHITE, 99f, MC.line, 1f); pad(10f, 6f, 10f, 6f) }
         val dot = View(ctx).apply { background = G.oval(G.c("#FF5A6E")) }
