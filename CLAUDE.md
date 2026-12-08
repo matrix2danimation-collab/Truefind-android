@@ -3,7 +3,8 @@
 - Video call button (Home Online / #New ticket cards, `TicketCards.kt` `VIDEO_K`): **black** (#15141F). It was changed
   in palette passes more than once and the owner had to ask again (7 Dec 2026). Never recolour it on your own.
 - Shine on Home: **Join** no longer shines or beats (owner, 8 Dec 2026 11:50) and since 12:18 it is his pick 7 **"Corner tab"**: a
-  still white tab flush in the Video Lounge box's bottom-right corner (top-left corner round), "JOIN →" in purple. (Before that only Join shone: 7A, heartbeat + white shine.) No shine on the big
+  still white tab flush with the Video Lounge box's right edge, raised 14 dp off its bottom (in line with the faces), both left
+  corners round (10 dp, his pick B, 8 Dec 18:28) with a straight upright edge between, "JOIN →" in purple; short plain press. (Before that only Join shone: 7A, heartbeat + white shine.) No shine on the big
   lounge box, the Share / Collect button or anything else (7 Dec 2026). Owner's own later asks: the game line's **PLAY**
   gets a reflection sweep as the electricity reaches it (8 Dec 2026). One thing the owner asked for himself later that
   day: the **wallet's TF coin** has a soft light crossing it, like a reflection (`WalletTicket.kt` `ShineCoin`).

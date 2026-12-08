@@ -640,9 +640,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val shape = android.graphics.Path()
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            val r = m.px(21f)
+            val r = m.px(10f)   // pick B: less round, so the left edge stands straight between the corners
             shape.reset()
-            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, 0f, 0f), android.graphics.Path.Direction.CW)   // owner: only the top-left round, the bottom-left square ("खड़ी शेप")
+            shape.addRoundRect(0f, 0f, w, h, floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r), android.graphics.Path.Direction.CW)   // owner, 8 Dec 2026 18:28 (pick B): both left corners round, a straight upright edge between
             c.drawPath(shape, bg)
             val tw = word.measureText("JOIN"); val aw = m.px(13f); val gap = m.px(8f)
             val x0 = (w - tw - gap - aw) / 2f
