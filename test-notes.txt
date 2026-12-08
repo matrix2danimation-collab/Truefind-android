@@ -1,0 +1,212 @@
+12-08 15:42:14.517  5896  6075 I TFTEST  : ok: r1 WebRTC loads on the phone
+12-08 15:42:14.517 I/TFTEST  ( 5896): ok: r1 WebRTC loads on the phone
+12-08 15:42:14.518  5896  6075 I TFTEST  : ──── round 1 of 2 ────
+12-08 15:42:14.518 I/TFTEST  ( 5896): ──── round 1 of 2 ────
+12-08 15:42:25.893  5896  6075 I TFTEST  : ok: r1 the test host goes live (200 )
+12-08 15:42:25.893 I/TFTEST  ( 5896): ok: r1 the test host goes live (200 )
+12-08 15:42:28.181  5896  6075 I TFTEST  : ok: r1 the test live is on Cloudflare (200 {"engine":"cf","ice":["stun:stun.cloudflare.com:3478"],"pubs":[]})
+12-08 15:42:28.181 I/TFTEST  ( 5896): ok: r1 the test live is on Cloudflare (200 {"engine":"cf","ice":["stun:stun.cloudflare.com:3478"],"pubs":[]})
+12-08 15:42:28.200  5896  5896 I TFTEST  : host video enabled: true
+12-08 15:42:28.200 I/TFTEST  ( 5896): host video enabled: true
+12-08 15:42:30.763  5896  6470 I TFTEST  : host liveRtc publish → 200 
+12-08 15:42:30.763 I/TFTEST  ( 5896): host liveRtc publish → 200 
+12-08 15:42:30.769  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:42:30.769 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:42:32.327  5896  5896 I TFTEST  : host picture 1026531216: false
+12-08 15:42:32.327 I/TFTEST  ( 5896): host picture 1026531216: false
+12-08 15:42:32.333  5896  6075 I TFTEST  : ok: r1 the host sends video
+12-08 15:42:32.333  5896  6075 I TFTEST  : ok: r1 the host's camera and mic reached Cloudflare (session in the room)
+12-08 15:42:32.333 I/TFTEST  ( 5896): ok: r1 the host sends video
+12-08 15:42:32.333 I/TFTEST  ( 5896): ok: r1 the host's camera and mic reached Cloudflare (session in the room)
+12-08 15:42:37.236  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:42:37.236  5896  5896 I TFTEST  : viewer video enabled: true
+12-08 15:42:37.236 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:42:37.236 I/TFTEST  ( 5896): viewer video enabled: true
+12-08 15:42:39.391  5896  6530 I TFTEST  : viewer liveRtc pull → 200 
+12-08 15:42:39.391 I/TFTEST  ( 5896): viewer liveRtc pull → 200 
+12-08 15:42:40.940  5896  6586 I TFTEST  : viewer liveRtc answer → 200 
+12-08 15:42:40.940 I/TFTEST  ( 5896): viewer liveRtc answer → 200 
+12-08 15:42:41.570  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:42:41.570 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:42:44.184  5896  6075 I TFTEST  : ok: r1 the viewer sees the host's video through Cloudflare (after 6.949 s)
+12-08 15:42:44.184 I/TFTEST  ( 5896): ok: r1 the viewer sees the host's video through Cloudflare (after 6.949 s)
+12-08 15:42:47.202  5896  6075 I TFTEST  : shot: CF01_real_cloudflare
+12-08 15:42:47.202 I/TFTEST  ( 5896): shot: CF01_real_cloudflare
+12-08 15:42:57.593  5896  6075 I TFTEST  : ok: r1 one watcher's data stays within what the Live fund counts (126.3544 kbit/s)
+12-08 15:42:57.593  5896  6075 I TFTEST  : viewer receives 126.3544 kbit/s (host alone, big box; the fund counts 563 with headers)
+12-08 15:42:57.593 I/TFTEST  ( 5896): ok: r1 one watcher's data stays within what the Live fund counts (126.3544 kbit/s)
+12-08 15:42:57.593 I/TFTEST  ( 5896): viewer receives 126.3544 kbit/s (host alone, big box; the fund counts 563 with headers)
+12-08 15:43:02.812  5896  5896 I TFTEST  : host picture 0: false
+12-08 15:43:02.812 I/TFTEST  ( 5896): host picture 0: false
+12-08 15:43:06.290  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:43:06.290  5896  6075 I TFTEST  : ok: r1 camera off: the viewer shows the photo
+12-08 15:43:06.290  5896  6075 I TFTEST  : shot: CF02_camera_off
+12-08 15:43:06.290 I/TFTEST  ( 5896): ok: r1 camera off: the viewer shows the photo
+12-08 15:43:06.290 I/TFTEST  ( 5896): shot: CF02_camera_off
+12-08 15:43:06.290 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:43:08.208  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:43:08.208 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:43:11.157  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:43:11.157 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:43:11.189  5896  6075 I TFTEST  : ok: r1 camera on again: the picture comes back
+12-08 15:43:11.189 I/TFTEST  ( 5896): ok: r1 camera on again: the picture comes back
+12-08 15:43:22.585  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:43:22.585 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:43:23.872  5896  6470 I TFTEST  : viewer liveRtc close → 200 
+12-08 15:43:23.872 I/TFTEST  ( 5896): viewer liveRtc close → 200 
+12-08 15:43:32.160  5896  6075 I TFTEST  : ok: r1 away: no video comes in (0 bytes in 4 s)
+12-08 15:43:32.160 I/TFTEST  ( 5896): ok: r1 away: no video comes in (0 bytes in 4 s)
+12-08 15:43:36.262  5896  6530 I TFTEST  : viewer liveRtc pull → 200 
+12-08 15:43:36.262 I/TFTEST  ( 5896): viewer liveRtc pull → 200 
+12-08 15:43:37.694  5896  6586 I TFTEST  : viewer liveRtc answer → 200 
+12-08 15:43:37.694 I/TFTEST  ( 5896): viewer liveRtc answer → 200 
+12-08 15:43:38.159  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:43:38.159 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:43:42.721  5896  6075 I TFTEST  : ok: r1 back in the app: watching again
+12-08 15:43:42.721 I/TFTEST  ( 5896): ok: r1 back in the app: watching again
+12-08 15:43:42.722  5896  6075 I TFTEST  : shot: CF03_back
+12-08 15:43:42.722 I/TFTEST  ( 5896): shot: CF03_back
+12-08 15:43:43.625  5896  6075 I TFTEST  : internet off
+12-08 15:43:43.625 I/TFTEST  ( 5896): internet off
+12-08 15:43:52.158  5896  6075 I TFTEST  : internet on
+12-08 15:43:52.158 I/TFTEST  ( 5896): internet on
+12-08 15:43:57.673  5896  6075 I TFTEST  : internet back: the video flows again after 5.515 s
+12-08 15:43:57.673  5896  6075 I TFTEST  : ok: r1 the internet dropped for 8 s: the video comes back by itself
+12-08 15:43:57.673 I/TFTEST  ( 5896): internet back: the video flows again after 5.515 s
+12-08 15:43:57.673 I/TFTEST  ( 5896): ok: r1 the internet dropped for 8 s: the video comes back by itself
+12-08 15:43:58.449  5896  6075 I TFTEST  : ok: r1 …and the live stays on Cloudflare (a short drop is not Cloudflare's fault) (cf)
+12-08 15:43:58.449 I/TFTEST  ( 5896): ok: r1 …and the live stays on Cloudflare (a short drop is not Cloudflare's fault) (cf)
+12-08 15:44:09.444  5896  6075 I TFTEST  : live page: engine cf, picture after 8.301 s
+12-08 15:44:09.444  5896  6075 I TFTEST  : ok: r1 the Live page plays the host's video through Cloudflare (as in the app)
+12-08 15:44:09.444 I/TFTEST  ( 5896): live page: engine cf, picture after 8.301 s
+12-08 15:44:09.444 I/TFTEST  ( 5896): ok: r1 the Live page plays the host's video through Cloudflare (as in the app)
+12-08 15:44:11.944  5896  6075 I TFTEST  : shot: CF04_live_page
+12-08 15:44:11.944 I/TFTEST  ( 5896): shot: CF04_live_page
+12-08 15:44:14.011  5896  5896 I TFTEST  : host picture 0: false
+12-08 15:44:14.011 I/TFTEST  ( 5896): host picture 0: false
+12-08 15:44:23.018  5896  6075 I TFTEST  : ok: r1 the Live page: camera off shows the host's photo
+12-08 15:44:23.018 I/TFTEST  ( 5896): ok: r1 the Live page: camera off shows the host's photo
+12-08 15:44:24.518  5896  6075 I TFTEST  : shot: CF05_live_page_camera_off
+12-08 15:44:24.518 I/TFTEST  ( 5896): shot: CF05_live_page_camera_off
+12-08 15:44:26.363  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:44:26.363 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:44:32.158  5896  6075 I TFTEST  : ok: r1 the Live page: camera on, the picture comes back
+12-08 15:44:32.158 I/TFTEST  ( 5896): ok: r1 the Live page: camera on, the picture comes back
+12-08 15:44:34.158  5896  6075 I TFTEST  : shot: CF06_live_page_camera_on
+12-08 15:44:34.158 I/TFTEST  ( 5896): shot: CF06_live_page_camera_on
+12-08 15:44:37.491  5896  6075 I TFTEST  : ok: r1 leaving the Live page stops its video
+12-08 15:44:37.491 I/TFTEST  ( 5896): ok: r1 leaving the Live page stops its video
+12-08 15:44:42.176  5896  6075 I TFTEST  : ok: r1 the test live ends (200)
+12-08 15:44:42.176 I/TFTEST  ( 5896): ok: r1 the test live ends (200)
+12-08 15:44:44.176  5896  6075 I TFTEST  : ──── round 2 of 2 ────
+12-08 15:44:44.176 I/TFTEST  ( 5896): ──── round 2 of 2 ────
+12-08 15:44:48.308  5896  6075 I TFTEST  : ok: r2 the test host goes live (200 )
+12-08 15:44:48.308 I/TFTEST  ( 5896): ok: r2 the test host goes live (200 )
+12-08 15:44:52.970  5896  6075 I TFTEST  : ok: r2 the test live is on Cloudflare (200 {"engine":"cf","ice":["stun:stun.cloudflare.com:3478"],"pubs":[]})
+12-08 15:44:52.970 I/TFTEST  ( 5896): ok: r2 the test live is on Cloudflare (200 {"engine":"cf","ice":["stun:stun.cloudflare.com:3478"],"pubs":[]})
+12-08 15:44:52.971  5896  5896 I TFTEST  : host video enabled: true
+12-08 15:44:52.971 I/TFTEST  ( 5896): host video enabled: true
+12-08 15:44:57.217  5896  6470 I TFTEST  : host liveRtc publish → 200 
+12-08 15:44:57.217 I/TFTEST  ( 5896): host liveRtc publish → 200 
+12-08 15:44:57.227  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:44:57.227 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:45:00.988  5896  5896 I TFTEST  : host picture 1026531216: false
+12-08 15:45:00.988  5896  6075 I TFTEST  : ok: r2 the host's camera and mic reached Cloudflare (session in the room)
+12-08 15:45:00.988 I/TFTEST  ( 5896): host picture 1026531216: false
+12-08 15:45:00.988 I/TFTEST  ( 5896): ok: r2 the host's camera and mic reached Cloudflare (session in the room)
+12-08 15:45:00.990  5896  6075 I TFTEST  : ok: r2 the host sends video
+12-08 15:45:00.990 I/TFTEST  ( 5896): ok: r2 the host sends video
+12-08 15:45:08.887  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:45:08.887  5896  5896 I TFTEST  : viewer video enabled: true
+12-08 15:45:08.887 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:45:08.887 I/TFTEST  ( 5896): viewer video enabled: true
+12-08 15:45:11.730  5896  6530 I TFTEST  : viewer liveRtc pull → 200 
+12-08 15:45:11.730 I/TFTEST  ( 5896): viewer liveRtc pull → 200 
+12-08 15:45:13.805  5896  6586 I TFTEST  : viewer liveRtc answer → 200 
+12-08 15:45:13.805 I/TFTEST  ( 5896): viewer liveRtc answer → 200 
+12-08 15:45:14.288  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:45:14.288 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:45:18.206  5896  6075 I TFTEST  : ok: r2 the viewer sees the host's video through Cloudflare (after 9.319 s)
+12-08 15:45:18.206 I/TFTEST  ( 5896): ok: r2 the viewer sees the host's video through Cloudflare (after 9.319 s)
+12-08 15:45:31.261  5896  6075 I TFTEST  : ok: r2 one watcher's data stays within what the Live fund counts (146.11360000000002 kbit/s)
+12-08 15:45:31.261  5896  6075 I TFTEST  : viewer receives 146.11360000000002 kbit/s (host alone, big box; the fund counts 563 with headers)
+12-08 15:45:31.261 I/TFTEST  ( 5896): ok: r2 one watcher's data stays within what the Live fund counts (146.11360000000002 kbit/s)
+12-08 15:45:31.261 I/TFTEST  ( 5896): viewer receives 146.11360000000002 kbit/s (host alone, big box; the fund counts 563 with headers)
+12-08 15:45:36.964  5896  5896 I TFTEST  : host picture 0: false
+12-08 15:45:36.964 I/TFTEST  ( 5896): host picture 0: false
+12-08 15:45:41.010  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:45:41.010  5896  6075 I TFTEST  : ok: r2 camera off: the viewer shows the photo
+12-08 15:45:41.010 I/TFTEST  ( 5896): ok: r2 camera off: the viewer shows the photo
+12-08 15:45:41.010 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:45:43.237  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:45:43.237 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:45:46.260  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:45:46.260 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:45:46.339  5896  6075 I TFTEST  : ok: r2 camera on again: the picture comes back
+12-08 15:45:46.339 I/TFTEST  ( 5896): ok: r2 camera on again: the picture comes back
+12-08 15:45:57.986  5896  5896 I TFTEST  : viewer picture 1026531216: false
+12-08 15:45:57.986 I/TFTEST  ( 5896): viewer picture 1026531216: false
+12-08 15:45:59.635  5896  6470 I TFTEST  : viewer liveRtc close → 200 
+12-08 15:45:59.635 I/TFTEST  ( 5896): viewer liveRtc close → 200 
+12-08 15:46:09.503  5896  6075 I TFTEST  : ok: r2 away: no video comes in (0 bytes in 4 s)
+12-08 15:46:09.503 I/TFTEST  ( 5896): ok: r2 away: no video comes in (0 bytes in 4 s)
+12-08 15:46:14.269  5896  6530 I TFTEST  : viewer liveRtc pull → 200 
+12-08 15:46:14.269 I/TFTEST  ( 5896): viewer liveRtc pull → 200 
+12-08 15:46:16.400  5896  6586 I TFTEST  : viewer liveRtc answer → 200 
+12-08 15:46:16.400 I/TFTEST  ( 5896): viewer liveRtc answer → 200 
+12-08 15:46:16.781  5896  5896 I TFTEST  : viewer picture 1026531216: true
+12-08 15:46:16.781 I/TFTEST  ( 5896): viewer picture 1026531216: true
+12-08 15:46:23.893  5896  6075 I TFTEST  : ok: r2 back in the app: watching again
+12-08 15:46:23.893 I/TFTEST  ( 5896): ok: r2 back in the app: watching again
+12-08 15:46:24.419  5896  6075 I TFTEST  : internet off
+12-08 15:46:24.419 I/TFTEST  ( 5896): internet off
+12-08 15:46:32.937  5896  6075 I TFTEST  : internet on
+12-08 15:46:32.937 I/TFTEST  ( 5896): internet on
+12-08 15:46:40.447  5896  6075 I TFTEST  : internet back: the video flows again after 7.51 s
+12-08 15:46:40.447  5896  6075 I TFTEST  : ok: r2 the internet dropped for 8 s: the video comes back by itself
+12-08 15:46:40.447 I/TFTEST  ( 5896): internet back: the video flows again after 7.51 s
+12-08 15:46:40.447 I/TFTEST  ( 5896): ok: r2 the internet dropped for 8 s: the video comes back by itself
+12-08 15:46:46.719  5896  6075 I TFTEST  : ok: r2 …and the live stays on Cloudflare (a short drop is not Cloudflare's fault) (cf)
+12-08 15:46:46.719 I/TFTEST  ( 5896): ok: r2 …and the live stays on Cloudflare (a short drop is not Cloudflare's fault) (cf)
+12-08 15:46:59.795  5896  6075 I TFTEST  : live page: engine cf, picture after 9.987 s
+12-08 15:46:59.795  5896  6075 I TFTEST  : ok: r2 the Live page plays the host's video through Cloudflare (as in the app)
+12-08 15:46:59.795 I/TFTEST  ( 5896): live page: engine cf, picture after 9.987 s
+12-08 15:46:59.795 I/TFTEST  ( 5896): ok: r2 the Live page plays the host's video through Cloudflare (as in the app)
+12-08 15:47:04.429  5896  5896 I TFTEST  : host picture 0: false
+12-08 15:47:04.429 I/TFTEST  ( 5896): host picture 0: false
+12-08 15:47:16.435  5896  6075 I TFTEST  : ok: r2 the Live page: camera off shows the host's photo
+12-08 15:47:16.435 I/TFTEST  ( 5896): ok: r2 the Live page: camera off shows the host's photo
+12-08 15:47:21.129  5896  5896 I TFTEST  : host picture 0: true
+12-08 15:47:21.129 I/TFTEST  ( 5896): host picture 0: true
+12-08 15:47:27.544  5896  6075 I TFTEST  : ok: r2 the Live page: camera on, the picture comes back
+12-08 15:47:27.544 I/TFTEST  ( 5896): ok: r2 the Live page: camera on, the picture comes back
+12-08 15:47:31.493  5896  6075 I TFTEST  : ok: r2 a sender's failure report keeps the live on Cloudflare (200 {"ok":true,"engine":"cf"})
+12-08 15:47:31.493 I/TFTEST  ( 5896): ok: r2 a sender's failure report keeps the live on Cloudflare (200 {"ok":true,"engine":"cf"})
+12-08 15:47:36.373  5896  6075 I TFTEST  : ok: r2 the Live page still plays the host through Cloudflare after the report
+12-08 15:47:36.373 I/TFTEST  ( 5896): ok: r2 the Live page still plays the host through Cloudflare after the report
+12-08 15:47:36.529  5896  6075 I TFTEST  : ok: r2 no Agora pass for a live any more (200 {"ok":true,"enabled":false,"engine":"cf"})
+12-08 15:47:36.529 I/TFTEST  ( 5896): ok: r2 no Agora pass for a live any more (200 {"ok":true,"enabled":false,"engine":"cf"})
+12-08 15:47:39.592  5896  6075 I TFTEST  : ok: r2 leaving the Live page stops its video
+12-08 15:47:39.592 I/TFTEST  ( 5896): ok: r2 leaving the Live page stops its video
+12-08 15:47:44.702  5896  6075 I TFTEST  : ok: r2 the test live ends (200)
+12-08 15:47:44.702 I/TFTEST  ( 5896): ok: r2 the test live ends (200)
+12-08 15:47:46.702  5896  6075 I TFTEST  : RESULT: all good
+12-08 15:47:46.702  5896  6075 I TFTEST  : ok: r0 no Cloudflare failure reported: []
+12-08 15:47:46.702  5896  6075 I TFTEST  : ok: r0 no error shown: []
+12-08 15:47:46.702 I/TFTEST  ( 5896): RESULT: all good
+12-08 15:47:46.702 I/TFTEST  ( 5896): ok: r0 no Cloudflare failure reported: []
+12-08 15:47:46.702 I/TFTEST  ( 5896): ok: r0 no error shown: []
+12-08 15:47:47.207  5896  6075 I TFTEST  : internet on
+12-08 15:47:47.207 I/TFTEST  ( 5896): internet on
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF01_real_cloudflare.png
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF02_camera_off.png
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF03_back.png
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF04_live_page.png
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF05_live_page_camera_off.png
+12-08 15:47:48.711  5896  6075 I TFTEST  : file CF06_live_page_camera_on.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF01_real_cloudflare.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF02_camera_off.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF03_back.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF04_live_page.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF05_live_page_camera_off.png
+12-08 15:47:48.711 I/TFTEST  ( 5896): file CF06_live_page_camera_on.png
