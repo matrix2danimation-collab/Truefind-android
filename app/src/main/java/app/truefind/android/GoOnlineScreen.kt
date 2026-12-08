@@ -511,7 +511,7 @@ class GoOnlineScreen(
             val m = data?.optJSONObject("money")
             f.bind(listOf(me?.optString("photo_thumb").orEmpty(), me?.optString("photo").orEmpty()), sinceMs, if (m != null) rs(m.optDouble("today", 0.0)) else "₹–")
         }
-        if (online) startBeat() else main.removeCallbacks(beatTick)
+        if (online) startBeat() else stopBeat()
     }
 
     /** offline now ([why]: self — Go Offline / Back · left — another page · app_closed — True Find went away) */
@@ -519,7 +519,7 @@ class GoOnlineScreen(
         if (!online && finding == null) return
         online = false
         GoOnlineMode.setOnline(context, false)
-        main.removeCallbacks(beatTick)
+        stopBeat()
         syncFinding()
         drawnBtn = ""
         paintButton()
@@ -530,10 +530,12 @@ class GoOnlineScreen(
         }
     }
 
+    /** the check-in is on its 30 s rhythm ([startBeat]) */
+    private var beatOn = false
     /** "Finding match…" checks in every 30 s (also during a call); the server may have set her offline meanwhile */
     private val beatTick: Runnable = object : Runnable {
         override fun run() {
-            if (!online) return
+            if (!online) { beatOn = false; return }
             if (finding != null || inCall()) {
                 if (Demo.on) Unit
                 else {
@@ -558,7 +560,13 @@ class GoOnlineScreen(
     }
     /** the page's own 30 s look is left out while the check-in brings the page (on "Finding match…", no call on) */
     private fun beatBringsPage(): Boolean = online && finding != null && !inCall() && shown && appOn && !Demo.on
-    private fun startBeat() { main.removeCallbacks(beatTick); main.postDelayed(beatTick, BEAT_MS) }
+    /**
+     * The check-in keeps its own 30 s rhythm once she is online (8 Dec 2026): every answer of the page started it
+     * over, and the page asked every 30 s too — so the check-in could wait minute after minute (also through a call),
+     * and after a long call the server's 3-minute rule could set her offline before it came.
+     */
+    private fun startBeat() { if (beatOn) return; beatOn = true; main.removeCallbacks(beatTick); main.postDelayed(beatTick, BEAT_MS) }
+    private fun stopBeat() { beatOn = false; main.removeCallbacks(beatTick) }
 
     private var appOn = true
     fun onAppVisible(visible: Boolean) {
