@@ -357,6 +357,9 @@ class MainActivity : ComponentActivity() {
         pages.moveSpeed = { askMoveSpeed() }
         if (BuildConfig.SELF_UPDATE) PageFx.slow = try { getSharedPreferences("tf_test", MODE_PRIVATE).getFloat("fx_slow", 1f).coerceIn(1f, 3f) } catch (e: Exception) { 1f }
         if (BuildConfig.SELF_UPDATE) Perf.start(this)
+        // the chat safety rules are built in the background a few seconds after the start, so the first "Send" in a
+        // chat never waits for them (owner, 8 Dec 2026: "मैसेज सेंड करते टाइम … कहीं भी हैंग ना हो")
+        root.postDelayed({ ChatRoom.safetyWarm() }, 4000)
         pages.onWallet = { d -> if (::wallet.isInitialized && !walletPreviewing) wallet.offer(d) }
         secret.onCredits = { d -> if (::wallet.isInitialized && !walletPreviewing) wallet.offerCredits(d) }
         pages.askCamera = { cb ->
@@ -1233,6 +1236,9 @@ class MainActivity : ComponentActivity() {
         whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
         // Expert Talk from its last kept answer (no server call): its first visit is only a slide too
         whenQuiet(4200, "Expert Talk") { if (!pages.onExpert) pages.expert.prepare() }
+        // the chat page itself, made once off the screen (nothing opened, nothing asked from the server): the first chat
+        // opened is then only filled and slid in, not built first (owner, 8 Dec 2026: "चैट … प्रोफाइल खोलते टाइम … कहीं भी हैंग ना हो")
+        whenQuiet(5200, "a chat") { if (chatRoom == null) room() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {

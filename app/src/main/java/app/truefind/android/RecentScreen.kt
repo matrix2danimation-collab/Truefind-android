@@ -57,10 +57,15 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val activityAt: String = raw.optString("last_message_at")
         val pinned: Boolean = raw.optBoolean("pinned")
         val key: String get() = matchId.ifEmpty { "u:$otherId" }
-        val sig: String get() = raw.toString()
+        /** the row's whole content as text (a row is made again only when it changes) — worked out once, on the list's own
+         *  thread when it loads (8 Dec 2026: it was written out again at every look, twice per row per load — with 200
+         *  chats that alone held the screen up for a fifth of a second at each new message) */
+        val sig: String by lazy { raw.toString() }
     }
 
     private val main = Handler(Looper.getMainLooper())
+    /** reads the lists off the main thread (Reconnect's chats → rows) */
+    private val parse = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "tf-reconnect-list") }
 
     // ── data ──
     private var items: List<Item>? = null
@@ -259,26 +264,39 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 if (items == null) items = emptyList()
                 render(); done?.invoke(); return
             }
-            // + the owner's showcase chats (only on his phone; Showcase)
-            val list = itemsOf(r.data) + (if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList())
-            ReadCache.put("reconnect.chats", r.data)
-            credits?.let { ReadCache.put("reconnect.credits", it) }
-            // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
-            for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
-            val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
-            val wasFailed = failed
-            failed = false
-            loaded = true
-            dataToken = tok
-            dataAccount = ReadCache.account()
-            if (s == sig && !wasFailed && items != null) { done?.invoke(); return }
-            sig = s
-            items = list
-            render()
-            done?.invoke()
+            // the chats are read into rows (and each row's content written out once) off the main thread: with a big list
+            // (200 chats) that took the screen a fifth of a second at every new message (8 Dec 2026, scale)
+            val data = r.data
+            parse.execute {
+                val base = try { itemsOf(data).also { l -> l.forEach { it.sig } } } catch (e: Throwable) { null }
+                main.post { if (base == null) { done?.invoke() } else apply(base, data, seq, tok, done) }
+            }
         }
         Api.invoke("getChats", JSONObject().put("app", "secret").put("with_calls", true)) { r -> chats = r; finish() }
         Api.invoke("getRequestCredits", JSONObject()) { r -> if (r.ok) credits = r.data; finish() }
+    }
+
+
+    /** the chats read off the main thread go on the page (the same steps as before, in the same order) */
+    private fun apply(base: List<Item>, data: JSONObject, seq: Int, tok: String, done: (() -> Unit)?) {
+        if (seq != loadSeq || tok != Api.token) { done?.invoke(); return }
+        // + the owner's showcase chats (only on his phone; Showcase)
+        val list = base + (if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList())
+        ReadCache.put("reconnect.chats", data)
+        credits?.let { ReadCache.put("reconnect.credits", it) }
+        // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
+        for (it in list) if (it.matchId.isNotEmpty() && !Showcase.isShowId(it.matchId)) ChatCache.putChat(it.raw)
+        val s = list.joinToString("~") { it.sig } + "#" + (credits?.toString() ?: "")
+        val wasFailed = failed
+        failed = false
+        loaded = true
+        dataToken = tok
+        dataAccount = ReadCache.account()
+        if (s == sig && !wasFailed && items != null) { done?.invoke(); return }
+        sig = s
+        items = list
+        render()
+        done?.invoke()
     }
 
     /** pull down at the top: load again; the loader turns at least 0.65 s (at most 8 s) */
