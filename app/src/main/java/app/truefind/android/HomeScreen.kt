@@ -215,8 +215,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         body.add(lounges)
         // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
         dailyStrip = DailyStrip(ctx, m, { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }, { shareApp() })
-        column.addView(dailyStrip, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f); leftMargin = m.pi(17f); rightMargin = m.pi(17f) })
-        body.add(dailyStrip)
+        // owner, 9 Dec 2026: the Free Coins / Share strip is off Home — both are at the bottom of the Wallet now (the Live
+        // box's "Earn Coins" opens it); the daily pop-up still opens by itself once a day
         // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
         // owner, 4 Dec 2026: Daily Free Coins is back as the first box (his design, as it is): Daily · Share · Reconnect
         dailySlide = DailySlide(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
@@ -305,7 +305,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         words.addView(HD.tx(ctx, m, "Share with your friends", 21f, Color.WHITE, 900))
-        val sub = if (reward > 0) "Friend joins & recharges: you both get $reward coins" else "Invite your friends to True Find"
+        val sub = if (reward > 0) "Your friend buys anything: you get $reward coins" else "Invite your friends to True Find"
         words.addView(HD.tx(ctx, m, sub, 12.5f, Ui.c("#EDE9FE"), 700).apply { maxLines = 2 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
         // the coins earned so far (they go straight into the wallet when a friend recharges)
@@ -334,7 +334,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val reward = r?.optInt("reward") ?: 0
         val link = if (code.isNotEmpty()) "${Api.origin}/?ref=${android.net.Uri.encode(code)}" else Api.origin
         val msg = if (code.isNotEmpty() && reward > 0)
-            "Join me on True Find — talk to real people on voice and video calls. Use my invite code $code and we both get $reward free coins after your first recharge: $link"
+            "Join me on True Find — talk to real people on voice and video calls. Use my invite code $code: when you buy anything on True Find (a coin pack or a Reconnect plan), I get $reward coins as a thank-you. $link"
         else "Join me on True Find — talk to real people on voice and video calls: $link"
         try {
             context.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).apply {

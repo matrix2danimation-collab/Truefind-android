@@ -26,3 +26,7 @@
   left out), each a 68 dp photo in its profile ring (Bronze when none), red LIVE tag with a blinking white dot (21:23), name under it; the row moves left
   by itself, a finger stops it and pushes it either way, it moves again ~2 s after. With nobody live: the app's faces,
   opening the Live page. The voice wave 74 × 34 dp; soft VIBGYOR lights breathe in the box's glow. The game line under it.
+- Earn Coins (owner, 9 Dec 2026): the Live box's voice wave is replaced by a round glass **"Earn Coins"** pill (TF coin)
+  that opens the Wallet; Home's Free Coins / Share strip is gone (the daily pop-up still opens by itself). The Wallet's
+  very bottom has **Earn Coins**: Daily Free Coins (Collect) and Share & Earn — a friend who joins with my link and buys
+  anything (coin pack or Reconnect plan) gives me 10 coins; only the sharer is paid (backend: Truefind repo referral.ts).

@@ -789,7 +789,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         // (owner, 8 Dec 2026 20:03: the voice wave a little bigger — 62 × 28 → 74 × 34)
-        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(74f), m.pi(34f)))
+        // owner, 9 Dec 2026: in the voice wave's place a round "Earn Coins" button — it opens the Wallet, whose bottom has
+        // Daily free coins and Share & Earn
+        if (!game) line.addView(earnButton(), LayoutParams(-2, m.pi(36f)))
         return line
     }
 
@@ -830,6 +832,22 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * Join on the Video Lounge boxes (owner, 7 Dec 2026: option "7A" he picked): the Celeb-orange pill with white words
      * that beats like a heart — lub-dub — and right after the beat a white shine sweeps across it, every 2 s.
      */
+    /** "Earn Coins": a round glass pill (like the LIVE ROOM tag) with the TF coin; opens the Wallet */
+    private fun earnButton(): View {
+        val ctx = context
+        val b = LinearLayout(ctx).apply {
+            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = CssBox(Color.argb(56, 255, 255, 255), 999f, 1f * m.z, Color.argb(110, 255, 255, 255))
+            setPadding(m.pi(5f), 0, m.pi(13f), 0)
+            contentDescription = "Earn Coins"
+            setOnClickListener { go("/wallet") }
+        }
+        b.addView(HD.coin(ctx), LayoutParams(m.pi(26f), m.pi(26f)))
+        b.addView(HD.tx(ctx, m, "Earn Coins", 12.5f, Color.WHITE, 900), LayoutParams(-2, -2).apply { leftMargin = m.pi(6f) })
+        Ui.pressShort(b)
+        return b
+    }
+
     /** where the corner tab sits: flush with the box's right and bottom edges (out past the box's inner padding) */
     private fun cornerLp() = FrameLayout.LayoutParams(m.pi(114f), m.pi(43f), Gravity.BOTTOM or Gravity.END).apply {
         rightMargin = -m.pi(22f); bottomMargin = m.pi(2f)   // owner, 8 Dec 2026 17:12: a little higher — 14 dp up from the box's bottom, in line with the faces

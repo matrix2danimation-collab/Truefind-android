@@ -561,6 +561,7 @@ fi
 if [ "$SET" = wallet ]; then bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 # only the Google Play payment pictures of the Wallet (25 Nov)
 if [ "$SET" = walletplay ]; then ONLY=g bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
+if [ "$SET" = walletbot ]; then ONLY=01 bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native calls (their own list of screens, from the calls work)
 if [ "$SET" = calls ]; then bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # only the microphone-off pictures of the calls (owner, 25 Nov)
