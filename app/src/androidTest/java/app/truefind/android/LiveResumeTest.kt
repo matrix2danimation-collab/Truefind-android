@@ -30,7 +30,9 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 @RunWith(AndroidJUnit4::class)
 class LiveResumeTest {
-    private lateinit var a: LiveTestActivity
+    private lateinit var a: android.app.Activity
+    /** the test screen (LiveTestActivity) or the real app (MainActivity) */
+    private var real = false
     private lateinit var fake: FakeLive
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val problems = ArrayList<String>()
@@ -41,6 +43,9 @@ class LiveResumeTest {
         fake = FakeLive()
         LiveApi.fake = { n, p -> fake.handle(n, p) }
         shell("mkdir -p $dir")
+        shell("settings put global hide_error_dialogs 1")
+    }
+    private fun openTestScreen() {
         val ready = CountDownLatch(1)
         LiveTestActivity.resumed = ready
         inst.targetContext.startActivity(Intent(inst.targetContext, LiveTestActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -48,9 +53,18 @@ class LiveResumeTest {
         a = LiveTestActivity.last!!
         Thread.sleep(800)
     }
+    private fun openRealApp() {
+        real = true
+        shell("pm grant ${inst.targetContext.packageName} android.permission.POST_NOTIFICATIONS")
+        val mon = inst.addMonitor(MainActivity::class.java.name, null, false)
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("tf_preview", "fx").putExtra("tf_fx_away", true).putExtra("tf_fx_room", "/live/v1"))
+        a = inst.waitForMonitorWithTimeout(mon, 60_000) ?: throw AssertionError("the app did not open")
+        Thread.sleep(9000)
+    }
 
     @After fun end() {
-        try { if (answers(3000)) inst.runOnMainSync { a.finish() } } catch (e: Throwable) { }
+        try { if (::a.isInitialized && answers(3000)) inst.runOnMainSync { a.finish() } } catch (e: Throwable) { }
         Thread.sleep(800)
         LiveApi.fake = null
     }
@@ -107,7 +121,12 @@ class LiveResumeTest {
     private fun away() { shell("input keyevent KEYCODE_HOME") }
     /** … and back, as from the recent apps: the same screen, brought to the front (not made again) */
     private fun back() {
-        inst.targetContext.startActivity(Intent(inst.targetContext, LiveTestActivity::class.java)
+        if (real) {
+            // as the recent apps do: the app's task to the front, nothing new handed to it
+            val am = inst.targetContext.getSystemService(android.app.ActivityManager::class.java)
+            val t = am.appTasks.firstOrNull()
+            if (t != null) t.moveToFront() else shell("monkey -p ${inst.targetContext.packageName} -c android.intent.category.LAUNCHER 1")
+        } else inst.targetContext.startActivity(Intent(inst.targetContext, LiveTestActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
     }
 
@@ -121,7 +140,7 @@ class LiveResumeTest {
         var open = false
         val end = SystemClock.uptimeMillis() + 3000
         while (SystemClock.uptimeMillis() < end) { if (has("Gifts title")) { open = true; break }; Thread.sleep(150) }
-        if (open) { shot("Z_${tag}_gifts"); m { if (!a.screen.onBack()) Unit } ; Thread.sleep(700) }
+        if (open) { shot("Z_${tag}_gifts"); shell("input keyevent KEYCODE_BACK"); Thread.sleep(900) }
         return open
     }
 
@@ -136,16 +155,27 @@ class LiveResumeTest {
         check(giftTapWorks(tag), "$tag: a real tap on the gift box did nothing")
     }
 
-    @Test fun awayAndBack() {
-        m { a.open("/live/v1") }
+    @Test fun awayAndBackTestScreen() {
+        openTestScreen()
+        m { (a as LiveTestActivity).open("/live/v1") }
         Thread.sleep(3500)
+        rounds("T")
+    }
+
+    @Test fun awayAndBackRealApp() {
+        openRealApp()
+        rounds("M")
+    }
+
+    private fun rounds(p: String) {
+        problems.clear()
         check(has("Gifts"), "the room did not open")
-        shot("Z_00_room")
-        check(giftTapWorks("start"), "before going away: a real tap on the gift box did nothing")
+        shot("Z_${p}00_room")
+        check(giftTapWorks("${p}start"), "$p before going away: a real tap on the gift box did nothing")
 
         // away for a moment, for longer than the room's pause (8 s: the video stops being watched), and for long
         for ((i, waitMs) in listOf(2_000L, 12_000L, 35_000L).withIndex()) {
-            val tag = "r${i + 1}_away${waitMs / 1000}s"
+            val tag = "${p}r${i + 1}_away${waitMs / 1000}s"
             note("$tag: away")
             away(); Thread.sleep(waitMs)
             back(); Thread.sleep(1500)
@@ -154,7 +184,7 @@ class LiveResumeTest {
 
         // a finger on the room as the app goes away (the phone's home swipe starts on the app's screen)
         for ((i, moveFirst) in listOf(false, true).withIndex()) {
-            val tag = "f${i + 1}_finger${if (moveFirst) "_moving" else ""}"
+            val tag = "${p}f${i + 1}_finger${if (moveFirst) "_moving" else ""}"
             val dm = a.resources.displayMetrics
             val x = dm.widthPixels * 0.5f; val y0 = dm.heightPixels * 0.55f
             val t0 = SystemClock.uptimeMillis()
@@ -168,7 +198,7 @@ class LiveResumeTest {
         }
 
         val msg = if (problems.isEmpty()) "no problems" else "Problems:\n" + problems.joinToString("\n")
-        note("LiveResumeTest: $msg")
+        note("LiveResumeTest $p: $msg")
         assertTrue(msg, problems.isEmpty())
     }
 }
