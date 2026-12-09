@@ -47,7 +47,6 @@ interface WalletSource {
 object WalletNet : WalletSource {
     private val pool = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
-    private val earn by lazy { WalletEarn(context) { load(quiet = true) } }
 
     // (the front lane: the Wallet's asks never wait behind other pages' reads — Api.invokeFront)
     override fun fn(name: String, body: JSONObject, done: (Api.Result) -> Unit) = Api.invokeFront(name, body, 30000, done)
@@ -124,6 +123,7 @@ class WalletScreen(
 
     private val main = Handler(Looper.getMainLooper())
     private val PAY_GREEN = WC.payGreen
+    private val earn by lazy { WalletEarn(context) { load(quiet = true) } }
 
     // ── state (the same as the web page's) ──
     private var app = "truefind"
