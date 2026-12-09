@@ -70,6 +70,46 @@ object LiveRoomSheets {
         screen.sheets.open(s)
     }
 
+    // ═════════════════════════════ Gift Ranking (the ⋯ menu, owner, 9 Dec 2026) ═════════════════════════════
+    /** who gave the most in this live: gifts and Super Chats in the room's recent lines, biggest first */
+    fun giftRanking(page: LiveRoomPage) {
+        val screen = page.screen
+        val ctx = ctxOf(page)
+        val s = LiveSheets.sheet(screen, "Gift Ranking")
+        val sum = LinkedHashMap<String, Pair<JSONObject, Long>>()
+        for (m in page.visibleMsgs()) {
+            val coins = when (m.optString("kind")) {
+                "gift" -> (LK.gift(m.optString("gift_id"))?.price ?: 0).toLong() * maxOf(1, m.optInt("count"))
+                "sc" -> m.optLong("coins")
+                else -> 0L
+            }
+            val id = m.optString("user_id")
+            if (coins <= 0 || id.isEmpty()) continue
+            sum[id] = Pair(m, (sum[id]?.second ?: 0L) + coins)
+        }
+        val top = sum.values.sortedByDescending { it.second }.take(20)
+        if (top.isEmpty()) {
+            s.body.addView(DK.t(ctx, "No gifts yet in this live.\nSend the first one 🎁", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(t = 26f, b = 30f))
+        }
+        top.forEachIndexed { i, (m, coins) ->
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(4f), Ui.dpi(9f), Ui.dpi(4f), Ui.dpi(9f))
+                isClickable = true; contentDescription = "${i + 1}. ${m.optString("name")}, ${coins} coins"
+                setOnClickListener { s.close(); page.openUser(JSONObject().put("user_id", m.optString("user_id")).put("name", m.optString("name")).put("photo", m.optString("photo"))) }
+            }
+            val medal = when (i) { 0 -> "🥇"; 1 -> "🥈"; 2 -> "🥉"; else -> "${i + 1}" }
+            row.addView(DK.t(ctx, medal, if (i < 3) 22f else 15f, DK.SUB, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(Ui.dpi(34f), DK.WRAP))
+            row.addView(AvatarView(ctx, 40f).apply { set(m.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, l = 4f))
+            row.addView(LK.ellipsize(DK.t(ctx, m.optString("name"), 15.5f, DK.INK)), DK.llp(0, DK.WRAP, 1f, l = 12f, r = 8f))
+            row.addView(Ui.text(ctx, LK.n(coins), 15f, Ui.c("#B45309")).apply {
+                gravity = Gravity.CENTER_VERTICAL; setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(18f), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
+            })
+            if (i > 0) s.body.addView(divider(ctx), DK.llp(DK.MATCH, Ui.dpi(1f)))
+            s.body.addView(row, DK.llp(DK.MATCH, DK.WRAP))
+        }
+        screen.sheets.open(s)
+    }
+
     // ═════════════════════════════ one person ═════════════════════════════
     fun person(page: LiveRoomPage, u: JSONObject) {
         val screen = page.screen
@@ -457,6 +497,8 @@ object LiveRoomSheets {
         private var usersFilter = "all"
         private var usersRender: (() -> Unit)? = null
         private var infoRender: (() -> Unit)? = null
+        /** opened for gifts: only "Gifts" on top, no Chat / Users / Info tabs (owner, 9 Dec 2026) */
+        private val giftsOnly = tab == "gifts" && sub == null
 
         init {
             s.body.addView(wrap, DK.llp(DK.MATCH, DK.WRAP))
@@ -489,6 +531,12 @@ object LiveRoomSheets {
         private fun paintTabs() {
             tabsRow.visibility = if (sub == null) View.VISIBLE else View.GONE
             tabsRow.removeAllViews()
+            if (giftsOnly) {
+                tabsRow.background = null
+                tabsRow.setPadding(0, 0, 0, 0)
+                tabsRow.addView(Ui.text(ctx, "Gifts", 19f, DK.INK).apply { gravity = Gravity.CENTER; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
+                return
+            }
             val viewers = page.room()?.optLong("viewers") ?: 0
             listOf("chat" to "Chat", "users" to "Users (${LK.c(viewers)})", "gifts" to "Gifts", "info" to "Info").forEach { (k, l) ->
                 val on = k == tab
@@ -768,7 +816,7 @@ object LiveRoomSheets {
                         if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.text = "My Coins: ${LK.n(coins)}" }
                         val toName = people.firstOrNull { it.optString("user_id") == to }?.optString("name").orEmpty()
                         s.close()
-                        page.giftSent(JSONObject().put("id", "local-${System.currentTimeMillis()}").put("gift_id", g.id).put("count", count).put("name", "You").put("to_name", toName))
+                        page.giftSent(JSONObject().put("id", "local-${System.currentTimeMillis()}").put("gift_id", g.id).put("count", count).put("name", "You").put("user_id", page.myId()).put("to_user_id", to).put("to_name", toName))
                         screen.showToast("${g.name}${if (count > 1) " x$count" else ""} sent 💜")
                     } else {
                         if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.text = "My Coins: ${LK.n(coins)}" }

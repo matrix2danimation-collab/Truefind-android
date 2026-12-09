@@ -132,6 +132,12 @@ class FakeLive {
     fun count(action: String) = log().count { it == action }
     /** the host's round moves me out of [id] (the Live fund ran low) — or lets me back in */
     fun moveOut(id: String, on: Boolean) { rooms[id]?.movedOut = on }
+    /** someone else in the room sends a Super Chat (owner, 9 Dec 2026: it flies to the host; the dearest pin stays first) */
+    fun otherSc(roomId: String, name: String, amount: Int, text: String) = synchronized(this) { rooms[roomId]?.let { r -> r.msgs.add(sc(r, name, amount, text, System.currentTimeMillis())) } }
+    /** someone else sends a gift to [toUserId] (the host or a guest on a seat) */
+    fun otherGift(roomId: String, name: String, giftId: String, count: Int, toUserId: String, toName: String) = synchronized(this) {
+        rooms[roomId]?.let { r -> r.msgs.add(msg(r, "gift", "u_$name", name, "sent", System.currentTimeMillis()).put("gift_id", giftId).put("count", count).put("to_user_id", toUserId).put("to_name", toName)) }
+    }
 
     /** the host of [roomId] puts me on the seat I asked for (video or audio only): the first minute is paid */
     fun acceptMe(roomId: String) = synchronized(this) {
@@ -190,6 +196,12 @@ class FakeLive {
             "liveRtc" -> return if (action == "fail") ok() else fail(403, "pretend room: no live video")
             "getWallet" -> return ok(JSONObject().put("wallet", JSONObject().put("coins", balance).put("earned_coins", 0)))
             "moderateUser" -> return ok()
+            // a member's profile (the host's profile in Live: Followers · Following · photos)
+            "follow" -> return if (p.optString("action") == "profile") ok(JSONObject().put("profile", JSONObject().put("user_id", p.optString("user_id")).put("name", "Riya Sharma")
+                .put("followers", 1287).put("following", 312).put("photo", pic("Riya Sharma"))
+                .put("photos", JSONArray().put(JSONObject().put("uri", pic("Riya photo 1"))).put(JSONObject().put("uri", pic("Riya photo 2"))).put(JSONObject().put("uri", pic("Riya photo 3"))))))
+                else ok()
+            "reconnect" -> return ok(JSONObject().put("match_id", "mt_${p.optString("other_user_id")}").put("open", true))
             "upload" -> return Api.Result(200, JSONObject().put("file_uri", "private/report_${now}.png"), null)
         }
         if (name != "liveRoom") return fail(404, "unknown function")
