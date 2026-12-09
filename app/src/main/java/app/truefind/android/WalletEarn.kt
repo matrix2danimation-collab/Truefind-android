@@ -73,7 +73,7 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
     private fun words(box: LinearLayout, title: String, sub: CharSequence) {
         val w = LinearLayout(context).apply { orientation = VERTICAL }
         w.addView(HD.tx(context, m, title, 16.5f, Ui.c("#7A3E0B"), 900))
-        w.addView(HD.tx(context, m, sub, 12.5f, Ui.c("#3F6212"), 700).apply { maxLines = 3; ellipsize = null; setLineSpacing(m.px(2f), 1f) }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+        w.addView(HD.tx(context, m, sub, 12.5f, Ui.c("#3F6212"), 700).apply { maxLines = 3; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         box.addView(w, LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f); rightMargin = m.pi(10f) })
     }
 
@@ -97,7 +97,7 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         val w = LinearLayout(context).apply { orientation = VERTICAL }
         w.addView(HD.tx(context, m, "Share & Earn $reward Coins", 16.5f, Ui.c("#4C1D95"), 900))
         w.addView(HD.tx(context, m, "Share True Find with a friend. When your friend joins with your link and buys anything — a coin pack or a Reconnect plan — you get $reward coins.",
-            12.5f, Ui.c("#5B5675"), 600).apply { maxLines = 5; ellipsize = null; setLineSpacing(m.px(2f), 1f) }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+            12.5f, Ui.c("#5B5675"), 600).apply { maxLines = 5; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         s.addView(w, LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f); rightMargin = m.pi(10f) })
         col.addView(s, LayoutParams(-1, -2))
         col.addView(pill("Share", Ui.c("#7C3AED")) { doShare() }, LayoutParams(-1, m.pi(46f)).apply { topMargin = m.pi(10f) })
