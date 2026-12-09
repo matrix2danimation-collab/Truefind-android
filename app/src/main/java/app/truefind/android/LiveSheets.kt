@@ -255,7 +255,7 @@ object LiveSheets {
      * [inRoomGift]: inside the room, "Send Gift" opens the room's gifts; null = from the list / Leaderboard
      * (opens the room and its gifts while the host is live).
      */
-    fun hostProfile(screen: LiveRoomsScreen, roomId: String, inRoomGift: (() -> Unit)?, isHostHere: Boolean = false) {
+    fun hostProfile(screen: LiveRoomsScreen, roomId: String, inRoomGift: (() -> Unit)?, isHostHere: Boolean = false, hostUserId: String = "") {
         val s = sheet(screen, "Room Host Profile")
         val ctx = s.context
         val (box, fail) = loading(s.body)
@@ -301,40 +301,49 @@ object LiveSheets {
                     setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(11f)); setLineSpacing(0f, 1.2f)
                 }, DK.llp(t = 14f))
             }
-            // four numbers
+            // like a member's profile (owner, 9 Dec 2026): Followers · Following · Gifts, 1–2 of their photos, Follow · Reconnect
+            val uid = hostUserId.ifEmpty { host.optString("user_id") }
             val grid = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            val rating = if (stats.isNull("rating") || !stats.has("rating")) "New" else "${stats.optInt("rating")}%"
-            listOf(Triple("👥", LK.n(stats.optLong("online")), "Online"), Triple("👁️", LK.k(stats.optLong("total_visits")), "Total Visits"),
-                Triple("🎁", LK.k(stats.optLong("gifts")), "Gifts"), Triple("💗", rating, "Rating")).forEachIndexed { i, (e, v, l) ->
+            fun stat(v: String, l: String, i: Int): TextView {
                 val c = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                     background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1f), DK.LINE) }
-                    setPadding(Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f))
+                    setPadding(Ui.dpi(4f), Ui.dpi(11f), Ui.dpi(4f), Ui.dpi(11f))
+                    contentDescription = l
                 }
-                c.addView(Ui.text(ctx, e, 17f, DK.INK, false))
-                c.addView(DK.t(ctx, v, 16.5f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
-                c.addView(DK.t(ctx, l, 11.5f, DK.SUB, false).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 1f))
+                val num = DK.t(ctx, v, 18f, DK.INK).apply { gravity = Gravity.CENTER }
+                c.addView(num, DK.llp(DK.WRAP, DK.WRAP))
+                c.addView(DK.t(ctx, l, 12f, DK.SUB, false).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 1f))
                 grid.addView(c, DK.llp(0, DK.WRAP, 1f, l = if (i == 0) 0f else 8f))
+                return num
             }
-            wrap.addView(grid, DK.llp(t = 12f))
-            // the rows
-            val rows = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+            val followersTv = stat(LK.k(followers), "Followers", 0)
+            val followingTv = stat("–", "Following", 1)
+            stat(LK.k(stats.optLong("gifts")), "Gifts", 2)
+            wrap.addView(grid, DK.llp(t = 14f))
+            // their photos (1–2 of the 5 a member can put up)
+            val photosHead = DK.t(ctx, "Photos", 15.5f, DK.INK).apply { visibility = View.GONE }
+            wrap.addView(photosHead, DK.llp(t = 16f))
+            val photosRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
+            wrap.addView(photosRow, DK.llp(DK.MATCH, Ui.dpi(176f), t = 8f))
+            var prof: JSONObject? = null
+            if (uid.isNotEmpty()) LiveApi.other("follow", JSONObject().put("action", "profile").put("user_id", uid)) { pr ->
+                if (!s.isOpen) return@other
+                val p = pr.data.optJSONObject("profile") ?: return@other
+                prof = p
+                if (p.has("followers")) followersTv.text = LK.k(maxOf(followers.toLong(), p.optLong("followers")))
+                followingTv.text = LK.k(p.optLong("following"))
+                val photos = DK.arr(p.optJSONArray("photos")).map { it.optString("uri") }.filter { it.isNotBlank() }.take(2)
+                if (photos.isEmpty()) return@other
+                photos.forEachIndexed { i, uri ->
+                    val cell = PostGrid.tile(ctx, PostGrid.Post(false, uri, ""), "Photo ${i + 1} of ${host.optString("name")}")
+                    DK.roundClip(cell, 14f)
+                    photosRow.addView(cell, DK.llp(0, DK.MATCH, 1f, l = if (i == 0) 0f else 8f))
+                }
+                if (photos.size == 1) photosRow.addView(View(ctx), DK.llp(0, DK.MATCH, 1f, l = 8f))
+                photosHead.visibility = View.VISIBLE; photosRow.visibility = View.VISIBLE
+                photosRow.alpha = 0f; photosRow.animate().alpha(1f).setDuration(220).start()
             }
-            val cat = room.optString("category").let { if (it == "Chat" || it.isBlank()) "Live Talk & Meet" else it }
-            listOf(Triple("Room Name", room.optString("name"), false), Triple("Room ID", room.optString("code"), true), Triple("Category", cat, false),
-                Triple("Language", room.optString("language"), false), Triple("Hosting since", LK.dateLong(d.optString("hosting_since")), false)).forEachIndexed { i, (k, v, copy) ->
-                if (i > 0) rows.addView(View(ctx).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
-                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(11f)) }
-                row.addView(DK.t(ctx, k, 14.5f, DK.SUB, true), DK.llp(DK.WRAP, DK.WRAP))
-                row.addView(DK.t(ctx, v, 14.5f, DK.INK).apply { gravity = Gravity.END }, DK.llp(0, DK.WRAP, 1f, l = 10f))
-                if (copy) row.addView(DK.iconButton(ctx, DIcon(DIcon.COPY, DK.SUB, 15f), 26f, null, "Copy $k").apply {
-                    setOnClickListener { screen.showToast(if (liveCopy(ctx, v)) "Copied" else "Could not copy") }
-                }, DK.llp(Ui.dpi(26f), Ui.dpi(26f), l = 6f))
-                rows.addView(row)
-            }
-            wrap.addView(rows, DK.llp(t = 12f))
             // Follow / Send Gift
             val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             val mine = d.optBoolean("mine")
@@ -362,24 +371,65 @@ object LiveSheets {
                     }
                 }
                 btns.addView(fb, DK.llp(0, Ui.dpi(50f), 1f))
+                // Reconnect (owner, 9 Dec 2026: "रिकनेक्ट ज़रूर दिखे") — their Reconnect chat, the same steps as on a profile
+                if (uid.isNotEmpty()) btns.addView(DK.button(ctx, "Reconnect", DIcon(DIcon.HEART, Color.WHITE, 18f), colors = intArrayOf(Ui.c("#FF4D8D"), Ui.c("#E11D74"))).apply {
+                    contentDescription = "Reconnect"
+                    setOnClickListener { s.close(); reconnect(screen, uid, prof ?: host) }
+                }, DK.llp(0, Ui.dpi(50f), 1f, l = 10f))
             } else {
                 btns.addView(DK.t(ctx, "This is your room · ${LK.n(followers)} followers", 14.5f, DK.SUB, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(0, DK.WRAP, 1f, t = 14f, b = 14f))
             }
+            wrap.addView(btns, DK.llp(t = 16f))
             if (!isHostHere && !mine) {
-                btns.addView(DK.lineButton(ctx, "Send Gift", DIcon(DIcon.GIFT, DK.PURPLE, 19f)).apply {
+                wrap.addView(DK.lineButton(ctx, "Send Gift", DIcon(DIcon.GIFT, DK.PURPLE, 19f)).apply {
                     setOnClickListener {
                         s.close()
                         if (inRoomGift != null) inRoomGift()
                         else if (live) { screen.giftOnJoin = room.optString("id"); screen.nav.go("/live/${room.optString("id")}") }
                         else screen.showToast("Gifts can be sent while the host is live.")
                     }
-                }, DK.llp(0, Ui.dpi(50f), 1f, l = 10f))
+                }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 10f))
             }
-            wrap.addView(btns, DK.llp(t = 16f))
             s.body.addView(wrap)
             wrap.fadeUpIn()
         }
         screen.sheets.open(s)
+    }
+}
+
+/** Reconnect with a person from Live (the host's profile): their Reconnect chat, the same steps as a member's profile's Message */
+fun LiveSheets.reconnect(screen: LiveRoomsScreen, userId: String, d: JSONObject) {
+    LiveApi.other("reconnect", JSONObject().put("action", "open").put("other_user_id", userId)) { r ->
+        val res = r.data
+        val id = res.optString("match_id")
+        if (!r.ok || id.isEmpty()) { screen.showToast(res.optString("message").ifEmpty { res.optString("error") }.ifEmpty { "Could not open Reconnect. Please try again." }); return@other }
+        val other = JSONObject().put("user_id", userId).put("name", d.optString("name")).put("photo", d.optString("photo")).put("photo_thumb", d.optString("photo_thumb"))
+            .put("verified", d.optBoolean("verified")).put("online", d.optBoolean("online", true)).put("age", d.opt("age") ?: JSONObject.NULL).put("gender", d.optString("gender"))
+        val open = res.optBoolean("open")
+        val credits = res.optInt("credits", 0)
+        val free = res.optInt("free_left", 0)
+        val chat = JSONObject().put("match_id", id).put("open", open).put("other", other)
+        when {
+            open -> { ChatCache.putChat(chat); screen.nav.go("/chat/$id") }
+            credits >= 1 || free < 1 -> {
+                val layer = screen.layer
+                val why = if (res.optBoolean("free_limit")) "Free messages are for 3 people a day — used up today" else ""
+                ReconnectSheet.show(screen.context, layer.width.takeIf { it > 0 } ?: screen.width, layer.height.takeIf { it > 0 } ?: screen.height,
+                    ReconnectSheet.Person(userId, id, d.optString("name"), d.optString("photo_thumb").ifEmpty { d.optString("photo") }, why),
+                    { v ->
+                        layer.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                        v.alpha = 0f; v.animate().alpha(1f).setDuration(180).start()
+                        val close: () -> Unit = { v.animate().alpha(0f).setDuration(160).withEndAction { (v.parent as? android.view.ViewGroup)?.removeView(v) }.start() }
+                        close
+                    },
+                    onOpen = { cid -> screen.nav.go("/chat/$cid") }, onAddCoins = { screen.nav.go("/wallet") })
+            }
+            else -> {
+                if (free >= 2) ChatOutbox.add(id, "Hi 👋", null)
+                ChatCache.putChat(chat.put("free_left", if (free >= 2) free - 1 else free))
+                screen.nav.go("/chat/$id")
+            }
+        }
     }
 }
 

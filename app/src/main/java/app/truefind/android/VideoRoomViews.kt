@@ -41,6 +41,8 @@ interface LiveRoomViews {
     fun onBack(): Boolean
     /** a person's video started or stopped (uid 0 = me) */
     fun videoChanged() {}
+    /** a Super Chat was sent (mine or someone else's): it flies to the host (owner, 9 Dec 2026) */
+    fun scFly(m: JSONObject) {}
 }
 
 /**
@@ -77,14 +79,31 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     }
 
     // ═════════════════════════ the screen ═════════════════════════
-    private val stage = Stage()
+    /**
+     * The room (owner, 9 Dec 2026, his picture "Chill Talk Room"): the host fills the whole screen, top to bottom; the 6
+     * seats stand over the video, 3 down the left side and 3 down the right, each the size a seat had before; the top bar
+     * of his picture (‹ · name · LIVE · ID · share · ⋯ — the host and the Online count under it); the chat at the bottom
+     * over the video; the round gift box at the bottom right.
+     */
+    private val seatsLayer = SeatsLayer()
+    private val headerBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    /** the space the seats take in the column (the chat starts under them) */
+    private val seatsSpace = View(ctx)
     override val root: FrameLayout = object : FrameLayout(ctx) {
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
-            // the boxes take 46% of the screen's height (owner, 7 Dec 2026: was 58% — the chat needs room for 8–9 lines)
-            val sh = (h * 0.46f).toInt()
-            val lp = stage.layoutParams as? LinearLayout.LayoutParams ?: return
-            if (lp.height != sh) post { lp.height = sh; stage.layoutParams = lp }
+            // a seat keeps the size it had (8 Dec 2026): the boxes took 46% of the height, 3 rows; the host's box half the width, 2 seats beside it
+            val gap = Ui.dpi(6f)
+            val inner = w - Ui.dpi(12f)
+            val bw = (inner - gap) / 2
+            val sw = max(Ui.dpi(60f), (inner - bw - 2 * gap) / 2)
+            val sh = max(Ui.dpi(72f), ((h * 0.46f).toInt() - 2 * gap) / 3)
+            val space = 3 * sh + 2 * gap + Ui.dpi(6f)
+            post {
+                seatsLayer.seatW = sw; seatsLayer.seatH = sh; seatsLayer.requestLayout()
+                val lp = seatsSpace.layoutParams as? LinearLayout.LayoutParams
+                if (lp != null && lp.height != space) { lp.height = space; seatsSpace.layoutParams = lp }
+            }
             pinW = max(Ui.dpi(230f), (w * 0.72f).toInt())
         }
     }
@@ -93,13 +112,15 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val giftLayer = FrameLayout(ctx)
     private var pinW = Ui.dpi(270f)
 
-    // header
-    private val hostAv = AvatarView(ctx, 34f, GOLD, 2f)
-    private val hostName = Ui.text(ctx, "", 13f, Color.WHITE)
-    private val roomTitle = Ui.text(ctx, "", 10.5f, SUBTLE, false)
-    private val followBtn = Ui.text(ctx, "Follow", 11f, Color.WHITE)
-    private val tops = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    private val viewersTv = Ui.text(ctx, "", 11f, Color.WHITE)
+    // the top bar (his picture)
+    private val titleTv = Ui.text(ctx, "", 17f, Color.WHITE)
+    private val idTv = Ui.text(ctx, "", 12.5f, Ui.ca("#ffffff", 0.86f), false)
+    private val hostAv = AvatarView(ctx, 36f, Color.WHITE, 1.5f, online = true)
+    private val hostName = Ui.text(ctx, "", 14f, Color.WHITE)
+    private val onlineTv = Ui.text(ctx, "", 13f, Color.WHITE)
+    private val reqPill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    private val reqPillCount = Ui.text(ctx, "", 10f, Color.WHITE)
+    private var menuPop: FrameLayout? = null
 
     // the boxes
     private val mainBox = SeatBox(true)
@@ -114,7 +135,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         override fun getBottomFadingEdgeStrength(): Float = 0f
     }.apply {
         isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
-        isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(Ui.dpi(90f))
+        isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(Ui.dpi(70f))
         isFillViewport = true
     }
     private val chatCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM }
@@ -127,26 +148,33 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val micBtn = roundIcon(DIcon.MIC, "Mic")
     private val camBtn = roundIcon(DIcon.VIDEO, "Camera")
     private val scBtn = LinearLayout(ctx)
-    private val giftBtn = roundIcon(DIcon.GIFT, "Gifts", GOLD)
+    /** the round gift box of his picture (bottom right, over the video) */
+    private val giftBtn = GiftBoxButton()
     private val heartBtn = roundIcon(DIcon.HEART, "Send hearts", Ui.c("#FF4D8D"))
     private val usersBtn = roundIcon(DIcon.USERS, "People in the room")
 
     private val ticker = object : Runnable { override fun run() { tickPins(); main.postDelayed(this, 1000) } }
 
     init {
-        root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(BG_TOP, BG_BOTTOM))
+        root.setBackgroundColor(BG_TOP)
         root.clipChildren = false
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(header(), DK.llp(DK.MATCH, Ui.dpi(44f), l = 8f, t = 10f, r = 8f))
+        // the host (or the guest the host put in the big box) under everything, the whole screen
+        root.addView(mainBox, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // shades, so the words stay readable on any video
+        root.addView(ShadeView(ctx, intArrayOf(Ui.ca("#000000", 0.55f), Ui.ca("#000000", 0f)), floatArrayOf(0f, 1f)), DK.flp(DK.MATCH, Ui.dpi(190f), Gravity.TOP))
+        root.addView(View(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#0F071E", 0.45f), Ui.ca("#0F071E", 0.82f)))
+        }, DK.flp(DK.MATCH, Ui.dpi(380f), Gravity.BOTTOM))
 
-        // stage: the big box on the left, full height, and the 6 seats beside it, 2 × 3 (Stage lays them out)
-        stage.addView(mainBox)
-        sideBoxes.forEach { stage.addView(it) }
-        col.addView(stage, DK.llp(DK.MATCH, Ui.dpi(440f), l = 6f, t = 10f, r = 6f))
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        headerBox.addView(headerTop(), DK.llp(DK.MATCH, Ui.dpi(50f)))
+        headerBox.addView(headerHost(), DK.llp(DK.MATCH, Ui.dpi(46f), t = 4f))
+        col.addView(headerBox, DK.llp(DK.MATCH, DK.WRAP, l = 6f, t = 6f, r = 10f))
+        col.addView(seatsSpace, DK.llp(DK.MATCH, Ui.dpi(330f), t = 8f))
 
         pinScroll.addView(pinRow)
         pinScroll.visibility = View.GONE
-        col.addView(pinScroll, DK.llp(DK.MATCH, DK.WRAP, l = 8f, t = 8f, r = 8f))
+        col.addView(pinScroll, DK.llp(DK.MATCH, DK.WRAP, l = 8f, t = 4f, r = 8f))
 
         // the chat: the newest line at the bottom; a finger scrolls back up through the older ones
         chatScroll.addView(chatCol, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
@@ -155,67 +183,164 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             chatAtEnd = child == null || y + v.height >= child.height - Ui.dpi(40f)
         }
         val chatArea = FrameLayout(ctx)
-        chatArea.addView(chatScroll, DK.flp(DK.MATCH, DK.MATCH, r = 62f))
+        chatArea.addView(chatScroll, DK.flp(DK.MATCH, DK.MATCH, r = 70f))
         col.addView(chatArea, DK.llp(DK.MATCH, 0, 1f, l = 8f, t = 4f, r = 8f))
         col.addView(bar(), DK.llp(DK.MATCH, DK.WRAP))
         root.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        root.addView(hearts, DK.flp(Ui.dpi(60f), Ui.dpi(320f), Gravity.BOTTOM or Gravity.END, r = 4f, b = 64f))
+        // the 6 seats over the video: 3 on the left, 3 on the right, under the top bar
+        sideBoxes.forEach { seatsLayer.addView(it) }
+        root.addView(seatsLayer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(hearts, DK.flp(Ui.dpi(60f), Ui.dpi(300f), Gravity.BOTTOM or Gravity.END, r = 8f, b = 128f))
+        giftBtn.setOnClickListener { LiveRoomSheets.panel(page, "gifts") }
+        root.addView(giftBtn, DK.flp(Ui.dpi(60f), Ui.dpi(60f), Gravity.BOTTOM or Gravity.END, r = 8f, b = 64f))
         root.addView(burstFx, DK.flp())
         root.addView(giftLayer, DK.flp())
         giftLayer.isClickable = false
         main.postDelayed(ticker, 1000)
         root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) { main.removeCallbacks(ticker); main.postDelayed(ticker, 1000) }
-            override fun onViewDetachedFromWindow(v: View) { main.removeCallbacks(ticker) }
+            override fun onViewDetachedFromWindow(v: View) {
+                main.removeCallbacks(ticker)
+                // nothing half-flown stays behind (a cancelled animation never reaches its end)
+                flying.toList().forEach { it.animate().cancel() }
+                flying.clear(); giftLayer.removeAllViews()
+            }
         })
     }
 
-    // ───────── header: the host · supporters · watching · close ─────────
-    private fun header(): View {
+    // ───────── the top bar (his picture): ‹ · room name · LIVE · ID · share · ⋯ ─────────
+    private fun glassCircle(icon: String, desc: String, iconDp: Float, click: () -> Unit): FrameLayout = FrameLayout(ctx).apply {
+        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.38f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.14f)) }
+        addView(ImageView(ctx).apply { setImageDrawable(DIcon(icon, Color.WHITE, iconDp, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+        isClickable = true; contentDescription = desc
+        setOnClickListener { click() }
+        Ui.pressable(this, 0.92f)
+    }
+
+    private fun headerTop(): View {
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(FrameLayout(ctx).apply {
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.CHEVRON_LEFT, Color.WHITE, 26f, stroke = 2.6f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            isClickable = true; contentDescription = "Leave room"
+            setOnClickListener { page.leave() }
+        }, DK.llp(Ui.dpi(38f), Ui.dpi(44f)))
+        val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
+        val line1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        LK.ellipsize(titleTv).setShadowLayer(Ui.dp(3f), 0f, Ui.dp(1f), Ui.ca("#000000", 0.45f))
+        line1.addView(titleTv, DK.llp(DK.WRAP, DK.WRAP))
+        titleTv.maxWidth = Ui.dpi(170f)
+        line1.addView(Ui.text(ctx, "🔥 LIVE", 11f, Color.WHITE).apply {
+            gravity = Gravity.CENTER; letterSpacing = 0.04f
+            background = DK.grad(intArrayOf(Ui.c("#FF3D8B"), Ui.c("#C026D3")), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
+            setPadding(Ui.dpi(8f), 0, Ui.dpi(9f), 0)
+            contentDescription = "Live"
+        }, DK.llp(DK.WRAP, Ui.dpi(21f), l = 8f))
+        tx.addView(line1)
+        idTv.apply {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(DIcon.COPY, Ui.ca("#ffffff", 0.86f), 14f), null); compoundDrawablePadding = Ui.dpi(6f)
+            isClickable = true; contentDescription = "Copy Room ID"
+            setOnClickListener { page.copyId() }
+        }
+        tx.addView(idTv, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+        row.addView(tx, DK.llp(0, DK.WRAP, 1f, l = 2f))
+        row.addView(glassCircle(DIcon.SHARE, "Share room", 19f) { page.share() }, DK.llp(Ui.dpi(40f), Ui.dpi(40f), r = 8f))
+        row.addView(glassCircle(LK.MORE, "Room menu", 22f) { showMenu() }, DK.llp(Ui.dpi(40f), Ui.dpi(40f)))
+        return row
+    }
+
+    /** the host (photo with the green dot, name, Verified, 👑 Host) and "N Online" */
+    private fun headerHost(): View {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val chip = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(Ui.ca("#241242", 0.72f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
-            setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(8f), Ui.dpi(4f))
+            background = GradientDrawable().apply { setColor(Ui.ca("#000000", 0.38f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
+            setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(12f), Ui.dpi(3f))
             isClickable = true; contentDescription = "Host profile"
-            setOnClickListener { page.room()?.let { LiveSheets.hostProfile(page.screen, page.roomId, { LiveRoomSheets.panel(page, "gifts") }, page.isHost()) } }
+            setOnClickListener { openHostProfile() }
         }
         chip.addView(hostAv, DK.llp(DK.WRAP, DK.WRAP))
-        val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(8f), 0, Ui.dpi(6f), 0) }
-        LK.ellipsize(hostName).maxWidth = Ui.dpi(130f)
-        LK.ellipsize(roomTitle).maxWidth = Ui.dpi(130f)
-        tx.addView(hostName); tx.addView(roomTitle)
+        val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(8f), 0, 0, 0) }
+        LK.ellipsize(hostName).maxWidth = Ui.dpi(140f)
+        hostName.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, VerifiedBadge(14f), null); hostName.compoundDrawablePadding = Ui.dpi(4f)
+        tx.addView(hostName)
+        tx.addView(Ui.text(ctx, "👑 Host", 10.5f, Color.WHITE).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            background = DK.grad(intArrayOf(Ui.c("#A855F7"), Ui.c("#7C3AED")), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
+            setPadding(Ui.dpi(7f), 0, Ui.dpi(8f), 0)
+        }, DK.llp(DK.WRAP, Ui.dpi(17f), t = 2f))
         chip.addView(tx, DK.llp(DK.WRAP, DK.WRAP))
-        followBtn.apply {
-            gravity = Gravity.CENTER; setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0); isClickable = true
-            setOnClickListener { page.toggleFollow(true) }
-        }
-        chip.addView(followBtn, DK.llp(DK.WRAP, Ui.dpi(26f)))
-        row.addView(chip, DK.llp(DK.WRAP, DK.WRAP))
+        row.addView(chip, DK.llp(DK.WRAP, DK.WRAP, l = 4f))
         row.addView(View(ctx), DK.llp(0, 1, 1f))
-        tops.isClickable = true; tops.contentDescription = "Top supporters"
-        tops.setOnClickListener { LiveRoomSheets.panel(page, "users") }
-        row.addView(tops, DK.llp(DK.WRAP, DK.WRAP, r = 6f))
-        viewersTv.apply {
-            gravity = Gravity.CENTER_VERTICAL; background = glassPill(0.4f); setPadding(Ui.dpi(8f), 0, Ui.dpi(9f), 0)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.EYE, Color.WHITE, 13f, stroke = 2.2f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
+        // the host's own Requests (it was on the big box)
+        reqPill.apply {
+            background = glassPill(0.45f)
+            setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0)
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.USER_PLUS, Color.WHITE, 14f, stroke = 2.2f)) }, DK.llp(Ui.dpi(14f), Ui.dpi(14f), r = 5f))
+            addView(Ui.text(ctx, "Requests", 12f, Color.WHITE))
+            reqPillCount.apply { gravity = Gravity.CENTER; background = DK.pill(Ui.c("#FF1E42")); setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0); minWidth = Ui.dpi(16f) }
+            addView(reqPillCount, DK.llp(DK.WRAP, Ui.dpi(16f), l = 5f))
+            isClickable = true; contentDescription = "Join requests"
+            setOnClickListener { LoungeSheets.requests(page) }
+            visibility = View.GONE
+        }
+        row.addView(reqPill, DK.llp(DK.WRAP, Ui.dpi(32f), r = 6f))
+        onlineTv.apply {
+            gravity = Gravity.CENTER_VERTICAL; background = glassPill(0.45f); setPadding(Ui.dpi(11f), 0, Ui.dpi(12f), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.USERS, Color.WHITE, 15f, stroke = 2.3f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
             isClickable = true; setOnClickListener { LiveRoomSheets.panel(page, "users") }
         }
-        row.addView(viewersTv, DK.llp(DK.WRAP, Ui.dpi(26f), r = 6f))
-        // the room menu (report, block, rate, leave the seat): it was my own photo at the bottom right (owner, 7 Dec 2026: no photo there)
-        row.addView(FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.4f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.MORE, Color.WHITE, 16f, stroke = 2.6f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-            isClickable = true; contentDescription = "Room menu"
-            setOnClickListener { LiveRoomSheets.menu(page) }
-        }, DK.llp(Ui.dpi(32f), Ui.dpi(32f), r = 6f))
-        row.addView(FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#000000", 0.4f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.12f)) }
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.X, Color.WHITE, 14f, stroke = 2.8f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-            isClickable = true; contentDescription = "Leave room"
-            setOnClickListener { page.leave() }
-        }, DK.llp(Ui.dpi(32f), Ui.dpi(32f)))
+        row.addView(onlineTv, DK.llp(DK.WRAP, Ui.dpi(32f)))
         return row
+    }
+
+    private fun openHostProfile() {
+        if (page.room() == null) return
+        LiveSheets.hostProfile(page.screen, page.roomId, if (page.isHost()) null else ({ LiveRoomSheets.panel(page, "gifts", giftTo = page.host()?.optString("user_id")) }), page.isHost(),
+            hostUserId = page.host()?.optString("user_id").orEmpty())
+    }
+
+    // ───────── the ⋯ menu of his picture: Room Info · Members (N) · Gift Ranking · Leave Room ─────────
+    private fun showMenu() {
+        if (menuPop != null) { closeMenu(); return }
+        val isHost = page.isHost()
+        val pop = FrameLayout(ctx).apply { isClickable = true; contentDescription = "Close menu"; setOnClickListener { closeMenu() } }
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(18f) }
+            elevation = Ui.dp(14f)
+            setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f))
+            isClickable = true
+        }
+        fun item(icon: String, label: String, red: Boolean = false, f: () -> Unit) {
+            if (card.childCount > 0) card.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EEEAF6")) }, DK.llp(DK.MATCH, Ui.dpi(1f), l = 12f, r = 12f))
+            val c = if (red) Ui.c("#DC2626") else Ui.c("#15141F")
+            card.addView(Ui.text(ctx, label, 15f, c).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, c, 21f, stroke = 2.1f), null, null, null); compoundDrawablePadding = Ui.dpi(14f)
+                setPadding(Ui.dpi(12f), 0, Ui.dpi(16f), 0)
+                isClickable = true; contentDescription = label
+                setOnClickListener { closeMenu(); f() }
+            }, DK.llp(DK.MATCH, Ui.dpi(50f)))
+        }
+        item(DIcon.INFO, "Room Info") { LiveRoomSheets.panel(page, "info") }
+        item(DIcon.USERS, "Members (${LK.n(page.room()?.optLong("viewers") ?: page.watching())})") { LiveRoomSheets.panel(page, "users") }
+        item(DIcon.GIFT, "Gift Ranking") { LiveRoomSheets.giftRanking(page) }
+        item(LK.MORE, "More options") { LiveRoomSheets.menu(page) }
+        item(DIcon.LOG_OUT, if (isHost) "End Live (Host)" else "Leave Room", true) { page.leave() }
+        pop.addView(card, DK.flp(Ui.dpi(236f), DK.WRAP, Gravity.TOP or Gravity.END, t = 58f, r = 10f))
+        root.addView(pop, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        menuPop = pop
+        card.pivotX = Ui.dp(226f); card.pivotY = 0f
+        card.alpha = 0f; card.scaleX = 0.9f; card.scaleY = 0.9f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(170).setInterpolator(DK.EASE_OUT).start()
+    }
+
+    private fun closeMenu() {
+        val p = menuPop ?: return
+        menuPop = null
+        val card = p.getChildAt(0)
+        card?.animate()?.cancel()
+        card?.animate()?.alpha(0f)?.scaleX(0.94f)?.scaleY(0.94f)?.setDuration(120)?.withEndAction { root.removeView(p) }?.start() ?: root.removeView(p)
     }
 
     // ───────── the bar at the bottom ─────────
@@ -277,8 +402,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             Ui.pressable(this, 0.92f)
         }
         bar.addView(scBtn, DK.llp(Ui.dpi(52f), DK.WRAP, l = 4f))
-        giftBtn.setOnClickListener { LiveRoomSheets.panel(page, "gifts") }
-        bar.addView(giftBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 4f))
         heartBtn.setOnClickListener { v -> page.like(); burst(v) }
         bar.addView(heartBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
         usersBtn.setOnClickListener { LiveRoomSheets.panel(page, "users") }
@@ -324,17 +447,13 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val r = page.room() ?: return
         val h = page.host()
         val isHost = page.isHost()
+        titleTv.text = r.optString("name").ifEmpty { "Live" }
+        idTv.text = "ID: ${r.optString("code")}"
         hostAv.set(h?.optString("photo"))
-        hostName.text = "${DK.first(h?.optString("name")).ifEmpty { "Host" }} • Host"
-        roomTitle.text = r.optString("name")
-        followBtn.visibility = if (isHost) View.GONE else View.VISIBLE
-        followBtn.text = if (page.followed) "Following" else "Follow"
-        followBtn.background = if (page.followed) glassPill(0.25f) else DK.grad(PINK_GRAD, 99f)
-        followBtn.contentDescription = followBtn.text
+        hostName.text = DK.first(h?.optString("name")).ifEmpty { "Host" }
         val watching = page.watching()
-        viewersTv.text = LK.c(watching)
-        viewersTv.contentDescription = "$watching watching"
-        renderTops()
+        onlineTv.text = "${LK.n(watching)} Online"
+        onlineTv.contentDescription = "$watching watching"
         val (big, side) = seating()
         mainBox.bind(big)
         // my own request waits in the first empty seat
@@ -344,7 +463,11 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             if (pending) pendingShown = true
             sideBoxes[i].bind(p, pending)
         }
-        mainBox.setRequests(if (isHost) page.wishlist().size else -1)
+        val reqs = page.wishlist().size
+        reqPill.visibility = if (isHost) View.VISIBLE else View.GONE
+        reqPillCount.text = "$reqs"
+        reqPillCount.visibility = if (reqs > 0) View.VISIBLE else View.GONE
+        reqPill.contentDescription = if (reqs > 0) "Join requests: $reqs" else "Join requests"
         // the bar: mic / camera for the people on a seat, Super Chat · gifts · hearts for everyone but the host
         val onSeat = page.onSeat()
         val audioSeat = page.mySeatMedia() == "audio"
@@ -381,74 +504,60 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         sideBoxes.forEach { it.paintSpeaking() }
     }
 
-    /** the three biggest givers among the recent lines */
-    private fun renderTops() {
-        val sum = HashMap<String, Pair<JSONObject, Long>>()
-        for (m in page.visibleMsgs()) {
-            val coins = when (m.optString("kind")) {
-                "gift" -> (LK.gift(m.optString("gift_id"))?.price ?: 0).toLong() * max(1, m.optInt("count"))
-                "sc", "text" -> m.optLong("coins")
-                else -> 0L
-            }
-            if (coins <= 0) continue
-            val id = m.optString("user_id")
-            val was = sum[id]
-            sum[id] = Pair(m, (was?.second ?: 0L) + coins)
-        }
-        val top = sum.values.sortedByDescending { it.second }.take(3)
-        val sig = top.joinToString { it.first.optString("user_id") }
-        if (tops.tag == sig) return
-        tops.tag = sig
-        tops.removeAllViews()
-        top.forEachIndexed { i, (m, _) ->
-            tops.addView(AvatarView(ctx, 20f, BG_BOTTOM, 1.5f).apply { set(m.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, l = if (i == 0) 0f else -6f))
-        }
-        tops.visibility = if (top.isEmpty()) View.GONE else View.VISIBLE
-    }
-
-    // ═════════════════════════ the stage ═════════════════════════
-    /** the stage (owner, 8 Dec 2026, 20:11: "होस्ट के अलावा 6 … होस्ट भी अच्छी तरह से दिखे पूरा"): the big box runs the
-     *  full height on the left and takes half the width, so a phone's upright camera shows the host whole; the 6 seats sit
-     *  beside it in 2 columns × 3 rows, all the same size. Children: the big box first, then the seats in reading order. */
-    private inner class Stage : ViewGroup(ctx) {
+    // ═════════════════════════ the seats over the video ═════════════════════════
+    /** 3 seats down the left side and 3 down the right (owner, 9 Dec 2026), under the top bar; seat size from the screen
+     *  (root.onSizeChanged). Children: the 6 seats in order — left column top to bottom, then the right column. */
+    private inner class SeatsLayer : ViewGroup(ctx) {
+        var seatW = Ui.dpi(84f)
+        var seatH = Ui.dpi(110f)
         private val gap = Ui.dpi(6f)
+        private val side = Ui.dpi(8f)
         private fun exact(px: Int) = MeasureSpec.makeMeasureSpec(max(0, px), MeasureSpec.EXACTLY)
-        private fun bigW(w: Int) = (w - gap) / 2
+        init { clipChildren = false }
 
         override fun onMeasure(wSpec: Int, hSpec: Int) {
-            val w = MeasureSpec.getSize(wSpec)
-            val h = if (MeasureSpec.getMode(hSpec) == MeasureSpec.UNSPECIFIED) Ui.dpi(360f) else MeasureSpec.getSize(hSpec)
-            val bw = bigW(w)
-            val sw = (w - bw - 2 * gap) / 2
-            val sh = (h - 2 * gap) / 3
-            for (i in 0 until childCount) {
-                if (i == 0) getChildAt(i).measure(exact(bw), exact(h)) else getChildAt(i).measure(exact(sw), exact(sh))
-            }
-            setMeasuredDimension(w, h)
+            for (i in 0 until childCount) getChildAt(i).measure(exact(seatW), exact(seatH))
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), MeasureSpec.getSize(hSpec))
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val w = r - l
-            val h = b - t
-            val bw = bigW(w)
-            val sw = (w - bw - 2 * gap) / 2
-            val sh = (h - 2 * gap) / 3
+            val top = headerBox.bottom + Ui.dpi(8f)
             for (i in 0 until childCount) {
-                val c = getChildAt(i)
-                if (i == 0) { c.layout(0, 0, bw, h); continue }
-                val col = (i - 1) % 2
-                val row = (i - 1) / 2
-                val x = bw + gap + col * (sw + gap)
-                val y = row * (sh + gap)
-                // the last column and row take what rounding left over, so the edges line up
-                c.layout(x, y, if (col == 1) w else x + sw, if (row == 2) h else y + sh)
+                val right = i >= 3
+                val row = i % 3
+                val x = if (right) w - side - seatW else side
+                val y = top + row * (seatH + gap)
+                getChildAt(i).layout(x, y, x + seatW, y + seatH)
             }
+        }
+    }
+
+    /** the round gift box (his picture): a glossy pink → purple ball with the gift in it */
+    private inner class GiftBoxButton : FrameLayout(ctx) {
+        init {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = Ui.dp(40f)
+                setGradientCenter(0.35f, 0.3f)
+                colors = intArrayOf(Ui.c("#FF7AC6"), Ui.c("#E9348F"), Ui.c("#8B2BE2"))
+                setStroke(Ui.dpi(2f), Ui.ca("#ffffff", 0.55f))
+            }
+            elevation = Ui.dp(6f)
+            // the shine on the ball
+            addView(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.32f)) }; rotation = -25f },
+                DK.flp(Ui.dpi(24f), Ui.dpi(11f), Gravity.TOP or Gravity.START, l = 12f, t = 8f))
+            addView(Ui.text(ctx, "🎁", 27f, Color.WHITE, false).apply { gravity = Gravity.CENTER; includeFontPadding = false }, DK.flp())
+            isClickable = true; contentDescription = "Gifts"
+            Ui.pressable(this, 0.9f)
         }
     }
 
     // ═════════════════════════ a box on the stage ═════════════════════════
     private inner class SeatBox(val big: Boolean) : FrameLayout(ctx) {
-        private val radius = if (big) 16f else 12f
+        /** the big box is the whole screen now (owner, 9 Dec 2026): square edges */
+        private val radius = if (big) 0f else 12f
         private val bg = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#2A1450"), BG_BOTTOM)).apply { cornerRadius = Ui.dp(radius) }
         private val frame = GradientDrawable().apply { cornerRadius = Ui.dp(radius); setColor(Color.TRANSPARENT) }
         private val video = FrameLayout(ctx)
@@ -474,7 +583,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         init {
             background = bg
             foreground = frame
-            DK.roundClip(this, radius)
+            if (!big) DK.roundClip(this, radius)
             addView(cover, DK.flp())
             addView(video, DK.flp())
             addView(center, DK.flp(DK.MATCH, DK.MATCH))
@@ -493,7 +602,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             LK.ellipsize(nameTx)
             namePill.addView(nameTx, DK.llp(DK.WRAP, DK.WRAP))
             namePill.addView(micIc, DK.llp(Ui.dpi(12f), Ui.dpi(12f), l = if (big) 5f else 4f))
-            addView(namePill, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = if (big) 7f else 5f, b = if (big) 7f else 5f))
+            // the big screen: the name only when a guest is in it (the top bar shows the host), at the top middle between the seats
+            addView(namePill, if (big) DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = 122f)
+                else DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 5f, b = 5f))
             // an empty seat: "+ Join"
             empty.addView(FrameLayout(ctx).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.22f)) }
@@ -520,7 +631,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             }
             addView(reqBtn, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
             isClickable = true
-            setOnClickListener { tapped() }
+            setOnClickListener { if (big) tappedBig() else tapped() }
             // no press: a seat box stays still when tapped (owner, 7 Dec 2026)
         }
 
@@ -528,6 +639,15 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             super.onSizeChanged(w, h, ow, oh)
             // the name fits the box: its pill's padding, the mic and the gaps take about 34 dp
             if (!big) { val m = max(Ui.dpi(30f), w - Ui.dpi(36f)); if (m != nameMax) { nameMax = m; nameTx.maxWidth = m } }
+        }
+
+        fun personId(): String? = p?.id
+
+        /** a tap on the big screen: the keyboard goes away; a guest in it opens their sheet (the host is in the top bar) */
+        private fun tappedBig() {
+            if (onBack()) return
+            val person = p ?: return
+            if (!person.host) tapped()
         }
 
         fun setRequests(n: Int) {
@@ -554,12 +674,12 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                 return
             }
             bg.colors = tintOf(person.id)
-            shade.visibility = View.VISIBLE
-            namePill.visibility = View.VISIBLE
+            shade.visibility = if (big) View.GONE else View.VISIBLE
+            namePill.visibility = if (big && person.host) View.GONE else View.VISIBLE
             nameTx.maxWidth = if (big) Ui.dpi(150f) else nameMax
             nameTx.text = if (person.me) (if (big) "${DK.first(person.name)} (you)" else "You") else DK.first(person.name)
             micIc.setImageDrawable(DIcon(if (person.muted) DIcon.MIC_OFF else DIcon.MIC, if (person.muted) Ui.c("#FF6B81") else Color.WHITE, 12f, stroke = 2.4f))
-            badge.visibility = if (person.host) View.VISIBLE else View.GONE
+            badge.visibility = if (person.host && !big) View.VISIBLE else View.GONE
             // my own paid seat shows its price a minute
             val rate = if (person.me && !person.host) page.me()?.optInt("seat_rate") ?: 0 else 0
             ratePill.visibility = View.GONE   // owner, 8 Dec 2026: no "N/min" on the seat box (not for me, not for others)
@@ -597,7 +717,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         fun paintSpeaking() {
             val person = p
             val on = person != null && !person.muted && page.speakingNow(person.uid)
-            frame.setStroke(Ui.dpi(if (on) 2.5f else 1f), if (on) GOLD else Ui.ca("#ffffff", 0.12f))
+            if (big) { frame.setStroke(0, Color.TRANSPARENT); return }
+            frame.setStroke(Ui.dpi(if (on) 2.5f else 1f), if (on) GOLD else Ui.ca("#ffffff", 0.22f))
         }
 
         private fun tapped() {
@@ -680,8 +801,10 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         }
     }
 
+    /** pinned Super Chats in order of price (owner, 9 Dec 2026): the dearest stays first and keeps its place; a cheaper
+     *  one comes after it; only a dearer one goes before it. The same price: the older first. */
     private fun syncPins() {
-        val list = page.pins()
+        val list = page.pins().sortedWith(compareByDescending<JSONObject> { it.optInt("amount") }.thenBy { DK.ms(it.optString("at")) })
         val ids = list.map { it.optString("id") }
         // gone from the server (or their time is over): taken away
         pinCards.keys.filter { it !in ids }.forEach { k -> pinCards.remove(k)?.let { pinRow.removeView(it) } }
@@ -692,6 +815,12 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                 pinRow.addView(card, i.coerceAtMost(pinRow.childCount), LinearLayout.LayoutParams(pinW, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = Ui.dpi(8f) })
                 card.alpha = 0f; card.translationX = -Ui.dp(40f)
                 card.animate().alpha(1f).translationX(0f).setDuration(420).setInterpolator(DK.EASE).start()
+            }
+            // a card already shown moves to its place in the order (no animation: only a new card slides in)
+            if (pinRow.indexOfChild(c) != i && pinRow.indexOfChild(c) >= 0) {
+                val lp = c.layoutParams
+                pinRow.removeView(c)
+                pinRow.addView(c, i.coerceAtMost(pinRow.childCount), lp)
             }
             c.bind(o)
         }
@@ -720,7 +849,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         }
         // a new line shows at once — unless the person scrolled up to read older ones
         if (added && chatAtEnd) chatScroll.post { chatCol.let { chatScroll.scrollTo(0, maxOf(0, it.height - chatScroll.height)) } }
-        renderTops()
     }
 
     /** one compact chat line (the design: "Name: text" bubbles; gifts gold; Super Chats in their tier colours) */
@@ -777,33 +905,167 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         return v
     }
 
-    // ═════════════════════════ gifts and hearts ═════════════════════════
+    // ═════════════════════════ gifts and Super Chats fly (owner, 9 Dec 2026) ═════════════════════════
+    // A gift or a Super Chat rises from the person who sent it (their seat, my own button, or their line in the chat)
+    // and flies to the person who gets it (the host on the big screen, or a guest's seat), where it pops.
     override fun burst(v: View) = burstFx.burst(v)
+
+    /** the views flying now (at most 8 at once; the rest only pop where they land) */
+    private val flying = ArrayList<View>()
+
+    private fun pointOf(v: View): android.graphics.PointF? {
+        if (!v.isShown || v.width == 0) return null
+        val a = IntArray(2); val b = IntArray(2)
+        v.getLocationInWindow(a); root.getLocationInWindow(b)
+        return android.graphics.PointF(a[0] - b[0] + v.width / 2f, a[1] - b[1] + v.height / 2f)
+    }
+
+    /** the box a person is in now (the big screen or a seat) */
+    private fun boxOf(userId: String): SeatBox? {
+        if (userId.isEmpty()) return null
+        if (mainBox.personId() == userId) return mainBox
+        return sideBoxes.firstOrNull { it.personId() == userId }
+    }
+
+    /** where a person on screen is: the big screen → the host's face (upper middle), a seat → its middle */
+    private fun targetOf(userId: String): android.graphics.PointF {
+        val box = boxOf(userId)
+        if (box != null && box !== mainBox) pointOf(box)?.let { return it }
+        return android.graphics.PointF(root.width / 2f, root.height * 0.36f)
+    }
+
+    /** where something someone sent starts: their seat, my own button, their line in the chat, or the chat's corner */
+    private fun sourceOf(userId: String, msgId: String, mine: Boolean, myButton: View): android.graphics.PointF {
+        val box = boxOf(userId)
+        if (box != null && box !== mainBox) pointOf(box)?.let { return it }
+        if (mine && myButton.visibility == View.VISIBLE) pointOf(myButton)?.let { return it }
+        chatViews[msgId]?.let { line ->
+            val r = android.graphics.Rect()
+            if (line.getGlobalVisibleRect(r) && r.height() > line.height / 2) {
+                val a = IntArray(2); val b = IntArray(2); line.getLocationInWindow(a); root.getLocationInWindow(b)
+                return android.graphics.PointF(a[0] - b[0] + Ui.dp(40f), a[1] - b[1] + line.height / 2f)
+            }
+        }
+        if (box === mainBox) return android.graphics.PointF(root.width / 2f, root.height * 0.36f)
+        return android.graphics.PointF(Ui.dp(56f), root.height - Ui.dp(120f))
+    }
+
+    /** the person a gift went to: the server's to_user_id, or the seat with that name, or the host */
+    private fun receiverOf(g: JSONObject): String {
+        val to = g.optString("to_user_id")
+        if (to.isNotEmpty()) return to
+        val name = g.optString("to_name")
+        val people = listOfNotNull(page.host()) + page.cohosts()
+        return people.firstOrNull { name.isNotEmpty() && it.optString("name") == name }?.optString("user_id") ?: page.host()?.optString("user_id").orEmpty()
+    }
+
+    /**
+     * [v] appears at [from] (grows in), flies on an arc to [to] and pops there with a ring. Only the view's
+     * translation / scale / alpha change (no layout), on a hardware layer: smooth on cheap phones.
+     */
+    private fun fly(v: View, wPx: Int, hPx: Int, from: android.graphics.PointF, to: android.graphics.PointF, ringColor: Int, landed: () -> Unit = {}) {
+        if (root.width == 0 || flying.size >= 8) { landed(); return }
+        giftLayer.addView(v, FrameLayout.LayoutParams(wPx, hPx))
+        flying.add(v)
+        v.translationX = from.x - wPx / 2f; v.translationY = from.y - hPx / 2f
+        v.alpha = 0f; v.scaleX = 0.3f; v.scaleY = 0.3f
+        v.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        val cx = (from.x + to.x) / 2f + (if (to.x >= from.x) -1 else 1) * Ui.dp(24f)
+        val cy = min(from.y, to.y) - Ui.dp(70f)
+        fun done() { flying.remove(v); v.setLayerType(View.LAYER_TYPE_NONE, null); giftLayer.removeView(v) }
+        v.animate().alpha(1f).scaleX(1.15f).scaleY(1.15f).setDuration(240).setInterpolator(DK.EASE_OUT).withEndAction {
+            if (!v.isAttachedToWindow) { done(); return@withEndAction }
+            val a = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(820)
+            a.interpolator = android.view.animation.PathInterpolator(0.4f, 0f, 0.25f, 1f)
+            a.addUpdateListener { va ->
+                val t = va.animatedValue as Float
+                val u = 1f - t
+                val x = u * u * from.x + 2 * u * t * cx + t * t * to.x
+                val y = u * u * from.y + 2 * u * t * cy + t * t * to.y
+                v.translationX = x - wPx / 2f; v.translationY = y - hPx / 2f
+                val s = 1.15f - 0.25f * t
+                v.scaleX = s; v.scaleY = s
+            }
+            a.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(an: android.animation.Animator) {
+                    if (!v.isAttachedToWindow) { done(); return }
+                    ring(to, ringColor)
+                    landed()
+                    v.animate().scaleX(1.55f).scaleY(1.55f).alpha(0f).setDuration(380).setInterpolator(DK.EASE_OUT).withEndAction { done() }.start()
+                }
+                override fun onAnimationCancel(an: android.animation.Animator) { done() }
+            })
+            a.start()
+        }.start()
+    }
+
+    /** a soft ring that opens where something landed */
+    private fun ring(at: android.graphics.PointF, color: Int) {
+        val size = Ui.dpi(84f)
+        val r = View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor((color and 0xFFFFFF) or (0x2E shl 24)); setStroke(Ui.dpi(3f), color) } }
+        giftLayer.addView(r, FrameLayout.LayoutParams(size, size))
+        r.translationX = at.x - size / 2f; r.translationY = at.y - size / 2f
+        r.scaleX = 0.35f; r.scaleY = 0.35f; r.alpha = 1f
+        r.animate().scaleX(2.1f).scaleY(2.1f).alpha(0f).setDuration(560).setInterpolator(DK.EASE_OUT).withEndAction { giftLayer.removeView(r) }.start()
+    }
+
+    /** a short line at the top middle (between the seat columns): "Rahul sent Rose ×5 to Riya" */
+    private fun label(text: String) {
+        val tv = Ui.text(ctx, text, 12.5f, Color.WHITE).apply {
+            background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.72f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#FFD200", 0.45f)) }
+            setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
+            isSingleLine = true; ellipsize = TextUtils.TruncateAt.END
+            maxWidth = max(Ui.dpi(140f), root.width - 2 * (seatsLayer.seatW + Ui.dpi(14f)))
+        }
+        giftLayer.addView(tv, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = headerBox.bottom + Ui.dpi(12f) })
+        tv.alpha = 0f; tv.translationY = -Ui.dp(8f)
+        tv.animate().alpha(1f).translationY(0f).setDuration(260).withEndAction {
+            tv.animate().alpha(0f).setStartDelay(1500).setDuration(320).withEndAction { giftLayer.removeView(tv) }.start()
+        }.start()
+    }
 
     override fun giftBurst(g: JSONObject) {
         val gift = LK.gift(g.optString("gift_id"))
         val n = max(1, g.optInt("count"))
-        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        box.addView(FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(60f); colors = intArrayOf(Ui.ca("#FFD200", 0.35f), Ui.ca("#FFD200", 0f)) }
-            addView(Ui.text(ctx, gift?.e ?: "🎁", 58f, Color.WHITE, false).apply { gravity = Gravity.CENTER }, DK.flp())
-        }, DK.llp(Ui.dpi(120f), Ui.dpi(120f)))
-        val label = "${DK.first(g.optString("name")).ifEmpty { "Someone" }} sent ${gift?.name ?: "a gift"}${if (n > 1) " ×$n" else ""}"
-        box.addView(Ui.text(ctx, label, 13f, Color.WHITE).apply {
-            background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.75f)); cornerRadius = Ui.dp(99f) }
-            setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
-        }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
-        giftLayer.addView(box, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.TOP, t = 190f))
-        box.alpha = 0f; box.scaleX = 0.3f; box.scaleY = 0.3f
-        box.animate().alpha(1f).scaleX(1.1f).scaleY(1.1f).setDuration(420).withEndAction {
-            box.animate().scaleX(1f).scaleY(1f).setDuration(500).withEndAction {
-                box.animate().alpha(0f).scaleX(1.2f).scaleY(1.2f).setStartDelay(500).setDuration(380).withEndAction { giftLayer.removeView(box) }.start()
-            }.start()
-        }.start()
-        hearts.add(3)
+        val from = g.optString("user_id")
+        val mine = from.isNotEmpty() && from == page.myId() || g.optString("name") == "You"
+        val to = receiverOf(g)
+        val toName = g.optString("to_name").ifEmpty { (listOfNotNull(page.host()) + page.cohosts()).firstOrNull { it.optString("user_id") == to }?.optString("name").orEmpty() }
+        val sender = if (mine) "You" else DK.first(g.optString("name")).ifEmpty { "Someone" }
+        label("$sender sent ${gift?.name ?: "a gift"}${if (n > 1) " ×$n" else ""}${if (toName.isNotEmpty()) " to ${DK.first(toName)}" else ""}")
+        val size = Ui.dpi(74f)
+        val v = FrameLayout(ctx).apply {
+            background = GradientDrawable().apply { gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = Ui.dp(37f); colors = intArrayOf(Ui.ca("#FFD200", 0.55f), Ui.ca("#FFD200", 0f)); shape = GradientDrawable.OVAL }
+            addView(Ui.text(ctx, gift?.e ?: "🎁", 40f, Color.WHITE, false).apply { gravity = Gravity.CENTER; includeFontPadding = false }, DK.flp())
+            if (n > 1) addView(Ui.text(ctx, "×$n", 12f, Color.WHITE).apply { gravity = Gravity.CENTER; background = DK.pill(Ui.c("#E9348F")); setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0) },
+                DK.flp(DK.WRAP, Ui.dpi(18f), Gravity.BOTTOM or Gravity.END))
+        }
+        fly(v, size, size, sourceOf(from, g.optString("id"), mine, giftBtn), targetOf(to), Ui.c("#FFD200")) { boxOf(to)?.takeIf { it !== mainBox }?.let { burstFx.burst(it) }; hearts.add(2) }
+    }
+
+    /** a Super Chat flies to the host (its coins are the host's) */
+    override fun scFly(m: JSONObject) {
+        val amt = m.optInt("coins", m.optInt("amount"))
+        if (amt <= 0) return
+        val t = LK.scTier(amt)
+        val from = m.optString("user_id")
+        val mine = from.isNotEmpty() && from == page.myId()
+        val host = page.host()?.optString("user_id").orEmpty()
+        val v = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, t.bg).apply { cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1.5f), Ui.ca("#ffffff", 0.7f)) }
+            addView(ImageView(ctx).apply { setImageDrawable(ScBubble(20f)) }, DK.llp(Ui.dpi(20f), Ui.dpi(19f)))
+            addView(Ui.text(ctx, "$amt", 14f, t.fg).apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
+            }, DK.llp(DK.WRAP, DK.WRAP, l = 5f))
+        }
+        val w = Ui.dpi(if (amt >= 100) 96f else 86f)
+        if (!mine) label("${DK.first(m.optString("name")).ifEmpty { "Someone" }} sent a Super Chat · $amt")
+        fly(v, w, Ui.dpi(38f), sourceOf(from, m.optString("id"), mine, scBtn), targetOf(host), t.bar) { hearts.add(3) }
     }
 
     override fun onBack(): Boolean {
+        if (menuPop != null) { closeMenu(); return true }
         if (input.hasFocus()) {
             input.clearFocus()
             try { (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0) } catch (e: Exception) { }

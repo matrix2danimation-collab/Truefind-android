@@ -245,6 +245,8 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         if (newLikes > 0) live?.hearts?.add(newLikes)
         if (changed) { live?.update(); panel?.roomChanged(); wishRender?.invoke() }
         if (fresh.isNotEmpty()) { live?.chatChanged(); panel?.chatChanged() }
+        // someone else's Super Chat flies from them to the host (owner, 9 Dec 2026); after the chat has its line
+        if (!first) fresh.filter { it.optString("kind") == "sc" && it.optString("user_id") != myId() }.takeLast(3).forEach { m -> post { if (!closed) live?.scFly(m) } }
         // the host invited me from the Join list → Pay & Join pops up (once per invite)
         val inv = me()?.optBoolean("invited") == true
         if (inv && !wasInvited) LiveRoomSheets.joinDialog(this)
@@ -376,7 +378,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             heartBusy = false
             if (closed) return@call
             if (r.ok) {
-                queueGift(JSONObject().put("id", "local-${System.currentTimeMillis()}").put("gift_id", LK.HEART.id).put("count", 1).put("name", "You").put("to_name", hostO.optString("name")))
+                queueGift(JSONObject().put("id", "local-${System.currentTimeMillis()}").put("gift_id", LK.HEART.id).put("count", 1).put("name", "You").put("user_id", myId()).put("to_user_id", hostO.optString("user_id")).put("to_name", hostO.optString("name")))
                 live?.hearts?.add(4)
                 refresh()
             } else screen.showToast(if (r.noCoins) "You need ${LK.n(r.data.optLong("need"))} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Heart not sent."))
@@ -536,7 +538,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             if (closed) return@call
             if (r.ok) {
                 screen.showToast("Super Chat sent · pinned for ${LK.pinLabel(LK.scTier(amount).pinSec)}")
-                live?.hearts?.add(5)
+                live?.scFly(JSONObject().put("id", r.data.optString("id")).put("user_id", myId()).put("coins", amount).put("name", "You"))
                 refresh()
                 done(null)
             } else done(r)
