@@ -8,8 +8,6 @@ import org.webrtc.EglRenderer
 import org.webrtc.GlRectDrawer
 import org.webrtc.VideoFrame
 import org.webrtc.VideoSink
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * A person's video in a Cloudflare live (CfLounge): a TextureView (so it sits in the rounded boxes like Agora's did),
@@ -38,11 +36,12 @@ class RtcView(ctx: Context, egl: EglBase.Context, mirror: Boolean) : TextureView
     }
 
     override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+        // (9 Dec 2026: a Live room stood still after the app came back from the recent apps) the main thread never waits
+        // for the video's own drawing thread here any more: the picture's surface is let go of by that thread when it is
+        // done with it (Android is told "we release it ourselves")
         if (released) return true
-        val done = CountDownLatch(1)
-        renderer.releaseEglSurface { done.countDown() }
-        try { done.await(1, TimeUnit.SECONDS) } catch (e: InterruptedException) { }
-        return true
+        renderer.releaseEglSurface { try { st.release() } catch (t: Throwable) { } }
+        return false
     }
 
     override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
@@ -50,6 +49,7 @@ class RtcView(ctx: Context, egl: EglBase.Context, mirror: Boolean) : TextureView
     fun release() {
         if (released) return
         released = true
-        try { renderer.release() } catch (t: Throwable) { }
+        // (waits for the video's drawing thread to finish: done on a thread of its own, never on the main thread)
+        Thread({ try { renderer.release() } catch (t: Throwable) { } }, "tf-rtc-release").start()
     }
 }

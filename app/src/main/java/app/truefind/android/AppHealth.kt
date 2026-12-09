@@ -118,7 +118,9 @@ object AppHealth {
                 lastBgAt = wall
             }
         }
-        if (v) watch(true) else { watch(false); save() }
+        // (9 Dec 2026: a Live room stood still after coming back from the recent apps — the watcher goes on for 20 s after
+        // the app goes away too, so a freeze while it is being put away / shown again is caught as well)
+        if (v) { watchStopAt = 0L; watch(true) } else { watchStopAt = SystemClock.uptimeMillis() + 20_000L; save() }
     }
 
     /** the screen time since the last count goes to today, and to the page on screen */
@@ -212,17 +214,26 @@ object AppHealth {
         val t = Thread({
             var frozenFrom = 0L
             var where = ""
+            var told = false
             while (watching && gen == watchGen) {
                 val now = SystemClock.uptimeMillis()
                 if (pongAt >= postedAt) {
                     // the last question was answered: was it a long wait?
-                    if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = "" }
+                    if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = ""; told = false }
+                    // away for 20 s and not frozen: the watcher rests until the app shows again
+                    if (watchStopAt in 1..now) { watching = false; break }
                     postedAt = SystemClock.uptimeMillis()
                     main.post(pong)
                 } else if (frozenFrom == 0L && now - postedAt >= HANG_MS) {
                     // the main thread has not answered for HANG_MS: frozen right now — note where
                     frozenFrom = postedAt
                     where = mainWhere()
+                } else if (frozenFrom > 0L && !told && now - frozenFrom >= STILL_FROZEN_MS) {
+                    // (9 Dec 2026) still frozen after 6 s: written down NOW with where the main thread stands (Android's own
+                    // lines too) — a person then closes the app, and it is sent with the next start
+                    told = true
+                    issue("hang", "frozen", code = "STILL_FROZEN", detail = "The app is frozen (6 s and more)" +
+                        (if (!fg) " · while going away / coming back" else "") + " · at " + mainDeep(), now = true)
                 }
                 try { Thread.sleep(250) } catch (e: InterruptedException) { break }
             }
@@ -232,6 +243,15 @@ object AppHealth {
         watcher = t
         t.start()
     }
+
+    @Volatile private var watchStopAt = 0L
+    private const val STILL_FROZEN_MS = 6000L
+    /** the main thread's top lines right now, Android's and the video's included (for a freeze that does not end) */
+    private fun mainDeep(): String = try {
+        Looper.getMainLooper().thread.stackTrace.take(14).joinToString(" ← ") {
+            it.className.substringAfterLast('.').substringBefore('$') + "." + it.methodName + ":" + it.lineNumber
+        }
+    } catch (e: Throwable) { "" }
 
     /** the main thread's own True Find lines right now (the deepest first), e.g. "HomeScreen.renderOnline:654 ← HomeScreen.render:603" */
     private fun mainWhere(): String = try {

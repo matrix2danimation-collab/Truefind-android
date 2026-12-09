@@ -271,6 +271,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // the top of Home (the cards' buttons are under it there) and at the page's end (the room under Random match
         // keeps it clear of everything); in between, while the cards pass under it, it slides away
         scroll.setOnScrollChangeListener { _, _, y, _, _ ->
+            ScrollCalm.moved()
             pages.nav.fabAway(!(y < m.pi(48f) || !scroll.canScrollVertically(1)))
         }
         render()

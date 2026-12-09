@@ -1692,6 +1692,13 @@ class MainActivity : ComponentActivity() {
         // about a thousand online on the phone gets the same full lists as at a lakh (DemoCrowd). Each page is shown with a
         // small crowd (40) and then with the full lists and asked again several times while on the screen; every answer's
         // main-thread time goes to the log ("took N ms: answer of …"), and every main-thread task of 40 ms and more
+        // test (owner, 9 Dec 2026: a Live room stood still after coming back from the recent apps): the real screen opens a
+        // room (the test's pretend server answers Live) and the device test puts the app away and back again and again
+        if (intent.getBooleanExtra("tf_fx_away", false)) {
+            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            root.postDelayed({ navigate(intent.getStringExtra("tf_fx_room") ?: "/live/v1"); say("away room open") }, 4500)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_scale", false)) {
             Perf.logAnswers = true
             val big = 100_000
