@@ -159,6 +159,12 @@ object Et {
     fun call(action: String, payload: JSONObject = JSONObject(), done: (R) -> Unit) {
         val body = JSONObject().put("action", action)
         val it = payload.keys(); while (it.hasNext()) { val k = it.next(); body.put(k, payload.opt(k)) }
+        // the owner's demo (EtShow, admin phones only): made-up answers, nothing goes to the server
+        if (EtShow.active) {
+            val d = EtDemo.function("expertTalk", body)?.data ?: JSONObject().put("ok", true)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ done(R(true, d, "", "", 200)) }, 220)
+            return
+        }
         Api.invoke("expertTalk", body, 30000) { r ->
             if (r.ok) { done(R(true, r.data, "", "", r.status)); return@invoke }
             val m = r.data.optString("error").takeIf { it.isNotBlank() && it != "null" } ?: r.error ?: "Something went wrong. Please try again."

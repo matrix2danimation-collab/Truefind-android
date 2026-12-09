@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 import kotlin.math.max
@@ -163,7 +164,12 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
 
     override fun build() { render(); load.load() }
 
+    private val demoForm: JSONObject get() = JSONObject().put("id", "show-ea1").put("name", "Pooja Yadav (demo)").put("status", "pending").put("phone", "+919800000000")
+        .put("specs", JSONArray(listOf("Breakup", "Loneliness", "Stress & overthinking"))).put("created_date", IsoTime.isoUtc(System.currentTimeMillis() - 40 * 60000))
+
     private fun run(key: String, payload: JSONObject, ok: String, after: (() -> Unit)? = null) {
+        // the owner's demo form (EtShow): nothing goes to the server
+        if (AF.s(payload, "id").startsWith("show-")) { say("Demo form — only you can see it. Nothing was saved."); return }
         busy = key; render()
         src.fn("expertTalk", payload) { r ->
             busy = ""
@@ -178,7 +184,8 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         val d = load.data
         if (load.loading && d == null) { root.addView(AU.loading(ctx)); return }
         root.addView(AU.errorLine(ctx, load.error) { load.load() })
-        val apps = AF.list(d, "applications"); val cases = AF.list(d, "cases"); val experts = AF.list(d, "experts")
+        // + a demo form on the owner's own phones (10 Dec 2026: to see how Make Expert works — EtShow)
+        val apps = AF.list(d, "applications") + (if (EtShow.available) listOf(demoForm) else emptyList()); val cases = AF.list(d, "cases"); val experts = AF.list(d, "experts")
         val photos = experts.filter { AF.s(it, "pending_photo").isNotEmpty() }; val leaves = experts.filter { AF.s(it, "leave_status") == "pending" }
         root.addView(AU.filters(ctx, listOf(Triple("apps", "Forms", apps.size), Triple("cases", "Reports", cases.size), Triple("photos", "Photos", photos.size), Triple("leave", "Leaving", leaves.size), Triple("experts", "Experts", 0)), view) { view = it; render() })
         val list = AU.col(ctx)
@@ -207,14 +214,15 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         val c = AU.card(ctx)
         c.addView(titleRow(AF.s(x, "name"), AU.pill(ctx, "pending", "New")))
         val phone = AF.s(x, "phone")
+        val dial = { if (id.startsWith("show-")) say("Demo form — only you can see it.") else if (phone.isNotEmpty()) a.dial(phone) }
         val kinds = AF.strs(x, "specs").map { if (it == "Counselling") "Life Guidance" else it }
         c.addView(AU.rows(ctx, 2f,
-            AU.kvView(ctx, "Phone (only you see it)", AU.t(ctx, phone.ifEmpty { "—" }, 13f, AK.purple, true).apply { setOnClickListener { if (phone.isNotEmpty()) a.dial(phone) } }),
+            AU.kvView(ctx, "Phone (only you see it)", AU.t(ctx, phone.ifEmpty { "—" }, 13f, AK.purple, true).apply { setOnClickListener { dial() } }),
             AU.kv(ctx, "Wants to be an expert in", kinds.joinToString(", ")),
             AU.kv(ctx, "Sent", AF.fmt(AF.s(x, "created_date"))),
             AF.s(x, "title").takeIf { it.isNotEmpty() }?.let { AU.kv(ctx, "Profession", it) }), AU.lp(-1, -2, t = 6f))
         c.addView(AU.wrap(ctx, 8f,
-            AU.btn(ctx, "Call", "light", true, AdIc.Phone, 14f) { a.dial(phone) },
+            AU.btn(ctx, "Call", "light", true, AdIc.Phone, 14f) { dial() },
             AU.btn(ctx, "Make Expert", "green", true, AdIc.CheckCircle2, 14f) {
                 note("Make ${AF.s(x, "name")} an expert?", "She keeps everything else in True Find and also gets Expert Talk bookings. Her profile shows that she is an expert.", "Make Expert", false) { n -> run("ok$id", JSONObject().put("action", "admin_app").put("id", id).put("decision", "approve").put("note", n), "Done — she is now an expert") }
             }.also { it.busy = busy == "ok$id" },

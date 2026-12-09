@@ -78,7 +78,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
      * on it only brings the app back (this page is still open under it). Not in the test pictures (EtDemo).
      */
     private fun holdService(on: Boolean) {
-        if (on == kept || (on && EtDemo.on)) return
+        if (on == kept || (on && (EtDemo.on || EtShow.active))) return
         kept = on
         if (on) CallService.hold(ctx, "expert:$bookingId", "Expert Talk call in progress", "Tap to return to your call", "", false, 0L)
         else CallService.release(ctx, "expert:$bookingId")
@@ -160,7 +160,8 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         val stt = Et.s(st, "status")
         val live = stt == "live"
         val missed = Et.i(st, "missed_rings")
-        voice.setSession(if (live) bookingId else null)
+        val demo = EtShow.active   // the owner's demo: no real voice (nobody is on the other side)
+        voice.setSession(if (live && !demo) bookingId else null)
         holdService(live)
         leftPill.visibility = if (live) View.VISIBLE else View.INVISIBLE
         leftPill.text = "${Et.mmss(left())} left"
@@ -170,6 +171,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         status.text = when {
             stt == "ringing" -> if (role == "member") "Ringing… try ${minOf(2, missed + 1)} of 2" else "Incoming Expert Talk call"
             stt == "confirmed" && role == "member" -> if (missed > 0) "No answer" else "Ready to call"
+            live && demo -> "Demo call · no real voice"
             live -> when (voice.state) {
                 "live" -> if (voice.partnerIn) "Connected · not recorded" else "Waiting for the other side to join…"
                 "unavailable" -> "Voice is not switched on yet"

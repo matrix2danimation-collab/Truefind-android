@@ -2,6 +2,8 @@ package app.truefind.android
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -71,10 +73,53 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val ticker = object : Runnable { override fun run() { if (shown && appVisible) page?.tick(); main.postDelayed(this, 1000) } }
     private val panelPoll = object : Runnable { override fun run() { if (shown && appVisible && mode == "expert") panel?.load(); main.postDelayed(this, 4000) } }
 
+    /** the owner's demo switch (EtShow: admin phones only) — member · expert · real */
+    private val demoPill = android.widget.TextView(ctx).apply {
+        textSize = 11.5f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; letterSpacing = .06f
+        background = Tf.box(Color.argb(225, 21, 20, 31), 16f)
+        setPadding(Ui.dpi(12f), Ui.dpi(7f), Ui.dpi(12f), Ui.dpi(7f))
+        elevation = Ui.dp(6f); visibility = GONE
+        setOnClickListener { demoMenu(this) }
+    }
+
     init {
         background = T36.page()
         isClickable = true
         addView(holder, LayoutParams(-1, -1))
+        EtShow.load(ctx)
+        addView(demoPill, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { leftMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(96f) })
+    }
+
+    private fun paintDemoPill() {
+        demoPill.visibility = if (EtShow.available) VISIBLE else GONE
+        demoPill.text = if (!EtShow.active) "DEMO OFF" else if (EtShow.asExpert) "DEMO · EXPERT" else "DEMO · MEMBER"
+        demoPill.alpha = if (EtShow.active) 1f else .7f
+    }
+
+    private fun demoMenu(anchor: View) {
+        val m = android.widget.PopupMenu(context, anchor)
+        m.menu.add(0, 1, 0, "Demo: see it as a member")
+        m.menu.add(0, 2, 1, "Demo: see it as an expert")
+        m.menu.add(0, 3, 2, "Real (demo off)")
+        m.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                1 -> EtShow.set(context, true, false)
+                2 -> EtShow.set(context, true, true)
+                else -> EtShow.set(context, false, EtShow.asExpert)
+            }
+            reloadForDemo()
+            if (EtShow.active) pages.toast.show(EtShow.SAY, top = true, ms = 3500)
+            true
+        }
+        m.show()
+    }
+
+    /** the demo switched: Expert Talk from the start with the other answers */
+    private fun reloadForDemo() {
+        home = null; homeErr = null; homeAt = 0L
+        tearDown()
+        paintDemoPill()
+        if (shown) begin()
     }
 
     // ═════════════════ shown / hidden (NativePages) ═════════════════
@@ -137,6 +182,7 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     private fun begin() {
         active = true
+        paintDemoPill()
         if (keepable()) {
             // the page kept from the last visit: at its top again (it is still off the screen now), and the server is asked
             // again quietly — the page draws again only if something changed (EtHome.homeChanged / the expert's panel)

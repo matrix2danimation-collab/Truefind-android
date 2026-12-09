@@ -4,13 +4,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Test mode only (emulator pictures on GitHub, never in the real app): made-up answers for the
- * native Expert Talk, My Dashboard and Reconnect Earning, so every screen can be opened and
- * photographed without logging in. Off unless a test screen turns it on.
+ * Made-up answers for the native Expert Talk, My Dashboard and Reconnect Earning, so every screen can be opened and
+ * photographed without logging in (test mode, emulator pictures on GitHub). Expert Talk's answers also serve the owner's
+ * demo in the real app (EtShow: admin phones only, nothing sent to the server).
  */
 object EtDemo {
     @Volatile var on = false
     var expert = false      // the made-up user is an expert (her panel)
+        get() = if (EtShow.active) EtShow.asExpert else field
     var creator = false     // My Dashboard as a creator
 
     private fun iso(minAgo: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
@@ -79,7 +80,7 @@ object EtDemo {
     }
 
     fun function(name: String, p: JSONObject): Api.Result? {
-        if (!on) return null
+        if (!on && !(EtShow.active && name == "expertTalk")) return null
         val d: JSONObject = when (name) {
             "expertTalk" -> when (p.optString("action")) {
                 "home" -> JSONObject().put("ok", true).put("rules", rules).put("experts", JSONArray(EX.map { expertCard(it) })).put("today", today).put("coins", 620).put("upcoming", 3)
