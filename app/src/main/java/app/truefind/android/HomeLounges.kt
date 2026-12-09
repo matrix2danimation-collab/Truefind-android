@@ -264,15 +264,18 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val now = android.os.SystemClock.uptimeMillis()
                 val dt = if (lastFrame == 0L) 16L else (now - lastFrame).coerceAtMost(48L)
                 lastFrame = now
-                if (!held && now >= resumeAt && isShown) {
+                // (9 Dec 2026: holds still while Home scrolls — ScrollCalm)
+                if (!held && now >= resumeAt && isShown && !ScrollCalm.busy) {
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
                     if (step > 0) { carry -= step; scrollBy(step, 0) }
                 }
                 wrap()
-                postOnAnimation(this)
+                // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
+                if (isShown && getGlobalVisibleRect(seenRect)) postOnAnimation(this) else { lastFrame = 0L; postDelayed(this, 200L) }
             }
         }
+        private val seenRect = android.graphics.Rect()
         private fun tick() { removeCallbacks(frame); lastFrame = 0L; postOnAnimation(frame) }
         /** keeps the middle copy in view: past it either way, it jumps back by one copy (the same faces, so no one sees it) */
         private fun wrap() {
@@ -604,8 +607,29 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             makeGlow(w, h)
         }
 
+        private var padPic: android.graphics.Bitmap? = null
+        private val padDst = RectF(1.5f, 6f, 22.5f, 18f)
+        private val padPicPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        /** the pad's body, tinted and glossed, as one picture (twice the size it shows, so it stays sharp as it sways) */
+        private fun makePad() {
+            padPic?.recycle(); padPic = null
+            val k = padS * 2f
+            val bw = Math.ceil((padDst.width() * k).toDouble()).toInt(); val bh = Math.ceil((padDst.height() * k).toDouble()).toInt()
+            if (bw <= 0 || bh <= 0 || bw > 2000 || bh > 2000) return
+            try {
+                val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = Canvas(bmp)
+                c.scale(k, k); c.translate(-padDst.left, -padDst.top)
+                padBody.draw(c, 0f, 0f, 24f, 24f, Color.WHITE)
+                c.drawRect(0f, 6f, 24f, 18f, padTint)
+                c.drawRect(0f, 6f, 24f, 18f, padGloss)
+                padPic = bmp
+            } catch (e: Throwable) { padPic = null }
+        }
+
         /** the soft coloured light under the pad (violet) and under PLAY (pink), blurred once */
         private fun makeGlow(w: Int, h: Int) {
+            makePad()
             glowPic?.recycle(); glowPic = null
             val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
@@ -684,11 +708,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             c.rotate(5f * sway)
             c.scale(padS, padS)
             c.translate(-12f, -12f)
-            val layer = c.saveLayer(1.5f, 6f, 22.5f, 18f, null)
-            padBody.draw(c, 0f, 0f, 24f, 24f, Color.WHITE)
-            c.drawRect(0f, 6f, 24f, 18f, padTint)
-            c.drawRect(0f, 6f, 24f, 18f, padGloss)
-            c.restoreToCount(layer)
+            // (9 Dec 2026: the pad's body is one finished picture, made once — it used to be painted into a layer of its
+            // own in every frame, the costliest thing on Home for the graphics chip)
+            val pic = padPic
+            if (pic != null) c.drawBitmap(pic, null, padDst, padPicPaint)
+            else {
+                val layer = c.saveLayer(1.5f, 6f, 22.5f, 18f, null)
+                padBody.draw(c, 0f, 0f, 24f, 24f, Color.WHITE)
+                c.drawRect(0f, 6f, 24f, 18f, padTint)
+                c.drawRect(0f, 6f, 24f, 18f, padGloss)
+                c.restoreToCount(layer)
+            }
             // the controller's parts (owner, 8 Dec 2026, from his picture: a black pad with Xbox-coloured buttons): a small
             // touchpad, the D-pad on the left, two sticks, and the four face buttons — Y yellow, B red, A green, X blue —
             // pressed one after another (the pressed one lights up and sinks a little)

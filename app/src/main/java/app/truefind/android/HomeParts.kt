@@ -43,16 +43,32 @@ class Zm(val z: Float) {
     fun pi(v: Float): Int = Math.round(px(v))
 }
 
+/**
+ * While a page is being scrolled (owner, 9 Dec 2026: Home jerked while he scrolled, worst with the phone's screen
+ * recording on): the small things that move by themselves (blinking dots, the sound bars, the game line, the radar,
+ * the drifting faces) hold still, so each frame of the scroll is only the scroll. They go on ~0.2 s after it stops.
+ */
+object ScrollCalm {
+    @Volatile private var until = 0L
+    /** a page's list moved just now (called on every scroll step, fling included) */
+    fun moved() { until = android.os.SystemClock.uptimeMillis() + 200L }
+    val busy: Boolean get() = android.os.SystemClock.uptimeMillis() < until
+}
+
 /** A view running one looping animation, only while it is on screen (saves battery, keeps scrolling smooth). */
 abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
     protected var t = 0f   // 0..1 within the loop
-    /** the fewest ms between two drawn frames (0 = every frame); a picture with many parts can draw ~30 a second */
-    protected open val minFrameMs: Long = 0L
+    /**
+     * the fewest ms between two drawn frames. 9 Dec 2026: at most ~30 a second for every such small moving thing (a
+     * 120 Hz phone drew each of them 120 times a second — the whole screen put together again each time)
+     */
+    protected open val minFrameMs: Long = 33L
     private var lastFrameAt = 0L
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
         addUpdateListener {
             t = it.animatedValue as Float
+            if (ScrollCalm.busy) return@addUpdateListener
             if (onScreen()) {
                 val now = android.os.SystemClock.uptimeMillis()
                 if (minFrameMs <= 0L || now - lastFrameAt >= minFrameMs) { lastFrameAt = now; invalidate() }
@@ -178,8 +194,16 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
     private val anims = listOf(
         ValueAnimator.ofFloat(0f, 1f).apply { duration = 2200; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); addUpdateListener { tRing = it.animatedValue as Float } },
         ValueAnimator.ofFloat(0f, 1f).apply { duration = 9000; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); addUpdateListener { tSpin = it.animatedValue as Float } },
-        ValueAnimator.ofFloat(0f, 1f).apply { duration = 1800; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); addUpdateListener { tSwap = it.animatedValue as Float; invalidate() } },
+        ValueAnimator.ofFloat(0f, 1f).apply { duration = 1800; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); addUpdateListener { tSwap = it.animatedValue as Float; calmDraw() } },
     )
+    // (9 Dec 2026: ~30 a second, only while some of it is in sight, and not while the page scrolls — see ScrollCalm)
+    private var drawnAt = 0L
+    private val seen = android.graphics.Rect()
+    private fun calmDraw() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (ScrollCalm.busy || now - drawnAt < 33L || !getGlobalVisibleRect(seen)) return
+        drawnAt = now; invalidate()
+    }
     private fun sync() { val on = isAttachedToWindow && isShown && windowVisibility == VISIBLE; for (a in anims) if (on) { if (!a.isStarted) a.start() else if (a.isPaused) a.resume() } else if (a.isRunning) a.pause() }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); post { sync() } }
     override fun onDetachedFromWindow() { anims.forEach { it.cancel() }; super.onDetachedFromWindow() }
