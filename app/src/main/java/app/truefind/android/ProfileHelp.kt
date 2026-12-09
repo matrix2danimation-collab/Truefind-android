@@ -81,7 +81,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
                 if (r.ok) {
                     Session.setRefCode(ctx, "")
                     val d = r.data
-                    ps.say("Invite from ${PR.s(d, "inviter").ifEmpty { "your friend" }} added. Recharge ₹${PR.s(d, "min_recharge").ifEmpty { "49" }}+ and you both get ${PR.s(d, "reward").ifEmpty { PR.s(data, "reward") }} coins.")
+                    ps.say("Invite from ${PR.s(d, "inviter").ifEmpty { "your friend" }} added. When you buy anything on True Find, ${PR.s(d, "inviter").ifEmpty { "your friend" }} gets ${PR.s(d, "reward").ifEmpty { PR.s(data, "reward") }} coins.")
                     code = ""
                     load()
                 } else {
@@ -118,7 +118,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val reward = PR.s(d, "reward")
         val myCode = PR.s(d, "code")
         val minR = PR.s(d, "min_recharge")
-        val message = "Join me on True Find — talk to real people on voice and video calls. Use my invite code $myCode and we both get $reward free coins after your first recharge: ${Api.origin}/?ref=${Uri.encode(myCode)}"
+        val message = "Join me on True Find — talk to real people on voice and video calls. Use my invite code $myCode: when you buy anything on True Find (a coin pack or a Reconnect plan), I get $reward coins as a thank-you. ${Api.origin}/?ref=${Uri.encode(myCode)}"
         // the offer + my code
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(HC.black, 16f); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
         val r1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -126,8 +126,8 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         gift.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Gift, Color.WHITE, 21f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         r1.addView(gift, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(10f) })
         val t1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        t1.addView(Tf.t(ctx, "Invite friends, both get $reward coins", 17f, Color.WHITE))
-        t1.addView(Tf.t(ctx, "After your friend's first recharge of ₹$minR or more", 12.5f, Ui.c("#BDC7DD"), false), lp(1f))
+        t1.addView(Tf.t(ctx, "Invite friends, get $reward coins", 17f, Color.WHITE))
+        t1.addView(Tf.t(ctx, "After your friend's first purchase on True Find", 12.5f, Ui.c("#BDC7DD"), false), lp(1f))
         r1.addView(t1, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(r1)
         top.addView(Tf.t(ctx, "YOUR INVITE CODE", 11.5f, Ui.c("#BDC7DD")).apply { letterSpacing = 1f / 11.5f }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(6f) })
@@ -194,7 +194,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             val st = PR.s(mi, "status")
             val text = when (st) {
                 "rewarded" -> "You got ${PR.s(mi, "coins")} welcome coins from your invite."
-                "pending" -> "Your invite is added. Make a recharge of ₹$minR+ to get $reward coins."
+                "pending" -> "Your invite is added. When you buy anything on True Find, your friend gets $reward coins."
                 else -> "Your invite code can't give coins on this account."
             }
             c.addView(Tf.t(ctx, text, 13.5f, HC.ink, false), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
@@ -205,7 +205,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val how = hCard(ctx)
         how.addView(Tf.t(ctx, "How it works", 14.5f, HC.ink), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(8f) })
         listOf("1" to "Share your code or link with a friend.", "2" to "They sign up and enter your code in their first 7 days (the link fills it in).",
-            "3" to "When they recharge ₹$minR or more for the first time, you both get $reward coins.").forEach { (n, t) ->
+            "3" to "When they buy anything for the first time — a coin pack or a Reconnect plan — you get $reward coins.").forEach { (n, t) ->
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(5f), 0, Ui.dpi(5f)) }
             r.addView(Tf.t(ctx, n, 12f, HC.purple).apply { gravity = Gravity.CENTER; background = Tf.circle(HC.purpleSoft) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
             r.addView(PUi.para(ctx, t, 13.5f, HC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f))

@@ -47,6 +47,7 @@ interface WalletSource {
 object WalletNet : WalletSource {
     private val pool = Executors.newFixedThreadPool(2)
     private val main = Handler(Looper.getMainLooper())
+    private val earn by lazy { WalletEarn(context) { load(quiet = true) } }
 
     // (the front lane: the Wallet's asks never wait behind other pages' reads — Api.invokeFront)
     override fun fn(name: String, body: JSONObject, done: (Api.Result) -> Unit) = Api.invokeFront(name, body, 30000, done)
@@ -871,6 +872,9 @@ class WalletScreen(
             body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 36f))
             body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
             noteBox()?.let { section(it) }
+            // owner, 9 Dec 2026: at the very bottom, Earn Coins — Daily free coins and Share & Earn (moved from Home)
+            detach(earn)
+            body.addView(earn, WV.lp(WV.MATCH, WV.WRAP, l = 2f, r = 2f, t = 34f, b = 8f))
         }
         if (coinsView && secret) secretSections()
 
