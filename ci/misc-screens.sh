@@ -144,6 +144,20 @@ if [ "$SET" = fund ]; then
   shot f03-live-fund-out 3 admin-live fund-out
 fi
 
+# Control Center → Earnings (owner, 9 Dec 2026): Safe to take out, sales and profit, packs, sources, creators, people, notes
+if [ "$SET" = earn ]; then
+  shot e01-earnings 4 admin-earnings
+  shot e02-earnings-profit 4 admin-earnings scroll3
+  shot e03-earnings-packs 4 admin-earnings scroll6
+  shot e04-earnings-sources 4 admin-earnings scroll9
+  shot e05-earnings-creators 4 admin-earnings scroll10
+  shot e06-earnings-people 4 admin-earnings scroll12
+  shot e07-earnings-notes 4 admin-earnings scroll16
+  shot e08-earnings-bank 4 admin-earnings bank
+  shot e09-earnings-out 4 admin-earnings out
+  shot e10-earnings-today 4 admin-earnings today
+fi
+
 if [ "$SET" = admin ]; then
   shot a01-overview 3 admin-overview
   shot a02-overview-end 3 admin-overview scrollend

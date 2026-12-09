@@ -42,6 +42,8 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
         const val FETCH_LIMIT = 500
         val TABS = listOf(
             Triple("overview", "Overview", AdIc.LayoutDashboard),
+            // Earnings (owner, 9 Dec 2026): his own money — sales, where every ₹ went, creators, Safe to take out
+            Triple("earnings", "Earnings", AdIc.Wallet),
             // App Health (25 Nov): Health, Pages; Errors became Issues (every problem members met; the old grouped crash list inside)
             Triple("health", "Health", AdIc.Activity), Triple("pages", "Pages", AdIc.LayoutList),
             Triple("growth", "Growth", AdIc.TrendingUp),
@@ -122,6 +124,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     // current state is RESUMED" (4 Dec 2026).
     private val saveCsv = act.activityResultRegistry.register("tf_admin_save_csv", ActivityResultContracts.CreateDocument("text/csv")) { u -> writeFile(u) }
     private val saveJson = act.activityResultRegistry.register("tf_admin_save_json", ActivityResultContracts.CreateDocument("application/json")) { u -> writeFile(u) }
+    private val savePdf = act.activityResultRegistry.register("tf_admin_save_pdf", ActivityResultContracts.CreateDocument("application/pdf")) { u -> writeFile(u) }
 
     init {
         background = T36.page()
@@ -412,6 +415,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
         cur?.destroy()
         bottomSlot.removeAllViews()
         val tb: AdTab = when (t) {
+            "earnings" -> AdEarnings(this)
             "growth" -> AdGrowth(this)
             "verify" -> AdVerify(this)
             "members" -> AdMembers(this, memberQ).also { memberQ = "" }
@@ -613,7 +617,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     fun saveFile(name: String, mime: String, bytes: ByteArray, done: (Boolean) -> Unit = {}) {
         if (preview) { say("Saved $name"); done(true); return }
         pendingFile = bytes; fileDone = done
-        try { if (mime.contains("csv")) saveCsv.launch(name) else saveJson.launch(name) } catch (e: Exception) { pendingFile = null; fileDone = null; say("This phone can't save files here.", true); done(false) }
+        try { if (mime.contains("csv")) saveCsv.launch(name) else if (mime.contains("pdf")) savePdf.launch(name) else saveJson.launch(name) } catch (e: Exception) { pendingFile = null; fileDone = null; say("This phone can't save files here.", true); done(false) }
     }
     private fun writeFile(u: Uri?) {
         val bytes = pendingFile; val cb = fileDone
