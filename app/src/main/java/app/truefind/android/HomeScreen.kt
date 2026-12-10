@@ -67,6 +67,31 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val pull = PullHost(ctx)
     private val scroll = ScrollView(ctx)
     private val column = LinearLayout(ctx)
+    /** Speed check (test builds, 10 Dec 2026): Home's scroll and its parts by name */
+    internal val checkScroll: ScrollView get() = scroll
+    private fun firstWords(v: View): String? = when (v) {
+        is TextView -> v.text?.toString()?.takeIf { it.isNotBlank() }?.take(16)
+        is ViewGroup -> (0 until v.childCount).asSequence().mapNotNull { firstWords(v.getChildAt(it)) }.firstOrNull()
+        else -> null
+    }
+    internal fun checkParts(): List<Pair<String, View>> {
+        val out = ArrayList<Pair<String, View>>()
+        for (i in 0 until column.childCount) {
+            val v = column.getChildAt(i)
+            when {
+                v === rm -> out.add("Random match" to v)
+                v === newBox -> out.add("#New" to v)
+                v is HomeLounges -> {
+                    val row = (v.getChildAt(v.childCount - 1) as? ViewGroup)
+                    if (row != null && row.childCount >= 2) { out.add("Live box" to row.getChildAt(0)); out.add("game line" to row.getChildAt(1)) }
+                    else out.add("Live box + game line" to v)
+                }
+                i == 0 -> out.add("top (name, wallet)" to v)
+                else -> if (v.visibility == View.VISIBLE && v.height > 0) out.add((firstWords(v) ?: "part $i") to v)
+            }
+        }
+        return out
+    }
     private val avatar = FacePic(ctx)
     private val coinText: TextView
     private val hiText: TextView

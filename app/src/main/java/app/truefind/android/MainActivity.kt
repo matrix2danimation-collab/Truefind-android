@@ -261,7 +261,11 @@ class MainActivity : ComponentActivity() {
             val m = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
                 .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
             if (kotlin.math.abs(m.refreshRate - 60f) > 1.5f) return
-            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }
+            // (his next report still said 90: Xiaomi's own setting can pass over the mode — so every way Android has)
+            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId; preferredRefreshRate = m.refreshRate }
+            if (android.os.Build.VERSION.SDK_INT >= 35) try {
+                View::class.java.getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType).invoke(window.decorView, m.refreshRate)
+            } catch (e: Throwable) { }
         } catch (e: Throwable) { }
     }
 
@@ -378,6 +382,10 @@ class MainActivity : ComponentActivity() {
         updater.holdOff = { overLock || (::calls.isInitialized && (calls.busyWithCall || calls.callWaiting)) }
         // test builds: how smoothly the app draws on this phone (Settings → Page speed report)
         pages.speedReport = { Perf.show(this) }
+        pages.speedCheck = {
+            navigate("/")
+            root.postDelayed({ try { SpeedCheck.run(this, pages.home) { } } catch (e: Throwable) { } }, 1500)
+        }
         pages.moveSpeed = { askMoveSpeed() }
         if (BuildConfig.SELF_UPDATE) PageFx.slow = try { getSharedPreferences("tf_test", MODE_PRIVATE).getFloat("fx_slow", 1f).coerceIn(1f, 3f) } catch (e: Exception) { 1f }
         if (BuildConfig.SELF_UPDATE) Perf.start(this)
@@ -1730,19 +1738,11 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra("tf_fx_homeidle", false)) {
             Demo.liveHome = true
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
-            var asks0 = 0L; var t0 = 0L
-            root.postDelayed({ Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle rest") }, 14_000)
+            // (later: the Speed check runs here, as it runs on the owner's phone from Settings)
             root.postDelayed({
-                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
-                say("RESULT Home at rest: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
-                Perf.report(this).lines().forEach { say("perf| $it") }
-                Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle scroll")
-            }, 34_000)
-            root.postDelayed({
-                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
-                say("RESULT Home scrolling: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
-                Perf.report(this).lines().forEach { say("perf| $it") }; say("homeidle end")
-            }, 52_000)
+                say("homeidle rest")
+                SpeedCheck.run(this, pages.home) { say("homeidle scroll"); root.postDelayed({ say("homeidle end") }, 1000) }
+            }, 14_000)
             return
         }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
