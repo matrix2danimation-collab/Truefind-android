@@ -1703,6 +1703,26 @@ class MainActivity : ComponentActivity() {
         // main-thread time goes to the log ("took N ms: answer of …"), and every main-thread task of 40 ms and more
         // test (owner, 9 Dec 2026: a Live room stood still after coming back from the recent apps): the real screen opens a
         // room (the test's pretend server answers Live) and the device test puts the app away and back again and again
+        // test walk "homeidle" (owner, 10 Dec 2026, his phone's speed report): Home with people live in the Live box, left
+        // alone for 20 s, then scrolled by the test script for ~12 s — how often Home is asked to draw, frames, report
+        if (intent.getBooleanExtra("tf_fx_homeidle", false)) {
+            Demo.liveHome = true
+            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            var asks0 = 0L; var t0 = 0L
+            root.postDelayed({ Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle rest") }, 14_000)
+            root.postDelayed({
+                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
+                say("RESULT Home at rest: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
+                Perf.report(this).lines().forEach { say("perf| $it") }
+                Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle scroll")
+            }, 34_000)
+            root.postDelayed({
+                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
+                say("RESULT Home scrolling: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
+                Perf.report(this).lines().forEach { say("perf| $it") }; say("homeidle end")
+            }, 52_000)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             root.postDelayed({ navigate(intent.getStringExtra("tf_fx_room") ?: "/live/v1"); say("away room open") }, 4500)

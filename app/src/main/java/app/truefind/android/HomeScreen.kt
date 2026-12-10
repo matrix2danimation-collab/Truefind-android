@@ -761,6 +761,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     /** the Audio Rooms live now (the same list as Live Room: liveRoom "home") for Audio Lounges */
     private fun loadLounges(done: (() -> Unit)? = null) {
+        if (Demo.on && Demo.liveHome) { if (::lounges.isInitialized) lounges.set(Demo.liveHomeData()); done?.invoke(); return }
         if (!Api.ready && LiveApi.fake == null) { if (::lounges.isInitialized) lounges.set(null); done?.invoke(); return }
         if (loungesLoading) { done?.invoke(); return }
         loungesLoading = true
