@@ -1,0 +1,86 @@
+--------- beginning of main
+12-10 07:51:01.387 I/TFDBG   ( 3586): boot start 371 ms
+12-10 07:51:01.401 I/TFDBG   ( 3586): boot content 270 ms
+12-10 07:51:01.559 I/TFDBG   ( 3586): boot explore 158 ms
+12-10 07:51:01.780 I/TFDBG   ( 3586): boot secret 221 ms
+12-10 07:51:01.846 I/TFDBG   ( 3586): boot page nav 62 ms
+12-10 07:51:02.045 I/TFDBG   ( 3586): boot page home 199 ms
+12-10 07:51:02.089 I/TFDBG   ( 3586): boot page profile 44 ms
+12-10 07:51:02.112 I/TFDBG   ( 3586): boot page verify 15 ms
+12-10 07:51:02.130 I/TFDBG   ( 3586): boot page expert 16 ms
+12-10 07:51:02.144 I/TFDBG   ( 3586): boot page dash 14 ms
+12-10 07:51:02.149 I/TFDBG   ( 3586): boot page earn 3 ms
+12-10 07:51:02.180 I/TFDBG   ( 3586): boot page recent 29 ms
+12-10 07:51:02.204 I/TFDBG   ( 3586): boot pages 424 ms
+12-10 07:51:02.224 I/TFDBG   ( 3586): boot calls 20 ms
+12-10 07:51:02.311 I/TFDBG   ( 3586): boot wallet 87 ms
+12-10 07:51:02.316 I/TFDBG   ( 3586): boot games 5 ms
+12-10 07:51:02.330 I/TFDBG   ( 3586): boot dance 14 ms
+12-10 07:51:02.373 I/TFDBG   ( 3586): boot admin 43 ms
+12-10 07:51:02.387 I/TFDBG   ( 3586): boot status 14 ms
+12-10 07:51:02.392 I/TFDBG   ( 3586): boot live 5 ms
+12-10 07:51:02.394 I/TFDBG   ( 3586): boot login 2 ms
+12-10 07:51:03.010 I/TFDBG   ( 3586): slow task 480 ms: a frame (layout + drawing)
+12-10 07:51:03.016 I/TFDBG   ( 3586): secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-10 07:51:03.036 I/TFDBG   ( 3586): slow frame #1 total=2400ms anim=0 layout=304 draw=0 sync=1 issue=35 swap=134 gpu=142
+12-10 07:51:03.115 I/TFDBG   ( 3586): lap 17.5 ms: updateNow: dance, live
+12-10 07:51:03.560 I/TFDBG   ( 3586): lap 444.9 ms: updateNow: pages.update
+12-10 07:51:03.563 I/TFDBG   ( 3586): lap 3.6 ms: updateNow: chat open/close
+12-10 07:51:03.570 I/TFDBG   ( 3586): lap 6.5 ms: updateNow: bars, strips
+12-10 07:51:03.682 I/TFDBG   ( 3586): lap 111.5 ms: updateNow: admin, status, notify, rules
+12-10 07:51:03.685 I/TFDBG   ( 3586): slow task 587 ms: MainActivity$$ExternalSyntheticLambda18
+12-10 07:51:04.589 I/TFDBG   ( 3586): slow task 879 ms: a frame (layout + drawing)
+12-10 07:51:04.664 I/TFDBG   ( 3586): slow task 50 ms: answer of referral put on the page
+12-10 07:51:04.767 I/TFDBG   ( 3586): slow task 74 ms: answer of getDiscoverProfiles put on the page
+12-10 07:51:04.779 I/TFDBG   ( 3586): fx step start
+12-10 07:51:04.783 I/TFDBG   ( 3586): lap 2.2 ms: updateNow: explore setShown
+12-10 07:51:04.784 I/TFDBG   ( 3586): fx step start
+12-10 07:51:09.695 I/TFDBG   ( 3586): slow task 4884 ms: a frame (layout + drawing)
+12-10 07:51:09.743 I/TFDBG   ( 3586): slow frame #2 total=6600ms anim=0 layout=466 draw=241 sync=19 issue=5150 swap=90 gpu=101
+12-10 07:51:09.796 I/TFDBG   ( 3586): slow task 100 ms: Api$$ExternalSyntheticLambda23
+12-10 07:51:10.048 I/TFDBG   ( 3586): slow task 238 ms: a frame (layout + drawing)
+12-10 07:51:10.056 I/TFDBG   ( 3586): lap 6.8 ms: home render: the top, the boxes
+12-10 07:51:10.188 I/TFDBG   ( 3586): slow frame #3 total=5600ms anim=45 layout=23 draw=18 sync=100 issue=126 swap=111 gpu=114
+12-10 07:51:10.271 I/TFDBG   ( 3586): slow frame #4 total=5450ms anim=49 layout=87 draw=37 sync=7 issue=148 swap=65 gpu=80
+12-10 07:51:10.560 I/TFDBG   ( 3586): slow task 510 ms: Home: the people on the page
+12-10 07:51:10.943 I/TFDBG   ( 3586): slow task 309 ms: a frame (layout + drawing)
+12-10 07:51:12.365 I/TFDBG   ( 3586): slow task 1408 ms: a frame (layout + drawing)
+12-10 07:51:12.381 I/TFDBG   ( 3586): slow frame #5 total=2526ms anim=30 layout=184 draw=83 sync=5 issue=1262 swap=159 gpu=155
+12-10 07:51:12.926 I/TFDBG   ( 3586): slow task 459 ms: a frame (layout + drawing)
+12-10 07:51:13.364 I/TFDBG   ( 3586): slow frame #6 total=2271ms anim=53 layout=41 draw=72 sync=152 issue=276 swap=132 gpu=132
+12-10 07:51:13.442 I/TFDBG   ( 3586): slow frame #7 total=2400ms anim=29 layout=67 draw=45 sync=0 issue=441 swap=69 gpu=68
+12-10 07:51:13.542 I/TFDBG   ( 3586): slow task 587 ms: com.google.android.gms.internal.cloudmessaging.zzf
+12-10 07:51:13.747 I/TFDBG   ( 3586): slow task 198 ms: a frame (layout + drawing)
+12-10 07:51:13.752 I/TFDBG   ( 3586): lap 1.9 ms: reconnect apply: the list's sign
+12-10 07:51:13.759 I/TFDBG   ( 3586): lap 6.7 ms: reconnect render: All/Unread, the token chip
+12-10 07:51:13.768 I/TFDBG   ( 3586): lap 9.4 ms: reconnect render: "Reconnect with …?"
+12-10 07:51:13.773 I/TFDBG   ( 3586): lap 5.4 ms: reconnect list: what is made, what goes
+12-10 07:51:13.833 I/TFDBG   ( 3586): slow task 59 ms: Reconnect: the rows on the screen
+12-10 07:51:14.064 I/TFDBG   ( 3586): slow task 230 ms: a frame (layout + drawing)
+12-10 07:51:14.131 I/TFDBG   ( 3586): slow task 66 ms: NotifyPrompt$check$1
+12-10 07:51:14.361 I/TFDBG   ( 3586): slow frame #8 total=1578ms anim=58 layout=57 draw=37 sync=0 issue=259 swap=99 gpu=99
+12-10 07:51:14.571 I/TFDBG   ( 3586): slow task 437 ms: a frame (layout + drawing)
+12-10 07:51:14.954 I/TFDBG   ( 3586): slow frame #9 total=1003ms anim=28 layout=26 draw=17 sync=0 issue=298 swap=204 gpu=208
+12-10 07:51:15.023 I/TFDBG   ( 3586): slow task 448 ms: a frame (layout + drawing)
+12-10 07:51:15.339 I/TFDBG   ( 3586): slow frame #10 total=1167ms anim=74 layout=21 draw=11 sync=1 issue=386 swap=64 gpu=63
+12-10 07:51:15.425 I/TFDBG   ( 3586): slow task 394 ms: a frame (layout + drawing)
+12-10 07:51:15.459 I/TFDBG   ( 3586): slow frame #11 total=1274ms anim=81 layout=55 draw=92 sync=12 issue=305 swap=88 gpu=88
+12-10 07:51:15.996 I/TFDBG   ( 3586): slow task 560 ms: a frame (layout + drawing)
+12-10 07:51:16.429 I/TFDBG   ( 3586): slow frame #12 total=1416ms anim=91 layout=118 draw=94 sync=87 issue=394 swap=81 gpu=93
+12-10 07:51:16.505 I/TFDBG   ( 3586): slow task 506 ms: a frame (layout + drawing)
+12-10 07:51:16.522 I/TFDBG   ( 3586): slow frame #13 total=1436ms anim=103 layout=71 draw=69 sync=10 issue=430 swap=74 gpu=74
+12-10 07:51:16.916 I/TFDBG   ( 3586): slow task 407 ms: a frame (layout + drawing)
+12-10 07:51:17.288 I/TFDBG   ( 3586): slow frame #14 total=1464ms anim=74 layout=55 draw=29 sync=118 issue=211 swap=81 gpu=79
+12-10 07:51:17.378 I/TFDBG   ( 3586): slow task 459 ms: a frame (layout + drawing)
+12-10 07:51:17.390 I/TFDBG   ( 3586): fx step homeidle rest
+12-10 07:51:17.591 I/TFDBG   ( 3586): slow task 200 ms: MainActivity$$ExternalSyntheticLambda79
+12-10 07:51:17.713 I/TFDBG   ( 3586): slow frame #15 total=1358ms anim=89 layout=124 draw=103 sync=0 issue=372 swap=87 gpu=86
+12-10 07:51:17.838 I/TFDBG   ( 3586): slow task 234 ms: a frame (layout + drawing)
+12-10 07:51:17.896 I/TFDBG   ( 3586): slow task 42 ms: Blink$tick$1
+12-10 07:51:18.221 I/TFDBG   ( 3586): slow frame #16 total=1285ms anim=2 layout=1 draw=43 sync=18 issue=318 swap=122 gpu=122
+12-10 07:51:18.337 I/TFDBG   ( 3586): slow task 441 ms: a frame (layout + drawing)
+12-10 07:51:18.620 I/TFDBG   ( 3586): slow frame #17 total=1402ms anim=2 layout=10 draw=7 sync=6 issue=378 swap=115 gpu=115
+12-10 07:51:18.729 I/TFDBG   ( 3586): slow task 363 ms: a frame (layout + drawing)
+12-10 07:51:18.966 I/TFDBG   ( 3586): slow frame #18 total=1117ms anim=8 layout=5 draw=9 sync=28 issue=248 swap=114 gpu=120
+12-10 07:51:19.083 I/TFDBG   ( 3586): slow frame #19 total=1150ms anim=6 layout=27 draw=14 sync=0 issue=238 swap=99 gpu=100
+12-10 07:51:19.083 I/TFDBG   ( 3586): slow task 315 ms: a frame (layout + drawing)
