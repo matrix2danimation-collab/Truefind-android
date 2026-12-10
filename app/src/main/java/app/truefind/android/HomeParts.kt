@@ -102,6 +102,8 @@ object Blink {
     /** [v] blinks full → [lo] → full every [periodMs] while it is on the window */
     fun add(v: View, periodMs: Long = 1300L, lo: Float = .35f) {
         val e = E(v, periodMs, lo)
+        // (a dot's see-through is put on when its little finished picture is placed — not by painting it again each time)
+        if (v.layerType == View.LAYER_TYPE_NONE) v.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         v.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(x: View) { if (!list.contains(e)) list.add(e); if (!running) { running = true; h.post(tick) } }
             override fun onViewDetachedFromWindow(x: View) { list.remove(e); x.alpha = 1f }

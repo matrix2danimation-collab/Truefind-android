@@ -193,11 +193,28 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             addView(line, LayoutParams(-2, -1))
         }
         fun add(pic: String, name: String?, live: Boolean, tier: Int, tap: () -> Unit) { items.add(Item(pic, name, live, tier, tap)) }
-        fun done() { build(1) }
+        fun done() { removeCallbacks(grow); build(1) }
         private fun build(n: Int) {
+            removeCallbacks(grow)
             copies = n
             line.removeAllViews()
             repeat(n) { items.forEach { line.addView(chip(it), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)) } }
+        }
+        /**
+         * (owner's phone report, 10 Dec 2026: making the two more copies of the faces at once held Home up ~250 ms) the
+         * extra copies are made two faces a frame; the row starts to move once they are all there
+         */
+        private val grow = object : Runnable {
+            override fun run() {
+                val want = items.size * 3
+                var k = 0
+                while (line.childCount < want && k < 2) { line.addView(chip(items[line.childCount % items.size]), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)); k++ }
+                if (line.childCount < want) { postOnAnimation(this); return }
+                copies = 3
+                val one = items.size * m.pi(CHIP_W)
+                setW = one
+                post { scrollTo(setW, 0); tick() }
+            }
         }
         private fun chip(it: Item): View {
             val ctx = context
@@ -254,6 +271,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val one = items.size * m.pi(CHIP_W)
             val moving = !Lite.reducedMotion && one > width
             val want = if (moving) 3 else 1
+            if (want == 3 && copies == 1 && line.childCount == items.size) { setW = 0; removeCallbacks(grow); postOnAnimation(grow); return }
             if (want != copies) build(want)
             setW = if (moving) one else 0
             if (moving) post { scrollTo(setW, 0); tick() }
