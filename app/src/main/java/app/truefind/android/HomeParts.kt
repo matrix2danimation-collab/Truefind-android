@@ -91,14 +91,17 @@ object Blink {
         override fun run() {
             if (list.isEmpty()) { running = false; return }
             val now = android.os.SystemClock.uptimeMillis()
-            if (!ScrollCalm.busy && !SpeedCheck.still) for (e in list) {
+            var any = false
+            if (!SpeedCheck.still) for (e in list) {
                 val v = e.v
                 if (!v.isShown || !v.getGlobalVisibleRect(seen)) continue
+                any = true
                 val ph = (now % e.periodMs) / e.periodMs.toFloat()
                 val k = 0.5f - 0.5f * Math.cos(2.0 * Math.PI * ph).toFloat()
                 v.alpha = 1f - (1f - e.lo) * k
             }
-            h.postDelayed(this, Tempo.SLOW - now % Tempo.SLOW)
+            // (smooth again, owner 10 Dec 2026: every frame while a dot is on the screen; none in sight: a look 4× a second)
+            if (any) android.view.Choreographer.getInstance().postFrameCallback { run() } else h.postDelayed(this, 250L)
         }
     }
     /** [v] blinks full → [lo] → full every [periodMs] while it is on the window */
@@ -121,7 +124,9 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
      * the fewest ms between two drawn frames. 9 Dec 2026: at most ~30 a second for every such small moving thing (a
      * 120 Hz phone drew each of them 120 times a second — the whole screen put together again each time)
      */
-    protected open val minFrameMs: Long = Tempo.MS
+    // (owner, 10 Dec 2026, later: "पहले एनिमेशन कंटिन्यू चलता था और स्मूथली चलता था" — 25 steps a second looked
+    // jerky to him: every frame again, as before)
+    protected open val minFrameMs: Long = 0L
     private var lastFrameAt = 0L
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
@@ -262,7 +267,7 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
     private val seen = android.graphics.Rect()
     private fun calmDraw() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (ScrollCalm.busy || !Tempo.due(drawnAt, now, Tempo.MS) || !getGlobalVisibleRect(seen)) return
+        if (!getGlobalVisibleRect(seen)) return
         drawnAt = now; invalidate()
     }
     private fun sync() { val on = isAttachedToWindow && isShown && windowVisibility == VISIBLE; for (a in anims) if (on) { if (!a.isStarted) a.start() else if (a.isPaused) a.resume() } else if (a.isRunning) a.pause() }
