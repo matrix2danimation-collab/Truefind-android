@@ -69,6 +69,35 @@ object ScrollCalm {
  * moves by itself draws only when the beat comes round — 25 times a second for the bigger motions ([MS]), 12.5 times
  * for the small blinks and breaths ([SLOW]). The beats are the same for every view, so they all share ONE frame.
  */
+/**
+ * (owner's phone report on 1003, 10 Dec 2026: with every moving thing drawn in EVERY frame of a 90-a-second screen, a
+ * Home frame took 63 ms — the app's own part 17 ms) the moving things draw in every OTHER frame of a 90 or 120 screen
+ * (45 / 60 steps a second: smooth to the eye), every frame of a 60 screen — and ALL in the same frames, so the frames
+ * between carry only the scroll.
+ */
+object FrameGate {
+    private var n = 0L
+    private var lastAsk = 0L
+    private var running = false
+    private var skip = 0
+    private val cb = object : android.view.Choreographer.FrameCallback {
+        override fun doFrame(t: Long) {
+            n++
+            if (android.os.SystemClock.uptimeMillis() - lastAsk < 300L) android.view.Choreographer.getInstance().postFrameCallback(this) else running = false
+        }
+    }
+    /** true in the frames the moving things draw in (call from the main thread, in a frame) */
+    fun on(v: View): Boolean {
+        if (skip == 0) skip = try {
+            @Suppress("DEPRECATION") val hz = (v.display ?: return true).refreshRate
+            if (hz > 70f) Math.round(hz / 45f).coerceAtLeast(2) else 1
+        } catch (e: Throwable) { 1 }
+        lastAsk = android.os.SystemClock.uptimeMillis()
+        if (!running) { running = true; android.view.Choreographer.getInstance().postFrameCallback(cb) }
+        return skip <= 1 || n % skip == 0L
+    }
+}
+
 object Tempo {
     const val MS = 40L
     const val SLOW = 80L
@@ -92,10 +121,12 @@ object Blink {
             if (list.isEmpty()) { running = false; return }
             val now = android.os.SystemClock.uptimeMillis()
             var any = false
+            val gate = list.firstOrNull()?.let { FrameGate.on(it.v) } ?: true
             if (!SpeedCheck.still) for (e in list) {
                 val v = e.v
                 if (!v.isShown || !v.getGlobalVisibleRect(seen)) continue
                 any = true
+                if (!gate) continue
                 val ph = (now % e.periodMs) / e.periodMs.toFloat()
                 val k = 0.5f - 0.5f * Math.cos(2.0 * Math.PI * ph).toFloat()
                 v.alpha = 1f - (1f - e.lo) * k
@@ -137,7 +168,7 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
                 val now = android.os.SystemClock.uptimeMillis()
                 // (10 Dec 2026, the owner's phone report: every moving thing drew on frames of its own, so Home almost never
                 // rested) all of them now draw on the SAME beats — one frame for all, then quiet till the next beat
-                if (Tempo.due(lastFrameAt, now, minFrameMs)) { lastFrameAt = now; invalidate() }
+                if (Tempo.due(lastFrameAt, now, minFrameMs) && FrameGate.on(this@LoopView)) { lastFrameAt = now; invalidate() }
             } else offScreen()
         }
     }
@@ -267,7 +298,7 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
     private val seen = android.graphics.Rect()
     private fun calmDraw() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (!getGlobalVisibleRect(seen)) return
+        if (!getGlobalVisibleRect(seen) || !FrameGate.on(this)) return
         drawnAt = now; invalidate()
     }
     private fun sync() { val on = isAttachedToWindow && isShown && windowVisibility == VISIBLE; for (a in anims) if (on) { if (!a.isStarted) a.start() else if (a.isPaused) a.resume() } else if (a.isRunning) a.pause() }

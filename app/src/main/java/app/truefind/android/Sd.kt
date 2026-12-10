@@ -191,7 +191,7 @@ class LiveDot(ctx: Context, sizeDp: Float, private val ringDp: Float = 0f, priva
         addUpdateListener {
             t = it.animatedValue as Float
             val now = android.os.SystemClock.uptimeMillis()
-            if (getGlobalVisibleRect(seen)) { drawnAt = now; invalidate() }
+            if (getGlobalVisibleRect(seen) && FrameGate.on(this@LiveDot)) { drawnAt = now; invalidate() }
         }
     }
     private var drawnAt = 0L

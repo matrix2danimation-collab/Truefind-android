@@ -287,7 +287,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
                     // (10 Dec 2026: moves on the app's beat, together with everything else — Tempo)
-                    if (step > 0) { carry -= step; movedAt = now; scrollBy(step, 0) }
+                    if (step > 0 && FrameGate.on(this@LiveStrip)) { carry -= step; movedAt = now; scrollBy(step, 0) }
                 }
                 wrap()
                 // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
