@@ -13,9 +13,10 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != appwalk ] && X="$X --ez tf_fx_live true"
 # LIVE "awayhome" (owner, 10 Dec 2026: back from Recents the screen froze): Home put away and brought back again and again
 [ "$LIVE" = awayhome ] && X="$X --ez tf_fx_away true --es tf_fx_room /"
+[ "$LIVE" = appwalk ] && X="$X --ez tf_fx_appwalk true"
 # LIVE "homeidle" (owner, 10 Dec 2026): Home with people live, left alone, then scrolled — how often it draws
 [ "$LIVE" = homeidle ] && X="$X --ez tf_fx_homeidle true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
@@ -86,7 +87,10 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = awayhome ]; then
+if [ "$LIVE" = appwalk ]; then
+  for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
+  waitlog "fx step appwalk end" 120
+elif [ "$LIVE" = awayhome ]; then
   sleep 8; shot fx-away-0
   for k in 1 2 3 4 5; do
     adb shell input keyevent KEYCODE_HOME; sleep $(( 3 + k * 2 ))

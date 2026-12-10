@@ -412,6 +412,7 @@ class MainActivity : ComponentActivity() {
             navigate("/")
             root.postDelayed({ try { SpeedCheck.run(this, pages.home) { } } catch (e: Throwable) { } }, 1500)
         }
+        pages.appCheck = { appWalk() }
         pages.moveSpeed = { askMoveSpeed() }
         if (BuildConfig.SELF_UPDATE) PageFx.slow = try { getSharedPreferences("tf_test", MODE_PRIVATE).getFloat("fx_slow", 1f).coerceIn(1f, 3f) } catch (e: Exception) { 1f }
         if (BuildConfig.SELF_UPDATE) Perf.start(this)
@@ -1814,6 +1815,11 @@ class MainActivity : ComponentActivity() {
             root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("scale end") }, t + 1000L)
             return
         }
+        if (intent.getBooleanExtra("tf_fx_appwalk", false)) {
+            root.postDelayed({ say("start"); appWalk() }, 6000)
+            root.postDelayed({ say("appwalk end") }, 6000L + 150_000L)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_audit", false)) {
             val steps: List<Pair<String, () -> Unit>> = listOf(
                 "bar Explore" to { PageFx.barTap(); navigate("/explore") },
@@ -2235,6 +2241,39 @@ class MainActivity : ComponentActivity() {
      * after 6 s there; a message says not to touch the screen. The result reaches the Control Center by itself.
      */
     private var autoCheckPosted = false
+    /**
+     * Whole-app check (owner, 10 Dec 2026, night): page after page opens by itself on his phone and is scrolled —
+     * only opening and looking: no call, no message, no payment, nothing saved, no game started, no log out.
+     */
+    private fun appWalk() {
+        val bar = { r: String -> { PageFx.barTap(); navigate(r) } }
+        val steps = listOf(
+            AppWalk.Step("Home", { router.reset("/") }),
+            AppWalk.Step("Explore", bar("/explore")),
+            AppWalk.Step("Live", bar("/live")),
+            AppWalk.Step("Expert Talk", bar("/expert-talk")),
+            AppWalk.Step("Reconnect", bar("/chats")),
+            AppWalk.Step("Reconnect map", { navigate("/reconnect-map") }, scroll = false),
+            AppWalk.Step("back to Reconnect", { goBack() }, scroll = false),
+            AppWalk.Step("Home (bar)", bar("/")),
+            AppWalk.Step("Wallet", { navigate("/wallet") }),
+            AppWalk.Step("Wallet back", { goBack() }, scroll = false),
+            AppWalk.Step("Profile", { navigate("/profile") }),
+            AppWalk.Step("Edit profile", { navigate("/profile?edit=1") }),
+            AppWalk.Step("Edit profile back", { goBack() }, scroll = false),
+            AppWalk.Step("Settings", { navigate("/profile?settings=1") }),
+            AppWalk.Step("Settings > Notifications", { navigate("/profile?settings=notifications") }),
+            AppWalk.Step("Settings > Privacy", { navigate("/profile?settings=privacy") }),
+            AppWalk.Step("Settings > Memberships", { navigate("/profile?settings=memberships") }),
+            AppWalk.Step("Followers", { navigate("/profile?people=followers") }),
+            AppWalk.Step("Dashboard", { router.reset("/"); navigate("/dashboard") }),
+            AppWalk.Step("Games", { router.reset("/"); navigate("/games") }),
+            AppWalk.Step("Live Dance", { router.reset("/"); navigate("/dance") }),
+            AppWalk.Step("Home again", { router.reset("/") }),
+        )
+        try { AppWalk.run(this, steps, home = { router.reset("/") }) { } } catch (e: Throwable) { }
+    }
+
     private fun autoSpeedCheck() {
         if (!BuildConfig.SELF_UPDATE || Demo.on || autoCheckPosted) return
         val prefs = try { getSharedPreferences("tf_test", MODE_PRIVATE) } catch (e: Exception) { return }
@@ -2244,10 +2283,11 @@ class MainActivity : ComponentActivity() {
             autoCheckPosted = false
             if (!resumedNow || router.path != "/" || !Auth.has(this)) return@postDelayed
             prefs.edit().putInt("auto_speed_check", BuildConfig.VERSION_CODE).apply()
-            android.app.AlertDialog.Builder(this).setTitle("Speed check")
-                .setMessage("Home अब 45 सेकंड अपने-आप ऊपर-नीचे होगा और फ़ोन की असली स्पीड नापेगा। तब तक स्क्रीन को न छुएँ।")
+            // (10 Dec 2026, night: the owner asked for the whole app, page by page)
+            android.app.AlertDialog.Builder(this).setTitle("App check")
+                .setMessage("अब ऐप के सारे पेज एक-एक करके अपने-आप खुलेंगे और ऊपर-नीचे होंगे — करीब 2 मिनट। कोई कॉल, मैसेज या पेमेंट नहीं होगा। तब तक स्क्रीन को न छुएँ।")
                 .setCancelable(false)
-                .setPositiveButton("OK") { _, _ -> try { SpeedCheck.run(this, pages.home) { } } catch (e: Throwable) { } }
+                .setPositiveButton("OK") { _, _ -> appWalk() }
                 .show()
         }, 6000)
     }
