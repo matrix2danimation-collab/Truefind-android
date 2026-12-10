@@ -283,7 +283,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val dt = if (lastFrame == 0L) 16L else (now - lastFrame).coerceAtMost(48L)
                 lastFrame = now
                 // (9 Dec 2026: holds still while Home scrolls — ScrollCalm)
-                if (!held && now >= resumeAt && isShown && !ScrollCalm.busy) {
+                if (!held && now >= resumeAt && isShown && !ScrollCalm.busy && !SpeedCheck.still) {
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
                     // (10 Dec 2026: moves on the app's beat, together with everything else — Tempo)

@@ -58,7 +58,9 @@ object ScrollCalm {
     /** something in the window scrolled: counted when a finger was on the screen lately (a fling; not the Live box's
      *  faces drifting by themselves) */
     fun scrolled() { if (android.os.SystemClock.uptimeMillis() - touchAt < 2500L) moved() }
-    val busy: Boolean get() = android.os.SystemClock.uptimeMillis() < until
+    // (owner, 10 Dec 2026, his recording: "जब मैं स्क्रॉल करता हूँ तब एनिमेशन रुक जाता है और अटक के चलता है" — the
+    // pause itself looked like a hang) the moving things go on while a page scrolls: never busy any more
+    val busy: Boolean get() = false
 }
 
 /**
@@ -89,7 +91,7 @@ object Blink {
         override fun run() {
             if (list.isEmpty()) { running = false; return }
             val now = android.os.SystemClock.uptimeMillis()
-            if (!ScrollCalm.busy) for (e in list) {
+            if (!ScrollCalm.busy && !SpeedCheck.still) for (e in list) {
                 val v = e.v
                 if (!v.isShown || !v.getGlobalVisibleRect(seen)) continue
                 val ph = (now % e.periodMs) / e.periodMs.toFloat()
@@ -125,7 +127,7 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
         addUpdateListener {
             t = it.animatedValue as Float
-            if (ScrollCalm.busy) return@addUpdateListener
+            if (ScrollCalm.busy || SpeedCheck.still) return@addUpdateListener
             if (onScreen()) {
                 val now = android.os.SystemClock.uptimeMillis()
                 // (10 Dec 2026, the owner's phone report: every moving thing drew on frames of its own, so Home almost never

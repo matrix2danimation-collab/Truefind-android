@@ -124,6 +124,8 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     var checkUpdate: () -> Unit = {}
     /** Settings → Page speed report (test builds) */
     var speedReport: () -> Unit = {}
+    /** test builds: Settings → Speed check (Home scrolls by itself, part by part — SpeedCheck) */
+    var speedCheck: () -> Unit = {}
     /** test builds: Settings → "Page move speed" (how long page moves take, to try on the phone) */
     var moveSpeed: () -> Unit = {}
     private var profilePrefetched = false
