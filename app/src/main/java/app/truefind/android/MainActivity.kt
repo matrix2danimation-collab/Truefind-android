@@ -1875,6 +1875,11 @@ class MainActivity : ComponentActivity() {
                 t += 3600L
             }
             root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("audit end") }, t + 1000L)
+            // then the whole-app check runs once on the test phone too (does it get through every page?)
+            if (intent.getBooleanExtra("tf_fx_appwalk", false)) {
+                root.postDelayed({ say("appwalk start"); router.reset("/"); SpeedCheck.still = true; appWalk() }, t + 3000L)
+                root.postDelayed({ say("appwalk end") }, t + 3000L + 140_000L)
+            }
             return
         }
         if (intent.getBooleanExtra("tf_fx_chat", false)) {

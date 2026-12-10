@@ -583,6 +583,7 @@ if [ "$SET" = barstress ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 bar; exit 0
 # chatfx (owner, 8 Dec 2026: the chat stopped half way in when opened a second time): Reconnect ⇄ a chat, eight times
 if [ "$SET" = chatfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 chat; exit 0; fi
 # audit (owner, 8 Dec 2026: "check the whole app, nothing may hang"): every page and action, every slow task named
+if [ "$SET" = auditwalk ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 auditwalk; exit 0; fi
 if [ "$SET" = audit ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 audit; exit 0; fi
 # homeidle (owner, 10 Dec 2026): Home with people live, left alone 20 s, then scrolled — draw asks a second, report
 if [ "$SET" = appwalk ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 appwalk; exit 0; fi
