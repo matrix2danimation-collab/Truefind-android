@@ -194,6 +194,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         fun add(pic: String, name: String?, live: Boolean, tier: Int, tap: () -> Unit) { items.add(Item(pic, name, live, tier, tap)) }
         fun done() { removeCallbacks(grow); build(1) }
+        override fun draw(c: android.graphics.Canvas) {
+            if (!Perf.on) { super.draw(c); return }
+            val t0 = System.nanoTime(); super.draw(c); Perf.drew("LiveStrip (faces row)", System.nanoTime() - t0)
+        }
         private fun build(n: Int) {
             removeCallbacks(grow)
             copies = n

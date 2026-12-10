@@ -271,7 +271,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // card's photo, ring, shadow, pills and words again in each frame. Its side and foot room is now padding inside
         // it (was margin), so the cards' soft shadows are inside the picture — the page looks the same.
         onlineBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
-        onlineBox.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // (owner's phone report, 10 Dec 2026: every card's green dot breathes, so this finished picture had to be painted
+        // again in nearly every frame — costlier than no picture at all: taken off again)
         column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f) })
         body.add(onlineBox)
 
@@ -286,7 +287,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         // (10 Dec 2026: one finished picture too — see Online)
         newBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
-        newBox.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
         body.add(newBox)
 

@@ -214,6 +214,13 @@ object Perf {
         }
     }
 
+    // ── how long each moving thing takes to draw on the main thread (10 Dec 2026) ──
+    private val drawNs = HashMap<String, LongArray>()
+    fun drew(what: String, ns: Long) {
+        if (!started) return
+        synchronized(lock) { val a = drawNs.getOrPut(what) { LongArray(2) }; a[0] += ns; a[1]++ }
+    }
+
     // ── who asks a whole page to lay itself out again (10 Dec 2026: frames of 40–70 ms with "layout" on Home) ──
     private val layoutAskers = HashMap<String, Int>()
     private var layoutLookAt = 0L
@@ -361,7 +368,7 @@ object Perf {
     fun reset() {
         synchronized(lock) {
             moveStats.clear(); moveCount.clear(); pageStats.clear(); moves.clear(); waits.clear(); tasks.clear(); worstWaits.clear(); worstTasks.clear()
-            still.clear(); askers.clear(); layoutAskers.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis()
+            still.clear(); askers.clear(); layoutAskers.clear(); drawNs.clear(); allowSumNs = 0L; allowN = 0; since = System.currentTimeMillis()
         }
     }
 
@@ -449,6 +456,11 @@ object Perf {
             sb.append("  who asked to be drawn meanwhile (page on screen · page it is in › view × times, in how many different seconds):\n")
             if (askers.isEmpty()) sb.append("    (nobody)\n")
             for ((k, a) in askers.entries.sortedByDescending { it.value.secs * 1000 + minOf(999, it.value.n) }.take(12)) sb.append("    $k ×${a.n} in ${a.secs} s\n")
+            val secs = ((System.currentTimeMillis() - since) / 1000.0).coerceAtLeast(1.0)
+            sb.append("\nDRAWING THE MOVING THINGS (main thread) — what · ms a second · draws · ms each\n")
+            if (drawNs.isEmpty()) sb.append("  (nothing)\n")
+            for ((k, a) in drawNs.entries.sortedByDescending { it.value[0] }.take(10))
+                sb.append("  $k ${"%.1f".format(a[0] / 1e6 / secs)} ms/s · ${a[1]} · ${"%.2f".format(if (a[1] > 0) a[0] / 1e6 / a[1] else 0.0)} ms\n")
             sb.append("\nWHO ASKED FOR A NEW LAYOUT OF THE PAGE (looked at most 5 times a second) — page · where · times\n")
             if (layoutAskers.isEmpty()) sb.append("  (nobody)\n")
             for ((k, n) in layoutAskers.entries.sortedByDescending { it.value }.take(10)) sb.append("  $k ×$n\n")
@@ -523,8 +535,9 @@ object Perf {
         section("PAGES WHILE OPEN", 5)
         section("SLOWEST WORK SINCE", 4)
         section("LONGEST WAITS SINCE", 3)
-        section("DRAWING WHILE NOBODY", 9)
-        section("WHO ASKED FOR A NEW LAYOUT", 6)
+        section("DRAWING WHILE NOBODY", 7)
+        section("DRAWING THE MOVING THINGS", 8)
+        section("WHO ASKED FOR A NEW LAYOUT", 4)
         return out.toString()
     }
 
