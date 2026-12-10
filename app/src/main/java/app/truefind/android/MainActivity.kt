@@ -2203,6 +2203,29 @@ class MainActivity : ComponentActivity() {
         Quiet.run("after coming back: $label", delayMs = 700L, calmMs = 300L) { if (run == resumedRun && resumedNow && !isFinishing) work() }
     }
 
+    /**
+     * (owner, 10 Dec 2026: Home still stutters on his phone; the Speed check — the only way to see which part of Home costs
+     * the time on a real phone — had not been run) test builds run it ONCE by themselves for each new version, on Home,
+     * after 6 s there; a message says not to touch the screen. The result reaches the Control Center by itself.
+     */
+    private var autoCheckPosted = false
+    private fun autoSpeedCheck() {
+        if (!BuildConfig.SELF_UPDATE || Demo.on || autoCheckPosted) return
+        val prefs = try { getSharedPreferences("tf_test", MODE_PRIVATE) } catch (e: Exception) { return }
+        if (prefs.getInt("auto_speed_check", 0) == BuildConfig.VERSION_CODE) return
+        autoCheckPosted = true
+        root.postDelayed({
+            autoCheckPosted = false
+            if (!resumedNow || router.path != "/" || !Auth.has(this)) return@postDelayed
+            prefs.edit().putInt("auto_speed_check", BuildConfig.VERSION_CODE).apply()
+            android.app.AlertDialog.Builder(this).setTitle("Speed check")
+                .setMessage("Home अब 45 सेकंड अपने-आप ऊपर-नीचे होगा और फ़ोन की असली स्पीड नापेगा। तब तक स्क्रीन को न छुएँ।")
+                .setCancelable(false)
+                .setPositiveButton("OK") { _, _ -> try { SpeedCheck.run(this, pages.home) { } } catch (e: Throwable) { } }
+                .show()
+        }, 6000)
+    }
+
     override fun onResume() {
         super.onResume()
         resumedNow = true
@@ -2216,6 +2239,7 @@ class MainActivity : ComponentActivity() {
         // a Google Play payment that finished while True Find was away (UPI confirmed later): the server adds it now
         if (!Demo.on && Auth.has(this)) afterComingBack("Google Play payments") { PlayBilling.recover(this) }
         explore.onAppVisible(true)
+        autoSpeedCheck()
         goOnline.onAppVisible(true)
         secret.onAppVisible(true)
         pages.onAppVisible(true)
