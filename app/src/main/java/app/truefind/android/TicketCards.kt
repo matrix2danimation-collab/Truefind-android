@@ -650,18 +650,30 @@ object TK {
         // ONCE into a picture; each frame puts that one picture down
         private var baked: android.graphics.Bitmap? = null
         private val pad = m.px(40f)
+        // (11 Dec 2026) the picture is only as big as the shadow really reaches (it was 40 all round: a third of the picture
+        // was see-through edge the graphics chip still had to go over in every frame). Never more than the old 40.
+        private val padX: Int; private val padT: Int; private val padB: Int
+        init {
+            val s = shadow?.shadows?.firstOrNull()
+            val reach = if (s == null) 2f else Ui.dp(s.blur) / 2f * 3f + maxOf(0f, Ui.dp(s.spread)) + 3f
+            val dy = if (s == null) 0f else Ui.dp(s.dy)
+            val dx = if (s == null) 0f else Math.abs(Ui.dp(s.dx))
+            padX = minOf(pad, reach + dx).toInt().coerceAtLeast(2)
+            padT = minOf(pad, reach - dy).toInt().coerceAtLeast(2)
+            padB = minOf(pad, reach + dy).toInt().coerceAtLeast(2)
+        }
         private val bakedPaint = Paint(Paint.FILTER_BITMAP_FLAG)
         private fun bake(b: Rect) {
             baked = null
-            val w = b.width() + 2 * pad.toInt(); val h = b.height() + 2 * pad.toInt()
+            val w = b.width() + 2 * padX; val h = b.height() + padT + padB
             if (b.width() <= 0 || b.height() <= 0 || w > 2400 || h > 2400) return
             // cards of the same look and size share one picture
-            val key = "t|${System.identityHashCode(st)}|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}"
+            val key = "t|${System.identityHashCode(st)}|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
             Baked.get(key)?.let { baked = it; return }
             try {
                 val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp)
-                c.translate(pad.toInt() - b.left.toFloat(), pad.toInt() - b.top.toFloat())
+                c.translate(padX - b.left.toFloat(), padT - b.top.toFloat())
                 drawRaw(c)
                 Baked.put(key, bmp); baked = bmp
             } catch (e: Throwable) { baked = null }
@@ -669,7 +681,7 @@ object TK {
 
         override fun draw(c: Canvas) {
             val bmp = baked
-            if (bmp != null) { c.drawBitmap(bmp, bounds.left - pad.toInt().toFloat(), bounds.top - pad.toInt().toFloat(), bakedPaint); return }
+            if (bmp != null) { c.drawBitmap(bmp, (bounds.left - padX).toFloat(), (bounds.top - padT).toFloat(), bakedPaint); return }
             drawRaw(c)
         }
 
