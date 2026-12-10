@@ -80,6 +80,8 @@ class MainActivity : ComponentActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // (work that can wait — a hidden page made ready — waits until no finger has been on the screen for a moment: Quiet)
         Quiet.touched()
+        // (10 Dec 2026: every page — a finger dragging = scrolling: the moving decorations hold still meanwhile, ScrollCalm)
+        ScrollCalm.touch(ev.actionMasked == android.view.MotionEvent.ACTION_MOVE)
         if (::edgeGlow.isInitialized) try { edgeGlow.feed(ev) } catch (e: Exception) { }
         // every button sinks in and springs back like FRND's, even ones made without Ui.pressable (owner, 4 Dec 2026)
         try { Press.net(window.decorView, ev) } catch (e: Exception) { }
@@ -361,6 +363,8 @@ class MainActivity : ComponentActivity() {
         pages.moveSpeed = { askMoveSpeed() }
         if (BuildConfig.SELF_UPDATE) PageFx.slow = try { getSharedPreferences("tf_test", MODE_PRIVATE).getFloat("fx_slow", 1f).coerceIn(1f, 3f) } catch (e: Exception) { 1f }
         if (BuildConfig.SELF_UPDATE) Perf.start(this)
+        // (10 Dec 2026) any list on any page that scrolls just after a finger (a fling goes on after the finger is lifted)
+        try { window.decorView.viewTreeObserver.addOnScrollChangedListener { ScrollCalm.scrolled() } } catch (e: Throwable) { }
         // the chat safety rules are built in the background a few seconds after the start, so the first "Send" in a
         // chat never waits for them (owner, 8 Dec 2026: "मैसेज सेंड करते टाइम … कहीं भी हैंग ना हो")
         root.postDelayed({ ChatRoom.safetyWarm() }, 4000)
@@ -1703,9 +1707,30 @@ class MainActivity : ComponentActivity() {
         // main-thread time goes to the log ("took N ms: answer of …"), and every main-thread task of 40 ms and more
         // test (owner, 9 Dec 2026: a Live room stood still after coming back from the recent apps): the real screen opens a
         // room (the test's pretend server answers Live) and the device test puts the app away and back again and again
+        // test walk "homeidle" (owner, 10 Dec 2026, his phone's speed report): Home with people live in the Live box, left
+        // alone for 20 s, then scrolled by the test script for ~12 s — how often Home is asked to draw, frames, report
+        if (intent.getBooleanExtra("tf_fx_homeidle", false)) {
+            Demo.liveHome = true
+            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            var asks0 = 0L; var t0 = 0L
+            root.postDelayed({ Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle rest") }, 14_000)
+            root.postDelayed({
+                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
+                say("RESULT Home at rest: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
+                Perf.report(this).lines().forEach { say("perf| $it") }
+                Perf.reset(); asks0 = KeepPage.drawAsks; t0 = android.os.SystemClock.uptimeMillis(); say("homeidle scroll")
+            }, 34_000)
+            root.postDelayed({
+                val s = (android.os.SystemClock.uptimeMillis() - t0) / 1000.0
+                say("RESULT Home scrolling: ${"%.0f".format((KeepPage.drawAsks - asks0) / s)} draw asks a second over ${"%.0f".format(s)} s")
+                Perf.report(this).lines().forEach { say("perf| $it") }; say("homeidle end")
+            }, 52_000)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
-            root.postDelayed({ navigate(intent.getStringExtra("tf_fx_room") ?: "/live/v1"); say("away room open") }, 4500)
+            val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
+            if (room != "/") root.postDelayed({ navigate(room); say("away room open") }, 4500)
             return
         }
         if (intent.getBooleanExtra("tf_fx_scale", false)) {

@@ -149,6 +149,8 @@ object HP {
     /** the green "online" dot that breathes: a soft ring goes out from it and it swells a touch (1.8 s); white edge */
     @SuppressLint("ViewConstructor")
     class BreathDot(ctx: Context, private val dotPx: Float, private val edgePx: Float, private val edgeColor: Int = Color.WHITE) : LoopView(ctx, 1800L) {
+        // (10 Dec 2026: a small motion — on the slow beat, Tempo.SLOW)
+        override val minFrameMs: Long = Tempo.SLOW
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         override fun onDraw(c: Canvas) {
