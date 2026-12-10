@@ -215,15 +215,25 @@ object AppHealth {
             var frozenFrom = 0L
             var where = ""
             var told = false
+            var kicks = 0
             while (watching && gen == watchGen) {
                 val now = SystemClock.uptimeMillis()
                 if (pongAt >= postedAt) {
                     // the last question was answered: was it a long wait?
+                    if (kicks > 0) issue("hang", "frozen", code = "WOKEN", detail = "The screen had stopped (${String.format(Locale.US, "%.1f", (pongAt - postedAt) / 1000.0)} s) and was woken · $kickNote", now = true)
+                    kicks = 0; kickNote = ""
                     if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = ""; told = false }
                     // away for 20 s and not frozen: the watcher rests until the app shows again
                     if (watchStopAt in 1..now) { watching = false; break }
                     postedAt = SystemClock.uptimeMillis()
                     main.post(pong)
+                } else if (kicks < 2 && now - postedAt >= (if (kicks == 0) KICK_MS else KICK2_MS) && mainIdle()) {
+                    // (10 Dec 2026, owner: "reopened from Recents — the screen froze and did not work") the main thread is NOT
+                    // busy, yet our question waits: Android holds every message until the next screen frame, and that frame
+                    // never comes (it was asked for while the app was away, and the ask got lost). Ask for it again, from
+                    // a message that is let through anyway.
+                    kicks++
+                    kick(kicks)
                 } else if (frozenFrom == 0L && now - postedAt >= HANG_MS) {
                     // the main thread has not answered for HANG_MS: frozen right now — note where
                     frozenFrom = postedAt
@@ -233,7 +243,7 @@ object AppHealth {
                     // lines too) — a person then closes the app, and it is sent with the next start
                     told = true
                     issue("hang", "frozen", code = "STILL_FROZEN", detail = "The app is frozen (6 s and more)" +
-                        (if (!fg) " · while going away / coming back" else "") + " · at " + mainDeep(), now = true)
+                        (if (!fg) " · while going away / coming back" else "") + (if (kickNote.isNotEmpty()) " · $kickNote" else "") + " · at " + mainDeep(), now = true)
                 }
                 try { Thread.sleep(250) } catch (e: InterruptedException) { break }
             }
@@ -245,6 +255,21 @@ object AppHealth {
     }
 
     @Volatile private var watchStopAt = 0L
+    private const val KICK_MS = 1200L
+    private const val KICK2_MS = 3500L
+    /** MainActivity: asks the stopped screen for a new frame (returns what it found and did) — runs on the main thread */
+    @Volatile var unstick: ((Int) -> String)? = null
+    @Volatile private var kickNote = ""
+    /** the main thread waits for work (it is not busy with something long) */
+    private fun mainIdle(): Boolean = try {
+        Looper.getMainLooper().thread.stackTrace.firstOrNull()?.methodName == "nativePollOnce"
+    } catch (e: Throwable) { false }
+    private fun kick(round: Int) {
+        val f = unstick ?: return
+        val r = Runnable { kickNote = try { "wake $round: " + f(round) } catch (e: Throwable) { "wake $round failed: ${e.javaClass.simpleName}" } }
+        // an "asynchronous" message: Android lets it through even while it holds the others back for a frame
+        try { main.sendMessage(android.os.Message.obtain(main, r).apply { isAsynchronous = true }) } catch (e: Throwable) { }
+    }
     private const val STILL_FROZEN_MS = 6000L
     /** the main thread's top lines right now, Android's and the video's included (for a freeze that does not end) */
     private fun mainDeep(): String = try {

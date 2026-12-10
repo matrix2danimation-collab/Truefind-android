@@ -261,18 +261,44 @@ class MainActivity : ComponentActivity() {
             val m = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
                 .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
             if (kotlin.math.abs(m.refreshRate - 60f) > 1.5f) return
-            // (his next report still said 90: Xiaomi's own setting can pass over the mode — so every way Android has)
-            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId; preferredRefreshRate = m.refreshRate }
-            if (android.os.Build.VERSION.SDK_INT >= 35) try {
-                View::class.java.getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType).invoke(window.decorView, m.refreshRate)
-            } catch (e: Throwable) { }
+            // (10 Dec 2026, evening) only Android's plain way now. The extra ways added for Xiaomi (a second rate request and
+            // Android 15's per-view frame-rate vote, through a back door) came in with 999 — and from 1007 on, the owner's
+            // phone had its first "screen stopped, app waiting for a frame that never came" freezes, coming back from Recents.
+            // His Speed check shows 60 a second with this plain way alone.
+            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }
         } catch (e: Throwable) { }
     }
+
+    /**
+     * (10 Dec 2026, owner: "reopened from Recents — the screen froze, nothing worked") AppHealth's watcher calls this
+     * when the main thread is idle but no message gets through: Android is holding them back until the next screen
+     * frame, and that frame never comes. It asks Android for a frame again (the plain way) and notes what waits at the
+     * head of the queue, so the next report shows what held the screen. Runs on the main thread (let through).
+     */
+    private fun unstick(round: Int): String {
+        val sb = StringBuilder()
+        // what waits at the head of the main queue (a "barrier" there = waiting for a frame)
+        try {
+            val lines = ArrayList<String>()
+            android.os.Looper.getMainLooper().dump({ if (lines.size < 4) lines.add(it.trim()) }, "")
+            sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(260))
+        } catch (e: Throwable) { }
+        val ch = android.view.Choreographer.getInstance()
+        try { ch.postFrameCallback { } } catch (e: Throwable) { }
+        try { window.decorView.invalidate() } catch (e: Throwable) { }
+        try {
+            @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
+            sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
+        } catch (e: Throwable) { }
+        return sb.toString()
+    }
+    private fun lifecycleState(): String = when { isFinishing -> "finishing"; isDestroyed -> "destroyed"; else -> if (hasWindowFocus()) "shown" else "no focus" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         Photos.assets = applicationContext.assets
         Lite.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
@@ -2229,6 +2255,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumedNow = true
+        // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
+        if (intent?.getBooleanExtra("tf_fx_away", false) == true) {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            root.post { android.util.Log.i("TFDBG", "fx step back flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+            android.view.Choreographer.getInstance().postFrameCallback { android.util.Log.i("TFDBG", "fx step back frame after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+        }
         askFastScreen()
         Push.visible = true
         Push.clearCalls(this) // the app rings it itself now
@@ -2303,6 +2335,7 @@ class MainActivity : ComponentActivity() {
     } catch (e: Exception) { false }
 
     override fun onDestroy() {
+        AppHealth.unstick = null
         if (::work.isInitialized) work.stop(false)
         calls.shutdown()
         games.shutdown()
