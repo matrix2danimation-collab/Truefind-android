@@ -47,7 +47,9 @@ class HomeIdleTest {
         if (root is ViewGroup) for (i in 0 until root.childCount) texts(root.getChildAt(i), out)
     }
 
-    @Before fun start() {
+    @Before fun start() = try { start0() } catch (t: Throwable) { note("START FAILED: $t ${t.stackTrace.take(6).joinToString(" ← ")}"); throw t }
+    private fun start0() {
+        shell("pm grant ${inst.targetContext.packageName} android.permission.POST_NOTIFICATIONS")
         fake = FakeLive()
         LiveApi.fake = { n, p -> fake.handle(n, p) }
         shell("mkdir -p $dir")
@@ -76,7 +78,8 @@ class HomeIdleTest {
         return r
     }
 
-    @Test fun homeAtRestAndScrolling() {
+    @Test fun homeAtRestAndScrolling() = try { run0() } catch (t: Throwable) { note("TEST FAILED: $t ${t.stackTrace.take(8).joinToString(" ← ")}"); throw t }
+    private fun run0() {
         val words = ArrayList<String>(); m { texts(a.window.decorView, words) }
         note("Home words: " + words.filter { it == "LIVE" || it.contains("Late Night") || it == "Random match" }.groupingBy { it }.eachCount())
         shell("screencap -p $dir/Z_home_live.png")

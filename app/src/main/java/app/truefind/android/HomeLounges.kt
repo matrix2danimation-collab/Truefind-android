@@ -268,8 +268,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 if (!held && now >= resumeAt && isShown && !ScrollCalm.busy) {
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
-                    // (10 Dec 2026: moves on the app's beat, together with everything else — Beat)
-                    if (step > 0 && Beat.due(movedAt, now, Beat.MS)) { carry -= step; movedAt = now; scrollBy(step, 0) }
+                    // (10 Dec 2026: moves on the app's beat, together with everything else — Tempo)
+                    if (step > 0 && Tempo.due(movedAt, now, Tempo.MS)) { carry -= step; movedAt = now; scrollBy(step, 0) }
                 }
                 wrap()
                 // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
@@ -1041,8 +1041,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * up, a thin red ring that goes out from it and fades. Stands still (a plain red dot) with "Remove animations".
      */
     private inner class LiveDot(ctx: Context) : LoopView(ctx, 1400) {
-        // (10 Dec 2026: a small motion — on the slow beat, Beat.SLOW)
-        override val minFrameMs: Long = Beat.SLOW
+        // (10 Dec 2026: a small motion — on the slow beat, Tempo.SLOW)
+        override val minFrameMs: Long = Tempo.SLOW
         private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED; style = Paint.Style.STROKE }
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }

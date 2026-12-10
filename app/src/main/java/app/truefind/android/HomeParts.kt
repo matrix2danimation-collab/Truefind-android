@@ -67,7 +67,7 @@ object ScrollCalm {
  * moves by itself draws only when the beat comes round — 25 times a second for the bigger motions ([MS]), 12.5 times
  * for the small blinks and breaths ([SLOW]). The beats are the same for every view, so they all share ONE frame.
  */
-object Beat {
+object Tempo {
     const val MS = 40L
     const val SLOW = 80L
     /** a new beat of [ms] has come since [lastAt] */
@@ -96,7 +96,7 @@ object Blink {
                 val k = 0.5f - 0.5f * Math.cos(2.0 * Math.PI * ph).toFloat()
                 v.alpha = 1f - (1f - e.lo) * k
             }
-            h.postDelayed(this, Beat.SLOW - now % Beat.SLOW)
+            h.postDelayed(this, Tempo.SLOW - now % Tempo.SLOW)
         }
     }
     /** [v] blinks full → [lo] → full every [periodMs] while it is on the window */
@@ -117,7 +117,7 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
      * the fewest ms between two drawn frames. 9 Dec 2026: at most ~30 a second for every such small moving thing (a
      * 120 Hz phone drew each of them 120 times a second — the whole screen put together again each time)
      */
-    protected open val minFrameMs: Long = Beat.MS
+    protected open val minFrameMs: Long = Tempo.MS
     private var lastFrameAt = 0L
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
@@ -128,7 +128,7 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
                 val now = android.os.SystemClock.uptimeMillis()
                 // (10 Dec 2026, the owner's phone report: every moving thing drew on frames of its own, so Home almost never
                 // rested) all of them now draw on the SAME beats — one frame for all, then quiet till the next beat
-                if (Beat.due(lastFrameAt, now, minFrameMs)) { lastFrameAt = now; invalidate() }
+                if (Tempo.due(lastFrameAt, now, minFrameMs)) { lastFrameAt = now; invalidate() }
             } else offScreen()
         }
     }
@@ -258,7 +258,7 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
     private val seen = android.graphics.Rect()
     private fun calmDraw() {
         val now = android.os.SystemClock.uptimeMillis()
-        if (ScrollCalm.busy || !Beat.due(drawnAt, now, Beat.MS) || !getGlobalVisibleRect(seen)) return
+        if (ScrollCalm.busy || !Tempo.due(drawnAt, now, Tempo.MS) || !getGlobalVisibleRect(seen)) return
         drawnAt = now; invalidate()
     }
     private fun sync() { val on = isAttachedToWindow && isShown && windowVisibility == VISIBLE; for (a in anims) if (on) { if (!a.isStarted) a.start() else if (a.isPaused) a.resume() } else if (a.isRunning) a.pause() }

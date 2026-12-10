@@ -800,8 +800,8 @@ object TK {
      */
     @SuppressLint("ViewConstructor")
     class NewWords(ctx: Context, private val m: Zm) : LoopView(ctx, 1150L) {
-        // (10 Dec 2026: a small motion — on the slow beat, Beat.SLOW)
-        override val minFrameMs: Long = Beat.SLOW
+        // (10 Dec 2026: a small motion — on the slow beat, Tempo.SLOW)
+        override val minFrameMs: Long = Tempo.SLOW
         private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = jakarta(ctx, true); textSize = m.px(9.5f); letterSpacing = 1.3f / 9.5f
         }
@@ -849,8 +849,8 @@ object TK {
      */
     @SuppressLint("ViewConstructor")
     class AnimTop(ctx: Context, private val m: Zm, private val st: Style) : LoopView(ctx, 60_000L) {
-        // (10 Dec 2026: a small motion — on the slow beat, Beat.SLOW)
-        override val minFrameMs: Long = Beat.SLOW
+        // (10 Dec 2026: a small motion — on the slow beat, Tempo.SLOW)
+        override val minFrameMs: Long = Tempo.SLOW
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val ln = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val clip = Path()
