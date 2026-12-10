@@ -295,7 +295,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 }
                 wrap()
                 // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
-                if (isShown && getGlobalVisibleRect(seenRect)) postOnAnimation(this) else { lastFrame = 0L; postDelayed(this, 200L) }
+                // (10 Dec 2026, evening: the screen froze after Recents — with the app away it still asked for every frame)
+                if (isShown && windowVisibility == VISIBLE && getGlobalVisibleRect(seenRect)) postOnAnimation(this) else { lastFrame = 0L; postDelayed(this, 200L) }
             }
         }
         private val seenRect = android.graphics.Rect()

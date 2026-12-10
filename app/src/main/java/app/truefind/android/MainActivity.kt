@@ -272,7 +272,8 @@ class MainActivity : ComponentActivity() {
     /**
      * (10 Dec 2026, owner: "reopened from Recents — the screen froze, nothing worked") AppHealth's watcher calls this
      * when the main thread is idle but no message gets through: Android is holding them back until the next screen
-     * frame, and that frame never comes. It asks Android for the frame again. Runs on the main thread (let through).
+     * frame, and that frame never comes. It asks Android for a frame again (the plain way) and notes what waits at the
+     * head of the queue, so the next report shows what held the screen. Runs on the main thread (let through).
      */
     private fun unstick(round: Int): String {
         val sb = StringBuilder()
@@ -283,21 +284,6 @@ class MainActivity : ComponentActivity() {
             sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(260))
         } catch (e: Throwable) { }
         val ch = android.view.Choreographer.getInstance()
-        try {
-            val f = android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled")
-            f.isAccessible = true
-            sb.append(" · frame was asked: ").append(f.getBoolean(ch))
-            f.setBoolean(ch, false)
-        } catch (e: Throwable) { sb.append(" · (frame flag: ${e.javaClass.simpleName})") }
-        if (round >= 2) try {
-            // second try: the frame signal itself is asked for directly
-            val rf = android.view.Choreographer::class.java.getDeclaredField("mDisplayEventReceiver"); rf.isAccessible = true
-            val rcv = rf.get(ch)
-            var c: Class<*>? = rcv?.javaClass
-            while (c != null && c.simpleName != "DisplayEventReceiver") c = c.superclass
-            c?.getDeclaredMethod("scheduleVsync")?.apply { isAccessible = true }?.invoke(rcv)
-            sb.append(" · signal asked")
-        } catch (e: Throwable) { sb.append(" · (signal: ${e.javaClass.simpleName})") }
         try { ch.postFrameCallback { } } catch (e: Throwable) { }
         try { window.decorView.invalidate() } catch (e: Throwable) { }
         try {
@@ -1785,29 +1771,6 @@ class MainActivity : ComponentActivity() {
             }, 14_000)
             return
         }
-        // test walk "stall" (owner, 10 Dec 2026: back from Recents the screen stood still and took no touch): the screen's
-        // next frame is made to be "already asked for" while nobody asked for it — the state the phone was left in. The
-        // watcher must find it and wake the screen; the log says how long messages were held back.
-        if (intent.getBooleanExtra("tf_fx_stall", false)) {
-            root.postDelayed({ say("start"); router.reset("/") }, 1500)
-            root.postDelayed({ SpeedCheck.still = true; navigate("/profile"); say("stall page") }, 4000)
-            for (round in 1..2) root.postDelayed({
-                val ch = android.view.Choreographer.getInstance()
-                ch.postFrameCallback {
-                    val ok = try {
-                        val f = android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled"); f.isAccessible = true; f.setBoolean(ch, true); "ok"
-                    } catch (e: Throwable) { e.javaClass.simpleName }
-                    say("stall $round set $ok")
-                    root.postDelayed({
-                        val t0 = android.os.SystemClock.uptimeMillis()
-                        window.decorView.invalidate()
-                        root.post { say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
-                    }, 1000)
-                }
-            }, if (round == 1) 9000L else 17000L)
-            root.postDelayed({ say("stall end") }, 26000)
-            return
-        }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
@@ -2292,6 +2255,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumedNow = true
+        // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
+        if (intent?.getBooleanExtra("tf_fx_away", false) == true) {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            root.post { android.util.Log.i("TFDBG", "fx step back flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+            android.view.Choreographer.getInstance().postFrameCallback { android.util.Log.i("TFDBG", "fx step back frame after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+        }
         askFastScreen()
         Push.visible = true
         Push.clearCalls(this) // the app rings it itself now

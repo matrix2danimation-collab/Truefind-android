@@ -124,7 +124,8 @@ object Blink {
             val gate = list.firstOrNull()?.let { FrameGate.on(it.v) } ?: true
             if (!SpeedCheck.still) for (e in list) {
                 val v = e.v
-                if (!v.isShown || !v.getGlobalVisibleRect(seen)) continue
+                // (10 Dec 2026, evening: the screen froze after Recents) the app away (Recents, another app): no frame is asked for
+                if (!v.isShown || v.windowVisibility != View.VISIBLE || !v.getGlobalVisibleRect(seen)) continue
                 any = true
                 if (!gate) continue
                 val ph = (now % e.periodMs) / e.periodMs.toFloat()
