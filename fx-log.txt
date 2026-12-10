@@ -1,0 +1,95 @@
+--------- beginning of main
+12-10 12:27:31.530 I/TFDBG   ( 3821): boot start 119 ms
+12-10 12:27:31.532 I/TFDBG   ( 3821): boot content 2 ms
+12-10 12:27:31.642 I/TFDBG   ( 3821): boot explore 110 ms
+12-10 12:27:31.815 I/TFDBG   ( 3821): boot secret 173 ms
+12-10 12:27:31.857 I/TFDBG   ( 3821): boot page nav 30 ms
+12-10 12:27:32.104 I/TFDBG   ( 3821): boot page home 245 ms
+12-10 12:27:32.124 I/TFDBG   ( 3821): boot page profile 20 ms
+12-10 12:27:32.137 I/TFDBG   ( 3821): boot page verify 13 ms
+12-10 12:27:32.150 I/TFDBG   ( 3821): boot page expert 10 ms
+12-10 12:27:32.153 I/TFDBG   ( 3821): boot page dash 3 ms
+12-10 12:27:32.157 I/TFDBG   ( 3821): boot page earn 1 ms
+12-10 12:27:32.179 I/TFDBG   ( 3821): boot page recent 21 ms
+12-10 12:27:32.196 I/TFDBG   ( 3821): boot pages 380 ms
+12-10 12:27:32.202 I/TFDBG   ( 3821): boot calls 7 ms
+12-10 12:27:32.272 I/TFDBG   ( 3821): boot wallet 70 ms
+12-10 12:27:32.277 I/TFDBG   ( 3821): boot games 5 ms
+12-10 12:27:32.285 I/TFDBG   ( 3821): boot dance 8 ms
+12-10 12:27:32.328 I/TFDBG   ( 3821): boot admin 43 ms
+12-10 12:27:32.363 I/TFDBG   ( 3821): boot status 34 ms
+12-10 12:27:32.366 I/TFDBG   ( 3821): boot live 4 ms
+12-10 12:27:32.369 I/TFDBG   ( 3821): boot login 3 ms
+12-10 12:27:32.877 I/TFDBG   ( 3821): slow task 445 ms: a frame (layout + drawing)
+12-10 12:27:32.896 I/TFDBG   ( 3821): slow frame #1 total=1742ms anim=0 layout=281 draw=0 sync=0 issue=20 swap=140 gpu=139
+12-10 12:27:32.933 I/TFDBG   ( 3821): slow task 52 ms: AppStatus$$ExternalSyntheticLambda11
+12-10 12:27:32.937 I/TFDBG   ( 3821): secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-10 12:27:32.991 I/TFDBG   ( 3821): lap 9.8 ms: updateNow: pages.update
+12-10 12:27:32.998 I/TFDBG   ( 3821): lap 5.6 ms: updateNow: bars, strips
+12-10 12:27:33.003 I/TFDBG   ( 3821): lap 3.1 ms: updateNow: admin, status, notify, rules
+12-10 12:27:33.050 I/TFDBG   ( 3821): slow task 43 ms: view.ViewRootImpl$ViewRootHandler
+12-10 12:27:33.151 I/TFDBG   ( 3821): slow task 98 ms: a frame (layout + drawing)
+12-10 12:27:33.404 I/TFDBG   ( 3821): slow task 48 ms: answer of getWallet put on the page
+12-10 12:27:35.978 I/TFDBG   ( 3821): slow task 2458 ms: a frame (layout + drawing)
+12-10 12:27:36.142 I/TFDBG   ( 3821): slow task 159 ms: answer of getDiscoverProfiles put on the page
+12-10 12:27:36.192 I/TFDBG   ( 3821): slow task 45 ms: Api$$ExternalSyntheticLambda23
+12-10 12:27:36.599 I/TFDBG   ( 3821): slow frame #2 total=2966ms anim=0 layout=56 draw=31 sync=8 issue=2739 swap=50 gpu=62
+12-10 12:27:36.656 I/TFDBG   ( 3821): slow task 462 ms: a frame (layout + drawing)
+12-10 12:27:36.657 I/TFDBG   ( 3821): fx step start
+12-10 12:27:36.658 I/TFDBG   ( 3821): fx step start
+12-10 12:27:36.729 I/TFDBG   ( 3821): slow frame #3 total=3516ms anim=0 layout=154 draw=105 sync=36 issue=599 swap=80 gpu=92
+12-10 12:27:36.740 I/TFDBG   ( 3821): slow task 76 ms: app.ActivityThread$H
+12-10 12:27:36.766 I/TFDBG   ( 3821): slow frame #4 total=3160ms anim=2 layout=5 draw=9 sync=4 issue=5 swap=61 gpu=52
+12-10 12:27:36.957 I/TFDBG   ( 3821): slow frame #5 total=750ms anim=5 layout=5 draw=10 sync=0 issue=54 swap=76 gpu=80
+12-10 12:27:37.079 I/TFDBG   ( 3821): slow task 257 ms: Home: the people on the page
+12-10 12:27:37.111 I/TFDBG   ( 3821): lap 6.2 ms: updateNow: pages.update
+12-10 12:27:37.116 I/TFDBG   ( 3821): lap 5.1 ms: updateNow: chat open/close
+12-10 12:27:37.127 I/TFDBG   ( 3821): lap 10.1 ms: updateNow: bars, strips
+12-10 12:27:37.130 I/TFDBG   ( 3821): lap 2.4 ms: updateNow: wallet
+12-10 12:27:37.132 I/TFDBG   ( 3821): fx step stall page
+12-10 12:27:37.598 I/TFDBG   ( 3821): slow task 463 ms: a frame (layout + drawing)
+12-10 12:27:37.678 I/TFDBG   ( 3821): slow frame #6 total=862ms anim=19 layout=53 draw=203 sync=23 issue=211 swap=14 gpu=14
+12-10 12:27:37.680 I/TFFX    ( 3821): trace PUSH 150ms at 16.7 -> 0.0302
+12-10 12:27:37.820 I/TFDBG   ( 3821): slow task 198 ms: a frame (layout + drawing)
+12-10 12:27:37.893 I/TFFX    ( 3821): PUSH 150ms took 699ms, 2 frames, longest gap 216ms
+12-10 12:27:37.915 I/TFDBG   ( 3821): lap 782.7 ms: updateNow: dance, live
+12-10 12:27:37.918 I/TFDBG   ( 3821): lap 3.8 ms: updateNow: pages.update
+12-10 12:27:37.922 I/TFDBG   ( 3821): lap 4.1 ms: updateNow: chat open/close
+12-10 12:27:37.985 I/TFDBG   ( 3821): slow frame #7 total=819ms anim=41 layout=15 draw=31 sync=9 issue=73 swap=137 gpu=154
+12-10 12:27:38.058 I/TFDBG   ( 3821): slow task 214 ms: a frame (layout + drawing)
+12-10 12:27:38.092 I/TFDBG   ( 3821): slow frame #8 total=401ms anim=73 layout=51 draw=47 sync=3 issue=1 swap=25 gpu=38
+12-10 12:27:38.196 I/TFDBG   ( 3821): slow task 131 ms: a frame (layout + drawing)
+12-10 12:27:38.213 I/TFDBG   ( 3821): slow frame #9 total=333ms anim=28 layout=18 draw=16 sync=10 issue=2 swap=25 gpu=31
+12-10 12:27:38.423 I/TFDBG   ( 3821): slow task 211 ms: a frame (layout + drawing)
+12-10 12:27:38.448 I/TFDBG   ( 3821): slow frame #10 total=308ms anim=38 layout=23 draw=56 sync=20 issue=3 swap=70 gpu=70
+12-10 12:27:38.665 I/TFDBG   ( 3821): slow task 183 ms: a frame (layout + drawing)
+12-10 12:27:38.821 I/TFDBG   ( 3821): slow frame #11 total=566ms anim=20 layout=11 draw=26 sync=120 issue=44 swap=72 gpu=86
+12-10 12:27:38.958 I/TFDBG   ( 3821): slow task 253 ms: a frame (layout + drawing)
+12-10 12:27:38.961 I/TFDBG   ( 3821): slow frame #12 total=450ms anim=158 layout=42 draw=30 sync=9 issue=2 swap=32 gpu=33
+12-10 12:27:39.203 I/TFDBG   ( 3821): slow task 241 ms: a frame (layout + drawing)
+12-10 12:27:39.228 I/TFDBG   ( 3821): slow frame #13 total=466ms anim=37 layout=21 draw=103 sync=8 issue=4 swap=41 gpu=56
+12-10 12:27:39.479 I/TFDBG   ( 3821): slow task 274 ms: after a move: an answer
+12-10 12:27:39.970 I/TFDBG   ( 3821): slow task 483 ms: a frame (layout + drawing)
+12-10 12:27:40.020 I/TFDBG   ( 3821): slow task 43 ms: com.google.android.gms.internal.cloudmessaging.zzf
+12-10 12:27:40.141 I/TFDBG   ( 3821): slow frame #14 total=1099ms anim=31 layout=154 draw=75 sync=7 issue=260 swap=100 gpu=100
+12-10 12:27:40.168 I/TFDBG   ( 3821): slow task 137 ms: answer of follow put on the page
+12-10 12:27:40.180 I/TFDBG   ( 3821): lap 6.7 ms: reconnect render: All/Unread, the token chip
+12-10 12:27:40.195 I/TFDBG   ( 3821): lap 15.5 ms: reconnect render: "Reconnect with …?"
+12-10 12:27:40.216 I/TFDBG   ( 3821): lap 20.8 ms: reconnect list: what is made, what goes
+12-10 12:27:40.220 I/TFDBG   ( 3821): lap 2.5 ms: reconnect list: what stays
+12-10 12:27:40.358 I/TFDBG   ( 3821): slow task 138 ms: Reconnect: the rows on the screen
+12-10 12:27:40.358 I/TFDBG   ( 3821): slow task 186 ms: RecentScreen$$ExternalSyntheticLambda9
+12-10 12:27:40.696 I/TFDBG   ( 3821): slow task 337 ms: a frame (layout + drawing)
+12-10 12:27:40.708 I/TFDBG   ( 3821): slow frame #15 total=1200ms anim=41 layout=109 draw=109 sync=25 issue=14 swap=21 gpu=27
+12-10 12:27:40.843 I/TFDBG   ( 3821): slow task 99 ms: quiet moment: getting a page ready: Live (its frame follows)
+12-10 12:27:41.001 I/TFDBG   ( 3821): slow task 158 ms: quiet moment: getting a page ready: a chat (its frame follows)
+12-10 12:27:41.142 I/TFDBG   ( 3821): slow task 140 ms: a frame (layout + drawing)
+12-10 12:27:41.206 I/TFDBG   ( 3821): slow frame #16 total=460ms anim=0 layout=93 draw=40 sync=3 issue=2 swap=50 gpu=50
+12-10 12:27:41.255 I/TFDBG   ( 3821): slow task 48 ms: a frame (layout + drawing)
+12-10 12:27:41.423 I/TFDBG   ( 3821): slow task 121 ms: a frame (layout + drawing)
+12-10 12:27:41.445 I/TFDBG   ( 3821): slow frame #18 total=121ms anim=0 layout=0 draw=65 sync=22 issue=3 swap=29 gpu=29
+12-10 12:27:41.467 I/TFDBG   ( 3821): fx step stall 1 set NoSuchFieldException
+12-10 12:27:42.520 I/TFDBG   ( 3821): fx step stall 1 flowed after 52 ms
+12-10 12:27:49.467 I/TFDBG   ( 3821): fx step stall 2 set NoSuchFieldException
+12-10 12:27:50.491 I/TFDBG   ( 3821): fx step stall 2 flowed after 24 ms
+12-10 12:27:58.453 I/TFDBG   ( 3821): fx step stall end
