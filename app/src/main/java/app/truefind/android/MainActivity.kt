@@ -1257,6 +1257,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         // (App Health: the screen time ends first, so the going-away heartbeat carries it)
         AppHealth.foreground(false)
+        // (test builds, 10 Dec 2026: the phone's own speed numbers to the Control Center — Perf.sendIfWorth)
+        if (BuildConfig.SELF_UPDATE) try { Perf.sendIfWorth(this) } catch (e: Throwable) { }
         // off the screen: Explore is told "offline" at once (as the web page did when it was hidden)
         if (::work.isInitialized) work.onVisible(false)
         // Android drops every drawing while the app is away: hidden pages are drawn again one by one after

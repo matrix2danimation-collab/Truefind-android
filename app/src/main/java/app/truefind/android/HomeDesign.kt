@@ -567,6 +567,8 @@ object HD {
         private lateinit var stageView: View
         private lateinit var talkView: View
         private val wave = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private var waveShader: Shader? = null
+        private var waveTop = -1f
 
         /**
          * owner, 5 Dec 2026 (later): the rings go out from Tap to talk across the WHOLE section like ripples on water,
@@ -598,10 +600,17 @@ object HD {
                     // (rings only, no filled discs: a filled disc showed a hard straight cut under the title)
                     wave.strokeWidth = m.px(2.6f - 1.3f * e)
                     val al = (200 * a).toInt()
-                    wave.shader = LinearGradient(0f, top, 0f, fadeIn, Color.argb(0, 255, 255, 255), Color.argb(al, 255, 255, 255), Shader.TileMode.CLAMP)
+                    // (10 Dec 2026: one soft-top shader made once for the section's size, each ring only changes its
+                    // strength — was 5 new shaders in every frame)
+                    if (waveTop != top || waveShader == null) {
+                        waveTop = top
+                        waveShader = LinearGradient(0f, top, 0f, fadeIn, Color.argb(0, 255, 255, 255), Color.WHITE, Shader.TileMode.CLAMP)
+                    }
+                    wave.shader = waveShader
+                    wave.alpha = al
                     c.drawCircle(cx, cy, rad, wave)
                 }
-                wave.shader = null
+                wave.shader = null; wave.alpha = 255
             }
             super.dispatchDraw(c)
         }

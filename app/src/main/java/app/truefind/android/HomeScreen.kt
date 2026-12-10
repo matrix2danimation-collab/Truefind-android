@@ -30,6 +30,9 @@ import kotlin.math.min
  * getAppConfig), same rules, same calls (startCall), same pop-ups.
  */
 @SuppressLint("ViewConstructor")
+/** room under Online and #New kept inside their finished pictures (their cards' shadows), taken off the gap below (10 Dec 2026) */
+private const val LAYER_FOOT = 12f
+
 class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     class Streak(val day: Int, val done: Int, val bonus: Int)
@@ -238,7 +241,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             visibility = GONE
         }
         onlineBox.addView(onlineEmpty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
-        column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        // (owner, 10 Dec 2026: "इसको लाइट पेज बना दे" — Home still dropped frames while scrolling) the Online block is ONE
+        // finished picture on the graphics chip (a hardware layer): a scroll moves that picture instead of drawing every
+        // card's photo, ring, shadow, pills and words again in each frame. Its side and foot room is now padding inside
+        // it (was margin), so the cards' soft shadows are inside the picture — the page looks the same.
+        onlineBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
+        onlineBox.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f) })
         body.add(onlineBox)
 
         // ── #New: the newest people (three cards) ──
@@ -250,14 +259,19 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newGrid.orientation = LinearLayout.HORIZONTAL
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
-        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })
+        // (10 Dec 2026: one finished picture too — see Online)
+        newBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
+        newBox.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
         body.add(newBox)
 
         // ── Random match: under #New again (owner, 3 Dec: Online → #New → Random match), white → purple → white ──
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f) })
+        // (10 Dec 2026: Random match too is one finished picture while Home scrolls — its rings and faces hold still then)
+        rm.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
         body.add(rm)
 
 
