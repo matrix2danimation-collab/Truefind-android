@@ -281,7 +281,7 @@ class MainActivity : ComponentActivity() {
         try {
             val lines = ArrayList<String>()
             android.os.Looper.getMainLooper().dump({ if (lines.size < 4) lines.add(it.trim()) }, "")
-            sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(260))
+            sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(420))
         } catch (e: Throwable) { }
         val ch = android.view.Choreographer.getInstance()
         try { ch.postFrameCallback { } } catch (e: Throwable) { }
@@ -290,7 +290,40 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
             sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
         } catch (e: Throwable) { }
-        return sb.toString()
+        // (10 Dec 2026, 23:23: his phone's report showed it plainly — at the head of the queue Android's "wait for the next
+        // frame" mark, behind it the app's own "you are on the screen again" message; 3.5 s, and the frame never came.
+        // It happens only after the app has lain in Recents a long time (30 min and more): the phone's line that brings
+        // the frames is gone by then, and nothing inside the app can lay it again.) The second time the screen is found
+        // stopped like that, the app starts afresh at once — a second of loading instead of a screen that stays frozen.
+        val text = sb.toString()
+        val stuckHead = text.contains("Message 0: {") && text.substringAfter("Message 0: {").substringBefore("}").contains("barrier=")
+        if (round >= 2 && stuckHead && (text.contains("ClientTransaction") || text.contains("what=159") || hasWindowFocus()) && !(::calls.isInitialized && calls.busyWithCall)) {
+            restartFresh(text)
+            return "$text · started afresh"
+        }
+        return text
+    }
+
+    /** the app closes itself and opens again on its first page (only for a screen that can no longer draw) */
+    private fun restartFresh(note: String) {
+        try {
+            AppHealth.issue("hang", "frozen", code = "RESTARTED", detail = "The screen could not draw any more (back from Recents after a long time) — the app started afresh · $note", now = true)
+            AppHealth.saveNow()
+        } catch (e: Throwable) { }
+        try {
+            val i = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
+            if (i != null) {
+                val pi = android.app.PendingIntent.getActivity(this, 7301, i,
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_CANCEL_CURRENT)
+                (getSystemService(ALARM_SERVICE) as? android.app.AlarmManager)?.set(android.app.AlarmManager.ELAPSED_REALTIME,
+                    android.os.SystemClock.elapsedRealtime() + 600L, pi)
+                // the person has just tapped the app: it may open itself again straight away too
+                try { startActivity(i) } catch (e: Throwable) { }
+            }
+        } catch (e: Throwable) { }
+        Thread { try { Thread.sleep(250) } catch (e: Throwable) { }; android.os.Process.killProcess(android.os.Process.myPid()); kotlin.system.exitProcess(0) }.start()
     }
     private fun lifecycleState(): String = when { isFinishing -> "finishing"; isDestroyed -> "destroyed"; else -> if (hasWindowFocus()) "shown" else "no focus" }
 
