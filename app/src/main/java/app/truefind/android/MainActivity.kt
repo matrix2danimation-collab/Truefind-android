@@ -1816,6 +1816,8 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.getBooleanExtra("tf_fx_appwalk", false)) {
+            // (the test emulator draws in software: with the decorations still it keeps up)
+            SpeedCheck.still = true
             root.postDelayed({ say("start"); appWalk() }, 6000)
             root.postDelayed({ say("appwalk end") }, 6000L + 150_000L)
             return
