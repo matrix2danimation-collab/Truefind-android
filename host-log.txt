@@ -1,0 +1,12 @@
+== dmesg
+[Thu Dec 10 05:14:35 2026] RenderThread[3250]: segfault at 5ae6c291f300 ip 00005ae6919811ef sp 00007dbad320ac10 error 4 likely on CPU 3 (core 1, socket 0)
+== memory
+               total        used        free      shared  buff/cache   available
+Mem:           15700         931        9994          47        5158       14769
+Swap:           3071           0        3071
+== emulator crash data
+total 16
+drwxr--r--  4 runner runner 4096 Dec 10 05:13 .
+drwxrwxrwt 14 root   root   4096 Dec 10 05:15 ..
+drwx------  6 runner runner 4096 Dec 10 05:13 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Dec 10 05:15 netsimd
