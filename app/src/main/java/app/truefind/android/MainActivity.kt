@@ -248,6 +248,23 @@ class MainActivity : ComponentActivity() {
         bootAt = now
     }
 
+    /**
+     * 60 pictures a second (owner, 10 Dec 2026 — his phone's own speed reports: the same Home was late in 12% of its
+     * frames at 60 a second and in 35% at 90 a second, and the phone ran "severe" hot). A steady 60 looks smoother than a
+     * 90 that keeps missing, and the phone stays cooler. Only the rate changes (same screen size); a phone without a 60
+     * mode keeps its own.
+     */
+    private fun sixty() {
+        try {
+            @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
+            val cur = d.mode
+            val m = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
+            if (kotlin.math.abs(m.refreshRate - 60f) > 1.5f) return
+            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }
+        } catch (e: Throwable) { }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
@@ -292,6 +309,7 @@ class MainActivity : ComponentActivity() {
         root.background = appBg
         boot("start")
         setContentView(root)
+        sixty()
         addNavyStrip()
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)

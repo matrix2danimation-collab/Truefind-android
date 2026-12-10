@@ -646,7 +646,9 @@ object HD {
             stage.addView(talkBox, FrameLayout.LayoutParams(m.pi(100f), m.pi(100f)).apply { leftMargin = m.pi(75f); topMargin = m.pi(55f) })
             // eight places, a face each (stepFaces); 48 round with a white edge and a soft shadow
             repeat(SLOTS) {
-                val box = FrameLayout(ctx).apply { clipChildren = false; visibility = GONE; alpha = 0f }
+                // (10 Dec 2026: a face fading in or out is drawn with its see-through straight onto the page — Android
+                // used to paint each fading face into a picture of its own first, every frame)
+                val box = object : FrameLayout(ctx) { override fun hasOverlappingRendering() = false }.apply { clipChildren = false; visibility = GONE; alpha = 0f }
                 box.addView(RoundFace(ctx, m, 48f, 2.5f, Color.WHITE, true), FrameLayout.LayoutParams(m.pi(48f), m.pi(48f)))
                 box.addView(View(ctx).apply { background = CssBox(GREEN, 6f * m.z, 2f * m.z, Color.WHITE) },
                     FrameLayout.LayoutParams(m.pi(11f), m.pi(11f), Gravity.END or Gravity.BOTTOM))
