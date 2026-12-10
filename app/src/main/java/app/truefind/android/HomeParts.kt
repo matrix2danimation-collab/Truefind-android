@@ -158,6 +158,13 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
     // (owner, 10 Dec 2026, later: "पहले एनिमेशन कंटिन्यू चलता था और स्मूथली चलता था" — 25 steps a second looked
     // jerky to him: every frame again, as before)
     protected open val minFrameMs: Long = 0L
+    // (test builds, 10 Dec 2026: how long each moving thing takes to draw — page speed report)
+    override fun draw(canvas: android.graphics.Canvas) {
+        if (!Perf.on) { super.draw(canvas); return }
+        val t0 = System.nanoTime()
+        super.draw(canvas)
+        Perf.drew(javaClass.simpleName, System.nanoTime() - t0)
+    }
     private var lastFrameAt = 0L
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()

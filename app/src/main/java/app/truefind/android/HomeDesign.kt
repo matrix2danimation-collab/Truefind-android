@@ -576,6 +576,11 @@ object HD {
          * stay off #New's Chat buttons above the section)
          */
         override fun dispatchDraw(c: Canvas) {
+            val t0 = if (Perf.on) System.nanoTime() else 0L
+            draw0(c)
+            if (Perf.on) Perf.drew("RandomMatch (whole)", System.nanoTime() - t0)
+        }
+        private fun draw0(c: Canvas) {
             if (::talkView.isInitialized && width > 0) {
                 val cx = stageView.left + talkView.left + talkView.width / 2f
                 val cy = stageView.top + talkView.top + talkView.height / 2f
