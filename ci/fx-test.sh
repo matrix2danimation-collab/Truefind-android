@@ -42,7 +42,7 @@ for k in animator_duration_scale transition_animation_scale window_animation_sca
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
 # up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
-if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
 # (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
