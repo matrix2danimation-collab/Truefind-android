@@ -29,11 +29,14 @@ object SpeedCheck {
         val h = Handler(Looper.getMainLooper())
         val parts = home.checkParts().filter { it.second.height > 0 }
         val rounds = ArrayList<Pair<String, () -> Unit>>()
-        val restore = { still = false; parts.forEach { it.second.visibility = View.VISIBLE } }
+        val restore = { still = false; PageHost.skipKept = false; parts.forEach { it.second.visibility = View.VISIBLE } }
         rounds.add("as it is" to { restore() })
         rounds.add("everything still" to { restore(); still = true })
         for ((name, v) in parts) rounds.add("without $name" to { restore(); v.visibility = View.INVISIBLE })
         rounds.add("only the page (all hidden)" to { restore(); still = true; parts.forEach { it.second.visibility = View.INVISIBLE } })
+        // (the other pages kept ready behind Home — do they cost each frame?)
+        rounds.add("as it is, other pages not kept" to { restore(); PageHost.skipKept = true })
+        rounds.add("all hidden, other pages not kept" to { restore(); still = true; PageHost.skipKept = true; parts.forEach { it.second.visibility = View.INVISIBLE } })
         val results = ArrayList<String>()
         var acc: Acc? = null
         @Suppress("DEPRECATION") val refresh = try { act.windowManager.defaultDisplay.refreshRate } catch (e: Throwable) { 60f }
