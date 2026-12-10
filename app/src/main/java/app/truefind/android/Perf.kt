@@ -465,6 +465,45 @@ object Perf {
         return sb.toString()
     }
 
+    // ── the speed numbers from the owner's own phone (10 Dec 2026) ──
+    // Home still dropped frames on his phone, and the test emulator cannot show a real phone's speed. A test build now
+    // sends the short form of this report by itself when the app is put away (at most every 10 minutes, and only after
+    // enough new frames): Control Center → Errors, "Speed report …". It tells which part of a frame takes the time —
+    // the app's own work, painting, or the graphics chip — page by page, and the slowest work.
+    private var sentFrames = 0
+    private var sentAt = 0L
+    fun sendIfWorth(act: Activity) {
+        if (!started || Demo.on || !Api.ready) return
+        val frames = synchronized(lock) { pageStats.values.sumOf { it.frames } }
+        val now = System.currentTimeMillis()
+        if (frames - sentFrames < 400 || now - sentAt < 10 * 60_000L) return
+        sentFrames = frames; sentAt = now
+        val text = try { short(report(act)) } catch (e: Throwable) { return }
+        // a word made of letters from the time, so each report is a row of its own (numbers count as the same error)
+        var t = now / 1000L; val sb = StringBuilder()
+        repeat(7) { sb.append('a' + (t % 26).toInt()); t /= 26 }
+        Api.invoke("logClientError", org.json.JSONObject().put("message", "Speed report ${BuildConfig.VERSION_NAME} $sb")
+            .put("stack", text).put("source", "manual").put("page", "speed").put("version", "android-${BuildConfig.VERSION_NAME}")) { }
+    }
+    /** the report's most telling lines, under 2,000 letters: the phone, the pages' frames, the slowest work and waits */
+    private fun short(full: String): String {
+        val lines = full.lines()
+        val out = StringBuilder()
+        fun add(l: String) { if (out.length + l.length + 1 <= 1990) out.append(l).append('\n') }
+        lines.take(4).forEach(::add)
+        fun section(head: String, n: Int) {
+            val i = lines.indexOfFirst { it.startsWith(head) }
+            if (i < 0) return
+            add(head.take(30))
+            lines.drop(i + 1).takeWhile { it.isNotBlank() }.take(n).forEach { add(it.trim().take(170)) }
+        }
+        section("PAGES WHILE OPEN", 6)
+        section("SLOWEST WORK SINCE", 5)
+        section("LONGEST WAITS SINCE", 5)
+        section("DRAWING WHILE NOBODY", 3)
+        return out.toString()
+    }
+
     /** Settings → Page speed report: the numbers, with Copy. */
     fun show(act: Activity) {
         val text = report(act)
