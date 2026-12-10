@@ -261,18 +261,58 @@ class MainActivity : ComponentActivity() {
             val m = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
                 .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
             if (kotlin.math.abs(m.refreshRate - 60f) > 1.5f) return
-            // (his next report still said 90: Xiaomi's own setting can pass over the mode — so every way Android has)
-            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId; preferredRefreshRate = m.refreshRate }
-            if (android.os.Build.VERSION.SDK_INT >= 35) try {
-                View::class.java.getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType).invoke(window.decorView, m.refreshRate)
-            } catch (e: Throwable) { }
+            // (10 Dec 2026, evening) only Android's plain way now. The extra ways added for Xiaomi (a second rate request and
+            // Android 15's per-view frame-rate vote, through a back door) came in with 999 — and from 1007 on, the owner's
+            // phone had its first "screen stopped, app waiting for a frame that never came" freezes, coming back from Recents.
+            // His Speed check shows 60 a second with this plain way alone.
+            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }
         } catch (e: Throwable) { }
     }
+
+    /**
+     * (10 Dec 2026, owner: "reopened from Recents — the screen froze, nothing worked") AppHealth's watcher calls this
+     * when the main thread is idle but no message gets through: Android is holding them back until the next screen
+     * frame, and that frame never comes. It asks Android for the frame again. Runs on the main thread (let through).
+     */
+    private fun unstick(round: Int): String {
+        val sb = StringBuilder()
+        // what waits at the head of the main queue (a "barrier" there = waiting for a frame)
+        try {
+            val lines = ArrayList<String>()
+            android.os.Looper.getMainLooper().dump({ if (lines.size < 4) lines.add(it.trim()) }, "")
+            sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(260))
+        } catch (e: Throwable) { }
+        val ch = android.view.Choreographer.getInstance()
+        try {
+            val f = android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled")
+            f.isAccessible = true
+            sb.append(" · frame was asked: ").append(f.getBoolean(ch))
+            f.setBoolean(ch, false)
+        } catch (e: Throwable) { sb.append(" · (frame flag: ${e.javaClass.simpleName})") }
+        if (round >= 2) try {
+            // second try: the frame signal itself is asked for directly
+            val rf = android.view.Choreographer::class.java.getDeclaredField("mDisplayEventReceiver"); rf.isAccessible = true
+            val rcv = rf.get(ch)
+            var c: Class<*>? = rcv?.javaClass
+            while (c != null && c.simpleName != "DisplayEventReceiver") c = c.superclass
+            c?.getDeclaredMethod("scheduleVsync")?.apply { isAccessible = true }?.invoke(rcv)
+            sb.append(" · signal asked")
+        } catch (e: Throwable) { sb.append(" · (signal: ${e.javaClass.simpleName})") }
+        try { ch.postFrameCallback { } } catch (e: Throwable) { }
+        try { window.decorView.invalidate() } catch (e: Throwable) { }
+        try {
+            @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
+            sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
+        } catch (e: Throwable) { }
+        return sb.toString()
+    }
+    private fun lifecycleState(): String = when { isFinishing -> "finishing"; isDestroyed -> "destroyed"; else -> if (hasWindowFocus()) "shown" else "no focus" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         Photos.assets = applicationContext.assets
         Lite.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
@@ -1745,6 +1785,29 @@ class MainActivity : ComponentActivity() {
             }, 14_000)
             return
         }
+        // test walk "stall" (owner, 10 Dec 2026: back from Recents the screen stood still and took no touch): the screen's
+        // next frame is made to be "already asked for" while nobody asked for it — the state the phone was left in. The
+        // watcher must find it and wake the screen; the log says how long messages were held back.
+        if (intent.getBooleanExtra("tf_fx_stall", false)) {
+            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            root.postDelayed({ SpeedCheck.still = true; navigate("/profile"); say("stall page") }, 4000)
+            for (round in 1..2) root.postDelayed({
+                val ch = android.view.Choreographer.getInstance()
+                ch.postFrameCallback {
+                    val ok = try {
+                        val f = android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled"); f.isAccessible = true; f.setBoolean(ch, true); "ok"
+                    } catch (e: Throwable) { e.javaClass.simpleName }
+                    say("stall $round set $ok")
+                    root.postDelayed({
+                        val t0 = android.os.SystemClock.uptimeMillis()
+                        window.decorView.invalidate()
+                        root.post { say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+                    }, 1000)
+                }
+            }, if (round == 1) 9000L else 17000L)
+            root.postDelayed({ say("stall end") }, 26000)
+            return
+        }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
@@ -2303,6 +2366,7 @@ class MainActivity : ComponentActivity() {
     } catch (e: Exception) { false }
 
     override fun onDestroy() {
+        AppHealth.unstick = null
         if (::work.isInitialized) work.stop(false)
         calls.shutdown()
         games.shutdown()

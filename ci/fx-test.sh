@@ -13,7 +13,9 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != stall ] && X="$X --ez tf_fx_live true"
+# LIVE "stall" (owner, 10 Dec 2026: frozen screen after Recents): the screen's frame is lost on purpose — it must wake
+[ "$LIVE" = stall ] && X="$X --ez tf_fx_stall true"
 # LIVE "homeidle" (owner, 10 Dec 2026): Home with people live, left alone, then scrolled — how often it draws
 [ "$LIVE" = homeidle ] && X="$X --ez tf_fx_homeidle true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
@@ -84,7 +86,9 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = homeidle ]; then
+if [ "$LIVE" = stall ]; then
+  waitlog "fx step stall end" 120; shot fx-stall-end
+elif [ "$LIVE" = homeidle ]; then
   waitlog "fx step homeidle rest" 120 && { sleep 4; shot fx-homeidle-rest; }
   if waitlog "fx step homeidle scroll" 120; then
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 250; sleep 1.2; adb shell input swipe 540 700 540 1800 250; sleep 1.2; done
