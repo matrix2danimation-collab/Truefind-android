@@ -57,6 +57,7 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
         if (missed) { missed = false; invalidate() }
     }
     override fun onDescendantInvalidated(child: View, target: View) {
+        drawAsks++
         // (test builds: which view keeps asking to be drawn while nobody touches the screen — page speed report)
         if (Perf.on) Perf.invalidated(this, target)
         if (frozen) { missed = true; return }
@@ -146,6 +147,7 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
     }
 
     companion object {
+        @JvmField @Volatile var drawAsks = 0L
         /**
          * Every view inside [v] is marked "measure me again" (Android's forceLayout, which goes no further up).
          *

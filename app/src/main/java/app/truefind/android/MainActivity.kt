@@ -1705,7 +1705,8 @@ class MainActivity : ComponentActivity() {
         // room (the test's pretend server answers Live) and the device test puts the app away and back again and again
         if (intent.getBooleanExtra("tf_fx_away", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
-            root.postDelayed({ navigate(intent.getStringExtra("tf_fx_room") ?: "/live/v1"); say("away room open") }, 4500)
+            val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
+            if (room != "/") root.postDelayed({ navigate(room); say("away room open") }, 4500)
             return
         }
         if (intent.getBooleanExtra("tf_fx_scale", false)) {
