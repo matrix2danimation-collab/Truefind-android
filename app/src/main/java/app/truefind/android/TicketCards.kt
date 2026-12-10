@@ -45,6 +45,20 @@ import kotlin.math.sin
  * has the same size (owner: "साइज सभी का एक जैसा"). Sizes are the design's px at 390 wide (× [Zm]); the words are
  * Plus Jakarta Sans at the design's own sizes (the real font files, not the app's narrower TrueFind Sans).
  */
+
+/**
+ * Ready pictures of drawings that look the same every time (10 Dec 2026, the owner's Speed check: the cards and rings
+ * were drawn from scratch in every frame). Shared by look and size; at most ~24 MB, the least used dropped first (a
+ * dropped one is never recycled here — a card still holding it keeps drawing it).
+ */
+object Baked {
+    private val cache = object : android.util.LruCache<String, android.graphics.Bitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.byteCount
+    }
+    fun get(k: String): android.graphics.Bitmap? = cache.get(k)
+    fun put(k: String, b: android.graphics.Bitmap) { cache.put(k, b) }
+}
+
 object TK {
     /** the Home page behind the tickets (his editor's page colour): the white bottom of a ticket stands out on it */
     val PAGE = Color.parseColor("#F6F4FF")   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
@@ -628,9 +642,38 @@ object TK {
             dashP.pathEffect = if (len > 2 * d) DashPathEffect(floatArrayOf(d, dashGap(len, d, g)), 0f) else null
             line.strokeWidth = EDGE * u
             shadow?.setBounds(b)
+            bake(b)
+        }
+
+        // (owner's Speed check, 10 Dec 2026: hiding #New took 18 ms off each Home frame, Online 14 — a card was drawn
+        // from dozens of shapes, cut-outs and little doodles in EVERY frame) the whole card, its shadow too, is painted
+        // ONCE into a picture; each frame puts that one picture down
+        private var baked: android.graphics.Bitmap? = null
+        private val pad = m.px(40f)
+        private val bakedPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private fun bake(b: Rect) {
+            baked = null
+            val w = b.width() + 2 * pad.toInt(); val h = b.height() + 2 * pad.toInt()
+            if (b.width() <= 0 || b.height() <= 0 || w > 2400 || h > 2400) return
+            // cards of the same look and size share one picture
+            val key = "t|${System.identityHashCode(st)}|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}"
+            Baked.get(key)?.let { baked = it; return }
+            try {
+                val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = Canvas(bmp)
+                c.translate(pad.toInt() - b.left.toFloat(), pad.toInt() - b.top.toFloat())
+                drawRaw(c)
+                Baked.put(key, bmp); baked = bmp
+            } catch (e: Throwable) { baked = null }
         }
 
         override fun draw(c: Canvas) {
+            val bmp = baked
+            if (bmp != null) { c.drawBitmap(bmp, bounds.left - pad.toInt().toFloat(), bounds.top - pad.toInt().toFloat(), bakedPaint); return }
+            drawRaw(c)
+        }
+
+        private fun drawRaw(c: Canvas) {
             val b = bounds
             if (b.width() <= 0 || b.height() <= 0) return
             val u = m.px(1f)
@@ -693,8 +736,8 @@ object TK {
             c.drawPath(edge, line)
         }
 
-        override fun setAlpha(alpha: Int) { fill.alpha = alpha }
-        override fun setColorFilter(cf: ColorFilter?) { fill.colorFilter = cf }
+        override fun setAlpha(alpha: Int) { fill.alpha = alpha; bakedPaint.alpha = alpha }
+        override fun setColorFilter(cf: ColorFilter?) { fill.colorFilter = cf; bakedPaint.colorFilter = cf }
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
@@ -743,7 +786,27 @@ object TK {
             Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t),
             Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t),
             Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t))
+        // (Speed check, 10 Dec 2026: 90 little arcs for every ring in every frame — on Home a dozen rings or more) the
+        // ring is painted once into a picture of its size; each frame puts the picture down
+        private var baked: android.graphics.Bitmap? = null
+        private val bakedPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        override fun onBoundsChange(b: Rect) {
+            super.onBoundsChange(b)
+            baked = null
+            if (b.width() <= 0 || b.height() <= 0 || b.width() > 1500 || b.height() > 1500) return
+            val key = "r|$tier|${m.z}|${b.width()}x${b.height()}"
+            Baked.get(key)?.let { baked = it; return }
+            try {
+                val bmp = android.graphics.Bitmap.createBitmap(b.width(), b.height(), android.graphics.Bitmap.Config.ARGB_8888)
+                val c = Canvas(bmp); c.translate(-b.left.toFloat(), -b.top.toFloat()); drawRaw(c); Baked.put(key, bmp); baked = bmp
+            } catch (e: Throwable) { baked = null }
+        }
         override fun draw(c: Canvas) {
+            val bmp = baked
+            if (bmp != null) { c.drawBitmap(bmp, bounds.left.toFloat(), bounds.top.toFloat(), bakedPaint); return }
+            drawRaw(c)
+        }
+        private fun drawRaw(c: Canvas) {
             val b = bounds
             val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
             val w = m.px(3.5f)
@@ -756,7 +819,7 @@ object TK {
             p.style = Paint.Style.FILL
             p.color = Color.WHITE; c.drawCircle(cx, cy, r - w, p)
         }
-        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha; bakedPaint.alpha = alpha }
         override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
         @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
         private companion object { const val N = 90 }
