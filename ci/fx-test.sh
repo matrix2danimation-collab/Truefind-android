@@ -13,7 +13,9 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && X="$X --ez tf_fx_live true"
+# LIVE "homeidle" (owner, 10 Dec 2026): Home with people live, left alone, then scrolled — how often it draws
+[ "$LIVE" = homeidle ] && X="$X --ez tf_fx_homeidle true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
 [ "$LIVE" = chat ] && X="$X --ez tf_fx_chat true"
 # LIVE "audit" (set audit, owner 8 Dec 2026): the whole app walked through, every slow task named
@@ -35,7 +37,7 @@ for k in animator_duration_scale transition_animation_scale window_animation_sca
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
 # up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
-if [ "$LIVE" = audit ] || [ "$LIVE" = scale ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
 # (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
@@ -82,7 +84,13 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = scale ]; then
+if [ "$LIVE" = homeidle ]; then
+  waitlog "fx step homeidle rest" 120 && { sleep 4; shot fx-homeidle-rest; }
+  if waitlog "fx step homeidle scroll" 120; then
+    for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 250; sleep 1.2; adb shell input swipe 540 700 540 1800 250; sleep 1.2; done
+  fi
+  waitlog "fx step homeidle end" 120
+elif [ "$LIVE" = scale ]; then
   for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
   waitlog "fx step scale end" 200
 elif [ "$LIVE" = audit ]; then

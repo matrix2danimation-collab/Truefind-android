@@ -11,6 +11,18 @@ import org.json.JSONObject
  */
 object Demo {
     @Volatile var on = false
+    /** test walk "homeidle" (10 Dec 2026): Home's Live box with people live, as on the owner's phone */
+    @Volatile var liveHome = false
+    fun liveHomeData(): JSONObject {
+        val names = listOf("Aarohi Jain", "Aman Verma", "Rohan Gupta", "Pooja Mehta", "Arjun Malik", "Neha Arora", "Kabir Singh", "Simran Kaur", "Varun Rao")
+        val rooms = org.json.JSONArray()
+        names.forEachIndexed { i, n ->
+            rooms.put(JSONObject().put("id", "lv$i").put("name", "Late Night Talks").put("mode", "video").put("live", true).put("viewers", 40 - i)
+                .put("level", 1).put("language", "Hindi").put("category", "Chat")
+                .put("host", JSONObject().put("name", n).put("user_id", "u$i").put("photo", "")))
+        }
+        return JSONObject().put("rooms", rooms).put("can_host", true)
+    }
     var premium = false          // the made-up user has a Reconnect plan
     var girl = false              // the made-up user is a girl (sees boys)
     var noBlur = false            // test runs only: compare speed without the side-card blur

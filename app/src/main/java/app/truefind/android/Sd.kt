@@ -186,8 +186,16 @@ class LiveDot(ctx: Context, sizeDp: Float, private val ringDp: Float = 0f, priva
     private var t = 0f
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 1800; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { t = it.animatedValue as Float; invalidate() }
+        // (10 Dec 2026: on the app's slow beat, only when on the screen, never while a page scrolls — many of these
+        // dots sit in lists; each one used to ask for every frame)
+        addUpdateListener {
+            t = it.animatedValue as Float
+            val now = android.os.SystemClock.uptimeMillis()
+            if (!ScrollCalm.busy && Tempo.due(drawnAt, now, Tempo.SLOW) && getGlobalVisibleRect(seen)) { drawnAt = now; invalidate() }
+        }
     }
+    private var drawnAt = 0L
+    private val seen = android.graphics.Rect()
     override fun onMeasure(w: Int, h: Int) { val d = (s + 2 * Ui.dp(ringDp)).toInt() + 1; setMeasuredDimension(d, d) }
     // pulses only while it can be seen (3 Dec 2026: on a hidden page it asked for a new frame at every tick)
     init { ShownRunner(this, anim) }
