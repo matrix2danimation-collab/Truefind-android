@@ -268,7 +268,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 if (!held && now >= resumeAt && isShown && !ScrollCalm.busy) {
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
-                    if (step > 0) { carry -= step; scrollBy(step, 0) }
+                    // (10 Dec 2026: moves on the app's beat, together with everything else — Beat)
+                    if (step > 0 && Beat.due(movedAt, now, Beat.MS)) { carry -= step; movedAt = now; scrollBy(step, 0) }
                 }
                 wrap()
                 // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
@@ -276,6 +277,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             }
         }
         private val seenRect = android.graphics.Rect()
+        private var movedAt = 0L
         private fun tick() { removeCallbacks(frame); lastFrame = 0L; postOnAnimation(frame) }
         /** keeps the middle copy in view: past it either way, it jumps back by one copy (the same faces, so no one sees it) */
         private fun wrap() {
@@ -826,16 +828,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /** a soft blink: full → 35 % → full, about once a second, only while the view is on the window */
-    private fun blink(v: View) {
-        val a = android.animation.ObjectAnimator.ofFloat(v, View.ALPHA, 1f, .35f).apply {
-            duration = 650; repeatCount = android.animation.ValueAnimator.INFINITE; repeatMode = android.animation.ValueAnimator.REVERSE
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        v.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(x: View) { a.start() }
-            override fun onViewDetachedFromWindow(x: View) { a.cancel(); x.alpha = 1f }
-        })
-    }
+    // (10 Dec 2026: one clock for all the dots — Blink; each dot had an endless animation of its own)
+    private fun blink(v: View) = Blink.add(v, 1300L, .35f)
 
     /** up to [n] small round faces overlapping (photos first, then soft colours), with the card's colour round each */
     private fun faceStack(photos: List<String>, n: Int, game: Boolean): View {
@@ -1047,6 +1041,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * up, a thin red ring that goes out from it and fades. Stands still (a plain red dot) with "Remove animations".
      */
     private inner class LiveDot(ctx: Context) : LoopView(ctx, 1400) {
+        // (10 Dec 2026: a small motion — on the slow beat, Beat.SLOW)
+        override val minFrameMs: Long = Beat.SLOW
         private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LIVE_RED; style = Paint.Style.STROKE }
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }

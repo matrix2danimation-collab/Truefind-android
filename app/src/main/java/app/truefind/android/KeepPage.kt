@@ -56,7 +56,14 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
         frozen = false
         if (missed) { missed = false; invalidate() }
     }
+    // (test builds, 10 Dec 2026: who makes the whole page lay itself out again — page speed report)
+    override fun requestLayout() {
+        if (Perf.on && isLaidOut && !isInLayout) Perf.layoutAsked(this)
+        super.requestLayout()
+    }
+
     override fun onDescendantInvalidated(child: View, target: View) {
+        drawAsks++
         // (test builds: which view keeps asking to be drawn while nobody touches the screen — page speed report)
         if (Perf.on) Perf.invalidated(this, target)
         if (frozen) { missed = true; return }
@@ -146,6 +153,8 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
     }
 
     companion object {
+        /** how many times any page was asked to be drawn again (the device test reads it: Home at rest) */
+        @JvmField @Volatile var drawAsks = 0L
         /**
          * Every view inside [v] is marked "measure me again" (Android's forceLayout, which goes no further up).
          *

@@ -269,8 +269,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        // (10 Dec 2026: Random match too is one finished picture while Home scrolls — its rings and faces hold still then)
-        rm.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // (Random match moves by itself all the time, so it is NOT a finished picture: it would be painted twice a beat)
         column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
         body.add(rm)
 

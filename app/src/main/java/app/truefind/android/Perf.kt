@@ -214,6 +214,26 @@ object Perf {
         }
     }
 
+    // ── who asks a whole page to lay itself out again (10 Dec 2026: frames of 40–70 ms with "layout" on Home) ──
+    private val layoutAskers = HashMap<String, Int>()
+    private var layoutLookAt = 0L
+    fun layoutAsked(page: android.view.View) {
+        if (!started) return
+        val now = android.os.SystemClock.uptimeMillis()
+        val pg = timeline.peekLast()?.second ?: "?"
+        // where it came from: the first True Find line under Android's own (looked at most 5 times a second)
+        val who = if (now - layoutLookAt >= 200L) {
+            layoutLookAt = now
+            val st = Throwable().stackTrace
+            val f = st.firstOrNull { it.className.startsWith("app.truefind") && !it.className.contains("KeepPage") && !it.className.contains("Perf") }
+            if (f != null) f.className.substringAfterLast('.') + "." + f.methodName + ":" + f.lineNumber else "Android"
+        } else return
+        synchronized(lock) {
+            val k = "$pg · $who"
+            if (layoutAskers.size < 300 || layoutAskers.containsKey(k)) layoutAskers[k] = (layoutAskers[k] ?: 0) + 1
+        }
+    }
+
     /** What the next move is called (set just before PageFx starts it). */
     @Volatile var nextLabel = ""
 
@@ -429,6 +449,9 @@ object Perf {
             sb.append("  who asked to be drawn meanwhile (page on screen · page it is in › view × times, in how many different seconds):\n")
             if (askers.isEmpty()) sb.append("    (nobody)\n")
             for ((k, a) in askers.entries.sortedByDescending { it.value.secs * 1000 + minOf(999, it.value.n) }.take(12)) sb.append("    $k ×${a.n} in ${a.secs} s\n")
+            sb.append("\nWHO ASKED FOR A NEW LAYOUT OF THE PAGE (looked at most 5 times a second) — page · where · times\n")
+            if (layoutAskers.isEmpty()) sb.append("  (nobody)\n")
+            for ((k, n) in layoutAskers.entries.sortedByDescending { it.value }.take(10)) sb.append("  $k ×$n\n")
             sb.append("\nLONGEST WAITS SINCE COUNTING STARTED — when · where · how long · what took the time\n")
             if (worstWaits.isEmpty()) sb.append("  (none)\n")
             for (w in worstWaits) sb.append("  ${time.format(Date(w.wallMs))} ${w.where}: ${ms(w.ms)}" + (if (w.parts.isNotEmpty()) " · ${w.parts}" else "") + "\n")
@@ -497,10 +520,11 @@ object Perf {
             add(head.take(30))
             lines.drop(i + 1).takeWhile { it.isNotBlank() }.take(n).forEach { add(it.trim().take(170)) }
         }
-        section("PAGES WHILE OPEN", 6)
-        section("SLOWEST WORK SINCE", 5)
-        section("LONGEST WAITS SINCE", 5)
-        section("DRAWING WHILE NOBODY", 3)
+        section("PAGES WHILE OPEN", 5)
+        section("SLOWEST WORK SINCE", 4)
+        section("LONGEST WAITS SINCE", 3)
+        section("DRAWING WHILE NOBODY", 9)
+        section("WHO ASKED FOR A NEW LAYOUT", 6)
         return out.toString()
     }
 
