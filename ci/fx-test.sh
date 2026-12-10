@@ -13,15 +13,18 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != auditwalk ] && X="$X --ez tf_fx_live true"
 # LIVE "awayhome" (owner, 10 Dec 2026: back from Recents the screen froze): Home put away and brought back again and again
 [ "$LIVE" = awayhome ] && X="$X --ez tf_fx_away true --es tf_fx_room /"
+[ "$LIVE" = appwalk ] && X="$X --ez tf_fx_appwalk true"
+[ "$LIVE" = auditwalk ] && X="$X --ez tf_fx_appwalk true"
 # LIVE "homeidle" (owner, 10 Dec 2026): Home with people live, left alone, then scrolled — how often it draws
 [ "$LIVE" = homeidle ] && X="$X --ez tf_fx_homeidle true"
 # LIVE "chat" (set chatfx, owner 8 Dec 2026): Reconnect → a chat → Back, again and again, every main-thread task timed
 [ "$LIVE" = chat ] && X="$X --ez tf_fx_chat true"
 # LIVE "audit" (set audit, owner 8 Dec 2026): the whole app walked through, every slow task named
 [ "$LIVE" = audit ] && X="$X --ez tf_fx_audit true"
+[ "$LIVE" = auditwalk ] && X="$X --ez tf_fx_audit true"
 # LIVE "scale" (set scale, owner 8 Dec 2026: "5,000 … 1 lakh online — when does it hang?"): Explore, Home and Reconnect
 # with a small crowd and with the full lists the server sends from about a thousand online on; every answer's time logged
 [ "$LIVE" = scale ] && X="$X --ez tf_fx_scale true"
@@ -39,7 +42,7 @@ for k in animator_duration_scale transition_animation_scale window_animation_sca
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
 # up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
-if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
 # (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
@@ -86,7 +89,10 @@ KEEP=$!
 trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = awayhome ]; then
+if [ "$LIVE" = appwalk ]; then
+  for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
+  waitlog "fx step appwalk end" 120
+elif [ "$LIVE" = awayhome ]; then
   sleep 8; shot fx-away-0
   for k in 1 2 3 4 5; do
     adb shell input keyevent KEYCODE_HOME; sleep $(( 3 + k * 2 ))
@@ -102,6 +108,11 @@ elif [ "$LIVE" = homeidle ]; then
 elif [ "$LIVE" = scale ]; then
   for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
   waitlog "fx step scale end" 200
+elif [ "$LIVE" = auditwalk ]; then
+  waitlog "fx step audit end" 400
+  waitlog "fx step appwalk start" 60
+  for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
+  waitlog "fx step appwalk end" 120
 elif [ "$LIVE" = audit ]; then
   for k in 5 10 16 19 27 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
   waitlog "fx step audit end" 200

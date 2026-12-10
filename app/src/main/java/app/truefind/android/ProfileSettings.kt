@@ -135,6 +135,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             // test builds: how smoothly the pages really move on this phone (numbers to copy)
             // test builds (10 Dec 2026): Home scrolls by itself, part by part, and this phone's frame times are written down
             if (BuildConfig.SELF_UPDATE) Item("speedcheck", "Speed check", "Test build · Home scrolls by itself ~45 s — don't touch", Lu.Clock, PC.tHelp, action = { ps.pages.speedCheck() }) else null,
+            if (BuildConfig.SELF_UPDATE) Item("appcheck", "App check", "Test build · every page opens and scrolls by itself ~2 min — don't touch", Lu.Clock, PC.tHelp, action = { ps.pages.appCheck() }) else null,
             if (BuildConfig.SELF_UPDATE && Perf.on) Item("speed", "Page speed report", "Test build · how smoothly pages move on this phone", Lu.Clock, PC.tHelp, action = { ps.pages.speedReport() }) else null,
             // test builds: how long page moves take, to try on the phone
             if (BuildConfig.SELF_UPDATE) Item("fxspeed", "Page move speed", "Test build · now: " + (if (PageFx.slow <= 1.01f) "as measured from FRND" else "${PageFx.slow}× as long"), Lu.Clock, PC.tHelp, action = { ps.pages.moveSpeed() }) else null)
