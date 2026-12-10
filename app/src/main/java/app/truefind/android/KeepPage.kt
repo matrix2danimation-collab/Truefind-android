@@ -191,10 +191,14 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
 
 /** The app's screen: every page is one of its children. Hidden [KeepPage]s are still handed to Android's drawing. */
 class PageHost(ctx: Context) : FrameLayout(ctx) {
+    companion object {
+        /** Speed check only (10 Dec 2026): one round with the hidden pages not handed to Android's drawing */
+        @Volatile var skipKept = false
+    }
     private var failed = false
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (failed || !canvas.isHardwareAccelerated) return
+        if (failed || skipKept || !canvas.isHardwareAccelerated) return
         try {
             for (i in 0 until childCount) {
                 val c = getChildAt(i)
