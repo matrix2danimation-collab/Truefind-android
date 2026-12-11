@@ -148,12 +148,12 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             // the coloured light and reflection under the pad (it leans with the tilt)
             val gy = top + ph + m.px(4f)
             val gx = cx + ang * m.px(1.4f)
-            glow.shader = RadialGradient(gx, gy, pw * .62f, intArrayOf(Color.argb(200, Color.red(col), Color.green(col), Color.blue(col)),
-                Color.argb(70, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            glow.shader = RadialGradient(gx, gy, pw * .62f, intArrayOf(Color.argb(250, Color.red(col), Color.green(col), Color.blue(col)),
+                Color.argb(120, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
             oval.set(gx - pw * .62f, gy - pw * .16f, gx + pw * .62f, gy + pw * .16f)
             c.drawOval(oval, glow)
             // a soft colour wash behind the pad too
-            glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(70, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(95, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
             c.drawCircle(cx, top + ph * .55f, pw * .7f, glow)
             c.save()
             c.rotate(ang, cx, top + ph * .6f)
