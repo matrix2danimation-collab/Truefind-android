@@ -120,7 +120,9 @@ object AppHealth {
         }
         // (9 Dec 2026: a Live room stood still after coming back from the recent apps — the watcher goes on for 20 s after
         // the app goes away too, so a freeze while it is being put away / shown again is caught as well)
-        if (v) { watchStopAt = 0L; watch(true) } else { watchStopAt = SystemClock.uptimeMillis() + 20_000L; save() }
+        // (11 Dec 2026) the watcher keeps watching while the app is away too: coming back from Recents, a screen that can
+        // no longer draw must be found within half a second (the "back on screen" message itself is what waits)
+        if (v) { watchStopAt = 0L; watch(true) } else { watchStopAt = 0L; watch(true); save() }
     }
 
     /** the screen time since the last count goes to today, and to the page on screen */
@@ -216,17 +218,34 @@ object AppHealth {
             var where = ""
             var told = false
             var kicks = 0
+            var fastDone = false
             while (watching && gen == watchGen) {
                 val now = SystemClock.uptimeMillis()
                 if (pongAt >= postedAt) {
                     // the last question was answered: was it a long wait?
                     if (kicks > 0) issue("hang", "frozen", code = "WOKEN", detail = "The screen had stopped (${String.format(Locale.US, "%.1f", (pongAt - postedAt) / 1000.0)} s) and was woken · $kickNote", now = true)
-                    kicks = 0; kickNote = ""
+                    kicks = 0; kickNote = ""; fastDone = false
                     if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = ""; told = false }
                     // away for 20 s and not frozen: the watcher rests until the app shows again
                     if (watchStopAt in 1..now) { watching = false; break }
                     postedAt = SystemClock.uptimeMillis()
                     main.post(pong)
+                } else if (!fastDone && now - postedAt >= FAST_MS && mainIdle()) {
+                    // (11 Dec 2026, owner: "it stood 3–4 s after my tap — make it half a second") half a second idle, and at the
+                    // head of the queue Android's "wait for the next frame" mark with the person waiting behind it (the app's
+                    // "you are on the screen again" message, or a finger on the screen): that frame will not come — the app
+                    // starts afresh at once instead of waiting seconds.
+                    // (checked again every tenth of a second while it lasts — the person may tap only now)
+                    val q = queueText()
+                    val head = q.substringAfter("Message 0: {", "").substringBefore("}")
+                    // only the app coming back (not one going away: that must never open itself) or a finger now
+                    val back = q.contains("ResumeActivityItem") || q.contains("StartActivityItem") || q.contains("TopResumedActivityChangeItem")
+                    val waiting = back || now - touchedAt < 3000L
+                    if (head.contains("barrier=") && waiting) {
+                        fastDone = true
+                        val r = restart
+                        if (r != null) { kickNote = "fast: " + q.take(420); r("found in ${now - postedAt} ms · " + q.take(420)) }
+                    }
                 } else if (kicks < 2 && now - postedAt >= (if (kicks == 0) KICK_MS else KICK2_MS) && mainIdle()) {
                     // (10 Dec 2026, owner: "reopened from Recents — the screen froze and did not work") the main thread is NOT
                     // busy, yet our question waits: Android holds every message until the next screen frame, and that frame
@@ -245,7 +264,7 @@ object AppHealth {
                     issue("hang", "frozen", code = "STILL_FROZEN", detail = "The app is frozen (6 s and more)" +
                         (if (!fg) " · while going away / coming back" else "") + (if (kickNote.isNotEmpty()) " · $kickNote" else "") + " · at " + mainDeep(), now = true)
                 }
-                try { Thread.sleep(250) } catch (e: InterruptedException) { break }
+                try { Thread.sleep(if (fg) 100L else 250L) } catch (e: InterruptedException) { break }
             }
         }, "tf-health-watch")
         t.isDaemon = true
@@ -255,6 +274,17 @@ object AppHealth {
     }
 
     @Volatile private var watchStopAt = 0L
+    private const val FAST_MS = 450L
+    /** MainActivity: the app closes and opens afresh (a screen that can no longer draw); any thread */
+    @Volatile var restart: ((String) -> Unit)? = null
+    /** last finger on the screen (input still arrives while Android holds the other messages) */
+    @Volatile var touchedAt = 0L
+    /** what waits in the main thread's queue (read from this watcher's own thread) */
+    private fun queueText(): String = try {
+        val lines = ArrayList<String>()
+        Looper.getMainLooper().dump({ if (lines.size < 40) lines.add(it.trim()) }, "")
+        lines.drop(1).joinToString(" | ")
+    } catch (e: Throwable) { "" }
     private const val KICK_MS = 1200L
     private const val KICK2_MS = 3500L
     /** MainActivity: asks the stopped screen for a new frame (returns what it found and did) — runs on the main thread */

@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // (work that can wait — a hidden page made ready — waits until no finger has been on the screen for a moment: Quiet)
         Quiet.touched()
+        AppHealth.touchedAt = android.os.SystemClock.uptimeMillis()
         // (10 Dec 2026: every page — a finger dragging = scrolling: the moving decorations hold still meanwhile, ScrollCalm)
         ScrollCalm.touch(ev.actionMasked == android.view.MotionEvent.ACTION_MOVE)
         if (::edgeGlow.isInitialized) try { edgeGlow.feed(ev) } catch (e: Exception) { }
@@ -297,7 +298,8 @@ class MainActivity : ComponentActivity() {
         // stopped like that, the app starts afresh at once — a second of loading instead of a screen that stays frozen.
         val text = sb.toString()
         val stuckHead = text.contains("Message 0: {") && text.substringAfter("Message 0: {").substringBefore("}").contains("barrier=")
-        if (round >= 2 && stuckHead && (text.contains("ClientTransaction") || text.contains("what=159") || hasWindowFocus()) && !(::calls.isInitialized && calls.busyWithCall)) {
+        if (round >= 2 && stuckHead && (text.contains("ResumeActivityItem") || text.contains("StartActivityItem") || text.contains("TopResumedActivityChangeItem") || hasWindowFocus() ||
+                android.os.SystemClock.uptimeMillis() - AppHealth.touchedAt < 3000L) && !(::calls.isInitialized && calls.busyWithCall)) {
             restartFresh(text)
             return "$text · started afresh"
         }
@@ -318,12 +320,12 @@ class MainActivity : ComponentActivity() {
                 val pi = android.app.PendingIntent.getActivity(this, 7301, i,
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_CANCEL_CURRENT)
                 (getSystemService(ALARM_SERVICE) as? android.app.AlarmManager)?.set(android.app.AlarmManager.ELAPSED_REALTIME,
-                    android.os.SystemClock.elapsedRealtime() + 600L, pi)
+                    android.os.SystemClock.elapsedRealtime() + 300L, pi)
                 // the person has just tapped the app: it may open itself again straight away too
                 try { startActivity(i) } catch (e: Throwable) { }
             }
         } catch (e: Throwable) { }
-        Thread { try { Thread.sleep(250) } catch (e: Throwable) { }; android.os.Process.killProcess(android.os.Process.myPid()); kotlin.system.exitProcess(0) }.start()
+        Thread { try { Thread.sleep(120) } catch (e: Throwable) { }; android.os.Process.killProcess(android.os.Process.myPid()); kotlin.system.exitProcess(0) }.start()
     }
     private fun lifecycleState(): String = when { isFinishing -> "finishing"; isDestroyed -> "destroyed"; else -> if (hasWindowFocus()) "shown" else "no focus" }
 
@@ -332,6 +334,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Ui.init(this)
         AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
+        AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
         Photos.assets = applicationContext.assets
         Lite.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
@@ -2416,6 +2419,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         AppHealth.unstick = null
+        AppHealth.restart = null
         if (::work.isInitialized) work.stop(false)
         calls.shutdown()
         games.shutdown()
