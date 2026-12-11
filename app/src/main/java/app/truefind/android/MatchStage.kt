@@ -23,9 +23,10 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class MatchStage(ctx: Context) : FrameLayout(ctx) {
-    private val INK = Ui.c("#091125"); private val SUB = Ui.c("#41495B"); private val PURPLE = Ui.c("#6644FD")
-    private val LILAC = Ui.c("#B8A8FF"); private val LILAC_TEXT = Ui.c("#DFD8FF"); private val GREEN = Ui.c("#1B9E4B")
-    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#472EB7"); private val LAV2 = Ui.c("#E8E3FF")
+    // Night Highlights (owner, 11 Dec 2026): white words on the dark night page, lavender brand, dark panel
+    private val INK = CallKit.N_INK; private val SUB = CallKit.N_SUB; private val PURPLE = CallKit.N_BRAND
+    private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
+    private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
     var stageName = ""
 
     private val kind: TextView
@@ -40,9 +41,8 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     private var onCancel: (() -> Unit)? = null
 
     init {
-        background = T36.page()
+        background = CallKit.nightPage()
         isClickable = true
-        // doodles: theme 36 — the page's own 36 snow (T36.page() above)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
         val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
@@ -51,28 +51,24 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         kind = Tf.t(ctx, "", 11.5f, SUB).apply { setPadding(0, Ui.dpi(2f), 0, 0) }
         mid.addView(kind, LinearLayout.LayoutParams(-2, -2))
         top.addView(mid, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
-        val safe = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(INK, 14f); setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f)) }
-        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D7CEFF"), 16f)) }, LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
-        val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        st.addView(Tf.t(ctx, "100% Safe", 11.5f, Color.WHITE)); st.addView(Tf.t(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), false))
-        safe.addView(st)
+        val safe = CallKit.safeBadge(ctx)
         top.addView(safe, LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(top)
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
         ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-        val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, Color.WHITE); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#112149")) }
+        val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, CallKit.N_CARD); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#112149")) }
         circle.addView(photo, LayoutParams(-1, -1)); circle.addView(icon, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.CENTER))
         ph.addView(circle, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-        line = Tf.t(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }
+        line = Tf.t(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Tf.t(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
         col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
-        val panel = FrameLayout(ctx).apply { background = Tf.topRound(PANEL, 34f); clipToOutline = true }
+        val panel = FrameLayout(ctx).apply { background = Tf.topRound(PANEL, 32f); clipToOutline = true }
         // the doodles fill the panel; they never make it taller (its height comes from its content)
-        panel.addView(FillView(ctx).apply { background = T36.heroSnow() }, LayoutParams(-1, -1))   // theme 36: the white snow doodles
+        // Night Highlights: a flat panel (no snow)
         val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
         status = Tf.t(ctx, "", 12.5f, LILAC_TEXT, false).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(7f) }
         val srow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -82,7 +78,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         cancelBox.orientation = LinearLayout.VERTICAL; cancelBox.gravity = Gravity.CENTER_HORIZONTAL
         val btn = ImageView(ctx).apply {
             setImageDrawable(PathIcon(PathIcon.PHONE, Color.WHITE, 30f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(RED); setStroke(Ui.dpi(3f), Color.WHITE) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(RED); setStroke(Ui.dpi(3f), Color.argb(230, 255, 255, 255)) }
             contentDescription = "Cancel"
             setOnClickListener { onCancel?.invoke() }
         }
@@ -120,12 +116,13 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     }
 
     private class Pulses(ctx: Context) : LoopView(ctx, 1500) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#B8A8FF") }
+        // Night Highlights: two thin lavender rings spreading out and fading
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.N_ACC; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
         override fun onDraw(c: Canvas) {
             val r = width / 2f
             for (d in floatArrayOf(0f, .5f)) {
                 val f = (t + d) % 1f; val e = 1f - (1f - f) * (1f - f)
-                p.alpha = (.5f * (1f - e) * 255).toInt()
+                p.alpha = (.75f * (1f - e) * 255).toInt()
                 c.drawCircle(r, r, r * (1f + .75f * e), p)
             }
         }

@@ -23,9 +23,10 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class CallStageView(ctx: Context) : FrameLayout(ctx) {
-    private val INK = Ui.c("#091125"); private val SUB = Ui.c("#41495B"); private val PURPLE = Ui.c("#6644FD")
-    private val LILAC = Ui.c("#B8A8FF"); private val LILAC_TEXT = Ui.c("#DFD8FF"); private val GREEN = Ui.c("#1B9E4B")
-    private val RED = Ui.c("#FF2D3D"); private val PANEL = Ui.c("#472EB7"); private val LAV2 = Ui.c("#E8E3FF")
+    // Night Highlights (owner, 11 Dec 2026): white words on the dark night page, lavender brand, dark panel
+    private val INK = CallKit.N_INK; private val SUB = CallKit.N_SUB; private val PURPLE = CallKit.N_BRAND
+    private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
+    private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
 
     private val kind: TextView
     private val photo: ImageView
@@ -38,7 +39,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     var onCancel: (() -> Unit)? = null
 
     init {
-        background = T36.page()
+        background = CallKit.nightPage()
         isClickable = true // nothing under it can be tapped
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -50,17 +51,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
         kind = Ui.text(ctx, "", 11.5f, SUB).apply { setPadding(0, Ui.dpi(2f), 0, 0) }
         mid.addView(kind)
         top.addView(mid, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        val safe = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Ui.round(INK, 14f)
-            setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
-        }
-        safe.addView(ImageView(ctx).apply { setImageDrawable(PathIcon(PathIcon.SHIELD, Ui.c("#D7CEFF"), 16f)) },
-            LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
-        val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        st.addView(Ui.text(ctx, "100% Safe", 11.5f, Color.WHITE))
-        st.addView(Ui.text(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), false))
-        safe.addView(st)
+        val safe = CallKit.safeBadge(ctx)
         top.addView(safe, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(top)
 
@@ -71,13 +62,13 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
         ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         photo = ImageView(ctx).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LAV2); setStroke(Ui.dpi(4f), Color.WHITE) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LAV2); setStroke(Ui.dpi(4f), CallKit.N_CARD) }
             setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
             elevation = Ui.dp(8f)
         }
         ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-        line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }
+        line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Ui.text(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
@@ -88,7 +79,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable().apply {
                 setColor(PANEL)
-                cornerRadii = floatArrayOf(Ui.dp(34f), Ui.dp(34f), Ui.dp(34f), Ui.dp(34f), 0f, 0f, 0f, 0f)
+                cornerRadii = floatArrayOf(Ui.dp(32f), Ui.dp(32f), Ui.dp(32f), Ui.dp(32f), 0f, 0f, 0f, 0f)
             }
             setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f))
         }
@@ -167,7 +158,8 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
                 val f = (t + d) % 1f
                 val e = 1f - (1f - f) * (1f - f)   // ease-out
                 p.color = color
-                p.alpha = (0.5f * (1f - e) * 255).toInt()
+                p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.5f)   // Night Highlights: thin rings
+                p.alpha = (0.75f * (1f - e) * 255).toInt()
                 c.drawCircle(r, r, r * (1f + 0.75f * e), p)
             }
         }

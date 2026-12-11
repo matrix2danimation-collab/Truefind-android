@@ -13,9 +13,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -33,7 +30,7 @@ import org.json.JSONObject
 @SuppressLint("ViewConstructor")
 class IncomingView(ctx: Context, private val call: JSONObject, private val onAccept: () -> Unit, private val onDecline: () -> Unit) : FrameLayout(ctx) {
     private val video = Tf.s(call, "type") == "video"
-    private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .42f }
+    private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .18f }
     private val face = CallFace(ctx, 156f, 4f)
     private val noteText = CallKit.t(ctx, "", 13.5f, Ui.c("#FDE68A"), 700)
     private val declineBox: LinearLayout
@@ -50,35 +47,29 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         clipChildren = false
         val name = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
         contentDescription = "Incoming ${if (video) "video" else "voice"} call from $name"
-        addView(GradientView(ctx, intArrayOf(Ui.c("#3B298B"), Ui.c("#101F46"), Ui.c("#081125")), floatArrayOf(0f, .46f, 1f), 165f), LayoutParams(-1, -1))
+        // Night Highlights (owner, 11 Dec 2026): the dark night page with its three soft colour lights, a faint copy of
+        // the caller's photo behind (no snow doodles)
+        addView(View(ctx).apply { background = CallKit.nightPage() }, LayoutParams(-1, -1))
         addView(blur, LayoutParams(-1, -1))
-        addView(View(ctx).apply { background = T36.heroSnow() }, LayoutParams(-1, -1))   // theme 36: the white snow doodles
-        addView(GradientView(ctx, intArrayOf(Color.argb(89, 8, 17, 37), Color.argb(0, 8, 17, 37), Color.argb(191, 8, 17, 37)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
+        addView(GradientView(ctx, intArrayOf(Color.argb(60, 18, 15, 42), Color.argb(0, 18, 15, 42), Color.argb(170, 18, 15, 42)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
 
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
         // top: brand + safety
         val top = Tf.row(ctx).apply { setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), 0) }
-        val brand = SpannableString("True Find").apply { setSpan(ForegroundColorSpan(Ui.c("#F9A8D4")), 5, 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
-        top.addView(CallKit.t(ctx, brand, 22f, Color.WHITE, 800).apply { letterSpacing = -.2f / 22f }, Tf.ll(0, Tf.W, 1f))
-        val safe = Tf.row(ctx).apply {
-            background = Tf.box(Color.argb(31, 255, 255, 255), 14f, 1f, Color.argb(51, 255, 255, 255))
-            setPadding(Ui.dpi(8f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f))
-            addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.SHIELD, 15f, Ui.c("#C4B5FD"))) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
-            addView(CallKit.t(ctx, "100% Safe & Secure", 11.5f, Color.WHITE, 700))
-        }
-        top.addView(safe)
+        top.addView(CallKit.t(ctx, "True Find", 22f, CallKit.N_BRAND, 800).apply { letterSpacing = -.2f / 22f }, Tf.ll(0, Tf.W, 1f))
+        top.addView(CallKit.safeBadge(ctx))
         col.addView(top)
         // the caller
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val chip = Tf.row(ctx).apply {
-            background = Tf.box(Color.argb(31, 255, 255, 255), 999f, 1f, Color.argb(51, 255, 255, 255))
+            background = Tf.box(CallKit.N_CARD, 999f, 1f, CallKit.N_LINE)
             setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f))
             addView(CallKit.blinkDot(ctx, Ui.c("#22C55E")), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
             val rate = Tf.n(call, "rate_coins").toInt()
             val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
-            addView(CallKit.t(ctx, "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}", 13f, Color.WHITE, 700).apply { letterSpacing = .3f / 13f })
+            addView(CallKit.t(ctx, "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}", 13f, CallKit.N_CHIP, 700).apply { letterSpacing = .3f / 13f })
         }
         mid.addView(chip, Tf.ll())
         val ph = FrameLayout(ctx).apply { clipChildren = false }

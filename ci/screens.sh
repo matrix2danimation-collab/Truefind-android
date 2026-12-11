@@ -768,6 +768,13 @@ shot v01-voice-needed home --es tf_preview goonline --es tf_open voice-ask
 shot v02-voice-check home --es tf_preview goonline --es tf_open voice
 shot v03-voice-pass home --es tf_preview goonline --es tf_open voice-pass
 fi
+# Night Highlights call theme (owner, 11 Dec 2026): Random Match's "Finding someone for you…" over Home, and a
+# Reconnect call that can't reach her ("is away · Connecting you to someone online…")
+if [ "$SET" = nightm ]; then
+shot n01-random-finding home --es tf_preview home --es tf_open match
+shot n02-call-away anim --es tf_call away
+anims 0
+fi
 # Go Online, direct connect (owner, 2 Dec 2026 evening): "Finding match…" (calls connect by themselves), the page offline,
 # put offline after 2 short calls / 2 calls not connected, the one-time battery tip, a narrow phone; a boy's chat with
 # his 2 free messages (before / after the automatic "Hi"), the call screen when a Reconnect call can't reach her

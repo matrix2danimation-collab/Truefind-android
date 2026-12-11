@@ -39,6 +39,34 @@ object CallKit {
     val GREEN = Ui.c("#1B9E4B"); val RED = Ui.c("#FF2D3D"); val PANEL = Ui.c("#472EB7")
     val BLUE = Ui.c("#6C4BFF"); val BLUE_LIGHT = Ui.c("#8C73FF")
 
+    // ── "Night Highlights" (owner, 11 Dec 2026: his pick 10 of the ten call themes) — every call screen: the dark
+    // night page with three soft flat colour lights (violet, pink, sky), white words, lavender brand, dark panel.
+    // Only the screens' look; the sheets over a call (rating, report, end question…) keep their own white cards.
+    val N_BG = Ui.c("#120F2A"); val N_CARD = Ui.c("#231C4D"); val N_INK = Color.WHITE; val N_SUB = Ui.c("#A8A3C7")
+    val N_BRAND = Ui.c("#C9B8FF"); val N_ACC = Ui.c("#C9B8FF"); val N_CHIP = Ui.c("#E9E3FF")
+    val N_LINE = Color.argb(31, 255, 255, 255); val N_BTN = Color.argb(26, 255, 255, 255)
+    fun nightPage(): Drawable = NightGlow()
+
+    /** the night page: flat dark colour and three big soft circles of light (no blur, no doodles) */
+    class NightGlow : Drawable() {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun draw(c: Canvas) {
+            val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
+            c.drawColor(N_BG)
+            // the design's 360 × 800 page: (40, 170) r 120 violet · (330, 420) r 130 pink · (120, 640) r 110 sky
+            fun light(x: Float, y: Float, r: Float, col: String, a: Float) {
+                p.color = Ui.c(col); p.alpha = (a * 255).toInt()
+                c.drawCircle(b.left + w * x / 360f, b.top + h * y / 800f, w * r / 360f, p)
+            }
+            light(40f, 170f, 120f, "#7C4DFF", .22f)
+            light(330f, 420f, 130f, "#FF5FA2", .14f)
+            light(120f, 640f, 110f, "#38BDF8", .12f)
+        }
+        override fun setAlpha(a: Int) {}
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
+    }
+
     const val HEART_PATH = "M12 21c-6.5-4.4-10-8-10-12a5 5 0 0 1 10-1.6A5 5 0 0 1 22 9c0 4-3.5 7.6-10 12z"
     const val PHONE_PATH = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
 
@@ -95,18 +123,16 @@ object CallKit {
     // theme 36 (owner, 1 Dec 2026: the 36 background and its small doodles everywhere): the call page shows the page's
     // own 36 snow (its root is T36.page(), so this layer stays empty); the purple panel gets the 36 white snow
     fun doodles(ctx: Context): View = View(ctx).apply { isClickable = false }
-    fun panelDoodles(ctx: Context): View = FillView(ctx).apply { background = T36.heroSnow() }
+    // Night Highlights: the panel is flat (no snow on it)
+    fun panelDoodles(ctx: Context): View = View(ctx).apply { isClickable = false }
 
-    /** "100% Safe & Secure" dark badge (top right of every call page) */
+    /** "100% Safe & Secure" badge (top right of every call page) — Night Highlights: a dark pill, lavender words */
     fun safeBadge(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        background = Tf.box(INK, 14f)
-        setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
-        addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 18f, LILAC)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { rightMargin = Ui.dpi(6f) })
-        val st = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        st.addView(t(ctx, "100% Safe", 11.5f, Color.WHITE))
-        st.addView(t(ctx, "& Secure", 10f, Ui.c("#D7CEFF"), 400))
-        addView(st)
+        background = Tf.box(N_CARD, 999f, 1f, N_LINE)
+        setPadding(Ui.dpi(9f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
+        addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 15f, N_CHIP)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f) })
+        addView(t(ctx, "100% Safe & Secure", 11f, N_CHIP))
     }
 
     /** a round button with its word under it (RoundBtn of the web) */
@@ -168,7 +194,7 @@ object CallKit {
 
     /** the talk bars (dcsEq .8 s, each bar its own delay) */
     class Bars(ctx: Context, private val white: Boolean = false, private val count: Int = 7) : LoopView(ctx, 800) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else PURPLE }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else N_ACC }   // Night Highlights: lavender bars
         private val r = RectF()
         private val delays = floatArrayOf(0f, .12f, .28f, .05f, .4f, .18f, .33f, .08f, .24f)
         private val bw get() = Ui.dp(if (white) 3f else 4f)
@@ -306,7 +332,8 @@ class HeartBadge(ctx: Context, label: String) : FrameLayout(ctx) {
 
 /** Two lilac circles growing and fading behind the stage photo (dcsPulse 1.5 s, the second .75 s later). */
 class StagePulses(ctx: Context) : LoopView(ctx, 1500) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.LILAC }
+    // Night Highlights: two thin lavender rings spreading out and fading (not filled circles)
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.N_ACC; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
     var on = true
         set(v) { field = v; invalidate() }
     override fun onDraw(c: Canvas) {
@@ -314,7 +341,7 @@ class StagePulses(ctx: Context) : LoopView(ctx, 1500) {
         val r = width / 2f
         for (d in floatArrayOf(0f, .5f)) {
             val f = (t + d) % 1f; val e = CallKit.EASE_OUT.getInterpolation(f)
-            p.alpha = (.5f * (1f - e) * 255).toInt()
+            p.alpha = (.75f * (1f - e) * 255).toInt()
             c.drawCircle(r, r, r * (1f + .75f * e), p)
         }
     }
