@@ -844,9 +844,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         // (owner, 8 Dec 2026 20:03: the voice wave a little bigger — 62 × 28 → 74 × 34)
-        // (owner, 11 Dec 2026: the round "Earn Coins" button is off the Live box — Share True Find has its own tile at
-        // the end of Home; the voice wave is back in its place)
-        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(74f), m.pi(34f)))
+        // (owner, 11 Dec 2026: nothing at the Live box's top right — no "Earn Coins", no voice wave)
         return line
     }
 
