@@ -114,6 +114,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var drawnPeople: Any? = NOT_YET
     private lateinit var lounges: HomeLounges
     private lateinit var dailyStrip: DailyStrip
+    private lateinit var squares: HomeSquares
     /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
     private var loungesAt = 0L
     private var loungesLoading = false
@@ -237,6 +238,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
+        pages.nav.setGameFaces(loungeFaces(emptyList()))   // the round Games button's line (owner, 11 Dec 2026)
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
         // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
@@ -294,9 +296,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        // (Random match moves by itself all the time, so it is NOT a finished picture: it would be painted twice a beat)
-        column.addView(rm, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
-        body.add(rm)
+        // owner, 11 Dec 2026: Random match is off Home — in its place two square tiles from his picture: Games, and
+        // Share True Find (the old Share strip's colours made square). (rm stays made, unseen: the Online buttons read it.)
+        squares = HomeSquares(ctx, m, { v -> openGamesFrom(v) }, { shareApp() })
+        column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(17f); rightMargin = m.pi(17f); bottomMargin = m.pi(18f) })
+        body.add(squares)
 
 
         // pull down at the top to refresh (same as the web)
@@ -367,6 +371,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
 
     /** the phone's share sheet with the app's link and my invite code (as Refer & Earn's own Share) */
+    /** the Games tile: opens Games the way the round Games button does, its circle starting at the tile's middle */
+    private fun openGamesFrom(v: View) {
+        val a = IntArray(2); v.getLocationInWindow(a)
+        val b = IntArray(2); (pages.nav.parent as? View)?.getLocationInWindow(b)
+        pages.nav.onGames(a[0] - b[0] + v.width / 2f, a[1] - b[1] + v.height / 2f)
+    }
+
     private fun shareApp() {
         val r = refer
         val code = r?.optString("code").orEmpty()
@@ -415,6 +426,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun refreshBoxes() {
         val r = refer
         if (::dailyStrip.isInitialized) dailyStrip.setShare(r?.optInt("reward") ?: 0)   // (the Share strip after Collect)
+        if (::squares.isInitialized) squares.setShare(r?.optInt("reward") ?: 0)
         val k = if (r == null) "" else "${r.optString("code")}|${r.optInt("reward")}|${r.optJSONObject("stats")?.optInt("coins")}"
         if (k != shareKey) { shareKey = k; slider.replace(1, sharePage()) }
     }
@@ -820,6 +832,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (owner, 7 Dec 2026: they take turns popping up round Tap to talk, 4 … 12 at a time)
         rm.setFaces(list.take(20).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
+        pages.nav.setGameFaces(loungeFaces(list))
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE

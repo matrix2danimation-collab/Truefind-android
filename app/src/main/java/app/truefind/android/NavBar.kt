@@ -57,6 +57,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     /** Explore: how high its Voice / Video / Random panel is (px) — the button sits above it there */
     var exploreLift: () -> Float = { 0f }
     private val fabD = Ui.dp(56f)
+    private val CYCLE = 7000L
     private val fabGap = Ui.dp(16f)          // between the button and what is under it (the bar, Explore's panel)
     private val fabSide = Ui.dp(16f)         // from the right edge
     private val fabMaxLift = Ui.dp(160f)
@@ -184,6 +185,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         setWillNotDraw(false)
         clipChildren = false
         addView(live)
+        addView(fabView)
     }
 
     /** where the Live icon sits: its middle (x, y) and its size, the same numbers onDraw uses */
@@ -201,8 +203,10 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx + fabRoomPx)
         val side = 2 * liveHalf(Ui.dp(f(40f, 22f)))
         live.measure(MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY))
+        fabView.measure(MeasureSpec.makeMeasureSpec(fabBoxW, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(fabBoxH, MeasureSpec.EXACTLY))
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        layoutFab()
         if (liveIdx < 0) { live.layout(0, 0, 0, 0); return }
         val (cx, cy, size) = liveSpot()
         val half = liveHalf(size)
@@ -305,7 +309,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             if (isOn) { p.color = col; c.drawCircle(cx, ly + labelPx + dotGap + dotD / 2f, dotD / 2f, p) }
             c.restore()
         }
-        drawFab(c)
+        // (owner, 11 Dec 2026: the round Games button is its own small view now — [fabView] — black, opening into the line)
+        fabView.invalidate()
         // (the Live sign moves all the time while the bar is on screen: its own small view, [LiveSign])
     }
 
@@ -372,7 +377,176 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     }
     private fun inFab(x: Float, y: Float): Boolean {
         val dx = x - fabCx(); val dy = y - fabCy(); val r = fabD / 2f + Ui.dp(6f)
-        return dx * dx + dy * dy <= r * r
+        if (dx * dx + dy * dy <= r * r) return true
+        // open: the whole black line is the button too
+        val k = fabView.openK
+        return k > .05f && y >= fabCy() - fabD / 2f && y <= fabCy() + fabD / 2f && x <= fabCx() + r && x >= fabCx() + fabD / 2f - PILL_W * k
+    }
+
+    // ═══════════ the round Games button (owner, 11 Dec 2026) ═══════════
+    // Black now ("गुल्लक ब्लैक"), the white pad on it. Every few seconds it opens to the left into a black line — Home's old
+    // game line in small: the pad → a wire → three faces → a wire → PLAY — the electricity runs from the pad down the wire,
+    // lights the faces one by one, runs on to PLAY, PLAY flashes, and the line closes back into the round button.
+    private val PILL_W = Ui.dp(188f)
+    private val fabPad = Ui.dpi(14f)   // room round it for its shadow
+    private val fabBoxW = (PILL_W + 2 * fabPad).toInt()
+    private val fabBoxH = (fabD + 2 * fabPad).toInt()
+    private val fabView = FabLine(ctx)
+    /** the faces the line shows (Home's own faces, the same as its Live box) */
+    fun setGameFaces(list: List<String>) = fabView.setFaces(list.take(3))
+    private fun layoutFab() {
+        val right = (fabCx() + fabD / 2f + fabPad).toInt()
+        val top = (fabCy() - fabD / 2f - fabPad).toInt()
+        fabView.layout(right - fabBoxW, top, right, top + fabBoxH)
+    }
+
+    private inner class FabLine(ctx: Context) : android.widget.FrameLayout(ctx) {
+        var openK = 0f
+        private val pics = List(3) { PImg(ctx, round = true).apply { shimmer = false; empty = "avatar"; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO } }
+        private val faceD = Ui.dp(24f)
+        private val start = android.os.SystemClock.uptimeMillis()
+        private val black = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val shade = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f); color = Ui.c("#55535F") }
+        private val wire = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = Ui.dp(1.6f) }
+        private val zap = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val play = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val playWord = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; typeface = Ui.black; textSize = Ui.dp(10.5f); letterSpacing = .12f }
+        private val path = android.graphics.Path()
+        private val clip = android.graphics.Path()
+        private val rect = android.graphics.RectF()
+        init {
+            setWillNotDraw(false); clipChildren = true
+            isClickable = false; isFocusable = false; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            pics.forEach { addView(it, LayoutParams(faceD.toInt(), faceD.toInt())) }
+        }
+        fun setFaces(list: List<String>) { pics.forEachIndexed { i, p -> p.set(listOf(list.getOrNull(i) ?: list.firstOrNull() ?: "")) } }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { place() }
+        // the line's parts, in px from the line's left when it is fully open (dp: PLAY 8–48, wire 48–62, faces 62–118, wire 118–132, pad 132–188)
+        private fun xOpen(dp: Float) = Ui.dp(dp)
+        private fun lineLeft(): Float = fabPad + PILL_W - PILL_W * maxOf(openK, fabD / PILL_W)
+        private fun place() {
+            val k = openK
+            val shift = (1f - k) * PILL_W * .5f   // the parts slide in from the button as the line opens
+            val cy = fabPad + fabD / 2f
+            pics.forEachIndexed { i, p ->
+                val cx = fabPad + xOpen(74f + 16f * i) + shift
+                p.layout((cx - faceD / 2f).toInt(), (cy - faceD / 2f).toInt(), (cx + faceD / 2f).toInt(), (cy + faceD / 2f).toInt())
+                p.alpha = ((k - .45f) / .55f).coerceIn(0f, 1f)
+                p.visibility = if (k > .4f) VISIBLE else INVISIBLE
+            }
+        }
+        /** the cycle: 0–500 opens, 500–2400 the electricity, holds, 3000–3500 closes, then rests round till 7000 */
+        private fun phase(now: Long): Float = ((now - start) % CYCLE).toFloat()
+        private fun ease(x: Float): Float { val u = 1f - x.coerceIn(0f, 1f); return 1f - u * u * u }
+        private fun noise(a: Int, b: Int): Float { var h = a * 374761393 + b * 668265263; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xffff) / 65535f * 2f - 1f }
+
+        override fun dispatchDraw(c: Canvas) {
+            if (fabHidden || away >= .999f) return
+            val reduced = Lite.reducedMotion
+            val now = android.os.SystemClock.uptimeMillis()
+            val ph = if (reduced) CYCLE - 1f else phase(now)
+            val k = when {
+                ph < 500f -> ease(ph / 500f)
+                ph < 3000f -> 1f
+                ph < 3500f -> 1f - ease((ph - 3000f) / 500f)
+                else -> 0f
+            }
+            if (k != openK) { openK = k; place() }
+            val r = fabD / 2f
+            val cy = fabPad + r
+            val padCx = fabPad + PILL_W - r
+            c.save()
+            c.translate(0f, away * (fabGap + fabD))
+            if (away > 0f) c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (255 * (1f - away)).toInt().coerceIn(0, 255))
+            if (fabScale != 1f) c.scale(fabScale, fabScale, padCx, cy)
+            val left = fabPad + PILL_W - (fabD + (PILL_W - fabD) * k)
+            // shadow, then the black body (the round button, or the line it opens into)
+            shade.shader = android.graphics.LinearGradient(0f, cy - r, 0f, cy + r + Ui.dp(8f), Color.argb(70, 0, 0, 0), Color.argb(0, 0, 0, 0), Shader.TileMode.CLAMP)
+            rect.set(left - Ui.dp(3f), cy - r + Ui.dp(4f), padCx + r + Ui.dp(3f), cy + r + Ui.dp(9f))
+            c.drawRoundRect(rect, r + 3f, r + 3f, shade)
+            black.shader = android.graphics.LinearGradient(0f, cy - r, 0f, cy + r, Ui.c("#3B3B47"), Ui.c("#0B0B10"), Shader.TileMode.CLAMP)
+            rect.set(left, cy - r, padCx + r, cy + r)
+            c.drawRoundRect(rect, r, r, black)
+            c.drawRoundRect(rect, r, r, edge)
+            if (k > .02f) {
+                clip.reset(); clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW)
+                c.save(); c.clipPath(clip)
+                val shift = (1f - k) * PILL_W * .5f
+                val ox = fabPad + shift
+                val a = (255 * ((k - .35f) / .65f).coerceIn(0f, 1f)).toInt()
+                // PLAY (the Aurora pink square), flashing white when the electricity reaches it
+                rect.set(ox + xOpen(8f), cy - Ui.dp(14f), ox + xOpen(48f), cy + Ui.dp(14f))
+                play.shader = android.graphics.LinearGradient(rect.left, 0f, rect.right, 0f, intArrayOf(Ui.c("#E11D74"), Ui.c("#FF3CA4"), Ui.c("#FB923C")), null, Shader.TileMode.CLAMP)
+                play.alpha = a
+                c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play)
+                val flash = if (ph in 1900f..2500f) (1f - kotlin.math.abs(ph - 2050f) / 450f).coerceIn(0f, 1f) else 0f
+                if (flash > 0f) { play.shader = null; play.color = Color.WHITE; play.alpha = (150 * flash * a / 255f).toInt(); c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play) }
+                playWord.alpha = a
+                val fm = playWord.fontMetrics
+                c.drawText("PLAY", rect.centerX() + Ui.dp(.6f), cy - (fm.ascent + fm.descent) / 2f, playWord)
+                // the two wires: faint, then the electricity
+                wire.color = Color.WHITE; wire.alpha = (70 * a / 255f).toInt()
+                val w1a = ox + xOpen(48f); val w1b = ox + xOpen(62f)
+                val w2a = ox + xOpen(118f); val w2b = ox + xOpen(132f)
+                c.drawLine(w1a, cy, w1b, cy, wire); c.drawLine(w2a, cy, w2b, cy, wire)
+                // wire 2: from the pad (right) to the faces (left), 500–900; wire 1: faces → PLAY, 1500–1900
+                zapRun(c, w2b, w2a, cy, ((ph - 500f) / 400f), ph, a)
+                zapRun(c, w1b, w1a, cy, ((ph - 1500f) / 400f), ph, a)
+                // the faces light one by one, right to left, 900–1500
+                for (i in 0 until 3) {
+                    val centre = 1100f + (2 - i) * 120f
+                    val lit = (1f - kotlin.math.abs(ph - centre) / 260f).coerceIn(0f, 1f)
+                    if (lit <= 0f) continue
+                    val fcx = ox + xOpen(74f + 16f * i)
+                    ring.strokeWidth = Ui.dp(2f); ring.color = Ui.c("#7DF9FF"); ring.alpha = (230 * lit * a / 255f).toInt()
+                    c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(1.5f), ring)
+                    ring.strokeWidth = Ui.dp(4f); ring.alpha = (70 * lit * a / 255f).toInt()
+                    c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(3f), ring)
+                }
+                c.restore()
+            }
+            // the faces (children), over the line, under the round pad
+            if (k > .4f) {
+                rect.set(left, cy - r, padCx + r, cy + r)
+                clip.reset(); clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW)
+                c.save(); c.clipPath(clip); super.dispatchDraw(c); c.restore()
+            }
+            // the round pad end: the white pad on black
+            black.shader = android.graphics.LinearGradient(0f, cy - r, 0f, cy + r, Ui.c("#3B3B47"), Ui.c("#0B0B10"), Shader.TileMode.CLAMP)
+            c.drawCircle(padCx, cy, r, black)
+            c.drawCircle(padCx, cy, r - Ui.dp(.75f), edge)
+            val iw = Ui.dp(36f); val ih = iw * GamePad.VB_H / GamePad.VB_W
+            padIcon.draw(c, padCx - iw / 2f, cy - ih / 2f + Ui.dp(1f), iw, ih)
+            if (away > 0f) c.restore()
+            c.restore()
+            // next picture: every frame while the line moves; at rest, wake up when the next opening starts
+            if (!reduced && isShown) {
+                if (ph < 3600f) postInvalidateOnAnimation() else postInvalidateDelayed((CYCLE - ph).toLong().coerceAtLeast(16L))
+            }
+        }
+
+        /** one wire's electricity: a crackling bright line from [x0] to the head at [f] (0..1) of the way to [x1], fading after */
+        private fun zapRun(c: Canvas, x0: Float, x1: Float, cy: Float, f: Float, ph: Float, a: Int) {
+            if (f <= 0f || f > 2.2f) return
+            val head = f.coerceAtMost(1f)
+            val fade = if (f <= 1f) 1f else (1f - (f - 1f) / 1.2f).coerceIn(0f, 1f)
+            val hx = x0 + (x1 - x0) * head
+            val seg = 5
+            path.reset(); path.moveTo(x0, cy)
+            val tick = (ph / 40f).toInt()
+            for (i in 1..seg) {
+                val x = x0 + (hx - x0) * i / seg
+                val y = if (i == seg) cy else cy + noise(i, tick) * Ui.dp(2.6f)
+                path.lineTo(x, y)
+            }
+            zap.color = Ui.c("#7DF9FF"); zap.strokeWidth = Ui.dp(4.5f); zap.alpha = (80 * fade * a / 255f).toInt()
+            c.drawPath(path, zap)
+            zap.color = Color.WHITE; zap.strokeWidth = Ui.dp(1.6f); zap.alpha = (255 * fade * a / 255f).toInt()
+            c.drawPath(path, zap)
+            if (f <= 1f) { zap.style = Paint.Style.FILL; zap.alpha = (220 * a / 255f).toInt(); c.drawCircle(hx, cy, Ui.dp(2.4f), zap); zap.style = Paint.Style.STROKE }
+        }
     }
     private fun pressFab(down: Boolean) {
         fabAnim?.cancel()

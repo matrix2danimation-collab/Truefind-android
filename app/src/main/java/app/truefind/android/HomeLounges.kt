@@ -82,7 +82,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         drawnKey = key
         row.removeAllViews()
         row.addView(hero(open), cardLp(0))
-        row.addView(gameLine(), cardLp(1, LINE_H, true))
+        // (owner, 11 Dec 2026: the game line is off Home — its electricity now plays in the round Games button)
     }
 
     // ═════════════════ the cards ═════════════════
@@ -844,9 +844,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         line.addView(View(ctx), LayoutParams(0, 1, 1f))
         // (owner, 5 Dec 2026: the sound bars always move up and down like a voice, in an ordered wave)
         // (owner, 8 Dec 2026 20:03: the voice wave a little bigger — 62 × 28 → 74 × 34)
-        // owner, 9 Dec 2026: in the voice wave's place a round "Earn Coins" button — it opens the Wallet, whose bottom has
-        // Daily free coins and Share & Earn
-        if (!game) line.addView(earnButton(), LayoutParams(-2, m.pi(36f)))
+        // (owner, 11 Dec 2026: the round "Earn Coins" button is off the Live box — Share True Find has its own tile at
+        // the end of Home; the voice wave is back in its place)
+        if (!game) line.addView(SoundBars(ctx, true), LayoutParams(m.pi(74f), m.pi(34f)))
         return line
     }
 

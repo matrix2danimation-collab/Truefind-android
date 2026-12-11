@@ -447,7 +447,8 @@ object TK {
             // big white logos, extra-bold words, no shadow (it sits on the card)
             if (!noButton) addButton(ctx, kind, icon, label, name, onButton)
             contentDescription = if (rateH > 0f) "$name, $rate coins per ${if (rateUnit == "day") "day" else "minute"}" else name
-            if (onCard != null) { setOnClickListener { onCard() }; Ui.pressable(this, 0.97f) }
+            // owner, 11 Dec 2026: the ticket itself never presses in — only its Voice / Video / Chat button does
+            if (onCard != null) { setOnClickListener { onCard() }; Ui.noPress(this) }
         }
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
             val btn = LinearLayout(ctx).apply {

@@ -30,3 +30,10 @@
   that opens the Wallet; Home's Free Coins / Share strip is gone (the daily pop-up still opens by itself). The Wallet's
   very bottom has **Earn Coins**: Daily Free Coins (Collect) and Share & Earn — a friend who joins with my link and buys
   anything (coin pack or Reconnect plan) gives me 10 coins; only the sharer is paid (backend: Truefind repo referral.ts).
+- Home, 11 Dec 2026 (owner): the game line and the Live box's "Earn Coins" are off Home (the voice wave is back);
+  Random match is off Home — in its place two square tiles (`HomeSquares.kt`): **Games** (violet, white pad, glow ring,
+  sparkles, "Play • Compete • Win", no arrow) and **Share True Find** (the Share strip's cream box, TF coin, brown title,
+  "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is **black**; every 7 s
+  it opens left into a black line (PLAY ← wire ← 3 faces ← wire ← pad), the electricity runs pad → faces → PLAY, then it
+  closes. Online / #New tickets don't press in; only their Voice / Video / Chat button does.
+
