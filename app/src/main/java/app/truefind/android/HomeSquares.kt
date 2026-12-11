@@ -65,9 +65,9 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             setOnClickListener { v -> onGames(v) }
         }
         box.addView(GlowRing(ctx), FrameLayout.LayoutParams(-1, -1))
-        // the white pad (the same pad as the round Games button), tilted a little like his picture
-        box.addView(HD.svg(ctx, GamePad.ICON).apply { rotation = -8f },
-            FrameLayout.LayoutParams(m.pi(96f), m.pi(96f * GamePad.VB_H / GamePad.VB_W), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(16f); leftMargin = m.pi(6f) })
+        // owner, 11 Dec 2026 23:18: the pad rocks left ↔ right, its four buttons light up in turn, and the light under it
+        // changes colour through VIBGYOR with every swing
+        box.addView(PadArt(ctx), FrameLayout.LayoutParams(-1, m.pi(108f), Gravity.TOP))
         box.addView(HD.svg(ctx, HD.sparkle("#FFD84D")), FrameLayout.LayoutParams(m.pi(18f), m.pi(18f), Gravity.TOP or Gravity.START).apply { leftMargin = m.pi(14f); topMargin = m.pi(14f) })
         box.addView(HD.svg(ctx, HD.sparkle("#FFE88A")), FrameLayout.LayoutParams(m.pi(13f), m.pi(13f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(14f); topMargin = m.pi(22f) })
         val words = LinearLayout(ctx).apply { orientation = VERTICAL }
@@ -114,6 +114,69 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         return box to line
     }
 
+    /**
+     * The Games tile's pad, moving (owner, 11 Dec 2026 23:18): it tilts left, right, left… (one swing 1.2 s); with every
+     * swing the coloured light and reflection under it moves on to the next of the seven VIBGYOR colours; the four small
+     * buttons on its right light up one after another, each with a soft glow.
+     */
+    private inner class PadArt(ctx: Context) : LoopView(ctx, 2400) {
+        private val pad = Svg.of(GamePad.ICON)
+        private val cols = intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#4F46E5"), Color.parseColor("#38BDF8"),
+            Color.parseColor("#22C55E"), Color.parseColor("#FACC15"), Color.parseColor("#FB923C"), Color.parseColor("#EF4444"))
+        // the four buttons (pad units, viewBox 200 × 145): Y top, R right, G bottom, W left — and their light colours
+        private val btn = floatArrayOf(142f, 42f, 155f, 55f, 142f, 68f, 129f, 55f)
+        private val btnCol = intArrayOf(Color.parseColor("#FFE24A"), Color.parseColor("#FF4D4D"), Color.parseColor("#3CFF7A"), Color.WHITE)
+        private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val oval = RectF()
+        private val start = android.os.SystemClock.uptimeMillis()
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        private fun mix(p: Int, q: Int, f: Float) = Color.rgb((Color.red(p) + (Color.red(q) - Color.red(p)) * f).toInt(),
+            (Color.green(p) + (Color.green(q) - Color.green(p)) * f).toInt(), (Color.blue(p) + (Color.blue(q) - Color.blue(p)) * f).toInt())
+        override fun onDraw(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            val still = Lite.reducedMotion
+            val ms = if (still) 0L else android.os.SystemClock.uptimeMillis() - start
+            // tilt: a smooth swing, −9° … +9°, one swing every 1.2 s
+            val ang = if (still) -6f else 9f * kotlin.math.sin(ms / 1200.0 * Math.PI).toFloat()
+            // the colour: the next VIBGYOR colour with each swing, blending over the last quarter of the swing
+            val swing = (ms / 1200L).toInt(); val f = (ms % 1200L) / 1200f
+            val blend = ((f - .7f) / .3f).coerceIn(0f, 1f)
+            val col = mix(cols[swing % 7], cols[(swing + 1) % 7], blend)
+            val pw = m.px(100f); val ph = pw * GamePad.VB_H / GamePad.VB_W
+            val cx = w / 2f + m.px(3f); val top = m.px(14f)
+            // the coloured light and reflection under the pad (it leans with the tilt)
+            val gy = top + ph + m.px(4f)
+            val gx = cx + ang * m.px(1.4f)
+            glow.shader = RadialGradient(gx, gy, pw * .62f, intArrayOf(Color.argb(200, Color.red(col), Color.green(col), Color.blue(col)),
+                Color.argb(70, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            oval.set(gx - pw * .62f, gy - pw * .16f, gx + pw * .62f, gy + pw * .16f)
+            c.drawOval(oval, glow)
+            // a soft colour wash behind the pad too
+            glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(70, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            c.drawCircle(cx, top + ph * .55f, pw * .7f, glow)
+            c.save()
+            c.rotate(ang, cx, top + ph * .6f)
+            val l = cx - pw / 2f
+            pad.draw(c, l, top, pw, ph)
+            // the four buttons light up one after another (one every 0.3 s)
+            val sx = pw / GamePad.VB_W; val sy = ph / GamePad.VB_H
+            val on = if (still) 0 else ((ms / 300L) % 4).toInt()
+            val pulse = if (still) 1f else (1f - (ms % 300L) / 300f * .5f)
+            for (i in 0 until 4) {
+                val bx = l + btn[i * 2] * sx; val by = top + btn[i * 2 + 1] * sy
+                val lit = if (i == on) pulse else .0f
+                if (lit <= 0f) continue
+                val bc = btnCol[i]
+                dot.shader = RadialGradient(bx, by, 9f * sx * 2.2f, intArrayOf(Color.argb((230 * lit).toInt(), Color.red(bc), Color.green(bc), Color.blue(bc)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                c.drawCircle(bx, by, 9f * sx * 2.2f, dot)
+                dot.shader = null; dot.color = Color.argb((255 * lit).toInt(), 255, 255, 255)
+                c.drawCircle(bx - 2f * sx, by - 2f * sy, 2.2f * sx, dot)
+            }
+            c.restore()
+        }
+    }
+
     /** the soft lilac ring of light under the pad, as in his picture */
     private class GlowRing(ctx: Context) : View(ctx) {
         private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -124,7 +187,6 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             val w = width.toFloat(); val h = height.toFloat()
             val cx = w / 2f; val cy = h * .40f
             glow.shader = RadialGradient(cx, cy, w * .55f, intArrayOf(Color.argb(150, 196, 140, 255), Color.argb(40, 196, 140, 255), Color.TRANSPARENT), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
-            c.drawCircle(cx, cy, w * .55f, glow)
             ring.strokeWidth = h * .018f
             ring.color = Color.argb(150, 230, 210, 255)
             oval.set(cx - w * .42f, cy - h * .07f, cx + w * .42f, cy + h * .17f)

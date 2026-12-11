@@ -35,5 +35,5 @@
   sparkles, "Play • Compete • Win", no arrow) and **Share True Find** (the Share strip's cream box, TF coin, brown title,
   "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is **black**; every 7 s
   it opens left into a black line (PLAY ← wire ← 3 faces ← wire ← pad), the electricity runs pad → faces → PLAY, then it
-  closes. Online / #New tickets don't press in; only their Voice / Video / Chat button does.
-
+  closes. Online / #New tickets don't press in; only their Voice / Video / Chat button does. The Games tile's pad rocks left ↔ right (1.2 s a swing), its four buttons light in turn,
+  and the light/reflection under it steps through VIBGYOR with each swing (11 Dec 23:18).
