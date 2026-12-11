@@ -185,7 +185,6 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         setWillNotDraw(false)
         clipChildren = false
         addView(live)
-        addView(fabView)
     }
 
     /** where the Live icon sits: its middle (x, y) and its size, the same numbers onDraw uses */
@@ -392,6 +391,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val fabBoxW = (PILL_W + 2 * fabPad).toInt()
     private val fabBoxH = (fabD + 2 * fabPad).toInt()
     private val fabView = FabLine(ctx)
+    init { addView(fabView) }
     /** the faces the line shows (Home's own faces, the same as its Live box) */
     fun setGameFaces(list: List<String>) = fabView.setFaces(list.take(3))
     private fun layoutFab() {
