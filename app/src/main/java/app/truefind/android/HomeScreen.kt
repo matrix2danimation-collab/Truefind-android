@@ -299,7 +299,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // owner, 11 Dec 2026: Random match is off Home — in its place two square tiles from his picture: Games, and
         // Share True Find (the old Share strip's colours made square). (rm stays made, unseen: the Online buttons read it.)
         squares = HomeSquares(ctx, m, { v -> openGamesFrom(v) }, { shareApp() })
-        column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(17f); rightMargin = m.pi(17f); bottomMargin = m.pi(18f) })
+        column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(17f); rightMargin = m.pi(17f); bottomMargin = m.pi(92f) })   // room under them for the round Games button at the page's end
         body.add(squares)
 
 
