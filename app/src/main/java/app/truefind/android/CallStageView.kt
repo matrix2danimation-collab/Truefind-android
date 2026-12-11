@@ -23,6 +23,9 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class CallStageView(ctx: Context) : FrameLayout(ctx) {
+    // Night Highlights: the phone's button strip under this screen is dark while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD) }
+    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
     // Night Highlights (owner, 11 Dec 2026): white words on the dark night page, lavender brand, dark panel
     private val INK = CallKit.N_INK; private val SUB = CallKit.N_SUB; private val PURPLE = CallKit.N_BRAND
     private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")

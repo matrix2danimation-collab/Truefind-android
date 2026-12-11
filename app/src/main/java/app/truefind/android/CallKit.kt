@@ -47,6 +47,19 @@ object CallKit {
     val N_LINE = Color.argb(31, 255, 255, 255); val N_BTN = Color.argb(26, 255, 255, 255)
     fun nightPage(): Drawable = NightGlow()
 
+    // which night screens are on the screen now (a call, the incoming call, a finding / calling stage): while one is up
+    // the strip over the phone's own buttons is painted dark too — no white strip under the dark panel
+    private val nightUp = LinkedHashMap<Int, Int>()
+    var onNightChanged: (() -> Unit)? = null
+    /** the bottom colour of the newest night screen on the screen, or null when none is up */
+    val nightBottom: Int? get() = nightUp.values.lastOrNull()
+    fun nightShown(v: View, on: Boolean, bottom: Int = N_CARD) {
+        val k = System.identityHashCode(v)
+        val was = nightUp[k]
+        if (on) { if (was == bottom) return; nightUp.remove(k); nightUp[k] = bottom } else { if (was == null) return; nightUp.remove(k) }
+        onNightChanged?.invoke()
+    }
+
     /** the night page: flat dark colour and three big soft circles of light (no blur, no doodles) */
     class NightGlow : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -54,9 +67,14 @@ object CallKit {
             val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
             c.drawColor(N_BG)
             // the design's 360 × 800 page: (40, 170) r 120 violet · (330, 420) r 130 pink · (120, 640) r 110 sky
+            // each light is soft: full colour in the middle, fading out to nothing at its edge (no hard rim on a phone)
             fun light(x: Float, y: Float, r: Float, col: String, a: Float) {
-                p.color = Ui.c(col); p.alpha = (a * 255).toInt()
-                c.drawCircle(b.left + w * x / 360f, b.top + h * y / 800f, w * r / 360f, p)
+                val cx = b.left + w * x / 360f; val cy = b.top + h * y / 800f; val rr = w * r / 360f * 1.25f
+                val base = Ui.c(col); val inner = Color.argb((a * 255).toInt(), Color.red(base), Color.green(base), Color.blue(base))
+                p.shader = android.graphics.RadialGradient(cx, cy, rr, intArrayOf(inner, Color.argb((a * 0.55f * 255).toInt(), Color.red(base), Color.green(base), Color.blue(base)), Color.TRANSPARENT),
+                    floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+                c.drawCircle(cx, cy, rr, p)
+                p.shader = null
             }
             light(40f, 170f, 120f, "#7C4DFF", .22f)
             light(330f, 420f, 130f, "#FF5FA2", .14f)
@@ -124,7 +142,8 @@ object CallKit {
     // own 36 snow (its root is T36.page(), so this layer stays empty); the purple panel gets the 36 white snow
     fun doodles(ctx: Context): View = View(ctx).apply { isClickable = false }
     // Night Highlights: the panel is flat (no snow on it)
-    fun panelDoodles(ctx: Context): View = View(ctx).apply { isClickable = false }
+    // (a FillView: it fills the panel but never makes it taller — a plain View there stretched the panel over the page)
+    fun panelDoodles(ctx: Context): View = FillView(ctx).apply { isClickable = false }
 
     /** "100% Safe & Secure" badge (top right of every call page) — Night Highlights: a dark pill, lavender words */
     fun safeBadge(ctx: Context): LinearLayout = LinearLayout(ctx).apply {

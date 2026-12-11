@@ -480,6 +480,8 @@ class MainActivity : ComponentActivity() {
             override fun autoAnswerHere(): Boolean = goOnline.findingUp
         })
         pages.calls = calls
+        // Night Highlights (owner, 11 Dec 2026): while a call screen is up, the strip over the phone's buttons is dark too
+        CallKit.onNightChanged = { root.post { if (!isDestroyed && !nightStrips()) update() } }
         // Random Match asks for the microphone (+ camera) before it starts searching
         RandomSearch.perms = { v, done -> askCallPerms(v, done) }
         var lastH = 0
@@ -1442,6 +1444,12 @@ class MainActivity : ComponentActivity() {
         appBg.bottom = r?.stripBottom
         navStrip(r?.stripBottom ?: Color.WHITE)
     }
+    /** a Night Highlights call screen is up: the strip over the phone's buttons in its dark bottom colour */
+    private fun nightStrips(): Boolean {
+        val c = CallKit.nightBottom ?: return false
+        appBg.bottom = c; navStrip(c)
+        return true
+    }
     private var navNow: Int? = null
     /** the phone's own button strip in [col] (phones that paint it themselves) */
     private fun navStrip(col: Int) {
@@ -1449,6 +1457,8 @@ class MainActivity : ComponentActivity() {
         navNow = col
         @Suppress("DEPRECATION")
         window.navigationBarColor = col
+        // dark buttons on a light strip, light buttons on a dark one (the night call screens, 11 Dec 2026)
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.4
     }
     private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
     private val PROFILE_TOP = Color.rgb(214, 205, 255) // Profile's light purple top, Blinkit-style (owner 28 Nov; theme 36: #D9CCFA → #D6CDFF)
@@ -1560,6 +1570,7 @@ class MainActivity : ComponentActivity() {
             navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (showGirl && goOnline.bottomColor != null) goOnline.bottomColor!! else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
             pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
+        nightStrips()   // a call screen is up: its dark bottom wins
         // native Wallet: full screen
         Perf.lap("updateNow: bars, strips")
         val showWallet = p == "/wallet" && inApp

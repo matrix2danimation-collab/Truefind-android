@@ -45,6 +45,9 @@ class CallView(
     search: String,
     meId: String,
 ) : FrameLayout(ctx), CallSession.Host {
+    // Night Highlights: the phone's button strip under this screen is dark while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD) }
+    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
 
     val session = CallSession(ctx, callId, mode, hint, search, meId, this)
     private val main = Handler(Looper.getMainLooper())

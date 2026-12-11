@@ -29,6 +29,9 @@ import org.json.JSONObject
  */
 @SuppressLint("ViewConstructor")
 class IncomingView(ctx: Context, private val call: JSONObject, private val onAccept: () -> Unit, private val onDecline: () -> Unit) : FrameLayout(ctx) {
+    // Night Highlights: the phone's button strip under this screen is dark while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_BG) }
+    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
     private val video = Tf.s(call, "type") == "video"
     private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .18f }
     private val face = CallFace(ctx, 156f, 4f)
