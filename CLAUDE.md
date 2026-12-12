@@ -41,7 +41,8 @@
   three soft violet / pink / sky lights), white words, lavender brand and talk bars (`CallKit.N_*`), thin lavender rings,
   a flat dark panel (#231C4D, no snow), the dark "100% Safe & Secure" pill; the strip over the phone's buttons is dark
   while one is up (`CallKit.nightShown`). The sheets over a call keep their white cards.
-  12 Dec: the Games tile is his black "Top Games — Play together on call" picture (`games_tile_black.jpg`, cubes and the
+  12 Dec 15:02: the Games tile is his colour "Top Games" picture (`games_tile_color.jpg`: teal → navy → magenta,
+  cubes and the small ring out, the old black picture's bold white words kept); before that it was the black picture (`games_tile_black.jpg`, cubes and the
   small ring taken out, the black blots on the pad's edges mended; no moving pad any more) — its stars twinkle like his FRND
   video: each big star flares in turn (white core, thin long glints), small four-point sparkles pop round the pad; the Share tile shows his 3D TF coins picture
   (`share_coins.png`, coins only).

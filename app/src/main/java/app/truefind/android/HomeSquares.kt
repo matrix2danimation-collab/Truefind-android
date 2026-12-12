@@ -60,7 +60,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
     private fun gamesTile(): View {
         val ctx = context
         val box = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = m.px(22f) }
+            background = GradientDrawable().apply { setColor(Color.parseColor("#1A1638")); cornerRadius = m.px(22f) }
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             elevation = m.px(3f)
@@ -68,7 +68,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             setOnClickListener { v -> onGames(v) }
         }
         box.addView(android.widget.ImageView(ctx).apply {
-            setImageResource(R.drawable.games_tile_black); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER   // whole picture, the black tile round it
+            setImageResource(R.drawable.games_tile_color); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER   // whole picture, the black tile round it
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-1, -1))
         box.addView(Twinkles(ctx), FrameLayout.LayoutParams(-1, -1))
@@ -82,9 +82,10 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
      * sparkles pop up here and there round the pad, grow, turn a little and go, one after another. Small, but bright.
      */
     private inner class Twinkles(ctx: Context) : LoopView(ctx, 3200) {
-        // the picture is 1026 × 886; its big stars' middles (found in the picture itself)
-        private val stars = floatArrayOf(611f, 164f, 549f, 232f, 594f, 645f, 974f, 705f)
-        private val spots = floatArrayOf(700f, 120f, 880f, 150f, 520f, 380f, 930f, 420f, 640f, 780f, 860f, 820f, 760f, 250f, 980f, 560f, 470f, 560f, 820f, 700f)
+        // the picture (owner, 12 Dec 2026 15:02: the colour one) is 845 × 730; its stars' middles, found in the picture
+        private val stars = floatArrayOf(498f, 145f, 444f, 185f, 798f, 228f, 477f, 510f, 792f, 548f)
+        private val spots = floatArrayOf(560f, 120f, 700f, 150f, 430f, 330f, 800f, 330f, 540f, 620f, 700f, 640f, 640f, 180f, 820f, 440f, 410f, 450f, 760f, 600f)
+        private val PW = 845f; private val PH = 730f
         private val core = Paint(Paint.ANTI_ALIAS_FLAG)
         private val ray = Paint(Paint.ANTI_ALIAS_FLAG)
         private val star = android.graphics.Path()
@@ -92,12 +93,12 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion) return
             val w = width.toFloat(); val h = height.toFloat()
-            val sc = minOf(w / 1026f, h / 886f)            // FIT_CENTER, as the picture is shown
-            val ox = (w - 1026f * sc) / 2f; val oy = (h - 886f * sc) / 2f
+            val sc = minOf(w / PW, h / PH)            // FIT_CENTER, as the picture is shown
+            val ox = (w - PW * sc) / 2f; val oy = (h - PH * sc) / 2f
             val ms = android.os.SystemClock.uptimeMillis()
             // the four big stars: each flares once every 3.2 s, one after another
-            for (i in 0 until 4) {
-                val p = (((ms + i * 800L) % 3200L) / 3200f)
+            for (i in 0 until stars.size / 2) {
+                val p = (((ms + i * 640L) % 3200L) / 3200f)
                 val f = if (p < .22f) kotlin.math.sin(p / .22f * Math.PI).toFloat() else 0f
                 val x = ox + stars[i * 2] * sc; val y = oy + stars[i * 2 + 1] * sc
                 // a soft steady glow, so they always shine a little
