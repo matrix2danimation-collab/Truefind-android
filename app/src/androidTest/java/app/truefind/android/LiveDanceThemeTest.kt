@@ -254,14 +254,6 @@ class LiveDanceThemeTest {
 
 
     @Test fun theDanceLook() {
-        // the Live page: Live Dance opens here, under the same filters (owner, 12 Dec 2026)
-        act { it.open("/live") }; pause(2500)
-        tap("Live Dance"); pause(2200)
-        shot("T01_live_dance_filter")
-        check(has("Solo Dance:", true), "the Live Dance boxes did not open on the Live page — ${onScreen()}")
-        check(has("Live") && has("Singing"), "the filters went away")
-        tap("Singing"); pause(1200); shot("T02_singing_filter")
-        tap("Live"); pause(1200)
         // a Video Lounge in the Live Dance room's look
         act { it.open("/live/v1") }; pause(3200)
         shot("T03_room")

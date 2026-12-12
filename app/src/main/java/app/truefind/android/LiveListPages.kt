@@ -96,6 +96,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     /** the filter on top: "live" (every live), "sing" (singing rooms) or "dance" (owner, 12 Dec 2026: Live Dance opens
      *  here like the other two — its three mode boxes under the same filters; a box opens that mode's lives) */
     private var filter = "live"
+    fun setFilter(f: String) {
+        if (f !in listOf("live", "sing", "dance") || f == filter) return
+        filter = f; paintChips(); render(); if (f == "dance") loadDance()
+    }
     private var danceHome: JSONObject? = null
     private var danceErr = ""
     private var danceLoading = false

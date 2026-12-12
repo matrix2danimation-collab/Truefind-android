@@ -115,6 +115,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         when (t.kind) {
             "home" -> {
                 val hp = homePage ?: LiveHomePage(context, this).also { homePage = it }
+                // /live?f=dance (or sing / live): that filter on top
+                Uri.parse("https://x$full").getQueryParameter("f")?.let { hp.setFilter(it) }
                 closeRoom()
                 show(hp, !back)
                 tryGoLive()
