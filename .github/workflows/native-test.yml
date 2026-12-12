@@ -134,7 +134,7 @@ jobs:
             adb shell input keyevent 82 || true
             adb shell wm dismiss-keyguard || true
             nohup adb logcat -v time > logcat-live.txt 2>&1 &
-            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveDanceThemeTest --no-daemon || echo failed > tests-failed.txt
+            timeout 25m gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveDanceFilterTest --no-daemon || echo failed > tests-failed.txt
             df -h / | tail -1
             P=$(timeout 20 adb shell pidof app.truefind.android | tr -d '\r'); if [ -n "$P" ]; then timeout 30 adb root; timeout 30 adb wait-for-device; timeout 60 adb shell debuggerd -j "$P" > stacks.txt 2>&1; fi; true
             mkdir -p shots && timeout 180 adb pull /data/local/tmp/tf-shots shots/ || true
