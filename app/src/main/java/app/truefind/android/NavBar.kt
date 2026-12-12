@@ -123,7 +123,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     var girlExplore = false
         set(v) { if (field != v) { field = v; if (current == "explore") liftTo(if (v) 0f else 1f); invalidate() } }
     // owner, 7 Dec 2026: the round Games button is on Home only — no other page shows it
-    private val fabHidden: Boolean get() = current != "home"
+    // owner, 12 Dec 2026: the round black Games button is off (Home's Games tile opens Games) — never shown, never tapped
+    private val fabHidden: Boolean get() = true
     /** her Go Online state (owner, 2 Dec 2026): a girl's Explore tab is "Online" in green while she is online,
      *  "Go Online" in black when she is not — on every page that has the bar */
     var girlOnline = false

@@ -33,9 +33,7 @@
 - Home, 11 Dec 2026 (owner): the game line, the Live box's "Earn Coins" and its voice wave are off Home (nothing at its top right);
   Random match is off Home — in its place two square tiles (`HomeSquares.kt`): **Games** (violet, white pad, glow ring,
   sparkles, "Play • Compete • Win", no arrow) and **Share True Find** (the Share strip's cream box, TF coin, brown title,
-  "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is **black**; every 7 s
-  it opens left into a black line (PLAY ← wire ← 3 faces ← wire ← pad), the electricity runs pad → faces → PLAY, then it
-  closes. Online / #New tickets don't press in; only their Voice / Video / Chat button does. The Games tile's pad rocks left ↔ right (1.2 s a swing), its four buttons light in turn,
+  "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is gone (12 Dec 2026; it was black and opened into a line). Online / #New tickets don't press in; only their Voice / Video / Chat button does. The Games tile's pad rocks left ↔ right (1.2 s a swing), its four buttons light in turn,
   and the light/reflection under it steps through VIBGYOR with each swing (11 Dec 23:18).
 - Call screens (owner, 11 Dec 2026: his pick 10 "Night Highlights" of ten call themes): every call screen — Random
   Match's finding screen (`MatchStage`), Explore's calling screen (`CallStageView`), the call's stage, the voice and
@@ -43,3 +41,5 @@
   three soft violet / pink / sky lights), white words, lavender brand and talk bars (`CallKit.N_*`), thin lavender rings,
   a flat dark panel (#231C4D, no snow), the dark "100% Safe & Secure" pill; the strip over the phone's buttons is dark
   while one is up (`CallKit.nightShown`). The sheets over a call keep their white cards.
+  12 Dec: the Games tile's coloured light sits up under the pad's lower edge; the Share tile shows his 3D TF coins picture
+  (`share_coins.png`, coins only).

@@ -95,7 +95,9 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         box.addView(HD.svg(ctx, HD.sparkle("#F5B82E")).apply { alpha = .95f }, FrameLayout.LayoutParams(m.pi(13f), m.pi(13f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(4f); topMargin = m.pi(2f) })
         box.addView(HD.svg(ctx, HD.sparkle("#A78BFA")).apply { alpha = .9f }, FrameLayout.LayoutParams(m.pi(9f), m.pi(9f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(30f); topMargin = m.pi(30f) })
         val col = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false }
-        col.addView(HD.coin(ctx, true), LayoutParams(m.pi(44f), m.pi(44f)))
+        // owner, 12 Dec 2026: the 3D TF coins from his picture (just the coins, no background)
+        col.addView(android.widget.ImageView(ctx).apply { setImageResource(R.drawable.share_coins); scaleType = android.widget.ImageView.ScaleType.FIT_START; adjustViewBounds = true; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            LayoutParams(m.pi(66f), m.pi(49f)))
         col.addView(HD.tx(ctx, m, "Share True Find", 15.5f, Color.parseColor("#78350F"), 900), LayoutParams(-2, -2).apply { topMargin = m.pi(7f) })
         val line = HD.tx(ctx, m, " ", 12f, Color.parseColor("#16803E"), 700).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         col.addView(line, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
@@ -146,11 +148,12 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             val pw = m.px(100f); val ph = pw * GamePad.VB_H / GamePad.VB_W
             val cx = w / 2f + m.px(3f); val top = m.px(14f)
             // the coloured light and reflection under the pad (it leans with the tilt)
-            val gy = top + ph + m.px(4f)
+            // owner, 12 Dec 2026: the light sits up under the pad's lower edge (it read as a separate ring below it)
+            val gy = top + ph * .86f
             val gx = cx + ang * m.px(1.4f)
-            glow.shader = RadialGradient(gx, gy, pw * .62f, intArrayOf(Color.argb(250, Color.red(col), Color.green(col), Color.blue(col)),
+            glow.shader = RadialGradient(gx, gy, pw * .52f, intArrayOf(Color.argb(250, Color.red(col), Color.green(col), Color.blue(col)),
                 Color.argb(120, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
-            oval.set(gx - pw * .62f, gy - pw * .16f, gx + pw * .62f, gy + pw * .16f)
+            oval.set(gx - pw * .52f, gy - pw * .13f, gx + pw * .52f, gy + pw * .13f)
             c.drawOval(oval, glow)
             // a soft colour wash behind the pad too
             glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(95, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
