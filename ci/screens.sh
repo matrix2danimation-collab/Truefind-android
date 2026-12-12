@@ -530,20 +530,9 @@ fi
 # eight (owner, 12 Dec 2026): his eight asks — Reconnect one box, Go Online green, Live filters, New without Reel,
 # Templates ring + price only (the ticket's tap shade and the buttons' no-vibration can't be seen in a still picture)
 if [ "$SET" = eight ]; then
-  R="--es tf_preview recent --ez tf_showcase true"
-  rshot e01-reconnect 9
-  R="--es tf_preview recent"
-  rshot e02-reconnect-demo 9
-  R="--es tf_preview goonline"
-  rshot e03-online-green 10 --es tf_open on
-  rshot e04-offline-page 10 --es tf_open off
-  R="--es tf_preview home"
-  TAPTO="@540 2262" rshot e05-live 9
-  TAPTO="@540 2262|Singing" rshot e06-live-singing 9
-  R="--es tf_preview profile"
-  rshot e07-new-sheet 10 --es tf_open new
-  rshot e08-templates 10 --es tf_open templates
-  rshot e09-templates-down 10 --es tf_open templates2
+  R="--ez tf_fx_away true --es tf_fx_room /live"
+  rshot e05-live 14
+  TAPTO="Singing" rshot e06-live-singing 14
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
