@@ -53,27 +53,24 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         shareLine.text = t
     }
 
+    /**
+     * Games (owner, 12 Dec 2026): his black "Top Games — Play together on call" picture, the whole tile black, the two
+     * cubes and the small ring taken out of it (`games_tile_black.jpg`).
+     */
     private fun gamesTile(): View {
         val ctx = context
         val box = FrameLayout(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#3B0F8C"), Color.parseColor("#6A1FE0"), Color.parseColor("#8E3BFF"))).apply { cornerRadius = m.px(22f) }
+            background = GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = m.px(22f) }
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             elevation = m.px(3f)
-            contentDescription = "Games. Play, compete, win"
+            contentDescription = "Top Games. Play together on call"
             setOnClickListener { v -> onGames(v) }
         }
-        box.addView(GlowRing(ctx), FrameLayout.LayoutParams(-1, -1))
-        // owner, 11 Dec 2026 23:18: the pad rocks left ↔ right, its four buttons light up in turn, and the light under it
-        // changes colour through VIBGYOR with every swing
-        box.addView(PadArt(ctx), FrameLayout.LayoutParams(-1, m.pi(108f), Gravity.TOP))
-        box.addView(HD.svg(ctx, HD.sparkle("#FFD84D")), FrameLayout.LayoutParams(m.pi(18f), m.pi(18f), Gravity.TOP or Gravity.START).apply { leftMargin = m.pi(14f); topMargin = m.pi(14f) })
-        box.addView(HD.svg(ctx, HD.sparkle("#FFE88A")), FrameLayout.LayoutParams(m.pi(13f), m.pi(13f), Gravity.TOP or Gravity.END).apply { rightMargin = m.pi(14f); topMargin = m.pi(22f) })
-        val words = LinearLayout(ctx).apply { orientation = VERTICAL }
-        words.addView(HD.tx(ctx, m, "Games", 23f, Color.WHITE, 900))
-        words.addView(HD.tx(ctx, m, "Play • Compete • Win", 12.5f, Color.argb(235, 255, 255, 255), 700), LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
-        box.addView(words, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { leftMargin = m.pi(14f); rightMargin = m.pi(10f); bottomMargin = m.pi(13f) })
+        box.addView(android.widget.ImageView(ctx).apply {
+            setImageResource(R.drawable.games_tile_black); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(-1, -1))
         Ui.pressShort(box)
         return box
     }
