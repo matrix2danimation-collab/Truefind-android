@@ -71,8 +71,84 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             setImageResource(R.drawable.games_tile_black); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER   // whole picture, the black tile round it
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-1, -1))
+        box.addView(Twinkles(ctx), FrameLayout.LayoutParams(-1, -1))
         Ui.pressShort(box)
         return box
+    }
+
+    /**
+     * The Games picture's stars shine like real stars (owner, 12 Dec 2026, from his FRND video): each of the picture's four
+     * big stars flares in turn — a bright little core with thin long glints that grow and fade — and small four-point
+     * sparkles pop up here and there round the pad, grow, turn a little and go, one after another. Small, but bright.
+     */
+    private inner class Twinkles(ctx: Context) : LoopView(ctx, 3200) {
+        // the picture is 1026 × 886; its big stars' middles (found in the picture itself)
+        private val stars = floatArrayOf(611f, 164f, 549f, 232f, 594f, 645f, 974f, 705f)
+        private val spots = floatArrayOf(700f, 120f, 880f, 150f, 520f, 380f, 930f, 420f, 640f, 780f, 860f, 820f, 760f, 250f, 980f, 560f, 470f, 560f, 820f, 700f)
+        private val core = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val ray = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val star = android.graphics.Path()
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onDraw(c: Canvas) {
+            if (Lite.reducedMotion) return
+            val w = width.toFloat(); val h = height.toFloat()
+            val sc = minOf(w / 1026f, h / 886f)            // FIT_CENTER, as the picture is shown
+            val ox = (w - 1026f * sc) / 2f; val oy = (h - 886f * sc) / 2f
+            val ms = android.os.SystemClock.uptimeMillis()
+            // the four big stars: each flares once every 3.2 s, one after another
+            for (i in 0 until 4) {
+                val p = (((ms + i * 800L) % 3200L) / 3200f)
+                val f = if (p < .22f) kotlin.math.sin(p / .22f * Math.PI).toFloat() else 0f
+                val x = ox + stars[i * 2] * sc; val y = oy + stars[i * 2 + 1] * sc
+                // a soft steady glow, so they always shine a little
+                glowAt(c, x, y, m.px(7f), 70 + (110 * f).toInt(), Color.rgb(190, 220, 255))
+                if (f > 0f) flare(c, x, y, f)
+            }
+            // the small sparkles: one pops every ~0.35 s at the next spot, lives 0.9 s
+            val n = spots.size / 2
+            for (k in 0 until 3) {
+                val slot = (ms / 350L) - k
+                val age = ((ms - slot * 350L) / 900f)
+                if (age < 0f || age > 1f) continue
+                val i = (((slot * 7) % n + n) % n).toInt()
+                val x = ox + spots[i * 2] * sc; val y = oy + spots[i * 2 + 1] * sc
+                val g = kotlin.math.sin(age * Math.PI).toFloat()
+                val size = m.px(6.5f) * g
+                val col = if (i % 2 == 0) Color.rgb(255, 246, 200) else Color.rgb(214, 232, 255)
+                glowAt(c, x, y, size * 1.6f, (150 * g).toInt(), col)
+                sparkle(c, x, y, size, age * 40f, (255 * g).toInt(), col)
+            }
+        }
+        private fun glowAt(c: Canvas, x: Float, y: Float, r: Float, a: Int, col: Int) {
+            if (r <= 0f || a <= 0) return
+            core.shader = RadialGradient(x, y, r, intArrayOf(Color.argb(a.coerceIn(0, 255), Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            c.drawCircle(x, y, r, core)
+            core.shader = null
+        }
+        /** a big star's flare: thin long glints (longer across than up), a white-hot middle */
+        private fun flare(c: Canvas, x: Float, y: Float, f: Float) {
+            val len = m.px(15f) * f
+            ray.strokeCap = Paint.Cap.ROUND
+            ray.color = Color.WHITE
+            ray.shader = android.graphics.LinearGradient(x - len, y, x + len, y, intArrayOf(Color.TRANSPARENT, Color.WHITE, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            ray.strokeWidth = m.px(1.3f); c.drawLine(x - len, y, x + len, y, ray)
+            ray.shader = android.graphics.LinearGradient(x, y - len * .8f, x, y + len * .8f, intArrayOf(Color.TRANSPARENT, Color.WHITE, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            c.drawLine(x, y - len * .8f, x, y + len * .8f, ray)
+            ray.shader = null
+            glowAt(c, x, y, m.px(10f) * f, (230 * f).toInt(), Color.WHITE)
+            sparkle(c, x, y, m.px(5f) * (.6f + .4f * f), 0f, (255 * f).toInt(), Color.WHITE)
+        }
+        /** a four-point sparkle (thin waist, sharp points) */
+        private fun sparkle(c: Canvas, x: Float, y: Float, r: Float, turn: Float, a: Int, col: Int) {
+            if (r <= .5f || a <= 0) return
+            val k = r * .22f
+            star.reset()
+            star.moveTo(0f, -r); star.quadTo(k, -k, r, 0f); star.quadTo(k, k, 0f, r); star.quadTo(-k, k, -r, 0f); star.quadTo(-k, -k, 0f, -r); star.close()
+            c.save(); c.translate(x, y); c.rotate(turn)
+            core.color = col; core.alpha = a.coerceIn(0, 255)
+            c.drawPath(star, core)
+            c.restore()
+        }
     }
 
     private fun shareTile(): Pair<View, TextView> {
