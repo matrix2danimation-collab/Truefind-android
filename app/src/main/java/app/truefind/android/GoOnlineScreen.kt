@@ -808,6 +808,9 @@ class GoOnlineScreen(
     }
     private fun paintButton() {
         val kind = if (switching) "busy" else if (online) "on" else "off"
+        // owner, 12 Dec 2026: the page turns green as soon as Go Online is pressed (until "Finding match…" comes over it),
+        // and stays green under it while she is online; offline it is the light page again
+        (background as? GoPageBg)?.setGreen(kind != "off")
         if (kind == drawnBtn) {
             if (kind == "on") onBtnText?.text = "Online · ${minutesText()}"
             button.alpha = if (data == null && !failed) 0.6f else 1f
@@ -1258,6 +1261,8 @@ class GoOnlineScreen(
         if (open == "voice-ask") main.postDelayed({ toggle() }, 2500)
         if (open == "voice") main.postDelayed({ openVoiceCheck("voice") }, 2500)
         if (open == "voice-pass") main.postDelayed({ openVoiceCheck("voice-pass") }, 2500)
+        // (test picture: Go Online just pressed — the page green, the button waiting)
+        if (open == "pressed") main.postDelayed({ switching = true; paintButton() }, 2500)
     }
 }
 
@@ -1504,6 +1509,21 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
 /** design B's page (owner, 6 Dec 2026): light lavender-white with a soft mint glow top-left and a lavender one top-right */
 class GoPageBg : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** 0 = the light page, 1 = all green (Go Online pressed — owner, 12 Dec 2026); it fades over 300 ms */
+    private var green = 0f
+    private var want = false
+    private var fade: android.animation.ValueAnimator? = null
+    fun setGreen(on: Boolean) {
+        if (on == want) return
+        want = on
+        fade?.cancel()
+        fade = android.animation.ValueAnimator.ofFloat(green, if (on) 1f else 0f).apply {
+            duration = if (Lite.reducedMotion) 0L else 300L
+            addUpdateListener { green = it.animatedValue as Float; invalidateSelf() }
+            start()
+        }
+    }
+    private val greenTop = Ui.c("#9BE5BF"); private val greenBottom = Ui.c("#D3F5E3")
     override fun draw(c: Canvas) {
         val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
         if (w <= 0f || h <= 0f) return
@@ -1519,6 +1539,12 @@ class GoPageBg : Drawable() {
         val cx = w; val cy = h * 0.06f
         p.shader = RadialGradient(cx, cy, r1, intArrayOf(Ui.c("#ECE4FF"), Color.argb(0, 236, 228, 255)), null, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, minOf(h, cy + r1), p)
+        if (green > 0f) {
+            p.shader = LinearGradient(0f, 0f, 0f, h, greenTop, greenBottom, Shader.TileMode.CLAMP)
+            p.alpha = Math.round(255 * green)
+            c.drawRect(0f, 0f, w, h, p)
+            p.alpha = 255
+        }
         p.shader = null
         c.restore()
     }
