@@ -68,7 +68,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             setOnClickListener { v -> onGames(v) }
         }
         box.addView(android.widget.ImageView(ctx).apply {
-            setImageResource(R.drawable.games_tile_black); scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            setImageResource(R.drawable.games_tile_black); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER   // whole picture, the black tile round it
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-1, -1))
         Ui.pressShort(box)
