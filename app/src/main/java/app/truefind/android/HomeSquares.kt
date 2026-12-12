@@ -68,7 +68,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             setOnClickListener { v -> onGames(v) }
         }
         box.addView(android.widget.ImageView(ctx).apply {
-            setImageResource(R.drawable.games_tile_color); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER   // whole picture, the black tile round it
+            setImageResource(R.drawable.games_tile_color); scaleType = android.widget.ImageView.ScaleType.FIT_XY   // the whole colour picture fills the tile (no plain bands)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, FrameLayout.LayoutParams(-1, -1))
         box.addView(Twinkles(ctx), FrameLayout.LayoutParams(-1, -1))
@@ -93,14 +93,14 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion) return
             val w = width.toFloat(); val h = height.toFloat()
-            val sc = minOf(w / PW, h / PH)            // FIT_CENTER, as the picture is shown
-            val ox = (w - PW * sc) / 2f; val oy = (h - PH * sc) / 2f
+            val sx = w / PW; val sy = h / PH          // FIT_XY, as the picture is shown
+            val sc = minOf(sx, sy); val ox = 0f; val oy = 0f
             val ms = android.os.SystemClock.uptimeMillis()
             // the four big stars: each flares once every 3.2 s, one after another
             for (i in 0 until stars.size / 2) {
                 val p = (((ms + i * 640L) % 3200L) / 3200f)
                 val f = if (p < .22f) kotlin.math.sin(p / .22f * Math.PI).toFloat() else 0f
-                val x = ox + stars[i * 2] * sc; val y = oy + stars[i * 2 + 1] * sc
+                val x = ox + stars[i * 2] * sx; val y = oy + stars[i * 2 + 1] * sy
                 // a soft steady glow, so they always shine a little
                 glowAt(c, x, y, m.px(7f), 70 + (110 * f).toInt(), Color.rgb(190, 220, 255))
                 if (f > 0f) flare(c, x, y, f)
@@ -112,7 +112,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
                 val age = ((ms - slot * 350L) / 900f)
                 if (age < 0f || age > 1f) continue
                 val i = (((slot * 7) % n + n) % n).toInt()
-                val x = ox + spots[i * 2] * sc; val y = oy + spots[i * 2 + 1] * sc
+                val x = ox + spots[i * 2] * sx; val y = oy + spots[i * 2 + 1] * sy
                 val g = kotlin.math.sin(age * Math.PI).toFloat()
                 val size = m.px(6.5f) * g
                 val col = if (i % 2 == 0) Color.rgb(255, 246, 200) else Color.rgb(214, 232, 255)
