@@ -38,8 +38,9 @@ import app.truefind.android.login.Sh
 @SuppressLint("ViewConstructor")
 class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout(ctx) {
     companion object {
-        val TOP = Ui.c("#0E1A3F")
-        val BOTTOM = Ui.c("#0A1432")
+        // owner, 12 Dec 2026: the whole screen turns green once she is online (it was midnight navy)
+        val TOP = Ui.c("#0B6B45")
+        val BOTTOM = Ui.c("#064A2F")
         private val GREEN = Ui.c("#22C55E")
         private val GOLD = Ui.c("#FFD54F")
         private val SOFT = Ui.c("#C9D3F2")
@@ -75,7 +76,7 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
     init {
         isClickable = true; isFocusable = true
         keepScreenOn = true
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#14275E"), BOTTOM))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#0F8A57"), BOTTOM))
         contentDescription = "Finding match"
 
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false; clipToPadding = false }

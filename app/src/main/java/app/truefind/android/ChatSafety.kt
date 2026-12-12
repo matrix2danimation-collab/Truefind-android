@@ -101,4 +101,49 @@ object ChatSafety {
         if (EXTRA_RULES.any { it.containsMatchIn(t) } || EXTRA_RULES_HI.any { it.containsMatchIn(raw) }) return "Social media IDs aren't allowed."
         return ""
     }
+    // ── a number sent in pieces (owner, 12 Dec 2026: "88", "99", "77", "10", "88", "882" — one message each) ──
+    /** number words that can't be everyday words ("do", "no", "sat" … are left out on purpose) */
+    private val PIECE_WORDS = mapOf(
+        "zero" to 0, "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5, "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9,
+        "shunya" to 0, "shoonya" to 0, "ek" to 1, "teen" to 3, "char" to 4, "chaar" to 4, "paanch" to 5, "panch" to 5,
+        "chhe" to 6, "chhah" to 6, "saat" to 7, "aath" to 8, "nau" to 9)
+    private val MOBILE_PART = Regex("[6-9]\\d{7}")
+    /** SPLIT_WINDOW_MS / SPLIT_LOOK: the sender's own messages looked back over */
+    const val SPLIT_WINDOW_MS = 15 * 60_000L
+    const val SPLIT_LOOK = 6
+
+    /** the digits of a message that is only a number ("88", "8 8", "nau aath", "९८"); null for anything else */
+    fun numberPiece(input: String?): String? {
+        if (input.isNullOrBlank()) return null
+        var t = Normalizer.normalize(input.replace(INVISIBLE, ""), Normalizer.Form.NFKC).lowercase()
+        t = buildString(t.length) { for (ch in t) append(if (ch in '०'..'९') ('0' + (ch - '०')) else ch) }
+        for ((w, d) in HI_WORDS) t = t.split(w).joinToString(" $d ")
+        val tokens = t.split(NOT_WORD).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return null
+        val out = StringBuilder(); var times = 1
+        for (tok in tokens) {
+            when {
+                tok == "double" || tok == "dubble" -> times = 2
+                tok == "triple" || tok == "tripple" -> times = 3
+                tok.all { it.isDigit() } -> { out.append(tok.repeat(times)); times = 1 }
+                PIECE_WORDS[tok] != null -> { out.append(PIECE_WORDS[tok].toString().repeat(times)); times = 1 }
+                else -> return null
+            }
+        }
+        return out.toString().takeIf { it.isNotEmpty() && it.length <= 6 }
+    }
+
+    /**
+     * A phone number sent in pieces: [text] is only a number, and with the number-only messages among the sender's own
+     * last [SPLIT_LOOK] messages (last 15 minutes, oldest first in [earlier]) the digits make a mobile number — 10 or more
+     * digits, or 8 that start like an Indian mobile (6–9). An everyday "22" or "10" alone is fine. "" = fine to send.
+     * (The server checks the same: base44/shared/messageProblem.ts splitNumberProblem.)
+     */
+    fun splitProblem(text: String?, earlier: List<String>): String {
+        val cur = numberPiece(text) ?: return ""
+        val pieces = earlier.takeLast(SPLIT_LOOK).mapNotNull { numberPiece(it) }
+        if (pieces.isEmpty()) return ""
+        val all = pieces.joinToString("") + cur
+        return if (all.length >= 10 || MOBILE_PART.containsMatchIn(all)) "Phone numbers aren't allowed, even in parts." else ""
+    }
 }

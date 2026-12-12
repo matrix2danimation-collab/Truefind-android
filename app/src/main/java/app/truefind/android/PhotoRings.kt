@@ -58,10 +58,11 @@ object PRing {
      * A photo with its ring, [sizePx] wide (the ring's box): the tiles and the Buy sheet show the member's own Home face
      * ([face], an asset path) in it, so he sees how it looks on him.
      */
-    fun preview(ctx: Context, tier: Int, face: String, sizePx: Int): View {
+    fun preview(ctx: Context, tier: Int, face: String, sizePx: Int, ringOnly: Boolean = false): View {
         val box = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         val m = Zm(sizePx / Ui.dp(76f))
-        val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(c("#E9E3FB"), 999f) }
+        // ringOnly (owner, 12 Dec 2026, the Templates page): the ring by itself — nothing in its middle
+        val pic: View = if (ringOnly) View(ctx) else if (face.isEmpty()) View(ctx).apply { background = CssBox(c("#E9E3FB"), 999f) }
             else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
         if (tier == CRYSTAL) {
             val ph = Math.round(sizePx * CRYSTAL_PHOTO)

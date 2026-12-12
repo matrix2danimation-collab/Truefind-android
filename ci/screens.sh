@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = eight ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -140,6 +140,16 @@ rshot() {
       T 10 adb shell input motionevent DOWN $dx0 $dy
       for k in 1 2 3 4 5 6 7 8; do T 10 adb shell input motionevent MOVE $(( dx0 + (dx1 - dx0) * k / 8 )) $dy; done
       sleep 0.3
+    fi
+    # TAPTO="Live|Singing": tap each button with that text / description (uiautomator), 5 s after each
+    if [ -n "${TAPTO:-}" ]; then
+      IFS='|' read -ra tt <<< "$TAPTO"
+      for w in "${tt[@]}"; do
+        case "$w" in @*) T 10 adb shell input tap ${w#@}; sleep 6; continue ;; esac
+        T 30 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; T 15 adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1
+        at=$(python3 ci/ui-find.py "$OUT/ui.xml" "$w" | grep -v EXPAND)
+        if [ -n "$at" ]; then T 10 adb shell input tap $at; sleep 5; else echo "$name: no '$w' to tap" >> "$OUT/problems.txt"; fi
+      done
     fi
     # PULL="x y0 y1 up": a finger pulls down from y0 to y1 and is held for the picture ("up": let go first, picture
     # 0.25 s later — the refresh turning)
@@ -514,6 +524,26 @@ if [ "$SET" = pullq ]; then
   R="--es tf_preview goonline"
   PULL="540 900 1450" rshot q07-go-online-pull 10 --es tf_open off
   PULL="540 900 1450" rshot q08-go-online-history-pull 10 --es tf_open history
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# eight (owner, 12 Dec 2026): his eight asks — Reconnect one box, Go Online green, Live filters, New without Reel,
+# Templates ring + price only (the ticket's tap shade and the buttons' no-vibration can't be seen in a still picture)
+if [ "$SET" = eight ]; then
+  R="--es tf_preview recent --ez tf_showcase true"
+  rshot e01-reconnect 9
+  R="--es tf_preview recent"
+  rshot e02-reconnect-demo 9
+  R="--es tf_preview goonline"
+  rshot e03-online-green 10 --es tf_open on
+  rshot e04-offline-page 10 --es tf_open off
+  R="--es tf_preview home"
+  TAPTO="@540 2210" rshot e05-live 9
+  TAPTO="@540 2210|Singing" rshot e06-live-singing 9
+  R="--es tf_preview profile"
+  rshot e07-new-sheet 10 --es tf_open new
+  rshot e08-templates 10 --es tf_open templates
+  rshot e09-templates-down 10 --es tf_open templates2
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

@@ -93,6 +93,19 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val wallet = WalletTicket(ctx)
     private val coinText = wallet.amount
     private var coinsAsked = 0L
+    /** the filter on top: "live" (every live) or "sing" (singing rooms); "Live Dance" opens the Live Dance page */
+    private var filter = "live"
+    private val chipViews = LinkedHashMap<String, TextView>()
+    private fun paintChips() {
+        for ((k, v) in chipViews) {
+            val on = k == filter
+            v.background = GradientDrawable().apply { cornerRadius = Ui.dp(16f); setColor(if (on) Ui.c("#1E1B4B") else Color.WHITE); if (!on) setStroke(Ui.dpi(1f), Ui.c("#E4E0F0")) }
+            v.setTextColor(if (on) Color.WHITE else Ui.c("#1E1B4B"))
+        }
+    }
+    /** a singing room: its category is Music, or its name speaks of singing */
+    private fun isSinging(r: JSONObject): Boolean = r.optString("category") == "Music" ||
+        Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE).containsMatchIn(r.optString("name"))
 
     init {
         background = GradientDrawable().apply { setColor(Ui.c("#F2F0F7")) }
@@ -114,6 +127,23 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         bar.clipChildren = false; bar.clipToPadding = false   // (the ticket's soft shadow falls a little round it, inside the bar)
         bar.addView(wallet, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H), l = 4f))
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
+        // owner, 12 Dec 2026: small filters one after another — Live Dance · Live · Singing (each its own list)
+        val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
+        for ((key, label) in listOf("dance" to "Live Dance", "live" to "Live", "sing" to "Singing")) {
+            val chip = Ui.text(ctx, label, 13.5f, Ui.c("#1E1B4B")).apply {
+                gravity = Gravity.CENTER; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
+                contentDescription = label
+                setOnClickListener {
+                    if (key == "dance") { screen.nav.go("/dance"); return@setOnClickListener }
+                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0) }
+                }
+                Ui.pressable(this, 0.95f)
+            }
+            chipViews[key] = chip
+            chips.addView(chip, DK.llp(DK.WRAP, Ui.dpi(32f), l = if (chips.childCount > 0) 8f else 0f))
+        }
+        paintChips()
+        col.addView(chips, DK.llp(DK.MATCH, DK.WRAP, t = 10f))
         // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
         val glm = GridLayoutManager(ctx, 2)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -136,7 +166,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 out.bottom = gap
             }
         })
-        col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 10f))
+        col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 8f))
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         goLive.setOnClickListener { val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen) }
         addView(goLive, DK.flp(DK.WRAP, Ui.dpi(54f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
@@ -182,7 +212,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             h == null -> items.add(Item(T_ERROR))
             else -> {
                 // the ones you follow first, then by level, then by how many watch
-                val list = liveOrder(h)
+                val list = liveOrder(h).let { all -> if (filter == "sing") all.filter { isSinging(it) } else all }
                 if (list.isEmpty()) items.add(Item(T_EMPTY)) else list.forEach { items.add(Item(T_ROOM, it)) }
             }
         }
@@ -258,7 +288,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                     background = DK.oval(Ui.c("#ebe6ff"))
                     addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, DK.PURPLE, 34f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(78f), Ui.dpi(78f)))
-                c.addView(DK.t(ctx, "No one is live right now", 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
+                c.addView(DK.t(ctx, if (filter == "sing") "No one is singing right now" else "No one is live right now", 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
                 c.addView(DK.t(ctx, if (screen.home?.optBoolean("can_host") == true) "Go live and invite people to your seats." else "Check back soon. New lives start all the time.", 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP))
                 c.fadeUpIn()

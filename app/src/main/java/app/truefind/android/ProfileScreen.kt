@@ -1159,13 +1159,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (uploading || uploadingAvatar || reelBusy) { say("Please wait, your last one is still going up."); return }
         val ctx = context
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        val ph = photos.size; val rl = reels.size
+        val ph = photos.size
         col.addView(newRow(Lu.Image, "Photo", if (ph >= PR.MAX_PHOTOS) "All ${PR.MAX_PHOTOS} added. Delete one to add another." else "${PR.MAX_PHOTOS - ph} of ${PR.MAX_PHOTOS} left") {
             sheetClose?.invoke(); main.postDelayed({ addPhoto() }, 10)
         }, LinearLayout.LayoutParams(-1, -2))
-        col.addView(newRow(PostGrid.REEL_ICON, "Reel", if (rl >= ReelMaker.MAX_REELS) "All ${ReelMaker.MAX_REELS} added. Delete one to add another." else "Up to ${ReelMaker.MAX_SECONDS} seconds · ${ReelMaker.MAX_REELS - rl} of ${ReelMaker.MAX_REELS} left") {
-            sheetClose?.invoke(); main.postDelayed({ addReel() }, 10)
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+        // owner, 12 Dec 2026: no Reel here any more — New adds a photo only
         sheetClose = PUi.sheet(pages.layer, "New", "It shows on your profile at once.", col) { sheetClose = null }
     }
     private fun newRow(icon: String, title: String, sub: String, go: () -> Unit): View {

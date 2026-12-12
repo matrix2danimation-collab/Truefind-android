@@ -303,18 +303,17 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun ringTile(it: ShopItemV, tileW: Int, face: String): View {
         val ctx = context
         val tier = PRing.tierOf(PRing.idOfArt(it.art))
-        val look = PRing.look(tier)
+        // owner, 12 Dec 2026: only the ring and its price under it — no face inside, no coloured box behind it
         val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-            background = Tf.box(Color.WHITE, 16f, 1.5f, look.edge); elevation = Ui.dp(2f); clipChildren = false
+            clipChildren = false; clipToPadding = false
             setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(8f))
             contentDescription = "${it.name}, ${when { it.active -> "in use"; it.price == 0 -> "free"; it.owned -> "owned"; else -> "${it.price} coins" }}"
             setOnClickListener { _ -> onTap(it) }
         }
-        val ringPx = min(Ui.dpi(62f), tileW - Ui.dpi(30f))
-        val stage = FrameLayout(ctx).apply { background = PRing.stage(tier, Ui.dp(12f)); clipChildren = false; clipToPadding = false }
-        stage.addView(PRing.preview(ctx, tier, face, ringPx), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
+        val ringPx = min(Ui.dpi(70f), tileW - Ui.dpi(24f))
+        val stage = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
+        stage.addView(PRing.preview(ctx, tier, face, ringPx, ringOnly = true), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
         tile.addView(stage, Tf.ll(Tf.M, ringPx + Ui.dpi(22f)))
-        tile.addView(Tf.t(ctx, it.name, 13f, PC.ink).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 6f))
         tile.addView(ringChip(it), Tf.ll(Tf.M, Ui.dpi(26f), t = 6f))
         Ui.pressable(tile, .97f)
         return tile

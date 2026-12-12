@@ -866,6 +866,12 @@ class ChatRoom(
         val list = held.takeLast(30)
         if (list.isEmpty()) prefs.edit().remove("cr_held_$matchId").apply() else prefs.edit().putString("cr_held_$matchId", JSONArray(list).toString()).apply()
     }
+    /** my own last text messages here (oldest first, last 15 minutes) — for a number sent in pieces (ChatSafety.splitProblem) */
+    private fun myRecentTexts(): List<String> {
+        val since = System.currentTimeMillis() - ChatSafety.SPLIT_WINDOW_MS
+        return messages.filter { isMine(it) && kindOf(it) == "text" && SdRules.ms(it.optString("created_date")).let { ms -> ms <= 0L || ms >= since } }
+            .takeLast(ChatSafety.SPLIT_LOOK).map { it.optString("text") }
+    }
     private fun holdBack(t: String, reason: String) {
         val h = JSONObject().put("id", "held-${System.currentTimeMillis()}-${(Math.random() * 1e6).toInt()}").put("text", t).put("reason", reason)
             .put("at", System.currentTimeMillis()).put("after", messages.lastOrNull()?.optString("id").orEmpty()).put("by", meId)
@@ -969,7 +975,7 @@ class ChatRoom(
         main.removeCallbacks(typingOff); setTyping(false)
         input.setText("")
         Perf.lap("send: the box emptied")
-        val problem = ChatSafety.problem(t)
+        val problem = ChatSafety.problem(t).ifEmpty { ChatSafety.splitProblem(t, myRecentTexts()) }
         Perf.lap("send: safety check")
         if (problem.isNotEmpty()) { holdBack(t, problem); return }
         // swipe to reply: the message goes with the one it answers (owner, 1 Dec)

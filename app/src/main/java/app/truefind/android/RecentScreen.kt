@@ -2,7 +2,10 @@ package app.truefind.android
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -118,7 +121,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private val leftChip = WalletTicket(ctx, coin = false)
     private val promptBox = FrameLayout(ctx)
     private val seg = LinearLayout(ctx)
-    private val listBox = LinearLayout(ctx)
+    // owner, 12 Dec 2026: the chats are one box — no gap between them, a thin line between two chats
+    private val listBox = RecentRowsBox(ctx)
     private val spinner = PullSpinner(ctx)
     private var closeDialog: (() -> Unit)? = null
     private var unsubMsg: (() -> Unit)? = null
@@ -166,6 +170,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(20f) })
         listBox.orientation = LinearLayout.VERTICAL
         listBox.clipChildren = false; listBox.clipToPadding = false
+        listBox.setPadding(0, Ui.dpi(10f), 0, 0)   // the first chat as far down as before (its own 10 gap is gone)
         column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
 
         // pull down at the top: the list loads again (the Claude-style refresh button, 7 Dec 2026)
@@ -436,14 +441,14 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val w = ArrayList<Any>()
         when {
             all == null -> w.addAll(shimmers ?: List(5) { i ->
-                RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")).apply { layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) 6f else 10f) } }
+                RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")).apply { layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) -4f else 10f) } }
             }.also { shimmers = it })
             failed && all.isEmpty() -> w.add(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }.apply {
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) } })
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f) } })
             all.isEmpty() -> w.add(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}.apply {
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) } })
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f) } })
             list!!.isEmpty() -> w.add(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply {
-                gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) } })
+                gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(30f) } })
             else -> {
                 // (one row per chat: the same chat twice would want the same row in two places — the first one counts)
                 val seen = HashSet<String>()
@@ -562,7 +567,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             var v = ready[i]
             if (v == null) {
                 val it = list[i] as Item
-                v = rowView(it).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) } }
+                v = rowView(it).apply { layoutParams = LinearLayout.LayoutParams(-1, -2) }
                 rows[it.key] = froms[i]!! to v
                 ready[i] = v
                 // its old row goes as the new one comes
@@ -652,8 +657,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#EEEAFF"))
-            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(70, 166, 146, 255))
+            // (owner, 12 Dec 2026) no box of its own: the list's one box is drawn behind the rows ([RecentRowsBox]);
+            // a tap shades the row softly
+            background = android.graphics.drawable.StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), android.graphics.drawable.ColorDrawable(Color.argb(16, 60, 30, 140)))
+            }
+            setTag(RecentRowsBox.ROW, true); Ui.noPress(this)
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             isClickable = true; isLongClickable = true
         }
@@ -886,5 +895,54 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "scroll" -> scroll.scrollTo(0, listBox.height)
         }
         android.util.Log.i("TFDBG", "preview open $what")
+    }
+}
+
+
+/**
+ * Reconnect's list (owner, 12 Dec 2026: "सब चैट के अलग-अलग डिब्बे जोड़कर एक बड़ा डिब्बा, बीच में कोई खाली जगह नहीं"): the chat
+ * rows next to each other are drawn as one white box — round 14 corners, a thin lavender edge, a soft purple shadow —
+ * with a thin line between two chats (from the name, not under the photo). Other views in the list (loading cards,
+ * messages, the lock note) are left as they are.
+ */
+class RecentRowsBox(ctx: Context) : LinearLayout(ctx) {
+    companion object { val ROW: Int get() = R.id.tf_recent_row }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; setShadowLayer(Ui.dp(8f), 0f, Ui.dp(3f), Color.argb(34, 166, 146, 255)) }
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = Ui.c("#EEEAFF") }
+    private val line = Paint().apply { color = Ui.c("#F0EDFA"); strokeWidth = Ui.dp(1f) }
+    private val r = android.graphics.RectF()
+    private val runOf = HashMap<View, Path>()
+    private val runs = ArrayList<Path>()
+    init { setWillNotDraw(false) }
+    private fun isRow(v: View) = v.visibility == View.VISIBLE && v.getTag(ROW) == true
+    override fun dispatchDraw(canvas: Canvas) {
+        runOf.clear(); runs.clear()
+        val rad = Ui.dp(14f)
+        var i = 0
+        while (i < childCount) {
+            if (!isRow(getChildAt(i))) { i++; continue }
+            var j = i
+            while (j + 1 < childCount && isRow(getChildAt(j + 1))) j++
+            val a = getChildAt(i); val b = getChildAt(j)
+            r.set(0f, a.top.toFloat(), width.toFloat(), b.bottom.toFloat())
+            canvas.drawRoundRect(r, rad, rad, fill)
+            val e = edge.strokeWidth / 2f
+            canvas.drawRoundRect(r.left + e, r.top + e, r.right - e, r.bottom - e, rad - e, rad - e, edge)
+            val p = Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) }
+            runs.add(p)
+            for (k in i..j) {
+                runOf[getChildAt(k)] = p
+                if (k > i) { val y = getChildAt(k).top.toFloat(); canvas.drawLine(Ui.dp(72f), y, width - Ui.dp(12f), y, line) }
+            }
+            i = j + 1
+        }
+        super.dispatchDraw(canvas)
+    }
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        val p = runOf[child] ?: return super.drawChild(canvas, child, drawingTime)
+        canvas.save(); canvas.clipPath(p)
+        val ok = super.drawChild(canvas, child, drawingTime)
+        canvas.restore()
+        return ok
     }
 }

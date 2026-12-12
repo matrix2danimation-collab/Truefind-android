@@ -448,7 +448,14 @@ object TK {
             if (!noButton) addButton(ctx, kind, icon, label, name, onButton)
             contentDescription = if (rateH > 0f) "$name, $rate coins per ${if (rateUnit == "day") "day" else "minute"}" else name
             // owner, 11 Dec 2026: the ticket itself never presses in — only its Voice / Video / Chat button does
-            if (onCard != null) { setOnClickListener { onCard() }; Ui.noPress(this) }
+            // owner, 12 Dec 2026: a tap on the ticket shows a soft dark shade over it (no sinking, no vibration)
+            if (onCard != null) { setOnClickListener { onCard() }; Ui.noPress(this); isHapticFeedbackEnabled = false }
+        }
+        private val shadeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(34, 18, 10, 40) }
+        override fun drawableStateChanged() { super.drawableStateChanged(); invalidate() }
+        override fun dispatchDraw(canvas: Canvas) {
+            super.dispatchDraw(canvas)
+            if (isPressed) (background as? TicketBg)?.let { canvas.drawPath(it.shadePath, shadeP) }
         }
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
             val btn = LinearLayout(ctx).apply {
@@ -470,11 +477,12 @@ object TK {
             })
             if (onButton != null) {
                 btn.setOnClickListener { onButton() }
-                // tactile press (owner, 5 Dec 2026): the pill sinks a little and the phone gives one light tick
+                // the pill sinks a little (owner, 5 Dec 2026); no vibration (owner, 12 Dec 2026: Voice / Video / Chat never buzz the phone)
                 btn.setTag(Ui.R_PRESS, true)
+                btn.isHapticFeedbackEnabled = false
                 btn.setOnTouchListener { v, e ->
                     when (e.actionMasked) {
-                        android.view.MotionEvent.ACTION_DOWN -> { Press.down(v, 0.93f); v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
+                        android.view.MotionEvent.ACTION_DOWN -> Press.down(v, 0.93f)
                         android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> Press.up(v)
                     }
                     false
@@ -581,6 +589,8 @@ object TK {
     class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0) : Drawable() {
         private val doodles: List<Doodle>? = if (doodle != 0) DOODLE_ICONS else null
         private val shape = Path()
+        /** the ticket's outline (the card with its two holes) — the tap shade is drawn in it */
+        val shadePath: Path get() = shape
         private val edge = Path()
         private val topPath = Path()
         private val cuts = Path()
