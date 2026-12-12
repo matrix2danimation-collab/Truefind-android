@@ -80,6 +80,8 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
                 lp.setMode(t.mode, animate = current === lp && prev != null)
                 show(lp, deeper && current !== lp)
                 lp.onShown()
+                // from the Live page's "Live Dance" filter: its Go Live Dance button opens the sheet here
+                if (Uri.parse("https://x$full").getQueryParameter("golive") == "1") lp.post { lp.openGoLive() }
             }
             "room" -> {
                 val rp = roomPage

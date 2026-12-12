@@ -93,8 +93,23 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val wallet = WalletTicket(ctx)
     private val coinText = wallet.amount
     private var coinsAsked = 0L
-    /** the filter on top: "live" (every live) or "sing" (singing rooms); "Live Dance" opens the Live Dance page */
+    /** the filter on top: "live" (every live), "sing" (singing rooms) or "dance" (owner, 12 Dec 2026: Live Dance opens
+     *  here like the other two — its three mode boxes under the same filters; a box opens that mode's lives) */
     private var filter = "live"
+    private var danceHome: JSONObject? = null
+    private var danceErr = ""
+    private var danceLoading = false
+    private var danceAt = 0L
+    private fun loadDance(force: Boolean = false, done: (() -> Unit)? = null) {
+        if (danceLoading || (!force && danceHome != null && System.currentTimeMillis() - danceAt < 8000)) { done?.invoke(); return }
+        danceLoading = true
+        DanceApi.call("home") { r ->
+            danceLoading = false
+            if (r.ok) { danceHome = r.data; danceErr = ""; danceAt = System.currentTimeMillis() } else if (danceHome == null) danceErr = r.text("Could not load Live Dance.")
+            if (filter == "dance") render()
+            done?.invoke()
+        }
+    }
     private val chipViews = LinkedHashMap<String, TextView>()
     private fun paintChips() {
         for ((k, v) in chipViews) {
@@ -134,8 +149,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 gravity = Gravity.CENTER; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
                 contentDescription = label
                 setOnClickListener {
-                    if (key == "dance") { screen.nav.go("/dance"); return@setOnClickListener }
-                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0) }
+                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
                 }
                 Ui.pressable(this, 0.95f)
             }
@@ -168,10 +182,17 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         })
         col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 8f))
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        goLive.setOnClickListener { val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen) }
+        goLive.setOnClickListener {
+            if (filter == "dance") {
+                val dm = danceHome?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+                screen.nav.go(if (dm != null) "/dance/${dm.optString("id")}" else "/dance?m=solo&golive=1")
+                return@setOnClickListener
+            }
+            val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen)
+        }
         addView(goLive, DK.flp(DK.WRAP, Ui.dpi(54f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
         render()
-        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); screen.refreshHome(done) }
+        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
     }
 
     private fun openRoom(r: JSONObject) = screen.nav.go("/live/${r.optString("id")}")
@@ -195,11 +216,12 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility == View.VISIBLE && isAttachedToWindow && isShown) loadCoins()
+        if (visibility == View.VISIBLE && isAttachedToWindow && isShown) { loadCoins(); if (filter == "dance") loadDance() }
     }
 
     fun render() {
         val h = screen.home
+        if (filter == "dance") { renderDance(); if (h != null) loadCoins(); return }
         val mine = liveMine(h)
         goLive.visibility = if (h != null) View.VISIBLE else View.GONE
         goLive.text = if (mine != null) "Open My Live" else "Go Live"
@@ -220,9 +242,28 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (h != null) loadCoins()
     }
 
+    /** the "Live Dance" filter: You are live (dance) · the three mode boxes (Solo · 1 vs 1 · 2 vs 2) */
+    private fun renderDance() {
+        val d = danceHome
+        val dm = d?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+        goLive.visibility = if (d?.optBoolean("can_host") == true || dm != null) View.VISIBLE else View.GONE
+        goLive.text = if (dm != null) "Open My Live" else "Go Live Dance"
+        goLive.contentDescription = goLive.text
+        val items = ArrayList<Item>()
+        if (dm != null) items.add(Item(T_DMINE, dm))
+        if (d == null && danceErr.isNotEmpty()) items.add(Item(T_ERROR))
+        else {
+            val all = DK.arr(d?.optJSONArray("rooms"))
+            DK.MODES.forEach { m -> items.add(Item(T_DBOX, JSONObject().put("mode", m), key = "d$m")) }
+            dboxRooms = DK.MODES.associateWith { m -> all.filter { it.optString("mode") == m } }
+        }
+        adapter.set(items)
+    }
+    private var dboxRooms: Map<String, List<JSONObject>> = emptyMap()
+
     // ───────── the grid's items ─────────
     private class Item(val type: Int, val room: JSONObject? = null, val key: String = "") {
-        fun id(): String = when (type) { T_ROOM -> "r" + room?.optString("id"); T_SKELETON -> key; else -> "t$type" }
+        fun id(): String = when (type) { T_ROOM -> "r" + room?.optString("id"); T_SKELETON, T_DBOX -> key; else -> "t$type" }
     }
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         var items: List<Item> = emptyList()
@@ -238,6 +279,9 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         override fun onCreateViewHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder = object : RecyclerView.ViewHolder(when (type) {
             T_ROOM -> LoungeCard(context)
             T_SKELETON -> SkeletonCard(context)
+            T_DBOX -> DanceListPage.ModeBox(context).apply {
+                (layoutParams as? RecyclerView.LayoutParams)?.setMargins(Ui.dpi(12f), Ui.dpi(4f), Ui.dpi(12f), Ui.dpi(14f))
+            }
             else -> FrameLayout(context)
         }) {}
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -245,6 +289,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             when (it.type) {
                 T_ROOM -> (holder.itemView as LoungeCard).bind(it.room!!, { r -> openRoom(r) }, { r -> share(r) })
                 T_SKELETON -> {}
+                T_DBOX -> {
+                    val m = it.room!!.optString("mode")
+                    (holder.itemView as DanceListPage.ModeBox).bind(m, dboxRooms[m].orEmpty(), danceHome == null) { mode -> screen.nav.go("/dance?m=$mode") }
+                }
                 else -> bindSimple(holder.itemView as FrameLayout, it)
             }
         }
@@ -272,10 +320,13 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 f.addView(row, DK.flp(DK.MATCH, DK.WRAP))
             }
             T_MINE -> f.addView(liveMineBanner(ctx, it.room!!) { openRoom(it.room) }, DK.flp(DK.MATCH, DK.WRAP, l = 12f, t = 4f, r = 12f, b = 10f))
+            T_DMINE -> f.addView(liveMineBanner(ctx, it.room!!.put("name", it.room.optString("name").ifEmpty { DK.mode(it.room.optString("mode")).label })) { screen.nav.go("/dance/${it.room.optString("id")}") },
+                DK.flp(DK.MATCH, DK.WRAP, l = 12f, t = 4f, r = 12f, b = 10f))
             T_ERROR -> {
+                val dance = filter == "dance"
                 val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }
-                c.addView(DK.t(ctx, screen.homeErr, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER })
-                c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
+                c.addView(DK.t(ctx, if (dance) danceErr else screen.homeErr, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER })
+                c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { if (dance) loadDance(true) else screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP, l = 16f, r = 16f))
             }
             T_EMPTY -> {
@@ -298,6 +349,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
 
     companion object {
         const val T_TITLE = 1; const val T_MINE = 2; const val T_SKELETON = 3; const val T_ERROR = 4; const val T_EMPTY = 5; const val T_ROOM = 6
+        const val T_DBOX = 7; const val T_DMINE = 8
         /** the card's background when the host has no photo (the design's gradients) */
         private val GRADS = listOf(
             intArrayOf(Ui.c("#1E1B6E"), Ui.c("#2A1450"), Ui.c("#0D0A26")), intArrayOf(Ui.c("#7A1FA2"), Ui.c("#B0247A"), Ui.c("#2A0A33")),

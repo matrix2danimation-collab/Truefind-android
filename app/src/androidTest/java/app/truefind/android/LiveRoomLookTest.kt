@@ -292,8 +292,8 @@ class LiveRoomLookTest {
             check(room() != null, "round $round: the room did not open — on screen: ${onScreen()}")
             // his top bar
             check(has("Leave room") && has("Share room") && has("Room menu"), "round $round: the top bar (‹ · share · ⋯) is missing — ${onScreen()}")
-            check(seesText("Chill Talk Room") && seesText("🔥 LIVE") && seesText("ID: TF-482913"), "round $round: name / LIVE / ID missing")
-            check(seesText(" Online"), "round $round: the Online count is missing")
+            check(seesText("Chill Talk Room") && seesText("LIVE") && seesText("ID TF-482913"), "round $round: name / LIVE / ID missing")
+            check(has(" watching", true), "round $round: the watching count is missing")
             check(has("Host profile"), "round $round: the host chip is missing")
             check(has("Gifts"), "round $round: the round gift box is missing")
             // the host on the whole screen; 3 seats left, 3 right

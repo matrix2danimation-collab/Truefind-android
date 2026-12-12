@@ -139,7 +139,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
     private fun mine(): JSONObject? = home?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
 
     /** the "Go Live Dance" sheet; after starting, the host goes into the new live */
-    private fun openGoLive() {
+    fun openGoLive() {
         val langs = ArrayList<String>()
         home?.optJSONArray("languages")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotBlank() }?.let { langs.add(it) } }
         DanceSheets.goLive(screen, langs, mode.ifEmpty { "solo" }) { id -> screen.nav.go("/dance/$id") }
@@ -277,8 +277,8 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         }
     }
 
-    /** ModeBox: one big box per mode */
-    private class ModeBox(ctx: Context) : LinearLayout(ctx) {
+    /** ModeBox: one big box per mode (also on the Live page's "Live Dance" filter, owner 12 Dec 2026) */
+    class ModeBox(ctx: Context) : LinearLayout(ctx) {
         private val head = FrameLayout(ctx)
         private val liveTv: TextView
         private val liveDot = BlinkDot(ctx, Color.WHITE)
