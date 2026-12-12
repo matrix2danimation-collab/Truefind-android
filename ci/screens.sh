@@ -538,8 +538,8 @@ if [ "$SET" = eight ]; then
   rshot e03-online-green 10 --es tf_open on
   rshot e04-offline-page 10 --es tf_open off
   R="--es tf_preview home"
-  TAPTO="@540 2210" rshot e05-live 9
-  TAPTO="@540 2210|Singing" rshot e06-live-singing 9
+  TAPTO="@540 2262" rshot e05-live 9
+  TAPTO="@540 2262|Singing" rshot e06-live-singing 9
   R="--es tf_preview profile"
   rshot e07-new-sheet 10 --es tf_open new
   rshot e08-templates 10 --es tf_open templates

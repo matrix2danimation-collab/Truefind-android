@@ -70,7 +70,7 @@ object PRing {
             val v = Math.round(sizePx * CRYSTAL_VIEW)
             box.addView(CrystalRingView(ctx), FrameLayout.LayoutParams(v, v, Gravity.CENTER))
         } else {
-            box.background = TK.TierRing(m, tier)
+            box.background = TK.TierRing(m, tier, hollow = ringOnly)
             box.addView(pic, FrameLayout.LayoutParams(m.pi(76f - 10f), m.pi(76f - 10f), Gravity.CENTER))
         }
         return box

@@ -788,7 +788,7 @@ object TK {
      * Drawn as 90 short arcs, each its own colour (owner, 8 Dec 2026: a thin dark line showed on the ring's right side —
      * Android's sweep gradient leaves a seam where it starts; the arcs have none).
      */
-    class TierRing(private val m: Zm, private val tier: Int) : Drawable() {
+    class TierRing(private val m: Zm, private val tier: Int, private val hollow: Boolean = false) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val arc = RectF()
         private val seg = IntArray(N)
@@ -817,7 +817,7 @@ object TK {
             super.onBoundsChange(b)
             baked = null
             if (b.width() <= 0 || b.height() <= 0 || b.width() > 1500 || b.height() > 1500) return
-            val key = "r|$tier|${m.z}|${b.width()}x${b.height()}"
+            val key = "r|$tier|$hollow|${m.z}|${b.width()}x${b.height()}"
             Baked.get(key)?.let { baked = it; return }
             try {
                 val bmp = android.graphics.Bitmap.createBitmap(b.width(), b.height(), android.graphics.Bitmap.Config.ARGB_8888)
@@ -839,6 +839,8 @@ object TK {
             p.style = Paint.Style.STROKE; p.strokeWidth = sw; p.strokeCap = Paint.Cap.BUTT
             val step = 360f / N
             for (i in 0 until N) { p.color = seg[i]; c.drawArc(arc, i * step - .4f, step + .8f, false, p) }
+            // hollow (the Templates page, owner 12 Dec 2026): only the ring, nothing in its middle
+            if (hollow) return
             p.style = Paint.Style.FILL
             p.color = Color.WHITE; c.drawCircle(cx, cy, r - w, p)
         }
