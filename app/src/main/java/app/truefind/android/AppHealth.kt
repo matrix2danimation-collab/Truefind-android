@@ -222,26 +222,23 @@ object AppHealth {
             var stuckSeen = 0L
             while (watching && gen == watchGen) {
                 val now = SystemClock.uptimeMillis()
-                // (11 Dec 2026, owner: "it stood 3–4 s after my tap — make it half a second") half a second idle, and at the
-                // head of the queue Android's "wait for the next frame" mark: that frame will not come — the app starts
-                // afresh at once instead of waiting seconds. When: the app is coming back, or a finger waits, or (15:42 the
-                // same day: the screen was switched on with the app open — 24 s frozen) the app is on the screen, the screen
-                // is on, and the mark has stood there for 0.7 s by the watcher's own clock.
-                // (on its own, ahead of the other checks: before, it shut them out while the main thread was idle)
-                if (!fastDone && pongAt < postedAt && now - postedAt >= FAST_MS && mainIdle()) {
+                // Give frame recovery both chances before considering a process restart.
+                // A short barrier during resume is normal, including on slower devices.
+                if (!fastDone && pongAt < postedAt && kicks == 2 && now - postedAt >= HANG_MS && mainIdle()) {
                     val q = queueText()
                     val head = q.substringAfter("Message 0: {", "").substringBefore("}")
                     if (head.contains("barrier=")) {
                         if (stuckSeen == 0L) stuckSeen = now
                         val back = q.contains("ResumeActivityItem") || q.contains("StartActivityItem") || q.contains("TopResumedActivityChangeItem")
-                        val shown = fg && screenOn() && now - stuckSeen >= 700L
-                        if (back || now - touchedAt < 3000L || shown) {
+                        val active = screenOn() && (back || fg || now - touchedAt < 3000L)
+                        val r = restart
+                        if (r != null && RecoveryPolicy.restartDue(now - postedAt, now - stuckSeen, kicks, active) &&
+                            watching && gen == watchGen && pongAt < postedAt) {
                             fastDone = true
-                            val r = restart
-                            if (r != null) { kickNote = "fast: " + q.take(420); r("found in ${now - postedAt} ms (${if (back) "coming back" else if (shown) "on the screen" else "a finger"}) · " + q.take(420)) }
+                            r("found in ${now - postedAt} ms after two frame requests · " + q.take(420))
                         }
                     } else stuckSeen = 0L
-                }
+                } else stuckSeen = 0L
                 if (pongAt >= postedAt) {
                     stuckSeen = 0L
                     // the last question was answered: was it a long wait?
@@ -280,7 +277,6 @@ object AppHealth {
     }
 
     @Volatile private var watchStopAt = 0L
-    private const val FAST_MS = 450L
     /** MainActivity: the app closes and opens afresh (a screen that can no longer draw); any thread */
     @Volatile var restart: ((String) -> Unit)? = null
     /** last finger on the screen (input still arrives while Android holds the other messages) */
@@ -295,8 +291,8 @@ object AppHealth {
         Looper.getMainLooper().dump({ if (lines.size < 40) lines.add(it.trim()) }, "")
         lines.drop(1).joinToString(" | ")
     } catch (e: Throwable) { "" }
-    private const val KICK_MS = 1200L
-    private const val KICK2_MS = 3500L
+    private const val KICK_MS = 450L
+    private const val KICK2_MS = 1500L
     /** MainActivity: asks the stopped screen for a new frame (returns what it found and did) — runs on the main thread */
     @Volatile var unstick: ((Int) -> String)? = null
     @Volatile private var kickNote = ""
@@ -306,7 +302,11 @@ object AppHealth {
     } catch (e: Throwable) { false }
     private fun kick(round: Int) {
         val f = unstick ?: return
-        val r = Runnable { kickNote = try { "wake $round: " + f(round) } catch (e: Throwable) { "wake $round failed: ${e.javaClass.simpleName}" } }
+        val generation = watchGen
+        val sent = postedAt
+        val r = Runnable {
+            if (!watching || generation != watchGen || sent != postedAt || pongAt >= sent) return@Runnable
+            kickNote = try { "wake $round: " + f(round) } catch (e: Throwable) { "wake $round failed: ${e.javaClass.simpleName}" } }
         // an "asynchronous" message: Android lets it through even while it holds the others back for a frame
         try { main.sendMessage(android.os.Message.obtain(main, r).apply { isAsynchronous = true }) } catch (e: Throwable) { }
     }

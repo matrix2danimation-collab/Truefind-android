@@ -291,25 +291,14 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
             sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
         } catch (e: Throwable) { }
-        // (10 Dec 2026, 23:23: his phone's report showed it plainly — at the head of the queue Android's "wait for the next
-        // frame" mark, behind it the app's own "you are on the screen again" message; 3.5 s, and the frame never came.
-        // It happens only after the app has lain in Recents a long time (30 min and more): the phone's line that brings
-        // the frames is gone by then, and nothing inside the app can lay it again.) The second time the screen is found
-        // stopped like that, the app starts afresh at once — a second of loading instead of a screen that stays frozen.
-        val text = sb.toString()
-        val stuckHead = text.contains("Message 0: {") && text.substringAfter("Message 0: {").substringBefore("}").contains("barrier=")
-        if (round >= 2 && stuckHead && (text.contains("ResumeActivityItem") || text.contains("StartActivityItem") || text.contains("TopResumedActivityChangeItem") || hasWindowFocus() ||
-                android.os.SystemClock.uptimeMillis() - AppHealth.touchedAt < 3000L) && !(::calls.isInitialized && calls.busyWithCall)) {
-            restartFresh(text)
-            return "$text · started afresh"
-        }
-        return text
+        // Only the watchdog decides whether frame recovery has failed.
+        return sb.toString()
     }
 
     /** the app closes itself and opens again on its first page (only for a screen that can no longer draw) */
     private fun restartFresh(note: String) {
         try {
-            AppHealth.issue("hang", "frozen", code = "RESTARTED", detail = "The screen could not draw any more (back from Recents after a long time) — the app started afresh · $note", now = true)
+            AppHealth.issue("hang", "frozen", code = "RESTARTED", detail = "Frame recovery timed out — restarting · $note", now = true)
             AppHealth.saveNow()
         } catch (e: Throwable) { }
         try {

@@ -73,20 +73,39 @@ object Photos {
     }
 
     // private photos (file uri) → a signed address, asked once and remembered
-    private val signed = HashMap<String, String>()
+    private val signed = PhotoLinkCache { android.os.SystemClock.elapsedRealtime() }
+    private var photoSession = ""
+    private fun cachedLink(raw: String): String? {
+        val token = Api.token
+        if (photoSession != token) {
+            photoSession = token
+            signed.clear()
+            signing.clear()
+        }
+        return signed[raw]
+    }
     private val signing = HashMap<String, MutableList<(String) -> Unit>>()
 
     /** The address to download [raw] from ("" = none). Private files are signed first (like resolveAvatar). */
     fun url(raw: String, done: (String) -> Unit) {
         if (raw.isBlank()) { done(""); return }
         if (raw.startsWith("http") || raw.startsWith("demo:") || local(raw)) { done(raw); return }
-        signed[raw]?.let { done(it); return }
+        cachedLink(raw)?.let { done(it); return }
         signing[raw]?.let { it.add(done); return }
-        signing[raw] = mutableListOf(done)
+        val session = photoSession
+        val callbacks = mutableListOf(done)
+        signing[raw] = callbacks
+        val started = android.os.SystemClock.elapsedRealtime()
         Api.core("CreateFileSignedUrl", org.json.JSONObject().put("file_uri", raw).put("expires_in", 3600)) { r ->
+            val current = signing[raw] === callbacks
+            if (current) signing.remove(raw)
+            if (!current || session != Api.token) {
+                callbacks.forEach { it("") }
+                return@core
+            }
             val u = r.data.optString("signed_url").ifBlank { r.data.optString("url") }
-            if (u.isNotBlank()) signed[raw] = u
-            signing.remove(raw)?.forEach { it(u) }
+            signed.record(raw, u, r.status, started)
+            callbacks.forEach { it(u) }
         }
     }
 
@@ -128,7 +147,7 @@ object Photos {
     fun cachedCover(raws: List<String>, w: Int, h: Int): Bitmap? {
         for (r in raws) {
             if (r.isBlank()) continue
-            val u = if (r.startsWith("http") || local(r)) r else signed[r] ?: continue
+            val u = if (r.startsWith("http") || local(r)) r else cachedLink(r)?.takeIf { it.isNotEmpty() } ?: continue
             cache.get("c${w}x$h|$u")?.let { return it }
         }
         return null
@@ -158,7 +177,7 @@ object Photos {
     fun cached(raws: List<String>, size: Int): Bitmap? {
         for (r in raws) {
             if (r.isBlank()) continue
-            val u = if (r.startsWith("http") || local(r)) r else signed[r] ?: continue
+            val u = if (r.startsWith("http") || local(r)) r else cachedLink(r)?.takeIf { it.isNotEmpty() } ?: continue
             get(u, size)?.let { return it }
         }
         return null
