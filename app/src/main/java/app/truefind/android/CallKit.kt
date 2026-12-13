@@ -418,17 +418,26 @@ class WaveRings(ctx: Context) : LoopView(ctx, 2600) {
 
 /** Photos for the call screens: round copies, cover copies (full screen), and blurred backgrounds. */
 object CallPics {
+    // Transient hints only. Call rendering already resizes local images off the UI thread.
+    private const val DRAWN = "tf-drawn:"
+    private val faces = android.util.LruCache<String, Bitmap>(4)
+    fun drawnFace(bitmap: Bitmap): String {
+        val key = DRAWN + java.util.UUID.randomUUID()
+        faces.put(key, bitmap)
+        return key
+    }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun decode(ctx: Context, raw: String): Bitmap? = try {
         when {
+            raw.startsWith(DRAWN) -> faces.get(raw)
             raw.startsWith("data:") -> { val b = Base64.decode(raw.substringAfter(","), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
             raw.startsWith("asset:") -> ctx.assets.open(raw.removePrefix("asset:")).use { BitmapFactory.decodeStream(it) }
             else -> null
         }
     } catch (e: Throwable) { null }
 
-    private fun local(raw: String) = raw.startsWith("data:") || raw.startsWith("asset:")
+    private fun local(raw: String) = raw.startsWith(DRAWN) || raw.startsWith("data:") || raw.startsWith("asset:")
 
     /** a square, centre-cropped copy of [src] of [px] pixels */
     fun square(src: Bitmap, px: Int): Bitmap {

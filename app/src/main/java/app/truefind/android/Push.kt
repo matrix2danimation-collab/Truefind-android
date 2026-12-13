@@ -366,7 +366,13 @@ object Push {
             .setAutoCancel(true)
             .setContentIntent(open(ctx, SUMMARY_TAG.hashCode(), "/"))
             .build()
-        nm.notify(SUMMARY_TAG, SUMMARY_ID, n)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        try {
+            nm.notify(SUMMARY_TAG, SUMMARY_ID, n)
+        } catch (_: SecurityException) {
+            // Permission can change after the check, before the system posts the summary.
+        }
     }
 
     private fun gone(ctx: Context): PendingIntent = PendingIntent.getBroadcast(ctx, 77, Intent(ctx, PushGoneReceiver::class.java).setAction("app.truefind.android.PUSH_GONE"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

@@ -9,7 +9,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
-import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -19,7 +18,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 
 /**
  * EXPLORE · CONNECT — native version of src/pages/Explore.jsx.
@@ -553,14 +551,9 @@ class ExploreScreen(
         return AvatarArt.forPerson(p, size)
     }
 
-    /** The drawn face as a PNG data address, for the web demo call page. */
-    private fun faceUrl(p: Person): String {
-        if (p.photoUrls.isNotEmpty()) return p.photoUrls.last()
-        val bmp = AvatarArt.forPerson(p, Ui.dpi(96f))
-        val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-        return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    }
+    /** Call screens are native. Pass the drawn face directly without PNG encoding on the UI thread. */
+    private fun faceUrl(p: Person): String =
+        p.photoUrls.lastOrNull() ?: CallPics.drawnFace(AvatarArt.forPerson(p, Ui.dpi(96f)))
 
     private fun peerJson(p: Person) = JSONObject()
         .put("name", p.firstName).put("photo", faceUrl(p)).put("age", p.age)
