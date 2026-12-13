@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -133,6 +135,8 @@ object Auth {
     private const val EARLY_S = 180L
 
     private val lock = Any()
+    // Network requests serialize here. Login and logout never wait for the network.
+    private val renewalLock = Any()
     private val main = Handler(Looper.getMainLooper())
     private val pool = Executors.newSingleThreadExecutor()
     @Volatile private var prefs: SharedPreferences? = null
@@ -155,23 +159,21 @@ object Auth {
      * Reads the kept sign-in into [Api] (true when there is one). A Base44 sign-in kept by an older version of the
      * app has no refresh token: it is not a Supabase sign-in, so it is forgotten and the sign-in page shows.
      */
-    fun load(ctx: Context): Boolean {
+    fun load(ctx: Context): Boolean = synchronized(lock) {
         val p = prefs(ctx)
         val token = p.getString("token", "").orEmpty()
         val r = p.getString("refresh", "").orEmpty()
         if (token.isEmpty() || r.isEmpty()) {
-            if (token.isNotEmpty()) p.edit().remove("token").remove("app_id").remove("origin").remove("expert").apply()
+            if (token.isNotEmpty()) p.edit { remove("token").remove("app_id").remove("origin").remove("expert") }
             return false
         }
-        synchronized(lock) {
-            refresh = r
-            exp = p.getLong("exp", 0L)
-            userId = p.getString("uid", "").orEmpty()
-            phone = p.getString("phone", "").orEmpty()
-            Api.appId = Supa.APP_ID
-            Api.token = token
-        }
-        return true
+        refresh = r
+        exp = p.getLong("exp", 0L)
+        userId = p.getString("uid", "").orEmpty()
+        phone = p.getString("phone", "").orEmpty()
+        Api.appId = Supa.APP_ID
+        Api.token = token
+        true
     }
 
     /** a kept sign-in, without reading it into [Api] */
@@ -202,7 +204,7 @@ object Auth {
     fun clear(ctx: Context) {
         synchronized(lock) {
             refresh = ""; exp = 0L; userId = ""; phone = ""
-            prefs(ctx).edit().remove("token").remove("refresh").remove("exp").remove("uid").remove("phone").remove("expert").apply()
+            prefs(ctx).edit { remove("token").remove("refresh").remove("exp").remove("uid").remove("phone").remove("expert") }
         }
     }
 
@@ -230,28 +232,35 @@ object Auth {
      * is not close to its end (the server said it ran out). true = a good access token is in [Api.token].
      */
     fun renew(force: Boolean): Boolean {
+        if (Looper.myLooper() == Looper.getMainLooper()) return false
         val before = Api.token
-        synchronized(lock) {
+        synchronized(renewalLock) {
             // another thread renewed it meanwhile: that one is used
             if (Api.token != before && Api.token.isNotEmpty()) return true
             val now = System.currentTimeMillis() / 1000
             if (!force && exp - now > EARLY_S) return true
-            val r = refresh
-            if (r.isEmpty() || Api.token.isEmpty()) return false
-            val res = Supa.auth("POST", "token?grant_type=refresh_token", JSONObject().put("refresh_token", r))
-            if (res.ok && take(null, res.data)) {
-                val t = Api.token
-                main.post { onRenewed?.invoke(t) }
-                return true
+            val r = synchronized(lock) {
+                if (Api.token != before || before.isEmpty() || refresh.isEmpty()) return false
+                refresh
             }
-            // no internet / the server busy: the old token stays (it may still be good); asked again next time
-            if (res.status == 0 || res.status == 429 || res.status >= 500) return false
-            // the refresh token is not accepted any more (signed out elsewhere, account removed): the sign-in is over
-            android.util.Log.w("TFAuth", "sign-in ended by the server (${res.status})")
-            refresh = ""; exp = 0L
-            prefs?.edit()?.remove("refresh")?.remove("exp")?.apply()
-            main.post { onEnded?.invoke() }
-            return false
+            val res = Supa.auth("POST", "token?grant_type=refresh_token", JSONObject().put("refresh_token", r))
+            synchronized(lock) {
+                // An old response must never restore a signed-out account or end a newer one.
+                if (refresh != r || Api.token != before) return false
+                if (res.ok && take(null, res.data)) {
+                    val t = Api.token
+                    main.post { if (Api.token == t && refresh.isNotEmpty()) onRenewed?.invoke(t) }
+                    return true
+                }
+                // no internet / the server busy: the old token stays (it may still be good); asked again next time
+                if (res.status == 0 || res.status == 429 || res.status >= 500) return false
+                // the refresh token is not accepted any more (signed out elsewhere, account removed): the sign-in is over
+                android.util.Log.w("TFAuth", "sign-in ended by the server (${res.status})")
+                refresh = ""; exp = 0L
+                prefs?.edit { remove("refresh").remove("exp") }
+                main.post { if (Api.token == before && refresh.isEmpty()) onEnded?.invoke() }
+                return false
+            }
         }
     }
 

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.scale
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -89,7 +91,7 @@ object ReelMaker {
     private fun smaller(b: Bitmap, short: Int): Bitmap {
         val s = min(b.width, b.height); if (s <= short) return b
         val k = short.toFloat() / s
-        val out = Bitmap.createScaledBitmap(b, max(1, (b.width * k).roundToInt()), max(1, (b.height * k).roundToInt()), true)
+        val out = b.scale(max(1, (b.width * k).roundToInt()), max(1, (b.height * k).roundToInt()), true)
         if (out !== b) b.recycle()
         return out
     }

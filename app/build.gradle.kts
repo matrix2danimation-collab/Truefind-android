@@ -135,6 +135,7 @@ if (firebaseOn) {
 }
 
 dependencies {
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
     implementation("com.google.firebase:firebase-messaging")

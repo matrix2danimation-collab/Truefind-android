@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.view.isGone
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -391,7 +394,7 @@ class AdNameRow(ctx: Context, private val name: TextView, private val after: Vie
     override fun onMeasure(ws: Int, hs: Int) {
         val w = MeasureSpec.getSize(ws)
         after.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        val aw = if (after.visibility == GONE || after.measuredWidth == 0) 0 else after.measuredWidth + Ui.dpi(gapDp)
+        val aw = if (after.isGone || after.measuredWidth == 0) 0 else after.measuredWidth + Ui.dpi(gapDp)
         name.measure(MeasureSpec.makeMeasureSpec(max(0, w - aw), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         setMeasuredDimension(if (MeasureSpec.getMode(ws) == MeasureSpec.UNSPECIFIED) name.measuredWidth + aw else w, max(name.measuredHeight, after.measuredHeight))
     }
@@ -639,7 +642,7 @@ object AdPics {
         val k = max(w.toFloat() / src.width, h.toFloat() / src.height)
         val cw = (w / k).toInt().coerceIn(1, src.width); val ch = (h / k).toInt().coerceIn(1, src.height)
         val sx = (src.width - cw) / 2; val sy = (src.height - ch) / 2
-        val out = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         Canvas(out).drawBitmap(src, Rect(sx, sy, sx + cw, sy + ch), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return out
     }

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isEmpty
+
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
@@ -379,7 +381,7 @@ object DanceSheets {
         fun group(title: String, opt: Boolean, list: List<String>, icons: Map<String, String>, fallback: String, pick: (String) -> Unit) {
             val t = SpannableStringBuilder(title)
             if (opt) { val a = t.length; t.append(" (optional)"); t.setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a, t.length, 0); t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.NORMAL), a, t.length, 0) }
-            s.body.addView(DK.t(ctx, t, 14.5f, DK.INK), DK.llp(t = if (s.body.childCount == 0) 2f else 14f, b = 8f))
+            s.body.addView(DK.t(ctx, t, 14.5f, DK.INK), DK.llp(t = if (s.body.isEmpty()) 2f else 14f, b = 8f))
             val flow = DanceFlowRow(ctx)
             val chips = ArrayList<TextView>()
             list.forEach { v ->
@@ -608,7 +610,7 @@ object DanceSheets {
             DanceApi.call("seat_list", JSONObject().put("room_id", page.roomId)) { r ->
                 if (!s.isOpen) return@call
                 if (r.ok) render(r.data)
-                else if (list.childCount == 0 || list.getChildAt(0) is FrameLayout) {
+                else if (list.isEmpty() || list.getChildAt(0) is FrameLayout) {
                     list.removeAllViews(); list.addView(DK.t(ctx, r.text(), 15f, DK.ERR, true, 0).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(30f), 0, Ui.dpi(30f)) })
                 } else screen.showToast(r.text())
             }

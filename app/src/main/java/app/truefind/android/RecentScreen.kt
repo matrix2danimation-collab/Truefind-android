@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -633,7 +636,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val btns = Tf.row(ctx)
         btns.addView(Tf.t(ctx, "Not now", 14.5f, SUB).apply {
             gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E1DBFF")); isClickable = true
-            setOnClickListener { prefs.edit().putBoolean("no_${c.optString("id")}", true).apply(); drawPrompt() }
+            setOnClickListener { prefs.edit { putBoolean("no_${c.optString("id")}", true) }; drawPrompt() }
             Ui.pressable(this, .96f)
         }, Tf.ll(0, Ui.dpi(42f), 1f, r = 10f))
         btns.addView(Tf.row(ctx, Gravity.CENTER).apply {
@@ -914,7 +917,7 @@ class RecentRowsBox(ctx: Context) : LinearLayout(ctx) {
     private val runOf = HashMap<View, Path>()
     private val runs = ArrayList<Path>()
     init { setWillNotDraw(false) }
-    private fun isRow(v: View) = v.visibility == View.VISIBLE && v.getTag(ROW) == true
+    private fun isRow(v: View) = v.isVisible && v.getTag(ROW) == true
     override fun dispatchDraw(canvas: Canvas) {
         runOf.clear(); runs.clear()
         val rad = Ui.dp(14f)

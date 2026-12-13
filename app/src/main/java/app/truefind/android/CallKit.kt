@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
@@ -396,9 +400,9 @@ class CallPulse(ctx: Context, video: Boolean) : LoopView(ctx, 2000) {
         val rot = seg(t, floatArrayOf(0f, .12f, .22f, .32f, .42f, .52f, .66f, 1f), floatArrayOf(0f, 0f, -14f, 10f, -8f, 0f, 0f, 0f))
         val sc = seg(t, floatArrayOf(0f, .12f, .22f, .32f, .42f, .52f, .66f, 1f), floatArrayOf(1f, 1f, 1.12f, 1.12f, 1.12f, 1.08f, 1f, 1f))
         val ico = Math.round(s * .44f).toFloat()
-        c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(sc, sc)
+        c.withSave { c.translate(cx, cy); c.rotate(rot); c.scale(sc, sc)
         icon.draw(c, -ico / 2f, -ico / 2f, ico, ico)
-        c.restore()
+        }
     }
 }
 
@@ -442,7 +446,7 @@ object CallPics {
     /** a square, centre-cropped copy of [src] of [px] pixels */
     fun square(src: Bitmap, px: Int): Bitmap {
         val side = minOf(src.width, src.height)
-        val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val sx = (src.width - side) / 2; val sy = (src.height - side) / 2
         Canvas(out).drawBitmap(src, Rect(sx, sy, sx + side, sy + side), Rect(0, 0, px, px), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return out
@@ -453,7 +457,7 @@ object CallPics {
         val k = maxOf(w.toFloat() / src.width, h.toFloat() / src.height)
         val cw = (w / k).toInt().coerceIn(1, src.width); val ch = (h / k).toInt().coerceIn(1, src.height)
         val sx = (src.width - cw) / 2; val sy = (src.height - ch) / 2
-        val out = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         Canvas(out).drawBitmap(src, Rect(sx, sy, sx + cw, sy + ch), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return out
     }
@@ -478,7 +482,7 @@ object CallPics {
      */
     fun blurred(ctx: Context, raw: String, w: Int, h: Int, done: (Bitmap?) -> Unit) {
         val sw = (w / 10).coerceAtLeast(8); val sh = (h / 10).coerceAtLeast(8)
-        fill(ctx, raw, sw * 4, sh * 4) { b -> if (b == null) done(null) else Api.async({ soften(Bitmap.createScaledBitmap(b, sw, sh, true)) }, done) }
+        fill(ctx, raw, sw * 4, sh * 4) { b -> if (b == null) done(null) else Api.async({ soften(b.scale(sw, sh, true)) }, done) }
     }
 
     /** blur(1.6px) on the small copy: two passes of a 3 × 3 box blur */
@@ -496,7 +500,7 @@ object CallPics {
             }
             val t = a; a = b; b = t
         }
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         out.setPixels(a, 0, w, 0, 0, w, h)
         return out
     }

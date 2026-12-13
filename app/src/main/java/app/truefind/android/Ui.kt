@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -47,11 +49,11 @@ object Ui {
     fun dp(v: Float): Float = v * density
     fun dpi(v: Float): Int = (v * density + 0.5f).toInt()
 
-    fun c(hex: String): Int = Color.parseColor(hex)
+    fun c(hex: String): Int = hex.toColorInt()
 
     /** "#RRGGBB" + alpha 0..1 */
     fun ca(hex: String, a: Float): Int {
-        val base = Color.parseColor(hex)
+        val base = hex.toColorInt()
         return Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(base), Color.green(base), Color.blue(base))
     }
 

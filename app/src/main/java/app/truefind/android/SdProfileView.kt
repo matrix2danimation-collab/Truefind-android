@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isVisible
+
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -38,7 +40,7 @@ object SdProfileView {
         menu.addView(sdText(ctx, "Report", 15f, K.ink2).icon(Icon(Lucide.Flag, K.ink2, 17f), 10f).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(10f), 0, dpi(10f), 0) }
             .onTap { menu.visibility = View.GONE; h.moderate(p, "report") }, lp(dpi(158f), dpi(44f)))
         top.addView(ImageView(ctx).apply { setImageDrawable(Icon(Lucide.MoreVertical, ink, 24f, 2.6f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "More options" }
-            .press().onTap { menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE }, FrameLayout.LayoutParams(dpi(44f), dpi(44f), Gravity.END))
+            .press().onTap { menu.visibility = if (menu.isVisible) View.GONE else View.VISIBLE }, FrameLayout.LayoutParams(dpi(44f), dpi(44f), Gravity.END))
         col.addView(top, lp(MATCH, WRAP))
 
         // ── round photo (gradient ring, white gap) + verified seal ──

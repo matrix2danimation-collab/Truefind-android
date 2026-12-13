@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
@@ -189,7 +191,7 @@ class AdExperts(a: AdminScreen) : AdTab(a) {
         val photos = experts.filter { AF.s(it, "pending_photo").isNotEmpty() }; val leaves = experts.filter { AF.s(it, "leave_status") == "pending" }
         root.addView(AU.filters(ctx, listOf(Triple("apps", "Forms", apps.size), Triple("cases", "Reports", cases.size), Triple("photos", "Photos", photos.size), Triple("leave", "Leaving", leaves.size), Triple("experts", "Experts", 0)), view) { view = it; render() })
         val list = AU.col(ctx)
-        fun add(v: View) { list.addView(v, AU.lp(-1, -2, t = if (list.childCount > 0) 10f else 0f)) }
+        fun add(v: View) { list.addView(v, AU.lp(-1, -2, t = if (list.isNotEmpty()) 10f else 0f)) }
         when (view) {
             "apps" -> if (apps.isEmpty()) add(AU.empty(ctx, AdIc.Headphones, "No forms", "Verified creators who want to become experts show here.")) else apps.forEach { add(appCard(it)) }
             "cases" -> if (cases.isEmpty()) add(AU.empty(ctx, AdIc.ShieldAlert, "No open reports", "Expert Talk reports from experts and members show here.")) else cases.forEach { add(caseCard(it)) }

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,7 +25,7 @@ object Showcase {
     /** after the account is read: on only for the admin (the owner) */
     fun setFor(ctx: Context, me: JSONObject?) {
         val v = !Demo.on && me?.optString("role") == "admin"
-        if (v != real) { real = v; ctx.getSharedPreferences("tfhome", 0).edit().putBoolean(PREF, v).apply() }
+        if (v != real) { real = v; ctx.getSharedPreferences("tfhome", 0).edit { putBoolean(PREF, v) } }
     }
 
     fun isShow(p: JSONObject?): Boolean = p?.optString("id")?.startsWith("show-") == true || p?.optString("user_id")?.startsWith("show-") == true

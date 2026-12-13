@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import androidx.core.content.edit
+import androidx.core.net.toUri
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -123,7 +126,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         cancel(toastHide)
         toastHide = later(3800) { toastV.animate().cancel(); toastV.visibility = View.GONE } // the web removes it at once
     }
-    fun setLang(l: String) { lang = l; prefs.edit().putString("tf_mc_lang", l).apply() }
+    fun setLang(l: String) { lang = l; prefs.edit { putString("tf_mc_lang", l) } }
     private fun fn(body: JSONObject, done: (app.truefind.android.Api.Result) -> Unit) = GameApi.call("moodChanger", body, done)
     /** web errMsg(e, f): the server's "error", else [f] */
     private fun errMsg(r: app.truefind.android.Api.Result, f: String = "Something went wrong. Please try again.") = r.data.str("error").ifEmpty { f }
@@ -689,7 +692,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
             row.addView(MC.t(ctx, txt, MC.SM, MC.inkSoft).lineH(1.45f), G.lpw(1f))
             G.click(row, 0.99f) { agreed = !agreed; paint() }
             sc.body.addView(row, G.lp(G.MATCH, G.WRAP))
-            btn = MC.Btn(ctx, "primary", "Continue", iconRight = "ArrowRight") { if (agreed) { prefs.edit().putBoolean("mc_agreed", true).apply(); startSearch() } }
+            btn = MC.Btn(ctx, "primary", "Continue", iconRight = "ArrowRight") { if (agreed) { prefs.edit { putBoolean("mc_agreed", true) }; startSearch() } }
             sc.addFoot(btn, G.dpi(50f))
             paint()
         } else sc.addFoot(MC.Btn(ctx, "secondary", "Back") { screen = "intro"; render() }, G.dpi(50f))
@@ -1441,7 +1444,7 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
         s.panel.addView(MC.Btn(ctx, "primary", "Call Tele-MANAS (14416)", icon = "HeartHandshake") { dial() }, G.lp(G.MATCH, G.dpi(50f)))
         s.panel.addView(MC.Btn(ctx, "secondary", "Back") { s.close(); sheet = null }, G.lp(G.MATCH, G.dpi(50f)).m(t = 8f))
     }
-    fun dial() { try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:14416"))) } catch (e: Throwable) { } }
+    fun dial() { try { context.startActivity(Intent(Intent.ACTION_DIAL, "tel:14416".toUri())) } catch (e: Throwable) { } }
 
     // ───────── animations ─────────
     private fun floatAnim(v: View, delay: Long) {

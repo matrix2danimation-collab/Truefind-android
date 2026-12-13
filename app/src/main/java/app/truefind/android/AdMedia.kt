@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.scale
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -131,7 +133,7 @@ class AdVideo(ctx: Context, private val src: AdSrc) : FrameLayout(ctx) {
             val rot = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
             if (rot == 90 || rot == 270) { val t = w; w = h; h = t }
             val f = try { r.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) } catch (e: Throwable) { null }
-            val small = if (f != null && max(f.width, f.height) > 900) Bitmap.createScaledBitmap(f, (f.width * 900f / max(f.width, f.height)).roundToInt(), (f.height * 900f / max(f.width, f.height)).roundToInt(), true) else f
+            val small = if (f != null && max(f.width, f.height) > 900) f.scale((f.width * 900f / max(f.width, f.height)).roundToInt(), (f.height * 900f / max(f.width, f.height)).roundToInt(), true) else f
             small to (w to h)
         } finally { try { r.release() } catch (e: Throwable) { } }
     } catch (e: Throwable) { null }

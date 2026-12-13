@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -81,7 +84,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     // ── where am I ──
     private class Target(val kind: String, val roomId: String = "", val demo: Boolean = false, val goLive: String = "")
     private fun parse(full: String): Target? {
-        val u = try { Uri.parse("https://x$full") } catch (e: Exception) { return null }
+        val u = try { "https://x$full".toUri() } catch (e: Exception) { return null }
         val p = (u.path ?: "").trimEnd('/')
         if (p == "/live") {
             // (the old Audio list, /live?m=audio, is the Live page itself now)
@@ -211,10 +214,10 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         if (prefs.getBoolean("demo_v2", false)) return
         val hasDemo = DK.arr(h.optJSONArray("rooms")).any { it.optBoolean("demo") && it.optString("mode") == "video" }
         demoAsked = true
-        if (hasDemo) { prefs.edit().putBoolean("demo_v2", true).apply(); return }
+        if (hasDemo) { prefs.edit { putBoolean("demo_v2", true) }; return }
         LiveApi.call("demo_seed") { r ->
             if (!r.ok) { demoAsked = false; return@call }
-            prefs.edit().putBoolean("demo_v2", true).apply()
+            prefs.edit { putBoolean("demo_v2", true) }
             loadHome()
         }
     }

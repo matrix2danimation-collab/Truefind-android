@@ -1,5 +1,9 @@
 package app.truefind.android.login
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -134,7 +138,7 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         val k = 1f / 6f
         val bw = max(1, (w * k).roundToInt()); val bh = max(1, (h * k).roundToInt())
         fun paint(list: List<Glow>): Bitmap {
-            val b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
+            val b = createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
             val c = Canvas(b); c.scale(k, k)
             for (g in list) {
                 val sig = g.sigma * d * k
@@ -177,12 +181,12 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         restBmp?.let { bp.alpha = 255; c.drawBitmap(it, null, RectF(0f, 0f, w, h), bp) }
         // the two frosted glass sheets
         fun sheet(left: Float, top: Float, sw: Float, sh: Float, deg: Float, fill: Float, line: Float) {
-            c.save(); c.rotate(deg, left + sw / 2f, top + sh / 2f)
+            c.withSave { c.rotate(deg, left + sw / 2f, top + sh / 2f)
             sheetFill.color = LK.a(Color.WHITE, fill); sheetLine.color = LK.a(Color.WHITE, line); sheetLine.strokeWidth = d
             val r = RectF(left, top, left + sw, top + sh); val rr = 48f * d
             c.drawRoundRect(r, rr, rr, sheetFill)
             r.inset(d / 2f, d / 2f); c.drawRoundRect(r, rr, rr, sheetLine)
-            c.restore()
+            }
         }
         sheet(-64f * d, 0.12f * h, 1.30f * w, 0.26f * h, -6f, 0.04f, 0.07f)
         sheet(w + 80f * d - 1.40f * w, h - 0.14f * h - 0.30f * h, 1.40f * w, 0.30f * h, 3f, 0.03f, 0.06f)
@@ -190,9 +194,9 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         fun heartAt(x: Float, y: Float, size: Float, delay: Long) {
             val s = beat(ms - delay, 2400L)
             val px = size * d
-            c.save(); c.translate(x, y); c.scale(s, s, px / 2f, px / 2f)
+            c.withSave { c.translate(x, y); c.scale(s, s, px / 2f, px / 2f)
             heart.setBounds(0, 0, px.roundToInt(), px.roundToInt()); heart.draw(c)
-            c.restore()
+            }
         }
         heartAt(0.08f * w, 0.12f * h, 20f, 0)
         heartAt(w - 0.09f * w - 15f * d, 0.30f * h, 15f, 600)
@@ -443,7 +447,7 @@ internal class OtpRow(ctx: Context, private val n: Int = 6) : FrameLayout(ctx) {
                 val path = android.graphics.Path()
                 path.addRoundRect(RectF(x, 0f, x + s, s), floatArrayOf(rad[0], rad[0], rad[1], rad[1], rad[2], rad[2], rad[3], rad[3]), android.graphics.Path.Direction.CW)
                 p.style = Paint.Style.FILL; p.color = Color.argb(13, 0, 0, 0)
-                c.save(); c.translate(0f, lw); c.drawPath(path, p); c.restore()
+                c.withSave { c.translate(0f, lw); c.drawPath(path, p); }
             }
             for (i in 0 until n) {
                 val x = i * s
@@ -599,7 +603,7 @@ internal class ACheck(ctx: Context, checked: Boolean) : View(ctx) {
             val m = Ui.dpi(2f); tick.setBounds(m, m, width - m, height - m); tick.draw(c)
         } else {
             p.style = Paint.Style.FILL; p.color = Color.WHITE; c.drawRoundRect(0f, 0f, s, s, r, r, p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1f); p.color = Color.parseColor("#767676")
+            p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1f); p.color = "#767676".toColorInt()
             c.drawRoundRect(Ui.dp(0.5f), Ui.dp(0.5f), s - Ui.dp(0.5f), s - Ui.dp(0.5f), r, r, p)
         }
     }

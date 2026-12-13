@@ -49,7 +49,10 @@ class DanceVideo(private val ctx: Context, private val roomId: String, private v
     companion object {
         private var engine: RtcEngine? = null
         private var engineAppId = ""
-        private var current: DanceVideo? = null
+        @Volatile private var currentRef: java.lang.ref.WeakReference<DanceVideo>? = null
+        private var current: DanceVideo?
+            get() = currentRef?.get()
+            set(value) { currentRef = value?.let { java.lang.ref.WeakReference(it) } }
         private val handler = object : IRtcEngineEventHandler() {
             override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) { current?.post { it.joined = true } }
             override fun onUserOffline(uid: Int, reason: Int) { current?.post { it.setRemote(uid, false) } }

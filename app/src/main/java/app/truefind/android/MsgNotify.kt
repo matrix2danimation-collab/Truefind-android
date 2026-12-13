@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.graphics.scale
+
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -72,7 +75,7 @@ object MsgNotify {
         val name = d["name"].orEmpty().ifEmpty { d["title"].orEmpty() }.ifEmpty { "Someone" }
         val text = d["text"].orEmpty().ifEmpty { d["body"].orEmpty() }.ifEmpty { "Sent you a message" }
         val w = Who(name, d["from"].orEmpty(), d["pid"].orEmpty(), d["gender"].orEmpty())
-        prefs(ctx).edit().putString("who_$mid", w.json().toString()).apply()
+        prefs(ctx).edit { putString("who_$mid", w.json().toString()) }
         val face = face(ctx, w, d["icon"].orEmpty())
         val at = d["ts"]?.toLongOrNull()?.takeIf { it > 0 } ?: System.currentTimeMillis()
         return post(ctx, mid, w, face, incoming = text, at = at, msgId = d["msg_id"].orEmpty(), url = d["url"].orEmpty())
@@ -194,7 +197,7 @@ object MsgNotify {
             ShortcutManagerCompat.pushDynamicShortcut(ctx, sc)
             val p = prefs(ctx)
             val ids = p.getStringSet("shortcuts", emptySet())!!.toMutableSet()
-            if (ids.add(tagOf(mid))) p.edit().putStringSet("shortcuts", ids).apply()
+            if (ids.add(tagOf(mid))) p.edit { putStringSet("shortcuts", ids) }
             true
         } catch (e: Throwable) { android.util.Log.i("TFDBG", "push shortcut refused: ${e.message}"); false }
     }
@@ -219,7 +222,7 @@ object MsgNotify {
     private fun roundOf(src: Bitmap): Bitmap {
         val n = minOf(src.width, src.height)
         val sq = Bitmap.createBitmap(src, (src.width - n) / 2, (src.height - n) / 2, n, n)
-        val small = if (n > 192) Bitmap.createScaledBitmap(sq, 192, 192, true) else sq
+        val small = if (n > 192) sq.scale(192, 192, true) else sq
         return Photos.circle(small)
     }
 
@@ -263,7 +266,7 @@ object MsgNotify {
     private fun keepDraft(ctx: Context, mid: String, text: String) {
         val p = ctx.getSharedPreferences("sd", Context.MODE_PRIVATE)
         val had = p.getString("chat_draft_$mid", "").orEmpty()
-        p.edit().putString("chat_draft_$mid", (if (had.isEmpty()) text else "$had $text").take(500)).apply()
+        p.edit { putString("chat_draft_$mid", (if (had.isEmpty()) text else "$had $text").take(500)) }
     }
 
     /** the reply itself: the same function and one-time key as the app's own Send (asked again, never sent twice) */
@@ -340,7 +343,7 @@ object MsgNotify {
                 ShortcutManagerCompat.removeDynamicShortcuts(ctx, ids)
                 if (Build.VERSION.SDK_INT >= 30) ShortcutManagerCompat.removeLongLivedShortcuts(ctx, ids)
             }
-            p.edit().clear().apply()
+            p.edit { clear() }
             File(ctx.cacheDir, "msg-faces").listFiles()?.forEach { it.delete() }
             Push.tidy(ctx)
         } catch (e: Throwable) { }

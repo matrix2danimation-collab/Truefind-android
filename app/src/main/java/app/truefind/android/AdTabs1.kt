@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -290,13 +292,13 @@ class AdGrowth(a: AdminScreen) : AdTab(a) {
                     val x = i * (bw + gap)
                     p.color = if (sel == i) AK.deep else Ui.c("#BEB0FF")
                     r.set(x, h - bh, x + bw, h)
-                    c.save(); c.clipRect(r)
+                    c.withSave { c.clipRect(r)
                     val rad = Ui.dp(4f)
                     c.drawRoundRect(RectF(r.left, r.top, r.right, r.bottom + rad), rad, rad, p)
                     p.color = AK.purple
                     val th = (bh * (t / s)).toFloat()
                     c.drawRect(r.left, h - th, r.right, h, p)
-                    c.restore()
+                    }
                 }
             }
             p.color = AK.line

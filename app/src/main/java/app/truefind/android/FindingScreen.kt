@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -54,12 +56,12 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
 
         /** battery saver may hold back True Find (Android's "battery optimisation" — "No restrictions" turns it off) */
         fun batteryOk(ctx: Context): Boolean = try {
-            Build.VERSION.SDK_INT < 23 || (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
+            (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
         } catch (e: Throwable) { true }
 
         /** True Find's own page in the phone's settings (Battery → "No restrictions" is there) */
         fun openBatterySettings(ctx: Context) {
-            try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+            try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${ctx.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
         }
     }
 

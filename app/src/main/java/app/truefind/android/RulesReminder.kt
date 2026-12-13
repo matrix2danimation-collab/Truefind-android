@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -102,7 +104,7 @@ class RulesReminder(private val ctx: Context, private val root: FrameLayout, pri
             Api.invoke("rulesReminder", JSONObject().put("action", "status")) { r ->
                 checking = false
                 if (!r.ok) return@invoke // asked again on the next visit to Home
-                prefs.edit().putLong("rules_check_at", System.currentTimeMillis()).apply()
+                prefs.edit { putLong("rules_check_at", System.currentTimeMillis()) }
                 if (r.data.optBoolean("due")) { due = true; tryShow() }
             }
         }, 2500L)

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -118,6 +120,6 @@ object CallEnder {
     private fun save() {
         val a = JSONArray()
         for (it in pending.values) a.put(JSONObject().put("kind", it.kind).put("id", it.id).put("reason", it.reason).put("at", it.at))
-        try { store?.edit()?.putString("pending", a.toString())?.apply() } catch (e: Exception) { }
+        try { store?.edit { putString("pending", a.toString()) } } catch (e: Exception) { }
     }
 }

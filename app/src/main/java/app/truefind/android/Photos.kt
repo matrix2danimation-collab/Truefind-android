@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -166,7 +169,7 @@ object Photos {
             val k = maxOf(w.toFloat() / src.width, h.toFloat() / src.height)
             val cw = (w / k).toInt().coerceAtMost(src.width); val ch = (h / k).toInt().coerceAtMost(src.height)
             val sx = (src.width - cw) / 2; val sy = (src.height - ch) / 2
-            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
             Canvas(out).drawBitmap(src, Rect(sx, sy, sx + cw, sy + ch), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
             src.recycle()
             out
@@ -215,7 +218,7 @@ object Photos {
         val bytes = bytesOf(face) ?: return null
         val f = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
         val w = 720; val h = 1280
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val bg = f.getPixel(2, 2)
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -225,7 +228,7 @@ object Photos {
         val d = 460; val cx = w / 2f; val cy = h * .44f
         p.color = android.graphics.Color.WHITE
         c.drawCircle(cx, cy, d / 2f + 10f, p)
-        val round = circle(Bitmap.createScaledBitmap(f, d, d, true))
+        val round = circle(f.scale(d, d, true))
         c.drawBitmap(round, cx - d / 2f, cy - d / 2f, p)
         return out
     }
@@ -233,7 +236,7 @@ object Photos {
     /** Round copy of a square bitmap (all faces in True Find are round). */
     fun circle(sq: Bitmap): Bitmap {
         val n = minOf(sq.width, sq.height)
-        val out = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(n, n, Bitmap.Config.ARGB_8888)
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         p.shader = android.graphics.BitmapShader(sq, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
         Canvas(out).drawCircle(n / 2f, n / 2f, n / 2f, p)
@@ -254,7 +257,7 @@ object Photos {
                 BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
             // centre crop to a square of [size] (object-fit: cover)
             val side = minOf(src.width, src.height)
-            val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val out = createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val sx = (src.width - side) / 2
             val sy = (src.height - side) / 2
             Canvas(out).drawBitmap(src, Rect(sx, sy, sx + side, sy + side), Rect(0, 0, size, size),

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -165,7 +167,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     /** the Templates shop (owner, 4 Dec 2026): every template on the page, two across, each with its own Buy button */
     private val store = kind == "template"
     init {
-        background = if (store) ColorDrawable(TK.PAGE) else T36.page()
+        background = if (store) TK.PAGE.toDrawable() else T36.page()
         isClickable = true
         val page = Tf.col(ctx)
         val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(WC.head, 0f) }

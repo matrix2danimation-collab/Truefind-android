@@ -1,5 +1,10 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.graphics.toColorInt
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -533,7 +538,7 @@ class MainActivity : ComponentActivity() {
             override fun retrySession() { if (::work.isInitialized) work.retry() }
         }, { p -> navigate(p) }, { signOut(true) })
         // (the card sits above the round Games button too, owner 1 Dec)
-        notify.navPx = { if (pages.nav.visibility == View.VISIBLE) pages.nav.barPx else 0 }
+        notify.navPx = { if (pages.nav.isVisible) pages.nav.barPx else 0 }
         notify.onShown = { pages.nav.holdAway = it }
         notify.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking || rules.open }
         rules.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking }
@@ -638,22 +643,22 @@ class MainActivity : ComponentActivity() {
                 if (status.onBack()) return
                 // a call on screen (or ringing) answers Back first
                 if (calls.onBack()) return
-                if (dance.visibility == View.VISIBLE) {
+                if (dance.isVisible) {
                     if (!dance.onBack()) dance.nav.back()
                     return
                 }
-                if (live.visibility == View.VISIBLE) {
+                if (live.isVisible) {
                     if (!live.onBack()) live.nav.back()
                     return
                 }
-                chatRoom?.let { r -> if (r.visibility == View.VISIBLE) { if (!r.back()) chatBack(); return } }
-                if (wallet.visibility == View.VISIBLE && wallet.onBack()) return
-                if (::admin.isInitialized && admin.visibility == View.VISIBLE && admin.onBack()) return
+                chatRoom?.let { r -> if (r.isVisible) { if (!r.back()) chatBack(); return } }
+                if (wallet.isVisible && wallet.onBack()) return
+                if (::admin.isInitialized && admin.isVisible && admin.onBack()) return
                 if (pages.onBack()) return
-                if (games.visibility == View.VISIBLE && games.onBack()) return
-                if (explore.visibility == View.VISIBLE && explore.onBack()) return
-                if (goOnline.visibility == View.VISIBLE && goOnline.onBack()) return
-                if (secret.visibility == View.VISIBLE && secret.back()) return
+                if (games.isVisible && games.onBack()) return
+                if (explore.isVisible && explore.onBack()) return
+                if (goOnline.isVisible && goOnline.onBack()) return
+                if (secret.isVisible && secret.back()) return
                 if (preview.isNotEmpty() || walletPreviewing || callPreview.isNotEmpty()) { finish(); return }
                 if (native) {
                     if (leaving) return
@@ -1089,7 +1094,7 @@ class MainActivity : ComponentActivity() {
     private fun exitTip() {
         val v = TextView(this).apply {
             text = "Tap again to exit"; setTextColor(Color.WHITE); textSize = 14f; typeface = Ui.bold; gravity = Gravity.CENTER
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#101215")); cornerRadius = Ui.dp(22f) }
+            background = android.graphics.drawable.GradientDrawable().apply { setColor("#101215".toColorInt()); cornerRadius = Ui.dp(22f) }
             setPadding(Ui.dpi(20f), Ui.dpi(11f), Ui.dpi(20f), Ui.dpi(11f)); elevation = Ui.dp(30f); alpha = 0f
         }
         root.addView(v, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dpi(96f) })
@@ -1164,7 +1169,7 @@ class MainActivity : ComponentActivity() {
         addAll(pages.pageViews)
     }
     /** the full native page on screen (null: the sign-in web page shows) — pages still sliding away don't count */
-    private fun shownPage(): View? = pageViews().filter { it.visibility == View.VISIBLE && it.parent === root && !PageFx.isHeld(it) }
+    private fun shownPage(): View? = pageViews().filter { it.isVisible && it.parent === root && !PageFx.isHeld(it) }
         .maxByOrNull { root.indexOfChild(it) }
     /** pages of the bottom bar that slide side by side (Find and Wallet open over it, with their own back arrow) */
     private fun tabIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
@@ -1186,7 +1191,7 @@ class MainActivity : ComponentActivity() {
         Perf.lap("<")
         val hint = moveHint; moveHint = null
         val before = shownPage()
-        val navBefore = pages.nav.visibility == View.VISIBLE && !PageFx.isHeld(pages.nav)
+        val navBefore = pages.nav.isVisible && !PageFx.isHeld(pages.nav)
         val fromPath = fxPath
         val fromIdx = fxIdx
         PageFx.release()
@@ -1196,8 +1201,8 @@ class MainActivity : ComponentActivity() {
         // What the app shows now, read before the pages of a running move are put back on screen (reassert): the page you
         // go to may itself be one of them — a tap in the middle of a slide of the bar's row, on a page that is passing by
         // (7 Dec 2026: it was then not seen as the page shown, and the row did not go on to it)
-        val after = pageViews().filter { it.visibility == View.VISIBLE && it.parent === root }.maxByOrNull { root.indexOfChild(it) }
-        val navAfter = pages.nav.visibility == View.VISIBLE
+        val after = pageViews().filter { it.isVisible && it.parent === root }.maxByOrNull { root.indexOfChild(it) }
+        val navAfter = pages.nav.isVisible
         PageFx.reassert()
         // the bottom bar came back (e.g. after reading a chat): the red number on Find is asked again
         if (navAfter && !navBefore) work.barBack()
@@ -1308,7 +1313,7 @@ class MainActivity : ComponentActivity() {
      */
     private var tabsReadied = false
     private fun readyTabs() {
-        if (tabsReadied || Api.token.isEmpty() || !(pages.onHome && pages.home.visibility == View.VISIBLE)) return
+        if (tabsReadied || Api.token.isEmpty() || !(pages.onHome && pages.home.isVisible)) return
         tabsReadied = true
         whenQuiet(1500, "Explore / Go Online") {
             if (GoOnlineMode.isGirl(this)) {
@@ -1521,7 +1526,7 @@ class MainActivity : ComponentActivity() {
         val p = path.trimEnd('/')
         val onExplore = p == "/explore"
         // Reconnect: which page (the web's SecretApp view)
-        val tab = try { Uri.parse("x://x$search").getQueryParameter("tab") } catch (e: Exception) { null }
+        val tab = try { "x://x$search".toUri().getQueryParameter("tab") } catch (e: Exception) { null }
         val secretView = when (p) { "/secret-app" -> if (tab == "chat") "chat" else "home"; "/reconnect-map" -> "map"; else -> "" }
         val chatId = Regex("^/chat/([^/]+)$").find(p)?.groupValues?.get(1).orEmpty()
         val show = onExplore && inApp && !girl
@@ -1531,7 +1536,7 @@ class MainActivity : ComponentActivity() {
         val showRoom = chatId.isNotEmpty() && inApp
         if (showRoom) room().open(chatId) else chatRoom?.close()
         Perf.lap("updateNow: chat open/close")
-        chatRoom?.let { r -> if (showRoom != (r.visibility == View.VISIBLE)) r.visibility = if (showRoom) View.VISIBLE else View.GONE }
+        chatRoom?.let { r -> if (showRoom != (r.isVisible)) r.visibility = if (showRoom) View.VISIBLE else View.GONE }
         // Explore ends where the bottom bar starts; the Reconnect pages end where their own bar starts
         sizeTo(explore, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
         sizeTo(goOnline, if (pages.navShown && navTop > 0) navTop else ViewGroup.LayoutParams.MATCH_PARENT)
@@ -1542,8 +1547,8 @@ class MainActivity : ComponentActivity() {
         // (its own "open" state counts too: a page move may hold its view visible or hidden for a moment, and the
         // two must never be left disagreeing — that left Explore on screen with its bubbles stopped. While Explore
         // is open, every screen update also makes sure its bubbles are moving: setShown(true) again only checks that.)
-        if (show || explore.visibility == View.VISIBLE || explore.isOn) explore.setShown(show)
-        if (showGirl || goOnline.visibility == View.VISIBLE || goOnline.isOn) goOnline.setShown(showGirl)
+        if (show || explore.isVisible || explore.isOn) explore.setShown(show)
+        if (showGirl || goOnline.isVisible || goOnline.isOn) goOnline.setShown(showGirl)
         Perf.lap("updateNow: explore setShown")
         exploreStatusBar(show)
         secret.setShown(showSecret, secretView.ifEmpty { secret.page }, search)
@@ -1573,8 +1578,8 @@ class MainActivity : ComponentActivity() {
         if (wantAdmin || ::admin.isInitialized) ensureAdmin().setShown(wantAdmin, search)
         if (::status.isInitialized && ::notify.isInitialized && ::rules.isInitialized) {
             status.update(path + search, Api.token.isNotEmpty(), covered)
-            notify.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
-            rules.update(pages.onHome && pages.home.visibility == View.VISIBLE, inApp)
+            notify.update(pages.onHome && pages.home.isVisible, inApp)
+            rules.update(pages.onHome && pages.home.isVisible, inApp)
         }
         Perf.lap("updateNow: admin, status, notify, rules")
     }
@@ -1605,7 +1610,7 @@ class MainActivity : ComponentActivity() {
     /** Keeps ?app=secret in the address when the Wallet switches (as the web page does). */
     private fun walletAddress(app: String) {
         if (!native || leaving || pathOnly(router.path) != "/wallet") return
-        val u = try { Uri.parse("x://x/${router.search}") } catch (e: Exception) { return }
+        val u = try { "x://x/${router.search}".toUri() } catch (e: Exception) { return }
         val b = StringBuilder()
         fun add(k: String, v: String) { b.append(if (b.isEmpty()) "?" else "&").append(Uri.encode(k)).append("=").append(Uri.encode(v)) }
         var done = false
@@ -1624,7 +1629,7 @@ class MainActivity : ComponentActivity() {
     private var checkoutOpen = false
     private fun openCheckout(url: String) {
         checkoutOpen = true
-        if (!openBrowserTab(url)) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { checkoutOpen = false; wallet.checkoutClosed() } }
+        if (!openBrowserTab(url)) { try { startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) } catch (e: Exception) { checkoutOpen = false; wallet.checkoutClosed() } }
     }
 
     /** Test mode: the native Wallet with made-up data (WalletDemo), no web page, no login. */
@@ -1715,7 +1720,7 @@ class MainActivity : ComponentActivity() {
 
     /** test runs: which bar pages are on screen, kept ready off it ("parked") or not made / thrown away ("gone") */
     private fun pageStates(): String {
-        fun st(v: View) = if (v.visibility == View.VISIBLE) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
+        fun st(v: View) = if (v.isVisible) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
         return "home=${st(pages.home)} explore=${st(explore)} live=${st(live)} expert=${st(pages.expert)} recent=${st(pages.recent)}"
     }
 
@@ -1987,7 +1992,7 @@ class MainActivity : ComponentActivity() {
         // test set "fx3": the moves running freely — each must end on the right page with the pages it left
         // kept ready ("parked"); the log gets one TFFX line per move and where the app's history stands
         if (intent.getBooleanExtra("tf_fx_live", false)) {
-            fun state(v: View) = if (v.visibility == View.VISIBLE) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
+            fun state(v: View) = if (v.isVisible) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
             val live: List<Pair<String, () -> Unit>> = listOf(
                 "Home -> Explore" to { navigate("/explore") },
                 "Explore -> Home" to { navigate("/") },
@@ -2174,7 +2179,6 @@ class MainActivity : ComponentActivity() {
 
     /** test runs only: write slow frames (and a count every 2 s) to the log, to see where time goes */
     private fun watchFrames() {
-        if (android.os.Build.VERSION.SDK_INT < 24) return
         val t = android.os.HandlerThread("tf-frames").apply { start() }
         var frames = 0; var slow = 0; var worst = 0L
         val ms = { m: android.view.FrameMetrics, k: Int -> m.getMetric(k) / 1_000_000 }
@@ -2256,7 +2260,7 @@ class MainActivity : ComponentActivity() {
             .setTitle("Page move speed")
             .setSingleChoiceItems(names, at) { d, i ->
                 PageFx.slow = steps[i]
-                try { getSharedPreferences("tf_test", MODE_PRIVATE).edit().putFloat("fx_slow", steps[i]).apply() } catch (e: Exception) { }
+                try { getSharedPreferences("tf_test", MODE_PRIVATE).edit { putFloat("fx_slow", steps[i]) } } catch (e: Exception) { }
                 pages.profile.drawer?.refresh()
                 d.dismiss()
                 android.widget.Toast.makeText(this, if (i == 0) "Page moves: as measured." else "Page moves: ${steps[i]}× as long.", android.widget.Toast.LENGTH_SHORT).show()
@@ -2325,7 +2329,7 @@ class MainActivity : ComponentActivity() {
         root.postDelayed({
             autoCheckPosted = false
             if (!resumedNow || router.path != "/" || !Auth.has(this)) return@postDelayed
-            prefs.edit().putInt("auto_speed_check", BuildConfig.VERSION_CODE).apply()
+            prefs.edit { putInt("auto_speed_check", BuildConfig.VERSION_CODE) }
             // (10 Dec 2026, night: the owner asked for the whole app, page by page)
             android.app.AlertDialog.Builder(this).setTitle("App check")
                 .setMessage("अब ऐप के सारे पेज एक-एक करके अपने-आप खुलेंगे और ऊपर-नीचे होंगे — करीब 2 मिनट। कोई कॉल, मैसेज या पेमेंट नहीं होगा। तब तक स्क्रीन को न छुएँ।")
@@ -2408,7 +2412,7 @@ class MainActivity : ComponentActivity() {
 
     /** Opens [url] in a Chrome Custom Tab (the phone's browser in the app's own window); false when there is none. */
     private fun openBrowserTab(url: String): Boolean = try {
-        val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val i = Intent(Intent.ACTION_VIEW, url.toUri())
         // a Custom Tab without the browser library: the session extra (empty) is what asks for it
         i.putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
         i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", Color.WHITE)

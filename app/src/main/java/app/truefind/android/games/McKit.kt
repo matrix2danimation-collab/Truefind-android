@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import androidx.core.view.isGone
+import androidx.core.view.isNotEmpty
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -290,7 +293,7 @@ object MC {
             row.addView(st, LinearLayout.LayoutParams(G.dpi(22f), G.dpi(22f)))
             row.addView(t(ctx, text, SM, if (done) ink else inkSoft), G.lpw(1f))
             if (extra != null) row.addView(t(ctx, extra, XS, inkSoft))
-            if (root.childCount > 0) (root.getChildAt(root.childCount - 1)).background = bottomLine()
+            if (root.isNotEmpty()) (root.getChildAt(root.childCount - 1)).background = bottomLine()
             root.addView(row, G.lp(G.MATCH, G.WRAP))
         }
     }
@@ -417,7 +420,7 @@ class Flow(ctx: Context, private val gapX: Float, private val gapY: Float, priva
         val gx = G.dpi(gapX); val gy = G.dpi(gapY)
         for (i in 0 until childCount) {
             val ch = getChildAt(i)
-            if (ch.visibility == View.GONE) continue
+            if (ch.isGone) continue
             ch.measure(MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             if (x > 0 && x + ch.measuredWidth > maxW) { x = 0; y += rowH + gy; rowH = 0 }
             x += ch.measuredWidth + gx
@@ -433,7 +436,7 @@ class Flow(ctx: Context, private val gapX: Float, private val gapY: Float, priva
         var cur = ArrayList<View>(); var x = 0
         for (i in 0 until childCount) {
             val ch = getChildAt(i)
-            if (ch.visibility == View.GONE) continue
+            if (ch.isGone) continue
             if (x > 0 && x + ch.measuredWidth > maxW) { rows.add(cur); cur = ArrayList(); x = 0 }
             cur.add(ch); x += ch.measuredWidth + gx
         }

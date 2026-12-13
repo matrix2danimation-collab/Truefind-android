@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.content.edit
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -758,7 +760,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         screen = "playing"; newRound(); render()
     }
     private fun finish(final: Int) {
-        if (final > best) { best = final; prefs.edit().putInt("clueme_best", final).apply() }
+        if (final > best) { best = final; prefs.edit { putInt("clueme_best", final) } }
         screen = "over"
     }
     private fun completeRound(pts: Int) {

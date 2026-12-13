@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
@@ -59,7 +61,7 @@ object AppHealth {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "tf-health").apply { priority = Thread.MIN_PRIORITY } }
     private var prefs: SharedPreferences? = null
-    private var app: Context? = null
+    private var app: android.app.Application? = null
     @Volatile var on = false; private set
 
     // ── what waits to be sent ──
@@ -87,7 +89,7 @@ object AppHealth {
     fun init(ctx: Context) {
         if (on) return
         try {
-            app = ctx.applicationContext
+            app = ctx.applicationContext as? android.app.Application
             val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             prefs = p
             restore(p.getString("pending", null))
@@ -153,7 +155,7 @@ object AppHealth {
             pageSince = now
             pageAcc(wall, name).opens++
         }
-        try { prefs?.edit()?.putString("page", name)?.apply() } catch (e: Throwable) { }
+        try { prefs?.edit { putString("page", name) } } catch (e: Throwable) { }
         // how fast it appeared: the second frame after the move has been drawn
         val t0 = SystemClock.uptimeMillis()
         try {
@@ -465,9 +467,10 @@ object AppHealth {
                     ApplicationExitInfo.REASON_CRASH_NATIVE -> issue("crash", "crash_native", code = "NATIVE", detail = "Crash in the phone's own code" + (e.description?.let { " · ${it.take(160)}" } ?: ""), pageName = lastPage, at = e.timestamp, now = true)
                     ApplicationExitInfo.REASON_LOW_MEMORY -> if (e.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
                         issue("crash", "crash_memory", code = "LOW_MEMORY", detail = "Android closed the app on screen for lack of memory", pageName = lastPage, at = e.timestamp)
+                    else -> Unit
                 }
             }
-            p.edit().putLong("exit_seen", newest).apply()
+            p.edit { putLong("exit_seen", newest) }
         } catch (t: Throwable) { }
     }
 
@@ -523,7 +526,7 @@ object AppHealth {
     // ═════════════ kept on the phone between app starts ═════════════
     private fun save() {
         val snap = try { synchronized(lock) { snapshot() } } catch (t: Throwable) { return }
-        io.execute { try { prefs?.edit()?.putString("pending", snap)?.apply() } catch (t: Throwable) { } }
+        io.execute { try { prefs?.edit { putString("pending", snap) } } catch (t: Throwable) { } }
     }
     /** CrashNote: the app is about to close (written at once) */
     fun saveNow() {

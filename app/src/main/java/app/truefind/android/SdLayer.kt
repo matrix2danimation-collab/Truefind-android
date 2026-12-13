@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -163,9 +165,9 @@ object HeartBurst {
                     val (k, sx, a) = if (e < .25f) Triple(.25f + (.6f - .25f) * (e / .25f), .3f + .7f * (e / .25f), 1f)
                     else Triple(.6f + .4f * ((e - .25f) / .75f), 1f - .8f * ((e - .25f) / .75f), 1f - (e - .25f) / .75f)
                     p.color = Ui.c(col); p.alpha = (a * 255).toInt()
-                    c.save(); c.translate(cx + d.first * reach * k, cy + d.second * reach * k); c.rotate(rot)
+                    c.withSave { c.translate(cx + d.first * reach * k, cy + d.second * reach * k); c.rotate(rot)
                     val w = s * .42f * sx; val h = maxOf(Ui.dp(3f), s * .085f)
-                    r.set(-w / 2, -h / 2, w / 2, h / 2); c.drawRoundRect(r, h / 2, h / 2, p); c.restore()
+                    r.set(-w / 2, -h / 2, w / 2, h / 2); c.drawRoundRect(r, h / 2, h / 2, p); }
                 }
                 if (t * 1200f >= 280f) for ((col, d) in DOTS) {
                     val e = ease(td)

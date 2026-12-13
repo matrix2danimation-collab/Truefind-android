@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+import androidx.core.view.isNotEmpty
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -310,9 +313,9 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
             fun link(t: String, inner: String, go: () -> Unit) = PUi.iconText(ctx, t, inner, 13f, HC.purple, 15f, 6f, Tf.box(Color.WHITE, 12f, 1.5f, HC.line)).apply {
                 setOnClickListener { go() }; Ui.pressable(this, .97f)
             }
-            if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))) }, LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f))
+            if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())) }, LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f))
             if (whatsapp.isNotEmpty()) row.addView(link("WhatsApp", Lu.MessageCircle) { open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")))) },
-                LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f).apply { if (row.childCount > 0) leftMargin = Ui.dpi(8f) })
+                LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f).apply { if (row.isNotEmpty()) leftMargin = Ui.dpi(8f) })
             box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }
         val t = tickets

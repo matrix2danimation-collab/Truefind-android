@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -58,7 +60,7 @@ class ButtonDoodles(private val svg: Svg, private val strength: Float, private v
     }
 
     private fun make(w: Int, h: Int): Bitmap {
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         val r = Ui.dp(radiusDp)
         c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, Path.Direction.CW) })

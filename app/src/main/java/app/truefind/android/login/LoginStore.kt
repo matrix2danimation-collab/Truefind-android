@@ -1,5 +1,7 @@
 package app.truefind.android.login
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
@@ -28,22 +30,29 @@ internal object LoginStore {
     // ── the OTP proof (phoneProof.js) ──
     fun savePhoneProof(phone: String, token: String) {
         if (token.isEmpty()) return
-        p.edit().putString("proof", JSONObject().put("phone", tenDigits(phone)).put("token", token).put("at", System.currentTimeMillis()).toString()).apply()
+        p.edit { putString("proof", JSONObject().put("phone", tenDigits(phone)).put("token", token).put("at", System.currentTimeMillis()).toString()) }
     }
-    private fun proofObj(): JSONObject? = try { JSONObject(p.getString("proof", "") ?: "") } catch (e: Exception) { null }
+    private fun proofObj(): JSONObject? {
+        val raw = p.getString("proof", null) ?: return null
+        val o = try { JSONObject(raw) } catch (_: Exception) { null }
+        if (o == null || o.optString("token").isEmpty() ||
+            System.currentTimeMillis() - o.optLong("at") !in 0L until PROOF_MAX_MS) {
+            clearPhoneProof()
+            return null
+        }
+        return o
+    }
     /** the token for this number, or "" if there is none / it is too old */
     fun readPhoneProof(phone: String?): String {
         val o = proofObj() ?: return ""
         val t = o.optString("token"); if (t.isEmpty()) return ""
-        if (System.currentTimeMillis() - o.optLong("at") > PROOF_MAX_MS) return ""
         if (!phone.isNullOrEmpty() && o.optString("phone") != tenDigits(phone)) return ""
         return t
     }
-    fun clearPhoneProof() { p.edit().remove("proof").apply() }
+    fun clearPhoneProof() { p.edit { remove("proof") } }
     /** the 10-digit number of a still-valid proof, or "" */
     fun proofPhone(): String {
         val o = proofObj() ?: return ""
-        if (o.optString("token").isEmpty() || System.currentTimeMillis() - o.optLong("at") > PROOF_MAX_MS) return ""
         return o.optString("phone")
     }
 
@@ -52,17 +61,17 @@ internal object LoginStore {
         val o = JSONObject(p.getString("pending", "") ?: "")
         if (o.optString("full_name").isEmpty() || System.currentTimeMillis() - o.optLong("savedAt") > PENDING_MAX_MS) null else o.apply { remove("savedAt") }
     } catch (e: Exception) { null }
-    fun writePending(o: JSONObject) { p.edit().putString("pending", JSONObject(o.toString()).put("savedAt", System.currentTimeMillis()).toString()).apply() }
-    fun clearPending() { p.edit().remove("pending").apply() }
+    fun writePending(o: JSONObject) { p.edit { putString("pending", JSONObject(o.toString()).put("savedAt", System.currentTimeMillis()).toString()) } }
+    fun clearPending() { p.edit { remove("pending") } }
 
     // ── directLogin.js ──
-    fun saveLoginNote(text: String) { p.edit().putString("note", text).apply() }
-    fun takeLoginNote(): String { val t = p.getString("note", "") ?: ""; p.edit().remove("note").apply(); return t }
-    fun markDirectLogin() { p.edit().putLong("direct", System.currentTimeMillis()).apply() }
+    fun saveLoginNote(text: String) { p.edit { putString("note", text) } }
+    fun takeLoginNote(): String { val t = p.getString("note", "") ?: ""; p.edit { remove("note") }; return t }
+    fun markDirectLogin() { p.edit { putLong("direct", System.currentTimeMillis()) } }
     /** came back from the sign-in link moments ago? (read once) */
     fun takeDirectLoginAttempt(): Boolean {
-        val at = p.getLong("direct", 0L); p.edit().remove("direct").apply()
-        return at > 0 && System.currentTimeMillis() - at < ATTEMPT_MAX_MS
+        val at = p.getLong("direct", 0L); p.edit { remove("direct") }
+        return at > 0 && System.currentTimeMillis() - at in 0L until ATTEMPT_MAX_MS
     }
 
     // ── openHome: 2 quick tries at most ──
@@ -71,20 +80,20 @@ internal object LoginStore {
         val now = System.currentTimeMillis()
         val hops = try { JSONArray(p.getString("hops", "[]")) } catch (e: Exception) { JSONArray() }
         val recent = (0 until hops.length()).map { hops.optLong(it) }.filter { now - it < 15000 }
-        if (recent.size >= 2) { p.edit().remove("hops").apply(); return false }
-        p.edit().putString("hops", JSONArray(recent + now).toString()).apply()
+        if (recent.size >= 2) { p.edit { remove("hops") }; return false }
+        p.edit { putString("hops", JSONArray(recent + now).toString()) }
         return true
     }
 
     // ── Google in the phone's browser (GoogleSignIn): the one sign-in this app started ──
-    fun putGoogle(nonce: String, next: String) { p.edit().putString("g_nonce", nonce).putString("g_next", next).putLong("g_at", System.currentTimeMillis()).apply() }
+    fun putGoogle(nonce: String, next: String) { p.edit { putString("g_nonce", nonce).putString("g_next", next).putLong("g_at", System.currentTimeMillis()) } }
     /** the next page of the started Google sign-in with this [nonce] (once; "" when none / old / another one) */
     fun takeGoogle(nonce: String): String? {
         val n = p.getString("g_nonce", "") ?: ""; val next = p.getString("g_next", "") ?: ""; val at = p.getLong("g_at", 0L)
         if (n.isEmpty() || n != nonce || System.currentTimeMillis() - at > 30 * 60 * 1000L) return null
-        p.edit().remove("g_nonce").remove("g_next").remove("g_at").apply()
+        p.edit { remove("g_nonce").remove("g_next").remove("g_at") }
         return next
     }
     fun googlePending(): Boolean = (p.getString("g_nonce", "") ?: "").isNotEmpty() && System.currentTimeMillis() - p.getLong("g_at", 0L) < 30 * 60 * 1000L
-    fun dropGoogle() { p.edit().remove("g_nonce").remove("g_next").remove("g_at").apply() }
+    fun dropGoogle() { p.edit { remove("g_nonce").remove("g_next").remove("g_at") } }
 }

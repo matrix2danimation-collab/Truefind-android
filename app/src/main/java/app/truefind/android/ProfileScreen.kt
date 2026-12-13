@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -161,7 +165,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (!was && fresh) { scroll.stopNestedScroll(); scroll.fling(0); scroll.scrollTo(0, 0) }
         if (profile == null) { restoreSaved(); if (profile != null) renderPage() }
         // made in the background but not yet (no quiet moment came): made now, before it slides in
-        else if (renderWaiting || pageCol.childCount == 0) renderPage()
+        else if (renderWaiting || pageCol.isEmpty()) renderPage()
         if (!was && !loading) load()
         if (!was && profile != null) loadShop()
         // fresh Followers · Following on every visit, and again every 20 s while it shows (owner, 4 Dec 2026)
@@ -811,7 +815,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
      */
     private var stickWanted = false
     private fun syncStick() {
-        val want = scroll.visibility == VISIBLE && pageCol.childCount > 0 && scroll.scrollY > nameBottom
+        val want = scroll.isVisible && pageCol.isNotEmpty() && scroll.scrollY > nameBottom
         if (want == stickWanted && (want || stickBar.visibility != VISIBLE || stickBar.alpha > 0f)) return
         stickWanted = want
         stickBar.animate().cancel()
@@ -881,7 +885,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun renderNow() {
         val p = profile ?: return
         val sig = pageSig(p)
-        if (sig == drawnSig && pageCol.childCount > 0) { fillPhotoSheet(); return }
+        if (sig == drawnSig && pageCol.isNotEmpty()) { fillPhotoSheet(); return }
         drawnSig = sig
         val ctx = context
         center.visibility = GONE
@@ -1116,7 +1120,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         if (reelBusy) grid.addView(PostGrid.busyTile(ctx, reelCover, reelLabel).also { reelBusyText = it.tag as? TextView })
         rl.forEachIndexed { i, r -> grid.addView(reelTile(r, i)) }
-        if (grid.childCount == 0) {
+        if (grid.isEmpty()) {
             box.addView(PostGrid.empty(ctx, if (postTab == 0) "Your photos and reels show here. Tap New to add one." else "No reels yet. Tap New to add one."), LinearLayout.LayoutParams(-1, -2))
         } else box.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
     }
@@ -1441,7 +1445,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                     val g = found.firstOrNull() ?: return@postDelayed
                     val at = IntArray(2); g.getLocationInWindow(at); val me = IntArray(2); getLocationInWindow(me)
                     val x = (at[0] - me[0] + g.width / 2).toFloat(); val y = (at[1] - me[1] + g.height / 2).toFloat()
-                    android.util.Log.i("TFDBG", "stickbug: bar visible=${stickBar.visibility == VISIBLE} alpha=${stickBar.alpha}")
+                    android.util.Log.i("TFDBG", "stickbug: bar visible=${stickBar.isVisible} alpha=${stickBar.alpha}")
                     val t = android.os.SystemClock.uptimeMillis()
                     dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
                     dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 60, android.view.MotionEvent.ACTION_UP, x, y, 0))

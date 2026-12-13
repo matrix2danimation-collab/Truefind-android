@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -428,12 +430,12 @@ class DIcon(data: String, private val color: Int, sizeDp: Float, private val fil
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save()
+        c.withSave {
         c.translate(b.left.toFloat(), b.top.toFloat())
         c.scale(b.width() / 24f, b.height() / 24f)
         if (fill != null) c.drawPath(path, inner)
         if (stroke > 0f) c.drawPath(path, line)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) { line.alpha = alpha; inner.alpha = alpha }
     override fun setColorFilter(cf: ColorFilter?) { line.colorFilter = cf; inner.colorFilter = cf }
@@ -495,9 +497,9 @@ class CoinIcon(sizeDp: Float) : Drawable() {
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
+        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
         c.drawCircle(12f, 12f, 10.5f, outer); c.drawCircle(12f, 12f, 8.3f, inner); c.drawCircle(12f, 12f, 8.3f, ring); c.drawPath(s, mark)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -514,8 +516,8 @@ class VerifiedBadge(sizeDp: Float) : Drawable() {
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
-        c.save(); c.translate(bounds.left.toFloat(), bounds.top.toFloat()); c.scale(bounds.width() / 24f, bounds.height() / 24f)
-        c.drawPath(star, fill); c.drawPath(tick, line); c.restore()
+        c.withSave { c.translate(bounds.left.toFloat(), bounds.top.toFloat()); c.scale(bounds.width() / 24f, bounds.height() / 24f)
+        c.drawPath(star, fill); c.drawPath(tick, line); }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -528,9 +530,9 @@ class LogoHeart : Drawable() {
     private val heart = PathParser.createPathFromPathData("M13 21.5C6 16.6 2 12.9 2 8.4 2 5.3 4.4 3 7.4 3c2.2 0 4.1 1.2 5.6 3.1C14.5 4.2 16.4 3 18.6 3 21.6 3 24 5.3 24 8.4c0 4.5-4 8.2-11 13.1z")
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 26f, b.height() / 24f)
+        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 26f, b.height() / 24f)
         p.shader = LinearGradient(0f, 0f, 26f, 24f, Ui.c("#9982ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
-        c.drawPath(heart, p); c.restore()
+        c.drawPath(heart, p); }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -543,7 +545,7 @@ object DefaultFace {
     fun draw(c: Canvas, l: Float, t: Float, w: Float, h: Float) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val side = max(w, h)
-        c.save()
+        c.withSave {
         c.clipRect(l, t, l + w, t + h)
         c.translate(l + (w - side) / 2f, t + (h - side) / 2f)
         c.scale(side / 124f, side / 124f)
@@ -552,7 +554,7 @@ object DefaultFace {
         p.shader = null; p.color = Color.WHITE; p.alpha = (0.92f * 255).toInt()
         c.drawCircle(62f, 48f, 21f, p)
         c.drawPath(body, p)
-        c.restore()
+        }
     }
 }
 

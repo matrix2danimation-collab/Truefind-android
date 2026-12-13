@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -24,7 +27,7 @@ class TfDoodles(private val page: Int, z: Float) : Drawable() {
         // a tile of two rows: the second row sits half a step over, so the marks lie like bricks, close together
         val stepX = 36f * z; val stepY = 25f * z
         val w = Math.round(stepX * 2); val h = Math.round(stepY * 2)
-        tile = Bitmap.createBitmap(w.coerceAtLeast(2), h.coerceAtLeast(2), Bitmap.Config.ARGB_8888)
+        tile = createBitmap(w.coerceAtLeast(2), h.coerceAtLeast(2), Bitmap.Config.ARGB_8888)
         val c = Canvas(tile)
         c.drawColor(page)
         val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
@@ -36,7 +39,7 @@ class TfDoodles(private val page: Int, z: Float) : Drawable() {
         }
         val base = -(ink.ascent() + ink.descent()) / 2f
         fun mark(x: Float, y: Float) {
-            c.save(); c.rotate(-14f, x, y); c.drawText("TF", x, y + base, ink); c.restore()
+            c.withSave { c.rotate(-14f, x, y); c.drawText("TF", x, y + base, ink); }
         }
         // row 1 at the tile's quarter lines; row 2 half a step over (marks cut by the tile's edge are drawn on both sides)
         for (ox in floatArrayOf(-w.toFloat(), 0f, w.toFloat())) for (oy in floatArrayOf(-h.toFloat(), 0f, h.toFloat())) {

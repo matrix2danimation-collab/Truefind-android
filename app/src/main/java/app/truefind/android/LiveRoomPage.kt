@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isGone
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -1200,7 +1202,7 @@ class FadeTopFrame(ctx: Context) : FrameLayout(ctx) {
         var tallest = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == View.GONE) continue
+            if (c.isGone) continue
             // the lines are measured without a height limit: the newest ones decide what shows
             c.measure(MeasureSpec.makeMeasureSpec(width - paddingLeft - paddingRight, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             tallest = maxOf(tallest, c.measuredHeight)

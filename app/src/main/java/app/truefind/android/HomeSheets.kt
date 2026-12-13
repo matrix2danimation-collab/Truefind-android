@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isGone
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -305,7 +307,7 @@ class FlowRow(ctx: Context, private val gapX: Int, private val gapY: Int) : andr
         val maxW = MeasureSpec.getSize(wSpec).let { if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else it }
         var x = 0; var y = 0; var lineH = 0; var used = 0
         for (i in 0 until childCount) {
-            val ch = getChildAt(i); if (ch.visibility == GONE) continue
+            val ch = getChildAt(i); if (ch.isGone) continue
             measureChild(ch, MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             if (x > 0 && x + ch.measuredWidth > maxW) { y += lineH + gapY; x = 0; lineH = 0 }
             x += ch.measuredWidth + gapX; lineH = max(lineH, ch.measuredHeight); used = max(used, x - gapX)
@@ -318,7 +320,7 @@ class FlowRow(ctx: Context, private val gapX: Int, private val gapY: Int) : andr
         val lines = ArrayList<Pair<Int, List<View>>>()
         var cur = ArrayList<View>()
         for (i in 0 until childCount) {
-            val ch = getChildAt(i); if (ch.visibility == GONE) continue
+            val ch = getChildAt(i); if (ch.isGone) continue
             if (x > 0 && x + ch.measuredWidth > maxW) { lines.add(lineH to cur); cur = ArrayList(); y += lineH + gapY; x = 0; lineH = 0 }
             cur.add(ch); x += ch.measuredWidth + gapX; lineH = max(lineH, ch.measuredHeight)
         }

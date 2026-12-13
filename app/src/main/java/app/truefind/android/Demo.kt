@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
+
 import android.graphics.Bitmap
 import org.json.JSONArray
 import org.json.JSONObject
@@ -65,9 +68,9 @@ object Demo {
     private val portraits = HashMap<String, Bitmap>()
     fun portrait(key: String, girl: Boolean, w: Int, h: Int): Bitmap = portraits.getOrPut("$key|$girl|$w|$h") {
         val sq = AvatarArt.forKey(key, girl, w, round = false)
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(out)
-        c.drawColor(sq.getPixel(2, 2))
+        c.drawColor(sq[2, 2])
         c.drawBitmap(sq, 0f, (h - w) * 0.55f, null)
         out
     }

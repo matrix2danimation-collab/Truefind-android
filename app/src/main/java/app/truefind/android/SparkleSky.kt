@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -44,11 +47,11 @@ object SparkleSky {
             this.color = color
             this.alpha = alpha
         }
-        c.save()
+        c.withSave {
         c.translate(x, y)
         c.rotate(tilt)
         c.drawText("TF", 0f, size * 0.36f, p)
-        c.restore()
+        }
     }
 
     private var tilePaint: Paint? = null
@@ -56,7 +59,7 @@ object SparkleSky {
     private fun paint(): Paint {
         tilePaint?.let { return it }
         val w = Ui.dpi(360f); val h = Ui.dpi(420f)
-        val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val tile = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(tile)
         c.drawColor(BG)
         for ((v, col) in TFS) tf(c, Ui.dp(v[0]), Ui.dp(v[1]), Ui.dp(v[2]), v[3], col)
@@ -84,7 +87,7 @@ object SparkleSky {
      */
     fun topBox(color: Int, corner: Float): Drawable {
         val w = Ui.dpi(132f); val h = Ui.dpi(66f)
-        val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val tile = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(tile)
         c.drawColor(color)
         val white = android.graphics.Color.WHITE

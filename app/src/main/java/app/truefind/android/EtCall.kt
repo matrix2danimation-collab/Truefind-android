@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -245,7 +247,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
     private var roundKey = ""
     private fun paintRound() {
         val k = "${voice.muted}|${voice.loud}"
-        if (k == roundKey && muteBtn.childCount > 0) return
+        if (k == roundKey && muteBtn.isNotEmpty()) return
         roundKey = k
         muteBtn.removeAllViews()
         muteBtn.background = Tf.circle(if (voice.muted) Et.P else Ui.c("#EDE9FF"))

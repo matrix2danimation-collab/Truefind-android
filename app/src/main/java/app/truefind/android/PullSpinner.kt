@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -137,7 +139,7 @@ class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) :
             headPath.reset()
             headPath.moveTo(0f, 0f); headPath.lineTo(w, 0f); headPath.lineTo(w / 2f, h); headPath.close()
             headPath.offset(cx + r - w / 2f, cy - arc.strokeWidth / 2f)
-            c.save(); c.rotate(endA, cx, cy); c.drawPath(headPath, head); c.restore()
+            c.withSave { c.rotate(endA, cx, cy); c.drawPath(headPath, head); }
         }
     }
 

@@ -102,7 +102,10 @@ class CallMedia(private val ctx: Context, private val callId: String, video0: Bo
         }
 
         private var engine: RtcEngine? = null
-        private var current: CallMedia? = null
+        @Volatile private var currentRef: java.lang.ref.WeakReference<CallMedia>? = null
+        private var current: CallMedia?
+            get() = currentRef?.get()
+            set(value) { currentRef = value?.let { java.lang.ref.WeakReference(it) } }
         /** Agora's engine was last left on the back camera (Flip): the next call starts on the front one again */
         private var engineOnBack = false
         /** Agora's level above which someone counts as talking (the web: a level above 0.06 of 1) */

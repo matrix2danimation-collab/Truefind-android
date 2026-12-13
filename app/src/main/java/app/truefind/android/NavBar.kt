@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -512,7 +514,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             if (k > .4f) {
                 rect.set(left, cy - r, padCx + r, cy + r)
                 clip.reset(); clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW)
-                c.save(); c.clipPath(clip); super.dispatchDraw(c); c.restore()
+                c.withSave { c.clipPath(clip); super.dispatchDraw(c); }
             }
             // the round pad end: the white pad on black
             black.shader = android.graphics.LinearGradient(0f, cy - r, 0f, cy + r, Ui.c("#3B3B47"), Ui.c("#0B0B10"), Shader.TileMode.CLAMP)
@@ -620,13 +622,13 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         val r0 = right + Ui.dp(f(18f, 10f)); val t0 = top - Ui.dp(f(10f, 6f))
         rect.set(r0 - bw, t0, r0, t0 + hb)
         val cx = rect.centerX(); val cy = rect.centerY()
-        c.save(); c.scale(badgePop, badgePop, cx, cy)
+        c.withSave { c.scale(badgePop, badgePop, cx, cy)
         p.color = Color.WHITE; c.drawRoundRect(rect, hb / 2f, hb / 2f, p)
         val inner = RectF(rect.left + border, rect.top + border, rect.right - border, rect.bottom - border)
         p.color = Ui.c("#FF1F3D"); c.drawRoundRect(inner, inner.height() / 2f, inner.height() / 2f, p)
         val fm = tp.fontMetrics
         c.drawText(txt, cx, cy - (fm.ascent + fm.descent) / 2f, tp)
-        c.restore()
+        }
     }
 
     // ── touches: the top shadow strip lets touches through; each tab squeezes on touch and springs on tap (owner, 3 Dec) ──

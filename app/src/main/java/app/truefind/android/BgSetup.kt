@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.net.toUri
+
 import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -69,11 +72,10 @@ object BgSetup {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun done(ctx: Context, step: String) = prefs(ctx).getBoolean("bg_done_$step", false)
-    fun markDone(ctx: Context, step: String) { prefs(ctx).edit().putBoolean("bg_done_$step", true).apply() }
+    fun markDone(ctx: Context, step: String) { prefs(ctx).edit { putBoolean("bg_done_$step", true) } }
 
     // ═════════════════ what the phone says now ═════════════════
     fun batteryOk(ctx: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 23) return true
         return try { ctx.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(ctx.packageName) ?: true } catch (e: Throwable) { true }
     }
 
@@ -147,7 +149,7 @@ object BgSetup {
      * order when opened (NotifyPrompt), since a phone maker may have left one out.
      */
     fun intentsFor(ctx: Context, step: String): List<Intent> {
-        val pkg = Uri.parse("package:${ctx.packageName}")
+        val pkg = "package:${ctx.packageName}".toUri()
         val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
         val list: List<Intent> = when (step) {
             "battery" ->

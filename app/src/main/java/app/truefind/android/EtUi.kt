@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isGone
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -352,7 +354,7 @@ class EtFlow(ctx: Context, private val hGap: Int, private val vGap: Int, private
         var x = 0; var y = 0; var rowH = 0; var used = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == GONE) continue
+            if (c.isGone) continue
             val lp = c.layoutParams
             c.measure(childSpec(lp.width, maxW), childSpec(lp.height, Int.MAX_VALUE / 2))
             if (x > 0 && x + c.measuredWidth > maxW) { y += rowH + vGap; x = 0; rowH = 0 }
@@ -381,7 +383,7 @@ class EtFlow(ctx: Context, private val hGap: Int, private val vGap: Int, private
         }
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == GONE) continue
+            if (c.isGone) continue
             if (x > 0 && x + c.measuredWidth > maxW) { flush(); y += rowH + vGap; x = 0; rowH = 0 }
             row.add(c); x += c.measuredWidth + hGap; rowH = maxOf(rowH, c.measuredHeight)
         }

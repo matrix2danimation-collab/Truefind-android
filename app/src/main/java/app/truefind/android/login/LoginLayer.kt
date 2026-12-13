@@ -1,5 +1,8 @@
 package app.truefind.android.login
 
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -81,7 +84,7 @@ class LoginLayer(ctx: Context, internal val host: Host) : FrameLayout(ctx) {
     }
 
     // ═════════════════ shown / gone ═════════════════
-    val shown: Boolean get() = visibility == View.VISIBLE
+    val shown: Boolean get() = isVisible
 
     /** The sign-in pages take the screen at [target] (/welcome …): signed out, or a sign-in page opened from the app. */
     fun open(target: String) {
@@ -95,7 +98,7 @@ class LoginLayer(ctx: Context, internal val host: Host) : FrameLayout(ctx) {
     fun close() {
         if (preview.isNotEmpty()) return
         history.clear()
-        if (visibility == View.VISIBLE) {
+        if (isVisible) {
             visibility = View.GONE
             closeSheets()
             page?.let { it.leave(); removeView(it) }
@@ -250,7 +253,7 @@ class LoginLayer(ctx: Context, internal val host: Host) : FrameLayout(ctx) {
         if (preview.isNotEmpty()) { toast("→ $path"); return }
         val url = Api.origin.trimEnd('/') + path
         if (host.openTab(url)) return
-        try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
+        try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url.toUri())) } catch (e: Exception) { }
     }
 
     internal fun toast(text: String) {
@@ -307,7 +310,7 @@ internal abstract class LPage(ctx: Context, val layer: LoginLayer) : FrameLayout
     /** test mode: [variant] of the page and an [open] action */
     open fun preview(variant: String, open: String) {}
 
-    protected fun query(search: String, key: String): String = try { Uri.parse("x://x/$search").getQueryParameter(key).orEmpty() } catch (e: Exception) { "" }
+    protected fun query(search: String, key: String): String = try { "x://x/$search".toUri().getQueryParameter(key).orEmpty() } catch (e: Exception) { "" }
 
     /** a page that scrolls (fills the screen when shorter) */
     protected fun scroller(content: View): ScrollView = ScrollView(context).apply {

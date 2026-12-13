@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -61,10 +65,10 @@ object Baked {
 
 object TK {
     /** the Home page behind the tickets (his editor's page colour): the white bottom of a ticket stands out on it */
-    val PAGE = Color.parseColor("#F6F4FF")   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
+    val PAGE = "#F6F4FF".toColorInt()   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
     /** Home's own page (owner, 8 Dec 2026: "बैकग्राउंड को बिल्कुल वाइट बना दे" — only the background, pure white) */
     val HOME_PAGE = Color.WHITE
-    val GREEN = Color.parseColor("#22C55E")
+    val GREEN = "#22C55E".toColorInt()
 
     // ── the ticket's measures (design px; the same for every style) ──
     private const val EDGE = 1.5f          // the card's border
@@ -91,10 +95,10 @@ object TK {
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
     val PAPER = Color.WHITE   // (owner, 7 Dec 2026: the profile cards pure white on the #F6F4FF page; was #FAF8FF)
-    private val PAPER_TOP = Grad(160f, intArrayOf(Color.parseColor("#FDFBFF"), Color.parseColor("#F2ECFF")))
+    private val PAPER_TOP = Grad(160f, intArrayOf("#FDFBFF".toColorInt(), "#F2ECFF".toColorInt()))
     /** owner, 7 Dec 2026: the profile cards' doodle top is pure white (Online, #New and the other profile tickets; Explore keeps lavender) */
     private val WHITE_TOP = Grad(0f, intArrayOf(Color.WHITE))
-    private val PAPER_EDGE = Color.parseColor("#E2D8FB")
+    private val PAPER_EDGE = "#E2D8FB".toColorInt()
     private const val NAME_Y = EDGE + TOP + DASH_SLOT + NAME_GAP
     private const val BTN_Y = NAME_Y + NAME_H + BTN_GAP
 
@@ -118,7 +122,7 @@ object TK {
         val premium: Boolean get() = look == Look.PREMIUM
     }
 
-    private fun c(s: String) = Color.parseColor(s)
+    private fun c(s: String) = s.toColorInt()
     private fun two(deg: Float, a: String, b: String) = Grad(deg, intArrayOf(c(a), c(b)))
     private fun plain(a: String) = Grad(0f, intArrayOf(c(a)))
     /** the "duotone" top: two colours cut on the slant with a thin white line between (120°, 51.2 % / 52.8 %) */
@@ -414,11 +418,11 @@ object TK {
             if (lang.isNotEmpty()) {
                 val pill = TextView(ctx).apply {
                     text = lang; isSingleLine = true; gravity = Gravity.CENTER
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(10.5f)); setTextColor(Color.parseColor("#5D5578"))
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(10.5f)); setTextColor("#5D5578".toColorInt())
                     typeface = Typeface.create(jakarta(ctx, false), Typeface.BOLD)
                     includeFontPadding = false
                     setPadding(m.pi(9f), 0, m.pi(9f), 0)
-                    background = CssBox(Color.WHITE, 8f * m.z, 1f * m.z, Color.parseColor("#E3DCF7"),
+                    background = CssBox(Color.WHITE, 8f * m.z, 1f * m.z, "#E3DCF7".toColorInt(),
                         shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
@@ -437,12 +441,12 @@ object TK {
             if (rateH > 0f) {
                 val pill = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = CssBox(Color.parseColor("#FFF8E1"), 999f, 1f * m.z, Color.parseColor("#FDE7A9"))   // (owner, 7 Dec 2026: warm gold rate badge)
+                    background = CssBox("#FFF8E1".toColorInt(), 999f, 1f * m.z, "#FDE7A9".toColorInt())   // (owner, 7 Dec 2026: warm gold rate badge)
                     setPadding(m.pi(5f), 0, m.pi(7f), 0)
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
-                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, Color.parseColor("#D97706")), LinearLayout.LayoutParams(-2, -2))
+                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, "#D97706".toColorInt()), LinearLayout.LayoutParams(-2, -2))
                 addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f) })
             }
 
@@ -545,7 +549,7 @@ object TK {
         }
         val cand = st.top.cols.filter { lum(it) < .82f }
         val acc = if (cand.isEmpty()) st.dash else cand.minByOrNull { abs(lum(it) - .45f) }!!
-        return faint(acc, if (onWhite) Color.WHITE else Color.parseColor("#F7F3FF"))   // (on the soft lavender top / on the white top)
+        return faint(acc, if (onWhite) Color.WHITE else "#F7F3FF".toColorInt())   // (on the soft lavender top / on the white top)
     }
     /** how much darker than the white the doodles are — the same on every card (contrast 1.42 : 1), whatever its colour */
     private const val DOODLE_CONTRAST = 1.42
@@ -695,7 +699,7 @@ object TK {
             val key = "t|${System.identityHashCode(st)}|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
             Baked.get(key)?.let { baked = it; return }
             try {
-                val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                val bmp = createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp)
                 c.translate(padX - b.left.toFloat(), padT - b.top.toFloat())
                 drawRaw(c)
@@ -715,10 +719,10 @@ object TK {
             val u = m.px(1f)
             // premium: the soft shadow under the ticket (not where the page-coloured holes are)
             shadow?.let {
-                c.save()
+                c.withSave {
                 if (android.os.Build.VERSION.SDK_INT >= 26) c.clipOutPath(cuts) else @Suppress("DEPRECATION") c.clipPath(cuts, android.graphics.Region.Op.DIFFERENCE)
                 it.draw(c)
-                c.restore()
+                }
             }
             // the card (white / ivory)
             fill.shader = null; fill.color = st.bottom
@@ -750,9 +754,9 @@ object TK {
                         i += 4
                     }
                     // the crescent moon: a yellow round, a dark round over it
-                    fill.color = Color.parseColor("#FDE68A")
+                    fill.color = "#FDE68A".toColorInt()
                     oval.set(topBox.left + 109f * kx, topBox.top + 11f * ky, topBox.left + 127f * kx, topBox.top + 29f * ky); c.drawOval(oval, fill)
-                    fill.color = Color.parseColor("#14204A")
+                    fill.color = "#14204A".toColorInt()
                     oval.set(topBox.left + 114f * kx, topBox.top + 9f * ky, topBox.left + 130f * kx, topBox.top + 25f * ky); c.drawOval(oval, fill)
                 }
                 sheenShader?.let { fill.shader = it; c.drawRect(topBox, fill); fill.shader = null }
@@ -845,7 +849,7 @@ object TK {
             val key = "r|$tier|$hollow|${m.z}|${b.width()}x${b.height()}"
             Baked.get(key)?.let { baked = it; return }
             try {
-                val bmp = android.graphics.Bitmap.createBitmap(b.width(), b.height(), android.graphics.Bitmap.Config.ARGB_8888)
+                val bmp = createBitmap(b.width(), b.height(), android.graphics.Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp); c.translate(-b.left.toFloat(), -b.top.toFloat()); drawRaw(c); Baked.put(key, bmp); baked = bmp
             } catch (e: Throwable) { baked = null }
         }
@@ -1039,9 +1043,9 @@ object TK {
             // the nebula: three soft clouds turning slowly round the middle (22 s)
             c.save(); c.rotate(sec / 22f * 360f, 59f, 55f)
             for ((x, y, rx, ry, col) in listOf(listOf(39f, 43f, 50f, 30f, Color.argb(128, 160, 90, 255)), listOf(99f, 93f, 60f, 34f, Color.argb(115, 40, 150, 255)), listOf(79f, 37f, 30f, 20f, Color.argb(77, 255, 120, 210))).map { arrayOf(it[0], it[1], it[2], it[3], it[4]) }) {
-                c.save(); c.translate(x as Float - 40f, y as Float - 40f); c.scale(1f, (ry as Float) / (rx as Float))
+                c.withSave { c.translate(x as Float - 40f, y as Float - 40f); c.scale(1f, (ry as Float) / (rx as Float))
                 p.shader = android.graphics.RadialGradient(0f, 0f, rx, intArrayOf(col as Int, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-                c.drawCircle(0f, 0f, rx, p); p.shader = null; c.restore()
+                c.drawCircle(0f, 0f, rx, p); p.shader = null; }
             }
             c.restore()
             // stars: each its own pace (opacity .45 → .9 → .6 → 1 → .55)
@@ -1061,8 +1065,8 @@ object TK {
                 val q = ph(sec, g[4], g[3]); val a = key(q, gts, ga); if (a <= .01f) continue
                 val sc = key(q, gts, gs) * g[2] / 24f
                 glow(c, g[0], g[1], g[2] * .9f, c("#C8DCFF"), a * .7f)
-                c.save(); c.translate(g[0], g[1]); c.rotate(key(q, gts, gr)); c.scale(sc, sc); c.translate(-12f, -12f)
-                p.color = Color.WHITE; p.alpha = (a * 255).toInt(); c.drawPath(spark, p); p.alpha = 255; c.restore()
+                c.withSave { c.translate(g[0], g[1]); c.rotate(key(q, gts, gr)); c.scale(sc, sc); c.translate(-12f, -12f)
+                p.color = Color.WHITE; p.alpha = (a * 255).toInt(); c.drawPath(spark, p); p.alpha = 255; }
             }
         }
         private fun meteor(c: Canvas, sec: Float) {

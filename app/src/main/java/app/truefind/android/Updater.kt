@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -8,10 +10,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
@@ -35,15 +33,8 @@ class Updater(private val activity: Activity) {
     private var pendingApk: File? = null
 
     private val dir get() = File(activity.cacheDir, "updates")
-    private var askedLogin = false
-
-    // The code repo is private: GitHub gives the update files only to someone
-    // logged in. The owner logs in to GitHub once, inside the app (GitHub's
-    // own login page); the phone remembers it like a browser does.
-    private fun githubCookie(host: String?): String? =
-        if (host == "github.com") CookieManager.getInstance().getCookie("https://github.com") else null
-
-    private fun loggedIn() = githubCookie("github.com")?.contains("logged_in=yes") == true
+    private val expectedApk get() = BuildConfig.UPDATE_INFO_URL.substringBeforeLast('/') +
+        if (BuildConfig.PREVIEW) "/TrueFind-preview.apk" else "/TrueFind-test.apk"
 
     /** Called when the app comes to the screen; asks GitHub at most every 10 minutes. */
     fun check() {
@@ -55,21 +46,16 @@ class Updater(private val activity: Activity) {
         lastCheck = now
         if (pendingApk == null) dir.listFiles()?.forEach { it.delete() } // old downloads
         thread {
-            val (status, info) = fetchJson(BuildConfig.UPDATE_INFO_URL)
-            if (info == null) {
-                // not logged in yet: GitHub answers "not found" for a private repo
-                if (status in listOf(401, 403, 404) && !askedLogin) main.post { askLogin() }
-                return@thread
-            }
+            val info = fetchJson(BuildConfig.UPDATE_INFO_URL).second ?: return@thread
             val code = info.optInt("versionCode", 0)
             val url = info.optString("apk", "")
-            if (code > BuildConfig.VERSION_CODE && url.startsWith("https://")) main.post { offer(url) }
+            if (code > BuildConfig.VERSION_CODE && url == expectedApk) main.post { offer(url) }
         }
     }
 
     /**
      * Settings → Check for update: asks GitHub now (no 10-minute wait) and always answers —
-     * the Update box, the GitHub login, "You have the latest version", or that it couldn't check.
+     * the Update box, "You have the latest version", or that it couldn't check.
      */
     fun checkNow() {
         if (!BuildConfig.SELF_UPDATE) { say("Updates come from the Play Store."); return }
@@ -77,15 +63,14 @@ class Updater(private val activity: Activity) {
         lastCheck = System.currentTimeMillis()
         say("Checking for update…")
         thread {
-            val (status, info) = fetchJson(BuildConfig.UPDATE_INFO_URL)
+            val (_, info) = fetchJson(BuildConfig.UPDATE_INFO_URL)
             main.post {
                 when {
-                    info == null && status in listOf(401, 403, 404) -> { askedLogin = false; askLogin() }
                     info == null -> say("Couldn't check right now. Please check your internet and try again.")
                     else -> {
                         val code = info.optInt("versionCode", 0)
                         val url = info.optString("apk", "")
-                        if (code > BuildConfig.VERSION_CODE && url.startsWith("https://")) offer(url)
+                        if (code > BuildConfig.VERSION_CODE && url == expectedApk) offer(url)
                         else say("You have the latest version (${BuildConfig.VERSION_NAME}).")
                     }
                 }
@@ -97,63 +82,8 @@ class Updater(private val activity: Activity) {
         if (!activity.isFinishing) android.widget.Toast.makeText(activity, text, android.widget.Toast.LENGTH_SHORT).show()
     }
 
-    private fun askLogin() {
-        if (activity.isFinishing || showing) return
-        if (holdOff()) { lastCheck = 0L; return }
-        askedLogin = true
-        showing = true
-        AlertDialog.Builder(activity)
-            .setTitle("Turn on app updates")
-            .setMessage("Updates come from your private GitHub. Log in to GitHub once, and the Update button works from then on.")
-            .setPositiveButton("Log in") { _, _ -> showing = false; openLogin() }
-            .setNegativeButton("Later") { _, _ -> showing = false }
-            .setOnCancelListener { showing = false }
-            .show()
-    }
-
-    /** GitHub's own login page, inside the app. */
-    private fun openLogin() {
-        showing = true
-        CookieManager.getInstance().setAcceptCookie(true)
-        val web = WebView(activity)
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        val box = AlertDialog.Builder(activity)
-            .setView(web)
-            .setNegativeButton("Close", null)
-            .setOnDismissListener { showing = false; web.destroy() }
-            .create()
-        web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) {
-                if (loggedIn() && !url.contains("/login") && !url.contains("/session") && !url.contains("two-factor")) {
-                    CookieManager.getInstance().flush()
-                    box.dismiss()
-                    lastCheck = 0L
-                    main.postDelayed({ check() }, 300)
-                }
-            }
-        }
-        // the phone's keyboard: a dialog with no text box of its own is told to keep the keyboard away
-        // (Android's FLAG_ALT_FOCUSABLE_IM), so tapping GitHub's fields showed no keys. The box now
-        // lets the keyboard in, and a tap gives the page focus.
-        web.isFocusable = true
-        web.isFocusableInTouchMode = true
-        web.setOnTouchListener { v, e ->
-            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN && !v.hasFocus()) v.requestFocus()
-            false
-        }
-        box.show()
-        box.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        box.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
-        box.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        @Suppress("DEPRECATION")
-        box.window?.statusBarColor = android.graphics.Color.rgb(11, 26, 69)   // the status bar stays navy here too (owner, 3 Dec 2026)
-        web.requestFocus(android.view.View.FOCUS_DOWN)
-        web.loadUrl("https://github.com/login?return_to=%2Fmatrix2danimation-collab%2FTruefind-android%2Freleases")
-    }
-
     private fun offer(url: String) {
-        if (activity.isFinishing || showing) return
+        if (activity.isFinishing || activity.isDestroyed || showing) return
         if (holdOff()) { lastCheck = 0L; return } // a call came meanwhile: offered the next time instead
         showing = true
         AlertDialog.Builder(activity)
@@ -176,23 +106,25 @@ class Updater(private val activity: Activity) {
             val file = File(dir, "TrueFind-update.apk")
             val ok = try {
                 dir.mkdirs()
-                var conn = URL(url).openConnection() as HttpURLConnection
+                require(url == expectedApk)
+                var conn = ReleaseSource.open(URL(url))
                 conn.instanceFollowRedirects = false
-                githubCookie(conn.url.host)?.let { conn.setRequestProperty("Cookie", it) }
+
                 conn.connectTimeout = 20000; conn.readTimeout = 60000
                 // GitHub sends the file from another address: follow it
                 var hops = 0
                 while (conn.responseCode in 300..399 && hops < 5) {
                     val next = conn.getHeaderField("Location") ?: break
                     conn.disconnect()
-                    conn = URL(conn.url, next).openConnection() as HttpURLConnection
+                    conn = ReleaseSource.open(URL(conn.url, next))
                     conn.instanceFollowRedirects = false
-                    githubCookie(conn.url.host)?.let { conn.setRequestProperty("Cookie", it) }
+
                     conn.connectTimeout = 20000; conn.readTimeout = 60000
                     hops++
                 }
                 if (conn.responseCode !in 200..299) throw Exception("HTTP ${conn.responseCode}")
                 val total = conn.contentLengthLong
+                require(total <= ReleaseSource.MAX_APK)
                 var done = 0L
                 var lastPct = -1
                 conn.inputStream.use { input ->
@@ -201,6 +133,7 @@ class Updater(private val activity: Activity) {
                         while (true) {
                             val n = input.read(buf)
                             if (n < 0) break
+                            require(done + n <= ReleaseSource.MAX_APK)
                             out.write(buf, 0, n)
                             done += n
                             if (total > 0) {
@@ -211,11 +144,14 @@ class Updater(private val activity: Activity) {
                     }
                 }
                 conn.disconnect()
-                true
+                require(done > 0 && (total < 0 || total == done))
+                trustedPackage(file)
             } catch (e: Exception) {
                 false
             }
+            if (!ok) file.delete()
             main.post {
+                if (activity.isFinishing || activity.isDestroyed) return@post
                 box.dismiss()
                 showing = false
                 if (ok) install(file)
@@ -224,6 +160,22 @@ class Updater(private val activity: Activity) {
                     .setPositiveButton("OK", null).show()
             }
         }
+    }
+
+    private fun trustedPackage(file: File): Boolean {
+        val pm = activity.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                    else android.content.pm.PackageManager.GET_SIGNATURES
+        val apk = pm.getPackageArchiveInfo(file.absolutePath, flags) ?: return false
+        if (apk.packageName != activity.packageName) return false
+        val installed = pm.getPackageInfo(activity.packageName, flags)
+        fun signingKeys(pkg: android.content.pm.PackageInfo) =
+            if (Build.VERSION.SDK_INT >= 28) pkg.signingInfo?.apkContentsSigners?.toSet()
+            else pkg.signatures?.toSet()
+        val keys = signingKeys(installed)
+        return !keys.isNullOrEmpty() && signingKeys(apk) == keys &&
+            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(apk) >
+            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(installed)
     }
 
     private fun canInstall() = Build.VERSION.SDK_INT < 26 || activity.packageManager.canRequestPackageInstalls()
@@ -236,7 +188,7 @@ class Updater(private val activity: Activity) {
                 .setTitle("One-time permission")
                 .setMessage("Android needs your OK to install updates from True Find. Turn on \"Allow from this source\", then come back.")
                 .setPositiveButton("Open settings") { _, _ ->
-                    activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+                    activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${activity.packageName}".toUri()))
                 }
                 .setNegativeButton("Later", null)
                 .show()
@@ -256,18 +208,29 @@ class Updater(private val activity: Activity) {
         repeat(6) {
             var conn: HttpURLConnection? = null
             try {
-                val c = (target.openConnection() as HttpURLConnection).apply {
+                val c = ReleaseSource.open(target).apply {
                     instanceFollowRedirects = false
                     connectTimeout = 15000; readTimeout = 15000; useCaches = false
                 }
                 conn = c
-                githubCookie(target.host)?.let { c.setRequestProperty("Cookie", it) }
+
                 val code = c.responseCode
                 if (code in 300..399) {
                     val next = c.getHeaderField("Location") ?: return code to null
                     target = URL(target, next)
                 } else if (code in 200..299) {
-                    return code to JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+                    val raw = c.inputStream.bufferedReader().use { reader ->
+                        val buf = CharArray(16385)
+                        var size = 0
+                        while (size < buf.size) {
+                            val read = reader.read(buf, size, buf.size - size)
+                            if (read < 0) break
+                            size += read
+                        }
+                        require(size < buf.size)
+                        String(buf, 0, size)
+                    }
+                    return code to JSONObject(raw)
                 } else {
                     return code to null
                 }

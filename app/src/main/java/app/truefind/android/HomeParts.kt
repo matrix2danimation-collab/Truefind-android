@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -324,8 +326,8 @@ class RmCircle(ctx: Context, private val m: Zm) : View(ctx) {
             c.drawCircle(cx, cy, r * (1f + .75f * e), p)
         }
         // dashed ring with the yellow dot, turning (76 box around the 64 box)
-        c.save(); c.rotate(360f * tSpin, cx, cy)
-        val s = m.px(76f); dashed.draw(c, cx - s / 2f, cy - s / 2f, s, s); c.restore()
+        c.withSave { c.rotate(360f * tSpin, cx, cy)
+        val s = m.px(76f); dashed.draw(c, cx - s / 2f, cy - s / 2f, s, s); }
         // purple circle with a white 3 px border
         p.alpha = 255; p.color = Color.WHITE; c.drawCircle(cx, cy, r, p)
         p.color = Ui.c("#6C4BFF"); c.drawCircle(cx, cy, r - m.px(3f), p)
@@ -441,9 +443,9 @@ class EarnShine(ctx: Context, private val m: Zm) : LoopView(ctx, 4400) {
             }
             val s = m.px(39f)
             val cx = width - s / 2f; val cy = s / 2f
-            c.save(); c.rotate(rot, cx, cy); c.scale(sc, sc, cx, cy)
+            c.withSave { c.rotate(rot, cx, cy); c.scale(sc, sc, cx, cy)
             star.draw(c, cx - s / 2f, cy - s / 2f, s, s, alpha = o.coerceIn(0f, 1f))
-            c.restore()
+            }
         }
     }
 }

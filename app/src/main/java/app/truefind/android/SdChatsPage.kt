@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -387,8 +389,8 @@ class Skeleton(ctx: android.content.Context, private val radiusDp: Float) : View
         val f = ((System.currentTimeMillis() - t0) % 750) / 750f
         val x = -w + f * 2 * w
         p.shader = android.graphics.LinearGradient(x, 0f, x + w, 0f, intArrayOf(Rs.c("#FCE4F0"), Rs.c("#FFF3F9"), Rs.c("#FCE4F0")), floatArrayOf(.25f, .5f, .75f), android.graphics.Shader.TileMode.CLAMP)
-        c.save(); val path = android.graphics.Path().apply { addRoundRect(0f, 0f, w, hh, r, r, android.graphics.Path.Direction.CW) }; c.clipPath(path)
-        c.drawRect(0f, 0f, w, hh, p); c.restore()
+        c.withSave { val path = android.graphics.Path().apply { addRoundRect(0f, 0f, w, hh, r, r, android.graphics.Path.Direction.CW) }; c.clipPath(path)
+        c.drawRect(0f, 0f, w, hh, p); }
         if (isShown) postInvalidateOnAnimation()
     }
 }

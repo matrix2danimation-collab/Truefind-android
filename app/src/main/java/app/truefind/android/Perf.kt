@@ -144,7 +144,7 @@ object Perf {
 
     /** Starts counting the frames of [window] (once; Android 7+). */
     fun start(act: Activity) {
-        if (started || Build.VERSION.SDK_INT < 24) return
+        if (started) return
         val window: Window = act.window ?: return
         started = true
         // every message of the main thread is timed (Android's own Looper log, test builds only)
@@ -421,7 +421,7 @@ object Perf {
         val pm = act.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val saver = try { pm?.isPowerSaveMode == true } catch (e: Throwable) { false }
         val heat = if (Build.VERSION.SDK_INT >= 29) try {
-            when (pm?.currentThermalStatus) { 0 -> "normal"; 1 -> "light"; 2 -> "moderate"; 3 -> "severe"; 4 -> "critical"; 5 -> "emergency"; 6 -> "shutdown"; else -> "?" }
+            when (pm?.currentThermalStatus) { android.os.PowerManager.THERMAL_STATUS_NONE -> "normal"; android.os.PowerManager.THERMAL_STATUS_LIGHT -> "light"; android.os.PowerManager.THERMAL_STATUS_MODERATE -> "moderate"; android.os.PowerManager.THERMAL_STATUS_SEVERE -> "severe"; android.os.PowerManager.THERMAL_STATUS_CRITICAL -> "critical"; android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> "emergency"; android.os.PowerManager.THERMAL_STATUS_SHUTDOWN -> "shutdown"; else -> "?" }
         } catch (e: Throwable) { "?" } else "not told by this Android"
         val anim = try { Settings.Global.getFloat(act.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) } catch (e: Throwable) { 1f }
         val time = SimpleDateFormat("HH:mm:ss", Locale.US)

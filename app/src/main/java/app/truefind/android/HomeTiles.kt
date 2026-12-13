@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -45,9 +47,9 @@ class TileFill(private val tile: Svg, private val tileDp: Float, private val key
     override fun draw(c: Canvas) {
         r.set(bounds)
         if (bg != Color.TRANSPARENT) { pb.color = bg; c.drawRoundRect(r, radius, radius, pb) }
-        c.save(); c.translate(bounds.left.toFloat(), bounds.top.toFloat())
+        c.withSave { c.translate(bounds.left.toFloat(), bounds.top.toFloat())
         r.set(0f, 0f, bounds.width().toFloat(), bounds.height().toFloat())
-        c.drawRoundRect(r, radius, radius, p); c.restore()
+        c.drawRoundRect(r, radius, radius, p); }
     }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}

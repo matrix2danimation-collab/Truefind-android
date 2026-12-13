@@ -231,7 +231,10 @@ class GameVoice(
     private object Engine {
         private var engine: RtcEngine? = null
         private var engineAppId = ""
-        var listener: GameVoice? = null
+        @Volatile private var listenerRef: java.lang.ref.WeakReference<GameVoice>? = null
+        var listener: GameVoice?
+            get() = listenerRef?.get()
+            set(value) { listenerRef = value?.let { java.lang.ref.WeakReference(it) } }
         var run = 0
         private val main = Handler(Looper.getMainLooper())
 

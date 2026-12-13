@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -60,11 +62,11 @@ class AvatarView(ctx: Context, private val faceDp: Float, private val ring: Int?
         if (ring != null) c.drawCircle(cx, cy, r + ringPx, ringPaint)
         val b = bmp
         if (b != null) {
-            c.save(); c.translate(cx - r, cy - r); c.scale(facePx.toFloat() / b.width, facePx.toFloat() / b.height)
-            c.drawBitmap(b, 0f, 0f, bmpPaint); c.restore()
+            c.withSave { c.translate(cx - r, cy - r); c.scale(facePx.toFloat() / b.width, facePx.toFloat() / b.height)
+            c.drawBitmap(b, 0f, 0f, bmpPaint); }
         } else {
             clip.reset(); clip.addCircle(cx, cy, r, Path.Direction.CW)
-            c.save(); c.clipPath(clip); DefaultFace.draw(c, cx - r, cy - r, r * 2, r * 2); c.restore()
+            c.withSave { c.clipPath(clip); DefaultFace.draw(c, cx - r, cy - r, r * 2, r * 2); }
         }
         if (online || showOnline) {
             val d = max(Ui.dp(9f), facePx * 0.24f)
@@ -150,10 +152,10 @@ class SlantFrame(ctx: Context, private val left: Boolean) : FrameLayout(ctx) {
         path.close()
     }
     override fun dispatchDraw(c: Canvas) {
-        c.save(); c.clipPath(path); super.dispatchDraw(c); c.restore()
+        c.withSave { c.clipPath(path); super.dispatchDraw(c); }
     }
     override fun draw(c: Canvas) {
-        c.save(); c.clipPath(path); super.draw(c); c.restore()
+        c.withSave { c.clipPath(path); super.draw(c); }
     }
 }
 
@@ -281,10 +283,10 @@ class ConfettiView(ctx: Context) : View(ctx) {
             val x = width * ((i * 37) % 100) / 100f
             val y = -Ui.dp(20f) + Ui.dp(440f) * (t * t)
             p.color = colors[i % colors.size]; p.alpha = (255 * (1f - t)).toInt()
-            c.save(); c.translate(x, y); c.rotate(540f * t)
+            c.withSave { c.translate(x, y); c.rotate(540f * t)
             r.set(-Ui.dp(4f), -Ui.dp(7f), Ui.dp(4f), Ui.dp(7f))
             c.drawRoundRect(r, Ui.dp(2f), Ui.dp(2f), p)
-            c.restore()
+            }
         }
         if (alive) postInvalidateOnAnimation() else start = 0L
     }
@@ -356,7 +358,7 @@ class GlowRing(ctx: Context) : View(ctx) {
         val big = r + Ui.dp(16f)
         val sc = (r + Ui.dp(10f + 6f * k)) / big
         p.alpha = (255 * (0.55f + 0.25f * k) / 0.8f).toInt().coerceIn(0, 255)
-        c.save(); c.scale(sc, sc, cx, cy); c.drawCircle(cx, cy, big, p); c.restore()
+        c.withSave { c.scale(sc, sc, cx, cy); c.drawCircle(cx, cy, big, p); }
         line.strokeWidth = Ui.dp(3f + 2f * k); line.color = gold; line.alpha = (255 * (0.55f + 0.25f * k)).toInt()
         c.drawCircle(cx, cy, r + line.strokeWidth / 2f, line)
         if (isShown) postInvalidateOnAnimation()

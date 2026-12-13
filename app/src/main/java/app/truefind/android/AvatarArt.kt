@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -42,7 +45,7 @@ object AvatarArt {
 
     private val paths = HashMap<String, Path>()
     private fun p(d: String): Path = paths.getOrPut(d) { PathParser.createPathFromPathData(d) }
-    private fun col(h: String) = Color.parseColor(h)
+    private fun col(h: String) = h.toColorInt()
     private fun cola(h: String, a: Float): Int { val c = col(h); return Color.argb((a * 255).toInt(), Color.red(c), Color.green(c), Color.blue(c)) }
 
     private val cache = HashMap<String, Bitmap>()
@@ -57,7 +60,7 @@ object AvatarArt {
     }
 
     private fun draw(i: Int, girl: Boolean, size: Int): Bitmap {
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.scale(size / 100f, size / 100f)
         val s = SK[i % 6]; val h = HR[(i * 5) % 6]; val b = BG[(i * 3) % 8]; val cl = CL[(i * 7 + 1) % 8]

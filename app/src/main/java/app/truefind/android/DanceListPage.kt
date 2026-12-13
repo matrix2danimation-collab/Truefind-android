@@ -179,7 +179,14 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             val old = items
             items = list
             if (old.size == list.size && old.indices.all { old[it].key() == list[it].key() }) notifyItemRangeChanged(0, list.size)
-            else notifyDataSetChanged()
+            else androidx.recyclerview.widget.DiffUtil.calculateDiff(object : androidx.recyclerview.widget.DiffUtil.Callback() {
+                override fun getOldListSize() = old.size
+                override fun getNewListSize() = list.size
+                override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                    old[oldItemPosition].key() == list[newItemPosition].key()
+                // Room objects may be updated in place. Bind surviving rows against current data.
+                override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) = false
+            }, false).dispatchUpdatesTo(this)
         }
         override fun getItemCount() = items.size
         override fun getItemViewType(position: Int) = items[position].type

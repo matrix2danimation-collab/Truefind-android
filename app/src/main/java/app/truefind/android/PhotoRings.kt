@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -52,7 +54,7 @@ object PRing {
         CRYSTAL -> Look(c("#F1EAFF"), c("#D5EEFF"), c("#CDB8FF"), c("#5B21B6"))
         else -> Look(c("#FFF3E8"), c("#F5D6BD"), c("#EBCBB2"), c("#8A4A1F"))
     }
-    private fun c(h: String) = Color.parseColor(h)
+    private fun c(h: String) = h.toColorInt()
 
     /**
      * A photo with its ring, [sizePx] wide (the ring's box): the tiles and the Buy sheet show the member's own Home face

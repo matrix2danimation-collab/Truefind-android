@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.scale
+import androidx.core.graphics.withSave
+import androidx.core.view.isVisible
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -117,9 +121,9 @@ object WCoins {
         sized[key]?.let { return it }
         var b = src
         while (b.width / 2 >= pxW && b.height / 2 >= pxH) {
-            b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+            b = b.scale(b.width / 2, b.height / 2, true)
         }
-        if (b.width != pxW || b.height != pxH) b = Bitmap.createScaledBitmap(b, pxW, pxH, true)
+        if (b.width != pxW || b.height != pxH) b = b.scale(pxW, pxH, true)
         sized[key] = b
         return b
     }
@@ -180,7 +184,7 @@ class CoinArtDrawable(private val ctx: Context, private val tier: Int, widthDp: 
     override fun draw(c: Canvas) {
         val b = bounds
         canvas = c
-        c.save()
+        c.withSave {
         c.translate(b.left.toFloat(), b.top.toFloat())
         unit = b.width() / 76f
         c.scale(b.width() / 76f, b.height() / 46f)
@@ -204,7 +208,7 @@ class CoinArtDrawable(private val ctx: Context, private val tier: Int, widthDp: 
             }
             else -> { ground(15f, 48f); big(28f, 30f, 13f); big(47f, 29f, 15.5f) }
         }
-        c.restore()
+        }
         canvas = null
     }
 
@@ -338,12 +342,12 @@ class HeartTokenDrawable(private val sizeDp: Float, private val bg: Int, private
         p.color = bg
         c.drawCircle(b.exactCenterX(), b.exactCenterY(), s / 2f, p)
         val hs = s * 0.56f
-        c.save()
+        c.withSave {
         c.translate(b.exactCenterX() - hs / 2f, b.exactCenterY() - hs / 2f)
         c.scale(hs / 24f, hs / 24f)
         p.color = fg
         c.drawPath(heart, p)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
     override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
@@ -451,7 +455,7 @@ class WSpinner(ctx: Context, private val sizeDp: Float, private val color: Int) 
         layoutParams = LinearLayout.LayoutParams(Ui.dpi(sizeDp), Ui.dpi(sizeDp))
         contentDescription = "Loading"
     }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (visibility == VISIBLE) anim.start() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (isVisible) anim.start() }
     override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
@@ -479,11 +483,11 @@ class PayGreenDrawable(private val radiusDp: Float) : Drawable() {
             intArrayOf(Ui.c("#4BEB92"), Ui.c("#22D46B"), Ui.c("#1AC460")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRoundRect(r, rad, rad, p)
         // inner top light, 1.5px, clipped to the rounded shape
-        c.save()
+        c.withSave {
         clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
         c.clipPath(clip)
         c.drawRect(r.left, r.top, r.right, r.top + Ui.dp(1.5f), hi)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
     override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }

@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+import androidx.core.view.isGone
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -188,7 +192,7 @@ class RecentBackdrop(ctx: Context) : View(ctx) {
         var b = cache
         if (b == null || b.width != w || b.height != h) {
             b?.recycle()
-            b = try { android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888) } catch (e: Throwable) { null }
+            b = try { createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888) } catch (e: Throwable) { null }
             if (b == null) { paint(c, w.toFloat(), h.toFloat()); return }
             paint(Canvas(b), w.toFloat(), h.toFloat())
             cache = b
@@ -287,7 +291,7 @@ class RecentFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
             c.drawCircle(s / 2f, s / 2f, inner / 2f, p)
             p.shader = null
         } else {
-            c.save(); c.translate(bw, bw); DefaultAvatar.draw(c, inner); c.restore()
+            c.withSave { c.translate(bw, bw); DefaultAvatar.draw(c, inner); }
         }
         if (dot != Color.TRANSPARENT) {
             val d = Math.round(sizeDp * 0.26f).toFloat()
@@ -438,7 +442,7 @@ class RecentLine(ctx: Context, private val heightPx: Int) : ViewGroup(ctx) {
         val maxW = if (MeasureSpec.getMode(ws) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE / 4 else MeasureSpec.getSize(ws)
         var used = 0
         for (i in 0 until childCount) {
-            val c = getChildAt(i); if (c.visibility == GONE) continue
+            val c = getChildAt(i); if (c.isGone) continue
             used += gaps[i]
             if (c === shrink) continue
             c.measure(spec(c.layoutParams.width), spec(c.layoutParams.height))
@@ -458,7 +462,7 @@ class RecentLine(ctx: Context, private val heightPx: Int) : ViewGroup(ctx) {
         val w = r - l; val h = b - t
         var x = 0
         for (i in 0 until childCount) {
-            val c = getChildAt(i); if (c.visibility == GONE) continue
+            val c = getChildAt(i); if (c.isGone) continue
             x += gaps[i]
             if (c === end) x = max(x, w - c.measuredWidth)
             val y = (h - c.measuredHeight) / 2

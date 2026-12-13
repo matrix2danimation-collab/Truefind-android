@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
@@ -596,7 +598,7 @@ class AdSystem(a: AdminScreen) : AdTab(a) {
         else if (d != null) {
             val s = AF.o(d, "secrets"); val n = AF.o(d, "number"); val q = AF.o(d, "requests")
             val rows = AU.col(ctx)
-            fun add(v: View) = rows.addView(v, AU.lp(-1, -2, t = if (rows.childCount > 0) 4f else 0f))
+            fun add(v: View) = rows.addView(v, AU.lp(-1, -2, t = if (rows.isNotEmpty()) 4f else 0f))
             add(plainRow("WHATSAPP_TOKEN set", android.text.SpannableStringBuilder(yes(AF.b(s, "token_set"))).append(if (AF.b(s, "token_set")) " · ${AF.s(s, "token_length")} letters" else "")))
             if (AF.b(s, "token_has_spaces")) add(plainRow("Token problem", "has a space or new line", AK.red))
             add(plainRow("WHATSAPP_PHONE_ID set", android.text.SpannableStringBuilder(yes(AF.b(s, "phone_id_set") && AF.b(s, "phone_id_ok"))).append(if (AF.b(s, "phone_id_set")) " · ends ${AF.s(s, "phone_id_end")}" else "")))
@@ -810,7 +812,7 @@ class AdSystem(a: AdminScreen) : AdTab(a) {
                 "Took" to (if (ms > 0) String.format(java.util.Locale.US, "%.1f s", ms / 1000) else "—"),
                 "Total runs" to AF.nf(AF.n(s, "runs")),
                 "Last clean-up" to (if (AF.s(s, "last_cleanup_at").isNotEmpty()) AF.ago(AF.s(s, "last_cleanup_at")) else "—"),
-            )) rows.addView(AU.row(ctx).apply { addView(AU.t(ctx, l, 13f, AK.sub), AU.lp(0, -2, 1f)); addView(AU.t(ctx, v, 13f, AK.ink, true)) }, AU.lp(-1, -2, t = if (rows.childCount > 0) 3f else 0f))
+            )) rows.addView(AU.row(ctx).apply { addView(AU.t(ctx, l, 13f, AK.sub), AU.lp(0, -2, 1f)); addView(AU.t(ctx, v, 13f, AK.ink, true)) }, AU.lp(-1, -2, t = if (rows.isNotEmpty()) 3f else 0f))
             if (r != null) rows.addView(AU.t(ctx, "Last run: ${AF.nf(AF.n(r, "calls_ended"))} calls ended · ${AF.nf(AF.n(r, "rings_closed"))} rings closed · ${AF.nf(AF.n(r, "settlements_flagged"))} bills flagged · ${AF.nf(AF.n(r, "people_freed"))} people freed${if (AF.b(r, "cleanup_ran")) " · ${AF.nf(AF.n(r, "otp_rows_deleted") + AF.n(r, "errors_deleted"))} old rows cleaned" else ""}", 12.5f, AK.sub), AU.lp(-1, -2, t = 6f))
             val le = AF.s(s, "last_error")
             if (le.isNotEmpty()) rows.addView(AU.t(ctx, "Problem: $le", 12.5f, AK.red), AU.lp(-1, -2, t = 4f))

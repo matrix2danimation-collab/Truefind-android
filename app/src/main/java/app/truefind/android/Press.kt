@@ -84,7 +84,7 @@ object Press {
     }
 
     // ── the net: buttons made without Ui.pressable ──
-    private var netView: View? = null
+    private var netView: java.lang.ref.WeakReference<View>? = null
     private var x0 = 0f; private var y0 = 0f
     private var fingerDown = false
     private val hit = Rect()
@@ -100,7 +100,7 @@ object Press {
                 // wait two frames: a view with a press of its own has started moving by then — leave it alone
                 v.postDelayed({
                     if (fingerDown && v.isAttachedToWindow && v.scaleX == 1f && v.scaleY == 1f && states[v]?.x?.isRunning != true) {
-                        netView = v
+                        netView = java.lang.ref.WeakReference(v)
                         down(v, BUTTON_SCALE)
                     }
                 }, 34)
@@ -113,7 +113,7 @@ object Press {
         }
     }
 
-    private fun release() { netView?.let { up(it) }; netView = null }
+    private fun release() { netView?.get()?.let { up(it) }; netView = null }
 
     private fun buttonLike(v: View): Boolean {
         if (v.getTag(Ui.R_PRESS) == true || v is EditText) return false

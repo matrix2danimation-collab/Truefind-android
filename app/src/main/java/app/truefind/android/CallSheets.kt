@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isGone
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -430,7 +432,7 @@ class CallFlow(ctx: Context, private val gapX: Int, private val gapY: Int, priva
         var x = 0; var y = 0; var lineH = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == GONE) continue
+            if (c.isGone) continue
             measureChild(c, MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             if (x > 0 && x + c.measuredWidth > maxW) { x = 0; y += lineH + gapY; lineH = 0 }
             x += c.measuredWidth + gapX
@@ -444,7 +446,7 @@ class CallFlow(ctx: Context, private val gapX: Int, private val gapY: Int, priva
         var cur = ArrayList<View>(); var x = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == GONE) continue
+            if (c.isGone) continue
             if (cur.isNotEmpty() && x + c.measuredWidth > maxW) { lines.add(cur); cur = ArrayList(); x = 0 }
             cur.add(c); x += c.measuredWidth + gapX
         }

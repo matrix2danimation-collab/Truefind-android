@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -245,7 +249,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 // owner, 8 Dec 2026 21:23: a white dot blinking in the LIVE tag, like a live light
                 val tag = LinearLayout(ctx).apply {
                     orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = CssBox(Color.parseColor("#FF3B30"), 999f, 1.5f * m.z, Color.WHITE)
+                    background = CssBox("#FF3B30".toColorInt(), 999f, 1.5f * m.z, Color.WHITE)
                     setPadding(m.pi(6f), m.pi(1.5f), m.pi(7f), m.pi(1.5f))
                 }
                 val dot = View(ctx).apply { background = CssBox(Color.WHITE, 999f) }
@@ -332,12 +336,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * Aurora colours stay the box's own.
      */
     private inner class RainbowLights(ctx: Context) : LoopView(ctx, 1600) {
-        private val cols = intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#4F46E5"), Color.parseColor("#38BDF8"),
-            Color.parseColor("#34D399"), Color.parseColor("#FDE047"), Color.parseColor("#FB923C"), Color.parseColor("#F43F5E"))
+        private val cols = intArrayOf("#8B5CF6".toColorInt(), "#4F46E5".toColorInt(), "#38BDF8".toColorInt(),
+            "#34D399".toColorInt(), "#FDE047".toColorInt(), "#FB923C".toColorInt(), "#F43F5E".toColorInt())
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
         private val dot: android.graphics.Bitmap by lazy {
             val n = 128
-            val b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ALPHA_8)
+            val b = createBitmap(n, n, android.graphics.Bitmap.Config.ALPHA_8)
             val c = Canvas(b)
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = android.graphics.RadialGradient(n / 2f, n / 2f, n / 2f, intArrayOf(Color.WHITE, Color.argb(110, 255, 255, 255), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), android.graphics.Shader.TileMode.CLAMP)
@@ -488,10 +492,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val wireCore2 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         private val wireGlow2 = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; alpha = 60 }
         private val node = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        private val nodeEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#A855F7") }
+        private val nodeEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = "#A855F7".toColorInt() }
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private var rings: Array<android.graphics.Shader?> = arrayOfNulls(count)
-        private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#B8F4FF") }
+        private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = "#B8F4FF".toColorInt() }
         private val pulseGlow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val pulseCore = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         private val padBody = Svg.of(PAD_BODY)
@@ -523,8 +527,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val w2x = FloatArray(N); private val w2y = FloatArray(N); private val w2nx = FloatArray(N); private val w2ny = FloatArray(N)
         private val bolt = android.graphics.Path()
         private val boltCore = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
-        private val boltGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#67E8F9"); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
-        private val boltHaze = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#A855F7"); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
+        private val boltGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = "#67E8F9".toColorInt(); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
+        private val boltHaze = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = "#A855F7".toColorInt(); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
         private val spark = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
         private val reflect = Paint(Paint.ANTI_ALIAS_FLAG)
         private val reflectCols = intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(225, 255, 255, 255), Color.argb(0, 255, 255, 255))
@@ -563,7 +567,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             boltGlow.alpha = (190 * alpha).toInt(); c.drawPath(bolt, boltGlow)
             boltCore.alpha = (255 * alpha).toInt(); c.drawPath(bolt, boltCore)
             if (!withHead) return
-            c.save(); c.translate(pos[0], pos[1])
+            c.withSave { c.translate(pos[0], pos[1])
             pulseGlow.alpha = (255 * alpha).toInt(); c.drawCircle(0f, 0f, 8f * u, pulseGlow)
             pulseCore.alpha = (255 * alpha).toInt(); c.drawCircle(0f, 0f, 2.4f * u, pulseCore)
             spark.alpha = (230 * alpha).toInt()
@@ -574,7 +578,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val ca = kotlin.math.cos(ang); val sa = kotlin.math.sin(ang)
                 c.drawLine(ca * r0, sa * r0, ca * (r0 + len), sa * (r0 + len), spark)
             }
-            c.restore()
+            }
         }
 
         fun faceLeft(i: Int) = fx0 + i * fstep
@@ -604,7 +608,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             pm1.setPath(wire1, false); pm2.setPath(wire2, false)
             sample(pm1, w1x, w1y, w1nx, w1ny); sample(pm2, w2x, w2y, w2nx, w2ny)
             boltCore.strokeWidth = 1.4f * u; boltGlow.strokeWidth = 3.6f * u; boltHaze.strokeWidth = 7f * u; spark.strokeWidth = 1.1f * u
-            val cyan = Color.parseColor("#22D3EE"); val violet = Color.parseColor("#A855F7"); val pink = Color.parseColor("#F472B6")
+            val cyan = "#22D3EE".toColorInt(); val violet = "#A855F7".toColorInt(); val pink = "#F472B6".toColorInt()
             val g1 = android.graphics.LinearGradient(a1, 0f, b1, 0f, cyan, violet, android.graphics.Shader.TileMode.CLAMP)
             val g2 = android.graphics.LinearGradient(a2, 0f, b2, 0f, violet, pink, android.graphics.Shader.TileMode.CLAMP)
             wireCore1.shader = g1; wireGlow1.shader = g1; wireCore2.shader = g2; wireGlow2.shader = g2
@@ -619,12 +623,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             pulseGlow.shader = android.graphics.RadialGradient(0f, 0f, 8f * u, intArrayOf(Color.argb(230, 255, 255, 255), Color.argb(150, 120, 230, 255), Color.argb(0, 120, 230, 255)), floatArrayOf(0f, .35f, 1f), android.graphics.Shader.TileMode.CLAMP)
             // the pad: violet → magenta, a glass light over its top half
             // owner, 8 Dec 2026 (from his controller picture): a black body — dark graphite at the top to near-black below
-            padFill.shader = android.graphics.LinearGradient(0f, 7f, 0f, 17f, Color.parseColor("#3B3B47"), Color.parseColor("#0B0B10"), android.graphics.Shader.TileMode.CLAMP)
+            padFill.shader = android.graphics.LinearGradient(0f, 7f, 0f, 17f, "#3B3B47".toColorInt(), "#0B0B10".toColorInt(), android.graphics.Shader.TileMode.CLAMP)
             padSheen.shader = android.graphics.LinearGradient(0f, 7f, 0f, 12f, Color.argb(95, 220, 230, 255), Color.argb(0, 220, 230, 255), android.graphics.Shader.TileMode.CLAMP)
             padTint.shader = padFill.shader; padGloss.shader = padSheen.shader
             cross.strokeWidth = 1.7f
             // PLAY: the game card's Aurora run (deep pink → pink → orange), a glass light over its top half
-            playFill.shader = android.graphics.LinearGradient(play.left, play.top, play.right, play.bottom, intArrayOf(Color.parseColor("#E11D74"), Color.parseColor("#FF3CA4"), Color.parseColor("#FB923C")), null, android.graphics.Shader.TileMode.CLAMP)
+            playFill.shader = android.graphics.LinearGradient(play.left, play.top, play.right, play.bottom, intArrayOf("#E11D74".toColorInt(), "#FF3CA4".toColorInt(), "#FB923C".toColorInt()), null, android.graphics.Shader.TileMode.CLAMP)
             playSheen.shader = android.graphics.LinearGradient(0f, play.top, 0f, play.centerY(), Color.argb(95, 255, 255, 255), Color.argb(0, 255, 255, 255), android.graphics.Shader.TileMode.CLAMP)
             playRim.strokeWidth = 1f * u
             playWord.typeface = Ui.black; playWord.textSize = 15f * u; playWord.letterSpacing = .1f
@@ -642,7 +646,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val bw = Math.ceil((padDst.width() * k).toDouble()).toInt(); val bh = Math.ceil((padDst.height() * k).toDouble()).toInt()
             if (bw <= 0 || bh <= 0 || bw > 2000 || bh > 2000) return
             try {
-                val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+                val bmp = createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp)
                 c.scale(k, k); c.translate(-padDst.left, -padDst.top)
                 padBody.draw(c, 0f, 0f, 24f, 24f, Color.WHITE)
@@ -656,7 +660,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private fun makeGlow(w: Int, h: Int) {
             makePad()
             glowPic?.recycle(); glowPic = null
-            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val bmp = createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(8f * u, android.graphics.BlurMaskFilter.Blur.NORMAL) }
             p.color = Color.argb(120, 255, 60, 164)
@@ -664,7 +668,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             glowPic = bmp
             // the controller's light (owner, 8 Dec 2026: RGB, under it only): its shape kept as a mask, coloured as it is drawn
             padGlowPic?.recycle(); padGlowPic = null
-            val mask = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ALPHA_8)
+            val mask = createBitmap(w, h, android.graphics.Bitmap.Config.ALPHA_8)
             val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = android.graphics.BlurMaskFilter(9f * u, android.graphics.BlurMaskFilter.Blur.NORMAL); color = Color.WHITE }
             Canvas(mask).drawRoundRect(RectF(padCx - 32f * u, cy - 8f * u, padCx + 32f * u, cy + 24f * u), 18f * u, 18f * u, mp)
             padGlowPic = mask
@@ -747,12 +751,12 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             // the controller's parts (owner, 8 Dec 2026, from his picture: a black pad with Xbox-coloured buttons): a small
             // touchpad, the D-pad on the left, two sticks, and the four face buttons — Y yellow, B red, A green, X blue —
             // pressed one after another (the pressed one lights up and sinks a little)
-            part.color = Color.parseColor("#15151B"); c.drawRoundRect(10.3f, 8.3f, 13.7f, 10.5f, .5f, .5f, part)
+            part.color = "#15151B".toColorInt(); c.drawRoundRect(10.3f, 8.3f, 13.7f, 10.5f, .5f, .5f, part)
             edge.color = Color.argb(90, 200, 210, 230); c.drawRoundRect(10.3f, 8.3f, 13.7f, 10.5f, .5f, .5f, edge)
-            part.color = Color.parseColor("#4A4A57")
+            part.color = "#4A4A57".toColorInt()
             c.drawRoundRect(5.15f, 10.95f, 8.45f, 12.05f, .3f, .3f, part); c.drawRoundRect(6.25f, 9.85f, 7.35f, 13.15f, .3f, .3f, part)
             for (sx in floatArrayOf(9.9f, 14.1f)) {
-                part.color = Color.parseColor("#101015"); c.drawCircle(sx, 13f, .95f, part)
+                part.color = "#101015".toColorInt(); c.drawCircle(sx, 13f, .95f, part)
                 edge.color = Color.argb(120, 160, 170, 190); c.drawCircle(sx, 13f, .95f, edge)
             }
             val down = if (still) -1 else ((tt * 8f).toInt() % 4)
@@ -780,7 +784,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val half = .22f * pw
                 val dy = play.height() * .5f
                 reflect.shader = android.graphics.LinearGradient(cx - half, play.centerY() + dy, cx + half, play.centerY() - dy, reflectCols, null, android.graphics.Shader.TileMode.CLAMP)
-                c.save(); c.clipRect(play); c.drawRoundRect(play, r, r, reflect); c.restore()
+                c.withSave { c.clipRect(play); c.drawRoundRect(play, r, r, reflect); }
             }
             val fm = playWord.fontMetrics
             c.drawText("PLAY", play.centerX() + 1f * u, play.centerY() - (fm.ascent + fm.descent) / 2f, playWord)
@@ -943,7 +947,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         // owner, 8 Dec 2026: Join stands still — no heartbeat, no shine; just the gold → orange pill
         f.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.parseColor("#FCD34D"), Color.parseColor("#F59E0B"), Color.parseColor("#EA8A0C"))).apply { cornerRadius = m.px(999f) }
+            intArrayOf("#FCD34D".toColorInt(), "#F59E0B".toColorInt(), "#EA8A0C".toColorInt())).apply { cornerRadius = m.px(999f) }
         // owner, 8 Dec 2026: Join bigger (it looked small on the box): 42 dp tall, a bigger word, more room either side
         f.addView(HD.tx(ctx, m, label, 16.5f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
@@ -964,7 +968,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         // owner, 7 Dec 2026: Play is white (not red), its word in the game box's deep pink
         f.background = CssBox(Color.WHITE, 999f)
-        f.addView(HD.tx(ctx, m, "Play", 13.5f, Color.parseColor("#D10F72"), 900).apply {
+        f.addView(HD.tx(ctx, m, "Play", 13.5f, "#D10F72".toColorInt(), 900).apply {
             gravity = Gravity.CENTER
             setPadding(m.pi(20f), 0, m.pi(20f), 0)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -986,7 +990,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
             fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(),
-                intArrayOf(Color.parseColor("#FF3B5C"), Color.parseColor("#FF1744"), Color.parseColor("#D50032")), floatArrayOf(0f, .5f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                intArrayOf("#FF3B5C".toColorInt(), "#FF1744".toColorInt(), "#D50032".toColorInt()), floatArrayOf(0f, .5f, 1f), android.graphics.Shader.TileMode.CLAMP)
             glow.shader = android.graphics.RadialGradient(w / 2f, h / 2f, maxOf(w, h) * .55f,
                 intArrayOf(Color.argb(150, 255, 150, 165), Color.argb(0, 255, 60, 90)), null, android.graphics.Shader.TileMode.CLAMP)
         }
@@ -1139,23 +1143,23 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         /** the points along each wire the electricity's zigzag goes through */
         private const val N = 16
         /** the controller's light, one colour per bob (owner, 8 Dec 2026): red, yellow, green, blue */
-        private val RGB_LIGHT = intArrayOf(Color.parseColor("#FF3B3B"), Color.parseColor("#FFC93C"), Color.parseColor("#3CCB5A"), Color.parseColor("#2F8CFF"))
+        private val RGB_LIGHT = intArrayOf("#FF3B3B".toColorInt(), "#FFC93C".toColorInt(), "#3CCB5A".toColorInt(), "#2F8CFF".toColorInt())
         /** the controller's face buttons (Xbox colours): Y top, B right, A bottom, X left */
-        private val XB_COLS = intArrayOf(Color.parseColor("#FFC93C"), Color.parseColor("#F0453A"), Color.parseColor("#3CCB5A"), Color.parseColor("#2F8CFF"))
+        private val XB_COLS = intArrayOf("#FFC93C".toColorInt(), "#F0453A".toColorInt(), "#3CCB5A".toColorInt(), "#2F8CFF".toColorInt())
         private val XB_DX = floatArrayOf(0f, 1f, 0f, -1f)
         private val XB_DY = floatArrayOf(-1f, 0f, 1f, 0f)
         private const val FACE = 32f
         /** the game line's pad: its body only (filled, the cross and buttons are drawn over it) */
         private const val PAD_BODY = """<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1.5A3.5 3.5 0 0 1 18.5 17c-1 0-1.9-.5-2.6-1.2L14.5 14h-5l-1.4 1.8A3.4 3.4 0 0 1 5.5 17 3.5 3.5 0 0 1 2 13.5V12a5 5 0 0 1 5-5z" fill="currentColor"/></svg>"""
         /** the LIVE ROOM light (owner, 8 Dec 2026: red, it was green) */
-        private val LIVE_RED = Color.parseColor("#FF3B30")
+        private val LIVE_RED = "#FF3B30".toColorInt()
         private const val MAX = 8
-        private val NEON = Color.parseColor("#39FF88")
-        private val TAB_PURPLE = Color.parseColor("#6D28D9")
+        private val NEON = "#39FF88".toColorInt()
+        private val TAB_PURPLE = "#6D28D9".toColorInt()
         /** the live card's colour: exactly the purple of the owner's picture (7 Dec 2026) */
-        private val LIVE_PURPLE = Color.parseColor("#8A42FE")
+        private val LIVE_PURPLE = "#8A42FE".toColorInt()
         /** the game card's colour: exactly the pink of the owner's second picture (7 Dec 2026) */
-        private val GAME_PINK = Color.parseColor("#FF3CA4")
-        private val NEON_TEXT = Color.parseColor("#5CFF9F")
+        private val GAME_PINK = "#FF3CA4".toColorInt()
+        private val NEON_TEXT = "#5CFF9F".toColorInt()
     }
 }

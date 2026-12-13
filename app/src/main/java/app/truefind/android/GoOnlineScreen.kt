@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.graphics.withSave
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -68,10 +72,10 @@ object GoOnlineMode {
         val v = when { s.startsWith("f") -> "f"; s.startsWith("m") -> "m"; else -> return }
         if (gender(ctx) == v) return
         g = v
-        prefs(ctx).edit().putString("gender", v).apply()
+        prefs(ctx).edit { putString("gender", v) }
         onChange?.invoke()
     }
-    fun clear(ctx: Context) { g = ""; on = false; prefs(ctx).edit().clear().apply(); onOnline?.invoke(false) }
+    fun clear(ctx: Context) { g = ""; on = false; prefs(ctx).edit { clear() }; onOnline?.invoke(false) }
 
     // her Go Online state as last seen (owner, 2 Dec 2026): the bottom bar's tab shows it on every page —
     // green "Online" while she is online, black "Go Online" when she is not
@@ -81,12 +85,12 @@ object GoOnlineMode {
     fun setOnline(ctx: Context, v: Boolean) {
         if (online(ctx) == v) return
         on = v
-        if (!Demo.on) prefs(ctx).edit().putBoolean("online", v).apply()
+        if (!Demo.on) prefs(ctx).edit { putBoolean("online", v) }
         onOnline?.invoke(v)
     }
     /** what this phone already showed her (the month's celebration, the "you're offline now" sheet) */
     fun seen(ctx: Context, key: String): String = prefs(ctx).getString("seen_$key", "").orEmpty()
-    fun markSeen(ctx: Context, key: String, v: String) { prefs(ctx).edit().putString("seen_$key", v).apply() }
+    fun markSeen(ctx: Context, key: String, v: String) { prefs(ctx).edit { putString("seen_$key", v) } }
 }
 
 /**
@@ -898,9 +902,9 @@ class GoOnlineScreen(
     private fun openNotificationSettings() {
         val ctx = context
         val i = if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-            else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
+            else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${ctx.packageName}".toUri())
         try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {
-            try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
+            try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${ctx.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e2: Exception) { }
         }
     }
 
@@ -1429,16 +1433,16 @@ class GoMascot(ctx: Context) : LoopView(ctx, 7200L) {
         c.translate(0f, bob)
         body.draw(c, 0f, 0f, w, h)
         // ₹ on the note (the note is turned −18° around 112, 52)
-        c.save()
+        c.withSave {
         c.translate(ox + 112f * s, oy + 52f * s)
         c.rotate(-18f)
         rupee.textSize = 9f * s
         c.drawText("₹", 0f, 1.5f * s, rupee)
-        c.restore()
-        c.save()
+        }
+        c.withSave {
         c.rotate(wave, ox + 34f * s, oy + 76f * s)
         arm.draw(c, 0f, 0f, w, h)
-        c.restore()
+        }
         c.restore()
     }
 }
@@ -1477,13 +1481,13 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
             val ph = (((t * 3f) - k[2] / 2.6f) % 1f + 1f) % 1f
             val e = (1f - kotlin.math.cos(ph * 2f * PI.toFloat())) / 2f
             val cx = (k[0] + 13f) * s; val cy = (k[1] + 13f) * s - Ui.dp(8f) * e
-            c.save(); c.rotate(-10f + 20f * e, cx, cy)
+            c.withSave { c.rotate(-10f + 20f * e, cx, cy)
             val rr = 10f / 24f * 26f * s
             coin.color = Ui.c("#FFC83D"); c.drawCircle(cx, cy, rr, coin)
             coinEdge.strokeWidth = 1.4f / 24f * 26f * s; c.drawCircle(cx, cy, rr, coinEdge)
             coinTxt.textSize = 10f / 24f * 26f * s
             c.drawText("₹", cx, cy + 4f / 24f * 26f * s, coinTxt)
-            c.restore()
+            }
         }
         // the big medal in a white ring
         val ms = 104f * s
@@ -1495,9 +1499,9 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
             p.color = colors[f[4].toInt()]; p.alpha = (255 * 0.85f).toInt()
             val x = f[0] * s; val y = f[1] * s
             if (f[2] > 0f) {
-                c.save(); c.rotate(f[3], x, y)
+                c.withSave { c.rotate(f[3], x, y)
                 c.drawRoundRect(RectF(x, y, x + 8f * s, y + 4f * s), 1.5f * s, 1.5f * s, p)
-                c.restore()
+                }
             } else c.drawCircle(x, y, 3f * s, p)
         }
         p.alpha = 255
@@ -1530,7 +1534,7 @@ class GoPageBg : Drawable() {
         // only inside its own box: drawColor would fill the whole canvas — and this page is kept ready just off the
         // screen, so that colour covered Home and the bottom bar on the phone (white screen, 6 Dec 2026)
         val ox = b.left.toFloat(); val oy = b.top.toFloat()
-        c.save(); c.clipRect(b); c.translate(ox, oy)
+        c.withSave { c.clipRect(b); c.translate(ox, oy)
         p.shader = null; p.color = GoOnlineScreen.B_PAGE
         c.drawRect(0f, 0f, w, h, p)
         val r1 = w * 1.0f
@@ -1546,7 +1550,7 @@ class GoPageBg : Drawable() {
             p.alpha = 255
         }
         p.shader = null
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}

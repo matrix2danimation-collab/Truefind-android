@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -280,7 +282,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
             val b = box()
             suggestions.forEachIndexed { i, p -> b.addView(row(p, i == 0)) }
             sec.addView(b)
-            body.addView(sec, LinearLayout.LayoutParams(-1, -2).apply { if (body.childCount > 0) topMargin = Ui.dpi(20f) })
+            body.addView(sec, LinearLayout.LayoutParams(-1, -2).apply { if (body.isNotEmpty()) topMargin = Ui.dpi(20f) })
         }
     }
 

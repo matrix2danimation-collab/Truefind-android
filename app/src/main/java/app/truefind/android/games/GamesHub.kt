@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.graphics.drawable.toDrawable
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -308,7 +310,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             CssBg.Linear(120f, intArrayOf(G.c("#FF8FC6"), G.c("#A78BFA"), G.c("#7DD3FC")), floatArrayOf(0f, 0.5f, 1f)),
             CssBg.Radial(0.18f, 0.93f, 0.34f, 0.64f, intArrayOf(G.ca("#FF5CA8", 0.35f), G.ca("#FF5CA8", 0f))),
             CssBg.Radial(0.84f, 0.39f, 0.32f, 0.59f, intArrayOf(G.ca("#ffffff", 0.45f), G.ca("#ffffff", 0f))),
-        )), android.graphics.drawable.ColorDrawable(G.ca("#ffffff", 0.14f)))).apply {
+        )), G.ca("#ffffff", 0.14f).toDrawable())).apply {
             setLayerGravity(1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
             setLayerHeight(1, G.dpi(64f))
         }

@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -312,7 +316,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             isClickable = true
         }
         fun item(icon: String, label: String, red: Boolean = false, f: () -> Unit) {
-            if (card.childCount > 0) card.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EEEAF6")) }, DK.llp(DK.MATCH, Ui.dpi(1f), l = 12f, r = 12f))
+            if (card.isNotEmpty()) card.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EEEAF6")) }, DK.llp(DK.MATCH, Ui.dpi(1f), l = 12f, r = 12f))
             val c = if (red) Ui.c("#DC2626") else Ui.c("#15141F")
             card.addView(Ui.text(ctx, label, 15f, c).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -938,7 +942,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private fun sourceOf(userId: String, msgId: String, mine: Boolean, myButton: View): android.graphics.PointF {
         val box = boxOf(userId)
         if (box != null && box !== mainBox) pointOf(box)?.let { return it }
-        if (mine && myButton.visibility == View.VISIBLE) pointOf(myButton)?.let { return it }
+        if (mine && myButton.isVisible) pointOf(myButton)?.let { return it }
         chatViews[msgId]?.let { line ->
             val r = android.graphics.Rect()
             if (line.getGlobalVisibleRect(r) && r.height() > line.height / 2) {
@@ -1083,10 +1087,10 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         override fun getIntrinsicHeight() = (px * 30f / 32f).toInt()
         override fun draw(c: android.graphics.Canvas) {
             val b = bounds
-            c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 32f, b.height() / 30f)
+            c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 32f, b.height() / 30f)
             paint.shader = android.graphics.LinearGradient(0f, 0f, 32f, 30f, Ui.c("#FFD200"), Ui.c("#9D4EDD"), android.graphics.Shader.TileMode.CLAMP)
             c.drawPath(path, paint)
-            c.restore()
+            }
         }
         override fun setAlpha(alpha: Int) {}
         override fun setColorFilter(cf: android.graphics.ColorFilter?) {}

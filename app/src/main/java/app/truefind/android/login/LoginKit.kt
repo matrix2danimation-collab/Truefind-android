@@ -1,5 +1,9 @@
 package app.truefind.android.login
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -36,7 +40,7 @@ import kotlin.math.roundToInt
  * and the Lucide icons the web uses (lucide-react 0.475.0). Sizes are dp = the web's CSS px.
  */
 internal object LK {
-    fun c(hex: String) = Color.parseColor(hex)
+    fun c(hex: String) = hex.toColorInt()
     fun ca(hex: String, a: Float) = Ui.ca(hex, a)
     fun a(color: Int, a: Float) = Color.argb((a * 255).roundToInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
 
@@ -187,7 +191,7 @@ open class LText(ctx: Context) : TextView(ctx) {
     }
     override fun onDraw(canvas: Canvas) {
         if (lhPx <= 0f || (layoutParams?.height ?: -2) > 0) { super.onDraw(canvas); return }
-        canvas.save(); canvas.translate(0f, half()); super.onDraw(canvas); canvas.restore()
+        canvas.withSave { canvas.translate(0f, half()); super.onDraw(canvas); }
     }
 }
 
@@ -256,7 +260,7 @@ internal class CssBox(
             if (s.blur <= 0.01f) {
                 shape(path, r, rad, Ui.dp(s.spread))
                 p.style = Paint.Style.FILL; p.shader = null; p.color = s.color
-                c.save(); c.translate(Ui.dp(s.dx), Ui.dp(s.dy)); c.drawPath(path, p); c.restore()
+                c.withSave { c.translate(Ui.dp(s.dx), Ui.dp(s.dy)); c.drawPath(path, p); }
                 continue
             }
             val cached = cache[s]?.takeIf { it.w == b.width() && it.h == b.height() } ?: run {
@@ -264,11 +268,11 @@ internal class CssBox(
                 (shared.get(key) ?: shadowBitmap(s, b.width(), b.height(), rad).also { shared.put(key, it) }).also { cache[s] = it }
             }
             sp.alpha = 255
-            c.save()
+            c.withSave {
             c.translate(b.left + Ui.dp(s.dx) - cached.pad, b.top + Ui.dp(s.dy) - cached.pad)
             c.scale(1f / cached.scale, 1f / cached.scale)
             c.drawBitmap(cached.bmp, 0f, 0f, sp)
-            c.restore()
+            }
         }
         if (shadows.isNotEmpty()) c.restore()
         shape(path, r, rad, 0f)
@@ -297,7 +301,7 @@ internal class CssBox(
         val pad = sigma * 3f + max(0f, spread) + 2f
         val bw = ((w + pad * 2) * scale).roundToInt().coerceAtLeast(1)
         val bh = ((h + pad * 2) * scale).roundToInt().coerceAtLeast(1)
-        val bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         cv.scale(scale, scale)
         val rect = RectF(pad, pad, pad + w, pad + h)
@@ -323,14 +327,14 @@ internal class SilDrawable(private val tint: Int, private val fg: Int) : Drawabl
     override fun draw(c: Canvas) {
         val b = bounds; val s = minOf(b.width(), b.height()) / 64f
         val cx = b.exactCenterX(); val cy = b.exactCenterY(); val rr = minOf(b.width(), b.height()) / 2f
-        c.save()
+        c.withSave {
         clip.reset(); clip.addCircle(cx, cy, rr, Path.Direction.CW); c.clipPath(clip)
         p.color = tint; c.drawCircle(cx, cy, rr, p)
         val l = cx - 32f * s; val t = cy - 32f * s
         p.color = fg
         c.drawCircle(l + 32f * s, t + 25f * s, 10.5f * s, p)
         c.drawOval(RectF(l + 11f * s, t + 45f * s, l + 53f * s, t + 75f * s), p)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) { p.alpha = alpha }
     override fun setColorFilter(colorFilter: ColorFilter?) { p.colorFilter = colorFilter }

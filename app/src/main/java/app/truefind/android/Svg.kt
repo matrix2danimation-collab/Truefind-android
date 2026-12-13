@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -45,7 +49,7 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
         // line sitting between two pixel rows comes out half as dark as one on a row — so on low-density phones some lines
         // looked clear and others nearly gone (owner, 4 Dec: the doodles clean on one side, faint on the other)
         val sc = if (meet) minOf(w / vbW, h / vbH) else w / vbW
-        c.save()
+        c.withSave {
         if (meet) {
             val s = minOf(w / vbW, h / vbH)
             c.translate(l + (w - vbW * s) / 2f, t + (h - vbH * s) / 2f)
@@ -71,12 +75,12 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
                 p.strokeWidth = w0
             }
         }
-        c.restore()
+        }
     }
 
     /** The picture as a bitmap of w × h pixels (for pattern tiles and still pictures). */
     fun bitmap(w: Int, h: Int, tint: Int = Color.BLACK): Bitmap {
-        val b = Bitmap.createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val b = createBitmap(w.coerceAtLeast(1), h.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         draw(Canvas(b), 0f, 0f, w.toFloat(), h.toFloat(), tint, meet = false)
         return b
     }
@@ -290,7 +294,7 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
                 return try {
                     when (h.length) {
                         3 -> Color.rgb(Integer.parseInt("${h[0]}${h[0]}", 16), Integer.parseInt("${h[1]}${h[1]}", 16), Integer.parseInt("${h[2]}${h[2]}", 16))
-                        6 -> Color.parseColor(s)
+                        6 -> s.toColorInt()
                         8 -> { val rgb = Color.parseColor("#" + h.substring(0, 6)); Color.argb(Integer.parseInt(h.substring(6, 8), 16), Color.red(rgb), Color.green(rgb), Color.blue(rgb)) }
                         else -> null
                     }

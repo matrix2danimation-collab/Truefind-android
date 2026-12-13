@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -1202,7 +1204,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
         private fun drawHeart(c: Canvas, cx: Float, cy: Float, size: Float, color: Int, solid: Boolean, fill: Int? = null) {
             val path = HEART_PATH
-            c.save()
+            c.withSave {
             c.translate(cx - size / 2f, cy - size / 2f)
             c.scale(size / 24f, size / 24f)
             if (solid || fill != null) { p.shader = null; p.style = Paint.Style.FILL; p.color = fill ?: color; c.drawPath(path, p) }
@@ -1210,13 +1212,13 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 sp.pathEffect = null; sp.color = color; sp.strokeWidth = 2f; sp.strokeJoin = Paint.Join.ROUND; sp.strokeCap = Paint.Cap.ROUND
                 c.drawPath(path, sp)
             }
-            c.restore()
+            }
         }
         private fun drawX(c: Canvas, cx: Float, cy: Float, size: Float, color: Int) {
-            c.save(); c.translate(cx - size / 2f, cy - size / 2f); c.scale(size / 24f, size / 24f)
+            c.withSave { c.translate(cx - size / 2f, cy - size / 2f); c.scale(size / 24f, size / 24f)
             sp.pathEffect = null; sp.color = color; sp.strokeWidth = 3f; sp.strokeCap = Paint.Cap.ROUND
             c.drawLine(18f, 6f, 6f, 18f, sp); c.drawLine(6f, 6f, 18f, 18f, sp)
-            c.restore()
+            }
         }
     }
 

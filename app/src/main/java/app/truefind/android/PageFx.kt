@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -164,7 +166,7 @@ object PageFx {
     }
     /** test builds: every move takes this many times as long (Settings → Page move speed); 1 = as measured */
     @Volatile var slow = 1f
-    private var overlayHost: ViewGroup? = null
+    private var overlayHost: java.lang.ref.WeakReference<ViewGroup>? = null
     private val overlays = ArrayList<Drawable>()
     private var ended: (() -> Unit)? = null
     private val clip = Rect()
@@ -266,7 +268,7 @@ object PageFx {
         for (v in held) wanted[v]?.let { v.visibility = it }
         wanted.clear()
         frozen = false
-        overlayHost?.let { h -> for (d in overlays) h.overlay.remove(d) }
+        overlayHost?.get()?.let { h -> for (d in overlays) h.overlay.remove(d) }
         overlays.clear(); overlayHost = null
         held.clear()
         val e = ended; ended = null
@@ -352,7 +354,7 @@ object PageFx {
                 // sheet of that strength over it — the same on the screen (a video itself is shown by the phone under the
                 // app and keeps its brightness)
                 if (v is WebView) return
-                val sheet = shaded.getOrPut(v) { android.graphics.drawable.ColorDrawable(Color.BLACK).also { v.overlay.add(it) } }
+                val sheet = shaded.getOrPut(v) { Color.BLACK.toDrawable().also { v.overlay.add(it) } }
                 sheet.setBounds(0, 0, v.width, v.height)
                 sheet.alpha = Math.round(255f * d)
                 v.invalidate()
@@ -508,7 +510,7 @@ object PageFx {
                     val shot = snapshot?.let { BitmapDrawable(container.resources, it).apply { setBounds(0, 0, container.width, container.height) } }
                     if (shot == null) { ended = null; finish(); onEnd?.invoke(); return }
                     container.overlay.add(shot); overlays.add(shot)
-                    overlayHost = container
+                    overlayHost = java.lang.ref.WeakReference(container)
                     val cw = container.width; val ch = container.height
                     step = { t ->
                         val x = (w * t).toInt()

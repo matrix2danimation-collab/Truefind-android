@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.content.edit
+
 import android.os.Handler
 import android.os.Looper
 import app.truefind.android.Api
@@ -126,7 +128,7 @@ object GamePrice {
     fun remember(ctx: android.content.Context, key: String, d: org.json.JSONObject) {
         val role = d.obj("me").str("role")
         if (role.isEmpty()) return
-        prefs(ctx).edit().putString("role_$key", role).putInt("entry_$key", d.obj("rules").int("entry")).apply()
+        prefs(ctx).edit { putString("role_$key", role).putInt("entry_$key", d.obj("rules").int("entry")) }
     }
     /** the boy's price, once known ("Play · 20 coins"); "Play now" for a girl or before the first answer */
     fun entry(ctx: android.content.Context, key: String): Int =

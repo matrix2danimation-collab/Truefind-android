@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+
 import android.content.Context
 import app.truefind.android.login.CssBox
 import android.graphics.Canvas
@@ -20,10 +22,20 @@ import android.widget.LinearLayout
  * Still (no band) when the phone's animations are off.
  */
 object TfShimmer {
-    val BASE = Color.parseColor("#EDE9FE")
+    val BASE = "#EDE9FE".toColorInt()
     private val LIGHT = Color.argb(153, 255, 255, 255)
     private val CLEAR = Color.argb(0, 245, 243, 255)
     const val PERIOD = 1500L
+
+    // Reuse the color stops and move the gradient instead of making a shader per frame.
+    private class Band {
+        val gradient = LinearGradient(0f, 0f, 1f, 0f, intArrayOf(CLEAR, LIGHT, CLEAR),
+            floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+        val transform = android.graphics.Matrix()
+    }
+    private val bands = object : ThreadLocal<Band>() {
+        override fun initialValue(): Band = Band()
+    }
 
     /** paints the shimmer into [r] (corner [rad]) at the time [now] (ms) */
     fun paint(c: Canvas, r: RectF, rad: Float, p: Paint, now: Long) {
@@ -35,7 +47,11 @@ object TfShimmer {
         val f = (now % PERIOD).toFloat() / PERIOD
         // the band (as wide as the block) runs from fully left of it to fully right of it
         val mid = r.left - .5f * w + 2f * w * f
-        p.shader = LinearGradient(mid - .5f * w, 0f, mid + .5f * w, 0f, intArrayOf(CLEAR, LIGHT, CLEAR), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+        val band = bands.get() ?: return
+        band.transform.setScale(w, 1f)
+        band.transform.postTranslate(mid - .5f * w, 0f)
+        band.gradient.setLocalMatrix(band.transform)
+        p.shader = band.gradient
         c.drawRoundRect(r, rad, rad, p)
         p.shader = null
     }
@@ -61,13 +77,13 @@ object TfShimmer {
      */
     fun homeCard(ctx: Context, m: Zm): View {
         val card = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 18f * m.z, 1.5f * m.z, Color.parseColor("#ECE6FB"))
+            background = CssBox(Color.WHITE, 18f * m.z, 1.5f * m.z, "#ECE6FB".toColorInt())
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             contentDescription = "Loading"
         }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         col.addView(Block(ctx, 0f, round = true), LinearLayout.LayoutParams(m.pi(72f), m.pi(72f)).apply { topMargin = m.pi(16f) })
-        col.addView(View(ctx).apply { background = Tf.dashedBox(Color.TRANSPARENT, 0f, 1f, Color.parseColor("#E5DDFA")) },
+        col.addView(View(ctx).apply { background = Tf.dashedBox(Color.TRANSPARENT, 0f, 1f, "#E5DDFA".toColorInt()) },
             LinearLayout.LayoutParams(-1, m.pi(1.5f)).apply { topMargin = m.pi(16f) })
         col.addView(Block(ctx, 999f), LinearLayout.LayoutParams(m.pi(58f), m.pi(13f)).apply { topMargin = m.pi(10f) })
         col.addView(Block(ctx, 10f), LinearLayout.LayoutParams(-1, m.pi(34f)).apply { topMargin = m.pi(10f); leftMargin = m.pi(9f); rightMargin = m.pi(9f) })

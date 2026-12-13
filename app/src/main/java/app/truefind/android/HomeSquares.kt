@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -46,7 +49,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             t.append("Get ")
             val st = t.length
             t.append("$coins coins")
-            t.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#B45309")), st, t.length, 0)
+            t.setSpan(android.text.style.ForegroundColorSpan("#B45309".toColorInt()), st, t.length, 0)
             t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), st, t.length, 0)
             t.append(" per friend who buys")
         } else t.append("Invite friends, earn free coins")
@@ -60,7 +63,7 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
     private fun gamesTile(): View {
         val ctx = context
         val box = FrameLayout(ctx).apply {
-            background = GradientDrawable().apply { setColor(Color.parseColor("#1A1638")); cornerRadius = m.px(22f) }
+            background = GradientDrawable().apply { setColor("#1A1638".toColorInt()); cornerRadius = m.px(22f) }
             clipToOutline = true
             outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
             elevation = m.px(3f)
@@ -145,10 +148,10 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             val k = r * .22f
             star.reset()
             star.moveTo(0f, -r); star.quadTo(k, -k, r, 0f); star.quadTo(k, k, 0f, r); star.quadTo(-k, k, -r, 0f); star.quadTo(-k, -k, 0f, -r); star.close()
-            c.save(); c.translate(x, y); c.rotate(turn)
+            c.withSave { c.translate(x, y); c.rotate(turn)
             core.color = col; core.alpha = a.coerceIn(0, 255)
             c.drawPath(star, core)
-            c.restore()
+            }
         }
     }
 
@@ -157,11 +160,11 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         // the Share strip's own box: cream → honey with a thin white edge (owner, 8 Dec 2026 colours)
         val box = FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#FFF8E0"), Color.parseColor("#FFF0C6"), Color.parseColor("#FFE9B3"))).apply {
-                cornerRadius = m.px(22f); setStroke(m.pi(1.5f), Color.parseColor("#FFFEFA"))
+                intArrayOf("#FFF8E0".toColorInt(), "#FFF0C6".toColorInt(), "#FFE9B3".toColorInt())).apply {
+                cornerRadius = m.px(22f); setStroke(m.pi(1.5f), "#FFFEFA".toColorInt())
             }
             elevation = m.px(3f)
-            outlineSpotShadowColorCompat(Color.parseColor("#F59E0B"))
+            outlineSpotShadowColorCompat("#F59E0B".toColorInt())
             setPadding(m.pi(13f), m.pi(13f), m.pi(13f), m.pi(13f))
             clipChildren = false
             contentDescription = "Share True Find"
@@ -172,14 +175,14 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         // owner, 12 Dec 2026: the 3D TF coins from his picture (just the coins, no background)
         col.addView(android.widget.ImageView(ctx).apply { setImageResource(R.drawable.share_coins); scaleType = android.widget.ImageView.ScaleType.FIT_START; adjustViewBounds = true; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
             LayoutParams(m.pi(66f), m.pi(49f)))
-        col.addView(HD.tx(ctx, m, "Share True Find", 15.5f, Color.parseColor("#78350F"), 900), LayoutParams(-2, -2).apply { topMargin = m.pi(7f) })
-        val line = HD.tx(ctx, m, " ", 12f, Color.parseColor("#16803E"), 700).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        col.addView(HD.tx(ctx, m, "Share True Find", 15.5f, "#78350F".toColorInt(), 900), LayoutParams(-2, -2).apply { topMargin = m.pi(7f) })
+        val line = HD.tx(ctx, m, " ", 12f, "#16803E".toColorInt(), 700).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         col.addView(line, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val btn = HD.tx(ctx, m, "Share", 15f, Color.WHITE, 900).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#44D779"), Color.parseColor("#2DBD61"), Color.parseColor("#18A54C"))).apply { cornerRadius = m.px(999f) }
+                intArrayOf("#44D779".toColorInt(), "#2DBD61".toColorInt(), "#18A54C".toColorInt())).apply { cornerRadius = m.px(999f) }
             contentDescription = "Share True Find"
             setOnClickListener { onShare() }
         }
@@ -197,11 +200,11 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
      */
     private inner class PadArt(ctx: Context) : LoopView(ctx, 2400) {
         private val pad = Svg.of(GamePad.ICON)
-        private val cols = intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#4F46E5"), Color.parseColor("#38BDF8"),
-            Color.parseColor("#22C55E"), Color.parseColor("#FACC15"), Color.parseColor("#FB923C"), Color.parseColor("#EF4444"))
+        private val cols = intArrayOf("#8B5CF6".toColorInt(), "#4F46E5".toColorInt(), "#38BDF8".toColorInt(),
+            "#22C55E".toColorInt(), "#FACC15".toColorInt(), "#FB923C".toColorInt(), "#EF4444".toColorInt())
         // the four buttons (pad units, viewBox 200 × 145): Y top, R right, G bottom, W left — and their light colours
         private val btn = floatArrayOf(142f, 42f, 155f, 55f, 142f, 68f, 129f, 55f)
-        private val btnCol = intArrayOf(Color.parseColor("#FFE24A"), Color.parseColor("#FF4D4D"), Color.parseColor("#3CFF7A"), Color.WHITE)
+        private val btnCol = intArrayOf("#FFE24A".toColorInt(), "#FF4D4D".toColorInt(), "#3CFF7A".toColorInt(), Color.WHITE)
         private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
         private val oval = RectF()

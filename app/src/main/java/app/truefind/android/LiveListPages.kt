@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -140,7 +143,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 Ui.pressable(this, 0.95f)
             }
             chipViews[key] = chip
-            chips.addView(chip, DK.llp(DK.WRAP, Ui.dpi(32f), l = if (chips.childCount > 0) 8f else 0f))
+            chips.addView(chip, DK.llp(DK.WRAP, Ui.dpi(32f), l = if (chips.isNotEmpty()) 8f else 0f))
         }
         paintChips()
         col.addView(chips, DK.llp(DK.MATCH, DK.WRAP, t = 10f))
@@ -591,7 +594,7 @@ class RotatedDrawable(private val d: android.graphics.drawable.Drawable) : andro
     override fun getIntrinsicHeight() = d.intrinsicHeight
     override fun draw(c: android.graphics.Canvas) {
         d.bounds = bounds
-        c.save(); c.rotate(180f, bounds.exactCenterX(), bounds.exactCenterY()); d.draw(c); c.restore()
+        c.withSave { c.rotate(180f, bounds.exactCenterX(), bounds.exactCenterY()); d.draw(c); }
     }
     override fun setAlpha(alpha: Int) { d.alpha = alpha }
     override fun setColorFilter(cf: android.graphics.ColorFilter?) { d.colorFilter = cf }

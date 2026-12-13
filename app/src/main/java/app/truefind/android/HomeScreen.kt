@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import app.truefind.android.login.CssBox
@@ -87,7 +90,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                     else out.add("Live box + game line" to v)
                 }
                 i == 0 -> out.add("top (name, wallet)" to v)
-                else -> if (v.visibility == View.VISIBLE && v.height > 0) out.add((firstWords(v) ?: "part $i") to v)
+                else -> if (v.isVisible && v.height > 0) out.add((firstWords(v) ?: "part $i") to v)
             }
         }
         return out
@@ -642,7 +645,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val rt = r.data.optJSONObject("config")?.optJSONObject("rates") ?: return@invoke
             if (r.data.optBoolean("fallback")) return@invoke
             rates = intArrayOf(rt.optInt("voice", rates[0]), rt.optInt("video", rates[1]))
-            prefs.edit().putInt("rate_voice", rates[0]).putInt("rate_video", rates[1]).apply()
+            prefs.edit { putInt("rate_voice", rates[0]).putInt("rate_video", rates[1]) }
             render()
         }
     }
@@ -831,12 +834,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val myG = myGender()
         // (owner, 7 Dec 2026: they take turns popping up round Tap to talk, 4 … 12 at a time)
         rm.setFaces(list.take(20).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
-        if (::lounges.isInitialized) lounges.setFaces(loungeFaces(list))
-        pages.nav.setGameFaces(loungeFaces(list))
+        val faces = loungeFaces(list)
+        if (::lounges.isInitialized) lounges.setFaces(faces)
+        pages.nav.setGameFaces(faces)
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates.joinToString(",")
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
         if (keys == onlineKeys) return
         onlineKeys = keys
         val styles = ticketStyles(top, false)
@@ -855,7 +859,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val myG = myGender()
         newPeople = list
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") } + "|" + rates[0]
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
         if (keys == newKeys) return
         newKeys = keys
         val styles = ticketStyles(list, true)
@@ -969,32 +973,63 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * आना चाहिए", like FRND's "See More Rooms") that opens the same page as the row's "See all"
      */
     private fun fillGrid(grid: LinearLayout, cards: List<() -> View>, onMore: () -> Unit) {
-        // (a fill still making the row's cards from last time stops: this one replaces them)
         fills.remove(grid)?.let { grid.removeCallbacks(it) }
-        grid.removeAllViews()
-        val inner = resources.displayMetrics.widthPixels - 2 * m.pi(9f)
-        val cw = (inner - 2 * m.pi(9f)) / 3
+        val viewport = grid.parent as? StretchRow
+        viewport?.setOnScrollChangeListener(null)
+        val gap = m.pi(9f)
+        val cw = ((resources.displayMetrics.widthPixels - 4 * gap) / 3).coerceAtLeast(1)
+        val stride = (cw + gap).coerceAtLeast(1)
         val n = maxOf(3, cards.size)
-        fun lp(i: Int) = LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = m.pi(9f) }
-        fun card(i: Int): View = cards.getOrNull(i)?.invoke() ?: View(context)
-        // (8 Dec 2026, scale) the three cards in view are made at once; the rest — the row slides sideways to them (the
-        // fourth starts right at the screen's edge) — a few in each next frame: 20 + 20 cards at once held the screen
-        val now = minOf(n, 3)
-        for (i in 0 until now) grid.addView(card(i), lp(i))
-        if (cards.size > 3) grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = m.pi(9f) })
-        if (now >= n) return
-        var next = now
-        val more = object : Runnable {
+        val ready = BooleanArray(n)
+        fun lp(i: Int) = LinearLayout.LayoutParams(cw, -2).apply { if (i > 0) leftMargin = gap }
+        fun make(i: Int): View {
+            ready[i] = true
+            return cards.getOrNull(i)?.invoke() ?: View(context)
+        }
+        // Keep the entire scroll range from the first frame. Only bind visible cards and
+        // a small look-ahead. A fling can skip directly to the end of the row.
+        val first = ((viewport?.scrollX ?: 0) / stride).coerceIn(0, n - 3)
+        grid.removeAllViews()
+        for (i in 0 until n) {
+            val child = if (i in first..first + 2 || viewport == null) make(i)
+                else android.widget.Space(context)
+            grid.addView(child, lp(i))
+        }
+        if (n <= 3 || viewport == null) return
+        grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = gap })
+        var pending = false
+        val binder = object : Runnable {
             override fun run() {
+                pending = false
                 if (fills[grid] !== this) return
-                val t0 = android.os.SystemClock.uptimeMillis()
-                // (before "See more", in order)
-                do { grid.addView(card(next), next, lp(next)); next++ } while (next < n && android.os.SystemClock.uptimeMillis() - t0 < 5L)
-                if (next < n) grid.postOnAnimation(this) else fills.remove(grid)
+                val left = (viewport.scrollX / stride).coerceIn(0, n - 1)
+                val last = ((viewport.scrollX + viewport.width.coerceAtLeast(3 * cw)) / stride).coerceIn(left, n - 1)
+                val start = android.os.SystemClock.uptimeMillis()
+                // Prioritize visible slots, then prepare one card on either side.
+                for (step in 0..(last - left + 2)) {
+                    val i = if (step == last - left + 2) left - 1 else left + step
+                    if (i !in 0 until n || ready[i]) continue
+                    if (android.os.SystemClock.uptimeMillis() - start >= 4L) {
+                        pending = true
+                        grid.postOnAnimation(this)
+                        return
+                    }
+                    val child = make(i)
+                    grid.removeViewAt(i)
+                    grid.addView(child, i, lp(i))
+                }
+                if (ready.all { it }) {
+                    viewport.setOnScrollChangeListener(null)
+                    fills.remove(grid)
+                }
             }
         }
-        fills[grid] = more
-        grid.postOnAnimation(more)
+        fills[grid] = binder
+        fun schedule() {
+            if (!pending) { pending = true; grid.postOnAnimation(binder) }
+        }
+        viewport.setOnScrollChangeListener { _, _, _, _, _ -> schedule() }
+        schedule()
     }
 
     /** the "See more" card at the end of a row: the app's purple, a round arrow, "See more" under it */
@@ -1073,7 +1108,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (prefs.getString(key, "") == today) return
         main.postDelayed({
             if (!shown || claimOpen || prefs.getString(key, "") == today) return@postDelayed
-            prefs.edit().putString(key, today).apply()
+            prefs.edit { putString(key, today) }
             openClaim()
         }, 700)
     }
@@ -1091,7 +1126,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 val v = d.optJSONObject("wallet")?.opt("coins")
                 if (v != null && v != JSONObject.NULL) coins = HomeRules.num(v).toLong() else loadWallet()
                 val day = HomeRules.num(d.optJSONObject("streak")?.opt("done")).toInt()
-                prefs.edit().putBoolean("tf_daily_ever", true).apply()
+                prefs.edit { putBoolean("tf_daily_ever", true) }
                 render()
                 if (!quiet) say("$amount free coins added")
                 done(true, false, amount, if (day > 0) day else 1, "")

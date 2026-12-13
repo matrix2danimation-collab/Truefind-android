@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -47,7 +49,7 @@ object Session {
         val have = p.getString("device_id", "").orEmpty()
         if (Regex("^[A-Za-z0-9_-]{8,64}$").matches(have)) return have
         val id = java.util.UUID.randomUUID().toString().replace(Regex("[^A-Za-z0-9_-]"), "")
-        p.edit().putString("device_id", id).apply()
+        p.edit { putString("device_id", id) }
         return id
     }
     fun hasDeviceId(ctx: Context): Boolean = Regex("^[A-Za-z0-9_-]{8,64}$").matches(prefs(ctx).getString("device_id", "").orEmpty())
@@ -55,16 +57,16 @@ object Session {
     fun adoptDeviceId(ctx: Context, id: String?) {
         if (id == null || !Regex("^[A-Za-z0-9_-]{8,64}$").matches(id)) return
         val p = prefs(ctx)
-        if (p.getString("device_id", "").isNullOrEmpty()) p.edit().putString("device_id", id).apply()
+        if (p.getString("device_id", "").isNullOrEmpty()) p.edit { putString("device_id", id) }
     }
 
     /** this account was an expert the last time it was checked (Expert Talk opens at once, no flash of Home) */
     fun wasExpert(ctx: Context): Boolean = prefs(ctx).getBoolean("expert", false)
-    fun setExpert(ctx: Context, on: Boolean) { prefs(ctx).edit().putBoolean("expert", on).apply() }
+    fun setExpert(ctx: Context, on: Boolean) { prefs(ctx).edit { putBoolean("expert", on) } }
 
     /** a friend's invite code waiting on this phone (Refer & Earn fills it into the box) */
     fun refCode(ctx: Context): String = prefs(ctx).getString("ref", "").orEmpty()
-    fun setRefCode(ctx: Context, code: String) { prefs(ctx).edit().putString("ref", code).apply() }
+    fun setRefCode(ctx: Context, code: String) { prefs(ctx).edit { putString("ref", code) } }
 }
 
 /**
@@ -389,7 +391,7 @@ object ThumbBackfill {
         val token = Api.token
         Handler(Looper.getMainLooper()).postDelayed({
             if (Api.token != token || token.isEmpty()) { running = false; return@postDelayed }
-            prefs.edit().putLong(uri, System.currentTimeMillis()).apply()
+            prefs.edit { putLong(uri, System.currentTimeMillis()) }
             Photos.url(uri) { url ->
                 if (url.isEmpty()) { running = false; return@url }
                 Api.async({ make(url, uri) }) { running = false }

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
@@ -120,11 +122,11 @@ class Icon(svg: String, private var color: Int, sizeDp: Float, private val strok
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
+        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
         fill?.let { pf.color = it; c.drawPath(path, pf) }
         ps.color = color; ps.strokeWidth = stroke
         c.drawPath(path, ps)
-        c.restore()
+        }
     }
     override fun setAlpha(a: Int) { ps.alpha = a; pf.alpha = a }
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -142,10 +144,10 @@ class Seal(sizeDp: Float, private val fill: Int = Rs.SEAL, private val tick: Int
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
+        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
         pf.color = fill; c.drawPath(shape, pf)
         ps.color = tick; c.drawPath(check, ps)
-        c.restore()
+        }
     }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -169,9 +171,9 @@ class Coins(sizeDp: Float) : Drawable() {
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save(); c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
+        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
         for ((p, col) in parts) { pf.color = col; c.drawPath(p, pf); c.drawPath(p, ps) }
-        c.restore()
+        }
     }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -299,7 +301,7 @@ class IconSpan(private val d: Drawable, private val gapPx: Int, private val atEn
     override fun draw(c: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
         val p = paint.fontMetrics
         val mid = y + (p.ascent + p.descent) / 2f // the middle of the letters
-        c.save(); c.translate(x + if (atEnd) gapPx.toFloat() else 0f, mid - d.bounds.height() / 2f); d.draw(c); c.restore()
+        c.withSave { c.translate(x + if (atEnd) gapPx.toFloat() else 0f, mid - d.bounds.height() / 2f); d.draw(c); }
     }
 }
 fun TextView.inlineIcon(d: Drawable, gapDp: Float, atEnd: Boolean = false): TextView {

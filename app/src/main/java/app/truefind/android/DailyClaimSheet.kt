@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -221,11 +223,11 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             c.drawRect(0f, 0f, w, h, p)
             for ((lf, rw) in listOf(.14f to 90f, .46f to 46f, .76f to 90f)) {
                 val rx = w * lf; val rwPx = Ui.dp(rw)
-                c.save()
+                c.withSave {
                 c.translate(rx + rwPx / 2f, h / 2f); c.rotate(32f); c.translate(-rwPx / 2f, -h * 0.8f)
                 p.shader = LinearGradient(0f, 0f, rwPx, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(140, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
                 c.drawRect(0f, 0f, rwPx, h * 1.6f, p)
-                c.restore()
+                }
             }
             p.shader = null
         }
@@ -353,14 +355,14 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             lastAt = now
             for (q in parts) {
                 q.sw += .08f * k; q.x += (q.vx + sin(q.sw.toDouble()).toFloat() * .8f) * k; q.y += q.vy * k; q.r += q.vr * k; q.vy = min(q.vy + .025f * k, 4.4f)
-                c.save(); c.translate(q.x * d, q.y * d); c.rotate(Math.toDegrees(q.r.toDouble()).toFloat()); c.scale(1f, cos(q.sw * 1.3).toFloat())
+                c.withSave { c.translate(q.x * d, q.y * d); c.rotate(Math.toDegrees(q.r.toDouble()).toFloat()); c.scale(1f, cos(q.sw * 1.3).toFloat())
                 p.color = q.c
                 when (q.k) {
                     'c' -> c.drawCircle(0f, 0f, q.w * .45f * d, p)
                     's' -> c.drawRect(-q.w * .25f * d, -q.h * .7f * d, q.w * .25f * d, q.h * .7f * d, p)
                     else -> c.drawRect(-q.w / 2f * d, -q.h / 2f * d, q.w / 2f * d, q.h / 2f * d, p)
                 }
-                c.restore()
+                }
             }
             parts.removeAll { it.y >= h + 30 }
             if (parts.isNotEmpty()) postInvalidateOnAnimation() else running = false

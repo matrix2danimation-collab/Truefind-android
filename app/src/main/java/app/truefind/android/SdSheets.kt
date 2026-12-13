@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isEmpty
+
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -91,7 +93,7 @@ object SdSheets {
                 cell.addView(t, lp(0, WRAP, 1f))
                 r.addView(cell, lp(0, WRAP, 1f))
             }
-            plans.addView(r, lp(MATCH, WRAP, t = if (plans.childCount == 0) 0f else 8f))
+            plans.addView(r, lp(MATCH, WRAP, t = if (plans.isEmpty()) 0f else 8f))
         }
         plans.addView(sdText(h.context, "Credits come with your plan. Unused credits end when the plan ends.", 13.5f, K.sub, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.1f) }, lp(MATCH, WRAP, t = 8f))
         p.addView(plans, lp(MATCH, WRAP, t = 14f))

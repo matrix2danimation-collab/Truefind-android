@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -32,11 +34,11 @@ class PathIcon(
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
-        c.save()
+        c.withSave {
         c.translate(b.left.toFloat(), b.top.toFloat())
         c.scale(b.width() / 24f, b.height() / 24f)
         c.drawPath(path, paint)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) { paint.alpha = alpha }
     override fun setColorFilter(cf: ColorFilter?) { paint.colorFilter = cf }

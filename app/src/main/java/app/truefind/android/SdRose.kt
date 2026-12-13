@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -66,7 +69,7 @@ object Rs {
         cache[col] = out
         return out
     }
-    fun c(hex: String): Int = map(Color.parseColor(hex))
+    fun c(hex: String): Int = map(hex.toColorInt())
     fun argb(a: Int, r: Int, g: Int, b: Int): Int = map(Color.argb(a, r, g, b))
 
     // ── small pieces the pages share ──
@@ -147,7 +150,7 @@ internal class RoseDeco {
             val size = (12f + (n * 11) % 9) * (if (sh === ring) .7f else 1f)
             val s = Ui.dp(size) / 24f
             p.strokeWidth = Ui.dp(1.1f) / s
-            c.save(); c.translate(x, y); c.rotate(((n * 47) % 50 - 25).toFloat()); c.scale(s, s); c.translate(-12f, -12f); c.drawPath(sh, p); c.restore()
+            c.withSave { c.translate(x, y); c.rotate(((n * 47) % 50 - 25).toFloat()); c.scale(s, s); c.translate(-12f, -12f); c.drawPath(sh, p); }
         }
         p.alpha = 255
     }
@@ -156,12 +159,12 @@ internal class RoseDeco {
         for (hh in hearts) {
             val s = Ui.dp(hh[2]) / 24f
             p.strokeWidth = Ui.dp(1.2f) / s
-            c.save(); c.translate(w * hh[0], h * hh[1]); c.rotate(hh[3]); c.scale(s, s); c.translate(-12f, -12f); c.drawPath(heart, p); c.restore()
+            c.withSave { c.translate(w * hh[0], h * hh[1]); c.rotate(hh[3]); c.scale(s, s); c.translate(-12f, -12f); c.drawPath(heart, p); }
         }
         val k = Ui.dp(1.25f)
         p.strokeWidth = Ui.dp(1.2f) / k
         c.save(); c.translate(w - Ui.dp(26f), Ui.dp(150f)); c.rotate(28f); c.scale(k, k); c.drawPath(twig, p); c.restore()
-        c.save(); c.translate(Ui.dp(14f), h * .78f); c.rotate(-24f); c.scale(k, k); c.drawPath(twig, p); c.restore()
+        c.withSave { c.translate(Ui.dp(14f), h * .78f); c.rotate(-24f); c.scale(k, k); c.drawPath(twig, p); }
     }
 }
 
@@ -255,7 +258,7 @@ class LogoView(ctx: Context, private val maxDp: Float) : View(ctx) {
         c.translate(-12f, -12.2f)
         if (!still) {
             glowP.color = col; glowP.alpha = (95 * maxOf(p1, p2 * .8f)).toInt()
-            c.save(); c.scale(1.32f, 1.32f, 12f, 12.2f); c.drawPath(heart, glowP); c.restore()
+            c.withSave { c.scale(1.32f, 1.32f, 12f, 12.2f); c.drawPath(heart, glowP); }
         }
         fillP.color = col
         c.drawPath(heart, fillP)

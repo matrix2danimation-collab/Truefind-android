@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -205,7 +207,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
             cell.setOnClickListener { ReelPage.open(pages.layer, r.ref, r.thumb, "Reel of $name", null) }
             grid.addView(cell)
         }
-        if (grid.childCount == 0) box.addView(PostGrid.empty(ctx, "No reels yet."), LinearLayout.LayoutParams(-1, -2))
+        if (grid.isEmpty()) box.addView(PostGrid.empty(ctx, "No reels yet."), LinearLayout.LayoutParams(-1, -2))
         else box.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
     }
 

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -90,7 +92,7 @@ object Push {
 
     fun saveToken(ctx: Context, t: String) {
         if (t == token(ctx)) return
-        prefs(ctx).edit().putString("token", t).remove("sent").apply()
+        prefs(ctx).edit { putString("token", t).remove("sent") }
         val app = onToken
         if (app != null) app.invoke(t) else registerClosed(ctx, t)
     }
@@ -116,7 +118,7 @@ object Push {
                 c.outputStream.use { it.write(JSONObject().put("action", "native_save").put("token", t).put("device", device()).toString().toByteArray()) }
                 if (c.responseCode in 200..299) {
                     val mark = "${tok.takeLast(24)}|$t|${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())}"
-                    prefs(ctx).edit().putString("sent", mark).apply()
+                    prefs(ctx).edit { putString("sent", mark) }
                 }
             } catch (e: Throwable) { } finally { c?.disconnect() }
         }
@@ -129,7 +131,7 @@ object Push {
         val mark = "$userKey|$t|${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())}"
         if (prefs(ctx).getString("sent", "") == mark) return
         Api.invoke("pushSubscribe", JSONObject().put("action", "native_save").put("token", t).put("device", device())) { r ->
-            if (r.ok) prefs(ctx).edit().putString("sent", mark).apply()
+            if (r.ok) prefs(ctx).edit { putString("sent", mark) }
         }
     }
 
@@ -137,7 +139,7 @@ object Push {
     fun unregister(ctx: Context) {
         MsgNotify.clearAll(ctx)
         val t = token(ctx)
-        prefs(ctx).edit().remove("sent").remove("auth").apply()
+        prefs(ctx).edit { remove("sent").remove("auth") }
         if (t.isNotEmpty() && Api.ready) Api.invoke("pushSubscribe", JSONObject().put("action", "native_remove").put("token", t), 1500) { }
     }
 
@@ -148,7 +150,7 @@ object Push {
     fun keepAuth(ctx: Context, origin: String, appId: String, tok: String) {
         val p = prefs(ctx)
         val v = if (tok.isEmpty() || appId.isEmpty()) "" else JSONObject().put("signed", true).toString()
-        if (p.getString("auth", "") != v) p.edit().putString("auth", v).apply()
+        if (p.getString("auth", "") != v) p.edit { putString("auth", v) }
     }
 
     fun device(): String = "True Find Android · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}".take(160)
@@ -379,7 +381,6 @@ object Push {
 
     /** the last notification of True Find's group went (swiped away, tapped): its summary goes too */
     fun tidy(ctx: Context) {
-        if (Build.VERSION.SDK_INT < 23) return
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             val all = nm.activeNotifications
@@ -390,7 +391,6 @@ object Push {
 
     /** the app came on screen: its own ringer takes over, the ringing notifications go */
     fun clearCalls(ctx: Context) {
-        if (Build.VERSION.SDK_INT < 23) return
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             nm.activeNotifications.filter { it.tag?.startsWith("call-") == true }.forEach { nm.cancel(it.tag, it.id) }

@@ -119,8 +119,8 @@ object McData {
         val recentHeavy = history.takeLast(4).count { isHeavyFam(fam(it.finalMood ?: it.mood)) && ((it.finalIntensity?.takeIf { v -> v != 0 }) ?: it.intensity) >= 3 } >= 3
         return heavyNow || change == "heavier" || (recentHeavy && isHeavyFam(fam(nMood)))
     }
-    fun fmtClock(s: Int) = String.format("%02d:%02d", s / 60, s % 60)
-    fun fmtShort(s: Int) = String.format("%d:%02d", s / 60, s % 60)
+    fun fmtClock(s: Int) = String.format(java.util.Locale.ROOT, "%02d:%02d", s / 60, s % 60)
+    fun fmtShort(s: Int) = String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60)
 
     // ───────── mood faces (the same flat set as the web, drawn from the same shapes) ─────────
     private const val INK = "#11214B"

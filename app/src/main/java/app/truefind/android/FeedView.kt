@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -174,7 +177,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         return try {
             val outer = AVA / 2f + Ui.dp(2f); val band = Ui.dp(3.5f)
             val n = Math.ceil((outer * 2).toDouble()).toInt() + 2
-            val b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+            val b = createBitmap(n, n, Bitmap.Config.ARGB_8888)
             val c = Canvas(b)
             val cols = TIER_COLS[t]
             val ps = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = band }
@@ -308,7 +311,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             // room all round for the ticket's soft purple shadow (as on Home), so it is not cut off square
             val pad = SHADOW_PAD.roundToInt()
             val w = Math.round(CARD_W); val h = Math.round(CARD_H)
-            val b = Bitmap.createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
+            val b = createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
             TK.exploreBg().apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
             ticket = b
             b
@@ -363,13 +366,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
         pFill.color = if (gone) GREY else if (video) VIOLET else GREEN
         c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
-        c.save()
+        c.withSave {
         val icon = if (video) Ui.dp(14f) else Ui.dp(13f)
         c.translate(-icon / 2f, by - icon / 2f)
         c.scale(icon / 24f, icon / 24f)
         pFill.color = Color.WHITE
         c.drawPath(if (video) camPath else phonePath, pFill)
-        c.restore()
+        }
 
         // (no blue verified tick on the photo any more: owner, 30 Nov)
         c.restore()
@@ -393,12 +396,12 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val cw = PIN_W + PIN_GAP + pLoc.measureText(place)
         val cityBase = nameBase + Ui.dp(20f)
         val cx0 = -cw / 2f
-        c.save()
+        c.withSave {
         c.translate(cx0, cityBase - PIN_H + Ui.dp(1f))
         c.scale(PIN_W / 24f, PIN_H / 30f)
         pFill.color = PIN_RED; c.drawPath(pinPath, pFill)
         pFill.color = Color.WHITE; c.drawCircle(12f, 11.5f, 4.2f, pFill)
-        c.restore()
+        }
         c.drawText(place, cx0 + PIN_W + PIN_GAP, cityBase, pLoc)
 
         c.restoreToCount(save)
@@ -512,7 +515,7 @@ object Wallpaper {
         Api.async({
             try {
                 val xml = assets.open(FILE).bufferedReader().use { it.readText() }
-                val tile = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                val tile = createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val c = Canvas(tile)
                 c.drawColor(GROUND)
                 // the doodles very faint (owner, 30 Nov): seen only when you look closely

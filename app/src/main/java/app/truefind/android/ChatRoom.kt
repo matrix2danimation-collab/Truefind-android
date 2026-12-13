@@ -1,5 +1,11 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import androidx.core.graphics.withSave
+import androidx.core.view.isGone
+
 import android.animation.Animator
 import android.animation.Keyframe
 import android.animation.ObjectAnimator
@@ -425,7 +431,7 @@ class ChatRoom(
         MsgNotify.clear(context, id)
         prefs.getString("chat_draft_$id", null)?.takeIf { it.isNotEmpty() }?.let { d ->
             quietText = true; input.setText(d); input.setSelection(d.length); quietText = false
-            prefs.edit().remove("chat_draft_$id").apply()
+            prefs.edit { remove("chat_draft_$id") }
         }
         Perf.lap("chat open: locals, notifications, draft")
         applyLook()
@@ -640,7 +646,7 @@ class ChatRoom(
                 freeLimit = !open && chat.optBoolean("free_limit", false)
                 other = chat.optJSONObject("other") ?: JSONObject()
                 chatApp = if (chat.optString("app") == "truefind") "truefind" else "secret"
-                if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit().putString("chat_app_$matchId", "truefind").apply()
+                if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit { putString("chat_app_$matchId", "truefind") }
                 applyLook()
                 otherPhotoRaw = SdRules.s(other, "photo")
                 Api.invoke("getWallet", JSONObject().put("app", chatApp)) { w -> if (g == gen && w.ok) { balance = w.data.optJSONObject("wallet")?.optInt("coins") ?: 0; renderTray() } }
@@ -864,7 +870,7 @@ class ChatRoom(
     }
     private fun writeHeld() {
         val list = held.takeLast(30)
-        if (list.isEmpty()) prefs.edit().remove("cr_held_$matchId").apply() else prefs.edit().putString("cr_held_$matchId", JSONArray(list).toString()).apply()
+        if (list.isEmpty()) prefs.edit { remove("cr_held_$matchId") } else prefs.edit { putString("cr_held_$matchId", JSONArray(list).toString()) }
     }
     /** my own last text messages here (oldest first, last 15 minutes) — for a number sent in pieces (ChatSafety.splitProblem) */
     private fun myRecentTexts(): List<String> {
@@ -2193,7 +2199,7 @@ class ChatRoom(
     private fun renderTray() {
         tray.removeAllViews()
         tray.visibility = if (gifOpen && blockRow == null) VISIBLE else GONE
-        if (tray.visibility == GONE) tray.tag = null
+        if (tray.isGone) tray.tag = null
         if (sdLook) { gifBtn.background = rounded(if (gifOpen) VIOLET else Color.WHITE, 7f, 1.6f, VIOLET); gifBtn.setTextColor(if (gifOpen) Color.WHITE else VIOLET) }
         else { gifBtn.background = rounded(if (gifOpen) pk.pill else pk.tint, 18f); gifBtn.setTextColor(if (gifOpen) Color.WHITE else pk.hot) }
         giftBtn.background = if (gifOpen) oval(Rs.M) else oval(Color.WHITE, 1f, Rs.LINE)
@@ -2763,7 +2769,7 @@ class ChatRoom(
     private fun shrink(b: ByteArray, maxSide: Int, q: Int): ByteArray = try {
         val bm = BitmapFactory.decodeByteArray(b, 0, b.size)
         val sc = min(1f, maxSide.toFloat() / max(bm.width, bm.height))
-        val out = if (sc < 1f) Bitmap.createScaledBitmap(bm, (bm.width * sc).toInt(), (bm.height * sc).toInt(), true) else bm
+        val out = if (sc < 1f) bm.scale((bm.width * sc).toInt(), (bm.height * sc).toInt(), true) else bm
         java.io.ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
     } catch (e: Exception) { b }
 
@@ -3081,7 +3087,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
     private val glyph = Ui.dp(42f)
     private val side = Ui.dpi(42f + 28f)
     private fun bmp(ch: String): Bitmap = bitmaps.getOrPut(ch) {
-        val b = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val b = createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = glyph; textAlign = Paint.Align.CENTER; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(4f), Rs.argb(64, 150, 0, 60)) }
         val fm = tp.fontMetrics
@@ -3104,10 +3110,10 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
             val half = side * k / 2
             val cx = width * it.left / 100f + Ui.dp(it.size) / 2 + Ui.dp(x)
             val cy = vh + Ui.dp(64f) - Ui.dp(it.size) / 2 + y
-            c.save(); c.rotate(rot, cx, cy)
+            c.withSave { c.rotate(rot, cx, cy)
             p.alpha = (op.coerceIn(0f, 1f) * 255).toInt()
             c.drawBitmap(bmp(it.ch), null, RectF(cx - half, cy - half, cx + half, cy + half), p)
-            c.restore()
+            }
         }
         if (items.isNotEmpty() && isShown) postInvalidateOnAnimation()
     }

@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -23,36 +26,36 @@ import app.truefind.android.login.LText
  */
 object T36 {
     /** the page: light ice blue */
-    val BG = Color.parseColor("#EEF4FF")
+    val BG = "#EEF4FF".toColorInt()
     /** cards and sheets */
     val SURF = Color.WHITE
     /** a very light purple fill (OTP boxes, soft buttons) */
-    val SURF2 = Color.parseColor("#F0EDFF")
+    val SURF2 = "#F0EDFF".toColorInt()
     /** main text (deep navy) */
-    val INK = Color.parseColor("#0E1B3D")
+    val INK = "#0E1B3D".toColorInt()
     /** second text (blue-grey, 5.3:1 on the page) */
-    val MUT = Color.parseColor("#55658A")
+    val MUT = "#55658A".toColorInt()
     /** hints in text boxes */
-    val PH = Color.parseColor("#8B97B3")
+    val PH = "#8B97B3".toColorInt()
     /** the purple of buttons, links and the picked tab */
-    val PRI = Color.parseColor("#6C4BFF")
+    val PRI = "#6C4BFF".toColorInt()
     /** a lighter purple (gradients) */
-    val PRI2 = Color.parseColor("#8C73FF")
+    val PRI2 = "#8C73FF".toColorInt()
     /** a deeper purple (pressed, the far end of gradients) */
-    val PRI_D = Color.parseColor("#4C34B2")
+    val PRI_D = "#4C34B2".toColorInt()
     /** light lavender behind icons and picked rows */
-    val TINT = Color.parseColor("#EAE6FF")
+    val TINT = "#EAE6FF".toColorInt()
     /** a stronger lavender (dots that are not picked, rings) */
-    val TINT2 = Color.parseColor("#D6CDFF")
+    val TINT2 = "#D6CDFF".toColorInt()
     /** borders and dividers */
-    val LINE = Color.parseColor("#CFD6E4")
+    val LINE = "#CFD6E4".toColorInt()
     /** ice blue and lavender accents */
-    val SKY = Color.parseColor("#7DD3FC")
-    val LAV = Color.parseColor("#C4B5FD")
+    val SKY = "#7DD3FC".toColorInt()
+    val LAV = "#C4B5FD".toColorInt()
     /** the coloured parts (cards on Welcome, top boxes): the purple, with white words */
     val HERO = PRI
     /** second words on the purple (4.6:1) */
-    val HERO_MUT = Color.parseColor("#F4F1FF")
+    val HERO_MUT = "#F4F1FF".toColorInt()
     /** the glass cards: white, a white edge, a soft shadow */
     val GLASS = Color.argb(168, 255, 255, 255)
     val GLASS_EDGE = Color.argb(179, 255, 255, 255)
@@ -142,7 +145,7 @@ class SnowDrawable(private val base: Int?, private val pattern: Snow36.Pattern, 
     override fun draw(c: Canvas) {
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
-        c.save()
+        c.withSave {
         val r = radiiPx
         if (r != null) { clip.reset(); box.set(b); clip.addRoundRect(box, r, Path.Direction.CW); c.clipPath(clip) } else c.clipRect(b)
         if (base != null) { fill.color = base; c.drawRect(b, fill) }
@@ -151,7 +154,7 @@ class SnowDrawable(private val base: Int?, private val pattern: Snow36.Pattern, 
         val d = pattern.dots
         val flakes = pattern.flakes
         while (y0 < b.bottom) {
-            c.save()
+            c.withSave {
             c.translate(b.left.toFloat(), y0)
             c.scale(k, k)
             var i = 0
@@ -161,10 +164,10 @@ class SnowDrawable(private val base: Int?, private val pattern: Snow36.Pattern, 
             for (j in flakes.indices) {
                 stroke.color = fade(pattern.flakeColors[j]); stroke.strokeWidth = pattern.flakeWidths[j]; c.drawPath(flakes[j], stroke)
             }
-            c.restore()
+            }
             y0 += pattern.h * k
         }
-        c.restore()
+        }
     }
     private fun fade(col: Int): Int = if (alphaK >= 1f) col else Color.argb((Color.alpha(col) * alphaK).toInt(), Color.red(col), Color.green(col), Color.blue(col))
     override fun setAlpha(alpha: Int) { alphaK = alpha / 255f; invalidateSelf() }

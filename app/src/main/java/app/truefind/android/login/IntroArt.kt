@@ -1,5 +1,7 @@
 package app.truefind.android.login
 
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -360,9 +362,9 @@ ${node(116, 228)}${node(206, 276)}${node(104, 272)}${node(240, 238)}
                 rot = when { f < .1f -> -12f * (f / .1f); f < .2f -> -12f + 24f * ((f - .1f) / .1f); f < .3f -> 12f * (1f - (f - .2f) / .1f); else -> 0f }
             }
             val s = Ui.dpi(18f)
-            c.save(); c.rotate(rot, cx, cy)
+            c.withSave { c.rotate(rot, cx, cy)
             phone.setBounds((cx - s / 2f).toInt(), (cy - s / 2f).toInt(), (cx + s / 2f).toInt(), (cy + s / 2f).toInt())
-            phone.draw(c); c.restore()
+            phone.draw(c); }
         }
     }
 

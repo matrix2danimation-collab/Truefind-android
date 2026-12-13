@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -137,9 +139,9 @@ class EtSliceSvg(ctx: Context, private val svg: Svg) : View(ctx) {
         if (w <= 0f || h <= 0f || svg.vbW <= 0f) return
         val s = max(w / svg.vbW, h / svg.vbH)
         val dw = svg.vbW * s; val dh = svg.vbH * s
-        c.save(); c.clipRect(0f, 0f, w, h)
+        c.withSave { c.clipRect(0f, 0f, w, h)
         svg.draw(c, (w - dw) / 2f, (h - dh) / 2f, dw, dh, meet = false)
-        c.restore()
+        }
     }
 }
 

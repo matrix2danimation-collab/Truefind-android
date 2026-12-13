@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
+
 import android.content.Context
 import android.graphics.Canvas
 import android.view.View
@@ -114,7 +117,7 @@ open class KeepPage(ctx: Context) : FrameLayout(ctx) {
         healAt = System.currentTimeMillis()
         relayoutAll(this); requestLayout()
         // checked once more: still something never laid out → laying out again doesn't help here
-        postDelayed({ if (visibility == VISIBLE && !parked && hasUnlaid(this)) healUseless = true else healAt = 0L }, 350)
+        postDelayed({ if (isVisible && !parked && hasUnlaid(this)) healUseless = true else healAt = 0L }, 350)
     }
     /** a shown view (in a shown parent) that has never been through a layout */
     private fun hasUnlaid(v: View): Boolean {
@@ -203,7 +206,7 @@ class PageHost(ctx: Context) : FrameLayout(ctx) {
             for (i in 0 until childCount) {
                 val c = getChildAt(i)
                 // (off the screen: nothing of it is painted, but Android keeps what it has drawn of it)
-                if (c is KeepPage && c.parked && !c.asleep && c.visibility == View.INVISIBLE) drawChild(canvas, c, drawingTime)
+                if (c is KeepPage && c.parked && !c.asleep && c.isInvisible) drawChild(canvas, c, drawingTime)
             }
         } catch (e: Throwable) {
             // never worth a crash: from here on hidden pages are simply drawn again when they show

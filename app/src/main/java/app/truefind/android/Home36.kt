@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -69,7 +71,7 @@ object Home36 {
             if (ringW > 0f) background = CssBox(ringColor, (size / 2f + ringW) * m.z)
             if (online) {
                 val ds = max(12f, (size * 0.22f).roundToInt().toFloat())
-                dot.background = CssBox(Color.parseColor("#22C55E"), ds / 2f * m.z, max(2f, (ds / 5f).toInt().toFloat()) * m.z, Color.WHITE)
+                dot.background = CssBox("#22C55E".toColorInt(), ds / 2f * m.z, max(2f, (ds / 5f).toInt().toFloat()) * m.z, Color.WHITE)
                 addView(dot, LayoutParams(m.pi(ds), m.pi(ds), Gravity.END or Gravity.BOTTOM).apply { rightMargin = m.pi(ringW); bottomMargin = m.pi(ringW) })
             }
         }
@@ -104,7 +106,7 @@ object Home36 {
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.parseColor("#8064FF"), Color.parseColor("#5B3FE0"), Color.parseColor("#4A2FD0"))).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+                    intArrayOf("#8064FF".toColorInt(), "#5B3FE0".toColorInt(), "#4A2FD0".toColorInt())).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
                 elevation = 14f * m.z * context.resources.displayMetrics.density
                 outlineAmbientShadowColor(this)
                 contentDescription = "Tap to talk, voice call"
@@ -125,7 +127,7 @@ object Home36 {
             addView(btn, LayoutParams(m.pi(176f), m.pi(176f)).apply { leftMargin = m.pi(87f); topMargin = m.pi(26f) })
         }
         private fun outlineAmbientShadowColor(v: View) {
-            if (android.os.Build.VERSION.SDK_INT >= 28) { v.outlineAmbientShadowColor = Color.parseColor("#4A2FD0"); v.outlineSpotShadowColor = Color.parseColor("#4A2FD0") }
+            if (android.os.Build.VERSION.SDK_INT >= 28) { v.outlineAmbientShadowColor = "#4A2FD0".toColorInt(); v.outlineSpotShadowColor = "#4A2FD0".toColorInt() }
         }
         /** Voice / Video picked under it: the icon and the small line change with a quick cross-fade */
         fun setVideo(v: Boolean) {
@@ -158,7 +160,7 @@ object Home36 {
 
     /** one ring that grows out of the button and fades when it is tapped */
     private class Ring(ctx: Context, private val r: Float) : View(ctx) {
-        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; color = Color.parseColor("#7A5CFF") }
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; color = "#7A5CFF".toColorInt() }
         private var f = -1f
         private var anim: android.animation.ValueAnimator? = null
         fun fire() {
@@ -185,16 +187,16 @@ object Home36 {
      */
     fun earnCard(ctx: Context, m: Zm, approved: Boolean, onTap: () -> Unit): View {
         val card = FrameLayout(ctx).apply {
-            background = CssBox(Color.parseColor("#FFFBEB"), 22f * m.z, 1.5f * m.z, Color.parseColor("#F5C542"), listOf(Sh(0f, 10f * m.z, 26f * m.z, 0f, Color.argb(36, 217, 150, 20))))
+            background = CssBox("#FFFBEB".toColorInt(), 22f * m.z, 1.5f * m.z, "#F5C542".toColorInt(), listOf(Sh(0f, 10f * m.z, 26f * m.z, 0f, Color.argb(36, 217, 150, 20))))
             clipChildren = false; clipToPadding = false
             contentDescription = if (approved) "Your earnings" else "Earn with True Find"
         }
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(16f), m.pi(14f), m.pi(14f), m.pi(14f)) }
-        val disc = FrameLayout(ctx).apply { background = CssBox(Color.parseColor("#FEF3C7"), 28f * m.z, 1f * m.z, Color.parseColor("#FDE68A")) }
+        val disc = FrameLayout(ctx).apply { background = CssBox("#FEF3C7".toColorInt(), 28f * m.z, 1f * m.z, "#FDE68A".toColorInt()) }
         disc.addView(EarnCoins(ctx), FrameLayout.LayoutParams(m.pi(34f), m.pi(34f), Gravity.CENTER))
         row.addView(disc, LinearLayout.LayoutParams(m.pi(56f), m.pi(56f)))
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(tx(ctx, m, "EARN", 11f, Color.parseColor("#B45309"), 900, ls = 1.2f))
+        words.addView(tx(ctx, m, "EARN", 11f, "#B45309".toColorInt(), 900, ls = 1.2f))
         words.addView(tx(ctx, m, if (approved) "Your earnings" else "Earn with True Find", 18f, T36.INK, 900, 1.14f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
         words.addView(tx(ctx, m, if (approved) "See your ₹ and withdraw" else "Talk and get paid in ₹", 13f, T36.MUT, 700).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
@@ -273,15 +275,15 @@ object Home36 {
         col.addView(tx(ctx, m, name, 14f, T36.INK, 700).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER_HORIZONTAL },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
         col.addView(tx(ctx, m, "THIS WEEK", 10f, T36.MUT, 700, ls = 0.6f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(6f) })
-        val chip = tx(ctx, m, week.ifEmpty { "New" }, 13f, Color.parseColor("#15803D"), 700).apply {
+        val chip = tx(ctx, m, week.ifEmpty { "New" }, 13f, "#15803D".toColorInt(), 700).apply {
             gravity = Gravity.CENTER; maxLines = 1
-            background = CssBox(Color.parseColor("#DCFCE7"), 14f * m.z)
+            background = CssBox("#DCFCE7".toColorInt(), 14f * m.z)
             setPadding(m.pi(10f), 0, m.pi(10f), 0)
         }
         col.addView(chip, LinearLayout.LayoutParams(-2, m.pi(28f)).apply { topMargin = m.pi(6f) })
         card.addView(col, FrameLayout.LayoutParams(-1, -2))
         val medal = arrayOf("#F5B301", "#A3AAB8", "#D9822B")[rank.coerceIn(0, 2)]
-        val md = tx(ctx, m, (rank + 1).toString(), 12f, Color.WHITE, 900).apply { gravity = Gravity.CENTER; background = CssBox(Color.parseColor(medal), 12f * m.z) }
+        val md = tx(ctx, m, (rank + 1).toString(), 12f, Color.WHITE, 900).apply { gravity = Gravity.CENTER; background = CssBox(medal.toColorInt(), 12f * m.z) }
         card.addView(md, FrameLayout.LayoutParams(m.pi(24f), m.pi(24f)).apply { leftMargin = m.pi(8f); topMargin = m.pi(8f) })
         card.setOnClickListener { onTap() }
         Ui.pressable(card, 0.97f)

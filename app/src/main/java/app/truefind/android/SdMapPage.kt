@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Color
@@ -200,7 +202,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         // plan line
         planBox.removeAllViews()
         h.planPill()?.let { planBox.addView(it, LayoutParams(-2, dpi(28f), Gravity.CENTER_HORIZONTAL)) }
-        planBox.visibility = if (planBox.childCount > 0) VISIBLE else GONE
+        planBox.visibility = if (planBox.isNotEmpty()) VISIBLE else GONE
         noticeBox.text = h.noticeNow; noticeBox.visibility = if (h.noticeNow.isNotEmpty()) VISIBLE else GONE
         paintFilters()
         val loaded = h.onlineNow != null

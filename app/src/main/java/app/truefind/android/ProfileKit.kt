@@ -1,5 +1,10 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+import androidx.core.view.isGone
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -12,7 +17,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.text.InputFilter
 import android.text.TextUtils
 import android.view.Gravity
@@ -211,7 +216,7 @@ object PUp {
     fun jpeg(p: Pic, maxDim: Int, quality: Float): ByteArray? = try {
         val scale = min(1f, maxDim.toFloat() / max(p.w, p.h))
         val w = max(1, (p.w * scale).roundToInt()); val h = max(1, (p.h * scale).roundToInt())
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawColor(Color.WHITE)
         c.drawBitmap(p.bmp, null, android.graphics.Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
@@ -545,7 +550,7 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
             c.drawRoundRect(r, rad, rad, p); p.shader = null
         } else if (empty == "avatar") {
             val s = min(w, h)
-            c.save(); c.translate((w - s) / 2f, (h - s) / 2f); DefaultAvatar.draw(c, s); c.restore()
+            c.withSave { c.translate((w - s) / 2f, (h - s) / 2f); DefaultAvatar.draw(c, s); }
         }
     }
 }
@@ -636,13 +641,13 @@ class ShrinkRow(ctx: Context, private val gapPx: Int) : android.view.ViewGroup(c
         val maxW = if (MeasureSpec.getMode(ws) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE / 2 else MeasureSpec.getSize(ws)
         var fixed = 0; var h = 0; var n = 0
         for (i in 1 until childCount) {
-            val c = getChildAt(i); if (c.visibility == GONE) continue
+            val c = getChildAt(i); if (c.isGone) continue
             val lp = c.layoutParams
             c.measure(spec(lp.width), spec(lp.height))
             fixed += c.measuredWidth; n++; h = max(h, c.measuredHeight)
         }
         var w = fixed + n * gapPx
-        if (childCount > 0) {
+        if (isNotEmpty()) {
             val t = getChildAt(0)
             if (t.visibility != GONE) {
                 t.measure(MeasureSpec.makeMeasureSpec(max(0, maxW - w), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -657,7 +662,7 @@ class ShrinkRow(ctx: Context, private val gapPx: Int) : android.view.ViewGroup(c
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         var x = 0; val h = b - t
         for (i in 0 until childCount) {
-            val c = getChildAt(i); if (c.visibility == GONE) continue
+            val c = getChildAt(i); if (c.isGone) continue
             val y = (h - c.measuredHeight) / 2
             c.layout(x, y, x + c.measuredWidth, y + c.measuredHeight)
             x += c.measuredWidth + gapPx

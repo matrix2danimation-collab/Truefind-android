@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.animation.ValueAnimator
 import android.content.Context
@@ -42,10 +45,10 @@ import kotlin.math.min
  * breathing light, the Tap to talk button, four faces, Voice | Video and the rate). Sizes are the design's px (× [Zm]).
  */
 object HD {
-    val PUR = Color.parseColor("#8B5CF6")
-    val INK = Color.parseColor("#141B3D")
-    val EDGE = Color.parseColor("#ECE6F8")
-    val GREEN = Color.parseColor("#22C55E")
+    val PUR = "#8B5CF6".toColorInt()
+    val INK = "#141B3D".toColorInt()
+    val EDGE = "#ECE6F8".toColorInt()
+    val GREEN = "#22C55E".toColorInt()
 
     private var fred: Typeface? = null
     fun fredoka(ctx: Context): Typeface {
@@ -89,8 +92,8 @@ object HD {
     /** Weekly Top: four rising bars that gently breathe and the green arrow going up (28 × 24, 1.8 s) */
     class WeeklyBars(ctx: Context) : LoopView(ctx, 1800L) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#16A34A"); strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-        private val cols = intArrayOf(Color.parseColor("#DDD0FF"), Color.parseColor("#C4A6FF"), Color.parseColor("#A78BFA"), Color.parseColor("#8B5CF6"))
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = "#16A34A".toColorInt(); strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        private val cols = intArrayOf("#DDD0FF".toColorInt(), "#C4A6FF".toColorInt(), "#A78BFA".toColorInt(), "#8B5CF6".toColorInt())
         private val xs = floatArrayOf(2f, 8.5f, 15f, 21.5f)
         private val ys = floatArrayOf(14f, 11f, 8f, 4f)
         private val r = RectF()
@@ -109,12 +112,12 @@ object HD {
             val a = ease.getInterpolation(if (t < .5f) t / .5f else (1f - t) / .5f)
             line.strokeWidth = 2.2f * k
             line.alpha = (255 * (0.4f + 0.6f * a)).toInt()
-            c.save()
+            c.withSave {
             c.translate((-2f + 2f * a) * k, (3f - 3f * a) * k)
             path.reset(); path.moveTo(2f * k, 15f * k); path.lineTo(9f * k, 10f * k); path.lineTo(14f * k, 12f * k); path.lineTo(23f * k, 3f * k)
             path.moveTo(18.5f * k, 3f * k); path.lineTo(23.5f * k, 3f * k); path.lineTo(23.5f * k, 8f * k)
             c.drawPath(path, line)
-            c.restore()
+            }
         }
     }
 
@@ -170,7 +173,7 @@ object HD {
         private fun paintDots(animate: Boolean) {
             for (i in 0 until dots.childCount) {
                 val d = dots.getChildAt(i); val on = i == slide
-                d.background = CssBox(if (on) PUR else Color.parseColor("#D9CCF7"), 4f * m.z)
+                d.background = CssBox(if (on) PUR else "#D9CCF7".toColorInt(), 4f * m.z)
                 val lp = d.layoutParams as LinearLayout.LayoutParams
                 val target = m.pi(if (on) 20f else 7f)
                 if (!animate) { lp.width = target; d.layoutParams = lp; continue }
@@ -264,7 +267,7 @@ object HD {
 
     /** a box's small top line: ✦ WORDS (or [icon] WORDS) */
     fun boxLabel(ctx: Context, m: Zm, words: String, col: String, icon: String? = null): View =
-        iconWords(ctx, m, if (icon != null) svg(ctx, icon, Color.parseColor(col)) else svg(ctx, sparkle(col)), 15f, tx(ctx, m, words, 12.5f, Color.parseColor(col), 700, 2.4f), 7f).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
+        iconWords(ctx, m, if (icon != null) svg(ctx, icon, col.toColorInt()) else svg(ctx, sparkle(col)), 15f, tx(ctx, m, words, 12.5f, col.toColorInt(), 700, 2.4f), 7f).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
 
     /** the wide button at a box's foot: words →, 18 round */
     fun boxButton(ctx: Context, m: Zm, words: String, bg: Int, fg: Int, onTap: () -> Unit): View {
@@ -363,8 +366,8 @@ object HD {
         val inside = cardInside(ctx, m)
         inside.addView(cardTop(ctx, m, face, online), LinearLayout.LayoutParams(-1, m.pi(112f)))
         val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(m.pi(8f), m.pi(7f), m.pi(8f), m.pi(9f)) }
-        foot.addView(tx(ctx, m, "NEW", 9f, Color.parseColor("#4C1D95"), 900, .5f).apply {
-            background = CssBox(Color.parseColor("#FFD23F"), 6f * m.z); setPadding(m.pi(7f), m.pi(2f), m.pi(7f), m.pi(2f))
+        foot.addView(tx(ctx, m, "NEW", 9f, "#4C1D95".toColorInt(), 900, .5f).apply {
+            background = CssBox("#FFD23F".toColorInt(), 6f * m.z); setPadding(m.pi(7f), m.pi(2f), m.pi(7f), m.pi(2f))
         }, LinearLayout.LayoutParams(-2, -2))
         foot.addView(tx(ctx, m, name, 14f, INK, 900).apply { gravity = Gravity.CENTER_HORIZONTAL }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         val btn = tx(ctx, m, "Chat", 11f, PUR, 900).apply {   // no green bolt (owner, 2 Dec)
@@ -456,8 +459,8 @@ object HD {
      */
     class FadeBg : Drawable() {
         private val p = Paint()
-        private val cols = intArrayOf(TK.HOME_PAGE, Color.parseColor("#F3EEFF"), Color.parseColor("#DCCBFF"), Color.parseColor("#B597FF"),
-            Color.parseColor("#9A6CFB"), Color.parseColor("#8452F0"), Color.parseColor("#7440E6"))
+        private val cols = intArrayOf(TK.HOME_PAGE, "#F3EEFF".toColorInt(), "#DCCBFF".toColorInt(), "#B597FF".toColorInt(),
+            "#9A6CFB".toColorInt(), "#8452F0".toColorInt(), "#7440E6".toColorInt())
         // (owner, 8 Dec 2026: a longer, softer white → purple run at the top, no band where it starts)
         private val stops = floatArrayOf(0f, .16f, .30f, .43f, .56f, .78f, 1f)
         /** the white fade at the foot (px): purple back to white, like the top (owner, 2 Dec) */
@@ -468,8 +471,8 @@ object HD {
          */
         var headPx = -1f
         var topFadePx = 0f
-        private val back = intArrayOf(Color.parseColor("#7440E6"), Color.parseColor("#8452F0"), Color.parseColor("#9A6CFB"), Color.parseColor("#B597FF"),
-            Color.parseColor("#DCCBFF"), Color.parseColor("#F3EEFF"), TK.HOME_PAGE)
+        private val back = intArrayOf("#7440E6".toColorInt(), "#8452F0".toColorInt(), "#9A6CFB".toColorInt(), "#B597FF".toColorInt(),
+            "#DCCBFF".toColorInt(), "#F3EEFF".toColorInt(), TK.HOME_PAGE)
         private val backStops = floatArrayOf(0f, .2f, .4f, .6f, .78f, .9f, 1f)
         override fun draw(c: Canvas) {
             val b = bounds
@@ -482,7 +485,7 @@ object HD {
                 val h0 = (headPx / h).coerceIn(0f, k); val h1 = ((headPx + topFadePx) / h).coerceIn(h0, k)
                 cs = mutableListOf(TK.HOME_PAGE); ss = mutableListOf(0f)
                 for (i in back.indices.reversed()) { cs.add(back[i]); ss.add(h0 + (1f - backStops[i]) * (h1 - h0)) }
-                cs.add(Color.parseColor("#7440E6")); ss.add(k)
+                cs.add("#7440E6".toColorInt()); ss.add(k)
             } else { cs = cols.toMutableList(); ss = stops.map { it * k }.toMutableList() }
             if (footPx > 0f) for (i in 1 until back.size) { cs.add(back[i]); ss.add(k + backStops[i] * (1f - k)) }
             p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), cs.toIntArray(), ss.toFloatArray(), Shader.TileMode.CLAMP)
@@ -521,7 +524,7 @@ object HD {
             g.shader = RadialGradient(cx, cy, r + glow, intArrayOf(Color.argb(191, 196, 170, 255), Color.argb(90, 196, 170, 255), Color.TRANSPARENT),
                 floatArrayOf(r / (r + glow), (r + glow * .4f) / (r + glow), 1f), Shader.TileMode.CLAMP)
             c.drawCircle(cx, cy, r + glow, g)
-            p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), Color.parseColor("#A78BFA"), Color.parseColor("#8B5CF6"), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), "#A78BFA".toColorInt(), "#8B5CF6".toColorInt(), Shader.TileMode.CLAMP)
             c.drawCircle(cx, cy, r, p)
         }
         override fun setAlpha(alpha: Int) {}
@@ -681,7 +684,7 @@ object HD {
             // on a clean light lavender with muted dark words
             val seg = LinearLayout(ctx).apply {
                 orientation = HORIZONTAL
-                background = CssBox(Color.parseColor("#F1EDFA"), 999f, 1f * m.z, Color.argb(150, 255, 255, 255), listOf(Sh(0f, 4f * m.z, 14f * m.z, 0f, Color.argb(60, 45, 15, 120))))
+                background = CssBox("#F1EDFA".toColorInt(), 999f, 1f * m.z, Color.argb(150, 255, 255, 255), listOf(Sh(0f, 4f * m.z, 14f * m.z, 0f, Color.argb(60, 45, 15, 120))))
                 setPadding(m.pi(4f), m.pi(4f), m.pi(4f), m.pi(4f))
             }
             voiceBtn = segBtn(ctx, phoneLine(2f), "Voice") { pick(false) }
@@ -717,7 +720,7 @@ object HD {
         private fun paint(animate: Boolean) {
             for ((btn, on) in listOf(voiceBtn to !video, videoBtn to video)) {
                 btn.background = if (on) HP.purpleRun(m, "#9F67FF", "#5B21B6", shadow = false) else null
-                val col = if (on) Color.WHITE else Color.parseColor("#5F5876")
+                val col = if (on) Color.WHITE else "#5F5876".toColorInt()
                 (btn.getChildAt(0) as SvgView).apply { tint = col; invalidate() }
                 (btn.getChildAt(1) as TextView).setTextColor(col)
             }

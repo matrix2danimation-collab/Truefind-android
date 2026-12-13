@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -53,7 +55,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
     // ── where am I ──
     private class Target(val kind: String, val mode: String, val roomId: String)
     private fun parse(full: String): Target? {
-        val u = Uri.parse("https://x$full")
+        val u = "https://x$full".toUri()
         val p = (u.path ?: "").trimEnd('/')
         if (p == "/dance") {
             val m = u.getQueryParameter("m").orEmpty()

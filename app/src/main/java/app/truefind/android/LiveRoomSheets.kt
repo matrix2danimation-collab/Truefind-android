@@ -1,5 +1,10 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -1117,8 +1122,8 @@ object LiveRoomSheets {
                 val table = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
                 val toggle = DK.lineButton(ctx, "See all 40 levels", heightDp = 44f, sizeDp = 15f)
                 toggle.setOnClickListener {
-                    val showing = table.visibility == View.VISIBLE
-                    if (!showing && table.childCount == 0) buildLevelTable(table, lv)
+                    val showing = table.isVisible
+                    if (!showing && table.isEmpty()) buildLevelTable(table, lv)
                     table.visibility = if (showing) View.GONE else View.VISIBLE
                     toggle.text = if (showing) "See all 40 levels" else "Hide all levels"
                 }
@@ -1172,7 +1177,7 @@ object LiveRoomSheets {
                 background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
             }
             fun line(icon: String, k: String, v: View, click: (() -> Unit)? = null) {
-                if (box.childCount > 0) box.addView(divider(ctx), DK.llp(DK.MATCH, Ui.dpi(1f)))
+                if (box.isNotEmpty()) box.addView(divider(ctx), DK.llp(DK.MATCH, Ui.dpi(1f)))
                 val r = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
@@ -1288,7 +1293,7 @@ class ActivityChart(ctx: Context, private val data: List<JSONObject>, private va
     override fun onDraw(c: Canvas) {
         txt.typeface = Ui.regular
         val k = width / 320f
-        c.save(); c.scale(k, k)
+        c.withSave { c.scale(k, k)
         val W = 320f; val H = 150f; val L = 34f; val B = 22f; val T = 10f
         val values = data.map { it.optDouble("value", 0.0).toFloat() }
         val mx = max(4f, values.maxOrNull() ?: 0f)
@@ -1319,6 +1324,6 @@ class ActivityChart(ctx: Context, private val data: List<JSONObject>, private va
                 if (lab.isNotEmpty()) c.drawText(lab, x(i), H - 6, txt)
             }
         }
-        c.restore()
+        }
     }
 }

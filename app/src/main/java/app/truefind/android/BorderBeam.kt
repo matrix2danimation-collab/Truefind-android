@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -175,9 +178,9 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
             m.setScale(rad, rad); m.postTranslate(tl[0], tl[1]); fl.setLocalMatrix(m)
             fill.shader = fl
             fill.alpha = (amp * 0.95f * 255f + 0.5f).toInt()
-            c.save(); c.clipPath(clip)
+            c.withSave { c.clipPath(clip)
             c.drawCircle(tl[0], tl[1], rad, fill)
-            c.restore()
+            }
             m.setScale(rad * 1.8f, rad * 1.8f); m.postTranslate(tl[0], tl[1]); fl.setLocalMatrix(m)
             paint.shader = fl
             strokeEdge(c, amp)
@@ -191,10 +194,10 @@ class BorderBeam private constructor(private val radiusPx: Float, private val co
                 val half = Ui.dp(GLEAM_HALF)
                 fill.shader = gl
                 fill.alpha = 255
-                c.save(); c.clipPath(clip)
+                c.withSave { c.clipPath(clip)
                 c.translate(tl[0], tl[1]); c.rotate(ang); c.translate(pos, 0f)
                 c.drawRect(-half, -2f * d, half, 2f * d, fill)
-                c.restore()
+                }
             }
         }
     }
@@ -287,7 +290,7 @@ class OfferGlow(private val radiusDp: Float, private val color: Int = GLOW) : Dr
                 px[y * w + x] = ((i * 255f + 0.5f).toInt() shl 24) or rgb
             }
         }
-        val bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val bm = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         bm.setPixels(px, 0, w, 0, 0, w, h)
         bmp = bm
         paint.shader = BitmapShader(bm, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {

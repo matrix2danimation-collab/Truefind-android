@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.graphics.toColorInt
+
 import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
@@ -45,7 +47,7 @@ import kotlin.math.sin
 object G {
     fun dp(v: Float): Float = Ui.dp(v)
     fun dpi(v: Float): Int = Ui.dpi(v)
-    fun c(hex: String): Int = Color.parseColor(hex)
+    fun c(hex: String): Int = hex.toColorInt()
     /** "#RRGGBB" with alpha 0..1 */
     fun ca(hex: String, a: Float): Int = alpha(c(hex), a)
     fun alpha(color: Int, a: Float): Int = Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))

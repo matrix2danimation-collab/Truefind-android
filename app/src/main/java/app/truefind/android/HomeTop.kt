@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -232,7 +235,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     private fun rowView(ctx: Context, r: TopRank.Row): View {
         val row = Tf.row(ctx).apply {
             setPadding(Ui.dpi(20f), Ui.dpi(12f), Ui.dpi(20f), Ui.dpi(12f))
-            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.c("#14000000")), null, android.graphics.drawable.ColorDrawable(Color.WHITE))
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.c("#14000000")), null, Color.WHITE.toDrawable())
             setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
         }
         row.addView(Tf.t(ctx, "${r.rank}", 16f, INK).apply { maxLines = 1 }, Tf.ll(Ui.dpi(30f), Tf.W))
@@ -363,14 +366,14 @@ class CrownDoodles(private val radiusDp: Float) : android.graphics.drawable.Draw
             val y = b.top + (j + 0.5f) * cell + (((k / 9) % 9) - 4) * Ui.dp(1.2f)
             val turn = (((k / 81) % 7) - 3) * 6f
             val size = Ui.dp(11f + (k % 4) * 1.5f)
-            c.save(); c.translate(x, y); c.rotate(turn)
+            c.withSave { c.translate(x, y); c.rotate(turn)
             when (k % 5) {
                 0, 3 -> crown(c, size, if ((i + j) % 4 == 0) android.graphics.Color.argb(78, 245, 197, 66) else android.graphics.Color.argb(40, 255, 255, 255))
                 1 -> heart(c, size * 0.9f, android.graphics.Color.argb(36, 255, 182, 222))
                 2 -> ring(c, size * 0.45f, android.graphics.Color.argb(34, 255, 255, 255))
                 else -> sparkle(c, size * 0.55f, android.graphics.Color.argb(46, 255, 255, 255))
             }
-            c.restore()
+            }
         }
         c.restore()
     }

@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -393,7 +396,7 @@ class ExploreScreen(
 
     /** The phone's back button while Explore is on screen: closes a pop-up first. */
     fun onBack(): Boolean {
-        if (stage.visibility == View.VISIBLE) { if (searching) cancelMatch(); return true }
+        if (stage.isVisible) { if (searching) cancelMatch(); return true }
         if (dialogLayer != null) { closeDialog(); return true }
         if (sheetLayer != null) { closeSheet(); return true }
         return false
@@ -633,7 +636,7 @@ class ExploreScreen(
     private var search: RandomSearch? = null
     private fun startRandom(type: String, insteadOf: String = "") {
         // (instead of someone on another call: the "Calling <her>…" screen is still up and turns into the search)
-        if ((stage.visibility == View.VISIBLE && insteadOf.isEmpty()) || calling) return
+        if ((stage.isVisible && insteadOf.isEmpty()) || calling) return
         search?.cancel(); search = null // (never two searches at once)
         val run = ++matchRun
         searching = true
@@ -806,7 +809,7 @@ class ExploreScreen(
     private fun closeSheet() {
         sheetLayer?.let { host.removeView(it) }
         sheetLayer = null
-        feed.blocked = dialogLayer != null || stage.visibility == View.VISIBLE
+        feed.blocked = dialogLayer != null || stage.isVisible
     }
 
     private fun openDialog(title: String, text: String, goLabel: String? = null, onGo: (() -> Unit)? = null) {
@@ -841,7 +844,7 @@ class ExploreScreen(
     private fun closeDialog() {
         dialogLayer?.let { host.removeView(it) }
         dialogLayer = null
-        feed.blocked = sheetLayer != null || stage.visibility == View.VISIBLE
+        feed.blocked = sheetLayer != null || stage.isVisible
     }
 }
 
@@ -857,8 +860,8 @@ class VerifiedMark(sizeDp: Float) : android.graphics.drawable.Drawable() {
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
     override fun draw(c: android.graphics.Canvas) {
-        c.save(); c.translate(bounds.left.toFloat(), bounds.top.toFloat()); c.scale(bounds.width() / 24f, bounds.height() / 24f)
-        c.drawPath(star, fill); c.drawPath(tick, line); c.restore()
+        c.withSave { c.translate(bounds.left.toFloat(), bounds.top.toFloat()); c.scale(bounds.width() / 24f, bounds.height() / 24f)
+        c.drawPath(star, fill); c.drawPath(tick, line); }
     }
     override fun setAlpha(alpha: Int) { fill.alpha = alpha }
     override fun setColorFilter(cf: android.graphics.ColorFilter?) { fill.colorFilter = cf }

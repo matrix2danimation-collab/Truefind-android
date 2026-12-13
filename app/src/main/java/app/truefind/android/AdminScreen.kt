@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -217,7 +219,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     }
 
     private fun tabFrom(search: String): String {
-        val t = try { Uri.parse("x://x/$search").getQueryParameter("tab") } catch (e: Exception) { null }
+        val t = try { "x://x/$search".toUri().getQueryParameter("tab") } catch (e: Exception) { null }
         return if (TABS.any { it.first == t }) t!! else "overview"
     }
 
@@ -608,9 +610,9 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
     fun changed(members: Boolean = false) { loadOverview(); if (members) loadProfiles() }
 
     // ═════════════════ phone actions ═════════════════
-    fun dial(phone: String) { try { act.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) } catch (e: Exception) { say("No phone app to call with.", true) } }
+    fun dial(phone: String) { try { act.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri())) } catch (e: Exception) { say("No phone app to call with.", true) } }
     fun openUpi(link: String) {
-        try { act.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(link)), "Pay with")) } catch (e: Exception) { say("No UPI app found on this phone.", true) }
+        try { act.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, link.toUri()), "Pay with")) } catch (e: Exception) { say("No UPI app found on this phone.", true) }
     }
 
     /** downloadText of ui.jsx: the phone asks where to save the file */

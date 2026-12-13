@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -74,7 +76,7 @@ class GamesLayer(
             }
         }
         visibility = if (covered) View.GONE else View.VISIBLE
-        hub?.onShown(visibility == View.VISIBLE && routed == null && overlays.isEmpty())
+        hub?.onShown(isVisible && routed == null && overlays.isEmpty())
     }
 
     /** [direct]: opened from a Play button on the Games page, so the game starts at once (no intro page) */

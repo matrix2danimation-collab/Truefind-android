@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.view.isVisible
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -154,7 +157,7 @@ class AppStatus(
     private var errKind = ""
 
     /** true while a status screen covers the app (the notifications card waits) */
-    val blocking: Boolean get() = listOfNotNull(maintView, bannedView, errView, annView).any { it.visibility == View.VISIBLE }
+    val blocking: Boolean get() = listOfNotNull(maintView, bannedView, errView, annView).any { it.isVisible }
 
     init {
         AppStatusHooks.onConfigChanged = { refresh(true) }
@@ -258,7 +261,6 @@ class AppStatus(
     private val again = object : Runnable { override fun run() { if (loadError.isNotEmpty() && appVisible) retryLoad(false); main.postDelayed(this, 15_000) } }
     private fun watchNetwork() {
         main.postDelayed(again, 15_000)
-        if (Build.VERSION.SDK_INT < 24) return
         try {
             val cm = act.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
@@ -304,10 +306,10 @@ class AppStatus(
 
     /** the phone's Back: the announcement closes like OK; the blocking screens send the app to the background */
     fun onBack(): Boolean {
-        errView?.let { if (it.visibility == View.VISIBLE) { act.moveTaskToBack(true); return true } }
-        maintView?.let { if (it.visibility == View.VISIBLE) { act.moveTaskToBack(true); return true } }
-        bannedView?.let { if (it.visibility == View.VISIBLE) { act.moveTaskToBack(true); return true } }
-        annView?.let { if (it.visibility == View.VISIBLE) { annOk(); return true } }
+        errView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
+        maintView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
+        bannedView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
+        annView?.let { if (it.isVisible) { annOk(); return true } }
         return false
     }
 
@@ -319,7 +321,7 @@ class AppStatus(
     private fun fadeIn(v: View) { v.visibility = View.VISIBLE; v.alpha = 0f; v.animate().alpha(1f).setDuration(180).start() }
     private fun fadeOut(v: View) { v.animate().alpha(0f).setDuration(160).withEndAction { v.visibility = View.GONE; v.alpha = 1f }.start() }
     private fun setVisible(v: View, on: Boolean) {
-        val now = v.visibility == View.VISIBLE
+        val now = v.isVisible
         if (on && !now) fadeIn(v) else if (!on && now) fadeOut(v)
     }
 
@@ -434,7 +436,7 @@ class AppStatus(
         }
     }
     private fun annOk() {
-        if (annShownFor.isNotEmpty() && annShownFor != "web") prefs.edit().putString("seen_announcement", annShownFor).apply()
+        if (annShownFor.isNotEmpty() && annShownFor != "web") prefs.edit { putString("seen_announcement", annShownFor) }
         host.webJs("window.__tfStatusAct && window.__tfStatusAct('ann')")
         // the web app keeps the same "seen" mark (its own check, if it ever draws it itself)
         if (annShownFor.isNotEmpty() && annShownFor != "web") host.webJs("try{localStorage.setItem('tf_seen_announcement',${JSONObject.quote(annShownFor)})}catch(e){}")

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -109,11 +111,11 @@ class WShine(private val radiusPx: Float) : android.graphics.drawable.Drawable()
         val band = w * 0.28f
         val x = b.left - band + (w + band * 2f) * progress
         clip.reset(); clip.addRoundRect(RectF(b), radiusPx, radiusPx, Path.Direction.CW)
-        c.save(); c.clipPath(clip)
+        c.withSave { c.clipPath(clip)
         p.shader = android.graphics.LinearGradient(x - band / 2f, 0f, x + band / 2f, h * 0.35f,
             intArrayOf(Color.TRANSPARENT, Color.argb(95, 255, 255, 255), Color.TRANSPARENT), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(RectF(b), p)
-        c.restore()
+        }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: android.graphics.ColorFilter?) {}

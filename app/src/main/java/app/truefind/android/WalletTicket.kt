@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -106,7 +109,7 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
             val pad = SHADOW_BLUR * 2f * u
             val w = Math.ceil(b.width() + pad * 2.0).toInt(); val h = Math.ceil(b.height() + pad * 2.0).toInt()
             if (w <= 0 || h <= 0) return
-            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val bmp = createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = SHADOW
                 maskFilter = BlurMaskFilter(SHADOW_BLUR * u, BlurMaskFilter.Blur.NORMAL)
@@ -145,10 +148,10 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
         private const val SHADOW_BLUR = 3.5f   // … this soft (the old CSS shadow 0 3 6)
         private val SHADOW = Color.argb(51, 108, 60, 233)
         /** the coins' dark purple (the palette's dark purple) */
-        val INK = Color.parseColor("#2D1657")
-        private val EDGE = Color.parseColor("#D2C4FA")
-        private val DASH = Color.parseColor("#C3B3F5")
-        private val PLUS_COLOR = Color.parseColor("#6C3CE9")
+        val INK = "#2D1657".toColorInt()
+        private val EDGE = "#D2C4FA".toColorInt()
+        private val DASH = "#C3B3F5".toColorInt()
+        private val PLUS_COLOR = "#6C3CE9".toColorInt()
         private const val PLUS = """<svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>"""
     }
 }

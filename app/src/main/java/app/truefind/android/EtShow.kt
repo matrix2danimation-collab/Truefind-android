@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.content.Context
 
 /**
@@ -30,7 +32,7 @@ object EtShow {
 
     fun set(ctx: Context, on: Boolean, asExpert: Boolean) {
         off = !on; expert = asExpert
-        ctx.getSharedPreferences(PREF, 0).edit().putBoolean("off", off).putBoolean("expert", expert).apply()
+        ctx.getSharedPreferences(PREF, 0).edit { putBoolean("off", off).putBoolean("expert", expert) }
     }
 
     const val SAY = "Demo — only you can see it. Nothing is saved, no coins move."

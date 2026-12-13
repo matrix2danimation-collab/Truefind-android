@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -31,12 +35,12 @@ class AuroraBox(private val u: Float, private val radius: Float, private val gam
         pic?.recycle(); pic = null
         val w = b.width(); val h = b.height()
         if (w <= 0 || h <= 0) return
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val fw = w.toFloat(); val fh = h.toFloat()
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val run = if (game) intArrayOf(Color.parseColor("#E11D74"), Color.parseColor("#FF3CA4"), Color.parseColor("#FB923C"))
-            else intArrayOf(Color.parseColor("#4C1D95"), Color.parseColor("#7C3AED"), Color.parseColor("#C026D3"))
+        val run = if (game) intArrayOf("#E11D74".toColorInt(), "#FF3CA4".toColorInt(), "#FB923C".toColorInt())
+            else intArrayOf("#4C1D95".toColorInt(), "#7C3AED".toColorInt(), "#C026D3".toColorInt())
         p.shader = LinearGradient(0f, 0f, fw, fh, run, null, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, fw, fh, p)
         // the two soft lights (a software canvas, so the blur works on every phone)
@@ -58,7 +62,7 @@ class AuroraBox(private val u: Float, private val radius: Float, private val gam
     override fun draw(c: Canvas) {
         val bmp = pic ?: return
         val b = bounds
-        if (radius > 0f) { c.save(); c.clipPath(clip); c.drawBitmap(bmp, b.left.toFloat(), b.top.toFloat(), paint); c.restore() }
+        if (radius > 0f) { c.withSave { c.clipPath(clip); c.drawBitmap(bmp, b.left.toFloat(), b.top.toFloat(), paint); } }
         else c.drawBitmap(bmp, b.left.toFloat(), b.top.toFloat(), paint)
     }
 

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isVisible
+
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -262,12 +264,12 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         dailySheet?.let { if (it.back()) return true }
         if (layer.back()) return true
         // (Home's "Finding someone…" screen also covers Call Back when a call there goes to someone else)
-        if ((home.visibility == View.VISIBLE || home.sheets.matching) && home.onBack()) return true
-        if (profile.visibility == View.VISIBLE && profile.onBack()) return true
-        if (verify.visibility == View.VISIBLE && verify.onBack()) return true
+        if ((home.isVisible || home.sheets.matching) && home.onBack()) return true
+        if (profile.isVisible && profile.onBack()) return true
+        if (verify.isVisible && verify.onBack()) return true
         if (builderMade?.visibility == View.VISIBLE && builder.onBack()) return true
-        if (expert.visibility == View.VISIBLE && expert.onBack()) return true
-        if (recent.visibility == View.VISIBLE && recent.onBack()) return true
+        if (expert.isVisible && expert.onBack()) return true
+        if (recent.isVisible && recent.onBack()) return true
         return false
     }
 

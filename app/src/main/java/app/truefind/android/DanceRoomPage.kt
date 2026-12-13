@@ -1,5 +1,10 @@
 package app.truefind.android
 
+import androidx.core.view.isEmpty
+import androidx.core.view.isGone
+import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -207,7 +212,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     }
 
     private fun setPhase(p: String) {
-        if (p == phase && content.childCount > 0 && p != "live") return
+        if (p == phase && content.isNotEmpty() && p != "live") return
         val was = phase
         phase = p
         when (p) {
@@ -792,7 +797,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
             field.addView(input, DK.llp(0, DK.MATCH, 1f))
             field.addView(DK.iconButton(context, DIcon(DIcon.SMILE, DK.PURPLE, 22f), 40f, null, "Emojis").apply {
-                setOnClickListener { emojiPanel.visibility = if (emojiPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+                setOnClickListener { emojiPanel.visibility = if (emojiPanel.isVisible) View.GONE else View.VISIBLE }
             })
             inRow.addView(field, DK.llp(0, Ui.dpi(46f), 1f))
             sendBtn = DK.iconButton(context, DIcon(DIcon.SEND, Color.WHITE, 19f), 46f, DK.oval(Ui.c("#e2dbff")), "Send").apply { setOnClickListener { send() } }
@@ -834,7 +839,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
 
         fun onBack(): Boolean {
             if (stage.closeWinner()) return true
-            if (emojiPanel.visibility == View.VISIBLE) { emojiPanel.visibility = View.GONE; return true }
+            if (emojiPanel.isVisible) { emojiPanel.visibility = View.GONE; return true }
             return false
         }
 
@@ -950,7 +955,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private var supSig = ""
         private fun updateSupporters(top: List<JSONObject>) {
             val sig = top.take(3).joinToString("|") { "${it.optString("user_id")}:${it.optLong("coins")}" }
-            if (sig == supSig && supBox.childCount > 0) return
+            if (sig == supSig && supBox.isNotEmpty()) return
             supSig = sig
             supBox.removeAllViews()
             val all = Ui.text(context, "Top Supporters", 12.5f, Ui.c("#7c4a03")).apply {
@@ -1049,7 +1054,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                     if (badge > 0) f.addView(Ui.text(context, if (badge > 99) "99+" else "$badge", 11f, Color.WHITE).apply {
                         gravity = Gravity.CENTER; background = DK.pill(DK.PINK); setPadding(Ui.dpi(5f), 0, Ui.dpi(5f), 0); minWidth = Ui.dpi(18f); elevation = Ui.dp(3f)
                     }, DK.flp(DK.WRAP, Ui.dpi(18f), Gravity.TOP or Gravity.END, t = 3f, r = 5f))
-                    toolRow.addView(f, DK.llp(0, Ui.dpi(58f), 1f, l = if (toolRow.childCount == 0) 0f else 5f))
+                    toolRow.addView(f, DK.llp(0, Ui.dpi(58f), 1f, l = if (toolRow.isEmpty()) 0f else 5f))
                 }
                 val muted = m?.optBoolean("muted") == true
                 val camOff = m?.optBoolean("cam_off") == true
@@ -1264,7 +1269,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 people.addView(chip, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 12f, b = 14f))
                 // side buttons (bottom-right)
                 val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-                fun sb(v: View) = col.addView(v, DK.llp(Ui.dpi(46f), Ui.dpi(46f), t = if (col.childCount == 0) 0f else 9f))
+                fun sb(v: View) = col.addView(v, DK.llp(Ui.dpi(46f), Ui.dpi(46f), t = if (col.isEmpty()) 0f else 9f))
                 if (!isHost()) sb(DK.emojiButton(ctx, "🎁", 46f, 22f, DK.glassOval(), "Send a gift").apply { setOnClickListener { DanceSheets.gifts(screen, this@DanceRoomPage) } })
                 val heart = DK.iconButton(ctx, DIcon(DIcon.HEART, Color.WHITE, 22f, Color.WHITE), 46f, DK.glassOval(), "Send hearts")
                 heart.setOnClickListener { burstFx.burst(heart); like() }
@@ -1283,7 +1288,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                     }
                     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
                         val w = r - l; val h = b - t; val half = (w * 0.53f).toInt()
-                        if (childCount > 0) getChildAt(0).layout(0, 0, half, h)
+                        if (isNotEmpty()) getChildAt(0).layout(0, 0, half, h)
                         if (childCount > 1) getChildAt(1).layout(w - half, 0, w, h)
                     }
                 }
@@ -1635,7 +1640,7 @@ class DanceFlowRow(ctx: Context) : ViewGroup(ctx) {
         var x = 0; var y = 0; var rowH = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == View.GONE) continue
+            if (c.isGone) continue
             measureChildWithMargins(c, MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), 0, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), 0)
             val lp = c.layoutParams as MarginLayoutParams
             val cw = c.measuredWidth + lp.leftMargin + lp.rightMargin
@@ -1650,7 +1655,7 @@ class DanceFlowRow(ctx: Context) : ViewGroup(ctx) {
         var x = 0; var y = 0; var rowH = 0
         for (i in 0 until childCount) {
             val c = getChildAt(i)
-            if (c.visibility == View.GONE) continue
+            if (c.isGone) continue
             val lp = c.layoutParams as MarginLayoutParams
             val cw = c.measuredWidth + lp.leftMargin + lp.rightMargin
             val ch = c.measuredHeight + lp.topMargin + lp.bottomMargin

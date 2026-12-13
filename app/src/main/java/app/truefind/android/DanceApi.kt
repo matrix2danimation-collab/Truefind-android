@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -149,12 +152,12 @@ object DanceImages {
                 // keep the shape; at most [px] on the short side
                 val scale = px.toFloat() / minOf(src.width, src.height)
                 if (scale >= 1f) return src
-                val out = Bitmap.createScaledBitmap(src, maxOf(1, (src.width * scale).toInt()), maxOf(1, (src.height * scale).toInt()), true)
+                val out = src.scale(maxOf(1, (src.width * scale).toInt()), maxOf(1, (src.height * scale).toInt()), true)
                 if (out != src) src.recycle()
                 return out
             }
             val side = minOf(src.width, src.height)
-            val sq = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+            val sq = createBitmap(px, px, Bitmap.Config.ARGB_8888)
             val sx = (src.width - side) / 2; val sy = (src.height - side) / 2 // centre crop (object-fit: cover)
             Canvas(sq).drawBitmap(src, Rect(sx, sy, sx + side, sy + side), Rect(0, 0, px, px), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
             src.recycle()

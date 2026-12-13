@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.DashPathEffect
@@ -50,10 +52,10 @@ class TicketBg(var fill: Int, var dash: Int, var stripe: Int = 0, var edge: Int 
             c.drawPath(path, edgePaint)
         }
         if (stripe != 0) {
-            c.save(); c.clipPath(path)
+            c.withSave { c.clipPath(path)
             paint.color = stripe
             c.drawRect(b.left.toFloat(), b.top.toFloat(), b.left + Ui.dp(6f), b.bottom.toFloat(), paint)
-            c.restore()
+            }
         }
     }
 

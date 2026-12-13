@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isVisible
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -38,7 +40,7 @@ class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = T
         addUpdateListener { t = it.animatedValue as Float; invalidate() }
     }
     override fun onMeasure(w: Int, h: Int) { val s = Ui.dpi(sizeDp); setMeasuredDimension(resolveSize(s, w), resolveSize(s, h)) }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (visibility == VISIBLE) anim.start() }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); if (isVisible) anim.start() }
     override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
     override fun onVisibilityChanged(changedView: View, v: Int) {
         super.onVisibilityChanged(changedView, v)

@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
+
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.os.Build
@@ -35,10 +38,10 @@ object SpeedCheck {
         for (i in 0 until host.childCount) {
             val c = host.getChildAt(i)
             val state = when {
-                c.visibility == View.GONE -> "off"
+                c.isGone -> "off"
                 c is KeepPage && c.asleep -> "asleep"
                 c is KeepPage && c.parked -> "kept"
-                c.visibility == View.VISIBLE -> "shown"
+                c.isVisible -> "shown"
                 else -> "hidden"
             }
             if (state == "off") continue

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -267,7 +269,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     fun render() {
         val ctx = context
         val key = "${d?.toString()}|$tab|$err|$errorAction|$retrying"
-        if (key == shownJson && column.childCount > 0) return
+        if (key == shownJson && column.isNotEmpty()) return
         shownJson = key
         val y = scroll.scrollY
         column.removeAllViews()

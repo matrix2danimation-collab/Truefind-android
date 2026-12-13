@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -852,7 +856,7 @@ class WalletScreen(
                     background = if (on) WV.round(t.accent, 9f) else null
                     isClickable = true
                     setOnClickListener { setTab(k) }
-                }, WV.lp(0, Ui.dpi(38f), l = if (seg.childCount > 0) 4f else 0f, weight = 1f))
+                }, WV.lp(0, Ui.dpi(38f), l = if (seg.isNotEmpty()) 4f else 0f, weight = 1f))
             }
             section(seg)
         }
@@ -893,7 +897,7 @@ class WalletScreen(
     }
 
     private fun section(v: View) {
-        val first = body.childCount == 0 || (body.childCount == 1 && body.getChildAt(0) === switchBox)
+        val first = body.isEmpty() || (body.childCount == 1 && body.getChildAt(0) === switchBox)
         body.addView(v, WV.lp(WV.MATCH, WV.WRAP, t = if (first) 0f else 28f))
     }
 
@@ -1082,7 +1086,7 @@ class WalletScreen(
             if (k != lastDay) {
                 lastDay = k
                 val label = when (k) { today -> "Today"; yest -> "Yesterday"; "" -> "Earlier"; else -> java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.US).format(java.util.Date(t)) }
-                list.addView(WV.text(ctx, label, 13f, Ui.c("#636D85"), true, 18f), WV.lp(WV.MATCH, WV.WRAP, t = if (list.childCount > 0) 16f else 10f, b = 8f))
+                list.addView(WV.text(ctx, label, 13f, Ui.c("#636D85"), true, 18f), WV.lp(WV.MATCH, WV.WRAP, t = if (list.isNotEmpty()) 16f else 10f, b = 8f))
             }
             val plus = tx.num("amount") >= 0
             val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
@@ -1603,7 +1607,7 @@ class WalletScreen(
                 isClickable = true
                 isSelected = on
                 setOnClickListener { txFilter = k; showAllTx = false; txSection?.let { fillTx(it) } }
-            }, WV.lp(WV.WRAP, Ui.dpi(36f), l = if (chips.childCount > 0) 8f else 0f))
+            }, WV.lp(WV.WRAP, Ui.dpi(36f), l = if (chips.isNotEmpty()) 8f else 0f))
         }
         s.addView(chips, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
         if (list.isEmpty()) {
@@ -1619,7 +1623,7 @@ class WalletScreen(
                 setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f))
                 isClickable = true
                 setOnClickListener { openTx(tx) }
-                background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.ca("#4A2FC5", 0.08f)), null, android.graphics.drawable.ColorDrawable(Color.WHITE))
+                background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.ca("#4A2FC5", 0.08f)), null, Color.WHITE.toDrawable())
             }
             val c = WV.box(ctx, true)
             c.addView(WV.text(ctx, tx.str("description").ifEmpty { tx.str("type") }.ifEmpty { if (plus) "Coins added" else "Spent" }, 15f, t.ink, true, 20f).apply {
@@ -1779,7 +1783,7 @@ class WalletScreen(
             }
             b.addView(WV.text(ctx, "₹${wRupees(value)}", 16f, WC.ink, true).apply { gravity = Gravity.CENTER })
             b.addView(WV.text(ctx, label, 11f, WC.soft).apply { gravity = Gravity.CENTER }, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
-            grid.addView(b, WV.lp(0, WV.WRAP, l = if (grid.childCount > 0) 8f else 0f, weight = 1f))
+            grid.addView(b, WV.lp(0, WV.WRAP, l = if (grid.isNotEmpty()) 8f else 0f, weight = 1f))
         }
         c2.addView(grid, WV.lp(WV.MATCH, WV.WRAP, t = 14f))
         panel.addView(c2, WV.lp(WV.MATCH, WV.WRAP, b = 14f))

@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.os.Handler
 import android.os.Looper
 import okhttp3.MediaType.Companion.toMediaType
@@ -279,7 +281,7 @@ object Api {
         val line = "$t $method ${path.substringBefore('?')} → $code: ${text.replace(Regex("\\s+"), " ").take(160)}"
         android.util.Log.w("TFApi", line)
         val snap = synchronized(log) { log.addLast(line); while (log.size > 40) log.removeFirst(); log.toList() }
-        try { store?.edit()?.putString("failed", org.json.JSONArray(snap).toString())?.apply() } catch (e: Exception) { }
+        try { store?.edit { putString("failed", org.json.JSONArray(snap).toString()) } } catch (e: Exception) { }
     }
 
     // ── how many requests this phone sends (page speed report, 20 Nov): every request counts against the member's

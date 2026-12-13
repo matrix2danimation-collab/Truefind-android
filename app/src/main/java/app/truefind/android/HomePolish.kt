@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withSave
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -29,8 +33,8 @@ import kotlin.math.sin
  * dot, the purple → pink photo ring, the Random match radar and the Random pill's purple run.
  */
 object HP {
-    val DEEP = Color.parseColor("#5B21B6")
-    val PINK_DOT = Color.parseColor("#FF2E7E")
+    val DEEP = "#5B21B6".toColorInt()
+    val PINK_DOT = "#FF2E7E".toColorInt()
 
     /** the bell (outline, 2.0 like the bottom bar's icons) */
     const val BELL = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 12 0c0 6.2 2.5 8 2.5 8h-17S6 14.7 6 8.5z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>"""
@@ -50,8 +54,8 @@ object HP {
             super.onBoundsChange(b)
             shade.setBounds(b)
             val l = b.left.toFloat(); val t = b.top.toFloat(); val rr = b.right.toFloat(); val bb = b.bottom.toFloat()
-            fillSh = LinearGradient(l, t, l, bb, intArrayOf(Color.parseColor("#FFF1A8"), Color.parseColor("#FFD84A"), Color.parseColor("#FFC21A")), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
-            edgeSh = LinearGradient(l, t, rr, bb, intArrayOf(Color.parseColor("#FFE38A"), Color.parseColor("#F59E0B"), Color.parseColor("#D97706"), Color.parseColor("#FFD25E")), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
+            fillSh = LinearGradient(l, t, l, bb, intArrayOf("#FFF1A8".toColorInt(), "#FFD84A".toColorInt(), "#FFC21A".toColorInt()), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+            edgeSh = LinearGradient(l, t, rr, bb, intArrayOf("#FFE38A".toColorInt(), "#F59E0B".toColorInt(), "#D97706".toColorInt(), "#FFD25E".toColorInt()), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
             // the inner shadow: light at the top inside, warm amber at the bottom inside
             topSh = LinearGradient(l, t, l, bb, intArrayOf(Color.argb(200, 255, 255, 255), Color.argb(0, 255, 255, 255), Color.argb(0, 180, 100, 0), Color.argb(110, 180, 100, 0)), floatArrayOf(0f, .35f, .7f, 1f), Shader.TileMode.CLAMP)
         }
@@ -83,7 +87,7 @@ object HP {
     @SuppressLint("ViewConstructor")
     class Round(ctx: Context, m: Zm, icon: String, tint: Int) : FrameLayout(ctx) {
         init {
-            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#ECE6FB"), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            background = CssBox(Color.WHITE, 999f, 1f * m.z, "#ECE6FB".toColorInt(), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
             addView(SvgView(ctx, Svg.of(icon), tint).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
         }
@@ -95,7 +99,7 @@ object HP {
         private val dot: View
         init {
             clipChildren = false
-            background = CssBox(Color.WHITE, 999f, 1f * m.z, Color.parseColor("#ECE6FB"), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            background = CssBox(Color.WHITE, 999f, 1f * m.z, "#ECE6FB".toColorInt(), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
             addView(SvgView(ctx, Svg.of(BELL), HD.INK).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
             dot = View(ctx).apply {
@@ -108,7 +112,7 @@ object HP {
         }
         fun setUnread(n: Int) {
             val on = n > 0
-            if ((dot.visibility == VISIBLE) == on) return
+            if ((dot.isVisible) == on) return
             dot.visibility = if (on) VISIBLE else GONE
             contentDescription = if (on) "Notifications, $n unread" else "Notifications"
             if (on && !Lite.reducedMotion) { dot.scaleX = .3f; dot.scaleY = .3f; dot.animate().scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start() }
@@ -173,14 +177,14 @@ object HP {
         override fun onBoundsChange(b: Rect) {
             super.onBoundsChange(b)
             sh = SweepGradient(b.exactCenterX(), b.exactCenterY(),
-                intArrayOf(Color.parseColor("#8B5CF6"), Color.parseColor("#EC4899"), Color.parseColor("#F472B6"), Color.parseColor("#A855F7"), Color.parseColor("#6D28D9"), Color.parseColor("#8B5CF6")), null)
+                intArrayOf("#8B5CF6".toColorInt(), "#EC4899".toColorInt(), "#F472B6".toColorInt(), "#A855F7".toColorInt(), "#6D28D9".toColorInt(), "#8B5CF6".toColorInt()), null)
         }
         override fun draw(c: Canvas) {
             val b = bounds
             val cx = b.exactCenterX(); val cy = b.exactCenterY(); val r = b.width() / 2f
-            c.save(); c.rotate(-90f, cx, cy)
+            c.withSave { c.rotate(-90f, cx, cy)
             p.shader = sh; c.drawCircle(cx, cy, r, p); p.shader = null
-            c.restore()
+            }
             p.color = Color.WHITE; c.drawCircle(cx, cy, r - m.px(3.5f), p)
         }
         override fun setAlpha(alpha: Int) { p.alpha = alpha }
@@ -191,7 +195,7 @@ object HP {
     /** a soft purple run (top-left light → bottom-right deep), any corner radius, with a soft purple shadow under it */
     fun purpleRun(m: Zm, light: String = "#A78BFA", deep: String = "#7C3AED", shadow: Boolean = true): Drawable =
         CssBox(Color.TRANSPARENT, 999f, shadows = if (shadow) listOf(Sh(0f, 4f * m.z, 10f * m.z, 0f, Color.argb(80, 124, 58, 237))) else emptyList(),
-            gradient = intArrayOf(Color.parseColor(light), Color.parseColor(deep)))
+            gradient = intArrayOf(light.toColorInt(), deep.toColorInt()))
 
     /**
      * Random match's radar (owner, 5 Dec 2026): three soft rings that go out from the Tap to talk circle one after

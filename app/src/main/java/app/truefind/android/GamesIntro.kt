@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.withSave
+
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -312,11 +314,11 @@ class GamesIntro(
                 shadowP.shader = RadialGradient(0f, 0f, 1f,
                     intArrayOf(Color.argb((140 * op).toInt(), 13, 25, 57), Color.argb((64 * op).toInt(), 13, 25, 57), Color.argb(0, 13, 25, 57)),
                     floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-                c.save()
+                c.withSave {
                 c.translate(tgt[0], tgt[1] + dip + 0.42f * wp)
                 c.scale(rx, ry)
                 c.drawCircle(0f, 0f, 1f, shadowP)
-                c.restore()
+                }
             }
         }
 

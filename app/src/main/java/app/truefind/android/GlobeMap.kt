@@ -1,5 +1,8 @@
 package app.truefind.android
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -555,9 +558,9 @@ class GlobeMap(
 
         override fun onDraw(c: Canvas) {
             if (bw <= 0) return
-            c.save(); c.scale(dens, dens)
+            c.withSave { c.scale(dens, dens)
             paintGlobe(c)
-            c.restore()
+            }
         }
 
         private fun paintGlobe(c: Canvas) {
@@ -614,12 +617,12 @@ class GlobeMap(
                     if (whole) { fillP.color = Color.argb(77, 122, 92, 255); c.drawPath(india, fillP) }
                     if (rich) { strokeP.color = Color.argb(56, 140, 115, 255); strokeP.strokeWidth = 16 * sd; c.drawPath(india, strokeP) }
                     c.restore()
-                    c.save(); c.translate(0f, 4 * sd)
+                    c.withSave { c.translate(0f, 4 * sd)
                     m.reset(); m.setScale(1f, max(1f, bounds.height())); m.postTranslate(0f, bounds.top); side.setLocalMatrix(m)
                     if (whole) { fillP.shader = side; c.drawPath(india, fillP); fillP.shader = null }
                     else { strokeP.shader = side; strokeP.strokeWidth = 8 * sd; c.drawPath(india, strokeP); strokeP.shader = null }
                     strokeP.color = Ui.c("#6e3a10"); strokeP.strokeWidth = 1.2f * sd; c.drawPath(india, strokeP)
-                    c.restore()
+                    }
                     strokeP.color = Ui.c("#ffdca0"); strokeP.strokeWidth = 3 * sd; c.drawPath(india, strokeP)
                     fillP.shader = LinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom, TOP_COLORS, TOP_STOPS, Shader.TileMode.CLAMP); c.drawPath(india, fillP); fillP.shader = null
                 }
@@ -772,7 +775,7 @@ class GlobeMap(
         private val t0 = System.currentTimeMillis()
         private fun tile(n: Int, size: Int, seed: Int, big: Boolean): Bitmap {
             val s = dens
-            val b = Bitmap.createBitmap((size * s).toInt(), (size * s).toInt(), Bitmap.Config.ARGB_8888)
+            val b = createBitmap((size * s).toInt(), (size * s).toInt(), Bitmap.Config.ARGB_8888)
             val c = Canvas(b); c.scale(s, s)
             var x = seed.toLong()
             fun r(): Double { x = (x * 16807) % 2147483647; return x / 2147483647.0 }
@@ -831,11 +834,11 @@ class GlobeMap(
             val e = 1 - (1 - f / 0.1f).let { it * it }       // ease-out over the first 10 %
             val op = if (f < 0.02f) f / 0.02f else 1f - (f - 0.02f) / 0.08f
             val x = lx * width; val y = ty * height
-            c.save(); c.translate(x, y); c.rotate(24f); c.translate(260 * dens * e, 0f)
+            c.withSave { c.translate(x, y); c.rotate(24f); c.translate(260 * dens * e, 0f)
             shoot.shader = LinearGradient(0f, 0f, len * dens, 0f, Color.argb(0, Color.red(color), Color.green(color), Color.blue(color)), color, Shader.TileMode.CLAMP)
             shoot.alpha = (op.coerceIn(0f, 1f) * 255).toInt()
             c.drawRoundRect(0f, 0f, len * dens, th * dens, dens, dens, shoot)
-            c.restore()
+            }
         }
     }
     // ═════════════ place names and people (placed again on every frame the map moves) ═════════════
@@ -1158,7 +1161,7 @@ class GlobeMap(
     private var noPhoto: Bitmap? = null
 
     private fun canvasFor(w: Float, h: Float): Pair<Bitmap, Canvas> {
-        val bm = Bitmap.createBitmap(ceil(w * dens).toInt().coerceAtLeast(1), ceil(h * dens).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val bm = createBitmap(ceil(w * dens).toInt().coerceAtLeast(1), ceil(h * dens).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val cv = Canvas(bm); cv.scale(dens, dens)
         return bm to cv
     }
@@ -1257,11 +1260,11 @@ class GlobeMap(
         // soft glow when someone here is online
         if (live) { q.shader = RadialGradient(0f, -44f, 40f, intArrayOf(Color.argb(140, 164, 144, 255), Color.argb(140, 164, 144, 255), Color.argb(0, 164, 144, 255)), floatArrayOf(0f, .1f, 1f), Shader.TileMode.CLAMP); cv.drawCircle(0f, -44f, 40f, q); q.shader = null }
         // the spot on the ground
-        cv.save(); cv.scale(1f, 0.34f)
+        cv.withSave { cv.scale(1f, 0.34f)
         val a0 = if (live) 191 else 102
         q.shader = RadialGradient(0f, 0f, 24f, intArrayOf(Color.argb(a0, 167, 112, 255), Color.argb(a0, 167, 112, 255), Color.argb(64, 122, 92, 255), Color.argb(0, 122, 92, 255)), floatArrayOf(0f, 2f / 24, 0.5875f, 1f), Shader.TileMode.CLAMP)
         cv.drawCircle(0f, 0f, 24f, q); q.shader = null
-        cv.restore()
+        }
         q.color = Color.argb(217, 255, 190, 90); q.maskFilter = blur(8f); cv.drawOval(-6f, -3f, 6f, 3f, q); q.maskFilter = null
         q.color = Ui.c("#ffe4a8"); cv.drawOval(-6f, -3f, 6f, 3f, q)
         // gold tail
@@ -1326,7 +1329,7 @@ class GlobeMap(
     }
 
     /** the default avatar (lavender silhouette) for someone without a photo */
-    private fun defaultFace(px: Int): Bitmap = noPhoto?.takeIf { it.width == px } ?: Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888).also { DefaultAvatar.draw(Canvas(it), px.toFloat()); noPhoto = it }
+    private fun defaultFace(px: Int): Bitmap = noPhoto?.takeIf { it.width == px } ?: createBitmap(px, px, Bitmap.Config.ARGB_8888).also { DefaultAvatar.draw(Canvas(it), px.toFloat()); noPhoto = it }
 
     // ═════════════ helpers ═════════════
     private fun mapButton(icon: String, size: Float, label: String, stroke: Float = 2f, onClick: () -> Unit): ImageView = ImageView(context).apply {

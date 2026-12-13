@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.pm.PackageManager
@@ -125,7 +127,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         return if (prefs.getBoolean("push_denied", false)) "denied" else "default"
     }
     private fun askedRecently(): Boolean = System.currentTimeMillis() - prefs.getLong("push_ask_at", 0L) < AGAIN_MS
-    private fun markAsked() { prefs.edit().putLong("push_ask_at", System.currentTimeMillis()).apply() }
+    private fun markAsked() { prefs.edit { putLong("push_ask_at", System.currentTimeMillis()) } }
     private fun bgAskedRecently(): Boolean = System.currentTimeMillis() - prefs.getLong("bg_ask_at", 0L) < AGAIN_MS
     /** notifications are on, but the phone may still stop True Find in the background */
     private fun bgWanted(): Boolean = permission() == "granted" && !bgAskedRecently() && BgSetup.needed(act)
@@ -195,7 +197,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
 
     // ═════════════════ the buttons ═════════════════
     private fun notNow() {
-        if (state == "bg") prefs.edit().putLong("bg_ask_at", System.currentTimeMillis()).apply() else markAsked()
+        if (state == "bg") prefs.edit { putLong("bg_ask_at", System.currentTimeMillis()) } else markAsked()
         hide()
     }
 
@@ -224,7 +226,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
                 val explicit = act.shouldShowRequestPermissionRationale(PERM)
                 val askedBefore = prefs.getInt("push_asks", 0) > 0
                 prefs.edit().putInt("push_asks", prefs.getInt("push_asks", 0) + 1).apply()
-                if (explicit || askedBefore) prefs.edit().putBoolean("push_denied", true).apply()
+                if (explicit || askedBefore) prefs.edit { putBoolean("push_denied", true) }
                 state = ""; return
             }
             // allowed: test push, then (unchanged) the background steps card if the phone still needs one
@@ -242,7 +244,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         val explicit = Build.VERSION.SDK_INT >= 33 && act.shouldShowRequestPermissionRationale(PERM)
         val askedBefore = prefs.getInt("push_asks", 0) > 0
         prefs.edit().putInt("push_asks", prefs.getInt("push_asks", 0) + 1).apply()
-        if (explicit || askedBefore) { prefs.edit().putBoolean("push_denied", true).apply(); result("denied") } else result("default")
+        if (explicit || askedBefore) { prefs.edit { putBoolean("push_denied", true) }; result("denied") } else result("default")
     }
 
     private fun result(r: String) {

@@ -1,5 +1,9 @@
 package app.truefind.android
 
+import androidx.core.content.edit
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -239,7 +243,7 @@ class SecretHome(
     private fun pageView(v: String): View? = when (v) { "home" -> scroll; "map" -> mapPage; "chat" -> chatPage; else -> null }
     private fun switchTo(view: String) {
         val from = page
-        val before = pageView(from)?.takeIf { it.visibility == VISIBLE }
+        val before = pageView(from)?.takeIf { it.isVisible }
         switchNow(view)
         // the same smooth move as between the app's pages (Online Map | Home | Chat: left to right)
         val after = pageView(view)
@@ -297,7 +301,7 @@ class SecretHome(
     private fun liveOff() { liveStop?.invoke(); liveStop = null; main.removeCallbacks(actSoon) }
 
     private fun parseNotice(search: String) {
-        val q = android.net.Uri.parse("x://x$search")
+        val q = "x://x$search".toUri()
         notice = when {
             q.getQueryParameter("premium") == "success" -> "Payment received — Reconnect Premium is active!"
             q.getQueryParameter("premium") == "cancelled" -> "Payment cancelled. You can unlock anytime."
@@ -356,7 +360,7 @@ class SecretHome(
                 mapPremium = r.data.optBoolean("premium", false) && r.data.opt("premium") == true
                 mapUntil = r.data.optString("premium_until", "")
                 me = r.data.optJSONObject("me")
-                if (mapPremium == true && mapUntil.isNotEmpty()) prefs.edit().putString("sd_plan_until", mapUntil).apply()
+                if (mapPremium == true && mapUntil.isNotEmpty()) prefs.edit { putString("sd_plan_until", mapUntil) }
             } else if (online == null) online = emptyList()
             render()
             one()
@@ -391,7 +395,7 @@ class SecretHome(
                 val a = pa.data.optJSONArray("items")?.optJSONObject(0)
                 val until = a?.optString("until", "") ?: ""
                 access = (until.isNotEmpty() && SdRules.ms(until) > System.currentTimeMillis()) to until
-                if (access?.first == true) prefs.edit().putString("sd_plan_until", until).apply() else prefs.edit().remove("sd_plan_until").apply()
+                if (access?.first == true) prefs.edit { putString("sd_plan_until", until) } else prefs.edit { remove("sd_plan_until") }
                 render()
             }
         }
