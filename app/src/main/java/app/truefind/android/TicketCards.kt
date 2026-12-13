@@ -367,7 +367,14 @@ object TK {
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
                 else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
-            if (style.premium) {
+            // owner, 13 Dec 2026 (his pick "G" of eight flat rings): a card with a button (Home's Online / #New) — one plain
+            // ring in its button's colour (Video black, Voice purple, Chat pink), no metal, no shine, no shadow; the photo
+            // right inside it, and a plain green dot with a white edge
+            val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
+            if (flat) {
+                photo.background = FlatRing(kind.fill, m.px(FLAT_RING))
+                photo.addView(pic, LayoutParams(m.pi(g.photo - 2 * FLAT_RING), m.pi(g.photo - 2 * FLAT_RING), Gravity.CENTER))
+            } else if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
             } else if (tier == PRing.CRYSTAL) {
@@ -389,7 +396,10 @@ object TK {
             }
             // the green dot breathes (owner, 5 Dec 2026): its view is wider than the dot so the soft ring can go out round it;
             // the dot's middle stays where it was
-            if (online) {
+            if (online && flat) {
+                photo.addView(View(ctx).apply { background = CssBox(c("#22C55E"), 999f, g.dotEdge * m.z, Color.WHITE); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(g.dotIn); rightMargin = m.pi(g.dotIn) })
+            } else if (online) {
                 val d = g.dot * 2.4f
                 val shift = g.dotIn + g.dot / 2f - d / 2f
                 photo.addView(HP.BreathDot(ctx, m.px(g.dot), m.px(g.dotEdge)),
@@ -788,6 +798,18 @@ object TK {
      * Drawn as 90 short arcs, each its own colour (owner, 8 Dec 2026: a thin dark line showed on the ring's right side —
      * Android's sweep gradient leaves a seam where it starts; the arcs have none).
      */
+    /** Home cards' ring (owner, 13 Dec 2026, pick "G"): one flat circle line in the button's colour */
+    private const val FLAT_RING = 3f
+    class FlatRing(color: Int, private val w: Float) : Drawable() {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w; this.color = color }
+        override fun draw(c: Canvas) {
+            val b = bounds
+            c.drawCircle(b.exactCenterX(), b.exactCenterY(), minOf(b.width(), b.height()) / 2f - w / 2f, p)
+        }
+        override fun setAlpha(alpha: Int) { p.alpha = alpha }
+        override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
     class TierRing(private val m: Zm, private val tier: Int, private val hollow: Boolean = false) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val arc = RectF()
