@@ -177,3 +177,21 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-common:1.5.1")
 }
+
+ // Compact, source-free warning locations for review on CI.
+tasks.matching { it.name == "lintDebug" }.configureEach {
+    val reportFile = layout.buildDirectory.file("reports/lint-results-debug.txt")
+    doLast {
+        val report = reportFile.get().asFile
+        if (report.isFile) {
+            val pattern = Regex("""^(.+?):(\d+): (?:Warning|Error): .*\[([\w-]+)]$""")
+            report.useLines { lines ->
+                lines.mapNotNull { pattern.matchEntire(it) }.groupBy {
+                    it.groupValues[3] + " " + it.groupValues[1].substringAfterLast('/')
+                }.forEach { (key, rows) ->
+                    println("TF-LINT " + key + " " + rows.joinToString(",") { it.groupValues[2] })
+                }
+            }
+        }
+    }
+}
