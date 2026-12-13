@@ -46,3 +46,6 @@
   small ring taken out, the black blots on the pad's edges mended; no moving pad any more) — its stars twinkle like his FRND
   video: each big star flares in turn (white core, thin long glints), small four-point sparkles pop round the pad; the Share tile shows his 3D TF coins picture
   (`share_coins.png`, coins only).
+- Home's Online / #New profile rings (owner, 13 Dec 2026, his pick "G" of eight flat rings): one plain flat ring in the
+  card's button colour (Video black, Voice purple, Chat pink), no metal / shine / shadow, plain green dot with a white edge
+  (`TicketCards.kt` `FlatRing`). Tier rings (Bronze, Gold, Crystal…) no longer show on these cards.
