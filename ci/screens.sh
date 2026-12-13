@@ -590,6 +590,21 @@ if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; 
 if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/expert-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the native games (their own list of screens, from the Games work)
 if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
+# Exercise these suites with the same ANGLE renderer as the large-list audit.
+# Require evidence of completion: adb can disconnect while a shell script still exits 0.
+if [ "$SET" = audit-resume ] || [ "$SET" = audit-frames ]; then
+  if [ "$SET" = audit-resume ]; then
+    bash ci/fx-test.sh "$APK" "$OUT" 1 1 awayhome
+    for k in 0 1-a 1-b 2-a 2-b 3-a 3-b 4-a 4-b 5-a 5-b; do
+      [ -s "$OUT/fx-away-$k.png" ] || { echo "Missing resume screenshot $k"; exit 1; }
+    done
+  else
+    bash ci/fx-test.sh "$APK" "$OUT" 1 6
+    grep -q "fx step done 6" "$OUT/fx-log.txt" || { echo "Transition sequence incomplete"; exit 1; }
+  fi
+  [ ! -s "$OUT/fx.crash.txt" ] && [ ! -s "$OUT/problems.txt" ] || exit 1
+  exit 0
+fi
 if [ "$SET" = fx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 6; exit 0; fi
 if [ "$SET" = fx2 ]; then bash ci/fx-test.sh "$APK" "$OUT" 7 11; exit 0; fi
 if [ "$SET" = fx3 ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 0 live; exit 0; fi
