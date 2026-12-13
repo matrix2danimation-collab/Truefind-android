@@ -372,7 +372,13 @@ object TK {
             // right inside it, and a plain green dot with a white edge
             val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
             if (flat) {
-                photo.background = FlatRing(kind.fill, m.px(FLAT_RING))
+                // (owner, 13 Dec 2026, later: "gold, silver and bronze") the flat ring in the profile's ring colour —
+                // gold, silver, bronze (Crystal a flat ice blue); only a card with no ring keeps its button's colour
+                val ringCol = when (tier) {
+                    PRing.GOLD -> c("#D9A22A"); PRing.SILVER -> c("#A3ABBA"); PRing.BRONZE -> c("#B8703A")
+                    PRing.CRYSTAL -> c("#6EC6F5"); else -> kind.fill
+                }
+                photo.background = FlatRing(ringCol, m.px(FLAT_RING))
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 2 * FLAT_RING), m.pi(g.photo - 2 * FLAT_RING), Gravity.CENTER))
             } else if (style.premium) {
                 photo.background = FoilRing(m, style)
