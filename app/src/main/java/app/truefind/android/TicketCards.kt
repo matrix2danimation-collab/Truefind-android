@@ -370,9 +370,12 @@ object TK {
             // owner, 13 Dec 2026 (his pick "G" of eight flat rings): a card with a button (Home's Online / #New) — one plain
             // ring in its button's colour (Video black, Voice purple, Chat pink), no metal, no shine, no shadow; the photo
             // right inside it, and a plain green dot with a white edge
-            val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
+            // owner, 13 Dec 2026 (later): the flat ring in gold, silver or bronze by her level (no level: bronze); the
+            // Crystal Glow (bought) keeps its own ring
+            val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty() && tier != PRing.CRYSTAL
             if (flat) {
-                photo.background = FlatRing(kind.fill, m.px(FLAT_RING))
+                val metal = when (tier) { PRing.GOLD -> c("#E0A82E"); PRing.SILVER -> c("#A7AFBE"); else -> c("#C8875A") }
+                photo.background = FlatRing(metal, m.px(FLAT_RING))
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 2 * FLAT_RING), m.pi(g.photo - 2 * FLAT_RING), Gravity.CENTER))
             } else if (style.premium) {
                 photo.background = FoilRing(m, style)
@@ -798,7 +801,7 @@ object TK {
      * Drawn as 90 short arcs, each its own colour (owner, 8 Dec 2026: a thin dark line showed on the ring's right side —
      * Android's sweep gradient leaves a seam where it starts; the arcs have none).
      */
-    /** Home cards' ring (owner, 13 Dec 2026, pick "G"): one flat circle line in the button's colour */
+    /** Home cards' ring (owner, 13 Dec 2026, pick "G", then gold / silver / bronze): one flat circle line */
     private const val FLAT_RING = 3f
     class FlatRing(color: Int, private val w: Float) : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = w; this.color = color }
