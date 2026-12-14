@@ -68,7 +68,7 @@ object DemoHome {
         .put("profile_complete", true)
 
     fun me(): Api.Result? = if (!on) null else Api.Result(200, JSONObject().put("id", "demo-me").put("full_name", if (girl) "Neha Verma" else "Aman Verma")
-        .put("email", "demo@truefind.local").put("role", "user").put("created_date", "2026-11-02T10:15:00.000"), null)
+        .put("email", "demo@truefind.local").put("role", if (Demo.admin) "admin" else "user").put("created_date", "2026-11-02T10:15:00.000"), null)
 
     fun filter(entity: String, q: JSONObject): Api.Result? {
         if (!on) return null

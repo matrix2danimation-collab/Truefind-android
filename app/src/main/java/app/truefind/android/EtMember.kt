@@ -1684,7 +1684,7 @@ class EtSessions(et: ExpertTalkScreen) : EtPage(et), EtPreviewable {
 // ═══════════════════════════ become an expert ═══════════════════════════
 /**
  * The form (owner, 7 Dec 2026): only her name, her phone number and the kinds of expert she wants to be (more than one,
- * from Expert Talk's own topics). It goes to the Control Center; the admin checks it and makes her an expert.
+ * from Expert Talk's own topics). It goes to the admin panel (truefindapp.com/admin); the admin checks it and makes her an expert.
  */
 @SuppressLint("ViewConstructor")
 class EtApply(et: ExpertTalkScreen) : EtPage(et) {

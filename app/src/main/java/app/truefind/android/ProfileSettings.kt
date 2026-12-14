@@ -57,7 +57,6 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private val SEP = Ui.c("#E9E4FF")
     /** other words people look for, per setting: what is inside its screen (its title and the line under it are searched too) */
     private val words = mapOf(
-        "admin" to "admin owner manage members",
         "notifications" to "notification alerts likes messages",
         "wallet" to "coins balance recharge top-up topup add buy payment pay money history",
         "refer" to "invite friend code link share free coins reward",
@@ -122,8 +121,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private fun items(): List<List<Item>> {
         val coins = ps.coins
         val g1 = ArrayList<Item>()
-        // only the owner (admin) sees this: the Control Center
-        if (PR.s(ps.me, "role") == "admin") g1.add(Item("admin", "Control Center", "Only you can see this", Lu.LayoutDashboard, Ui.c("#12161F"), go = "/admin"))
+        // (the owner's Control Center item is gone: the admin panel is on the website, truefindapp.com/admin — 14 Dec 2026)
         g1.add(Item("wallet", "Wallet", if (coins != null) "${jsNum(coins)} coins · top-ups and history" else "Balance, top-ups and history", Lu.Wallet, PC.tWallet, go = "/wallet"))
         // (owner, 7 Dec 2026: "Memberships & premium" taken out of Your account)
         val g2 = listOf(
@@ -158,7 +156,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     }
     /** the box titles, in the order of [items] (the test-build box has its own) */
     private fun groupTitle(g: List<Item>): String = when (g.firstOrNull()?.id) {
-        "admin", "wallet" -> "Your account"
+        "wallet" -> "Your account"
         "blocked" -> "Safety"
         "interests" -> "Your information"
         "refer" -> "Other information"

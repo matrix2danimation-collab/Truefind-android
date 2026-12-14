@@ -141,20 +141,9 @@ class MainActivity : ComponentActivity() {
     /** this phone's WebView can run the app's script before a page's own code (asked only when a web page is made) */
     private val scriptAtStart: Boolean by lazy { try { WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) } catch (e: Throwable) { false } }
     private val updater by lazy { Updater(this) }
-    // native Control Center (/admin), status screens (maintenance, announcement, blocked, errors) and the notifications card
-    private lateinit var admin: AdminScreen
-    /** the Control Center, made on its first visit and put where it always was (just above Live Dance, under the status screens) */
-    private fun ensureAdmin(): AdminScreen {
-        if (::admin.isInitialized) return admin
-        admin = AdminScreen(this, object : AdminScreen.Nav {
-            override fun go(path: String, replace: Boolean) = navigate(path, null, replace)
-            override fun back() { if (!goBack()) navigate("/home", null, true) }
-        })
-        admin.visibility = View.GONE
-        val at = root.indexOfChild(dance).let { if (it >= 0) it + 1 else -1 }
-        root.addView(admin, at, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        return admin
-    }
+    // status screens (maintenance, announcement, blocked, errors) and the notifications card. (The Control Center is
+    // not in the app any more — owner, 14 Dec 2026: the admin panel is on the website, truefindapp.com/admin, see
+    // openAdminPanel.)
     private lateinit var status: AppStatus
     private lateinit var notify: NotifyPrompt
     private lateinit var rules: RulesReminder
@@ -523,14 +512,12 @@ class MainActivity : ComponentActivity() {
         dance.visibility = View.GONE
         root.addView(dance, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        // native Control Center (/admin), status screens and the "Never miss a call" card
+        // status screens and the "Never miss a call" card
         boot("dance")
-        // (the Control Center is made when it is first opened — ensureAdmin, 1 Dec 2026: only admins ever see it, and
-        // making it at every start cost 50–200 ms on the test phone)
         notify = NotifyPrompt(this, root)
         // the rules reminder every 3 months (its links open the website's policy pages in a browser tab)
         rules = RulesReminder(this, root) { p -> openBrowserTab(Api.origin.trimEnd('/') + p) }
-        boot("admin")
+        boot("status")
         status = AppStatus(this, root, object : AppStatus.Host {
             override fun webJs(code: String) { web?.evaluateJavascript(code, null) }
             // (there is no web page any more: "Go to Home" opens the app's Home when signed in)
@@ -631,7 +618,7 @@ class MainActivity : ComponentActivity() {
         pages.expert.canJump = {
             val p = pathOnly(path)
             !calls.busyWithCall && !(p.startsWith("/games/") || p.startsWith("/live/") || p == "/dance" || p.startsWith("/dance/") ||
-                p.startsWith("/call/") || p == "/demo-call" || p == "/admin")
+                p.startsWith("/call/") || p == "/demo-call")
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -653,7 +640,6 @@ class MainActivity : ComponentActivity() {
                 }
                 chatRoom?.let { r -> if (r.isVisible) { if (!r.back()) chatBack(); return } }
                 if (wallet.isVisible && wallet.onBack()) return
-                if (::admin.isInitialized && admin.isVisible && admin.onBack()) return
                 if (pages.onBack()) return
                 if (games.isVisible && games.onBack()) return
                 if (explore.isVisible && explore.onBack()) return
@@ -966,6 +952,8 @@ class MainActivity : ComponentActivity() {
             return null
         }
         val u = url.orEmpty().takeIf { it.startsWith("/") && !it.startsWith("//") } ?: "/"
+        // an admin alert (/admin?tab=health): the admin panel on the website, over the app (owner, 14 Dec 2026)
+        if (pathOnly(u) == "/admin") { openAdminPanel(u); return if (cold) "/" else null }
         if (cold) return u
         navigate(u)
         return null
@@ -979,7 +967,7 @@ class MainActivity : ComponentActivity() {
         p == "/" || p == "/home" || p == "/explore" || p == "/chats" || p == "/wallet" || p == "/profile" || p == "/profile/edit" ||
             p == "/register/verification" || p == "/secret-app" || p == "/reconnect-map" || Regex("^/chat/[^/]+$").matches(p) ||
             p == "/games" || p.startsWith("/games/") || p == "/dance" || p.startsWith("/dance/") || p == "/live" || p.startsWith("/live/") ||
-            p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings" || p == "/admin"
+            p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings"
     /** where [target] really leads: an unknown address is Home */
     private fun guard(target: String): String {
         var p = pathOnly(target)
@@ -1017,6 +1005,9 @@ class MainActivity : ComponentActivity() {
         // on the sign-in pages: only another sign-in page opens (the app's pages need the sign-in first)
         if (!native) { if (LoginLayer.isLoginPath(pathOnly(full))) { AppHealth.page(pathOnly(full)); login.go(full, replace) }; return }
         if (leaving) return
+        // the admin panel is on the website now (owner, 14 Dec 2026): /admin (an alert on the owner's phone, the
+        // "Maintenance is ON" pill) opens truefindapp.com/admin in the browser; the app stays where it was
+        if (pathOnly(full) == "/admin") { openAdminPanel(full); return }
         if (openCallPage(full, state)) { AppHealth.page(pathOnly(full)); return }
         // a sign-in page (finish the profile, sign in again …): the sign-in layer takes over
         if (LoginLayer.isLoginPath(pathOnly(full))) { enterLogin(full, replace); return }
@@ -1165,7 +1156,6 @@ class MainActivity : ComponentActivity() {
         add(explore); add(goOnline); add(secret); add(wallet); add(games); add(dance); add(live)
         if (::login.isInitialized) add(login)
         chatRoom?.let { add(it) }
-        if (::admin.isInitialized) add(admin)
         addAll(pages.pageViews)
     }
     /** the full native page on screen (null: the sign-in web page shows) — pages still sliding away don't count */
@@ -1573,28 +1563,21 @@ class MainActivity : ComponentActivity() {
         Perf.lap("updateNow: wallet")
         if (!previewing) games.setRoute(path, inApp, false)
         Perf.lap("updateNow: games")
-        // the Control Center (/admin, admins only), maintenance / announcement / blocked / error screens, "Never miss a call"
-        val wantAdmin = p == "/admin" && inApp
-        if (wantAdmin || ::admin.isInitialized) ensureAdmin().setShown(wantAdmin, search)
+        // maintenance / announcement / blocked / error screens, "Never miss a call"
         if (::status.isInitialized && ::notify.isInitialized && ::rules.isInitialized) {
             status.update(path + search, Api.token.isNotEmpty(), covered)
             notify.update(pages.onHome && pages.home.isVisible, inApp)
             rules.update(pages.onHome && pages.home.isVisible, inApp)
         }
-        Perf.lap("updateNow: admin, status, notify, rules")
+        Perf.lap("updateNow: status, notify, rules")
     }
 
-    /** Test mode: the Control Center, a status screen or the notifications card with made-up data (no web page, no login). */
+    /** Test mode: a status screen or the notifications card with made-up data (no web page, no login). */
     private fun startMiscPreview(scene: String) {
         preview = "misc"
         watchFrames()
         val open = intent.getStringExtra("tf_open").orEmpty()
         val ready = Runnable { android.util.Log.i("TFDBG", "preview open $open") }
-        if (scene.startsWith("admin")) {
-            ensureAdmin().startPreview(scene.removePrefix("admin").removePrefix("-"))
-            root.postDelayed({ if (open.isNotEmpty()) admin.previewOpen(open); root.postDelayed(ready, if (open.isNotEmpty()) 1500L else 500L) }, 2500)
-            return
-        }
         // the status screens and the card over the native Home (made-up data), as members see them
         Demo.girl = intent.getBooleanExtra("tf_girl", false)
         root.post { pages.startPreview("home", "") }
@@ -2037,6 +2020,7 @@ class MainActivity : ComponentActivity() {
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
+            Demo.admin = intent.getBooleanExtra("tf_admin_role", false)
             Showcase.test = intent.getBooleanExtra("tf_showcase", false)
             if (intent.getBooleanExtra("tf_daily_taken", false)) DemoHome.dailyTaken = true   // (test: today's coins collected → the Share strip)
             Demo.premium = intent.getBooleanExtra("tf_premium", false)
@@ -2366,7 +2350,6 @@ class MainActivity : ComponentActivity() {
         wallet.onAppVisible(true)
         // back from a plan's payment page in the phone's browser: the Wallet reads the plan again
         if (checkoutOpen) { checkoutOpen = false; wallet.checkoutClosed() }
-        if (::admin.isInitialized) admin.onAppVisible(true)
         afterComingBack("app settings") { status.onAppVisible(true) }
         afterComingBack("notification prompt") { notify.onAppVisible(true) }
         if (preview.isEmpty() && !walletPreviewing && !previewing && !fxTest && callPreview.isEmpty()) afterComingBack("update check") { updater.check() } // test builds: "Update available" when GitHub has a newer APK
@@ -2386,7 +2369,7 @@ class MainActivity : ComponentActivity() {
         pages.onAppVisible(false)
         chatRoom?.onAppVisible(false)
         wallet.onAppVisible(false)
-        if (::admin.isInitialized) admin.onAppVisible(false); status.onAppVisible(false); notify.onAppVisible(false)
+        status.onAppVisible(false); notify.onAppVisible(false)
         dance.onAppVisible(false)
         live.onAppVisible(false)
         if (::login.isInitialized) login.onAppVisible(false)
@@ -2408,6 +2391,21 @@ class MainActivity : ComponentActivity() {
         data?.takeIf { isOurs(it) }?.let { u ->
             if (native) navigate((u.encodedPath ?: "/").ifEmpty { "/" } + (u.encodedQuery?.let { "?$it" } ?: ""))
         }
+    }
+
+    /**
+     * The admin panel (owner, 14 Dec 2026: truefindapp.com/admin; the Control Center is no longer in the app). [path]
+     * "/admin?tab=health" (the old Control Center's sections) opens the same page there. A Custom Tab, or the browser.
+     */
+    private fun openAdminPanel(path: String) {
+        val tab = try { Uri.parse("x://x$path").getQueryParameter("tab").orEmpty() } catch (e: Exception) { "" }
+        val page = when (tab) {
+            "verify" -> "verification"; "errors" -> "issues"; "experts" -> "experts"
+            "overview", "earnings", "health", "pages", "growth", "members", "reports", "live", "payouts", "support", "settings", "system" -> tab
+            else -> "overview"
+        }
+        val url = "${Api.origin.trimEnd('/')}/admin/#/$page"
+        if (!openBrowserTab(url)) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { /* no browser on this phone */ }
     }
 
     /** Opens [url] in a Chrome Custom Tab (the phone's browser in the app's own window); false when there is none. */
