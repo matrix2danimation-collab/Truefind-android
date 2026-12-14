@@ -134,6 +134,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private val sorter = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "tf-home-people") }
     /** a row's cards still to be made, a few each frame ([fillGrid]) */
     private val fills = HashMap<LinearLayout, Runnable>()
+    // Both rows bind on the main thread. Give the whole screen one budget per frame.
+    private val cardBinding = HomeCardBinding()
 
     init {
         Showcase.init(ctx)
@@ -841,6 +843,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
         val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
         if (keys == onlineKeys) return
+        val firstLoad = onlineKeys == SKELETON
         onlineKeys = keys
         val styles = ticketStyles(top, false)
         fillGrid(onlineGrid, top.mapIndexed { i, p -> {
@@ -850,7 +853,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
                 { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p),
                 rate = rateOf(if (vid) "video" else "voice"), homeTint = i % 3)
-        } }) { pages.go("/explore") }
+        } }, keepSkeleton = firstLoad) { pages.go("/explore") }
     }
 
     /** #New: the newest people who joined (the other gender) — three cards; Chat opens the chat with them ([chatWith]) */
@@ -860,12 +863,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
         val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
         if (keys == newKeys) return
+        val firstLoad = newKeys == SKELETON
         newKeys = keys
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p -> {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
                 "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day", homeTint = 3 + i % 3)   // (owner, 7 Dec 2026: the day plan, 36 coins)
-        } }) { pages.go("/explore") }
+        } }, keepSkeleton = firstLoad) { pages.go("/explore") }
     }
 
     /**
@@ -971,7 +975,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * and after the last one comes a "See more" card (owner, 4 Dec 2026: "20 प्रोफाइल पूरी देखने के बाद … सी मोर
      * आना चाहिए", like FRND's "See More Rooms") that opens the same page as the row's "See all"
      */
-    private fun fillGrid(grid: LinearLayout, cards: List<() -> View>, onMore: () -> Unit) {
+    private fun fillGrid(grid: LinearLayout, cards: List<() -> View>, keepSkeleton: Boolean = false, onMore: () -> Unit) {
         fills.remove(grid)?.let { grid.removeCallbacks(it) }
         val viewport = grid.parent as? StretchRow
         viewport?.setOnScrollChangeListener(null)
@@ -988,27 +992,30 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // Keep the entire scroll range from the first frame. Only bind visible cards and
         // a small look-ahead. A fling can skip directly to the end of the row.
         val first = ((viewport?.scrollX ?: 0) / stride).coerceIn(0, n - 3)
-        grid.removeAllViews()
-        for (i in 0 until n) {
-            val child = if (i in first..first + 2 || viewport == null) make(i)
+        // The initial three shimmer views already reserve the correct card height.
+        // Replace them in place, a frame at a time, instead of constructing six tickets at once.
+        val reuse = keepSkeleton && grid.childCount == 3 && viewport != null && cards.isNotEmpty()
+        if (!reuse) grid.removeAllViews()
+        for (i in grid.childCount until n) {
+            val child = if ((!reuse && i in first..first + 2) || viewport == null) make(i)
                 else android.widget.Space(context)
             grid.addView(child, lp(i))
         }
-        if (n <= 3 || viewport == null) return
-        grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = gap })
+        if (viewport == null || (n <= 3 && !reuse)) return
+        if (n > 3) grid.addView(seeMoreCard(onMore), LinearLayout.LayoutParams(cw, -1).apply { leftMargin = gap })
         var pending = false
         val binder = object : Runnable {
             override fun run() {
                 pending = false
                 if (fills[grid] !== this) return
-                val left = (viewport.scrollX / stride).coerceIn(0, n - 1)
-                val last = ((viewport.scrollX + viewport.width.coerceAtLeast(3 * cw)) / stride).coerceIn(left, n - 1)
-                val start = android.os.SystemClock.uptimeMillis()
-                // Prioritize visible slots, then prepare one card on either side.
-                for (step in 0..(last - left + 2)) {
-                    val i = if (step == last - left + 2) left - 1 else left + step
-                    if (i !in 0 until n || ready[i]) continue
-                    if (android.os.SystemClock.uptimeMillis() - start >= 4L) {
+                if (cardBinding.begin(android.os.SystemClock.uptimeMillis())) {
+                    android.view.Choreographer.getInstance().postFrameCallback { cardBinding.nextFrame() }
+                }
+                val width = viewport.width.coerceAtLeast(3 * cw)
+                while (true) {
+                    val i = cardBinding.next(ready, viewport.scrollX, width, stride)
+                    if (i < 0) break
+                    if (cardBinding.exhausted(android.os.SystemClock.uptimeMillis())) {
                         pending = true
                         grid.postOnAnimation(this)
                         return
