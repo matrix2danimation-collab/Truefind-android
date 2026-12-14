@@ -46,8 +46,9 @@ object AdminApprove {
             .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
             .setDigests(KeyProperties.DIGEST_SHA256)
             .setUserAuthenticationRequired(true)
-            // a finger added to the phone later must not lock the admin out
-            .setInvalidatedByBiometricEnrollment(false)
+            // a finger added to the phone later (that needs only the pattern / PIN) kills this key: only the fingers
+            // there when the phone was linked can approve (owner's security check, 14 Dec 2026); then link it again
+            .setInvalidatedByBiometricEnrollment(true)
         // biometric only, every use (Android 11+ says it outright; on 9–10 a per-use key can only be unlocked by a biometric)
         if (Build.VERSION.SDK_INT >= 30) spec.setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
         KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KS).apply { initialize(spec.build()) }.generateKeyPair()
@@ -134,15 +135,32 @@ object AdminApprove {
                     if (!act.isFinishing) toast(act, if (r.ok) "Blocked. That sign-in can't open the panel." else r.data.optString("error").ifEmpty { "Try again." })
                 }
             }
-            .setPositiveButton("Approve") { _, _ ->
-                sign(act, "Approve admin sign-in", ask.optString("device"), "tf-admin-approve:$id:${ask.optString("challenge")}") { sig ->
-                    val body = JSONObject().put("action", "decide").put("id", id).put("approve", true).put("public_key", publicKey()).put("signature", sig)
+            .setPositiveButton("Yes, it's me") { _, _ -> pickNumber(act, ask) }
+            .show()
+    }
+
+    /** the number to match: the panel shows one, the phone offers three (a stranger's sign-in can't be approved by a
+     *  tap by mistake); a wrong pick blocks that sign-in on the server */
+    @androidx.annotation.RequiresApi(28)
+    private fun pickNumber(act: Activity, ask: JSONObject) {
+        val id = ask.optString("id")
+        val arr = ask.optJSONArray("choices")
+        val nums = (0 until (arr?.length() ?: 0)).map { arr!!.optInt(it) }.filter { it in 10..99 }
+        if (nums.size != 3) { toast(act, "Update the True Find app, then try again."); return }
+        dialog(act)
+            .setTitle("Tap the number shown on the admin panel")
+            .setItems(nums.map { "      $it      " }.toTypedArray()) { _, which ->
+                val pick = nums[which]
+                sign(act, "Approve admin sign-in", "Number $pick · ${ask.optString("device")}", "tf-admin-approve:$id:${ask.optString("challenge")}:$pick") { sig ->
+                    val body = JSONObject().put("action", "decide").put("id", id).put("approve", true).put("pick", pick)
+                        .put("public_key", publicKey()).put("signature", sig)
                     Api.invoke("adminApprove", body) { r ->
                         if (act.isFinishing) return@invoke
                         toast(act, if (r.ok) "Approved. The panel opens now." else r.data.optString("error").ifEmpty { "Could not approve. Try again." })
                     }
                 }
             }
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
