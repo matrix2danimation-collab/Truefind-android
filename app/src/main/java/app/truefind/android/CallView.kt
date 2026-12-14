@@ -744,8 +744,8 @@ class CallView(
                     MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = tileX; oy = tileY; true }
                     MotionEvent.ACTION_MOVE -> {
                         val w = width.toFloat(); val h = height.toFloat()
-                        tileX = (ox + e.rawX - sx).coerceIn(-(w - Ui.dp(120f)), 0f)
-                        tileY = (oy + e.rawY - sy).coerceIn(-Ui.dp(20f), h - Ui.dp(260f))
+                        tileX = (ox + e.rawX - sx).coerceIn((Ui.dp(120f) - w).coerceAtMost(0f), 0f)
+                        tileY = (oy + e.rawY - sy).coerceIn(-Ui.dp(20f), (h - Ui.dp(260f)).coerceAtLeast(-Ui.dp(20f)))
                         tile.translationX = tileX; tile.translationY = tileY
                         true
                     }

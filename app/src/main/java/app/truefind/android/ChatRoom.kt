@@ -265,13 +265,19 @@ class ChatRoom(
         // a tap on the messages (not a scroll) closes the GIFs — the web's onClick on the list
         val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
         var downX = 0f; var downY = 0f
-        scroll.setOnTouchListener { _, e ->
+        scroll.setOnClickListener {
+            if (gifOpen) { gifOpen = false; renderTray() }
+            if (actionsFor.isNotEmpty() || reactLayer != null) closeExtras()
+        }
+        var tapCandidate = false
+        scroll.setOnTouchListener { view, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y }
-                MotionEvent.ACTION_UP -> if (abs(e.x - downX) < slop && abs(e.y - downY) < slop) {
-                    if (gifOpen) { gifOpen = false; renderTray() }
-                    // (and a message's Edit · Copy / emojis — owner, 1 Dec)
-                    if (actionsFor.isNotEmpty() || reactLayer != null) closeExtras()
+                MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; tapCandidate = true }
+                MotionEvent.ACTION_MOVE -> if (abs(e.x - downX) >= slop || abs(e.y - downY) >= slop) tapCandidate = false
+                MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> tapCandidate = false
+                MotionEvent.ACTION_UP -> {
+                    if (tapCandidate && abs(e.x - downX) < slop && abs(e.y - downY) < slop) view.performClick()
+                    tapCandidate = false
                 }
             }
             false
