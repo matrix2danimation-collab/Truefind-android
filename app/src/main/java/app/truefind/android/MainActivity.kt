@@ -954,6 +954,8 @@ class MainActivity : ComponentActivity() {
         val u = url.orEmpty().takeIf { it.startsWith("/") && !it.startsWith("//") } ?: "/"
         // an admin alert (/admin?tab=health): the admin panel on the website, over the app (owner, 14 Dec 2026)
         if (pathOnly(u) == "/admin") { openAdminPanel(u); return if (cold) "/" else null }
+        // an admin panel sign-in waiting for this phone's fingerprint (or a phone to link): approved here (AdminApprove)
+        if (pathOnly(u) == "/admin-approve") { main.postDelayed({ if (!isFinishing) AdminApprove.open(this, u) }, if (cold) 1200L else 0L); return if (cold) "/" else null }
         if (cold) return u
         navigate(u)
         return null
@@ -1008,6 +1010,7 @@ class MainActivity : ComponentActivity() {
         // the admin panel is on the website now (owner, 14 Dec 2026): /admin (an alert on the owner's phone, the
         // "Maintenance is ON" pill) opens truefindapp.com/admin in the browser; the app stays where it was
         if (pathOnly(full) == "/admin") { openAdminPanel(full); return }
+        if (pathOnly(full) == "/admin-approve") { AdminApprove.open(this, full); return }
         if (openCallPage(full, state)) { AppHealth.page(pathOnly(full)); return }
         // a sign-in page (finish the profile, sign in again …): the sign-in layer takes over
         if (LoginLayer.isLoginPath(pathOnly(full))) { enterLogin(full, replace); return }

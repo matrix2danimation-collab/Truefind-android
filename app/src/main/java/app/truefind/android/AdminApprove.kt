@@ -1,0 +1,176 @@
+package app.truefind.android
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
+import android.os.CancellationSignal
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.security.keystore.KeyProperties
+import android.text.InputFilter
+import android.text.InputType
+import android.util.Base64
+import android.view.Gravity
+import android.widget.EditText
+import android.widget.Toast
+import org.json.JSONObject
+import java.security.KeyPairGenerator
+import java.security.KeyStore
+import java.security.PrivateKey
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+
+/**
+ * Admin panel sign-ins approved on the admin's phone with the FINGERPRINT ONLY (owner, 14 Dec 2026: "pattern nahi,
+ * password nahi, sirf finger"). The app keeps a key in the phone's secure chip (Android Keystore) that only a strong
+ * biometric can unlock — no pattern, PIN or password can — and the server (functions/adminApprove) trusts nothing but
+ * that key's signature. Each admin links his own phone once (the 6-digit code the panel shows); then every panel
+ * sign-in sends a notification here (/admin-approve?id=…): Approve → fingerprint → the panel opens.
+ */
+object AdminApprove {
+    private const val ALIAS = "tf_admin_fingerprint"
+    private const val KS = "AndroidKeyStore"
+
+    private fun ks() = KeyStore.getInstance(KS).apply { load(null) }
+    private fun publicKey(): String = try {
+        ks().getCertificate(ALIAS)?.publicKey?.encoded?.let { Base64.encodeToString(it, Base64.NO_WRAP) }.orEmpty()
+    } catch (e: Exception) { "" }
+
+    /** the key a fingerprint (strong biometric) must unlock for every single use */
+    @androidx.annotation.RequiresApi(28)
+    private fun makeKey(): String {
+        if (publicKey().isNotEmpty()) return publicKey()
+        val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
+            .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+            .setDigests(KeyProperties.DIGEST_SHA256)
+            .setUserAuthenticationRequired(true)
+            // a finger added to the phone later must not lock the admin out
+            .setInvalidatedByBiometricEnrollment(false)
+        // biometric only, every use (Android 11+ says it outright; on 9–10 a per-use key can only be unlocked by a biometric)
+        if (Build.VERSION.SDK_INT >= 30) spec.setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
+        KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, KS).apply { initialize(spec.build()) }.generateKeyPair()
+        return publicKey()
+    }
+
+    private fun toast(act: Activity, s: String) = Toast.makeText(act, s, Toast.LENGTH_LONG).show()
+    private fun dialog(act: Activity) = AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+
+    /** a notification (or a link) of the panel: [path] = /admin-approve?id=…  or  /admin-approve?link=1 */
+    fun open(act: Activity, path: String) {
+        if (Build.VERSION.SDK_INT < 28) { toast(act, "The fingerprint approval needs Android 9 or newer."); return }
+        val q = try { android.net.Uri.parse("x://x$path") } catch (e: Exception) { null }
+        val id = q?.getQueryParameter("id").orEmpty()
+        val link = q?.getQueryParameter("link") == "1"
+        load(act, id, link)
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun load(act: Activity, id: String, link: Boolean) {
+        Api.invoke("adminApprove", JSONObject().put("action", "pending").put("public_key", publicKey())) { r ->
+            if (act.isFinishing) return@invoke
+            if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not reach the server. Try again." }); return@invoke }
+            val linked = r.data.optBoolean("linked")
+            if (!linked || link) {
+                if (linked) { toast(act, "This phone is already linked."); return@invoke }
+                askCode(act, id)
+                return@invoke
+            }
+            val list = r.data.optJSONArray("pending")
+            var ask: JSONObject? = null
+            for (i in 0 until (list?.length() ?: 0)) { val a = list!!.optJSONObject(i); if (a != null && (id.isEmpty() || a.optString("id") == id)) { ask = a; break } }
+            if (ask == null) { toast(act, if (id.isEmpty()) "Nothing to approve right now." else "This sign-in is already answered or too old."); return@invoke }
+            confirm(act, ask)
+        }
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun askCode(act: Activity, id: String) {
+        val box = EditText(act).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(6))
+            hint = "6-digit code"
+            gravity = Gravity.CENTER
+            textSize = 24f
+        }
+        dialog(act)
+            .setTitle("Link this phone")
+            .setMessage("On the admin panel: Security → Link phone. Type the 6-digit code shown there, then touch the fingerprint sensor.")
+            .setView(box)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Link with fingerprint") { _, _ ->
+                val code = box.text.toString().filter { it.isDigit() }
+                if (code.length != 6) { toast(act, "Type the 6-digit code."); return@setPositiveButton }
+                val pub = try { makeKey() } catch (e: Exception) {
+                    toast(act, "Add a fingerprint in your phone's Settings first."); return@setPositiveButton
+                }
+                sign(act, "Link this phone", "Admin panel · fingerprint only", "tf-admin-link:$code") { sig ->
+                    val body = JSONObject().put("action", "link").put("code", code).put("public_key", pub).put("signature", sig)
+                        .put("device", "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim())
+                    Api.invoke("adminApprove", body) { r ->
+                        if (act.isFinishing) return@invoke
+                        if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not link. Try again." }); return@invoke }
+                        toast(act, "Phone linked. Panel sign-ins will ask for your fingerprint here.")
+                        if (id.isNotEmpty()) load(act, id, false)
+                    }
+                }
+            }
+            .show()
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun confirm(act: Activity, ask: JSONObject) {
+        val id = ask.optString("id")
+        val time = try {
+            val t = java.time.Instant.parse(ask.optString("created_date").replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" })
+            java.time.format.DateTimeFormatter.ofPattern("h:mm a").withZone(java.time.ZoneId.systemDefault()).format(t)
+        } catch (e: Exception) { "" }
+        dialog(act)
+            .setTitle("Admin panel sign-in")
+            .setMessage("${ask.optString("device")}${if (time.isNotEmpty()) " · $time" else ""}\n\nIs this you?")
+            .setNegativeButton("Not me") { _, _ ->
+                Api.invoke("adminApprove", JSONObject().put("action", "decide").put("id", id).put("approve", false)) { r ->
+                    if (!act.isFinishing) toast(act, if (r.ok) "Blocked. That sign-in can't open the panel." else r.data.optString("error").ifEmpty { "Try again." })
+                }
+            }
+            .setPositiveButton("Approve") { _, _ ->
+                sign(act, "Approve admin sign-in", ask.optString("device"), "tf-admin-approve:$id:${ask.optString("challenge")}") { sig ->
+                    val body = JSONObject().put("action", "decide").put("id", id).put("approve", true).put("public_key", publicKey()).put("signature", sig)
+                    Api.invoke("adminApprove", body) { r ->
+                        if (act.isFinishing) return@invoke
+                        toast(act, if (r.ok) "Approved. The panel opens now." else r.data.optString("error").ifEmpty { "Could not approve. Try again." })
+                    }
+                }
+            }
+            .show()
+    }
+
+    /** signs [text] with the key — only after a fingerprint (no pattern / PIN / password button) */
+    @androidx.annotation.RequiresApi(28)
+    private fun sign(act: Activity, title: String, sub: String, text: String, done: (String) -> Unit) {
+        val sig = try {
+            Signature.getInstance("SHA256withECDSA").apply { initSign(ks().getKey(ALIAS, null) as PrivateKey) }
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            try { ks().deleteEntry(ALIAS) } catch (x: Exception) { /* gone already */ }
+            toast(act, "The phone's fingerprint key was reset. Link the phone again (panel → Security → Link phone)."); return
+        } catch (e: Exception) { toast(act, "This phone's fingerprint key is missing. Link the phone again."); return }
+        val b = BiometricPrompt.Builder(act).setTitle(title).setSubtitle(sub)
+            .setNegativeButton("Cancel", act.mainExecutor) { _, _ -> }
+        if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        b.build().authenticate(BiometricPrompt.CryptoObject(sig), CancellationSignal(), act.mainExecutor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    try {
+                        val s = result.cryptoObject?.signature ?: return
+                        s.update(text.toByteArray(Charsets.UTF_8))
+                        done(Base64.encodeToString(s.sign(), Base64.NO_WRAP))
+                    } catch (e: Exception) { toast(act, "Could not sign. Try again.") }
+                }
+                override fun onAuthenticationError(code: Int, msg: CharSequence?) {
+                    if (code != BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED && code != BiometricPrompt.BIOMETRIC_ERROR_CANCELED)
+                        toast(act, msg?.toString() ?: "Fingerprint not available.")
+                }
+            })
+    }
+}
