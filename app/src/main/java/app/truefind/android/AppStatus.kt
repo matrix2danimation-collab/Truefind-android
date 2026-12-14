@@ -203,6 +203,8 @@ class AppStatus(
             if (r.ok) {
                 val c = r.data.optJSONObject("config")
                 isAdmin = r.data.optBoolean("is_admin")
+                // an admin's app sign-in whose admin tools are locked until the phone's fingerprint unlocks them
+                if (r.data.optBoolean("admin_locked")) AdminApprove.offerUnlock(act) { refresh(true) }
                 if (c != null && !r.data.optBoolean("fallback")) cfg = c
                 fetchedAt = System.currentTimeMillis()
             }

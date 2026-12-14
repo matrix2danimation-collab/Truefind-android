@@ -164,6 +164,41 @@ object AdminApprove {
             .show()
     }
 
+    private var offered = false
+    /**
+     * The app's own admin powers (demo coins, any creator's earnings, demo modes …) are locked until this phone's
+     * fingerprint unlocks this sign-in, for 12 hours (owner, 14 Dec 2026). getAppConfig says "admin_locked": offered
+     * once per app start; [done] after unlocking (the app asks its settings again).
+     */
+    fun offerUnlock(act: Activity, done: () -> Unit) {
+        if (offered || Build.VERSION.SDK_INT < 28 || act.isFinishing) return
+        val pub = publicKey()
+        if (pub.isEmpty()) return // this phone isn't linked: nothing to unlock with (link it from the panel)
+        offered = true
+        dialog(act)
+            .setTitle("Admin mode is locked")
+            .setMessage("Unlock the admin tools in this app with your fingerprint (for 12 hours).")
+            .setNegativeButton("Later", null)
+            .setPositiveButton("Unlock") { _, _ -> unlock(act, pub, done) }
+            .show()
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun unlock(act: Activity, pub: String, done: () -> Unit) {
+        Api.invoke("adminApprove", JSONObject().put("action", "app_unlock_request").put("public_key", pub)) { r ->
+            if (act.isFinishing) return@invoke
+            if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not unlock. Try again." }); return@invoke }
+            val challenge = r.data.optString("challenge")
+            sign(act, "Unlock admin mode", "True Find · fingerprint only", "tf-admin-unlock:$challenge") { sig ->
+                Api.invoke("adminApprove", JSONObject().put("action", "app_unlock").put("public_key", pub).put("signature", sig)) { r2 ->
+                    if (act.isFinishing) return@invoke
+                    if (r2.ok) { toast(act, "Admin mode unlocked for 12 hours."); done() }
+                    else toast(act, r2.data.optString("error").ifEmpty { "Could not unlock. Try again." })
+                }
+            }
+        }
+    }
+
     /** signs [text] with the key — only after a fingerprint (no pattern / PIN / password button) */
     @androidx.annotation.RequiresApi(28)
     private fun sign(act: Activity, title: String, sub: String, text: String, done: (String) -> Unit) {
