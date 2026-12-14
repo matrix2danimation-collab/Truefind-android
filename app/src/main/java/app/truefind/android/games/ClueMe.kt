@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import androidx.core.content.edit
 
 import android.animation.ValueAnimator
@@ -345,7 +348,7 @@ class NameGuessLocal(ctx: Context, layer: GamesLayer) : NgScreen(ctx, layer) {
     private fun paintLines() {
         val l = lines ?: return
         val youH = isYou(names[hinter]); val youG = isYou(names[guesser])
-        l.text = (if (youH) "Tum hint do, ${names[guesser]} bujhe." else if (youG) "${names[hinter]} hint de, tum bujho." else "${names[hinter]} hint de, ${names[guesser]} bujhe.") + " Shabd khud mat bolna!"
+        l.showLabel(R.string.label_clue_hint, if (youH) "Tum hint do, ${names[guesser]} bujhe." else if (youG) "${names[hinter]} hint de, tum bujho." else "${names[hinter]} hint de, ${names[guesser]} bujhe.")
     }
     private fun setPeek(on: Boolean) {
         peek = on
@@ -371,7 +374,7 @@ class NameGuessLocal(ctx: Context, layer: GamesLayer) : NgScreen(ctx, layer) {
     private fun skip() {
         if (skips <= 0) return
         skips -= 1; nextWord()
-        skipBtn?.let { b -> (b.getChildAt(b.childCount - 1) as? TextView)?.text = "New word ($skips left)"; enable(b, skips > 0) }
+        skipBtn?.let { b -> (b.getChildAt(b.childCount - 1) as? TextView)?.showLabel(R.string.label_clue_me_new_word_left, skips); enable(b, skips > 0) }
         setPeek(peek)
     }
     private fun next() {
@@ -742,7 +745,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun render() {
         content.removeAllViews()
         scorePill.visibility = if (screen == "playing") View.VISIBLE else View.GONE
-        scorePill.text = "$score pts"
+        scorePill.showLabel(R.string.label_clue_me_pts, score)
         when (screen) {
             "setup" -> setup()
             "playing" -> round()
@@ -824,7 +827,7 @@ class ClueMePage(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     }
     private fun paintTimer() {
         val done = status != "playing"
-        timerText?.let { it.text = "${timeLeft}s"; it.setTextColor(if (timeLeft <= 10 && !done) G.c("#f87171") else G.ca("#ffffff", 0.7f)) }
+        timerText?.let { it.showLabel(R.string.label_clue_me_s, timeLeft); it.setTextColor(if (timeLeft <= 10 && !done) G.c("#f87171") else G.ca("#ffffff", 0.7f)) }
         timerFill?.let { f ->
             f.background = CssBg(99f, listOf(CssBg.Linear(90f, if (timeLeft <= 10) intArrayOf(G.c("#f87171"), G.c("#ef4444")) else intArrayOf(G.c("#ff4d8d"), G.c("#9178ff")))))
             f.animate().scaleX(timeLeft.toFloat() / ClueMeData.SECONDS_PER_ROUND).setDuration(1000).setInterpolator(LinearInterpolator()).start()

@@ -110,7 +110,7 @@ class DailySlide(ctx: Context, private val m: Zm, private val onClaim: () -> Uni
     }
 
     private fun paintTimer() {
-        if (!known) { timerWords.text = "Next reward in …"; return }
+        if (!known) { timerWords.setText(R.string.label_home_daily_next_reward_in); return }
         val left = (nextAt - System.currentTimeMillis()) / 1000
         if (left <= 0 && !ready && nextAt > 0) { ready = true; paint(); return }
         val h = left / 3600; val mi = (left % 3600) / 60; val s = left % 60

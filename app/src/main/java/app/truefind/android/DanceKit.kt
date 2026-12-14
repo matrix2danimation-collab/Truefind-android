@@ -246,7 +246,7 @@ object DK {
                 paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, Ui.c("#9077ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
             }
         }
-        tv.text = "True Find"; tv.typeface = italic(); tv.includeFontPadding = false
+        tv.setText(R.string.label_dance_kit_true_find); tv.typeface = italic(); tv.includeFontPadding = false
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); tv.setTextColor(Ui.c("#7b5eff")); tv.isSingleLine = true
         addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dpi(6f) })
     }
@@ -570,7 +570,7 @@ class BlinkDot(ctx: Context, private val color: Int) : View(ctx) {
 }
 
 /** The True Find loader, blue or white: the Claude-style spinning arc (owner, 8 Dec 2026; was five dots). */
-class DotsSpinner(ctx: Context, private val color: Int = Ui.c("#6C4BFF")) : View(ctx) {
+class DotsSpinner @JvmOverloads constructor(ctx: Context, private val color: Int = Ui.c("#6C4BFF")) : View(ctx) {
     private companion object {
         val SIZES = floatArrayOf(0.22f, 0.192f, 0.164f, 0.136f, 0.108f)
         val OP = floatArrayOf(1f, 0.8f, 0.62f, 0.45f, 0.3f)

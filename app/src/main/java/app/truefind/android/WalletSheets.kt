@@ -187,7 +187,7 @@ class WMaxScroll(ctx: Context, private val maxFraction: Float) : ScrollView(ctx)
  * Content no wider than 480px, centred (maxWidth: 480, margin: 0 auto).
  * [paddingInside]: the 480 already counts the padding (box-sizing: border-box).
  */
-class WMax(ctx: Context, private val maxDp: Float = 480f, private val paddingInside: Boolean = false) : LinearLayout(ctx) {
+class WMax @JvmOverloads constructor(ctx: Context, private val maxDp: Float = 480f, private val paddingInside: Boolean = false) : LinearLayout(ctx) {
     init { orientation = VERTICAL; clipChildren = false; clipToPadding = false }
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val max = Ui.dpi(maxDp) + if (paddingInside) 0 else paddingLeft + paddingRight

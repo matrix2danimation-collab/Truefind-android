@@ -65,7 +65,7 @@ class AdVideo(ctx: Context, private val src: AdSrc) : FrameLayout(ctx) {
             try {
                 val d = p.duration; val c = p.currentPosition
                 if (d > 0 && !dragging) seek.progress = (c * 1000L / d).toInt()
-                time.text = "${clock(c)} / ${clock(max(0, d))}"
+                time.showLabel(R.string.label_ad_media_value, clock(c), clock(max(0, d)))
             } catch (e: Exception) { }
             if (state == "playing") main.postDelayed(this, 250)
         }
@@ -83,7 +83,7 @@ class AdVideo(ctx: Context, private val src: AdSrc) : FrameLayout(ctx) {
         addView(bar, LayoutParams(-1, Ui.dpi(34f), Gravity.BOTTOM))
         addView(note, LayoutParams(-1, -1))
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, v: Int, fromUser: Boolean) { if (fromUser) mp?.let { p -> try { time.text = "${clock((p.duration.toLong() * v / 1000).toInt())} / ${clock(p.duration)}" } catch (e: Exception) { } } }
+            override fun onProgressChanged(s: SeekBar?, v: Int, fromUser: Boolean) { if (fromUser) mp?.let { p -> try { time.showLabel(R.string.label_ad_media_value, clock((p.duration.toLong() * v / 1000).toInt()), clock(p.duration)) } catch (e: Exception) { } } }
             override fun onStartTrackingTouch(s: SeekBar?) { dragging = true }
             override fun onStopTrackingTouch(s: SeekBar?) { dragging = false; mp?.let { p -> try { p.seekTo((p.duration.toLong() * (s?.progress ?: 0) / 1000).toInt()) } catch (e: Exception) { } } }
         })

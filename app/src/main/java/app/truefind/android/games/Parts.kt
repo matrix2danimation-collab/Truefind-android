@@ -88,6 +88,7 @@ class ShineView(ctx: Context, private val delayMs: Long, private val periodMs: L
     private val path = Path()
     private var x = -10000f
     private var anim: ValueAnimator? = null
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(89, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f) return
@@ -95,7 +96,7 @@ class ShineView(ctx: Context, private val delayMs: Long, private val periodMs: L
         val skew = h * 0.325f // tan(18°)
         path.reset()
         path.moveTo(x + skew, 0f); path.lineTo(x + bw + skew, 0f); path.lineTo(x + bw - skew, h); path.lineTo(x - skew, h); path.close()
-        p.shader = LinearGradient(x, 0f, x + bw, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(89, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+        p.shader = pGradient.line(x, 0f, x + bw, 0f)
         c.drawPath(path, p)
     }
     override fun onAttachedToWindow() {

@@ -211,7 +211,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
         empty.text = when (filter) { "near" -> "No verified members near you yet."; "online" -> "No one's online right now — the map updates live."; else -> "No verified members on the map yet." }
         // N People · M Online
         val all = mapPeople; val onN = all.count { SdRules.liveOf(it) }
-        peopleText.text = "${all.size} ${if (all.size == 1) "Person" else "People"} · $onN Online"
+        peopleText.showLabel(R.string.label_sd_map_page_online, all.size, if (all.size == 1) "Person" else "People", onN)
         peopleBtn.contentDescription = "${all.size} verified people across India, $onN online now. Show everyone"
         peopleDot.removeAllViews()
         if (onN > 0) peopleDot.addView(LiveDot(context, 13f, 2.5f, Rs.argb(217, 255, 255, 255)), LayoutParams(-2, -2, Gravity.CENTER))

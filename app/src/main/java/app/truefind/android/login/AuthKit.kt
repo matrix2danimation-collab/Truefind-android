@@ -169,6 +169,9 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         }
     }
 
+    private val drawBounds = android.graphics.RectF()
+    private val drawBounds2 = android.graphics.RectF()
+    private val drawBounds3 = android.graphics.RectF()
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         c.drawColor(LK.bg)
@@ -177,13 +180,13 @@ internal class NeonBg(ctx: Context) : View(ctx) {
         val ph = (ms % 3000L) / 3000f
         val tri = if (ph < 0.5f) ph * 2f else (1f - ph) * 2f
         val op = 0.35f + 0.40f * EASE.getInterpolation(tri)
-        pulseBmp?.let { bp.alpha = (op * 255).roundToInt(); c.drawBitmap(it, null, RectF(0f, 0f, w, h), bp) }
-        restBmp?.let { bp.alpha = 255; c.drawBitmap(it, null, RectF(0f, 0f, w, h), bp) }
+        pulseBmp?.let { bp.alpha = (op * 255).roundToInt(); c.drawBitmap(it, null, drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, bp) }
+        restBmp?.let { bp.alpha = 255; c.drawBitmap(it, null, drawBounds2.also { bounds -> bounds.set(0f, 0f, w, h) }, bp) }
         // the two frosted glass sheets
         fun sheet(left: Float, top: Float, sw: Float, sh: Float, deg: Float, fill: Float, line: Float) {
             c.withSave { c.rotate(deg, left + sw / 2f, top + sh / 2f)
             sheetFill.color = LK.a(Color.WHITE, fill); sheetLine.color = LK.a(Color.WHITE, line); sheetLine.strokeWidth = d
-            val r = RectF(left, top, left + sw, top + sh); val rr = 48f * d
+            val r = drawBounds3.also { bounds -> bounds.set(left, top, left + sw, top + sh) }; val rr = 48f * d
             c.drawRoundRect(r, rr, rr, sheetFill)
             r.inset(d / 2f, d / 2f); c.drawRoundRect(r, rr, rr, sheetLine)
             }
@@ -435,6 +438,14 @@ internal class OtpRow(ctx: Context, private val n: Int = 6) : FrameLayout(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.regular; textSize = Ui.dp(14f); textAlign = Paint.Align.CENTER; color = AK.fg }
         override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(36f * n), Ui.dpi(36f))
+        private val outlinePath = android.graphics.Path()
+        private val drawBounds = android.graphics.RectF()
+        private val outlinePath2 = android.graphics.Path()
+        private val drawBounds2 = android.graphics.RectF()
+        private val outlinePath3 = android.graphics.Path()
+        private val drawBounds3 = android.graphics.RectF()
+        private val outlinePath4 = android.graphics.Path()
+        private val drawBounds4 = android.graphics.RectF()
         override fun onDraw(c: Canvas) {
             val s = Ui.dp(36f); val r = Ui.dp(AK.MD); val lw = Ui.dp(1f)
             val focused = edit.hasFocus() && edit.isEnabled
@@ -444,8 +455,8 @@ internal class OtpRow(ctx: Context, private val n: Int = 6) : FrameLayout(ctx) {
             for (i in 0 until n) {
                 val x = i * s
                 val rad = floatArrayOf(if (i == 0) r else 0f, if (i == n - 1) r else 0f, if (i == n - 1) r else 0f, if (i == 0) r else 0f)
-                val path = android.graphics.Path()
-                path.addRoundRect(RectF(x, 0f, x + s, s), floatArrayOf(rad[0], rad[0], rad[1], rad[1], rad[2], rad[2], rad[3], rad[3]), android.graphics.Path.Direction.CW)
+                val path = outlinePath.apply { rewind() }
+                path.addRoundRect(drawBounds.also { bounds -> bounds.set(x, 0f, x + s, s) }, floatArrayOf(rad[0], rad[0], rad[1], rad[1], rad[2], rad[2], rad[3], rad[3]), android.graphics.Path.Direction.CW)
                 p.style = Paint.Style.FILL; p.color = Color.argb(13, 0, 0, 0)
                 c.withSave { c.translate(0f, lw); c.drawPath(path, p); }
             }
@@ -454,9 +465,9 @@ internal class OtpRow(ctx: Context, private val n: Int = 6) : FrameLayout(ctx) {
                 p.style = Paint.Style.FILL; p.color = line
                 // border-y + border-r (+ border-l on the first), drawn as filled strips inside the box
                 val rl = if (i == 0) r else 0f; val rr = if (i == n - 1) r else 0f
-                val outer = android.graphics.Path().apply { addRoundRect(RectF(x, 0f, x + s, s), floatArrayOf(rl, rl, rr, rr, rr, rr, rl, rl), android.graphics.Path.Direction.CW) }
+                val outer = outlinePath2.apply { rewind(); addRoundRect(drawBounds2.also { bounds -> bounds.set(x, 0f, x + s, s) }, floatArrayOf(rl, rl, rr, rr, rr, rr, rl, rl), android.graphics.Path.Direction.CW) }
                 val innerL = x + (if (i == 0) lw else 0f)
-                val inner = android.graphics.Path().apply { addRoundRect(RectF(innerL, lw, x + s - lw, s - lw), floatArrayOf((rl - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f)), android.graphics.Path.Direction.CW) }
+                val inner = outlinePath3.apply { rewind(); addRoundRect(drawBounds3.also { bounds -> bounds.set(innerL, lw, x + s - lw, s - lw) }, floatArrayOf((rl - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rr - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f), (rl - lw).coerceAtLeast(0f)), android.graphics.Path.Direction.CW) }
                 outer.op(inner, android.graphics.Path.Op.DIFFERENCE)
                 c.drawPath(outer, p)
                 val ch = code.getOrNull(i)?.toString() ?: ""
@@ -466,7 +477,7 @@ internal class OtpRow(ctx: Context, private val n: Int = 6) : FrameLayout(ctx) {
                 val x = active * s
                 val rl = if (active == 0) r else 0f; val rr = if (active == n - 1) r else 0f
                 p.style = Paint.Style.STROKE; p.strokeWidth = lw; p.color = AK.ring
-                val ringPath = android.graphics.Path().apply { addRoundRect(RectF(x - lw / 2f, -lw / 2f, x + s + lw / 2f, s + lw / 2f), floatArrayOf(rl + lw / 2f, rl + lw / 2f, rr + lw / 2f, rr + lw / 2f, rr + lw / 2f, rr + lw / 2f, rl + lw / 2f, rl + lw / 2f), android.graphics.Path.Direction.CW) }
+                val ringPath = outlinePath4.apply { rewind(); addRoundRect(drawBounds4.also { bounds -> bounds.set(x - lw / 2f, -lw / 2f, x + s + lw / 2f, s + lw / 2f) }, floatArrayOf(rl + lw / 2f, rl + lw / 2f, rr + lw / 2f, rr + lw / 2f, rr + lw / 2f, rr + lw / 2f, rl + lw / 2f, rl + lw / 2f), android.graphics.Path.Direction.CW) }
                 c.drawPath(ringPath, p)
                 if (code.getOrNull(active) == null && caretOn) {
                     p.style = Paint.Style.FILL; p.color = AK.fg

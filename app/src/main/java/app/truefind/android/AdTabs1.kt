@@ -294,7 +294,7 @@ class AdGrowth(a: AdminScreen) : AdTab(a) {
                     r.set(x, h - bh, x + bw, h)
                     c.withSave { c.clipRect(r)
                     val rad = Ui.dp(4f)
-                    c.drawRoundRect(RectF(r.left, r.top, r.right, r.bottom + rad), rad, rad, p)
+                    c.drawRoundRect(r.left, r.top, r.right, r.bottom + rad, rad, rad, p)
                     p.color = AK.purple
                     val th = (bh * (t / s)).toFloat()
                     c.drawRect(r.left, h - th, r.right, h, p)

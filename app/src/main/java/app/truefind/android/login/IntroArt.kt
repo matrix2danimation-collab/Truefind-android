@@ -312,8 +312,9 @@ ${node(116, 228)}${node(206, 276)}${node(104, 272)}${node(240, 238)}
     @SuppressLint("ViewConstructor")
     class Bars(ctx: Context, m: Motion, panel: Int = 0) : Mv(ctx, m, panel) {
         private val r = RectF()
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, LK.c("#B9A6FF"), LK.c("#7C5CFF"), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
-            if (p.shader == null) p.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), LK.c("#B9A6FF"), LK.c("#7C5CFF"), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, 0f, height.toFloat())
             val bw = Ui.dp(2.5f); val gap = Ui.dp(2f); val hh = height.toFloat()
             for (k in 0 until 7) {
                 val h = Ui.dp(4f) + (hh - Ui.dp(4f)) * wave(t + 1000L - k * 120L, 1000L)
@@ -349,10 +350,11 @@ ${node(116, 228)}${node(206, 276)}${node(104, 272)}${node(240, 238)}
     class CallBall(ctx: Context, m: Motion, private val accept: Boolean) : Mv(ctx, m, 0) {
         private val phone = WK.ico(Art36.icon("phone", 2.2f), Color.WHITE, 18f)
         private val sh = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, if (accept) LK.c("#34D399") else LK.c("#FF7A72"), if (accept) LK.c("#059669") else LK.c("#E5484D"), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val cx = width / 2f; val cy = height / 2f; val r = width / 2f
-            if (p.shader == null) p.shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(),
-                if (accept) LK.c("#34D399") else LK.c("#FF7A72"), if (accept) LK.c("#059669") else LK.c("#E5484D"), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, width.toFloat(), height.toFloat())
+
             sh.color = if (accept) Color.argb(60, 5, 150, 105) else Color.argb(55, 229, 72, 77)
             c.drawCircle(cx, cy + Ui.dp(3f), r - Ui.dp(1f), sh)
             c.drawCircle(cx, cy, r - Ui.dp(2f), p)

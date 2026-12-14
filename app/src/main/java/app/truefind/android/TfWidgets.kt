@@ -31,7 +31,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /** The True Find loader: the Claude-style spinning arc (owner, 8 Dec 2026; was the five-dot "long train"). */
-class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = Tf.BLUE) : View(ctx) {
+class TfLoader @JvmOverloads constructor(ctx: Context, private val sizeDp: Float = 24f, var color: Int = Tf.BLUE) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
     private val ease = PathInterpolator(0.5f, 0f, 0.5f, 1f)
@@ -58,7 +58,7 @@ class TfLoader(ctx: Context, private val sizeDp: Float = 24f, var color: Int = T
 }
 
 /** The on / off switch of Profile (46 × 28). */
-class TfToggle(ctx: Context, private val onColor: Int = Ui.c("#4A2FC5")) : View(ctx) {
+class TfToggle @JvmOverloads constructor(ctx: Context, private val onColor: Int = Ui.c("#4A2FC5")) : View(ctx) {
     var on = false
         private set
     var onChange: ((Boolean) -> Unit)? = null

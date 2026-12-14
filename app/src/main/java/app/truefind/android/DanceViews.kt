@@ -316,6 +316,8 @@ class VoteBarsView(ctx: Context) : View(ctx) {
         invalidate()
     }
 
+    private val paGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, DK.BAR_A[0], DK.BAR_A[1], Shader.TileMode.CLAMP))
+    private val pbGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, DK.BAR_B[0], DK.BAR_B[1], Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f) return
@@ -323,8 +325,8 @@ class VoteBarsView(ctx: Context) : View(ctx) {
         val frac = cur.coerceIn(14f, 86f) / 100f
         val wa = (w - gap) * frac
         ra.set(0f, 0f, wa, h); rb.set(wa + gap, 0f, w, h)
-        pa.shader = LinearGradient(0f, 0f, wa, 0f, DK.BAR_A[0], DK.BAR_A[1], Shader.TileMode.CLAMP)
-        pb.shader = LinearGradient(rb.left, 0f, w, 0f, DK.BAR_B[0], DK.BAR_B[1], Shader.TileMode.CLAMP)
+        pa.shader = paGradient.line(0f, 0f, wa, 0f)
+        pb.shader = pbGradient.line(rb.left, 0f, w, 0f)
         val big = h / 2f; val small = Ui.dp(4f)
         path.reset(); path.addRoundRect(ra, floatArrayOf(big, big, small, small, small, small, big, big), Path.Direction.CW); c.drawPath(path, pa); c.drawPath(path, edge)
         path.reset(); path.addRoundRect(rb, floatArrayOf(small, small, big, big, big, big, small, small), Path.Direction.CW); c.drawPath(path, pb); c.drawPath(path, edge)

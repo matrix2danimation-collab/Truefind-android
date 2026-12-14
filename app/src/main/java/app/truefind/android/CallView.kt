@@ -377,17 +377,17 @@ class CallView(
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
             val rate = if (s.practice) (if (s.video) 40 else 10) else s.rate
-            kind.text = "${if (s.video) "Video" else "Voice"} call${if (rate > 0) " · $rate coins/min" else ""}"
+            kind.showLabel(R.string.label_call_view_call, if (s.video) "Video" else "Voice", if (rate > 0) " · $rate coins/min" else "")
             // a Reconnect call that can't reach her: "Riya is away · Connecting you to someone online…"
             if (s.goingRandom) {
-                line.text = "${who.ifEmpty { "She" }} is away"
-                sub.text = "Connecting you to someone online…"
+                line.showLabel(R.string.label_call_view_is_away, who.ifEmpty { "She" })
+                sub.setText(R.string.label_call_view_connecting_you_to_someone_online)
                 sub.visibility = VISIBLE
                 face.setPhoto(s.otherPhoto)
                 face.grey = true
                 pulses.on = true; pulses.visibility = VISIBLE
                 dotGreen.visibility = VISIBLE; dotRed.visibility = GONE
-                status.text = "Finding someone online"
+                status.setText(R.string.label_call_view_finding_someone_online)
                 action = "close"
                 btn.set("Cancel", CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f))
                 return
@@ -930,7 +930,7 @@ class CallView(
                 badge(peerHeart, liked)
                 muteBadge.visibility = if (s.muted) VISIBLE else GONE
                 peerMuteBadge.visibility = if (s.peerMuted && !ended) VISIBLE else GONE
-                dateTitle.text = "Reconnect with $peerName?"
+                dateTitle.showLabel(R.string.label_call_view_reconnect_with, peerName)
                 dateAsk.visibility = if (liked) INVISIBLE else VISIBLE
                 dateSent.visibility = if (liked) VISIBLE else INVISIBLE
                 heartCircle.alpha = if (flying) .35f else 1f
@@ -992,7 +992,7 @@ class CallView(
                 vHeartBtn.isClickable = !hidden && !ended; vGoChat.isClickable = !hidden && !ended
                 panel.animate().translationY(if (hidden) panel.height * 1.1f else 0f).setDuration(350).setInterpolator(CallKit.EASE_OUT_BACK).start()
                 val left1 = s.secsLeft
-                showBtns.text = "${if (s.showLeft && left1 != null && !ended) CallKit.fmtLeft(left1) + " left" else CallKit.fmt(s.seconds)} · Show buttons"
+                showBtns.showLabel(R.string.label_call_view_show_buttons, if (s.showLeft && left1 != null && !ended) CallKit.fmtLeft(left1) + " left" else CallKit.fmt(s.seconds))
                 showBtns.visibility = if (hidden) VISIBLE else GONE
                 // Flip works while my camera is on (the practice call: once its camera is there)
                 val flipOk = !s.camOff && !ended && (!s.practice || practiceCam != null || s.mode == CallSession.Mode.PREVIEW)
@@ -1012,7 +1012,7 @@ class CallView(
             val countDown = s.showLeft && left != null && !ended
             if (!v) {
                 val rate = if (s.practice) (if (s.video) 40 else 10) else s.rate
-                minsChip.text = "$rate coins / min"
+                minsChip.showLabel(R.string.label_call_view_coins_min, rate)
                 minsChip.visibility = if (s.showLeft && rate > 0 && !ended) VISIBLE else GONE
                 val want = if (countDown) "TIME LEFT" else "DURATION"
                 if (durLabel.text.toString() != want) durLabel.text = want

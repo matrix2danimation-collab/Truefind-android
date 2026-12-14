@@ -350,8 +350,8 @@ object DanceSheets {
         btn.setOnClickListener {
             if (busy) return@setOnClickListener
             val d = details.text.toString().trim()
-            if (reason.isEmpty()) { err.text = "Choose a reason."; err.visibility = View.VISIBLE; return@setOnClickListener }
-            if (d.length < 10) { err.text = "Please write what happened (at least 10 letters)."; err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (reason.isEmpty()) { err.setText(R.string.label_dance_sheets_choose_a_reason); err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (d.length < 10) { err.setText(R.string.label_dance_sheets_please_write_what_happened_at_least); err.visibility = View.VISIBLE; return@setOnClickListener }
             busy = true; err.visibility = View.GONE
             DanceApi.call("report", JSONObject().put("room_id", roomId).put("user_id", u.optString("user_id")).put("reason", reason).put("details", d)) { r ->
                 busy = false
@@ -534,13 +534,13 @@ object DanceSheets {
             sb.append(" of the entry fees and "); a = sb.length; sb.append("70%"); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
             sb.append(" of the gifts you receive${if (mode != "solo") " (dancers earn 70% of their own gifts)" else ""}.")
             note.text = sb
-            if (!busy) start.text = "Start ${info.label}"
+            if (!busy) start.showLabel(R.string.label_dance_sheets_start, info.label)
             start.contentDescription = "Start ${info.label}"
         }
         start.setOnClickListener {
             if (busy) return@setOnClickListener
             val t = title.text.toString().trim()
-            if (t.isNotEmpty() && t.length < 3) { err.text = "Title needs at least 3 letters."; err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (t.isNotEmpty() && t.length < 3) { err.setText(R.string.label_dance_sheets_title_needs_at_least_3_letters); err.visibility = View.VISIBLE; return@setOnClickListener }
             busy = true; err.visibility = View.GONE; start.text = ""; spin.visibility = View.VISIBLE
             DanceApi.call("go_live", JSONObject().put("mode", mode).put("title", t).put("language", lang)) { r ->
                 busy = false; spin.visibility = View.GONE; paint()
@@ -738,7 +738,7 @@ object DanceSheets {
                 for (k in 0 until c.childCount) (c.getChildAt(k) as TextView).setTextColor(if (on) Color.WHITE else DK.INK)
                 c.isSelected = on
             }
-            if (!busy) start.text = "Start $m min battle"
+            if (!busy) start.showLabel(R.string.label_dance_sheets_start_min_battle, m)
             start.contentDescription = "Start $m min battle"
         }
         mins.forEachIndexed { i, x ->

@@ -275,6 +275,7 @@ class RecentFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
 
     override fun onMeasure(w: Int, h: Int) { val s = Ui.dpi(sizeDp); setMeasuredDimension(s, s) }
 
+    private val photoBrush = app.truefind.android.PhotoBrush()
     override fun onDraw(c: Canvas) {
         val s = width.toFloat()
         val bw = Ui.dp(1.5f)
@@ -284,10 +285,8 @@ class RecentFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
         val inner = s - 2f * bw
         val b = bmp
         if (b != null && !b.isRecycled) {
-            p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                val k = max(inner / b.width, inner / b.height)
-                setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate(bw + (inner - b.width * k) / 2f, bw + (inner - b.height * k) / 2f) })
-            }
+            val k = max(inner / b.width, inner / b.height)
+            p.shader = photoBrush.crop(b, k, bw + (inner - b.width * k) / 2f, bw + (inner - b.height * k) / 2f)
             c.drawCircle(s / 2f, s / 2f, inner / 2f, p)
             p.shader = null
         } else {
@@ -403,6 +402,7 @@ class RecentShimmer(ctx: Context, private val radiusDp: Float, private val base:
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(base, light, base), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
@@ -412,7 +412,7 @@ class RecentShimmer(ctx: Context, private val radiusDp: Float, private val base:
         // the band's middle: from the right edge, one tile (2 × the width) to the left per loop
         var mid = w - 2f * w * f
         if (mid < -0.5f * w) mid += 2f * w
-        p.shader = LinearGradient(mid - 0.5f * w, 0f, mid + 0.5f * w, 0f, intArrayOf(base, light, base), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+        p.shader = pGradient.line(mid - 0.5f * w, 0f, mid + 0.5f * w, 0f)
         c.drawRoundRect(r, rad, rad, p)
         p.shader = null
     }

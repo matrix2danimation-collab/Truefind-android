@@ -506,8 +506,8 @@ class AdLive(a: AdminScreen) : AdTab(a) {
             val started = AF.ms(AF.s(c, "started_at"))
             val secs = if (started > 0) max(0L, ((System.currentTimeMillis() - started) / 1000.0).roundToLong()) else 0L
             val stuck = AF.b(c, "stuck")
-            v.text = (if (AF.s(c, "status") == "ringing") "Ringing · ${AF.ago(AF.s(c, "created_date"))}" else "${AF.dur(secs)} · ${AF.nf(AF.n(c, "rate"))} coins/min") +
-                (if (stuck) " · phones quiet ${Math.round(AF.n(c, "quiet_seconds") / 60)} min (jobs will end it)" else "")
+            v.showLabel(R.string.label_admin_call, if (AF.s(c, "status") == "ringing") "Ringing · ${AF.ago(AF.s(c, "created_date"))}" else "${AF.dur(secs)} · ${AF.nf(AF.n(c, "rate"))} coins/min",
+                if (stuck) " · phones quiet ${Math.round(AF.n(c, "quiet_seconds") / 60)} min (jobs will end it)" else "")
         }
     }
 
@@ -767,7 +767,7 @@ class AdPayouts(a: AdminScreen) : AdTab(a) {
                 val d = r.data
                 a.saveFile("truefind-payouts-${AF.s(d, "fy").ifEmpty { fy }}.csv", "text/csv", ("\uFEFF" + AF.s(d, "csv")).toByteArray(Charsets.UTF_8))
                 val t = AF.o(d, "totals")
-                last.text = "${AF.nf(AF.n(d, "count"))} payouts · sent ₹${AF.rup(AF.n(t, "net"))} · TDS ₹${AF.rup(AF.n(t, "tds"))}"
+                last.showLabel(R.string.label_ad_tabs2_payouts_sent_tds, AF.nf(AF.n(d, "count")), AF.rup(AF.n(t, "net")), AF.rup(AF.n(t, "tds")))
                 last.visibility = View.VISIBLE
             }
         }

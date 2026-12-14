@@ -193,14 +193,15 @@ object CallKit {
     }
 
     /** the gold "TF" coin of the call panel (CoinTF) */
-    class CoinTF(ctx: Context, private val sizeDp: Float = 22f) : View(ctx) {
+    class CoinTF @JvmOverloads constructor(ctx: Context, private val sizeDp: Float = 22f) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Ui.bold; color = Ui.c("#6B4500") }
         override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(sizeDp), Ui.dpi(sizeDp))
+        private val outlinePath = android.graphics.Path()
         override fun onDraw(c: Canvas) {
             val s = width.toFloat(); val r = s / 2f
             c.save()
-            val clip = android.graphics.Path().apply { addCircle(r, r, r, android.graphics.Path.Direction.CW) }
+            val clip = outlinePath.apply { rewind(); addCircle(r, r, r, android.graphics.Path.Direction.CW) }
             c.clipPath(clip)
             p.style = Paint.Style.FILL; p.color = Ui.c("#FFB800"); c.drawCircle(r, r, r, p)
             // inset 0 -2px 0 #B37800: a darker rim along the bottom
@@ -216,7 +217,7 @@ object CallKit {
     }
 
     /** the talk bars (dcsEq .8 s, each bar its own delay) */
-    class Bars(ctx: Context, private val white: Boolean = false, private val count: Int = 7) : LoopView(ctx, 800) {
+    class Bars @JvmOverloads constructor(ctx: Context, private val white: Boolean = false, private val count: Int = 7) : LoopView(ctx, 800) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else N_ACC }   // Night Highlights: lavender bars
         private val r = RectF()
         private val delays = floatArrayOf(0f, .12f, .28f, .05f, .4f, .18f, .33f, .08f, .24f)
@@ -307,6 +308,8 @@ class CallFace(ctx: Context, private val sizeDp: Float, borderDp: Float, private
             val from = color
             anim = ValueAnimator.ofArgb(from, c).apply { duration = 200; addUpdateListener { color = it.animatedValue as Int; invalidate() }; start() }
         }
+        private val photoBrush = app.truefind.android.PhotoBrush()
+        private val layerPaint = Paint()
         override fun onDraw(c: Canvas) {
             val s = minOf(width, height).toFloat()
             r.set(0f, 0f, s, s)
@@ -314,13 +317,11 @@ class CallFace(ctx: Context, private val sizeDp: Float, borderDp: Float, private
             p.shader = null; p.color = CallKit.LAV2; c.drawOval(r, p)
             val b = bmp
             if (b != null) {
-                p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                    val k = maxOf(s / b.width, s / b.height)
-                    setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((s - b.width * k) / 2f, (s - b.height * k) / 2f) })
-                }
+                val k = maxOf(s / b.width, s / b.height)
+                p.shader = photoBrush.crop(b, k, (s - b.width * k) / 2f, (s - b.height * k) / 2f)
                 c.drawOval(r, p); p.shader = null
             } else {
-                if (grey) { c.saveLayer(r, Paint().apply { colorFilter = greyFilter }); DefaultAvatar.draw(c, s); c.restore() } else DefaultAvatar.draw(c, s)
+                if (grey) { c.saveLayer(r, layerPaint.apply { colorFilter = greyFilter }); DefaultAvatar.draw(c, s); c.restore() } else DefaultAvatar.draw(c, s)
             }
             if (borderDp > 0f) {
                 val bw = Ui.dp(borderDp)

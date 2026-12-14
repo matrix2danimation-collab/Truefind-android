@@ -1093,7 +1093,7 @@ class MainActivity : ComponentActivity() {
     private var exitAskAt = 0L
     private fun exitTip() {
         val v = TextView(this).apply {
-            text = "Tap again to exit"; setTextColor(Color.WHITE); textSize = 14f; typeface = Ui.bold; gravity = Gravity.CENTER
+            setText(R.string.label_main_activity_tap_again_to_exit); setTextColor(Color.WHITE); textSize = 14f; typeface = Ui.bold; gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable().apply { setColor("#101215".toColorInt()); cornerRadius = Ui.dp(22f) }
             setPadding(Ui.dpi(20f), Ui.dpi(11f), Ui.dpi(20f), Ui.dpi(11f)); elevation = Ui.dp(30f); alpha = 0f
         }

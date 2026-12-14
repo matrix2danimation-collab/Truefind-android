@@ -131,7 +131,7 @@ class AdMembers(a: AdminScreen, initialQ: String) : AdTab(a) {
     override fun previewOpen(action: String) {
         when (action) {
             "phones" -> { kind = "phones"; renderFilters(); renderList() }
-            "search" -> { search?.setText("Pri") }
+            "search" -> { search?.setText(R.string.example_pri) }
         }
     }
 

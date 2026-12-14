@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -297,8 +300,8 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         val qid = q().str("id")
         if (qid != lastQ) { lastQ = qid; sc.voice.markVoice() }
 
-        roundNum.text = "Round $round of ${ss.int("total", 7)}"
-        roundTitle.text = "· " + if (round in 1..7) McData.LEVELS[round - 1].title else ""
+        roundNum.showLabel(R.string.label_mc_call_round_of, round, ss.int("total", 7))
+        roundTitle.showLabel(R.string.label_mc_call_value, if (round in 1..7) McData.LEVELS[round - 1].title else "")
         for (i in 0 until 7) {
             val n = i + 1
             progress[i].background = G.round(when { n < round -> MC.accent; n == round -> G.alpha(MC.accent, 0.55f); else -> MC.line }, 2f)
@@ -505,12 +508,12 @@ class McCallView(ctx: Context, private val sc: MoodChangerScreen) : FrameLayout(
         // 0–4 s in, 4–6 hold, 6–10 out; again 10–20; then done (boy)
         fun grow(to: Float) { circle.animate().scaleX(to).scaleY(to).setDuration(4000).setInterpolator(EASE_IN_OUT).start() }
         val steps = listOf(
-            0L to { small.text = "Breathe together before going deeper. 1 of 2"; label.text = "Breathe in…"; grow(1f) },
-            4000L to { label.text = "Hold…"; grow(1f) },
-            6000L to { label.text = "Breathe out…"; grow(0.72f) },
-            10000L to { small.text = "Breathe together before going deeper. 2 of 2"; label.text = "Breathe in…"; grow(1f) },
-            14000L to { label.text = "Hold…"; grow(1f) },
-            16000L to { label.text = "Breathe out…"; grow(0.72f) },
+            0L to { small.setText(R.string.label_mc_call_breathe_together_before_going_deeper_1); label.setText(R.string.label_mc_call_breathe_in); grow(1f) },
+            4000L to { label.setText(R.string.label_mc_call_hold); grow(1f) },
+            6000L to { label.setText(R.string.label_mc_call_breathe_out); grow(0.72f) },
+            10000L to { small.setText(R.string.label_mc_call_breathe_together_before_going_deeper_2); label.setText(R.string.label_mc_call_breathe_in); grow(1f) },
+            14000L to { label.setText(R.string.label_mc_call_hold); grow(1f) },
+            16000L to { label.setText(R.string.label_mc_call_breathe_out); grow(0.72f) },
             20000L to { if (isHost) run("mindful_done") },
         )
         val token = qKey

@@ -680,7 +680,7 @@ class EtExperts(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
         l = if (chip == "Top Rated") l.sortedWith(compareByDescending<JSONObject> { Et.d(it, "rating") }.thenByDescending { Et.i(it, "reviews") })
         else l.sortedWith(compareByDescending<JSONObject> { if (EtM.freeToday(it, today)) 1 else 0 }.thenByDescending { Et.d(it, "rating") })
-        count.text = "${l.size} expert${if (l.size == 1) "" else "s"} found"
+        count.showLabel(R.string.label_et_member_expert_found, l.size, if (l.size == 1) "" else "s")
         list.removeAllViews()
         if (l.isEmpty()) list.put(ui.empty(if (all.isNotEmpty()) "No experts match. Try another filter." else "No expert is taking bookings right now. Please check again soon.", true), -1f, -2f)
         for (e in l) list.put(card(e, today), -1f, -2f)

@@ -241,12 +241,13 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     private fun lit(): String = touched ?: pressed?.takeIf { System.currentTimeMillis() - pressedAt < 1500 } ?: current
 
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Color.argb(0, 91, 59, 232), Color.argb(14, 91, 59, 232), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val top = barTop
         val w = width.toFloat(); val h = barPx.toFloat()
         if (!seamless) {
             // soft shadow above the bar: 0 -4px 16px rgba(91,33,182,.06)
-            p.shader = LinearGradient(0f, fabRoomPx.toFloat(), 0f, top, Color.argb(0, 91, 59, 232), Color.argb(14, 91, 59, 232), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, fabRoomPx.toFloat(), 0f, top)
             c.drawRect(0f, fabRoomPx.toFloat(), w, top, p); p.shader = null
         }
         p.color = Color.WHITE; c.drawRect(0f, top, w, top + h, p)

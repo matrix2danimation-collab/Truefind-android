@@ -282,18 +282,18 @@ class RectPhoto(ctx: Context, private val radius: Float) : View(ctx) {
             if (bmp == null && list.isNotEmpty()) Photos.loadCover(list, w, h) { b -> if (want == list && b != null) { bmp = b; invalidate() } }
         }
     }
+    private val photoBrush = app.truefind.android.PhotoBrush()
+    private val pGradient = app.truefind.android.GradientBrush(android.graphics.LinearGradient(0f, 0f, 1f, 0f, Ui.c("#e7e1ff"), Ui.c("#d7ceff"), android.graphics.Shader.TileMode.CLAMP))
     override fun onDraw(c: android.graphics.Canvas) {
         r.set(0f, 0f, width.toFloat(), height.toFloat())
         val b = bmp
         if (b != null) {
-            p.shader = android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP).apply {
-                val k = max(width.toFloat() / b.width, height.toFloat() / b.height)
-                setLocalMatrix(android.graphics.Matrix().apply { setScale(k, k); postTranslate((width - b.width * k) / 2f, (height - b.height * k) / 2f) })
-            }
+            val k = max(width.toFloat() / b.width, height.toFloat() / b.height)
+            p.shader = photoBrush.crop(b, k, (width - b.width * k) / 2f, (height - b.height * k) / 2f)
             c.drawRoundRect(r, radius, radius, p); p.shader = null
         } else {
             // the web's fallback: lavender gradient + the default avatar
-            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, height.toFloat(), Ui.c("#e7e1ff"), Ui.c("#d7ceff"), android.graphics.Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, 0f, height.toFloat())
             c.drawRoundRect(r, radius, radius, p); p.shader = null
             val s = min(width, height) * 0.62f
             c.save(); c.translate((width - s) / 2f, (height - s) / 2f); DefaultAvatar.draw(c, s); c.restore()

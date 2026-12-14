@@ -409,6 +409,7 @@ class MoreBandView(
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; typeface = Ui.bold; textAlign = Paint.Align.CENTER }
     private val path = Path()
     init { contentDescription = if (word == "MORE") "$pct% more coins" else "$pct% off" }
+    private val fillGradient = app.truefind.android.GradientBrush(android.graphics.LinearGradient(0f, 0f, 1f, 0f, top, bottom, android.graphics.Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         val inset = w * 3f / 38f
@@ -416,7 +417,7 @@ class MoreBandView(
         path.reset()
         path.moveTo(0f, h * 3.2f / 42f); path.lineTo(inset, 0f); path.lineTo(w - inset, 0f); path.lineTo(w, h * 3.2f / 42f); path.close()
         c.drawPath(path, fold)
-        fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+        fill.shader = fillGradient.line(0f, 0f, 0f, h)
         path.reset()
         path.moveTo(inset, 0f); path.lineTo(w - inset, 0f); path.lineTo(w - inset, h * 30f / 42f)
         path.lineTo(w / 2f, h); path.lineTo(inset, h * 30f / 42f); path.close()

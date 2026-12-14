@@ -117,7 +117,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var drawnPeople: Any? = NOT_YET
     private lateinit var lounges: HomeLounges
     private lateinit var dailyStrip: DailyStrip
-    private lateinit var squares: HomeSquares
+    private lateinit var squares: HomeActivities
     /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
     private var loungesAt = 0L
     private var loungesLoading = false
@@ -299,10 +299,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        // owner, 11 Dec 2026: Random match is off Home — in its place two square tiles from his picture: Games, and
-        // Share True Find (the old Share strip's colours made square). (rm stays made, unseen: the Online buttons read it.)
-        squares = HomeSquares(ctx, m, { v -> openGamesFrom(v) }, { shareApp() })
-        column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); leftMargin = m.pi(17f); rightMargin = m.pi(17f); bottomMargin = m.pi(24f) })   // (12 Dec 2026: no round Games button any more, so no extra room)
+        squares = HomeActivities(ctx, m, { v -> openGamesFrom(v) }, { shareApp() },
+            { pages.go("/dance") }, { lounges.openSinging() })
+        column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); bottomMargin = m.pi(10f) })
         body.add(squares)
 
 
@@ -850,7 +849,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
                 { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p),
-                rate = rateOf(if (vid) "video" else "voice"))
+                rate = rateOf(if (vid) "video" else "voice"), homeTint = i % 3)
         } }) { pages.go("/explore") }
     }
 
@@ -865,7 +864,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p -> {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day")   // (owner, 7 Dec 2026: the day plan, 36 coins)
+                "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day", homeTint = 3 + i % 3)   // (owner, 7 Dec 2026: the day plan, 36 coins)
         } }) { pages.go("/explore") }
     }
 

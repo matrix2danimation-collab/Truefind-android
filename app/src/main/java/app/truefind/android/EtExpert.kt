@@ -146,7 +146,7 @@ class EtXDash(et: ExpertTalkScreen, private val panel: EtPanel) : EtPage(et), Et
                     val upd = {
                         val n = System.currentTimeMillis()
                         val w = Et.i(bk, "warns")
-                        note.text = "You didn't pick up, so the member got a full refund. " + if (due > n) "Explain within ${Et.countdown(due - n)}." else "Overdue · $w warning${if (w == 1) "" else "s"} so far."
+                        note.showLabel(R.string.label_et_expert_you_didn_t_pick_up_so, if (due > n) "Explain within ${Et.countdown(due - n)}." else "Overdue · $w warning${if (w == 1) "" else "s"} so far.")
                     }
                     upd(); tickers.add(upd)
                     c.put(note)

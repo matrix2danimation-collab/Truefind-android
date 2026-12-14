@@ -199,7 +199,7 @@ object SdMyProfile {
                     setText(fBio); hint = "A few lines about you and who you are looking for"; setHintTextColor(K.soft); setTextColor(K.ink); typeface = Ui.regular; textSize = 16f
                     filters = arrayOf(InputFilter.LengthFilter(300)); minLines = 4; gravity = Gravity.TOP; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                     background = field(); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); setLineSpacing(0f, 1.2f)
-                    addTextChangedListener(watch { fBio = it; bioCount.text = "${it.length}/300" })
+                    addTextChangedListener(watch { fBio = it; bioCount.showLabel(R.string.label_ad_tabs3_300, it.length) })
                 }
                 f.addView(bioIn, lp(MATCH, WRAP).apply { height = WRAP }); bioIn.minHeight = dpi(112f)
                 f.addView(bioCount, lp(MATCH, WRAP, t = 4f))

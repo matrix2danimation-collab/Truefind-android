@@ -1,5 +1,8 @@
 package app.truefind.android.login
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -364,6 +367,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
             else -> CssBox(T36.SURF2, rDp)
         }
     }
+    private val layerPaint = Paint()
     override fun onDraw(c: Canvas) {
         val gap = Ui.dp(gapDp)
         val w = (width - gap * (n - 1)) / n
@@ -385,7 +389,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
                 val fm = tp.fontMetrics
                 c.drawText(ch, l + w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, tp)
             } else if (active && caretOn) {
-                val p = Paint().apply { color = T36.PRI; isAntiAlias = true }
+                val p = layerPaint.apply { color = T36.PRI; isAntiAlias = true }
                 c.drawRoundRect(l + w / 2f - Ui.dp(1f), h / 2f - Ui.dp(11f), l + w / 2f + Ui.dp(1f), h / 2f + Ui.dp(11f), Ui.dp(2f), Ui.dp(2f), p)
             }
         }
@@ -620,7 +624,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         look(nameRow, showName.isNotEmpty(), nameIn.hasFocus()); look(dobRow, showDob.isNotEmpty(), dobIn.hasFocus())
         look(stateRow, showState.isNotEmpty(), false); look(cityRow, showCity.isNotEmpty(), false)
         for ((v, t) in listOf(nameErr to showName, dobErr to showDob, stateErr to showState, cityErr to showCity)) { v.text = t; v.visibility = if (t.isNotEmpty()) View.VISIBLE else View.GONE }
-        ageV.text = "${dob.age} yrs"; ageV.visibility = if (dob.ok) View.VISIBLE else View.GONE
+        ageV.showLabel(R.string.label_welcome_steps_yrs, dob.age); ageV.visibility = if (dob.ok) View.VISIBLE else View.GONE
         stateV.text = page.fState.ifEmpty { "Select state" }; stateV.setTextColor(if (page.fState.isEmpty()) LK.ph else LK.ink)
         cityV.text = page.fCity.ifEmpty { "Select city" }; cityV.setTextColor(if (page.fCity.isEmpty()) LK.ph else LK.ink)
         cityChev.setImageDrawable(WK.ico(WK.CHEVRON, if (page.fState.isEmpty()) T36.TINT2 else T36.MUT, 13f, 8f))

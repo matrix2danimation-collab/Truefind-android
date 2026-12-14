@@ -299,7 +299,7 @@ class ReelPage(ctx: Context, private val video: String, thumb: String, title: St
     private fun failed() {
         spin.visibility = GONE; paused.visibility = GONE
         cover.alpha = 1f
-        note.text = "Could not play this reel. Check your internet and try again."
+        note.setText(R.string.label_reels_could_not_play_this_reel_check)
         note.visibility = VISIBLE
     }
 

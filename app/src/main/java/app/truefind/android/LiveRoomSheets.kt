@@ -266,8 +266,8 @@ object LiveRoomSheets {
         send.btn.setOnClickListener {
             if (send.busy) return@setOnClickListener
             val d = details.text.toString().trim()
-            if (reason.isEmpty()) { err.text = "Choose a reason."; err.visibility = View.VISIBLE; return@setOnClickListener }
-            if (d.length < 10) { err.text = "Please write what happened (at least 10 letters)."; err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (reason.isEmpty()) { err.setText(R.string.label_dance_sheets_choose_a_reason); err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (d.length < 10) { err.setText(R.string.label_dance_sheets_please_write_what_happened_at_least); err.visibility = View.VISIBLE; return@setOnClickListener }
             send.set(true); err.visibility = View.GONE
             val uris = ArrayList<String>()
             fun finish() {
@@ -407,7 +407,7 @@ object LiveRoomSheets {
         val mine = DK.t(ctx, "", 13f, DK.SUB, false).apply { visibility = View.GONE }
         c.addView(mine, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
         LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
-            if (r.ok) { mine.text = "Your coins: ${LK.n(r.data.optJSONObject("wallet")?.optLong("coins") ?: 0)}"; mine.visibility = View.VISIBLE }
+            if (r.ok) { mine.showLabel(R.string.label_live_room_sheets_your_coins, LK.n(r.data.optJSONObject("wallet")?.optLong("coins") ?: 0)); mine.visibility = View.VISIBLE }
         }
         val err = DK.t(ctx, "", 14f, Ui.c("#be123c"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         c.addView(err, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
@@ -681,7 +681,7 @@ object LiveRoomSheets {
             }, DK.llp(DK.WRAP, Ui.dpi(38f)))
             col.addView(coinRow)
             LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
-                if (r.ok) { coins = r.data.optJSONObject("wallet")?.optLong("coins") ?: 0; coinTv.text = "My Coins: ${LK.n(coins)}" }
+                if (r.ok) { coins = r.data.optJSONObject("wallet")?.optLong("coins") ?: 0; coinTv.showLabel(R.string.label_live_room_sheets_my_coins, LK.n(coins)) }
             }
             // who gets it
             val toRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -818,13 +818,13 @@ object LiveRoomSheets {
                 LiveApi.call("gift", JSONObject().put("room_id", page.roomId).put("to_user_id", to).put("gift_id", g.id).put("count", count).put("client_id", DK.newId())) { r ->
                     busy = false; send.set(false)
                     if (r.ok) {
-                        if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.text = "My Coins: ${LK.n(coins)}" }
+                        if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.showLabel(R.string.label_live_room_sheets_my_coins, LK.n(coins)) }
                         val toName = people.firstOrNull { it.optString("user_id") == to }?.optString("name").orEmpty()
                         s.close()
                         page.giftSent(JSONObject().put("id", "local-${System.currentTimeMillis()}").put("gift_id", g.id).put("count", count).put("name", "You").put("user_id", page.myId()).put("to_user_id", to).put("to_name", toName))
                         screen.showToast("${g.name}${if (count > 1) " x$count" else ""} sent 💜")
                     } else {
-                        if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.text = "My Coins: ${LK.n(coins)}" }
+                        if (r.data.has("balance")) { coins = r.data.optLong("balance"); coinTv.showLabel(R.string.label_live_room_sheets_my_coins, LK.n(coins)) }
                         errTv.text = if (r.noCoins) "You need ${LK.n(r.data.optLong("need", total))} coins. You have ${LK.n(r.data.optLong("balance"))}." else r.text("Gift not sent.")
                         err.visibility = View.VISIBLE
                         paint()
@@ -1290,6 +1290,9 @@ class ActivityChart(ctx: Context, private val data: List<JSONObject>, private va
     private val dotLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#8367ff"); style = Paint.Style.STROKE; strokeWidth = Ui.dp(2f) }
     init { contentDescription = "Room activity chart" }
     override fun onMeasure(w: Int, h: Int) { val ww = MeasureSpec.getSize(w); setMeasuredDimension(ww, (ww * 150f / 320f).toInt()) }
+    private val outlinePath = android.graphics.Path()
+    private val outlinePath2 = android.graphics.Path()
+    private val areaGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Ui.ca("#9178ff", 0.38f), Ui.ca("#9178ff", 0.03f), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         txt.typeface = Ui.regular
         val k = width / 320f
@@ -1309,10 +1312,10 @@ class ActivityChart(ctx: Context, private val data: List<JSONObject>, private va
             c.drawText(LK.c(t), L - 6, y(t) + 4, txt)
         }
         if (data.isNotEmpty()) {
-            val path = Path(); val fill = Path()
+            val path = outlinePath.apply { rewind() }; val fill = outlinePath2.apply { rewind() }
             values.forEachIndexed { i, v -> if (i == 0) path.moveTo(x(i), y(v)) else path.lineTo(x(i), y(v)) }
             fill.addPath(path); fill.lineTo(x(data.size - 1), H - B); fill.lineTo(L, H - B); fill.close()
-            area.shader = LinearGradient(0f, T, 0f, H - B, Ui.ca("#9178ff", 0.38f), Ui.ca("#9178ff", 0.03f), Shader.TileMode.CLAMP)
+            area.shader = areaGradient.line(0f, T, 0f, H - B)
             c.drawPath(fill, area)
             line.strokeWidth = 2.4f
             c.drawPath(path, line)

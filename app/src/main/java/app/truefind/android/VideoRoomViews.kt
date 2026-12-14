@@ -452,11 +452,11 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val h = page.host()
         val isHost = page.isHost()
         titleTv.text = r.optString("name").ifEmpty { "Live" }
-        idTv.text = "ID: ${r.optString("code")}"
+        idTv.showLabel(R.string.label_live_room_page_id, r.optString("code"))
         hostAv.set(h?.optString("photo"))
         hostName.text = DK.first(h?.optString("name")).ifEmpty { "Host" }
         val watching = page.watching()
-        onlineTv.text = "${LK.n(watching)} Online"
+        onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
         onlineTv.contentDescription = "$watching watching"
         val (big, side) = seating()
         mainBox.bind(big)
@@ -687,7 +687,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             // my own paid seat shows its price a minute
             val rate = if (person.me && !person.host) page.me()?.optInt("seat_rate") ?: 0 else 0
             ratePill.visibility = View.GONE   // owner, 8 Dec 2026: no "N/min" on the seat box (not for me, not for others)
-            ratePill.text = "$rate/min"
+            ratePill.showLabel(R.string.label_video_room_views_min, rate)
             // what shows: the video, or the photo (a demo room's "video", or while the video starts), or camera off / audio only
             val v = page.video
             val tv: View? = when {
@@ -798,7 +798,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             val left = until - System.currentTimeMillis()
             if (left <= 0) return false
             val s = (left / 1000).toInt()
-            timer.text = "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+            timer.showLabel(R.string.label_video_room_views_value, s / 60, (s % 60).toString().padStart(2, '0'))
             val w = width
             if (w > 0) (fill.layoutParams as LayoutParams).let { lp -> val nw = (w * min(1f, left.toFloat() / total)).toInt(); if (lp.width != nw) { lp.width = nw; fill.layoutParams = lp } }
             return true
@@ -1105,7 +1105,7 @@ object LoungeSheets {
         LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
             if (!r.ok) return@other
             val c = r.data.optJSONObject("wallet")?.optLong("coins") ?: 0L
-            tv.text = "Your coins: ${LK.n(c)}"; tv.visibility = View.VISIBLE
+            tv.showLabel(R.string.label_live_room_sheets_your_coins, LK.n(c)); tv.visibility = View.VISIBLE
             done?.invoke(c)
         }
     }
@@ -1245,7 +1245,7 @@ object LoungeSheets {
         val busy = HashSet<String>()
         fun render() {
             val taken = page.cohosts().size
-            head.text = "$taken of ${LK.VIDEO_SEATS} seats taken · guests pay for their seat by the minute"
+            head.showLabel(R.string.label_video_room_views_of_seats_taken_guests_pay_for, taken, LK.VIDEO_SEATS)
             list.removeAllViews()
             val wl = page.wishlist()
             if (wl.isEmpty()) {
@@ -1390,14 +1390,14 @@ object LoungeSheets {
             for (tv in listOf(pvName, pvAmt, pvTier, pvText, pvFoot)) tv.setTextColor(t.fg)
             pvAmt.text = "$amount"
             pvAmt.background = DK.pill(if (t.n == 2) Ui.ca("#1A0B2E", 0.12f) else Ui.ca("#ffffff", 0.22f))
-            pvTier.text = "TIER ${t.n}"
+            pvTier.showLabel(R.string.label_video_room_views_tier, t.n)
             val m = msg.text.toString().trim()
             pvText.text = m.ifEmpty { "Your message shows here" }
             pvText.alpha = if (m.isEmpty()) 0.75f else 1f
             pvText.typeface = if (t.n >= 2) Ui.bold else Ui.regular
-            pvFoot.text = "📌 Pinned for ${LK.pinLabel(t.pinSec)} · up to ${t.limit} letters"
+            pvFoot.showLabel(R.string.label_video_room_views_pinned_for_up_to_letters, LK.pinLabel(t.pinSec), t.limit)
             val len = msg.text.toString().length
-            counter.text = "$len/${t.limit}"
+            counter.showLabel(R.string.label_et_kit_value, len, t.limit)
             counter.setTextColor(if (len > t.limit) Ui.c("#be123c") else DK.SUB)
             val lack = balance in 0 until amount
             send.btn.text = if (lack) "Not enough coins" else "Send · $amount coins"
@@ -1431,8 +1431,8 @@ object LoungeSheets {
             val m = msg.text.toString().trim()
             err.visibility = View.GONE
             when {
-                m.isEmpty() -> { err.text = "Write your message."; err.visibility = View.VISIBLE; return@setOnClickListener }
-                m.length > t.limit -> { err.text = "Up to ${t.limit} letters for $amount coins. Pick more coins for a longer message."; err.visibility = View.VISIBLE; return@setOnClickListener }
+                m.isEmpty() -> { err.setText(R.string.label_video_room_views_write_your_message); err.visibility = View.VISIBLE; return@setOnClickListener }
+                m.length > t.limit -> { err.showLabel(R.string.label_video_room_views_up_to_letters_for_coins_pick, t.limit, amount); err.visibility = View.VISIBLE; return@setOnClickListener }
                 balance in 0 until amount -> {
                     val sb = SpannableStringBuilder("You have ${LK.n(balance)} coins.  Top up")
                     sb.setSpan(ForegroundColorSpan(DK.PURPLE), sb.length - 6, sb.length, 0)

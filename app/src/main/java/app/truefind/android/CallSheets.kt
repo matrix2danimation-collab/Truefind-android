@@ -752,7 +752,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         val inf = info
         val p = inf?.optJSONObject("peer") ?: JSONObject()
         val name = CallKit.firstName(Tf.s(p, "name").ifEmpty { s.otherName }).ifEmpty { "Them" }
-        barName.text = "On call with $name"
+        barName.showLabel(R.string.label_call_sheets_on_call_with, name)
         val age = Tf.s(p, "age")
         cardName.text = if (age.isNotEmpty()) "$name, $age" else name
         cardVerified.visibility = if (p.optBoolean("verified")) View.VISIBLE else View.GONE
@@ -776,19 +776,19 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         startBox.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE
         spacer.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE
         chatBox.visibility = if (chatOpen) View.VISIBLE else View.GONE
-        startTitle.text = "Chat with $name"
-        startFree.text = "Locked"
+        startTitle.showLabel(R.string.label_call_sheets_chat_with, name)
+        startFree.setText(R.string.label_call_sheets_locked)
         startFree.visibility = if (locked) View.VISIBLE else View.GONE
-        startBtnText.text = "Open Chat"
+        startBtnText.setText(R.string.label_call_sheets_open_chat)
         startBox.alpha = if (busy && !chatOpen) .6f else 1f
-        chatTitle.text = "Chat with $name"
-        chatFree.text = "Demo · not sent"
+        chatTitle.showLabel(R.string.label_call_sheets_chat_with, name)
+        chatFree.setText(R.string.label_call_sheets_demo_not_sent)
         chatFree.visibility = if (demo && !locked) View.VISIBLE else View.GONE
-        lockText.text = "Chat is locked. Reconnect with $name to chat and call again — the call keeps going."
+        lockText.showLabel(R.string.label_call_sheets_chat_is_locked_reconnect_with_to, name)
         sendErrText.text = sendErr; sendErrText.visibility = if (sendErr.isEmpty()) View.GONE else View.VISIBLE
         inputRow.visibility = if (locked) View.GONE else View.VISIBLE
         lockedBox.visibility = if (locked) View.VISIBLE else View.GONE
-        empty.text = "Say hi to $name"
+        empty.showLabel(R.string.label_call_sheets_say_hi_to, name)
         paintSend()
         renderMsgs(false)
     }

@@ -362,13 +362,14 @@ class EtSkel(ctx: Context, private val radiusDp: Float, private val base: Int = 
     override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
     override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); sync() }
     override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); sync() }
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(base, hi, base), floatArrayOf(0f, .5f, 1f), Shader.TileMode.REPEAT))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f) return
         // a light band moving right to left across the block, like the web's 400 % gradient sliding by
         val band = w * 2f
         val x0 = w - t * band * 2f
-        p.shader = LinearGradient(x0, 0f, x0 + band, 0f, intArrayOf(base, hi, base), floatArrayOf(0f, .5f, 1f), Shader.TileMode.REPEAT)
+        p.shader = pGradient.line(x0, 0f, x0 + band, 0f)
         r.set(0f, 0f, w, h)
         val rr = Ui.dp(radiusDp)
         c.drawRoundRect(r, rr, rr, p)
@@ -417,7 +418,7 @@ fun etTextArea(ctx: Context, hint: String, max: Int = 600, rows: Int = 4, initia
     val f = EtField(ctx, hint, true, rows, max)
     f.setText(initial)
     val n = etT(ctx, "${initial.length}/$max", 11.5f, Et.MUT)
-    f.onText = { s -> n.text = "${s.length}/$max"; onChange(s) }
+    f.onText = { s -> n.showLabel(R.string.label_et_kit_value, s.length, max); onChange(s) }
     box.put(f, -1f, -2f)
     box.put(n, -2f, -2f, g = Gravity.END)
     return box

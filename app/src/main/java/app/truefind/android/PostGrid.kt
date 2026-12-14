@@ -64,7 +64,7 @@ object PostGrid {
     }
 
     /** three across, every place 3 wide : 4 high, [gapDp] between them (Instagram's grid) */
-    class Grid(ctx: Context, private val gapDp: Float = 2f) : ViewGroup(ctx) {
+    class Grid @JvmOverloads constructor(ctx: Context, private val gapDp: Float = 2f) : ViewGroup(ctx) {
         private val g get() = Ui.dpi(gapDp)
         private fun cellW(w: Int) = (w - 2 * g) / 3
         private fun cellH(w: Int) = cellW(w) * 4 / 3

@@ -424,7 +424,7 @@ class CallPill(ctx: android.content.Context, onTap: () -> Unit) : android.widget
 }
 
 /** a small dot blinking 1 → .35 → 1 every 1.2 s */
-class LiveBlinkDot(ctx: android.content.Context, private val color: Int = Ui.c("#22C55E"), private val ms: Long = 1200, private val low: Float = .35f) : View(ctx) {
+class LiveBlinkDot @JvmOverloads constructor(ctx: android.content.Context, private val color: Int = Ui.c("#22C55E"), private val ms: Long = 1200, private val low: Float = .35f) : View(ctx) {
     private val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     private var a = 1f
     private val anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {

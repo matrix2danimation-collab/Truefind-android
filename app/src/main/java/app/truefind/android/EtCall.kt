@@ -166,7 +166,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         voice.setSession(if (live && !demo) bookingId else null)
         holdService(live)
         leftPill.visibility = if (live) View.VISIBLE else View.INVISIBLE
-        leftPill.text = "${Et.mmss(left())} left"
+        leftPill.showLabel(R.string.label_et_call_left, Et.mmss(left()))
         warn.visibility = if (role == "member" && Et.i(st, "report_count") == 1 && live) View.VISIBLE else View.GONE
         ring.on = stt == "ringing" || (live && voice.speakingPartner)
         ring.green = live
@@ -186,7 +186,7 @@ class EtCallPage(et: ExpertTalkScreen, private val bookingId: String, private va
         val ringAt = ms(Et.s(st, "ring_at"))
         val ringLeft = maxOf(0.0, 45 - (System.currentTimeMillis() - ringAt) / 1000.0)
         ringNote.visibility = if (stt == "ringing" && role == "member") View.VISIBLE else View.GONE
-        ringNote.text = "${Math.ceil(ringLeft).toInt()}s · if she doesn't pick up twice, you get a full refund"
+        ringNote.showLabel(R.string.label_et_call_s_if_she_doesn_t_pick, Math.ceil(ringLeft).toInt())
         reportLink.visibility = if (live && role == "member") View.VISIBLE else View.GONE
         // the buttons at the bottom (built again only when what they are changes)
         val key = "$stt|$role|$missed|$busy"

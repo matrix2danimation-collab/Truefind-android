@@ -263,10 +263,11 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val oval = RectF()
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        private val glowRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(150, 196, 140, 255), Color.argb(40, 196, 140, 255), Color.TRANSPARENT), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
             val cx = w / 2f; val cy = h * .40f
-            glow.shader = RadialGradient(cx, cy, w * .55f, intArrayOf(Color.argb(150, 196, 140, 255), Color.argb(40, 196, 140, 255), Color.TRANSPARENT), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+            glow.shader = glowRadial.circle(cx, cy, w * .55f)
             ring.strokeWidth = h * .018f
             ring.color = Color.argb(150, 230, 210, 255)
             oval.set(cx - w * .42f, cy - h * .07f, cx + w * .42f, cy + h * .17f)

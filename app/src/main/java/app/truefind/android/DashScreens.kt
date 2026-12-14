@@ -473,6 +473,8 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
 /** The purple line with a soft fill (Chart of Dashboard.jsx): 326 × 124 design units. */
 class DashChart(ctx: Context, private val m: Zm, private val vals0: List<Double>) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val outlinePath = android.graphics.Path()
+    private val outlinePath2 = android.graphics.Path()
     override fun onDraw(c: Canvas) {
         val k = m.px(1f)
         val top = 12f; val base = 112f; val w = 326f
@@ -490,12 +492,12 @@ class DashChart(ctx: Context, private val m: Zm, private val vals0: List<Double>
         for (y in listOf(top, 62f, base)) c.drawLine(0f, y, w, y, p)
         if (xy.isNotEmpty()) {
             if (max > 0) {
-                val area = Path().apply { moveTo(xy[0].first, base); for ((x, y) in xy) lineTo(x, y); lineTo(xy.last().first, base); close() }
+                val area = outlinePath.apply { rewind(); moveTo(xy[0].first, base); for ((x, y) in xy) lineTo(x, y); lineTo(xy.last().first, base); close() }
                 p.style = Paint.Style.FILL; p.color = DashK.PURPLE; p.alpha = 26
                 c.drawPath(area, p)
             }
             if (n > 1) {
-                val line = Path().apply { xy.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) } }
+                val line = outlinePath2.apply { rewind(); xy.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) } }
                 p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
                 p.color = DashK.PURPLE; p.alpha = if (max > 0) 255 else 89
                 c.drawPath(line, p)

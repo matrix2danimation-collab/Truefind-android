@@ -413,7 +413,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
         player.visibility = if (showClip) View.VISIBLE else View.GONE
         playIcon.visibility = if (showClip && !player.isPlaying) View.VISIBLE else View.GONE
         box.findViewWithTag<View>("rec")?.visibility = if (cam == "recording") View.VISIBLE else View.GONE
-        rec.text = "REC ${left}s"
+        rec.showLabel(R.string.label_verify_screen_rec_s, left)
         overlay.removeAllViews()
         when (cam) {
             "starting" -> overlay.addView(TfLoader(ctx, 30f, VC.head), FrameLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER))

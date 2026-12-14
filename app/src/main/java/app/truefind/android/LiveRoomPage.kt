@@ -1062,7 +1062,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             title.text = r.optString("name")
             // no "Demo" label anywhere in Live Rooms (owner rule, Nov 17)
             title.maxWidth = (width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) - Ui.dpi(40f + 40f + 46f + 20f + 70f)
-            idText.text = "ID: ${r.optString("code")}"
+            idText.showLabel(R.string.label_live_room_page_id, r.optString("code"))
             hostFace.set(h.optString("photo")); hostFace.showOnline = h.optBoolean("online")
             hostName.text = h.optString("name")
             hostBtn.contentDescription = "Host ${h.optString("name")}"
@@ -1071,7 +1071,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             followBtn.background = if (followed) DK.oval(Ui.ca("#ffffff", 0.2f)) else GradientDrawable(GradientDrawable.Orientation.TL_BR, LK.PINK_GRAD).apply { shape = GradientDrawable.OVAL }
             followBtn.contentDescription = if (followed) "Unfollow room" else "Follow room"
             val v = r.optLong("viewers")
-            online.text = "${if (v >= 10000) LK.c(v) else LK.n(v)} Online"
+            online.showLabel(R.string.label_live_room_page_online, if (v >= 10000) LK.c(v) else LK.n(v))
             online.contentDescription = "$v online, see people"
             badge.level = r.optInt("level", 1)
             // stage

@@ -654,7 +654,7 @@ class GoOnlineScreen(
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(26f / T36.SCALE))
             (title as? LText)?.cssLine(Ui.dp(1.12f * 26f))
             subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 15f, 15f, B_GREEN))
-            sub.text = "Calls can ring now — keep the app open"
+            sub.setText(R.string.label_go_online_screen_calls_can_ring_now_keep_the)
         } else {
             title.text = SpannableStringBuilder("Go online,\n").apply {
                 val st = length
@@ -664,7 +664,7 @@ class GoOnlineScreen(
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(27f / T36.SCALE))
             (title as? LText)?.cssLine(Ui.dp(1.1f * 27f))
             subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 15f, 15f, B_SUB))
-            sub.text = "Turn on availability to start receiving calls"
+            sub.setText(R.string.label_go_online_screen_turn_on_availability_to_start_receiving)
         }
 
         // My cash
@@ -695,7 +695,7 @@ class GoOnlineScreen(
         }
         val pend = m?.optJSONObject("payout")?.takeIf { it.optString("state") == "pending" }
         if (pend != null) {
-            inProcess.text = "${rs(pend.optDouble("amount", 0.0))} IN PROCESS"
+            inProcess.showLabel(R.string.label_go_online_screen_in_process, rs(pend.optDouble("amount", 0.0)))
             inProcess.visibility = View.VISIBLE; cardChip.visibility = View.GONE
         } else { inProcess.visibility = View.GONE; cardChip.visibility = View.VISIBLE }
 
@@ -816,7 +816,7 @@ class GoOnlineScreen(
         // and stays green under it while she is online; offline it is the light page again
         (background as? GoPageBg)?.setGreen(kind != "off")
         if (kind == drawnBtn) {
-            if (kind == "on") onBtnText?.text = "Online · ${minutesText()}"
+            if (kind == "on") onBtnText?.showLabel(R.string.label_go_online_screen_online, minutesText())
             button.alpha = if (data == null && !failed) 0.6f else 1f
             return
         }
@@ -1168,7 +1168,7 @@ class GoOnlineScreen(
                 row.addView(box, LinearLayout.LayoutParams(0, Ui.dpi(52f), 1f))
                 row.addView(T36.t(ctx, "Max", 14f, Ui.c("#5B3BE8"), 900, 1.2f).apply {
                     gravity = Gravity.CENTER; background = CssBox(Color.WHITE, 14f, 1.5f, Ui.c("#DFD8FF")); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
-                    setOnClickListener { edit.setText(most.toString()); edit.setSelection(edit.text.length) }
+                    setOnClickListener { edit.showLabel(R.string.label_amount_entry, most); edit.setSelection(edit.text.length) }
                 }, LinearLayout.LayoutParams(-2, Ui.dpi(52f)).apply { leftMargin = Ui.dpi(8f) })
                 c.addView(row, lp(14f))
                 val bd = FrameLayout(ctx)
@@ -1375,6 +1375,7 @@ class BonusLadder(ctx: Context, private val count: Int, private val stops: IntAr
         return 1f
     }
 
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Ui.c("#FFD54F"), Ui.c("#F5B400"), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val pad = Ui.dp(12f)
         val w = width - 2 * pad
@@ -1385,7 +1386,7 @@ class BonusLadder(ctx: Context, private val count: Int, private val stops: IntAr
         val f = frac()
         if (f > 0f) {
             r.set(pad, ty, pad + w * f, ty + Ui.dp(4f))
-            p.shader = LinearGradient(r.left, 0f, max(r.right, r.left + 1f), 0f, Ui.c("#FFD54F"), Ui.c("#F5B400"), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(r.left, 0f, max(r.right, r.left + 1f), 0f)
             c.drawRoundRect(r, Ui.dp(2f), Ui.dp(2f), p)
             p.shader = null
         }
@@ -1465,15 +1466,17 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
         confetti = (0 until 40).map { floatArrayOf(10f + rnd.nextInt(331), 4f + rnd.nextInt(135), if (rnd.nextFloat() < 0.55f) 8f else 0f, rnd.nextInt(181).toFloat(), rnd.nextInt(colors.size).toFloat()) }
     }
 
+    private val drawBounds = android.graphics.RectF()
+    private val pRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#FFF4C2"), Color.WHITE), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         val s = w / 350f
         // the card's round top corners (28)
         clip.reset(); val rr = Ui.dp(28f)
-        clip.addRoundRect(RectF(0f, 0f, w, h), floatArrayOf(rr, rr, rr, rr, 0f, 0f, 0f, 0f), Path.Direction.CW)
+        clip.addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, floatArrayOf(rr, rr, rr, rr, 0f, 0f, 0f, 0f), Path.Direction.CW)
         c.save(); c.clipPath(clip)
-        p.shader = RadialGradient(w / 2f, h * 0.7f, max(w, h) * 0.7f, intArrayOf(Ui.c("#FFF4C2"), Color.WHITE), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+        p.shader = pRadial.circle(w / 2f, h * 0.7f, max(w, h) * 0.7f)
         c.drawRect(0f, 0f, w, h, p)
         p.shader = null
         // coins: up 8 and back, turning −10° … 10° (2.6 s, each its own start)
@@ -1500,7 +1503,7 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
             val x = f[0] * s; val y = f[1] * s
             if (f[2] > 0f) {
                 c.withSave { c.rotate(f[3], x, y)
-                c.drawRoundRect(RectF(x, y, x + 8f * s, y + 4f * s), 1.5f * s, 1.5f * s, p)
+                c.drawRoundRect(x, y, x + 8f * s, y + 4f * s, 1.5f * s, 1.5f * s, p)
                 }
             } else c.drawCircle(x, y, 3f * s, p)
         }
@@ -1609,6 +1612,7 @@ class GoBtnArt : Drawable() {
 class GoBar(ctx: Context, private val frac: Float) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
+    private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Ui.c("#16B97A"), Ui.c("#5DE0A6"), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); if (w <= 0f) return
         p.shader = null; p.color = Ui.c("#EEEAFB")
@@ -1616,7 +1620,7 @@ class GoBar(ctx: Context, private val frac: Float) : View(ctx) {
         val fw = maxOf(h * 2.4f, w * frac)
         r.set(0f, 0f, fw, h)
         p.color = Color.BLACK
-        p.shader = LinearGradient(0f, 0f, fw, 0f, Ui.c("#16B97A"), Ui.c("#5DE0A6"), Shader.TileMode.CLAMP)
+        p.shader = pGradient.line(0f, 0f, fw, 0f)
         c.drawRoundRect(r, h / 2f, h / 2f, p)
         p.shader = null
     }

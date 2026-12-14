@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import androidx.core.content.edit
 import androidx.core.net.toUri
 
@@ -1039,13 +1042,13 @@ class MoodChangerScreen(ctx: Context, layer: GamesLayer, private val direct: Boo
             sc.addFoot(MC.Btn(ctx, "primary", if (starting) "Starting…" else "Start game & connect call", icon = if (starting) null else "Headphones") { revealFired = true; startGame() }.also { it.isEnabled = !starting }, G.dpi(50f))
             val note = MC.small(ctx, "", true)
             sc.addFoot(note)
-            if (starting) note.text = "Planning your 7 rounds…"
+            if (starting) note.setText(R.string.label_mood_changer_screen_planning_your_7_rounds)
             else {
                 if (revealStart == 0L || renderKeyRevealSid != s.str("id")) { revealStart = System.currentTimeMillis(); renderKeyRevealSid = s.str("id") }
                 revealLeftT = note
                 fun tick() {
                     val l = ceil((8000 - (System.currentTimeMillis() - revealStart)) / 1000.0).toInt()
-                    note.text = "Connecting automatically in ${max(0, l)}s"
+                    note.showLabel(R.string.label_mood_changer_screen_connecting_automatically_in_s, max(0, l))
                     if (l <= 0) { if (!revealFired) { revealFired = true; startGame() }; return } // web: the countdown stops at 0
                     revealAuto = later(250) { tick() }
                 }

@@ -727,7 +727,7 @@ class WalletScreen(
         val t = T
         background = T36.page()
         scroll.background = T36.page()
-        titleSub.text = "Wallet"
+        titleSub.setText(R.string.label_wallet_screen_wallet)
         backBtn.background = WV.round(t.btn, 12f)
         helpBtn.background = WV.round(t.btn, 12f)
         titleSub.setTextColor(Color.WHITE)
@@ -1830,7 +1830,7 @@ class WalletScreen(
                         background = WV.round(Color.WHITE, 14f, Ui.c("#DFD8FF"), 1.5f)
                         setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
                         isClickable = true
-                        setOnClickListener { amountEdit.setText(Math.floor(available).toLong().toString()); amountEdit.setSelection(amountEdit.text.length) }
+                        setOnClickListener { amountEdit.showLabel(R.string.label_amount_entry, Math.floor(available).toLong()); amountEdit.setSelection(amountEdit.text.length) }
                     }, WV.lp(WV.WRAP, Ui.dpi(46f), l = 8f))
                     c3.addView(inRow, WV.lp(WV.MATCH, WV.WRAP))
                     val db = WV.box(ctx, true)
@@ -2816,7 +2816,7 @@ class WalletScreen(
             "alltx" -> { showAllTx = true; openHistory() }
             // test picture (1 Dec): the Transactions page scrolled down — the rows must go under the top, not over it
             "alltxscroll" -> { showAllTx = true; openHistory(); main.postDelayed({ txScroll?.scrollTo(0, Ui.dpi(260f)) }, 1200) }
-            "draft" -> { setTab("earnings"); main.postDelayed({ if (amountEditReady) amountEdit.setText("1500") }, 300) }
+            "draft" -> { setTab("earnings"); main.postDelayed({ if (amountEditReady) amountEdit.setText(R.string.example_1500) }, 300) }
         }
     }
 }

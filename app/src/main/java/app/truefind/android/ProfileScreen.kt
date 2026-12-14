@@ -680,7 +680,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         col.addView(input, LinearLayout.LayoutParams(-1, -2))
         val count = Tf.t(ctx, "", 12f, PC.sub, false).apply { gravity = Gravity.END }
         col.addView(count, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
-        val upd = { count.text = "${input.value.length}/${PR.MAX_BIO}" }
+        val upd = { count.showLabel(R.string.label_et_kit_value, input.value.length, PR.MAX_BIO) }
         upd(); input.onText = { upd() }
         lateinit var save: TfBtn
         save = PUi.btn(ctx, "Save") {

@@ -108,44 +108,46 @@ class Updater(private val activity: Activity) {
                 dir.mkdirs()
                 require(url == expectedApk)
                 var conn = ReleaseSource.open(URL(url))
-                conn.instanceFollowRedirects = false
-
-                conn.connectTimeout = 20000; conn.readTimeout = 60000
-                // GitHub sends the file from another address: follow it
-                var hops = 0
-                while (conn.responseCode in 300..399 && hops < 5) {
-                    val next = conn.getHeaderField("Location") ?: break
-                    conn.disconnect()
-                    conn = ReleaseSource.open(URL(conn.url, next))
+                try {
                     conn.instanceFollowRedirects = false
-
                     conn.connectTimeout = 20000; conn.readTimeout = 60000
-                    hops++
-                }
-                if (conn.responseCode !in 200..299) throw Exception("HTTP ${conn.responseCode}")
-                val total = conn.contentLengthLong
-                require(total <= ReleaseSource.MAX_APK)
-                var done = 0L
-                var lastPct = -1
-                conn.inputStream.use { input ->
-                    file.outputStream().use { out ->
-                        val buf = ByteArray(64 * 1024)
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            require(done + n <= ReleaseSource.MAX_APK)
-                            out.write(buf, 0, n)
-                            done += n
-                            if (total > 0) {
-                                val pct = (done * 100 / total).toInt()
-                                if (pct != lastPct) { lastPct = pct; main.post { box.setMessage("Downloading… $pct%") } }
+                    // GitHub sends the file from another address: follow it
+                    var hops = 0
+                    while (conn.responseCode in 300..399 && hops < 5) {
+                        val next = conn.getHeaderField("Location") ?: break
+                        conn.disconnect()
+                        conn = ReleaseSource.open(URL(conn.url, next))
+                        conn.instanceFollowRedirects = false
+
+                        conn.connectTimeout = 20000; conn.readTimeout = 60000
+                        hops++
+                    }
+                    if (conn.responseCode !in 200..299) throw Exception("HTTP ${conn.responseCode}")
+                    val total = conn.contentLengthLong
+                    require(total <= ReleaseSource.MAX_APK)
+                    var done = 0L
+                    var lastPct = -1
+                    conn.inputStream.use { input ->
+                        file.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                require(done + n <= ReleaseSource.MAX_APK)
+                                out.write(buf, 0, n)
+                                done += n
+                                if (total > 0) {
+                                    val pct = (done * 100 / total).toInt()
+                                    if (pct != lastPct) { lastPct = pct; main.post { box.setMessage("Downloading… $pct%") } }
+                                }
                             }
                         }
                     }
+                    require(done > 0 && (total < 0 || total == done))
+                    trustedPackage(file)
+                } finally {
+                    conn.disconnect()
                 }
-                conn.disconnect()
-                require(done > 0 && (total < 0 || total == done))
-                trustedPackage(file)
             } catch (e: Exception) {
                 false
             }

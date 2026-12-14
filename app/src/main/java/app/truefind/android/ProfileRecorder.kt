@@ -186,7 +186,7 @@ class LiveRecorder(ctx: Context, private val owner: LifecycleOwner, private val 
         idleText.text = err.ifEmpty { "Record a $seconds-second live selfie video. Gallery videos are not allowed." }
         spin.visibility = if (state == "starting") VISIBLE else GONE
         badge.visibility = if (state == "recording") VISIBLE else GONE
-        badge.text = "${left}s"
+        badge.showLabel(R.string.label_clue_me_s, left)
         say.visibility = if ((state == "ready" || state == "recording") && line.isNotEmpty()) VISIBLE else GONE
         actions.removeAllViews()
         val b: View? = when (state) {

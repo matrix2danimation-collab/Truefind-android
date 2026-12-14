@@ -231,11 +231,12 @@ class RoundPhoto(ctx: Context, private val sizeDp: Float) : View(ctx) {
         if (bmp == null && list.isNotEmpty()) Photos.loadRaw(list, size()) { b -> if (want == list && b != null) { bmp = b; invalidate() } }
     }
     private fun size() = Ui.dpi(sizeDp).coerceAtLeast(48)
+    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(c: Canvas) {
         dst.set(0f, 0f, width.toFloat(), height.toFloat())
         val b = bmp
         if (b != null) c.drawBitmap(b, null, dst, pb) else DefaultAvatar.draw(c, width.toFloat())
-        if (dim > 0f) { val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.argb((dim * 255).toInt(), 253, 236, 245); c.drawCircle(width / 2f, height / 2f, width / 2f, p) }
+        if (dim > 0f) { val p = edgePaint; p.color = Color.argb((dim * 255).toInt(), 253, 236, 245); c.drawCircle(width / 2f, height / 2f, width / 2f, p) }
     }
 }
 

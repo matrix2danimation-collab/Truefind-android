@@ -19,7 +19,7 @@ import android.view.animation.PathInterpolator
  * head, the 1.332 s spinning arc). Replaces the five-dot loader (Nov 16 / Nov 23). [dots] = the arrow's colour
  * (True Find purple; Reconnect pink); [ring] is no longer drawn (kept so every page's call stays the same).
  */
-class PullSpinner(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) : View(ctx) {
+class PullSpinner @JvmOverloads constructor(ctx: Context, dots: Int = BLUE, ring: Int = Ui.c("#E8E3FF")) : View(ctx) {
     companion object {
         val BLUE = Ui.c("#6C4BFF")
         /** Reconnect: its own pink, not the blue (owner, 19 Nov evening) */

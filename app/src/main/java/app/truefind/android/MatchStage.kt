@@ -101,7 +101,7 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     /** stage: "search" or "calling"; title replaces the first line (search) */
     fun show(stage: String, type: String, rate: Int, photoRaws: List<String>, name: String, title: String?, cancel: (() -> Unit)?) {
         val video = type == "video"
-        kind.text = "${if (video) "Video" else "Voice"} call${if (rate > 0) " · $rate coins/min" else ""}"
+        kind.showLabel(R.string.label_call_view_call, if (video) "Video" else "Voice", if (rate > 0) " · $rate coins/min" else "")
         val who = Tf.firstName(name)
         line.text = title ?: if (stage == "search") (if (video) "Finding a video partner…" else "Finding someone to talk…") else if (who.isNotEmpty()) "Calling $who…" else "Calling…"
         // (no "free" / "busy" words anywhere — owner, 23 Nov evening)

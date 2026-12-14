@@ -535,9 +535,6 @@ class SecretHome(
         completeBtn.visibility = GONE
         col.addView(completeBtn, lp(MATCH, WRAP, t = 12f))
     }
-
-
-
     private fun buildPrivate() {
         // owner's picture (23 Nov): four plain rows — an icon, a short title, one clear line
         body.addView(Rs.section(context, "Private by Design"), lp(MATCH, WRAP, t = 22f))
@@ -601,7 +598,7 @@ class SecretHome(
         // complete-profile prompt
         val showComplete = profileKnown && missing.isNotEmpty() && !needSecret
         completeBtn.visibility = if (showComplete) VISIBLE else GONE
-        completeSub.text = "Add ${missing.joinToString(", ") { SdRules.NEED_LABEL[it] ?: it }} to unlock Premium features."
+        completeSub.showLabel(R.string.label_secret_home_add_to_unlock_premium_features, missing.joinToString(", ") { SdRules.NEED_LABEL[it] ?: it })
         actBox.visibility = if (needSecret) GONE else VISIBLE
         layoutHeader(!needSecret)
         // not a member yet: the Join card instead of Notifications and Private by Design
@@ -624,11 +621,6 @@ class SecretHome(
         noticeBox.text = notice
         noticeBox.visibility = if (notice.isNotEmpty()) VISIBLE else GONE
     }
-
-
-
-
-
     // ── Notifications (who messaged you, viewed your profile) ──
     private var actAll = false
     private fun renderActivity() {
@@ -782,10 +774,11 @@ class SecretHome(
     private class BlurFace(ctx: Context, val g: String) : View(ctx) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val lock = Icon(Lucide.Lock, Color.WHITE, 14f, 2.6f)
+        private val outlinePath = android.graphics.Path()
         override fun onDraw(c: android.graphics.Canvas) {
             val s = width.toFloat()
             val tone = if (g == "f") intArrayOf(Rs.c("#FF9CC6"), Rs.c("#E3086C")) else intArrayOf(Rs.c("#BDAEFF"), Rs.c("#8E1243"))
-            c.save(); c.clipPath(android.graphics.Path().apply { addCircle(s / 2, s / 2, s / 2, android.graphics.Path.Direction.CW) })
+            c.save(); c.clipPath(outlinePath.apply { rewind(); addCircle(s / 2, s / 2, s / 2, android.graphics.Path.Direction.CW) })
             p.shader = android.graphics.LinearGradient(0f, 0f, s, s, tone[0], tone[1], android.graphics.Shader.TileMode.CLAMP); c.drawRect(0f, 0f, s, s, p); p.shader = null
             p.maskFilter = android.graphics.BlurMaskFilter(s * 3.4f / 48f, android.graphics.BlurMaskFilter.Blur.NORMAL)
             val k = s / 48f
@@ -813,9 +806,6 @@ class SecretHome(
     /** a credits pill made for a page that has closed (its number no longer needs keeping up to date) */
     fun forgetPill(wrapper: View) { (wrapper as? android.view.ViewGroup)?.getChildAt(0)?.let { pills.remove(it) } }
     fun openChatId(id: String) { layer.closeAll(); go("/chat/$id", JSONObject().put("openChat", 1)) }
-
-
-
     // ═════════════════ actions (same rules as the web) ═════════════════
     fun wallet() = go("/wallet?app=secret", null)
     /** True Find's Settings (Profile's drawer, the very same screens); Back comes back to Reconnect */

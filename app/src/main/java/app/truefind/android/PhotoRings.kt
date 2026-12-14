@@ -101,7 +101,7 @@ object PRing {
  * checkered back taken out and its glowing middle cleared for the photo), flames reaching out to the view's edge.
  * It stands still everywhere (the crystal band's light flow above is off: it was drawn for the crystal band).
  */
-class CrystalRingView(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, TURN_MS) {
+class CrystalRingView @JvmOverloads constructor(ctx: Context, private val flow: Boolean = true) : LoopView(ctx, TURN_MS) {
     // the blue fire ring stands still (owner, 8 Dec 2026, afternoon): no frames are drawn again
     override val minFrameMs: Long get() = Long.MAX_VALUE
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

@@ -1,5 +1,8 @@
 package app.truefind.android.login
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -91,7 +94,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         override fun run() {
             if (page.voiceState != "recording") return
             val left = max(0, SECONDS - ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt())
-            timer.text = "0:0$left"
+            timer.showLabel(R.string.label_voice_step_0_0, left)
             main.postDelayed(this, 200)
         }
     }
@@ -126,7 +129,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
 
     /** the screen for the current state: ready · recording · checking · pass · again (silent / not sure / failed) · error */
     private fun draw() {
-        lineText.text = "“${page.voiceLine}”"
+        lineText.showLabel(R.string.label_voice_step_value, page.voiceLine)
         note.removeAllViews()
         val st = page.voiceState
         cta.busy = st == "checking"

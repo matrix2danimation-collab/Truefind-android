@@ -197,7 +197,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         if (error.isNotEmpty()) errBox.addView(PUi.para(ctx, error, 13f, Ui.c("#991B1B"), 18f, bold = true).apply { gravity = Gravity.CENTER; background = Tf.box(redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }, LayoutParams(-1, -2))
         errBox.visibility = if (error.isNotEmpty()) VISIBLE else GONE
         // photos
-        countPill.text = "${images.size}/$MAX_IMAGES · min 2"
+        countPill.showLabel(R.string.label_builder_screen_min_2, images.size, MAX_IMAGES)
         renderGrid()
         // details
         dobText.text = if (birthDate.isNotEmpty()) showDate(birthDate) else "dd/mm/yyyy"
@@ -375,12 +375,13 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         private val a = ValueAnimator.ofFloat(0f, 1f).apply { duration = 650; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); addUpdateListener { t = it.animatedValue as Float; invalidate() } }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); a.start() }
         override fun onDetachedFromWindow() { a.cancel(); super.onDetachedFromWindow() }
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(base, Ui.c("#F9F8FF"), base), floatArrayOf(.25f, .5f, .75f), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
             p.shader = null; p.color = base
             c.drawRect(0f, 0f, w, h, p)
             val x = -w + 2 * w * t
-            p.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(base, Ui.c("#F9F8FF"), base), floatArrayOf(.25f, .5f, .75f), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(x, 0f, x + w, 0f)
             c.drawRect(0f, 0f, w, h, p)
         }
     }

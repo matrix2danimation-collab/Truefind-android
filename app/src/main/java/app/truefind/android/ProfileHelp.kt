@@ -510,7 +510,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
             val ok = n >= 10 && !uploading
             send.alpha = if (ok) 1f else 0.5f; send.isEnabled = ok && !busy
             hint.visibility = if (n in 1..9) View.VISIBLE else View.GONE
-            counter.text = "${text.length}/2000"
+            counter.showLabel(R.string.label_profile_help_2000, text.length)
         }
         input.onText = { text = it; paint() }
         send.setOnClickListener {

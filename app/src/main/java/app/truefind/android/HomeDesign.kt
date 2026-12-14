@@ -726,7 +726,7 @@ object HD {
             }
             talkIcon.svg = Svg.of(if (video) VIDEO_LINE else phoneLine(1.8f)); talkIcon.invalidate()
             rateWords.text = if (video) "Video call" else "Voice call"
-            rateMins.text = "${rates[if (video) 1 else 0]} coins/min"
+            rateMins.showLabel(R.string.label_home_design_coins_min, rates[if (video) 1 else 0])
             if (animate) { rate.alpha = 0f; rate.translationY = m.px(4f); rate.animate().alpha(1f).translationY(0f).setDuration(250).setInterpolator(DecelerateInterpolator()).start() }
         }
         /** the price per minute (coins) from the server */

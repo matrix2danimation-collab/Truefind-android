@@ -112,17 +112,17 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     /** stage: "search" or "calling" */
     fun show(stage: String, type: String, rate: Int, face: Bitmap?, name: String) {
         val video = type == "video"
-        kind.text = "${if (video) "Video" else "Voice"} call · $rate coins/min"
+        kind.showLabel(R.string.label_call_stage_view_call_coins_min, if (video) "Video" else "Voice", rate)
         val who = name.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
         if (stage == "search") {
             line.text = if (video) "Finding a video partner…" else "Finding someone to talk…"
-            sub.text = "Only people who are online right now" // (no "free" / "busy" words — owner, 23 Nov evening)
-            status.text = "Searching"
+            sub.setText(R.string.label_call_stage_view_only_people_who_are_online_right) // (no "free" / "busy" words — owner, 23 Nov evening)
+            status.setText(R.string.label_call_stage_view_searching)
             cancelBox.visibility = View.VISIBLE; spacer.visibility = View.GONE
         } else {
             line.text = if (who.isNotEmpty()) "Calling $who…" else "Calling…"
-            sub.text = "Please wait a moment"
-            status.text = "Connecting"
+            sub.setText(R.string.label_call_stage_view_please_wait_a_moment)
+            status.setText(R.string.label_call_stage_view_connecting)
             cancelBox.visibility = View.GONE; spacer.visibility = View.VISIBLE
         }
         if (face != null) {

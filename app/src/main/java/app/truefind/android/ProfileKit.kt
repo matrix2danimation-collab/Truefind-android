@@ -531,6 +531,7 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
     val hasPhoto: Boolean get() = bmp != null
     /** the photo as drawn here (the hold-to-see-big photo starts with it while the whole photo loads) */
     val bitmap: Bitmap? get() = bmp
+    private val photoBrush = app.truefind.android.PhotoBrush()
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         r.set(0f, 0f, w, h)
@@ -543,10 +544,8 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
         if (placeholder != Color.TRANSPARENT) { p.color = placeholder; c.drawRoundRect(r, rad, rad, p) }
         val b = bmp
         if (b != null) {
-            p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                val k = max(w / b.width, h / b.height)
-                setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((w - b.width * k) / 2f, (h - b.height * k) / 2f) })
-            }
+            val k = max(w / b.width, h / b.height)
+            p.shader = photoBrush.crop(b, k, (w - b.width * k) / 2f, (h - b.height * k) / 2f)
             c.drawRoundRect(r, rad, rad, p); p.shader = null
         } else if (empty == "avatar") {
             val s = min(w, h)
@@ -619,6 +618,7 @@ object PViewer {
             // a tap on the photo stays; around it closes (the box under it gets it)
             return shown.contains(e.x, e.y) && bitmap != null
         }
+        private val photoBrush = app.truefind.android.PhotoBrush()
         override fun onDraw(c: Canvas) {
             val b = bitmap ?: return
             val k = min(width.toFloat() / b.width, height.toFloat() / b.height)
@@ -626,7 +626,7 @@ object PViewer {
             val l = (width - w) / 2f; val t = (height - h) / 2f
             shown.set(l, t, l + w, t + h)
             r.set(shown)
-            p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate(l, t) }) }
+            p.shader = photoBrush.crop(b, k, l, t)
             c.drawRoundRect(r, Ui.dp(12f), Ui.dp(12f), p); p.shader = null
         }
     }

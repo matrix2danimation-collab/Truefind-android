@@ -273,8 +273,8 @@ class ExploreScreen(
     }
 
     private fun showRates() {
-        voiceRate.text = "${rates[0]} /min"
-        videoRate.text = "${rates[1]} /min"
+        voiceRate.showLabel(R.string.label_explore_screen_min, rates[0])
+        videoRate.showLabel(R.string.label_explore_screen_min, rates[1])
     }
 
     private fun paintChips() {
@@ -784,7 +784,7 @@ class ExploreScreen(
         val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val (vb, vr) = actionButton(ctx, "Voice Call", PathIcon(PathIcon.PHONE, Ui.c("#16a34a"), 15f), INK, Ui.c("#603DFB"), Ui.round(Color.WHITE, 14f, Ui.c("#e5e7eb"))) { callPerson(p, "voice") }
         val (db, dr) = actionButton(ctx, "Video Call", PathIcon(PathIcon.VIDEO, Color.WHITE, 16f), Color.WHITE, Ui.c("#DFD8FF"), Ui.vgrad(Ui.c("#603EFB"), Ui.c("#472EB7"), 14f)) { callPerson(p, "video") }
-        vr.text = "${rates[0]} /min"; dr.text = "${rates[1]} /min"
+        vr.showLabel(R.string.label_explore_screen_min, rates[0]); dr.showLabel(R.string.label_explore_screen_min, rates[1])
         val off = gone
         listOf(vb, db).forEachIndexed { i, b ->
             b.setPadding(Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f))

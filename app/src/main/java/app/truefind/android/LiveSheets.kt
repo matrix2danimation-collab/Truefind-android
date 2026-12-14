@@ -168,7 +168,7 @@ object LiveSheets {
         start.btn.setOnClickListener {
             if (start.busy) return@setOnClickListener
             val n = name.text.toString().trim()
-            if (n.length < 3) { err.text = "Give your room a name (at least 3 letters)."; err.visibility = View.VISIBLE; return@setOnClickListener }
+            if (n.length < 3) { err.setText(R.string.label_live_sheets_give_your_room_a_name_at); err.visibility = View.VISIBLE; return@setOnClickListener }
             start.set(true); err.visibility = View.GONE
             // rtc "cf": this app can carry the live's video through Cloudflare (owner, 8 Dec 2026)
             val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim()).put("rtc", "cf")

@@ -233,7 +233,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
             if (!shown) return@me
             if (r.ok && r.data.optString("role") == "admin") {
                 me = r.data; allowed = true; gateToken = token
-                emailLine.text = "True Find · only you can see this · ${r.data.optString("email").takeIf { it != "null" }.orEmpty()}"
+                emailLine.showLabel(R.string.label_admin_screen_true_find_only_you_can_see, r.data.optString("email").takeIf { it != "null" }.orEmpty())
                 gateView.animate().alpha(0f).setDuration(160).withEndAction { gateView.visibility = View.GONE }.start()
                 overview = null; profiles = emptyList()
                 loadOverview(); loadProfiles()
@@ -640,7 +640,7 @@ class AdminScreen(private val act: ComponentActivity, private val nav: Nav) : Fr
         tab = if (TABS.any { it.first == t }) t else "overview"
         me = JSONObject().put("id", "admin-1").put("email", "owner@truefindapp.com").put("role", "admin")
         allowed = true; gateToken = Api.token
-        emailLine.text = "True Find · only you can see this · owner@truefindapp.com"
+        emailLine.setText(R.string.label_admin_screen_true_find_only_you_can_see_2)
         gateView.visibility = View.GONE
         loadOverview(); loadProfiles()
         openTab(tab, true)

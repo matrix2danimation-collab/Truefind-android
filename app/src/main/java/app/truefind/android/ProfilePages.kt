@@ -93,8 +93,8 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         body.addView(bioIn, LinearLayout.LayoutParams(-1, -2))
         count = Tf.t(ctx, "", 12f, PC.sub, false).lineH(14f).apply { gravity = Gravity.END }
         body.addView(count, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
-        bioIn.onText = { d.bio = it; count.text = "${it.length} / ${PR.MAX_BIO}" }
-        count.text = "${d.bio.length} / ${PR.MAX_BIO}"
+        bioIn.onText = { d.bio = it; count.showLabel(R.string.label_ad_media_value, it.length, PR.MAX_BIO) }
+        count.showLabel(R.string.label_ad_media_value, d.bio.length, PR.MAX_BIO)
         // state (a list to choose from, like the web's select)
         body.addView(label("State"))
         val sel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, PC.line); setPadding(Ui.dpi(14f), 0, Ui.dpi(12f), 0); contentDescription = "State"; setOnClickListener { pickState() } }

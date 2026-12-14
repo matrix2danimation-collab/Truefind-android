@@ -178,7 +178,7 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
     fun bind(photos: List<String>, onlineSinceMs: Long, todayText: String) {
         face.setPhoto(photos)
         sinceMs = onlineSinceMs
-        today.text = "Today $todayText"
+        today.showLabel(R.string.label_finding_screen_today, todayText)
         paintSince()
     }
 

@@ -489,10 +489,10 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         fun refresh() {
             val b = followBtn ?: return
             if (followed) {
-                b.text = "Following"; b.setTextColor(DK.PURPLE); b.background = DK.pill(Color.WHITE, DK.PURPLE, 1.5f); b.elevation = 0f
+                b.setText(R.string.label_dance_room_page_following); b.setTextColor(DK.PURPLE); b.background = DK.pill(Color.WHITE, DK.PURPLE, 1.5f); b.elevation = 0f
                 b.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.CHECK, DK.PURPLE, 18f), null, null, null)
             } else {
-                b.text = "Follow"; b.setTextColor(Color.WHITE); b.background = DK.grad(DK.GRAD, 25f)
+                b.setText(R.string.label_dance_room_page_follow); b.setTextColor(Color.WHITE); b.background = DK.grad(DK.GRAD, 25f)
                 b.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.PLUS, Color.WHITE, 18f), null, null, null)
             }
             b.compoundDrawablePadding = Ui.dpi(8f)
@@ -814,7 +814,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 emojiPanel.addView(Ui.text(context, e, 21f, DK.INK, false).apply {
                     gravity = Gravity.CENTER; contentDescription = "Add $e"
                     isClickable = true; background = null
-                    setOnClickListener { val t = input.text.toString(); if (t.length < 199) { input.setText(t + e); input.setSelection(input.text.length) } }
+                    setOnClickListener { val t = input.text.toString(); if (t.length < 199) { input.append(e); input.setSelection(input.text.length) } }
                 }, ViewGroup.MarginLayoutParams(Ui.dpi(36f), Ui.dpi(36f)).apply { setMargins(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) })
             }
             toolRow.orientation = LinearLayout.HORIZONTAL; toolRow.gravity = Gravity.CENTER_VERTICAL
@@ -850,7 +850,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val r = s.optJSONObject("room") ?: return
             val mode = mode()
             infoTitle.text = r.optString("title")
-            infoSub.text = "${DK.mode(mode).label} · ID ${r.optString("code")}"
+            infoSub.showLabel(R.string.label_dance_room_page_id, DK.mode(mode).label, r.optString("code"))
             infoDemo.visibility = if (r.optBoolean("demo")) View.VISIBLE else View.GONE
             infoIcon.removeAllViews(); infoIcon.addView(DK.modeIcon(context, mode, 16f, Color.WHITE), DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER))
             updateBalance()

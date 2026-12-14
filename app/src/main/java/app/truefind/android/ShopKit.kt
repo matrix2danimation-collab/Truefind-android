@@ -478,16 +478,16 @@ object ShopBuySheet {
         fun paint() {
             when {
                 // a template: in use on Home, or owned and can be put back on (owner, 3 Dec 2026)
-                ring && item.owned && item.active -> { note.text = "Your photo on Home has this ring."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
+                ring && item.owned && item.active -> { note.setText(R.string.label_shop_kit_your_photo_on_home_has_this); note.setTextColor(PC.green); barText.setText(R.string.label_shop_kit_ok); bar.contentDescription = "OK" }
                 ring && item.owned && use != null -> {
                     note.text = if (item.price == 0) "Free for everyone." else "You own this."; note.setTextColor(PC.green)
                     barText.text = if (item.price == 0) "Use for free" else "Use this ring"; bar.contentDescription = barText.text
                 }
-                item.owned && item.active -> { note.text = "Your card on Home shows in this style."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
-                item.owned && use != null && item.kind == "template" -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "Use this card"; bar.contentDescription = "Use this card" }
-                item.owned -> { note.text = "You own this."; note.setTextColor(PC.green); barText.text = "OK"; bar.contentDescription = "OK" }
-                shortBy != null -> { note.text = shortNote.ifEmpty { "You have ${have ?: 0} coins — ${shortBy} more needed." }; note.setTextColor(PC.red); barText.text = "Add coins"; bar.contentDescription = "Add coins" }
-                else -> { note.text = if (have != null) "You have $have coins." else ""; note.setTextColor(WC.sub); barText.text = "Buy for ${item.price} coins"; bar.contentDescription = "Buy for ${item.price} coins" }
+                item.owned && item.active -> { note.setText(R.string.label_shop_kit_your_card_on_home_shows_in); note.setTextColor(PC.green); barText.setText(R.string.label_shop_kit_ok); bar.contentDescription = "OK" }
+                item.owned && use != null && item.kind == "template" -> { note.setText(R.string.label_shop_kit_you_own_this); note.setTextColor(PC.green); barText.setText(R.string.label_shop_kit_use_this_card); bar.contentDescription = "Use this card" }
+                item.owned -> { note.setText(R.string.label_shop_kit_you_own_this); note.setTextColor(PC.green); barText.setText(R.string.label_shop_kit_ok); bar.contentDescription = "OK" }
+                shortBy != null -> { note.text = shortNote.ifEmpty { "You have ${have ?: 0} coins — ${shortBy} more needed." }; note.setTextColor(PC.red); barText.setText(R.string.label_shop_kit_add_coins); bar.contentDescription = "Add coins" }
+                else -> { note.text = if (have != null) "You have $have coins." else ""; note.setTextColor(WC.sub); barText.showLabel(R.string.label_shop_kit_buy_for_coins, item.price); bar.contentDescription = "Buy for ${item.price} coins" }
             }
             barText.visibility = if (busy) View.INVISIBLE else View.VISIBLE
             spin.visibility = if (busy) View.VISIBLE else View.GONE

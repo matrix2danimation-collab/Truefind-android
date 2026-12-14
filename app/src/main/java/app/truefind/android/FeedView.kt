@@ -255,6 +255,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     }
 
     // ── frame ──
+    private val visibleIds = HashSet<String>()
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
         // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
@@ -265,7 +266,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         snow.draw(canvas)
 
         val slots = visibleSlots()
-        val onScreen = HashSet<String>()
+        val onScreen = visibleIds.apply { clear() }
         for (v in slots) assigned[v]?.let { onScreen.add(it) }
         // nearest to the middle of the screen first (same order as the web)
         val mid = y + height / 2f

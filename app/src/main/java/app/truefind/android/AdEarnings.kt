@@ -214,12 +214,14 @@ class AdEarnings(a: AdminScreen) : AdTab(a) {
     @SuppressLint("ViewConstructor")
     private class SplitBar(ctx: Context, private val parts: List<Pair<Double, Int>>) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val outlinePath = android.graphics.Path()
+        private val drawBounds = android.graphics.RectF()
         override fun onDraw(c: Canvas) {
             val total = parts.sumOf { it.first }
             if (total <= 0) return
             val w = width.toFloat(); val h = height.toFloat(); val rad = h / 2
             c.save()
-            val path = android.graphics.Path().apply { addRoundRect(RectF(0f, 0f, w, h), rad, rad, android.graphics.Path.Direction.CW) }
+            val path = outlinePath.apply { rewind(); addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, rad, rad, android.graphics.Path.Direction.CW) }
             c.clipPath(path)
             var x = 0f
             for ((v, color) in parts) {
@@ -354,7 +356,7 @@ class AdEarnings(a: AdminScreen) : AdTab(a) {
         c.addView(head, AU.lp(-1, -2, b = 8f))
         fun show(i: Int) {
             val h = rows.getOrNull(i) ?: return
-            head.text = "${shortDay(AF.s(h, "day"))} · sales ${rs(AF.n(h, "sales"))} · ${if (AF.n(h, "profit") < 0) "loss" else "profit"} ${rs(AF.n(h, "profit"))}"
+            head.showLabel(R.string.label_ad_earnings_sales, shortDay(AF.s(h, "day")), rs(AF.n(h, "sales")), if (AF.n(h, "profit") < 0) "loss" else "profit", rs(AF.n(h, "profit")))
         }
         c.addView(Bars(ctx, rows, sel) { sel = it; show(it) }, AU.lp(-1, Ui.dpi(130f)))
         if (sel >= 0) show(sel)

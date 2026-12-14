@@ -181,7 +181,7 @@ object SdSheets {
             btn = bigButton(h, "Send Request · 1 Credit", Icon(Lucide.Send, Color.WHITE, 23f, 2.2f)) {
                 if (sending) return@bigButton
                 sending = true
-                ((btn.getChildAt(0)) as TextView).apply { text = "Sending…"; setCompoundDrawablesWithIntrinsicBounds(null, null, null, null) }
+                ((btn.getChildAt(0)) as TextView).apply { setText(R.string.label_sd_sheets_sending); setCompoundDrawablesWithIntrinsicBounds(null, null, null, null) }
                 btn.alpha = 0.85f
                 h.sendRequest(person, sheetDone = { close() }, refresh = { })
             }

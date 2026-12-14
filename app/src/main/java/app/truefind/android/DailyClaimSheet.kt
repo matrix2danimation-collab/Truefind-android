@@ -217,15 +217,17 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     // ── pieces ──
     private class Top(ctx: Context) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Ui.c("#FFE3B0"), Ui.c("#FFF1D6"), Ui.c("#FFFFFF")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP))
+        private val pGradientAccent = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(140, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            p.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(Ui.c("#FFE3B0"), Ui.c("#FFF1D6"), Ui.c("#FFFFFF")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, 0f, h)
             c.drawRect(0f, 0f, w, h, p)
             for ((lf, rw) in listOf(.14f to 90f, .46f to 46f, .76f to 90f)) {
                 val rx = w * lf; val rwPx = Ui.dp(rw)
                 c.withSave {
                 c.translate(rx + rwPx / 2f, h / 2f); c.rotate(32f); c.translate(-rwPx / 2f, -h * 0.8f)
-                p.shader = LinearGradient(0f, 0f, rwPx, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(140, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+                p.shader = pGradientAccent.line(0f, 0f, rwPx, 0f)
                 c.drawRect(0f, 0f, rwPx, h * 1.6f, p)
                 }
             }
@@ -238,6 +240,9 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val mask = Paint(Paint.ANTI_ALIAS_FLAG)
         private val wedge = Path()
+        private val drawBounds = android.graphics.RectF()
+        private val maskRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(Color.BLACK, Color.BLACK, Color.TRANSPARENT), floatArrayOf(0f, .3f, .7f), Shader.TileMode.CLAMP))
+        private val maskMode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
         override fun onDraw(c: Canvas) {
             val cx = width / 2f; val cy = height * .38f; val r = Ui.dp(210f)
             val save = c.saveLayer(cx - r, cy - r, cx + r, cy + r, null)
@@ -246,11 +251,11 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             var a = 0f
             while (a < 360f) {
                 wedge.reset(); wedge.moveTo(cx, cy)
-                wedge.arcTo(RectF(cx - r, cy - r, cx + r, cy + r), a - 90f, 9f); wedge.close()
+                wedge.arcTo(drawBounds.also { bounds -> bounds.set(cx - r, cy - r, cx + r, cy + r) }, a - 90f, 9f); wedge.close()
                 c.drawPath(wedge, p); a += 22f
             }
-            mask.shader = RadialGradient(cx, cy, r, intArrayOf(Color.BLACK, Color.BLACK, Color.TRANSPARENT), floatArrayOf(0f, .3f, .7f), Shader.TileMode.CLAMP)
-            mask.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+            mask.shader = maskRadial.circle(cx, cy, r)
+            mask.xfermode = maskMode
             c.drawCircle(cx, cy, r, mask)
             c.restoreToCount(save)
         }
@@ -259,9 +264,10 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     private class Twinkle(ctx: Context, private val sizeDp: Float, delay: Long) : LoopView(ctx, 2400) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Ui.bold; textAlign = Paint.Align.CENTER }
         private val d = delay
+        private val fadeCurve = PathInterpolator(.42f, 0f, .58f, 1f)
         override fun onDraw(c: Canvas) {
             val f = phase(d); val k = if (f < .5f) f / .5f else (1f - f) / .5f
-            val e = PathInterpolator(.42f, 0f, .58f, 1f).getInterpolation(k)
+            val e = fadeCurve.getInterpolation(k)
             p.alpha = (255 * (.2f + .8f * e)).toInt()
             p.textSize = Ui.dp(sizeDp) * (.6f + .4f * e)
             c.drawText("✦", width / 2f, height / 2f - (p.fontMetrics.ascent + p.fontMetrics.descent) / 2f, p)
@@ -303,16 +309,18 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); anim.start() }
         override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
+        private val drawBounds = android.graphics.RectF()
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(71, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            clip.reset(); clip.addRoundRect(RectF(0f, 0f, w, h), h / 2f, h / 2f, Path.Direction.CW)
+            clip.reset(); clip.addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, h / 2f, h / 2f, Path.Direction.CW)
             c.save(); c.clipPath(clip)
             waves.draw(c, 0f, 0f, w, h, meet = false)
             // shine: 40 % wide, from -60 % to +130 % in the first 60 % of the loop
             val k = (t / .6f).coerceAtMost(1f)
             val sx = -w * .6f + w * 1.9f * k
             c.save(); c.translate(sx, 0f); c.skew(-0.364f, 0f)
-            p.shader = LinearGradient(0f, 0f, w * .4f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(71, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, w * .4f, 0f)
             c.drawRect(0f, 0f, w * .4f, h, p); p.shader = null
             c.restore(); c.restore()
             super.onDraw(c)
@@ -321,9 +329,10 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
 
     private class FlyCoin(ctx: Context) : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#FFE9A6"), Ui.c("#F5B921"), Ui.c("#B97A00")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val r = width / 2f
-            p.shader = RadialGradient(width * .35f, height * .30f, r * 1.3f, intArrayOf(Ui.c("#FFE9A6"), Ui.c("#F5B921"), Ui.c("#B97A00")), floatArrayOf(0f, .55f, 1f), Shader.TileMode.CLAMP)
+            p.shader = pRadial.circle(width * .35f, height * .30f, r * 1.3f)
             c.drawCircle(r, r, r, p)
         }
     }

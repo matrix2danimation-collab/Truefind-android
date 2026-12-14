@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import androidx.core.graphics.drawable.toDrawable
 
 import android.animation.ValueAnimator
@@ -243,7 +246,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         box.contentDescription = label
         if (::trust.isInitialized) {
             val e = maxOf(GamePrice.entry(context, "heart-chase"), GamePrice.entry(context, "mood-changer"))
-            trustT.text = "No match? All $e coins come back"
+            trustT.showLabel(R.string.label_games_hub_no_match_all_coins_come_back, e)
             trust.visibility = if (e > 0) View.VISIBLE else View.GONE
         }
     }

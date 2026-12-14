@@ -330,11 +330,12 @@ class MicBadgeView(ctx: Context, private val sizeDp: Float) : View(ctx) {
     private var offIcon: DIcon? = null
     init { contentDescription = "Mic on" }
     override fun onMeasure(w: Int, h: Int) { val s = Ui.dpi(sizeDp); setMeasuredDimension(s, s) }
+    private val fillGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Ui.c("#9178ff"), Ui.c("#6d4cff"), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val r = width / 2f
         c.drawCircle(r, r, r, ring)
         val inner = r - Ui.dp(2f)
-        fill.shader = if (off) null else LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), Ui.c("#9178ff"), Ui.c("#6d4cff"), Shader.TileMode.CLAMP)
+        fill.shader = if (off) null else fillGradient.line(0f, 0f, width.toFloat(), height.toFloat())
         fill.color = if (off) Ui.c("#ef4444") else Color.WHITE
         c.drawCircle(r, r, inner, fill)
         val iconPx = (width * 0.55f).toInt()

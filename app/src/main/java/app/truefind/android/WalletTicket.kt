@@ -163,7 +163,7 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
  * only while the light is crossing (under a second), only while the coin can be seen, and not at all when the phone
  * has animations turned off.
  */
-class ShineCoin(ctx: Context, private val asset: String = "home/tf_coin_sm.png") : View(ctx) {
+class ShineCoin @JvmOverloads constructor(ctx: Context, private val asset: String = "home/tf_coin_sm.png") : View(ctx) {
     private val pic = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP) }
     private val box = RectF()
@@ -192,6 +192,7 @@ class ShineCoin(ctx: Context, private val asset: String = "home/tf_coin_sm.png")
     override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); sync() }
     override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); sync() }
 
+    private val lightGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(0x00FFFFFF, 0xF2FFFFFF.toInt(), 0x00FFFFFF, 0x9EFFFFFF.toInt(), 0x00FFFFFF), floatArrayOf(0f, .16f, .34f, .66f, 1f), Shader.TileMode.CLAMP))
     override fun onDraw(c: Canvas) {
         val b = Tf.pic(context, asset) ?: return
         val w = width.toFloat(); val h = height.toFloat()
@@ -205,9 +206,9 @@ class ShineCoin(ctx: Context, private val asset: String = "home/tf_coin_sm.png")
         c.drawBitmap(b, null, box, pic)
         val band = w * .62f
         val x = -band + (w + h * LEAN + band) * t   // from just off the coin's left to just off its right
-        light.shader = LinearGradient(x, 0f, x + band, 0f,
-            intArrayOf(0x00FFFFFF, 0xF2FFFFFF.toInt(), 0x00FFFFFF, 0x9EFFFFFF.toInt(), 0x00FFFFFF),
-            floatArrayOf(0f, .16f, .34f, .66f, 1f), Shader.TileMode.CLAMP)
+        light.shader = lightGradient.line(x, 0f, x + band, 0f)
+
+
         c.save()
         c.skew(-LEAN, 0f)   // the light leans: its foot trails its head
         c.drawRect(x, 0f, x + band, h, light)

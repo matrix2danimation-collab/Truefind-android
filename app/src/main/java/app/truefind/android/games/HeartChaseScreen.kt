@@ -1,5 +1,8 @@
 package app.truefind.android.games
 
+import app.truefind.android.showLabel
+import app.truefind.android.R
+
 import androidx.core.graphics.withSave
 
 import android.animation.ValueAnimator
@@ -719,16 +722,16 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val st = s.str("status")
         val pn = partnerName()
         val myTurn = s.str("turn") == "me"
-        foundMe?.text = "${s.obj("theirs").int("found")}/4 found"
-        foundPartner?.text = "${s.obj("ours").int("found")}/4 found"
+        foundMe?.showLabel(R.string.label_heart_chase_screen_4_found, s.obj("theirs").int("found"))
+        foundPartner?.showLabel(R.string.label_heart_chase_screen_4_found, s.obj("ours").int("found"))
         statusLabel?.text = when (st) { "secret" -> "Pick 4"; "play" -> "In play"; else -> "Game over" }
         val b = board ?: return
         if (st == "secret") {
             val ready = s.obj("mine").bool("ready")
-            boardHint?.text = "Pick 4 secret boxes. Only you can see them."
+            boardHint?.setText(R.string.label_heart_chase_screen_pick_4_secret_boxes_only_you)
             b.mine = true
             b.setCells(List(16) { i -> Cell("", pick.contains(i)) }, disabled = ready)
-            selectedLabel?.text = "Selected: ${if (ready) 4 else pick.size} / 4"
+            selectedLabel?.showLabel(R.string.label_heart_chase_screen_selected_4, if (ready) 4 else pick.size)
             confirmBtn?.let {
                 it.label = if (ready) "Waiting for $pn…" else "Confirm"
                 it.isEnabled = pick.size == 4 && !busy && !ready
@@ -1146,6 +1149,9 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             return super.onTouchEvent(e)
         }
 
+        private val pRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(G.c("#FF86C2"), G.c("#D43BB8"), G.c("#6D4CFF")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP))
+        private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val dashEffect = DashPathEffect(floatArrayOf(G.dp(4f), G.dp(3f)), 0f)
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
             val r = w * 0.22f
@@ -1155,7 +1161,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 c.save(); c.scale(-1f, 1f, w / 2f, h / 2f)
                 rect.set(0.75f, 0.75f, w - 0.75f, h - 0.75f)
                 if (state == "hit") {
-                    p.shader = RadialGradient(w * 0.5f, h * 0.38f, w * 0.75f, intArrayOf(G.c("#FF86C2"), G.c("#D43BB8"), G.c("#6D4CFF")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP)
+                    p.shader = pRadial.circle(w * 0.5f, h * 0.38f, w * 0.75f)
                     c.drawRoundRect(rect, r, r, p); p.shader = null
                     sp.color = G.ca("#ffffff", 0.55f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
                     c.drawRoundRect(rect, r, r, sp)
@@ -1178,22 +1184,22 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 for (k in 3 downTo 1) {
                     p.shader = null; p.color = G.alpha(tc, 0.10f * k)
                     val g = G.dp(2.2f * (4 - k))
-                    c.drawRoundRect(RectF(rect.left - g, rect.top - g, rect.right + g, rect.bottom + g), r + g, r + g, p)
+                    c.drawRoundRect(rect.left - g, rect.top - g, rect.right + g, rect.bottom + g, r + g, r + g, p)
                 }
                 p.color = tc; c.drawRoundRect(rect, r, r, p)
             } else {
                 // drop (web: 0 3px 0 rgba(0,0,0,.35))
                 p.shader = null; p.color = G.ca("#6C4BFF", 0.10f)
-                c.drawRoundRect(RectF(rect.left, rect.top + G.dp(3f), rect.right, rect.bottom + G.dp(3f)), r, r, p)
+                c.drawRoundRect(rect.left, rect.top + G.dp(3f, rect.right, rect.bottom + G.dp(3f)), r, r, p)
                 p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.10f) else G.ca("#FF4FA3", 0.08f), Color.WHITE), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
                 // under the gradient: the page colour, so the drop never shows through
-                val under = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+                val under = edgePaint.apply { color = Color.WHITE }
                 c.drawRoundRect(rect, r, r, under)
                 c.drawRoundRect(rect, r, r, p); p.shader = null
             }
             sp.strokeWidth = G.dp(1.5f)
             sp.color = when { ghost -> tc; selected -> Color.WHITE; mine -> G.ca("#38A8FF", 0.45f); else -> G.ca("#FF4FA3", 0.4f) }
-            sp.pathEffect = if (ghost) DashPathEffect(floatArrayOf(G.dp(4f), G.dp(3f)), 0f) else null
+            sp.pathEffect = if (ghost) dashEffect else null
             c.drawRoundRect(rect, r, r, sp)
             val ic = if (selected) Color.WHITE else if (mine) G.ca("#38A8FF", 0.85f) else G.ca("#FF4FA3", 0.85f)
             tp.color = ic; tp.alpha = (255 * 0.55f).toInt() * Color.alpha(ic) / 255

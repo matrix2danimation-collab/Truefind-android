@@ -242,16 +242,15 @@ class FacePic(ctx: Context) : View(ctx) {
         if (bmp == null && list.isNotEmpty()) Photos.loadRaw(list, size) { b -> if (want == list && b != null) { bmp = b; invalidate() } }
     }
     fun setBitmap(b: Bitmap?) { want = emptyList(); bmp = b; invalidate() }
+    private val photoBrush = app.truefind.android.PhotoBrush()
     override fun onDraw(c: Canvas) {
         val s = min(width, height).toFloat()
         r.set(0f, 0f, s, s)
         if (bg != Color.TRANSPARENT) { p.color = bg; c.drawOval(r, p) }
         val b = bmp
         if (b != null) {
-            p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                val k = max(s / b.width, s / b.height)
-                setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((s - b.width * k) / 2f, (s - b.height * k) / 2f) })
-            }
+            val k = max(s / b.width, s / b.height)
+            p.shader = photoBrush.crop(b, k, (s - b.width * k) / 2f, (s - b.height * k) / 2f)
             c.drawOval(r, p); p.shader = null
         } else DefaultAvatar.draw(c, s)
     }
@@ -263,13 +262,12 @@ class CoverPic(ctx: Context, private val asset: String, private val radiusPx: Fl
     private val r = RectF()
     var bitmap: Bitmap? = null
         set(v) { field = v; invalidate() }
+    private val photoBrush = app.truefind.android.PhotoBrush()
     override fun onDraw(c: Canvas) {
         val b = bitmap ?: Tf.pic(context, asset) ?: return
         val w = width.toFloat(); val h = height.toFloat()
-        p.shader = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-            val k = max(w / b.width, h / b.height)
-            setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate((w - b.width * k) / 2f, (h - b.height * k) / 2f) })
-        }
+        val k = max(w / b.width, h / b.height)
+        p.shader = photoBrush.crop(b, k, (w - b.width * k) / 2f, (h - b.height * k) / 2f)
         r.set(0f, 0f, w, h)
         if (round) c.drawOval(r, p) else c.drawRoundRect(r, radiusPx, radiusPx, p)
         p.shader = null
@@ -435,11 +433,12 @@ class EarnShine(ctx: Context, private val m: Zm) : LoopView(ctx, 4400) {
         }
         // tfStar: hidden to 48 %, pops (58 %: 1.15), wobbles and turns, gone by 92 %
         if (t in .48f..0.92f) {
-            val (sc, rot, o) = when {
-                t < .58f -> { val k = (t - .48f) / .10f; Triple(.2f + (1.15f - .2f) * k, 0f, k) }
-                t < .68f -> { val k = (t - .58f) / .10f; Triple(1.15f + (.88f - 1.15f) * k, 12f * k, 1f) }
-                t < .78f -> { val k = (t - .68f) / .10f; Triple(.88f + (1.05f - .88f) * k, 12f + 12f * k, 1f) }
-                else -> { val k = (t - .78f) / .14f; Triple(1.05f + (.3f - 1.05f) * k, 24f + 21f * k, 1f - k) }
+            val sc: Float; val rot: Float; val o: Float
+            when {
+                t < .58f -> { val k = (t - .48f) / .10f; sc = .2f + (1.15f - .2f) * k; rot = 0f; o = k }
+                t < .68f -> { val k = (t - .58f) / .10f; sc = 1.15f + (.88f - 1.15f) * k; rot = 12f * k; o = 1f }
+                t < .78f -> { val k = (t - .68f) / .10f; sc = .88f + (1.05f - .88f) * k; rot = 12f + 12f * k; o = 1f }
+                else -> { val k = (t - .78f) / .14f; sc = 1.05f + (.3f - 1.05f) * k; rot = 24f + 21f * k; o = 1f - k }
             }
             val s = m.px(39f)
             val cx = width - s / 2f; val cy = s / 2f
@@ -613,7 +612,7 @@ class DailyBox(ctx: Context, private val m: Zm, private val onClaim: () -> Unit)
                 val filled = i <= shown; val isNext = !filled && i == next
                 bars.getChildAt(i - 1).background = Tf.boxPx(when { filled -> if (i == 7) Ui.c("#0E1B3D") else Ui.c("#D99A06"); isNext -> Ui.c("#F5C84C"); else -> Ui.c("#F2E3B6") }, m.px(3f))
             }
-            bonus.text = "★ ${s.bonus}"
+            bonus.showLabel(R.string.label_home_parts_value, s.bonus)
         } else bars.visibility = GONE
         claimBtn.visibility = if (ready) VISIBLE else GONE
         claimBtn.text = if (d?.busy == true) "Claiming…" else "Claim"
@@ -623,7 +622,7 @@ class DailyBox(ctx: Context, private val m: Zm, private val onClaim: () -> Unit)
         claimedText.visibility = if (!ready && !(waiting && left > 0) && d != null) VISIBLE else GONE
         if (waiting && left > 0) {
             val t = (left / 1000).coerceAtLeast(0)
-            waitText.text = "${t / 3600}h ${two(t % 3600 / 60)}m ${two(t % 60)}s"
+            waitText.showLabel(R.string.label_home_parts_h_m_s, t / 3600, two(t % 3600 / 60), two(t % 60))
             postDelayed(tick, 1000 - (System.currentTimeMillis() % 1000))
         }
     }

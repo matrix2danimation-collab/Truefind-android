@@ -123,7 +123,7 @@ object HP {
      * A soft diagonal light that sweeps across its pill every [periodMs] (owner, 5 Dec: the Collect button "naturally
      * attracts taps"); it is drawn only while it moves and only while the button can be seen.
      */
-    class Glint(ctx: Context, periodMs: Long = 3200L) : LoopView(ctx, periodMs) {
+    class Glint @JvmOverloads constructor(ctx: Context, periodMs: Long = 3200L) : LoopView(ctx, periodMs) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val path = Path()
         private val sweep = .30f       // the part of the loop the light takes to cross
@@ -133,6 +133,7 @@ object HP {
             fun own(s: Int) = if (MeasureSpec.getMode(s) == MeasureSpec.EXACTLY) MeasureSpec.getSize(s) else 0
             setMeasuredDimension(own(w), own(h))
         }
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(170, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion || t > sweep) return
             val w = width.toFloat(); val h = height.toFloat()
@@ -141,7 +142,7 @@ object HP {
             val x = -band * 2f + (w + band * 3f) * k
             c.save()
             path.reset(); path.addRoundRect(0f, 0f, w, h, h / 2f, h / 2f, Path.Direction.CW); c.clipPath(path)
-            p.shader = LinearGradient(x, 0f, x + band, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(170, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(x, 0f, x + band, 0f)
             // the band leans (a diagonal glint)
             c.skew(-0.45f, 0f); c.translate(h * 0.22f, 0f)
             c.drawRect(x - band, -h, x + band * 2f, h * 2f, p)

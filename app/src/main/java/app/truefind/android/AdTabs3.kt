@@ -353,11 +353,11 @@ class AdSettings(a: AdminScreen) : AdTab(a) {
         save.off = n == 0
         val num = { k: String -> AF.num(draft[k]?.toString()) }
         val pct = { share: Double, rate: Double -> if (rate > 0) Math.round(share / rate * 100) else 0L }
-        pctLine?.text = "Creator gets ${pct(num("voice_creator_rate"), num("voice_rate"))}% of voice and ${pct(num("video_creator_rate"), num("video_rate"))}% of video (no charge at withdrawal). Home and Explore show the new prices to members automatically."
+        pctLine?.showLabel(R.string.label_ad_tabs3_creator_gets_of_voice_and_of, pct(num("voice_creator_rate"), num("voice_rate")), pct(num("video_creator_rate"), num("video_rate")))
         val ref = num("referral_reward")
-        rewardLine?.text = "A new member gets ${AF.nf(num("daily_coins"))} free coins once (never after buying coins). ${if (ref > 0) "Inviter and friend get ${AF.nf(ref)} coins each." else "Refer & Earn is OFF (0)."}"
+        rewardLine?.showLabel(R.string.label_ad_tabs3_a_new_member_gets_free_coins, AF.nf(num("daily_coins")), if (ref > 0) "Inviter and friend get ${AF.nf(ref)} coins each." else "Refer & Earn is OFF (0).")
         val ann = draft["announcement"]?.toString().orEmpty()
-        annCount?.text = "${ann.length}/300"
+        annCount?.showLabel(R.string.label_ad_tabs3_300, ann.length)
         annNote?.text = if (ann.isNotEmpty()) "Members will see this" else "No announcement"
         annRemove?.visibility = if (ann.isNotEmpty()) View.VISIBLE else View.GONE
     }

@@ -533,13 +533,13 @@ class ChatRoom(
             "report" -> report()
             "gift" -> gifOf("bouquet")?.let { giftSheet(it) }
             "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
-            "held" -> { input.setText("Mera number 98765 43210 hai"); send() }
-            "say" -> { input.setText("Hello! Kaise ho?"); send() }
+            "held" -> { input.setText(R.string.example_mera_number_98765_43210_hai); send() }
+            "say" -> { input.setText(R.string.example_hello_kaise_ho); send() }
             // after "Reconnect" without a plan (owner, 2 Dec 2026): the "Hi 👋" that went by itself, 1 free message left
-            "hi" -> { input.setText("Hi 👋"); send() }
+            "hi" -> { input.setText(R.string.example_hi); send() }
             // test shot only (owner, 7 Dec 2026): Chat on Home — she was offline, so the chat and the Hi went to a girl who is
             // online (the note held on screen for the picture)
-            "homehi" -> { input.setText("Hi 👋"); send(); hideKeyboard(); postDelayed({ say("Kavya is offline · Hi 👋 sent to Riya, who is online now", "sent", 60_000) }, 1200) }
+            "homehi" -> { input.setText(R.string.example_hi); send(); hideKeyboard(); postDelayed({ say("Kavya is offline · Hi 👋 sent to Riya, who is online now", "sent", 60_000) }, 1200) }
             // test shot only: one message that did not go (red, tap to try again) and one on its way (the clock)
             "outbox" -> {
                 val now = System.currentTimeMillis()
@@ -589,7 +589,7 @@ class ChatRoom(
             "reply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); hideKeyboard() }
             "liketwice" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" && ChatExtras.str(it, "receiver_reaction").isEmpty() }?.let { likeTwice(it) }
             "editing" -> messages.lastOrNull { isMine(it) && kindOf(it) == "text" && !it.has("_local") && ChatExtras.emojiCount(it.optString("text")) == 0 }?.let { startEdit(it); hideKeyboard() }
-            "sayreply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); input.setText("5 baje theek hai 👍"); send(); hideKeyboard() }
+            "sayreply" -> messages.lastOrNull { !isMine(it) && kindOf(it) == "text" }?.let { startReply(it); input.setText(R.string.example_5_baje_theek_hai); send(); hideKeyboard() }
         }
         android.util.Log.i("TFDBG", "preview open $what")
     }
@@ -1145,7 +1145,7 @@ class ChatRoom(
         replyBar.visibility = VISIBLE
         if (e != null) {
             replyIcon.setImageDrawable(Icon(Lucide.Pencil, VIOLET, 17f, 2.2f))
-            replyTitle.text = "Edit message"
+            replyTitle.setText(R.string.label_chat_room_edit_message)
             replyBody.text = e.optString("text").replace(Regex("\\s+"), " ")
         } else if (r != null) {
             replyIcon.setImageDrawable(Icon(ChatExtras.REPLY_ICON, VIOLET, 17f, 2.2f))
@@ -2164,6 +2164,7 @@ class ChatRoom(
     private class Shine(ctx: Context) : View(ctx) {
         private val p = Paint()
         private val t0 = System.currentTimeMillis()
+        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(77, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             if (Lite.reducedMotion) return
             val f = ((System.currentTimeMillis() - t0) % 3200) / 3200f
@@ -2171,7 +2172,7 @@ class ChatRoom(
             val w = width * 0.4f
             val x = (-1.4f + k * 3.8f) * w
             c.save(); c.skew(-0.32f, 0f); c.translate(x, 0f)
-            p.shader = LinearGradient(0f, 0f, w, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(77, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+            p.shader = pGradient.line(0f, 0f, w, 0f)
             c.drawRect(0f, 0f, w, height.toFloat(), p); c.restore()
             if (isShown) postInvalidateOnAnimation()
         }
@@ -2360,7 +2361,7 @@ class ChatRoom(
         if ((blocked || locked) && (replyTo != null || editing != null)) { replyTo = null; if (editing != null) { editing = null; quietText = true; input.setText(""); quietText = false } }
         renderReplyBar()
         blockedBar.visibility = if (blocked) VISIBLE else GONE
-        blockedText.text = "You blocked ${firstName.ifEmpty { "this person" }}."
+        blockedText.showLabel(R.string.label_chat_room_you_blocked, firstName.ifEmpty { "this person" })
         if (blocked && emojiOpen) emojiOpen = false
         renderEmoji()
         input.hint = if (boxLocked) "Unlock to chat with ${firstName.ifEmpty { "them" }}" else if (locked) "Free message to $firstName…" else "Message $firstName…"
@@ -2376,7 +2377,7 @@ class ChatRoom(
         if (sdLook) { sendBtn.alpha = 1f; sendBtn.elevation = 0f; sendIcon.alpha = if (can || locked) 1f else 0.5f }
         else { sendBtn.alpha = if (can) 1f else 0.45f; sendBtn.elevation = if (can) Ui.dp(6f) else 0f; sendIcon.alpha = 1f }
         sendIcon.visibility = VISIBLE; sendSpin.visibility = GONE
-        counter.visibility = if (t.length > 400) VISIBLE else GONE; counter.text = "${t.length}/500"
+        counter.visibility = if (t.length > 400) VISIBLE else GONE; counter.showLabel(R.string.label_chat_room_500, t.length)
     }
     private fun hideKeyboard() {
         (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0)
@@ -3094,6 +3095,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
         c.drawText(ch, side / 2f, side / 2f - (fm.ascent + fm.descent) / 2, tp)
         b
     }
+    private val drawBounds = android.graphics.RectF()
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
         val now = (System.currentTimeMillis() - t0) / 1000f
@@ -3112,7 +3114,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
             val cy = vh + Ui.dp(64f) - Ui.dp(it.size) / 2 + y
             c.withSave { c.rotate(rot, cx, cy)
             p.alpha = (op.coerceIn(0f, 1f) * 255).toInt()
-            c.drawBitmap(bmp(it.ch), null, RectF(cx - half, cy - half, cx + half, cy + half), p)
+            c.drawBitmap(bmp(it.ch), null, drawBounds.also { bounds -> bounds.set(cx - half, cy - half, cx + half, cy + half) }, p)
             }
         }
         if (items.isNotEmpty() && isShown) postInvalidateOnAnimation()
