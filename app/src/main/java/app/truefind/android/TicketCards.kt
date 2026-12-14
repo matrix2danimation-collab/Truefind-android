@@ -344,7 +344,7 @@ object TK {
                /** coins per minute shown in the small pill above the name (owner, 5 Dec 2026); 0 = no pill */
                rate: Int = 0,
                /** what the rate is per: "min" (calls) or "day" (#New's chat: 19 coins a day, owner 5 Dec 2026) */
-               rateUnit: String = "min") : FrameLayout(ctx) {
+               rateUnit: String = "min", homeTint: Int = -1) : FrameLayout(ctx) {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
         private val rateH = if (rate > 0 && !noButton) RATE_SLOT else 0f
@@ -359,7 +359,10 @@ object TK {
             val icon = if (icon0 == Icon.NONE && label == "Chat") Icon.CHAT else icon0
             val kind = kindOf(icon)
             val vis = shown(style, kind, white = true)
-            background = TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium))
+            background = if (homeTint in 0..5 && !style.premium) {
+                val tint = listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint]
+                TicketBg(m, vis, g.dashW, homeColor = Color.parseColor(tint))
+            } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium))
             if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
@@ -599,7 +602,7 @@ object TK {
         100f, 84f, 1f, .8f, 20f, 80f, .8f, .7f, 70f, 92f, .6f, .6f, 88f, 8f, .7f, .7f, 40f, 64f, .6f, .5f, 132f, 92f, .9f, .8f)
 
     /** the ticket itself: shadow (premium), the white (or ivory) card, the coloured top, its pictures, the dashed line, the edge */
-    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0) : Drawable() {
+    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0, private val homeColor: Int = 0) : Drawable() {
         private val doodles: List<Doodle>? = if (doodle != 0) DOODLE_ICONS else null
         private val shape = Path()
         /** the ticket's outline (the card with its two holes) — the tap shade is drawn in it */
@@ -641,7 +644,7 @@ object TK {
             val ir = (RADIUS - EDGE) * u
             val tp = Path().apply { addRoundRect(topBox, floatArrayOf(ir, ir, ir, ir, 0f, 0f, 0f, 0f), Path.Direction.CW) }
             topPath.reset(); topPath.op(tp, shape, Path.Op.INTERSECT)
-            topShader = if (st.top.plain) null else st.top.shader(topBox.left, topBox.top, topBox.width(), topBox.height())
+            topShader = if (homeColor != 0) android.graphics.LinearGradient(0f, topBox.top, 0f, topBox.bottom, homeColor, Color.WHITE, Shader.TileMode.CLAMP) else if (st.top.plain) null else st.top.shader(topBox.left, topBox.top, topBox.width(), topBox.height())
             sheenShader = if (st.sheen > 0f) css(115f, topBox.left, topBox.top, topBox.width(), topBox.height(),
                 intArrayOf(Color.argb((st.sheen * 255).toInt(), 255, 255, 255), Color.argb(0, 255, 255, 255)), floatArrayOf(0f, .42f)) else null
             // the thin foil frame inside the top (6 in from its sides and top, open at the bottom)
@@ -692,7 +695,7 @@ object TK {
             val w = b.width() + 2 * padX; val h = b.height() + padT + padB
             if (b.width() <= 0 || b.height() <= 0 || w > 2400 || h > 2400) return
             // cards of the same look and size share one picture
-            val key = "t|${System.identityHashCode(st)}|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
+            val key = "t|${System.identityHashCode(st)}|$homeColor|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
             Baked.get(key)?.let { baked = it; return }
             try {
                 val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)

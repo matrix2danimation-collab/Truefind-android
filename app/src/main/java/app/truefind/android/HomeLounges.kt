@@ -135,13 +135,23 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * a free seat in their room, moving by itself (a finger stops it, and it can be pushed either way). A face opens that
      * room; the rest of the box opens the Live page. With nobody live, the row shows the app's faces and opens the Live page.
      */
+    fun openSinging() {
+        val mine = liveMine(lastHome)?.optString("id")
+        val music = Regex("""(?i)\b(sing|singing|songs?|music|karaoke|antakshari)\b|गाना|गाने|संगीत|अंताक्षरी""")
+        val match = liveOrder(lastHome).firstOrNull {
+            val id = it.optString("id")
+            id.isNotBlank() && id != mine && !it.optBoolean("full") &&
+                music.containsMatchIn(it.optString("name")+" "+it.optString("category"))
+        }
+        if (match == null) go("/live") else go("/live/"+match.optString("id"))
+    }
+
     private fun hero(open: List<JSONObject>): View {
         val ctx = context
         val card = shell(false)
         card.clipChildren = false   // the faces' row runs past the box's padding (the box's outline still clips at its edges)
-        card.addView(RainbowLights(ctx), FrameLayout.LayoutParams(-1, -1).apply {
-            leftMargin = -m.pi(22f); rightMargin = -m.pi(22f); topMargin = -m.pi(12f); bottomMargin = -m.pi(12f)
-        })
+        card.setBackgroundResource(R.drawable.tfh_lounge)
+        card.setPadding(m.pi(22f),m.pi(12f),m.pi(22f),m.pi(12f))
         val col = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false }   // the faces' row reaches past it to the box's edges
         col.addView(topLine(false, false))
         col.addView(title("Late Night Talks"), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
