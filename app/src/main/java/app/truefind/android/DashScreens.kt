@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import androidx.core.view.isNotEmpty
 
 import android.annotation.SuppressLint
@@ -486,29 +488,29 @@ class DashChart(ctx: Context, private val m: Zm, private val vals0: List<Double>
             val y = Math.round((base - (if (max > 0) (v / (max * 1.15)) * (base - top) else 0.0)) * 10) / 10.0
             x.toFloat() to y.toFloat()
         }
-        c.save(); c.scale(k, k)
-        // three soft guide lines
-        p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = DashK.SOFT
-        for (y in listOf(top, 62f, base)) c.drawLine(0f, y, w, y, p)
-        if (xy.isNotEmpty()) {
-            if (max > 0) {
-                val area = outlinePath.apply { rewind(); moveTo(xy[0].first, base); for ((x, y) in xy) lineTo(x, y); lineTo(xy.last().first, base); close() }
-                p.style = Paint.Style.FILL; p.color = DashK.PURPLE; p.alpha = 26
-                c.drawPath(area, p)
-            }
-            if (n > 1) {
-                val line = outlinePath2.apply { rewind(); xy.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) } }
-                p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
-                p.color = DashK.PURPLE; p.alpha = if (max > 0) 255 else 89
-                c.drawPath(line, p)
-            }
-            if (max > 0) {
-                val (lx, ly) = xy.last()
-                p.style = Paint.Style.FILL; p.color = Color.WHITE; c.drawCircle(lx, ly, 4.5f, p)
-                p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.color = DashK.PURPLE; c.drawCircle(lx, ly, 4.5f, p)
+        c.withSavedCanvas { c.scale(k, k)
+            // three soft guide lines
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = DashK.SOFT
+            for (y in listOf(top, 62f, base)) c.drawLine(0f, y, w, y, p)
+            if (xy.isNotEmpty()) {
+                if (max > 0) {
+                    val area = outlinePath.apply { rewind(); moveTo(xy[0].first, base); for ((x, y) in xy) lineTo(x, y); lineTo(xy.last().first, base); close() }
+                    p.style = Paint.Style.FILL; p.color = DashK.PURPLE; p.alpha = 26
+                    c.drawPath(area, p)
+                }
+                if (n > 1) {
+                    val line = outlinePath2.apply { rewind(); xy.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x, y) else lineTo(x, y) } }
+                    p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+                    p.color = DashK.PURPLE; p.alpha = if (max > 0) 255 else 89
+                    c.drawPath(line, p)
+                }
+                if (max > 0) {
+                    val (lx, ly) = xy.last()
+                    p.style = Paint.Style.FILL; p.color = Color.WHITE; c.drawCircle(lx, ly, 4.5f, p)
+                    p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.color = DashK.PURPLE; c.drawCircle(lx, ly, 4.5f, p)
+                }
             }
         }
-        c.restore()
     }
 }
 
@@ -552,7 +554,7 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
         shown = on
         visibility = if (on) VISIBLE else GONE
         if (!on) { if (!pages.signedIn) { d = null; dFor = "?" }; return }
-        val c = try { android.net.Uri.parse("tf://x/" + (if (search.startsWith("?")) search else "?$search")).getQueryParameter("creator").orEmpty() } catch (e: Exception) { "" }
+        val c = try { ("tf://x/" + (if (search.startsWith("?")) search else "?$search")).toUri().getQueryParameter("creator").orEmpty() } catch (e: Exception) { "" }
         if (!was || c != creatorId) {
             creatorId = c
             if (dFor != c) { d = null; err = "" }

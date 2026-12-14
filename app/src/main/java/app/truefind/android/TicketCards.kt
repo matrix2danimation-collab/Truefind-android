@@ -365,7 +365,7 @@ object TK {
             val vis = shown(style, kind, white = true)
             background = if (homeTint in 0..5 && !style.premium) {
                 val tint = listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint]
-                TicketBg(m, vis, g.dashW, homeColor = Color.parseColor(tint))
+                TicketBg(m, vis, g.dashW, homeColor = tint.toColorInt())
             } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium))
             if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
@@ -735,35 +735,35 @@ object TK {
             else { fill.color = st.top.cols[0]; c.drawPath(topPath, fill) }
             // the thin doodles, inside the top only (the photo covers some; the dashed line cuts the lowest)
             doodles?.let {
-                c.save(); c.clipPath(topPath)
-                // each little drawing put on whole pixels (all of them sit the same on the screen's pixels, so every one is
-                // as clear as the others, left and right alike), its lines never thinner than one pixel (lighter instead)
-                val x0 = topBox.left - EDGE * u; val y0 = topBox.top
-                for (d in it) {
-                    val x = Math.round(x0 + d.x * u).toFloat(); val y = Math.round(y0 + d.y * u).toFloat()
-                    d.svg.draw(c, x, y, 9f * u, 9f * u, doodle, meet = false, minStrokePx = 1f)
+                c.withSavedCanvas { c.clipPath(topPath)
+                    // each little drawing put on whole pixels (all of them sit the same on the screen's pixels, so every one is
+                    // as clear as the others, left and right alike), its lines never thinner than one pixel (lighter instead)
+                    val x0 = topBox.left - EDGE * u; val y0 = topBox.top
+                    for (d in it) {
+                        val x = Math.round(x0 + d.x * u).toFloat(); val y = Math.round(y0 + d.y * u).toFloat()
+                        d.svg.draw(c, x, y, 9f * u, 9f * u, doodle, meet = false, minStrokePx = 1f)
+                    }
                 }
-                c.restore()
             }
             if (st.stars || sheenShader != null) {
-                c.save(); c.clipPath(topPath)
-                if (st.stars) {
-                    val kx = topBox.width() / 140f; val ky = topBox.height() / 104f
-                    var i = 0
-                    while (i < STARS.size) {
-                        val x = topBox.left + STARS[i] * kx; val y = topBox.top + STARS[i + 1] * ky
-                        fill.color = Color.argb((STARS[i + 3] * 255).toInt(), 255, 255, 255)
-                        oval.set(x - STARS[i + 2] * kx, y - STARS[i + 2] * ky, x + STARS[i + 2] * kx, y + STARS[i + 2] * ky); c.drawOval(oval, fill)
-                        i += 4
+                c.withSavedCanvas { c.clipPath(topPath)
+                    if (st.stars) {
+                        val kx = topBox.width() / 140f; val ky = topBox.height() / 104f
+                        var i = 0
+                        while (i < STARS.size) {
+                            val x = topBox.left + STARS[i] * kx; val y = topBox.top + STARS[i + 1] * ky
+                            fill.color = Color.argb((STARS[i + 3] * 255).toInt(), 255, 255, 255)
+                            oval.set(x - STARS[i + 2] * kx, y - STARS[i + 2] * ky, x + STARS[i + 2] * kx, y + STARS[i + 2] * ky); c.drawOval(oval, fill)
+                            i += 4
+                        }
+                        // the crescent moon: a yellow round, a dark round over it
+                        fill.color = "#FDE68A".toColorInt()
+                        oval.set(topBox.left + 109f * kx, topBox.top + 11f * ky, topBox.left + 127f * kx, topBox.top + 29f * ky); c.drawOval(oval, fill)
+                        fill.color = "#14204A".toColorInt()
+                        oval.set(topBox.left + 114f * kx, topBox.top + 9f * ky, topBox.left + 130f * kx, topBox.top + 25f * ky); c.drawOval(oval, fill)
                     }
-                    // the crescent moon: a yellow round, a dark round over it
-                    fill.color = "#FDE68A".toColorInt()
-                    oval.set(topBox.left + 109f * kx, topBox.top + 11f * ky, topBox.left + 127f * kx, topBox.top + 29f * ky); c.drawOval(oval, fill)
-                    fill.color = "#14204A".toColorInt()
-                    oval.set(topBox.left + 114f * kx, topBox.top + 9f * ky, topBox.left + 130f * kx, topBox.top + 25f * ky); c.drawOval(oval, fill)
+                    sheenShader?.let { fill.shader = it; c.drawRect(topBox, fill); fill.shader = null }
                 }
-                sheenShader?.let { fill.shader = it; c.drawRect(topBox, fill); fill.shader = null }
-                c.restore()
             }
             if (st.frame != 0) {
                 line.color = st.frame; line.alpha = (.55f * 255).toInt(); line.strokeWidth = u
@@ -1017,16 +1017,16 @@ object TK {
             // seconds on a running clock (not the 60 s loop, so nothing jumps when the loop starts again)
             val sec = (android.os.SystemClock.uptimeMillis() % 3_600_000L) / 1000f
             val u = m.px(1f)
-            c.save(); c.clipPath(clip)
-            c.translate(EDGE * u, EDGE * u)
-            c.scale(u, u)            // from here on: the design's px in the top (0..118 × 0..104)
-            when (st.anim) {
-                1 -> cosmic(c, sec)
-                2 -> meteor(c, sec)
-                3, 4 -> glass(c, sec, st.anim == 4)
-                5 -> marble(c, sec)
+            c.withSavedCanvas { c.clipPath(clip)
+                c.translate(EDGE * u, EDGE * u)
+                c.scale(u, u)            // from here on: the design's px in the top (0..118 × 0..104)
+                when (st.anim) {
+                    1 -> cosmic(c, sec)
+                    2 -> meteor(c, sec)
+                    3, 4 -> glass(c, sec, st.anim == 4)
+                    5 -> marble(c, sec)
+                }
             }
-            c.restore()
         }
 
         private fun glow(c: Canvas, x: Float, y: Float, rad: Float, col: Int, a: Float) {
@@ -1044,13 +1044,13 @@ object TK {
         }
         private fun cosmic(c: Canvas, sec: Float) {
             // the nebula: three soft clouds turning slowly round the middle (22 s)
-            c.save(); c.rotate(sec / 22f * 360f, 59f, 55f)
-            for ((x, y, rx, ry, col) in listOf(listOf(39f, 43f, 50f, 30f, Color.argb(128, 160, 90, 255)), listOf(99f, 93f, 60f, 34f, Color.argb(115, 40, 150, 255)), listOf(79f, 37f, 30f, 20f, Color.argb(77, 255, 120, 210))).map { arrayOf(it[0], it[1], it[2], it[3], it[4]) }) {
-                c.withSave { c.translate(x as Float - 40f, y as Float - 40f); c.scale(1f, (ry as Float) / (rx as Float))
-                p.shader = android.graphics.RadialGradient(0f, 0f, rx, intArrayOf(col as Int, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-                c.drawCircle(0f, 0f, rx, p); p.shader = null; }
+            c.withSavedCanvas { c.rotate(sec / 22f * 360f, 59f, 55f)
+                for ((x, y, rx, ry, col) in listOf(listOf(39f, 43f, 50f, 30f, Color.argb(128, 160, 90, 255)), listOf(99f, 93f, 60f, 34f, Color.argb(115, 40, 150, 255)), listOf(79f, 37f, 30f, 20f, Color.argb(77, 255, 120, 210))).map { arrayOf(it[0], it[1], it[2], it[3], it[4]) }) {
+                    c.withSave { c.translate(x as Float - 40f, y as Float - 40f); c.scale(1f, (ry as Float) / (rx as Float))
+                    p.shader = android.graphics.RadialGradient(0f, 0f, rx, intArrayOf(col as Int, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                    c.drawCircle(0f, 0f, rx, p); p.shader = null; }
+                }
             }
-            c.restore()
             // stars: each its own pace (opacity .45 → .9 → .6 → 1 → .55)
             val ts = floatArrayOf(0f, .2f, .35f, .55f, .75f, 1f); val vs = floatArrayOf(.45f, .9f, .6f, 1f, .55f, .45f)
             for (i in stars.indices) { val s = stars[i]; dot(c, s[0], s[1], s[2], starCol[i], key(ph(sec, s[3], s[4]), ts, vs)) }

@@ -343,40 +343,40 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
         // ── avatar ──
         val cy = PHOTO_TOP + AVA / 2f
-        c.save()
-        c.translate(0f, cy)
-        tapAt[v]?.let { t ->
-            val f = (now - t) / 350f
-            if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
-        }
-        val r = AVA / 2f
-        // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
-        // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
-        tierPic(Math.floorMod(v + Math.floorDiv(v, 3), 3))?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
-        pFill.color = if (gone) GREY else Color.WHITE
-        c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
-        // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)
-        val fr = r - Ui.dp(4f)
-        val face = faceOf(p)
-        tmpRect.set(-fr, -fr, fr, fr)
-        c.drawBitmap(face, null, tmpRect, pBmp)
+        c.withSavedCanvas {
+            c.translate(0f, cy)
+            tapAt[v]?.let { t ->
+                val f = (now - t) / 350f
+                if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
+            }
+            val r = AVA / 2f
+            // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
+            // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
+            tierPic(Math.floorMod(v + Math.floorDiv(v, 3), 3))?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
+            pFill.color = if (gone) GREY else Color.WHITE
+            c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
+            // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)
+            val fr = r - Ui.dp(4f)
+            val face = faceOf(p)
+            tmpRect.set(-fr, -fr, fr, fr)
+            c.drawBitmap(face, null, tmpRect, pBmp)
 
-        // call mark at the bottom of the photo: purple camera = video, green phone = voice
-        val video = p.callType == "video"
-        val br = MARK_R; val by = r - MARK_IN
-        pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
-        pFill.color = if (gone) GREY else if (video) VIOLET else GREEN
-        c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
-        c.withSave {
-        val icon = if (video) Ui.dp(14f) else Ui.dp(13f)
-        c.translate(-icon / 2f, by - icon / 2f)
-        c.scale(icon / 24f, icon / 24f)
-        pFill.color = Color.WHITE
-        c.drawPath(if (video) camPath else phonePath, pFill)
-        }
+            // call mark at the bottom of the photo: purple camera = video, green phone = voice
+            val video = p.callType == "video"
+            val br = MARK_R; val by = r - MARK_IN
+            pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
+            pFill.color = if (gone) GREY else if (video) VIOLET else GREEN
+            c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
+            c.withSave {
+            val icon = if (video) Ui.dp(14f) else Ui.dp(13f)
+            c.translate(-icon / 2f, by - icon / 2f)
+            c.scale(icon / 24f, icon / 24f)
+            pFill.color = Color.WHITE
+            c.drawPath(if (video) camPath else phonePath, pFill)
+            }
 
-        // (no blue verified tick on the photo any more: owner, 30 Nov)
-        c.restore()
+            // (no blue verified tick on the photo any more: owner, 30 Nov)
+        }
 
         // ── under the dashed line: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
         val dashY = Ui.dp(TK.EXPLORE_DASH_Y)

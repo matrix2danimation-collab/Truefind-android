@@ -1,5 +1,7 @@
 package app.truefind.android.login
 
+import app.truefind.android.withSavedCanvas
+
 import app.truefind.android.showLabel
 import app.truefind.android.R
 
@@ -495,6 +497,7 @@ internal class Bloom(ctx: Context, private val kind: String) : View(ctx) {
             start()
         }
     }
+    private val imageRect = android.graphics.RectF()
     override fun onDraw(c: Canvas) {
         val b = bmp ?: return
         if (fade <= 0.001f) return
@@ -505,12 +508,13 @@ internal class Bloom(ctx: Context, private val kind: String) : View(ctx) {
         val scale = 0.92f + 0.08f * k
         val ref = sqrt(w * w + h * h) / sqrt(2f)
         val r = ref * (0.18f + (0.80f - 0.18f) * k)
-        c.save()
-        clip.reset(); clip.addCircle(w * 0.5f, h * 0.41f, r, Path.Direction.CW); c.clipPath(clip)
-        c.scale(scale, scale, w / 2f, h / 2f)
-        p.alpha = (0.62f * fade * 255).toInt().coerceIn(0, 255)
-        c.drawBitmap(b, null, android.graphics.RectF((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f), p)
-        c.restore()
+        c.withSavedCanvas {
+            clip.reset(); clip.addCircle(w * 0.5f, h * 0.41f, r, Path.Direction.CW); c.clipPath(clip)
+            c.scale(scale, scale, w / 2f, h / 2f)
+            p.alpha = (0.62f * fade * 255).toInt().coerceIn(0, 255)
+            imageRect.set((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f)
+            c.drawBitmap(b, null, imageRect, p)
+        }
     }
 }
 

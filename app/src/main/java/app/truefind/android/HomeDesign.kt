@@ -501,10 +501,14 @@ object HD {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(56, 255, 255, 255) }
         private val ease = PathInterpolator(0f, 0f, 0.58f, 1f)
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            val gap = 4.5f * w / 250f
+            dash.pathEffect = if (gap > 0f) android.graphics.DashPathEffect(floatArrayOf(gap, gap), 0f) else null
+        }
         override fun onDraw(c: Canvas) {
             val k = width / 250f
             dash.strokeWidth = 1.5f * k
-            dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4.5f * k, 4.5f * k), 0f)
             c.drawCircle(125f * k, 105f * k, 104.25f * k, dash)
             val e = ease.getInterpolation(t)
             p.color = Color.argb((89 * (0.9f - 0.9f * e)).toInt().coerceIn(0, 255), 196, 170, 255)

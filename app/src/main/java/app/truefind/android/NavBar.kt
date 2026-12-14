@@ -476,40 +476,40 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             c.drawRoundRect(rect, r, r, edge)
             if (k > .02f) {
                 clip.reset(); clip.addRoundRect(rect, r, r, android.graphics.Path.Direction.CW)
-                c.save(); c.clipPath(clip)
-                val shift = (1f - k) * PILL_W * .5f
-                val ox = fabPad + shift
-                val a = (255 * ((k - .35f) / .65f).coerceIn(0f, 1f)).toInt()
-                // PLAY (the Aurora pink square), flashing white when the electricity reaches it
-                rect.set(ox + xOpen(8f), cy - Ui.dp(14f), ox + xOpen(48f), cy + Ui.dp(14f))
-                play.shader = android.graphics.LinearGradient(rect.left, 0f, rect.right, 0f, intArrayOf(Ui.c("#E11D74"), Ui.c("#FF3CA4"), Ui.c("#FB923C")), null, Shader.TileMode.CLAMP)
-                play.alpha = a
-                c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play)
-                val flash = if (ph in 1900f..2500f) (1f - kotlin.math.abs(ph - 2050f) / 450f).coerceIn(0f, 1f) else 0f
-                if (flash > 0f) { play.shader = null; play.color = Color.WHITE; play.alpha = (150 * flash * a / 255f).toInt(); c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play) }
-                playWord.alpha = a
-                val fm = playWord.fontMetrics
-                c.drawText("PLAY", rect.centerX() + Ui.dp(.6f), cy - (fm.ascent + fm.descent) / 2f, playWord)
-                // the two wires: faint, then the electricity
-                wire.color = Color.WHITE; wire.alpha = (70 * a / 255f).toInt()
-                val w1a = ox + xOpen(48f); val w1b = ox + xOpen(62f)
-                val w2a = ox + xOpen(118f); val w2b = ox + xOpen(132f)
-                c.drawLine(w1a, cy, w1b, cy, wire); c.drawLine(w2a, cy, w2b, cy, wire)
-                // wire 2: from the pad (right) to the faces (left), 500–900; wire 1: faces → PLAY, 1500–1900
-                zapRun(c, w2b, w2a, cy, ((ph - 500f) / 400f), ph, a)
-                zapRun(c, w1b, w1a, cy, ((ph - 1500f) / 400f), ph, a)
-                // the faces light one by one, right to left, 900–1500
-                for (i in 0 until 3) {
-                    val centre = 1100f + (2 - i) * 120f
-                    val lit = (1f - kotlin.math.abs(ph - centre) / 260f).coerceIn(0f, 1f)
-                    if (lit <= 0f) continue
-                    val fcx = ox + xOpen(74f + 16f * i)
-                    ring.strokeWidth = Ui.dp(2f); ring.color = Ui.c("#7DF9FF"); ring.alpha = (230 * lit * a / 255f).toInt()
-                    c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(1.5f), ring)
-                    ring.strokeWidth = Ui.dp(4f); ring.alpha = (70 * lit * a / 255f).toInt()
-                    c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(3f), ring)
+                c.withSavedCanvas { c.clipPath(clip)
+                    val shift = (1f - k) * PILL_W * .5f
+                    val ox = fabPad + shift
+                    val a = (255 * ((k - .35f) / .65f).coerceIn(0f, 1f)).toInt()
+                    // PLAY (the Aurora pink square), flashing white when the electricity reaches it
+                    rect.set(ox + xOpen(8f), cy - Ui.dp(14f), ox + xOpen(48f), cy + Ui.dp(14f))
+                    play.shader = android.graphics.LinearGradient(rect.left, 0f, rect.right, 0f, intArrayOf(Ui.c("#E11D74"), Ui.c("#FF3CA4"), Ui.c("#FB923C")), null, Shader.TileMode.CLAMP)
+                    play.alpha = a
+                    c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play)
+                    val flash = if (ph in 1900f..2500f) (1f - kotlin.math.abs(ph - 2050f) / 450f).coerceIn(0f, 1f) else 0f
+                    if (flash > 0f) { play.shader = null; play.color = Color.WHITE; play.alpha = (150 * flash * a / 255f).toInt(); c.drawRoundRect(rect, Ui.dp(8f), Ui.dp(8f), play) }
+                    playWord.alpha = a
+                    val fm = playWord.fontMetrics
+                    c.drawText("PLAY", rect.centerX() + Ui.dp(.6f), cy - (fm.ascent + fm.descent) / 2f, playWord)
+                    // the two wires: faint, then the electricity
+                    wire.color = Color.WHITE; wire.alpha = (70 * a / 255f).toInt()
+                    val w1a = ox + xOpen(48f); val w1b = ox + xOpen(62f)
+                    val w2a = ox + xOpen(118f); val w2b = ox + xOpen(132f)
+                    c.drawLine(w1a, cy, w1b, cy, wire); c.drawLine(w2a, cy, w2b, cy, wire)
+                    // wire 2: from the pad (right) to the faces (left), 500–900; wire 1: faces → PLAY, 1500–1900
+                    zapRun(c, w2b, w2a, cy, ((ph - 500f) / 400f), ph, a)
+                    zapRun(c, w1b, w1a, cy, ((ph - 1500f) / 400f), ph, a)
+                    // the faces light one by one, right to left, 900–1500
+                    for (i in 0 until 3) {
+                        val centre = 1100f + (2 - i) * 120f
+                        val lit = (1f - kotlin.math.abs(ph - centre) / 260f).coerceIn(0f, 1f)
+                        if (lit <= 0f) continue
+                        val fcx = ox + xOpen(74f + 16f * i)
+                        ring.strokeWidth = Ui.dp(2f); ring.color = Ui.c("#7DF9FF"); ring.alpha = (230 * lit * a / 255f).toInt()
+                        c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(1.5f), ring)
+                        ring.strokeWidth = Ui.dp(4f); ring.alpha = (70 * lit * a / 255f).toInt()
+                        c.drawCircle(fcx, cy, faceD / 2f + Ui.dp(3f), ring)
+                    }
                 }
-                c.restore()
             }
             // the faces (children), over the line, under the round pad
             if (k > .4f) {

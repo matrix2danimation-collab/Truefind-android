@@ -148,12 +148,12 @@ object Home36 {
     /** the soft purple light behind the button, slowly breathing (4 s; only while on screen) */
     private class Halo(ctx: Context, private val r: Float) : LoopView(ctx, 4000L) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val halo = app.truefind.android.GradientBrush(android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(62, 122, 92, 255), Color.argb(32, 122, 92, 255), Color.TRANSPARENT), floatArrayOf(.55f, .78f, 1f), android.graphics.Shader.TileMode.CLAMP))
         override fun onDraw(c: android.graphics.Canvas) {
             val k = 0.5f - 0.5f * kotlin.math.cos((t * 2.0 * Math.PI).toFloat())
             val rr = r * (0.94f + 0.10f * k)
-            p.shader = android.graphics.RadialGradient(width / 2f, height / 2f, rr,
-                intArrayOf(Color.argb((48 + 14 * k).toInt(), 122, 92, 255), Color.argb((24 + 8 * k).toInt(), 122, 92, 255), Color.TRANSPARENT),
-                floatArrayOf(0.55f, 0.78f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            p.shader = halo.circle(width / 2f, height / 2f, rr)
+            p.alpha = ((48f + 14f * k) * 255f / 62f).toInt().coerceIn(0, 255)
             c.drawCircle(width / 2f, height / 2f, rr, p)
         }
     }

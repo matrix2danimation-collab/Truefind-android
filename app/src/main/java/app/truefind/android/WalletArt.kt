@@ -46,7 +46,7 @@ class WFillIcon(ctx: Context, data: String, private val color: Int, private val 
     init { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
     override fun onDraw(c: Canvas) {
         val s = Math.min(width, height) / box
-        c.save(); c.translate((width - box * s) / 2f, (height - box * s) / 2f); c.scale(s, s); c.drawPath(path, p); c.restore()
+        c.withSavedCanvas { c.translate((width - box * s) / 2f, (height - box * s) / 2f); c.scale(s, s); c.drawPath(path, p); }
     }
 
     companion object {

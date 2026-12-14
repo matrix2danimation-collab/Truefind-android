@@ -123,13 +123,13 @@ object RC {
             pos[i] = f
         }
         shadowPaint.shader = LinearGradient(0f, b.bottom, 0f, end, cols, pos, Shader.TileMode.CLAMP)
-        c.save()
-        c.clipRect(b.left - sigma * 3f, b.bottom, b.right + sigma * 3f, end)
-        // the shadow's own width (a little narrower than the box), its ends rounded off
-        val r = RectF(sLeft - sigma * 0.6f, b.bottom - sigma * 4f, sRight + sigma * 0.6f, end)
-        val rr = min(sigma * 2.2f, r.width() / 2f)
-        c.drawRoundRect(r, rr, rr, shadowPaint)
-        c.restore()
+        c.withSavedCanvas {
+            c.clipRect(b.left - sigma * 3f, b.bottom, b.right + sigma * 3f, end)
+            // the shadow's own width (a little narrower than the box), its ends rounded off
+            val r = RectF(sLeft - sigma * 0.6f, b.bottom - sigma * 4f, sRight + sigma * 0.6f, end)
+            val rr = min(sigma * 2.2f, r.width() / 2f)
+            c.drawRoundRect(r, rr, rr, shadowPaint)
+        }
         shadowPaint.shader = null
     }
 }

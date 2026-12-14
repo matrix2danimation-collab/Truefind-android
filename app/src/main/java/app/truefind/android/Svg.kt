@@ -295,7 +295,7 @@ class Svg private constructor(val vbX: Float, val vbY: Float, val vbW: Float, va
                     when (h.length) {
                         3 -> Color.rgb(Integer.parseInt("${h[0]}${h[0]}", 16), Integer.parseInt("${h[1]}${h[1]}", 16), Integer.parseInt("${h[2]}${h[2]}", 16))
                         6 -> s.toColorInt()
-                        8 -> { val rgb = Color.parseColor("#" + h.substring(0, 6)); Color.argb(Integer.parseInt(h.substring(6, 8), 16), Color.red(rgb), Color.green(rgb), Color.blue(rgb)) }
+                        8 -> { val rgb = ("#" + h.substring(0, 6)).toColorInt(); Color.argb(Integer.parseInt(h.substring(6, 8), 16), Color.red(rgb), Color.green(rgb), Color.blue(rgb)) }
                         else -> null
                     }
                 } catch (e: Exception) { null }

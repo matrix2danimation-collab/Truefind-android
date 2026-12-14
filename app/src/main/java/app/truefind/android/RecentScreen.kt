@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+
 import androidx.core.content.edit
 import androidx.core.view.isVisible
 
@@ -663,7 +665,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             // (owner, 12 Dec 2026) no box of its own: the list's one box is drawn behind the rows ([RecentRowsBox]);
             // a tap shades the row softly
             background = android.graphics.drawable.StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_pressed), android.graphics.drawable.ColorDrawable(Color.argb(16, 60, 30, 140)))
+                addState(intArrayOf(android.R.attr.state_pressed), Color.argb(16, 60, 30, 140).toDrawable())
             }
             setTag(RecentRowsBox.ROW, true); Ui.noPress(this)
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))

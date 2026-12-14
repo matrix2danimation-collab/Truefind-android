@@ -775,16 +775,27 @@ class SecretHome(
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val lock = Icon(Lucide.Lock, Color.WHITE, 14f, 2.6f)
         private val outlinePath = android.graphics.Path()
+        private val tone = if (g == "f") intArrayOf(Rs.c("#FF9CC6"), Rs.c("#E3086C")) else intArrayOf(Rs.c("#BDAEFF"), Rs.c("#8E1243"))
+        private val gradient = app.truefind.android.GradientBrush(android.graphics.LinearGradient(0f, 0f, 1f, 0f, tone[0], tone[1], android.graphics.Shader.TileMode.CLAMP))
+        private val silhouette = androidx.core.graphics.PathParser.createPathFromPathData("M7 48c1.5-10 8.6-15.5 17-15.5S39.5 38 41 48z")
+        private val scaledShape = android.graphics.Path()
+        private var blur: android.graphics.BlurMaskFilter? = null
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (w <= 0) return
+            blur = android.graphics.BlurMaskFilter(w * 3.4f / 48f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            silhouette.transform(android.graphics.Matrix().apply { setScale(w / 48f, w / 48f) }, scaledShape)
+        }
         override fun onDraw(c: android.graphics.Canvas) {
             val s = width.toFloat()
-            val tone = if (g == "f") intArrayOf(Rs.c("#FF9CC6"), Rs.c("#E3086C")) else intArrayOf(Rs.c("#BDAEFF"), Rs.c("#8E1243"))
+            if (s <= 0f) return
             c.save(); c.clipPath(outlinePath.apply { rewind(); addCircle(s / 2, s / 2, s / 2, android.graphics.Path.Direction.CW) })
-            p.shader = android.graphics.LinearGradient(0f, 0f, s, s, tone[0], tone[1], android.graphics.Shader.TileMode.CLAMP); c.drawRect(0f, 0f, s, s, p); p.shader = null
-            p.maskFilter = android.graphics.BlurMaskFilter(s * 3.4f / 48f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            p.shader = gradient.line(0f, 0f, s, s); c.drawRect(0f, 0f, s, s, p); p.shader = null
+            p.maskFilter = blur
             val k = s / 48f
             c.save(); c.scale(1.08f, 1.08f, s / 2, s / 2)
             p.color = Rs.argb(217, 255, 255, 255); c.drawCircle(24 * k, 19 * k, 9 * k, p)
-            c.drawPath(androidx.core.graphics.PathParser.createPathFromPathData("M7 48c1.5-10 8.6-15.5 17-15.5S39.5 38 41 48z").apply { transform(android.graphics.Matrix().apply { setScale(k, k) }) }, p.apply { color = Rs.argb(204, 255, 255, 255) })
+            c.drawPath(scaledShape, p.apply { color = Rs.argb(204, 255, 255, 255) })
             p.color = Rs.argb(89, 255, 255, 255); c.drawCircle(12 * k, 10 * k, 7 * k, p)
             c.restore(); p.maskFilter = null; c.restore()
             val ls = (s * 0.3f).toInt(); lock.setBounds((s / 2).toInt() - ls / 2, (s / 2).toInt() - ls / 2, (s / 2).toInt() + ls / 2, (s / 2).toInt() + ls / 2); lock.draw(c)

@@ -162,8 +162,9 @@ object HeartBurst {
                 val td = ((t * 1200f - 280f) / 800f).coerceIn(0f, 1f)
                 if (t * 1200f >= 280f) for ((col, d, rot) in LINES) {
                     val e = ease(tl)
-                    val (k, sx, a) = if (e < .25f) Triple(.25f + (.6f - .25f) * (e / .25f), .3f + .7f * (e / .25f), 1f)
-                    else Triple(.6f + .4f * ((e - .25f) / .75f), 1f - .8f * ((e - .25f) / .75f), 1f - (e - .25f) / .75f)
+                    val k: Float; val sx: Float; val a: Float
+                    if (e < .25f) { k = .25f + (.6f - .25f) * (e / .25f); sx = .3f + .7f * (e / .25f); a = 1f }
+                    else { k = .6f + .4f * ((e - .25f) / .75f); sx = 1f - .8f * ((e - .25f) / .75f); a = 1f - (e - .25f) / .75f }
                     p.color = Ui.c(col); p.alpha = (a * 255).toInt()
                     c.withSave { c.translate(cx + d.first * reach * k, cy + d.second * reach * k); c.rotate(rot)
                     val w = s * .42f * sx; val h = maxOf(Ui.dp(3f), s * .085f)
@@ -171,8 +172,9 @@ object HeartBurst {
                 }
                 if (t * 1200f >= 280f) for ((col, d) in DOTS) {
                     val e = ease(td)
-                    val (k, sc, a) = if (e < .2f) Triple(.6f * (e / .2f), .3f + .7f * (e / .2f), e / .2f)
-                    else Triple(.6f + .4f * ((e - .2f) / .8f), 1f - .5f * ((e - .2f) / .8f), 1f - (e - .2f) / .8f)
+                    val k: Float; val sc: Float; val a: Float
+                    if (e < .2f) { k = .6f * (e / .2f); sc = .3f + .7f * (e / .2f); a = e / .2f }
+                    else { k = .6f + .4f * ((e - .2f) / .8f); sc = 1f - .5f * ((e - .2f) / .8f); a = 1f - (e - .2f) / .8f }
                     p.color = Ui.c(col); p.alpha = (a * 255).toInt()
                     val z = maxOf(Ui.dp(4f), s * .13f) * sc
                     c.drawCircle(cx + d.first * reach * k, cy + d.second * reach * k, z / 2, p)

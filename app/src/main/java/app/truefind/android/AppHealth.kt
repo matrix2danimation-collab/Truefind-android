@@ -530,7 +530,7 @@ object AppHealth {
     }
     /** CrashNote: the app is about to close (written at once) */
     fun saveNow() {
-        try { val s = synchronized(lock) { if (fg) countTime(SystemClock.elapsedRealtime(), System.currentTimeMillis()); snapshot() }; prefs?.edit()?.putString("pending", s)?.commit() } catch (t: Throwable) { }
+        try { val s = synchronized(lock) { if (fg) countTime(SystemClock.elapsedRealtime(), System.currentTimeMillis()); snapshot() }; prefs?.edit(commit = true) { putString("pending", s) } } catch (t: Throwable) { }
     }
     private fun snapshot(): String {
         val o = JSONObject()

@@ -1323,26 +1323,26 @@ class CashCardArt : Drawable() {
         r.set(b)
         val rad = Ui.dp(22f)
         clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-        c.save()
-        c.clipPath(clip)
-        // CSS 135deg: the colour line runs through the middle towards the bottom-right, (w + h) × 0.7071 long
-        val w = r.width(); val h = r.height()
-        // design no. 3: linear-gradient(160deg, #6d28d9, #3b0f8c)
-        val cx = r.centerX(); val cy = r.centerY()
-        val a = Math.toRadians(160.0); val dx = Math.sin(a).toFloat(); val dy = -Math.cos(a).toFloat()
-        val len = (Math.abs(w * dx) + Math.abs(h * dy)) / 2f
-        p.shader = LinearGradient(cx - dx * len, cy - dy * len, cx + dx * len, cy + dy * len,
-            Ui.c("#6D28D9"), Ui.c("#3B0F8C"), Shader.TileMode.CLAMP)
-        c.drawRect(r, p)
-        p.shader = null
-        val sx = w / 354f; val sy = h / 176f
-        p.color = Color.WHITE
-        p.alpha = (255 * 0.07f).toInt(); c.drawCircle(r.left + 320f * sx, r.top - 10f * sy, 90f * sx, p)
-        p.alpha = (255 * 0.0595f).toInt(); c.drawCircle(r.left + 300f * sx, r.top + 190f * sy, 70f * sx, p)
-        wave.reset(); wave.moveTo(r.left, r.top + 120f * sy); wave.quadTo(r.left + 120f * sx, r.top + 90f * sy, r.left + 354f * sx, r.top + 140f * sy)
-        line.color = Color.WHITE; line.alpha = (255 * 0.077f).toInt(); line.strokeWidth = 22f * sx
-        c.drawPath(wave, line)
-        c.restore()
+        c.withSavedCanvas {
+            c.clipPath(clip)
+            // CSS 135deg: the colour line runs through the middle towards the bottom-right, (w + h) × 0.7071 long
+            val w = r.width(); val h = r.height()
+            // design no. 3: linear-gradient(160deg, #6d28d9, #3b0f8c)
+            val cx = r.centerX(); val cy = r.centerY()
+            val a = Math.toRadians(160.0); val dx = Math.sin(a).toFloat(); val dy = -Math.cos(a).toFloat()
+            val len = (Math.abs(w * dx) + Math.abs(h * dy)) / 2f
+            p.shader = LinearGradient(cx - dx * len, cy - dy * len, cx + dx * len, cy + dy * len,
+                Ui.c("#6D28D9"), Ui.c("#3B0F8C"), Shader.TileMode.CLAMP)
+            c.drawRect(r, p)
+            p.shader = null
+            val sx = w / 354f; val sy = h / 176f
+            p.color = Color.WHITE
+            p.alpha = (255 * 0.07f).toInt(); c.drawCircle(r.left + 320f * sx, r.top - 10f * sy, 90f * sx, p)
+            p.alpha = (255 * 0.0595f).toInt(); c.drawCircle(r.left + 300f * sx, r.top + 190f * sy, 70f * sx, p)
+            wave.reset(); wave.moveTo(r.left, r.top + 120f * sy); wave.quadTo(r.left + 120f * sx, r.top + 90f * sy, r.left + 354f * sx, r.top + 140f * sy)
+            line.color = Color.WHITE; line.alpha = (255 * 0.077f).toInt(); line.strokeWidth = 22f * sx
+            c.drawPath(wave, line)
+        }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
@@ -1430,21 +1430,21 @@ class GoMascot(ctx: Context) : LoopView(ctx, 7200L) {
         val wave = (-7f + 14f * ease((t * 4f) % 1f))         // 1.8 s, −7° … 7°
         val s = min(w / 130f, h / 140f)
         val ox = (w - 130f * s) / 2f; val oy = (h - 140f * s) / 2f
-        c.save()
-        c.translate(0f, bob)
-        body.draw(c, 0f, 0f, w, h)
-        // ₹ on the note (the note is turned −18° around 112, 52)
-        c.withSave {
-        c.translate(ox + 112f * s, oy + 52f * s)
-        c.rotate(-18f)
-        rupee.textSize = 9f * s
-        c.drawText("₹", 0f, 1.5f * s, rupee)
+        c.withSavedCanvas {
+            c.translate(0f, bob)
+            body.draw(c, 0f, 0f, w, h)
+            // ₹ on the note (the note is turned −18° around 112, 52)
+            c.withSave {
+            c.translate(ox + 112f * s, oy + 52f * s)
+            c.rotate(-18f)
+            rupee.textSize = 9f * s
+            c.drawText("₹", 0f, 1.5f * s, rupee)
+            }
+            c.withSave {
+            c.rotate(wave, ox + 34f * s, oy + 76f * s)
+            arm.draw(c, 0f, 0f, w, h)
+            }
         }
-        c.withSave {
-        c.rotate(wave, ox + 34f * s, oy + 76f * s)
-        arm.draw(c, 0f, 0f, w, h)
-        }
-        c.restore()
     }
 }
 
@@ -1475,40 +1475,40 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
         // the card's round top corners (28)
         clip.reset(); val rr = Ui.dp(28f)
         clip.addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, floatArrayOf(rr, rr, rr, rr, 0f, 0f, 0f, 0f), Path.Direction.CW)
-        c.save(); c.clipPath(clip)
-        p.shader = pRadial.circle(w / 2f, h * 0.7f, max(w, h) * 0.7f)
-        c.drawRect(0f, 0f, w, h, p)
-        p.shader = null
-        // coins: up 8 and back, turning −10° … 10° (2.6 s, each its own start)
-        for (k in coins) {
-            val ph = (((t * 3f) - k[2] / 2.6f) % 1f + 1f) % 1f
-            val e = (1f - kotlin.math.cos(ph * 2f * PI.toFloat())) / 2f
-            val cx = (k[0] + 13f) * s; val cy = (k[1] + 13f) * s - Ui.dp(8f) * e
-            c.withSave { c.rotate(-10f + 20f * e, cx, cy)
-            val rr = 10f / 24f * 26f * s
-            coin.color = Ui.c("#FFC83D"); c.drawCircle(cx, cy, rr, coin)
-            coinEdge.strokeWidth = 1.4f / 24f * 26f * s; c.drawCircle(cx, cy, rr, coinEdge)
-            coinTxt.textSize = 10f / 24f * 26f * s
-            c.drawText("₹", cx, cy + 4f / 24f * 26f * s, coinTxt)
-            }
-        }
-        // the big medal in a white ring
-        val ms = 104f * s
-        val mx = w / 2f - ms / 2f; val my = 26f * s
-        p.color = Color.WHITE; c.drawCircle(w / 2f, my + ms / 2f, ms / 2f + 2f * s, p)
-        medal.draw(c, mx, my, ms, ms)
-        // confetti over it (0.85)
-        for (f in confetti) {
-            p.color = colors[f[4].toInt()]; p.alpha = (255 * 0.85f).toInt()
-            val x = f[0] * s; val y = f[1] * s
-            if (f[2] > 0f) {
-                c.withSave { c.rotate(f[3], x, y)
-                c.drawRoundRect(x, y, x + 8f * s, y + 4f * s, 1.5f * s, 1.5f * s, p)
+        c.withSavedCanvas { c.clipPath(clip)
+            p.shader = pRadial.circle(w / 2f, h * 0.7f, max(w, h) * 0.7f)
+            c.drawRect(0f, 0f, w, h, p)
+            p.shader = null
+            // coins: up 8 and back, turning −10° … 10° (2.6 s, each its own start)
+            for (k in coins) {
+                val ph = (((t * 3f) - k[2] / 2.6f) % 1f + 1f) % 1f
+                val e = (1f - kotlin.math.cos(ph * 2f * PI.toFloat())) / 2f
+                val cx = (k[0] + 13f) * s; val cy = (k[1] + 13f) * s - Ui.dp(8f) * e
+                c.withSave { c.rotate(-10f + 20f * e, cx, cy)
+                val rr = 10f / 24f * 26f * s
+                coin.color = Ui.c("#FFC83D"); c.drawCircle(cx, cy, rr, coin)
+                coinEdge.strokeWidth = 1.4f / 24f * 26f * s; c.drawCircle(cx, cy, rr, coinEdge)
+                coinTxt.textSize = 10f / 24f * 26f * s
+                c.drawText("₹", cx, cy + 4f / 24f * 26f * s, coinTxt)
                 }
-            } else c.drawCircle(x, y, 3f * s, p)
+            }
+            // the big medal in a white ring
+            val ms = 104f * s
+            val mx = w / 2f - ms / 2f; val my = 26f * s
+            p.color = Color.WHITE; c.drawCircle(w / 2f, my + ms / 2f, ms / 2f + 2f * s, p)
+            medal.draw(c, mx, my, ms, ms)
+            // confetti over it (0.85)
+            for (f in confetti) {
+                p.color = colors[f[4].toInt()]; p.alpha = (255 * 0.85f).toInt()
+                val x = f[0] * s; val y = f[1] * s
+                if (f[2] > 0f) {
+                    c.withSave { c.rotate(f[3], x, y)
+                    c.drawRoundRect(x, y, x + 8f * s, y + 4f * s, 1.5f * s, 1.5f * s, p)
+                    }
+                } else c.drawCircle(x, y, 3f * s, p)
+            }
+            p.alpha = 255
         }
-        p.alpha = 255
-        c.restore()
     }
 }
 
@@ -1570,13 +1570,13 @@ class WalletCardArt : Drawable() {
         val rad = Ui.dp(26f)
         r.set(b)
         clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-        c.save(); c.clipPath(clip)
-        p.color = Color.BLACK   // full alpha: the circles below leave a faint colour behind for the next draw
-        p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, intArrayOf(Ui.c("#3B1FB0"), Ui.c("#5C3BE6"), Ui.c("#8E5CFF")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-        c.drawRect(r, p)
-        p.shader = null
-        // (no soft circles on it — owner, 6 Dec 2026)
-        c.restore()
+        c.withSavedCanvas { c.clipPath(clip)
+            p.color = Color.BLACK   // full alpha: the circles below leave a faint colour behind for the next draw
+            p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, intArrayOf(Ui.c("#3B1FB0"), Ui.c("#5C3BE6"), Ui.c("#8E5CFF")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            c.drawRect(r, p)
+            p.shader = null
+            // (no soft circles on it — owner, 6 Dec 2026)
+        }
     }
     override fun getOutline(outline: android.graphics.Outline) { outline.setRoundRect(bounds, Ui.dp(26f)) }
     override fun setAlpha(alpha: Int) {}

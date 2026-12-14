@@ -68,7 +68,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         try {
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "True Find"); putExtra(Intent.EXTRA_TEXT, message) }, null))
         } catch (e: Exception) {
-            try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/?text=" + Uri.encode(message)))) } catch (e2: Exception) { }
+            try { ctx.startActivity(Intent(Intent.ACTION_VIEW, ("https://wa.me/?text=" + Uri.encode(message)).toUri())) } catch (e2: Exception) { }
         }
     }
 
@@ -314,7 +314,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
                 setOnClickListener { go() }; Ui.pressable(this, .97f)
             }
             if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())) }, LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f))
-            if (whatsapp.isNotEmpty()) row.addView(link("WhatsApp", Lu.MessageCircle) { open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")))) },
+            if (whatsapp.isNotEmpty()) row.addView(link("WhatsApp", Lu.MessageCircle) { open(Intent(Intent.ACTION_VIEW, ("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")).toUri())) },
                 LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f).apply { if (row.isNotEmpty()) leftMargin = Ui.dpi(8f) })
             box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }

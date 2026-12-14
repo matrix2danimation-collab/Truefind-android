@@ -2177,9 +2177,9 @@ class ChatRoom(
             val k = if (f < 0.6f) EASE.getInterpolation(f / 0.6f) else 1f
             val w = width * 0.4f
             val x = (-1.4f + k * 3.8f) * w
-            c.save(); c.skew(-0.32f, 0f); c.translate(x, 0f)
-            p.shader = pGradient.line(0f, 0f, w, 0f)
-            c.drawRect(0f, 0f, w, height.toFloat(), p); c.restore()
+            c.withSavedCanvas { c.skew(-0.32f, 0f); c.translate(x, 0f)
+                p.shader = pGradient.line(0f, 0f, w, 0f)
+            c.drawRect(0f, 0f, w, height.toFloat(), p); }
             if (isShown) postInvalidateOnAnimation()
         }
         companion object { val EASE = android.view.animation.AccelerateDecelerateInterpolator() }

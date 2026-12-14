@@ -354,28 +354,28 @@ class CrownDoodles(private val radiusDp: Float) : android.graphics.drawable.Draw
     private val box = android.graphics.RectF()
     override fun draw(c: android.graphics.Canvas) {
         val b = bounds; if (b.isEmpty) return
-        c.save()
-        box.set(b); clip.reset(); clip.addRoundRect(box, Ui.dp(radiusDp), Ui.dp(radiusDp), android.graphics.Path.Direction.CW)
-        c.clipPath(clip)
-        val cell = Ui.dp(44f)
-        val cols = (b.width() / cell).toInt() + 2; val rows = (b.height() / cell).toInt() + 2
-        for (j in 0 until rows) for (i in 0 until cols) {
-            val k = (i * 7 + j * 13 + i * j * 3) and 0x7fffffff
-            // offset every other row, a little jitter inside the cell
-            val x = b.left + (i + if (j % 2 == 1) 0.5f else 0f) * cell + ((k % 9) - 4) * Ui.dp(1.2f)
-            val y = b.top + (j + 0.5f) * cell + (((k / 9) % 9) - 4) * Ui.dp(1.2f)
-            val turn = (((k / 81) % 7) - 3) * 6f
-            val size = Ui.dp(11f + (k % 4) * 1.5f)
-            c.withSave { c.translate(x, y); c.rotate(turn)
-            when (k % 5) {
-                0, 3 -> crown(c, size, if ((i + j) % 4 == 0) android.graphics.Color.argb(78, 245, 197, 66) else android.graphics.Color.argb(40, 255, 255, 255))
-                1 -> heart(c, size * 0.9f, android.graphics.Color.argb(36, 255, 182, 222))
-                2 -> ring(c, size * 0.45f, android.graphics.Color.argb(34, 255, 255, 255))
-                else -> sparkle(c, size * 0.55f, android.graphics.Color.argb(46, 255, 255, 255))
-            }
+        c.withSavedCanvas {
+            box.set(b); clip.reset(); clip.addRoundRect(box, Ui.dp(radiusDp), Ui.dp(radiusDp), android.graphics.Path.Direction.CW)
+            c.clipPath(clip)
+            val cell = Ui.dp(44f)
+            val cols = (b.width() / cell).toInt() + 2; val rows = (b.height() / cell).toInt() + 2
+            for (j in 0 until rows) for (i in 0 until cols) {
+                val k = (i * 7 + j * 13 + i * j * 3) and 0x7fffffff
+                // offset every other row, a little jitter inside the cell
+                val x = b.left + (i + if (j % 2 == 1) 0.5f else 0f) * cell + ((k % 9) - 4) * Ui.dp(1.2f)
+                val y = b.top + (j + 0.5f) * cell + (((k / 9) % 9) - 4) * Ui.dp(1.2f)
+                val turn = (((k / 81) % 7) - 3) * 6f
+                val size = Ui.dp(11f + (k % 4) * 1.5f)
+                c.withSave { c.translate(x, y); c.rotate(turn)
+                when (k % 5) {
+                    0, 3 -> crown(c, size, if ((i + j) % 4 == 0) android.graphics.Color.argb(78, 245, 197, 66) else android.graphics.Color.argb(40, 255, 255, 255))
+                    1 -> heart(c, size * 0.9f, android.graphics.Color.argb(36, 255, 182, 222))
+                    2 -> ring(c, size * 0.45f, android.graphics.Color.argb(34, 255, 255, 255))
+                    else -> sparkle(c, size * 0.55f, android.graphics.Color.argb(46, 255, 255, 255))
+                }
+                }
             }
         }
-        c.restore()
     }
     private fun crown(c: android.graphics.Canvas, s: Float, col: Int) {
         p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.4f); p.color = col

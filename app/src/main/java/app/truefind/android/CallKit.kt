@@ -200,14 +200,14 @@ object CallKit {
         private val outlinePath = android.graphics.Path()
         override fun onDraw(c: Canvas) {
             val s = width.toFloat(); val r = s / 2f
-            c.save()
-            val clip = outlinePath.apply { rewind(); addCircle(r, r, r, android.graphics.Path.Direction.CW) }
-            c.clipPath(clip)
-            p.style = Paint.Style.FILL; p.color = Ui.c("#FFB800"); c.drawCircle(r, r, r, p)
-            // inset 0 -2px 0 #B37800: a darker rim along the bottom
-            p.color = Ui.c("#B37800"); c.drawCircle(r, r, r, p)
-            p.color = Ui.c("#FFB800"); c.drawCircle(r, r - Ui.dp(2f), r, p)
-            c.restore()
+            c.withSavedCanvas {
+                val clip = outlinePath.apply { rewind(); addCircle(r, r, r, android.graphics.Path.Direction.CW) }
+                c.clipPath(clip)
+                p.style = Paint.Style.FILL; p.color = Ui.c("#FFB800"); c.drawCircle(r, r, r, p)
+                // inset 0 -2px 0 #B37800: a darker rim along the bottom
+                p.color = Ui.c("#B37800"); c.drawCircle(r, r, r, p)
+                p.color = Ui.c("#FFB800"); c.drawCircle(r, r - Ui.dp(2f), r, p)
+            }
             p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(2f); p.color = Ui.c("#FFE08A")
             c.drawCircle(r, r, r - Ui.dp(1f), p)
             tp.textSize = s * .36f

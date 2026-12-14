@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.net.toUri
+
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
@@ -193,7 +195,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         saved.edit().clear().apply()
     }
 
-    private fun q(name: String): String? = try { Uri.parse("tf://x/" + (if (search.startsWith("?")) search else "?$search")).getQueryParameter(name) } catch (e: Exception) { null }
+    private fun q(name: String): String? = try { ("tf://x/" + (if (search.startsWith("?")) search else "?$search")).toUri().getQueryParameter(name) } catch (e: Exception) { null }
     val depth: Int get() = PR.firstNum(usr, listOf("tfDepth"))?.toInt() ?: 0
     val fromList: Boolean get() = PR.truthy(usr?.opt("fromList"))
     /** this settings screen was opened from another page (an ?open= link), not from Profile itself */

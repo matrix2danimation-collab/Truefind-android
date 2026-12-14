@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.toColorInt
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -18,7 +20,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
     private val reward = TextView(ctx)
     private var selected = -1
     private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
-        setColor(Color.parseColor(rgb))
+        setColor(rgb.toColorInt())
         cornerRadius = px(radius).toFloat()
     }
     private fun updateDots(index: Int) {

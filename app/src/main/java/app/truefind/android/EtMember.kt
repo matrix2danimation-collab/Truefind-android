@@ -546,16 +546,16 @@ class EtTopArt : android.graphics.drawable.Drawable() {
         val rad = Ui.dp(34f)
         r.set(b)
         path.reset(); path.addRoundRect(r, floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad), android.graphics.Path.Direction.CW)
-        c.save(); c.clipPath(path)
-        p.color = Color.BLACK   // full alpha (the circles leave a faint colour for the next draw)
-        p.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.7f, r.bottom, intArrayOf(Ui.c("#3E22B8"), Ui.c("#5B39E6"), Ui.c("#7C5CFF")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
-        c.drawRect(r, p)
-        p.shader = null
-        p.color = Color.argb(18, 255, 255, 255)
-        c.drawCircle(r.right - Ui.dp(50f), r.top + Ui.dp(70f), Ui.dp(130f), p)
-        p.color = Color.argb(15, 255, 255, 255)
-        c.drawCircle(r.left + Ui.dp(20f), r.bottom - Ui.dp(10f), Ui.dp(70f), p)
-        c.restore()
+        c.withSavedCanvas { c.clipPath(path)
+            p.color = Color.BLACK   // full alpha (the circles leave a faint colour for the next draw)
+            p.shader = android.graphics.LinearGradient(r.left, r.top, r.right * 0.7f, r.bottom, intArrayOf(Ui.c("#3E22B8"), Ui.c("#5B39E6"), Ui.c("#7C5CFF")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(r, p)
+            p.shader = null
+            p.color = Color.argb(18, 255, 255, 255)
+            c.drawCircle(r.right - Ui.dp(50f), r.top + Ui.dp(70f), Ui.dp(130f), p)
+            p.color = Color.argb(15, 255, 255, 255)
+            c.drawCircle(r.left + Ui.dp(20f), r.bottom - Ui.dp(10f), Ui.dp(70f), p)
+        }
     }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: android.graphics.ColorFilter?) {}

@@ -274,7 +274,7 @@ class WalletScreen(
         for ((k, label) in listOf("truefind" to "Coins", "secret" to "Reconnect")) {
             // (owner, 7 Dec 2026: no green bolt before "Reconnect")
             val icon: android.graphics.drawable.Drawable? = if (k == "secret") null
-                else WCoins.small(ctx)?.let { b -> android.graphics.drawable.BitmapDrawable(resources, WCoins.sharp(b, Ui.dpi(19f))).apply { setBounds(0, 0, Ui.dpi(19f), Ui.dpi(19f)) } }
+                else WCoins.small(ctx)?.let { b -> WCoins.sharp(b, Ui.dpi(19f)).toDrawable(resources).apply { setBounds(0, 0, Ui.dpi(19f), Ui.dpi(19f)) } }
             val words = SpannableStringBuilder()
             if (icon != null) { words.append("\uFFFC"); words.setSpan(IconSpan(icon, Ui.dpi(7f), false), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             words.append(label)
@@ -1479,7 +1479,7 @@ class WalletScreen(
             priceV = WV.text(context, price, if (offer) 19f else 22f, Ui.c("#0D1A3A"), true, 26f).apply { gravity = Gravity.CENTER }
             if (offer || coinPrice) {
                 // "5 [coin]" · "149 [coin]"
-                val coin = WCoins.small(context)?.let { b -> android.graphics.drawable.BitmapDrawable(resources, WCoins.sharp(b, Ui.dpi(20f))).apply { setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f)) } }
+                val coin = WCoins.small(context)?.let { b -> WCoins.sharp(b, Ui.dpi(20f)).toDrawable(resources).apply { setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f)) } }
                 if (coin != null) priceV.text = SpannableStringBuilder("$price ￼").apply { setSpan(IconSpan(coin, 0, true), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             }
             right.addView(priceV)

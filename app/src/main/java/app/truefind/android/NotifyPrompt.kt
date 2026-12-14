@@ -225,7 +225,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
             if (!granted) {
                 val explicit = act.shouldShowRequestPermissionRationale(PERM)
                 val askedBefore = prefs.getInt("push_asks", 0) > 0
-                prefs.edit().putInt("push_asks", prefs.getInt("push_asks", 0) + 1).apply()
+                prefs.edit { putInt("push_asks", prefs.getInt("push_asks", 0) + 1) }
                 if (explicit || askedBefore) prefs.edit { putBoolean("push_denied", true) }
                 state = ""; return
             }
@@ -243,7 +243,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         // doesn't come back by itself; closed without an answer → asked again another day
         val explicit = Build.VERSION.SDK_INT >= 33 && act.shouldShowRequestPermissionRationale(PERM)
         val askedBefore = prefs.getInt("push_asks", 0) > 0
-        prefs.edit().putInt("push_asks", prefs.getInt("push_asks", 0) + 1).apply()
+        prefs.edit { putInt("push_asks", prefs.getInt("push_asks", 0) + 1) }
         if (explicit || askedBefore) { prefs.edit { putBoolean("push_denied", true) }; result("denied") } else result("default")
     }
 

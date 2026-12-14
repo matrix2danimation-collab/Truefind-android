@@ -194,8 +194,8 @@ object Auth {
             Api.appId = Supa.APP_ID
             Api.token = access
             val p = if (ctx != null) prefs(ctx) else prefs
-            p?.edit()?.putString("token", access)?.putString("refresh", r)?.putLong("exp", until)
-                ?.putString("uid", userId)?.putString("phone", phone)?.putString("app_id", Supa.APP_ID)?.apply()
+            p?.edit { putString("token", access).putString("refresh", r).putLong("exp", until)
+                .putString("uid", userId).putString("phone", phone).putString("app_id", Supa.APP_ID) }
         }
         return true
     }

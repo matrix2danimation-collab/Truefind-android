@@ -613,10 +613,10 @@ class GlobeMap(
                 // gold side are drawn as wide edge lines there instead of whole filled shapes (much less to paint).
                 val whole = ppd < 24
                 if (!off("india")) {
-                    c.save(); c.translate(0f, 9 * sd)
-                    if (whole) { fillP.color = Color.argb(77, 122, 92, 255); c.drawPath(india, fillP) }
-                    if (rich) { strokeP.color = Color.argb(56, 140, 115, 255); strokeP.strokeWidth = 16 * sd; c.drawPath(india, strokeP) }
-                    c.restore()
+                    c.withSavedCanvas { c.translate(0f, 9 * sd)
+                        if (whole) { fillP.color = Color.argb(77, 122, 92, 255); c.drawPath(india, fillP) }
+                        if (rich) { strokeP.color = Color.argb(56, 140, 115, 255); strokeP.strokeWidth = 16 * sd; c.drawPath(india, strokeP) }
+                    }
                     c.withSave { c.translate(0f, 4 * sd)
                     m.reset(); m.setScale(1f, max(1f, bounds.height())); m.postTranslate(0f, bounds.top); side.setLocalMatrix(m)
                     if (whole) { fillP.shader = side; c.drawPath(india, fillP); fillP.shader = null }
@@ -909,6 +909,11 @@ class GlobeMap(
             return true
         }
 
+        private val framePins = ArrayList<Pin>()
+        private val fadingPins = ArrayList<Pin>()
+        private val orderedPins = ArrayList<Pin>()
+        private val hitBoxes = ArrayList<Drawn>()
+        private val onlineRings = ArrayList<Rip>()
         override fun onDraw(c: Canvas) {
             if (bw <= 0) return
             val now = now()
@@ -925,7 +930,7 @@ class GlobeMap(
             val sppd = 1.12.pow(stp)
             if (cver != ver || zstep != stp) regroup(now, sppd, sppd >= PIN_LABEL_PPD, stp)
             val ps = pinScaleOf(ppd)
-            val pins = ArrayList<Pin>()
+            val pins = framePins.apply { clear() }
             for (cl in clusters) {
                 var d = Disp(cl.lead.g[0], cl.lead.g[1])
                 val fr = cl.from
@@ -941,7 +946,7 @@ class GlobeMap(
                 if (o[0] < -80 || o[0] > w + 80 || o[1] < -40 || o[1] > h + 120) continue
                 pins.add(Pin(cl, o[0], o[1], fade, pinLabel(cl, ppd), false))
             }
-            val gone = ArrayList<Pin>()
+            val gone = fadingPins.apply { clear() }
             for (g in ghosts) {
                 val t = (now - g.t0) / GLIDE_MS
                 if (t >= 1) continue
@@ -1057,16 +1062,16 @@ class GlobeMap(
             bp.alpha = 255
 
             // ── pins on top: lower ones in front ──
-            val all = ArrayList<Pin>(gone.size + pins.size); all.addAll(gone); all.addAll(pins)
+            val all = orderedPins.apply { clear() }; all.addAll(gone); all.addAll(pins)
             all.sortBy { it.y }
-            val dr = ArrayList<Drawn>(pins.size)
+            val dr = hitBoxes.apply { clear() }
             for (pn in all) {
                 drawPin(c, pn.c, pn.x, pn.y, pn.a, pn.label, ps)
                 if (!pn.ghost) dr.add(Drawn(pn.c, pn.x - 30 * ps, pn.x + 30 * ps, pn.y - 72 * ps, pn.y + 8 * ps + (if (pn.label.isNotEmpty()) 22 * ps else 0.0)))
             }
             drawn = dr
             // the rings under people who are online (drawn by their own layer above this one)
-            val rp = ArrayList<Rip>()
+            val rp = onlineRings.apply { clear() }
             for (pn in pins) if (pn.c.live && pn.a >= 0.5) rp.add(Rip(pn.c.key, pn.x, pn.y, ps))
             rips = rp
             c.restore()
@@ -1125,17 +1130,17 @@ class GlobeMap(
         override fun onDraw(c: Canvas) {
             val list = rips
             if (list.isEmpty() || bw <= 0) return
-            c.save(); c.scale(dens, dens)
-            val now = System.currentTimeMillis() - t0
-            for (rp in list) {
-                if (REDUCED) { ring(c, rp, 1.0, 0.6); continue }
-                for (d in if (LITE) longArrayOf(0) else longArrayOf(0, 900)) {
-                    val f = ((now - d).coerceAtLeast(0) % 1800) / 1800.0
-                    val e = cssEaseOut(f)
-                    ring(c, rp, 0.35 + 1.15 * e, 1 - e)
+            c.withSavedCanvas { c.scale(dens, dens)
+                val now = System.currentTimeMillis() - t0
+                for (rp in list) {
+                    if (REDUCED) { ring(c, rp, 1.0, 0.6); continue }
+                    for (d in if (LITE) longArrayOf(0) else longArrayOf(0, 900)) {
+                        val f = ((now - d).coerceAtLeast(0) % 1800) / 1800.0
+                        val e = cssEaseOut(f)
+                        ring(c, rp, 0.35 + 1.15 * e, 1 - e)
+                    }
                 }
             }
-            c.restore()
             if (!REDUCED && active && onScreen()) postInvalidateOnAnimation()
         }
         /** a 48 × 16 ring (2 px edge, soft purple glow) at the person's spot, at scale s */

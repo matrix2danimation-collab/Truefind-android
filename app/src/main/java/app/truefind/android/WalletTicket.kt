@@ -209,10 +209,10 @@ class ShineCoin @JvmOverloads constructor(ctx: Context, private val asset: Strin
         light.shader = lightGradient.line(x, 0f, x + band, 0f)
 
 
-        c.save()
-        c.skew(-LEAN, 0f)   // the light leans: its foot trails its head
-        c.drawRect(x, 0f, x + band, h, light)
-        c.restore()
+        c.withSavedCanvas {
+            c.skew(-LEAN, 0f)   // the light leans: its foot trails its head
+            c.drawRect(x, 0f, x + band, h, light)
+        }
         c.restoreToCount(layer)
     }
 

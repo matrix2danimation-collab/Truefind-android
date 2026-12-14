@@ -140,13 +140,13 @@ object HP {
             val k = EASE.getInterpolation(t / sweep)
             val band = h * 0.9f
             val x = -band * 2f + (w + band * 3f) * k
-            c.save()
-            path.reset(); path.addRoundRect(0f, 0f, w, h, h / 2f, h / 2f, Path.Direction.CW); c.clipPath(path)
-            p.shader = pGradient.line(x, 0f, x + band, 0f)
-            // the band leans (a diagonal glint)
-            c.skew(-0.45f, 0f); c.translate(h * 0.22f, 0f)
-            c.drawRect(x - band, -h, x + band * 2f, h * 2f, p)
-            c.restore()
+            c.withSavedCanvas {
+                path.reset(); path.addRoundRect(0f, 0f, w, h, h / 2f, h / 2f, Path.Direction.CW); c.clipPath(path)
+                p.shader = pGradient.line(x, 0f, x + band, 0f)
+                // the band leans (a diagonal glint)
+                c.skew(-0.45f, 0f); c.translate(h * 0.22f, 0f)
+                c.drawRect(x - band, -h, x + band * 2f, h * 2f, p)
+            }
         }
         companion object { private val EASE = PathInterpolator(.45f, 0f, .25f, 1f) }
     }
@@ -212,11 +212,15 @@ object HP {
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
         private val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(60, 255, 255, 255) }
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            val gap = 4.5f * w / 250f
+            dash.pathEffect = if (gap > 0f) android.graphics.DashPathEffect(floatArrayOf(gap, gap), 0f) else null
+        }
         override fun onDraw(c: Canvas) {
             val k = width / 250f
             val cx = 125f * k; val cy = 105f * k
             dash.strokeWidth = 1.5f * k
-            dash.pathEffect = android.graphics.DashPathEffect(floatArrayOf(4.5f * k, 4.5f * k), 0f)
             if (dashed) c.drawCircle(cx, cy, 104.25f * k, dash)
             if (ripples && !Lite.reducedMotion) for (i in 0 until 3) {
                 val ph = phase(i * 800L)

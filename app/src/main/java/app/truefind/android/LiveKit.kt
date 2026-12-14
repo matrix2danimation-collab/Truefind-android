@@ -326,8 +326,8 @@ class MicBadgeView(ctx: Context, private val sizeDp: Float) : View(ctx) {
         set(v) { if (v != field) { field = v; contentDescription = if (v) "Mic off" else "Mic on"; invalidate() } }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private var on: DIcon? = null
-    private var offIcon: DIcon? = null
+    private val on by lazy(LazyThreadSafetyMode.NONE) { DIcon(DIcon.MIC, Color.WHITE, sizeDp * 0.55f) }
+    private val offIcon by lazy(LazyThreadSafetyMode.NONE) { DIcon(DIcon.MIC_OFF, Color.WHITE, sizeDp * 0.55f) }
     init { contentDescription = "Mic on" }
     override fun onMeasure(w: Int, h: Int) { val s = Ui.dpi(sizeDp); setMeasuredDimension(s, s) }
     private val fillGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, Ui.c("#9178ff"), Ui.c("#6d4cff"), Shader.TileMode.CLAMP))
@@ -339,7 +339,7 @@ class MicBadgeView(ctx: Context, private val sizeDp: Float) : View(ctx) {
         fill.color = if (off) Ui.c("#ef4444") else Color.WHITE
         c.drawCircle(r, r, inner, fill)
         val iconPx = (width * 0.55f).toInt()
-        val d = if (off) (offIcon ?: DIcon(DIcon.MIC_OFF, Color.WHITE, sizeDp * 0.55f).also { offIcon = it }) else (on ?: DIcon(DIcon.MIC, Color.WHITE, sizeDp * 0.55f).also { on = it })
+        val d = if (off) offIcon else on
         val l = (width - iconPx) / 2
         d.setBounds(l, l, l + iconPx, l + iconPx)
         d.draw(c)
@@ -430,11 +430,12 @@ class SeatFace(ctx: Context, private val faceDp: Float) : FrameLayout(ctx) {
     private val ring = object : View(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val glowP = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val halo = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(Ui.ca("#ae9cff", 0.7f), Color.TRANSPARENT), floatArrayOf(faceDp / (faceDp + 32f), 1f), Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             val cx = width / 2f; val cy = height / 2f; val r = Ui.dp(faceDp) / 2f
             if (speaking) {
                 val big = r + Ui.dp(16f)
-                glowP.shader = RadialGradient(cx, cy, big, intArrayOf(Ui.ca("#ae9cff", 0.7f), Color.TRANSPARENT), floatArrayOf(r / big, 1f), Shader.TileMode.CLAMP)
+                glowP.shader = halo.circle(cx, cy, big)
                 c.drawCircle(cx, cy, big, glowP)
                 p.color = Ui.c("#ae9cff"); p.strokeWidth = Ui.dp(3f)
             } else { p.color = Ui.ca("#ffffff", 0.55f); p.strokeWidth = Ui.dp(2f) }

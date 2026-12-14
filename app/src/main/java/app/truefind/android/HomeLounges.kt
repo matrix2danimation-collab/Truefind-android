@@ -690,6 +690,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(),
             (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt())
 
+        private val reflection = app.truefind.android.GradientBrush(android.graphics.LinearGradient(0f, 0f, 1f, 0f, reflectCols, null, android.graphics.Shader.TileMode.CLAMP))
         override fun onDraw(c: Canvas) {
             if (width == 0) return
             val still = Lite.reducedMotion
@@ -793,7 +794,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val cx = play.left + (-.4f + 1.8f * ez(sp)) * pw
                 val half = .22f * pw
                 val dy = play.height() * .5f
-                reflect.shader = android.graphics.LinearGradient(cx - half, play.centerY() + dy, cx + half, play.centerY() - dy, reflectCols, null, android.graphics.Shader.TileMode.CLAMP)
+                reflect.shader = reflection.line(cx - half, play.centerY() + dy, cx + half, play.centerY() - dy)
                 c.withSave { c.clipRect(play); c.drawRoundRect(play, r, r, reflect); }
             }
             val fm = playWord.fontMetrics
@@ -869,7 +870,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** up to [n] small round faces overlapping (photos first, then soft colours), with the card's colour round each */
     private fun faceStack(photos: List<String>, n: Int, game: Boolean): View {
         val ctx = context
-        val edge = Color.parseColor(if (game) "#3A1275" else "#2A0D5A")
+        val edge = (if (game) "#3A1275" else "#2A0D5A").toColorInt()
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         for (i in 0 until maxOf(n, photos.size).coerceAtMost(4)) {
             // (owner, 5 Dec 2026: the photo is the circle — a thin white ring and the card's own colour round it, no pastel fill)

@@ -383,6 +383,7 @@ class Skeleton(ctx: android.content.Context, private val radiusDp: Float) : View
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     private val t0 = System.currentTimeMillis()
     private val pGradient = app.truefind.android.GradientBrush(android.graphics.LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Rs.c("#FCE4F0"), Rs.c("#FFF3F9"), Rs.c("#FCE4F0")), floatArrayOf(.25f, .5f, .75f), android.graphics.Shader.TileMode.CLAMP))
+    private val roundedClip = android.graphics.Path()
     override fun onDraw(c: android.graphics.Canvas) {
         val w = width.toFloat(); val hh = height.toFloat(); val r = Ui.dp(radiusDp)
         p.shader = null; p.color = Rs.c("#FCE4F0"); c.drawRoundRect(0f, 0f, w, hh, r, r, p)
@@ -390,7 +391,7 @@ class Skeleton(ctx: android.content.Context, private val radiusDp: Float) : View
         val f = ((System.currentTimeMillis() - t0) % 750) / 750f
         val x = -w + f * 2 * w
         p.shader = pGradient.line(x, 0f, x + w, 0f)
-        c.withSave { val path = android.graphics.Path().apply { addRoundRect(0f, 0f, w, hh, r, r, android.graphics.Path.Direction.CW) }; c.clipPath(path)
+        c.withSave { val path = roundedClip.apply { rewind(); addRoundRect(0f, 0f, w, hh, r, r, android.graphics.Path.Direction.CW) }; c.clipPath(path)
         c.drawRect(0f, 0f, w, hh, p); }
         if (isShown) postInvalidateOnAnimation()
     }

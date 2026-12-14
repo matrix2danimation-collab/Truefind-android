@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import app.truefind.android.withSavedCanvas
+
 import app.truefind.android.showLabel
 import app.truefind.android.R
 
@@ -1158,22 +1160,22 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             val tc = if (mine) C.blue else C.pink
             if (flip >= 1f) {
                 // back face (drawn mirrored so it reads the right way round)
-                c.save(); c.scale(-1f, 1f, w / 2f, h / 2f)
-                rect.set(0.75f, 0.75f, w - 0.75f, h - 0.75f)
-                if (state == "hit") {
-                    p.shader = pRadial.circle(w * 0.5f, h * 0.38f, w * 0.75f)
-                    c.drawRoundRect(rect, r, r, p); p.shader = null
-                    sp.color = G.ca("#ffffff", 0.55f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
-                    c.drawRoundRect(rect, r, r, sp)
-                    val s = 0.52f * pop.coerceAtLeast(0f)
-                    drawHeart(c, w / 2f, h / 2f, w * s, Color.WHITE, true)
-                } else {
-                    p.shader = null; p.color = G.c("#F3F1F9"); c.drawRoundRect(rect, r, r, p)
-                    sp.color = G.c("#E6E1F2"); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
-                    c.drawRoundRect(rect, r, r, sp)
-                    drawX(c, w / 2f, h / 2f, w * 0.42f, G.c("#A9A3BF"))
+                c.withSavedCanvas { c.scale(-1f, 1f, w / 2f, h / 2f)
+                    rect.set(0.75f, 0.75f, w - 0.75f, h - 0.75f)
+                    if (state == "hit") {
+                        p.shader = pRadial.circle(w * 0.5f, h * 0.38f, w * 0.75f)
+                        c.drawRoundRect(rect, r, r, p); p.shader = null
+                        sp.color = G.ca("#ffffff", 0.55f); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
+                        c.drawRoundRect(rect, r, r, sp)
+                        val s = 0.52f * pop.coerceAtLeast(0f)
+                        drawHeart(c, w / 2f, h / 2f, w * s, Color.WHITE, true)
+                    } else {
+                        p.shader = null; p.color = G.c("#F3F1F9"); c.drawRoundRect(rect, r, r, p)
+                        sp.color = G.c("#E6E1F2"); sp.strokeWidth = G.dp(1.5f); sp.pathEffect = null
+                        c.drawRoundRect(rect, r, r, sp)
+                        drawX(c, w / 2f, h / 2f, w * 0.42f, G.c("#A9A3BF"))
+                    }
                 }
-                c.restore()
                 return
             }
             // front face
@@ -1334,11 +1336,11 @@ class HeartIcon(ctx: Context, private val color: Int, private val fill: Int?) : 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(c: Canvas) {
         val s = min(width, height).toFloat()
-        c.save(); c.translate((width - s) / 2f, (height - s) / 2f); c.scale(s / 24f, s / 24f)
-        if (fill != null) { p.style = Paint.Style.FILL; p.color = fill; c.drawPath(HeartChaseScreen.HEART_PATH, p) }
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = color; p.strokeJoin = Paint.Join.ROUND; p.strokeCap = Paint.Cap.ROUND
-        c.drawPath(HeartChaseScreen.HEART_PATH, p)
-        c.restore()
+        c.withSavedCanvas { c.translate((width - s) / 2f, (height - s) / 2f); c.scale(s / 24f, s / 24f)
+            if (fill != null) { p.style = Paint.Style.FILL; p.color = fill; c.drawPath(HeartChaseScreen.HEART_PATH, p) }
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = color; p.strokeJoin = Paint.Join.ROUND; p.strokeCap = Paint.Cap.ROUND
+            c.drawPath(HeartChaseScreen.HEART_PATH, p)
+        }
     }
 }
 

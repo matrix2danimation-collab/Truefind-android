@@ -60,10 +60,10 @@ class ChatPanel(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) {
         c.drawColor(Color.WHITE)
         c.drawPath(path, paint)
-        c.save()
-        c.clipPath(path)
-        snow.setBounds(0, 0, width, height)
-        snow.draw(c)
-        c.restore()
+        c.withSavedCanvas {
+            c.clipPath(path)
+            snow.setBounds(0, 0, width, height)
+            snow.draw(c)
+        }
     }
 }

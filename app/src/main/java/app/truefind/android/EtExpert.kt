@@ -361,13 +361,13 @@ class EtDotsBg : android.graphics.drawable.Drawable() {
         path.addRoundRect(android.graphics.RectF(b), r, r, android.graphics.Path.Direction.CW)
     }
     override fun draw(c: android.graphics.Canvas) {
-        c.save(); c.clipPath(path)
-        c.drawPath(path, p)
-        // radial dots (.9 px) every 9 px, starting 4 px in
-        val step = Ui.dp(9f); val r = Ui.dp(.9f)
-        var y = bounds.top + Ui.dp(4f) + step / 2f
-        while (y < bounds.bottom) { var x = bounds.left + Ui.dp(4f) + step / 2f; while (x < bounds.right) { c.drawCircle(x, y, r, dot); x += step }; y += step }
-        c.restore()
+        c.withSavedCanvas { c.clipPath(path)
+            c.drawPath(path, p)
+            // radial dots (.9 px) every 9 px, starting 4 px in
+            val step = Ui.dp(9f); val r = Ui.dp(.9f)
+            var y = bounds.top + Ui.dp(4f) + step / 2f
+            while (y < bounds.bottom) { var x = bounds.left + Ui.dp(4f) + step / 2f; while (x < bounds.right) { c.drawCircle(x, y, r, dot); x += step }; y += step }
+        }
     }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: android.graphics.ColorFilter?) {}

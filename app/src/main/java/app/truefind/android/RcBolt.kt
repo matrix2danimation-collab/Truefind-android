@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.graphics.drawable.toDrawable
+
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -31,7 +33,7 @@ object RcBolt {
 
     /** the same picture to put inside a line of text */
     fun drawable(ctx: Context, hDp: Float): Drawable? = Tf.pic(ctx, PATH)?.let {
-        BitmapDrawable(ctx.resources, it).apply { setBounds(0, 0, Ui.dpi(hDp * ASPECT), Ui.dpi(hDp)) }
+        it.toDrawable(ctx.resources).apply { setBounds(0, 0, Ui.dpi(hDp * ASPECT), Ui.dpi(hDp)) }
     }
 
     /**

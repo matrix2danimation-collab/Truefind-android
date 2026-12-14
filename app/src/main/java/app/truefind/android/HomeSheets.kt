@@ -296,7 +296,7 @@ class RectPhoto(ctx: Context, private val radius: Float) : View(ctx) {
             p.shader = pGradient.line(0f, 0f, 0f, height.toFloat())
             c.drawRoundRect(r, radius, radius, p); p.shader = null
             val s = min(width, height) * 0.62f
-            c.save(); c.translate((width - s) / 2f, (height - s) / 2f); DefaultAvatar.draw(c, s); c.restore()
+            c.withSavedCanvas { c.translate((width - s) / 2f, (height - s) / 2f); DefaultAvatar.draw(c, s); }
         }
     }
 }

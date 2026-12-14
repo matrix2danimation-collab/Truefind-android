@@ -423,12 +423,12 @@ class EarnShine(ctx: Context, private val m: Zm) : LoopView(ctx, 4400) {
             for ((pair, pts) in listOf((a to ga) to (HomeMotion.SH_A_X to HomeMotion.SH_A_Y), (b to gb) to (HomeMotion.SH_B_X to HomeMotion.SH_B_Y))) {
                 val (px, py) = at(pts.first, pts.second, f)
                 val cx = bx + bw * px / 100f; val cy = by + bh * py / 100f
-                c.save()
-                clip.reset(); clip.addCircle(cx, cy, m.px(15f), Path.Direction.CW); c.clipPath(clip)
-                // drop-shadow(0 0 2px #FBBF24): a soft gold line under the white one
-                pair.second.draw(c, bx, by, bw, bh, alpha = op * .45f, meet = false)
-                pair.first.draw(c, bx, by, bw, bh, alpha = op, meet = false)
-                c.restore()
+                c.withSavedCanvas {
+                    clip.reset(); clip.addCircle(cx, cy, m.px(15f), Path.Direction.CW); c.clipPath(clip)
+                    // drop-shadow(0 0 2px #FBBF24): a soft gold line under the white one
+                    pair.second.draw(c, bx, by, bw, bh, alpha = op * .45f, meet = false)
+                    pair.first.draw(c, bx, by, bw, bh, alpha = op, meet = false)
+                }
             }
         }
         // tfStar: hidden to 48 %, pops (58 %: 1.15), wobbles and turns, gone by 92 %

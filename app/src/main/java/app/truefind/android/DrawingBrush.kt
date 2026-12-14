@@ -1,6 +1,8 @@
 package app.truefind.android
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.core.graphics.withSave
 import android.graphics.BitmapShader
 import android.graphics.Matrix
 import android.graphics.Shader
@@ -39,4 +41,9 @@ internal class PhotoBrush {
         matrix.postTranslate(x, y)
         return checkNotNull(shader).apply { setLocalMatrix(matrix) }
     }
+}
+
+/** Preserve the enclosing view receiver for width, height and drawing helpers. */
+internal inline fun Canvas.withSavedCanvas(block: () -> Unit) {
+    withSave { block() }
 }

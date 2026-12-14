@@ -507,7 +507,7 @@ object PageFx {
                     }
                 } else {
                     // the page you leave is gone (a web page): its picture slides off the same way on top
-                    val shot = snapshot?.let { BitmapDrawable(container.resources, it).apply { setBounds(0, 0, container.width, container.height) } }
+                    val shot = snapshot?.let { it.toDrawable(container.resources).apply { setBounds(0, 0, container.width, container.height) } }
                     if (shot == null) { ended = null; finish(); onEnd?.invoke(); return }
                     container.overlay.add(shot); overlays.add(shot)
                     overlayHost = java.lang.ref.WeakReference(container)

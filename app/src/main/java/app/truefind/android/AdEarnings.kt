@@ -220,17 +220,17 @@ class AdEarnings(a: AdminScreen) : AdTab(a) {
             val total = parts.sumOf { it.first }
             if (total <= 0) return
             val w = width.toFloat(); val h = height.toFloat(); val rad = h / 2
-            c.save()
-            val path = outlinePath.apply { rewind(); addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, rad, rad, android.graphics.Path.Direction.CW) }
-            c.clipPath(path)
-            var x = 0f
-            for ((v, color) in parts) {
-                if (v <= 0) continue
-                val pw = (v / total * w).toFloat()
-                p.color = color; c.drawRect(x, 0f, x + pw, h, p)
-                x += pw
+            c.withSavedCanvas {
+                val path = outlinePath.apply { rewind(); addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, rad, rad, android.graphics.Path.Direction.CW) }
+                c.clipPath(path)
+                var x = 0f
+                for ((v, color) in parts) {
+                    if (v <= 0) continue
+                    val pw = (v / total * w).toFloat()
+                    p.color = color; c.drawRect(x, 0f, x + pw, h, p)
+                    x += pw
+                }
             }
-            c.restore()
         }
     }
 

@@ -223,6 +223,7 @@ class GamesIntro(
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean = t < TOUCH_UNTIL && !finished
 
+    private val padShadow = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(140, 13, 25, 57), Color.argb(64, 13, 25, 57), Color.argb(0, 13, 25, 57)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val hgt = height.toFloat()
         if (w <= 0f) return
@@ -311,9 +312,8 @@ class GamesIntro(
                 val wp = tgt[2]
                 val rx = 0.8f * wp * lerp(0.7f, 1.25f, eo.getInterpolation(u))
                 val ry = 0.2f * wp * lerp(0.8f, 1.1f, eo.getInterpolation(u))
-                shadowP.shader = RadialGradient(0f, 0f, 1f,
-                    intArrayOf(Color.argb((140 * op).toInt(), 13, 25, 57), Color.argb((64 * op).toInt(), 13, 25, 57), Color.argb(0, 13, 25, 57)),
-                    floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                shadowP.shader = padShadow
+                shadowP.alpha = (255 * op).toInt().coerceIn(0, 255)
                 c.withSave {
                 c.translate(tgt[0], tgt[1] + dip + 0.42f * wp)
                 c.scale(rx, ry)
@@ -324,25 +324,25 @@ class GamesIntro(
 
         // ── the pad (until the card's own pad takes over) ──
         if (!swapped && padA > 0.01f && t > 0f) {
-            c.save()
-            c.translate(ax, ay)
-            c.rotate(rot)
-            val u = sc * padW / GamePad.VB_W
-            c.scale(u * sx, u * sy)
-            c.translate(-GamePad.VB_W / 2f, -GamePad.VB_H / 2f)
-            pad.draw(c, 0f, 0f, GamePad.VB_W, GamePad.VB_H, alpha = padA)
-            // the four buttons light up one by one: green, yellow, red, white
-            for (i in 0 until 4) {
-                val a = 720f + i * 150f
-                val v = hump(seg(t, a, a + 220f)) * 0.95f * padA
-                if (v <= 0.01f) continue
-                val p = GamePad.FACE[i]; val col = GamePad.LIGHT[i]
-                lightP.shader = RadialGradient(p[0], p[1], 13f, intArrayOf(Color.argb((255 * v).toInt(), Color.red(col), Color.green(col), Color.blue(col)),
-                    Color.argb((150 * v).toInt(), Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))),
-                    floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-                c.drawCircle(p[0], p[1], 13f, lightP)
+            c.withSavedCanvas {
+                c.translate(ax, ay)
+                c.rotate(rot)
+                val u = sc * padW / GamePad.VB_W
+                c.scale(u * sx, u * sy)
+                c.translate(-GamePad.VB_W / 2f, -GamePad.VB_H / 2f)
+                pad.draw(c, 0f, 0f, GamePad.VB_W, GamePad.VB_H, alpha = padA)
+                // the four buttons light up one by one: green, yellow, red, white
+                for (i in 0 until 4) {
+                    val a = 720f + i * 150f
+                    val v = hump(seg(t, a, a + 220f)) * 0.95f * padA
+                    if (v <= 0.01f) continue
+                    val p = GamePad.FACE[i]; val col = GamePad.LIGHT[i]
+                    lightP.shader = RadialGradient(p[0], p[1], 13f, intArrayOf(Color.argb((255 * v).toInt(), Color.red(col), Color.green(col), Color.blue(col)),
+                        Color.argb((150 * v).toInt(), Color.red(col), Color.green(col), Color.blue(col)), Color.argb(0, Color.red(col), Color.green(col), Color.blue(col))),
+                        floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                    c.drawCircle(p[0], p[1], 13f, lightP)
+                }
             }
-            c.restore()
         }
     }
 }

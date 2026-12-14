@@ -235,25 +235,25 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             // a soft colour wash behind the pad too
             glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(95, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
             c.drawCircle(cx, top + ph * .55f, pw * .7f, glow)
-            c.save()
-            c.rotate(ang, cx, top + ph * .6f)
-            val l = cx - pw / 2f
-            pad.draw(c, l, top, pw, ph)
-            // the four buttons light up one after another (one every 0.3 s)
-            val sx = pw / GamePad.VB_W; val sy = ph / GamePad.VB_H
-            val on = if (still) 0 else ((ms / 300L) % 4).toInt()
-            val pulse = if (still) 1f else (1f - (ms % 300L) / 300f * .5f)
-            for (i in 0 until 4) {
-                val bx = l + btn[i * 2] * sx; val by = top + btn[i * 2 + 1] * sy
-                val lit = if (i == on) pulse else .0f
-                if (lit <= 0f) continue
-                val bc = btnCol[i]
-                dot.shader = RadialGradient(bx, by, 9f * sx * 2.2f, intArrayOf(Color.argb((230 * lit).toInt(), Color.red(bc), Color.green(bc), Color.blue(bc)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-                c.drawCircle(bx, by, 9f * sx * 2.2f, dot)
-                dot.shader = null; dot.color = Color.argb((255 * lit).toInt(), 255, 255, 255)
-                c.drawCircle(bx - 2f * sx, by - 2f * sy, 2.2f * sx, dot)
+            c.withSavedCanvas {
+                c.rotate(ang, cx, top + ph * .6f)
+                val l = cx - pw / 2f
+                pad.draw(c, l, top, pw, ph)
+                // the four buttons light up one after another (one every 0.3 s)
+                val sx = pw / GamePad.VB_W; val sy = ph / GamePad.VB_H
+                val on = if (still) 0 else ((ms / 300L) % 4).toInt()
+                val pulse = if (still) 1f else (1f - (ms % 300L) / 300f * .5f)
+                for (i in 0 until 4) {
+                    val bx = l + btn[i * 2] * sx; val by = top + btn[i * 2 + 1] * sy
+                    val lit = if (i == on) pulse else .0f
+                    if (lit <= 0f) continue
+                    val bc = btnCol[i]
+                    dot.shader = RadialGradient(bx, by, 9f * sx * 2.2f, intArrayOf(Color.argb((230 * lit).toInt(), Color.red(bc), Color.green(bc), Color.blue(bc)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                    c.drawCircle(bx, by, 9f * sx * 2.2f, dot)
+                    dot.shader = null; dot.color = Color.argb((255 * lit).toInt(), 255, 255, 255)
+                    c.drawCircle(bx - 2f * sx, by - 2f * sy, 2.2f * sx, dot)
+                }
             }
-            c.restore()
         }
     }
 

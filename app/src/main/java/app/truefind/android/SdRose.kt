@@ -163,7 +163,7 @@ internal class RoseDeco {
         }
         val k = Ui.dp(1.25f)
         p.strokeWidth = Ui.dp(1.2f) / k
-        c.save(); c.translate(w - Ui.dp(26f), Ui.dp(150f)); c.rotate(28f); c.scale(k, k); c.drawPath(twig, p); c.restore()
+        c.withSavedCanvas { c.translate(w - Ui.dp(26f), Ui.dp(150f)); c.rotate(28f); c.scale(k, k); c.drawPath(twig, p); }
         c.withSave { c.translate(Ui.dp(14f), h * .78f); c.rotate(-24f); c.scale(k, k); c.drawPath(twig, p); }
     }
 }

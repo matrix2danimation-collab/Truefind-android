@@ -290,10 +290,10 @@ class WCheckView(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) {
         part.reset()
         measure.getSegment(0f, measure.length * k, part, true)
-        c.save()
-        c.scale(width / 24f, height / 24f)
-        c.drawPath(part, p)
-        c.restore()
+        c.withSavedCanvas {
+            c.scale(width / 24f, height / 24f)
+            c.drawPath(part, p)
+        }
     }
 }
 

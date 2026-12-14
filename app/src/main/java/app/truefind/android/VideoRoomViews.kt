@@ -1,5 +1,7 @@
 package app.truefind.android
 
+import androidx.core.view.contains
+
 import androidx.core.graphics.withSave
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
@@ -821,7 +823,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                 card.animate().alpha(1f).translationX(0f).setDuration(420).setInterpolator(DK.EASE).start()
             }
             // a card already shown moves to its place in the order (no animation: only a new card slides in)
-            if (pinRow.indexOfChild(c) != i && pinRow.indexOfChild(c) >= 0) {
+            if (pinRow.indexOfChild(c) != i && c in pinRow) {
                 val lp = c.layoutParams
                 pinRow.removeView(c)
                 pinRow.addView(c, i.coerceAtMost(pinRow.childCount), lp)

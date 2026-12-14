@@ -205,16 +205,16 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
             val k = if (edge == 0) topK else bottomK
             if (k <= 0.001f) continue
             val h = capH * (0.25f + 0.75f * k)
-            c.save()
-            if (edge == 0) c.clipRect(box.left, box.top, box.right, box.top + h) else c.clipRect(box.left, box.bottom - h, box.right, box.bottom)
-            // the cap leans a little to where the finger is, as Android's did
-            val cx = box.left + w / 2f + (fingerX - 0.5f) * w * 0.25f
-            val cy = if (edge == 0) box.top + h - r else box.bottom - h + r
-            val a = (0.16f + 0.34f * k).coerceAtMost(0.5f)
-            paint.shader = RadialGradient(cx, cy, r, intArrayOf(withAlpha(color, a * 0.85f), withAlpha(color, a), withAlpha(color, a * 0.25f)),
-                floatArrayOf(0f, 0.93f, 1f), Shader.TileMode.CLAMP)
-            c.drawCircle(cx, cy, r, paint)
-            c.restore()
+            c.withSavedCanvas {
+                if (edge == 0) c.clipRect(box.left, box.top, box.right, box.top + h) else c.clipRect(box.left, box.bottom - h, box.right, box.bottom)
+                // the cap leans a little to where the finger is, as Android's did
+                val cx = box.left + w / 2f + (fingerX - 0.5f) * w * 0.25f
+                val cy = if (edge == 0) box.top + h - r else box.bottom - h + r
+                val a = (0.16f + 0.34f * k).coerceAtMost(0.5f)
+                paint.shader = RadialGradient(cx, cy, r, intArrayOf(withAlpha(color, a * 0.85f), withAlpha(color, a), withAlpha(color, a * 0.25f)),
+                    floatArrayOf(0f, 0.93f, 1f), Shader.TileMode.CLAMP)
+                c.drawCircle(cx, cy, r, paint)
+            }
         }
     }
     private fun withAlpha(col: Int, a: Float): Int = Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(col), Color.green(col), Color.blue(col))

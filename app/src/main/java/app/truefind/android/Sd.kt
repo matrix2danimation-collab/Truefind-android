@@ -245,17 +245,17 @@ object DefaultAvatar {
     private val body = PathParser.createPathFromPathData("M20 130C22 94 42 78 62 78S102 94 104 130Z")
     fun draw(c: Canvas, size: Float) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        c.save()
-        val clip = Path().apply { addCircle(size / 2, size / 2, size / 2, Path.Direction.CW) }
-        c.clipPath(clip)
-        c.scale(size / 124f, size / 124f)
-        // black and white (owner, 27 Nov; was lavender): light grey to darker grey, white figure
-        p.shader = RadialGradient(43.4f, 43.4f, 93f, Ui.c("#F2F2F2"), Ui.c("#9A9A9A"), Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, 124f, 124f, p)
-        p.shader = null; p.color = Color.WHITE; p.alpha = (0.92f * 255).toInt()
-        c.drawCircle(62f, 48f, 21f, p)
-        c.drawPath(body, p)
-        c.restore()
+        c.withSavedCanvas {
+            val clip = Path().apply { addCircle(size / 2, size / 2, size / 2, Path.Direction.CW) }
+            c.clipPath(clip)
+            c.scale(size / 124f, size / 124f)
+            // black and white (owner, 27 Nov; was lavender): light grey to darker grey, white figure
+            p.shader = RadialGradient(43.4f, 43.4f, 93f, Ui.c("#F2F2F2"), Ui.c("#9A9A9A"), Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, 124f, 124f, p)
+            p.shader = null; p.color = Color.WHITE; p.alpha = (0.92f * 255).toInt()
+            c.drawCircle(62f, 48f, 21f, p)
+            c.drawPath(body, p)
+        }
     }
 }
 
