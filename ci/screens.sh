@@ -66,8 +66,8 @@ shot() {
   { echo "== $name"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|percentile|Number "; } >> "$OUT/frames.txt"
   case "$mode" in anim*) anims 0 ;; esac
 }
-# the native Control Center and status screens (their own list, from the misc-admin-native work)
-if [ "$SET" = misc ] || [ "$SET" = admin ] || [ "$SET" = health ] || [ "$SET" = cc ] || [ "$SET" = fund ] || [ "$SET" = earn ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
+# the status screens (their own list; the Control Center's sets went with it on 14 Dec 2026)
+if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
 if [ "$SET" = msgx ]; then bash ci/msg-screens.sh "$APK" "$OUT"; exit 0; fi
 # the new Reconnect (owner, 30 Nov): its tab, the purple chat, the plan card (ci/rc-screens.sh)
@@ -469,6 +469,16 @@ if [ "$SET" = profq ]; then
   rshot q10-settings-after-fast-scroll 12 --es tf_open stickbug
   R="--es tf_preview chatroom --ez tf_premium true"
   rshot q11-chat-profile 10 --es tf_open profile
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# webadmin (14 Dec 2026): the Control Center left the app for the website (truefindapp.com/admin) — the owner's own
+# Settings (an admin account) without it, and the maintenance pill that now opens the website
+if [ "$SET" = webadmin ]; then
+  R="--es tf_preview profile --ez tf_admin_role true"
+  rshot w01-admin-settings 9 --es tf_open settings=1
+  R="--es tf_preview profile"
+  rshot w02-member-settings 9 --es tf_open settings=1
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

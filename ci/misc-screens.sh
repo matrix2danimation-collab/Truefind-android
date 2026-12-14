@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs inside the Android emulator job (branch misc-admin-native): photographs the native
-# Control Center and the status screens in test mode (made-up data, no login). Output: $2/*.png
+# Runs inside the Android emulator job: photographs the status screens in test mode (made-up data, no login).
+# Output: $2/*.png
 #   set "misc":  maintenance, announcement, blocked account, error screens, "Never miss a call"
-#   set "admin": every Control Center section and its pop-ups
-#   set "health": App Health only (Health, Pages, Issues, the member sheet's new parts)
+# (The Control Center's sets — admin, health, cc, fund, earn — went with it on 14 Dec 2026: the admin panel is on the
+#  website now, truefindapp.com/admin.)
 APK="$1"; OUT="$2"; SET="${3:-misc}"
 PKG=app.truefind.android
 mkdir -p "$OUT"
@@ -128,113 +128,6 @@ if [ "$SET" = misc ]; then
   shot m14-notify-bg-fullscreen 3 notify-bg-fullscreen
   shot m15-notify-bg-done 3 notify-bg-done
   shot m12-rules-reminder 4 rules
-fi
-
-# Control Center → System only (26 Nov: the Jobs and Backup texts after the move off Base44)
-if [ "$SET" = cc ]; then
-  shot a34-system 3 admin-system
-  shot a35-system-jobs 3 admin-system details
-  shot a36-system-end 3 admin-system scrollend
-fi
-
-# Control Center → Live: the Live fund card and its two sheets (owner, 8 Dec 2026, 21:23)
-if [ "$SET" = fund ]; then
-  shot f01-live-fund 3 admin-live
-  shot f02-live-fund-add 3 admin-live fund-add
-  shot f03-live-fund-out 3 admin-live fund-out
-fi
-
-# Control Center → Earnings (owner, 9 Dec 2026): Safe to take out, sales and profit, packs, sources, creators, people, notes
-if [ "$SET" = earn ]; then
-  shot e01-earnings 4 admin-earnings
-  shot e02-earnings-profit 4 admin-earnings scroll3
-  shot e03-earnings-packs 4 admin-earnings scroll6
-  shot e04-earnings-sources 4 admin-earnings scroll9
-  shot e05-earnings-creators 4 admin-earnings scroll10
-  shot e06-earnings-people 4 admin-earnings scroll12
-  shot e07-earnings-notes 4 admin-earnings scroll16
-  shot e08-earnings-bank 4 admin-earnings bank
-  shot e09-earnings-out 4 admin-earnings out
-  shot e10-earnings-today 4 admin-earnings today
-fi
-
-if [ "$SET" = admin ]; then
-  shot a01-overview 3 admin-overview
-  shot a02-overview-end 3 admin-overview scrollend
-  shot a03-growth 4 admin-growth
-  shot a04-growth-more 3 admin-growth scroll
-  shot a05-verify-creators 4 admin-verify
-  shot a06-verify-creator-more 3 admin-verify scroll
-  shot a07-verify-reject 3 admin-verify reject
-  shot a07v-verify-voice 4 admin-verify voice
-  shot a07w-verify-voice-passed 4 admin-verify voice-passed
-  shot a08-verify-hosts 4 admin-verify hosts
-  shot a09-verify-photos 4 admin-verify photos
-  shot a10-members 3 admin-members
-  shot a11-members-search 4 admin-members search
-  shot a12-members-phones 4 admin-members phones
-  shot a13-member-sheet 4 admin-members member
-  shot a14-reports 3 admin-reports
-  shot a15-reports-chat 3 admin-reports chat
-  shot a16-reports-ban 3 admin-reports ban
-  shot a17-experts 3 admin-experts
-  shot a18-experts-cases 3 admin-experts cases
-  shot a19-experts-all 3 admin-experts experts
-  shot a20-live 3 admin-live
-  shot a21-live-end 3 admin-live end
-  shot a22-payouts 3 admin-payouts
-  shot a23-payouts-reject 3 admin-payouts reject
-  shot a24-payouts-paid 3 admin-payouts paid
-  shot a25-payouts-export 3 admin-payouts export
-  shot a26-support 3 admin-support
-  shot a27-support-thread 4 admin-support thread
-  shot a28-support-deletion 4 admin-support deletion
-  shot a29-errors 3 admin-errors
-  shot a30-errors-details 3 admin-errors details
-  shot a31-settings 3 admin-settings
-  shot a32-settings-changed 3 admin-settings change
-  shot a33-settings-confirm 3 admin-settings confirm
-  shot a34-system 3 admin-system
-  shot a35-system-jobs 3 admin-system details
-  shot a36-system-end 3 admin-system scrollend
-  # App Health (25 Nov): Health, Pages, Issues and the member sheet's new parts
-  shot a37-health 4 admin-health
-  shot a38-health-more 3 admin-health scroll
-  shot a39-health-end 3 admin-health scrollend
-  shot a40-health-week 4 admin-health week
-  shot a41-health-alerts 4 admin-health alerts
-  shot a42-pages 4 admin-pages
-  shot a43-pages-more 3 admin-pages scroll
-  shot a44-page-detail 4 admin-pages page
-  shot a45-issues-calls 4 admin-errors calls
-  shot a46-issue-details 4 admin-errors details
-  shot a47-crash-groups 4 admin-errors crashes
-  shot a48-member-use 5 admin-members member:use
-  shot a49-member-payments 5 admin-members member:payments
-  shot a50-member-calls 5 admin-members member:calls
-  shot a51-member-problems 5 admin-members member:problems
-fi
-
-# App Health only (its work branch): the new sections, the old Errors (now Issues) and Overview
-if [ "$SET" = health ]; then
-  shot a01-overview 3 admin-overview
-  # App Health (25 Nov): Health, Pages, Issues and the member sheet's new parts
-  shot a37-health 4 admin-health
-  shot a38-health-more 3 admin-health scroll
-  shot a39-health-end 3 admin-health scrollend
-  shot a40-health-week 4 admin-health week
-  shot a41-health-alerts 4 admin-health alerts
-  shot a42-pages 4 admin-pages
-  shot a43-pages-more 3 admin-pages scroll
-  shot a44-page-detail 4 admin-pages page
-  shot a45-issues-calls 4 admin-errors calls
-  shot a46-issue-details 4 admin-errors details
-  shot a47-crash-groups 4 admin-errors crashes
-  shot a48-member-use 5 admin-members member:use
-  shot a49-member-payments 5 admin-members member:payments
-  shot a50-member-calls 5 admin-members member:calls
-  shot a51-member-problems 5 admin-members member:problems
-  shot a29-issues 3 admin-errors
 fi
 
 T 60 adb logcat -d > "$OUT/logcat-last.txt"

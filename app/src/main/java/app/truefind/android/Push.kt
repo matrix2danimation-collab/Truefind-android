@@ -181,7 +181,7 @@ object Push {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CH_ALERT) == null) nm.createNotificationChannel(NotificationChannel(CH_ALERT, "Admin alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Control Center: when many calls, payments or messages fail, or the app crashes (admins only)"
+            description = "Admin alerts: when many calls, payments or messages fail, or the app crashes (admins only)"
             enableVibration(true); vibrationPattern = longArrayOf(0, 300, 150, 300, 150, 300)
         })
     }

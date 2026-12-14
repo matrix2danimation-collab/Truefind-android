@@ -390,7 +390,6 @@ object Perf {
             p.startsWith("/live") -> "Live Rooms"
             p == "/expert-talk" -> "Expert Talk"
             p == "/dashboard" || p == "/secret-earnings" -> "Dashboard"
-            p == "/admin" -> "Control Center"
             p == "/register/verification" -> "Verification"
             else -> p
         }

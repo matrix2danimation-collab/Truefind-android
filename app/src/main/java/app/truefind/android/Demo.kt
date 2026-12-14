@@ -25,6 +25,7 @@ object Demo {
     }
     var premium = false          // the made-up user has a Reconnect plan
     var girl = false              // the made-up user is a girl (sees boys)
+    var admin = false             // test runs only: the made-up user is an admin (his Settings, 14 Dec 2026)
     var noBlur = false            // test runs only: compare speed without the side-card blur
     var noChats = false           // test runs only: no chats yet (the empty Chats page)
     var notJoined = false         // test runs only: not a member of Reconnect yet (the Join card)
