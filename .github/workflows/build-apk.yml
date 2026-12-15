@@ -124,6 +124,26 @@ jobs:
       # passwords on it. It is the same key as before, so Play Console's upload key does not change. Never delete
       # that branch. (The older four secrets PLAY_UPLOAD_KEYSTORE_B64 … still work if they are set.)
       # Made only on main or when run by hand; the .aab goes to the Releases page "play-build".
+      # R8 (shrinking) is on for the Play build since 15 Dec 2026: checked on the launch branch, so a missing rule
+      # shows up before main makes the real .aab. The result and the Play build's full permission list are kept on
+      # branch "screens-launch-ready-store" (for filling in Play Console's forms and for checking).
+      - name: Play build R8 check (launch branch)
+        if: github.ref_name == 'launch-ready'
+        run: |
+          mkdir -p store-check
+          set +e
+          gradle :app:minifyReleaseWithR8 -PtfStore=true --no-daemon -q > store-check/r8.txt 2>&1
+          echo "r8 exit $?" >> store-check/r8.txt
+          rel=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -vi androidtest | head -1)
+          grep -oE '<uses-permission[^>]*' "$rel" | grep -oE 'android:name="[^"]+"' | sed -E 's/android:name="([^"]+)"/\1/' | sort -u > store-check/permissions.txt
+          grep -oE 'foregroundServiceType="[^"]+"' "$rel" | sort -u >> store-check/permissions.txt
+          ls -la app/build/outputs/mapping/release/ >> store-check/r8.txt 2>&1
+          tail -40 store-check/r8.txt
+          cd store-check && git init -q && git checkout -q -b screens-launch-ready-store
+          git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "store check ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens-launch-ready-store
+          grep -q "r8 exit 0" r8.txt
+
       - name: Play Store bundle (.aab)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:

@@ -124,7 +124,7 @@ class CallView(
         // the stars sheet (once, for a call that was picked up) — drawn by the connected screen only, as the web
         if (s.rateAsk && shownConnected && !ratingOpen) {
             ratingOpen = true
-            CallSheets.rating(this, s, s.otherName) { ratingOpen = false; s.afterRating() }
+            CallSheets.rating(this, s, s.otherName) { ratingOpen = false; s.afterRating(); AppReview.afterCall(AppReview.activityOf(context), s.seconds) }
         }
         // voice → video: their request (Accept / Not now), my notes ("said not now" …)
         if (s.videoAskTheirs && videoAskClose == null && s.settled == null) {

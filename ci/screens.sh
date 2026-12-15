@@ -821,7 +821,6 @@ shot l03-face-rejected home --es tf_preview goonline --es tf_open face-rejected
 shot l04-update-needed open --es tf_misc update
 shot l05-battery-step open --es tf_misc notify-bg-battery
 shot l06-video-safety-tip anim --es tf_call video-talkp --es tf_open safetytip
-shot l07-call-report-helpline anim --es tf_call video-talkp --es tf_open report
 shot l08-sounds-settings home --es tf_preview profile --es tf_open settings=notifications
 shot l09-safety-tips home --es tf_preview profile --es tf_open settings=security
 fi

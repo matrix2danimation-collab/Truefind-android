@@ -81,7 +81,11 @@ android {
     buildTypes {
         release {
             signingConfigs.findByName("upload")?.let { signingConfig = it }
-            isMinifyEnabled = false
+            // R8 for the Play Store build only (launch, 15 Dec 2026): unused code and pictures are left out and the
+            // debug logs are taken out (proguard-rules.pro). Test builds (assembleDebug) are unchanged.
+            val store = project.findProperty("tfStore") == "true"
+            isMinifyEnabled = store
+            isShrinkResources = store
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -171,6 +175,8 @@ dependencies {
     implementation("com.android.billingclient:billing:9.1.0")
     // Play Store build: "Update True Find" (force update, 15 Dec 2026) updates inside the app through Google Play
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    // Play Store build: Google Play's own "rate this app" card now and then after real calls (AppReview.kt, 15 Dec 2026)
+    implementation("com.google.android.play:review-ktx:2.0.2")
     // native games: the web's SVG pictures drawn by the phone, and the games' voice room
     implementation("com.caverock:androidsvg-aar:1.4")
     // Reels on the profile (owner, 8 Dec 2026): a phone video made into a short 720p reel before it goes up

@@ -437,14 +437,14 @@ class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
     /** Sounds (15 Dec 2026, Sounds.kt): the app's own sounds on / off, and True Find's ringtone for incoming calls */
     private fun soundsCard() {
         val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 14f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
-        fun row(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+        fun row(title: String, sub: String, on: Boolean, onSet: (Boolean) -> Unit) {
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(10f), 0, Ui.dpi(10f)) }
             val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             c.addView(Tf.t(ctx, title, 14.5f, PC.ink))
             c.addView(Tf.t(ctx, sub, 12.5f, PC.sub, false), lp(2f))
             r.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
             val tg = TfToggle(ctx, PC.wine).apply { set(on, false); contentDescription = title }
-            tg.onChange = { v -> set(v); tg.set(v) }
+            tg.onChange = { v -> onSet(v); tg.set(v) }
             r.addView(tg)
             card.addView(r)
         }
@@ -605,9 +605,9 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
             "Meet safely" to "If you meet someone, meet in a public place and tell a friend.",
             "18+ only" to "True Find is only for adults. Report anyone who looks under 18.",
             "Respect everyone" to "Abuse, nudity and harassment lead to a permanent ban.",
-            "Calls stay private" to "Screenshots and screen recording are blocked in calls, lives and chat photos.",
-            "Need help now?" to "In danger? Call 112. Feeling very low or thinking of hurting yourself? Call Tele-MANAS 14416 (free, 24×7). Online fraud? Call 1930."))
-          // the full Safety Center on the website (tips, how reports work, helplines — 15 Dec 2026)
+            "Calls stay private" to "Screenshots and screen recording are blocked in calls, lives and chat photos."))
+          // the full Safety Center on the website (tips, how reports work — 15 Dec 2026; helpline numbers only there:
+          // owner, 15 Dec 2026, none inside the app)
           view.addView(PUi.btn(ctx, "Open Safety Center", "light", Lu.ShieldCheck, 16f) {
               if (!Site.open(ctx, Api.origin.trimEnd('/') + "/safety")) ps.say("Could not open the page. Please try again.", true)
           }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(16f) })

@@ -2773,9 +2773,6 @@ class ChatRoom(
             }
             upload(0)
         }, lp(MATCH, dpi(54f), t = 16f))
-        // help right away (launch safety, 15 Dec 2026): emergency 112, Tele-MANAS (mental health, free, 24×7)
-        p.addView(sdText(context, "In danger? Call 112. Feeling very low or thinking of hurting yourself? Call Tele-MANAS 14416 (free, 24×7).", 13f, pk.soft, bold = false).lineHeight(1.15f).apply { gravity = Gravity.CENTER },
-            lp(MATCH, WRAP, l = 6f, r = 6f, t = 12f))
         paint()
         p.contentDescription = "Report"
         close = layer.sheet(p, z = 82f, locked = { busy }, maxVh = 0.88f)
