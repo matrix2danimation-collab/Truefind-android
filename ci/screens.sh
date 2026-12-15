@@ -317,6 +317,34 @@ fi
 # avbox (owner, 7 Dec 2026): two boxes in Profile's Photos line — Avatar and Templates; a real tap on each opens its page
 if [ "$SET" = avbox ]; then
   R="--es tf_preview profile"
+  rshot x01-choose 5 --es tf_open box-avatar
+  tapLabel() {
+    local xy
+    T 20 adb shell uiautomator dump /sdcard/choice.xml >/dev/null
+    T 15 adb exec-out cat /sdcard/choice.xml > "$OUT/$2.xml"
+    xy=$(python3 - "$OUT/$2.xml" "$1" <<'PY'
+import sys,re,xml.etree.ElementTree as E
+for n in E.parse(sys.argv[1]).iter('node'):
+    if sys.argv[2] in [n.get('content-desc'), n.get('text')]:
+        l,t,r,b=map(int,re.findall(r'\d+',n.get('bounds')))
+        print((l+r)//2,(t+b)//2)
+        break
+PY
+)
+    echo "action $1 -> $xy" >> "$OUT/start.txt"
+    if [ -n "$xy" ]; then T 10 adb shell input tap $xy; else echo "no target $1" >> "$OUT/problems.txt"; fi
+    sleep 3
+    T 30 adb exec-out screencap -p > "$OUT/$2.png"
+  }
+  tapLabel "Apply avatar 2" x02-applied
+  tapLabel "Apply avatar 5" x03-changed
+  tapLabel "Use my profile photo" x04-restored
+  tapLabel "Apply avatar 2" x05-again
+  T 15 adb shell input keyevent 4
+  sleep 3
+  T 30 adb exec-out screencap -p > "$OUT/x06-profile.png"
+  T 15 adb logcat -d -s AndroidRuntime:E > "$OUT/ui-crash.txt"
+  exit 0
   rshot a01-profile 9
   rshot a02-profile-photos 9 --es tf_open mid
   # (7 Dec 2026, later) every photo place one size, three across: 1 photo (like the owner's own), none, all five
