@@ -16,39 +16,32 @@ import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import app.truefind.android.login.LText
 
-/**
- * Theme 36 · "Ice Glass" (owner, 1 Dec 2026): the colours of the design he picked from the 50 themes.
- *  - Welcome, Login, OTP, Gender and Profile are drawn exactly as the design (ice-blue page, purple card, Lato).
- *  - Home, Explore, Expert Talk, Reconnect, Games, Wallet and Chat keep their own layout: only their colours and
- *    background take these values (owner: "केवल कलर और बैकग्राउंड, डिज़ाइन में कोई चेंज नहीं").
- * Green (online, Reconnect bolt, Pay), red (live, missed, errors), gold (coins) and black (the Video button,
- * the New user offer box) keep their meaning and colour.
- */
+/** True Find · shared native surfaces, accents and text hierarchy. */
 object T36 {
-    /** the page: light ice blue */
-    val BG = "#EEF4FF".toColorInt()
+    /** neutral canvas */
+    val BG = "#F6F6FA".toColorInt()
     /** cards and sheets */
     val SURF = Color.WHITE
     /** a very light purple fill (OTP boxes, soft buttons) */
-    val SURF2 = "#F0EDFF".toColorInt()
+    val SURF2 = "#F6F6FA".toColorInt()
     /** main text (deep navy) */
-    val INK = "#0E1B3D".toColorInt()
+    val INK = "#1B192C".toColorInt()
     /** second text (blue-grey, 5.3:1 on the page) */
-    val MUT = "#55658A".toColorInt()
+    val MUT = "#646478".toColorInt()
     /** hints in text boxes */
-    val PH = "#8B97B3".toColorInt()
+    val PH = "#78788B".toColorInt()
     /** the purple of buttons, links and the picked tab */
-    val PRI = "#6C4BFF".toColorInt()
+    val PRI = "#6C3BEF".toColorInt()
     /** a lighter purple (gradients) */
     val PRI2 = "#8C73FF".toColorInt()
     /** a deeper purple (pressed, the far end of gradients) */
-    val PRI_D = "#4C34B2".toColorInt()
+    val PRI_D = "#5325CD".toColorInt()
     /** light lavender behind icons and picked rows */
-    val TINT = "#EAE6FF".toColorInt()
+    val TINT = "#F1ECFF".toColorInt()
     /** a stronger lavender (dots that are not picked, rings) */
     val TINT2 = "#D6CDFF".toColorInt()
     /** borders and dividers */
-    val LINE = "#CFD6E4".toColorInt()
+    val LINE = "#DEDEE9".toColorInt()
     /** ice blue and lavender accents */
     val SKY = "#7DD3FC".toColorInt()
     val LAV = "#C4B5FD".toColorInt()
@@ -61,14 +54,14 @@ object T36 {
     val GLASS_EDGE = Color.argb(179, 255, 255, 255)
 
     // ── the app's colours → theme 36 (the same rule the pages' own colours were changed with, 1 Dec 2026) ──
-    // The app's purples become the 36 purples (the lightness kept in order: the main #6C2BD9 lands on #6C4BFF), purple-
+    // The app's purples become the 36 purples (the lightness kept in order: the main #6C2BD9 lands on #6C3BEF), purple-
     // tinted greys become the 36 blue-greys, dark purple text becomes the 36 navy. White, black and the colours that mean
     // something (gold coins, green online / pay, red live / missed, pink hearts, blue) stay as they are.
     private val FIXED = hashMapOf(
-        0x6C2BD9 to 0x6C4BFF, 0x7C3AED to 0x7A5CFF, 0x5B21B6 to 0x5B3BE8, 0x6C0FD6 to 0x6C4BFF, 0x7D0ADE to 0x7A5CFF, 0x52049A to 0x5B3BE8, 0x4A1D96 to 0x4C34B2, 0x8A4CEC to 0x7D61FF,
-        0x8B5CF6 to 0x8C73FF, 0xA78BFA to 0xA996FF, 0xC4B5FD to 0xC4B5FD, 0xDDD6FE to 0xD6CDFF, 0xEDE9FE to 0xEAE6FF,
-        0xF5F3FF to 0xF0EDFF, 0x1F1235 to 0x0E1B3D, 0x6B6478 to 0x55658A, 0x7C7594 to 0x6B7A9C, 0x8F87A6 to 0x8B97B3,
-        0xE6E0F0 to 0xCFD6E4, 0xEEE9F5 to 0xE2E8F2,
+        0x6C2BD9 to 0x6C3BEF, 0x7C3AED to 0x7A5CFF, 0x5B21B6 to 0x5B3BE8, 0x6C0FD6 to 0x6C3BEF, 0x7D0ADE to 0x7A5CFF, 0x52049A to 0x5B3BE8, 0x4A1D96 to 0x5325CD, 0x8A4CEC to 0x7D61FF,
+        0x8B5CF6 to 0x8C73FF, 0xA78BFA to 0xA996FF, 0xC4B5FD to 0xC4B5FD, 0xDDD6FE to 0xD6CDFF, 0xEDE9FE to 0xF1ECFF,
+        0xF5F3FF to 0xF6F6FA, 0x1F1235 to 0x1B192C, 0x6B6478 to 0x646478, 0x7C7594 to 0x6B7A9C, 0x8F87A6 to 0x78788B,
+        0xE6E0F0 to 0xDEDEE9, 0xEEE9F5 to 0xE2E8F2,
     )
     private val L_PTS = floatArrayOf(22f, 28f, 30f, 40f, 35f, 48f, 40f, 58f, 45f, 62f, 51f, 65f, 60f, 71f, 66f, 74f, 76f, 81f, 85f, 87f, 90f, 91f, 95f, 95f, 98f, 98f, 100f, 100f)
     private val S_PTS = floatArrayOf(28f, 52f, 40f, 56f, 48f, 62f, 58f, 92f, 65f, 100f, 100f, 100f)
@@ -106,12 +99,12 @@ object T36 {
     }
 
     /** the 36 page: ice blue with the faint snow doodles (put it on a page's own frame, so it stays still while the page scrolls) */
-    fun page(): Drawable = SnowDrawable(BG, Snow36.PAGE)
+    fun page(): Drawable = android.graphics.drawable.ColorDrawable(BG)
     /** the white snow of the purple parts, laid over their own background; [radiiPx] = their round corners (8 values) */
-    fun heroSnow(radiiPx: FloatArray? = null): Drawable = SnowDrawable(null, Snow36.HERO, radiiPx)
+    fun heroSnow(radiiPx: FloatArray? = null): Drawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
 
     /** TrueFind Sans was Lato drawn at 92 % (now Plus Jakarta Sans at the same widths): the design's Lato px are divided by this */
-    const val SCALE = 0.92f
+    const val SCALE = 1f
 
     /** colour with alpha 0..1 */
     fun a(color: Int, alpha: Float): Int = Color.argb((alpha * 255).toInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))

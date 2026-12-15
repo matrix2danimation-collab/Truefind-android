@@ -15,6 +15,9 @@ import org.json.JSONObject
 object MyRing {
     var style: String? = null
         private set
+    private var portrait: String? = null
+    private var generation = 0
+    val avatar: String? get() = portrait.takeIf { forAcc == ReadCache.account() }
     private var forAcc = ""
     private var askedAt = 0L
     private var asking = false
@@ -26,15 +29,18 @@ object MyRing {
     fun watch(f: (String) -> Unit): () -> Unit { watchers.add(f); return { watchers.remove(f) } }
 
     /** the ring in use now (from the shop's answer, a Buy or a Use) */
-    fun set(s: String, fromServer: Boolean = false) {
+    fun set(s: String, fromServer: Boolean = false, name: String? = avatar) {
         val acc = ReadCache.account()
         if (acc.isEmpty()) return   // test mode / signed out: the screens use their own data
-        if (acc != forAcc) { forAcc = acc; style = null }
+        if (acc != forAcc) { forAcc = acc; style = null; portrait = null }
         if (fromServer) askedAt = SystemClock.elapsedRealtime()
         val v = s.takeIf { it != "null" }.orEmpty()
-        if (v == style) return
+        generation++
+        val next = name?.takeIf { it in TrueFindArt.people }
+        if (v == style && next == portrait) return
+        portrait = next
         style = v
-        ReadCache.put(KEY, JSONObject().put("s", v))
+        ReadCache.put(KEY, JSONObject().put("s", v).put("avatar", next.orEmpty()))
         for (w in watchers.toList()) w(v)
     }
 
@@ -42,18 +48,19 @@ object MyRing {
     fun load() {
         val acc = ReadCache.account()
         if (acc.isEmpty()) return
-        if (acc != forAcc) { forAcc = acc; style = null; askedAt = 0L }
+        if (acc != forAcc) { forAcc = acc; style = null; portrait = null; askedAt = 0L }
         if (style == null) ReadCache.get(KEY) { j ->
             if (j != null && style == null && ReadCache.account() == acc) {
-                val v = j.optString("s"); style = v
+                val v = j.optString("s"); style = v; portrait = j.optString("avatar").takeIf { it in TrueFindArt.people }
                 for (w in watchers.toList()) w(v)
             }
         }
         if (asking || (askedAt != 0L && SystemClock.elapsedRealtime() - askedAt < EVERY_MS)) return
+        val before = generation
         asking = true
         Api.invoke("shop", JSONObject().put("action", "list")) { r ->
             asking = false
-            if (r.ok && r.data.optBoolean("ok") && ReadCache.account() == acc) set(ShopData.active(r.data), fromServer = true)
+            if (before == generation && r.ok && r.data.optBoolean("ok") && ReadCache.account() == acc) set(ShopData.active(r.data), fromServer = true, name = r.data.optString("card_avatar"))
         }
     }
 }

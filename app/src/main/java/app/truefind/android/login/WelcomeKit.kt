@@ -139,7 +139,7 @@ internal object WK {
         // the row: like the design's space-between (equal room on both sides of the bars)
         val top = LK.row(ctx)
         val back = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 22f, 1f, T36.a(Color.WHITE, 0.7f), shadows = listOf(Sh(0f, 10f, 30f, 0f, Color.argb(20, 0, 0, 0))))
+            background = CssBox(Color.WHITE, 22f, 1f, T36.LINE)
             addView(ImageView(ctx).apply { setImageDrawable(ico(Art36.icon("cl", 2.4f), T36.INK, 22f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
             contentDescription = "Go back"
         }
@@ -153,9 +153,28 @@ internal object WK {
             top.addView(T36.t(ctx, "$step/4", 14f, T36.MUT, 700))
         }
         col.addView(top, LK.lp(-1, -2))
-        if (picture != null) col.addView(picSpot(ctx, picture, circle), LK.lp(Ui.dpi(180f), Ui.dpi(160f), t = 18f))
-        col.addView(T36.t(ctx, title, 30f, T36.INK, 900, 1.14f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 14f))
-        col.addView(T36.t(ctx, sub, 15f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 8f))
+        if (step == 1) {
+            val people = FrameLayout(ctx)
+            val portraits = listOf("Aarav", "Nisha", "Ankit")
+            portraits.forEachIndexed { i, name ->
+                val px = Ui.dpi(if (i == 2) 88f else 68f)
+                val frame = FrameLayout(ctx).apply { background = CssBox(Color.WHITE, 50f) }
+                frame.addView(app.truefind.android.CoverPic(ctx, app.truefind.android.TrueFindArt.path(name), 0f, round = true),
+                    FrameLayout.LayoutParams(px - Ui.dpi(6f), px - Ui.dpi(6f), Gravity.CENTER))
+                people.addView(frame, FrameLayout.LayoutParams(px, px, Gravity.CENTER).apply {
+                    if (i == 0) rightMargin = Ui.dpi(58f)
+                    if (i == 1) leftMargin = Ui.dpi(58f)
+                })
+            }
+            col.addView(people, LK.lp(-1, Ui.dpi(92f), t = 20f))
+        } else if (picture != null && step != 3) {
+            col.addView(FrameLayout(ctx).apply {
+                if (circle) background = CssBox(T36.TINT, 46f)
+                addView(picture, FrameLayout.LayoutParams(Ui.dpi(84f), Ui.dpi(84f), Gravity.CENTER))
+            }, LK.lp(Ui.dpi(92f), Ui.dpi(92f), t = 16f))
+        }
+        col.addView(T36.t(ctx, title, 27f, T36.INK, 900, 1.2f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 16f))
+        col.addView(T36.t(ctx, sub, 15f, T36.MUT, 400, 1.4f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 6f))
         return col
     }
 
@@ -173,8 +192,7 @@ internal object WK {
 
     /** a sign-in screen: the ice-blue page with faint snowflakes; the top and the form scroll as one */
     fun page(ctx: Context, head: View, sheet: View): FrameLayout {
-        val root = FrameLayout(ctx).apply { setBackgroundColor(T36.BG) }
-        root.addView(artView(ctx, Art36.PAGE_SNOW_A, 390f, 844f), FrameLayout.LayoutParams(-1, -1))
+        val root = FrameLayout(ctx).apply { setBackgroundColor(Color.WHITE) }
         val col = LK.col(ctx)
         col.addView(head, LK.lp(-1, -2))
         col.addView(sheet, LK.lp(-1, 0, weight = 1f))
@@ -198,8 +216,8 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
         set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false
         set(v) { field = v; look() }
-    private val on = CssBox(T36.PRI, heightDp / 2f, 1f, T36.a(Color.WHITE, 0.28f), shadows = listOf(Sh(0f, 10f, 26f, 0f, T36.a(T36.PRI, 0.45f))))
-    private val dim = CssBox(T36.PRI, heightDp / 2f)
+    private val on = CssBox(T36.PRI, 16f)
+    private val dim = CssBox(T36.PRI_D, 16f)
     init {
         clipChildren = false
         content.addView(text)
@@ -214,7 +232,7 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
         isEnabled = !disabled
         // :disabled → .45 and no shadow (busy buttons are disabled too)
         background = if (disabled) dim else on
-        alpha = if (disabled) 0.45f else 1f
+        alpha = if (off && !busy) 0.55f else 1f
     }
     override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(heightDp), MeasureSpec.EXACTLY))
     fun setLabel(s: String) { text.text = s }

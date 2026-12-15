@@ -243,17 +243,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val boxPx = m.pi(PHOTO)
             val ring = FrameLayout(ctx).apply { clipChildren = false }
             val pic = PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(it.pic)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-            if (it.tier == PRing.CRYSTAL) {
-                val p = Math.round(boxPx * PRing.CRYSTAL_PHOTO)
-                ring.addView(pic, FrameLayout.LayoutParams(p, p, Gravity.CENTER))
-                val v = Math.round(boxPx * PRing.CRYSTAL_VIEW)
-                ring.addView(CrystalRingView(ctx, flow = false), FrameLayout.LayoutParams(v, v, Gravity.CENTER))
-            } else {
-                val rm = Zm(boxPx / Ui.dp(76f))
-                ring.background = TK.TierRing(rm, it.tier.coerceAtLeast(0))
-                val p = rm.pi(66f)
-                ring.addView(pic, FrameLayout.LayoutParams(p, p, Gravity.CENTER))
-            }
+            val p = Math.round(boxPx * PRing.PHOTO)
+            ring.addView(pic, FrameLayout.LayoutParams(p, p, Gravity.CENTER))
+            ring.addView(ProfileRingView(ctx, it.tier), FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER))
             ph.addView(ring, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER_HORIZONTAL))
             if (it.live) {
                 // owner, 8 Dec 2026 21:23: a white dot blinking in the LIVE tag, like a live light

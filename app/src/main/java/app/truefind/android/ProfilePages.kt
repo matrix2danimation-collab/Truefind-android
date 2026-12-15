@@ -69,9 +69,22 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         topSave.addView(topSaveText, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         topSave.addView(topSaveSpin, FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
         topSaveSpin.visibility = GONE
-        val intro = PUi.para(ctx, "Update your photo, name, bio and location.", 13.5f, PC.onHead, 20f)
-        val head = PUi.pageHead(ctx, "Edit Profile", PUi.headBtn(ctx, "Back to profile", PUi.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.2f)) { back() }, topSave, listOf(intro), gap = 16f)
-        val (scroll, _, body) = pageShell(ctx, head, PC.ground, 160f)
+        val head = Tf.col(ctx).apply {
+            setBackgroundColor(Color.WHITE)
+            setPadding(Ui.dpi(8f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(46f))
+        }
+        val toolbar = Tf.row(ctx)
+        toolbar.addView(FrameLayout(ctx).apply {
+            contentDescription = "Back to profile"
+            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronLeft, T36.INK, 22f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            setOnClickListener { back() }; Ui.pressable(this)
+        }, Tf.ll(Ui.dpi(46f), Ui.dpi(46f)))
+        toolbar.addView(Tf.t(ctx, "Edit profile", 20f, PC.ink), Tf.ll(0, Tf.W, 1f))
+        topSave.background = Tf.box(T36.TINT, 14f)
+        toolbar.addView(topSave)
+        head.addView(toolbar, Tf.ll(Tf.M, Tf.W))
+        head.addView(PUi.para(ctx, "Update your photo, name, bio and location.", 14f, PC.sub, 20f), Tf.ll(Tf.M, Tf.W, l = 12f, t = 10f))
+        val (scroll, _, body) = pageShell(ctx, head, Color.WHITE, 100f)
         // photo
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val fwrap = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
@@ -306,7 +319,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val nr = ShrinkRow(ctx, Ui.dpi(5f))
         nr.addView(Tf.t(ctx, name, 14.5f, PC.fHead).lineH(19f).ell())
-        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
+        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6C3BEF")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
         mid.addView(nr, LinearLayout.LayoutParams(-2, -2))
         val place = listOf(PR.s(p, "city"), PR.s(p, "state")).filter { it.isNotEmpty() }.joinToString(", ")
         val iFollow = PR.truthy(p.opt("i_follow")); val followsMe = PR.truthy(p.opt("follows_me"))
