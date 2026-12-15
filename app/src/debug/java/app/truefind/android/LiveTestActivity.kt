@@ -30,6 +30,8 @@ class LiveTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        val fixture = FixtureLive()
+        LiveApi.fake = { n, p -> fixture.handle(n, p) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val root = FrameLayout(this).apply { setBackgroundColor(Color.WHITE) }
         setContentView(root)
@@ -48,6 +50,7 @@ class LiveTestActivity : ComponentActivity() {
             override fun pickImage(done: (ByteArray?, String) -> Unit) = done(ByteArray(64) { it.toByte() }, "image/png")
         })
         root.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.post { open(intent.getStringExtra("route") ?: "/live") }
     }
 
     private fun show(path: String) {

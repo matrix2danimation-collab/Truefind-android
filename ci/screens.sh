@@ -184,7 +184,10 @@ rshot() {
 # a wallet — Home, Explore, Expert Talk, Reconnect ("5 token left"), and Home again for a girl
 if [ "$SET" = walletq ]; then
   R="--es tf_preview home"
-  rshot w01-home 9
+  R="--es tf_preview chatroom"
+  rshot c00-chat 5
+  R="--es tf_preview home"
+  rshot w01-home 7
   R="--es tf_preview explore"
   rshot w02-explore 9
   R="--es tf_preview et"
@@ -317,6 +320,16 @@ fi
 # avbox (owner, 7 Dec 2026): two boxes in Profile's Photos line — Avatar and Templates; a real tap on each opens its page
 if [ "$SET" = avbox ]; then
   R="--es tf_preview profile"
+  for route in /dance/team1 /dance/team2 /dance /dance/battle1 /dance/solo2 /dance/duo1; do
+    name=$(echo "$route" | tr '/' '-')
+    T 15 adb shell am force-stop $PKG
+    T 15 adb logcat -c
+    T 90 adb shell am start -W -n $PKG/.MainActivity --es tf_preview room-fixture --es route "$route"
+    sleep 6
+    T 30 adb exec-out screencap -p > "$OUT/room$name.png"
+    T 15 adb logcat -d -s AndroidRuntime:E > "$OUT/trace$name.txt"
+  done
+  exit 0
   rshot a01-profile 9
   rshot a02-profile-photos 9 --es tf_open mid
   # (7 Dec 2026, later) every photo place one size, three across: 1 photo (like the owner's own), none, all five

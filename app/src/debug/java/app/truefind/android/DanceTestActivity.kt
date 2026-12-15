@@ -25,6 +25,8 @@ class DanceTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        val fixture = FixtureDance()
+        DanceApi.fake = { n, p -> fixture.handle(n, p) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val root = FrameLayout(this).apply { setBackgroundColor(Color.WHITE) }
         setContentView(root)
@@ -42,6 +44,7 @@ class DanceTestActivity : ComponentActivity() {
             override fun share(title: String, text: String) { shared.add(text) }
         })
         root.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.post { open(intent.getStringExtra("route") ?: "/dance") }
     }
 
     private fun show(path: String) {

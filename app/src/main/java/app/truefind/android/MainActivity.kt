@@ -319,6 +319,10 @@ class MainActivity : ComponentActivity() {
         AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
         Photos.assets = applicationContext.assets
+        if (intent.getStringExtra("tf_preview") == "room-fixture") {
+            val route = intent.getStringExtra("route").orEmpty()
+            startActivity(android.content.Intent().setClassName(this, packageName + (if (route.startsWith("/dance")) ".DanceTestActivity" else ".LiveTestActivity")).putExtra("route", route))
+        }
         Lite.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
         ReadCache.init(this)
