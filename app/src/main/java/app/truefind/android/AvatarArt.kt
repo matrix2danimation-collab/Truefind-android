@@ -51,7 +51,14 @@ object AvatarArt {
     private val cache = HashMap<String, Bitmap>()
 
     /** Same look the web picks for this person (key = gender + hash % 30). */
-    fun forPerson(person: Person, size: Int): Bitmap = forKey(person.callId.ifEmpty { person.id }.ifEmpty { person.name }, person.gender != "male", size)
+    fun forPerson(person: Person, size: Int): Bitmap {
+        val key = person.callId.ifEmpty { person.id }.ifEmpty { person.name }
+        val girl = person.gender != "male"
+        if (MemberPortraits.bundled(person.photo)) {
+            TrueFindArt.portrait(key, girl, size, true, person.photo.removePrefix("asset:"))?.let { return it }
+        }
+        return forKey(key, girl, size)
+    }
 
     fun forKey(key: String, girl: Boolean, size: Int, round: Boolean = true): Bitmap {
         TrueFindArt.portrait(key, girl, size, round)?.let { return it }

@@ -55,7 +55,7 @@ object GameApi {
     fun photo(uri: String?, done: (String) -> Unit) {
         val u = uri.orEmpty()
         if (u.isEmpty()) { done(""); return }
-        if (u.startsWith("http://") || u.startsWith("https://")) { done(u); return }
+        if (app.truefind.android.MemberPortraits.bundled(u) || u.startsWith("http://") || u.startsWith("https://")) { done(u); return }
         if (demo) { done(""); return }
         signed[u]?.let { (url, at) -> if (System.currentTimeMillis() - at < 30 * 60_000L) { done(url); return } }
         pool.execute {

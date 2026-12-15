@@ -94,7 +94,7 @@ object SdMyProfile {
             val missing = SdRules.missingOf(p)
             val female = h.gender == "f"
             val cStatus = SdRules.creatorStatusOf(p)
-            val photo = SdRules.photoOf(p)
+            val photo = MemberPortraits.chosen(MyRing.avatar) ?: SdRules.photoOf(p)
             val (premium, premiumKnown, premiumUntil) = h.premiumInfo
             val until = SdRules.whenText(premiumUntil)
             val credits = h.creditsShown

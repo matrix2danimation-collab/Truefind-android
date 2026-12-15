@@ -513,7 +513,7 @@ class GoOnlineScreen(
         finding?.let { f ->
             val me = data?.optJSONObject("me")
             val m = data?.optJSONObject("money")
-            f.bind(listOf(me?.optString("photo_thumb").orEmpty(), me?.optString("photo").orEmpty()), sinceMs, if (m != null) rs(m.optDouble("today", 0.0)) else "₹–")
+            f.bind(MemberPortraits.chosen(MyRing.avatar)?.let { listOf(it) } ?: listOf(me?.optString("photo_thumb").orEmpty(), me?.optString("photo").orEmpty()), sinceMs, if (m != null) rs(m.optDouble("today", 0.0)) else "₹–")
         }
         if (online) startBeat() else stopBeat()
     }
@@ -640,7 +640,7 @@ class GoOnlineScreen(
         hi.text = if (first.isNotEmpty()) "Hi, $first" else "Hi there"
         greet.text = Home36.greeting()
         val full = me?.optString("photo").orEmpty()
-        face.setPhoto(listOf(me?.optString("photo_thumb").orEmpty(), full))
+        face.setPhoto(MemberPortraits.chosen(MyRing.avatar)?.let { listOf(it) } ?: listOf(me?.optString("photo_thumb").orEmpty(), full))
 
         // top (design B): dark title on the light page — "You're online!" in green with its dot once she is online
         onTop(topColor)

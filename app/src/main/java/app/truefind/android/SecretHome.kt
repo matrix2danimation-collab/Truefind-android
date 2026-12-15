@@ -581,7 +581,7 @@ class SecretHome(
     private fun renderNow() {
         if (Demo.on) android.util.Log.i("TFDBG", "secret render premium=$premium access=$access map=$mapPremium profile=${myProfile != null} missing=$missing deck=${liveDeck.size} act=${activity != null}")
         // my photo + its badge
-        val pid = mine.optString("photo")
+        val pid = MemberPortraits.chosen(MyRing.avatar) ?: mine.optString("photo")
         myPhoto.set(listOf(pid))
         myBadge.removeAllViews()
         when {

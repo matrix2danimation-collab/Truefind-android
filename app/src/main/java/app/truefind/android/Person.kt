@@ -99,7 +99,7 @@ class Person(
                 val tags = listOf(DEMO_LANG[i % DEMO_LANG.size], DEMO_TOPIC[i % DEMO_TOPIC.size], DEMO_TOPIC[(i * 3 + 2) % DEMO_TOPIC.size], "Demo profile")
                 Person(
                     id = "demo-${if (girls) "g" else "b"}$i", callId = "", name = n, age = 19 + ((i * 7) % 10),
-                    gender = if (girls) "female" else "male", city = city, state = st, photo = "", thumb = "",
+                    gender = if (girls) "female" else "male", city = city, state = st, photo = MemberPortraits.numbered(girls, i), thumb = "",
                     verified = i % 4 != 1, busy = i % 7 == 3, online = true,
                     tagsText = tags.joinToString(" | ").lowercase(), bio = "Demo profile", demo = true,
                 )

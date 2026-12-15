@@ -210,7 +210,7 @@ class CallSession(
                     fun apply(p: Pair<String, String>?) {
                         if (disposed) return
                         if (p != null && p.first.isNotEmpty()) otherName = p.first
-                        val photo = p?.second.orEmpty().ifEmpty { Tf.s(h, "photo") }
+                        val photo = p?.second.orEmpty().ifEmpty { Tf.s(h, "photo") }.ifEmpty { if (role == "callee") Tf.s(c, "caller_photo") else "" }
                         if (photo.isNotEmpty()) otherPhoto = photo
                         emit()
                     }
@@ -236,7 +236,7 @@ class CallSession(
         val q = JSONObject().put("\$or", JSONArray().put(JSONObject().put("created_by_id", uid)).put(JSONObject().put("demo_user_id", uid)))
         Api.filter("UserProfile", q, limit = 1) { r ->
             val p = if (r.ok) Tf.list(r).firstOrNull() else null
-            done(Tf.s(p, "full_name") to Tf.s(p, "profile_picture"))
+            done(Tf.s(p, "full_name") to (MemberPortraits.chosen(Tf.s(p, "card_avatar")) ?: Tf.s(p, "profile_picture")))
         }
     }
 

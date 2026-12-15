@@ -30,9 +30,8 @@ object TrueFindArt {
     private val portraits = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
-    fun portrait(id: String, girl: Boolean, size: Int, round: Boolean): Bitmap? {
+    fun portrait(id: String, girl: Boolean, size: Int, round: Boolean, asset: String = face(girl, id)): Bitmap? {
         if (!::assets.isInitialized || size < 1) return null
-        val asset = face(girl, id)
         val key = "$asset/$size/$round"
         portraits.get(key)?.let { return it }
         val source = sources.get(asset) ?: runCatching {

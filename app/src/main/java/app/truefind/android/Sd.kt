@@ -453,6 +453,7 @@ object SdRules {
     /** my own photo (approved ones only) */
     fun photoOf(p: JSONObject?): String {
         if (p == null) return ""
+        MemberPortraits.chosen(p.optString("card_avatar"))?.let { return it }
         val direct = s(p, "photo", "profile_picture")
         if (direct.isNotEmpty()) return direct
         for (key in listOf("images", "photos")) {
