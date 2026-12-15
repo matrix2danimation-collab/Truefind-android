@@ -126,14 +126,25 @@ jobs:
       # Made only on main or when run by hand; the .aab goes to the Releases page "play-build".
       # R8 (shrinking) is on for the Play build since 15 Dec 2026: checked on the launch branch, so a missing rule
       # shows up before main makes the real .aab. The result and the Play build's full permission list are kept on
-      # branch "screens-launch-ready-store" (for filling in Play Console's forms and for checking).
+      # branch "screens-launch-ready-store" (for filling in Play Console's forms and for checking). The same shrunk
+      # build is also made as an APK (with the test phone's x86_64 part, signed with this computer's debug key — for
+      # the check only, never shipped): the "screens" job below starts it on the emulator (ci/store-smoke.sh).
       - name: Play build R8 check (launch branch)
         if: github.ref_name == 'launch-ready'
         run: |
           mkdir -p store-check
           set +e
-          gradle :app:minifyReleaseWithR8 -PtfStore=true --no-daemon -q > store-check/r8.txt 2>&1
+          gradle :app:assembleRelease -PtfStore=true -PtfAllAbis=true --no-daemon -q > store-check/r8.txt 2>&1
           echo "r8 exit $?" >> store-check/r8.txt
+          U=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          KS="$HOME/.android/debug.keystore"
+          [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000 >/dev/null 2>&1
+          if [ -n "$U" ]; then
+            "$BT/zipalign" -c -p 4 "$U" >/dev/null 2>&1 || { "$BT/zipalign" -f -p 4 "$U" "$RUNNER_TEMP/aligned.apk" && U="$RUNNER_TEMP/aligned.apk"; }
+            "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out TrueFind-store-emu.apk "$U" \
+              && echo "store apk: $(du -h TrueFind-store-emu.apk | cut -f1) ($(basename "$U"))" >> store-check/r8.txt
+          fi
           rel=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -vi androidtest | head -1)
           grep -oE '<uses-permission[^>]*' "$rel" | grep -oE 'android:name="[^"]+"' | sed -E 's/android:name="([^"]+)"/\1/' | sort -u > store-check/permissions.txt
           grep -oE 'foregroundServiceType="[^"]+"' "$rel" | sort -u >> store-check/permissions.txt
@@ -143,6 +154,11 @@ jobs:
           git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "store check ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens-launch-ready-store
           grep -q "r8 exit 0" r8.txt
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name == 'launch-ready'
+        with:
+          name: TrueFind-store-emu-apk
+          path: TrueFind-store-emu.apk
 
       - name: Play Store bundle (.aab)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
@@ -288,6 +304,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: TrueFind-emu-apk
+      # the launch branch: the shrunk Play build too (ci/store-smoke.sh starts it after the photos)
+      - uses: actions/download-artifact@v4
+        if: github.ref_name == 'launch-ready'
+        with:
+          name: TrueFind-store-emu-apk
       - name: Enable KVM (fast emulator)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -306,7 +327,9 @@ jobs:
           # "gamesfab" — and "topq", the Weekly Top page over Home; 8 Dec 2026: the long walks "audit" and "scale" — the
           # emulator's log line and the app both stopped 15–25 s after the start, five runs in a row; other sets as before)
           emulator-options: -no-window ${{ (startsWith(matrix.set, 'supa') || startsWith(matrix.set, 'gamesfab') || startsWith(matrix.set, 'topq') || startsWith(matrix.set, 'back') || startsWith(matrix.set, 'sizes') || startsWith(matrix.set, 'audit') || startsWith(matrix.set, 'scale')) && '-gpu swangle_indirect' || '-gpu swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
-          script: bash ci/screens.sh TrueFind-emu.apk shots ${{ matrix.set }}
+          script: |
+            bash ci/screens.sh TrueFind-emu.apk shots ${{ matrix.set }}
+            if [ -f TrueFind-store-emu.apk ]; then bash ci/store-smoke.sh TrueFind-store-emu.apk shots; fi
       # the computer under the test phone: did it stop the emulator (out of memory, a crash)?
       - name: Host log (was the emulator stopped?)
         if: always()
