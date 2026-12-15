@@ -98,12 +98,12 @@ object T36 {
         return res
     }
 
-    /** the 36 page: ice blue with the faint snow doodles (put it on a page's own frame, so it stays still while the page scrolls) */
+    /** Neutral background behind white cards. */
     fun page(): Drawable = android.graphics.drawable.ColorDrawable(BG)
-    /** the white snow of the purple parts, laid over their own background; [radiiPx] = their round corners (8 values) */
+    /** Preserve the bounds of existing layered headers without a pattern. */
     fun heroSnow(radiiPx: FloatArray? = null): Drawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
 
-    /** TrueFind Sans was Lato drawn at 92 % (now Plus Jakarta Sans at the same widths): the design's Lato px are divided by this */
+    /** The bundled Lato fonts use design sizes directly. */
     const val SCALE = 1f
 
     /** colour with alpha 0..1 */

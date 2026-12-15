@@ -31,7 +31,14 @@ object MyRing {
     /** the ring in use now (from the shop's answer, a Buy or a Use) */
     fun set(s: String, fromServer: Boolean = false, name: String? = avatar) {
         val acc = ReadCache.account()
-        if (acc.isEmpty()) return   // test mode / signed out: the screens use their own data
+        if (acc.isEmpty()) {
+            if (Demo.on) {
+                portrait = name?.takeIf { it in TrueFindArt.people }
+                forAcc = acc
+                for (w in watchers.toList()) w(s)
+            }
+            return
+        }
         if (acc != forAcc) { forAcc = acc; style = null; portrait = null }
         if (fromServer) askedAt = SystemClock.elapsedRealtime()
         val v = s.takeIf { it != "null" }.orEmpty()

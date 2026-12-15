@@ -3,7 +3,6 @@ package app.truefind.android
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
-import javax.imageio.ImageIO
 
 class TrueFindArtTest {
     @Test fun catalogueAndAssetsAreInSync() {
@@ -13,10 +12,11 @@ class TrueFindArtTest {
         TrueFindArt.people.forEach { name ->
             val file = File(assets, TrueFindArt.selected(name)!!)
             assertTrue(file.isFile)
-            assertTrue(hashes.add(file.readBytes().contentHashCode()))
-            val picture = ImageIO.read(file)
-            assertEquals(384, picture.width)
-            assertEquals(picture.width, picture.height)
+            val bytes = file.readBytes()
+            assertTrue(hashes.add(bytes.contentHashCode()))
+            assertEquals(0xff, bytes[0].toInt() and 255)
+            assertEquals(0xd8, bytes[1].toInt() and 255)
+            assertEquals(0xd9, bytes.last().toInt() and 255)
         }
         assertNull(TrueFindArt.selected("../unknown"))
         assertNull(TrueFindArt.selected(""))

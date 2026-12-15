@@ -893,7 +893,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         center.visibility = GONE
         setupStick()
         pageCol.removeAllViews()
-        pageCol.background = T36.page()
+        pageCol.setBackgroundColor(Color.WHITE)
 
         // ── the top: light purple fading into the page, round back button, big photo, name, Online · place ──
         val top = LinearLayout(ctx).apply {
@@ -1382,7 +1382,6 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "This changes your profile and Home card. Your photos and verification stay the same.",
             if (reset) "Use photo" else "Use avatar", onConfirm = { box ->
                 avatarSaving = true
-                ++shopSeq
                 Api.invoke("shop", JSONObject().put("action", "avatar").put("name", name)) { res ->
                     avatarSaving = false
                     box.close()

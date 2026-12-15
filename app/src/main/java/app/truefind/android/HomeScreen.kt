@@ -682,7 +682,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = p.online.take(20)
         for ((i, x) in top.withIndex()) { Tf.pic(ctx, faceOf(x, i, myG)); Tf.pic(ctx, ringFaceOf(x, i, myG)) }
         for ((i, x) in p.news.withIndex()) Tf.pic(ctx, faceOf(x, i + 3, myG))
-        if ((top + p.news).any { it.optString("card_style") == "pr_crystal" }) Tf.pic(ctx, TrueFindArt.ring(PRing.CRYSTAL))
+        (top + p.news).map { PRing.tierOf(it.optString("card_style")) }.distinct().forEach {
+            Tf.pic(ctx, TrueFindArt.ring(it))
+        }
     }
     /** (the sorter's thread) the same lists render() makes — [onlineOf], [newOf] — from the people that just came */
     private fun prepOf(list: List<JSONObject>, show: List<JSONObject>, who: Who): Prep {
@@ -835,7 +837,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + it.optString("card_avatar") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
         if (keys == onlineKeys) return
         val firstLoad = onlineKeys == SKELETON
         onlineKeys = keys
@@ -855,7 +857,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val myG = myGender()
         newPeople = list
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + it.optString("card_avatar") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
         if (keys == newKeys) return
         val firstLoad = newKeys == SKELETON
         newKeys = keys
