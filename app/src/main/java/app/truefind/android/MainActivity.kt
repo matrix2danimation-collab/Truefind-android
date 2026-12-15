@@ -2132,7 +2132,7 @@ class MainActivity : ComponentActivity() {
             explore.setShown(true)
             exploreStatusBar(true)
             // the bottom bar under Explore too, as in the app (its Explore tab joins the Voice / Video / Random panel)
-            pages.nav.visibility = View.VISIBLE; pages.nav.current = "explore"; pages.nav.seamless = true
+            pages.nav.visibility = View.VISIBLE; pages.nav.current = "explore"; pages.nav.seamless = false
             root.post { val innerH = root.height - root.paddingTop - root.paddingBottom; if (innerH > 0) sizeTo(explore, innerH - pages.nav.barPx) }
         } else {
             secret.setShown(true, view, "")

@@ -101,7 +101,7 @@ object SdDemo {
             val (city, state) = PLACES[(i * 37) % PLACES.size]
             val first = names[i % names.size]; val last = SURNAMES[(i * 7 + (if (i >= names.size) 3 else 0)) % SURNAMES.size]
             val hobbies = listOf(INTERESTS[i % INTERESTS.size], INTERESTS[(i * 3 + 4) % INTERESTS.size], INTERESTS[(i * 7 + 9) % INTERESTS.size]).distinct()
-            D("demo-sd-$key$i", "$first $last", 19 + (i * 7) % 11, girls, city, state, "asset:home/faces/${if (girls) "g" else "b"}${(i % 20).toString().padStart(2, '0')}.jpg",
+            D("demo-sd-$key$i", "$first $last", 19 + (i * 7) % 11, girls, city, state, MemberPortraits.numbered(girls, i),
                 JOBS[(i * 5) % JOBS.size], (if (girls) HEIGHTS_F else HEIGHTS_M)[i % 7], hobbies, i % 5 < 2, 1 + (i * 13) % 70)
         }
     }

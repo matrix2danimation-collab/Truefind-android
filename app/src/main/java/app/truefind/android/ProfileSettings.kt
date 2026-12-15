@@ -238,7 +238,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
         val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
         fw.addView(face, FrameLayout.LayoutParams(-1, -1))
-        face.set(ps.avatarRaws)
+        face.set(ps.displayRaws)
         me.addView(fw, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
         val mc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         mc.addView(Tf.t(ctx, ps.name.ifEmpty { "Your name" }, 15.5f, INK).lineH(20f).ell())

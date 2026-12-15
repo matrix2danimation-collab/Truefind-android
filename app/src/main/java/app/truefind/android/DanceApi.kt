@@ -59,6 +59,7 @@ object DanceApi {
         if (f != null) {
             fakePool.execute {
                 val r = try { f(name, payload) } catch (e: Exception) { Api.Result(500, JSONObject().put("error", "fake: ${e.message}"), "fake failed") }
+                if (r.ok) MemberPortraits.resolve(name, r.data)
                 main.post { done(r) }
             }
             return
@@ -118,6 +119,12 @@ object DanceImages {
         if (synchronized(failed) { failed.contains(src) }) { done(null); return }
         waiting[key]?.let { it.add(done); return }
         waiting[key] = mutableListOf(done)
+        if (MemberPortraits.bundled(src)) {
+            // A local asset never needs a file-signing request. Both loaders complete on main.
+            if (round) Photos.load(listOf(src), px) { finish(key, src, it) }
+            else Photos.loadFull(src, px) { finish(key, src, it) }
+            return
+        }
         DanceApi.photoUrl(src) { url ->
             if (url == null) { finish(key, src, null); return@photoUrl }
             pool.execute {

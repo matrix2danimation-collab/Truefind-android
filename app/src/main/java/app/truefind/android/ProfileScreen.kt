@@ -144,6 +144,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** my reels, newest first (owner, 8 Dec 2026: "और रील भी डाल सकते हैं") */
     val reels: List<PostGrid.Post> get() = PostGrid.reelsOf(profile?.optJSONArray("reels"))
     /** the round photo: the main photo, else the first photo that is not in review */
+    val displayRaws: List<String> get() = MemberPortraits.chosen(MyRing.avatar)?.let { listOf(it) } ?: avatarRaws
     val avatarRaws: List<String> get() = listOfNotNull(PR.srcOf(profile?.opt("profile_picture")).ifEmpty { null }, photos.firstOrNull { !it.pending }?.ref)
     val unread: Int get() = notifications.count { !PR.truthy(it.opt("read")) && !PR.truthy(it.opt("is_read")) }
     val premiumActive: Boolean get() = premium?.let { p -> !PR.truthy(p.opt("until")) || Tf.ms(PR.s(p, "until")) > System.currentTimeMillis() } ?: false
@@ -944,7 +945,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (uploadingAvatar) cam.addView(TfLoader(ctx, 13f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
         else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         cam.setOnClickListener { avatarSheet() }
-        val head = ProfileHead.build(ctx, TrueFindArt.selected(MyRing.avatar)?.let { listOf("asset:$it") } ?: avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
+        val head = ProfileHead.build(ctx, displayRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
             fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
         headRing = head.setRing
         val av = head.photoBox
@@ -1377,9 +1378,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
     /** what is for sale + my coins (on the first load and on every visit: coins may have been added in the Wallet) */
     fun loadShop() {
+        if (pendingPortrait != null) return
+        val shopAccount = ReadCache.account()
         val my = ++shopSeq
         Api.invoke("shop", JSONObject().put("action", "list")) { r ->
-            if (my != shopSeq) return@invoke
+            if (my != shopSeq || shopAccount != ReadCache.account()) return@invoke
             // (no answer: the cards stop shimmering and the empty places show, as before)
             if (!r.ok || !r.data.optBoolean("ok")) { if (!shopLoaded) { shopLoaded = true; refreshShop() }; return@invoke }
             shopItems = ShopData.items(r.data)
@@ -1391,31 +1394,37 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             refreshShop()
         }
     }
-    private var avatarSaving = false
+    private var pendingPortrait: String? = null
     private fun choosePortrait(name: String) {
-        if (avatarSaving || name == MyRing.avatar.orEmpty()) return
-        val reset = name.isEmpty()
+        if (pendingPortrait != null || name == MyRing.avatar.orEmpty()) return
+        if (name.isNotEmpty() && name !in TrueFindArt.people) return
         val account = ReadCache.account()
-        PConfirm(pages.layer, if (reset) "Use your profile photo?" else "Use $name as your avatar?",
-            "This changes your profile and Home card. Your photos and verification stay the same.",
-            if (reset) "Use photo" else "Use avatar", onConfirm = { box ->
-                avatarSaving = true
-                Api.invoke("shop", JSONObject().put("action", "avatar").put("name", name)) { res ->
-                    avatarSaving = false
-                    box.close()
-                    if (account != ReadCache.account()) return@invoke
-                    if (!res.ok || !res.data.optBoolean("ok") || !res.data.has("card_avatar") || res.data.optString("card_avatar") != name) {
-                        say("Could not save your avatar. Please try again.", true)
-                        return@invoke
-                    }
-                    ++shopSeq
-                    MyRing.set(myRingNow(), name = name)
-                    renderPage()
-                    refreshShop()
-                    if (!shopLoaded) loadShop()
-                    say(if (reset) "Your profile photo is back." else "Avatar updated.")
-                }
-            })
+        ++shopSeq
+        pendingPortrait = name
+        shopPage?.savingAvatar(name)
+        // One tap is sufficient. Only mark the choice active when the server confirms the stored value.
+        Api.invokeFront("shop", JSONObject().put("action", "avatar").put("name", name)) { res ->
+            pendingPortrait = null
+            if (account != ReadCache.account()) return@invokeFront
+            ++shopSeq
+            if (!res.ok || !res.data.optBoolean("ok") || res.data.opt("card_avatar") != name) {
+                shopPage?.savingAvatar(null)
+                say(when {
+                    res.status == 0 -> "Check your connection and tap Apply again."
+                    res.data.optString("error") == "Complete your profile first." -> "Complete your profile before choosing an avatar."
+                    else -> "Could not save your avatar. Tap Apply to retry."
+                }, true)
+                loadShop()
+                return@invokeFront
+            }
+            profile?.put("card_avatar", name)
+            MyRing.set(myRingNow(), name = name)
+            shopPage?.savingAvatar(null)
+            renderPage()
+            refreshShop()
+            if (!shopLoaded) loadShop()
+            say(if (name.isEmpty()) "Your profile photo is back." else "Avatar applied.")
+        }
     }
 
     private fun openShopAll(kind: String) {
@@ -1425,6 +1434,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded },
             { choosePortrait(it) }, { openShopAll("avatar") }, { pages.go("/wallet") })
         shopPage = page
+        pendingPortrait?.let { page.savingAvatar(it) }
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
     }
     private fun openShopBuy(item: ShopItemV) {

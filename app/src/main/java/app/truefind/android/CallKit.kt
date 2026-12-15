@@ -437,7 +437,7 @@ object CallPics {
         when {
             raw.startsWith(DRAWN) -> faces.get(raw)
             raw.startsWith("data:") -> { val b = Base64.decode(raw.substringAfter(","), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
-            raw.startsWith("asset:") -> ctx.assets.open(raw.removePrefix("asset:")).use { BitmapFactory.decodeStream(it) }
+            raw.startsWith("asset:") -> ctx.assets.open(MemberPortraits.artwork(raw).removePrefix("asset:")).use { BitmapFactory.decodeStream(it) }
             else -> null
         }
     } catch (e: Throwable) { null }

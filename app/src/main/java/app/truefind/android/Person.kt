@@ -29,7 +29,7 @@ class Person(
     val callType: String get() = if (hashStr(id.ifEmpty { name }) % 2 == 0) "video" else "voice"
 
     /** Photo URLs to try, small copy first. Empty → drawn avatar. */
-    val photoUrls: List<String> get() = listOf(thumb, photo).filter { it.startsWith("http") }.distinct()
+    val photoUrls: List<String> get() = listOf(thumb, photo).filter { it.startsWith("http") || MemberPortraits.bundled(it) }.distinct()
 
     companion object {
         fun hashStr(s: String): Int {
@@ -56,7 +56,8 @@ class Person(
 
         fun from(o: JSONObject): Person {
             val name = listOf("name", "full_name", "display_name").map { o.optString(it, "") }.firstOrNull { it.isNotBlank() } ?: ""
-            val full = listOf(o.opt("photo"), o.opt("profile_picture"), o.opt("avatar_url")).map { src(it) }.firstOrNull { it.isNotBlank() } ?: ""
+            val avatar = MemberPortraits.chosen(o.optString("card_avatar"))
+            val full = avatar ?: listOf(o.opt("photo"), o.opt("profile_picture"), o.opt("avatar_url")).map { src(it) }.firstOrNull { it.isNotBlank() } ?: ""
             val callStatus = o.optString("call_status", "").lowercase()
             val busy = o.optBoolean("busy") || o.optBoolean("in_call") || o.optBoolean("on_call") ||
                 callStatus in listOf("busy", "in_call", "on_call", "matching")
@@ -74,7 +75,7 @@ class Person(
                 city = o.optString("city", "").trim(),
                 state = o.optString("state", "").trim(),
                 photo = full,
-                thumb = o.optString("photo_thumb", ""),
+                thumb = avatar ?: o.optString("photo_thumb", ""),
                 verified = verified,
                 busy = busy,
                 online = !(o.has("online") && !o.optBoolean("online", true)),

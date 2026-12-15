@@ -300,14 +300,19 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
      * the price with the TF coin (purple), "Free" (green), "Use" (an owned one) or "✓ In use". A tap opens the Buy sheet.
      */
     private companion object { val workers = java.util.concurrent.Executors.newSingleThreadExecutor() }
+    private var applying: String? = null
+    fun savingAvatar(id: String?) {
+        applying = id
+        if (ShopUi.isAvatar(kind)) refresh()
+    }
     private fun avatarGrid(seq: Int) {
         val ctx = context
         val selected = MyRing.avatar
         grid.addView(Tf.t(ctx, "Choose your avatar", 21f, T36.INK))
-        grid.addView(Tf.t(ctx, "Shown on your profile and Home card. Your original photos stay in your gallery.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
-        if (selected != null) grid.addView(Tf.t(ctx, "Use my profile photo", 14f, T36.PRI).apply {
+        grid.addView(Tf.t(ctx, "Use one avatar across True Find. Your name and gallery stay the same.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
+        if (selected != null) grid.addView(Tf.t(ctx, if (applying == "") "Saving…" else "Use my profile photo", 14f, T36.PRI).apply {
             background = Tf.box(T36.TINT, 12f); gravity = Gravity.CENTER
-            setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
+            isEnabled = applying == null; setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
         }, Tf.ll(Tf.M, Ui.dpi(46f), b = 12f))
         val people = TrueFindArt.women.zip(TrueFindArt.men).flatMap { listOf(it.first, it.second) }
         val side = min(Ui.dpi(94f), (resources.displayMetrics.widthPixels - Ui.dpi(80f)) / 3)
@@ -318,13 +323,24 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                 val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
                     background = Tf.box(if (active) T36.TINT else Color.WHITE, 16f, 1f, if (active) T36.PRI else T36.LINE)
                     setPadding(0, Ui.dpi(8f), 0, Ui.dpi(10f))
-                    contentDescription = if (active) "$name, in use" else "Choose $name"
+                    val number = people.indexOf(name) + 1
+                    contentDescription = if (active) "Avatar $number, in use" else "Apply avatar $number"
+                    isEnabled = !active && applying == null
                     isSelected = active
                     setOnClickListener { chooseAvatar(name) }; Ui.pressable(this, .97f)
                 }
                 val face = CoverPic(ctx, "", 0f, round = true)
                 tile.addView(face, Tf.ll(side, side))
-                tile.addView(Tf.t(ctx, if (active) "✓ $name" else name, 14f, if (active) T36.PRI else T36.INK), Tf.ll(t = 6f))
+                val label = when {
+                    name == applying -> "Saving…"
+                    active -> "✓ In use"
+                    else -> "Apply"
+                }
+                tile.addView(Tf.t(ctx, label, 14f, if (active) Ui.c("#097552") else T36.PRI_D).apply {
+                    gravity = Gravity.CENTER
+                    background = Tf.box(if (active) Ui.c("#D9FAEC") else T36.TINT, 12f)
+                    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, Tf.ll(Tf.M, Ui.dpi(34f), l = 8f, r = 8f, t = 9f))
                 row.addView(tile, Tf.ll(0, Tf.W, 1f, l = 3f, r = 3f))
                 workers.execute {
                     val bmp = TrueFindArt.thumbnail(ctx.applicationContext, name)

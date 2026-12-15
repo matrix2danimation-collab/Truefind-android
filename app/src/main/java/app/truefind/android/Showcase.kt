@@ -56,7 +56,7 @@ object Showcase {
 
     /** the people shown to a viewer: the other gender (girls for a boy, boys for a girl) */
     private fun list(viewerGirl: Boolean) = if (viewerGirl) boys else girls
-    private fun photo(viewerGirl: Boolean, i: Int) = "asset:home/faces/%s%02d.jpg".format(if (viewerGirl) "b" else "g", i % 20)
+    private fun photo(viewerGirl: Boolean, i: Int) = MemberPortraits.numbered(!viewerGirl, i)
 
     /** one made-up person; [k] 0–19 online now, 20–39 joined in the last days (#New) */
     private fun person(viewerGirl: Boolean, k: Int): JSONObject {
@@ -86,8 +86,8 @@ object Showcase {
      */
     private fun crystalAarav(viewerGirl: Boolean, p: JSONObject) {
         if (!viewerGirl) p.put("full_name", "Aarav Sharma").put("name", "Aarav Sharma").put("gender", "").put("city", "Delhi")
-            .put("photo", "asset:home/faces/aarav_crystal.jpg")
-        p.put("card_face", "home/faces/aarav_crystal.jpg").put("card_style", "pr_crystal")
+            .put("photo", MemberPortraits.chosen("Aarav"))
+        p.put("card_face", TrueFindArt.path("Aarav")).put("card_style", "pr_crystal")
     }
 
     private class Kept(val at: Long, val list: List<JSONObject>)

@@ -99,7 +99,7 @@ object Tf {
     fun pic(ctx: Context, path: String): Bitmap? {
         pics.get(path)?.let { return it }
         return try {
-            ctx.assets.open(path).use { BitmapFactory.decodeStream(it) }?.also { pics.put(path, it) }
+            ctx.assets.open(MemberPortraits.artwork(path)).use { BitmapFactory.decodeStream(it) }?.also { pics.put(path, it) }
         } catch (e: Exception) { null }
     }
 

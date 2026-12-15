@@ -209,7 +209,8 @@ object Push {
     private fun callTag(id: String) = "call-$id"
 
     /** the caller's photo, if it comes within PHOTO_WAIT_MS — else the call rings without it */
-    internal fun quickPhoto(url: String): Bitmap? {
+    internal fun quickPhoto(ctx: Context, url: String): Bitmap? {
+        if (MemberPortraits.bundled(url)) return Tf.pic(ctx, url.removePrefix("asset:"))
         if (!url.startsWith("https://")) return null
         val f = io.submit<Bitmap?> { photo(url) }
         return try { f.get(PHOTO_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: Throwable) { f.cancel(true); null }
@@ -278,7 +279,7 @@ object Push {
         val url = d["url"].orEmpty().takeIf { it.startsWith("/") } ?: "/"
         // shown at once (Android's advice: a notification first, any network after) — only a call waits
         // a moment for the caller's photo, and never more than PHOTO_WAIT_MS
-        val big = quickPhoto(d["icon"].orEmpty())
+        val big = quickPhoto(ctx, d["icon"].orEmpty())
         val req = (d["tag"].orEmpty().ifEmpty { callId.ifEmpty { "$t${System.currentTimeMillis()}" } }).hashCode()
         try {
             if (t == "call" && callId.isNotEmpty()) {

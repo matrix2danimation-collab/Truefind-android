@@ -730,7 +730,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     fun myPhotoRaws(): List<String> {
         TrueFindArt.selected(MyRing.avatar)?.let { return listOf("asset:$it") }
-        val full = HomeRules.photoOf(me); return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() } }
+        val full = HomeRules.originalPhoto(me)
+        return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() }
+    }
 
     // ═════════════════ drawing the data ═════════════════
     /**
@@ -1062,7 +1064,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun faceOf(p: JSONObject, i: Int, myG: String): String {
         TrueFindArt.selected(p.optString("card_avatar"))?.let { return it }
         // a demo person with a face of their own (Aarav, owner 8 Dec 2026)
-        p.optString("card_face").takeIf { it.isNotEmpty() && it != "null" }?.let { return it }
+        p.optString("photo").takeIf { MemberPortraits.bundled(it) }?.let { return it.removePrefix("asset:") }
+        p.optString("card_face").takeIf { it.isNotEmpty() && it != "null" }?.let { return MemberPortraits.artwork(it) }
         val boy = HomeRules.genderOf(p) == "m" || (HomeRules.genderOf(p).isEmpty() && myG == "f")
         val set = if (boy) boys else girlAv
         val n = (HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id").ifEmpty { i.toString() } }) % set.size).toInt()

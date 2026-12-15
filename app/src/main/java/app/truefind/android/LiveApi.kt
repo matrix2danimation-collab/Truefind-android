@@ -74,6 +74,7 @@ object LiveApi {
         if (f != null) {
             fakePool.execute {
                 val r = try { f(name, payload) } catch (e: Exception) { Api.Result(500, JSONObject().put("error", "fake: ${e.message}"), "fake failed") }
+                if (r.ok) MemberPortraits.resolve(name, r.data)
                 main.post { done(r) }
             }
             return

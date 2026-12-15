@@ -181,7 +181,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 
     /** the photo / upload state changed on the profile */
     fun profileChanged() {
-        face.set(ps.avatarRaws)
+        face.set(ps.displayRaws)
         val up = ps.uploadingAvatar
         avatarSpin.visibility = if (up) VISIBLE else GONE
         avatarBtn.setCompoundDrawablesWithIntrinsicBounds(if (up) null else PUi.lu(Lu.Camera, PC.head, 16f), null, null, null)

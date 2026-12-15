@@ -206,7 +206,7 @@ object MsgNotify {
     /** their photo (a moment at most), else the one kept from before, else their drawn face — round, 192 px */
     private fun face(ctx: Context, w: Who, url: String): Bitmap? {
         val f = File(File(ctx.cacheDir, "msg-faces").apply { mkdirs() }, "${(w.from.ifEmpty { w.name }).hashCode().toUInt()}.png")
-        Push.quickPhoto(url)?.let { raw ->
+        Push.quickPhoto(ctx, url)?.let { raw ->
             val round = roundOf(raw)
             try { f.outputStream().use { round.compress(Bitmap.CompressFormat.PNG, 100, it) } } catch (e: Exception) { /* only a copy */ }
             return round

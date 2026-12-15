@@ -34,6 +34,8 @@ object TrueFindArt {
         portraits.get(key)?.let { return it }
         val source = Tf.pic(app, asset) ?: return null
         val scaled = Bitmap.createScaledBitmap(source, size, size, true)
+        // Photos.circle owns and recycles its input. Never give it the shared Tf.pic bitmap.
+        if (round && scaled === source) return Photos.circle(source.copy(Bitmap.Config.ARGB_8888, false) ?: return null).also { portraits.put(key, it) }
         return (if (round) Photos.circle(scaled) else scaled).also { portraits.put(key, it) }
     }
 

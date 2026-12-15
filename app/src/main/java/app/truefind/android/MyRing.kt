@@ -13,8 +13,8 @@ import org.json.JSONObject
  * [style]: "pr_…" in use, "" none (= the free Bronze), null not known yet.
  */
 object MyRing {
-    var style: String? = null
-        private set
+    private var currentStyle: String? = null
+    val style: String? get() = currentStyle.takeIf { forAcc == ReadCache.account() }
     private var portrait: String? = null
     private var generation = 0
     val avatar: String? get() = portrait.takeIf { forAcc == ReadCache.account() }
@@ -33,20 +33,21 @@ object MyRing {
         val acc = ReadCache.account()
         if (acc.isEmpty()) {
             if (Demo.on) {
+                currentStyle = s
                 portrait = name?.takeIf { it in TrueFindArt.people }
                 forAcc = acc
                 for (w in watchers.toList()) w(s)
             }
             return
         }
-        if (acc != forAcc) { forAcc = acc; style = null; portrait = null }
+        if (acc != forAcc) { forAcc = acc; currentStyle = null; portrait = null; askedAt = 0L }
         if (fromServer) askedAt = SystemClock.elapsedRealtime()
         val v = s.takeIf { it != "null" }.orEmpty()
         generation++
         val next = name?.takeIf { it in TrueFindArt.people }
         if (v == style && next == portrait) return
         portrait = next
-        style = v
+        currentStyle = v
         ReadCache.put(KEY, JSONObject().put("s", v).put("avatar", next.orEmpty()))
         for (w in watchers.toList()) w(v)
     }
@@ -55,10 +56,10 @@ object MyRing {
     fun load() {
         val acc = ReadCache.account()
         if (acc.isEmpty()) return
-        if (acc != forAcc) { forAcc = acc; style = null; portrait = null; askedAt = 0L }
+        if (acc != forAcc) { forAcc = acc; currentStyle = null; portrait = null; askedAt = 0L }
         if (style == null) ReadCache.get(KEY) { j ->
             if (j != null && style == null && ReadCache.account() == acc) {
-                val v = j.optString("s"); style = v; portrait = j.optString("avatar").takeIf { it in TrueFindArt.people }
+                val v = j.optString("s"); currentStyle = v; portrait = j.optString("avatar").takeIf { it in TrueFindArt.people }
                 for (w in watchers.toList()) w(v)
             }
         }

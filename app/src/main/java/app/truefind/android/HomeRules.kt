@@ -18,7 +18,8 @@ object HomeRules {
 
     fun srcOf(x: Any?): String = Tf.srcOf(x)
     private fun firstPhoto(a: Any?): String = if (a is JSONArray) { (0 until a.length()).map { srcOf(a.opt(it)) }.firstOrNull { it.isNotEmpty() } ?: "" } else ""
-    fun photoOf(p: JSONObject?): String = srcOf(pick(p, "profile_picture", "photo", "avatar", "avatar_url", "photo_url", "image")).ifEmpty { firstPhoto(p?.opt("photos")) }.ifEmpty { firstPhoto(p?.opt("images")) }
+    fun photoOf(p: JSONObject?): String = MemberPortraits.chosen(p?.optString("card_avatar")) ?: originalPhoto(p)
+    fun originalPhoto(p: JSONObject?): String = srcOf(pick(p, "profile_picture", "photo", "avatar", "avatar_url", "photo_url", "image")).ifEmpty { firstPhoto(p?.opt("photos")) }.ifEmpty { firstPhoto(p?.opt("images")) }
     fun fullName(p: JSONObject?): String = str(p, "full_name", "name", "display_name").trim()
     // (made once: a new Regex on every call — for every person on every answer — held the screen, 3 Dec 2026)
     private val SPACES = Regex("\\s+")
@@ -119,6 +120,7 @@ object HomeRules {
     /** thumbOf / listPhoto of lib/avatar.js */
     fun thumbOf(p: JSONObject?, full: String?): String {
         if (p == null) return ""
+        if (MemberPortraits.bundled(full)) return full.orEmpty()
         val want = full ?: str(p, "profile_picture", "photo")
         val pt = p.opt("photo_thumb")
         if (pt is String && pt.isNotEmpty() && (full == null || full.isEmpty() || p.optString("photo").isEmpty() || full == p.optString("photo"))) return pt

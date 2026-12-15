@@ -179,9 +179,10 @@ object Api {
 
     private fun call(name: String, payload: JSONObject, timeoutMs: Int): Result {
         // a demo person's chat (testing only, SdDemoChat) is answered on the phone — nothing about it goes to the server
-        SdDemoChat.function(name, payload)?.let { return it }
-        if (Demo.on) return Demo.function(name, payload)
-        return request("POST", "/functions/$name", payload.toString().toByteArray(Charsets.UTF_8), "application/json", timeoutMs)
+        val result = SdDemoChat.function(name, payload) ?: if (Demo.on) Demo.function(name, payload)
+            else request("POST", "/functions/$name", payload.toString().toByteArray(Charsets.UTF_8), "application/json", timeoutMs)
+        if (result.ok) MemberPortraits.resolve(name, result.data)
+        return result
     }
 
     /**

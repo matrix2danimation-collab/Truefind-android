@@ -226,7 +226,7 @@ class RoundPhoto(ctx: Context, private val sizeDp: Float) : View(ctx) {
         val list = raws.filter { it.isNotBlank() }
         if (list == want && bmp != null) return
         want = list
-        bmp = demoFace ?: Photos.cached(list, size())
+        bmp = (if (list.any { MemberPortraits.bundled(it) }) null else demoFace) ?: Photos.cached(list, size())
         invalidate()
         if (bmp == null && list.isNotEmpty()) Photos.loadRaw(list, size()) { b -> if (want == list && b != null) { bmp = b; invalidate() } }
     }
