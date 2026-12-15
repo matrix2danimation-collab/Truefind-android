@@ -35,7 +35,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 
     private val ease = PathInterpolator(.25f, .6f, .3f, 1f)
     private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 8, 17, 37)) }
-    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F0EDFF")) }
+    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F6F6FA")) }
     private val listScroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val listCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private var panelView: View? = null
@@ -50,11 +50,11 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private val notWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     // ── the look of Profile (owner, 30 Nov): light purple top, round white back button, white boxes on a pale page ──
     // (set before init: init draws the list at once)
-    private val TOP = Ui.c("#D6CDFF")
-    private val PAGE = Ui.c("#F0EDFF")
-    private val INK = Ui.c("#111111")
-    private val GREY = Ui.c("#636D85")
-    private val SEP = Ui.c("#E9E4FF")
+    private val TOP = T36.BG
+    private val PAGE = Ui.c("#F6F6FA")
+    private val INK = T36.INK
+    private val GREY = Ui.c("#646478")
+    private val SEP = T36.LINE
     /** other words people look for, per setting: what is inside its screen (its title and the line under it are searched too) */
     private val words = mapOf(
         "notifications" to "notification alerts likes messages",
@@ -191,7 +191,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val ctx = context
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, Ui.c("#E5E0FF")))
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, T36.BG))
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(14f))
         }
         bar.addView(back, LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(14f) })
@@ -340,7 +340,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
                     contentDescription = it.title
                     setOnClickListener { _ -> hideKeyboard(); onItem(it) }; Ui.pressableFirm(this, .97f)
                 }
-                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(it.icon, if (it.danger) red else INK, 21f, 1.7f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
+                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(it.icon, if (it.danger) red else T36.PRI, 21f, 1.9f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
                 val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
                 tc.addView(Tf.t(ctx, it.title, 15f, if (it.danger) red else INK, false).lineH(20f))
                 if (!it.sub.isNullOrEmpty()) tc.addView(Tf.t(ctx, it.sub, 12.5f, GREY, false).lineH(16f).ell())
@@ -539,6 +539,8 @@ class PPrivacy(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         view.addView(PUi.para(ctx, "Your mobile number is never shown to anyone. Numbers, links and social media IDs are blocked in chats and bios to keep you safe.", 12.5f, PC.sub, 18f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); leftMargin = Ui.dpi(4f); rightMargin = Ui.dpi(4f) })
         tg.set(ps.profile?.opt("location_visible") != false, false)
+        view.addView(PUi.btn(ctx, "Blocked users", "light", Lu.Ban, 18f) { ps.openPanel("blocked") }, lp(18f))
+        view.addView(PUi.btn(ctx, "Security & guidelines", "light", Lu.Lock, 18f) { ps.openPanel("security") }, lp(10f))
         tg.onChange = { v -> ps.setLocationVisible(v) }
     }
     override fun refresh() { tg.set(ps.profile?.opt("location_visible") != false) }

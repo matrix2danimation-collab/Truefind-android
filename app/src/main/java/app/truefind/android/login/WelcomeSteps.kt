@@ -93,7 +93,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     }
     private val errV = WK.err(ctx)
     private val noteV = WK.err(ctx)
-    private val cta = Cta(ctx, "Login with OTP")
+    private val cta = Cta(ctx, "Send WhatsApp OTP")
 
     init {
         val sheet = WK.sheet(ctx)
@@ -108,7 +108,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         sheet.addView(box, LK.lp(-1, Ui.dpi(60f), t = 8f))
         sheet.addView(errV, WK.errLp())
         sheet.addView(noteV, WK.errLp())
-        sheet.addView(WK.iconLine(ctx, Art36.icon("info", 2f), "We'll send a 6-digit OTP to verify your number.", 13f, false), LK.lp(-1, -2, t = 10f))
+        sheet.addView(WK.iconLine(ctx, Art36.icon("info", 2f), "We'll send a 6-digit code to this WhatsApp number.", 13f, false), LK.lp(-1, -2, t = 10f))
         sheet.addView(cta, LK.lp(-1, -2, t = 20f))
         // trust lines, under a thin line
         val trust = LK.col(ctx).apply {
@@ -120,7 +120,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         sheet.addView(trust, LK.lp(-1, -2, t = 22f))
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(Pill36.rules(ctx, page.layer, false))
-        addView(WK.page(ctx, WK.head(ctx, 1, "Welcome Back", "Login with your mobile number", Art36.ART_OTP, false) { page.goBack("login") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, WK.head(ctx, 1, "Welcome to True Find", "Enter your mobile number to continue.", null, false) { page.goBack("login") }, sheet), LayoutParams(-1, -1))
 
         input.put(page.phone)
         input.onText = { v -> val c = WelcomePage.cleanPhone(v); if (c != v) input.put(c); page.phone = c; if (error.isNotEmpty()) error = ""; draw() }
@@ -145,8 +145,8 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         val valid = WelcomePage.validPhone(page.phone)
         ok.visibility = if (valid) View.VISIBLE else View.GONE
         val focused = input.hasFocus()
-        box.background = CssBox(Color.WHITE, 18f, 2f, if (error.isNotEmpty()) LK.bad else if (focused) T36.PRI else T36.LINE,
-            shadows = if (focused) listOf(Sh(0f, 0f, 0f, 4f, T36.TINT)) else emptyList())
+        box.background = CssBox(Color.WHITE, 14f, 1.5f, if (error.isNotEmpty()) LK.bad else if (focused) T36.PRI else T36.LINE,
+            shadows = if (focused) listOf(Sh(0f, 0f, 0f, 2f, T36.TINT)) else emptyList())
         errV.text = error; errV.visibility = if (error.isNotEmpty()) View.VISIBLE else View.GONE
         val note = page.loginNote
         noteV.text = note; noteV.visibility = if (note.isNotEmpty() && error.isEmpty()) View.VISIBLE else View.GONE
@@ -231,7 +231,7 @@ internal class OtpStep(ctx: Context, private val page: WelcomePage) : WelcomeSte
         sheet.addView(demoBox, LK.lp(-1, Ui.dpi(48f), t = 20f))
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "We never share your number with anyone.", 13f, true), LK.lp(-1, -2))
-        addView(WK.page(ctx, WK.head(ctx, 2, "Verify Your Number", "One quick check to keep every profile real", Art36.ART_SHIELD, false, circle = false) { page.verifyNote = ""; page.goBack("verify") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, WK.head(ctx, 2, "Verify your number", "Check WhatsApp for your one-time code.", Art36.ART_SHIELD, false, circle = false) { page.verifyNote = ""; page.goBack("verify") }, sheet), LayoutParams(-1, -1))
 
         hidden.onText = { v -> onChange(v) }
         hidden.setOnFocusChangeListener { _, _ -> draw() }
@@ -425,7 +425,7 @@ internal class GenderStep(ctx: Context, private val page: WelcomePage) : Welcome
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your details are private and safe with us.", 13f, true), LK.lp(-1, -2))
         // the picture: the blue and the pink person (the old one, its dark ring now the page's lavender)
         val pic = WK.ART_GENDER.replace("""<circle cx="52" cy="52" r="50" fill="#FFFFFF" fill-opacity="0.07"/>""", "").replace("#4A1D96", "#EAE6FF")
-        addView(WK.page(ctx, WK.head(ctx, 3, "Select Your Gender", "This helps us personalize your experience", pic, false) { page.goBack("gender") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, WK.head(ctx, 3, "Select your gender", "This helps us personalize your experience", pic, false) { page.goBack("gender") }, sheet), LayoutParams(-1, -1))
         draw(false)
     }
     private fun draw(animate: Boolean) {
@@ -448,8 +448,8 @@ internal class GenderCard(ctx: Context, kind: String, label: String) : FrameLayo
         clipChildren = true
         addView(dood, LayoutParams(-1, -1))
         val col = LK.col(ctx, Gravity.CENTER)
-        val sil = if (kind == "male") SilDrawable(LK.c("#DBEAFE"), LK.c("#2563EB")) else SilDrawable(LK.c("#FCE7F3"), LK.c("#DB2777"))
-        col.addView(ImageView(ctx).apply { setImageDrawable(sil) }, LK.lp(Ui.dpi(84f), Ui.dpi(84f)))
+        val portrait = if (kind == "male") "Kabir" else "Sneha"
+        col.addView(app.truefind.android.CoverPic(ctx, app.truefind.android.TrueFindArt.path(portrait), 0f, round = true), LK.lp(Ui.dpi(94f), Ui.dpi(94f)))
         col.addView(T36.t(ctx, label, 16f, T36.INK, 700), LK.lp(t = 14f))
         addView(col, LayoutParams(-1, -1))
         mark.addView(tick, LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
@@ -582,7 +582,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         val av = FrameLayout(ctx).apply { background = CssBox(Color.WHITE, 50f, shadows = listOf(Sh(0f, 8f, 20f, 0f, T36.a(T36.INK, 0.14f)))) }
         av.addView(avatar, LayoutParams(Ui.dpi(90f), Ui.dpi(90f), Gravity.CENTER))
         pic.addView(av, LayoutParams(Ui.dpi(100f), Ui.dpi(100f), Gravity.CENTER))
-        addView(WK.page(ctx, WK.head36(ctx, 4, "Complete Your Profile", "Add details to get better matches", pic) { page.goBack("profile") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, WK.head36(ctx, 4, "Complete your profile", "Add details to get better matches", pic) { page.goBack("profile") }, sheet), LayoutParams(-1, -1))
 
         nameIn.put(page.fName); dobIn.put(page.fDob)
         nameIn.onText = { v -> page.fName = v; draw() }
@@ -623,7 +623,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         val showState = if (touched.contains("state") && page.fState.isEmpty()) "Please select your state." else ""
         val showCity = if (touched.contains("city") && page.fCity.isEmpty()) (if (page.fState.isNotEmpty()) "Please select your city." else "Select your state first.") else ""
         fun look(row: View, bad: Boolean, focused: Boolean) {
-            row.background = CssBox(Color.WHITE, 18f, 2f, if (bad) LK.bad else if (focused) T36.PRI else T36.LINE, shadows = if (focused) listOf(Sh(0f, 0f, 0f, 4f, T36.TINT)) else emptyList())
+            row.background = CssBox(Color.WHITE, 18f, 2f, if (bad) LK.bad else if (focused) T36.PRI else T36.LINE, shadows = if (focused) listOf(Sh(0f, 0f, 0f, 2f, T36.TINT)) else emptyList())
         }
         look(nameRow, showName.isNotEmpty(), nameIn.hasFocus()); look(dobRow, showDob.isNotEmpty(), dobIn.hasFocus())
         look(stateRow, showState.isNotEmpty(), false); look(cityRow, showCity.isNotEmpty(), false)

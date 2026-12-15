@@ -539,7 +539,7 @@ object LiveRoomSheets {
             if (giftsOnly) {
                 tabsRow.background = null
                 tabsRow.setPadding(0, 0, 0, 0)
-                tabsRow.addView(Ui.text(ctx, "Gifts", 19f, DK.INK).apply { gravity = Gravity.CENTER; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
+                tabsRow.addView(Ui.text(ctx, "Send a gift", 19f, DK.INK).apply { gravity = Gravity.CENTER; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
                 return
             }
             val viewers = page.room()?.optLong("viewers") ?: 0
@@ -668,7 +668,7 @@ object LiveRoomSheets {
             // my coins + Recharge
             val coinRow = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(Ui.c("#f8f6ff")); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1f), DK.LINE) }
+                background = GradientDrawable().apply { setColor(T36.TINT); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1f), DK.LINE) }
                 setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f))
             }
             coinRow.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(30f)) }, DK.llp(Ui.dpi(30f), Ui.dpi(30f)))
@@ -1104,7 +1104,7 @@ object LiveRoomSheets {
                 }
                 val rules = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = GradientDrawable().apply { setColor(Ui.c("#f8f6ff")); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1f), DK.LINE) }
+                    background = GradientDrawable().apply { setColor(T36.TINT); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1f), DK.LINE) }
                     setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
                 }
                 rules.addView(DK.t(ctx, "XP & Level Rules", 15.5f, DK.PURPLE), DK.llp(b = 6f))

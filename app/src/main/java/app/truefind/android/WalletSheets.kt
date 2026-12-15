@@ -211,7 +211,7 @@ class WSheet(private val host: FrameLayout, title: String, private val onClose: 
 
     init {
         root.setBackgroundColor(Color.argb(128, 12, 23, 52))
-        root.elevation = Ui.dp(25f) // above the pull-down circle
+        root.elevation = Ui.dp(40f) // above the pull-down circle
         root.isClickable = true
         root.setOnClickListener { onClose() }
         root.contentDescription = title
@@ -226,19 +226,19 @@ class WSheet(private val host: FrameLayout, title: String, private val onClose: 
         panel.setPadding(0, 0, 0, Ui.dpi(18f))
 
         val head = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            background = WV.topRound(WC.head, 26f)
+            background = WV.topRound(Color.WHITE, 26f)
             setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(40f))
         }
         val btn = FrameLayout(ctx).apply {
-            background = WV.oval(Color.argb(41, 255, 255, 255))
+            background = WV.oval(T36.BG)
             contentDescription = if (onBack != null) "Back" else "Close"
             isClickable = true
             setOnClickListener { (onBack ?: onClose)() }
         }
-        val icon = if (onBack != null) WIcons.view(ctx, WIcons.CHEVRON_LEFT, Color.WHITE, 20f) else WIcons.view(ctx, WIcons.X, Color.WHITE, 18f)
+        val icon = if (onBack != null) WIcons.view(ctx, WIcons.CHEVRON_LEFT, T36.INK, 20f) else WIcons.view(ctx, WIcons.X, T36.INK, 18f)
         btn.addView(icon, FrameLayout.LayoutParams(icon.layoutParams.width, icon.layoutParams.height, Gravity.CENTER))
         head.addView(btn, WV.lp(Ui.dpi(36f), Ui.dpi(36f)))
-        head.addView(WV.text(ctx, title, 18f, Color.WHITE, true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
+        head.addView(WV.text(ctx, title, 19f, T36.INK, true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
         panel.addView(head, WV.lp(WV.MATCH, WV.WRAP))
         panel.addView(content, WV.lp(WV.MATCH, WV.WRAP, l = 14f, t = -26f, r = 14f))
 

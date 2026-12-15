@@ -374,32 +374,14 @@ object TK {
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
                 else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
-            // owner, 13 Dec 2026 (his pick "G" of eight flat rings): a card with a button (Home's Online / #New) — one plain
-            // ring in its button's colour (Video black, Voice purple, Chat pink), no metal, no shine, no shadow; the photo
-            // right inside it, and a plain green dot with a white edge
-            // owner, 13 Dec 2026 (later): the flat ring in gold, silver or bronze by her level (no level: bronze); the
-            // Crystal Glow (bought) keeps its own ring
-            val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty() && tier != PRing.CRYSTAL
-            if (flat) {
-                val metal = when (tier) { PRing.GOLD -> c("#E0A82E"); PRing.SILVER -> c("#A7AFBE"); else -> c("#C8875A") }
-                photo.background = FlatRing(metal, m.px(FLAT_RING))
-                photo.addView(pic, LayoutParams(m.pi(g.photo - 2 * FLAT_RING), m.pi(g.photo - 2 * FLAT_RING), Gravity.CENTER))
-            } else if (style.premium) {
+            val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
+            if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
-            } else if (tier == PRing.CRYSTAL) {
-                // Crystal Glow (owner, 8 Dec 2026, 49 coins): the photo 3/4 of the ring's box, his still Crystal Glow picture over
-                // its edge with its own glow round it (the view is bigger than the box; nothing here clips it). No white disc or
-                // shadow behind it: his picture has only the glow (8 Dec morning: "एग्जैक्टली … इसी तरह")
-                photo.background = null
-                photo.addView(pic, LayoutParams(m.pi(g.photo * PRing.CRYSTAL_PHOTO), m.pi(g.photo * PRing.CRYSTAL_PHOTO), Gravity.CENTER))
-                photo.addView(CrystalRingView(ctx, flow = false), LayoutParams(m.pi(g.photo * PRing.CRYSTAL_VIEW), m.pi(g.photo * PRing.CRYSTAL_VIEW), Gravity.CENTER))
             } else if (tier >= 0) {
-                // owner, 6 Dec 2026 (replaces the 5 Dec purple → pink ring): the gold · silver · bronze metal rings of 4 Dec
-                // are back, at the same size as the purple ring (metal 3.5, thin white edge 1.5), its soft shadow under it
-                val shade = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
-                photo.background = android.graphics.drawable.LayerDrawable(arrayOf(shade, TierRing(m, tier)))
-                photo.addView(pic, LayoutParams(m.pi(g.photo - 10f), m.pi(g.photo - 10f), Gravity.CENTER))
+                val ph = m.pi(g.photo * PRing.PHOTO)
+                photo.addView(pic, LayoutParams(ph, ph, Gravity.CENTER))
+                photo.addView(ProfileRingView(ctx, tier), LayoutParams(-1, -1, Gravity.CENTER))
             } else {
                 photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
                 photo.addView(pic, LayoutParams(m.pi(g.photo - 6f), m.pi(g.photo - 6f), Gravity.CENTER))
@@ -1161,12 +1143,7 @@ object TK {
         }
     }
 
-    /** the faces Home gives people (girls: the design's six; boys: the app's twenty) — a member's own, by their id */
-    fun faceFor(girl: Boolean, id: String): String {
-        val n = if (girl) 6 else 20
-        val k = ((HomeRules.hash(id) % n).toInt() + n) % n
-        return if (girl) "home/av/g${k + 1}.jpg" else "home/faces/b%02d.jpg".format(k)
-    }
+    fun faceFor(girl: Boolean, id: String) = TrueFindArt.face(girl, id)
 
     @Suppress("unused") private fun keep(v: Float) = max(v, 0f)
 }

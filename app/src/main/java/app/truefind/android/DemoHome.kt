@@ -125,19 +125,25 @@ object DemoHome {
     // Profile → Templates (test screens). Owner, 8 Dec 2026: the photo rings — Bronze free, Silver 5, Gold 15, Crystal
     // Glow 49 coins; none taken yet (Bronze in use). [shop12] (test only): the same four three times over, to see 12
     // tiles on one screen ("10-12 टेम्पलेट आए तो पूरी एक स्क्रीन पर आ जाए").
-    private val RINGS = listOf(Triple("pr_bronze", "Bronze", 0), Triple("pr_silver", "Silver", 5), Triple("pr_gold", "Gold", 15), Triple("pr_crystal", "Crystal Glow", 49))
+    private val RINGS = listOf(Triple("pr_bronze", "Bronze", 0), Triple("pr_silver", "Silver", 5), Triple("pr_gold", "Gold", 15), Triple("pr_crystal", "Crystal", 49)) +
+        TrueFindArt.rings.drop(4).map { Triple("pr_" + it.lowercase(), it, 0) }
     private fun demoPrice(id: String) = RINGS.firstOrNull { it.first == id.substringBefore("~") }?.third ?: 49
     @Volatile var shop12 = false
     private val shopOwned = mutableSetOf<String>()
+    private var demoAvatar = ""
     private var shopActive = ""
         get() = field.ifEmpty { myRing }   // (test: the made-up member's own ring is the one in use)
     private var shopCoins = 1250L
     private fun shop(payload: JSONObject): JSONObject {
         val id = payload.optString("item_id")
         return when (payload.optString("action")) {
+            "avatar" -> {
+                demoAvatar = payload.optString("name").takeIf { it in TrueFindArt.people }.orEmpty()
+                JSONObject().put("ok", true).put("card_avatar", demoAvatar)
+            }
             "buy" -> { if (shopOwned.add(id)) shopCoins -= demoPrice(id); shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }
             "use" -> { val ok = id in shopOwned || demoPrice(id) == 0; if (ok) { shopOwned.add(id); shopActive = id }; JSONObject().put("ok", ok).put("active", shopActive) }
-            else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("items", JSONArray().apply {
+            else -> JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive).put("card_avatar", demoAvatar).put("items", JSONArray().apply {
                 for (k in 0 until (if (shop12) 3 else 1)) for ((rid, name, price) in RINGS) {
                     val id = if (k == 0) rid else "$rid~$k"
                     put(JSONObject().put("id", id).put("kind", "template").put("name", name).put("art", "ring:$rid").put("price", price).put("owned", id in shopOwned))

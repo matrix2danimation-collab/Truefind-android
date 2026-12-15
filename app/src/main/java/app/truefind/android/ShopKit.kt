@@ -154,7 +154,9 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                   /** the member's own first name and Home face, shown on the template cards */
                   private val myName: () -> String = { "" }, private val myFace: () -> String = { "" },
                   /** the shop's list has come (until then: the loader, not "Nothing here") */
-                  private val ready: () -> Boolean = { true }) : FrameLayout(ctx) {
+                  private val ready: () -> Boolean = { true },
+                  private val chooseAvatar: (String) -> Unit = {}, private val avatars: () -> Unit = {},
+                  private val wallet: () -> Unit = {}) : FrameLayout(ctx) {
     /** cards still to be put on the page, a row a frame (7 Dec 2026: all 15 cards at once made the page stick as it slid in) */
     private var fillSeq = 0
     private val grid = Tf.col(ctx)
@@ -167,19 +169,25 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     /** the Templates shop (owner, 4 Dec 2026): every template on the page, two across, each with its own Buy button */
     private val store = kind == "template"
     init {
-        background = if (store) TK.PAGE.toDrawable() else T36.page()
+        setBackgroundColor(Color.WHITE)
         isClickable = true
         val page = Tf.col(ctx)
-        val head = Tf.row(ctx).apply { setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)); background = Tf.box(WC.head, 0f) }
+        val head = Tf.row(ctx).apply { setPadding(Ui.dpi(4f), Ui.dpi(6f), Ui.dpi(16f), Ui.dpi(6f)) }
         head.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(Color.argb(41, 255, 255, 255)); contentDescription = "Back"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.4f)) }, LayoutParams(-2, -2, Gravity.CENTER))
+            contentDescription = "Back"
+            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ChevronLeft, T36.INK, 24f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { close() }; Ui.pressable(this, .95f)
-        }, Tf.ll(Ui.dpi(40f), Ui.dpi(40f), r = 10f))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", 18f, Color.WHITE), Tf.ll(0, Tf.W, 1f))
-        val pill = Tf.row(ctx).apply { background = Tf.box(Color.WHITE, 99f); setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(12f), Ui.dpi(4f)) }
-        pill.addView(WCoins.flat(ctx, 16f), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 5f))
+        }, Tf.ll(Ui.dpi(48f), Ui.dpi(48f)))
+        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", 20f, T36.INK), Tf.ll(0, Tf.W, 1f))
+        val pill = Tf.row(ctx).apply {
+            background = Tf.box(T36.TINT, 99f)
+            setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
+            setOnClickListener { wallet() }; Ui.pressable(this)
+        }
+        pill.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
+        coinText.setTextColor(T36.INK)
         pill.addView(coinText)
+        pill.addView(Tf.t(ctx, "+", 19f, T36.PRI), Tf.ll(l = 7f))
         head.addView(pill)
         page.addView(head, Tf.ll(Tf.M, Tf.W))
         sv.isVerticalScrollBarEnabled = false; sv.overScrollMode = View.OVER_SCROLL_NEVER
@@ -191,7 +199,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     }
     fun refresh() {
         val ctx = context
-        coinText.text = coins()?.toString() ?: "—"
+        coinText.text = coins()?.let { Tf.inr(it) } ?: "—"
         grid.removeAllViews()
         val seq = ++fillSeq
         // Templates (owner, 7 Dec 2026): the old background templates are gone. Owner, 8 Dec 2026: the Premium Profile
@@ -206,6 +214,11 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             return
         }
         val list = items().filter { it.kind == kind }
+        if (ShopUi.isAvatar(kind)) {
+            avatarGrid(seq)
+            if (list.isEmpty()) return
+            grid.addView(Tf.t(ctx, "More avatars", 18f, T36.INK), Tf.ll(t = 18f, b = 10f))
+        }
         if (list.isEmpty() && !ready()) {
             grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
             return
@@ -286,17 +299,60 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
      * scrolling. A tile: the ring on its own soft colours with the member's own Home face in it, its name, and its chip —
      * the price with the TF coin (purple), "Free" (green), "Use" (an owned one) or "✓ In use". A tap opens the Buy sheet.
      */
+    private companion object { val workers = java.util.concurrent.Executors.newSingleThreadExecutor() }
+    private fun avatarGrid(seq: Int) {
+        val ctx = context
+        val selected = MyRing.avatar
+        grid.addView(Tf.t(ctx, "Choose your avatar", 21f, T36.INK))
+        grid.addView(Tf.t(ctx, "Shown on your profile and Home card. Your original photos stay in your gallery.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
+        if (selected != null) grid.addView(Tf.t(ctx, "Use my profile photo", 14f, T36.PRI).apply {
+            background = Tf.box(T36.TINT, 12f); gravity = Gravity.CENTER
+            setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
+        }, Tf.ll(Tf.M, Ui.dpi(46f), b = 12f))
+        val people = TrueFindArt.women.zip(TrueFindArt.men).flatMap { listOf(it.first, it.second) }
+        val side = min(Ui.dpi(94f), (resources.displayMetrics.widthPixels - Ui.dpi(80f)) / 3)
+        people.chunked(3).forEach { names ->
+            val row = Tf.row(ctx)
+            names.forEach { name ->
+                val active = name == selected
+                val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
+                    background = Tf.box(if (active) T36.TINT else Color.WHITE, 16f, 1f, if (active) T36.PRI else T36.LINE)
+                    setPadding(0, Ui.dpi(8f), 0, Ui.dpi(10f))
+                    contentDescription = if (active) "$name, in use" else "Choose $name"
+                    isSelected = active
+                    setOnClickListener { chooseAvatar(name) }; Ui.pressable(this, .97f)
+                }
+                val face = CoverPic(ctx, "", 0f, round = true)
+                tile.addView(face, Tf.ll(side, side))
+                tile.addView(Tf.t(ctx, if (active) "✓ $name" else name, 14f, if (active) T36.PRI else T36.INK), Tf.ll(t = 6f))
+                row.addView(tile, Tf.ll(0, Tf.W, 1f, l = 3f, r = 3f))
+                workers.execute {
+                    val bmp = TrueFindArt.thumbnail(ctx.applicationContext, name)
+                    post { if (seq == fillSeq) face.bitmap = bmp }
+                }
+            }
+            grid.addView(row, Tf.ll(Tf.M, Tf.W, b = 10f))
+        }
+    }
+
     private fun ringGrid(list: List<ShopItemV>) {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Premium Profile Templates", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
-        grid.addView(Tf.t(ctx, "A ring round your photo on Home — everyone sees it.", 13f, PC.sub, false), Tf.ll(Tf.M, Tf.W, t = 2f, b = 12f))
+        grid.addView(Tf.t(ctx, "Premium profile rings", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(Tf.t(ctx, "Your ring appears around your profile photo for everyone on Home.", 14f, PC.sub, false), Tf.ll(Tf.M, Tf.W, t = 2f, b = 12f))
         val gap = Ui.dpi(10f)
         val tileW = (resources.displayMetrics.widthPixels - 2 * Ui.dpi(14f) - 2 * gap) / 3
         val face = myFace()
         list.chunked(3).forEachIndexed { r, three ->
             val row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }
             three.forEachIndexed { j, it -> row.addView(ringTile(it, tileW, face), LinearLayout.LayoutParams(tileW, -2).apply { if (j > 0) leftMargin = gap }) }
+            if (three.size < 3 && r == list.lastIndex / 3) {
+                row.addView(Tf.t(ctx, "Change\navatar", 15f, T36.PRI).apply {
+                    background = Tf.box(T36.BG, 16f)
+                    gravity = Gravity.CENTER
+                    setOnClickListener { avatars() }; Ui.pressable(this)
+                }, Tf.ll(tileW, Tf.M, l = 10f))
+            }
             grid.addView(row, Tf.ll(Tf.M, Tf.W).apply { if (r > 0) topMargin = gap })
         }
     }
@@ -312,11 +368,13 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             contentDescription = "${it.name}, ${when { it.active -> "in use"; it.price == 0 -> "free"; it.owned -> "owned"; else -> "${it.price} coins" }}"
             setOnClickListener { _ -> onTap(it) }
         }
-        val ringPx = min(Ui.dpi(70f), tileW - Ui.dpi(24f))
+        tile.background = Tf.box(if (it.active) T36.SURF2 else Color.WHITE, 16f, 1f, if (it.active) T36.TINT2 else Color.WHITE)
+        val ringPx = min(Ui.dpi(98f), tileW - Ui.dpi(12f))
         val stage = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-        stage.addView(PRing.preview(ctx, tier, face, ringPx, ringOnly = true), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
-        tile.addView(stage, Tf.ll(Tf.M, ringPx + Ui.dpi(22f)))
-        tile.addView(ringChip(it), Tf.ll(Tf.M, Ui.dpi(26f), t = 6f))
+        stage.addView(PRing.preview(ctx, tier, face, ringPx), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
+        tile.addView(stage, Tf.ll(Tf.M, ringPx + Ui.dpi(2f)))
+        tile.addView(Tf.t(ctx, it.name, 13.5f, T36.INK).apply { maxLines = 1; gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 3f))
+        tile.addView(ringChip(it), Tf.ll(Tf.M, Ui.dpi(31f), t = 6f))
         Ui.pressable(tile, .97f)
         return tile
     }
@@ -332,15 +390,16 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                 b.addView(Tf.t(ctx, "In use", 12.5f, Ui.c("#0E9F55")))
             }
             it.price == 0 -> {
-                b.background = Tf.box(Ui.c("#22C55E"), 99f)
-                b.addView(Tf.t(ctx, "Free", 12.5f, Color.WHITE))
+                val bronze = it.id == "pr_bronze"
+                b.background = Tf.box(if (bronze) T36.PRI else T36.TINT, 99f)
+                b.addView(Tf.t(ctx, if (bronze) "Free" else "Use", 13f, if (bronze) Color.WHITE else T36.PRI_D))
             }
             it.owned -> {
-                b.background = Tf.box(Color.WHITE, 99f, 1.5f, Ui.c("#7B4DF0"))
-                b.addView(Tf.t(ctx, "Use", 12.5f, Ui.c("#7B4DF0")))
+                b.background = Tf.box(Color.WHITE, 99f, 1.5f, Ui.c("#6C3BEF"))
+                b.addView(Tf.t(ctx, "Use", 12.5f, Ui.c("#6C3BEF")))
             }
             else -> {
-                b.background = Tf.box(Ui.c("#7B4DF0"), 99f)
+                b.background = Tf.box(Ui.c("#6C3BEF"), 99f)
                 b.addView(WCoins.flat(ctx, 15f), Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
                 b.addView(Tf.t(ctx, "${it.price}", 13f, Color.WHITE))
             }
@@ -353,7 +412,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun profileTemplatesSection() {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Premium Profile Templates", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(Tf.t(ctx, "Premium profile rings", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
         val empty = Tf.col(ctx, Gravity.CENTER).apply {
             background = Tf.box(Color.WHITE, 20f); elevation = Ui.dp(2f)
             setPadding(Ui.dpi(16f), Ui.dpi(28f), Ui.dpi(16f), Ui.dpi(28f))
@@ -372,11 +431,11 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                 b.addView(Tf.t(ctx, "In use", 14.5f, Ui.c("#0E9F55")))
             }
             it.owned -> {
-                b.background = Tf.box(Color.WHITE, 12f, 2f, Ui.c("#7B4DF0"))
-                b.addView(Tf.t(ctx, "Use this", 14.5f, Ui.c("#7B4DF0")))
+                b.background = Tf.box(Color.WHITE, 12f, 2f, Ui.c("#6C3BEF"))
+                b.addView(Tf.t(ctx, "Use this", 14.5f, Ui.c("#6C3BEF")))
             }
             else -> {
-                b.background = Tf.box(Ui.c("#7B4DF0"), 12f)
+                b.background = Tf.box(Ui.c("#6C3BEF"), 12f)
                 b.addView(Tf.t(ctx, "Buy ·", 14.5f, Color.WHITE), Tf.ll(r = 5f))
                 b.addView(WCoins.flat(ctx, 16f), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
                 b.addView(Tf.t(ctx, "${it.price}", 14.5f, Color.WHITE))

@@ -28,16 +28,12 @@ object Ui {
         density = ctx.resources.displayMetrics.density
         if (ready) return
         ready = true
-        // The app's font: Plus Jakarta Sans (owner, 2 Dec 2026, his font guide: logo / big titles ExtraBold 800,
-        // names SemiBold 600, chat and bios Regular 400, tabs Medium 500; was Lato, before that Carlito). The files
-        // (assets/fonts/TrueFindSans-*, kept in the repo, "TrueFind Sans 2") are Plus Jakarta Sans drawn at the
-        // same text widths and line height as the old TrueFind Sans (Lato at 92 %), so every screen keeps its
-        // layout and nothing new is cut off; T36.SCALE stays as it is. If a file can't be read the phone's font is used.
-        regular = load(ctx, "fonts/TrueFindSans-Regular.ttf") ?: Typeface.SANS_SERIF
-        medium = load(ctx, "fonts/TrueFindSans-Medium.ttf") ?: regular
-        bold = load(ctx, "fonts/TrueFindSans-Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        boldItalic = load(ctx, "fonts/TrueFindSans-BoldItalic.ttf") ?: Typeface.create(bold, Typeface.BOLD_ITALIC)
-        black = load(ctx, "fonts/TrueFindSans-Black.ttf") ?: bold
+        TrueFindArt.init(ctx)
+        regular = load(ctx, "fonts/Lato_400Regular.ttf") ?: Typeface.SANS_SERIF
+        medium = regular
+        bold = load(ctx, "fonts/Lato_700Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        boldItalic = load(ctx, "fonts/Lato_700Bold_Italic.ttf") ?: Typeface.create(bold, Typeface.BOLD_ITALIC)
+        black = bold
     }
 
     private fun load(ctx: Context, path: String): Typeface? = try {

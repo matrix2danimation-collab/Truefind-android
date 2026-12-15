@@ -46,16 +46,16 @@ import kotlin.math.roundToInt
  */
 object DK {
     // ── colours (C in LiveRooms.jsx) ──
-    val INK = Ui.c("#0c1836")
-    val SUB = Ui.c("#616f8e")
-    val LINE = Ui.c("#e5e0ff")
-    val SOFT = Ui.c("#efecff")
-    val PURPLE = Ui.c("#6d4cff")
+    val INK = Ui.c("#1B192C")
+    val SUB = Ui.c("#646478")
+    val LINE = Ui.c("#EBEAF1")
+    val SOFT = Ui.c("#F1ECFF")
+    val PURPLE = Ui.c("#6C3BEF")
     val DEEP = Ui.c("#5834f8")
     val PINK = Ui.c("#ff2d6f")
     val ROSE = Ui.c("#be123c")
     val STEP_TEXT = Ui.c("#414d69")
-    val GRAD = intArrayOf(Ui.c("#8569ff"), Ui.c("#6d4cff"), Ui.c("#5834f8"))
+    val GRAD = intArrayOf(Ui.c("#8569ff"), Ui.c("#6C3BEF"), Ui.c("#5834f8"))
     val BAR_A = intArrayOf(Ui.c("#6c4bff"), Ui.c("#8569ff"))
     val BAR_B = intArrayOf(Ui.c("#f43f8e"), Ui.c("#ff6aa8"))
     val GOLD_TEXT = Ui.c("#ffd166")
@@ -174,12 +174,12 @@ object DK {
     fun card(radiusDp: Float = 20f, bg: Int = Ui.ca("#ffffff", 0.94f), stroke: Int = LINE): GradientDrawable =
         GradientDrawable().apply { setColor(bg); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), stroke) }
 
-    /** PAGE_BG: linear-gradient(180deg,#f2efff 0%,#fcfbff 38%,#efecff 100%) */
+    /** PAGE_BG: linear-gradient(180deg,#f2efff 0%,#fcfbff 38%,#F1ECFF 100%) */
     fun pageBg(): Drawable = object : Drawable() {
         private val p = Paint()
         override fun draw(c: Canvas) {
             val b = bounds
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#f2efff"), Ui.c("#fcfbff"), Ui.c("#efecff")), floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#f2efff"), Ui.c("#fcfbff"), Ui.c("#F1ECFF")), floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(b, p)
         }
         override fun setAlpha(alpha: Int) {}
@@ -261,7 +261,7 @@ object DK {
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             minHeight = Ui.dpi(heightDp)
             elevation = Ui.dp(5f)
-            outlineSpotShadowColorCompat(Ui.c("#6d4cff"))
+            outlineSpotShadowColorCompat(Ui.c("#6C3BEF"))
             isClickable = true; isFocusable = true
             Ui.pressable(this, 0.97f)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(heightDp))

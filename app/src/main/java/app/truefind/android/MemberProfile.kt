@@ -122,12 +122,13 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         val online = d.optBoolean("online")
         val place = listOf(d.optString("city"), d.optString("state")).filter { it.isNotBlank() }.joinToString(", ")
         val photos = Tf.arr(d.optJSONArray("photos")).map { it.optString("uri") }.filter { it.isNotBlank() }
-        val face = listOf(d.optString("photo"), d.optString("photo_thumb")).filter { it.isNotBlank() }
+        val face = TrueFindArt.selected(d.optString("card_avatar"))?.let { listOf("asset:$it") }
+            ?: listOf(d.optString("photo"), d.optString("photo_thumb")).filter { it.isNotBlank() }
         val head = ProfileHead.build(ctx, face, name, d.optBoolean("verified"), online, if (online) "Online" else "Offline", place,
             d.optLong("followers"), d.optLong("following"), { openList("followers") }, { openList("following") }, null,
             // the template this member uses — the same ring as round their photo on Home (owner, 8 Dec 2026)
             if (d.optBoolean("me")) (MyRing.style ?: d.optString("card_style")) else d.optString("card_style"), expert = d.optBoolean("expert"))
-        head.photoBox.setOnClickListener { if (face.isNotEmpty()) PViewer.open(pages.layer, listOf(d.optString("photo")).filter { it.isNotBlank() }.ifEmpty { face }, name, emptyList()) }
+        head.photoBox.setOnClickListener { if (face.isNotEmpty()) PViewer.open(pages.layer, face.take(1), name, emptyList()) }
         top.addView(head.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(40f)) }

@@ -67,14 +67,14 @@ object TopRank {
 @SuppressLint("ViewConstructor")
 class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sheets: HomeSheets, private val close: () -> Unit) : FrameLayout(ctx) {
     companion object {
-        /** the page's purple: the same as Home's top strip under the clock (#7D61FF), so the two meet without a line */
-        val TOP = Ui.c("#7D61FF"); val LOW = Ui.c("#8E74FF")
+        /** the page's purple: the same as Home's top strip under the clock (#5325CD), so the two meet without a line */
+        val TOP = Ui.c("#5325CD"); val LOW = Ui.c("#7942F6")
         val GOLD = intArrayOf(Ui.c("#FFC83D"), Ui.c("#F0A000"), Ui.c("#FFE596"))
         val SILVER = intArrayOf(Ui.c("#D9DDE4"), Ui.c("#A9B0BC"), Ui.c("#F2F4F7"))
         val BRONZE = intArrayOf(Ui.c("#F7A04A"), Ui.c("#DC6E12"), Ui.c("#FFCB96"))
         fun metal(rank: Int) = when (rank) { 1 -> GOLD; 2 -> SILVER; else -> BRONZE }
     }
-    private val PURPLE = Ui.c("#5B3BE8"); private val DEEP = Ui.c("#402C9A"); private val INK = Ui.c("#0E1B3D"); private val SUB = Ui.c("#55658A")
+    private val PURPLE = Ui.c("#5B3BE8"); private val DEEP = Ui.c("#402C9A"); private val INK = Ui.c("#1B192C"); private val SUB = Ui.c("#646478")
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER }
     private val col = Tf.col(ctx)
     private var data: JSONObject? = null
@@ -94,7 +94,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         }.also { Ui.pressable(it, 0.92f) }, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         val tcol = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
         tcol.addView(Tf.t(ctx, "Weekly Top Creators", 19f, Color.WHITE).apply { gravity = Gravity.CENTER })
-        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#E4DEFF"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
+        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#EBEAF1"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
         head.addView(tcol, Tf.ll(0, Tf.W, 1f))
         head.addView(View(ctx), Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         page.addView(head, Tf.ll(Tf.M, Tf.W))
@@ -182,12 +182,16 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val first = k == 0
         val c = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false; clipToPadding = false }
         if (r != null) {
-            val size = if (first) 72f else 60f
+            val size = if (first) 86f else 70f
             // the photo: a soft white ring; the small rank badge sits over its bottom edge
             val holder = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-            val ph = FrameLayout(ctx).apply { background = Tf.circle(Color.argb(90, 255, 255, 255)); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
+            val ph = FrameLayout(ctx)
             val full = HomeRules.photoOf(r.p)
-            ph.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(listOf(HomeRules.listPhoto(r.p, full), full)) }, LayoutParams(-1, -1))
+            val faceSize = Ui.dpi(size * PRing.PHOTO)
+            val raws = TrueFindArt.selected(r.p.optString("card_avatar"))?.let { listOf("asset:$it") }
+                ?: listOf(HomeRules.listPhoto(r.p, full), full)
+            ph.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(raws) }, LayoutParams(faceSize, faceSize, Gravity.CENTER))
+            ph.addView(ProfileRingView(ctx, k), LayoutParams(-1, -1))
             holder.addView(ph, LayoutParams(Ui.dpi(size), Ui.dpi(size), Gravity.CENTER_HORIZONTAL or Gravity.TOP))
             holder.addView(RankBadge(ctx, rank), LayoutParams(Ui.dpi(22f), Ui.dpi(27f), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = Ui.dpi(size - 12f) })
             c.addView(holder, Tf.ll(Tf.W, Ui.dpi(size + 15f)))
@@ -196,7 +200,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
             }, Tf.ll(Tf.M, Tf.W, l = 4f, t = 4f, r = 4f))
             // the white pill with the talk time
-            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#8266FF")).apply {
+            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#5325CD")).apply {
                 gravity = Gravity.CENTER; maxLines = 1
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
