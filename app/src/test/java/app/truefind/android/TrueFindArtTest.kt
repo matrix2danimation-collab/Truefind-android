@@ -7,7 +7,9 @@ import java.io.File
 class TrueFindArtTest {
     @Test fun catalogueAndAssetsAreInSync() {
         val assets = File("src/main/assets")
-        assertEquals(18, TrueFindArt.people.distinct().size)
+        assertEquals(10, TrueFindArt.men.size)
+        assertEquals(10, TrueFindArt.women.size)
+        assertEquals(20, TrueFindArt.people.distinct().size)
         val hashes = mutableSetOf<Int>()
         TrueFindArt.people.forEach { name ->
             val file = File(assets, TrueFindArt.selected(name)!!)

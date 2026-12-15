@@ -7,8 +7,8 @@ import android.util.LruCache
 
 /** Only packaged illustrations are resolved here. Member photos still use the signed photo loader. */
 object TrueFindArt {
-    val men = listOf("Ankit", "Aarav", "Rohan", "Kabir", "Vivek", "Aman", "Arjun", "Gurpreet", "Sahil")
-    val women = listOf("Sneha", "Priya", "Nisha", "Ishita", "Kavya", "Meera", "Neha", "Aditi", "Simran")
+    val men = listOf("Ankit", "Aarav", "Rohan", "Kabir", "Vivek", "Aman", "Arjun", "Gurpreet", "Sahil", "Dev")
+    val women = listOf("Sneha", "Priya", "Nisha", "Ishita", "Kavya", "Meera", "Neha", "Aditi", "Simran", "Riya")
     val people = men + women
     fun selected(name: String?) = name?.takeIf { it in people }?.let { path(it) }
     fun path(name: String) = "truefind/avatars/$name.jpg"
