@@ -315,7 +315,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         sub.text = when {
             state == "bgdone" -> "Calls and messages will reach you even when True Find is closed."
             bg && step == "battery" && kind == "restricted" -> "Open Battery and choose Unrestricted. Until then calls and messages can't reach you."
-            bg && step == "battery" -> "Allow True Find to run in the background, so calls and messages always come through."
+            bg && step == "battery" -> "In the list, find True Find and choose \u201CDon\u2019t optimise\u201D (or \u201CUnrestricted\u201D), so calls and messages always come through."
             bg && step == "autostart" && kind == "samsung" -> "Background usage limits → Never sleeping apps: add True Find, so calls ring while it's closed."
             bg && step == "autostart" && kind == "appinfo" -> "Turn on Auto launch and Allow background activity for True Find."
             bg && step == "autostart" -> "Your phone stops apps in the background. Find True Find in the list and switch it on."

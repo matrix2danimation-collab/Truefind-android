@@ -46,8 +46,8 @@ class CallView(
     meId: String,
 ) : FrameLayout(ctx), CallSession.Host {
     // Night Highlights: the phone's button strip under this screen is dark while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD) }
-    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD); SecureScreen.set(this, isVisible) }
+    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); SecureScreen.set(this, false); super.onDetachedFromWindow() }
 
     val session = CallSession(ctx, callId, mode, hint, search, meId, this)
     private val main = Handler(Looper.getMainLooper())
@@ -113,6 +113,7 @@ class CallView(
                 stage.visibility = GONE
                 conn.visibility = VISIBLE
                 conn.enter()
+                safetyTip(false)
             }
             conn.bind()
         } else {
@@ -214,6 +215,44 @@ class CallView(
         v.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(CallKit.EASE_OUT).start()
         toastView = v
         main.postDelayed(hideToast, ms)
+    }
+
+    /**
+     * The first video call on this phone (launch safety, 15 Dec 2026): a short "Stay safe" card at the top for 9 s —
+     * never share personal details, screenshots are blocked, Report is at the top left. Once per phone.
+     */
+    private fun safetyTip(force: Boolean) {
+        val s = session
+        val prefs = context.getSharedPreferences("tf_safety", Context.MODE_PRIVATE)
+        if (!force && (s.practice || !s.video || prefs.getBoolean("video_tip", false))) return
+        if (!force) prefs.edit().putBoolean("video_tip", true).apply()
+        main.removeCallbacks(hideToast)
+        toastView?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        val ctx = context
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Tf.box(CallKit.N_CARD, 18f, 1f, CallKit.N_LINE)
+            setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(12f))
+            elevation = Ui.dp(6f)
+            contentDescription = "Stay safe"
+        }
+        val head = Tf.row(ctx)
+        head.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.SHIELD, 16f, Color.WHITE)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
+        head.addView(CallKit.t(ctx, "Stay safe", 14.5f, Color.WHITE, 700), Tf.ll(0, Tf.W, 1f))
+        head.addView(ImageView(ctx).apply {
+            setImageDrawable(CallKit.lu("<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", 16f, Color.WHITE)); scaleType = ImageView.ScaleType.CENTER
+            contentDescription = "Close"; setOnClickListener { main.removeCallbacks(hideToast); hideToast.run() }
+        }, Tf.ll(Ui.dpi(28f), Ui.dpi(28f)))
+        card.addView(head)
+        card.addView(CallKit.t(ctx, "Never share your number, address or bank details. Screenshots are blocked. If anything feels wrong, tap Report.", 13f, Color.argb(225, 255, 255, 255), 400).apply {
+            setLineSpacing(0f, 1.15f); maxWidth = Ui.dpi(320f)
+        }, Tf.ll(t = 3f))
+        val lp = LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(74f); leftMargin = Ui.dpi(14f); rightMargin = Ui.dpi(14f) }
+        conn.addView(card, lp)
+        card.alpha = 0f; card.translationY = -Ui.dp(14f)
+        card.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(CallKit.EASE_OUT).start()
+        toastView = card
+        main.postDelayed(hideToast, 9000)
     }
 
     /** Reconnect: the heart bursts, flies onto her photo and stays there until the call ends */
@@ -1256,6 +1295,7 @@ class CallView(
             "endask" -> askEnd()
             "toast" -> toast("Reconnect request sent to ${CallKit.firstName(session.otherName)}", 60000)
             "liketoast" -> toast("${CallKit.firstName(session.otherName)} wants to Reconnect with you", 60000)
+            "safetytip" -> { safetyTip(true); main.removeCallbacks(hideToast) }
         }
     }
 

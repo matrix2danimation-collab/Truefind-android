@@ -434,8 +434,29 @@ abstract class PPanel(val ctx: Context, val ps: ProfileScreen) {
 class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
     override val view = col()
     init { refresh() }
+    /** Sounds (15 Dec 2026, Sounds.kt): the app's own sounds on / off, and True Find's ringtone for incoming calls */
+    private fun soundsCard() {
+        val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 14f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
+        fun row(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(10f), 0, Ui.dpi(10f)) }
+            val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            c.addView(Tf.t(ctx, title, 14.5f, PC.ink))
+            c.addView(Tf.t(ctx, sub, 12.5f, PC.sub, false), lp(2f))
+            r.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
+            val tg = TfToggle(ctx, PC.wine).apply { set(on, false); contentDescription = title }
+            tg.onChange = { v -> set(v); tg.set(v) }
+            r.addView(tg)
+            card.addView(r)
+        }
+        row("App sounds", "Ringing, call, message and coin sounds", Sounds.on(ctx)) { Sounds.setOn(ctx, it) }
+        card.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+        row("True Find ringtone", "For incoming calls in the app. Off: your phone's ringtone", Sounds.trueFindTone(ctx)) { Sounds.setTrueFindTone(ctx, it) }
+        view.addView(card, lp())
+        view.addView(View(ctx), LinearLayout.LayoutParams(-1, Ui.dpi(10f)))
+    }
     override fun refresh() {
         view.removeAllViews()
+        soundsCard()
         val list = ps.notifications
         if (list.isEmpty()) {
             val e = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }
@@ -576,14 +597,21 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
     override val view = col(t = 0f)
     private var support: PSupport? = null
     init {
-        if (kind == "security") infoList(view, listOf(
+        if (kind == "security") {
+          infoList(view, listOf(
             "Never share your OTP" to "True Find will never ask for your OTP, password or bank details.",
             "No money requests" to "If anyone asks you to send money, report and block them.",
             "Keep chats in the app" to "Numbers, links and social media IDs are blocked to keep you safe.",
             "Meet safely" to "If you meet someone, meet in a public place and tell a friend.",
             "18+ only" to "True Find is only for adults. Report anyone who looks under 18.",
-            "Respect everyone" to "Abuse, nudity and harassment lead to a permanent ban."))
-        else {
+            "Respect everyone" to "Abuse, nudity and harassment lead to a permanent ban.",
+            "Calls stay private" to "Screenshots and screen recording are blocked in calls, lives and chat photos.",
+            "Need help now?" to "In danger? Call 112. Feeling very low or thinking of hurting yourself? Call Tele-MANAS 14416 (free, 24×7). Online fraud? Call 1930."))
+          // the full Safety Center on the website (tips, how reports work, helplines — 15 Dec 2026)
+          view.addView(PUi.btn(ctx, "Open Safety Center", "light", Lu.ShieldCheck, 16f) {
+              if (!Site.open(ctx, Api.origin.trimEnd('/') + "/safety")) ps.say("Could not open the page. Please try again.", true)
+          }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(16f) })
+        } else {
             val f = ps.isFemale
             infoList(view, listOf(
                 "How do I add coins?" to "Open Wallet from the bottom bar and choose a top-up.",

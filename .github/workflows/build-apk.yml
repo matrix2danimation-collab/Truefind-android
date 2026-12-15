@@ -117,11 +117,12 @@ jobs:
           if grep -l 'ACCESS_FINE_LOCATION\|ACCESS_COARSE_LOCATION' $rel; then echo "the Play build still asks for location (no screen uses it)"; exit 1; fi
           echo "OK: Play build without the install permission, test build still with it, call service in both"
 
-      # The file for Google Play (.aab), signed with the upload key. The simple way (25 Nov): ONE repo secret,
-      # PLAY_UPLOAD_PASSWORD — a password the owner makes up himself (it is never in this repo or in a chat). The
-      # first time, this step makes the upload key itself, locked with that password, and keeps it on the branch
-      # "play-key" (useless without the password; that branch must never be deleted); every later build signs with
-      # that same key. (The older four secrets PLAY_UPLOAD_KEYSTORE_B64 … still work if they are set.)
+      # The file for Google Play (.aab), signed with the upload key: ONE repo secret, PLAY_UPLOAD_PASSWORD — a
+      # password the owner made up himself (never in a repo or a chat) — and the key file locked with it.
+      # Launch safety (15 Dec 2026): the key file lives in the PRIVATE repo Truefind, branch "play-key" (read with
+      # TRUEFIND_READ_TOKEN), no longer on this public repo, where anyone could download the locked file and try
+      # passwords on it. It is the same key as before, so Play Console's upload key does not change. Never delete
+      # that branch. (The older four secrets PLAY_UPLOAD_KEYSTORE_B64 … still work if they are set.)
       # Made only on main or when run by hand; the .aab goes to the Releases page "play-build".
       - name: Play Store bundle (.aab)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
@@ -131,7 +132,7 @@ jobs:
           OLD_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
           OLD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
           OLD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
-          GH: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}
+          PRIV: https://x-access-token:${{ secrets.TRUEFIND_READ_TOKEN }}@github.com/matrix2danimation-collab/Truefind.git
         run: |
           set -e
           K="$RUNNER_TEMP/upload.p12"
@@ -140,21 +141,9 @@ jobs:
             export TF_UPLOAD_STORE_PASSWORD="$OLD_STORE_PASSWORD" TF_UPLOAD_KEY_ALIAS="$OLD_KEY_ALIAS" TF_UPLOAD_KEY_PASSWORD="$OLD_KEY_PASSWORD"
           elif [ -n "$PW" ]; then
             D="$RUNNER_TEMP/play-key"; rm -rf "$D"
-            if git ls-remote --exit-code "$GH" refs/heads/play-key > /dev/null 2>&1; then
-              git clone -q --depth 1 -b play-key "$GH" "$D"
-            else
-              # first time: a new upload key (RSA 4096, valid 27 years), locked with PLAY_UPLOAD_PASSWORD
-              mkdir -p "$D"
-              ( cd "$D" && git init -q && git checkout -q -b play-key \
-                && keytool -genkeypair -storetype PKCS12 -keystore upload.p12 -alias upload -keyalg RSA -keysize 4096 \
-                     -validity 10000 -storepass:env PW -keypass:env PW -dname "CN=True Find, O=True Find, C=IN" \
-                && echo "True Find's Google Play upload key, locked with the repo secret PLAY_UPLOAD_PASSWORD. Never delete this branch." > README.txt \
-                && git add upload.p12 README.txt \
-                && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "Google Play upload key" )
-              if ! ( cd "$D" && git push -q "$GH" play-key ); then
-                # another build made it a moment earlier: that one is the key
-                rm -rf "$D"; git clone -q --depth 1 -b play-key "$GH" "$D"
-              fi
+            if ! git clone -q --depth 1 -b play-key "$PRIV" "$D" 2> /dev/null; then
+              # (the test build still goes out: only the Play file is skipped)
+              echo "::warning::The upload key is not in the private repo Truefind (branch play-key). Play bundle skipped."; exit 0
             fi
             cp "$D/upload.p12" "$K"; rm -rf "$D"
             export TF_UPLOAD_STORE_PASSWORD="$PW" TF_UPLOAD_KEY_ALIAS=upload TF_UPLOAD_KEY_PASSWORD="$PW"

@@ -169,6 +169,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Google Play Billing (25 Nov): coins and Reconnect plans are bought through Google Play (PlayBilling.kt)
     implementation("com.android.billingclient:billing:9.1.0")
+    // Play Store build: "Update True Find" (force update, 15 Dec 2026) updates inside the app through Google Play
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
     // native games: the web's SVG pictures drawn by the phone, and the games' voice room
     implementation("com.caverock:androidsvg-aar:1.4")
     // Reels on the profile (owner, 8 Dec 2026): a phone video made into a short 720p reel before it goes up

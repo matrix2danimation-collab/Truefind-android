@@ -124,6 +124,7 @@ class RandomSearch(private val type: String, private val ui: Host, private val i
         val name = CallKit.firstName(Tf.s(c, "name"))
         val photo = Tf.s(c, "photo")
         ui.stage("calling", name, photo)
+        Sounds.play(Sounds.MATCH)
         val my = step
         // one key for this ring (as on Call Back): when no answer comes back (no network for a moment, a busy server),
         // the call it may have made is closed for sure — before 23 Nov such a call rang her phone for up to a minute

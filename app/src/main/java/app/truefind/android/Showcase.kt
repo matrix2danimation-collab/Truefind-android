@@ -17,7 +17,8 @@ object Showcase {
     @Volatile private var real = false
     /** test photos only (the emulator's made-up app, extra tf_showcase) */
     @Volatile var test = false
-    val on: Boolean get() = real || (Demo.on && test)
+    // never in the Play Store build (launch, 15 Dec 2026): made-up people must not show in the app people download
+    val on: Boolean get() = BuildConfig.SELF_UPDATE && (real || (Demo.on && test))
     private const val PREF = "tf_showcase"
 
     fun init(ctx: Context) { real = !Demo.on && ctx.getSharedPreferences("tfhome", 0).getBoolean(PREF, false) }

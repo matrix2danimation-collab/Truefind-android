@@ -20,7 +20,8 @@
     <!-- an incoming call rings full screen on the lock screen (like WhatsApp) -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- calls must ring even when the phone's battery saver would stop True Find in the background (BgSetup) -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- (no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: Google Play does not accept it for a calling app that rings through
+         FCM high-priority messages — 15 Dec 2026; the battery step opens the battery list / the app's own page instead) -->
 
     <!-- a call keeps its microphone (and on a video call the camera) when True Find leaves the screen (CallService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

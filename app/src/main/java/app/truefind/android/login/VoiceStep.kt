@@ -34,9 +34,10 @@ import kotlin.math.sqrt
 /**
  * Voice Check (owner, 7 Dec 2026): right after a girl picks Female she reads one short line aloud (8 seconds). The
  * server measures how high the voice is (no paid service): a clearly female voice makes her a Creator as soon as her
- * profile is saved — calls with pay, Go Online, hosting rooms and going live. Her face (live video + UPI) is checked
- * only before her first withdrawal. Every recording stays private (she and the True Find team only), so the team can
- * listen and take Creator away from a fake.
+ * profile is saved. Her face (live video + UPI) is checked once before she can go online, take paid calls, host or go
+ * live and earn (launch safety, 15 Dec 2026; was: only before her first withdrawal). Every recording stays private
+ * (she and the True Find team only), so the team can listen and take Creator away from a fake, and it is deleted
+ * after 30 days (jobs.ts voiceRecordings).
  * Not sure / failed: she can try again; after two tries she may go on as a member (the team listens to her
  * recording and can approve her later).
  */
@@ -122,7 +123,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         sheet.addView(cta, LK.lp(-1, -2, t = 16f))
         sheet.addView(skip, LK.lp(-1, -2, t = 12f))
         sheet.addView(LK.grow(ctx, 16f))
-        sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it.", 13f, true), LK.lp(-1, -2))
+        sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it, and it is deleted within 30 days.", 13f, true), LK.lp(-1, -2))
         addView(WK.page(ctx, WK.head(ctx, if (page.voiceStandalone) 0 else 3, "Voice Check", "Read one short line aloud. It takes $SECONDS seconds.", ART_MIC, false) { if (page.voiceState != "checking") { stop(); page.voiceBack() } }, sheet), LayoutParams(-1, -1))
         draw()
     }
@@ -139,7 +140,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
             "checking" -> { bars.live = false; note.addView(box("Checking your voice…", "This takes a few seconds.", T36.PRI, T36.TINT, "clock")) }
             "pass" -> {
                 bars.live = false; bars.done = true
-                note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. You can go online and earn now." else "You are a True Find Creator. Finish your profile to start taking calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
+                note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. One more step: verify your face with a short live video, then go online and earn." else "You are a True Find Creator. Finish your profile, then verify your face once to take calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
                 setCta("Continue")
             }
             "again", "error" -> {

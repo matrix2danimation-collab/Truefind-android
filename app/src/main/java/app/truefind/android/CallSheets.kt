@@ -276,6 +276,10 @@ object CallSheets {
         p.addView(send, Tf.ll(Tf.M, Ui.dpi(48f)))
         val cancel = linkBtn(ctx, "Cancel") { if (!busy) close() }
         p.addView(cancel, Tf.ll(Tf.M, Ui.dpi(42f), t = 6f))
+        // help right away (launch safety, 15 Dec 2026): emergency 112, Tele-MANAS (mental health, free, 24×7)
+        p.addView(CallKit.t(ctx, "In danger? Call 112. Feeling very low or thinking of hurting yourself? Call Tele-MANAS 14416 (free, 24×7).", 12f, SUB, 400).apply {
+            gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f)
+        }, Tf.ll(Tf.M, Tf.W, t = 8f))
         send.setOnClickListener {
             if (reason.isEmpty() || busy) return@setOnClickListener
             if (s.practice) { reported = true; close(); onReported(); return@setOnClickListener }

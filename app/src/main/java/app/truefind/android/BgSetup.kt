@@ -154,7 +154,9 @@ object BgSetup {
         val list: List<Intent> = when (step) {
             "battery" ->
                 if (restricted(ctx)) emptyList() // Battery → Unrestricted is on the app's own page
-                else listOf(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                // (not ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: that needs a permission Google Play refuses to a
+                // calling app that rings through FCM — 15 Dec 2026; the list of apps opens instead)
+                else listOf(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             "autostart" -> listOfNotNull(autostartIntent(ctx))
             "miui" -> listOfNotNull(miuiPermIntent(ctx))
             "channel" -> if (Build.VERSION.SDK_INT >= 26) listOf(

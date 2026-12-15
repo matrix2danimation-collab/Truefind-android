@@ -738,6 +738,8 @@ class ChatRoom(
             if (messages.none { it.optString("id") == d.optString("id") }) {
                 val ix = localIndex(d.optString("client_key"))
                 if (ix >= 0) takeSaved(ix, d) else messages.add(d)
+                // a new message from them while this chat is on screen: a small "pop" (Sounds.kt, 15 Dec 2026)
+                if (ix < 0 && d.optString("to_user_id") == meId && shownNow && appVisible) Sounds.play(Sounds.MESSAGE, 0.5f)
             }
             if (d.optString("to_user_id") == meId) markRead()
             renderAll(); scrollToEnd(true)
@@ -2771,6 +2773,9 @@ class ChatRoom(
             }
             upload(0)
         }, lp(MATCH, dpi(54f), t = 16f))
+        // help right away (launch safety, 15 Dec 2026): emergency 112, Tele-MANAS (mental health, free, 24×7)
+        p.addView(sdText(context, "In danger? Call 112. Feeling very low or thinking of hurting yourself? Call Tele-MANAS 14416 (free, 24×7).", 13f, pk.soft, bold = false).lineHeight(1.15f).apply { gravity = Gravity.CENTER },
+            lp(MATCH, WRAP, l = 6f, r = 6f, t = 12f))
         paint()
         p.contentDescription = "Report"
         close = layer.sheet(p, z = 82f, locked = { busy }, maxVh = 0.88f)
@@ -2819,6 +2824,11 @@ class ChatRoom(
 
     private fun viewPhoto(b: Bitmap) {
         val f = FrameLayout(context).apply { setBackgroundColor(pa(242, 0, 0, 0)) }
+        // a chat photo opened big can't be screenshotted or recorded (SecureScreen, 15 Dec 2026)
+        f.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) { SecureScreen.set(v, true) }
+            override fun onViewDetachedFromWindow(v: View) { SecureScreen.set(v, false) }
+        })
         f.addView(ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageBitmap(b); contentDescription = "Photo" }, LayoutParams(-1, -1))
         var close: () -> Unit = {}
         f.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 22f)); scaleType = ImageView.ScaleType.CENTER; background = oval(pa(36, 255, 255, 255)); contentDescription = "Close photo" }

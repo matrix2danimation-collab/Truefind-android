@@ -45,6 +45,9 @@ import kotlin.math.min
  */
 @SuppressLint("ViewConstructor")
 class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomId: String) : FrameLayout(ctx), DanceVideo.Listener {
+    // no screenshots / screen recording while this shows (SecureScreen, 15 Dec 2026)
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); SecureScreen.set(this, isVisible) }
+    override fun onDetachedFromWindow() { SecureScreen.set(this, false); super.onDetachedFromWindow() }
     companion object {
         const val POLL_MS = 2000L
         const val POLL_MAX_MS = 5000L

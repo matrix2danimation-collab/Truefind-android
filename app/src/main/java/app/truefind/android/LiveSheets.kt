@@ -107,9 +107,11 @@ object LiveSheets {
                 background = DK.oval(DK.SOFT)
                 addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
             }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
-            box.addView(DK.t(ctx, "Only approved ${who}s can go live", 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-            box.addView(DK.t(ctx, "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
-            box.addView(DK.button(ctx, "Become a $who").apply {
+            // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
+            val needFace = female && home.optBoolean("need_face")
+            box.addView(DK.t(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
+            box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+            box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
                 setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
             }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
             s.body.addView(box)

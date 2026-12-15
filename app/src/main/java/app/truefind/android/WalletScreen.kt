@@ -2253,6 +2253,7 @@ class WalletScreen(
             val f = flow ?: Flow("opening", pack, "gplay").also { flow = it }
             when (o) {
                 is PlayBilling.Outcome.Done -> {
+                    Sounds.play(Sounds.COINS)
                     val d = o.data
                     d.optJSONObject("wallet")?.let { wallet = it; drawnFrom.remove(forApp) }
                     sel = null // after a first purchase the offer card goes away (load() checks with the server)

@@ -50,6 +50,9 @@ internal fun riseIn(v: View, delay: Long = 0) {
  */
 @SuppressLint("ViewConstructor")
 class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(ctx) {
+    // no screenshots / screen recording while this shows (SecureScreen, 15 Dec 2026)
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); SecureScreen.set(this, isVisible) }
+    override fun onDetachedFromWindow() { SecureScreen.set(this, false); super.onDetachedFromWindow() }
     private var shown = false
     private var profile: JSONObject? = null
     private var loading = false
@@ -160,7 +163,8 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         }
         if (p == null) return
         val isFemale = PR.s(p, "gender") == "female"
-        // girls: the withdrawal check (a Creator by voice sends her face check here before her first withdrawal)
+        // girls: the face check (a Creator by voice sends it here before she goes online and earns — 15 Dec 2026;
+        // before, only before her first withdrawal)
         val status = if (isFemale) PR.faceStatus(p) else PR.creatorStatus(p)
         val showForm = isFemale && (status == "none" || resubmit)
         // title
@@ -170,7 +174,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         hd.addView(t, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         tc.addView(Tf.t(ctx, if (isFemale) "Live video verification" else "Age verification", 19f, VC.ink).lineH(24f))
-        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. Needed once before your first withdrawal." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
+        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. Needed once before you go online and earn." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         hd.addView(tc, LinearLayout.LayoutParams(0, -2, 1f))
         body.addView(hd, LinearLayout.LayoutParams(-1, -2))

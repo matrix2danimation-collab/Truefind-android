@@ -316,6 +316,8 @@ class MainActivity : ComponentActivity() {
         bootAt = android.os.SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        SecureScreen.attach(this)   // no screenshots of calls, lives, the face check, chat photos (15 Dec 2026)
+        Sounds.init(this)           // True Find's own sounds (15 Dec 2026)
         AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
         Photos.assets = applicationContext.assets
@@ -524,6 +526,9 @@ class MainActivity : ComponentActivity() {
             override fun webLoad(url: String) { if (native && !leaving) navigate("/", null, true) }
             override fun retrySession() { if (::work.isInitialized) work.retry() }
         }, { p -> navigate(p) }, { signOut(true) })
+        // force update (15 Dec 2026): never over a call; test builds take the new APK from GitHub
+        AppStatusHooks.inCall = { ::calls.isInitialized && calls.busyWithCall }
+        AppStatusHooks.updateNow = { updater.checkNow() }
         // (the card sits above the round Games button too, owner 1 Dec)
         notify.navPx = { if (pages.nav.isVisible) pages.nav.barPx else 0 }
         notify.onShown = { pages.nav.holdAway = it }
@@ -2111,8 +2116,10 @@ class MainActivity : ComponentActivity() {
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            val pageScene = scene == "pressed" || scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx" || scene.startsWith("voice")
+            val pageScene = scene == "pressed" || scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx" || scene.startsWith("voice") || scene.startsWith("face")
             GoOnlineDemo.voiceScene = scene.startsWith("voice")
+            // face-ask · face-pending · face-rejected: a Creator by voice whose face check is not approved yet (15 Dec 2026)
+            GoOnlineDemo.faceScene = if (scene.startsWith("face")) scene.removePrefix("face-") else ""
             GoOnlineDemo.scene = if (pageScene) "off" else scene
             pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
             // (the strips follow "Finding match…" here without a page move)

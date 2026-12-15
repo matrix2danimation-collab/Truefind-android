@@ -863,6 +863,8 @@ class GoOnlineScreen(
         if (online) { goOff("self"); return }
         // only a Creator goes online (owner, 8 Dec 2026): first her Voice Check
         if (data?.optBoolean("creator", true) == false) { voiceSheet(); return }
+        // then her face check (launch safety, 15 Dec 2026): a short live video, approved by the team, before she earns
+        if (data?.optBoolean("can_earn", true) == false) { faceSheet(); return }
         // (owner, 2 Dec 2026 night: no "One quick setting" battery pop-up before going online)
         // her calls connect by themselves, so the microphone and the camera are asked for now, not when a call comes
         askPerms { ok ->
@@ -874,6 +876,7 @@ class GoOnlineScreen(
                 switching = false
                 drawnBtn = ""
                 if (!r.ok && r.data.optString("code") == "need_voice") { data?.put("creator", false); paintButton(); voiceSheet(); return@invoke }
+                if (!r.ok && r.data.optString("code") == "need_face") { data?.put("can_earn", false); paintButton(); faceSheet(); return@invoke }
                 take(r, quiet = false)
                 if (r.ok && r.data.optBoolean("online")) button.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
             }
@@ -990,6 +993,38 @@ class GoOnlineScreen(
         c.addView(T36.t(ctx, "Not now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
             LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
         sheet("voice-ask", c)
+    }
+
+    /**
+     * "Verify your face once" (launch safety, 15 Dec 2026): a Creator by voice goes online, takes paid calls and goes
+     * live only after her short live video + UPI (the Verification page) is approved by the team — before, it was asked
+     * only at her first withdrawal. The text follows the check's state (money.verify: none · pending · rejected).
+     */
+    private fun faceSheet() {
+        val ctx = context
+        val st = data?.optJSONObject("money")?.optString("verify").orEmpty()
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        val ic = FrameLayout(ctx).apply { background = CssBox(Ui.c("#EEEAFF"), 38f) }
+        ic.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ShieldCheck, Ui.c("#6C4BFF"), 34f, 2.1f)) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
+        c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
+        val title = when (st) { "pending" -> "Checking your video"; "rejected" -> "Please verify again"; else -> "Verify your face once" }
+        val text = when (st) {
+            "pending" -> "Our team is checking your live video. You can go online and earn as soon as you are verified."
+            "rejected" -> "Your live video was not approved. Record a new, clear video to go online and earn."
+            else -> "Before you go online and earn, record a short live video and add your UPI. It keeps True Find safe for everyone."
+        }
+        c.addView(T36.t(ctx, title, 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
+        c.addView(T36.t(ctx, text, 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        if (st == "pending") {
+            c.addView(bigButton("OK", Ui.c("#EEF2FF"), INK) { closeLayer() }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(22f) })
+        } else {
+            c.addView(bigButton(if (st == "rejected") "Verify again" else "Verify now", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) {
+                closeLayer(); go("/register/verification", null)
+            }, LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
+            c.addView(T36.t(ctx, "Not now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
+                LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        }
+        sheet("face-ask", c)
     }
 
     /** the Voice Check over the whole page; a pass makes her a Creator on the server at once (voiceCheck) */
@@ -1265,6 +1300,7 @@ class GoOnlineScreen(
         if (open == "voice-ask") main.postDelayed({ toggle() }, 2500)
         if (open == "voice") main.postDelayed({ openVoiceCheck("voice") }, 2500)
         if (open == "voice-pass") main.postDelayed({ openVoiceCheck("voice-pass") }, 2500)
+        if (open.startsWith("face")) main.postDelayed({ toggle() }, 2500)
         // (test picture: Go Online just pressed — the page green, the button waiting)
         if (open == "pressed") main.postDelayed({ switching = true; paintButton() }, 2500)
     }
@@ -1630,6 +1666,8 @@ object GoOnlineDemo {
     var scene = "on"
     /** test pictures: a girl who is not a Creator yet (Voice Check needed) */
     var voiceScene = false
+    /** test pictures: a Creator by voice whose face check is "ask" (none) · "pending" · "rejected" (15 Dec 2026) */
+    var faceScene = ""
     var demoCollected = false
     private fun iso(minAgo: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
         .format(java.util.Date(System.currentTimeMillis() - minAgo * 60_000L))
@@ -1658,9 +1696,9 @@ object GoOnlineDemo {
             .put("gems", due).put("gems_worth", due).put("gem_rupees", 1).put("gem_voice", 2).put("gem_video", 7)
             .put("hearts", Math.round(due)).put("hearts_worth", due).put("heart_voice", 2).put("heart_video", 7)
             .put("earned_total", 3725).put("withdrawn", 1500).put("in_process", 0).put("today", 136).put("week", 1240).put("month", if (count == 0) 0 else month)
-            .put("verify", "approved").put("upi", "priya@okaxis").put("upi_name", "Priya Sharma").put("can_withdraw", true)
+            .put("verify", when (faceScene) { "" -> "approved"; "ask" -> "none"; else -> faceScene }).put("upi", if (faceScene.isEmpty()) "priya@okaxis" else "").put("upi_name", "Priya Sharma").put("can_withdraw", true)
             .put("payout", JSONObject().put("state", "none").put("amount", 0).put("at", "").put("reason", "")).put("payout_fy", "2026-27").put("payout_fy_share_paid", 1005)
-        val d = JSONObject().put("female", true).put("online", on).put("creator", !voiceScene).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
+        val d = JSONObject().put("female", true).put("online", on).put("creator", !voiceScene).put("can_earn", !voiceScene && faceScene.isEmpty()).put("since", if (on) iso(25) else "").put("missed_in_row", 0).put("missed_limit", 2)
             .put("offline_reason", if (scene == "auto") "missed_calls" else if (scene == "short") "short_calls" else if (!on) "self" else "").put("offline_at", if (on) "" else iso(3)).put("went_online_at", iso(if (scene == "auto" || scene == "short") 73 else 25))
             .put("me", JSONObject().put("profile_id", "demo-myprofile").put("name", "Priya Sharma").put("first_name", "Priya").put("photo", "").put("photo_thumb", "").put("gender", "female"))
             .put("money", money).put("bonus", bonus).put("now", iso(0))

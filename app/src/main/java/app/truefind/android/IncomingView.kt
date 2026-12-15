@@ -220,7 +220,9 @@ class Ringer(private val ctx: Context) {
         val mode = am?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         if (mode == AudioManager.RINGER_MODE_NORMAL) {
             try {
-                val uri = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                // True Find's own ringtone if the member picked it (Settings → Notifications → Sounds, 15 Dec 2026)
+                val uri = if (Sounds.trueFindTone(ctx)) Sounds.ringtoneUri(ctx)
+                    else RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
                 if (uri != null) {
                     val mp = MediaPlayer()
                     mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())

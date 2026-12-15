@@ -4,6 +4,8 @@ import androidx.core.content.edit
 import androidx.core.view.isVisible
 
 import android.content.Context
+import android.content.Intent
+import androidx.core.net.toUri
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
@@ -31,6 +33,10 @@ object AppStatusHooks {
     /** a server answer said "banned" (403) or "maintenance" (503) */
     var onServer: (String) -> Unit = {}
     fun server(what: String) { main.post { onServer(what) } }
+    /** a call is ringing / on: the "Update True Find" screen waits until it ends (MainActivity sets it) */
+    var inCall: () -> Boolean = { false }
+    /** test builds: the "Update True Find" screen's button asks GitHub for the new APK (MainActivity sets it) */
+    var updateNow: () -> Unit = {}
 }
 
 /**
@@ -62,6 +68,8 @@ class AppStatus(
     }
     companion object {
         const val NAME = "TFStatus"
+        /** Lucide circle-arrow-up (the "Update True Find" screen) */
+        private const val UPDATE_ICON = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 12-4-4-4 4\"/><path d=\"M12 16V8\"/>"
         private val QUIET = Regex("^/(call|admin|welcome|login|register|delete-account|games/(mood-changer|heart-chase|clue-me)|live/|dance/)")
 
         /** Runs in the page as early as possible (and again after each load, harmless). */
@@ -155,9 +163,10 @@ class AppStatus(
     private var bannedView: FrameLayout? = null
     private var errView: FrameLayout? = null
     private var errKind = ""
+    private var updView: FrameLayout? = null
 
     /** true while a status screen covers the app (the notifications card waits) */
-    val blocking: Boolean get() = listOfNotNull(maintView, bannedView, errView, annView).any { it.isVisible }
+    val blocking: Boolean get() = listOfNotNull(maintView, bannedView, errView, annView, updView).any { it.isVisible }
 
     init {
         AppStatusHooks.onConfigChanged = { refresh(true) }
@@ -294,6 +303,11 @@ class AppStatus(
 
         showBanned(signedIn && (banned || webBanned))
 
+        // force update (website admin → Settings → "Oldest app version allowed", 15 Dec 2026): this version is older,
+        // so it must be updated before it is used again (never over a call; Delete account still opens)
+        val minCode = if (fetchedAt > 0) cfg.optInt("min_version_code", 0) else 0
+        showUpdate(minCode > BuildConfig.VERSION_CODE && !AppStatusHooks.inCall() && !p.startsWith("/delete-account"))
+
         // announcement: once per message, never in quiet places or during a call
         val id = cfg.optString("announcement_id").takeIf { it != "null" }.orEmpty()
         val text = cfg.optString("announcement").takeIf { it != "null" }.orEmpty()
@@ -311,6 +325,7 @@ class AppStatus(
         errView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
         maintView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
         bannedView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
+        updView?.let { if (it.isVisible) { act.moveTaskToBack(true); return true } }
         annView?.let { if (it.isVisible) { annOk(); return true } }
         return false
     }
@@ -348,6 +363,56 @@ class AppStatus(
     private fun iconBox(ctx: Context, inner: String, color: Int): FrameLayout = FrameLayout(ctx).apply {
         background = Tf.box(Ui.c("#EEEAFF"), 16f)
         addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(inner, color, 26f)) }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
+    }
+
+    // ── Update True Find (force update) ──
+    private fun showUpdate(on: Boolean) {
+        if (!on) { updView?.let { setVisible(it, false) }; return }
+        val v = updView ?: run {
+            val (page, col) = column(act)
+            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(iconBox(act, UPDATE_ICON, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
+            col.addView(Tf.t(act, "Update True Find", 19f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
+            col.addView(Tf.t(act, "A new version of True Find is ready. Please update to keep using the app.", 14f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(20f) },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(24f) })
+            val b = TfBtnLite(act, "Update now", Ui.c("#12161F"), Color.WHITE, 46f, 12f, 15f)
+            b.setOnClickListener { openUpdate() }
+            col.addView(b, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
+            page.contentDescription = "Update True Find"
+            layer(page, 505f)
+            page.visibility = View.GONE
+            updView = page
+            page
+        }
+        setVisible(v, true)
+    }
+    /**
+     * test builds: the new APK from GitHub; the Play Store build: Google Play's own update screen inside the app
+     * (Play In-App Update, "immediate"), else True Find's page in the Play Store
+     */
+    private fun openUpdate() {
+        if (BuildConfig.SELF_UPDATE) { AppStatusHooks.updateNow(); return }
+        try {
+            val m = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(act)
+            m.appUpdateInfo.addOnSuccessListener { info ->
+                val type = com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE
+                val avail = info.updateAvailability()
+                val ok = (avail == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE ||
+                    avail == com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) &&
+                    info.isUpdateTypeAllowed(type)
+                val started = ok && try {
+                    m.startUpdateFlowForResult(info, act, com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(type).build(), 7101)
+                } catch (e: Exception) { false }
+                if (!started) openStore()
+            }.addOnFailureListener { openStore() }
+        } catch (e: Exception) { openStore() }
+    }
+    private fun openStore() {
+        val id = act.packageName
+        try { act.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()).setPackage("com.android.vending")) }
+        catch (e: Exception) {
+            try { act.startActivity(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$id".toUri())) } catch (e2: Exception) { }
+        }
     }
 
     // ── Maintenance ──
@@ -547,6 +612,11 @@ class AppStatus(
                 render(); preview = scene
             }
             scene == "banned" -> { preview = ""; signedIn = true; banned = true; render(); preview = scene }
+            scene == "update" -> {
+                preview = ""; signedIn = true; path = "/"; fetchedAt = System.currentTimeMillis()
+                cfg = JSONObject().put("min_version_code", BuildConfig.VERSION_CODE + 1)
+                render(); preview = scene
+            }
             scene == "crash" -> { preview = ""; webErr = "crash"; render(); preview = scene }
             scene == "offline" -> { preview = ""; webErr = "offline"; render(); preview = scene }
             scene == "loaderr" -> { preview = ""; loadError = "offline"; render(); preview = scene }

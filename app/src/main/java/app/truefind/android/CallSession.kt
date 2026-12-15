@@ -320,12 +320,19 @@ class CallSession(
     }
 
     // ═════════════════ what each status starts and stops ═════════════════
+    private var endSounded = false
     private fun onStatus() {
         val st = status
         if (st == lastStatus) { emit(); return }
         lastStatus = st
         main.removeCallbacks(ringPoll); main.removeCallbacks(giveUp); main.removeCallbacks(ackWait)
         if (st != "active") { main.removeCallbacks(tickRun); main.removeCallbacks(walletRun); main.removeCallbacks(second); main.removeCallbacks(talk) }
+        // the caller hears "trring-trring" while it rings; a short chime when it connects / ends (Sounds.kt, 15 Dec 2026)
+        if (!practice) {
+            Sounds.ringback(st == "ringing" && isCaller)
+            if (st == "active") Sounds.play(Sounds.CONNECT)
+            if (DONE.contains(st) && !endSounded) { endSounded = true; Sounds.play(Sounds.END, 0.55f) }
+        }
         when {
             st == "ringing" && isCaller -> {
                 main.postDelayed(ringPoll, 2500)
@@ -888,6 +895,7 @@ class CallSession(
         disposed = true
         main.removeCallbacksAndMessages(null)
         unsub?.invoke(); unsub = null
+        Sounds.ringback(false)
         stopMedia()
     }
 
