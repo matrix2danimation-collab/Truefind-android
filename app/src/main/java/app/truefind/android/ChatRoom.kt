@@ -800,6 +800,13 @@ class ChatRoom(
                 val c = (0 until (list?.length() ?: 0)).mapNotNull { list!!.optJSONObject(it) }.firstOrNull { it.optString("match_id") == matchId }
                 val o2 = c?.optJSONObject("other") ?: return@invoke
                 other?.let { o -> o.put("online", o2.opt("online")); if (o2.optString("last_active").isNotEmpty()) o.put("last_active", o2.optString("last_active")) }
+                // The open conversation follows a portrait change on the same presence refresh.
+                if (o2.has("photo") && otherPhotoRaw != SdRules.s(o2, "photo")) {
+                    otherPhotoRaw = SdRules.s(o2, "photo")
+                    other?.put("photo", otherPhotoRaw)?.put("photo_thumb", o2.optString("photo_thumb"))
+                        ?.put("card_avatar", o2.optString("card_avatar"))
+                    ChatCache.putChat(c)
+                }
                 // reconnected meanwhile (by them, or on another phone): the chat opens here too
                 if (c.has("open") && c.optBoolean("open") != open) { open = c.optBoolean("open"); if (open) freeLeft = 0; ChatCache.putChat(c); renderAll() } else renderHeader()
             }

@@ -22,19 +22,24 @@ object TrueFindArt {
     val ringIds = rings.map { "pr_" + it.lowercase() }
     fun ring(tier: Int) = "truefind/rings/${rings.getOrElse(tier) { "Bronze" }}.webp"
 
-    private lateinit var app: Context
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    private lateinit var assets: android.content.res.AssetManager
+    fun init(ctx: Context) { assets = ctx.applicationContext.assets }
+    private val sources = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
     private val portraits = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     fun portrait(id: String, girl: Boolean, size: Int, round: Boolean): Bitmap? {
-        if (!::app.isInitialized || size < 1) return null
+        if (!::assets.isInitialized || size < 1) return null
         val asset = face(girl, id)
         val key = "$asset/$size/$round"
         portraits.get(key)?.let { return it }
-        val source = Tf.pic(app, asset) ?: return null
+        val source = sources.get(asset) ?: runCatching {
+            assets.open(asset).use { BitmapFactory.decodeStream(it) }?.also { sources.put(asset, it) }
+        }.getOrNull() ?: return null
         val scaled = Bitmap.createScaledBitmap(source, size, size, true)
-        // Photos.circle owns and recycles its input. Never give it the shared Tf.pic bitmap.
+        // Photos.circle owns and recycles its input. Never give it the shared source bitmap.
         if (round && scaled === source) return Photos.circle(source.copy(Bitmap.Config.ARGB_8888, false) ?: return null).also { portraits.put(key, it) }
         return (if (round) Photos.circle(scaled) else scaled).also { portraits.put(key, it) }
     }
