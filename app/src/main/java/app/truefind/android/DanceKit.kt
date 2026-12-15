@@ -63,8 +63,9 @@ object DK {
 
     // ── modes ──
     class ModeInfo(val key: String, val label: String, val short: String, val fee: Int, val line: String, val banner: String)
-    val MODES = listOf("solo", "battle", "duo")
+    val MODES = listOf("team", "solo", "battle", "duo")
     val MODE = mapOf(
+        "team" to ModeInfo("team", "5v5 Team Dance", "5v5", 50, "Two captains · four more dancers per team", "5v5 Team Dance"),
         "solo" to ModeInfo("solo", "Solo Dance", "Solo", 50, "Watch the host's exclusive live dance", "Solo Dance Mode"),
         "battle" to ModeInfo("battle", "1 vs 1 Battle", "1 vs 1", 50, "Host vs challenger · you vote the winner", "1 vs 1 Dance Battle"),
         "duo" to ModeInfo("duo", "2 Dancer Battle", "2 Dancer", 25, "Two dancers battle · host & audience judge", "2 Dancer Battle"),

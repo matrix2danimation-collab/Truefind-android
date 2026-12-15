@@ -46,25 +46,29 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // ── geometry (in dp) ── the pattern is the web's; the sizes are the native app's own since 20 Nov (bigger bubbles:
     // the owner wanted the "Moti · Dil" design in the native app only, the web's Explore keeps its older look)
-    // Two native columns, resized with the viewport. The moving list, fling and call targets share this geometry.
-    private val CARD_W get() = min(Ui.dp(215f), (width - Ui.dp(42f)).coerceAtLeast(2f) / 2f)
-    private val CARD_H = Ui.dp(178f)
-    private val ROW = CARD_H + Ui.dp(12f)
+    // 7 Dec 2026 (owner): every profile sits in Home's lavender ticket (no call button). A card is CARD_W × CARD_H; the
+    // rows are a card's height + ROW_GAP apart, so a centre card and the side cards above / below it never touch
+    // (they are diagonal to each other with open space between), and the left / right pair is far apart sideways.
+    private val CARD_W = Ui.dp(118f)
+    private val CARD_H = Ui.dp(160f)
+    private val ROW_GAP = Ui.dp(20f)
+    private val ROW = CARD_H + ROW_GAP
     private val TOPPAD = Ui.dp(14f)
-    private val AVA = Ui.dp(96f)
+    private val SLOT_X = floatArrayOf(0.24f, 0.76f, 0.50f)
+    private val AVA = Ui.dp(84f)       // bubble size (20 Nov: 66 → 84)
     private val AHEAD = Ui.dp(600f)
     private val BEHIND = Ui.dp(220f)
-    private val AUTO = Ui.dp(19f)    // per second, upward (8 Dec 2026, owner: 30% faster than 25)
-    private val BLOCK_W get() = CARD_W
+    private val AUTO = Ui.dp(32.5f)    // per second, upward (8 Dec 2026, owner: 30% faster than 25)
+    private val BLOCK_W = CARD_W
     private val BLOCK_H = CARD_H
-    private val PHOTO_TOP = Ui.dp(15f)   // the photo's top, from the card's top (inside the lavender top)
+    private val PHOTO_TOP = Ui.dp(10.5f)   // the photo's top, from the card's top (inside the lavender top)
     private val MARK_R = Ui.dp(14f)        // the call mark at the photo's foot …
     private val MARK_IN = Ui.dp(5f)        // … its middle this far above the photo's lowest point (it stays above the dashed line)
     private val SIDE_IN = Ui.dp(10f)       // the name and the city keep this far from the card's sides
     private val DOT = Ui.dp(7f)        // the blinking dot after the name…
     private val DOT_GAP = Ui.dp(6f)    // …and its gap
     private val WARM_AHEAD = 14
-    val faceSize = Ui.dpi(88f)
+    val faceSize = Ui.dpi(76f)
 
     // ── state ──
     private var pool: List<Person> = emptyList()
@@ -150,8 +154,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // ── paints ──
     private val INK = Ui.c("#122450")
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(16f); color = T36.INK }
-    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.regular; textSize = Ui.dp(13f); color = T36.MUT }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = Ui.c("#24164F") }
+    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5B4A8C") }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -195,12 +199,22 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
 
     // ── slots ──
-    private fun slotX(v: Int) = width / 2f + (if (Math.floorMod(v, 2) == 0) -1 else 1) * (CARD_W + Ui.dp(12f)) / 2f
-    private fun slotY(v: Int) = TOPPAD + Math.floorDiv(v, 2) * ROW
+    private fun slotX(v: Int) = SLOT_X[Math.floorMod(v, 3)] * width
+    private fun slotY(v: Int): Float {
+        val g = Math.floorDiv(v, 3); val s = Math.floorMod(v, 3)
+        return TOPPAD + (2 * g + (if (s == 2) 1 else 0)) * ROW
+    }
+
     private fun visibleSlots(): List<Int> {
-        val start = floor((y - BEHIND - TOPPAD) / ROW).toInt() - 1
-        val end = ceil((y + height + AHEAD - TOPPAD) / ROW).toInt() + 1
-        return (2 * start..2 * end + 1).toList()
+        val lo = y - BEHIND; val hi = y + height + AHEAD
+        val r0 = floor((lo - TOPPAD) / ROW).toInt() - 1
+        val r1 = ceil((hi - TOPPAD) / ROW).toInt() + 1
+        val out = ArrayList<Int>(24)
+        for (r in r0..r1) {
+            val g = Math.floorDiv(r, 2)
+            if (Math.floorMod(r, 2) == 0) { out.add(3 * g); out.add(3 * g + 1) } else out.add(3 * g + 2)
+        }
+        return out
     }
 
     private fun pickFor(v: Int, onScreen: MutableSet<String>): Person? {
@@ -247,7 +261,10 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
 
         // the wallpaper stands still behind the moving bubbles (plain ground colour until its picture is there)
-        canvas.drawColor(Ui.c("#F6F5FC"))
+        // theme 36 (owner, 1 Dec 2026): the Ice Glass page — ice blue with the faint snow doodles (was "Moti · Dil")
+        snow.setBounds(0, 0, width, height)
+        snow.draw(canvas)
+
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }
         for (v in slots) assigned[v]?.let { onScreen.add(it) }
@@ -269,14 +286,14 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     /** 1 = fully shown; a bubble shrinks and fades as it reaches the top, and fades in at the bottom */
     private fun fade(top: Float): Float {
-        val kTop = ((top + Ui.dp(116f)) / Ui.dp(86f)).coerceIn(0f, 1f)
+        val kTop = ((top + Ui.dp(40f)) / Ui.dp(120f)).coerceIn(0f, 1f)
         val kBot = ((height - top) / Ui.dp(70f)).coerceIn(0f, 1f)
         return min(kTop, kBot)
     }
 
     // ── the name and the city sit under the ticket's dashed line, each in the middle and cut with … if too long ──
     private val PIN_W = Ui.dp(10f); private val PIN_H = Ui.dp(12.5f); private val PIN_GAP = Ui.dp(3f)
-    private val PIN_RED = T36.MUT
+    private val PIN_RED = Ui.c("#EF4444")
     /** a location pin in a 24 × 30 box: round head, pointed foot */
     private val pinPath = Path().apply {
         moveTo(12f, 30f)
@@ -286,9 +303,20 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         cubicTo(23f, 18.5f, 12f, 30f, 12f, 30f)
         close()
     }
-    private val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Ui.c("#E8E6F2"); style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f)
+    /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
+    private val SHADOW_PAD = Ui.dp(26f)
+    private var ticket: Bitmap? = null
+    private fun ticketPic(): Bitmap? {
+        ticket?.let { return it }
+        return try {
+            // room all round for the ticket's soft purple shadow (as on Home), so it is not cut off square
+            val pad = SHADOW_PAD.roundToInt()
+            val w = Math.round(CARD_W); val h = Math.round(CARD_H)
+            val b = createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
+            TK.exploreBg().apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
+            ticket = b
+            b
+        } catch (e: Throwable) { null }
     }
     private fun cut(text: String, paint: Paint, max: Float): String {
         if (paint.measureText(text) <= max) return text
@@ -310,10 +338,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         c.translate(cx, top)
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
-        val half = CARD_W * 0.5f
-        val radius = Ui.dp(21f)
-        c.drawRoundRect(-half, 0f, half, CARD_H, radius, radius, cardFill)
-        c.drawRoundRect(-half, 0f, half, CARD_H, radius, radius, edge)
+        // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
+        ticketPic()?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
 
         // ── avatar ──
         val cy = PHOTO_TOP + AVA / 2f
@@ -353,7 +379,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         }
 
         // ── under the dashed line: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
-        val dashY = Ui.dp(120f)
+        val dashY = Ui.dp(TK.EXPLORE_DASH_Y)
         val room = CARD_W - 2 * SIDE_IN
         val dot = DOT; val gap = DOT_GAP
         val shown = cut(p.firstName.ifBlank { "Someone" }, pText, room - dot - gap)
@@ -385,7 +411,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val tmpRect = RectF()
 
     // the wallpaper's picture is drawn in the background the first time; the feed shows it as soon as it is there
-    // Flat background   // 4 Dec (owner): "2 · Sparkle Night"
+    private val snow = SparkleSky.page()   // 4 Dec (owner): "2 · Sparkle Night"
 
     private fun blink(now: Long): Float {
         // opacity 1 → .25 → 1 every 1.1 s (ease-in-out)
@@ -452,7 +478,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             // the call mark (radius 15) sits on the photo's foot, its middle r - 2 below the photo's middle
             val bR = MARK_R * sc; val bY = cy + (AVA / 2f - MARK_IN) * sc
             val inMark = dx * dx + (py - bY) * (py - bY) <= bR * bR
-            if (inPhoto || inMark || (abs(dx) <= CARD_W * sc / 2f && py >= top && py <= top + BLOCK_H)) {
+            if (inPhoto || inMark) {
                 tapAt[v] = SystemClock.uptimeMillis()
                 invalidate()
                 onTap(p)

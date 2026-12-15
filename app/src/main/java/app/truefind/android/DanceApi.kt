@@ -48,7 +48,7 @@ object DanceApi {
     }
 
     fun call(action: String, body: JSONObject = JSONObject(), done: (Res) -> Unit) {
-        val payload = JSONObject(body.toString()).put("action", action)
+        val payload = JSONObject(body.toString()).put("action", action).put("team_stage", true)
         fn("liveDance", payload) { done(Res(it)) }
     }
 

@@ -146,6 +146,7 @@ object DanceSheets {
         val s = sheet(screen, "Rules")
         val list = ArrayList<Triple<String, String, String>>()
         list.add(Triple("🎟️", "Entry fee", "Viewers pay $fee coins once per live. Chat is free."))
+        if (mode == "team") list.add(Triple("👑", "Team Dance", "The host leads Team A. Seat 1 leads Team B. Tap a free seat to ask to join. The host approves requests. When voting opens, vote for a team through its captain."))
         if (mode == "solo") list.add(Triple("🎵", "Song requests", "Ask for a song type and dance style. The host sees how many people want each one."))
         else {
             list.add(Triple("✅", "How voting works", "Pick your favourite dancer and tap Vote. 1 free vote per battle. The dancer with more votes wins."))
@@ -575,7 +576,9 @@ object DanceSheets {
                 val name = r.optString("name")
                 val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(9f), Ui.dpi(2f), Ui.dpi(9f)) }
                 row.addView(AvatarView(ctx, 44f).apply { set(r.optString("photo")) })
-                row.addView(DK.t(ctx, name, 15f, DK.INK), DK.llp(0, DK.WRAP, 1f, l = 10f, r = 8f))
+                val requested = r.optInt("seat")
+                val who = if (page.roomJson()?.optString("mode") == "team" && DanceTeams.valid(requested)) name + " · " + DanceTeams.team(requested) + " #" + requested else name
+                row.addView(DK.t(ctx, who, 14f, DK.INK, true, 2), DK.llp(0, DK.WRAP, 1f, l = 10f, r = 8f))
                 val no = DK.iconButton(ctx, DIcon(DIcon.X, DK.ERR, 19f), 40f, DK.oval(Ui.c("#fff1f2")), "Decline $name")
                 val canAccept = !running && free > 0
                 val yesBox = FrameLayout(ctx)
