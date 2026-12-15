@@ -144,7 +144,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (listened to while Home is on the window: a Home made again never leaves an old listener behind)
         addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                if (ringOff == null) ringOff = MyRing.watch { setMyRing(myRingStyle()) }
+                if (ringOff == null) ringOff = MyRing.watch { setMyRing(myRingStyle()); avatar.setPhoto(myPhotoRaws()) }
                 if (beatOff != null) return
                 beatOff = Beat.listen { d ->
                     if (!d.has("coins") || Demo.on || coins == null) return@listen
@@ -682,7 +682,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = p.online.take(20)
         for ((i, x) in top.withIndex()) { Tf.pic(ctx, faceOf(x, i, myG)); Tf.pic(ctx, ringFaceOf(x, i, myG)) }
         for ((i, x) in p.news.withIndex()) Tf.pic(ctx, faceOf(x, i + 3, myG))
-        if ((top + p.news).any { it.optString("card_style") == "pr_crystal" }) Tf.pic(ctx, "home/rings/crystal_fire.png")
+        (top + p.news).map { PRing.tierOf(it.optString("card_style")) }.distinct().forEach {
+            Tf.pic(ctx, TrueFindArt.ring(it))
+        }
     }
     /** (the sorter's thread) the same lists render() makes — [onlineOf], [newOf] — from the people that just came */
     private fun prepOf(list: List<JSONObject>, show: List<JSONObject>, who: Who): Prep {
@@ -721,20 +723,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val box = m.pi(FACE)
         face.findViewWithTag<View>("myRing")?.let { face.removeView(it) }
         val tier = PRing.tierOf(st)
-        if (tier == PRing.CRYSTAL) {
-            face.background = null
-            val ph = Math.round(box * PRing.CRYSTAL_PHOTO)
-            avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-            val v = Math.round(box * PRing.CRYSTAL_VIEW)
-            face.addView(CrystalRingView(context).apply { tag = "myRing" }, LayoutParams(v, v, Gravity.CENTER))
-        } else {
-            val rm = Zm(box / Ui.dp(76f))
-            face.background = TK.TierRing(rm, tier)
-            val ph = rm.pi(66f)
-            avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-        }
+        face.background = null
+        val ph = Math.round(box * PRing.PHOTO)
+        avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
+        face.addView(ProfileRingView(context, tier).apply { tag = "myRing" }, LayoutParams(box, box, Gravity.CENTER))
     }
-    fun myPhotoRaws(): List<String> { val full = HomeRules.photoOf(me); return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() } }
+    fun myPhotoRaws(): List<String> {
+        TrueFindArt.selected(MyRing.avatar)?.let { return listOf("asset:$it") }
+        val full = HomeRules.photoOf(me); return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() } }
 
     // ═════════════════ drawing the data ═════════════════
     /**
@@ -841,7 +837,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE
-        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
+        val keys = top.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + it.optString("card_avatar") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates.joinToString(",")
         if (keys == onlineKeys) return
         val firstLoad = onlineKeys == SKELETON
         onlineKeys = keys
@@ -861,7 +857,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val myG = myGender()
         newPeople = list
         newBox.visibility = if (list.isEmpty()) GONE else VISIBLE
-        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
+        val keys = list.joinToString("|") { (HomeRules.idOf(it).ifEmpty { it.optString("id") }) + ":" + HomeRules.isOnline(it) + HomeRules.firstName(it) + ":" + it.optString("card_style") + ":" + it.optString("card_face") + ":" + it.optString("card_avatar") + ":" + langOf(it) + ":" + HomeRules.genderOf(it) } + "|" + myG + "|" + rates[0]
         if (keys == newKeys) return
         val firstLoad = newKeys == SKELETON
         newKeys = keys
@@ -1064,11 +1060,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     /** a person's picture: the design's illustrated girls (six), the app's faces for boys; by their id, neighbours differ */
     private fun faceOf(p: JSONObject, i: Int, myG: String): String {
+        TrueFindArt.selected(p.optString("card_avatar"))?.let { return it }
         // a demo person with a face of their own (Aarav, owner 8 Dec 2026)
         p.optString("card_face").takeIf { it.isNotEmpty() && it != "null" }?.let { return it }
         val boy = HomeRules.genderOf(p) == "m" || (HomeRules.genderOf(p).isEmpty() && myG == "f")
         val set = if (boy) boys else girlAv
-        val n = ((HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id") }) + i) % set.size).toInt()
+        val n = (HomeRules.hash(HomeRules.idOf(p).ifEmpty { p.optString("id").ifEmpty { i.toString() } }) % set.size).toInt()
         return set[n]
     }
     /**
@@ -1341,9 +1338,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         private const val SKELETON = "\u0000skeleton"
         /** the arrow inside the See more card's ring */
         private const val SEE_MORE_ARROW = """<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
-        private val FACES_GIRL = (1..6).map { "home/av/g$it.jpg" }
-        private val FACES_GIRL_RING = (1..6).map { "home/av/f$it.jpg" }
-        private val FACES_BOY = (0 until 20).map { "home/faces/b%02d.jpg".format(it) }
+        private val FACES_GIRL = TrueFindArt.women.map(TrueFindArt::path)
+        private val FACES_GIRL_RING = FACES_GIRL
+        private val FACES_BOY = TrueFindArt.men.map(TrueFindArt::path)
     }
 }
 
@@ -1369,11 +1366,11 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         mid.addView(Tf.tpx(ctx, "VERIFICATION", m.px(10.5f), Ui.c("#5B3BE8")).apply {
             letterSpacing = 0.9f / 10.5f
             compoundDrawablePadding = m.pi(4f)
-            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(HomeGlyph.shield("#6C4BFF", true), 10f * m.z), null, null, null)
+            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(HomeGlyph.shield("#6C3BEF", true), 10f * m.z), null, null, null)
         })
-        main = Tf.tpx(ctx, "Checking…", m.px(16f), Ui.c("#0E1B3D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        main = Tf.tpx(ctx, "Checking…", m.px(16f), Ui.c("#1B192C")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         mid.addView(main, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
-        capText = Tf.tpx(ctx, "", m.px(12f), Ui.c("#6C4BFF")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        capText = Tf.tpx(ctx, "", m.px(12f), Ui.c("#6C3BEF")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
         mid.addView(capText, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         capTicks.orientation = HORIZONTAL; capTicks.gravity = Gravity.CENTER_VERTICAL
         mid.addView(capTicks, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
@@ -1396,12 +1393,12 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         } else Tf.boxPx(Color.WHITE, m.px(18f), max(1f, m.px(1f)), Ui.c("#E2E8F2"))
         fun plural(n: Int) = "$n step${if (n == 1) "" else "s"} left"
         main.text = if (nv == null) "Checking…" else if (full) "Fully Verified" else if (tf) (if (wait) "Reconnect in review" else "Reconnect pending") else plural(nv.left)
-        main.setTextColor(if (full) Ui.c("#4C34B2") else Ui.c("#0E1B3D"))
+        main.setTextColor(if (full) Ui.c("#5325CD") else Ui.c("#1B192C"))
         // icon
         seal.visibility = if (full) VISIBLE else GONE
         ring.visibility = if (full) GONE else VISIBLE
         ring.tf = nv?.tf ?: listOf("todo", "todo", "todo"); ring.sd = nv?.sd ?: listOf("todo")
-        ring.glyph = if (tf) HomeGlyph.shield("#16A34A", true) else HomeGlyph.shield(if (wait) "#B45309" else "#6C4BFF", false)
+        ring.glyph = if (tf) HomeGlyph.shield("#16A34A", true) else HomeGlyph.shield(if (wait) "#B45309" else "#6C3BEF", false)
         ring.invalidate()
         // caption
         capTicks.removeAllViews()
@@ -1418,7 +1415,7 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
         } else {
             capTicks.visibility = GONE; capText.visibility = VISIBLE
             capText.text = if (wait) "${nv.step} · in review" else "Next: ${nv.step}"
-            capText.setTextColor(if (wait) Ui.c("#B45309") else Ui.c("#6C4BFF"))
+            capText.setTextColor(if (wait) Ui.c("#B45309") else Ui.c("#6C3BEF"))
         }
         // right side
         right.removeAllViews()
@@ -1436,7 +1433,7 @@ class VerifyBarView(ctx: Context, private val m: Zm, private val onOpen: () -> U
             }, FrameLayout.LayoutParams(-2, m.pi(28f)))
             else -> right.addView(Tf.tpx(context, if (tf) "Verify" else "Continue", m.px(14f), Color.WHITE).apply {
                 gravity = Gravity.CENTER
-                background = Tf.boxPx(if (tf) Ui.c("#DB2777") else Ui.c("#6C4BFF"), m.px(18f)); setPadding(m.pi(16f), 0, m.pi(16f), 0)
+                background = Tf.boxPx(if (tf) Ui.c("#DB2777") else Ui.c("#6C3BEF"), m.px(18f)); setPadding(m.pi(16f), 0, m.pi(16f), 0)
             }, FrameLayout.LayoutParams(-2, m.pi(36f)))
         }
     }

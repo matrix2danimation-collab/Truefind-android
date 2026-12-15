@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 
 /**
  * 1. GET STARTED — theme 36 "Ice Glass" (owner, 1 Dec 2026: the Welcome screens exactly as the design he picked).
- * One page on the light ice-blue background with faint snowflakes. The purple card with its picture and the words
+ * White canvas with a violet illustration panel. The purple card with its picture and the words
  * under it slide 1 → 2 → 3, then glide back to 1 and start again; a finger swipe moves them too. The dots, the
  * Get Started button and the rules line stay still. Screen 2 shows people all over India by city (owner: cities,
  * never distances). Drawn on the design's 390-wide board and scaled to fit the phone.
@@ -52,13 +52,12 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         const val SLIDE_MS = 650L     // one screen to the next
         const val BACK_MS = 1000L     // from screen 3 back to screen 1
         val EASE = PathInterpolator(0.65f, 0f, 0.35f, 1f)
-        private val CARD_SNOW = arrayOf(Art36.CARD_SNOW_1, Art36.CARD_SNOW_2, Art36.CARD_SNOW_3)
 
         class Words(val label: String, val title: String, val text: String, val feats: List<Pair<String, String>>)
         val WORDS = listOf(
-            Words("REAL CONVERSATIONS", "Voice & Video Calls", "Talk to real people across India, anytime.", listOf("hd" to "HD voice & video", "rupee" to "Pay per minute")),
-            Words("ACROSS INDIA", "People All Over India", "See who is online right now, city by city.", listOf("shuffle" to "Random match", "bolt" to "Reconnect")),
-            Words("SAFETY", "Safe & Private", "Verified people. Your data stays yours.", listOf("camera" to "Live selfie check", "image" to "Photo review", "ban" to "Block anytime")),
+            Words("REAL CONVERSATIONS", "Voice and video calls", "Talk to real people across India, anytime.", listOf("hd" to "HD voice & video", "rupee" to "Pay per minute")),
+            Words("ACROSS INDIA", "Meet people across India", "See who is online right now, city by city.", listOf("shuffle" to "Random match", "bolt" to "Reconnect")),
+            Words("SAFETY", "Safety and privacy", "Choose who you talk to and who can see your profile.", listOf("camera" to "Live selfie check", "image" to "Photo review", "ban" to "Block anytime")),
         )
     }
 
@@ -78,7 +77,6 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private val motion = Motion()
 
     private val stage = Stage(ctx)
-    private val snow = WK.artView(ctx, Art36.PAGE_SNOW_W, BW, 844f)
     private val track = Track(ctx)
     private val panels = ArrayList<Panel>()
     private val over = Board(ctx, BW, BH)
@@ -86,7 +84,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private val foot = Board(ctx, BW, FOOT_H)
 
     init {
-        setBackgroundColor(T36.BG)
+        setBackgroundColor(Color.WHITE)
         for (i in 0..2) {
             val b = Board(ctx, BW, BH)
             b.addView(card(ctx, i), LK.flp(Ui.dpi(350f), Ui.dpi(412f), Gravity.TOP or Gravity.START, l = 20f, t = 20f + TOP))
@@ -103,8 +101,8 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         foot.isClickable = true
         val btn = Pill36.button(ctx, "Get Started") { if (live) page.go("login") }
         foot.addView(btn, LK.flp(Ui.dpi(342f), Ui.dpi(56f), Gravity.TOP or Gravity.START, l = 24f))
-        foot.addView(Pill36.rules(ctx, page.layer, false), LK.flp(Ui.dpi(342f), -2, Gravity.TOP or Gravity.START, l = 24f, t = 72f))
-        stage.addView(snow); stage.addView(track); stage.addView(over); stage.addView(foot)
+        foot.addView(Pill36.rules(ctx, page.layer, true), LK.flp(Ui.dpi(342f), -2, Gravity.TOP or Gravity.START, l = 24f, t = 72f))
+        stage.addView(track); stage.addView(over); stage.addView(foot)
         addView(stage, LayoutParams(-1, -1))
         dots.set(0, false)
     }
@@ -113,7 +111,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private fun wordmark(ctx: Context): View {
         val name = android.text.SpannableString("True Find")
         name.setSpan(android.text.style.ForegroundColorSpan(T36.PRI), 5, 9, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        return T36.t(ctx, name, 26f, T36.INK, 900, 1.2f, -0.2f).apply {
+        return T36.t(ctx, name, 27f, T36.INK, 900, 1.2f, -0.2f).apply {
             gravity = Gravity.CENTER_HORIZONTAL; maxLines = 1
             contentDescription = "True Find"
         }
@@ -124,15 +122,13 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     private fun card(ctx: Context, i: Int): View {
         val box = FrameLayout(ctx).apply {
             clipChildren = false
-            background = CssBox(T36.HERO, 34f, gradient = intArrayOf(T36.HERO, LK.c("#5832E6")),
-                shadows = listOf(Sh(0f, 18f, 40f, 0f, Color.argb(56, 88, 50, 230))))
+            background = CssBox(T36.HERO, 28f, gradient = intArrayOf(T36.PRI, T36.PRI_D),
+                shadows = listOf(Sh(0f, 6f, 18f, 0f, Color.argb(25, 88, 50, 230))))
         }
         val inner = FrameLayout(ctx).apply {
-            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(34f)) } }
+            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(28f)) } }
             clipToOutline = true
         }
-        inner.addView(WK.artView(ctx, IntroArt.CARD_GLOW, 350f, 412f), FrameLayout.LayoutParams(-1, -1))
-        inner.addView(WK.artView(ctx, CARD_SNOW[i], 350f, 412f), FrameLayout.LayoutParams(-1, -1))
         // the picture: drawn on the 324 × 400 board, shown a little larger (1.04) and centred
         val art = when (i) { 0 -> IntroArt.calls(ctx, motion); 1 -> IntroArt.cities(ctx, motion); else -> IntroArt.safety(ctx, motion) }
         art.pivotX = 0f; art.pivotY = 0f; art.scaleX = 1.04f; art.scaleY = 1.04f
@@ -149,14 +145,14 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         val dot = FrameLayout(ctx).apply { background = CssBox(T36.a(T36.PRI, 0.15f), 7.5f) }
         dot.addView(View(ctx).apply { background = CssBox(T36.PRI, 3.5f) }, FrameLayout.LayoutParams(Ui.dpi(7f), Ui.dpi(7f), Gravity.CENTER))
         head.addView(dot, LK.lp(Ui.dpi(15f), Ui.dpi(15f), r = 6f))
-        head.addView(T36.t(ctx, d.label, 12f, T36.PRI, 700, ls = 1.82f))
+        head.addView(T36.t(ctx, d.label, 12f, T36.PRI, 700, ls = 1.1f))
         col.addView(head)
         col.addView(T36.t(ctx, d.title, 30f, T36.INK, 900, 1.14f), LK.lp(-1, -2, t = 8f))
         col.addView(T36.t(ctx, d.text, 15f, T36.MUT, 400, 1.45f), LK.lp(-1, -2, t = 8f))
         val feats = FlowRow(ctx, 8f, 8f)
         for (f in d.feats) {
             val item = LK.row(ctx).apply {
-                background = CssBox(Color.WHITE, 999f, 1f, LK.c("#E7E1FF"), shadows = listOf(Sh(0f, 2f, 6f, 0f, Color.argb(10, 26, 22, 37))))
+                background = CssBox(T36.SURF2, 12f)
                 setPadding(Ui.dpi(11f), Ui.dpi(7f), Ui.dpi(11f), Ui.dpi(7f))
             }
             val ico = when (f.first) { "hd" -> IntroArt.I_HD; "rupee" -> IntroArt.I_RUPEE; else -> Art36.icon(f.first, 2f) }
@@ -266,7 +262,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
     }
 
     // ═════════════════ layout ═════════════════
-    /** the page: the snow, the moving strip, the dots above it, Get Started at the bottom */
+    /** the page: the moving strip, the dots above it, Get Started at the bottom */
     private inner class Stage(ctx: Context) : ViewGroup(ctx) {
         init { clipChildren = true }
         override fun onMeasure(wSpec: Int, hSpec: Int) {
@@ -281,14 +277,12 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
                 anim?.cancel(); setTrack(-pos * w.toFloat())
                 if (first) plan()
             }
-            snow.measure(MeasureSpec.makeMeasureSpec(ww, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hh, MeasureSpec.EXACTLY))
             track.measure(MeasureSpec.makeMeasureSpec(ww * 3, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hh, MeasureSpec.EXACTLY))
             over.measure(0, 0)
             foot.measure(0, 0)
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val ww = r - l; val hh = b - t
-            snow.layout(0, 0, ww, hh)
             track.layout(0, 0, ww * 3, hh)
             place(over, ww, 0)
             // the still bottom part sits at the bottom of the page, whatever the phone's height
@@ -325,7 +319,7 @@ internal class IntroStep(ctx: Context, private val page: WelcomePage) : WelcomeS
         }
     }
 
-    /** one screen: see-through (the snow shows), with its design board */
+    /** one screen: transparent, with its design board */
     @SuppressLint("ViewConstructor")
     private inner class Panel(ctx: Context, val board: Board) : ViewGroup(ctx) {
         init { clipChildren = true; addView(board) }
@@ -387,7 +381,7 @@ internal object Pill36 {
     /** the big purple button of theme 36: 56 high, round, a thin white edge, the purple glow; words + arrow */
     fun button(ctx: Context, label: String, onTap: () -> Unit): FrameLayout = FrameLayout(ctx).apply {
         clipChildren = false
-        background = CssBox(T36.PRI, 28f, 1f, T36.a(Color.WHITE, 0.28f), shadows = listOf(Sh(0f, 10f, 26f, 0f, T36.a(T36.PRI, 0.45f))))
+        background = CssBox(T36.PRI, 16f)
         contentDescription = label
         val row = LK.row(ctx, Gravity.CENTER)
         row.addView(T36.t(ctx, label, 17f, Color.WHITE, 700))

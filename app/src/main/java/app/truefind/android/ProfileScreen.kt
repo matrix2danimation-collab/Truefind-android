@@ -774,10 +774,10 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun cardBox(radius: Float = 18f) = Tf.box(Color.WHITE, radius, 1f, PC.line)
 
     // ═════════════════ 28 Nov (owner): the page laid out like Blinkit's "Your account", in light purple ═════════════════
-    private val TOP = Ui.c("#D6CDFF")
-    private val PAGE = T36.BG
-    private val INK = Ui.c("#111111")
-    private val GREY = Ui.c("#636D85")
+    private val TOP = Color.WHITE
+    private val PAGE = Color.WHITE
+    private val INK = T36.INK
+    private val GREY = Ui.c("#646478")
     private var photoSheetBox: LinearLayout? = null
     /** the photos on the page itself, and the premium templates under "Templates" */
     private var photoInline: LinearLayout? = null
@@ -786,7 +786,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** the bar that stays at the top once the name has scrolled away (Blinkit: "← Profile") */
     private val stickBar = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Ui.c("#D6CDFF")); elevation = Ui.dp(3f); alpha = 0f; visibility = GONE
+        setBackgroundColor(Color.WHITE); elevation = Ui.dp(1f); alpha = 0f; visibility = GONE
         setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f)); isClickable = true
     }
     private var nameBottom = Ui.dpi(260f)
@@ -893,18 +893,24 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         center.visibility = GONE
         setupStick()
         pageCol.removeAllViews()
-        pageCol.background = T36.page()
+        pageCol.setBackgroundColor(Color.WHITE)
 
         // ── the top: light purple fading into the page, round back button, big photo, name, Online · place ──
         val top = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(TOP, Ui.c("#E5E0FF"), PAGE))
+                intArrayOf(TOP, Color.WHITE, PAGE))
             setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(18f))
             clipChildren = false
         }
         val bar = FrameLayout(ctx)
         bar.addView(roundBack(), FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
+        bar.addView(Tf.t(ctx, "Profile", 21f, T36.INK), FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(50f) })
+        bar.addView(FrameLayout(ctx).apply {
+            background = Tf.circle(T36.TINT); contentDescription = "Wallet"
+            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Wallet, T36.PRI, 20f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            setOnClickListener { pages.go("/wallet") }; Ui.pressable(this)
+        }, FrameLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(48f) })
         // Settings in the top-right corner (owner, 30 Nov)
         bar.addView(FrameLayout(ctx).apply {
             contentDescription = "Settings"   // just the icon, no white circle behind it (owner, 30 Nov)
@@ -920,13 +926,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (uploadingAvatar) cam.addView(TfLoader(ctx, 13f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
         else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         cam.setOnClickListener { avatarSheet() }
-        val head = ProfileHead.build(ctx, avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
+        val head = ProfileHead.build(ctx, TrueFindArt.selected(MyRing.avatar)?.let { listOf("asset:$it") } ?: avatarRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
             fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
         headRing = head.setRing
         val av = head.photoBox
         val face = head.face
         av.setOnClickListener { avatarSheet() }
-        val peekRaws = avatarRaws.ifEmpty { listOfNotNull(photos.firstOrNull { it.pending }?.ref?.takeIf { it.isNotBlank() }) }
+        val peekRaws = TrueFindArt.selected(MyRing.avatar)?.let { listOf("asset:$it") } ?: avatarRaws.ifEmpty { listOfNotNull(photos.firstOrNull { it.pending }?.ref?.takeIf { it.isNotBlank() }) }
         PhotoPeek.attach(av, peekRaws, { face.bitmap }, this@ProfileScreen, .97f, onEmpty = { showPencil(av) }, onClosed = { showPencil(av) })
         top.addView(head.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
         pageCol.addView(top, LinearLayout.LayoutParams(-1, -2))
@@ -934,42 +940,47 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), Ui.dpi(20f)); clipChildren = false }
 
-        // ── the light purple banner: the bio (Blinkit's "Add your birthday") ──
         val bioText = PR.s(p, "bio")
-        val ban = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#EEEAFF"), Ui.c("#DFD8FF"))).apply { cornerRadius = Ui.dp(16f) }
-            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f))
-            contentDescription = if (bioText.isEmpty()) "Add your bio" else "Your bio: $bioText. Edit"
+        val ban = Tf.row(ctx).apply {
+            setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f))
+            minimumHeight = Ui.dpi(44f)
+            contentDescription = if (bioText.isEmpty()) "Add your bio" else "Edit bio: $bioText"
             setOnClickListener { bioSheet() }; Ui.pressable(this, .97f)
         }
-        val bc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        bc.addView(Tf.t(ctx, if (bioText.isEmpty()) "Add your bio" else "Your bio", 15.5f, INK).lineH(20f))
-        if (bioText.isNotEmpty()) bc.addView(Tf.t(ctx, bioText, 13.5f, Ui.c("#424C63"), false).lineH(18f).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
-        bc.addView(Tf.t(ctx, if (bioText.isEmpty()) "Write a few words ▸" else "Edit ▸", 13.5f, PC.head).lineH(18f), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
-        ban.addView(bc, LinearLayout.LayoutParams(0, -2, 1f))
-        ban.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Pencil, Ui.c("#8C73FF"), 20f, 1.8f, "#E9E4FF")) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { leftMargin = Ui.dpi(10f) })  // small (owner, 30 Nov: the big one looked bad)
+        ban.addView(Tf.t(ctx, bioText.ifEmpty { "Add your bio" }, 14f, if (bioText.isEmpty()) T36.PRI else T36.INK, false).apply {
+            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+        }, Tf.ll(0, Tf.W, 1f))
+        ban.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Pencil, T36.PRI, 17f, 2f)) }, Tf.ll(Ui.dpi(20f), Ui.dpi(20f), l = 10f))
         body.addView(ban, LinearLayout.LayoutParams(-1, -2))
 
         // ── three tiles: Edit Profile, Share Profile, Dashboard ──
         val tiles = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
         listOf(Triple(Lu.Pencil, "Edit Profile") { openEdit() }, Triple(Lu.Share2, "Share Profile") { share() }, Triple(Lu.LayoutDashboard, "Dashboard") { pages.go("/dashboard") }).forEachIndexed { i, (ic, t, go) ->
-            val tile = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = Tf.box(Color.WHITE, 16f); setPadding(Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(12f))
-                contentDescription = t; setOnClickListener { go() }; Ui.pressable(this, .95f)
+            val color = if (i == 0) Color.WHITE else T36.INK
+            val tile = Tf.row(ctx, Gravity.CENTER).apply {
+                background = Tf.box(if (i == 0) T36.PRI else T36.BG, 12f)
+                contentDescription = t; setOnClickListener { go() }; Ui.pressable(this, .97f)
             }
-            tile.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(ic, INK, 30f, 1.5f, "#EFECFF")) }, LinearLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f)).apply { bottomMargin = Ui.dpi(8f) })
-            tile.addView(Tf.t(ctx, t, 14f, INK, false).lineH(18f).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            tiles.addView(tile, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = Ui.dpi(9f) })
+            if (resources.displayMetrics.widthPixels >= Ui.dpi(375f)) {
+                tile.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(ic, color, 15f, 2f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
+            }
+            tile.addView(Tf.t(ctx, t, 12.5f, color).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            tiles.addView(tile, Tf.ll(0, Ui.dpi(46f), 1f, l = if (i > 0) 6f else 0f))
         }
-        body.addView(tiles, gap(12f))
-
-        // (owner, 5 Dec 2026: the Templates row and the premium template cards are gone from Profile — they were no use, and building the ticket cards made the page hang on open)
+        body.addView(tiles, gap(4f))
+        val weekly = Tf.row(ctx).apply {
+            background = Tf.box(T36.TINT, 16f)
+            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
+            setOnClickListener { pages.home.sheets.allCreators() }; Ui.pressable(this, .98f)
+        }
+        weekly.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, T36.PRI, 24f, 2f)) }, Tf.ll(Ui.dpi(24f), Ui.dpi(24f), r = 12f))
+        weekly.addView(Tf.t(ctx, "Weekly top creators", 15f, T36.INK), Tf.ll(0, Tf.W, 1f))
+        weekly.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, T36.PRI, 20f, 2f)) })
+        body.addView(weekly, gap(14f))
 
         // ── Photos & reels: every post of the member, right on the page (owner, 4 Dec 2026; Instagram's grid 8 Dec 2026) ──
         val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C4BFF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C3BEF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
         phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
         // two plain boxes in the Photos line, where the owner drew them (7 Dec 2026): Avatar · Templates. Only a box each —
         // no cards, no pictures, no animation — so Profile opens as fast as before (the template cards built here made it
@@ -1017,10 +1028,10 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E4DEFF"))
+            background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#EBEAF1"))
             setPadding(Ui.dpi(9f), 0, Ui.dpi(11f), 0)
             contentDescription = word
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, Ui.c("#6C4BFF"), 15f, 2.1f)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(5f) })
+            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, Ui.c("#6C3BEF"), 15f, 2.1f)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(5f) })
             addView(Tf.t(ctx, word, 13f, INK).lineH(17f).apply { maxLines = 1 })
             // one tap opens one page: a second fast tap while it slides in does nothing
             setOnClickListener { if (shopPage == null) go() }
@@ -1356,15 +1367,45 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             shopItems = ShopData.items(r.data)
             shopLoaded = true
             shopCoins = ShopData.coins(r.data)
-            MyRing.set(ShopData.active(r.data), fromServer = true)   // Home's photo takes the same ring
+            val previous = MyRing.avatar
+            MyRing.set(ShopData.active(r.data), fromServer = true, name = r.data.optString("card_avatar"))
+            if (previous != MyRing.avatar) renderPage()   // Home's photo takes the same ring
             refreshShop()
         }
     }
+    private var avatarSaving = false
+    private fun choosePortrait(name: String) {
+        if (avatarSaving || name == MyRing.avatar.orEmpty()) return
+        val reset = name.isEmpty()
+        val account = ReadCache.account()
+        PConfirm(pages.layer, if (reset) "Use your profile photo?" else "Use $name as your avatar?",
+            "This changes your profile and Home card. Your photos and verification stay the same.",
+            if (reset) "Use photo" else "Use avatar", onConfirm = { box ->
+                avatarSaving = true
+                Api.invoke("shop", JSONObject().put("action", "avatar").put("name", name)) { res ->
+                    avatarSaving = false
+                    box.close()
+                    if (account != ReadCache.account()) return@invoke
+                    if (!res.ok || !res.data.optBoolean("ok") || !res.data.has("card_avatar") || res.data.optString("card_avatar") != name) {
+                        say("Could not save your avatar. Please try again.", true)
+                        return@invoke
+                    }
+                    ++shopSeq
+                    MyRing.set(myRingNow(), name = name)
+                    renderPage()
+                    refreshShop()
+                    if (!shopLoaded) loadShop()
+                    say(if (reset) "Your profile photo is back." else "Avatar updated.")
+                }
+            })
+    }
+
     private fun openShopAll(kind: String) {
         shopPageClose?.invoke()
         // the shop's list not here yet (first visit, slow net): the page shows the loader and fills when it comes
         if (!shopLoaded) loadShop()
-        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded })
+        val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded },
+            { choosePortrait(it) }, { openShopAll("avatar") }, { pages.go("/wallet") })
         shopPage = page
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
     }
@@ -1410,6 +1451,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** the member's first name and the face Home gives them: shown on the template cards (owner, 3 Dec 2026) */
     private fun myCardName(): String = HomeRules.firstName(profile ?: me)
     private fun myCardFace(): String {
+        TrueFindArt.selected(MyRing.avatar)?.let { return it }
+        avatarRaws.firstOrNull()?.let { return "photo:$it" }
         val p = profile ?: me
         val girl = HomeRules.genderOf(p) == "f"
         return TK.faceFor(girl, HomeRules.idOf(p).ifEmpty { p?.optString("id").orEmpty() })

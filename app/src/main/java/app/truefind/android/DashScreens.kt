@@ -31,10 +31,10 @@ import kotlin.math.roundToInt
 
 /** Shared look of My Dashboard and Reconnect Earning (390 px design, zoomed to the phone like the web). */
 object DashK {
-    val INK = Ui.c("#0E1B3D"); val SUB = Ui.c("#55658A"); val BODY = Ui.c("#41495B"); val PURPLE = Ui.c("#6C4BFF"); val DEEP = Ui.c("#4C34B2")
-    val LINE = Ui.c("#E4DEFF"); val SOFT = Ui.c("#E2E8F2"); val TINT = Ui.c("#EFECFF"); val PAGE = T36.BG
+    val INK = Ui.c("#1B192C"); val SUB = Ui.c("#646478"); val BODY = Ui.c("#41495B"); val PURPLE = Ui.c("#6C3BEF"); val DEEP = Ui.c("#5325CD")
+    val LINE = Ui.c("#EBEAF1"); val SOFT = Ui.c("#E2E8F2"); val TINT = Ui.c("#F1ECFF"); val PAGE = T36.BG
     /** Reconnect's purple and lavender (owner, 30 Nov: no pink) */
-    val RC = Ui.c("#6C4BFF"); val RC_BG = Ui.c("#EEEAFF")
+    val RC = Ui.c("#6C3BEF"); val RC_BG = Ui.c("#EEEAFF")
     val PINK = Ui.c("#DB2777"); val PINK_BG = Ui.c("#FCE7F3"); val GREEN = Ui.c("#047857"); val GREEN_BG = Ui.c("#D1FAE5"); val AMBER = Ui.c("#92400E"); val AMBER_BG = Ui.c("#FEF3C7")
 
     fun num(v: Any?): Double = when (v) { is Number -> v.toDouble().takeIf { it.isFinite() } ?: 0.0; is String -> v.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0; else -> 0.0 }
@@ -43,7 +43,7 @@ object DashK {
     fun plain(v: Any?): String { val n = num(v); return if (abs(n) >= 100) inFmt(0).format(floor(n)) else inFmt(2).format(Math.round(n * 100) / 100.0) }
     fun inr(v: Any?) = "₹ ${plain(v)}"
 
-    private const val ST = "fill=\"none\" stroke=\"#6C4BFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
+    private const val ST = "fill=\"none\" stroke=\"#6C3BEF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
     val ICON_CALL = "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z\" $ST/></svg>"
     val ICON_VIDEO = "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"6.5\" width=\"12.5\" height=\"11\" rx=\"2.5\" $ST/><path d=\"M15.5 10.5l5-3v9l-5-3\" $ST/></svg>"
     val ICON_TIME = "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" $ST/><path d=\"M12 7.5V12l3 2\" $ST/></svg>"
@@ -71,7 +71,7 @@ object DashK {
     /** the round back button of these pages (44, white, soft line, chevron) */
     fun back(ctx: Context, m: Zm, onClick: () -> Unit): View = FrameLayout(ctx).apply {
         background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setStroke(maxOf(1, m.pi(1f)), SOFT) }
-        addView(svg(ctx, m, "<svg viewBox=\"0 0 24 24\"><path d=\"M14.5 5l-7 7 7 7\" fill=\"none\" stroke=\"#0E1B3D\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 20f), FrameLayout.LayoutParams(m.pi(20f), m.pi(20f), Gravity.CENTER))
+        addView(svg(ctx, m, "<svg viewBox=\"0 0 24 24\"><path d=\"M14.5 5l-7 7 7 7\" fill=\"none\" stroke=\"#1B192C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 20f), FrameLayout.LayoutParams(m.pi(20f), m.pi(20f), Gravity.CENTER))
         contentDescription = "Back"
         setOnClickListener { onClick() }
         Ui.pressable(this, .96f)
@@ -87,7 +87,7 @@ object DashK {
     }
 
     /** the light shimmer of a loading number (.tfd-sk / -dark) */
-    fun skel(ctx: Context, dark: Boolean, r: Float = 8f) = EtSkel(ctx, r, if (dark) Ui.c("#5D3AFA") else Ui.c("#E9E3FF"), if (dark) Ui.c("#6D4CFF") else Ui.c("#F5F3FF"))
+    fun skel(ctx: Context, dark: Boolean, r: Float = 8f) = EtSkel(ctx, r, if (dark) Ui.c("#5D3AFA") else Ui.c("#E9E3FF"), if (dark) Ui.c("#6C3BEF") else Ui.c("#F5F3FF"))
 
     /** the white three-part box (This Week · This Month · All Time) */
     fun three(ctx: Context, m: Zm, items: List<Pair<String, String>>, loading: Boolean, cellBg: Int = Color.WHITE, lineColor: Int = SOFT, radius: Float = 14f, labelOneLine: Boolean = true, valueSize: Float = 16f): View {
@@ -314,15 +314,15 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val ctx = context
         val p = data?.optJSONObject("profile")
         val c = DashK.row(ctx, m, 14f).apply { background = DashK.box(m, Color.WHITE, 20f, DashK.LINE); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
-        val ph = FrameLayout(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.c("#DBEAFE")); setStroke(m.pi(2f), DashK.PURPLE) } }
-        if (!loading) ph.addView(EtPhoto(ctx, 60f * m.z).apply { set(Et.s(p, "photo")) }, FrameLayout.LayoutParams(m.pi(60f), m.pi(60f), Gravity.CENTER))
+        val ph = FrameLayout(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(T36.TINT); setStroke(m.pi(2f), DashK.PURPLE) } }
+        if (!loading) ph.addView(EtPhoto(ctx, 60f * m.z).apply { set(TrueFindArt.selected(MyRing.avatar)?.let { "asset:$it" } ?: Et.s(p, "photo")) }, FrameLayout.LayoutParams(m.pi(60f), m.pi(60f), Gravity.CENTER))
         c.addView(ph, DashK.lp(m, 64f, 64f))
         val col = DashK.col(ctx, m, 3f)
         val nm = DashK.row(ctx, m, 6f)
         if (loading) nm.addView(DashK.skel(ctx, false), DashK.lp(m, 120f, 23f))
         else {
             nm.addView(DashK.one(DashK.t(ctx, m, Et.s(p, "name").ifEmpty { "You" }, 19f, DashK.INK, true)), LinearLayout.LayoutParams(-2, -2, 0f).apply { weight = 0f })
-            if (p?.optBoolean("verified") == true) nm.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"8\" fill=\"#6C4BFF\"/><path d=\"M5.5 9.2l2.4 2.4 4.6-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 17f).apply { contentDescription = "Verified" })
+            if (p?.optBoolean("verified") == true) nm.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"8\" fill=\"#6C3BEF\"/><path d=\"M5.5 9.2l2.4 2.4 4.6-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 17f).apply { contentDescription = "Verified" })
         }
         col.addView(nm)
         val joined = monthYear(Et.s(p, "joined"))
@@ -371,7 +371,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             setOnClickListener { go("/chats") }
             Ui.pressable(this, .98f)
         }
-        val color = if (on) "#047857" else "#6C4BFF"
+        val color = if (on) "#047857" else "#6C3BEF"
         c.addView(FrameLayout(ctx).apply { background = DashK.circ(if (on) DashK.GREEN_BG else DashK.RC_BG); addView(DashK.svg(ctx, m, heart(color), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect plan", 16f, DashK.INK, true))
@@ -386,7 +386,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private fun moneyCard(data: JSONObject?, loading: Boolean, creator: Boolean): View {
         val ctx = context
         val money = data?.optJSONObject("money")
-        val c = DashK.col(ctx, m, 0f).apply { background = DashK.box(m, DashK.DEEP, 20f); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        val c = DashK.col(ctx, m, 0f).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(T36.PRI_D, T36.PRI)).apply { cornerRadius = m.px(20f) }; setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
         val top = DashK.row(ctx, m, 8f).apply { minimumHeight = m.pi(24f) }
         top.addView(DashK.t(ctx, m, if (loading) " " else if (creator) "Total Earnings" else "Coins Spent", 13.5f, Ui.c("#DDD5FF")), DashK.lp(m, 0f, -2f, 1f))
         val pct = money?.opt("change_pct")
@@ -411,12 +411,12 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             setOnClickListener { go("/secret-earnings") }
             Ui.pressable(this, .98f)
         }
-        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.RC_BG); addView(DashK.svg(ctx, m, heart("#6C4BFF"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
+        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.RC_BG); addView(DashK.svg(ctx, m, heart("#6C3BEF"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect Earning", 16f, DashK.INK, true))
             addView(DashK.t(ctx, m, "Reconnect bonus, renewals, gifts", 12.5f, DashK.SUB))
         }, DashK.lp(m, 0f, -2f, 1f))
-        c.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 24 24\"><path d=\"M9.5 5l7 7-7 7\" fill=\"none\" stroke=\"#55658A\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 18f))
+        c.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 24 24\"><path d=\"M9.5 5l7 7-7 7\" fill=\"none\" stroke=\"#646478\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 18f))
         return c
     }
 
@@ -609,7 +609,7 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
         val loading = data == null
         val total = data?.optJSONObject("total")
         // ── total this month ──
-        val tc = DashK.col(ctx, m, 0f).apply { background = DashK.box(m, DashK.DEEP, 20f); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        val tc = DashK.col(ctx, m, 0f).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(T36.PRI_D, T36.PRI)).apply { cornerRadius = m.px(20f) }; setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
         tc.addView(DashK.t(ctx, m, "Reconnect · this month", 13.5f, Ui.c("#DDD5FF")))
         if (loading) tc.addView(DashK.skel(ctx, true), DashK.lp(m, 150f, 40f).apply { topMargin = m.pi(2f) })
         else tc.addView(DashK.t(ctx, m, DashK.inr(total?.opt("month")), 32f, Color.WHITE, true, 40f), DashK.lp(m, -2f, -2f).apply { topMargin = m.pi(2f) })

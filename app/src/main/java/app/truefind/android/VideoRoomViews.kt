@@ -72,7 +72,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val SUBTLE = Ui.c("#B8A9C9")
         val GOLD = Ui.c("#FFD200")
         val GOLD_GRAD = intArrayOf(Ui.c("#FFD200"), Ui.c("#F7971E"))
-        val PINK_GRAD = intArrayOf(Ui.c("#FF4D8D"), Ui.c("#9D4EDD"))
+        val PINK_GRAD = intArrayOf(Ui.c("#FF4D8D"), T36.PRI)
         /** a box's colours when it shows no video (from the design: each person has their own glow) */
         private val TINTS = listOf(
             intArrayOf(Ui.c("#3A1C6E"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#5B1A4F"), Ui.c("#1A0B2E")), intArrayOf(Ui.c("#0F4C5C"), Ui.c("#1A0B2E")),
@@ -237,7 +237,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         titleTv.maxWidth = Ui.dpi(170f)
         line1.addView(Ui.text(ctx, "🔥 LIVE", 11f, Color.WHITE).apply {
             gravity = Gravity.CENTER; letterSpacing = 0.04f
-            background = DK.grad(intArrayOf(Ui.c("#FF3D8B"), Ui.c("#C026D3")), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
+            background = DK.grad(intArrayOf(Ui.c("#F62466"), Ui.c("#DB174F")), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
             setPadding(Ui.dpi(8f), 0, Ui.dpi(9f), 0)
             contentDescription = "Live"
         }, DK.llp(DK.WRAP, Ui.dpi(21f), l = 8f))
@@ -271,7 +271,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         tx.addView(hostName)
         tx.addView(Ui.text(ctx, "👑 Host", 10.5f, Color.WHITE).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = DK.grad(intArrayOf(Ui.c("#A855F7"), Ui.c("#7C3AED")), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
+            background = DK.grad(intArrayOf(T36.PRI, T36.PRI_D), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
             setPadding(Ui.dpi(7f), 0, Ui.dpi(8f), 0)
         }, DK.llp(DK.WRAP, Ui.dpi(17f), t = 2f))
         chip.addView(tx, DK.llp(DK.WRAP, DK.WRAP))
@@ -365,7 +365,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(Ui.dpi(8f), Ui.dpi(6f), Ui.dpi(8f), Ui.dpi(10f))
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#0F071E", 0.92f)))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#100B24", 0.94f)))
         }
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -388,7 +388,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         }
         box.addView(input, DK.llp(0, DK.MATCH, 1f))
         sendBtn.apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.c("#9D4EDD")) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(T36.PRI) }
             addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.SEND, Color.WHITE, 14f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
             visibility = View.GONE; isClickable = true; contentDescription = "Send message"
             setOnClickListener { doSend() }
@@ -544,17 +544,11 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         init {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                gradientType = GradientDrawable.RADIAL_GRADIENT
-                gradientRadius = Ui.dp(40f)
-                setGradientCenter(0.35f, 0.3f)
-                colors = intArrayOf(Ui.c("#FF7AC6"), Ui.c("#E9348F"), Ui.c("#8B2BE2"))
-                setStroke(Ui.dpi(2f), Ui.ca("#ffffff", 0.55f))
+                setColor(T36.PRI)
+                setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.32f))
             }
-            elevation = Ui.dp(6f)
-            // the shine on the ball
-            addView(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.32f)) }; rotation = -25f },
-                DK.flp(Ui.dpi(24f), Ui.dpi(11f), Gravity.TOP or Gravity.START, l = 12f, t = 8f))
-            addView(Ui.text(ctx, "🎁", 27f, Color.WHITE, false).apply { gravity = Gravity.CENTER; includeFontPadding = false }, DK.flp())
+            addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Gift, Color.WHITE, 27f, 1.8f)) },
+                DK.flp(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
             isClickable = true; contentDescription = "Gifts"
             Ui.pressable(this, 0.9f)
         }
@@ -563,7 +557,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     // ═════════════════════════ a box on the stage ═════════════════════════
     private inner class SeatBox(val big: Boolean) : FrameLayout(ctx) {
         /** the big box is the whole screen now (owner, 9 Dec 2026): square edges */
-        private val radius = if (big) 0f else 12f
+        private val radius = if (big) 0f else 15f
         private val bg = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#2A1450"), BG_BOTTOM)).apply { cornerRadius = Ui.dp(radius) }
         private val frame = GradientDrawable().apply { cornerRadius = Ui.dp(radius); setColor(Color.TRANSPARENT) }
         private val video = FrameLayout(ctx)
@@ -1090,7 +1084,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         override fun draw(c: android.graphics.Canvas) {
             val b = bounds
             c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 32f, b.height() / 30f)
-            paint.shader = android.graphics.LinearGradient(0f, 0f, 32f, 30f, Ui.c("#FFD200"), Ui.c("#9D4EDD"), android.graphics.Shader.TileMode.CLAMP)
+            paint.shader = android.graphics.LinearGradient(0f, 0f, 32f, 30f, Ui.c("#FFD200"), T36.PRI, android.graphics.Shader.TileMode.CLAMP)
             c.drawPath(path, paint)
             }
         }

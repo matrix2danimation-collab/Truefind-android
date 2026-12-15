@@ -16,8 +16,8 @@ import android.widget.TextView
  * Following. The same top on his own Profile (with the camera badge) and on another member's profile.
  */
 object ProfileHead {
-    val INK = Ui.c("#0D1A3A")
-    val SUB = Ui.c("#525D77")
+    val INK = Ui.c("#1B192C")
+    val SUB = Ui.c("#646478")
     val PINK_A = Ui.c("#FB4F74")
     val PINK_B = Ui.c("#E0156F")
     private const val PIN = "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>"
@@ -48,28 +48,18 @@ object ProfileHead {
         if (badge != null) box.addView(badge, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
         face.set(faceRaws)
         val boxPx = Ui.dpi(size)
-        val rm = Zm(boxPx / Ui.dp(76f))
         var ringNow: String? = null
-        var crystal: View? = null
+        var ringArt: View? = null
         val setRing: (String) -> Unit = { style ->
             val st = if (PRing.isRing(style)) style else "pr_bronze"
             if (st != ringNow) {
                 ringNow = st
-                crystal?.let { box.removeView(it) }; crystal = null
+                ringArt?.let { box.removeView(it) }; ringArt = null
                 val tier = PRing.tierOf(st)
-                if (tier == PRing.CRYSTAL) {
-                    box.background = null
-                    val gap = Math.round(boxPx * (1f - PRing.CRYSTAL_PHOTO) / 2f)
-                    inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
-                    val v = Math.round(boxPx * PRing.CRYSTAL_VIEW)
-                    val cv = CrystalRingView(ctx).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-                    // over the photo, under the camera badge
-                    box.addView(cv, box.indexOfChild(inner) + 1, FrameLayout.LayoutParams(v, v, Gravity.CENTER))
-                    crystal = cv
-                } else {
-                    box.background = TK.TierRing(rm, tier)
-                    val gap = rm.pi(5f)   // the photo 66 of the ring's 76, as on Home
-                    inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
+                val gap = Math.round(boxPx * (1f - PRing.PHOTO) / 2f)
+                inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
+                ringArt = ProfileRingView(ctx, tier).also {
+                    box.addView(it, box.indexOfChild(inner) + 1, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER))
                 }
             }
         }
@@ -81,7 +71,7 @@ object ProfileHead {
         // (a long name is cut, the tick stays beside it)
         val nr = ShrinkRow(ctx, Ui.dpi(5f))
         nr.addView(Tf.t(ctx, name.ifEmpty { "Member" }, 22f, INK).lineH(28f).ell())
-        if (verified) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 18f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = android.view.ViewGroup.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)) })
+        if (verified) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 18f, 2f, "#6C3BEF")); contentDescription = "Verified"; layoutParams = android.view.ViewGroup.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)) })
         col.addView(nr, LinearLayout.LayoutParams(-1, -2))
         if (expert) col.addView(expertPill(ctx), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
         if (online != null) {
@@ -95,7 +85,7 @@ object ProfileHead {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
                 background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(9f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f))
                 compoundDrawablePadding = Ui.dpi(5f); gravity = Gravity.CENTER_VERTICAL
-                setCompoundDrawablesWithIntrinsicBounds(PUi.lu(PIN, Color.WHITE, 14f, 2f, "#6C4BFF"), null, null, null)
+                setCompoundDrawablesWithIntrinsicBounds(PUi.lu(PIN, Color.WHITE, 14f, 2f, "#6C3BEF"), null, null, null)
                 contentDescription = "Location: $place"
             }
             col.addView(pill, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(7f) })

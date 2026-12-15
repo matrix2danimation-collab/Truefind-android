@@ -39,8 +39,8 @@ class WTheme(
 ) {
     companion object {
         val TRUEFIND = WTheme(
-            Ui.c("#4A2FC5"), Ui.c("#5F3CFA"), Ui.c("#3C2A8F"), Ui.c("#D5CCFF"), Ui.c("#E2DBFF"),
-            Ui.c("#F0EDFF"), Ui.c("#D5CCFF"), Ui.c("#DED7FF"), Ui.c("#0D1A3A"), Ui.c("#525D77"), Ui.c("#4A2FC5"),
+            Ui.c("#6C3BEF"), Ui.c("#5F3CFA"), Ui.c("#5325CD"), Ui.c("#D5CCFF"), Ui.c("#E2DBFF"),
+            Ui.c("#F6F6FA"), Ui.c("#D5CCFF"), Ui.c("#E3E1ED"), Ui.c("#1B192C"), Ui.c("#646478"), Ui.c("#6C3BEF"),
         )
         val SECRET = WTheme(
             Ui.c("#A3154F"), Ui.c("#B8346A"), Ui.c("#7C0E3B"), Ui.c("#FAD4E2"), Ui.c("#FBE1EB"),
@@ -51,14 +51,14 @@ class WTheme(
 
 /** Wallet.jsx's C colours (earnings cards, sheets, results). */
 object WC {
-    val ink = Ui.c("#0D1A3A")
-    val deep = Ui.c("#3C2A8F")
-    val vivid = Ui.c("#4A2FC5")
-    val sub = Ui.c("#525D77")
-    val soft = Ui.c("#525D77")
-    val line = Ui.c("#DED7FF")
+    val ink = Ui.c("#1B192C")
+    val deep = Ui.c("#5325CD")
+    val vivid = Ui.c("#6C3BEF")
+    val sub = Ui.c("#646478")
+    val soft = Ui.c("#646478")
+    val line = Ui.c("#E3E1ED")
     val green = Ui.c("#0F6B3F")
-    val head = Ui.c("#4A2FC5")   // HEAD / BTN
+    val head = Ui.c("#6C3BEF")   // HEAD / BTN
     val payGreen = Ui.c("#16B85C")
 }
 
@@ -170,8 +170,8 @@ class CoinArtDrawable(private val ctx: Context, private val tier: Int, widthDp: 
     companion object {
         private val RIM = Ui.c("#F9CF58"); private val RIM_D = Ui.c("#B86E00"); private val FACE = Ui.c("#F5A623")
         private val FACE_D = Ui.c("#D57800"); private val INK = Ui.c("#7A4300"); private val CREAM = Ui.c("#FFF3B2")
-        private val BOX = Ui.c("#5F3CFA"); private val BOX_D = Ui.c("#4A2FC5"); private val BOX_L = Ui.c("#7B5EFF")
-        private val LID = Ui.c("#3C2A8F"); private val GROUND = Ui.c("#0E1B3D")
+        private val BOX = Ui.c("#5F3CFA"); private val BOX_D = Ui.c("#6C3BEF"); private val BOX_L = Ui.c("#7B5EFF")
+        private val LID = Ui.c("#5325CD"); private val GROUND = Ui.c("#1B192C")
         private val TF_T: Path by lazy { PathParser.createPathFromPathData("M-.62-.36h.6v.2h-.19v.54h-.22v-.54h-.19z") }
         private val TF_F: Path by lazy { PathParser.createPathFromPathData("M.08-.36h.56v.2h-.34v.11h.27v.19h-.27v.24h-.22z") }
         private val CROWN: Path by lazy { PathParser.createPathFromPathData("M28.5 10.5L28.5 2.5L33.5 6.5L38 0.8L42.5 6.5L47.5 2.5L47.5 10.5Z") }

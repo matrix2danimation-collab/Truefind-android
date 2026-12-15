@@ -54,6 +54,7 @@ object AvatarArt {
     fun forPerson(person: Person, size: Int): Bitmap = forKey(person.id.ifEmpty { person.name }, person.gender != "male", size)
 
     fun forKey(key: String, girl: Boolean, size: Int, round: Boolean = true): Bitmap {
+        TrueFindArt.portrait(key, girl, size, round)?.let { return it }
         val i = Person.hashStr(key) % 30
         val k = "${if (girl) "g" else "b"}$i|$size|$round"
         return cache.getOrPut(k) { val b = draw(i, girl, size); if (round) Photos.circle(b) else b }
