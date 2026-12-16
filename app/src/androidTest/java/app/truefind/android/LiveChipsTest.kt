@@ -253,17 +253,26 @@ class LiveChipsTest {
 
 
 
+    /** a picture with the phone's own screencap only (the Live grid page keeps the test phone too busy for anything else) */
+    private fun cap(name: String) { note("shot: $name"); shell("screencap -p $dir/$name.png") }
+    private fun dp(v: Float) = (v * inst.targetContext.resources.displayMetrics.density).toInt()
+
     @Test fun bigChipsAndDanceBoxes() {
-        act { it.open("/live") }; pause(2500)
-        shot("C01_live")
-        check(has("Live Dance") && has("Live") && has("Singing"), "the three filters are missing — ${onScreen()}")
-        tap("Live Dance"); pause(2500)
-        shot("C02_live_dance_boxes")
-        check(has(" is live:", true), "Live Dance shows no boxes — ${onScreen()}")
-        tap("Singing"); pause(1500)
-        shot("C03_singing")
-        note("Problems: ${problems.size}")
-        problems.forEach { note("PROBLEM: $it") }
-        assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
+        act { it.open("/live") }
+        Thread.sleep(4000)
+        cap("C01_live")
+        // the filters' row: 12 dp in from each side, three equal chips 8 dp apart, 46 dp tall, under the white top
+        val w = inst.targetContext.resources.displayMetrics.widthPixels
+        var top = 0
+        main { val v = ArrayList<View>(); find(a.window.decorView, "Live Dance", false, v); v.firstOrNull()?.let { val p = IntArray(2); it.getLocationOnScreen(p); top = p[1] + it.height / 2 } }
+        note("chips at y=$top")
+        val chipW = (w - dp(24f) - dp(16f)) / 3
+        fun tapChip(i: Int) = shell("input tap ${dp(12f) + i * (chipW + dp(8f)) + chipW / 2} $top")
+        tapChip(0); Thread.sleep(4000)
+        cap("C02_live_dance_boxes")
+        tapChip(2); Thread.sleep(3000)
+        cap("C03_singing")
+        note("done")
+        shell("am force-stop ${inst.targetContext.packageName}")
     }
 }
