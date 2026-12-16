@@ -54,3 +54,5 @@
   Truefind repo, `website/admin`). The app has no Control Center screen, no Settings item for it; anything that opens
   `/admin` (the owner's alert notifications, the "Maintenance is ON" pill) opens the website panel in a browser tab
   (`MainActivity.openAdminPanel`). Don't bring an admin screen back into the app.
+- Home's Online / #New cards (owner, 16 Dec 2026): the profile circle is bigger (92, was 76; `HOME_PHOTO`) and the card's top
+  12 taller (`HOME_LIFT`); the face is NOT zoomed — it grows only with the circle (he said no to a face zoom).
