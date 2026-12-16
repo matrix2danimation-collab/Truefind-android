@@ -19,6 +19,8 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
     private val markers = LinearLayout(ctx)
     private val reward = TextView(ctx)
     private var selected = -1
+    // owner, 16 Dec 2026: the Top Games card is gone (all old games removed; a new game comes later): 3 cards
+    private val LAST = 2
     private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
         setColor(rgb.toColorInt())
         cornerRadius = px(radius).toFloat()
@@ -50,11 +52,11 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         override fun fling(velocityX: Int) { snap(velocityX.compareTo(0)) }
         private fun snap(dir: Int) {
             released = true
-            smoothScrollTo((start+dir).coerceIn(0,3)*stride,0)
+            smoothScrollTo((start+dir).coerceIn(0,LAST)*stride,0)
         }
         override fun onScrollChanged(x:Int,y:Int,oldX:Int,oldY:Int) {
             super.onScrollChanged(x,y,oldX,oldY)
-            updateDots((x.toFloat()/stride).roundToInt().coerceIn(0,3))
+            updateDots((x.toFloat()/stride).roundToInt().coerceIn(0,LAST))
         }
     }
     fun setShare(coins: Int) {
@@ -69,9 +71,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         addView(pager, LayoutParams(-1,px(759)))
         markers.gravity = Gravity.CENTER
         addView(markers, LayoutParams(-1,px(76)))
-        fun card(i:Int, image:Int, title:String, description:String, button:String, accent:String, click:(View)->Unit) {
+        fun card(i:Int, image:Int, title:String, description:String, button:String, accent:String, bg:String, click:(View)->Unit) {
             val tile = FrameLayout(ctx)
-            tile.background = rounded(listOf("#BFC9FE","#E1D0FD","#FCC6D6","#C5EDD5")[i],30)
+            tile.background = rounded(bg,30)
             tile.clipToOutline = true
             tile.addView(ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
@@ -87,7 +89,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                 tile.addView(view, FrameLayout.LayoutParams(if(cta) px(360) else -1,px(height),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(y) })
             }
             line(TextView(ctx),title,46,8,61)
-            line(if(i==3) reward else TextView(ctx),description,26,67,40)
+            line(if(i==LAST) reward else TextView(ctx),description,26,67,40)
             line(TextView(ctx),button,30,642,82,true)
             tile.setOnClickListener { click(it) }
             strip.addView(tile,LayoutParams(px(648),px(759)).apply { if(i>0) leftMargin=px(16) })
@@ -97,10 +99,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(m.pi(36f),-1))
         }
-        card(0,R.drawable.tf_soft_dance,"Live Dance","Watch your favourite moves","Watch Live","#4547BE") { dance() }
-        card(1,R.drawable.tf_soft_games,"Top Games","Play together on call","Play Games","#6836D9",games)
-        card(2,R.drawable.tf_soft_singing,"Live Singing","Sing along with friends","Join Singing","#B42762") { sing() }
-        card(3,R.drawable.tf_soft_share,"Share True Find","","Share","#096A54") { share() }
+        card(0,R.drawable.tf_soft_dance,"Live Dance","Watch your favourite moves","Watch Live","#4547BE","#BFC9FE") { dance() }
+        card(1,R.drawable.tf_soft_singing,"Live Singing","Sing along with friends","Join Singing","#B42762","#FCC6D6") { sing() }
+        card(2,R.drawable.tf_soft_share,"Share True Find","","Share","#096A54","#C5EDD5") { share() }
         setShare(0)
         updateDots(0)
     }

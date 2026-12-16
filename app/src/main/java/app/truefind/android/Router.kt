@@ -102,7 +102,8 @@ class Router {
      * The history starts again at [full] (signing in, the app opening). [under]: a page that lies below it
      * (Home under a page opened from a notification), so Back has somewhere to go.
      */
-    fun reset(full: String, state: JSONObject? = null, under: String? = null) {
+    fun reset(full0: String, state: JSONObject? = null, under: String? = null) {
+        val full = closed(full0)
         stack.clear()
         if (under != null && !same(under, full)) stack.add(parse(under))
         stack.add(parse(full, state))
@@ -112,8 +113,17 @@ class Router {
     /** Forgets everything (signing out). No change is reported. */
     fun clear() { stack.clear() }
 
+    /**
+     * Owner, 16 Dec 2026: Expert Talk and all the old games are removed from True Find (a new game comes later).
+     * Any old link to them (a notification, a saved address, a deep link) opens Home instead.
+     */
+    private fun closed(full: String): String {
+        val p = full.substringBefore('?').substringBefore('#')
+        return if (p == "/expert-talk" || p.startsWith("/expert-talk/") || p == "/games" || p.startsWith("/games/")) "/" else full
+    }
+
     fun go(full: String, state: JSONObject? = null, replace: Boolean = false) {
-        val e = parse(full, state)
+        val e = parse(closed(full), state)
         if (stack.isEmpty()) { stack.add(e); onChange(Move.RESET); return }
         if (replace) {
             stack[stack.size - 1] = e

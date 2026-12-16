@@ -91,7 +91,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
 
     // ═════════════════ the cards ═════════════════
 
-    private fun isGame(r: JSONObject): Boolean = Regex("fun|game|truth|dare", RegexOption.IGNORE_CASE).containsMatchIn(r.optString("category") + " " + r.optString("name"))
+    // owner, 16 Dec 2026: the old games are removed, so no lounge is a "GAME ROOM" (it opened Games) — every one is a LIVE ROOM
+    @Suppress("UNUSED_PARAMETER") private fun isGame(r: JSONObject): Boolean = false
 
     /** a room that is live now */
     private fun roomCard(r: JSONObject): View {
