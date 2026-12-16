@@ -96,13 +96,35 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val wallet = WalletTicket(ctx)
     private val coinText = wallet.amount
     private var coinsAsked = 0L
-    /** the filter on top: "live" (every live) or "sing" (singing rooms); "Live Dance" opens the Live Dance page */
+    /** the filter on top: "dance" (Live Dance), "live" (every live) or "sing" (singing rooms). Live Dance shows its
+     *  lives here in the same boxes (owner, 16 Dec 2026: no separate page) */
     private var filter = "live"
+    private var danceHome: JSONObject? = null
+    private var danceErr = ""
+    private var danceAsked = 0L
+    private var danceBusy = false
+    private fun loadDance(force: Boolean = false, done: (() -> Unit)? = null) {
+        val now = System.currentTimeMillis()
+        if (danceBusy || (!force && danceHome != null && now - danceAsked < 10_000)) { done?.invoke(); return }
+        danceBusy = true; danceAsked = now
+        DanceApi.call("home") { r ->
+            danceBusy = false
+            if (r.ok) { danceHome = r.data; danceErr = "" } else if (danceHome == null) danceErr = r.text("Could not load Live Dance. Please try again.")
+            if (filter == "dance") render()
+            done?.invoke()
+        }
+    }
+    /** a live dance as a box of the grid (the same box as a lounge: its title, the host, how many watch) */
+    private fun danceCard(d: JSONObject): JSONObject = JSONObject(d.toString()).apply {
+        put("name", d.optString("title").ifEmpty { DK.mode(d.optString("mode")).label })
+        put("seats_taken", 0); put("full", false); put("dance", true)
+        put("viewers", d.optLong("viewers") + 1)
+    }
     private val chipViews = LinkedHashMap<String, TextView>()
     private fun paintChips() {
         for ((k, v) in chipViews) {
             val on = k == filter
-            v.background = GradientDrawable().apply { cornerRadius = Ui.dp(16f); setColor(if (on) Ui.c("#1E1B4B") else Color.WHITE); if (!on) setStroke(Ui.dpi(1f), Ui.c("#E4E0F0")) }
+            v.background = GradientDrawable().apply { cornerRadius = Ui.dp(22f); setColor(if (on) Ui.c("#1E1B4B") else Color.WHITE); if (!on) setStroke(Ui.dpi(1f), Ui.c("#E4E0F0")) }
             v.setTextColor(if (on) Color.WHITE else Ui.c("#1E1B4B"))
         }
     }
@@ -130,20 +152,19 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         bar.clipChildren = false; bar.clipToPadding = false   // (the ticket's soft shadow falls a little round it, inside the bar)
         bar.addView(wallet, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H), l = 4f))
         col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
-        // owner, 12 Dec 2026: small filters one after another — Live Dance · Live · Singing (each its own list)
+        // the filters Live Dance · Live · Singing (owner, 16 Dec 2026: big — the three share the whole row; each its own list, here)
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
         for ((key, label) in listOf("dance" to "Live Dance", "live" to "Live", "sing" to "Singing")) {
-            val chip = Ui.text(ctx, label, 13.5f, Ui.c("#1E1B4B")).apply {
-                gravity = Gravity.CENTER; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
+            val chip = Ui.text(ctx, label, 16.5f, Ui.c("#1E1B4B")).apply {
+                gravity = Gravity.CENTER; isSingleLine = true
                 contentDescription = label
                 setOnClickListener {
-                    if (key == "dance") { screen.nav.go("/dance"); return@setOnClickListener }
-                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0) }
+                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
                 }
                 Ui.pressable(this, 0.95f)
             }
             chipViews[key] = chip
-            chips.addView(chip, DK.llp(DK.WRAP, Ui.dpi(32f), l = if (chips.isNotEmpty()) 8f else 0f))
+            chips.addView(chip, DK.llp(0, Ui.dpi(46f), 1f, l = if (chips.isNotEmpty()) 8f else 0f))
         }
         paintChips()
         col.addView(chips, DK.llp(DK.MATCH, DK.WRAP, t = 10f))
@@ -171,13 +192,20 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         })
         col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 8f))
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        goLive.setOnClickListener { val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen) }
+        goLive.setOnClickListener {
+            if (filter == "dance") {
+                val my = danceHome?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+                screen.nav.go(if (my != null) "/dance/${my.optString("id")}" else "/dance")
+                return@setOnClickListener
+            }
+            val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen)
+        }
         addView(goLive, DK.flp(DK.WRAP, Ui.dpi(54f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
         render()
-        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); screen.refreshHome(done) }
+        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
     }
 
-    private fun openRoom(r: JSONObject) = screen.nav.go("/live/${r.optString("id")}")
+    private fun openRoom(r: JSONObject) = screen.nav.go(if (r.optBoolean("dance")) "/dance/${r.optString("id")}" else "/live/${r.optString("id")}")
 
     /** (admins) the demo tools: /live?demo=1 — there is no Demo button on the page */
     fun openDemoIfAdmin() {
@@ -201,7 +229,31 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (visibility == View.VISIBLE && isAttachedToWindow && isShown) loadCoins()
     }
 
+    /** the Live Dance filter: the lives dancing now, in the same boxes */
+    private fun renderDance() {
+        val d = danceHome
+        val my = d?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+        goLive.visibility = if (d?.optBoolean("can_host") == true || my != null) View.VISIBLE else View.GONE
+        goLive.text = if (my != null) "Open My Live" else "Go Live Dance"
+        goLive.contentDescription = goLive.text
+        val items = ArrayList<Item>()
+        if (my != null) items.add(Item(T_MINE, danceCard(my)))
+        when {
+            d == null && danceErr.isEmpty() -> repeat(6) { items.add(Item(T_SKELETON, key = "s$it")) }
+            d == null -> items.add(Item(T_ERROR))
+            else -> {
+                val list = DK.arr(d.optJSONArray("rooms")).filter { it.optBoolean("live", true) && it.optString("id") != my?.optString("id") }
+                    .sortedByDescending { it.optLong("viewers") }
+                if (list.isEmpty()) items.add(Item(T_EMPTY)) else list.forEach { items.add(Item(T_ROOM, danceCard(it))) }
+            }
+        }
+        adapter.set(items)
+        loadDance()
+        loadCoins()
+    }
+
     fun render() {
+        if (filter == "dance") { renderDance(); return }
         val h = screen.home
         val mine = liveMine(h)
         goLive.visibility = if (h != null) View.VISIBLE else View.GONE
@@ -277,8 +329,9 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             T_MINE -> f.addView(liveMineBanner(ctx, it.room!!) { openRoom(it.room) }, DK.flp(DK.MATCH, DK.WRAP, l = 12f, t = 4f, r = 12f, b = 10f))
             T_ERROR -> {
                 val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }
-                c.addView(DK.t(ctx, screen.homeErr, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER })
-                c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
+                val dance = filter == "dance"
+                c.addView(DK.t(ctx, if (dance) danceErr else screen.homeErr, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER })
+                c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { if (dance) loadDance(true) else screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP, l = 16f, r = 16f))
             }
             T_EMPTY -> {
@@ -291,7 +344,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                     background = DK.oval(Ui.c("#ebe6ff"))
                     addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, DK.PURPLE, 34f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(78f), Ui.dpi(78f)))
-                c.addView(DK.t(ctx, if (filter == "sing") "No one is singing right now" else "No one is live right now", 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
+                c.addView(DK.t(ctx, when (filter) { "sing" -> "No one is singing right now"; "dance" -> "No one is dancing right now"; else -> "No one is live right now" }, 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
                 c.addView(DK.t(ctx, if (screen.home?.optBoolean("can_host") == true) "Go live and invite people to your seats." else "Check back soon. New lives start all the time.", 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP))
                 c.fadeUpIn()
