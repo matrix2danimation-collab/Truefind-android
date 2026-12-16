@@ -71,24 +71,24 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         addView(markers, LayoutParams(-1,px(76)))
         fun card(i:Int, image:Int, title:String, description:String, button:String, accent:String, click:(View)->Unit) {
             val tile = FrameLayout(ctx)
-            tile.background = rounded("#201342",12)
+            tile.background = rounded(listOf("#BFC9FE","#E1D0FD","#FCC6D6","#C5EDD5")[i],30)
             tile.clipToOutline = true
             tile.addView(ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
                 setImageResource(image)
-            }, FrameLayout.LayoutParams(-1,-1))
+            }, FrameLayout.LayoutParams(-1,px(648),Gravity.BOTTOM))
             fun line(view:TextView, words:String, size:Int, y:Int, height:Int, cta:Boolean=false) {
                 view.text = words
                 view.gravity = Gravity.CENTER
-                view.setTextColor(Color.WHITE)
+                view.setTextColor(if (cta) Color.WHITE else "#241C3D".toColorInt())
                 view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(size).toFloat())
                 if (size>28) view.setTypeface(view.typeface,android.graphics.Typeface.BOLD)
-                if (cta) view.background = rounded(accent,15)
+                if (cta) view.background = rounded(accent,42)
                 tile.addView(view, FrameLayout.LayoutParams(if(cta) px(360) else -1,px(height),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(y) })
             }
-            line(TextView(ctx),title,56,52,78)
-            line(if(i==3) reward else TextView(ctx),description,28,130,42)
-            line(TextView(ctx),button,36,633,78,true)
+            line(TextView(ctx),title,46,8,61)
+            line(if(i==3) reward else TextView(ctx),description,26,67,40)
+            line(TextView(ctx),button,30,642,82,true)
             tile.setOnClickListener { click(it) }
             strip.addView(tile,LayoutParams(px(648),px(759)).apply { if(i>0) leftMargin=px(16) })
             val hit = FrameLayout(ctx)
@@ -97,10 +97,10 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(m.pi(36f),-1))
         }
-        card(0,R.drawable.tfh_dance,"Live Dance","Watch your favourite moves","Watch Live","#394AD9") { dance() }
-        card(1,R.drawable.tfh_games,"Top Games","Play together on call","Play Games","#6C3BEF",games)
-        card(2,R.drawable.tfh_singing,"Live Singing","Sing along with friends","Join Singing","#C32663") { sing() }
-        card(3,R.drawable.tfh_share,"Share True Find","","Share","#078050") { share() }
+        card(0,R.drawable.tf_soft_dance,"Live Dance","Watch your favourite moves","Watch Live","#4547BE") { dance() }
+        card(1,R.drawable.tf_soft_games,"Top Games","Play together on call","Play Games","#6836D9",games)
+        card(2,R.drawable.tf_soft_singing,"Live Singing","Sing along with friends","Join Singing","#B42762") { sing() }
+        card(3,R.drawable.tf_soft_share,"Share True Find","","Share","#096A54") { share() }
         setShare(0)
         updateDots(0)
     }

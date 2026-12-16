@@ -60,12 +60,11 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     // card's own pad is, the card grows in around it, and the game cards come up from the bottom one by one.
     private lateinit var scrollView: View
     private lateinit var topCardView: View
-    private lateinit var padView: SvgView
+    private lateinit var padView: View
     private val gameCards = ArrayList<View>()
     private val cardPadShadow = listOf(Svg.Shadow(GamePad.CARD_SHADOW, 0f, 10f, 8.2f, G.c("#0b1632"), 0.45f))
     private val cardAt = IntArray(2)
     private var anchored = false
-
 
     // each game's Play button word ("Play · 20 coins" for a boy — see paintPlay)
     private val playLabels = mutableMapOf<String, Pair<TextView, View>>()
@@ -73,13 +72,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private lateinit var trust: View
     private lateinit var trustT: TextView
     init {
-        // owner, 8 Dec 2026: Games page in design P8 "Aurora" (picked from the 12 premium options): soft lavender with a pink
-        // and a sky light at the top, an aurora Top Games banner and white game cards with an aurora edge
-        background = CssBg(0f, listOf(
-            CssBg.Radial(0.22f, 0.066f, 0.46f, 0.175f, intArrayOf(G.ca("#FBCFE8", 0.8f), G.ca("#FBCFE8", 0f))),
-            CssBg.Radial(0.874f, 0.098f, 0.39f, 0.164f, intArrayOf(G.ca("#BAE6FD", 0.8f), G.ca("#BAE6FD", 0f))),
-        ), fill = G.c("#F6F4FF"))
-
+        background = G.round(Color.WHITE, 0f)
 
         val scroll = scrollPage(ctx)
         scrollView = scroll
@@ -145,7 +138,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         // the card fades in as one finished picture: faded part by part, its glows and shines would show as pale boxes
         topCardView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         cardLayered = true
-        padView.alpha = 0f
+        padView.alpha = 1f
         // the game cards wait below the screen (not faded: a fading card showed pale boxes behind its button and picture)
         val far = (rootView?.height ?: 0).let { if (it > 0) it * 1.5f else G.dp(2000f) }
         for (c in gameCards) { c.animate().cancel(); c.alpha = 1f; c.translationY = far }
@@ -156,42 +149,25 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     /** the landing pad pushes the card down by [px] (it springs back): GamesIntro moves its pad by the same */
     fun introDip(px: Float) { topCardView.translationY = px }
 
-    /**
-     * Where the card's pad is now, in the window: [out] = centre x, centre y, the pad's width (all px) and its turn (degrees).
-     * The card's place is read once (before the card grows in); the pad's own float is followed every frame.
-     */
-    fun introTarget(out: FloatArray): Boolean {
-        val v = padView
-        if (!v.isAttachedToWindow || v.width == 0 || v.height == 0) return false
+    /** Start at the tapped tile and settle at the measured header, including window insets. */
+    fun dockFrom(windowY: Float, p: Float) {
+        val v = topCardView
+        if (v.height == 0) return
         if (!anchored) {
-            (v.parent as? View ?: return false).getLocationInWindow(cardAt)
+            v.getLocationInWindow(cardAt)
             anchored = true
-            // its picture is drawn now, while it is hidden, so it is there the moment the flying pad lands
-            Svg.bitmapAsync(GamePad.CARD, v.width, v.height, GamePad.CARD_VB_W, cardPadShadow) { }
         }
-        val m = minOf(v.width / GamePad.CARD_VB_W, v.height / GamePad.CARD_VB_H)
-        val ox = (v.width - GamePad.CARD_VB_W * m) / 2f; val oy = (v.height - GamePad.CARD_VB_H * m) / 2f
-        // the pad's centre inside the picture (viewBox units → px), then turned with the view around its middle
-        val px = ox + (GamePad.CARD_PAD_X + GamePad.VB_W / 2f * GamePad.CARD_PAD_S - GamePad.CARD_VB_X) * m - v.width / 2f
-        val py = oy + (GamePad.CARD_PAD_Y + GamePad.VB_H / 2f * GamePad.CARD_PAD_S - GamePad.CARD_VB_Y) * m - v.height / 2f
-        val r = Math.toRadians(v.rotation.toDouble())
-        val rx = (px * Math.cos(r) - py * Math.sin(r)).toFloat(); val ry = (px * Math.sin(r) + py * Math.cos(r)).toFloat()
-        out[0] = cardAt[0] + v.left + v.width / 2f + v.translationX + rx
-        out[1] = cardAt[1] + v.top + v.height / 2f + v.translationY + ry
-        out[2] = GamePad.VB_W * GamePad.CARD_PAD_S * m
-        out[3] = v.rotation
-        return true
-    }
-
-    /** the card grows in around the landing pad: [p] 0..1 (it turns around the pad, so the pad's place never moves) */
-    fun introCard(p: Float) {
-        val c = topCardView
-        c.pivotX = padView.left + padView.width / 2f
-        c.pivotY = padView.top + padView.height / 2f
-        c.alpha = p
-        val s = 0.9f + 0.1f * p
-        c.scaleX = s; c.scaleY = s
-        if (p >= 1f && cardLayered) { cardLayered = false; c.setLayerType(View.LAYER_TYPE_NONE, null) }
+        val remaining = 1f - p
+        v.pivotX = v.width / 2f
+        v.pivotY = v.height / 2f
+        v.translationY = (windowY - cardAt[1] - v.height / 2f) * remaining
+        v.scaleX = 1f - 0.05f * remaining
+        v.scaleY = 1f + 0.14f * remaining
+        v.alpha = (p * 2f).coerceIn(0f, 1f)
+        if (p >= 1f && cardLayered) {
+            cardLayered = false
+            v.setLayerType(View.LAYER_TYPE_NONE, null)
+        }
     }
 
     /** the flying pad has landed: the card's own pad takes over (the same picture) */
@@ -273,10 +249,6 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         return row
     }
 
-    /** Design P8 "Aurora" (owner, 8 Dec 2026, from the 12 premium options): an aurora Top Games banner (pink → violet → sky)
-     *  with a frosted band under white chips, and white game cards with a 5 dp aurora edge, the game's picture in its own
-     *  soft light and a Play button in the same aurora (Heart Chase pink, Mood Changer violet → sky). The white pad still
-     *  sits top-right in the banner (the opening lands there). */
     private object P8 {
         val ink = G.c("#141B3D"); val sub = G.c("#6B6F8E"); val violet = G.c("#8B5CF6"); val neon = G.c("#39FF88")
         val hc = intArrayOf(G.c("#FF8FC6"), G.c("#EC407A")); val mc = intArrayOf(G.c("#A78BFA"), G.c("#38BDF8"))
@@ -287,7 +259,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
             background = G.round(G.ca("#ffffff", 0.22f), 99f, G.ca("#ffffff", 0.3f), 1f)
             pad(9f, 0f, 10f, 0f)
             addView(View(ctx).apply { background = G.oval(neon) }, LinearLayout.LayoutParams(G.dpi(6f), G.dpi(6f)))
-            addView(t(ctx, label, 10f, Color.WHITE, Ui.black, 0.1f))
+            addView(t(ctx, label, 10f, ink, Ui.black, 0.1f))
         }
         /** a white chip on the banner's frosted band */
         fun chip(ctx: Context, ic: String, label: String): View = G.hbox(ctx, 6f).apply {
@@ -307,34 +279,31 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     }
 
     private fun topCard(ctx: Context): View {
-        val card = PctFrame(ctx)
-        // the aurora, and along the bottom the frosted band the chips sit on (edge to edge; the card's round outline clips it)
-        card.background = android.graphics.drawable.LayerDrawable(arrayOf(CssBg(26f, listOf(
-            CssBg.Linear(120f, intArrayOf(G.c("#FF8FC6"), G.c("#A78BFA"), G.c("#7DD3FC")), floatArrayOf(0f, 0.5f, 1f)),
-            CssBg.Radial(0.18f, 0.93f, 0.34f, 0.64f, intArrayOf(G.ca("#FF5CA8", 0.35f), G.ca("#FF5CA8", 0f))),
-            CssBg.Radial(0.84f, 0.39f, 0.32f, 0.59f, intArrayOf(G.ca("#ffffff", 0.45f), G.ca("#ffffff", 0f))),
-        )), G.ca("#ffffff", 0.14f).toDrawable())).apply {
-            setLayerGravity(1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
-            setLayerHeight(1, G.dpi(64f))
-        }
-        G.shadow(card, 12f, G.ca("#A78BFA", 0.7f), 26f)
+        val card = FrameLayout(ctx)
+        card.background = G.round(G.c("#E1D0FD"), 24f)
+
         card.clipChildren = true
         card.clipToOutline = true
         card.pad(16f, 16f, 16f, 16f)
         rise(card, 0)
 
-        // the floating game pad — the white pad of the round Games button (the opening's pad flies in and sticks right here)
-        val pad = SvgView(ctx, GamePad.CARD, GamePad.CARD_VB_W, GamePad.CARD_VB_H).apply { shadows = cardPadShadow }
+        val pad = android.widget.ImageView(ctx).apply {
+            setImageResource(R.drawable.tf_soft_games)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
         padView = pad
-        card.place(pad, PctFrame.Spec(widthFrac = 0.46f, maxWdp = 176f, rightDp = 8f, topDp = 12f), FrameLayout.LayoutParams(G.dpi(100f), G.WRAP))
-        float(pad)
+        val side = (ctx.resources.displayMetrics.widthPixels * 0.34f).toInt().coerceAtMost(G.dpi(134f))
+        card.addView(pad, FrameLayout.LayoutParams(side, side, Gravity.END or Gravity.TOP).apply {
+            topMargin = -G.dpi(12f)
+            rightMargin = -G.dpi(10f)
+        })
 
         val col = G.vbox(ctx)
         col.addView(P8.pill(ctx, "GAME ZONE"), LinearLayout.LayoutParams(G.WRAP, G.dpi(22f)))
-        col.addView(P8.t(ctx, "Top Games", 30f, Color.WHITE, Ui.black), G.lp(G.WRAP, G.WRAP).m(t = 10f))
-        col.addView(P8.t(ctx, "Play together on call", 13f, G.ca("#ffffff", 0.92f), Ui.bold), G.lp(G.WRAP, G.WRAP).m(t = 2f))
+        col.addView(P8.t(ctx, "Top Games", 25f, P8.ink, Ui.black), G.lp(G.WRAP, G.WRAP).m(t = 10f))
+        col.addView(P8.t(ctx, "Play together on call", 12f, P8.sub, Ui.bold), G.lp(G.WRAP, G.WRAP).m(t = 2f))
         val chips = G.hbox(ctx, 8f)
-        listOf("Mic" to "On call", "Timer" to "Quick rounds", "Trophy" to "Score & win").forEach { (ic, t) ->
+        listOf("Mic" to "On call", "Timer" to "Quick rounds", "Trophy" to "1 vs 1").forEach { (ic, t) ->
             chips.addView(P8.chip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(30f)))
         }
         col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 46f))
@@ -345,16 +314,13 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun gameCard(ctx: Context, g: Live, i: Int): View {
         val heart = g.key == "heart-chase"
         val aurora = if (heart) P8.hc else P8.mc
+
         val card = FrameLayout(ctx)
         card.minimumHeight = G.dpi(166f)
-        card.background = CssBg(24f, listOf(CssBg.Radial(0.78f, 0.5f, 0.26f, 0.56f, intArrayOf(G.ca("#E9D5FF", 0.8f), G.ca("#E9D5FF", 0f)))),
-            fill = Color.WHITE, border = G.c("#EEE9FB"), borderDp = 1f)
-        G.shadow(card, 8f, G.ca("#7C5CDC", 0.4f), 24f)
+        card.background = G.round(G.c(if (heart) "#FFF1F5" else "#F2EFFF"), 24f)
+
         card.clipToOutline = true
         card.contentDescription = "Play ${g.title}. ${g.sub}. ${g.tags.joinToString(", ") { it.second }}"
-        // the aurora edge along the top
-        card.addView(View(ctx).apply { background = CssBg(0f, listOf(CssBg.Linear(120f, aurora))); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-            FrameLayout.LayoutParams(G.MATCH, G.dpi(5f), Gravity.TOP))
 
         // the game's picture in its own soft light, at the right
         val art = SvgView(ctx, g.art, 150f, 130f).apply { shadows = g.shadow }

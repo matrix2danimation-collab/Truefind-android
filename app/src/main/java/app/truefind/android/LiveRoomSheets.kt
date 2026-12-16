@@ -668,13 +668,13 @@ object LiveRoomSheets {
             // my coins + Recharge
             val coinRow = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(T36.TINT); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1f), DK.LINE) }
+                background = GradientDrawable().apply { setColor(Color.WHITE) }
                 setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f))
             }
             coinRow.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(30f)) }, DK.llp(Ui.dpi(30f), Ui.dpi(30f)))
             val coinTv = DK.t(ctx, "My Coins: …", 16f, DK.INK)
             coinRow.addView(coinTv, DK.llp(0, DK.WRAP, 1f, l = 10f, r = 8f))
-            coinRow.addView(DK.button(ctx, "Recharge", null, 38f, 14f).apply {
+            coinRow.addView(DK.button(ctx, "Top up", null, 38f, 14f).apply {
                 setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); elevation = 0f
                 setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(DIcon.PLUS, Color.WHITE, 16f), null); compoundDrawablePadding = Ui.dpi(4f)
                 setOnClickListener { s.close(); screen.nav.go("/wallet") }
@@ -685,7 +685,7 @@ object LiveRoomSheets {
             }
             // who gets it
             val toRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            if (people.size > 1) col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(toRow) }, DK.llp(t = 10f))
+            col.addView(toRow, DK.llp(t = 8f))
             // groups
             val grpRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(grpRow) }, DK.llp(t = 12f, b = 10f))
@@ -711,12 +711,12 @@ object LiveRoomSheets {
             col.addView(grid, DK.llp(DK.MATCH, DK.WRAP))
             // x1 x5 x10 x20
             val countRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            countRow.addView(Ui.text(ctx, "Send", 13.5f, DK.SUB), DK.llp(DK.WRAP, DK.WRAP, r = 8f))
+            countRow.addView(Ui.text(ctx, "Quantity", 13f, DK.SUB), DK.llp(DK.WRAP, DK.WRAP, r = 8f))
             val countViews = ArrayList<TextView>()
             LK.GIFT_COUNTS.forEach { n ->
                 val v = Ui.text(ctx, "x$n", 14f, DK.INK).apply { gravity = Gravity.CENTER; contentDescription = "x$n"; isClickable = true; setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0); minWidth = Ui.dpi(46f) }
                 countViews.add(v)
-                countRow.addView(v, DK.llp(DK.WRAP, Ui.dpi(34f), r = 8f))
+                countRow.addView(v, DK.llp(0, Ui.dpi(36f), 1f, r = 5f))
             }
             col.addView(countRow, DK.llp(t = 10f))
             val err = LinearLayout(ctx).apply {
@@ -756,15 +756,15 @@ object LiveRoomSheets {
                     v.findViewWithTag<TextView>("p").text = LK.n(g.price)
                     val on = sel?.id == g.id
                     v.background = if (on) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#f1eeff"), Color.WHITE)).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(2f), DK.PURPLE) }
-                        else GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
-                    v.elevation = if (on) Ui.dp(3f) else 0f
+                        else GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f) }
+                    v.elevation = 0f
                     v.contentDescription = "${g.name}, ${g.price} coins"
                     v.isSelected = on
                     v.setOnClickListener { sel = g; err.visibility = View.GONE; paint() }
                 }
             }
             grid.adapter = adapter
-            fun setCat(k: String) { cat = k; adapter.items = LK.GIFTS.filter { it.g == cat }; adapter.notifyDataSetChanged(); paint() }
+            fun setCat(k: String) { cat = k; sel = null; adapter.items = LK.GIFTS.filter { it.g == cat }; adapter.notifyDataSetChanged(); paint() }
             grid.swipe = { dx ->
                 val i = DK.GIFT_GROUPS.indexOfFirst { it.first == cat }
                 val n = DK.GIFT_GROUPS[(i + if (dx < 0) 1 else -1).coerceIn(0, DK.GIFT_GROUPS.size - 1)]
@@ -772,25 +772,42 @@ object LiveRoomSheets {
             }
             paint = {
                 toRow.removeAllViews()
-                if (people.size > 1) people.forEach { p ->
-                    val on = p.optString("user_id") == to
-                    val chip = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                        background = GradientDrawable().apply { setColor(if (on) DK.SOFT else Color.WHITE); cornerRadius = Ui.dp(20f); setStroke(Ui.dpi(if (on) 2f else 1.5f), if (on) DK.PURPLE else DK.LINE) }
-                        setPadding(Ui.dpi(4f), 0, Ui.dpi(12f), 0)
-                        isClickable = true; isSelected = on; contentDescription = "Gift to ${p.optString("name")}"
-                        setOnClickListener { to = p.optString("user_id"); paint() }
+                val receiver = people.first { it.optString("user_id") == to }
+                val selector = LinearLayout(ctx).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = DK.pill(DK.SOFT, DK.SOFT, 1f)
+                    setPadding(Ui.dpi(8f), 0, Ui.dpi(14f), 0)
+                    addView(AvatarView(ctx, 30f).apply { set(receiver.optString("photo")) })
+                    addView(Ui.text(ctx, "To   " + receiver.optString("name"), 14f, DK.INK).apply {
+                        setSingleLine(true)
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    }, DK.llp(0, DK.WRAP, 1f, l = 10f))
+                    if (people.size > 1) {
+                        addView(Ui.text(ctx, "Change  ⌄", 13f, DK.PURPLE))
+                        setOnClickListener {
+                            if (!busy) android.widget.PopupMenu(ctx, it).apply {
+                                people.forEachIndexed { index, person ->
+                                    menu.add(0, index + 1, index, person.optString("name"))
+                                }
+                                setOnMenuItemClickListener { item ->
+                                    if (!busy) {
+                                        to = people[item.itemId - 1].optString("user_id")
+                                        paint()
+                                    }
+                                    true
+                                }
+                                show()
+                            }
+                        }
                     }
-                    chip.addView(AvatarView(ctx, 30f).apply { set(p.optString("photo")) })
-                    chip.addView(Ui.text(ctx, DK.first(p.optString("name")) + if (p.optString("user_id") == host.optString("user_id")) " 👑" else "", 13.5f, DK.INK), DK.llp(DK.WRAP, DK.WRAP, l = 7f))
-                    toRow.addView(chip, DK.llp(DK.WRAP, Ui.dpi(40f), r = 8f))
                 }
+                toRow.addView(selector, DK.llp(DK.MATCH, Ui.dpi(44f)))
                 grpRow.removeAllViews()
-                DK.GIFT_GROUPS.forEach { (k, label, icon) ->
+                DK.GIFT_GROUPS.forEach { (k, label, _) ->
                     val on = k == cat
-                    grpRow.addView(Ui.text(ctx, "$icon $label", 14f, if (on) Color.WHITE else DK.INK).apply {
+                    grpRow.addView(Ui.text(ctx, label, 13f, if (on) DK.PURPLE else DK.SUB).apply {
                         gravity = Gravity.CENTER; isClickable = true; isSelected = on; contentDescription = label
-                        background = if (on) DK.grad(DK.GRAD, 19f) else DK.pill(Color.WHITE, DK.LINE, 1.5f)
+                        background = DK.pill(if (on) DK.SOFT else Color.WHITE, Color.WHITE, 1f)
                         setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
                         setOnClickListener { if (cat != k) setCat(k) }
                     }, DK.llp(DK.WRAP, Ui.dpi(38f), r = 8f))
@@ -798,14 +815,14 @@ object LiveRoomSheets {
                 countViews.forEachIndexed { i, v ->
                     val on = LK.GIFT_COUNTS[i] == count
                     v.setTextColor(if (on) Color.WHITE else DK.INK)
-                    v.background = if (on) DK.grad(DK.GRAD, 17f) else DK.pill(Color.WHITE, DK.LINE, 1.5f)
+                    v.background = if (on) DK.grad(DK.GRAD, 17f) else DK.pill(DK.SOFT, DK.SOFT, 1f)
                     v.isSelected = on
                     v.setOnClickListener { count = LK.GIFT_COUNTS[i]; paint() }
                 }
                 adapter.notifyItemRangeChanged(0, adapter.itemCount)
                 val g = sel
                 if (!send.busy) {
-                    send.btn.text = if (g != null) "Send Gift · ${LK.n(g.price.toLong() * count)} coins" else "Choose a gift"
+                    send.btn.text = if (g != null) "Send ${g.name} · ${LK.n(g.price.toLong() * count)} coins" else "Choose a gift"
                 }
                 send.btn.alpha = if (g == null) 0.55f else 1f
                 send.btn.contentDescription = if (g != null) "Send Gift" else "Choose a gift"
