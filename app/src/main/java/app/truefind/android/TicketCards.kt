@@ -383,11 +383,7 @@ object TK {
             val dIn = g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
-                else CoverPic(ctx, "", 0f, round = true).apply {
-                    bitmap = Tf.pic(ctx, face)
-                    // Home (owner, 16 Dec 2026): the face a little bigger — the shoulders go a little lower
-                    if (home) { zoom = 1.18f; focusY = .40f }
-                }
+                else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }   // (no zoom: owner, 16 Dec 2026 — the face grows only with the circle)
             val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
             if (style.premium) {
                 photo.background = FoilRing(m, style)
