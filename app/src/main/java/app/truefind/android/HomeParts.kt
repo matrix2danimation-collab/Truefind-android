@@ -263,11 +263,16 @@ class CoverPic(ctx: Context, private val asset: String, private val radiusPx: Fl
     var bitmap: Bitmap? = null
         set(v) { field = v; invalidate() }
     private val photoBrush = app.truefind.android.PhotoBrush()
+    /** zoom in (1 = fill): the picture grows round [focusY] (0 top … 1 bottom) — Home's cards bring the face forward */
+    var zoom = 1f
+    var focusY = .5f
     override fun onDraw(c: Canvas) {
         val b = bitmap ?: Tf.pic(context, asset) ?: return
         val w = width.toFloat(); val h = height.toFloat()
-        val k = max(w / b.width, h / b.height)
-        p.shader = photoBrush.crop(b, k, (w - b.width * k) / 2f, (h - b.height * k) / 2f)
+        val k = max(w / b.width, h / b.height) * zoom
+        val bw = b.width * k; val bh = b.height * k
+        val dy = if (zoom == 1f) (h - bh) / 2f else (h / 2f - bh * focusY).coerceIn(h - bh, 0f)
+        p.shader = photoBrush.crop(b, k, (w - bw) / 2f, dy)
         r.set(0f, 0f, w, h)
         if (round) c.drawOval(r, p) else c.drawRoundRect(r, radiusPx, radiusPx, p)
         p.shader = null

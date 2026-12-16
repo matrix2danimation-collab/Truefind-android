@@ -92,7 +92,10 @@ object TK {
     private const val RATE_SLOT = 17f
     private const val RATE_H = 16f
     /** a Home card with its coin rate */
-    const val HEIGHT_RATE = HEIGHT + RATE_SLOT
+    /** Home's cards (owner, 16 Dec 2026): a bigger photo circle (76 → 92), so their top is 12 taller */
+    private const val HOME_PHOTO = 92f
+    private const val HOME_LIFT = 12f
+    const val HEIGHT_RATE = HEIGHT + RATE_SLOT + HOME_LIFT
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
     val PAPER = Color.WHITE   // (owner, 7 Dec 2026: the profile cards pure white on the #F6F4FF page; was #FAF8FF)
     private val PAPER_TOP = Grad(160f, intArrayOf("#FDFBFF".toColorInt(), "#F2ECFF".toColorInt()))
@@ -352,9 +355,12 @@ object TK {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
         private val rateH = if (rate > 0 && !noButton) RATE_SLOT else 0f
-        private val nameY = NAME_Y + rateH
-        private val btnY = BTN_Y + rateH
-        private val heightPx = m.pi((if (noButton) HEIGHT_NB else HEIGHT) + rateH)
+        /** Home's cards (owner, 16 Dec 2026): the bigger photo and the taller top */
+        private val home = rateH > 0f
+        private val lift = if (home) HOME_LIFT else 0f
+        private val nameY = NAME_Y + rateH + lift
+        private val btnY = BTN_Y + rateH + lift
+        private val heightPx = m.pi((if (noButton) HEIGHT_NB else HEIGHT) + rateH + lift)
         private var crown: View? = null
         private var nameView: TextView? = null
         init {
@@ -365,39 +371,47 @@ object TK {
             val vis = shown(style, kind, white = true)
             background = if (homeTint in 0..5 && !style.premium) {
                 val tint = listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint]
-                TicketBg(m, vis, g.dashW, homeColor = tint.toColorInt())
-            } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium))
+                TicketBg(m, vis, g.dashW, homeColor = tint.toColorInt(), lift = lift)
+            } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium), lift = lift)
             if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
+            // Home's cards (owner, 16 Dec 2026): the circle 92 (was 76), a fair space still on each side
+            val pS = if (home) HOME_PHOTO else g.photo
+            val pTop = if (home) g.photoTop - 4f else g.photoTop
+            val dIn = g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
-                else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }
+                else CoverPic(ctx, "", 0f, round = true).apply {
+                    bitmap = Tf.pic(ctx, face)
+                    // Home (owner, 16 Dec 2026): the face a little bigger — the shoulders go a little lower
+                    if (home) { zoom = 1.18f; focusY = .40f }
+                }
             val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
             if (style.premium) {
                 photo.background = FoilRing(m, style)
-                photo.addView(pic, LayoutParams(m.pi(g.photo - 9f), m.pi(g.photo - 9f), Gravity.CENTER))
+                photo.addView(pic, LayoutParams(m.pi(pS - 9f), m.pi(pS - 9f), Gravity.CENTER))
             } else if (tier >= 0) {
-                val ph = m.pi(g.photo * PRing.PHOTO)
+                val ph = m.pi(pS * PRing.PHOTO)
                 photo.addView(pic, LayoutParams(ph, ph, Gravity.CENTER))
                 photo.addView(ProfileRingView(ctx, tier), LayoutParams(-1, -1, Gravity.CENTER))
             } else {
-                photo.background = CssBox(Color.WHITE, g.photo / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
-                photo.addView(pic, LayoutParams(m.pi(g.photo - 6f), m.pi(g.photo - 6f), Gravity.CENTER))
+                photo.background = CssBox(Color.WHITE, pS / 2f * m.z, shadows = g.photoShadow?.let { listOf(Sh(it.dx * m.z, it.dy * m.z, it.blur * m.z, 0f, it.color)) } ?: emptyList())
+                photo.addView(pic, LayoutParams(m.pi(pS - 6f), m.pi(pS - 6f), Gravity.CENTER))
             }
             // the green dot breathes (owner, 5 Dec 2026): its view is wider than the dot so the soft ring can go out round it;
             // the dot's middle stays where it was
             if (online && flat) {
                 photo.addView(View(ctx).apply { background = CssBox(c("#22C55E"), 999f, g.dotEdge * m.z, Color.WHITE); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
-                    LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(g.dotIn); rightMargin = m.pi(g.dotIn) })
+                    LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(dIn); rightMargin = m.pi(dIn) })
             } else if (online) {
                 val d = g.dot * 2.4f
-                val shift = g.dotIn + g.dot / 2f - d / 2f
+                val shift = dIn + g.dot / 2f - d / 2f
                 photo.addView(HP.BreathDot(ctx, m.px(g.dot), m.px(g.dotEdge)),
                     LayoutParams(m.pi(d), m.pi(d), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(shift); rightMargin = m.pi(shift) })
             }
-            addView(photo, LayoutParams(m.pi(g.photo), m.pi(g.photo), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop) })
+            addView(photo, LayoutParams(m.pi(pS), m.pi(pS), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(pTop) })
 
             // the language pill: white, a thin lavender edge, sitting on the photo's lower edge (half on it, half under it)
             if (lang.isNotEmpty()) {
@@ -411,7 +425,7 @@ object TK {
                         shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-                addView(pill, LayoutParams(-2, m.pi(16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(g.photoTop + g.photo - 9f) })
+                addView(pill, LayoutParams(-2, m.pi(16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(pTop + pS - 9f) })
             }
 
             // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside
@@ -432,7 +446,7 @@ object TK {
                 }
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
                 pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, "#D97706".toColorInt()), LinearLayout.LayoutParams(-2, -2))
-                addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f) })
+                addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f + lift) })
             }
 
             // the name, in the middle; a premium card's crown just before it (the name stays in the middle)
@@ -588,7 +602,7 @@ object TK {
         100f, 84f, 1f, .8f, 20f, 80f, .8f, .7f, 70f, 92f, .6f, .6f, 88f, 8f, .7f, .7f, 40f, 64f, .6f, .5f, 132f, 92f, .9f, .8f)
 
     /** the ticket itself: shadow (premium), the white (or ivory) card, the coloured top, its pictures, the dashed line, the edge */
-    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0, private val homeColor: Int = 0) : Drawable() {
+    class TicketBg(private val m: Zm, private val st: Style, private val dashW: Float, private val doodle: Int = 0, private val homeColor: Int = 0, private val lift: Float = 0f) : Drawable() {
         private val doodles: List<Doodle>? = if (doodle != 0) DOODLE_ICONS else null
         private val shape = Path()
         /** the ticket's outline (the card with its two holes) — the tap shade is drawn in it */
@@ -614,7 +628,7 @@ object TK {
             super.onBoundsChange(b)
             val u = m.px(1f)
             val l = b.left.toFloat(); val t = b.top.toFloat(); val r = b.right.toFloat(); val bt = b.bottom.toFloat()
-            val cy = t + CUT_Y * u
+            val cy = t + (CUT_Y + lift) * u
             // the card with its two holes; the edge 1.5 wide all round, round the holes too (the edge follows the cut)
             val card = Path().apply { addRoundRect(RectF(l, t, r, bt), RADIUS * u, RADIUS * u, Path.Direction.CW) }
             val holes = Path().apply { addCircle(l + .5f * u, cy, CUT_R * u, Path.Direction.CW); addCircle(r - .5f * u, cy, CUT_R * u, Path.Direction.CW) }
@@ -626,7 +640,7 @@ object TK {
             // the page colour round each hole (the design lays a page-coloured circle there): no shadow under it
             cuts.reset(); cuts.addCircle(l + .5f * u, cy, CUT_EDGE_R * u, Path.Direction.CW); cuts.addCircle(r - .5f * u, cy, CUT_EDGE_R * u, Path.Direction.CW)
             // the coloured top: inside the edge, round top corners
-            topBox.set(l + EDGE * u, t + EDGE * u, r - EDGE * u, t + (EDGE + TOP) * u)
+            topBox.set(l + EDGE * u, t + EDGE * u, r - EDGE * u, t + (EDGE + TOP + lift) * u)
             val ir = (RADIUS - EDGE) * u
             val tp = Path().apply { addRoundRect(topBox, floatArrayOf(ir, ir, ir, ir, 0f, 0f, 0f, 0f), Path.Direction.CW) }
             topPath.reset(); topPath.op(tp, shape, Path.Op.INTERSECT)
@@ -681,7 +695,7 @@ object TK {
             val w = b.width() + 2 * padX; val h = b.height() + padT + padB
             if (b.width() <= 0 || b.height() <= 0 || w > 2400 || h > 2400) return
             // cards of the same look and size share one picture
-            val key = "t|${System.identityHashCode(st)}|$homeColor|$doodle|$dashW|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
+            val key = "t|${System.identityHashCode(st)}|$homeColor|$doodle|$dashW|$lift|${m.z}|${b.width()}x${b.height()}|$padX,$padT,$padB"
             Baked.get(key)?.let { baked = it; return }
             try {
                 val bmp = createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
@@ -722,7 +736,7 @@ object TK {
                     // as clear as the others, left and right alike), its lines never thinner than one pixel (lighter instead)
                     val x0 = topBox.left - EDGE * u; val y0 = topBox.top
                     for (d in it) {
-                        val x = Math.round(x0 + d.x * u).toFloat(); val y = Math.round(y0 + d.y * u).toFloat()
+                        val x = Math.round(x0 + d.x * u).toFloat(); val y = Math.round(y0 + d.y * (TOP + lift) / TOP * u).toFloat()
                         d.svg.draw(c, x, y, 9f * u, 9f * u, doodle, meet = false, minStrokePx = 1f)
                     }
                 }
