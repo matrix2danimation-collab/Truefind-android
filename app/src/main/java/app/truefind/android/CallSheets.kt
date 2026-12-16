@@ -631,17 +631,12 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         lockedBox.background = Tf.box(Color.argb(77, 128, 99, 255), 16f)
         lockedBox.setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
         lockedBox.addView(lockText.apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
-        val go = Tf.row(ctx, Gravity.CENTER).apply {
+        val backToCall = CallKit.t(ctx, "Back to call", 16f, CallKit.PURPLE, 800).apply {
+            gravity = Gravity.CENTER
             background = Tf.box(Color.WHITE, 16f)
-            minimumHeight = Ui.dpi(48f)
-            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(160, 108, 75, 255))
-            contentDescription = "Reconnect"
-            setOnClickListener { reconnect() }
+            setOnClickListener { onBack() }
         }
-        go.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(18f)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 8f))
-        go.addView(CallKit.t(ctx, "Reconnect", 16f, CallKit.PURPLE, 800))
-        Ui.pressable(go, .98f)
-        lockedBox.addView(go, Tf.ll(Tf.M, Tf.W, t = 8f))
+        lockedBox.addView(backToCall, Tf.ll(Tf.M, Ui.dpi(48f), t = 8f))
         chatBox.addView(lockedBox, Tf.ll(Tf.M, Tf.W, t = 10f))
         col.addView(chatBox, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = Ui.dpi(14f) })
         load()
@@ -652,14 +647,18 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         if (demo) {
             meId = "me"
             val p = JSONObject().put("name", s.otherName)
-            info = JSONObject().put("peer", p).put("premium", false).put("open", false).put("match_id", JSONObject.NULL)
+            info = JSONObject().put("peer",p).put("open",false).put("match_id","demo")
+                .put("free_left", if(s.practiceReply.isEmpty()) 1 else 0)
+            msgs.add(JSONObject().put("id","hi").put("from_user_id","me").put("kind","text").put("text","Hi 👋"))
+            if(s.practiceReply.isNotEmpty()) msgs.add(JSONObject().put("id","reply").put("from_user_id","me").put("kind","text").put("text",s.practiceReply))
+            renderMsgs(true)
             return
         }
         Api.me { r -> if (!dead) { meId = Tf.s(r.data, "id"); render() } }
         Api.invoke("callDate", JSONObject().put("call_id", s.callId).put("action", "peer")) { r ->
             if (dead) return@invoke
             if (r.ok) {
-                info = r.data
+                info = r.data.put("open",false).put("free_left",r.data.optInt("free_left",0).coerceIn(0,1))
                 Tf.s(r.data.optJSONObject("peer"), "photo").takeIf { it.isNotEmpty() }?.let { photoRaw = it; photoKey = "" }
                 watchChat()
             } else err = Tf.s(r.data, "error").ifEmpty { "Could not open the profile." }
@@ -708,8 +707,10 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         val m = matchId()
         if (t.isEmpty() || busy || m.isEmpty()) return
         val inf = info ?: return
-        if (!inf.optBoolean("open") && inf.optInt("free_left",0) < 1) { render(); return }
+        if (s.ended || inf.optInt("free_left",0) < 1) { render(); return }
         if (demo) {
+            s.practiceReply = t
+            inf.put("free_left",0)
             msgs.add(JSONObject().put("id", "d${System.currentTimeMillis()}").put("from_user_id", "me").put("kind", "text").put("text", t))
             input.setText("")
             render(); renderMsgs(true); return
@@ -721,7 +722,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
             if (r.ok) {
                 input.setText("")
                 // a free message (not reconnected yet — owner, 2 Dec 2026): how many are left
-                if (!inf.optBoolean("open")) inf.put("free_left", minOf((inf.optInt("free_left")-1).coerceAtLeast(0), r.data.optInt("free_left", 2)))
+                inf.put("open", false).put("free_left", 0)
                 val msg = r.data.optJSONObject("message")
                 if (msg != null && Tf.s(msg, "id").isNotEmpty() && msgs.none { Tf.s(it, "id") == Tf.s(msg, "id") }) msgs.add(msg)
                 renderMsgs(true)
@@ -771,7 +772,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         val m = matchId()
         val chatOpen = m.isNotEmpty()
         // (a boy's 2 free messages in a chat he hasn't reconnected: the box works until they are used)
-        val locked = inf != null && !inf.optBoolean("open") && inf.optInt("free_left", 0) < 1
+        val locked = s.ended || (inf != null && inf.optInt("free_left",0) < 1)
         // the card shrinks to 150 when the chat opens (flex-basis 300 → 150)
         (card.layoutParams as LinearLayout.LayoutParams).let { lp -> val h = Ui.dpi(if (chatOpen) 150f else 300f); if (lp.height != h) { lp.height = h; card.layoutParams = lp } }
         startBox.visibility = if (inf != null && !chatOpen) View.VISIBLE else View.GONE
@@ -786,7 +787,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         chatFree.setText(R.string.label_call_sheets_demo_not_sent)
         if (!demo && inf != null && !inf.optBoolean("open")) chatFree.text = "${inf.optInt("free_left",0)} free left"
         chatFree.visibility = if (!locked && (demo || inf?.optBoolean("open")==false)) View.VISIBLE else View.GONE
-        lockText.showLabel(R.string.label_call_sheets_chat_is_locked_reconnect_with_to, name)
+        lockText.text = if (demo) "Practice only · 2 of 2 sent" else "In-call chat locked · Continue in Reconnect after the call."
         sendErrText.text = sendErr; sendErrText.visibility = if (sendErr.isEmpty()) View.GONE else View.VISIBLE
         inputRow.visibility = if (locked) View.GONE else View.VISIBLE
         lockedBox.visibility = if (locked) View.VISIBLE else View.GONE

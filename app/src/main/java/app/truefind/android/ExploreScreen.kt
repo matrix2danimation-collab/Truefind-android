@@ -476,7 +476,7 @@ class ExploreScreen(
 
     private fun myGender(): String = Person.genderOf(me?.optString("gender", "") ?: "")
 
-    private fun everyone(): List<Person> = if (Person.SHOW_DEMO) profiles + Person.demoPeople(myGender()) else profiles
+    private fun everyone(): List<Person> = if (Demo.on && Person.SHOW_DEMO) profiles + Person.demoPeople(myGender()) else profiles.filterNot { it.demo }
 
     private fun filtered(all: List<Person>): List<Person> {
         val myCity = me?.optString("city", "")?.trim()?.lowercase().orEmpty()
@@ -568,6 +568,7 @@ class ExploreScreen(
         val now = everyone().firstOrNull { it.id == p.id }
         if (now == null || !now.online) { showToast("Just went offline"); return }
         if (now.demo) {
+            if (!Demo.on) { showToast("Demo profile · choose an online person"); return }
             go("/demo-call", JSONObject().put("type", now.callType).put("peer", peerJson(now)))
             return
         }
@@ -649,7 +650,7 @@ class ExploreScreen(
                 if (run != matchRun) return
                 if (stage == "search") {
                     // nobody real is free on the first look: while demo profiles are on, the demo call as before (nothing billed)
-                    if (++emptyLooks >= 2 && demoFallback(run, type)) return
+                    if (Demo.on && ++emptyLooks >= 2 && demoFallback(run, type)) return
                     searching = true
                     this@ExploreScreen.stage.show("search", type, rateOf(type), null, "")
                     return

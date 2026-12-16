@@ -110,6 +110,7 @@ class CallSession(
     var practiceEnded = false; private set
     private var practiceSec = 0L
     private var practiceEndedAt = -1L
+    var practiceReply = ""
     var practiceLiked = false; private set
     var practiceTheyLiked = false; private set
     /** test pictures: a fixed number of seconds left (low balance pill) */
@@ -148,7 +149,7 @@ class CallSession(
         get() {
             // the demo call: what the coins would last at this call's rate, counting down as it goes (nothing is billed);
             // no coins → no countdown (the duration shows instead)
-            if (practice) { previewSecsLeft?.let { return it }; val c = coins ?: return null; val r = if (video) 40 else 10; val all = (c / r) * 60; return if (all <= 0) null else maxOf(0L, all - seconds) }
+            if (practice) { previewSecsLeft?.let { return it }; val c = coins ?: return null; val r = if (video) 45 else 15; val all = (c / r) * 60; return if (all <= 0) null else maxOf(0L, all - seconds) }
             val rem = remaining ?: return null
             return maxOf(0L, rem - (SystemClock.elapsedRealtime() - tickAt) / 1000)
         }
@@ -449,14 +450,43 @@ class CallSession(
         }
     }
 
+    private var tickSent = 0L
+    private var tickApplied = 0L
+    var billingDelayed = false
+        private set
     private val tickAgain = Runnable { if (!disposed && status == "active") tick(again = true) }
     private fun tick(again: Boolean = false) {
+        val serial = ++tickSent
         Api.invoke("endCall", JSONObject().put("call_id", callId).put("action", "tick")) { r ->
             if (disposed || status != "active") return@invoke
             // a keep-alive lost to a busy server is sent again soon, not 15 s later (24 Nov: missed keep-alives for
             // 90 s let a running call count as over)
-            if (!r.ok) { if (!again && CallRules.retryStart(r.status)) main.postDelayed(tickAgain, 4000); return@invoke }
+            if (serial < tickApplied) return@invoke
+            if (!r.ok) {
+                if (isPayer) { billingDelayed = true; emit() }
+                if (!again && (r.status >= 500 || CallRules.retryStart(r.status))) {
+                    main.removeCallbacks(tickAgain)
+                    main.postDelayed(tickAgain, 2000)
+                }
+                return@invoke
+            }
+            tickApplied = serial
+            billingDelayed = false
+            main.removeCallbacks(tickAgain)
             val d = r.data
+            if (d.has("coins") && !d.isNull("coins")) {
+                coins = d.optLong("coins")
+                coinsAt = SystemClock.elapsedRealtime()
+            }
+            // A tick just before a server minute boundary must not wait another 15s.
+            val serverSeconds = d.optInt("seconds", -1)
+            if (serverSeconds >= 0 && isPayer && !d.optBoolean("ended")) {
+                val until = (15 - serverSeconds % 60 + 60) % 60
+                if (until in 1..14) {
+                    main.removeCallbacks(tickRun)
+                    main.postDelayed(tickRun, until * 1000L + 100L)
+                }
+            }
             if (d.optBoolean("ended")) {
                 if (d.optBoolean("ran_out")) ranOut = true
                 val c = d.optJSONObject("call")
@@ -464,7 +494,7 @@ class CallSession(
                 return@invoke
             }
             // (8 Dec 2026, scale) the payer's coins come with the keep-alive: the wallet is not asked every 20 s too
-            if (d.has("coins") && !d.isNull("coins")) { coins = d.optLong("coins"); coinsAt = SystemClock.elapsedRealtime() }
+
             if (d.has("remaining_seconds") && !d.isNull("remaining_seconds")) {
                 tickAt = SystemClock.elapsedRealtime()
                 remaining = d.optLong("remaining_seconds")
@@ -484,9 +514,10 @@ class CallSession(
         override fun run() {
             if (disposed || status != "active") return
             val fromTick = isPayer && coinsAt > 0L && SystemClock.elapsedRealtime() - coinsAt < 40_000L
+            val previousReceipt = tickApplied
             if (!fromTick) Api.invoke("getWallet", JSONObject().put("app", callApp)) { r ->
                 val v = r.data.optJSONObject("wallet")?.opt("coins")
-                if (!disposed && v is Number) { coins = v.toLong(); emit() }
+                if (!disposed && v is Number && previousReceipt == tickApplied) { coins = v.toLong(); emit() }
             }
             main.postDelayed(this, if (isPayer) 20000L else 60000L)
         }

@@ -272,15 +272,14 @@ class CallView(
         fly(x, y, tx - x, ty - y)
         flying = true
         conn.bind()
-        var err: String? = null
-        var answered = false
-        s.like { e -> answered = true; err = e; if (e != null) { landed = false; likeErr = e; conn.bind() } }
-        main.postDelayed({
+        s.like { e ->
             flying = false
-            if (!(answered && err != null)) landed = true
-            toast("Reconnect request sent to ${CallKit.firstName(s.otherName).ifEmpty { "them" }}", 2600)
+            landed = e == null
+            likeErr = e.orEmpty()
+            if (e != null) toast(e,3000)
+            else toast(if (s.practice) "Practice only · Hi simulated" else "Hi 👋 · Saved in Reconnect",2600)
             conn.bind()
-        }, 1000)
+        }
         @Suppress("UNUSED_EXPRESSION") btn
     }
 
@@ -415,7 +414,7 @@ class CallView(
             val ss = s.screenState
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
-            val rate = if (s.practice) (if (s.video) 40 else 10) else s.rate
+            val rate = if (s.practice) 0 else s.rate
             kind.showLabel(R.string.label_call_view_call, if (s.video) "Video" else "Voice", if (rate > 0) " · $rate coins/min" else "")
             // a Reconnect call that can't reach her: "Riya is away · Connecting you to someone online…"
             if (s.goingRandom) {
@@ -539,6 +538,7 @@ class CallView(
         private lateinit var minsChip: TextView
         private lateinit var durLabel: TextView
         private val duration = CallKit.t(ctx, "00:00", 20f, Color.WHITE, 700)
+        private var lastBilled = 0
         private val balance = CallKit.t(ctx, "—", 19f, Color.WHITE, 700)
         private lateinit var muteBtn: CallKit.RoundBtn
         private lateinit var camBtn: CallKit.RoundBtn
@@ -1058,7 +1058,18 @@ class CallView(
             }
             duration.text = if (countDown) CallKit.fmtLeft(left!!) else CallKit.fmt(s.seconds)
             duration.contentDescription = if (countDown) "Time left ${CallKit.fmtLeft(left!!)}" else "Duration ${CallKit.fmt(s.seconds)}"
-            balance.text = s.coins?.toString() ?: "—"
+            balance.text = when {
+                s.practice -> "Demo"
+                s.billingDelayed -> "Syncing…"
+                else -> s.coins?.toString() ?: "—"
+            }
+            val billed = s.call?.optInt("charged_coins",0) ?: 0
+            if (!s.practice && billed > lastBilled && !ended) {
+                lastBilled = billed
+                val earned = s.call?.optDouble("creator_earned",0.0) ?: 0.0
+                toast(if (s.isPayer) "$billed coins charged this call" else
+                    String.format(java.util.Locale.US,"₹%.2f earned this call",earned),2400)
+            }
             if (lastMuted != s.muted) {
                 lastMuted = s.muted
                 muteBtn.set(if (s.muted) "Unmute" else "Mute", if (s.muted) Color.WHITE else Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255),
