@@ -522,7 +522,7 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
     private fun fetch(list: List<String>) {
         val w = max(width, Ui.dpi(40f)); val h = max(height, Ui.dpi(40f))
         val a = list.firstOrNull { it.startsWith("asset:") }
-        if (a != null) { bmp = Tf.pic(context, a.removePrefix("asset:")); invalidate(); onLoaded?.invoke(bmp != null); return }
+        if (a != null) { bmp = if (MemberPortraits.bundled(a)) TrueFindArt.portrait("", false, max(w,h).coerceIn(384,768), false, a.removePrefix("asset:")) else Tf.pic(context, a.removePrefix("asset:")); invalidate(); onLoaded?.invoke(bmp != null); return }
         val hit = Photos.cachedCover(list, w, h)
         if (hit != null) { bmp = hit; invalidate(); onLoaded?.invoke(true); return }
         bmp = null; invalidate()

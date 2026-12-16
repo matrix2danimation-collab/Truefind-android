@@ -334,7 +334,7 @@ class MainActivity : ComponentActivity() {
         Push.onMessage = { t -> runOnUiThread {
             if (::work.isInitialized && (t == "msg" || t == "like" || t == "info")) work.unreadSoon(300)
             // a member is calling this expert for a booked session (owner, 7 Dec 2026): Expert Talk looks at once
-            // (16 Dec 2026: Expert Talk is removed from the app — its push no longer opens anything)
+            if (t == "et" && ::pages.isInitialized) pages.expert.watchNow()
         } }
         Push.onCall = { id -> runOnUiThread { if (::calls.isInitialized) calls.pushWhileOpen(id) } }
         Push.init(this)
@@ -615,8 +615,7 @@ class MainActivity : ComponentActivity() {
             override fun offline(on: Boolean) { note(if (on) "the sign-in could not be checked (no answer from the server)" else "the server answers again"); status.setSessionOffline(on) }
             // an Expert Talk expert uses the whole app (owner, 7 Dec 2026): no page is closed to her any more; her phone
             // only watches for a member calling her for a booked session (ExpertTalkScreen.watch)
-            // owner, 16 Dec 2026: Expert Talk is removed from the app — an expert account is an ordinary member now
-            override fun expert(on: Boolean) { pages.expertAccount = false }
+            override fun expert(on: Boolean) { pages.expertAccount = on; pages.expert.watch(on) }
             override fun barShown(): Boolean = pages.navShown
         })
         // an expert away from Expert Talk (owner, 7 Dec 2026): a member calling her for a session brings Expert Talk up —
@@ -1179,7 +1178,7 @@ class MainActivity : ComponentActivity() {
      * Between two of them the whole row slides, as FRND's bar pages do (owner, 7 Dec 2026) — see update().
      */
     private fun barIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
-        "/" -> 0; "/explore" -> 1; "/live" -> 2; "/chats" -> 3; else -> -1
+        "/" -> 0; "/explore" -> 1; "/live" -> 2; "/expert-talk" -> 3; "/chats" -> 4; else -> -1
     }
     private fun uptime() = android.os.SystemClock.uptimeMillis()
 
@@ -1330,7 +1329,7 @@ class MainActivity : ComponentActivity() {
         // visit is only a slide too (owner, 3 Dec 2026: "the bar's pages feel heavy")
         whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
         // Expert Talk from its last kept answer (no server call): its first visit is only a slide too
-        // (16 Dec 2026: Expert Talk removed — nothing made ahead any more)
+        whenQuiet(4200, "Expert Talk") { if (!pages.onExpert) pages.expert.prepare() }
         // the chat page itself, made once off the screen (nothing opened, nothing asked from the server): the first chat
         // opened is then only filled and slid in, not built first (owner, 8 Dec 2026: "चैट … प्रोफाइल खोलते टाइम … कहीं भी हैंग ना हो")
         whenQuiet(5200, "a chat") { if (chatRoom == null) room() }

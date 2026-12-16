@@ -79,7 +79,7 @@ object TrueFindArt {
     /** Decode thumbnails off the UI thread. Reusing compressed originals keeps uploads sharp. */
     fun thumbnail(ctx: Context, name: String): Bitmap? = runCatching {
         ctx.assets.open(path(name)).use {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 })
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 1; inPreferredConfig = Bitmap.Config.ARGB_8888 })
         }
     }.getOrNull()
 }

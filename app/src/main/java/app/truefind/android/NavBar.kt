@@ -42,8 +42,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     // owner, 3 Dec 2026: Live in the very centre (after Explore, before Expert Talk) — the blinking red dot with three
     // half-circle waves going out on each side; it opens Live Rooms (/live)
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("live", "Live", "/live"), Item("recent", "Reconnect", "/chats"))
-    // owner, 16 Dec 2026: Expert Talk is removed from the app: Home · Explore · Live · Reconnect
+        Item("live", "Live", "/live"), Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
+
 
     private val ON = Ui.c("#6c4bff"); private val OFF = Ui.c("#6b7a9c")
     private val wDp: Float get() = minOf(resources.displayMetrics.widthPixels / resources.displayMetrics.density, 480f)

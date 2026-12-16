@@ -761,6 +761,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun openItem(it: Item) {
         if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
         if (opening.isNotEmpty()) return
+        if (!it.open && it.call != null && !GoOnlineMode.isGirl(context)) { openUnlock(it); return }
         if (it.matchId.isNotEmpty()) { ChatCache.putChat(it.raw); pages.go("/chat/${it.matchId}"); return }
         opening = it.key; render()
         withChat(it) { id, err ->
@@ -795,6 +796,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
      * to her by itself and the chat opens — he may send one more message, then it locks ("केवल 2 ही मैसेज").
      */
     private fun reconnectTap(it: Item) {
+        if (!it.open && it.call != null && !GoOnlineMode.isGirl(context)) { openUnlock(it); return }
         if (opening.isNotEmpty()) return
         opening = it.key; render()
         val body = JSONObject().put("action", "open")

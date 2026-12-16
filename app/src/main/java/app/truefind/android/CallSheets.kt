@@ -708,19 +708,20 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         val m = matchId()
         if (t.isEmpty() || busy || m.isEmpty()) return
         val inf = info ?: return
+        if (!inf.optBoolean("open") && inf.optInt("free_left",0) < 1) { render(); return }
         if (demo) {
             msgs.add(JSONObject().put("id", "d${System.currentTimeMillis()}").put("from_user_id", "me").put("kind", "text").put("text", t))
             input.setText("")
             render(); renderMsgs(true); return
         }
         busy = true; sendErr = ""; render()
-        Api.invoke("sendMessage", JSONObject().put("match_id", m).put("kind", "text").put("text", t)) { r ->
+        Api.invoke("sendMessage", JSONObject().put("match_id", m).put("call_id", s.callId).put("kind", "text").put("text", t)) { r ->
             busy = false
             if (dead) return@invoke
             if (r.ok) {
                 input.setText("")
                 // a free message (not reconnected yet — owner, 2 Dec 2026): how many are left
-                if (r.data.has("free_left")) inf.put("free_left", r.data.optInt("free_left"))
+                if (!inf.optBoolean("open")) inf.put("free_left", minOf((inf.optInt("free_left")-1).coerceAtLeast(0), r.data.optInt("free_left", 2)))
                 val msg = r.data.optJSONObject("message")
                 if (msg != null && Tf.s(msg, "id").isNotEmpty() && msgs.none { Tf.s(it, "id") == Tf.s(msg, "id") }) msgs.add(msg)
                 renderMsgs(true)
@@ -783,7 +784,8 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         startBox.alpha = if (busy && !chatOpen) .6f else 1f
         chatTitle.showLabel(R.string.label_call_sheets_chat_with, name)
         chatFree.setText(R.string.label_call_sheets_demo_not_sent)
-        chatFree.visibility = if (demo && !locked) View.VISIBLE else View.GONE
+        if (!demo && inf != null && !inf.optBoolean("open")) chatFree.text = "${inf.optInt("free_left",0)} free left"
+        chatFree.visibility = if (!locked && (demo || inf?.optBoolean("open")==false)) View.VISIBLE else View.GONE
         lockText.showLabel(R.string.label_call_sheets_chat_is_locked_reconnect_with_to, name)
         sendErrText.text = sendErr; sendErrText.visibility = if (sendErr.isEmpty()) View.GONE else View.VISIBLE
         inputRow.visibility = if (locked) View.GONE else View.VISIBLE

@@ -114,12 +114,12 @@ class Router {
     fun clear() { stack.clear() }
 
     /**
-     * Owner, 16 Dec 2026: Expert Talk and all the old games are removed from True Find (a new game comes later).
+     * Owner, 16 Dec 2026: The old games are removed from True Find (a new game comes later).
      * Any old link to them (a notification, a saved address, a deep link) opens Home instead.
      */
     private fun closed(full: String): String {
         val p = full.substringBefore('?').substringBefore('#')
-        return if (p == "/expert-talk" || p.startsWith("/expert-talk/") || p == "/games" || p.startsWith("/games/")) "/" else full
+        return if (p == "/games" || p.startsWith("/games/")) "/" else full
     }
 
     fun go(full: String, state: JSONObject? = null, replace: Boolean = false) {

@@ -144,7 +144,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** my reels, newest first (owner, 8 Dec 2026: "और रील भी डाल सकते हैं") */
     val reels: List<PostGrid.Post> get() = PostGrid.reelsOf(profile?.optJSONArray("reels"))
     /** the round photo: the main photo, else the first photo that is not in review */
-    val displayRaws: List<String> get() = MemberPortraits.chosen(MyRing.avatar)?.let { listOf(it) } ?: avatarRaws
+    val displayRaws: List<String> get() = listOf(MemberPortraits.chosen(MyRing.avatar) ?: "asset:" + TrueFindArt.face(isFemale, HomeRules.idOf(profile ?: me)))
     val avatarRaws: List<String> get() = listOfNotNull(PR.srcOf(profile?.opt("profile_picture")).ifEmpty { null }, photos.firstOrNull { !it.pending }?.ref)
     val unread: Int get() = notifications.count { !PR.truthy(it.opt("read")) && !PR.truthy(it.opt("is_read")) }
     val premiumActive: Boolean get() = premium?.let { p -> !PR.truthy(p.opt("until")) || Tf.ms(PR.s(p, "until")) > System.currentTimeMillis() } ?: false
@@ -414,54 +414,8 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         p { bytes, type -> if (bytes != null) done(bytes, type) }
     }
 
-    private fun addPhoto() {
-        if (uploading) return
-        pick { bytes, type ->
-            val p = profile ?: return@pick
-            if (!type.startsWith("image/")) { say("Please choose a photo.", true); return@pick }
-            if (photos.size >= PR.MAX_PHOTOS) { say("You can add up to ${PR.MAX_PHOTOS} photos.", true); return@pick }
-            if (bytes.size > 15 * 1024 * 1024) { say("This photo is too big. Please choose another one.", true); return@pick }
-            uploading = true; renderPage()
-            PUp.photoAndThumb(bytes, type) { up ->
-                if (up.url.isEmpty()) { uploading = false; renderPage(); say(PR.errText(up.error?.data, "Could not add the photo. Please try again."), true); return@photoAndThumb }
-                val list = currentList()
-                val next = JSONArray(); for (i in 0 until list.length()) next.put(list.opt(i)); next.put(makeItem(up.url))
-                val trimmed = JSONArray(); for (i in 0 until min(next.length(), PR.MAX_PHOTOS)) trimmed.put(next.opt(i))
-                val updates = JSONObject().put(photoField, trimmed)
-                thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
-                if (!PR.truthy(p.opt("profile_picture"))) updates.put("profile_picture", up.url)
-                saveUpdates(updates) { _, err ->
-                    uploading = false; renderPage()
-                    // (owner, 8 Dec 2026: no review — the photo is on the profile at once)
-                    if (err == null) say("Photo added.") else say(PR.errText(err, "Could not add the photo. Please try again."), true)
-                }
-            }
-        }
-    }
-
-    fun changeAvatar() {
-        if (uploadingAvatar) return
-        // the profile photo is replaced by the new one at once
-        mainPhoto()?.let { m -> if (m.own) { replacePhoto(m); return } }
-        pick { bytes, type ->
-            if (profile == null) return@pick
-            if (!type.startsWith("image/")) { say("Please choose a photo.", true); return@pick }
-            if (bytes.size > 15 * 1024 * 1024) { say("This photo is too big. Please choose another one.", true); return@pick }
-            uploadingAvatar = true; renderPage(); edit?.profileChanged()
-            PUp.photoAndThumb(bytes, type) { up ->
-                if (up.url.isEmpty()) { uploadingAvatar = false; renderPage(); edit?.profileChanged(); say(PR.errText(up.error?.data, "Could not change your photo. Please try again."), true); return@photoAndThumb }
-                val updates = JSONObject().put("profile_picture", up.url)
-                thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
-                val cur = currentList()
-                if (cur.length() < PR.MAX_PHOTOS) { val a = JSONArray().put(makeItem(up.url)); for (i in 0 until cur.length()) a.put(cur.opt(i)); updates.put(photoField, a) }
-                saveUpdates(updates) { _, err ->
-                    uploadingAvatar = false; renderPage(); edit?.profileChanged()
-                    if (err != null) say(PR.errText(err, "Could not change your photo. Please try again."), true)
-                    else say("Profile photo updated.")
-                }
-            }
-        }
-    }
+    private fun addPhoto() = changeAvatar()
+    fun changeAvatar() { openShopAll("avatar") }
 
     private fun makeMain(ph: Ph) {
         if (!ph.own || ph.index < 0 || ph.ref == PR.s(profile, "profile_picture")) return
@@ -517,44 +471,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
      * old one's place (owner, 8 Dec 2026: no review); the main photo stays the main photo.
      */
     private var replacing = ""
-    fun replacePhoto(ph: Ph) {
-        if (uploading || uploadingAvatar) return
-        pick { bytes, type ->
-            if (profile == null) return@pick
-            if (!type.startsWith("image/")) { say("Please choose a photo.", true); return@pick }
-            if (bytes.size > 15 * 1024 * 1024) { say("This photo is too big. Please choose another one.", true); return@pick }
-            val isMain = ph.ref == PR.s(profile, "profile_picture")
-            uploading = true; replacing = ph.ref; if (isMain) uploadingAvatar = true
-            renderPage(); edit?.profileChanged()
-            fun end() { uploading = false; uploadingAvatar = false; replacing = ""; renderPage(); edit?.profileChanged() }
-            PUp.photoAndThumb(bytes, type) { up ->
-                if (up.url.isEmpty()) { end(); say(PR.errText(up.error?.data, "Could not upload the photo. Please try again."), true); return@photoAndThumb }
-                val act = JSONObject().put("type", "replace").put("uri", ph.ref).put("new_uri", up.url)
-                if (up.thumb.isNotEmpty()) act.put("thumb", up.thumb)
-                photoAction(act) { _, err ->
-                    if (err == null) { end(); viewerClose?.invoke(); viewerClose = null; say("Photo changed."); return@photoAction }
-                    if (ph.own && oldServer(err)) {
-                        // (an older server: the new photo goes in the old photo's place, the old way)
-                        val cur = currentList()
-                        val a = JSONArray()
-                        if (isMain) { a.put(makeItem(up.url)); for (i in 0 until cur.length()) a.put(cur.opt(i)) }
-                        else { for (i in 0 until cur.length()) if (i != ph.index) a.put(cur.opt(i)); a.put(makeItem(up.url)) }
-                        val updates = JSONObject().put(photoField, a)
-                        if (isMain) updates.put("profile_picture", up.url)
-                        thumbsOf(up.url, up.thumb)?.let { updates.put("photo_thumbs", it) }
-                        saveUpdates(updates) { _, e2 ->
-                            end()
-                            if (e2 == null) { viewerClose?.invoke(); viewerClose = null; say("Photo changed.") }
-                            else say(PR.errText(e2, "Could not replace the photo."), true)
-                        }
-                        return@photoAction
-                    }
-                    end()
-                    say(PR.errText(err, "Could not replace the photo. Please try again."), true)
-                }
-            }
-        }
-    }
+    fun replacePhoto(ph: Ph) = changeAvatar()
 
     fun saveEdit(d: PEditPage.Draft, done: () -> Unit) {
         val p = profile
@@ -640,18 +557,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ sheets & the photo viewer ═════════════════
     /** the profile photo (the round one): View, Change (Edit) and Remove (owner, 19 Nov: the profile photo could not be removed) */
-    private fun avatarSheet() {
-        val ctx = context
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        val hasPhoto = avatarRaws.isNotEmpty()
-        val main0 = mainPhoto()
-        if (hasPhoto) col.addView(PUi.btn(ctx, "View photo", "light", Lu.Eye, 17f) { sheetClose?.invoke(); main.postDelayed({ viewAvatar() }, 10) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { bottomMargin = Ui.dpi(10f) })
-        col.addView(PUi.btn(ctx, "Upload photo", "primary", Lu.Camera, 17f) { sheetClose?.invoke(); changeAvatar() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-        // no photo? an avatar instead (owner, 4 Dec 2026)
-        col.addView(PUi.btn(ctx, "Choose avatar", "light", Lu.User, 17f) { sheetClose?.invoke(); main.postDelayed({ openShopAll("avatar") }, 10) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
-        if (main0 != null) col.addView(PUi.btn(ctx, "Remove photo", "danger", Lu.Trash2, 17f) { sheetClose?.invoke(); removePhoto(main0) }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
-        sheetClose = PUi.sheet(pages.layer, "Profile picture", "Put up your photo, or choose an avatar", col) { sheetClose = null }
-    }
+    private fun avatarSheet() = changeAvatar()
     /** the approved main photo as a grid photo (null: none yet) */
     private fun mainPhoto(): Ph? {
         val pic = PR.s(profile, "profile_picture")
@@ -941,17 +847,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // ── Instagram-style top (owner, 4 Dec 2026): photo on the left; name, Online, place, Followers · Following ──
         val fol = followCounts?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers"))
         val fwg = followCounts?.get(1) ?: PR.countOf(p, listOf("following_count", "following"))
-        val cam = FrameLayout(ctx).apply { background = Tf.circle(PC.head, 2.5f, Color.WHITE); contentDescription = "Change profile picture" }
-        if (uploadingAvatar) cam.addView(TfLoader(ctx, 13f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
-        else cam.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Camera, Color.WHITE, 16f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        cam.setOnClickListener { avatarSheet() }
         val head = ProfileHead.build(ctx, displayRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
-            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, cam, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, null, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
         headRing = head.setRing
         val av = head.photoBox
         val face = head.face
         av.setOnClickListener { avatarSheet() }
-        val peekRaws = TrueFindArt.selected(MyRing.avatar)?.let { listOf("asset:$it") } ?: avatarRaws.ifEmpty { listOfNotNull(photos.firstOrNull { it.pending }?.ref?.takeIf { it.isNotBlank() }) }
+        val peekRaws = displayRaws
         PhotoPeek.attach(av, peekRaws, { face.bitmap }, this@ProfileScreen, .97f, onEmpty = { showPencil(av) }, onClosed = { showPencil(av) })
         top.addView(head.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
         pageCol.addView(top, LinearLayout.LayoutParams(-1, -2))
@@ -997,23 +899,10 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         weekly.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, T36.PRI, 20f, 2f)) })
         body.addView(weekly, gap(14f))
 
-        // ── Photos & reels: every post of the member, right on the page (owner, 4 Dec 2026; Instagram's grid 8 Dec 2026) ──
-        val phHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        phHead.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Image, Ui.c("#6C3BEF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
-        phHead.addView(Tf.t(ctx, "Photos", 17f, INK).lineH(22f).apply { maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
-        // two plain boxes in the Photos line, where the owner drew them (7 Dec 2026): Avatar · Templates. Only a box each —
-        // no cards, no pictures, no animation — so Profile opens as fast as before (the template cards built here made it
-        // hang on 5 Dec). A tap opens the Avatars / Templates page, which builds its cards there.
-        phHead.addView(shopBox(Lu.User, "Avatar") { openShopAll("avatar") }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { rightMargin = Ui.dpi(8f) })
-        phHead.addView(shopBox(Lu.Crown, "Templates") { openShopAll("template") }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { rightMargin = Ui.dpi(10f) })
-        phHead.addView(Tf.t(ctx, "${photos.size} / ${PR.MAX_PHOTOS}", 13.5f, GREY, false).lineH(18f).apply { maxLines = 1 })
-        body.addView(phHead, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(20f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
-        // the New button, the tabs and the grid run from edge to edge of the screen, like Instagram's
-        val phBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        photoInline = phBox
-        fillPhotos(phBox)
-        body.clipToPadding = false
-        body.addView(phBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); leftMargin = -Ui.dpi(14f); rightMargin = -Ui.dpi(14f) })
+        val options = LinearLayout(ctx).apply { gravity=Gravity.CENTER }
+        options.addView(shopBox(Lu.User, "Avatar") { changeAvatar() }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { rightMargin=Ui.dpi(6f) })
+        options.addView(shopBox(Lu.Crown, "Templates") { openShopAll("template") }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { leftMargin=Ui.dpi(6f) })
+        body.addView(options,LinearLayout.LayoutParams(-1,-2).apply { topMargin=Ui.dpi(20f) })
 
         // ── Log out, last (everything else is in Settings, top right) ──
         val lo = LinearLayout(ctx).apply {
@@ -1224,43 +1113,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
      * A reel from the phone (owner, 8 Dec 2026): its first 30 seconds made into a 720p reel with a cover (Reels.kt),
      * uploaded, then on the profile at once — newest first, 5 at most. Its place in the grid shows how far it is.
      */
-    private fun addReel() {
-        if (uploading || uploadingAvatar || reelBusy) return
-        if (reels.size >= ReelMaker.MAX_REELS) { say("You can add up to ${ReelMaker.MAX_REELS} reels. Delete one to add another.", true); return }
-        val pick = ReelMaker.pick ?: return
-        pick { uri ->
-            if (uri == null || profile == null) return@pick
-            reelBusy = true; reelLabel = "Getting ready…"; reelCover = null; postTab = 0
-            fillPhotoSheet()
-            val ctx = context
-            Api.async({ ReelMaker.inspect(ctx, uri) }) { info ->
-                fun stop(msg: String) { reelBusy = false; reelCover = null; fillPhotoSheet(); say(msg, true) }
-                when {
-                    info == null -> stop("This video can't be used. Please choose another one.")
-                    info.ms < 1000L -> stop("This video is too short. Please choose another one.")
-                    else -> {
-                        reelCover = info.cover; fillPhotoSheet()
-                        ReelMaker.make(ctx, uri, info, { label -> reelLabel = label; reelBusyText?.text = label }) { d, err ->
-                            if (d == null) { stop(err); return@make }
-                            reelLabel = "Saving…"; reelBusyText?.text = reelLabel
-                            val add = JSONObject().put("video", d.video).put("thumb", d.thumb).put("sec", d.sec).put("w", d.w).put("h", d.h)
-                            Api.invoke("updateMyProfile", JSONObject().put("reel_add", add), 30000) { r ->
-                                val next = r.data.optJSONObject("profile")
-                                reelBusy = false; reelCover = null
-                                if (r.ok && next != null) {
-                                    profile = next
-                                    renderPage(); drawer?.refresh(); edit?.profileChanged()
-                                    say(if (d.cut) "Reel added. Its first ${ReelMaker.MAX_SECONDS} seconds are used." else "Reel added.")
-                                } else { fillPhotoSheet(); say(PR.errText(r.data, "Could not add the reel. Please try again."), true) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Delete a reel (from its full-screen page): off the profile, and its files are deleted on the server */
+    private fun addReel() = changeAvatar()
     private fun removeReel(r: PostGrid.Post) {
         PConfirm(pages.layer, "Delete this reel?", "It will be removed from your profile.", "Delete", danger = true, onConfirm = { box ->
             Api.invoke("updateMyProfile", JSONObject().put("reel_delete", JSONObject().put("video", r.ref))) { res ->
@@ -1498,7 +1351,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "toast" -> say("Photo added.")
             "scroll" -> scroll.scrollTo(0, pageCol.height)
             "mid" -> scroll.scrollTo(0, Ui.dpi(560f))
-            "photos" -> photoSheet()
+            "photos" -> changeAvatar()
             // Photos & reels like Instagram (owner, 8 Dec 2026): the grid, the reels tab, New, a reel full screen, the end
             "grid" -> scrollToGrid()
             "reels-tab" -> { postTab = 1; fillPhotoSheet(); scrollToGrid() }

@@ -28,10 +28,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         if (selected == index) return
         selected = index
         for (i in 0 until markers.childCount) {
-            val tab = markers.getChildAt(i) as TextView
-            tab.isSelected = i == index
-            tab.background = rounded(if (tab.isSelected) "#EEE9FF" else "#F6F5FA", 40)
-            tab.setTextColor((if (tab.isSelected) "#6031D1" else "#504963").toColorInt())
+            val dot = (markers.getChildAt(i) as FrameLayout).getChildAt(0)
+            dot.background = rounded(if (i==index) "#6C3BEF" else "#DDD9E8",9)
+            dot.layoutParams = FrameLayout.LayoutParams(px(if(i==index) 36 else 14),px(14),Gravity.CENTER)
         }
     }
     private val pager = object : HorizontalScrollView(ctx) {
@@ -68,57 +67,39 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         strip.setPadding(px(26),0,px(26),0)
         pager.isHorizontalScrollBarEnabled = false
         pager.addView(strip)
-        addView(pager, LayoutParams(-1,px(790)))
+        addView(pager, LayoutParams(-1,px(835)))
         markers.gravity = Gravity.CENTER
-        addView(markers, LayoutParams(-1,px(112)))
-        val labels = listOf("Dance","Games","Singing","Share")
-        fun card(i:Int, image:Int, title:String, description:String, button:String, accent:String, bg:String, click:(View)->Unit) {
+        addView(markers, LayoutParams(-1,px(76)))
+        fun card(i:Int, image:Int, title:String, click:()->Unit) {
             val tile = FrameLayout(ctx)
-            tile.background = rounded(bg,42)
+            tile.background = rounded("#FFFFFF",34)
             tile.clipToOutline = true
-            val crop = FrameLayout(ctx)
-            val w = listOf(668,683,690,675)[i]
-            val offset = listOf(129,174,183,162)[i]
-            crop.addView(ImageView(ctx).apply {
+            tile.addView(ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
                 setImageResource(image)
-            }, FrameLayout.LayoutParams(px(w),px(w*5/4),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = -px(offset) })
-            tile.addView(crop,FrameLayout.LayoutParams(-1,px(546)).apply { topMargin=px(111) })
-            fun label(t:TextView, words:String, size:Int, bold:Boolean, color:String) {
-                t.text = words
-                t.gravity = Gravity.CENTER
-                t.setTextColor(color.toColorInt())
-                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(size).toFloat())
-                if (bold) t.setTypeface(t.typeface,android.graphics.Typeface.BOLD)
+            },FrameLayout.LayoutParams(-1,-1))
+            if(i==LAST) {
+                // Cover the printed referral amount with the current server offer.
+                reward.gravity=Gravity.CENTER
+                reward.setTextColor("#10142C".toColorInt())
+                reward.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(29).toFloat())
+                reward.background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf("#B6F2C9".toColorInt(),"#ABEAC7".toColorInt()))
+                tile.addView(reward,FrameLayout.LayoutParams(-1,px(45)).apply { topMargin=px(109) })
             }
-            tile.addView(TextView(ctx).apply {
-                label(this,title,46,true,"#241C3D")
-            },FrameLayout.LayoutParams(-1,px(111)))
-            val hint = if(i==LAST) reward else TextView(ctx)
-            label(hint,description,25,false,"#241C3D")
-            hint.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            tile.addView(hint,FrameLayout.LayoutParams(px(360),px(133),Gravity.BOTTOM).apply { leftMargin=px(28) })
-            tile.addView(TextView(ctx).apply {
-                label(this,button,29,true,"#FFFFFF")
-                background=rounded(accent,43)
-            },FrameLayout.LayoutParams(px(242),px(86),Gravity.BOTTOM or Gravity.RIGHT).apply {
-                bottomMargin=px(23)
-                rightMargin=px(26)
-            })
+            tile.contentDescription=title
             tile.isFocusable=true
-            tile.foreground=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22000000),null,null)
-            tile.setOnClickListener { click(it) }
-            strip.addView(tile,LayoutParams(px(668),px(790)).apply { if(i>0) leftMargin=px(16) })
-            val tab=TextView(ctx)
-            label(tab,labels[i],26,true,"#504963")
-            tab.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
-            markers.addView(tab,LayoutParams(0,px(82),1f).apply { setMargins(px(6),0,px(6),0) })
+            tile.setOnClickListener { click() }
+            strip.addView(tile,LayoutParams(px(668),px(835)).apply { if(i>0) leftMargin=px(16) })
+            val hit=FrameLayout(ctx)
+            hit.contentDescription=title
+            hit.addView(View(ctx))
+            hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
+            markers.addView(hit,LayoutParams(px(74),-1))
         }
-        markers.setPadding(px(20),0,px(20),0)
-        card(0,R.drawable.tf_feature_0,"Live Dance","Watch dancers live","Watch Live","#5740CF","#EAE6FF") { dance() }
-        card(1,R.drawable.tf_feature_1,"Top Games","Memory Match · Solo","Play now","#244DC5","#DDF6FF") { memoryMatch(ctx) }
-        card(2,R.drawable.tf_feature_2,"Live Singing","Sing with friends","Join now","#B42762","#FFE5EC") { sing() }
-        card(3,R.drawable.tf_feature_3,"Share True Find","","Share","#096A54","#DBF8E9") { share() }
+        card(0,R.drawable.tf_feature_0,"Live Dance") { dance() }
+        card(1,R.drawable.tf_feature_1,"Top Games") { memoryMatch(ctx) }
+        card(2,R.drawable.tf_feature_2,"Live Singing") { sing() }
+        card(3,R.drawable.tf_feature_3,"Share True Find") { share() }
         setShare(0)
         updateDots(0)
     }

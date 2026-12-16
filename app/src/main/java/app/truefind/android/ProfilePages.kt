@@ -83,7 +83,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         topSave.background = Tf.box(T36.TINT, 14f)
         toolbar.addView(topSave)
         head.addView(toolbar, Tf.ll(Tf.M, Tf.W))
-        head.addView(PUi.para(ctx, "Update your photo, name, bio and location.", 14f, PC.sub, 20f), Tf.ll(Tf.M, Tf.W, l = 12f, t = 10f))
+        head.addView(PUi.para(ctx, "Update your avatar, name, bio and location.", 14f, PC.sub, 20f), Tf.ll(Tf.M, Tf.W, l = 12f, t = 10f))
         val (scroll, _, body) = pageShell(ctx, head, Color.WHITE, 100f)
         // photo
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -91,7 +91,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         fwrap.addView(face, FrameLayout.LayoutParams(-1, -1))
         row.addView(fwrap, LinearLayout.LayoutParams(Ui.dpi(64f), Ui.dpi(64f)).apply { rightMargin = Ui.dpi(14f) })
         val ab = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, PC.head); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); setOnClickListener { if (!ps.uploadingAvatar) ps.changeAvatar() }; Ui.pressable(this, .97f) }
-        avatarBtn = Tf.t(ctx, "Change profile photo", 14f, PC.head).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(8f) }
+        avatarBtn = Tf.t(ctx, "Choose avatar", 14f, PC.head).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(8f) }
         ab.addView(avatarBtn, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL))
         ab.addView(avatarSpin, FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER_VERTICAL))
         row.addView(ab, LinearLayout.LayoutParams(-2, Ui.dpi(44f)))
@@ -184,7 +184,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         face.set(ps.displayRaws)
         val up = ps.uploadingAvatar
         avatarSpin.visibility = if (up) VISIBLE else GONE
-        avatarBtn.setCompoundDrawablesWithIntrinsicBounds(if (up) null else PUi.lu(Lu.Camera, PC.head, 16f), null, null, null)
+        avatarBtn.setCompoundDrawablesWithIntrinsicBounds(if (up) null else PUi.lu(Lu.User, PC.head, 16f), null, null, null)
         avatarBtn.setPadding(if (up) Ui.dpi(24f) else 0, 0, 0, 0)
     }
 
