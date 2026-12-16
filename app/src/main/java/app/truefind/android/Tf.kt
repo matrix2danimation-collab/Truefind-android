@@ -97,6 +97,7 @@ object Tf {
     // ───────── pictures kept in the app (assets/home) ─────────
     private val pics = object : LruCache<String, Bitmap>(8 * 1024 * 1024) { override fun sizeOf(key: String, value: Bitmap) = value.byteCount }
     fun pic(ctx: Context, path: String): Bitmap? {
+        TrueFindArt.originalDetail(MemberPortraits.artwork(path).removePrefix("asset:"))?.let { return it }
         pics.get(path)?.let { return it }
         return try {
             ctx.assets.open(MemberPortraits.artwork(path)).use { BitmapFactory.decodeStream(it) }?.also { pics.put(path, it) }

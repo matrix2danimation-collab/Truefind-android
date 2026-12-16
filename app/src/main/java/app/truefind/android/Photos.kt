@@ -24,6 +24,11 @@ import java.util.concurrent.Executors
 object Photos {
     /** the app's own pictures (set when the app starts) */
     @Volatile var assets: android.content.res.AssetManager? = null
+    private fun portraitCopy(url: String): Bitmap? {
+        if (!local(url)) return null
+        val path = MemberPortraits.artwork(url).removePrefix("asset:")
+        return TrueFindArt.originalDetail(path)?.copy(Bitmap.Config.ARGB_8888, false)
+    }
     private fun local(u: String) = u.startsWith("asset:")
     /** the picture's bytes: downloaded, or read from the app for "asset:" */
     private fun bytesOf(u: String): ByteArray? {
@@ -158,14 +163,16 @@ object Photos {
 
     private fun fetchCover(url: String, w: Int, h: Int): Bitmap? {
         return try {
-            val bytes = bytesOf(url) ?: return null
-            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
-            if (o.outWidth <= 0 || o.outHeight <= 0) return null
-            val scaleNeeded = maxOf(w.toFloat() / o.outWidth, h.toFloat() / o.outHeight)
-            var s = 1
-            while (scaleNeeded * s * 2 <= 1f) s *= 2
-            val src = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = s }) ?: return null
+            val src = portraitCopy(url) ?: run {
+                val bytes = bytesOf(url) ?: return null
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+                if (o.outWidth <= 0 || o.outHeight <= 0) return null
+                val scaleNeeded = maxOf(w.toFloat() / o.outWidth, h.toFloat() / o.outHeight)
+                var s = 1
+                while (scaleNeeded * s * 2 <= 1f) s *= 2
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = s }) ?: return null
+            }
             val k = maxOf(w.toFloat() / src.width, h.toFloat() / src.height)
             val cw = (w / k).toInt().coerceAtMost(src.width); val ch = (h / k).toInt().coerceAtMost(src.height)
             val sx = (src.width - cw) / 2; val sy = (src.height - ch) / 2
@@ -198,6 +205,7 @@ object Photos {
             if (u.isBlank() || u.startsWith("demo:")) { done(null); return@url }
             pool.execute {
                 val b = try {
+                    portraitCopy(u)?.let { main.post { done(it) }; return@execute }
                     val bytes = bytesOf(u) ?: throw java.io.IOException("no picture")
                     val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
@@ -246,15 +254,17 @@ object Photos {
 
     private fun fetch(url: String, size: Int): Bitmap? {
         return try {
-            val bytes = bytesOf(url) ?: return null
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-            val minSide = minOf(opts.outWidth, opts.outHeight)
-            if (minSide <= 0) return null
-            var sample = 1
-            while (minSide / (sample * 2) >= size) sample *= 2
-            val src = BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
-                BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+            val src = portraitCopy(url) ?: run {
+                val bytes = bytesOf(url) ?: return null
+                val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                val minSide = minOf(opts.outWidth, opts.outHeight)
+                if (minSide <= 0) return null
+                var sample = 1
+                while (minSide / (sample * 2) >= size) sample *= 2
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
+                    BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+            }
             // centre crop to a square of [size] (object-fit: cover)
             val side = minOf(src.width, src.height)
             val out = createBitmap(size, size, Bitmap.Config.ARGB_8888)

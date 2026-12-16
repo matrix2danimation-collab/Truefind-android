@@ -56,18 +56,45 @@ object TrueFindArt {
         tints[tier] = out
         return out
     }
-    fun init(ctx: Context) { assets = ctx.applicationContext.assets }
-    private val sources = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
+    fun init(ctx: Context) {
+        if (::assets.isInitialized) return
+        assets = ctx.applicationContext.assets
+        kotlin.concurrent.thread(name = "avatar-detail", isDaemon = true) {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            for (path in bundledPaths) originalDetail(path)
+        }
+    }
+    private val sources = object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     private val portraits = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
+    // All consumers share one restored source. Do not recycle the returned bitmap.
+    private val bundledPaths = people.map { path(it) }.toSet()
+    fun originalDetail(path: String): Bitmap? {
+        if (path !in bundledPaths || !::assets.isInitialized) return null
+        sources.get(path)?.let { return it }
+        return runCatching {
+            val src = assets.open(path).use { BitmapFactory.decodeStream(it, null,
+                BitmapFactory.Options().apply { inMutable = true; inPreferredConfig = Bitmap.Config.ARGB_8888 })
+            } ?: return null
+            val w = src.width
+            val h = src.height
+            val pixels = IntArray(w*h)
+            src.getPixels(pixels,0,w,0,0,w,h)
+            AvatarDetail.apply(pixels,w,h)
+            src.setPixels(pixels,0,w,0,0,w,h)
+            sources.put(path,src)
+            src
+        }.getOrNull()
+    }
+
     fun portrait(id: String, girl: Boolean, size: Int, round: Boolean, asset: String = face(girl, id)): Bitmap? {
         if (!::assets.isInitialized || size < 1) return null
         val key = "$asset/$size/$round"
         portraits.get(key)?.let { return it }
-        val source = sources.get(asset) ?: runCatching {
+        val source = originalDetail(asset) ?: sources.get(asset) ?: runCatching {
             assets.open(asset).use { BitmapFactory.decodeStream(it) }?.also { sources.put(asset, it) }
         }.getOrNull() ?: return null
         val scaled = Bitmap.createScaledBitmap(source, size, size, true)
@@ -78,7 +105,7 @@ object TrueFindArt {
 
     /** Decode thumbnails off the UI thread. Reusing compressed originals keeps uploads sharp. */
     fun thumbnail(ctx: Context, name: String): Bitmap? = runCatching {
-        ctx.assets.open(path(name)).use {
+        originalDetail(path(name))?.copy(Bitmap.Config.ARGB_8888, false) ?: ctx.assets.open(path(name)).use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 1; inPreferredConfig = Bitmap.Config.ARGB_8888 })
         }
     }.getOrNull()
