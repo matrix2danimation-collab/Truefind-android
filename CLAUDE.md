@@ -60,3 +60,5 @@
   fading to white; a card with no ring keeps its soft colour by place. Since 16 Dec evening the light colour is read from
   each ring's own picture (`TrueFindArt.ringTint`), so every template (Platinum, Emerald, Ruby…) has its own. Explore's
   tickets are the same: no doodles, top in its ring's light colour (`FeedView.ticketPic(tier)`).
+- Explore (owner, 16 Dec 2026, night): a person's own template (her bought ring, the feed's `card_style`) shows round her
+  photo there as on Home (the ring picture), with its light colour on the ticket; no template → gold / silver / bronze by place.

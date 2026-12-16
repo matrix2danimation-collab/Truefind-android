@@ -21,6 +21,8 @@ class Person(
     val tagsText: String,   // interests + languages + bio, lower case
     val bio: String,
     val demo: Boolean = false,
+    /** the ring she bought (Profile → Templates, the server's card_style "pr_…"); "" = none */
+    val cardStyle: String = "",
 ) {
     val firstName: String get() = Tf.firstName(name)
     val place: String get() = city.ifBlank { state }
@@ -81,6 +83,7 @@ class Person(
                 online = !(o.has("online") && !o.optBoolean("online", true)),
                 tagsText = tags.joinToString(" | ").lowercase(),
                 bio = o.optString("bio", ""),
+                cardStyle = o.optString("card_style", ""),
             )
         }
 

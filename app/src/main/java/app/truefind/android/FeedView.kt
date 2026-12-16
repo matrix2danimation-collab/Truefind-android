@@ -306,7 +306,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
     private val SHADOW_PAD = Ui.dp(26f)
     private var ticket: Bitmap? = null
-    private val tickets = arrayOfNulls<Bitmap>(3)
+    private val tickets = arrayOfNulls<Bitmap>(TrueFindArt.rings.size)
     /** the ticket for a ring (owner, 16 Dec 2026): Home's ticket, no doodles, the top lightly in that ring's colour */
     private fun ticketPic(tier: Int): Bitmap? {
         tickets[tier]?.let { return it }
@@ -352,7 +352,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
         // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
-        val tier = Math.floorMod(v + Math.floorDiv(v, 3), 3)
+        // owner, 16 Dec 2026: her own template (the ring she bought) as on Home; no template → gold · silver · bronze by place
+        val own = p.cardStyle.takeIf { PRing.isRing(it) }?.let { PRing.tierOf(it) }
+        val tier = own ?: Math.floorMod(v + Math.floorDiv(v, 3), 3)
         ticketPic(tier)?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
 
         // ── avatar ──
@@ -366,7 +368,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             val r = AVA / 2f
             // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
             // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
-            tierPic(tier)?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
+            if (own == null) tierPic(tier)?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
             pFill.color = if (gone) GREY else Color.WHITE
             c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
             // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)
@@ -374,6 +376,12 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             val face = faceOf(p)
             tmpRect.set(-fr, -fr, fr, fr)
             c.drawBitmap(face, null, tmpRect, pBmp)
+            // her template's own ring picture over the photo (its clear middle is the photo's opening)
+            if (own != null) Tf.pic(context, TrueFindArt.ring(own))?.let {
+                val half = (r - Ui.dp(1.5f)) / PRing.PHOTO
+                tmpRect.set(-half, -half, half, half)
+                c.drawBitmap(it, null, tmpRect, pBmp)
+            }
 
             // call mark at the bottom of the photo: purple camera = video, green phone = voice
             val video = p.callType == "video"
