@@ -25,8 +25,8 @@ import kotlin.math.roundToInt
  * be checked on its own.
  */
 object TopRank {
-    class Row(val p: JSONObject, val rank: Int, val minutes: Int)
-    class Result(val top3: List<Row>, val rest: List<Row>, val myRank: Int?, val myMinutes: Int, val among: String, val fromServer: Boolean)
+    class Row(val p: JSONObject, val rank: Int, val minutes: Int, val earned: Int = 0)
+    class Result(val top3: List<Row>, val rest: List<Row>, val myRank: Int?, val myMinutes: Int, val among: String, val fromServer: Boolean, val myEarned: Int = 0)
 
     const val MAX = 30
 
@@ -34,11 +34,11 @@ object TopRank {
         val list = server?.optJSONArray("top")
         if (server != null && server.optBoolean("ok") && list != null) {
             val rows = (0 until list.length()).mapNotNull { list.optJSONObject(it) }.take(MAX)
-                .mapIndexed { i, p -> Row(p, p.optInt("week_rank", i + 1).takeIf { it > 0 } ?: (i + 1), p.optInt("week_talk_minutes", 0)) }
+                .mapIndexed { i, p -> Row(p, p.optInt("week_rank", i + 1).takeIf { it > 0 } ?: (i + 1), p.optInt("week_talk_minutes", 0), p.optInt("week_earned_inr", 0).coerceAtLeast(0)) }
                 .sortedBy { it.rank }
             val me = server.optJSONObject("me")
             val rank = me?.let { if (it.has("rank") && !it.isNull("rank")) it.optInt("rank").takeIf { r -> r > 0 } else null }
-            return Result(rows.take(3), rows.drop(3), rank, me?.optInt("minutes", 0) ?: 0, me?.optString("among").orEmpty(), true)
+            return Result(rows.take(3), rows.drop(3), rank, me?.optInt("minutes", 0) ?: 0, me?.optString("among").orEmpty(), true, me?.optInt("earned_inr", 0)?.coerceAtLeast(0) ?: 0)
         }
         // no answer from the server: Home's list as it is (its own order), no rank of yours
         val rows = local.take(MAX).mapIndexed { i, p -> Row(p, i + 1, HomeRules.weekMins(p).roundToInt()) }
@@ -50,6 +50,15 @@ object TopRank {
         val m = minutes.coerceAtLeast(0)
         val h = m / 60; val r = m % 60
         return when { h > 0 && r > 0 -> "$h h $r min"; h > 0 -> "$h h"; else -> "$r min" }
+    }
+    /** "₹3,720" — whole rupees, Indian grouping */
+    fun rupees(v: Int): String {
+        val s = v.coerceAtLeast(0).toString()
+        if (s.length <= 3) return "₹$s"
+        val last3 = s.takeLast(3); var head = s.dropLast(3); val parts = ArrayList<String>()
+        while (head.length > 2) { parts.add(0, head.takeLast(2)); head = head.dropLast(2) }
+        if (head.isNotEmpty()) parts.add(0, head)
+        return "₹" + parts.joinToString(",") + "," + last3
     }
     fun amongText(among: String): String = when (among) { "creators" -> "among the creators"; "boys" -> "among the boys"; else -> "" }
 }
@@ -94,7 +103,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         }.also { Ui.pressable(it, 0.92f) }, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         val tcol = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
         tcol.addView(Tf.t(ctx, "Weekly Top Creators", 19f, Color.WHITE).apply { gravity = Gravity.CENTER })
-        tcol.addView(Tf.t(ctx, "Most talk time on calls · last 7 days", 12f, Ui.c("#EBEAF1"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
+        tcol.addView(Tf.t(ctx, "Most talk time on calls · cash earned · last 7 days", 12f, Ui.c("#EBEAF1"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
         head.addView(tcol, Tf.ll(0, Tf.W, 1f))
         head.addView(View(ctx), Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         page.addView(head, Tf.ll(Tf.M, Tf.W))
@@ -130,10 +139,10 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val arr = org.json.JSONArray()
         var mins = 2140
         home.creators().take(TopRank.MAX).forEachIndexed { i, p ->
-            arr.put(JSONObject(p.toString()).put("week_rank", i + 1).put("week_talk_minutes", mins))
+            arr.put(JSONObject(p.toString()).put("week_rank", i + 1).put("week_talk_minutes", mins).put("week_earned_inr", mins * 3))
             mins -= if (i < 3) 165 else 47
         }
-        return JSONObject().put("ok", true).put("top", arr).put("me", JSONObject().put("rank", 57).put("minutes", 134).put("among", if (Demo.girl) "creators" else "boys"))
+        return JSONObject().put("ok", true).put("top", arr).put("me", JSONObject().put("rank", 57).put("minutes", 134).put("earned_inr", if (Demo.girl) 402 else 0).put("among", if (Demo.girl) "creators" else "boys"))
     }
 
     private fun render() {
@@ -204,9 +213,11 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
                 gravity = Gravity.CENTER; maxLines = 1
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
-            }, Tf.ll(Tf.W, Tf.W, t = 7f, b = 12f))
+            }, Tf.ll(Tf.W, Tf.W, t = 7f, b = 4f))
+            // the cash she earned from calls this week, on a green note (owner, 16 Dec 2026)
+            c.addView(cashPill(ctx, r.earned), Tf.ll(Tf.W, Tf.W, b = 12f))
             c.setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
-            c.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)} this week"
+            c.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)}, earned ${TopRank.rupees(r.earned)} this week"
             Ui.pressable(c, 0.97f)
         }
         // the block it stands on: the middle one is the tallest
@@ -230,7 +241,10 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         t.addView(Tf.t(ctx, "Your rank", 15.5f, INK))
         TopRank.amongText(res.among).takeIf { it.isNotEmpty() }?.let { t.addView(Tf.t(ctx, it.replaceFirstChar { ch -> ch.uppercase() }, 12.5f, SUB, false), Tf.ll(t = 3f)) }
         box.addView(t, Tf.ll(0, Tf.W, 1f))
-        box.addView(Tf.t(ctx, TopRank.timeText(res.myMinutes), 15f, PURPLE).apply { maxLines = 1 }, Tf.ll(l = 8f))
+        val right = Tf.col(ctx, Gravity.END)
+        right.addView(Tf.t(ctx, TopRank.timeText(res.myMinutes), 15f, PURPLE).apply { maxLines = 1 })
+        if (res.among == "creators") right.addView(cashLine(ctx, res.myEarned), Tf.ll(t = 4f))
+        box.addView(right, Tf.ll(l = 8f))
         box.contentDescription = "Your rank " + (res.myRank?.toString() ?: "not known") + ", " + TopRank.timeText(res.myMinutes) + " this week"
         return box
     }
@@ -253,9 +267,32 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         row.addView(Tf.t(ctx, "${HomeRules.firstName(r.p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 16f, INK).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, Tf.ll(0, Tf.W, 1f))
-        row.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 15f, INK).apply { maxLines = 1 }, Tf.ll(l = 10f))
-        row.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)} this week"
+        val right = Tf.col(ctx, Gravity.END)
+        right.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 15f, INK).apply { maxLines = 1 })
+        right.addView(cashLine(ctx, r.earned), Tf.ll(t = 4f))
+        row.addView(right, Tf.ll(l = 10f))
+        row.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)}, earned ${TopRank.rupees(r.earned)} this week"
         return row
+    }
+
+    // ── the cash earned this week: a green note and the rupees (owner, 16 Dec 2026) ──
+    private val CASH = Ui.c("#14874A")
+    /** on the podium: a green pill, a white note and "₹3,720" */
+    private fun cashPill(ctx: Context, rs: Int): View {
+        val r = Tf.row(ctx, Gravity.CENTER).apply {
+            background = Tf.box(Ui.c("#1FA35C"), 14f, 1f, Ui.c("#7BE0A6"))
+            setPadding(Ui.dpi(9f), Ui.dpi(4f), Ui.dpi(11f), Ui.dpi(4f))
+        }
+        r.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Banknote, Color.WHITE, 16f, 2f)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 5f))
+        r.addView(Tf.t(ctx, TopRank.rupees(rs), 12.5f, Color.WHITE).apply { maxLines = 1 })
+        return r
+    }
+    /** in the white list: a green note and "₹1,440" in green */
+    private fun cashLine(ctx: Context, rs: Int): View {
+        val r = Tf.row(ctx, Gravity.CENTER_VERTICAL or Gravity.END)
+        r.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Banknote, CASH, 15f, 2f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
+        r.addView(Tf.t(ctx, TopRank.rupees(rs), 13f, CASH).apply { maxLines = 1 })
+        return r
     }
 }
 

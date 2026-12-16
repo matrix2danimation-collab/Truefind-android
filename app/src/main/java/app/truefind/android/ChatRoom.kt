@@ -541,6 +541,15 @@ class ChatRoom(
             "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
             "held" -> { input.setText(R.string.example_mera_number_98765_43210_hai); send() }
             "say" -> { input.setText(R.string.example_hello_kaise_ho); send() }
+            // test shot only (owner, 16 Dec 2026): a not-sent message from last night, then a message sent now — the new
+            // one shows under it, at the end (it used to stay hidden above the old not-sent ones)
+            "heldorder" -> {
+                val at = System.currentTimeMillis() - 11 * 3600_000L
+                held.add(JSONObject().put("id", "held-pv-1").put("text", "9 8 7").put("reason", "Phone numbers aren't allowed, even in parts.").put("at", at).put("after", "gone-1").put("by", meId))
+                held.add(JSONObject().put("id", "held-pv-2").put("text", "two").put("reason", "Phone numbers aren't allowed, even in parts.").put("at", at + 60_000).put("after", "gone-2").put("by", meId))
+                renderAll()
+                input.setText(R.string.example_hello_kaise_ho); send()
+            }
             // after "Reconnect" without a plan (owner, 2 Dec 2026): the "Hi 👋" that went by itself, 1 free message left
             "hi" -> { input.setText(R.string.example_hi); send() }
             // test shot only (owner, 7 Dec 2026): Chat on Home — she was offline, so the chat and the Hi went to a girl who is
@@ -1553,42 +1562,37 @@ class ChatRoom(
     private val ticks = HashMap<String, ImageView>()
     private fun myHeld() = held.filter { it.optString("by").isEmpty() || meId.isEmpty() || it.optString("by") == meId }
     /** one place in the chat: a message, or (Reconnect) one of our calls */
-    private class Spot(val at: Long, val msg: JSONObject?, val call: JSONObject?)
+    private class Spot(val at: Long, val msg: JSONObject?, val call: JSONObject?, val held: JSONObject? = null)
     private fun entries(): List<Pair<String, () -> View>> {
         val out = ArrayList<Pair<String, () -> View>>()
-        val ids = messages.map { it.optString("id") }.toHashSet()
-        val after = HashMap<String, MutableList<JSONObject>>(); val atEnd = ArrayList<JSONObject>()
-        for (h in myHeld()) {
-            val a = h.optString("after")
-            if (a.isEmpty()) out.add(h.optString("id") to { heldView(h) })
-            else if (a in ids) after.getOrPut(a) { ArrayList() }.add(h) else atEnd.add(h)
-        }
-        // the messages and our calls, by time: a call shows between the messages it came between
-        val spots = ArrayList<Spot>(messages.size + calls.size)
+        // the messages, our calls and my not-sent (held) messages, all by their time (owner, 16 Dec 2026: held ones
+        // from the night before stayed at the very end, so a message sent today was hidden above them)
+        val spots = ArrayList<Spot>(messages.size + calls.size + held.size)
         for (m in messages) spots.add(Spot(SdRules.ms(m.optString("created_date")), m, null))
-        if (sdLook && calls.isNotEmpty()) {
-            for (c in calls) spots.add(Spot(SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") }), null, c))
-            spots.sortBy { it.at }
-        }
+        if (sdLook) for (c in calls) spots.add(Spot(SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") }), null, c))
+        for (h in myHeld()) spots.add(Spot(h.optLong("at"), null, null, h))
+        // (a message still on its way has no server time yet: it stays at the end)
+        spots.sortWith(compareBy<Spot>({ if (it.msg?.has("_local") == true && it.msg.optString("_local") != "failed") 1 else 0 }, { if (it.at > 0) it.at else Long.MAX_VALUE }))
         var lastDay = ""
         for ((i, sp) in spots.withIndex()) {
+            val h = sp.held
+            if (h != null) { out.add(h.optString("id") to { heldView(h) }); continue }
             val c = sp.call
-            val id0 = sp.msg?.optString("id").orEmpty()
             val key0 = sp.msg?.let { keyOf(it) } ?: "c-${c?.optString("id")}"
             val d = dayOf(sp.at)
             if (d.isNotEmpty() && d != lastDay) { out.add("d-$key0" to { divider(d) }); lastDay = d }
             if (c != null) { out.add(key0 to { callView(c) }); continue }
             val m = sp.msg ?: continue
             // Reconnect (the picture): the time shows once, under the last bubble of a run from the same person
-            val nx = spots.getOrNull(i + 1)
+            var j = i + 1
+            while (j < spots.size && spots[j].held != null) j++
+            val nx = spots.getOrNull(j)
             val nm = nx?.msg
-            val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d
+            val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d || j != i + 1
             val failed = m.optString("_local") == "failed"
             val ver = ChatExtras.version(m) + (if (actionsFor.isNotEmpty() && actionsFor == key0) ".a" else "") + (if (m.has("reply_to")) ".$firstName" else "")
             out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") + "|v$ver" to { bubble(m, last) })
-            for (h in after[id0] ?: emptyList()) out.add(h.optString("id") to { heldView(h) })
         }
-        for (h in atEnd) out.add(h.optString("id") to { heldView(h) })
         return out
     }
     private fun renderList() {

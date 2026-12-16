@@ -107,10 +107,10 @@ object Showcase {
         val arr = JSONArray()
         var mins = 1860
         for (i in 0 until 20) {
-            arr.put(person(viewerGirl, i).put("week_rank", i + 1).put("week_talk_minutes", mins))
+            arr.put(person(viewerGirl, i).put("week_rank", i + 1).put("week_talk_minutes", mins).put("week_earned_inr", mins * 3 - (i % 3) * 17))
             mins -= if (i < 3) 140 else 37 + (i % 4) * 6
         }
-        return JSONObject().put("ok", true).put("top", arr).put("me", JSONObject().put("rank", 48).put("minutes", 96).put("among", if (viewerGirl) "creators" else "boys"))
+        return JSONObject().put("ok", true).put("top", arr).put("me", JSONObject().put("rank", 48).put("minutes", 96).put("earned_inr", if (viewerGirl) 288 else 0).put("among", if (viewerGirl) "creators" else "boys"))
     }
 
     private val lines = listOf(

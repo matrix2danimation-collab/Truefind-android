@@ -214,6 +214,9 @@ if [ "$SET" = topq ]; then
   rshot t02-top-list 10 --es tf_open all2
   rshot t03-top-girl 9 --es tf_open all --ez tf_girl true
   rshot t04-home 9
+  # the chat (owner, 16 Dec 2026): not-sent messages from last night, then a message sent now — it shows at the end
+  R="--es tf_preview chatroom --ez tf_premium true"
+  rshot t05-chat-held-order 10 --es tf_open heldorder
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
