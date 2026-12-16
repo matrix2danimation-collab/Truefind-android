@@ -31,6 +31,8 @@ sleep 12
 { adb logcat -d -s TFVOICE:I; adb logcat -d -s AndroidRuntime:E; } > "$OUT/voice-check.txt"
 cat "$OUT/voice-check.txt"
 # (the emulator draws slowly — first frames can take 5–9 s — so each picture waits 10 s)
+shot rescue-play 13 --es tf_games hub --es tf_open test0
+shot island-play 13 --es tf_games hub --es tf_open test1
 shot 01-hub 10 --es tf_games hub
 shot 02-hub-clue-sheet 11 --es tf_games hub --es tf_open clue-sheet
 # Play on the Games page starts the game at once (owner, 7 Dec 2026): Heart Chase is finding a partner,

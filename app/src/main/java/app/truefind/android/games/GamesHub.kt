@@ -102,10 +102,15 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         // ── Play now ──
         col.addView(G.hbox(ctx).apply {
             addView(P8.t(ctx, "Play now", 20f, P8.ink, Ui.black), G.lpw(1f))
-            addView(P8.t(ctx, "${live.size} games", 13f, P8.violet, Ui.black))
+            addView(P8.t(ctx, "${live.size + 2} games", 13f, P8.violet, Ui.black))
         }, G.lp(G.MATCH, G.WRAP).m(16f, 24f, 16f, 0f))
         val cards = G.vbox(ctx, 14f)
         live.forEachIndexed { i, g -> cards.addView(gameCard(ctx, g, i).also { gameCards.add(it) }, G.lp(G.MATCH, G.WRAP)) }
+        listOf("rescue", "island").forEach { key ->
+            val card = adventureCard(ctx, key == "island") { openGame(key) }
+            gameCards.add(card)
+            cards.addView(card, G.lp(G.MATCH, G.WRAP))
+        }
         col.addView(cards, G.lp(G.MATCH, G.WRAP).m(16f, 12f, 16f, 0f))
         trustT = P8.t(ctx, "", 12f, P8.sub, Ui.bold)
         trust = G.hbox(ctx, 6f, Gravity.CENTER).apply {

@@ -99,6 +99,8 @@ class GamesLayer(
                 hub?.onShown(false)
                 go("/games/$key", null)
             }
+            "rescue", "island" -> if (overlays.isEmpty()) overlay(AdventureScreen(context, this, key))
+            "test0", "test1" -> if (GameApi.demo && overlays.isEmpty()) overlay(AdventureScreen(context, this, key))
             "clue-local" -> overlay(NameGuessLocal(context, this))
             "clue-online" -> overlay(NameGuessOnline(context, this))
             "clue-sheet" -> hub?.showClueSheet()
