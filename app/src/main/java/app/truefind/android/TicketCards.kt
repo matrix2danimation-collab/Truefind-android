@@ -370,8 +370,14 @@ object TK {
             val kind = kindOf(icon)
             val vis = shown(style, kind, white = true)
             background = if (homeTint in 0..5 && !style.premium) {
-                val tint = listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint]
-                TicketBg(m, vis, g.dashW, homeColor = tint.toColorInt(), lift = lift)
+                // owner, 16 Dec 2026: the top behind the photo is a very light colour of her ring (Crystal lavender,
+                // Gold cream, Silver grey-blue, Bronze peach); a card with no ring keeps its soft colour by place
+                val tint = when {
+                    tier == PRing.SILVER -> "#F0F3F8".toColorInt()
+                    tier >= 0 -> PRing.look(tier).top
+                    else -> listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint].toColorInt()
+                }
+                TicketBg(m, vis, g.dashW, homeColor = tint, lift = lift)
             } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium), lift = lift)
             if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
