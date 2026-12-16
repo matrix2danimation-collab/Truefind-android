@@ -306,6 +306,19 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
     private val SHADOW_PAD = Ui.dp(26f)
     private var ticket: Bitmap? = null
+    private val tickets = arrayOfNulls<Bitmap>(3)
+    /** the ticket for a ring (owner, 16 Dec 2026): Home's ticket, no doodles, the top lightly in that ring's colour */
+    private fun ticketPic(tier: Int): Bitmap? {
+        tickets[tier]?.let { return it }
+        return try {
+            val pad = SHADOW_PAD.roundToInt()
+            val w = Math.round(CARD_W); val h = Math.round(CARD_H)
+            val b = createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
+            TK.exploreBg(TrueFindArt.ringTint(tier)).apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
+            tickets[tier] = b
+            b
+        } catch (e: Throwable) { null }
+    }
     private fun ticketPic(): Bitmap? {
         ticket?.let { return it }
         return try {
@@ -339,7 +352,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
         // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
-        ticketPic()?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
+        val tier = Math.floorMod(v + Math.floorDiv(v, 3), 3)
+        ticketPic(tier)?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
 
         // ── avatar ──
         val cy = PHOTO_TOP + AVA / 2f
@@ -352,7 +366,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             val r = AVA / 2f
             // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
             // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
-            tierPic(Math.floorMod(v + Math.floorDiv(v, 3), 3))?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
+            tierPic(tier)?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
             pFill.color = if (gone) GREY else Color.WHITE
             c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
             // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)

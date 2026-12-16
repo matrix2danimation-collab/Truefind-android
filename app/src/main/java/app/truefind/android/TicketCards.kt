@@ -217,10 +217,11 @@ object TK {
      * half-round cuts, the dashed line, the light-purple edge — but with no call button; drawn round each profile.
      * Its top is the same 104 as Home's; the card is as wide and as tall as the caller lays it out ([bounds]).
      */
-    fun exploreBg(): Drawable {
-        val st = byNo(2)   // the Lavender style: its purple gives the doodles their colour, as on Home
-        // owner, 7 Dec 2026: the same pure white doodle top as Home's profile cards
-        return TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, doodleColor(st, onWhite = true))
+    fun exploreBg(tint: Int = 0): Drawable {
+        val st = byNo(2)
+        // owner, 16 Dec 2026: Home's ticket — no doodles, the top a very light colour of the ring ([tint])
+        return if (tint != 0) TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, homeColor = tint)
+        else TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, doodleColor(st, onWhite = true))
     }
     /** where Explore's ticket top ends (its dashed line), in dp from the card's top */
     const val EXPLORE_DASH_Y = EDGE + TOP + DASH_SLOT
@@ -373,8 +374,7 @@ object TK {
                 // owner, 16 Dec 2026: the top behind the photo is a very light colour of her ring (Crystal lavender,
                 // Gold cream, Silver grey-blue, Bronze peach); a card with no ring keeps its soft colour by place
                 val tint = when {
-                    tier == PRing.SILVER -> "#F0F3F8".toColorInt()
-                    tier >= 0 -> PRing.look(tier).top
+                    tier >= 0 -> TrueFindArt.ringTint(tier)   // (every template its own light colour)
                     else -> listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint].toColorInt()
                 }
                 TicketBg(m, vis, g.dashW, homeColor = tint, lift = lift)

@@ -23,6 +23,39 @@ object TrueFindArt {
     fun ring(tier: Int) = "truefind/rings/${rings.getOrElse(tier) { "Bronze" }}.webp"
 
     private lateinit var assets: android.content.res.AssetManager
+    private val tints = HashMap<Int, Int>()
+    /**
+     * A very light colour of a ring (owner, 16 Dec 2026: "जिस जैसी टेम्पलेट होगी वैसे ही बैकग्राउंड वाला लाइट कलर"): the
+     * average colour of the ring's own picture (its band, not the clear middle), mixed mostly with white. Every ring —
+     * Gold, Silver, Crystal, Platinum, Emerald … — gets its own, read once.
+     */
+    fun ringTint(tier: Int): Int {
+        tints[tier]?.let { return it }
+        var out = 0xFFFFF3E8.toInt()
+        try {
+            if (::assets.isInitialized) {
+                val o = BitmapFactory.Options().apply { inSampleSize = 4 }
+                val b = assets.open(ring(tier)).use { BitmapFactory.decodeStream(it, null, o) }
+                if (b != null) {
+                    val w = b.width; val h = b.height; val cx = w / 2f; val cy = h / 2f; val R = minOf(w, h) / 2f
+                    var r = 0L; var g = 0L; var bl = 0L; var n = 0L
+                    for (y in 0 until h) for (x in 0 until w) {
+                        val d = Math.hypot((x - cx).toDouble(), (y - cy).toDouble()) / R
+                        if (d < .80 || d > 1.0) continue
+                        val c = b.getPixel(x, y)
+                        if ((c ushr 24) < 200) continue
+                        r += (c shr 16) and 255; g += (c shr 8) and 255; bl += c and 255; n++
+                    }
+                    if (n > 0) {
+                        val avg = android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (bl / n).toInt())
+                        out = androidx.core.graphics.ColorUtils.blendARGB(android.graphics.Color.WHITE, avg, .20f)
+                    }
+                }
+            }
+        } catch (_: Throwable) {}
+        tints[tier] = out
+        return out
+    }
     fun init(ctx: Context) { assets = ctx.applicationContext.assets }
     private val sources = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
