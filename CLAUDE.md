@@ -56,3 +56,5 @@
   (`MainActivity.openAdminPanel`). Don't bring an admin screen back into the app.
 - Home's Online / #New cards (owner, 16 Dec 2026): the profile circle is bigger (92, was 76; `HOME_PHOTO`) and the card's top
   12 taller (`HOME_LIFT`); the face is NOT zoomed — it grows only with the circle (he said no to a face zoom).
+- Home's Online / #New cards (owner, 16 Dec 2026, later): the top behind the photo is a very light colour of her ring
+  (`PRing.look(tier).top`; Silver #F0F3F8) fading to white; a card with no ring keeps its soft colour by place.
