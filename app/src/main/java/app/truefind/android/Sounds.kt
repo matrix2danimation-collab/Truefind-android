@@ -23,14 +23,14 @@ object Sounds {
     const val MATCH = "match"
     private const val PREFS = "tf_sounds"
 
-    private var app: Context? = null
+    private var app: android.app.Application? = null
     private var pool: SoundPool? = null
     private val ids = HashMap<String, Int>()
     private var ringback: MediaPlayer? = null
 
     fun init(ctx: Context) {
         if (app != null) return
-        app = ctx.applicationContext
+        app = ctx.applicationContext as? android.app.Application
     }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -83,17 +83,20 @@ object Sounds {
         if (ringback != null) return
         try {
             val mp = MediaPlayer()
+            ringback = mp
             mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            val fd = c.resources.openRawResourceFd(R.raw.tf_ringback)
-            mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-            fd.close()
+            c.resources.openRawResourceFd(R.raw.tf_ringback).use { fd ->
+                mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+            }
             mp.isLooping = true
             mp.setVolume(0.55f, 0.55f)
-            mp.setOnPreparedListener { if (ringback === it) try { it.start() } catch (e: Throwable) { } }
-            mp.setOnErrorListener { _, _, _ -> true }
-            ringback = mp
+            mp.setOnPreparedListener { if (ringback === it) try { it.start() } catch (e: Exception) { ringback(false) } }
+            mp.setOnErrorListener { player, _, _ ->
+                if (ringback === player) ringback(false)
+                true
+            }
             mp.prepareAsync()
-        } catch (e: Throwable) { ringback = null }
+        } catch (e: Exception) { ringback(false) }
     }
 }

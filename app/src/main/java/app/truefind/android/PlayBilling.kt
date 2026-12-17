@@ -78,7 +78,7 @@ object PlayBilling {
         try {
             c.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(r: BillingResult) {
-                    main.post { main.removeCallbacks(giveUp); Log.i(TAG, "setup ${r.responseCode} ${r.debugMessage}"); finish(r.responseCode == BillingResponseCode.OK) }
+                    main.post { main.removeCallbacks(giveUp); Log.i(TAG, "setup ${r.responseCode}"); finish(r.responseCode == BillingResponseCode.OK) }
                 }
                 override fun onBillingServiceDisconnected() { /* the client reconnects by itself (enableAutoServiceReconnection) */ }
             })
@@ -123,7 +123,7 @@ object PlayBilling {
                     main.post {
                         val pd = if (br.responseCode == BillingResponseCode.OK) res.productDetailsList.firstOrNull() else null
                         if (pd == null) {
-                            Log.w(TAG, "no product $productId: ${br.responseCode} ${br.debugMessage}")
+                            Log.w(TAG, "no product $productId: ${br.responseCode}")
                             done(Outcome.NotReady("This pack is not on Google Play yet.")); return@post
                         }
                         val offer = pd.oneTimePurchaseOfferDetailsList?.firstOrNull()?.offerToken
@@ -135,7 +135,7 @@ object PlayBilling {
                         val lr = c.launchBillingFlow(activity, params)
                         if (lr.responseCode != BillingResponseCode.OK) {
                             current = null
-                            Log.w(TAG, "launch ${lr.responseCode} ${lr.debugMessage}")
+                            Log.w(TAG, "launch ${lr.responseCode}")
                             done(Outcome.Failed(messageOf(lr)))
                         }
                     }
@@ -168,7 +168,7 @@ object PlayBilling {
                 cb?.done?.invoke(Outcome.Failed("Your last payment for this pack is still being added. Please wait a moment and try again."))
                 client?.let { recoverWith(it) }
             }
-            else -> { current = null; Log.w(TAG, "purchase ${r.responseCode} ${r.debugMessage}"); cb?.done?.invoke(Outcome.Failed(messageOf(r))) }
+            else -> { current = null; Log.w(TAG, "purchase ${r.responseCode}"); cb?.done?.invoke(Outcome.Failed(messageOf(r))) }
         }
     }
 
@@ -185,8 +185,8 @@ object PlayBilling {
             checking.remove(token)
             val d = r.data
             val o = when {
-                r.ok && d.optBoolean("pending") -> Outcome.Pending
-                r.ok -> Outcome.Done(d)
+                r.ok && PaymentReceipt.confirmed(d.opt("ok"), d.opt("pending"), d.opt("kind"), d.opt("granted")) -> Outcome.Done(d)
+                r.ok || r.status == 0 || r.status == 429 || r.status >= 500 -> Outcome.Pending
                 else -> Outcome.Failed(d.optString("message").ifEmpty { d.optString("error") }
                     .ifEmpty { "Your payment is safe — it will be added shortly. Open the Wallet again in a moment." }, d.optString("error"))
             }
