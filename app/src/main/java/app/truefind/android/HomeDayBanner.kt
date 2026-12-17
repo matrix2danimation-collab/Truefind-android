@@ -11,13 +11,15 @@ internal enum class HomeDayBanner(
     val title: String, val art: Int, val left: Int, val right: Int, val subtitle: String?
 ) {
     MORNING("First Light", R.drawable.tf_home_morning, 0xFF7145D1.toInt(), 0xFF7F41CD.toInt(), null),
+    DAYTIME("Daytime Talks", R.drawable.tf_home_daytime, 0xFF6539AB.toInt(), 0xFFA422D1.toInt(), "Drop in for a chat"),
     AFTERNOON("Golden Hour", R.drawable.tf_home_afternoon, 0xFFAA1668.toInt(), 0xFFB53766.toInt(), null),
     EVENING("Late Night Talks", R.drawable.tf_home_evening, 0xFF6337AA.toInt(), 0xFFB32AD5.toInt(), "Slow, easy talks for night owls");
 
     companion object {
         fun atHour(hour: Int): HomeDayBanner = when (hour) {
-            in 5..11 -> MORNING
-            in 12..17 -> AFTERNOON
+            in 5..7 -> MORNING
+            in 8..15 -> DAYTIME
+            in 16..17 -> AFTERNOON
             else -> EVENING
         }
         fun now(): HomeDayBanner = atHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
@@ -50,9 +52,13 @@ internal class HomeDayArt(context: Context, private val theme: HomeDayBanner) : 
         // The approved evening reference contains sample text, names and badges.
         // Use only its scenic upper-right portion; the real heading, live count and
         // scrolling live profiles are drawn by HomeLounges, never baked into the background.
-        val src = if (theme == HomeDayBanner.EVENING) {
-            Rect(original.width * 1000 / 2048, 0, original.width, original.height * 670 / 1152)
-        } else Rect(0, 0, original.width, original.height)
+        val src = when (theme) {
+            HomeDayBanner.EVENING -> Rect(original.width * 1000 / 2048, 0, original.width, original.height * 670 / 1152)
+            // The supplied 1080×693 Daytime reference is a complete mock-up. Its
+            // scenic portion has no headings, sample portraits, names or LIVE badges.
+            HomeDayBanner.DAYTIME -> Rect(original.width * 430 / 1080, 0, original.width, original.height * 415 / 693)
+            else -> Rect(0, 0, original.width, original.height)
+        }
         val scale = minOf(w.toFloat() / original.width, h * .60f / src.height())
         val dw = src.width() * scale
         val dh = src.height() * scale

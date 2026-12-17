@@ -958,10 +958,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             newRow)
 
     /**
-     * the cards' row: slides sideways when there are more than three (three in view, 9 apart); at its ends it
-     * stretches and eases back like FRND's rows (owner, 4 Dec 2026: StretchRow)
+     * the cards' row: rigid native tickets, with horizontal scrolling only when there is overflow.
+     * A vertical drag starting on a profile must continue scrolling the Home page.
      */
-    private fun rowScroller(row: LinearLayout): View = StretchRow(context).apply {
+    private fun rowScroller(row: LinearLayout): View = SolidProfileRow(context).apply {
         clipChildren = false; clipToPadding = false
         setPadding(0, m.pi(4f), 0, m.pi(10f))
         isFillViewport = true
@@ -975,7 +975,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      */
     private fun fillGrid(grid: LinearLayout, cards: List<() -> View>, keepSkeleton: Boolean = false, onMore: () -> Unit) {
         fills.remove(grid)?.let { grid.removeCallbacks(it) }
-        val viewport = grid.parent as? StretchRow
+        val viewport = grid.parent as? SolidProfileRow
         viewport?.setOnScrollChangeListener(null)
         val gap = m.pi(9f)
         val cw = ((resources.displayMetrics.widthPixels - 4 * gap) / 3).coerceAtLeast(1)
@@ -1301,14 +1301,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             }, 2500)
             "scroll2" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.62f).toInt()) }, 2500)
             "scroll3" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 2500)
-            // the rows' ends (4 Dec 2026): both rows slid to the end (See more); "stretch": the end pulled and held;
+            // the rows' ends: both rows slid to the end (See more); the old "stretch" preview now shows a rigid row.
             // "press": the first Online card's button held down
             "seemore", "stretch", "press", "rows" -> main.postDelayed({
                 (onlineGrid.parent?.parent as? View)?.let { scroll.scrollTo(0, (it.top - m.pi(6f)).coerceAtLeast(0)) }
                 for (g in listOf(onlineGrid, newGrid)) {
-                    val hs = g.parent as? StretchRow ?: continue
+                    val hs = g.parent as? SolidProfileRow ?: continue
                     if (what != "press" && what != "rows") hs.scrollTo(g.width, 0)
-                    if (what == "stretch") main.postDelayed({ hs.hold(-hs.width * 0.45f) }, 300)
                 }
                 if (what == "press") {
                     val card = onlineGrid.getChildAt(0) as? ViewGroup
