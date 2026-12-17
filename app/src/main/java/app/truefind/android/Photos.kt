@@ -32,7 +32,7 @@ object Photos {
     private fun local(u: String) = u.startsWith("asset:")
     /** the picture's bytes: downloaded, or read from the app for "asset:" */
     private fun bytesOf(u: String): ByteArray? {
-        if (local(u)) return assets?.open(MemberPortraits.artwork(u).removePrefix("asset:"))?.use { it.readBytes() }
+        if (local(u)) return assets?.open(TrueFindArt.sourcePath(MemberPortraits.artwork(u).removePrefix("asset:")))?.use { it.readBytes() }
         val c = URL(u).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 15000; c.readTimeout = 30000; c.instanceFollowRedirects = true

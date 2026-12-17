@@ -64,7 +64,7 @@ object TrueFindArt {
             for (path in bundledPaths) originalDetail(path)
         }
     }
-    private val sources = object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
+    private val sources = object : LruCache<String, Bitmap>(12 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     private val portraits = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
@@ -72,13 +72,23 @@ object TrueFindArt {
     }
     // All consumers share one restored source. Do not recycle the returned bitmap.
     private val bundledPaths = people.map { path(it) }.toSet()
+    // Keep the public .jpg identifiers stable for saved profiles and older clients.
+    private val approved = listOf("Sneha", "Ankit", "Simran", "Dev").associate {
+        path(it) to "truefind/portraits/$it.webp"
+    }
+    fun sourcePath(asset: String) = approved[asset] ?: asset
+
     fun originalDetail(path: String): Bitmap? {
         if (path !in bundledPaths || !::assets.isInitialized) return null
         sources.get(path)?.let { return it }
         return runCatching {
-            val src = assets.open(path).use { BitmapFactory.decodeStream(it, null,
+            val src = assets.open(sourcePath(path)).use { BitmapFactory.decodeStream(it, null,
                 BitmapFactory.Options().apply { inMutable = true; inPreferredConfig = Bitmap.Config.ARGB_8888 })
             } ?: return null
+            if (path in approved) {
+                sources.put(path, src)
+                return src
+            }
             val w = src.width
             val h = src.height
             val pixels = IntArray(w*h)
@@ -95,7 +105,7 @@ object TrueFindArt {
         val key = "$asset/$size/$round"
         portraits.get(key)?.let { return it }
         val source = originalDetail(asset) ?: sources.get(asset) ?: runCatching {
-            assets.open(asset).use { BitmapFactory.decodeStream(it) }?.also { sources.put(asset, it) }
+            assets.open(sourcePath(asset)).use { BitmapFactory.decodeStream(it) }?.also { sources.put(asset, it) }
         }.getOrNull() ?: return null
         val scaled = Bitmap.createScaledBitmap(source, size, size, true)
         // Photos.circle owns and recycles its input. Never give it the shared source bitmap.
@@ -105,7 +115,7 @@ object TrueFindArt {
 
     /** Decode thumbnails off the UI thread. Reusing compressed originals keeps uploads sharp. */
     fun thumbnail(ctx: Context, name: String): Bitmap? = runCatching {
-        originalDetail(path(name))?.copy(Bitmap.Config.ARGB_8888, false) ?: ctx.assets.open(path(name)).use {
+        originalDetail(path(name))?.copy(Bitmap.Config.ARGB_8888, false) ?: ctx.assets.open(sourcePath(path(name))).use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 1; inPreferredConfig = Bitmap.Config.ARGB_8888 })
         }
     }.getOrNull()
