@@ -16,6 +16,8 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
+import android.graphics.drawable.TransitionDrawable
 import app.truefind.android.login.CssBox
 import org.json.JSONObject
 import kotlin.math.sin
@@ -35,6 +37,46 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     /** the picture of the home answer last given to [set] (null = none yet / none could be had) and whether [set] has run at all */
     private var lastHome: JSONObject? = null
     private var loaded = false
+    private var dayCard: FrameLayout? = null
+    private var dayTitle: TextView? = null
+    private var daySubtitle: TextView? = null
+    private var currentDay: HomeDayBanner? = null
+    private var dayArt: HomeDayArt? = null
+    private var dayCount: Int? = null
+    private val dayTick = Runnable { refreshDay(); scheduleDay() }
+    private fun scheduleDay() {
+        removeCallbacks(dayTick)
+        if (isAttachedToWindow && isShown && windowVisibility == VISIBLE) {
+            // Wake on the next minute boundary, and also detect a manual clock or time-zone change within 15 seconds.
+            val delay = 60_000L - Math.floorMod(System.currentTimeMillis(), 60_000L)
+            postDelayed(dayTick, minOf(delay, 15_000L))
+        }
+    }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); refreshDay(false); scheduleDay() }
+    override fun onDetachedFromWindow() { removeCallbacks(dayTick); super.onDetachedFromWindow() }
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (isVisible) { refreshDay(false); scheduleDay() } else removeCallbacks(dayTick)
+    }
+
+    private fun refreshDay(animate: Boolean = true) {
+        val card = dayCard ?: return
+        val next = HomeDayBanner.now()
+        if (currentDay == next) return
+        val previous = dayArt
+        val art = HomeDayArt(context, next)
+        currentDay = next
+        dayArt = art
+        dayTitle?.text = next.title
+        daySubtitle?.apply { text = next.subtitle.orEmpty(); visibility = if (next.subtitle == null) GONE else VISIBLE }
+        card.contentDescription = next.title + (dayCount?.let { ". $it live rooms" } ?: "") + ". Open the live rooms"
+        if (animate && previous != null && !Lite.reducedMotion && card.isShown) {
+            val transition = TransitionDrawable(arrayOf(previous, art)).apply { isCrossFadeEnabled = true }
+            card.background = transition
+            transition.startTransition(420)
+            card.postDelayed({ if (card.background === transition) card.background = art }, 440L)
+        } else card.background = art
+    }
     /**
      * Faces for the two lounges that show while no room is live (owner, 5 Dec 2026: "प्रोफाइल की छोटी छोटी फोटो आनी चाहिए,
      * कलर सा नहीं"): the app's own profile pictures (assets, the same faces as the Online cards), never plain colours.
@@ -79,13 +121,15 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 8 Dec 2026 20:03: one tall Live box on top — its bottom a moving row of the people live now whose rooms
         // still have a free seat (full rooms are left out; my own live too) — and the game line under it
         val mine = liveMine(home)?.optString("id")
-        val open = liveOrder(home).filter { !it.optBoolean("full") && it.optString("id") != mine }.take(MAX_STRIP)
+        val rooms = liveOrder(home)
+        val open = rooms.filter { !it.optBoolean("full") && it.optString("id") != mine }.take(MAX_STRIP)
+        val count = if (home == null) null else rooms.size
         val canHost = home?.optBoolean("can_host") == true
-        val key = open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" } + "|$canHost|" + faces.joinToString(",")
+        val key = open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" } + "|$canHost|$count|" + faces.joinToString(",")
         if (key == drawnKey) return
         drawnKey = key
         row.removeAllViews()
-        row.addView(hero(open), cardLp(0))
+        row.addView(hero(open, count), cardLp(0))
         // (owner, 11 Dec 2026: the game line is off Home — its electricity now plays in the round Games button)
     }
 
@@ -151,16 +195,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (match == null) go("/live") else go("/live/"+match.optString("id"))
     }
 
-    private fun hero(open: List<JSONObject>): View {
+    private fun hero(open: List<JSONObject>, count: Int?): View {
         val ctx = context
         val card = shell(false)
         card.clipChildren = false   // the faces' row runs past the box's padding (the box's outline still clips at its edges)
-        card.setBackgroundResource(R.drawable.tfh_lounge)
         card.setPadding(m.pi(22f),m.pi(12f),m.pi(22f),m.pi(12f))
         val col = LinearLayout(ctx).apply { orientation = VERTICAL; clipChildren = false }   // the faces' row reaches past it to the box's edges
-        col.addView(topLine(false, false))
-        col.addView(title("Late Night Talks"), LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
-        col.addView(subLine("Slow, easy talks for night owls", false), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
+        col.addView(topLine(false, false, count))
+        val heading = title("") as TextView
+        val subtitle = subLine("", false) as TextView
+        col.addView(heading, LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
+        col.addView(subtitle, LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
         col.addView(View(ctx), LayoutParams(-1, 0, 1f))
         val strip = LiveStrip(ctx)
         if (open.isNotEmpty()) {
@@ -177,7 +222,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // the row runs out to the box's edges (the box's padding is 22 either side)
         col.addView(strip, LayoutParams(-1, m.pi(STRIP_H)).apply { leftMargin = -m.pi(22f); rightMargin = -m.pi(22f) })
         card.addView(col, FrameLayout.LayoutParams(-1, -1))
-        card.contentDescription = if (open.isEmpty()) "Late Night Talks. Open the live rooms" else "Late Night Talks. ${open.size} live with a free seat"
+        dayCard = card; dayTitle = heading; daySubtitle = subtitle; dayCount = count
+        currentDay = null; dayArt = null
+        refreshDay(false); scheduleDay()
         card.setOnClickListener { go("/live") }
         Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
         return card
@@ -827,7 +874,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /** LIVE ROOM / GAME ROOM pill ····· sound bars (moving while the room is live) */
-    private fun topLine(game: Boolean, live: Boolean): View {
+    private fun topLine(game: Boolean, live: Boolean, count: Int? = null): View {
         val ctx = context
         val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val pill = LinearLayout(ctx).apply {
@@ -845,7 +892,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         } else {
             pill.addView(View(ctx).apply { background = CssBox(NEON, 3f * m.z) }, LayoutParams(m.pi(6f), m.pi(6f)))
         }
-        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else "LIVE ROOM", 10f, Color.WHITE, 900, .1f)
+        val tag = HD.tx(ctx, m, if (game) "GAME ROOM" else if (count == null) "LIVE ROOM" else "LIVE ROOM  ·  $count live", 10f, Color.WHITE, 900, .1f)
         pill.addView(tag, LayoutParams(-2, -2).apply { leftMargin = m.pi(if (game) 6f else 1f) })
         if (game && !Lite.reducedMotion) blink(pill.getChildAt(0))
         line.addView(pill)
