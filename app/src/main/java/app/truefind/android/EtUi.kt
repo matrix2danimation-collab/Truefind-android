@@ -373,21 +373,7 @@ class EtFlow(ctx: Context, private val hGap: Int, private val vGap: Int, private
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val maxW = r - l - paddingLeft - paddingRight
-        var x = 0; var y = paddingTop; var rowH = 0
-        val row = ArrayList<View>()
-        fun flush() {
-            val w = row.sumOf { it.measuredWidth } + hGap * (row.size - 1).coerceAtLeast(0)
-            var cx = paddingLeft + if (center) (maxW - w) / 2 else 0
-            for (c in row) { val cy = y + (rowH - c.measuredHeight) / 2; c.layout(cx, cy, cx + c.measuredWidth, cy + c.measuredHeight); cx += c.measuredWidth + hGap }
-            row.clear()
-        }
-        for (i in 0 until childCount) {
-            val c = getChildAt(i)
-            if (c.isGone) continue
-            if (x > 0 && x + c.measuredWidth > maxW) { flush(); y += rowH + vGap; x = 0; rowH = 0 }
-            row.add(c); x += c.measuredWidth + hGap; rowH = maxOf(rowH, c.measuredHeight)
-        }
-        flush()
+        layoutWrappedChildren(maxW, hGap, vGap, center, true)
     }
     override fun generateDefaultLayoutParams(): LayoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
 }

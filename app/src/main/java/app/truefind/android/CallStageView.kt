@@ -153,12 +153,30 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             duration = 1500; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
             addUpdateListener { t = it.animatedValue as Float; invalidate() }
         }
-        fun start() { if (!anim.isStarted) anim.start() }
-        fun stop() { anim.cancel() }
+        private var requested = false
+        private var visibleToUser = false
+        private fun syncAnimation() {
+            val motion = android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
+            if (requested && visibleToUser && motion) {
+                if (!anim.isStarted) anim.start()
+            } else if (anim.isStarted) anim.cancel()
+        }
+        override fun onVisibilityAggregated(isVisible: Boolean) {
+            super.onVisibilityAggregated(isVisible)
+            visibleToUser = isVisible
+            syncAnimation()
+        }
+        override fun onDetachedFromWindow() {
+            visibleToUser = false
+            anim.cancel()
+            super.onDetachedFromWindow()
+        }
+        fun start() { requested = true; syncAnimation() }
+        fun stop() { requested = false; anim.cancel() }
         override fun onDraw(c: Canvas) {
             val r = width / 2f
-            for (d in floatArrayOf(0f, 0.5f)) {
-                val f = (t + d) % 1f
+            for (i in 0..1) {
+                val f = (t + i * 0.5f) % 1f
                 val e = 1f - (1f - f) * (1f - f)   // ease-out
                 p.color = color
                 p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.5f)   // Night Highlights: thin rings

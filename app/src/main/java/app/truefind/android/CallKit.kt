@@ -149,13 +149,13 @@ object CallKit {
     // (a FillView: it fills the panel but never makes it taller — a plain View there stretched the panel over the page)
     fun panelDoodles(ctx: Context): View = FillView(ctx).apply { isClickable = false }
 
-    /** "100% Safe & Secure" badge (top right of every call page) — Night Highlights: a dark pill, lavender words */
+    /** "Keep OTPs private" badge (top right of every call page) — Night Highlights: a dark pill, lavender words */
     fun safeBadge(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         background = Tf.box(N_CARD, 999f, 1f, N_LINE)
         setPadding(Ui.dpi(9f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
         addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 15f, N_CHIP)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f) })
-        addView(t(ctx, "100% Safe & Secure", 11f, N_CHIP))
+        addView(t(ctx, "Keep OTPs private", 11f, N_CHIP))
     }
 
     /** a round button with its word under it (RoundBtn of the web) */

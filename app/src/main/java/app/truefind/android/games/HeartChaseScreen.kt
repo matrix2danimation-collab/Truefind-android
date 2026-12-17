@@ -1111,6 +1111,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         init {
             cameraDistance = 8000f * resources.displayMetrics.density
             isClickable = true
+            isFocusable = true
             setOnClickListener { if (!disabledT) tap() }
         }
         override fun onMeasure(w: Int, h: Int) { val s = MeasureSpec.getSize(w); setMeasuredDimension(s, s) }
@@ -1119,7 +1120,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             val wasOpen = state == "hit" || state == "miss"
             val open = st == "hit" || st == "miss"
             val changed = st != state || sel != selected || isMine != mine
-            state = st; selected = sel; mine = isMine; disabledT = dis
+            state = st; selected = sel; disabledT = dis
+            if (mine != isMine) { mine = isMine; updateTileGradient() }
             isEnabled = !dis
             alpha = if (st == "left") 0.85f else 1f
             contentDescription = "Box $label" + when (st) { "hit" -> ", heart found"; "miss" -> ", empty"; else -> "" }
@@ -1151,6 +1153,16 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             return super.onTouchEvent(e)
         }
 
+        private var tileGradient: LinearGradient? = null
+        private fun updateTileGradient() {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            tileGradient = if (w <= 0f || h <= 0f) null else LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.10f) else G.ca("#FF4FA3", 0.08f), Color.WHITE), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
+        }
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            updateTileGradient()
+        }
         private val pRadial = app.truefind.android.GradientBrush(RadialGradient(0f, 0f, 1f, intArrayOf(G.c("#FF86C2"), G.c("#D43BB8"), G.c("#6D4CFF")), floatArrayOf(0f, 0.48f, 1f), Shader.TileMode.CLAMP))
         private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val dashEffect = DashPathEffect(floatArrayOf(G.dp(4f), G.dp(3f)), 0f)
@@ -1193,7 +1205,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 // drop (web: 0 3px 0 rgba(0,0,0,.35))
                 p.shader = null; p.color = G.ca("#6C4BFF", 0.10f)
                 c.drawRoundRect(rect.left, rect.top + G.dp(3f), rect.right, rect.bottom + G.dp(3f), r, r, p)
-                p.shader = LinearGradient(w * 0.37f, 0f, w * 0.63f, h, intArrayOf(if (mine) G.ca("#38A8FF", 0.10f) else G.ca("#FF4FA3", 0.08f), Color.WHITE), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP)
+                p.shader = tileGradient
                 // under the gradient: the page colour, so the drop never shows through
                 val under = edgePaint.apply { color = Color.WHITE }
                 c.drawRoundRect(rect, r, r, under)

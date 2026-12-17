@@ -26,6 +26,13 @@ internal class DanceMarquee(ctx: Context, private val footer: Boolean = false) :
     private val pink = Color.parseColor("#FF50CC")
     private val violet = Color.parseColor("#CA70FF")
     private val font = Typeface.create("cursive", Typeface.BOLD)
+    private val lead = if (footer) 47f else 4f
+    private val end = if (footer) 195f else 126f
+    private val lights = Array(2) { index ->
+        val hue = if (index == 0) pink else violet
+        LinearGradient(lead, 0f, end, 0f, intArrayOf(Color.TRANSPARENT, hue, Color.WHITE, hue, Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+    }
+    private val titleLight = LinearGradient(0f,32f,0f,62f,Color.WHITE,gold,Shader.TileMode.CLAMP)
     private val spectrum = intArrayOf(2,3,6,4,9,7,11,4,6,9,5,3,7,5,4,2,1)
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -42,9 +49,7 @@ internal class DanceMarquee(ctx: Context, private val footer: Boolean = false) :
             c.save()
             if (i == 1) { c.translate(400f,0f); c.scale(-1f,1f) }
             val color = if (i == 0) pink else violet
-            val lead = if (footer) 47f else 4f
-            val end = if (footer) 195f else 126f
-            pen.shader = LinearGradient(lead,0f,end,0f,intArrayOf(Color.TRANSPARENT,color,Color.WHITE,color,Color.TRANSPARENT),null,Shader.TileMode.CLAMP)
+            pen.shader = lights[i]
             pen.setShadowLayer(5f,0f,0f,color)
             c.drawRoundRect(lead,base,end,base+1.4f,1f,1f,pen)
             pen.shader = null
@@ -78,7 +83,8 @@ internal class DanceMarquee(ctx: Context, private val footer: Boolean = false) :
         c.drawLine(0f,12f,0f,19f,pen); c.drawLine(-5f,19f,5f,19f,pen)
         if(footer) {
             pen.style=Paint.Style.FILL
-            for(x in listOf(-18f,18f)) c.drawRoundRect(x-3f,-1f,x+3f,10f,3f,3f,pen)
+            c.drawRoundRect(-21f,-1f,-15f,10f,3f,3f,pen)
+            c.drawRoundRect(15f,-1f,21f,10f,3f,3f,pen)
         }
         c.restore()
         if (!footer) {
@@ -86,7 +92,7 @@ internal class DanceMarquee(ctx: Context, private val footer: Boolean = false) :
             pen.textAlign=Paint.Align.CENTER; pen.textSize=39f
             pen.textSize*=min(1f,188f/pen.measureText("Live Dance"))
             pen.setShadowLayer(7f,0f,1f,pink)
-            pen.shader=LinearGradient(0f,32f,0f,62f,Color.WHITE,gold,Shader.TileMode.CLAMP)
+            pen.shader=titleLight
             c.drawText("Live Dance",200f,57f,pen)
         }
         c.restore()
