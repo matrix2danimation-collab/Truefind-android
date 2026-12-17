@@ -214,7 +214,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
     }
 
-    /** the purple top (design A): header, PRIVATE · ANONYMOUS, the headline, 24/7 Confidential Support and the girl */
+    /** the purple top (design A): header, VOICE SESSIONS, the headline, Choose an available time and the girl */
     private fun topBlock(home: JSONObject): View {
         val rad = Ui.dp(34f)
         val radii = floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad)
@@ -228,12 +228,12 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         tx.put(etRow(ctx, 5f).apply {
             background = Tf.box(Color.argb(38, 255, 255, 255), 11f); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
             put(etIcon(ctx, EtIcon.Lock, 11f, Color.WHITE), 11f, 11f)
-            put(etT(ctx, "PRIVATE · ANONYMOUS", 10f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
+            put(etT(ctx, "VOICE SESSIONS", 10f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
         }, -2f, 22f)
         tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 24f, Color.WHITE, true, 1.1f).apply { letterSpacing = -.01f }, t = 10f)
         tx.put(etRow(ctx, 7f).apply {
             put(EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64, 75, 227, 164)))
-            put(etT(ctx, "24/7 Confidential Support", 12.5f, Color.WHITE, true, 1f))
+            put(etT(ctx, "Choose an available time", 12.5f, Color.WHITE, true, 1f))
         }, -2f, -2f, t = 10f)
         colm.put(tx, -1f, -2f, l = 20f, t = 12f, r = 128f, b = 74f)
         f.put(colm, -1f, -2f)
@@ -344,7 +344,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val r = etRow(ctx, 14f, Gravity.CENTER)
         val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
         val size = if (wDp < 372f) 10.5f else 11.5f
-        for (label in listOf("Anonymous calls", "Verified experts", "No-show refund"))
+        for (label in listOf("Voice calls", "Pick a topic", "Book a time"))
             r.put(etT(ctx, EtSpan().add("✓ ", Et.GREEN, true).add(label).build(), size, Ui.c("#5A5478"), true, 1.2f).etEll())
         return r
     }

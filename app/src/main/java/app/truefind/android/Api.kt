@@ -244,7 +244,7 @@ object Api {
             val err = if (code in 200..299) null else
                 (json.optString("error").takeIf { it.isNotBlank() } ?: json.optString("message").takeIf { it.isNotBlank() }
                     ?: ("Something went wrong. Please try again." + tag(code, path)))
-            if (code !in 200..299) { note(method, path, code, text); signal(code, json) }
+            if (code !in 200..299) { note(method, code); signal(code, json) }
             AppHealth.http(path, code, android.os.SystemClock.elapsedRealtime() - t0, null, json, slept())
             Result(code, json, err)
         } catch (e: Exception) {
@@ -271,18 +271,19 @@ object Api {
     fun keepFailuresIn(ctx: android.content.Context) {
         if (store != null) return
         val sp = ctx.getSharedPreferences("tf_api_log", android.content.Context.MODE_PRIVATE)
+        sp.edit { remove("failed") } // discard historic response bodies
         store = sp
         try {
-            val a = org.json.JSONArray(sp.getString("failed", "[]"))
+            val a = org.json.JSONArray(sp.getString("status_v2", "[]"))
             synchronized(log) { log.clear(); for (i in 0 until a.length()) log.addLast(a.optString(i)); while (log.size > 40) log.removeFirst() }
         } catch (e: Exception) { }
     }
-    private fun note(method: String, path: String, code: Int, text: String) {
+    private fun note(method: String, code: Int) {
         val t = java.text.SimpleDateFormat("d MMM HH:mm:ss", java.util.Locale.US).format(java.util.Date())
-        val line = "$t $method ${path.substringBefore('?')} → $code: ${text.replace(Regex("\\s+"), " ").take(160)}"
+        val line = "$t $method → $code"
         android.util.Log.w("TFApi", line)
         val snap = synchronized(log) { log.addLast(line); while (log.size > 40) log.removeFirst(); log.toList() }
-        try { store?.edit { putString("failed", org.json.JSONArray(snap).toString()) } } catch (e: Exception) { }
+        try { store?.edit { putString("status_v2", org.json.JSONArray(snap).toString()) } } catch (e: Exception) { }
     }
 
     // ── how many requests this phone sends (page speed report, 20 Nov): every request counts against the member's
@@ -376,7 +377,7 @@ object Api {
                 res.header("X-TF-Pace")?.toDoubleOrNull()?.let { takePace(it) }
                 val json = markBusy(res.code, try { val t = text.trim(); if (t.startsWith("[")) JSONObject().put("items", org.json.JSONArray(t)) else JSONObject(t) } catch (e: Exception) { JSONObject() }, text)
                 val err = if (res.isSuccessful) null else (json.optString("error").ifBlank { json.optString("message") }.ifBlank { "Something went wrong. Please try again." + tag(res.code, path) })
-                if (!res.isSuccessful) { note(method, path, res.code, text); signal(res.code, json) }
+                if (!res.isSuccessful) { note(method, res.code); signal(res.code, json) }
                 Result(res.code, json, err)
             }
         } catch (e: Exception) { Result(0, JSONObject(), "Please check your internet and try again.") }

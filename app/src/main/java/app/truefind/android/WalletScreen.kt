@@ -2253,14 +2253,15 @@ class WalletScreen(
             val f = flow ?: Flow("opening", pack, "gplay").also { flow = it }
             when (o) {
                 is PlayBilling.Outcome.Done -> {
-                    Sounds.play(Sounds.COINS)
                     val d = o.data
+                    if (d.optBoolean("granted")) Sounds.play(Sounds.COINS)
                     d.optJSONObject("wallet")?.let { wallet = it; drawnFrom.remove(forApp) }
                     sel = null // after a first purchase the offer card goes away (load() checks with the server)
                     load { _ ->
                         val wait = Math.max(0L, 900L - (System.currentTimeMillis() - startedAt))
                         main.postDelayed({
                             val cur = flow ?: return@postDelayed
+                            if (cur !== f || app != forApp) return@postDelayed
                             cur.step = "done"; cur.at = System.currentTimeMillis(); cur.ref = d.str("order"); cur.method = "gplay"
                             cur.coins = if (d.has("added") && d.optLong("added") > 0) d.optLong("added") else -1L
                             showFlow()
