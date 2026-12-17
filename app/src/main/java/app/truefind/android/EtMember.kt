@@ -242,11 +242,11 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             put(symbol)
             put(etT(ctx, label, if (small) 10f else 11f, Color.WHITE, true, 1.1f))
         }
-        tx.put(badge("Private • Anonymous", FrameLayout(ctx).apply {
+        tx.put(badge("1-to-1 voice calls", FrameLayout(ctx).apply {
             put(etIcon(ctx, EtIcon.Lock, 12f, Color.WHITE), 12f, 12f)
         }))
         tx.put(etT(ctx, "Healing starts\nwith one talk.", if (small) 21f else 24f, Color.WHITE, true, 1.12f))
-        tx.put(badge("24/7 Confidential Support", EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64,75,227,164))))
+        tx.put(badge("Choose an available time", EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64,75,227,164))))
         banner.put(tx, -1f, -2f, l = 15f, t = 18f, r = size - 2f, b = 18f)
         root.put(banner, -1f, -2f, l = 16f, t = 16f, r = 16f)
         return root
@@ -361,7 +361,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         val r = etRow(ctx, 14f, Gravity.CENTER)
         val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
         val size = if (wDp < 372f) 10.5f else 11.5f
-        for (label in listOf("Anonymous calls", "Verified experts", "No-show refund"))
+        for (label in listOf("Voice calls", "Pick a topic", "Book a time"))
             r.put(etT(ctx, EtSpan().add("✓ ", Et.GREEN, true).add(label).build(), size, Ui.c("#5A5478"), true, 1.2f).etEll())
         return r
     }
