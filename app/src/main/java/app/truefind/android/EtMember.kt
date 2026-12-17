@@ -192,15 +192,12 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             val today = Et.s(home, "today").ifEmpty { Et.todayIST() }
             val experts = Et.objs(home.optJSONArray("experts"))
             val online = experts.filter { EtM.freeToday(it, today) }
-            // design A "mood first" (owner, 6 Dec 2026: his pick "1"): the purple top with the header and the girl,
-            // the mood card laid over its bottom edge, then the page
             b.put(part("topblock", "${Et.d(home, "coins")}|${Et.i(home, "upcoming")}") { topBlock(home) }, -1f, -2f)
             val st = ui.stack(18f)
-            // the mood card sits over the purple top's bottom edge: the column must not cut it off there
             st.clipChildren = false; st.clipToPadding = false
             b.clipChildren = false; b.clipToPadding = false
             b.put(st, -1f, -2f)
-            st.put(part("mood", "") { moodCard() }, -1f, -2f, t = -58f)
+            st.put(part("mood", "") { moodCard() }, -1f, -2f, t = 0f)
             home.optJSONObject("next")?.let { nb -> st.put(part("next", nb.toString()) { nextStrip(nb) }, -1f, -2f) }
             st.put(part("trust", "") { trust() }, -1f, -2f, t = -6f)
             st.put(part("search", "") { searchRow() }, -1f, -2f, t = -6f)
@@ -214,47 +211,54 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
     }
 
-    /** the purple top (design A): header, PRIVATE · ANONYMOUS, the headline, 24/7 Confidential Support and the girl */
+    private fun art(id: Int) = android.widget.ImageView(ctx).apply {
+        setImageResource(id)
+        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    private fun soft(start: String, end: String, radius: Float) =
+        GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c(start), Ui.c(end))).apply {
+            cornerRadius = Ui.dp(radius)
+        }
+
     private fun topBlock(home: JSONObject): View {
-        val rad = Ui.dp(34f)
-        val radii = floatArrayOf(0f, 0f, 0f, 0f, rad, rad, rad, rad)
-        val f = FrameLayout(ctx).apply {
-            background = android.graphics.drawable.LayerDrawable(arrayOf(EtTopArt(), T36.heroSnow(radii)))
-            clipChildren = false
+        val root = etCol(ctx)
+        root.put(header(home), -1f, -2f)
+        val banner = FrameLayout(ctx).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Ui.c("#5141AC"), Ui.c("#795BD1"), Ui.c("#CEB6FF"))).apply { cornerRadius = Ui.dp(26f) }
+            clipToOutline = true
+            etShadow(4f)
         }
-        val colm = etCol(ctx)
-        colm.put(header(home), -1f, -2f)
-        val tx = etCol(ctx, 0f)
-        tx.put(etRow(ctx, 5f).apply {
-            background = Tf.box(Color.argb(38, 255, 255, 255), 11f); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
-            put(etIcon(ctx, EtIcon.Lock, 11f, Color.WHITE), 11f, 11f)
-            put(etT(ctx, "PRIVATE · ANONYMOUS", 10f, Color.WHITE, true, 1f).apply { letterSpacing = .12f })
-        }, -2f, 22f)
-        tx.put(etT(ctx, "Healing Starts\nwith One Talk.", 24f, Color.WHITE, true, 1.1f).apply { letterSpacing = -.01f }, t = 10f)
-        tx.put(etRow(ctx, 7f).apply {
-            put(EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64, 75, 227, 164)))
-            put(etT(ctx, "24/7 Confidential Support", 12.5f, Color.WHITE, true, 1f))
-        }, -2f, -2f, t = 10f)
-        colm.put(tx, -1f, -2f, l = 20f, t = 12f, r = 128f, b = 74f)
-        f.put(colm, -1f, -2f)
-        f.put(SvgView(ctx, Svg.of(EtM.HERO_GIRL)), 144f, 144f, Gravity.END or Gravity.BOTTOM, r = 4f)
-        // the little dark chat bubble beside her head
-        val b2 = etRow(ctx, 3f, Gravity.CENTER).apply {
-            background = GradientDrawable().apply { setColor(Et.INK); val r = Ui.dp(12f); val s = Ui.dp(4f); cornerRadii = floatArrayOf(r, r, r, r, s, s, r, r) }
-            repeat(3) { put(View(ctx).apply { background = Tf.circle(Color.WHITE) }, 4f, 4f) }
+        val small = ctx.resources.configuration.screenWidthDp < 365
+        val size = if (small) 115f else 148f
+        banner.put(art(R.drawable.et_soft_12).apply { scaleType = android.widget.ImageView.ScaleType.FIT_END },
+            size, size, Gravity.END or Gravity.BOTTOM, b = -5f)
+        val tx = etCol(ctx, 13f)
+        fun badge(label: String, symbol: View) = etRow(ctx, 5f).apply {
+            background = Tf.box(Color.argb(39,255,255,255), 16f, 1f, Color.argb(55,255,255,255))
+            setPadding(Ui.dpi(8f), Ui.dpi(6f), Ui.dpi(8f), Ui.dpi(6f))
+            put(symbol)
+            put(etT(ctx, label, if (small) 10f else 11f, Color.WHITE, true, 1.1f))
         }
-        f.put(b2, 38f, 26f, Gravity.END or Gravity.BOTTOM, r = 6f, b = 118f)
-        return f
+        tx.put(badge("Private • Anonymous", FrameLayout(ctx).apply {
+            put(etIcon(ctx, EtIcon.Lock, 12f, Color.WHITE), 12f, 12f)
+        }))
+        tx.put(etT(ctx, "Healing starts\nwith one talk.", if (small) 21f else 24f, Color.WHITE, true, 1.12f))
+        tx.put(badge("24/7 Confidential Support", EtDot(ctx, Ui.c("#4BE3A4"), 7f, 3f, Color.argb(64,75,227,164))))
+        banner.put(tx, -1f, -2f, l = 15f, t = 18f, r = size - 2f, b = 18f)
+        root.put(banner, -1f, -2f, l = 16f, t = 16f, r = 16f)
+        return root
     }
 
     private fun header(home: JSONObject): View {
         val r = etRow(ctx, 10f).apply { setPadding(Ui.dpi(20f), Ui.dpi(14f), Ui.dpi(16f), 0) }
         // no back arrow (owner, 3 Dec 2026): Expert Talk is a page of the bottom bar, like Home · Go Online · Reconnect
         val name = etCol(ctx)
-        name.put(etT(ctx, "Expert Talk", 24f, Color.WHITE, true, 1.05f))
-        name.put(etT(ctx, "by True Find", 12f, Color.argb(191, 255, 255, 255), true), t = 3f)
+        name.put(etT(ctx, "Expert Talk", 24f, Et.INK, true, 1.05f))
+        name.put(etT(ctx, "by True Find", 12f, Et.MUT, true), t = 3f)
         r.put(name, 0f, -2f, 1f)
-        val glass = { rr: Float -> Tf.box(Color.argb(41, 255, 255, 255), rr, 1f, Color.argb(64, 255, 255, 255)) }
         // owner, 7 Dec 2026: the same wallet as Home and every other page — the white ticket with the TF coin picture
         // ([WalletTicket]; before: a see-through pill with no "+")
         val coins = WalletTicket(ctx).apply {
@@ -265,8 +269,8 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         }
         r.put(coins, -2f, WalletTicket.H)
         val cal = FrameLayout(ctx).apply {
-            background = glass(12f)
-            addView(etIcon(ctx, EtIcon.CalendarDays, 19f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
+            background = Tf.box(Color.WHITE, 16f); etShadow(2f)
+            addView(etIcon(ctx, EtIcon.CalendarDays, 19f, Et.DEEP), FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
             contentDescription = "My sessions"
             setOnClickListener { et.go("sessions") }
             Ui.pressable(this, .96f)
@@ -281,37 +285,50 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return r
     }
 
-    /** "How are you feeling right now?" — five moods; a tap opens the experts for it */
-    private class Mood(val e: String, val l: String, val cat: String)
-    private val moods = listOf(Mood("😔", "Low", "emo"), Mood("💔", "Heartbroken", "breakup"), Mood("😣", "Stressed", "stress"), Mood("😶", "Lonely", "lonely"), Mood("🤔", "Confused", "pro"))
+    private var selectedCat = ""
+    private var refreshTopics: () -> Unit = {}
+
     private fun moodCard(): View {
-        val c = etCol(ctx, 0f).apply {
-            background = Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE); etShadow(6f)
-            setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(14f))
+        val c = etCol(ctx)
+        c.put(etT(ctx, "How are you feeling right now?", 18f, Et.INK, true, 1.2f))
+        val hint = etT(ctx, "Pick a mood to see suggested topics.", 13f, Et.MUT)
+        c.put(hint, t = 4f)
+        val row = etRow(ctx, 7f)
+        val labels = listOf("Low", "Heartbroken", "Stressed", "Lonely")
+        val cats = listOf("emo", "breakup", "stress", "lonely")
+        val colors = listOf("#FFF1CB", "#FFDDE9", "#E5E0FF", "#DCEFFF")
+        val icons = listOf(R.drawable.et_soft_0, R.drawable.et_soft_1, R.drawable.et_soft_2, R.drawable.et_soft_3)
+        fun paint() {
+            for (j in labels.indices) {
+                val item = row.getChildAt(j)
+                item.isSelected = selectedCat == cats[j]
+                item.background = if (item.isSelected) Tf.box(Ui.c("#EBE3FF"), 18f, 2f, Ui.c("#8761EB"))
+                    else soft("#FFFCFF", colors[j], 18f)
+            }
+            hint.text = topics.firstOrNull { it.k == selectedCat }?.let { "Suggested for you · ${it.l}" }
+                ?: "Pick a mood to see suggested topics."
         }
-        c.put(etT(ctx, "How are you feeling right now?", 15.5f, Et.INK, true, 1.2f))
-        c.put(etT(ctx, "Pick one, we'll show the right experts", 12f, Et.MUT, false, 1.3f), t = 3f)
-        val wDp = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density
-        fun moodChip(m: Mood, fixedW: Boolean): View = etCol(ctx, 5f, Gravity.CENTER).apply {
-            background = Tf.box(Ui.c("#F6F3FF"), 14f)
-            setPadding(Ui.dpi(if (fixedW) 12f else 2f), Ui.dpi(10f), Ui.dpi(if (fixedW) 12f else 2f), Ui.dpi(9f))
-            put(etT(ctx, m.e, 23f, Et.INK, false, 1f).apply { gravity = Gravity.CENTER })
-            put(etT(ctx, m.l, 10.5f, Ui.c("#4A4566"), true, 1.1f).apply { gravity = Gravity.CENTER; maxLines = 1 })
-            contentDescription = "Feeling ${m.l}"
-            setOnClickListener { et.go("experts") { cat = m.cat; chip = "All"; focus = false } }
-            Ui.pressable(this, .95f)
+        labels.forEachIndexed { j, label ->
+            val chip = etCol(ctx, 6f, Gravity.CENTER).apply {
+                setPadding(0, Ui.dpi(11f), 0, Ui.dpi(10f))
+                put(art(icons[j]), 44f, 44f)
+                put(etT(ctx, label, if (ctx.resources.configuration.screenWidthDp < 365) 10f else 11.5f, Et.INK, true, 1.15f).apply { gravity = Gravity.CENTER })
+                contentDescription = "Feeling $label"
+                setOnClickListener {
+                    selectedCat = if (selectedCat == cats[j]) "" else cats[j]
+                    paint()
+                    refreshTopics()
+                    animate().cancel()
+                    scaleX = .96f
+                    scaleY = .88f
+                    animate().scaleX(1f).scaleY(1f).setDuration(330)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(2.6f)).start()
+                }
+            }
+            row.put(chip, 0f, -2f, if (j == 1) 1.37f else 1f)
         }
-        if (wDp >= 384f) {
-            // the five side by side (most phones)
-            val row = etRow(ctx, 8f)
-            for (m in moods) row.put(moodChip(m, false), 0f, -2f, 1f)
-            c.put(row, -1f, -2f, t = 12f)
-        } else {
-            // a narrow phone: the same five in a row that slides sideways (no word cut off)
-            val (sv, inner) = ui.hs(8f)
-            for (m in moods) inner.put(moodChip(m, true))
-            c.put(sv, -1f, -2f, l = -16f, r = -16f, t = 10f)
-        }
+        paint()
+        c.put(row, -1f, -2f, t = 13f)
         return c
     }
 
@@ -369,40 +386,42 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
         return FrameLayout(ctx).apply { put(bar, -1f, 50f) }
     }
 
-    /** "What's on your mind?" — the nine topics as soft coloured cards, two in a row, and View All Experts */
-    private class Topic(val k: String, val e: String, val l: String, val bg: String)
+    private class Topic(val k: String, val icon: Int, val l: String, val bg: String)
     private val topics = listOf(
-        Topic("breakup", "💔", "Breakup Support", "#FFE4EE"), Topic("rel", "💞", "Relationship Problems", "#F1E6FF"),
-        Topic("emo", "🫶", "Emotional Support", "#FFEBDD"), Topic("stress", "🌧️", "Stress & Overthinking", "#E3EEFF"),
-        Topic("lonely", "🌙", "Loneliness", "#ECE7FF"), Topic("family", "🏠", "Family Problems", "#E2F6EC"),
-        Topic("friend", "🤝", "Friendship Issues", "#FFF4D6"), Topic("conf", "⭐", "Confidence Building", "#FDE7F7"),
-        Topic("career", "💼", "Career Guidance", "#E4F3FF"),
+        Topic("breakup", R.drawable.et_soft_4, "Breakup Support", "#FFDDE5"),
+        Topic("rel", R.drawable.et_soft_5, "Relationship Problems", "#EBDFFF"),
+        Topic("emo", R.drawable.et_soft_6, "Emotional Support", "#FFE6CF"),
+        Topic("stress", R.drawable.et_soft_7, "Stress & Overthinking", "#DCECFF"),
+        Topic("lonely", R.drawable.et_soft_8, "Loneliness", "#E5E0FB"),
+        Topic("family", R.drawable.et_soft_9, "Family Problems", "#D9F4E6"),
+        Topic("friend", R.drawable.et_soft_10, "Friendship Issues", "#FFF0CA"),
+        Topic("career", R.drawable.et_soft_11, "Career Guidance", "#DCEEFE")
     )
     private fun mindSection(): View {
         val sec = etCol(ctx, 12f)
         sec.put(ui.st(ui.h3("What's on your mind?", true), ui.lnk("View all →", pm = true) { et.go("experts") { cat = ""; chip = "All"; focus = false } }))
         val g = EtGrid(ctx, 2, Ui.dpi(9f))
-        for (tp in topics) g.addView(tile(tp.e, tp.l, Ui.c(tp.bg), false) { et.go("experts") { cat = tp.k; chip = "All"; focus = false } }, ViewGroup.LayoutParams(-1, Ui.dpi(58f)))
-        g.addView(tile("✨", "View All Experts", Et.DEEP, true) { et.go("experts") { cat = ""; chip = "All"; focus = false } }, ViewGroup.LayoutParams(-1, Ui.dpi(58f)))
+        val small = ctx.resources.configuration.screenWidthDp < 365
+        val tiles = topics.associateWith { tp ->
+            etRow(ctx, if (small) 5f else 8f).apply {
+                background = soft("#FFFCFF", tp.bg, 18f)
+                setPadding(Ui.dpi(8f), 0, Ui.dpi(5f), 0)
+                val side = if (small) 33f else 42f
+                put(art(tp.icon), side, side)
+                put(etT(ctx, tp.l, if (small) 11f else 12.5f, Et.INK, true, 1.15f), 0f, -2f, 1f)
+                contentDescription = tp.l
+                setOnClickListener { et.go("experts") { cat = tp.k; chip = "All"; focus = false } }
+                Ui.pressable(this, .96f)
+            }
+        }
+        refreshTopics = {
+            g.removeAllViews()
+            for (tp in topics.sortedByDescending { it.k == selectedCat })
+                g.addView(tiles.getValue(tp), ViewGroup.LayoutParams(-1, Ui.dpi(68f)))
+        }
+        refreshTopics()
         sec.put(g, -1f, -2f)
         return sec
-    }
-    private fun tile(emoji: String, label: String, bg: Int, all: Boolean, onClick: () -> Unit): View {
-        val t = etRow(ctx, 10f).apply {
-            background = Tf.box(bg, 16f)
-            if (all) etShadow(4f)
-            setPadding(Ui.dpi(10f), 0, Ui.dpi(8f), 0)
-            contentDescription = label
-            setOnClickListener { onClick() }
-            Ui.pressable(this, .97f)
-        }
-        val ico = FrameLayout(ctx).apply {
-            background = Tf.box(if (all) Color.argb(51, 255, 255, 255) else Color.argb(199, 255, 255, 255), 11f)
-            addView(etT(ctx, emoji, 18f, Et.INK, false, 1f).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        }
-        t.put(ico, 34f, 34f)
-        t.put(etT(ctx, label, 12.5f, if (all) Color.WHITE else Ui.c("#2A2440"), true, 1.15f).apply { maxLines = 2 }, 0f, -2f, 1f)
-        return t
     }
 
     private fun availableToday(all: List<JSONObject>, online: List<JSONObject>): View {
@@ -421,10 +440,7 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
             background = Tf.box(Color.WHITE, 20f, 1f, Et.PM_LINE); etShadow(2f)
             setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f))
         }
-        c.put(FrameLayout(ctx).apply {
-            background = Tf.circle(Et.PM_TINT)
-            addView(etIcon(ctx, EtIcon.Headphones, 20f, Et.P), FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
-        }, 44f, 44f)
+        c.put(art(R.drawable.et_soft_15), 44f, 44f)
         val col = etCol(ctx, 2f)
         col.put(etT(ctx, if (anyExperts) "Today's slots are full" else "No expert is online right now", 13.5f, Et.INK, true, 1.25f))
         col.put(etT(ctx, if (anyExperts) "Pick another day — it takes a minute." else "Please check again soon.", 11.5f, Et.MUT, false, 1.3f))
@@ -484,29 +500,34 @@ class EtHome(et: ExpertTalkScreen) : EtPage(et, Et.PM_PAGE) {
     // (3 Dec 2026, owner) only the main message; design A (6 Dec 2026): a white card with the pink heart, then the purple button
     private fun endQuote(): View {
         val wrap = etCol(ctx, 10f)
-        val card = etRow(ctx, 14f).apply {
-            background = Tf.box(Color.WHITE, 22f, 1f, Et.PM_LINE); etShadow(4f)
+        val panel = etCol(ctx, 15f).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Ui.c("#FFE1CE"), Ui.c("#FFE5E9"), Ui.c("#E3DBFF"))).apply { cornerRadius = Ui.dp(24f) }
             setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f))
         }
-        card.put(FrameLayout(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#FF7AB6"), Ui.c("#B044F5"))).apply { cornerRadius = Ui.dp(17f) }
-            elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Color.argb(160, 176, 68, 245))
-            addView(etIcon(ctx, EtIcon.Heart, 24f, Color.WHITE, 2f, "#FFFFFF"), FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
-        }, 52f, 52f)
+        val card = etRow(ctx, 12f)
+        card.put(art(R.drawable.et_soft_13).apply {
+            background = GradientDrawable().apply {
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = Ui.dp(28f)
+                setColors(intArrayOf(Ui.c("#FFFBD4"), Color.TRANSPARENT))
+            }
+        }, 55f, 55f)
         val col = etCol(ctx, 3f)
         col.put(etT(ctx, "You're not alone.", 17f, Et.INK, true, 1.2f))
         col.put(etT(ctx, "No name. No number. No judgement.", 12f, Et.MUT, false, 1.3f))
         card.put(col, 0f, -2f, 1f)
-        wrap.put(card, -1f, -2f)
+        panel.put(card, -1f, -2f)
         val btn = FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#4B2FC9"), Ui.c("#7B5CFF"))).apply { cornerRadius = Ui.dp(16f) }
             elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.argb(200, 75, 47, 201))
             addView(etT(ctx, "Find someone to talk to →", 15f, Color.WHITE, true, 1f).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             contentDescription = "Find someone to talk to"
-            setOnClickListener { et.go("experts") { cat = ""; chip = "Available today"; focus = false } }
+            setOnClickListener { et.go("experts") { cat = selectedCat; chip = "Available today"; focus = false } }
             Ui.pressable(this, .97f)
         }
-        wrap.put(btn, -1f, 52f)
+        panel.put(btn, -1f, 52f)
+        wrap.put(panel, -1f, -2f)
         wrap.put(etT(ctx, "Caring people, not doctors.", 11.5f, Et.MUT).apply { gravity = Gravity.CENTER }, -1f, -2f)
         return wrap
     }
