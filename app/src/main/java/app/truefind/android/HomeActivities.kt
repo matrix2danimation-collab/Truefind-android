@@ -58,11 +58,31 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             updateDots((x.toFloat()/stride).roundToInt().coerceIn(0,LAST))
         }
     }
+    /** Keep artwork at its original proportions; the 4:5 card and its swipe geometry stay unchanged. */
+    private data class Poster(
+        val image: Int, val title: String, val kicker: String, val subtitle: String, val cta: String,
+        val topColor: String, val baseColor: String, val ink: String, val accent: String,
+        val sourceTop: Int, val sourceBottom: Int, val buttonColor: String, val buttonInk: String
+    )
+    private fun posterLabel(text: String, size: Int, color: String, bold: Boolean) = TextView(context).apply {
+        this.text = text
+        setTextColor(color.toColorInt())
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size).toFloat())
+        typeface = if (bold) Ui.black else Ui.regular
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        maxLines = 1
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private fun posterText(tile: FrameLayout, label: TextView, top: Int, height: Int) {
+        tile.addView(label, FrameLayout.LayoutParams(-1, px(height)).apply {
+            topMargin = px(top)
+            leftMargin = px(20)
+            rightMargin = px(20)
+        })
+    }
     fun setShare(coins: Int) {
         reward.text = if (coins > 0) "Earn $coins coins when a friend buys" else "Invite friends and earn coins"
-        // The supplied image already contains the exact 10-coin copy.
-        // Show the native override only when the live referral offer differs.
-        reward.visibility = if (coins == 10) GONE else VISIBLE
     }
     init {
         orientation = VERTICAL
@@ -73,25 +93,40 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         addView(pager, LayoutParams(-1,px(835)))
         markers.gravity = Gravity.CENTER
         addView(markers, LayoutParams(-1,px(76)))
-        fun card(i:Int, image:Int, title:String, click:()->Unit) {
+        fun card(i:Int, poster:Poster, click:()->Unit) {
+            val title = poster.title
             val tile = FrameLayout(ctx)
             tile.background = rounded("#FFFFFF",34)
             tile.clipToOutline = true
-            tile.addView(ImageView(ctx).apply {
-                scaleType = ImageView.ScaleType.FIT_XY
-                setImageResource(image)
-            },FrameLayout.LayoutParams(-1,-1))
-            if(i==LAST) {
-                // Cover the printed referral amount with the current server offer.
-                reward.gravity=Gravity.CENTER
-                reward.setTextColor("#10142C".toColorInt())
-                reward.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(25).toFloat())
-                reward.setTypeface(null, android.graphics.Typeface.BOLD)
-                reward.maxLines=1
-                // New Share art's subtitle occupies y=310–374 out of 2048.
-                // Keep the title and portrait untouched when the server changes the offer.
-                reward.background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf("#7BE3A2".toColorInt(),"#B3EDBC".toColorInt(),"#DCF9D4".toColorInt(),"#BDF4C5".toColorInt(),"#8DE8AD".toColorInt()))
-                tile.addView(reward,FrameLayout.LayoutParams(-1,px(28)).apply { topMargin=px(126) })
+            tile.addView(HomeActivityArtwork(ctx, poster.image, poster.sourceTop, poster.sourceBottom,
+                poster.topColor.toColorInt(), poster.baseColor.toColorInt()), FrameLayout.LayoutParams(-1,-1))
+            // Native headings and CTAs replace the printed ones which would otherwise be cropped
+            // or squeezed into the shorter card. The original WebP bytes stay untouched.
+            if (poster.kicker.isNotEmpty()) {
+                tile.addView(View(ctx).apply { background = rounded(poster.accent, 4) },
+                    FrameLayout.LayoutParams(px(138),px(5),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(14) })
+                posterText(tile, posterLabel(poster.kicker, 20, poster.accent, true).apply { letterSpacing=.09f }, 22, 30)
+                posterText(tile, posterLabel(title, 54, poster.ink, true), 52, 64)
+                posterText(tile, posterLabel(poster.subtitle, 24, poster.ink, false), 115, 34)
+            } else {
+                posterText(tile, posterLabel(title, 50, poster.ink, true), 34, 63)
+                // Always use the current offer, never a stretched or covered printed label.
+                reward.apply {
+                    gravity=Gravity.CENTER
+                    setTextColor(poster.ink.toColorInt())
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(24).toFloat())
+                    typeface=Ui.bold
+                    includeFontPadding=false
+                    maxLines=1
+                }
+                posterText(tile, reward, 100, 37)
+            }
+            if (poster.cta.isNotEmpty()) {
+                tile.addView(posterLabel(poster.cta, 31, poster.buttonInk, true).apply {
+                    background = rounded(poster.buttonColor, 33)
+                }, FrameLayout.LayoutParams(px(452),px(66),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                    bottomMargin = px(33)
+                })
             }
             tile.contentDescription=title
             tile.isFocusable=true
@@ -103,10 +138,14 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(px(74),-1))
         }
-        card(0,R.drawable.tf_feature_2,"Live Singing") { sing() }
-        card(1,R.drawable.tf_feature_1,"Top Games") { memoryMatch(ctx) }
-        card(2,R.drawable.tf_feature_0,"Live Dance") { dance() }
-        card(3,R.drawable.tf_feature_3,"Share True Find") { share() }
+        card(0, Poster(R.drawable.tf_feature_2, "Live Singing", "SINGING ROOMS", "Listen in or grab the mic.", "Join Singing →",
+            "#FCE0EC", "#F4B6D3", "#68143D", "#94315F", 465, 1790, "#FFFFFF", "#68143D")) { sing() }
+        card(1, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
+            "#10151D", "#122331", "#FFFFFF", "#99D6F8", 430, 1740, "#FFFFFF", "#10151D")) { memoryMatch(ctx) }
+        card(2, Poster(R.drawable.tf_feature_0, "Live Dance", "DANCE ROOMS", "Catch a performance or take the stage.", "",
+            "#FFF4D9", "#F9D99E", "#57300E", "#A16C27", 355, 2048, "#FFFFFF", "#57300E")) { dance() }
+        card(3, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
+            "#B4F2CA", "#8CE8AD", "#10233B", "#10233B", 390, 1800, "#08602F", "#FFFFFF")) { share() }
         setShare(0)
         updateDots(0)
     }
