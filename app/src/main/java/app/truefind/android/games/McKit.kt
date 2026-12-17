@@ -1,5 +1,7 @@
 package app.truefind.android.games
 
+import app.truefind.android.layoutWrappedChildren
+
 import androidx.core.view.isGone
 import androidx.core.view.isNotEmpty
 
@@ -431,28 +433,7 @@ class Flow(ctx: Context, private val gapX: Float, private val gapY: Float, priva
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val maxW = r - l - paddingLeft - paddingRight
         val gx = G.dpi(gapX); val gy = G.dpi(gapY)
-        // rows first (for centring)
-        val rows = ArrayList<MutableList<View>>()
-        var cur = ArrayList<View>(); var x = 0
-        for (i in 0 until childCount) {
-            val ch = getChildAt(i)
-            if (ch.isGone) continue
-            if (x > 0 && x + ch.measuredWidth > maxW) { rows.add(cur); cur = ArrayList(); x = 0 }
-            cur.add(ch); x += ch.measuredWidth + gx
-        }
-        if (cur.isNotEmpty()) rows.add(cur)
-        var y = paddingTop
-        for (row in rows) {
-            val rw = row.sumOf { it.measuredWidth } + gx * (row.size - 1)
-            var cx = paddingLeft + if (center) (maxW - rw) / 2 else 0
-            val rh = row.maxOf { it.measuredHeight }
-            for (ch in row) {
-                val cy = y + (rh - ch.measuredHeight) / 2
-                ch.layout(cx, cy, cx + ch.measuredWidth, cy + ch.measuredHeight)
-                cx += ch.measuredWidth + gx
-            }
-            y += rh + gy
-        }
+        layoutWrappedChildren(maxW, gx, gy, center, true)
     }
 }
 

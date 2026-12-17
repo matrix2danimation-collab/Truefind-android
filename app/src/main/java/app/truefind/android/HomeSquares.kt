@@ -200,6 +200,25 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
      */
     private inner class PadArt(ctx: Context) : LoopView(ctx, 2400) {
         private val pad = Svg.of(GamePad.ICON)
+        private val lightMatrix = android.graphics.Matrix()
+        private val padLights = android.util.LruCache<Int, RadialGradient>(16)
+        private val washes = android.util.LruCache<Int, RadialGradient>(16)
+        private val buttons = android.util.LruCache<Int, RadialGradient>(4)
+        private fun light(cache: android.util.LruCache<Int, RadialGradient>, hue: Int, x: Float, y: Float, radius: Float, peak: Int): RadialGradient {
+            var gradient = cache.get(hue)
+            if (gradient == null) {
+                val rgb = hue and 0x00ffffff
+                val bright = rgb or (peak shl 24)
+                gradient = if (cache === padLights) RadialGradient(0f, 0f, 1f,
+                    intArrayOf(bright, rgb or (120 shl 24), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+                else RadialGradient(0f, 0f, 1f, bright, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                cache.put(hue, gradient)
+            }
+            lightMatrix.setScale(radius, radius)
+            lightMatrix.postTranslate(x, y)
+            gradient.setLocalMatrix(lightMatrix)
+            return gradient
+        }
         private val cols = intArrayOf("#8B5CF6".toColorInt(), "#4F46E5".toColorInt(), "#38BDF8".toColorInt(),
             "#22C55E".toColorInt(), "#FACC15".toColorInt(), "#FB923C".toColorInt(), "#EF4444".toColorInt())
         // the four buttons (pad units, viewBox 200 × 145): Y top, R right, G bottom, W left — and their light colours
@@ -228,12 +247,11 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
             // owner, 12 Dec 2026: the light sits up under the pad's lower edge (it read as a separate ring below it)
             val gy = top + ph * .86f
             val gx = cx + ang * m.px(1.4f)
-            glow.shader = RadialGradient(gx, gy, pw * .52f, intArrayOf(Color.argb(250, Color.red(col), Color.green(col), Color.blue(col)),
-                Color.argb(120, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            glow.shader = light(padLights, col, gx, gy, pw * .52f, 250)
             oval.set(gx - pw * .52f, gy - pw * .13f, gx + pw * .52f, gy + pw * .13f)
             c.drawOval(oval, glow)
             // a soft colour wash behind the pad too
-            glow.shader = RadialGradient(cx, top + ph * .55f, pw * .7f, intArrayOf(Color.argb(95, Color.red(col), Color.green(col), Color.blue(col)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            glow.shader = light(washes, col, cx, top + ph * .55f, pw * .7f, 95)
             c.drawCircle(cx, top + ph * .55f, pw * .7f, glow)
             c.withSavedCanvas {
                 c.rotate(ang, cx, top + ph * .6f)
@@ -248,7 +266,8 @@ class HomeSquares(ctx: Context, private val m: Zm, private val onGames: (View) -
                     val lit = if (i == on) pulse else .0f
                     if (lit <= 0f) continue
                     val bc = btnCol[i]
-                    dot.shader = RadialGradient(bx, by, 9f * sx * 2.2f, intArrayOf(Color.argb((230 * lit).toInt(), Color.red(bc), Color.green(bc), Color.blue(bc)), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                    dot.shader = light(buttons, bc, bx, by, 9f * sx * 2.2f, 230)
+                    dot.alpha = (255 * lit).toInt()
                     c.drawCircle(bx, by, 9f * sx * 2.2f, dot)
                     dot.shader = null; dot.color = Color.argb((255 * lit).toInt(), 255, 255, 255)
                     c.drawCircle(bx - 2f * sx, by - 2f * sy, 2.2f * sx, dot)

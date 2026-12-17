@@ -316,21 +316,7 @@ class FlowRow(ctx: Context, private val gapX: Int, private val gapY: Int) : andr
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val maxW = r - l
-        var x = 0; var y = 0; var lineH = 0
-        val lines = ArrayList<Pair<Int, List<View>>>()
-        var cur = ArrayList<View>()
-        for (i in 0 until childCount) {
-            val ch = getChildAt(i); if (ch.isGone) continue
-            if (x > 0 && x + ch.measuredWidth > maxW) { lines.add(lineH to cur); cur = ArrayList(); y += lineH + gapY; x = 0; lineH = 0 }
-            cur.add(ch); x += ch.measuredWidth + gapX; lineH = max(lineH, ch.measuredHeight)
-        }
-        lines.add(lineH to cur)
-        var top = 0
-        for ((h, views) in lines) {
-            var left = 0
-            for (ch in views) { val dy = (h - ch.measuredHeight) / 2; ch.layout(left, top + dy, left + ch.measuredWidth, top + dy + ch.measuredHeight); left += ch.measuredWidth + gapX }
-            top += h + gapY
-        }
+        layoutWrappedChildren(maxW, gapX, gapY, false, true, 0, 0)
     }
 }
 

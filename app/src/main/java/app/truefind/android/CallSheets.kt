@@ -441,24 +441,7 @@ class CallFlow(ctx: Context, private val gapX: Int, private val gapY: Int, priva
         setMeasuredDimension(MeasureSpec.getSize(wSpec), y + lineH + paddingTop + paddingBottom)
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val maxW = r - l - paddingLeft - paddingRight
-        val lines = ArrayList<MutableList<View>>()
-        var cur = ArrayList<View>(); var x = 0
-        for (i in 0 until childCount) {
-            val c = getChildAt(i)
-            if (c.isGone) continue
-            if (cur.isNotEmpty() && x + c.measuredWidth > maxW) { lines.add(cur); cur = ArrayList(); x = 0 }
-            cur.add(c); x += c.measuredWidth + gapX
-        }
-        if (cur.isNotEmpty()) lines.add(cur)
-        var y = paddingTop
-        for (line in lines) {
-            val w = line.sumOf { it.measuredWidth } + gapX * (line.size - 1)
-            var xx = paddingLeft + if (center) (maxW - w) / 2 else 0
-            val h = line.maxOf { it.measuredHeight }
-            for (c in line) { c.layout(xx, y, xx + c.measuredWidth, y + c.measuredHeight); xx += c.measuredWidth + gapX }
-            y += h + gapY
-        }
+        layoutWrappedChildren(r - l - paddingLeft - paddingRight, gapX, gapY, center, false)
     }
 }
 

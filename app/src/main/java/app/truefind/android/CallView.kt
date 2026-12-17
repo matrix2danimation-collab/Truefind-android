@@ -776,18 +776,29 @@ class CallView(
             tile.addView(tileHeart, LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.END or Gravity.TOP).apply { rightMargin = Ui.dpi(5f); topMargin = Ui.dpi(5f) })
             tileHeart.elevation = Ui.dp(10f)
             tile.elevation = Ui.dp(4f)
-            tile.contentDescription = "Your camera (drag to move)"
+            tile.contentDescription = "Your camera. Tap to switch sides or drag to move."
+            tile.isFocusable = true
+            tile.setOnClickListener {
+                val left = (Ui.dp(120f) - width).coerceAtMost(0f)
+                tileX = if (tileX > left / 2f) left else 0f
+                tile.translationX = tileX
+            }
+            val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+            var dragged = false
             var sx = 0f; var sy = 0f; var ox = 0f; var oy = 0f
             tile.setOnTouchListener { _, e ->
                 when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = tileX; oy = tileY; true }
+                    MotionEvent.ACTION_DOWN -> { dragged = false; sx = e.rawX; sy = e.rawY; ox = tileX; oy = tileY; true }
                     MotionEvent.ACTION_MOVE -> {
                         val w = width.toFloat(); val h = height.toFloat()
+                        if (!dragged && kotlin.math.abs(e.rawX - sx) <= slop && kotlin.math.abs(e.rawY - sy) <= slop) return@setOnTouchListener true
+                        dragged = true
                         tileX = (ox + e.rawX - sx).coerceIn((Ui.dp(120f) - w).coerceAtMost(0f), 0f)
                         tileY = (oy + e.rawY - sy).coerceIn(-Ui.dp(20f), (h - Ui.dp(260f)).coerceAtLeast(-Ui.dp(20f)))
                         tile.translationX = tileX; tile.translationY = tileY
                         true
                     }
+                    MotionEvent.ACTION_UP -> { if (!dragged) tile.performClick(); true }
                     else -> true
                 }
             }

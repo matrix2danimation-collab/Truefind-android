@@ -48,6 +48,14 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
     private val box = RectF()             // the list's place on this layer
     private var release: ValueAnimator? = null
     private var color = Color.TRANSPARENT
+    private var cachedHue: Int? = null
+    private val transform = android.graphics.Matrix()
+    private fun updateBrush() {
+        if (cachedHue == color) return
+        cachedHue = color
+        paint.shader = RadialGradient(0f, 0f, 1f, intArrayOf(withAlpha(color, .85f), withAlpha(color, 1f), withAlpha(color, .25f)),
+            floatArrayOf(0f, .93f, 1f), Shader.TileMode.CLAMP)
+    }
 
     init {
         isClickable = false; isFocusable = false
@@ -211,8 +219,11 @@ class EdgeGlow(ctx: Context, private val colorNow: () -> Int) : View(ctx) {
                 val cx = box.left + w / 2f + (fingerX - 0.5f) * w * 0.25f
                 val cy = if (edge == 0) box.top + h - r else box.bottom - h + r
                 val a = (0.16f + 0.34f * k).coerceAtMost(0.5f)
-                paint.shader = RadialGradient(cx, cy, r, intArrayOf(withAlpha(color, a * 0.85f), withAlpha(color, a), withAlpha(color, a * 0.25f)),
-                    floatArrayOf(0f, 0.93f, 1f), Shader.TileMode.CLAMP)
+                updateBrush()
+                transform.setScale(r, r)
+                transform.postTranslate(cx, cy)
+                paint.shader?.setLocalMatrix(transform)
+                paint.alpha = (255f * a).toInt()
                 c.drawCircle(cx, cy, r, paint)
             }
         }
