@@ -12,7 +12,7 @@ internal enum class HomeDayBanner(
 ) {
     MORNING("First Light", R.drawable.tf_home_morning, 0xFF7145D1.toInt(), 0xFF7F41CD.toInt(), null),
     AFTERNOON("Golden Hour", R.drawable.tf_home_afternoon, 0xFFAA1668.toInt(), 0xFFB53766.toInt(), null),
-    EVENING("Late Night Talks", R.drawable.tf_home_evening, 0xFF210C66.toInt(), 0xFF291078.toInt(), "Slow, easy talks for night owls");
+    EVENING("Late Night Talks", R.drawable.tf_home_evening, 0xFF6337AA.toInt(), 0xFFB32AD5.toInt(), "Slow, easy talks for night owls");
 
     companion object {
         fun atHour(hour: Int): HomeDayBanner = when (hour) {
@@ -47,12 +47,18 @@ internal class HomeDayArt(context: Context, private val theme: HomeDayBanner) : 
         p.shader = null
         // Fit into the upper 60% without stretching. The narrow fade is over the parapet,
         // so the couple stays visible and the scrolling avatars remain on clean color.
-        val scale = minOf(w.toFloat() / original.width, h * .60f / original.height)
-        val dw = original.width * scale
-        val dh = original.height * scale
+        // The approved evening reference contains sample text, names and badges.
+        // Use only its scenic upper-right portion; the real heading, live count and
+        // scrolling live profiles are drawn by HomeLounges, never baked into the background.
+        val src = if (theme == HomeDayBanner.EVENING) {
+            Rect(original.width * 1000 / 2048, 0, original.width, original.height * 670 / 1152)
+        } else Rect(0, 0, original.width, original.height)
+        val scale = minOf(w.toFloat() / original.width, h * .60f / src.height())
+        val dw = src.width() * scale
+        val dh = src.height() * scale
         val x = w - dw
         val layer = c.saveLayer(0f, 0f, w.toFloat(), dh, null)
-        c.drawBitmap(original, null, RectF(x, 0f, w.toFloat(), dh), p)
+        c.drawBitmap(original, src, RectF(x, 0f, w.toFloat(), dh), p)
         p.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
         // Only feather the left edge when the natural aspect ratio leaves room on the left.
         if (x > 1f) {

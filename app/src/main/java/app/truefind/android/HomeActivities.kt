@@ -62,7 +62,8 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
     private data class Poster(
         val image: Int, val title: String, val kicker: String, val subtitle: String, val cta: String,
         val topColor: String, val baseColor: String, val ink: String, val accent: String,
-        val sourceTop: Int, val sourceBottom: Int, val buttonColor: String, val buttonInk: String
+        val sourceTop: Int, val sourceBottom: Int, val buttonColor: String, val buttonInk: String,
+        val sideInset: Int = 0
     )
     private fun posterLabel(text: String, size: Int, color: String, bold: Boolean) = TextView(context).apply {
         this.text = text
@@ -99,7 +100,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             tile.background = rounded("#FFFFFF",34)
             tile.clipToOutline = true
             tile.addView(HomeActivityArtwork(ctx, poster.image, poster.sourceTop, poster.sourceBottom,
-                poster.topColor.toColorInt(), poster.baseColor.toColorInt()), FrameLayout.LayoutParams(-1,-1))
+                poster.topColor.toColorInt(), poster.baseColor.toColorInt(), poster.sideInset), FrameLayout.LayoutParams(-1,-1))
             // Native headings and CTAs replace the printed ones which would otherwise be cropped
             // or squeezed into the shorter card. The original WebP bytes stay untouched.
             if (poster.kicker.isNotEmpty()) {
@@ -139,13 +140,13 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             markers.addView(hit,LayoutParams(px(74),-1))
         }
         card(0, Poster(R.drawable.tf_feature_2, "Live Singing", "SINGING ROOMS", "Listen in or grab the mic.", "Join Singing →",
-            "#FCE0EC", "#F4B6D3", "#68143D", "#94315F", 465, 1790, "#FFFFFF", "#68143D")) { sing() }
+            "#FFE7ED", "#FCD5DF", "#68143D", "#94315F", 650, 1790, "#FFF7FA", "#68143D")) { sing() }
         card(1, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
-            "#10151D", "#122331", "#FFFFFF", "#99D6F8", 430, 1740, "#FFFFFF", "#10151D")) { memoryMatch(ctx) }
-        card(2, Poster(R.drawable.tf_feature_0, "Live Dance", "DANCE ROOMS", "Catch a performance or take the stage.", "",
-            "#FFF4D9", "#F9D99E", "#57300E", "#A16C27", 355, 2048, "#FFFFFF", "#57300E")) { dance() }
+            "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { memoryMatch(ctx) }
+        card(2, Poster(R.drawable.tf_feature_0, "Live Dance", "DANCE ROOMS", "Catch a performance or take the stage.", "JOIN ROOM →",
+            "#FFF9E7", "#FFF2D8", "#57300E", "#A16C27", 355, 1780, "#FFFFFF", "#57300E")) { dance() }
         card(3, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
-            "#B4F2CA", "#8CE8AD", "#10233B", "#10233B", 390, 1800, "#08602F", "#FFFFFF")) { share() }
+            "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
         setShare(0)
         updateDots(0)
     }
