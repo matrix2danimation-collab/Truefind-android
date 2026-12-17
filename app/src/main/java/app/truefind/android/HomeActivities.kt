@@ -60,6 +60,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
     }
     fun setShare(coins: Int) {
         reward.text = if (coins > 0) "Earn $coins coins when a friend buys" else "Invite friends and earn coins"
+        // The supplied image already contains the exact 10-coin copy.
+        // Show the native override only when the live referral offer differs.
+        reward.visibility = if (coins == 10) GONE else VISIBLE
     }
     init {
         orientation = VERTICAL
@@ -82,9 +85,13 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                 // Cover the printed referral amount with the current server offer.
                 reward.gravity=Gravity.CENTER
                 reward.setTextColor("#10142C".toColorInt())
-                reward.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(29).toFloat())
-                reward.background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf("#B6F2C9".toColorInt(),"#ABEAC7".toColorInt()))
-                tile.addView(reward,FrameLayout.LayoutParams(-1,px(45)).apply { topMargin=px(109) })
+                reward.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(25).toFloat())
+                reward.setTypeface(null, android.graphics.Typeface.BOLD)
+                reward.maxLines=1
+                // New Share art's subtitle occupies y=310–374 out of 2048.
+                // Keep the title and portrait untouched when the server changes the offer.
+                reward.background=GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,intArrayOf("#7BE3A2".toColorInt(),"#B3EDBC".toColorInt(),"#DCF9D4".toColorInt(),"#BDF4C5".toColorInt(),"#8DE8AD".toColorInt()))
+                tile.addView(reward,FrameLayout.LayoutParams(-1,px(28)).apply { topMargin=px(126) })
             }
             tile.contentDescription=title
             tile.isFocusable=true
@@ -96,9 +103,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(px(74),-1))
         }
-        card(0,R.drawable.tf_feature_0,"Live Dance") { dance() }
+        card(0,R.drawable.tf_feature_2,"Live Singing") { sing() }
         card(1,R.drawable.tf_feature_1,"Top Games") { memoryMatch(ctx) }
-        card(2,R.drawable.tf_feature_2,"Live Singing") { sing() }
+        card(2,R.drawable.tf_feature_0,"Live Dance") { dance() }
         card(3,R.drawable.tf_feature_3,"Share True Find") { share() }
         setShare(0)
         updateDots(0)
