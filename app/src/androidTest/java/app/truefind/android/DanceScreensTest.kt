@@ -227,9 +227,8 @@ class DanceScreensTest {
         roomOptions()
         // quick gift: the first tap asks, the second tap sends (it stops asking after 3.5 s)
         tap("Send Rose for 10 coins", true)
-        pause(300)
-        shot("11_quick_armed")
-        if (!has("Tap again to send Rose", true)) tap("Send Rose for 10 coins", true)
+        // A screenshot on a slow emulator can outlast the 3.5 s confirmation.
+        check(has("Tap again to send Rose", true), "Rose confirmation not shown")
         tap("Tap again to send Rose", true)
         pause(1200)
         shot("12_gift_sent")

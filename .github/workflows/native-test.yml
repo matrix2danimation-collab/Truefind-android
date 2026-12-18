@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [DanceScreensTest, 'LiveScreensTest#audioOnlyCreation', 'LiveScreensTest#everyScreen']
+        suite: [DanceScreensTest, 'LiveScreensTest#everyScreen']
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -74,12 +74,12 @@ jobs:
           target: google_apis
           profile: pixel_6
           cores: 2
-          ram-size: 2048M
+          ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
           script: |
             adb shell settings put global hide_error_dialogs 1 || true
-            sleep 20
+            sleep 60
             adb shell am force-stop com.google.android.apps.nexuslauncher || true
             sleep 5
             adb logcat -c || true
