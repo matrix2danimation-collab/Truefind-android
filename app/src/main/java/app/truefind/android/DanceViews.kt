@@ -96,6 +96,9 @@ class CoverView(ctx: Context) : View(ctx) {
     var zoom = 1f
         set(v) { field = v; invalidate() }
     var fallbackFace = true  // draw the default picture when there is no photo
+    // Live directory may fit an illustrated portrait; all other covers keep the normal crop.
+    internal var portraitFitColor: Int? = null
+        set(v) { if (field != v) { field = v; invalidate() } }
 
     fun set(photo: String?) {
         val s = photo.orEmpty()

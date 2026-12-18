@@ -26,6 +26,7 @@ class LiveTestActivity : ComponentActivity() {
     /** what the microphone question answers (the test phone has no microphone to give) */
     @Volatile var micAnswer = false
     @Volatile var micAsked = 0
+    var nextPickedPhoto: ByteArray? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,7 +46,11 @@ class LiveTestActivity : ComponentActivity() {
             override fun back() { if (history.size > 1) { history.removeAt(history.size - 1); show(history.last()) } }
             override fun askMic(done: (Boolean) -> Unit) { micAsked++; done(micAnswer) }
             override fun share(title: String, text: String) { shared.add(text) }
-            override fun pickImage(done: (ByteArray?, String) -> Unit) = done(ByteArray(64) { it.toByte() }, "image/png")
+            override fun pickImage(done: (ByteArray?, String) -> Unit) {
+                val bytes = nextPickedPhoto ?: ByteArray(64) { it.toByte() }
+                nextPickedPhoto = null
+                done(bytes, "image/png")
+            }
         })
         root.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }

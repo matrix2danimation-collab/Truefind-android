@@ -126,7 +126,7 @@ object LiveSheets {
         option("Live Video", DIcon.VIDEO) {
             val mine = liveMine(screen.home)
             if (mine != null) { screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}") }
-            else goLive(screen)
+            else openThumbnailStep(screen)
         }
         // Audio-only hosting is refused by the current server; never silently open a video room.
         option("Audio", DIcon.MIC, "Audio-only hosting is currently unavailable")
@@ -134,14 +134,73 @@ object LiveSheets {
             val mine = liveMine(screen.home)
             if (mine?.optString("category") == "Music") {
                 screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}")
-            } else goLive(screen, presetCats = listOf("Music"))
+            } else openThumbnailStep(screen, presetCats = listOf("Music"))
         }
         screen.sheets.open(menu)
     }
 
+    /** First ask for a preview image, then open the normal room form; upload only when Start is confirmed. */
+    private fun openThumbnailStep(screen: LiveRoomsScreen, presetCats: List<String> = emptyList()) {
+        val home = screen.home ?: return
+        if (!home.optBoolean("can_host") || !home.optBoolean("thumbnail_upload")) {
+            goLive(screen, presetCats = presetCats)
+            return
+        }
+        val ctx = screen.context
+        val s = sheet(screen, "Live thumbnail")
+        var cover: ByteArray? = null
+        var reading = false
+        s.note("Optional. This public image appears on your Live card.")
+        val preview = ImageView(ctx).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(Ui.c("#171429"))
+            contentDescription = "Live thumbnail preview"
+            visibility = View.GONE
+        }
+        s.body.addView(preview, DK.llp(DK.MATCH, Ui.dpi(144f), t = 8f))
+        val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE; maxLines = 3 }
+        s.body.addView(err, DK.llp(t = 4f))
+        val choose = DK.lineButton(ctx, "Choose thumbnail", heightDp = 48f)
+        val next = DK.button(ctx, "Continue with thumbnail", heightDp = 48f).apply { visibility = View.GONE }
+        val skip = DK.lineButton(ctx, "Use profile photo", heightDp = 48f)
+        s.body.addView(choose, DK.llp(DK.MATCH, Ui.dpi(48f), t = 10f))
+        s.body.addView(next, DK.llp(DK.MATCH, Ui.dpi(48f), t = 8f))
+        s.body.addView(skip, DK.llp(DK.MATCH, Ui.dpi(48f), t = 8f))
+        fun proceed(bytes: ByteArray?) {
+            if (!reading && s.acceptsActions) goLive(screen, presetCats = presetCats, thumbnail = bytes)
+        }
+        next.setOnClickListener { if (cover != null) proceed(cover) }
+        skip.setOnClickListener { proceed(null) }
+        choose.setOnClickListener {
+            if (reading || !s.acceptsActions) return@setOnClickListener
+            screen.nav.pickImage { bytes, _ ->
+                if (bytes == null || !s.acceptsActions) return@pickImage
+                reading = true; choose.isEnabled = false; next.isEnabled = false; skip.isEnabled = false
+                Api.async({
+                    if (bytes.size > 20 * 1024 * 1024) null else PUp.decode(bytes, 1080)?.let { p ->
+                        val jpeg = try { PUp.jpeg(p, 1080, 0.88f) } finally { p.bmp.recycle() }
+                        jpeg?.let { b -> android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.let { b to it } }
+                    }
+                }) { decoded ->
+                    reading = false; choose.isEnabled = true; next.isEnabled = true; skip.isEnabled = true
+                    if (!s.acceptsActions) return@async
+                    if (decoded == null) {
+                        err.text = "Couldn't open that image. Choose a JPG or PNG under 20 MB."
+                        err.visibility = View.VISIBLE
+                    } else {
+                        cover = decoded.first; err.visibility = View.GONE
+                        preview.setImageBitmap(decoded.second); preview.visibility = View.VISIBLE
+                        next.visibility = View.VISIBLE; choose.text = "Change thumbnail"
+                    }
+                }
+            }
+        }
+        screen.sheets.open(s)
+    }
+
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
-    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {
+    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList(), thumbnail: ByteArray? = null) {
         val home = screen.home ?: return
         val ctx = screen.context
         val s = sheet(screen, "Go Live")
@@ -207,72 +266,25 @@ object LiveSheets {
         note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
             DK.llp(0, DK.WRAP, 1f, l = 10f))
         s.body.addView(note, DK.llp(t = 14f))
-        var coverBytes: ByteArray? = null
         var coverUrl = ""
-        var coverReading = false
-        var coverSubmitting = false
         val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE }
-        if (home.optBoolean("thumbnail_upload")) {
-            label(s.body, "Live thumbnail")
-            s.body.addView(DK.t(ctx, "Optional. Viewers will see this photo on your Live card.", 13f, DK.SUB, false))
-            val preview = ImageView(ctx).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setBackgroundColor(Ui.c("#171429"))
-                contentDescription = "Live thumbnail preview"
-                visibility = View.GONE
-            }
-            s.body.addView(preview, DK.llp(Ui.dpi(72f), Ui.dpi(144f), t = 10f))
-            val choose = DK.lineButton(ctx, "Choose thumbnail", heightDp = 46f)
-            val clear = DK.lineButton(ctx, "Use profile photo", heightDp = 46f).apply { visibility = View.GONE }
-            s.body.addView(choose, DK.llp(DK.MATCH, Ui.dpi(46f), t = 10f))
-            s.body.addView(clear, DK.llp(DK.MATCH, Ui.dpi(46f), t = 6f))
-            choose.setOnClickListener {
-                if (coverReading || coverSubmitting || !s.acceptsActions) return@setOnClickListener
-                screen.nav.pickImage { bytes, _ ->
-                    if (bytes == null || coverSubmitting || !s.acceptsActions) return@pickImage
-                    coverReading = true; choose.isEnabled = false; clear.isEnabled = false
-                    Api.async({
-                        if (bytes.size > 20 * 1024 * 1024) null else PUp.decode(bytes, 1080)?.let { p ->
-                            try { PUp.jpeg(p, 1080, 0.88f) } finally { p.bmp.recycle() }
-                        }
-                    }) { jpeg ->
-                        coverReading = false; choose.isEnabled = true; clear.isEnabled = true
-                        if (!s.acceptsActions) return@async
-                        if (jpeg == null) {
-                            err.text = "Couldn't open that image. Choose a JPG or PNG under 20 MB."
-                            err.visibility = View.VISIBLE
-                        } else {
-                            coverBytes = jpeg; coverUrl = ""; err.visibility = View.GONE
-                            preview.setImageBitmap(android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size))
-                            preview.visibility = View.VISIBLE; clear.visibility = View.VISIBLE
-                            choose.text = "Change thumbnail"
-                        }
-                    }
-                }
-            }
-            clear.setOnClickListener {
-                if (coverSubmitting) return@setOnClickListener
-                coverBytes = null; coverUrl = ""; preview.setImageDrawable(null)
-                preview.visibility = View.GONE; clear.visibility = View.GONE; choose.text = "Choose thumbnail"
-            }
-        }
         s.body.addView(err, DK.llp(t = 12f))
         val start = busyButton(ctx, if (mine?.optBoolean("live") == true) "Restart Live" else "Start Live", DIcon(DIcon.RADIO, Color.WHITE, 20f))
         start.btn.contentDescription = "Start Live"
         s.body.addView(start.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 16f))
         s.body.addView(DK.t(ctx, "Keep it respectful. Numbers, links, IDs and adult content are not allowed.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
         start.btn.setOnClickListener {
-            if (start.busy || coverReading || !s.acceptsActions) return@setOnClickListener
+            if (start.busy || !s.acceptsActions) return@setOnClickListener
             val n = name.text.toString().trim()
             if (n.length < 3) { err.setText(R.string.label_live_sheets_give_your_room_a_name_at); err.visibility = View.VISIBLE; return@setOnClickListener }
-            start.set(true); coverSubmitting = true; err.visibility = View.GONE
+            start.set(true); err.visibility = View.GONE
             // rtc "cf": this app can carry the live's video through Cloudflare (owner, 8 Dec 2026)
             val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim()).put("rtc", "cf")
             fun startWithCover(url: String) {
                 if (!s.acceptsActions) return
                 if (url.isNotEmpty()) body.put("thumbnail_url", url)
                 LiveApi.call("go_live", body) { r ->
-                    start.set(false); coverSubmitting = false
+                    start.set(false)
                     val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
                     if (r.ok && id.isNotEmpty()) { s.hideKeyboard(); s.close(); screen.loadHome(); screen.nav.go("/live/$id") }
                     else if (s.acceptsActions) {
@@ -280,13 +292,13 @@ object LiveSheets {
                     }
                 }
             }
-            val bytes = coverBytes
+            val bytes = thumbnail
             if (bytes == null || coverUrl.isNotEmpty()) startWithCover(coverUrl)
             else Api.async({ PUp.send(false, bytes, "live-thumbnail.jpg", "image/jpeg", timeoutMs = 60_000) }) { upload ->
                 if (!s.acceptsActions) return@async
                 val url = upload.data.optString("file_url").takeIf { upload.ok && it.startsWith("https://") }
                 if (url == null) {
-                    start.set(false); coverSubmitting = false; err.text = "Couldn't upload the thumbnail. Try again or use your profile photo."
+                    start.set(false); err.text = "Couldn't upload the thumbnail. Try again or use your profile photo."
                     err.visibility = View.VISIBLE
                 } else {
                     coverUrl = url
