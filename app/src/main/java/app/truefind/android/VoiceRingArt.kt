@@ -10,8 +10,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 
-/** Fill the available area, retaining the original UI as a decoder fallback. */
-internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View, private val incoming: Boolean = false) :
+/** Fit the whole frame above the call controls; keep the original UI as a decoder fallback. */
+internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View) :
     FrameLayout(ctx), TextureView.SurfaceTextureListener {
     private val movie = TextureView(ctx)
     private var player: MediaPlayer? = null
@@ -31,13 +31,6 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
         movie.surfaceTextureListener = this
         movie.alpha = 0f
         addView(movie, LayoutParams(1, 1, Gravity.CENTER))
-        if (incoming) {
-            addView(View(ctx).apply {
-                background = android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(0, Ui.c("#AB271440")))
-            }, LayoutParams(-1, Ui.dpi(175f), Gravity.BOTTOM))
-        }
         val header = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -52,7 +45,7 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
     }
 
     fun show(enabled: Boolean) {
-        val original = if (!enabled) VISIBLE else if (incoming) INVISIBLE else GONE
+        val original = if (!enabled) VISIBLE else GONE
         top.visibility = original
         center.visibility = original
         visibility = if (enabled) VISIBLE else GONE
@@ -62,9 +55,10 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
         val h = MeasureSpec.getSize(heightSpec)
-        val fit = maxOf(w / 9f, h / 16f)
-        movie.layoutParams.width = kotlin.math.ceil(9 * fit).toInt()
-        movie.layoutParams.height = kotlin.math.ceil(16 * fit).toInt()
+        // The centered portrait video must never be larger than its available viewport.
+        val fit = minOf(w / 9.0, h / 16.0)
+        movie.layoutParams.width = (9 * fit).toInt().coerceIn(0, w)
+        movie.layoutParams.height = (16 * fit).toInt().coerceIn(0, h)
         super.onMeasure(widthSpec, heightSpec)
     }
 
