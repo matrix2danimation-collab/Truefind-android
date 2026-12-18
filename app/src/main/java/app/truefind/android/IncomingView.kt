@@ -100,8 +100,8 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         mid.addView(CallingDots(ctx), Tf.ll(t = 14f))
         col.addView(mid, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        ringArt = VoiceRingArt(ctx, top, mid, incoming = true)
-        addView(ringArt, indexOfChild(col), LayoutParams(-1, -1))
+        ringArt = VoiceRingArt(ctx, top, mid)
+        col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
         ringArt.caption(name, incomingLabel)
         ringArt.show(!video)
 
@@ -146,7 +146,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         col.addView(bottom)
 
         // tficIn: fade in from 1.03; tficUp: the buttons rise 26 px
-        alpha = 0f; scaleX = 1.03f; scaleY = 1.03f
+        alpha = 0f; scaleX = if (video) 1.03f else 1f; scaleY = scaleX
         animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(350).setInterpolator(CallKit.EASE_OUT).start()
         bottom.alpha = 0f; bottom.translationY = Ui.dp(26f)
         bottom.animate().alpha(1f).translationY(0f).setStartDelay(80).setDuration(500).setInterpolator(CallKit.EASE_OUT_BACK).start()
