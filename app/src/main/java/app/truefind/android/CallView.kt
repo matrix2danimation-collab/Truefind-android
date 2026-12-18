@@ -447,6 +447,13 @@ class CallView(
             val outgoingBeforeAnswer = (ss == "ringing" && s.isCaller) ||
                 (ss == "connecting" && s.call == null && (s.isCaller || (s.role.isEmpty() && launchedFromDial)))
             val animateVoice = s.isVoice && !s.practice && !s.goingRandom && outgoingBeforeAnswer
+            if (animateVoice && (!fittedVoiceFooter || panel.translationY != 0f)) {
+                // The caller action must be tappable even before the first decoded frame.
+                animate().cancel()
+                alpha = 1f; scaleX = 1f; scaleY = 1f
+                panel.animate().cancel()
+                panel.translationY = 0f
+            }
             fitVoiceFooter(animateVoice)
             ringArt.show(animateVoice)
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"

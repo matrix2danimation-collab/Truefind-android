@@ -1,21 +1,20 @@
 package app.truefind.android
 
 import android.content.Context
-import android.graphics.SurfaceTexture
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Gravity
-import android.view.Surface
-import android.view.TextureView
+import android.view.SurfaceHolder
+import android.view.SurfaceView
 import android.view.View
 import android.widget.FrameLayout
 
 /** One full-viewport caller backdrop. The action is a separate foreground sibling. */
 internal class CallerMovie(ctx: Context, private val top: View, private val center: View) :
-    FrameLayout(ctx), TextureView.SurfaceTextureListener {
-    private val movie = TextureView(ctx)
+    FrameLayout(ctx), SurfaceHolder.Callback {
+    private val movie = SurfaceView(ctx)
     private var shown = false
     @Volatile private var ticket: Any? = null
     // Player construction, file access, preparation, callbacks and teardown share one queue.
@@ -35,8 +34,7 @@ internal class CallerMovie(ctx: Context, private val top: View, private val cent
         visibility = GONE
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(Ui.c("#CCADEF"), Ui.c("#DCCBF1"), Ui.c("#ECE2F6")))
-        movie.alpha = 0f
-        movie.surfaceTextureListener = this
+        movie.holder.addCallback(this)
         addView(movie, LayoutParams(1, 1, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
     }
 
@@ -68,12 +66,13 @@ internal class CallerMovie(ctx: Context, private val top: View, private val cent
 
     private fun play() {
         if (!shown || visibility != VISIBLE || ticket != null) return
-        val surface = Surface(movie.surfaceTexture ?: return)
+        val surface = movie.holder.surface
+        if (!surface.isValid) return
         val id = Any()
         ticket = id
         Decoder.queue.post {
             try {
-                if (ticket !== id) return@post
+                if (ticket !== id || !surface.isValid) return@post
                 Decoder.clear()
                 Decoder.owner = id
                 val mp = MediaPlayer()
@@ -96,14 +95,13 @@ internal class CallerMovie(ctx: Context, private val top: View, private val cent
                 mp.prepareAsync()
             } catch (_: Exception) {
                 if (Decoder.owner === id) Decoder.clear()
-            } finally { surface.release() }
+            }
         }
     }
 
     private fun stopMovie() {
         val id = ticket ?: return
         ticket = null
-        movie.alpha = 0f
         Decoder.queue.post { if (Decoder.owner === id) Decoder.clear() }
     }
 
@@ -113,13 +111,7 @@ internal class CallerMovie(ctx: Context, private val top: View, private val cent
         super.onDetachedFromWindow()
     }
 
-    override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) = play()
-    override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) = Unit
-    override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
-        if (ticket != null && movie.alpha != 1f) movie.alpha = 1f
-    }
-    override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-        stopMovie()
-        return true
-    }
+    override fun surfaceCreated(holder: SurfaceHolder) = play()
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = play()
+    override fun surfaceDestroyed(holder: SurfaceHolder) = stopMovie()
 }
