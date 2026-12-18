@@ -1184,9 +1184,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 8 Dec 2026 20:03: the Live box taller (186 → 246) for its row of live faces; 20:23: the faces bigger (54 → 68)
         // and closer together, the names bigger — the box 262
         private const val CARD_H = 262f
-        private const val STRIP_H = 102f
-        private const val CHIP_W = 78f
-        private const val PHOTO = 68f
+        private const val STRIP_H = 110f
+        private const val CHIP_W = 84f
+        private const val PHOTO = 76f
         private const val MAX_STRIP = 24
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */

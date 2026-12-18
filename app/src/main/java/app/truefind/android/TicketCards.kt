@@ -92,9 +92,9 @@ object TK {
     private const val RATE_SLOT = 17f
     private const val RATE_H = 16f
     /** a Home card with its coin rate */
-    /** Home's cards (owner, 16 Dec 2026): a bigger photo circle (76 → 92), so their top is 12 taller */
-    private const val HOME_PHOTO = 92f
-    private const val HOME_LIFT = 12f
+    /** Home's cards (owner, 16 Dec 2026): approved close-up profile circle, with matching extra room above the language pill */
+    private const val HOME_PHOTO = 102f
+    private const val HOME_LIFT = 22f
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT + HOME_LIFT
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
     val PAPER = Color.WHITE   // (owner, 7 Dec 2026: the profile cards pure white on the #F6F4FF page; was #FAF8FF)
@@ -383,13 +383,13 @@ object TK {
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-            // Home's cards (owner, 16 Dec 2026): the circle 92 (was 76), a fair space still on each side
+            // Home's cards (owner, 16 Dec 2026): larger circle with the packaged avatar's closer face framing
             val pS = if (home) HOME_PHOTO else g.photo
             val pTop = if (home) g.photoTop - 4f else g.photoTop
             val dIn = g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
-                else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }   // (no zoom: owner, 16 Dec 2026 — the face grows only with the circle)
+                else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }   // Shared avatar presentation; ordinary member photos are unchanged.
             val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
             if (style.premium) {
                 photo.background = FoilRing(m, style)

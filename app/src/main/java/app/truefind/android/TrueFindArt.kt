@@ -78,7 +78,7 @@ object TrueFindArt {
     private val portraits = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
-    // All consumers share one restored source. Do not recycle the returned bitmap.
+    // All avatar consumers share the same display frame. Do not recycle the returned bitmap.
     private val bundledPaths = people.map { path(it) }.toSet()
     // Keep public .jpg identifiers for server compatibility; decode the lossless PNG sources instead.
     fun sourcePath(asset: String): String {
@@ -99,8 +99,14 @@ object TrueFindArt {
             val bitmap = assets.open(source).use { BitmapFactory.decodeStream(it, null,
                 BitmapFactory.Options().apply { inSampleSize = 1; inPreferredConfig = Bitmap.Config.ARGB_8888 }) }
                 ?: return null
-            sources.put(source, bitmap)
-            bitmap
+            val name = source.substringAfterLast('/').removeSuffix(".png")
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            val frame = AvatarPresentation.frame(name, pixels, bitmap.width, bitmap.height)
+            val portrait = Bitmap.createBitmap(frame.pixels, frame.side, frame.side, Bitmap.Config.ARGB_8888)
+            bitmap.recycle()
+            sources.put(source, portrait)
+            portrait
         }.getOrNull()
     }
 
