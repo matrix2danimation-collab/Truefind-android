@@ -104,17 +104,12 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private val boxes = OtpBoxes(ctx, WelcomePage.OTP_LENGTH, 45f, 10f, 8f, 22f)
     private val resend = T36.t(ctx, "", 13f, LK.c("#CF3435"), 400)
     private val errV = WK.err(ctx)
-    private val cta = Cta(ctx, "Send WhatsApp OTP", heightDp = 52f, reference = true)
+    private val cta = Cta(ctx, "Verify & Continue", heightDp = 52f, reference = true)
     private val tick = object : Runnable {
         override fun run() { if (!alive || !live) return; drawResend(); main.postDelayed(this, 1000L) }
     }
+    private val art = SeatedLoginArt(ctx)
     init {
-        val art = ImageView(ctx).apply {
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            adjustViewBounds = true
-            setImageBitmap(OnboardingArt.bitmap(ctx, "mobile_header"))
-            contentDescription = "TrueFind. Login with Mobile. Enter your mobile number and OTP to continue."
-        }
         val head = LK.col(ctx).apply {
             setBackgroundColor(Color.WHITE)
             setPadding(Ui.dpi(2f), Ui.dpi(18f), Ui.dpi(2f), 0)
@@ -170,7 +165,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent)
         val msg = error.ifEmpty { page.verifyNote.ifEmpty { page.loginNote } }
         errV.text = msg; errV.visibility = if (msg.isEmpty()) View.GONE else View.VISIBLE
-        cta.setLabel(if (sent) "Verify & Continue" else "Send WhatsApp OTP")
+        cta.setLabel("Verify & Continue")
         cta.busy = busy; drawResend()
     }
     private fun send(force: Boolean) {
@@ -197,14 +192,14 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
             if (err == "") next() else if (err != null) { busy = false; error = err; draw() }
         }
     }
-    override fun setLive(v: Boolean) { live = v; main.removeCallbacks(tick); if (v) main.post(tick) else { LK.hideKeyboard(hidden); boxes.stop() } }
-    override fun appVisible(v: Boolean) { if (v && live) { main.removeCallbacks(tick); main.post(tick) } else main.removeCallbacks(tick) }
+    override fun setLive(v: Boolean) { art.play(v); live = v; main.removeCallbacks(tick); if (v) main.post(tick) else { LK.hideKeyboard(hidden); boxes.stop() } }
+    override fun appVisible(v: Boolean) { art.play(v && live); if (v && live) { main.removeCallbacks(tick); main.post(tick) } else main.removeCallbacks(tick) }
     override fun onBack(): Boolean {
         if (busy || passed) return true
         if (!sent) return false
         sent = false; page.inlineReset(); hidden.put(""); error = ""; draw(); return true
     }
-    override fun dispose() { alive = false; live = false; main.removeCallbacksAndMessages(null); boxes.stop() }
+    override fun dispose() { art.play(false); alive = false; live = false; main.removeCallbacksAndMessages(null); boxes.stop() }
     override fun refresh() = draw()
     override fun preview(variant: String, open: String) {
         if (variant.contains("filled")) { page.phone = page.phone.ifEmpty { "9876543210" }; input.put(page.phone) }
