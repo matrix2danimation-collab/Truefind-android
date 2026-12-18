@@ -114,6 +114,15 @@ object TK {
     private const val HOME_PHOTO = 102f
     private const val HOME_LIFT = 22f
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT + HOME_LIFT
+
+    // Home-only measurements on the 390-wide reference canvas (Dec 18, marked Home screenshot).
+    const val HOME_PROFILE_HEIGHT = 147.5f
+    const val HOME_PROFILE_GAP = 10f
+    const val HOME_PROFILE_INSET = 13f
+    private const val HOME_ACTION_TOP = 116f
+    private const val HOME_ACTION_SLOT = 28f
+    private const val HOME_ACTION_INSET_Y = 3.5f
+    private const val HOME_ACTION_INSET_X = 8f
     /** the everyday card's soft lavender (owner, 5 Dec 2026: no flat white — #FAF8FF) and its thin light-purple edge */
     val PAPER = Color.WHITE   // (owner, 7 Dec 2026: the profile cards pure white on the #F6F4FF page; was #FAF8FF)
     private val PAPER_TOP = Grad(160f, intArrayOf("#FDFBFF".toColorInt(), "#F2ECFF".toColorInt()))
@@ -378,9 +387,9 @@ object TK {
         /** Home's cards (owner, 16 Dec 2026): the bigger photo and the taller top */
         private val home = rateH > 0f
         private val lift = if (home) HOME_LIFT else 0f
-        private val nameY = NAME_Y + rateH + lift
-        private val btnY = BTN_Y + rateH + lift
-        private val heightPx = m.pi((if (noButton) HEIGHT_NB else HEIGHT) + rateH + lift)
+        private val nameY = if (cleanHome) 102.5f else NAME_Y + rateH + lift
+        private val btnY = if (cleanHome) HOME_ACTION_TOP else BTN_Y + rateH + lift
+        private val heightPx = m.pi(if (cleanHome) HOME_PROFILE_HEIGHT else (if (noButton) HEIGHT_NB else HEIGHT) + rateH + lift)
         private var crown: View? = null
         private var nameView: TextView? = null
         init {
@@ -392,7 +401,7 @@ object TK {
             background = if (cleanHome) {
                 android.graphics.drawable.GradientDrawable().apply {
                     setColor(Color.WHITE)
-                    cornerRadius = m.px(12f)
+                    cornerRadius = m.px(10f)
                     setStroke(m.pi(0.8f).coerceAtLeast(1), Color.rgb(232,232,236))
                 }
             } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium), lift = lift)
@@ -402,9 +411,9 @@ object TK {
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
             // Home's cards (owner, 16 Dec 2026): larger circle with the packaged avatar's closer face framing
-            val pS = if (home) HOME_PHOTO else g.photo
-            val pTop = if (home) g.photoTop - 4f else g.photoTop
-            val dIn = g.dotIn * pS / g.photo
+            val pS = if (cleanHome) 78f else if (home) HOME_PHOTO else g.photo
+            val pTop = if (cleanHome) 6f else if (home) g.photoTop - 4f else g.photoTop
+            val dIn = if (cleanHome) 11f else g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
             val art = if (cleanHome) homePortrait(ctx, face) else null
             val pic: View = if (art != null) android.widget.ImageView(ctx).apply {
@@ -443,7 +452,7 @@ object TK {
             if (lang.isNotEmpty()) {
                 val pill = TextView(ctx).apply {
                     text = lang; isSingleLine = true; gravity = Gravity.CENTER
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(10.5f)); setTextColor("#5D5578".toColorInt())
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(if (cleanHome) 8f else 10.5f)); setTextColor("#5D5578".toColorInt())
                     typeface = Typeface.create(jakarta(ctx, false), Typeface.BOLD)
                     includeFontPadding = false
                     setPadding(m.pi(9f), 0, m.pi(9f), 0)
@@ -451,14 +460,14 @@ object TK {
                         shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-                addView(pill, LayoutParams(-2, m.pi(16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(pTop + pS - 9f) })
+                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12f else 16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 72f else pTop + pS - 9f) })
             }
 
             // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside
             if (isNew) {
                 val tag = NewWords(ctx, m)
                 addView(tag, LayoutParams(tag.viewW, tag.viewH, Gravity.TOP or Gravity.START).apply {
-                    leftMargin = m.pi(EDGE + 8f); topMargin = m.pi(EDGE + 7f)
+                    leftMargin = m.pi(EDGE + 8f); topMargin = m.pi(if (cleanHome) 6f else EDGE + 7f)
                 })
             }
 
@@ -470,15 +479,16 @@ object TK {
                     setPadding(m.pi(5f), 0, m.pi(7f), 0)
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-                pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(11f), m.pi(11f)).apply { rightMargin = m.pi(3f) })
-                pill.addView(words(ctx, m, "$rate/$rateUnit", 10.5f, true, 0f, "#D97706".toColorInt()), LinearLayout.LayoutParams(-2, -2))
-                addView(pill, LayoutParams(-2, m.pi(RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(NAME_Y - 2f + lift) })
+                val coinSize = m.pi(if (cleanHome) 8f else 11f)
+                pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(coinSize, coinSize).apply { rightMargin = m.pi(3f) })
+                pill.addView(words(ctx, m, "$rate/$rateUnit", if (cleanHome) 8.5f else 10.5f, true, 0f, "#D97706".toColorInt()), LinearLayout.LayoutParams(-2, -2))
+                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12.5f else RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 88f else NAME_Y - 2f + lift) })
             }
 
             // the name, in the middle; a premium card's crown just before it (the name stays in the middle)
-            val nv = words(ctx, m, name, g.nameSize, false, g.nameLs, if (cleanHome) Color.rgb(17,25,55) else vis.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+            val nv = words(ctx, m, name, if (cleanHome) 10f else g.nameSize, false, g.nameLs, if (cleanHome) Color.rgb(17,25,55) else vis.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
             nameView = nv
-            addView(nv, LayoutParams(-1, m.pi(NAME_H), Gravity.TOP).apply { topMargin = m.pi(nameY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
+            addView(nv, LayoutParams(-1, m.pi(if (cleanHome) 13f else NAME_H), Gravity.TOP).apply { topMargin = m.pi(nameY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
             if (!cleanHome && style.premium) {
                 val cv = SvgView(ctx, Svg.of(CROWN)).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
                 crown = cv
@@ -502,20 +512,23 @@ object TK {
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = KindButton(m, kind, !cleanHome && icon == Icon.CHAT)
+                val pill = KindButton(m, kind, !cleanHome && icon == Icon.CHAT)
+                val inset = m.pi(HOME_ACTION_INSET_Y)
+                background = if (cleanHome) android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset) else pill
                 contentDescription = if (icon == Icon.NONE || icon == Icon.CHAT) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
-                val sz = when (icon) { Icon.VIDEO -> 23f; Icon.CHAT -> 21f; else -> 22f }
+                val sz = if (cleanHome) 13f else when (icon) { Icon.VIDEO -> 23f; Icon.CHAT -> 21f; else -> 22f }
                 btn.addView(SvgView(ctx, Svg.of(when (icon) { Icon.VIDEO -> VIDEO; Icon.CHAT -> CHAT; else -> PHONE }), Color.WHITE).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                     LinearLayout.LayoutParams(m.pi(sz), m.pi(sz)).apply { rightMargin = m.pi(2f) })
             }
             // owner, 4 Dec 2026: the words a little smaller and thinner (Bold, no extra outline); the logos stay as they were
-            btn.addView(words(ctx, m, label, if (icon == Icon.CHAT) 13.5f else 12.5f, false, -.1f, Color.WHITE).apply {
+            btn.addView(words(ctx, m, label, if (cleanHome) 9f else if (icon == Icon.CHAT) 13.5f else 12.5f, false, -.1f, Color.WHITE).apply {
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(-2, -2))
-            addView(btn, LayoutParams(-1, m.pi(BTN_SLOT), Gravity.TOP).apply {
-                topMargin = m.pi(btnY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE)
+            addView(btn, LayoutParams(-1, m.pi(if (cleanHome) HOME_ACTION_SLOT else BTN_SLOT), Gravity.TOP).apply {
+                val side = m.pi(if (cleanHome) HOME_ACTION_INSET_X else EDGE + SIDE)
+                topMargin = m.pi(btnY); leftMargin = side; rightMargin = side
             })
             if (onButton != null) {
                 btn.setOnClickListener { onButton() }
