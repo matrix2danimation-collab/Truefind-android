@@ -48,6 +48,7 @@ class FakeLive {
         val msgs = ArrayList<JSONObject>()
         var hostMuted = false
         var hostCamOff = false
+        var audioOnly = false
         var myRole = "viewer"
         var myWish = false
         var myWishMedia = ""
@@ -162,7 +163,7 @@ class FakeLive {
     private fun capOf(r: Room) = 30 + r.cohosts.sumOf { c -> if (c.optBoolean("paid")) (if (c.optString("media") == "audio") 11 else 20).toInt() else 0 }
     private fun showRoom(r: Room): JSONObject {
         val o = JSONObject().put("id", r.id).put("code", r.code).put("name", r.name).put("category", r.category).put("language", r.language)
-            .put("description", r.description).put("mode", r.mode).put("live", r.live).put("live_since", iso(t0 - 25 * 60_000)).put("session_id", "s_${r.id}")
+            .put("description", r.description).put("mode", r.mode).put("audio_only", r.audioOnly).put("live", r.live).put("live_since", iso(t0 - 25 * 60_000)).put("session_id", "s_${r.id}")
             .put("viewers", if (r.live) r.viewers else 0).put("level", r.level).put("created_date", "2026-08-14T10:00:00.000Z").put("total_visits", 18420)
             .put("host", JSONObject().put("user_id", r.hostId).put("profile_id", "p_${r.hostId}").put("name", r.hostName).put("photo", pic(r.hostName)).put("gender", "").put("verified", true))
             .put("demo", r.id == "v10" && demoSeeded)
@@ -210,7 +211,7 @@ class FakeLive {
                 val list = JSONArray()
                 rooms.values.filter { it.live && it.id !in setOf("voice1") }.forEach { list.put(showRoom(it).put("followed", it.followed)) }
                 val h1 = rooms["h1"]!!
-                return ok(JSONObject().put("rooms", list).put("thumbnail_upload", true).put("can_host", true).put("my_room", showRoom(h1)).put("is_admin", true)
+                return ok(JSONObject().put("rooms", list).put("thumbnail_upload", true).put("audio_only_live", true).put("can_host", true).put("my_room", showRoom(h1)).put("is_admin", true)
                     .put("categories", JSONArray(listOf("Chat", "Music", "Friends", "Advice", "Fun")))
                     .put("languages", JSONArray(listOf("Hindi", "English", "Hinglish", "Punjabi", "Bengali")))
                     .put("fee", JSONObject().put("video", 90).put("audio", 10))
@@ -225,6 +226,7 @@ class FakeLive {
             "go_live" -> {
                 val h1 = rooms["h1"]!!
                 h1.live = true; h1.myRole = "host"; h1.viewers = 1
+                h1.audioOnly = p.optBoolean("audio_only"); h1.hostCamOff = h1.audioOnly
                 h1.msgs.clear()
                 h1.msgs.add(msg(h1, "system", "me", "Vikas", "Vikas started a ${if (p.optString("mode") == "audio") "voice" else "video"} live", now))
                 h1.msgs.add(msg(h1, "wish", "u_Priya", "Priya", "wants a seat (video)", now))

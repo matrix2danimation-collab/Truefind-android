@@ -1111,8 +1111,11 @@ object LoungeSheets {
         val screen = page.screen
         val ctx = screen.context
         val s = LiveSheets.sheet(screen, "Join the live")
-        var media = "video"
-        s.note("Ask ${DK.first(page.host()?.optString("name")).ifEmpty { "the host" }} for a seat. Join on video, or on audio only — then your face stays hidden.")
+        val micOnly = page.audioOnlyRoom()
+        var media = if (micOnly) "audio" else "video"
+        val hostName = DK.first(page.host()?.optString("name")).ifEmpty { "the host" }
+        s.note(if (micOnly) "Ask $hostName for a microphone seat. Cameras stay off in this live." else
+            "Ask $hostName for a seat. Join on video, or on audio only — then your face stays hidden.")
         val cards = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val views = HashMap<String, LinearLayout>()
         fun card(key: String, icon: String, title: String, sub: String): LinearLayout {
@@ -1143,8 +1146,8 @@ object LoungeSheets {
                 c.isSelected = on
             }
         }
-        cards.addView(card("video", DIcon.VIDEO, "Video", "Camera and mic on").apply { setOnClickListener { media = "video"; paint() } }, DK.llp(0, DK.WRAP, 1f))
-        cards.addView(card("audio", DIcon.MIC, "Audio only", "Your face stays hidden").apply { setOnClickListener { media = "audio"; paint() } }, DK.llp(0, DK.WRAP, 1f, l = 10f))
+        if (!micOnly) cards.addView(card("video", DIcon.VIDEO, "Video", "Camera and mic on").apply { setOnClickListener { media = "video"; paint() } }, DK.llp(0, DK.WRAP, 1f))
+        cards.addView(card("audio", DIcon.MIC, "Audio only", "Your face stays hidden").apply { setOnClickListener { media = "audio"; paint() } }, DK.llp(0, DK.WRAP, 1f, l = if (micOnly) 0f else 10f))
         paint()
         s.body.addView(cards, DK.llp(DK.MATCH, DK.WRAP, t = 4f))
         val coins = coinsLine(ctx)

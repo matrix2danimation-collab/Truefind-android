@@ -147,6 +147,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun visibleMsgs(): List<JSONObject> = msgs.filter { !blocked.contains(it.optString("user_id")) }
     // ── Video Lounge ──
     fun isVideoRoom() = mode() == "video"
+    fun audioOnlyRoom() = room()?.optBoolean("audio_only") == true
     /** the guest in the big box ("" = the host) */
     fun spotlightId(): String = st?.optString("spotlight").orEmpty()
     /** the Super Chats pinned above the chat, whose time is not over */
@@ -156,7 +157,11 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     /** a girl sits free on a seat */
     fun freeSeat(): Boolean = st?.optBoolean("free_seat") == true
     /** "video" / "audio" for a guest on a seat, "" otherwise */
-    fun mySeatMedia(): String = if (isCo()) me()?.optString("seat_media").orEmpty().ifEmpty { "video" } else ""
+    fun mySeatMedia(): String = when {
+        onSeat() && audioOnlyRoom() -> "audio"
+        isCo() -> me()?.optString("seat_media").orEmpty().ifEmpty { "video" }
+        else -> ""
+    }
 
     // ───────────────────────── server ─────────────────────────
     fun start() {
@@ -183,7 +188,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private fun roomSig(d: JSONObject): String {
         val a = JSONArray()
         a.put(d.optBoolean("ended")); a.put(d.optInt("likes")); a.put(d.optJSONObject("room")?.optLong("viewers") ?: 0)
-        a.put(d.optJSONObject("room")?.optString("mode")); a.put(d.opt("host")?.toString()); a.put(d.opt("cohosts")?.toString()); a.put(d.opt("me")?.toString()); a.put(d.optInt("seats_left"))
+        a.put(d.optJSONObject("room")?.optString("mode")); a.put(d.optJSONObject("room")?.optBoolean("audio_only")); a.put(d.opt("host")?.toString()); a.put(d.opt("cohosts")?.toString()); a.put(d.opt("me")?.toString()); a.put(d.optInt("seats_left"))
         return a.toString()
     }
 
@@ -582,7 +587,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         lv.start()
         lv.setSeat(onSeat(), mySeatMedia() == "audio")
         lv.setMuted(myMuted())
-        lv.setCamOff(me()?.optBoolean("cam_off") == true)
+        lv.setCamOff(audioOnlyRoom() || me()?.optBoolean("cam_off") == true)
         lv.setPaused(!soundOn)
     }
     private fun stopVoice() { video?.stop(); video = null }

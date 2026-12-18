@@ -125,8 +125,8 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         }
     }
     /** a singing room: its category is Music, or its name speaks of singing */
-    private fun isSinging(r: JSONObject): Boolean = r.optString("category") == "Music" ||
-        Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE).containsMatchIn(r.optString("name"))
+    private fun isSinging(r: JSONObject): Boolean = !r.optBoolean("audio_only") && (r.optString("category") == "Music" ||
+        Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE).containsMatchIn(r.optString("name")))
 
     init {
         background = GradientDrawable().apply { setColor(Ui.c("#F2F0F7")) }
@@ -338,6 +338,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         }
         private val initial = Ui.text(ctx, "", 54f, Ui.ca("#ffffff", 0.5f)).apply { gravity = Gravity.CENTER }
         private val livePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        private val liveText = Ui.text(ctx, "LIVE", 10f, Color.WHITE)
         private val watch = Ui.text(ctx, "", 10f, Color.WHITE)
         private val full = Ui.text(ctx, "Full", 10f, Ui.c("#1A0B2E"))
         private val title = Ui.text(ctx, "", 14f, Color.WHITE)
@@ -357,7 +358,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             livePill.background = DK.pill(Ui.c("#EF4444"))
             livePill.setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0)
             livePill.addView(BlinkDot(ctx, Color.WHITE), DK.llp(Ui.dpi(5f), Ui.dpi(5f), r = 4f))
-            livePill.addView(Ui.text(ctx, "LIVE", 10f, Color.WHITE))
+            livePill.addView(liveText)
             top.addView(livePill, DK.llp(DK.WRAP, Ui.dpi(19f)))
             watch.apply {
                 gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.ca("#000000", 0.45f)); setPadding(Ui.dpi(6f), 0, Ui.dpi(7f), 0)
@@ -410,6 +411,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             watch.text = LK.k(watching)
             full.visibility = if (r.optBoolean("full")) View.VISIBLE else View.GONE
             title.text = r.optString("name")
+            liveText.text = if (r.optBoolean("audio_only")) "AUDIO" else "LIVE"
             hostAv.set(pic)
             hostName.text = name
             contentDescription = "${name} is live: ${r.optString("name")}, $watching watching${if (r.optBoolean("full")) ", full" else ""}"
