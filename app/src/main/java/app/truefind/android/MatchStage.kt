@@ -59,7 +59,8 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         col.addView(top)
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
-        ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
+        // Reserve the full pulse extent without changing the avatar or the layout size.
+        ph.addView(pulses, LayoutParams(Ui.dpi(248f), Ui.dpi(248f), Gravity.CENTER))
         val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, CallKit.N_CARD); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#112149")) }
         circle.addView(photo, LayoutParams(-1, -1)); circle.addView(icon, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.CENTER))
         ph.addView(circle, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
@@ -122,11 +123,15 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         // Night Highlights: two thin lavender rings spreading out and fading
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.N_ACC; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
         override fun onDraw(c: Canvas) {
-            val r = width / 2f
-            for (d in floatArrayOf(0f, .5f)) {
-                val f = (t + d) % 1f; val e = 1f - (1f - f) * (1f - f)
+            val cx = width / 2f
+            val cy = height / 2f
+            val r = Ui.dpi(140f) / 2f
+            // Native anti-aliased rings stay crisp on high-density screens without a video decoder.
+            // Compute the two fixed phases directly rather than allocating a float array each frame.
+            for (i in 0..1) {
+                val f = (t + i * .5f) % 1f; val e = 1f - (1f - f) * (1f - f)
                 p.alpha = (.75f * (1f - e) * 255).toInt()
-                c.drawCircle(r, r, r * (1f + .75f * e), p)
+                c.drawCircle(cx, cy, r * (1f + .75f * e), p)
             }
         }
     }
