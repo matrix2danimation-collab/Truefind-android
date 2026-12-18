@@ -11,7 +11,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 
 /** Fit the whole frame above the call controls; keep the original UI as a decoder fallback. */
-internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View) :
+internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View, showHeader: Boolean = true) :
     FrameLayout(ctx), TextureView.SurfaceTextureListener {
     private val movie = TextureView(ctx)
     private var player: MediaPlayer? = null
@@ -41,7 +41,7 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
         title.ellipsize = android.text.TextUtils.TruncateAt.END
         header.addView(title, Tf.ll(t = 9f))
         header.addView(detail, Tf.ll(t = 4f))
-        addView(header, LayoutParams(-1, -2))
+        if (showHeader) addView(header, LayoutParams(-1, -2))
     }
 
     fun show(enabled: Boolean) {

@@ -679,7 +679,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         root.addView(v, FrameLayout.LayoutParams(-1, -1))
         v.start()
         if (scene == "error") { v.session.previewLoadError(); return }
-        val stageScenes = setOf("ringing", "connecting", "declined", "missed", "stage-error", "away")
+        val stageScenes = setOf("ringing", "dialing", "connecting", "declined", "missed", "stage-error", "away")
         val s = scene.removePrefix("voice-").removePrefix("video-").removePrefix("voice").removePrefix("video")
         v.session.preview(if (scene in stageScenes) (if (scene == "stage-error") "error" else scene) else s.ifEmpty { "talkp" }, me, meFace, her, herFace)
         if (open.isNotEmpty()) main.postDelayed({ v.previewOpen(open) }, 1200)

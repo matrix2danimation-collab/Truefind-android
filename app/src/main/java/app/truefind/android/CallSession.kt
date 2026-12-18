@@ -857,6 +857,7 @@ class CallSession(
         }
         when (scene) {
             "ringing" -> asReal("ringing", "caller")
+            "dialing" -> { previewAsReal = true; role = "caller"; profilesReady = true; call = null }
             "connecting" -> asReal("active", "callee")
             "declined" -> { asReal("declined", "caller"); settled = Settled("declined", 0, 0) }
             "missed" -> { asReal("missed", "caller"); settled = Settled("missed", 0, 0) }

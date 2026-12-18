@@ -44,6 +44,7 @@ shot c04-incoming-allow-mic 11 $C incoming-note
 shot c05-incoming-girl 11 $C incoming-voice --ez tf_girl true
 # before pick-up / not connected (the stage)
 shot c10-ringing 11 $C ringing
+shot c10b-outgoing-dialing 11 $C dialing
 shot c11-connecting 11 $C connecting
 shot c12-declined 11 $C declined
 shot c13-no-answer 11 $C missed
