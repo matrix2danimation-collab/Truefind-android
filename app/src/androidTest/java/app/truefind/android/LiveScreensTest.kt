@@ -242,6 +242,42 @@ class LiveScreensTest {
         sizes.size == 1 && tall
     }
 
+    @Test fun directoryPreview() {
+        act { it.open("/live") }; pause(2200)
+        check(has("Live Dance") && has("Live") && has("Singing"), "Three Live filters were not present")
+        check(!has("Leaderboard") && !has("Your coins"), "Removed toolbar is still visible")
+        val fittedAndPositioned = m {
+            val page = a.screen.currentPage as? LiveHomePage ?: return@m false
+            val col = page.getChildAt(0) as? ViewGroup ?: return@m false
+            val grid = col.getChildAt(1) as? RecyclerView ?: return@m false
+            val first = grid.getChildAt(0) as? ViewGroup ?: return@m false
+            val cover = first.getChildAt(1) as? CoverView ?: return@m false
+            val action = page.getChildAt(1) as? ViewGroup ?: return@m false
+            cover.portraitFitColor != null && action.left >= page.width / 2 && action.childCount == 1
+        }
+        check(fittedAndPositioned, "The Live portrait or red corner action was not positioned as expected")
+        shot("L01_live_grid")
+        tap("Go Live"); pause(850)
+        val menu = listOf("Live Video", "Audio", "Singing").map { views(it).lastOrNull() }
+        check(menu.all { it != null } && m { menu.zipWithNext().all { (one, two) ->
+            one != null && two != null && one.parent === two.parent && one.top < two.top
+        } }, "Create choices were missing or out of order")
+        shot("L06_create_live")
+        tap("Audio"); pause(900)
+        check(has("Choose thumbnail") && !has("Room name"), "Thumbnail step should be first")
+        shot("L07_live_thumbnail")
+        val sample = inst.targetContext.assets.open("truefind/avatars/Sneha.png").use { it.readBytes() }
+        act { it.nextPickedPhoto = sample }
+        tap("Choose thumbnail")
+        check(waitFor(5000) { has("Live thumbnail preview") && has("Continue with thumbnail") }, "Thumbnail preview did not load")
+        shot("L08_live_thumbnail_chosen")
+        tap("Continue with thumbnail"); pause(1100)
+        check(has("Room name") && seesText("Microphone only"), "Audio room form did not open after thumbnail selection")
+        check(!called("go_live"), "Selecting a thumbnail unexpectedly started a broadcast")
+        shot("L09_audio_setup")
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
     @Test fun everyScreen() {
         // ═══════ the Live page (/live): every Video Lounge in the Shorts grid ═══════
         note("step: live page")
