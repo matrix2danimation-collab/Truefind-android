@@ -202,7 +202,9 @@ class DanceScreensTest {
         pause(2000)
         shot("07_pay")
         tap("Join Live Room for 50 coins")
-        pause(2500)
+        // Fake payment completes asynchronously and triggers a fresh state poll.
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000L
+        while (!has("All gifts") && android.os.SystemClock.elapsedRealtime() < deadline) pause(150)
         shot("08_after_pay_live")
         check(called("pay"), "pay not sent")
         check(has("All gifts"), "room did not open after paying")

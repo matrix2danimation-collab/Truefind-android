@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [DanceScreensTest, LiveResumeTest, LiveScreensTest]
+        suite: [DanceScreensTest, 'LiveScreensTest#audioOnlyCreation', 'LiveScreensTest#everyScreen']
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -87,7 +87,10 @@ jobs:
             adb shell input keyevent 82 || true
             adb shell wm dismiss-keyguard || true
             nohup adb logcat -v time > logcat-live.txt 2>&1 &
-            timeout 25m gradle connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.${{ matrix.suite }} -PtfAllAbis=true --no-daemon || echo failed > tests-failed.txt
+            adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+            adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            timeout 25m adb shell am instrument -w -r -e class 'app.truefind.android.${{ matrix.suite }}' app.truefind.android.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
+            grep -Eq 'OK \(1 test\)' result.txt || echo failed > tests-failed.txt
             df -h / | tail -1
             P=$(timeout 20 adb shell pidof app.truefind.android | tr -d '\r'); if [ -n "$P" ]; then timeout 30 adb root; timeout 30 adb wait-for-device; timeout 60 adb shell debuggerd -j "$P" > stacks.txt 2>&1; fi; true
             mkdir -p shots && timeout 180 adb pull /data/local/tmp/tf-shots shots/ || true

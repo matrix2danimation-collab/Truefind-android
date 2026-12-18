@@ -630,6 +630,12 @@ class LiveScreensTest {
         shot("L50_video_engine")
         act { it.open("/live") }; pause(1200)
 
+        assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test fun audioOnlyCreation() {
+        act { it.open("/live") }
+        check(waitFor(8000) { has("Go Live") }, "Live directory did not load")
         note("step: audio live")
         tap("Go Live"); pause(800)
         tap("Audio"); pause(850)
@@ -638,7 +644,8 @@ class LiveScreensTest {
         check(seesText("Microphone only"), "Audio setup did not disclose camera-free behavior")
         type("Room name", "Audio Live Test")
         val cameraAsks = a.cameraAsked
-        tap("Start Live"); pause(2800)
+        tap("Start Live")
+        check(waitFor(8000) { m { page()?.audioOnlyRoom() == true } }, "Audio room did not open")
         check(fake.bodiesOf("go_live").any { it.contains("\"audio_only\":true") }, "Audio setup did not start a mic-only Cloudflare room")
         check(m { page()?.audioOnlyRoom() == true && page()?.mySeatMedia() == "audio" }, "Host is not on a microphone-only stage")
         check(!has("Turn camera on") && !has("Turn camera off") && a.cameraAsked == cameraAsks,
