@@ -6,7 +6,7 @@ import org.junit.Test
 import kotlin.math.roundToInt
 
 class HomeProfileGeometryTest {
-    @Test fun threeCardsKeepTheMarkedReferenceProportions() {
+    @Test fun threeCardsKeepTheApprovedLargerPreviewProportions() {
         for (screen in listOf(320, 360, 390, 412, 480)) {
             val zoom = screen / 390f
             val inset = (TK.HOME_PROFILE_INSET * zoom).roundToInt()
@@ -15,8 +15,8 @@ class HomeProfileGeometryTest {
             val card = row / 3
             val height = (TK.HOME_PROFILE_HEIGHT * zoom).roundToInt()
             assertTrue(row - 3 * card in 0..2)
-            assertEquals(319f / 1086f, card.toFloat() / screen, .007f)
-            assertEquals(410f / 319f, height.toFloat() / card, .035f)
+            assertEquals(112f / 360f, card.toFloat() / screen, .007f)
+            assertEquals(163f / 112f, height.toFloat() / card, .035f)
         }
     }
 }

@@ -116,10 +116,10 @@ object TK {
     const val HEIGHT_RATE = HEIGHT + RATE_SLOT + HOME_LIFT
 
     // Home-only measurements on the 390-wide reference canvas (Dec 18, marked Home screenshot).
-    const val HOME_PROFILE_HEIGHT = 147.5f
-    const val HOME_PROFILE_GAP = 10f
-    const val HOME_PROFILE_INSET = 13f
-    private const val HOME_ACTION_TOP = 116f
+    const val HOME_PROFILE_HEIGHT = 176.5f
+    const val HOME_PROFILE_GAP = 5.5f
+    const val HOME_PROFILE_INSET = 7.5f
+    private const val HOME_ACTION_TOP = 144f
     private const val HOME_ACTION_SLOT = 28f
     private const val HOME_ACTION_INSET_Y = 3.5f
     private const val HOME_ACTION_INSET_X = 8f
@@ -387,7 +387,7 @@ object TK {
         /** Home's cards (owner, 16 Dec 2026): the bigger photo and the taller top */
         private val home = rateH > 0f
         private val lift = if (home) HOME_LIFT else 0f
-        private val nameY = if (cleanHome) 102.5f else NAME_Y + rateH + lift
+        private val nameY = if (cleanHome) 125f else NAME_Y + rateH + lift
         private val btnY = if (cleanHome) HOME_ACTION_TOP else BTN_Y + rateH + lift
         private val heightPx = m.pi(if (cleanHome) HOME_PROFILE_HEIGHT else (if (noButton) HEIGHT_NB else HEIGHT) + rateH + lift)
         private var crown: View? = null
@@ -411,7 +411,7 @@ object TK {
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
             // Home's cards (owner, 16 Dec 2026): larger circle with the packaged avatar's closer face framing
-            val pS = if (cleanHome) 78f else if (home) HOME_PHOTO else g.photo
+            val pS = if (cleanHome) 102f else if (home) HOME_PHOTO else g.photo
             val pTop = if (cleanHome) 6f else if (home) g.photoTop - 4f else g.photoTop
             val dIn = if (cleanHome) 11f else g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
@@ -460,7 +460,7 @@ object TK {
                         shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12f else 16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 72f else pTop + pS - 9f) })
+                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12f else 16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 92.5f else pTop + pS - 9f) })
             }
 
             // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside
@@ -482,7 +482,7 @@ object TK {
                 val coinSize = m.pi(if (cleanHome) 8f else 11f)
                 pill.addView(HD.coin(ctx), LinearLayout.LayoutParams(coinSize, coinSize).apply { rightMargin = m.pi(3f) })
                 pill.addView(words(ctx, m, "$rate/$rateUnit", if (cleanHome) 8.5f else 10.5f, true, 0f, "#D97706".toColorInt()), LinearLayout.LayoutParams(-2, -2))
-                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12.5f else RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 88f else NAME_Y - 2f + lift) })
+                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12.5f else RATE_H), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 109.5f else NAME_Y - 2f + lift) })
             }
 
             // the name, in the middle; a premium card's crown just before it (the name stays in the middle)
