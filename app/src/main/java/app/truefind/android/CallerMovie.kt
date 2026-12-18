@@ -3,6 +3,7 @@ package app.truefind.android
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Gravity
@@ -89,8 +90,14 @@ internal class CallerMovie(ctx: Context, private val top: View, private val cent
                     true
                 }
                 mp.setOnPreparedListener {
-                    if (ticket === id && Decoder.owner === id)
-                        runCatching { it.start() }.onFailure { Decoder.clear() }
+                    if (ticket !== id || Decoder.owner !== id) return@setOnPreparedListener
+                    // A non-zero playback parameter starts a prepared player. Lock the
+                    // caller clip to its source timeline; keep 1x default start as a
+                    // compatibility fallback for decoders that reject explicit params.
+                    val started = runCatching {
+                        it.playbackParams = PlaybackParams().allowDefaults().setSpeed(1f).setPitch(1f)
+                    }
+                    if (started.isFailure) runCatching { it.start() }.onFailure { Decoder.clear() }
                 }
                 mp.prepareAsync()
             } catch (_: Exception) {
