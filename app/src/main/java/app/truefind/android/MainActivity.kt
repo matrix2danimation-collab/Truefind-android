@@ -1805,6 +1805,11 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
+            if (intent.getBooleanExtra("tf_fx_overview_probe", false)) {
+                // Synthetic, realistic scroll depth for emulator touch tests. Never enabled in normal sessions.
+                Demo.liveHome = true
+                DemoCrowd.crowd = 40
+            }
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
             if (room != "/") root.postDelayed({ navigate(room); say("away room open") }, 4500)
