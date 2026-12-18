@@ -68,7 +68,7 @@ object TK {
     private val homeIds = listOf("Sneha","Nisha","Arjun","Kavya","Ankit","Priya",
         "Ishita","Meera","Aarav","Kabir","Rohan","Aman")
     private val homeImages = android.util.LruCache<Int, Bitmap>(12)
-    private fun homePortrait(ctx: Context, face: String): Bitmap? {
+    internal fun homePortrait(ctx: Context, face: String): Bitmap? {
         val path = face.removePrefix("asset:")
         if (!path.startsWith("truefind/avatars/")) return null
         val key = TrueFindArt.canonical(path.substringAfterLast('/').substringBeforeLast('.')) ?: return null
