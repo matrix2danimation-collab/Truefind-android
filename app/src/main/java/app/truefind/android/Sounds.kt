@@ -27,6 +27,7 @@ object Sounds {
     private var pool: SoundPool? = null
     private val ids = HashMap<String, Int>()
     private var ringback: MediaPlayer? = null
+    private var endTone: MediaPlayer? = null
 
     fun init(ctx: Context) {
         if (app != null) return
@@ -70,6 +71,49 @@ object Sounds {
         val p = loadPool(c) ?: return
         val id = ids[name] ?: return
         try { p.play(id, volume, volume, 1, 0, 1f) } catch (e: Throwable) { }
+    }
+
+    /**
+     * Direct-call feedback after RTC teardown. Prepare the tiny existing cue independently so a cold SoundPool
+     * does not silently drop it, and never start an old cue if the user has already begun another call.
+     */
+    fun playEndAfterCall() {
+        val c = app ?: return
+        if (!endToneAllowed(c)) return
+        releaseEndTone()
+        try {
+            val p = MediaPlayer()
+            endTone = p
+            p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            c.resources.openRawResourceFd(R.raw.tf_end).use { fd ->
+                p.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+            }
+            p.setVolume(.55f, .55f)
+            val queuedAt = android.os.SystemClock.uptimeMillis()
+            p.setOnPreparedListener {
+                if (endTone === it) {
+                    if (android.os.SystemClock.uptimeMillis() - queuedAt <= 600L && endToneAllowed(c)) {
+                        try { it.start() } catch (e: Exception) { releaseEndTone() }
+                    } else releaseEndTone()
+                }
+            }
+            p.setOnCompletionListener { if (endTone === it) releaseEndTone() }
+            p.setOnErrorListener { player, _, _ -> if (endTone === player) releaseEndTone(); true }
+            p.prepareAsync()
+        } catch (e: Exception) { releaseEndTone() }
+    }
+
+    private fun endToneAllowed(c: Context): Boolean {
+        if (Demo.on || !on(c) || ringback != null || CallMedia.hasActiveMedia()) return false
+        val am = c.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        return am == null || am.ringerMode == AudioManager.RINGER_MODE_NORMAL
+    }
+
+    private fun releaseEndTone() {
+        val p = endTone
+        endTone = null
+        try { p?.release() } catch (e: Exception) { }
     }
 
     /** the caller's "trring-trring" while the other phone rings ([start] = start / stop) */

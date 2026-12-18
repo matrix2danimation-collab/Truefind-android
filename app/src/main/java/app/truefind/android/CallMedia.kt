@@ -108,6 +108,8 @@ class CallMedia(private val ctx: Context, private val callId: String, video0: Bo
             set(value) { currentRef = value?.let { java.lang.ref.WeakReference(it) } }
         /** Agora's engine was last left on the back camera (Flip): the next call starts on the front one again */
         private var engineOnBack = false
+
+        internal fun hasActiveMedia(): Boolean = current?.dead == false
         /** Agora's level above which someone counts as talking (the web: a level above 0.06 of 1) */
         private const val LOUD = 15
 
@@ -401,16 +403,18 @@ class CallMedia(private val ctx: Context, private val callId: String, video0: Bo
     fun setLoud(on: Boolean) { loud = on; try { engine?.adjustPlaybackSignalVolume(if (on) 250 else 100) } catch (t: Throwable) { } }
 
     /** Leaves the call (the screen closes, the call is over). */
-    fun stop() {
+    fun stop(silenceUplink: Boolean = false) {
         if (dead) return
         dead = true
         main.removeCallbacksAndMessages(null)
-        leaveEngine()
+        leaveEngine(silenceUplink)
         if (current === this) current = null
     }
 
-    private fun leaveEngine() {
+    private fun leaveEngine(silenceUplink: Boolean = false) {
         val e = engine ?: return
+        // A local end cue must not be picked up while Agora is still leaving asynchronously.
+        if (silenceUplink) try { e.muteLocalAudioStream(true) } catch (t: Throwable) { }
         try {
             e.leaveChannel()
             if (video) {
@@ -420,7 +424,7 @@ class CallMedia(private val ctx: Context, private val callId: String, video0: Bo
                 e.disableVideo()
             }
             e.adjustPlaybackSignalVolume(100)
-            e.muteLocalAudioStream(false)
+            if (!silenceUplink) e.muteLocalAudioStream(false) // The next join explicitly sets its own mute state.
             e.removeHandler(handler)
         } catch (t: Throwable) { }
         engine = null
