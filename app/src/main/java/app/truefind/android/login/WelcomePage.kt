@@ -13,7 +13,7 @@ import java.util.TimeZone
 
 /**
  * True Find · Welcome (/welcome), native — pages/Welcome.jsx:
- * Get Started (3 screens) → mobile number → WhatsApp OTP → gender → (girls: Voice Check, VoiceStep.kt) → profile
+ * Get Started (single welcome screen) → mobile number → WhatsApp OTP → gender → (girls: Voice Check, VoiceStep.kt) → profile
  * (name, date of birth, state, city) → Home. Since the move to Supabase (24 Nov 2026) the sign-in is Supabase Auth itself:
  *  - the OTP goes out through Supabase Auth (its WhatsApp sender, Edge Function "send-sms"); the right OTP
  *    makes the session at once ([Auth]) — there is no Google step and no e-mail sign-in any more;
@@ -353,7 +353,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
 
     private fun make(s: String): WelcomeStep = when (s) {
         "boot" -> BootStep(context)
-        "intro" -> IntroStep(context, this)
+        "intro" -> ApprovedWelcomeStep(context, this)
         "login" -> PhoneStep(context, this)
         "verify" -> OtpStep(context, this)
         "gender" -> GenderStep(context, this)
