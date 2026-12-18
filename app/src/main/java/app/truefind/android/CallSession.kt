@@ -577,7 +577,11 @@ class CallSession(
         }
         if (rateAskRef) return
         if (ranOut && isPayer) return // stay so they can tap "Add coins"
-        // voice: a little longer, so the "call ended" card can be read
+        if (isCaller && !talked && !isRandom) {
+            main.post(autoLeave)
+            return
+        }
+        // Keep the ended card for other cases.
         main.postDelayed(autoLeave, if (isVoice) 4500 else 3000)
     }
 
@@ -596,10 +600,18 @@ class CallSession(
     }
 
     // ═════════════════ actions ═════════════════
-    fun hangUp() {
+    fun hangUp() = hangUpInternal(true)
+
+    private fun hangUpInternal(closeRinging: Boolean) {
         if (ending) return
         ending = true
         if (practice) { practiceEnd(); return }
+        // closeCall disposes this session and queues CallEnder even while still ringing.
+        if (closeRinging && mode == Mode.REAL && isCaller && !isRandom &&
+            status == "ringing" && !everConnected) {
+            host.leave("/chats")
+            return
+        }
         // Sent for sure (owner, 23 Nov: a hang-up lost on the way left the call "ringing" / "on" on the server, and
         // both people showed "busy"): when this answer is lost or the server is busy for a moment, CallEnder sends
         // it again by itself — the screen then learns the end from the live update / its own checks.
@@ -616,7 +628,7 @@ class CallSession(
 
     /** End and open the Wallet (the low-balance pill, the add-coins sheet, Go Premium) */
     fun endAndGo(to: String) {
-        if (!practice) hangUp()
+        if (!practice) hangUpInternal(false)
         host.leave(to)
     }
 
