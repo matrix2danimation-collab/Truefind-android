@@ -321,10 +321,13 @@ class CallSession(
     }
 
     // ═════════════════ what each status starts and stops ═════════════════
-    private var endSounded = false
+    private var endSounded = false // unchanged Random Match feedback
+    private val directEndCue = CallEndCue()
+    private var endCueOnExplicitExit = false
     private fun onStatus() {
         val st = status
         if (st == lastStatus) { emit(); return }
+        val previousStatus = lastStatus
         lastStatus = st
         main.removeCallbacks(ringPoll); main.removeCallbacks(giveUp); main.removeCallbacks(ackWait)
         if (st != "active") { main.removeCallbacks(tickRun); main.removeCallbacks(walletRun); main.removeCallbacks(second); main.removeCallbacks(talk) }
@@ -332,7 +335,7 @@ class CallSession(
         if (!practice) {
             Sounds.ringback(st == "ringing" && isCaller)
             if (st == "active") Sounds.play(Sounds.CONNECT)
-            if (DONE.contains(st) && !endSounded) { endSounded = true; Sounds.play(Sounds.END, 0.55f) }
+            if (isRandom && DONE.contains(st) && !endSounded) { endSounded = true; Sounds.play(Sounds.END, 0.55f) }
         }
         when {
             st == "ringing" && isCaller -> {
@@ -351,7 +354,7 @@ class CallSession(
                 main.post(walletRun)
                 main.post(second)
             }
-            DONE.contains(st) -> onDone()
+            DONE.contains(st) -> onDone(previousStatus)
         }
         emit()
     }
@@ -559,15 +562,17 @@ class CallSession(
     // ── over ──
     private val autoLeave = Runnable { if (!disposed) host.leave("/chats") }
 
-    private fun onDone() {
+    private fun onDone(previousStatus: String) {
         val c = call ?: return
         if (goingRandom) return
         host.finished(Tf.s(c, "id"))
         settled = Settled(status, Tf.n(c, "charged_coins").toLong(), Tf.n(c, "duration_seconds").toLong())
-        stopMedia()
+        val talked = Tf.s(c, "started_at").isNotEmpty() || Tf.n(c, "duration_seconds") > 0 || everConnected
+        val playEnd = directEndCue.take(isRealDirectCall, previousStatus, status, talked)
+        stopMedia(silenceUplink = playEnd)
+        if (playEnd) Sounds.playEndAfterCall()
         meSpeaking = false; peerSpeaking = false
         // a call that was picked up: the stars first (the sheet leaves the screen itself when done)
-        val talked = Tf.s(c, "started_at").isNotEmpty() || Tf.n(c, "duration_seconds") > 0 || everConnected
         if (talked && !ratingAsked && !demoCallee) {
             ratingAsked = true
             rateAskRef = true
@@ -600,6 +605,8 @@ class CallSession(
     }
 
     // ═════════════════ actions ═════════════════
+    private val isRealDirectCall: Boolean get() = mode == Mode.REAL && !isRandom
+
     fun hangUp() = hangUpInternal(true)
 
     private fun hangUpInternal(closeRinging: Boolean) {
@@ -609,6 +616,7 @@ class CallSession(
         // closeCall disposes this session and queues CallEnder even while still ringing.
         if (closeRinging && mode == Mode.REAL && isCaller && !isRandom &&
             status == "ringing" && !everConnected) {
+            endCueOnExplicitExit = true
             host.leave("/chats")
             return
         }
@@ -628,7 +636,10 @@ class CallSession(
 
     /** End and open the Wallet (the low-balance pill, the add-coins sheet, Go Premium) */
     fun endAndGo(to: String) {
-        if (!practice) hangUpInternal(false)
+        if (!practice) {
+            endCueOnExplicitExit = true
+            hangUpInternal(false)
+        }
         host.leave(to)
     }
 
@@ -917,9 +928,9 @@ class CallSession(
     }
 
     // ═════════════════ leaving ═════════════════
-    private fun stopMedia() {
+    private fun stopMedia(silenceUplink: Boolean = false) {
         unkeep()
-        media?.stop()
+        media?.stop(silenceUplink)
         media = null
         if (mediaState != "failed") mediaState = "idle"
     }
@@ -939,7 +950,9 @@ class CallSession(
         main.removeCallbacksAndMessages(null)
         unsub?.invoke(); unsub = null
         Sounds.ringback(false)
-        stopMedia()
+        val playEnd = endCueOnExplicitExit && directEndCue.take(isRealDirectCall, st, "", false, explicitExit = true)
+        stopMedia(silenceUplink = playEnd)
+        if (playEnd) Sounds.playEndAfterCall()
     }
 
     /** the app came back on screen: a ringing call is checked at once */
