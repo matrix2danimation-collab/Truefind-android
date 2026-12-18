@@ -81,11 +81,11 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
 
     private val main = Handler(Looper.getMainLooper())
     private val sheet = WK.sheet(ctx)
-    private val lineText = T36.t(ctx, "", 19f, T36.INK, 700, 1.38f)
+    private val lineText = T36.t(ctx, "", 14f, T36.INK, 400, 1.35f)
     private val bars = VoiceBars(ctx)
     private val timer = T36.t(ctx, "0:0$SECONDS", 15f, T36.MUT, 700)
     private val note = LK.col(ctx)
-    private val cta = Cta(ctx, "Start recording", arrow = false)
+    private val cta = Cta(ctx, "Start recording", arrow = true, heightDp = 50f, reference = true)
     private val skip = WK.link(ctx, "Continue — our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }
     private var rec: Thread? = null
     @Volatile private var stopRec = false
@@ -104,7 +104,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         if (page.voiceLine.isEmpty()) page.voiceLine = LINES.random()
         // the line to read: a white card with a soft purple edge
         val card = LK.col(ctx).apply {
-            background = CssBox(Color.WHITE, 20f, 1.5f, T36.TINT2, shadows = listOf(Sh(0f, 10f, 26f, 0f, T36.a(T36.PRI, 0.10f))))
+            background = CssBox(Color.WHITE, 12f, 1f, T36.LINE)
             setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
         }
         val lab = LK.row(ctx)
@@ -134,8 +134,8 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it, and it is deleted within 30 days.", 13f, true), LK.lp(-1, -2))
         addView(WK.page(ctx, OnboardingArt.header(ctx, if (page.voiceStandalone) 0 else 4,
-            "Verify Your Profile", "Voice verification keeps TrueFind safe and authentic",
-            OnboardingArt.image(ctx, "female_phone"), 200f) {
+            "Verify Your Profile", "Voice & video verification keeps TrueFind safe and authentic",
+            OnboardingArt.image(ctx, "female_phone"), 205f) {
             if (page.voiceState != "checking") { stop(); page.voiceBack() }
         }, sheet), LayoutParams(-1, -1))
         draw()
@@ -154,7 +154,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
             "pass" -> {
                 bars.live = false; bars.done = true
                 note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. One more step: verify your face with a short live video, then go online and earn." else "You are a True Find Creator. Finish your profile, then verify your face once to take calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
-                setCta("Continue")
+                setCta("Verify & Continue")
             }
             "again", "error" -> {
                 bars.live = false
@@ -362,5 +362,34 @@ internal class VoiceBars(ctx: Context) : View(ctx) {
             p.color = when { done -> LK.c(VoiceStep.GREEN); live -> T36.PRI; else -> T36.TINT2 }
             c.drawRoundRect(r, bw / 2f, bw / 2f, p)
         }
+    }
+}
+
+
+/** Male account verification presentation follows the approved reference.
+ * Existing backend validates male age rather than female voice classification.
+ * Never present an unrecorded voice/video as verified. */
+internal class MaleVerificationStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
+    init {
+        val sheet = WK.sheet(ctx, 18f)
+        fun card(title: String, description: String, icon: String) = LK.row(ctx, Gravity.TOP).apply {
+            background = CssBox(Color.WHITE, 12f, 1f, T36.LINE)
+            setPadding(Ui.dpi(13f), Ui.dpi(14f), Ui.dpi(13f), Ui.dpi(14f))
+            val image = WK.icoView(ctx, Art36.icon(icon, 2f), T36.PRI, 22f).apply { background = CssBox(T36.TINT, 8f) }
+            addView(image, LK.lp(Ui.dpi(36f), Ui.dpi(36f), r = 12f))
+            val text = LK.col(ctx)
+            text.addView(T36.t(ctx, title, 15f, T36.INK, 700))
+            text.addView(T36.t(ctx, description, 13f, T36.MUT, 400, 1.35f), LK.lp(t = 4f))
+            addView(text, LK.lp(0, -2, weight = 1f))
+        }
+        sheet.addView(card("Voice Verification", "Not required for male accounts.", "mic"), LK.lp(-1, -2))
+        sheet.addView(card("Video Verification", "Not required for male accounts. Your age will be checked when you enter your date of birth.", "camera"), LK.lp(-1, -2, t = 12f))
+        sheet.addView(LK.grow(ctx, 16f))
+        val cta = Cta(ctx, "Verify & Continue", heightDp = 50f, reference = true)
+        cta.setOnClickListener { page.voiceNext() }
+        sheet.addView(cta, LK.lp(-1, -2, t = 18f))
+        addView(WK.page(ctx, OnboardingArt.header(ctx, 4, "Verify Your Profile",
+            "Verification keeps TrueFind safe and authentic", OnboardingArt.image(ctx, "male_phone"), 205f) { page.voiceBack() }, sheet),
+            LayoutParams(-1, -1))
     }
 }

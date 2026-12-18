@@ -128,7 +128,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
     var otpPhone = ""
     var sentAt = 0L
     var gender = ""
-    var fName = ""; var fDob = ""; var fState = ""; var fCity = ""; var fBio = ""
+    var fName = ""; var fDob = ""; var fState = ""; var fCity = ""; var fBio = ""; var fAvatar = ""
     var profileBusy = false
     var profileMsg = ""
     var profileMsgType = ""
@@ -147,7 +147,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
     override fun voiceNext() = go("profile")
     override fun voiceBack() = goBack("voice")
     /** after Gender: girls read a line aloud first (owner, 7 Dec 2026), boys go straight to the profile */
-    fun afterGender() { if (gender == "female") go("voice") else go("profile") }
+    fun afterGender() { go("voice") }
 
     private var otpSent = false
     private var seq = 0
@@ -295,6 +295,9 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         } else { go("verify"); done("") }
     }
 
+    fun inlineSent() { if (step == "login") { history.add("login"); depth++; step = "verify" } }
+    fun inlineReset() { if (step == "verify") { if (history.lastOrNull() == "login") { history.removeAt(history.lastIndex); depth = (depth - 1).coerceAtLeast(0) }; step = "login" }; verifyNote = "" }
+
     /** Supabase Auth checks the OTP and, when right, makes the session; [done] gets "" when right, else the error */
     fun checkOtp(code: String, done: (String?) -> Unit) {
         LoginApi.demo?.let { d -> main.postDelayed({ val r = d("fn", "verifyPhoneOtp", JSONObject().put("otp", code)); done(if (r.data.optBoolean("success")) "" else r.data.optString("error").ifEmpty { "Wrong OTP. Please check and try again." }) }, 350); return }
@@ -332,7 +335,13 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
             return
         }
         saveProfile(payload) { err ->
-            if (err == null) { LoginStore.clearPending(); openHome() }
+            if (err == null) {
+                if (fAvatar.isEmpty()) { LoginStore.clearPending(); openHome() }
+                else app.truefind.android.Api.invokeFront("shop", JSONObject().put("action", "avatar").put("name", fAvatar)) { res ->
+                    if (res.ok && res.data.optBoolean("ok") && res.data.optString("card_avatar") == fAvatar) { LoginStore.clearPending(); openHome() }
+                    else { profileBusy = false; profileMsgType = "error"; profileMsg = "Profile saved. Could not apply your avatar. Tap Create Profile to retry, or select the default avatar."; refreshTop() }
+                }
+            }
             else { profileBusy = false; profileMsgType = "error"; profileMsg = err; refreshTop() }
         }
     }
@@ -359,9 +368,9 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         "boot" -> BootStep(context)
         "intro" -> ApprovedWelcomeStep(context, this)
         "login" -> PhoneStep(context, this)
-        "verify" -> OtpStep(context, this)
+        "verify" -> PhoneStep(context, this, true)
         "gender" -> GenderStep(context, this)
-        "voice" -> VoiceStep(context, this)
+        "voice" -> if (gender == "male") MaleVerificationStep(context, this) else VoiceStep(context, this)
         else -> ProfileStep(context, this)
     }
 

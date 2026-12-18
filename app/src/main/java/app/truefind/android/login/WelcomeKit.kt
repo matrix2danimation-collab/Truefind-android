@@ -208,7 +208,7 @@ internal object WK {
 /** The big purple button (theme 36): 56 high, round, a thin white edge and the purple glow; white bold 17 with
  *  the arrow; busy → white spinner. */
 @SuppressLint("ViewConstructor")
-internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private val heightDp: Float = 56f) : FrameLayout(ctx) {
+internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private val heightDp: Float = 56f, private val reference: Boolean = false) : FrameLayout(ctx) {
     private val content = LK.row(ctx, Gravity.CENTER)
     private val text = T36.t(ctx, label, 17f, Color.WHITE, 700)
     private val loader = TfLoader(ctx, 20f, Color.WHITE).apply { visibility = View.GONE }
@@ -216,12 +216,12 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
         set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false
         set(v) { field = v; look() }
-    private val on = CssBox(T36.PRI, 16f)
+    private val on: android.graphics.drawable.Drawable = if (reference) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(LK.c("#783BE9"), LK.c("#8040E7"))).apply { cornerRadius = Ui.dp(18f) } else CssBox(T36.PRI, 16f)
     private val dim = CssBox(T36.PRI_D, 16f)
     init {
         clipChildren = false
         content.addView(text)
-        if (arrow) content.addView(WK.icoView(ctx, Art36.icon("ar", 2.4f), Color.WHITE, 20f), LK.lp(Ui.dpi(20f), Ui.dpi(20f), l = 10f))
+        if (arrow) { if (reference) content.addView(T36.t(ctx, "↗", 21f, Color.WHITE, 700), LK.lp(l = 10f)) else content.addView(WK.icoView(ctx, Art36.icon("ar", 2.4f), Color.WHITE, 20f), LK.lp(Ui.dpi(20f), Ui.dpi(20f), l = 10f)) }
         addView(content, LayoutParams(-2, -2, Gravity.CENTER))
         addView(loader, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         LK.press(this, 0.985f)

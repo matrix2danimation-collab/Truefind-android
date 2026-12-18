@@ -18,9 +18,14 @@ import app.truefind.android.Ui
 internal object OnboardingArt {
     private data class Crop(val asset: String, val x: Int, val y: Int, val w: Int, val h: Int)
     private val crops = mapOf(
+        "mobile_header" to Crop("mobile_reference.webp", 148, 318, 758, 969),
+        "brand" to Crop("onboarding_reference.webp", 205, 166, 130, 27),
+        "male_card" to Crop("onboarding_reference.webp", 250, 680, 112, 136),
+        "female_card" to Crop("onboarding_reference.webp", 457, 680, 112, 136),
+        "male_phone" to Crop("onboarding_reference.webp", 855, 236, 348, 286),
         "mobile" to Crop("mobile_reference.webp", 245, 448, 570, 650),
         "male" to Crop("onboarding_reference.webp", 260, 236, 310, 296),
-        "male_portrait" to Crop("onboarding_reference.webp", 1535, 245, 216, 216),
+        "male_portrait" to Crop("onboarding_reference.webp", 1547, 251, 191, 193),
         "female" to Crop("onboarding_female.webp", 190, 158, 580, 605),
         "female_phone" to Crop("onboarding_female.webp", 1080, 158, 495, 605),
         "female_portrait" to Crop("onboarding_female.webp", 222, 168, 370, 370)
@@ -55,27 +60,19 @@ internal object OnboardingArt {
                height: Float, onBack: () -> Unit): LinearLayout {
         val col = LK.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
             setBackgroundColor(Color.WHITE)
-            setPadding(Ui.dpi(24f), Ui.dpi(12f), Ui.dpi(24f), 0)
+            setPadding(Ui.dpi(24f), Ui.dpi(28f), Ui.dpi(24f), 0)
         }
         val row = LK.row(ctx)
-        val back = WK.icoView(ctx, WK.BACK, T36.INK, 22f).apply {
-            contentDescription = "Go back"
-            setOnClickListener { onBack() }
-        }
-        row.addView(back, LK.lp(Ui.dpi(30f), Ui.dpi(42f), r = 5f))
-        val logo = SpannableString("TRUEFIND").apply {
-            setSpan(ForegroundColorSpan(LK.c("#270C50")), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        row.addView(T36.t(ctx, logo, 21f, Color.BLACK, 500))
+        val logo = image(ctx, "brand").apply { contentDescription = "TrueFind"; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES }
+        row.addView(logo, LK.lp(Ui.dpi(97f), Ui.dpi(23f)))
         row.addView(View(ctx), LK.lp(0, 1, weight = 1f))
         if (step >= 3) row.addView(T36.t(ctx, "Step $step of 5", 12f, T36.MUT, 500).apply {
             background = CssBox(LK.c("#F4F4F5"), 999f)
             setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
         })
         col.addView(row, LK.lp(-1, -2))
-        col.addView(picture, LK.lp(-1, Ui.dpi(height), t = 8f))
-        col.addView(T36.t(ctx, title, 27f, T36.INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 10f))
+        col.addView(picture, LK.lp(-1, Ui.dpi(height), t = 22f))
+        col.addView(T36.t(ctx, title, 25f, T36.INK, 900, 1.15f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 10f))
         col.addView(T36.t(ctx, subtitle, 14f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 5f))
         return col
     }
