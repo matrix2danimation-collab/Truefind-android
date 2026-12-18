@@ -490,7 +490,8 @@ class PConfirm(private val layer: TfLayer, title: String, text: String, confirmL
  * Private photos are signed first. "asset:" photos (test screens only) come from the app.
  */
 @SuppressLint("ViewConstructor")
-class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Boolean = false) : View(ctx) {
+class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Boolean = false,
+           private val pastelAvatar: Bitmap? = null) : View(ctx) {
     private var bmp: Bitmap? = null
     private var want: List<String> = emptyList()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -522,7 +523,14 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
     private fun fetch(list: List<String>) {
         val w = max(width, Ui.dpi(40f)); val h = max(height, Ui.dpi(40f))
         val a = list.firstOrNull { it.startsWith("asset:") }
-        if (a != null) { bmp = if (MemberPortraits.bundled(a)) TrueFindArt.portrait("", false, max(w,h).coerceIn(384,768), false, a.removePrefix("asset:")) else Tf.pic(context, a.removePrefix("asset:")); invalidate(); onLoaded?.invoke(bmp != null); return }
+        if (a != null) {
+            bmp = if (MemberPortraits.bundled(a)) {
+                pastelAvatar ?: TrueFindArt.portrait("", false, max(w, h).coerceIn(384, 768), false, a.removePrefix("asset:"))
+            } else Tf.pic(context, a.removePrefix("asset:"))
+            invalidate()
+            onLoaded?.invoke(bmp != null)
+            return
+        }
         val hit = Photos.cachedCover(list, w, h)
         if (hit != null) { bmp = hit; invalidate(); onLoaded?.invoke(true); return }
         bmp = null; invalidate()
@@ -543,7 +551,15 @@ class PImg(ctx: Context, private val radiusDp: Float = 0f, private val round: Bo
         }
         if (placeholder != Color.TRANSPARENT) { p.color = placeholder; c.drawRoundRect(r, rad, rad, p) }
         val b = bmp
-        if (b != null) {
+        if (b != null && b === pastelAvatar) {
+            // Render the same unclipped silhouette as the Home cards, not a circular photo crop.
+            val k = min(w / b.width, h / b.height)
+            val bw = b.width * k
+            val bh = b.height * k
+            r.set((w - bw) / 2f, (h - bh) / 2f, (w + bw) / 2f, (h + bh) / 2f)
+            p.color = Color.WHITE
+            c.drawBitmap(b, null, r, p)
+        } else if (b != null) {
             val k = max(w / b.width, h / b.height)
             p.shader = photoBrush.crop(b, k, (w - b.width * k) / 2f, (h - b.height * k) / 2f)
             c.drawRoundRect(r, rad, rad, p); p.shader = null

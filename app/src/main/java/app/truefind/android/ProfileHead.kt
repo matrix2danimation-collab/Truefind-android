@@ -41,8 +41,14 @@ object ProfileHead {
         val box = FrameLayout(ctx).apply { clipChildren = false; contentDescription = "Profile photo" }
         // the ring (owner, 8 Dec 2026): Gold · Silver · Bronze are Home's metal rings (TK.TierRing), Crystal Glow his own
         // picture with its light flow — the very ring round this member's photo on Home, only bigger
-        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9E7F2"); shimmer = true }
-        val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE) }
+        val pastel = faceRaws.firstOrNull { it.isNotBlank() }
+            ?.takeIf { MemberPortraits.bundled(it) }
+            ?.let { TK.homePortrait(ctx, it) }
+        val face = PImg(ctx, round = pastel == null, pastelAvatar = pastel).apply {
+            placeholder = if (pastel == null) Ui.c("#E9E7F2") else Color.TRANSPARENT
+            shimmer = pastel == null
+        }
+        val inner = FrameLayout(ctx).apply { if (pastel == null) background = Tf.circle(Color.WHITE) }
         inner.addView(face, FrameLayout.LayoutParams(-1, -1))
         box.addView(inner, FrameLayout.LayoutParams(-1, -1))
         if (badge != null) box.addView(badge, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
@@ -55,10 +61,11 @@ object ProfileHead {
             if (st != ringNow) {
                 ringNow = st
                 ringArt?.let { box.removeView(it) }; ringArt = null
-                val tier = PRing.tierOf(st)
-                val gap = Math.round(boxPx * (1f - PRing.PHOTO) / 2f)
+                // Keep the selected premium frame. The free bronze frame shouldn't hide the new silhouette.
+                val showRing = pastel == null || st != "pr_bronze"
+                val gap = if (showRing) Math.round(boxPx * (1f - PRing.PHOTO) / 2f) else 0
                 inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
-                ringArt = ProfileRingView(ctx, tier).also {
+                if (showRing) ringArt = ProfileRingView(ctx, PRing.tierOf(st)).also {
                     box.addView(it, box.indexOfChild(inner) + 1, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER))
                 }
             }
