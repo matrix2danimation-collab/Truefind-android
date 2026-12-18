@@ -251,6 +251,21 @@ class LiveScreensTest {
         check(has("Riya Sharma is live: ", true), "Video Lounge card missing — on screen: ${onScreen()}")
         check(!has("Vikram Rao is live: ", true), "an audio room is on the Live page (owner, 7 Dec: the audio rooms are gone)")
         check(!seesText("Audio Room"), "the Live page still shows an Audio Room")
+        check(has("Live Dance") && has("Live") && has("Singing"), "Live filter row is incomplete")
+        check(!has("Leaderboard") && !has("Your coins"), "The removed Live title/wallet row is still on screen")
+        val positioned = m {
+            val page = a.screen.currentPage as? LiveHomePage ?: return@m false
+            val column = page.getChildAt(0) as? ViewGroup ?: return@m false
+            val chips = column.getChildAt(0) as? ViewGroup ?: return@m false
+            val action = page.getChildAt(1) as? ViewGroup ?: return@m false
+            val grid = column.getChildAt(1) as? androidx.recyclerview.widget.RecyclerView ?: return@m false
+            val firstCard = grid.getChildAt(0) as? ViewGroup ?: return@m false
+            val cover = firstCard.getChildAt(1) as? CoverView ?: return@m false
+            chips.childCount == 3 && chips.top <= Ui.dpi(10f) && action.width >= Ui.dpi(48f) &&
+                action.left >= page.width / 2 && action.childCount == 1 &&
+                action.getChildAt(0) is android.widget.ImageView && cover.portraitFitColor != null
+        }
+        check(positioned, "Expected tabs first, a fitted avatar, and a bottom-right icon-only Go Live button")
         check(has("Go Live"), "Go Live button missing")
         check(!has("Demo mode"), "there must be no Demo button on the page (owner rule)")
         val full = cardsFullyShown()
@@ -277,8 +292,8 @@ class LiveScreensTest {
         back(); pause(600)
         act { it.open("/live") }; pause(900)
 
-        // ── Leaderboard (the trophy on top) ──
-        tap("Leaderboard"); pause(1600)
+        // Leaderboard remains available by route, not by a trophy in the Live directory.
+        act { it.open("/live/leaderboard") }; pause(1600)
         shot("L05_leaderboard")
         check(called("leaderboard"), "leaderboard not asked")
         back(); pause(900)
@@ -537,6 +552,17 @@ class LiveScreensTest {
         note("step: host")
         act { it.open("/live") }; pause(1800)
         tap("Go Live"); pause(1100)
+        val video = views("Live Video").singleOrNull()
+        val audio = views("Audio,", true).singleOrNull()
+        val singing = views("Singing").lastOrNull()
+        check(video != null && audio != null && singing != null, "Create choices are missing")
+        if (video != null && audio != null && singing != null) check(m {
+            video.parent === audio.parent && audio.parent === singing.parent &&
+                video.top < audio.top && audio.top < singing.top && !audio.isEnabled
+        }, "Create choices must be Video, unavailable Audio, Singing in order")
+        check(!called("go_live"), "Opening the Create sheet started a live")
+        shot("L06_create_live")
+        tap("Live Video"); pause(1100)
         shot("L40_go_live")
         check(seesText("Video Lounge"), "Go Live does not start a Video Lounge")
         type("Room name", "Vikas ki Mehfil")
