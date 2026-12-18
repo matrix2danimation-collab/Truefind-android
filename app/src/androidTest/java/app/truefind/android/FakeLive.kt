@@ -210,7 +210,7 @@ class FakeLive {
                 val list = JSONArray()
                 rooms.values.filter { it.live && it.id !in setOf("voice1") }.forEach { list.put(showRoom(it).put("followed", it.followed)) }
                 val h1 = rooms["h1"]!!
-                return ok(JSONObject().put("rooms", list).put("can_host", true).put("my_room", showRoom(h1)).put("is_admin", true)
+                return ok(JSONObject().put("rooms", list).put("thumbnail_upload", true).put("can_host", true).put("my_room", showRoom(h1)).put("is_admin", true)
                     .put("categories", JSONArray(listOf("Chat", "Music", "Friends", "Advice", "Fun")))
                     .put("languages", JSONArray(listOf("Hindi", "English", "Hinglish", "Punjabi", "Bengali")))
                     .put("fee", JSONObject().put("video", 90).put("audio", 10))

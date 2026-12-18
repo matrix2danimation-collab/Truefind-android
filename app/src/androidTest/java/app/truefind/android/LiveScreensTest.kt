@@ -562,7 +562,17 @@ class LiveScreensTest {
         }, "Create choices must be Video, unavailable Audio, Singing in order")
         check(!called("go_live"), "Opening the Create sheet started a live")
         shot("L06_create_live")
-        tap("Live Video"); pause(1100)
+        tap("Live Video"); pause(850)
+        check(has("Choose thumbnail") && !has("Room name"), "Thumbnail step should precede the room form")
+        shot("L07_live_thumbnail")
+        val sample = inst.targetContext.assets.open("truefind/avatars/Sneha.png").use { it.readBytes() }
+        act { it.nextPickedPhoto = sample }
+        tap("Choose thumbnail"); pause(1000)
+        check(has("Live thumbnail preview") && has("Continue with thumbnail"), "Chosen image preview is missing")
+        check(!called("go_live"), "Selecting a thumbnail started a live")
+        shot("L08_live_thumbnail_chosen")
+        tap("Use profile photo"); pause(1000)
+        check(has("Room name"), "Normal Live setup did not follow the thumbnail choice")
         shot("L40_go_live")
         check(seesText("Video Lounge"), "Go Live does not start a Video Lounge")
         type("Room name", "Vikas ki Mehfil")

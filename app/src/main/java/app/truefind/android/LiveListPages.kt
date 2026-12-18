@@ -331,6 +331,11 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     /** one live: the host's photo, LIVE · watching · ⋮ on top, the room's name and the host at the bottom */
     private class LoungeCard(ctx: Context) : TallFrame(ctx) {
         private val photo = CoverView(ctx).apply { fallbackFace = false }
+        private val thumbnail = CoverView(ctx).apply {
+            fallbackFace = false
+            portraitFitColor = Ui.c("#171429")
+            visibility = View.GONE
+        }
         private val initial = Ui.text(ctx, "", 54f, Ui.ca("#ffffff", 0.5f)).apply { gravity = Gravity.CENTER }
         private val livePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         private val watch = Ui.text(ctx, "", 10f, Color.WHITE)
@@ -344,6 +349,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
             addView(initial, DK.flp())
             addView(photo, DK.flp())
+            addView(thumbnail, DK.flp())
             // the design's shade: the bottom 55% of the card, clear at its top, 92% dark at 80% of its height
             addView(ShadeView(ctx, intArrayOf(Ui.ca("#0F0A23", 0f), Ui.ca("#0F0A23", 0f), Ui.ca("#0F0A23", 0.92f)), floatArrayOf(0f, 0.45f, 0.89f)), DK.flp(DK.MATCH, DK.MATCH))
             // top: LIVE · watching · Full · ⋮
@@ -393,6 +399,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             } else null
             photo.visibility = if (pic.isNotEmpty()) View.VISIBLE else View.GONE
             photo.set(pic)
+            // The host photo stays underneath while the room cover loads or if it cannot be read.
+            val coverUrl = r.optString("thumbnail_url").takeIf { it.startsWith("https://") }.orEmpty()
+            thumbnail.visibility = if (coverUrl.isEmpty()) View.GONE else View.VISIBLE
+            thumbnail.set(coverUrl)
             initial.text = name.take(1).uppercase()
             initial.visibility = if (pic.isEmpty()) View.VISIBLE else View.GONE
             val seats = r.optInt("seats_taken")
