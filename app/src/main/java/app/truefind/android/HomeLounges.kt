@@ -15,6 +15,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.graphics.drawable.TransitionDrawable
@@ -211,12 +212,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         if (open.isNotEmpty()) {
             open.forEach { r ->
                 val host = r.optJSONObject("host") ?: JSONObject()
-                // the ring the host uses (Bronze, free, when none — the same rule as everywhere)
-                val cs = host.optString("card_style")
-                strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true, PRing.tierOf(if (PRing.isRing(cs)) cs else "pr_bronze")) { go("/live/${r.optString("id")}") }
+                strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { go("/live/${r.optString("id")}") }
             }
         } else {
-            faces.take(8).forEachIndexed { i, f -> strip.add("asset:$f", null, false, i % 3) { go("/live") } }   // demo faces: gold · silver · bronze in turn
+            faces.take(8).forEach { f -> strip.add("asset:$f", null, false) { go("/live") } }
         }
         strip.done()
         // the row runs out to the box's edges (the box's padding is 22 either side)
@@ -235,7 +234,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * times and the middle one is kept in view, so it never ends either way); a finger stops it and can push it either
      * way, and it starts moving again a moment after the finger lets go. Few faces (they all fit) stand still.
      */
-    private class Item(val pic: String, val name: String?, val live: Boolean, val tier: Int, val tap: () -> Unit)
+    private class Item(val pic: String, val name: String?, val live: Boolean, val tap: () -> Unit)
 
     private inner class LiveStrip(ctx: Context) : android.widget.HorizontalScrollView(ctx) {
         private val line = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
@@ -254,7 +253,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             // no padding: the faces run right out to the box's edges (a padded edge cut them off short of the edge)
             addView(line, LayoutParams(-2, -1))
         }
-        fun add(pic: String, name: String?, live: Boolean, tier: Int, tap: () -> Unit) { items.add(Item(pic, name, live, tier, tap)) }
+        fun add(pic: String, name: String?, live: Boolean, tap: () -> Unit) { items.add(Item(pic, name, live, tap)) }
         fun done() { removeCallbacks(grow); build(1) }
         override fun draw(c: android.graphics.Canvas) {
             if (!Perf.on) { super.draw(c); return }
@@ -286,15 +285,26 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val ctx = context
             val box = LinearLayout(ctx).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
             val ph = FrameLayout(ctx).apply { clipChildren = false }
-            // owner, 8 Dec 2026 21:19: each face wears its round profile ring (the app's rings: Bronze · Silver · Gold ·
-            // Crystal Glow), as on the Online cards
+            // Use the same transparent portrait and pastel silhouette as Home's Online cards.
+            // This strip never adds the circular profile ring, including the default Bronze tier.
+            val art = TK.homePortrait(ctx, MemberPortraits.artwork(it.pic))
+            val pic: View = if (art != null) ImageView(ctx).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(art)
+            } else FrameLayout(ctx).apply {
+                // Keep a real host's photo; a soft-corner tile replaces its old circular crop.
+                background = GradientDrawable().apply {
+                    setColor("#EDE4FF".toColorInt())
+                    cornerRadius = m.px(13f)
+                }
+                clipToOutline = true
+                addView(PImg(ctx, round = false).apply {
+                    shimmer = true; empty = "avatar"; set(listOf(it.pic))
+                }, FrameLayout.LayoutParams(-1, -1))
+            }
+            pic.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             val boxPx = m.pi(PHOTO)
-            val ring = FrameLayout(ctx).apply { clipChildren = false }
-            val pic = PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(it.pic)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-            val p = Math.round(boxPx * PRing.PHOTO)
-            ring.addView(pic, FrameLayout.LayoutParams(p, p, Gravity.CENTER))
-            ring.addView(ProfileRingView(ctx, it.tier), FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER))
-            ph.addView(ring, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER_HORIZONTAL))
+            ph.addView(pic, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER_HORIZONTAL))
             if (it.live) {
                 // owner, 8 Dec 2026 21:23: a white dot blinking in the LIVE tag, like a live light
                 val tag = LinearLayout(ctx).apply {
