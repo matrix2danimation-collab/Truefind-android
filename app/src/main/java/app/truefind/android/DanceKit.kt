@@ -663,6 +663,7 @@ class DanceSheet(
     private var closing = false
     var isOpen = false
         private set
+    internal val acceptsActions: Boolean get() = isOpen && !closing && isShown
 
     init {
         addView(dim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
