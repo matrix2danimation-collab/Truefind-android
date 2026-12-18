@@ -163,7 +163,9 @@ object LiveSheets {
             contentDescription = "Live thumbnail preview"
             visibility = View.GONE
         }
-        s.body.addView(preview, DK.llp(DK.MATCH, Ui.dpi(144f), t = 8f))
+        // Live directory tiles are 1:2; use the same fit/matte here so the preview predicts the actual padding.
+        val previewWidth = 86f
+        s.body.addView(preview, DK.llp(Ui.dpi(previewWidth), Ui.dpi(previewWidth * 2f), t = 8f, gravity = Gravity.CENTER_HORIZONTAL))
         val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE; maxLines = 3 }
         s.body.addView(err, DK.llp(t = 4f))
         val choose = DK.lineButton(ctx, "Choose thumbnail", heightDp = 48f)

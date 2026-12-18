@@ -46,7 +46,7 @@ jobs:
             adb shell wm dismiss-keyguard
             adb shell svc power stayon true
             mkdir -p live-preview
-            bash -c 'set +e; timeout 220s gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest#directoryPreview --no-daemon; result=$?; adb pull /data/local/tmp/tf-shots/. live-preview/ || true; adb logcat -d -s TFTEST > live-preview/assertions.txt || true; exit "$result"'
+            bash -c 'set +e; timeout 220s gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest#directoryPreview,app.truefind.android.LiveScreensTest#directoryProductionDock --no-daemon; result=$?; adb pull /data/local/tmp/tf-shots/. live-preview/ || true; adb logcat -d -s TFTEST > live-preview/assertions.txt || true; exit "$result"'
       - name: Small previews in the job log
         if: always()
         run: |

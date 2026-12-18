@@ -242,6 +242,55 @@ class LiveScreensTest {
         sizes.size == 1 && tall
     }
 
+    @Test fun directoryProductionDock() {
+        shell("pm grant ${inst.targetContext.packageName} android.permission.POST_NOTIFICATIONS")
+        val monitor = inst.addMonitor(MainActivity::class.java.name, null, false)
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("tf_preview", "fx").putExtra("tf_fx_away", true).putExtra("tf_fx_room", "/live"))
+        val real = inst.waitForMonitorWithTimeout(monitor, 40_000) ?: throw AssertionError("MainActivity Live dock never opened")
+        inst.removeMonitor(monitor)
+        try {
+            val decor = real.window.decorView
+            fun matching(desc: String): View? = m {
+                val matches = ArrayList<View>()
+                find(decor, desc, false, matches)
+                matches.lastOrNull()
+            }
+            fun dock(v: View): NavBar? {
+                if (!v.isShown) return null
+                if (v is NavBar) return v.takeIf { it.current == "live" }
+                if (v is ViewGroup) for (i in 0 until v.childCount) dock(v.getChildAt(i))?.let { return it }
+                return null
+            }
+            assertTrue("MainActivity Live list and real bottom nav not visible",
+                waitFor(20_000) { m { dock(decor) != null } && matching("Go Live") != null })
+            val point = m {
+                val nav = dock(decor) ?: return@m null
+                val found = ArrayList<View>(); find(decor, "Go Live", false, found)
+                val plus = found.lastOrNull() ?: return@m null
+                val navAt = IntArray(2); val plusAt = IntArray(2)
+                nav.getLocationOnScreen(navAt); plus.getLocationOnScreen(plusAt)
+                val content = minOf(nav.width, Ui.dpi(480f))
+                val reconnectLeft = navAt[0] + (nav.width - content) / 2f + content * .8f
+                val reconnectRight = reconnectLeft + content / 5f
+                val x = plusAt[0] + plus.width / 2
+                val y = plusAt[1] + plus.height / 2
+                val gap = navAt[1] + nav.height - nav.barPx - (plusAt[1] + plus.height)
+                note("Live +: x=$x, Reconnect slot $reconnectLeft..$reconnectRight, gap above dock=$gap")
+                if (x.toFloat() !in reconnectLeft..reconnectRight || gap !in Ui.dpi(8f)..Ui.dpi(36f)) null else x to y
+            }
+            assertTrue("Red + does not sit over the real Reconnect slot", point != null)
+            shell("screencap -p $dir/L10_live_real_dock.png")
+            val (tapX, tapY) = requireNotNull(point)
+            shell("input tap $tapX $tapY")
+            assertTrue("The actual red + above Reconnect could not be tapped", waitFor(5000) { matching("Live Video") != null })
+            shell("screencap -p $dir/L11_live_real_create.png")
+        } finally {
+            main { real.finish() }
+        }
+    }
+
     @Test fun directoryPreview() {
         act { it.open("/live") }; pause(2200)
         check(has("Live Dance") && has("Live") && has("Singing"), "Three Live filters were not present")
@@ -270,6 +319,9 @@ class LiveScreensTest {
         act { it.nextPickedPhoto = sample }
         tap("Choose thumbnail")
         check(waitFor(5000) { has("Live thumbnail preview") && has("Continue with thumbnail") }, "Thumbnail preview did not load")
+        val preview = views("Live thumbnail preview").singleOrNull()
+        check(preview != null && m { kotlin.math.abs(preview.height - 2 * preview.width) <= 1 },
+            "Thumbnail preview must share the directory's 1:2 frame")
         shot("L08_live_thumbnail_chosen")
         tap("Continue with thumbnail"); pause(1100)
         check(has("Room name") && seesText("Microphone only"), "Audio room form did not open after thumbnail selection")
