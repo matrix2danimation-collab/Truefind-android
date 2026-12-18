@@ -34,7 +34,7 @@ object MyRing {
         if (acc.isEmpty()) {
             if (Demo.on) {
                 currentStyle = s
-                portrait = name?.takeIf { it in TrueFindArt.people }
+                portrait = TrueFindArt.canonical(name)
                 forAcc = acc
                 for (w in watchers.toList()) w(s)
             }
@@ -44,7 +44,7 @@ object MyRing {
         if (fromServer) askedAt = SystemClock.elapsedRealtime()
         val v = s.takeIf { it != "null" }.orEmpty()
         generation++
-        val next = name?.takeIf { it in TrueFindArt.people }
+        val next = TrueFindArt.canonical(name)
         if (v == style && next == portrait) return
         portrait = next
         currentStyle = v
@@ -59,7 +59,7 @@ object MyRing {
         if (acc != forAcc) { forAcc = acc; currentStyle = null; portrait = null; askedAt = 0L }
         if (style == null) ReadCache.get(KEY) { j ->
             if (j != null && style == null && ReadCache.account() == acc) {
-                val v = j.optString("s"); currentStyle = v; portrait = j.optString("avatar").takeIf { it in TrueFindArt.people }
+                val v = j.optString("s"); currentStyle = v; portrait = TrueFindArt.canonical(j.optString("avatar"))
                 for (w in watchers.toList()) w(v)
             }
         }

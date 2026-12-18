@@ -6,8 +6,8 @@ import org.json.JSONObject
 /** Resolves public display pictures only. Never writes a profile, gallery or message attachment. */
 object MemberPortraits {
     private const val PREFIX = "asset:truefind/avatars/"
-    private val byAsset = TrueFindArt.people.associateBy { "asset:" + TrueFindArt.path(it) }
-    fun bundled(value: String?) = value != null && value.startsWith(PREFIX) && byAsset.containsKey(value)
+    fun bundled(value: String?) = value != null && value.startsWith(PREFIX) && value.endsWith(".jpg") &&
+        TrueFindArt.canonical(value.removePrefix(PREFIX).removeSuffix(".jpg")) != null
     fun chosen(name: String?) = TrueFindArt.selected(name)?.let { "asset:$it" }
     fun numbered(girl: Boolean, index: Int): String {
         val group = if (girl) TrueFindArt.women else TrueFindArt.men
@@ -17,6 +17,11 @@ object MemberPortraits {
     // Remap the original demo art too, including references from the previous version's read cache.
     fun artwork(value: String): String {
         val path = value.removePrefix("asset:")
+        if (path.startsWith("truefind/avatars/") && path.endsWith(".jpg")) {
+            val id = path.removePrefix("truefind/avatars/").removeSuffix(".jpg")
+            val mapped = chosen(id) ?: return value
+            return if (path == value) mapped.removePrefix("asset:") else mapped
+        }
         if (!path.startsWith("home/faces/")) return value
         val file = path.substringAfterLast('/').removeSuffix(".jpg")
         val mapped = when {

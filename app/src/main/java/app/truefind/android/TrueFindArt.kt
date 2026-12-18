@@ -7,11 +7,19 @@ import android.util.LruCache
 
 /** Only packaged illustrations are resolved here. Member photos still use the signed photo loader. */
 object TrueFindArt {
-    val men = listOf("Ankit", "Aarav", "Rohan", "Kabir", "Vivek", "Aman", "Arjun", "Gurpreet", "Sahil", "Dev")
-    val women = listOf("Sneha", "Priya", "Nisha", "Ishita", "Kavya", "Meera", "Neha", "Aditi", "Simran", "Riya")
+    val men = listOf("Ankit", "Aarav", "Kabir", "Rohan", "Arjun", "Aman")
+    val women = listOf("Sneha", "Priya", "Nisha", "Ishita", "Kavya", "Meera")
     val people = men + women
-    fun selected(name: String?) = name?.takeIf { it in people }?.let { path(it) }
-    fun path(name: String) = "truefind/avatars/$name.jpg"
+    // Legacy saved IDs resolve to the approved artwork of the same gender, without changing a member's data.
+    private val aliases = mapOf("Vivek" to "Ankit", "Gurpreet" to "Aarav", "Sahil" to "Kabir", "Dev" to "Rohan", "Neha" to "Sneha", "Aditi" to "Priya", "Simran" to "Nisha", "Riya" to "Ishita")
+    fun canonical(name: String?): String? = name?.let { aliases[it] ?: it }?.takeIf { it in people }
+    fun forGender(gender: String): List<String> = when (gender.trim().lowercase()) {
+        "male", "m", "boy" -> men
+        "female", "f", "girl" -> women
+        else -> emptyList()
+    }
+    fun selected(name: String?) = canonical(name)?.let { path(it) }
+    fun path(name: String) = "truefind/avatars/${canonical(name) ?: name}.jpg"
     fun face(girl: Boolean, id: String): String {
         val group = if (girl) women else men
         return path(group[(HomeRules.hash(id) % group.size).toInt()])
@@ -72,31 +80,27 @@ object TrueFindArt {
     }
     // All consumers share one restored source. Do not recycle the returned bitmap.
     private val bundledPaths = people.map { path(it) }.toSet()
-    // Keep the public .jpg identifiers stable for saved profiles and older clients.
-    private val approved = listOf("Sneha", "Ankit", "Simran", "Dev").associate {
-        path(it) to "truefind/portraits/$it.webp"
+    // Keep public .jpg identifiers for server compatibility; decode the lossless PNG sources instead.
+    fun sourcePath(asset: String): String {
+        val prefix = "truefind/avatars/"
+        if (asset.startsWith(prefix)) {
+            val name = asset.removePrefix(prefix).removeSuffix(".jpg").removeSuffix(".png")
+            canonical(name)?.let { return "$prefix$it.png" }
+        }
+        return asset
     }
-    fun sourcePath(asset: String) = approved[asset] ?: asset
 
     fun originalDetail(path: String): Bitmap? {
-        if (path !in bundledPaths || !::assets.isInitialized) return null
-        sources.get(path)?.let { return it }
+        val source = sourcePath(path)
+        if (!source.startsWith("truefind/avatars/") || !::assets.isInitialized) return null
+        if (people.none { source == sourcePath(this.path(it)) }) return null
+        sources.get(source)?.let { return it }
         return runCatching {
-            val src = assets.open(sourcePath(path)).use { BitmapFactory.decodeStream(it, null,
-                BitmapFactory.Options().apply { inMutable = true; inPreferredConfig = Bitmap.Config.ARGB_8888 })
-            } ?: return null
-            if (path in approved) {
-                sources.put(path, src)
-                return src
-            }
-            val w = src.width
-            val h = src.height
-            val pixels = IntArray(w*h)
-            src.getPixels(pixels,0,w,0,0,w,h)
-            AvatarDetail.apply(pixels,w,h)
-            src.setPixels(pixels,0,w,0,0,w,h)
-            sources.put(path,src)
-            src
+            val bitmap = assets.open(source).use { BitmapFactory.decodeStream(it, null,
+                BitmapFactory.Options().apply { inSampleSize = 1; inPreferredConfig = Bitmap.Config.ARGB_8888 }) }
+                ?: return null
+            sources.put(source, bitmap)
+            bitmap
         }.getOrNull()
     }
 

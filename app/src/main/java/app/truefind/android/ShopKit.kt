@@ -156,7 +156,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                   /** the shop's list has come (until then: the loader, not "Nothing here") */
                   private val ready: () -> Boolean = { true },
                   private val chooseAvatar: (String) -> Unit = {}, private val avatars: () -> Unit = {},
-                  private val wallet: () -> Unit = {}) : FrameLayout(ctx) {
+                  private val wallet: () -> Unit = {}, private val avatarGender: () -> String = { "" }) : FrameLayout(ctx) {
     /** cards still to be put on the page, a row a frame (7 Dec 2026: all 15 cards at once made the page stick as it slid in) */
     private var fillSeq = 0
     private val grid = Tf.col(ctx)
@@ -216,8 +216,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val list = items().filter { it.kind == kind }
         if (ShopUi.isAvatar(kind)) {
             avatarGrid(seq)
-            if (list.isEmpty()) return
-            grid.addView(Tf.t(ctx, "More avatars", 18f, T36.INK), Tf.ll(t = 18f, b = 10f))
+            return
         }
         if (list.isEmpty() && !ready()) {
             grid.addView(TfLoader(ctx, 26f, PC.head), Tf.ll(Ui.dpi(26f), Ui.dpi(26f), t = 60f, g = Gravity.CENTER_HORIZONTAL))
@@ -314,7 +313,11 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             background = Tf.box(T36.TINT, 12f); gravity = Gravity.CENTER
             isEnabled = applying == null; setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
         }, Tf.ll(Tf.M, Ui.dpi(46f), b = 12f))
-        val people = TrueFindArt.women.zip(TrueFindArt.men).flatMap { listOf(it.first, it.second) }
+        val people = TrueFindArt.forGender(avatarGender())
+        if (people.isEmpty()) {
+            grid.addView(Tf.t(ctx, "Complete your profile to choose an avatar.", 14f, T36.MUT, false))
+            return
+        }
         val side = min(Ui.dpi(94f), (resources.displayMetrics.widthPixels - Ui.dpi(80f)) / 3)
         people.chunked(3).forEach { names ->
             val row = Tf.row(ctx)

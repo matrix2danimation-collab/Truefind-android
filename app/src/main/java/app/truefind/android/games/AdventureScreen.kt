@@ -39,11 +39,11 @@ internal class AdventureScreen(ctx: Context, parentLayer: GamesLayer, route: Str
                         "index.html" -> "text/html"
                         "rules.js", "art.js", "play.js" -> "application/javascript"
                         "ridge.webp", "lagoon.webp" -> "image/webp"
-                        "Aarav.jpg", "Aditi.jpg", "Arjun.jpg", "Meera.jpg" -> "image/jpeg"
+                        "Aarav.jpg", "Aditi.jpg", "Arjun.jpg", "Meera.jpg" -> "image/png"
                         else -> ""
                     }
                     if (url.scheme == "https" && url.host == HOST && type.isNotEmpty()) {
-                        val path = if (type == "image/jpeg") "truefind/avatars/$name" else "adventures/$name"
+                        val path = if (type == "image/png") app.truefind.android.TrueFindArt.sourcePath("truefind/avatars/$name") else "adventures/$name"
                         try {
                             return WebResourceResponse(type, if (type.startsWith("image/")) null else "UTF-8", ctx.assets.open(path))
                         } catch (_: java.io.IOException) { }
