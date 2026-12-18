@@ -64,6 +64,24 @@ object Baked {
 }
 
 object TK {
+    // Same identities and transparent pastel silhouettes as the welcome screen.
+    private val homeIds = listOf("Sneha","Nisha","Arjun","Kavya","Ankit","Priya",
+        "Ishita","Meera","Aarav","Kabir","Rohan","Aman")
+    private val homeImages = android.util.LruCache<Int, Bitmap>(12)
+    private fun homePortrait(ctx: Context, face: String): Bitmap? {
+        val path = face.removePrefix("asset:")
+        if (!path.startsWith("truefind/avatars/")) return null
+        val key = TrueFindArt.canonical(path.substringAfterLast('/').substringBeforeLast('.')) ?: return null
+        val index = homeIds.indexOf(key)
+        if (index < 0) return null
+        homeImages.get(index)?.let { return it }
+        return runCatching {
+            ctx.assets.open("login/motion/profile$index.webp").use { stream ->
+                android.graphics.BitmapFactory.decodeStream(stream)?.also { homeImages.put(index, it) }
+            }
+        }.getOrNull()
+    }
+
     /** the Home page behind the tickets (his editor's page colour): the white bottom of a ticket stands out on it */
     val PAGE = "#F6F4FF".toColorInt()   // (owner, 7 Dec 2026: soft lavender-tinted white page, so the white cards pop)
     /** Home's own page (owner, 8 Dec 2026: "बैकग्राउंड को बिल्कुल वाइट बना दे" — only the background, pure white) */
@@ -355,6 +373,7 @@ object TK {
                rateUnit: String = "min", homeTint: Int = -1) : FrameLayout(ctx) {
         /** no button when [label] is empty (the Templates shop shows the card only) */
         private val noButton = label.isEmpty()
+        private val cleanHome = homeTint in 0..5 && !noButton
         private val rateH = if (rate > 0 && !noButton) RATE_SLOT else 0f
         /** Home's cards (owner, 16 Dec 2026): the bigger photo and the taller top */
         private val home = rateH > 0f
@@ -366,20 +385,19 @@ object TK {
         private var nameView: TextView? = null
         init {
             clipChildren = false; clipToPadding = false
-            val g = geo(style.look)
+            val g = if (cleanHome) CLASSIC else geo(style.look)
             val icon = if (icon0 == Icon.NONE && label == "Chat") Icon.CHAT else icon0
             val kind = kindOf(icon)
             val vis = shown(style, kind, white = true)
-            background = if (homeTint in 0..5 && !style.premium) {
-                // owner, 16 Dec 2026: the top behind the photo is a very light colour of her ring (Crystal lavender,
-                // Gold cream, Silver grey-blue, Bronze peach); a card with no ring keeps its soft colour by place
-                val tint = when {
-                    tier >= 0 -> TrueFindArt.ringTint(tier)   // (every template its own light colour)
-                    else -> listOf("#EDF8FF","#F3EEFF","#FFF6E8","#FFF8E9","#F5EFFF","#FFF0E8")[homeTint].toColorInt()
+            background = if (cleanHome) {
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = m.px(12f)
+                    setStroke(m.pi(0.8f).coerceAtLeast(1), Color.rgb(232,232,236))
                 }
-                TicketBg(m, vis, g.dashW, homeColor = tint, lift = lift)
             } else TicketBg(m, vis, g.dashW, doodleColor(style, onWhite = !style.premium), lift = lift)
-            if (style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
+            if (cleanHome) elevation = m.px(2f)
+            if (!cleanHome && style.anim != 0) addView(AnimTop(ctx, m, style), LayoutParams(-1, -1))
 
             // the photo (76: a white ring and soft shadow; premium: the foil ring) and the green "online" dot half on its edge
             val photo = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
@@ -388,10 +406,16 @@ object TK {
             val pTop = if (home) g.photoTop - 4f else g.photoTop
             val dIn = g.dotIn * pS / g.photo
             // no face (the Templates shop, owner 4 Dec 2026): the template only — the photo's place in one soft colour of the template
-            val pic: View = if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
+            val art = if (cleanHome) homePortrait(ctx, face) else null
+            val pic: View = if (art != null) android.widget.ImageView(ctx).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(art)
+            } else if (face.isEmpty()) View(ctx).apply { background = CssBox(blend(style.top.cols[0], Color.WHITE, .16f), 999f) }
                 else CoverPic(ctx, "", 0f, round = true).apply { bitmap = Tf.pic(ctx, face) }   // Shared avatar presentation; ordinary member photos are unchanged.
             val flat = icon != Icon.NONE && !style.premium && face.isNotEmpty()
-            if (style.premium) {
+            if (cleanHome) {
+                photo.addView(pic, LayoutParams(-1, -1, Gravity.CENTER))
+            } else if (style.premium) {
                 photo.background = FoilRing(m, style)
                 photo.addView(pic, LayoutParams(m.pi(pS - 9f), m.pi(pS - 9f), Gravity.CENTER))
             } else if (tier >= 0) {
@@ -404,7 +428,7 @@ object TK {
             }
             // the green dot breathes (owner, 5 Dec 2026): its view is wider than the dot so the soft ring can go out round it;
             // the dot's middle stays where it was
-            if (online && flat) {
+            if (online && (flat || cleanHome)) {
                 photo.addView(View(ctx).apply { background = CssBox(c("#22C55E"), 999f, g.dotEdge * m.z, Color.WHITE); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                     LayoutParams(m.pi(g.dot), m.pi(g.dot), Gravity.TOP or Gravity.END).apply { topMargin = m.pi(dIn); rightMargin = m.pi(dIn) })
             } else if (online) {
@@ -452,10 +476,10 @@ object TK {
             }
 
             // the name, in the middle; a premium card's crown just before it (the name stays in the middle)
-            val nv = words(ctx, m, name, g.nameSize, false, g.nameLs, vis.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+            val nv = words(ctx, m, name, g.nameSize, false, g.nameLs, if (cleanHome) Color.rgb(17,25,55) else vis.name).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
             nameView = nv
             addView(nv, LayoutParams(-1, m.pi(NAME_H), Gravity.TOP).apply { topMargin = m.pi(nameY); leftMargin = m.pi(EDGE + SIDE); rightMargin = m.pi(EDGE + SIDE) })
-            if (style.premium) {
+            if (!cleanHome && style.premium) {
                 val cv = SvgView(ctx, Svg.of(CROWN)).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
                 crown = cv
                 addView(cv, LayoutParams(m.pi(14f), m.pi(14f), Gravity.TOP or Gravity.START))
@@ -478,7 +502,7 @@ object TK {
         private fun addButton(ctx: Context, kind: Kind, icon: Icon, label: String, name: String, onButton: (() -> Unit)?) {
             val btn = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-                background = KindButton(m, kind, icon == Icon.CHAT)
+                background = KindButton(m, kind, !cleanHome && icon == Icon.CHAT)
                 contentDescription = if (icon == Icon.NONE || icon == Icon.CHAT) "$label with $name" else "$label $name"
             }
             if (icon != Icon.NONE) {
