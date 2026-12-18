@@ -57,7 +57,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         originX = (w - px(720)) / 2
         originY = (h - px(1672)) / 2
         fun exact(n: Int) = View.MeasureSpec.makeMeasureSpec(px(n).coerceAtLeast(0), View.MeasureSpec.EXACTLY)
-        artwork.measure(exact(720), exact(1380))
+        artwork.measure(exact(720), exact(1425))
         start.measure(exact(625), exact(113))
         setMeasuredDimension(w, h)
     }
@@ -75,7 +75,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
 private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val logo = motionAsset(ctx, "logo")
-    private val copy = motionAsset(ctx, "copy")
+    private val copy = motionAsset(ctx, "copy_bold_lower")
     private val portraits = List(12) { motionAsset(ctx, "profile$it") }
     private val centers = intArrayOf(180,552,965,1320,15,415,735,1130,370,750,1110,1460)
     private val tops = intArrayOf(278,118,182,232,510,382,425,485,675,795,735,735)
@@ -107,13 +107,13 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         if (width == 0 || height == 0) return
         canvas.save()
-        canvas.scale(width / 720f, height / 1380f)
+        canvas.scale(width / 720f, height / 1425f)
         canvas.drawColor(Color.WHITE)
         canvas.drawBitmap(logo, 0f, 0f, paint)
         hit.clear()
         for (id in portraits.indices) {
             val avatar = portraits[id]
-            val x = (centers[id] + offset) % period
+            val x = (centers[id] - offset + period) % period
             for (center in floatArrayOf(x, x - period)) {
                 val left = center - avatar.width / 2f
                 if (left >= 720f || left + avatar.width <= 0f) continue
@@ -128,7 +128,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
                 canvas.restore()
             }
         }
-        canvas.drawBitmap(copy, 0f, 1080f, paint)
+        canvas.drawBitmap(copy, 0f, 1150f, paint)
         canvas.restore()
     }
 
@@ -147,7 +147,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
             android.view.MotionEvent.ACTION_DOWN -> {
                 if (!playing || width == 0 || height == 0) return false
                 val x = event.x * 720f / width
-                val y = event.y * 1380f / height
+                val y = event.y * 1425f / height
                 val found = hit.lastOrNull { it.second.contains(x, y) } ?: return false
                 pressId = found.first; bounce(1f); return true
             }
