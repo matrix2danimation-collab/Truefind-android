@@ -42,24 +42,15 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
           script: |
-            set +e
             adb shell settings put global hide_error_dialogs 1
             adb shell wm dismiss-keyguard
             adb shell svc power stayon true
             mkdir -p live-preview
-            timeout 220s gradle connectedDebugAndroidTest -PtfAllAbis=true '-Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest#directoryPreview' --no-daemon
-            result=$?
-            adb pull /data/local/tmp/tf-shots/. live-preview/ || true
-            if ! test -f live-preview/L01_live_grid.png; then
-              for shot in L01_live_grid L06_create_live L07_live_thumbnail L08_live_thumbnail_chosen L09_audio_setup; do
-                adb exec-out run-as app.truefind.android cat "files/shots/$shot.png" > "live-preview/$shot.png" || rm -f "live-preview/$shot.png"
-              done
-            fi
-            adb logcat -d -s TFTEST > live-preview/assertions.txt || true
-            exit "$result"
+            bash -c 'set +e; timeout 220s gradle connectedDebugAndroidTest -PtfAllAbis=true -Pandroid.testInstrumentationRunnerArguments.class=app.truefind.android.LiveScreensTest#directoryPreview --no-daemon; result=$?; adb pull /data/local/tmp/tf-shots/. live-preview/ || true; adb logcat -d -s TFTEST > live-preview/assertions.txt || true; exit "$result"'
       - name: Small previews in the job log
         if: always()
         run: |
+          command -v convert || sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true
           for shot in live-preview/*.png; do
             test -s "$shot" || continue
             name="$(basename "$shot" .png)"
