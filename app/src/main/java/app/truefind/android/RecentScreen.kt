@@ -199,12 +199,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             checkToken()
             placeRest()
             restoreSaved()
-            load()
+            if (appVisible) load()
             schedulePoll()
-            listen(true)
+            listen(appVisible)
         } else {
             visibility = GONE
-            main.removeCallbacks(poll)
+            cancelRefreshes()
             listen(false)
             closeAll()
         }
@@ -213,11 +213,29 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun onAppVisible(v: Boolean) {
         appVisible = v
         if (!shown) return
-        if (v) { load(); schedulePoll() } else main.removeCallbacks(poll)
+        cancelRefreshes()
+        if (v) {
+            listen(true)
+            // Keep cached rows visible and let the first frame draw before refreshing.
+            main.postDelayed(resumeLoad, 350)
+            schedulePoll()
+        } else {
+            listen(false)
+            loadSeq++ // Ignore an in-flight response rather than rebuilding a hidden list.
+        }
+    }
+
+    private val resumeLoad = Runnable { if (shown && appVisible) load() }
+    private val retryLoad = Runnable { if (shown && appVisible) load() }
+    private fun cancelRefreshes() {
+        main.removeCallbacks(poll)
+        main.removeCallbacks(resumeLoad)
+        main.removeCallbacks(retryLoad)
+        main.removeCallbacks(soon)
     }
 
     private val poll = Runnable { if (shown && appVisible) load(); schedulePoll() }
-    private fun schedulePoll() { main.removeCallbacks(poll); if (shown) main.postDelayed(poll, 45_000) }
+    private fun schedulePoll() { main.removeCallbacks(poll); if (shown && appVisible) main.postDelayed(poll, 45_000) }
 
     /** a new message or a chat opened somewhere: the list is read again a moment later (once for many) */
     private val soon = Runnable { if (shown && appVisible) load() }
@@ -280,14 +298,21 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     fun load(done: (() -> Unit)? = null) {
-        if (!Api.ready) { if (shown) main.postDelayed({ if (shown) load() }, 700); done?.invoke(); return }
+        main.removeCallbacks(retryLoad)
+        if (!Api.ready) {
+            if (shown && appVisible) main.postDelayed(retryLoad, 700)
+            done?.invoke()
+            return
+        }
         val seq = ++loadSeq
         val tok = Api.token
         var left = 2
         var chats: Api.Result? = null
+        var newCredits: JSONObject? = null
         fun finish() {
             if (--left > 0) return
             if (seq != loadSeq || tok != Api.token) { done?.invoke(); return }
+            newCredits?.let { credits = it }
             val r = chats
             if (r == null || !r.ok) {
                 failed = true
@@ -308,7 +333,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             }
         }
         Api.invoke("getChats", JSONObject().put("app", "secret").put("with_calls", true)) { r -> chats = r; finish() }
-        Api.invoke("getRequestCredits", JSONObject()) { r -> if (r.ok) credits = r.data; finish() }
+        Api.invoke("getRequestCredits", JSONObject()) { r -> if (r.ok) newCredits = r.data; finish() }
     }
 
 
