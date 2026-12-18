@@ -42,6 +42,28 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
+      # The 2K caller animation is built into the authorized test Update only.
+      # The media itself stays in the private asset project; no raw or screenshot artifact.
+      - name: Fetch approved caller animation
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@v5
+        with:
+          repository: matrix2danimation-collab/Truefind
+          ref: 67b25f4d3f716123107e95db1b15464a7b76c941
+          token: ${{ secrets.TRUEFIND_READ_TOKEN }}
+          path: caller-private-assets
+          sparse-checkout: assets/call-2k
+          persist-credentials: false
+
+      - name: Verify and stage 2K caller animation
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          dst=app/src/main/res/raw/voice_ring_caller_2k.mp4
+          cat caller-private-assets/assets/call-2k/part-* > "$dst"
+          echo "c2d090520b8b20aae9597871f8c67c8cd231ff3c559283bfae86e5b421369d8e  $dst" | sha256sum -c
+          rm -rf caller-private-assets
+
       # the app's font (TrueFind Sans 2 = Plus Jakarta Sans at the old widths) is in the repo: app/src/main/assets/fonts/TrueFindSans-*.ttf
       - name: App font (Plus Jakarta Sans) is there
         run: |
@@ -83,6 +105,15 @@ jobs:
 
       - name: Build
         run: gradle assembleDebug $( [ "$TF_PREVIEW" = true ] && echo -PtfPreview=true ) --no-daemon --stacktrace
+
+      - name: Verify 2K in the in-app Update package only
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          hash="$(unzip -p "$apk" res/raw/voice_ring_caller_2k.mp4 | sha256sum | awk '{print $1}')"
+          test "$hash" = "c2d090520b8b20aae9597871f8c67c8cd231ff3c559283bfae86e5b421369d8e"
+          rm app/src/main/res/raw/voice_ring_caller_2k.mp4
 
       # the Play Store build (release, -PtfStore=true) must not ask for the install permission that only the test
       # builds' Update button uses (Google Play doesn't allow self-updates); test builds keep it. Checked with the

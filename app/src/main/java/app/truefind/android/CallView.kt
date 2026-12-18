@@ -49,6 +49,8 @@ class CallView(
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD); SecureScreen.set(this, isVisible) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); SecureScreen.set(this, false); super.onDetachedFromWindow() }
 
+    // Native outgoing routes carry a peer hint before the server identifies our role.
+    private val launchedFromDial = mode == CallSession.Mode.REAL && hint?.optJSONObject("peer") != null
     val session = CallSession(ctx, callId, mode, hint, search, meId, this)
     private val main = Handler(Looper.getMainLooper())
     val layer = TfLayer(this)
@@ -349,6 +351,8 @@ class CallView(
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : FrameLayout(ctx) {
         private val ringArt: VoiceRingArt
+        private val panelDoodles: View
+        private val statusRow: LinearLayout
         private val kind: TextView
         private val face = CallFace(ctx, 140f, 4f)
         private val pulses = StagePulses(ctx)
@@ -359,6 +363,17 @@ class CallView(
         private val dotRed = CallKit.blinkDot(ctx, Ui.c("#FF5A6A"))
         private val btn: CallKit.RoundBtn
         private val panel: FrameLayout
+        private val panelContent: LinearLayout
+
+        // Match IncomingView's resting voice-control strip without changing its layout. The
+        // label is measured with the same text style rather than estimating its line height.
+        private val receiverVoiceFooterHeight by lazy {
+            val label = CallKit.t(ctx, "Accept", 14f, Color.WHITE, 700)
+            val wrap = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            label.measure(wrap, wrap)
+            Ui.dpi(74f) + Ui.dpi(9f) + label.measuredHeight + Ui.dpi(38f)
+        }
+        private var fittedVoiceFooter = false
 
         init {
             background = CallKit.nightPage()   // Night Highlights
@@ -386,24 +401,46 @@ class CallView(
             sub = CallKit.t(ctx, "", 14f, CallKit.N_SUB, 400).apply { gravity = Gravity.CENTER }
             center.addView(sub, Tf.ll(t = 6f))
             col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
-            ringArt = VoiceRingArt(ctx, top, center)
+            ringArt = VoiceRingArt(ctx, top, center, showHeader = false)
             col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
             panel = FrameLayout(ctx).apply { background = Tf.topRound(CallKit.N_CARD, 32f); clipToOutline = true }
-            panel.addView(CallKit.panelDoodles(ctx), LayoutParams(-1, -1))
-            val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
-            val srow = Tf.row(ctx)
+            panelDoodles = CallKit.panelDoodles(ctx)
+            panel.addView(panelDoodles, LayoutParams(-1, -1))
+            panelContent = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
+            statusRow = Tf.row(ctx)
+            val srow = statusRow
             srow.addView(dotGreen, Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             srow.addView(dotRed, Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             status = CallKit.t(ctx, "", 13f, CallKit.N_CHIP, 400)
             srow.addView(status)
-            pc.addView(srow, Tf.ll())
+            panelContent.addView(srow, Tf.ll())
             btn = CallKit.RoundBtn(ctx, "Cancel", 72f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700) { onButton() }
-            pc.addView(btn, Tf.ll(t = 14f))
-            panel.addView(pc, LayoutParams(-1, -2))
+            panelContent.addView(btn, Tf.ll(t = 14f))
+            panel.addView(panelContent, LayoutParams(-1, -2))
             col.addView(panel, LinearLayout.LayoutParams(-1, -2))
         }
 
         private var action = ""
+
+        private fun fitVoiceFooter(fit: Boolean) {
+            if (fittedVoiceFooter == fit) return
+            fittedVoiceFooter = fit
+            // Wrap to fit large texts if needed; on the standard layout the minimum keeps
+            // exactly the same amount of room for the 9:16 movie as the receiver sees.
+            panel.minimumHeight = if (fit) receiverVoiceFooterHeight else 0
+            panel.background = if (fit) android.graphics.drawable.ColorDrawable(CallKit.N_CARD)
+                else Tf.topRound(CallKit.N_CARD, 32f)
+            panelDoodles.visibility = if (fit) GONE else VISIBLE
+            statusRow.visibility = if (fit) GONE else VISIBLE
+            panelContent.setPadding(Ui.dpi(22f), Ui.dpi(if (fit) 4f else 22f),
+                Ui.dpi(22f), Ui.dpi(if (fit) 4f else 26f))
+            panelContent.layoutParams = (panelContent.layoutParams as LayoutParams).apply {
+                gravity = if (fit) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
+            }
+            btn.layoutParams = (btn.layoutParams as LinearLayout.LayoutParams).apply {
+                topMargin = Ui.dpi(if (fit) 0f else 14f)
+            }
+        }
 
         fun enter() {
             alpha = 0f; scaleX = .97f; scaleY = .97f
@@ -415,7 +452,11 @@ class CallView(
         fun bind() {
             val s = session
             val ss = s.screenState
-            val animateVoice = s.isVoice && !s.practice && !s.goingRandom && ss == "ringing" && s.isCaller
+            // Active + connecting already means the other side answered; leave its UI alone.
+            val outgoingBeforeAnswer = (ss == "ringing" && s.isCaller) ||
+                (ss == "connecting" && s.call == null && (s.isCaller || (s.role.isEmpty() && launchedFromDial)))
+            val animateVoice = s.isVoice && !s.practice && !s.goingRandom && outgoingBeforeAnswer
+            fitVoiceFooter(animateVoice)
             ringArt.show(animateVoice)
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
@@ -441,7 +482,6 @@ class CallView(
                 stg == "ringing" && !s.practice -> "Ringing${if (who.isNotEmpty()) " $who" else ""}…"
                 else -> "Calling${if (who.isNotEmpty()) " $who" else ""}…"
             }
-            if (animateVoice) ringArt.caption(line.text, kind.text)
             val st = s.settled
             sub.text = when {
                 s.practice -> "${if (s.video) "Video" else "Voice"} demo call · nothing billed"
@@ -459,7 +499,7 @@ class CallView(
             dotRed.visibility = if (stg == "ended") VISIBLE else GONE
             status.text = if (stg == "ended") "Not connected" else "Connecting"
             action = if (stg == "ended") "close" else "end"
-            val label = if (stg == "ended") "Close" else if (s.status == "active" && !s.practice) "End" else "Cancel"
+            val label = if (animateVoice) "End Call" else if (stg == "ended") "Close" else if (s.status == "active" && !s.practice) "End" else "Cancel"
             btn.set(label, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f))
         }
 

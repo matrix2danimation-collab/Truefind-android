@@ -11,8 +11,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 
 /** Fit the whole frame above the call controls; keep the original UI as a decoder fallback. */
-internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View) :
+internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View, showHeader: Boolean = true) :
     FrameLayout(ctx), TextureView.SurfaceTextureListener {
+    private val callerClip = if (showHeader) 0 else
+        resources.getIdentifier("voice_ring_caller_2k", "raw", ctx.packageName)
     private val movie = TextureView(ctx)
     private var player: MediaPlayer? = null
     private var visibleOnScreen = false
@@ -41,7 +43,7 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
         title.ellipsize = android.text.TextUtils.TruncateAt.END
         header.addView(title, Tf.ll(t = 9f))
         header.addView(detail, Tf.ll(t = 4f))
-        addView(header, LayoutParams(-1, -2))
+        if (showHeader) addView(header, LayoutParams(-1, -2))
     }
 
     fun show(enabled: Boolean) {
@@ -56,9 +58,11 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
         val w = MeasureSpec.getSize(widthSpec)
         val h = MeasureSpec.getSize(heightSpec)
         // The centered portrait video must never be larger than its available viewport.
-        val fit = minOf(w / 9.0, h / 16.0)
-        movie.layoutParams.width = (9 * fit).toInt().coerceIn(0, w)
-        movie.layoutParams.height = (16 * fit).toInt().coerceIn(0, h)
+        val frameW = if (callerClip != 0) 1440.0 else 9.0
+        val frameH = if (callerClip != 0) 2562.0 else 16.0
+        val fit = minOf(w / frameW, h / frameH)
+        movie.layoutParams.width = (frameW * fit).toInt().coerceIn(0, w)
+        movie.layoutParams.height = (frameH * fit).toInt().coerceIn(0, h)
         super.onMeasure(widthSpec, heightSpec)
     }
 
@@ -76,7 +80,7 @@ internal class VoiceRingArt(ctx: Context, private val top: View, private val cen
             player = mp
             val surface = Surface(texture)
             try { mp.setSurface(surface) } finally { surface.release() }
-            requireNotNull(resources.openRawResourceFd(R.raw.voice_ring)).use {
+            requireNotNull(resources.openRawResourceFd(if (callerClip != 0) callerClip else R.raw.voice_ring)).use {
                 mp.setDataSource(it.fileDescriptor, it.startOffset, it.length)
             }
             mp.setVolume(0f, 0f)
