@@ -10,22 +10,51 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 
-/** Only the artwork slot changes. The original portrait remains available if decoding fails. */
-internal class VoiceRingArt(ctx: Context, private val portrait: View) :
+/** Fill the available area, retaining the original UI as a decoder fallback. */
+internal class VoiceRingArt(ctx: Context, private val top: View, private val center: View, private val incoming: Boolean = false) :
     FrameLayout(ctx), TextureView.SurfaceTextureListener {
     private val movie = TextureView(ctx)
     private var player: MediaPlayer? = null
     private var visibleOnScreen = false
 
+    private val title = CallKit.t(ctx, "", 28f, Ui.c("#301A49"), 800)
+    private val detail = CallKit.t(ctx, "", 15f, Ui.c("#523568"), 600)
+
+    fun caption(name: CharSequence, info: CharSequence) {
+        title.text = name
+        detail.text = info
+    }
+
     init {
+        setBackgroundColor(Ui.c("#E8C6F4"))
         visibility = GONE
         movie.surfaceTextureListener = this
         movie.alpha = 0f
         addView(movie, LayoutParams(1, 1, Gravity.CENTER))
+        if (incoming) {
+            addView(View(ctx).apply {
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(0, Ui.c("#AB271440")))
+            }, LayoutParams(-1, Ui.dpi(175f), Gravity.BOTTOM))
+        }
+        val header = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(Ui.dpi(14f), Ui.dpi(22f), Ui.dpi(14f), 0)
+        }
+        header.addView(CallKit.t(ctx, "True Find", 17f, Ui.c("#632BB9"), 800))
+        title.maxLines = 1
+        title.ellipsize = android.text.TextUtils.TruncateAt.END
+        header.addView(title, Tf.ll(t = 9f))
+        header.addView(detail, Tf.ll(t = 4f))
+        addView(header, LayoutParams(-1, -2))
     }
 
     fun show(enabled: Boolean) {
-        portrait.visibility = if (enabled) GONE else VISIBLE
+        val original = if (!enabled) VISIBLE else if (incoming) INVISIBLE else GONE
+        top.visibility = original
+        center.visibility = original
         visibility = if (enabled) VISIBLE else GONE
         if (!enabled) releasePlayer()
     }
@@ -33,9 +62,9 @@ internal class VoiceRingArt(ctx: Context, private val portrait: View) :
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
         val h = MeasureSpec.getSize(heightSpec)
-        val fit = minOf(w / 9f, h / 16f)
-        movie.layoutParams.width = (9 * fit).toInt()
-        movie.layoutParams.height = (16 * fit).toInt()
+        val fit = maxOf(w / 9f, h / 16f)
+        movie.layoutParams.width = kotlin.math.ceil(9 * fit).toInt()
+        movie.layoutParams.height = kotlin.math.ceil(16 * fit).toInt()
         super.onMeasure(widthSpec, heightSpec)
     }
 
@@ -95,13 +124,4 @@ internal class VoiceRingArt(ctx: Context, private val portrait: View) :
         releasePlayer()
         return true
     }
-}
-
-internal fun LinearLayout.addVoiceRingArt(portrait: View): VoiceRingArt {
-    val art = VoiceRingArt(context, portrait)
-    addView(art, LinearLayout.LayoutParams(-1, 0, 1f).apply {
-        topMargin = Ui.dpi(6f)
-        bottomMargin = Ui.dpi(6f)
-    })
-    return art
 }

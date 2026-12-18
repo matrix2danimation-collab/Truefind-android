@@ -381,12 +381,13 @@ class CallView(
             face.outlineSpotShadowColorCompat(Color.argb(110, 17, 33, 73))
             ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
             center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-            ringArt = center.addVoiceRingArt(ph)
             line = CallKit.t(ctx, "", 24f, CallKit.N_INK, 800).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
             center.addView(line)
             sub = CallKit.t(ctx, "", 14f, CallKit.N_SUB, 400).apply { gravity = Gravity.CENTER }
             center.addView(sub, Tf.ll(t = 6f))
             col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
+            ringArt = VoiceRingArt(ctx, top, center)
+            col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
             panel = FrameLayout(ctx).apply { background = Tf.topRound(CallKit.N_CARD, 32f); clipToOutline = true }
             panel.addView(CallKit.panelDoodles(ctx), LayoutParams(-1, -1))
             val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
@@ -440,6 +441,7 @@ class CallView(
                 stg == "ringing" && !s.practice -> "Ringing${if (who.isNotEmpty()) " $who" else ""}…"
                 else -> "Calling${if (who.isNotEmpty()) " $who" else ""}…"
             }
+            if (animateVoice) ringArt.caption(line.text, kind.text)
             val st = s.settled
             sub.text = when {
                 s.practice -> "${if (s.video) "Video" else "Voice"} demo call · nothing billed"

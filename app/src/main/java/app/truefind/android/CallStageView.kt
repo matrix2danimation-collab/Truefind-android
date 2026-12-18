@@ -72,12 +72,13 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
         }
         ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-        ringArt = center.addVoiceRingArt(ph)
         line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Ui.text(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
         col.addView(center, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        ringArt = VoiceRingArt(ctx, top, center)
+        col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // bottom panel
         val panel = LinearLayout(ctx).apply {
@@ -135,6 +136,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             photo.setImageDrawable(PathIcon(if (video) PathIcon.VIDEO else PathIcon.PHONE, PURPLE, 52f))
         }
         val animateVoice = !video && stage == "calling"
+        if (animateVoice) ringArt.caption(line.text, kind.text)
         ringArt.show(animateVoice)
         if (animateVoice) pulses.stop() else pulses.start()
         if (visibility != View.VISIBLE) {

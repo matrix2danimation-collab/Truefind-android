@@ -66,14 +66,15 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         col.addView(top)
         // the caller
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
+        val rate = Tf.n(call, "rate_coins").toInt()
+        val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
+        val incomingLabel = "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}"
         val chip = Tf.row(ctx).apply {
             background = Tf.box(CallKit.N_CARD, 999f, 1f, CallKit.N_LINE)
             setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f))
             addView(CallKit.blinkDot(ctx, Ui.c("#22C55E")), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
-            val rate = Tf.n(call, "rate_coins").toInt()
-            val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
-            addView(CallKit.t(ctx, "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}", 13f, CallKit.N_CHIP, 700).apply { letterSpacing = .3f / 13f })
+            addView(CallKit.t(ctx, incomingLabel, 13f, CallKit.N_CHIP, 700).apply { letterSpacing = .3f / 13f })
         }
         mid.addView(chip, Tf.ll())
         val ph = FrameLayout(ctx).apply { clipChildren = false }
@@ -90,8 +91,6 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         }
         ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(6f) })
         mid.addView(ph, Tf.ll(Ui.dpi(156f), Ui.dpi(156f), t = 14f + 14f, b = 6f))
-        ringArt = mid.addVoiceRingArt(ph)
-        ringArt.show(!video)
         mid.addView(CallKit.t(ctx, name, 32f, Color.WHITE, 800).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             setShadowLayer(Ui.dp(12f), 0f, Ui.dp(2f), Color.argb(77, 0, 0, 0))
@@ -100,6 +99,11 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         if (city.isNotEmpty()) mid.addView(CallKit.t(ctx, city, 14.5f, CallKit.LILAC_TEXT, 600), Tf.ll(t = 8f))
         mid.addView(CallingDots(ctx), Tf.ll(t = 14f))
         col.addView(mid, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        ringArt = VoiceRingArt(ctx, top, mid, incoming = true)
+        addView(ringArt, indexOfChild(col), LayoutParams(-1, -1))
+        ringArt.caption(name, incomingLabel)
+        ringArt.show(!video)
 
         // Accept / Decline
         bottom = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; setPadding(Ui.dpi(34f), 0, Ui.dpi(34f), Ui.dpi(38f)) }
