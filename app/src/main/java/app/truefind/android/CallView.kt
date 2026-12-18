@@ -350,7 +350,7 @@ class CallView(
     // The stage: before pick-up and calls that never connected (CallStageScreen)
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : FrameLayout(ctx) {
-        private val ringArt: VoiceRingArt
+        private val ringArt: CallerMovie
         private val panelDoodles: View
         private val statusRow: LinearLayout
         private val kind: TextView
@@ -365,14 +365,6 @@ class CallView(
         private val panel: FrameLayout
         private val panelContent: LinearLayout
 
-        // Match IncomingView's resting voice-control strip without changing its layout. The
-        // label is measured with the same text style rather than estimating its line height.
-        private val receiverVoiceFooterHeight by lazy {
-            val label = CallKit.t(ctx, "Accept", 14f, Color.WHITE, 700)
-            val wrap = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            label.measure(wrap, wrap)
-            Ui.dpi(74f) + Ui.dpi(9f) + label.measuredHeight + Ui.dpi(38f)
-        }
         private var fittedVoiceFooter = false
 
         init {
@@ -401,8 +393,9 @@ class CallView(
             sub = CallKit.t(ctx, "", 14f, CallKit.N_SUB, 400).apply { gravity = Gravity.CENTER }
             center.addView(sub, Tf.ll(t = 6f))
             col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
-            ringArt = VoiceRingArt(ctx, top, center, showHeader = false)
-            col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
+            ringArt = CallerMovie(ctx, top, center)
+            addView(ringArt, indexOfChild(col), LayoutParams(-1, -1))
+            col.gravity = Gravity.BOTTOM
             panel = FrameLayout(ctx).apply { background = Tf.topRound(CallKit.N_CARD, 32f); clipToOutline = true }
             panelDoodles = CallKit.panelDoodles(ctx)
             panel.addView(panelDoodles, LayoutParams(-1, -1))
@@ -425,15 +418,13 @@ class CallView(
         private fun fitVoiceFooter(fit: Boolean) {
             if (fittedVoiceFooter == fit) return
             fittedVoiceFooter = fit
-            // Wrap to fit large texts if needed; on the standard layout the minimum keeps
-            // exactly the same amount of room for the 9:16 movie as the receiver sees.
-            panel.minimumHeight = if (fit) receiverVoiceFooterHeight else 0
-            panel.background = if (fit) android.graphics.drawable.ColorDrawable(CallKit.N_CARD)
-                else Tf.topRound(CallKit.N_CARD, 32f)
+            panel.background = if (fit) null else Tf.topRound(CallKit.N_CARD, 32f)
+            panel.clipToOutline = !fit
+            btn.text.setTextColor(if (fit) Ui.c("#301A49") else Color.WHITE)
             panelDoodles.visibility = if (fit) GONE else VISIBLE
             statusRow.visibility = if (fit) GONE else VISIBLE
             panelContent.setPadding(Ui.dpi(22f), Ui.dpi(if (fit) 4f else 22f),
-                Ui.dpi(22f), Ui.dpi(if (fit) 4f else 26f))
+                Ui.dpi(22f), Ui.dpi(if (fit) 16f else 26f))
             panelContent.layoutParams = (panelContent.layoutParams as LayoutParams).apply {
                 gravity = if (fit) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
             }
@@ -456,6 +447,13 @@ class CallView(
             val outgoingBeforeAnswer = (ss == "ringing" && s.isCaller) ||
                 (ss == "connecting" && s.call == null && (s.isCaller || (s.role.isEmpty() && launchedFromDial)))
             val animateVoice = s.isVoice && !s.practice && !s.goingRandom && outgoingBeforeAnswer
+            if (animateVoice && (!fittedVoiceFooter || panel.translationY != 0f)) {
+                // The caller action must be tappable even before the first decoded frame.
+                animate().cancel()
+                alpha = 1f; scaleX = 1f; scaleY = 1f
+                panel.animate().cancel()
+                panel.translationY = 0f
+            }
             fitVoiceFooter(animateVoice)
             ringArt.show(animateVoice)
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
