@@ -7,19 +7,30 @@ import java.io.File
 class TrueFindArtTest {
     @Test fun catalogueAndAssetsAreInSync() {
         val assets = File("src/main/assets")
-        assertEquals(10, TrueFindArt.men.size)
-        assertEquals(10, TrueFindArt.women.size)
-        assertEquals(20, TrueFindArt.people.distinct().size)
+        assertEquals(6, TrueFindArt.men.size)
+        assertEquals(6, TrueFindArt.women.size)
+        assertEquals(12, TrueFindArt.people.distinct().size)
         val hashes = mutableSetOf<Int>()
         TrueFindArt.people.forEach { name ->
-            val file = File(assets, TrueFindArt.selected(name)!!)
+            val file = File(assets, TrueFindArt.sourcePath(TrueFindArt.selected(name)!!))
             assertTrue(file.isFile)
             val bytes = file.readBytes()
             assertTrue(hashes.add(bytes.contentHashCode()))
-            assertEquals(0xff, bytes[0].toInt() and 255)
-            assertEquals(0xd8, bytes[1].toInt() and 255)
-            assertEquals(0xd9, bytes.last().toInt() and 255)
+            assertEquals("PNG", String(bytes, 1, 3, Charsets.US_ASCII))
+            // PNG IHDR records the exact width and height as big-endian 32-bit values.
+            // Avoid desktop-only java.awt/javax.imageio APIs in Android unit-test compilation.
+            assertTrue(bytes.size >= 33)
+            assertEquals("IHDR", String(bytes, 12, 4, Charsets.US_ASCII))
+            val header = java.nio.ByteBuffer.wrap(bytes)
+            assertEquals(362, header.getInt(16))
+            assertEquals(362, header.getInt(20))
         }
+        assertEquals(TrueFindArt.men, TrueFindArt.forGender("male"))
+        assertEquals(TrueFindArt.women, TrueFindArt.forGender("female"))
+        assertTrue(TrueFindArt.forGender("").isEmpty())
+        assertEquals(TrueFindArt.selected("Rohan"), TrueFindArt.selected("Dev"))
+        assertEquals(TrueFindArt.selected("Nisha"), TrueFindArt.selected("Simran"))
+        assertEquals(12, File(assets, "truefind/avatars").listFiles()!!.size)
         assertNull(TrueFindArt.selected("../unknown"))
         assertNull(TrueFindArt.selected(""))
         assertNull(TrueFindArt.selected(null))

@@ -100,7 +100,7 @@ object Tf {
         TrueFindArt.originalDetail(MemberPortraits.artwork(path).removePrefix("asset:"))?.let { return it }
         pics.get(path)?.let { return it }
         return try {
-            ctx.assets.open(MemberPortraits.artwork(path)).use { BitmapFactory.decodeStream(it) }?.also { pics.put(path, it) }
+            ctx.assets.open(TrueFindArt.sourcePath(MemberPortraits.artwork(path).removePrefix("asset:"))).use { BitmapFactory.decodeStream(it) }?.also { pics.put(path, it) }
         } catch (e: Exception) { null }
     }
 

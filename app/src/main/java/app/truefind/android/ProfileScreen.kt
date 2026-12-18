@@ -1250,7 +1250,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var pendingPortrait: String? = null
     private fun choosePortrait(name: String) {
         if (pendingPortrait != null || name == MyRing.avatar.orEmpty()) return
-        if (name.isNotEmpty() && name !in TrueFindArt.people) return
+        if (name.isNotEmpty() && name !in TrueFindArt.forGender(gender)) return
         val account = ReadCache.account()
         ++shopSeq
         pendingPortrait = name
@@ -1285,7 +1285,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // the shop's list not here yet (first visit, slow net): the page shows the loader and fills when it comes
         if (!shopLoaded) loadShop()
         val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded },
-            { choosePortrait(it) }, { openShopAll("avatar") }, { pages.go("/wallet") })
+            { choosePortrait(it) }, { openShopAll("avatar") }, { pages.go("/wallet") }, { gender })
         shopPage = page
         pendingPortrait?.let { page.savingAvatar(it) }
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
