@@ -182,6 +182,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         if (error.isNotEmpty()) body.addView(vNote(ctx, error), gap())
         if (isFemale) {
             if (showForm) {
+                body.addView(app.truefind.android.login.OnboardingArt.image(ctx, "female_phone"), LinearLayout.LayoutParams(-1, Ui.dpi(174f)).apply { topMargin = Ui.dpi(8f) })
                 val f = keepForm ?: VideoUpiForm(ctx, pages) { fields ->
                     val np = JSONObject(p.toString()); fields.keys().forEach { np.put(it, fields.get(it)) }
                     profile = np; resubmit = false; form?.release(); form = null

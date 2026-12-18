@@ -128,7 +128,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
     var otpPhone = ""
     var sentAt = 0L
     var gender = ""
-    var fName = ""; var fDob = ""; var fState = ""; var fCity = ""
+    var fName = ""; var fDob = ""; var fState = ""; var fCity = ""; var fBio = ""
     var profileBusy = false
     var profileMsg = ""
     var profileMsgType = ""
@@ -219,6 +219,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
                             if (fName.isEmpty()) fName = existing.optString("full_name").takeIf { existing.opt("full_name") != JSONObject.NULL }.orEmpty()
                             if (fState.isEmpty()) fState = existing.optString("state").takeIf { existing.opt("state") != JSONObject.NULL }.orEmpty()
                             if (fCity.isEmpty()) fCity = existing.optString("city").takeIf { existing.opt("city") != JSONObject.NULL }.orEmpty()
+                            if (fBio.isEmpty()) fBio = existing.optString("bio").takeIf { existing.opt("bio") != JSONObject.NULL }.orEmpty()
                         }
                         go("gender", 1, if (step == "verify") "replace" else false)
                         done("")
@@ -237,8 +238,10 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         if (uid.isEmpty()) { done(null); return }
         LoginApi.profiles(JSONObject().put("created_by_id", uid), 1) { r -> done(if (r.ok) r.list.firstOrNull() else null) }
     }
-    private fun markProfileComplete(done: (Boolean) -> Unit) {
-        LoginApi.fn("updateMyProfile", JSONObject().put("updates", JSONObject().put("profile_complete", true))) { r -> done(r.ok) }
+    private fun markProfileComplete(bio: String, done: (Boolean) -> Unit) {
+        val updates = JSONObject().put("profile_complete", true)
+        if (bio.isNotEmpty()) updates.put("bio", bio)
+        LoginApi.fn("updateMyProfile", JSONObject().put("updates", updates)) { r -> done(r.ok && r.data.opt("ok") != false) }
     }
 
     /** createMyProfile (+ profile_complete). null = saved, else the message to show */
@@ -250,8 +253,9 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
                 return@fn
             }
             // a brand-new profile is already marked complete by createMyProfile; one made before is marked now
-            if (!r.data.optBoolean("existing")) { done(null); return@fn }
-            markProfileComplete { ok -> done(if (ok) null else "Could not save your profile. Please try again.") }
+            val bio = fBio.trim().take(200)
+            if (!r.data.optBoolean("existing") && bio.isEmpty()) { done(null); return@fn }
+            markProfileComplete(bio) { ok -> done(if (ok) null else "Could not save your profile. Please try again.") }
         }
     }
 

@@ -109,7 +109,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         }
         val lab = LK.row(ctx)
         lab.addView(WK.icoView(ctx, Art36.icon("mic", 2.2f), T36.PRI, 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
-        lab.addView(T36.t(ctx, "Read this line aloud", 13f, T36.PRI, 700))
+        lab.addView(T36.t(ctx, "Voice Verification", 15f, T36.INK, 700))
         card.addView(lab)
         card.addView(lineText, LK.lp(-1, -2, t = 10f))
         // the moving bars and the seconds left
@@ -119,12 +119,25 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         card.addView(meter, LK.lp(-1, -2, t = 14f))
         sheet.addView(card, LK.lp(-1, -2))
         sheet.addView(note, LK.lp(-1, -2, t = 12f))
+        if (!page.voiceStandalone) {
+            val next = LK.col(ctx).apply {
+                background = CssBox(Color.WHITE, 14f, 1f, T36.LINE)
+                setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+                addView(T36.t(ctx, "Video Verification", 15f, T36.INK, 700))
+                addView(T36.t(ctx, "Complete your profile first. A live video check is required before going online and earning.", 13f, T36.MUT, 400, 1.35f), LK.lp(t = 4f))
+            }
+            sheet.addView(next, LK.lp(-1, -2, t = 10f))
+        }
         cta.setOnClickListener { onCta() }
         sheet.addView(cta, LK.lp(-1, -2, t = 16f))
         sheet.addView(skip, LK.lp(-1, -2, t = 12f))
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it, and it is deleted within 30 days.", 13f, true), LK.lp(-1, -2))
-        addView(WK.page(ctx, WK.head(ctx, if (page.voiceStandalone) 0 else 3, "Voice Check", "Read one short line aloud. It takes $SECONDS seconds.", ART_MIC, false) { if (page.voiceState != "checking") { stop(); page.voiceBack() } }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, OnboardingArt.header(ctx, if (page.voiceStandalone) 0 else 4,
+            "Verify Your Profile", "Voice verification keeps TrueFind safe and authentic",
+            OnboardingArt.image(ctx, "female_phone"), 200f) {
+            if (page.voiceState != "checking") { stop(); page.voiceBack() }
+        }, sheet), LayoutParams(-1, -1))
         draw()
     }
 
