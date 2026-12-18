@@ -48,8 +48,6 @@ import app.truefind.android.games.GamesLayer
 import app.truefind.android.login.LoginLayer
 import org.json.JSONObject
 
-/** Ask the phone for its quickest screen mode (see MainActivity.askFastScreen). On since 19 Nov (the owner's choice); false turns it off again. */
-private const val FAST_SCREEN = true
 
 /**
  * True Find for Android — every screen is drawn by the phone itself; the backend stays on Base44
@@ -260,7 +258,10 @@ class MainActivity : ComponentActivity() {
             // Android 15's per-view frame-rate vote, through a back door) came in with 999 — and from 1007 on, the owner's
             // phone had its first "screen stopped, app waiting for a frame that never came" freezes, coming back from Recents.
             // His Speed check shows 60 a second with this plain way alone.
-            window.attributes = window.attributes.apply { preferredDisplayModeId = m.modeId }
+            window.attributes = window.attributes.apply {
+                preferredDisplayModeId = m.modeId
+                preferredRefreshRate = 0f // One display vote at startup, never a mode change on resume.
+            }
         } catch (e: Throwable) { }
     }
 
@@ -350,7 +351,6 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = true
         }
         navyStatusBar()
-        askFastScreen()
 
         // (PageHost: pages that were shown once stay ready while hidden, so coming back to them is only a move)
         root = PageHost(this).apply { clipChildren = false }
@@ -2212,36 +2212,6 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Asks the phone for the quickest way its screen can show this size (90 or 120 pictures a second instead
-     * of 60). Many phones keep an app at 60 unless it asks: the owner's phone can do 90 and showed this app at
-     * 60 (page speed report, 19 Nov). The phone may still say no (battery saver, heat, its own setting) —
-     * then nothing changes. Page moves and the app's animations go by the clock, so they take just as long
-     * and only show more pictures on the way.
-     *
-     * Switched by [FAST_SCREEN] (on since 19 Nov, the owner's choice): at 90 a second the phone has 11 ms for each picture instead of
-     * 17. A page whose pictures take 12–16 ms keeps a steady 60 on a 60 screen, but on a 90 screen it would
-     * miss every other tick and look worse than before. The page speed report's "typical frame" per page
-     * (build 97 on) shows how it goes on the owner's phone; if pages stutter, set it back to false.
-     */
-    private fun askFastScreen() {
-        if (!FAST_SCREEN) return
-        try {
-            @Suppress("DEPRECATION") val d = windowManager.defaultDisplay ?: return
-            val now = d.mode ?: return
-            val best = d.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
-                .maxByOrNull { it.refreshRate } ?: return
-            if (best.refreshRate < 61f) return                 // a 60-only screen: nothing to ask for
-            val lp = window.attributes
-            if (lp.preferredDisplayModeId == best.modeId && lp.preferredRefreshRate == best.refreshRate) return
-            // (both ways of asking: some phones listen to only one of them)
-            lp.preferredDisplayModeId = best.modeId
-            lp.preferredRefreshRate = best.refreshRate
-            window.attributes = lp
-            note("asked the screen for ${Math.round(best.refreshRate)} pictures a second (it shows ${Math.round(now.refreshRate)} now)")
-        } catch (e: Throwable) { }
-    }
-
-    /**
      * Test builds, Settings → "Page move speed": every page move takes 1 / 1.25 / 1.5 / 2 times as long, kept on
      * this phone. For the owner to find, beside FRND and Claude on his own phone, the speed that looks right to
      * him: measured frame by frame the moves already take as long as theirs, yet they look quicker to him.
@@ -2339,10 +2309,9 @@ class MainActivity : ComponentActivity() {
         // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
         if (intent?.getBooleanExtra("tf_fx_away", false) == true) {
             val t0 = android.os.SystemClock.uptimeMillis()
-            root.post { android.util.Log.i("TFDBG", "fx step back flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
-            android.view.Choreographer.getInstance().postFrameCallback { android.util.Log.i("TFDBG", "fx step back frame after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+            root.post { android.util.Log.i("TFDBG", "fx step back flowed at ${router.path} after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+            android.view.Choreographer.getInstance().postFrameCallback { android.util.Log.i("TFDBG", "fx step back frame at ${router.path} after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
         }
-        askFastScreen()
         Push.visible = true
         Push.clearCalls(this) // the app rings it itself now
         afterComingBack("notifications tidied") { Push.tidy(this) }

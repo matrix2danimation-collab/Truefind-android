@@ -13,9 +13,10 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != auditwalk ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != awayrecent ] && [ "$LIVE" != auditwalk ] && X="$X --ez tf_fx_live true"
 # LIVE "awayhome" (owner, 10 Dec 2026: back from Recents the screen froze): Home put away and brought back again and again
 [ "$LIVE" = awayhome ] && X="$X --ez tf_fx_away true --es tf_fx_room /"
+[ "$LIVE" = awayrecent ] && X="$X --ez tf_fx_away true --es tf_fx_room /chats"
 [ "$LIVE" = appwalk ] && X="$X --ez tf_fx_appwalk true"
 [ "$LIVE" = auditwalk ] && X="$X --ez tf_fx_appwalk true"
 # LIVE "homeidle" (owner, 10 Dec 2026): Home with people live, left alone, then scrolled — how often it draws
@@ -36,13 +37,14 @@ adb() { timeout 120 "$ADB" "$@"; }
 alive() { [ "$(timeout 10 "$ADB" get-state 2>/dev/null | tr -d '\r')" = device ]; }
 timeout 240 "$ADB" install -r "$APK" || exit 1
 adb shell settings put system screen_off_timeout 600000
+[ "$LIVE" != awayrecent ] || adb shell settings put system screen_off_timeout 1200000
 adb shell settings put global hide_error_dialogs 1
 # animations on, as on most phones (the emulator starts with them off)
 for k in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $k 1; done
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
 # up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
-if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ] || [ "$LIVE" = awayrecent ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
 # (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
@@ -76,6 +78,8 @@ shot() { echo "$(date +%T.%N | cut -c1-12) $1" >> "$OUT/shots.txt"; timeout 40 "
 timeout 90 "$ADB" shell am start -W -n $PKG/.MainActivity $X > "$OUT/start.txt" 2>&1
 # the slow emulator sometimes puts its home screen on top (and Android then pauses the app):
 # every 4 s, if the app is not the screen on top, bring it back (the same app, the test goes on)
+KEEP=""
+if [ "$LIVE" != awayrecent ]; then
 ( while alive; do
     sleep 4
     if ! adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | grep -q "$PKG"; then
@@ -86,12 +90,33 @@ timeout 90 "$ADB" shell am start -W -n $PKG/.MainActivity $X > "$OUT/start.txt" 
     fi
   done ) &
 KEEP=$!
-trap 'kill $KEEP $STREAM 2>/dev/null' EXIT
+fi
+trap 'kill $KEEP $STREAM $ERRS 2>/dev/null || true' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
 if [ "$LIVE" = appwalk ]; then
   for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
   waitlog "fx step appwalk end" 120
+elif [ "$LIVE" = awayrecent ]; then
+  set -e
+  waitlog "fx step away room open" 60
+  shot fx-recent-before
+  before=$(adb shell pidof "$PKG" | tr -d '\r')
+  [ -n "$before" ]
+  adb shell input keyevent KEYCODE_HOME
+  sleep 3
+  adb shell dumpsys activity activities > "$OUT/recent-background.txt"
+  if grep -E "topResumedActivity|mResumedActivity" "$OUT/recent-background.txt" | grep -q "$PKG"; then
+    echo "Recent activity never went to the background"; exit 1
+  fi
+  sleep 900
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  waitlog "fx step back flowed at /chats after" 30
+  waitlog "fx step back frame at /chats after" 30
+  [ "$before" = "$(adb shell pidof "$PKG" | tr -d '\r')" ]
+  shot fx-recent-after
+  [ -s "$OUT/fx-recent-after.png" ]
+  set +e
 elif [ "$LIVE" = awayhome ]; then
   sleep 8; shot fx-away-0
   for k in 1 2 3 4 5; do
