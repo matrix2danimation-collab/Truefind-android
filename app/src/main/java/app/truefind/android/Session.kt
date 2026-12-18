@@ -133,12 +133,13 @@ class SessionWork(private val ctx: Context, private val host: Host) {
         if (isExpert) host.expert(true)
         watchNetwork(true)
         if (visible) startBeating()
-        check(0)
+        check()
         main.removeCallbacks(unreadTick); main.postDelayed(unreadTick, 120_000)
     }
 
     private fun halt() {
         running = false
+        sessionChecks.invalidate()
         Beat.reset()
         stopBeating()
         main.removeCallbacksAndMessages(null)
@@ -170,7 +171,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
         if (v) {
             startBeating()
             unreadSoon(200)
-            if (offlineShown) check(0)
+            if (offlineShown) check()
         } else {
             stopBeating()
             sendOffline(false) { }
@@ -178,17 +179,34 @@ class SessionWork(private val ctx: Context, private val host: Host) {
     }
 
     // ═════════════════ who am I (is this sign-in still good?) ═════════════════
+    private val sessionChecks = SessionCheckEpoch()
     private var offlineShown = false
-    private val recheckTick = Runnable { if (running && offlineShown && visible) check(0) }
+    private val recheckTick = Runnable { if (running && offlineShown && visible) check() }
 
     /** the "No internet connection" screen's Retry */
-    fun retry() { if (running) check(0) }
+    fun retry() { check() }
 
-    private fun check(attempt: Int) {
-        if (skipCheck) return
-        val tok = token
+    private fun check() {
+        val credential = Api.token
+        if (!running || skipCheck || credential.isEmpty()) return
+        main.removeCallbacks(recheckTick)
+        check(attempt = 0, generation = sessionChecks.begin(), credential = credential)
+    }
+
+    /** The API can refresh its access token between two requests for the same signed-in session. */
+    private fun currentCheck(generation: Long, credential: String): Boolean {
+        if (!running) return false
+        return when (sessionChecks.evaluate(generation, credential, Api.token)) {
+            SessionCheckEpoch.Decision.ACCEPT -> true
+            SessionCheckEpoch.Decision.RESTART -> { check(); false }
+            SessionCheckEpoch.Decision.IGNORE -> false
+        }
+    }
+
+    private fun check(attempt: Int, generation: Long, credential: String) {
+        if (!currentCheck(generation, credential)) return
         Api.me { r ->
-            if (!running || tok != token) return@me
+            if (!currentCheck(generation, credential)) return@me
             val id = r.data.optString("id")
             if (r.ok && id.isNotEmpty()) {
                 meId = id
@@ -200,8 +218,11 @@ class SessionWork(private val ctx: Context, private val host: Host) {
                 return@me
             }
             if (r.status == 401 || r.status == 403) { host.rejected(); return@me }
-            // no internet yet (the phone just woke up) or the server was busy: ask again before saying so
-            if (attempt < RETRY_WAITS.size) { main.postDelayed({ if (running && tok == token) check(attempt + 1) }, RETRY_WAITS[attempt]); return@me }
+            // No internet yet (the phone just woke up) or the server was busy: ask again before saying so.
+            if (attempt < RETRY_WAITS.size) {
+                main.postDelayed({ check(attempt + 1, generation, credential) }, RETRY_WAITS[attempt])
+                return@me
+            }
             if (!offlineShown) { offlineShown = true; host.offline(true) }
             main.removeCallbacks(recheckTick); main.postDelayed(recheckTick, 15_000)
         }
@@ -315,7 +336,7 @@ class SessionWork(private val ctx: Context, private val host: Host) {
             if (!on) return
             val cb = object : ConnectivityManager.NetworkCallback() {
                 // the network is back: online again at once; a sign-in check that had no internet is tried again
-                override fun onAvailable(network: Network) { main.post { if (running && visible) { if (beating) beat(); if (offlineShown) check(0) } } }
+                override fun onAvailable(network: Network) { main.post { if (running && visible) { if (beating) beat(); if (offlineShown) check() } } }
             }
             cm.registerDefaultNetworkCallback(cb)
             netCb = cb
