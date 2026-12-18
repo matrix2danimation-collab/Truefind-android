@@ -58,7 +58,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build the app + the test (with x86_64 for the emulator)
-        run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon
+        run: gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon || (sleep 30 && gradle assembleDebug assembleDebugAndroidTest -PtfAllAbis=true --no-daemon)
 
       # memory and disk of this machine every 10 s while the emulator runs (to see why an emulator stops)
       - name: Watch the machine
@@ -73,8 +73,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          cores: 4
-          ram-size: 4096M
+          cores: 2
+          ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: false
           script: |

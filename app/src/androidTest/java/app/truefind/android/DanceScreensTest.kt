@@ -143,6 +143,14 @@ class DanceScreensTest {
 
     private fun called(action: String) = fake.log().contains(action)
 
+    // The current arena moves the former tool row to a sheet.
+    private fun roomOptions() {
+        if (!has("Room info")) {
+            tap("Room options")
+            pause(750)
+        }
+    }
+
     @Test fun everyScreen() {
         // ── the 3 big boxes ──
         act { it.open("/dance") }
@@ -204,10 +212,10 @@ class DanceScreensTest {
         tap("Join Live Room for 50 coins")
         // Fake payment completes asynchronously and triggers a fresh state poll.
         val deadline = android.os.SystemClock.elapsedRealtime() + 10_000L
-        while (!has("All gifts") && android.os.SystemClock.elapsedRealtime() < deadline) pause(150)
+        while (!has("Room options") && android.os.SystemClock.elapsedRealtime() < deadline) pause(150)
         shot("08_after_pay_live")
         check(called("pay"), "pay not sent")
-        check(has("All gifts"), "room did not open after paying")
+        check(has("Room options") && has("Send a gift") && !has("Join Live Room for 50 coins"), "room did not open after paying")
 
         // ── solo live ──
         act { it.open("/dance/solo1") }
@@ -216,6 +224,7 @@ class DanceScreensTest {
         tap("Send hearts")
         pause(400)
         shot("10_hearts")
+        roomOptions()
         // quick gift: the first tap asks, the second tap sends (it stops asking after 3.5 s)
         tap("Send Rose for 10 coins", true)
         pause(300)
@@ -225,15 +234,21 @@ class DanceScreensTest {
         pause(1200)
         shot("12_gift_sent")
         check(called("gift"), "gift not sent")
+        roomOptions()
         tap("All gifts"); pause(800); shot("13_gift_sheet")
         tap("Teddy, 50 coins"); pause(300); shot("13b_gift_sheet_teddy")
         back(); pause(500)
         tap("Request a song"); pause(800); shot("14_song_sheet"); back(); pause(500)
+        roomOptions()
         tap("Rules"); pause(800); shot("15_rules"); back(); pause(500)
+        roomOptions()
         tap("Room info"); pause(800); shot("16_room_info"); back(); pause(500)
+        roomOptions()
         tap("View all supporters"); pause(1200); shot("17_supporters"); back(); pause(500)
+        roomOptions()
         tap("People (", true); pause(1200); shot("18_people")
         tap("Rahul"); pause(800); shot("19_person"); back(); pause(500)
+        if (has("Room info")) { back(); pause(500) }
         // a chat message
         main {
             val l = ArrayList<View>(); find(a.window.decorView, "Message", false, l)
@@ -257,6 +272,7 @@ class DanceScreensTest {
         tap("Vote Riya", true); pause(1500); shot("24_voted")
         check(called("vote"), "vote not sent")
         check(has("Voted Riya", true), "vote button did not change to Voted")
+        roomOptions()
         tap("Battle Rank"); pause(1200); shot("25_rank"); back(); pause(500)
 
         // ── a battle ends → the winner ──
@@ -280,6 +296,7 @@ class DanceScreensTest {
         tap("Request to dance"); pause(3500)
         shot("28_on_stage")
         check(called("seat_request"), "seat_request not sent")
+        roomOptions()
         check(has("Leave stage"), "dancer tools missing")
         tap("Leave stage"); pause(600); shot("29_leave_confirm"); back(); pause(400)
 
@@ -287,6 +304,7 @@ class DanceScreensTest {
         act { it.open("/dance/duo1") }
         pause(2500)
         shot("30_duo_live")
+        roomOptions()
         tap("All gifts"); pause(800); shot("31_duo_gift_sheet"); back(); pause(400)
 
         // ── ended / can't open ──
@@ -301,6 +319,7 @@ class DanceScreensTest {
         tap("Start 1 vs 1 Battle"); pause(2600)
         shot("41_host_battle_waiting")
         check(called("go_live"), "go_live not sent")
+        roomOptions()
         check(has("Dancers"), "host tools missing")
         check(has("Dance requests"), "empty seat has no Requests button for the host")
         // ── accept a dancer ──
@@ -315,11 +334,13 @@ class DanceScreensTest {
         check(called("battle_start"), "battle_start not sent")
         shot("45_host_battle_running")
         // ── stop it ──
+        roomOptions()
         tap("Stop battle"); pause(700); shot("46_stop_confirm")
         tap("Stop battle"); pause(1800)
         check(called("battle_stop"), "battle_stop not sent")
         shot("46b_after_stop")
         // ── mic ──
+        roomOptions()
         tap("Mic on"); pause(1600)
         check(called("mute"), "mute not sent")
         check(has("Mic off"), "mic tool did not turn to Mic off")
@@ -334,11 +355,13 @@ class DanceScreensTest {
         shot("49_after_end")
         // ── Solo host: song requests board ──
         act { it.open("/dance/hs1") }; pause(2400); shot("50_host_solo")
+        roomOptions()
         tap("Requests"); pause(1400); shot("51_songs_board")
         tap("Mark as played"); pause(1600)
         check(called("song_answer"), "song_answer not sent")
         shot("51b_songs_after_play")
         back(); pause(500)
+        roomOptions()
         tap("Demo"); pause(800); shot("52_demo_in_room"); back(); pause(400)
         // ── 2 Dancer host ──
         act { it.open("/dance/hd1") }; pause(2400); shot("53_host_duo_waiting")
