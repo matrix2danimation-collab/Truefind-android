@@ -17,9 +17,13 @@ class TrueFindArtTest {
             val bytes = file.readBytes()
             assertTrue(hashes.add(bytes.contentHashCode()))
             assertEquals("PNG", String(bytes, 1, 3, Charsets.US_ASCII))
-            val image = javax.imageio.ImageIO.read(file)
-            assertEquals(362, image.width)
-            assertEquals(362, image.height)
+            // PNG IHDR records the exact width and height as big-endian 32-bit values.
+            // Avoid desktop-only java.awt/javax.imageio APIs in Android unit-test compilation.
+            assertTrue(bytes.size >= 33)
+            assertEquals("IHDR", String(bytes, 12, 4, Charsets.US_ASCII))
+            val header = java.nio.ByteBuffer.wrap(bytes)
+            assertEquals(362, header.getInt(16))
+            assertEquals(362, header.getInt(20))
         }
         assertEquals(TrueFindArt.men, TrueFindArt.forGender("male"))
         assertEquals(TrueFindArt.women, TrueFindArt.forGender("female"))
