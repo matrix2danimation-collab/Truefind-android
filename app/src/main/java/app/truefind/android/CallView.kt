@@ -348,6 +348,7 @@ class CallView(
     // The stage: before pick-up and calls that never connected (CallStageScreen)
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : FrameLayout(ctx) {
+        private val ringArt: VoiceRingArt
         private val kind: TextView
         private val face = CallFace(ctx, 140f, 4f)
         private val pulses = StagePulses(ctx)
@@ -380,6 +381,7 @@ class CallView(
             face.outlineSpotShadowColorCompat(Color.argb(110, 17, 33, 73))
             ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
             center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
+            ringArt = center.addVoiceRingArt(ph)
             line = CallKit.t(ctx, "", 24f, CallKit.N_INK, 800).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
             center.addView(line)
             sub = CallKit.t(ctx, "", 14f, CallKit.N_SUB, 400).apply { gravity = Gravity.CENTER }
@@ -412,6 +414,8 @@ class CallView(
         fun bind() {
             val s = session
             val ss = s.screenState
+            val animateVoice = s.isVoice && !s.practice && !s.goingRandom && ss == "ringing" && s.isCaller
+            ringArt.show(animateVoice)
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
             val rate = if (s.practice) 0 else s.rate
@@ -447,7 +451,7 @@ class CallView(
             sub.visibility = if (sub.text.isEmpty()) GONE else VISIBLE
             face.setPhoto(s.otherPhoto)
             face.grey = stg == "ended"
-            pulses.on = stg != "ended"
+            pulses.on = !animateVoice && stg != "ended"
             pulses.visibility = if (stg == "ended") INVISIBLE else VISIBLE
             dotGreen.visibility = if (stg == "ended") GONE else VISIBLE
             dotRed.visibility = if (stg == "ended") VISIBLE else GONE

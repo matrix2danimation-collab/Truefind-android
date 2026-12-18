@@ -31,6 +31,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
     private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
 
+    private val ringArt: VoiceRingArt
     private val kind: TextView
     private val photo: ImageView
     private val line: TextView
@@ -71,6 +72,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
         }
         ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
+        ringArt = center.addVoiceRingArt(ph)
         line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Ui.text(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
@@ -132,7 +134,9 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             photo.scaleType = ImageView.ScaleType.CENTER
             photo.setImageDrawable(PathIcon(if (video) PathIcon.VIDEO else PathIcon.PHONE, PURPLE, 52f))
         }
-        pulses.start()
+        val animateVoice = !video && stage == "calling"
+        ringArt.show(animateVoice)
+        if (animateVoice) pulses.stop() else pulses.start()
         if (visibility != View.VISIBLE) {
             visibility = View.VISIBLE
             alpha = 0f; scaleX = 0.97f; scaleY = 0.97f

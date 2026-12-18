@@ -33,6 +33,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_BG) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
     private val video = Tf.s(call, "type") == "video"
+    private val ringArt: VoiceRingArt
     private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .18f }
     private val face = CallFace(ctx, 156f, 4f)
     private val noteText = CallKit.t(ctx, "", 13.5f, Ui.c("#FDE68A"), 700)
@@ -89,6 +90,8 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         }
         ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(6f) })
         mid.addView(ph, Tf.ll(Ui.dpi(156f), Ui.dpi(156f), t = 14f + 14f, b = 6f))
+        ringArt = mid.addVoiceRingArt(ph)
+        ringArt.show(!video)
         mid.addView(CallKit.t(ctx, name, 32f, Color.WHITE, 800).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             setShadowLayer(Ui.dp(12f), 0f, Ui.dp(2f), Color.argb(77, 0, 0, 0))
@@ -170,6 +173,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     }
 
     private fun paintBusy() {
+        ringArt.show(!video && !busy)
         declineBox.alpha = if (busy) .55f else 1f
         acceptBox.alpha = if (busy) .75f else 1f
         acceptPulse.visibility = if (busy) GONE else VISIBLE
