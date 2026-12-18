@@ -277,7 +277,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // finished picture on the graphics chip (a hardware layer): a scroll moves that picture instead of drawing every
         // card's photo, ring, shadow, pills and words again in each frame. Its side and foot room is now padding inside
         // it (was margin), so the cards' soft shadows are inside the picture — the page looks the same.
-        onlineBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
+        onlineBox.setPadding(m.pi(TK.HOME_PROFILE_INSET), 0, m.pi(TK.HOME_PROFILE_INSET), m.pi(LAYER_FOOT))
         // (owner's phone report, 10 Dec 2026: every card's green dot breathes, so this finished picture had to be painted
         // again in nearly every frame — costlier than no picture at all: taken off again)
         column.addView(onlineBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(18f) })
@@ -293,7 +293,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         newGrid.clipChildren = false
         newBox.addView(rowScroller(newGrid), LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(12f) - m.pi(4f) })
         // (10 Dec 2026: one finished picture too — see Online)
-        newBox.setPadding(m.pi(9f), 0, m.pi(9f), m.pi(LAYER_FOOT))
+        newBox.setPadding(m.pi(TK.HOME_PROFILE_INSET), 0, m.pi(TK.HOME_PROFILE_INSET), m.pi(LAYER_FOOT))
         column.addView(newBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(16f - LAYER_FOOT) })
         body.add(newBox)
 
@@ -791,7 +791,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         fillGrid(onlineGrid, List(3) { { TfShimmer.homeCard(context, m) } }) {}
         fillGrid(newGrid, List(3) { { TfShimmer.homeCard(context, m) } }) {}
         // (the skeleton cards are the ticket's height)
-        for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HEIGHT_RATE)
+        for (g in listOf(onlineGrid, newGrid)) for (i in 0 until g.childCount) g.getChildAt(i).layoutParams.height = m.pi(TK.HOME_PROFILE_HEIGHT)
     }
     private fun setIfNew(t: TextView, words: String) { if (t.text.toString() != words) t.text = words }
 
@@ -977,8 +977,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         fills.remove(grid)?.let { grid.removeCallbacks(it) }
         val viewport = grid.parent as? SolidProfileRow
         viewport?.setOnScrollChangeListener(null)
-        val gap = m.pi(9f)
-        val cw = ((resources.displayMetrics.widthPixels - 4 * gap) / 3).coerceAtLeast(1)
+        val gap = m.pi(TK.HOME_PROFILE_GAP)
+        val inset = m.pi(TK.HOME_PROFILE_INSET)
+        val cw = ((resources.displayMetrics.widthPixels - 2 * inset - 2 * gap) / 3).coerceAtLeast(1)
         val stride = (cw + gap).coerceAtLeast(1)
         val n = maxOf(3, cards.size)
         val ready = BooleanArray(n)
