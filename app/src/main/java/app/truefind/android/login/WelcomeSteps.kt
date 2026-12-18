@@ -233,7 +233,7 @@ internal class OtpStep(ctx: Context, private val page: WelcomePage) : WelcomeSte
         sheet.addView(demoBox, LK.lp(-1, Ui.dpi(48f), t = 20f))
         sheet.addView(LK.grow(ctx, 16f))
         sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "We never share your number with anyone.", 13f, true), LK.lp(-1, -2))
-        addView(WK.page(ctx, OnboardingArt.header(ctx, 2, "Login with Mobile", "Enter the 6-digit OTP sent on WhatsApp", OnboardingArt.image(ctx, "mobile"), 224f) { page.verifyNote = ""; page.goBack("verify") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, OnboardingArt.header(ctx, 2, "Login with Mobile", "Enter the 6-digit OTP sent on WhatsApp", OtpWaveArt(ctx), 224f) { page.verifyNote = ""; page.goBack("verify") }, sheet), LayoutParams(-1, -1))
 
         hidden.onText = { v -> onChange(v) }
         hidden.setOnFocusChangeListener { _, _ -> draw() }
