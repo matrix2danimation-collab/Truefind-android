@@ -150,15 +150,28 @@ class DanceScreensTest {
         shot("01_boxes")
         check(has("Solo Dance: ", true), "Solo box missing — on screen: ${onScreen()}")
         check(has("1 vs 1 Battle: ", true), "1 vs 1 box missing")
-        check(has("2 Dancer Battle: ", true), "2 Dancer box missing")
-        main {
-            val l = ArrayList<View>(); find(a.window.decorView, "2 Dancer Battle: ", true, l)
-            var p = l.firstOrNull()?.parent
-            while (p != null && p !is RecyclerView) p = p.parent
-            (p as? RecyclerView)?.smoothScrollBy(0, 2000)
+        // RecyclerView can recycle the third mode before it enters the viewport.
+        // Find the list through an attached card, then check the third after scrolling.
+        fun scrollModes(toEnd: Boolean) {
+            main {
+                val cards = ArrayList<View>()
+                for (mode in listOf("Solo Dance: ", "1 vs 1 Battle: ", "2 Dancer Battle: "))
+                    find(a.window.decorView, mode, true, cards)
+                var p = cards.firstOrNull()?.parent
+                while (p != null && p !is RecyclerView) p = p.parent
+                val list = p as? RecyclerView ?: error("Dance modes list missing")
+                list.scrollToPosition(if (toEnd) list.adapter!!.itemCount - 1 else 0)
+            }
+            pause(900)
         }
-        pause(900)
+        scrollModes(true)
+        check(views("2 Dancer Battle: ", true).any { card ->
+            var visible = false
+            main { visible = card.getGlobalVisibleRect(android.graphics.Rect()) }
+            visible
+        }, "2 Dancer box missing after scroll")
         shot("02_boxes_scrolled")
+        scrollModes(false)
 
         // ── demo mode sheet (admins) ──
         tap("Demo mode")
@@ -179,6 +192,7 @@ class DanceScreensTest {
         pause(1500)
         shot("05_battle_list")
         back(); pause(700)
+        scrollModes(true)
         tap("2 Dancer Battle: ", true)
         pause(1500)
         shot("06_duo_list")
