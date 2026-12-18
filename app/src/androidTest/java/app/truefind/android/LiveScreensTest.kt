@@ -553,13 +553,13 @@ class LiveScreensTest {
         act { it.open("/live") }; pause(1800)
         tap("Go Live"); pause(1100)
         val video = views("Live Video").singleOrNull()
-        val audio = views("Audio,", true).singleOrNull()
+        val audio = views("Audio").singleOrNull()
         val singing = views("Singing").lastOrNull()
         check(video != null && audio != null && singing != null, "Create choices are missing")
         if (video != null && audio != null && singing != null) check(m {
             video.parent === audio.parent && audio.parent === singing.parent &&
-                video.top < audio.top && audio.top < singing.top && !audio.isEnabled
-        }, "Create choices must be Video, unavailable Audio, Singing in order")
+                video.top < audio.top && audio.top < singing.top && audio.isEnabled
+        }, "Create choices must be Video, Audio, Singing in order")
         check(!called("go_live"), "Opening the Create sheet started a live")
         shot("L06_create_live")
         tap("Live Video"); pause(850)
@@ -630,6 +630,20 @@ class LiveScreensTest {
         shot("L50_video_engine")
         act { it.open("/live") }; pause(1200)
 
+        note("step: audio live")
+        tap("Go Live"); pause(800)
+        tap("Audio"); pause(850)
+        check(has("Choose thumbnail") && !has("Room name"), "Audio Live skipped the first thumbnail step")
+        tap("Use profile photo"); pause(900)
+        check(seesText("Microphone only"), "Audio setup did not disclose camera-free behavior")
+        type("Room name", "Audio Live Test")
+        val cameraAsks = a.cameraAsked
+        tap("Start Live"); pause(2800)
+        check(fake.bodiesOf("go_live").any { it.contains("\"audio_only\":true") }, "Audio setup did not start a mic-only Cloudflare room")
+        check(m { page()?.audioOnlyRoom() == true && page()?.mySeatMedia() == "audio" }, "Host is not on a microphone-only stage")
+        check(!has("Turn camera on") && !has("Turn camera off") && a.cameraAsked == cameraAsks,
+            "Audio room showed a camera or asked for camera permission")
+        shot("L51_audio_live")
         note("calls: ${fake.log().groupingBy { it }.eachCount()}")
         assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
     }

@@ -125,14 +125,20 @@ object LiveSheets {
         }
         option("Live Video", DIcon.VIDEO) {
             val mine = liveMine(screen.home)
-            if (mine != null) { screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}") }
+            if (mine != null && !mine.optBoolean("audio_only")) { screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}") }
             else openThumbnailStep(screen)
         }
-        // Audio-only hosting is refused by the current server; never silently open a video room.
-        option("Audio", DIcon.MIC, "Audio-only hosting is currently unavailable")
+        if (screen.home?.optBoolean("audio_only_live") == true) {
+            option("Audio", DIcon.MIC) {
+                val mine = liveMine(screen.home)
+                if (mine != null && mine.optBoolean("audio_only")) {
+                    screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}")
+                } else openThumbnailStep(screen, audioOnly = true)
+            }
+        } else option("Audio", DIcon.MIC, "Audio-only hosting is currently unavailable")
         option("Singing", DIcon.MUSIC) {
             val mine = liveMine(screen.home)
-            if (mine?.optString("category") == "Music") {
+            if (mine?.optString("category") == "Music" && !mine.optBoolean("audio_only")) {
                 screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}")
             } else openThumbnailStep(screen, presetCats = listOf("Music"))
         }
@@ -140,10 +146,10 @@ object LiveSheets {
     }
 
     /** First ask for a preview image, then open the normal room form; upload only when Start is confirmed. */
-    private fun openThumbnailStep(screen: LiveRoomsScreen, presetCats: List<String> = emptyList()) {
+    private fun openThumbnailStep(screen: LiveRoomsScreen, presetCats: List<String> = emptyList(), audioOnly: Boolean = false) {
         val home = screen.home ?: return
         if (!home.optBoolean("can_host") || !home.optBoolean("thumbnail_upload")) {
-            goLive(screen, presetCats = presetCats)
+            goLive(screen, presetCats = presetCats, audioOnly = audioOnly)
             return
         }
         val ctx = screen.context
@@ -167,7 +173,7 @@ object LiveSheets {
         s.body.addView(next, DK.llp(DK.MATCH, Ui.dpi(48f), t = 8f))
         s.body.addView(skip, DK.llp(DK.MATCH, Ui.dpi(48f), t = 8f))
         fun proceed(bytes: ByteArray?) {
-            if (!reading && s.acceptsActions) goLive(screen, presetCats = presetCats, thumbnail = bytes)
+            if (!reading && s.acceptsActions) goLive(screen, presetCats = presetCats, thumbnail = bytes, audioOnly = audioOnly)
         }
         next.setOnClickListener { if (cover != null) proceed(cover) }
         skip.setOnClickListener { proceed(null) }
@@ -200,10 +206,11 @@ object LiveSheets {
 
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
-    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList(), thumbnail: ByteArray? = null) {
+    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList(), thumbnail: ByteArray? = null, audioOnly: Boolean = false) {
         val home = screen.home ?: return
         val ctx = screen.context
-        val s = sheet(screen, "Go Live")
+        if (audioOnly && !home.optBoolean("audio_only_live")) return
+        val s = sheet(screen, if (audioOnly) "Go Live on Audio" else "Go Live")
         if (!home.optBoolean("can_host")) {
             val female = home.optJSONObject("me")?.optString("gender") == "f"
             val who = if (female) "Creator" else "Host"
@@ -215,7 +222,7 @@ object LiveSheets {
             // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
             val needFace = female && home.optBoolean("need_face")
             box.addView(DK.t(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-            box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+            box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
             box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
                 setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
             }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
@@ -237,11 +244,11 @@ object LiveSheets {
         }
         kind.addView(FrameLayout(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, Color.WHITE, 23f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(if (audioOnly) DIcon.MIC else DIcon.VIDEO, Color.WHITE, 23f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
         }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
         val kt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
-        kt.addView(DK.t(ctx, "Video Lounge", 15.5f, DK.INK))
-        kt.addView(DK.t(ctx, "Live video · you + ${LK.VIDEO_SEATS} guest seats", 12.5f, DK.SUB, false))
+        kt.addView(DK.t(ctx, if (audioOnly) "Audio Live" else "Video Lounge", 15.5f, DK.INK))
+        kt.addView(DK.t(ctx, if (audioOnly) "Microphone only · cameras stay off" else "Live video · you + ${LK.VIDEO_SEATS} guest seats", 12.5f, DK.SUB, false))
         kind.addView(kt, DK.llp(0, DK.WRAP, 1f))
         s.body.addView(kind, DK.llp(t = 4f))
         label(s.body, "Room name")
@@ -255,7 +262,7 @@ object LiveSheets {
         val a0 = about.length; about.append("(optional)")
         about.setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a0, about.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         label(s.body, about)
-        val desc = input(ctx, "Fun talks, new friends, video chat.", 180, 2).apply { setText(mine?.optString("description").orEmpty()); contentDescription = "About your room" }
+        val desc = input(ctx, if (audioOnly) "What will you talk about?" else "Fun talks, new friends, video chat.", 180, 2).apply { setText(mine?.optString("description").orEmpty()); contentDescription = "About your room" }
         s.body.addView(desc, DK.llp(DK.MATCH, DK.WRAP))
         val note = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -263,7 +270,7 @@ object LiveSheets {
             setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f))
         }
         note.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.USERS, DK.PURPLE, 19f)) }, DK.llp(Ui.dpi(19f), Ui.dpi(19f), t = 1f))
-        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
+        note.addView(DK.t(ctx, if (audioOnly) "Up to ${LK.VIDEO_SEATS} guests can join by microphone. Cameras stay off for everyone. You choose who joins. Listening is free." else "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
             DK.llp(0, DK.WRAP, 1f, l = 10f))
         s.body.addView(note, DK.llp(t = 14f))
         var coverUrl = ""
@@ -280,6 +287,7 @@ object LiveSheets {
             start.set(true); err.visibility = View.GONE
             // rtc "cf": this app can carry the live's video through Cloudflare (owner, 8 Dec 2026)
             val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim()).put("rtc", "cf")
+            if (audioOnly) body.put("audio_only", true)
             fun startWithCover(url: String) {
                 if (!s.acceptsActions) return
                 if (url.isNotEmpty()) body.put("thumbnail_url", url)
