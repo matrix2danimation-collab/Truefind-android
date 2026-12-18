@@ -96,6 +96,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         return out
     }
     private val avatar = FacePic(ctx)
+    private val pastelAvatar = android.widget.ImageView(ctx).apply {
+        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        visibility = View.GONE
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private var cornerPortrait: android.graphics.Bitmap? = null
     private val coinText: TextView
     private val hiText: TextView
     private val slider: HD.Slider
@@ -144,7 +150,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (listened to while Home is on the window: a Home made again never leaves an old listener behind)
         addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                if (ringOff == null) ringOff = MyRing.watch { setMyRing(myRingStyle()); avatar.setPhoto(myPhotoRaws()) }
+                if (ringOff == null) ringOff = MyRing.watch { refreshMyPortrait() }
                 if (beatOff != null) return
                 beatOff = Beat.listen { d ->
                     if (!d.has("coins") || Demo.on || coins == null) return@listen
@@ -187,9 +193,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val face = FrameLayout(ctx).apply { clipChildren = false }
         avatar.bg = Ui.c("#DBEAFE")
         face.addView(avatar, LayoutParams(m.pi(FACE), m.pi(FACE), Gravity.CENTER))
+        face.addView(pastelAvatar, LayoutParams(m.pi(FACE), m.pi(FACE), Gravity.CENTER))
         me.addView(face, LayoutParams(m.pi(FACE), m.pi(FACE)))
         myFace = face
-        setMyRing("")   // Bronze at once, so the ring is there before the profile arrives
+        refreshMyPortrait()
         // the small green online dot at the photo's bottom-right
         me.addView(View(ctx).apply { background = CssBox(HD.GREEN, 6.5f * m.z, 2f * m.z, Color.WHITE) },
             LayoutParams(m.pi(13f), m.pi(13f), Gravity.BOTTOM or Gravity.END).apply { rightMargin = m.pi(2f); bottomMargin = m.pi(2f) })
@@ -714,19 +721,31 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun myRingStyle(): String =
         if (Demo.on || pages.preview.isNotEmpty()) me?.optString("card_style").orEmpty()
         else MyRing.style ?: me?.optString("card_style").orEmpty()
-    private fun setMyRing(style: String) {
+    private fun refreshMyPortrait() {
         val face = myFace ?: return
-        // (owner, 8 Dec 2026: the ring always shows — no ring bought means the free Bronze one, as on his Home card)
+        val raws = myPhotoRaws()
+        val portrait = raws.firstOrNull()?.takeIf { MemberPortraits.bundled(it) }
+            ?.let { TK.homePortrait(context, it) }
+        if (portrait !== cornerPortrait) {
+            cornerPortrait = portrait
+            pastelAvatar.setImageBitmap(portrait)
+        }
+        pastelAvatar.visibility = if (portrait == null) View.GONE else View.VISIBLE
+        avatar.visibility = if (portrait == null) View.VISIBLE else View.GONE
+        if (portrait == null) avatar.setPhoto(raws)
+        val style = myRingStyle()
         val st = if (PRing.isRing(style)) style else "pr_bronze"
-        if (st == myRingNow) return
-        myRingNow = st
+        val showRing = portrait == null || st != "pr_bronze"
+        val ringKey = if (showRing) st else "pastel"
+        if (ringKey == myRingNow) return
+        myRingNow = ringKey
         val box = m.pi(FACE)
         face.findViewWithTag<View>("myRing")?.let { face.removeView(it) }
-        val tier = PRing.tierOf(st)
-        face.background = null
-        val ph = Math.round(box * PRing.PHOTO)
+        val ph = if (showRing) Math.round(box * PRing.PHOTO) else box
         avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-        face.addView(ProfileRingView(context, tier).apply { tag = "myRing" }, LayoutParams(box, box, Gravity.CENTER))
+        pastelAvatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
+        if (showRing) face.addView(ProfileRingView(context, PRing.tierOf(st)).apply { tag = "myRing" },
+            LayoutParams(box, box, Gravity.CENTER))
     }
     fun myPhotoRaws(): List<String> {
         TrueFindArt.selected(MyRing.avatar)?.let { return listOf("asset:$it") }
@@ -746,8 +765,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         refreshBoxes()
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
-        avatar.setPhoto(myPhotoRaws())
-        setMyRing(myRingStyle())
+        refreshMyPortrait()
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
         setIfNew(coinText, coins?.let { Tf.inr(it) } ?: "…")
