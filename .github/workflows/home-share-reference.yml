@@ -40,11 +40,19 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell settings put global hide_error_dialogs 1
             adb shell input keyevent 82
+            adb shell settings put secure anr_show_background 0
             adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true
             sleep 12
-            adb exec-out screencap -p > share-check/home.png
             adb shell uiautomator dump /sdcard/truefind-share.xml
             adb pull /sdcard/truefind-share.xml share-check/home.xml
+            if grep -q 'Pixel Launcher isn.t responding' share-check/home.xml; then adb shell input keyevent 4; fi
+            if grep -q 'Pixel Launcher isn.t responding' share-check/home.xml; then adb shell am force-stop com.google.android.apps.nexuslauncher; fi
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true
+            sleep 10
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/home.xml
+            adb exec-out screencap -p > share-check/home.png
+            adb logcat -d -t 300 > share-check/startup.txt
             python3 -c 'import re,xml.etree.ElementTree as E; n=list(E.parse("share-check/home.xml").iter("node")); titles=[a for a in n if a.get("text")=="Share TrueFind"]; btn=next(a for a in n if a.get("content-desc")=="Share App" and a.get("clickable")=="true"); x,y,x2,y2=map(int,re.findall(r"[0-9]+",btn.attrib["bounds"])); assert titles and x2>x and y2>y; print((x+x2)//2,(y+y2)//2)' > share-check/tap.txt
             python3 -c 'import re, xml.etree.ElementTree as E; r=E.parse("share-check/home.xml").getroot(); nodes=list(r.iter("node")); parent={y:x for x in nodes for y in x}; box=lambda n:list(map(int,re.findall(r"\d+",n.get("bounds","")))); h=next((n for n in nodes if n.get("text","").startswith(("Hi,","Hi there"))),None); h=h if h is not None else next(n for n in nodes if n.get("content-desc")=="My profile"); t=next(n for n in nodes if n.get("text")=="Share TrueFind"); p=parent[t]; p=parent[p] if p.get("clickable")!="true" else p; b=box(p); a=box(h); w=max(box(n)[2] for n in nodes if len(box(n))==4); g=b[1]-a[3]; print("Greeting to strip gap",g,"screen width",w); assert g>=0.030*w and g<=0.075*w,(a,b,g,w); assert any(n.get("text")=="Claim 10 Coins" for n in nodes)'
             ffmpeg -hide_banner -loglevel error -i share-check/home.png -f rawvideo -pix_fmt rgb24 share-check/home.rgb
