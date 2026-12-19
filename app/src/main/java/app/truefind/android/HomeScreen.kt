@@ -123,6 +123,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var drawnPeople: Any? = NOT_YET
     private lateinit var lounges: HomeLounges
     private lateinit var dailyStrip: DailyStrip
+    private lateinit var goldDailyCaption: TextView
     private lateinit var squares: HomeActivities
     /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
     private var loungesAt = 0L
@@ -248,6 +249,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // with Daily Free Coins as a small strip under it (the boxes are still made, only not shown)
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
+        column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = m.pi(15f); marginEnd = m.pi(15f); topMargin = m.pi(5f)
+        })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
         pages.nav.setGameFaces(loungeFaces(emptyList()))   // the round Games button's line (owner, 11 Dec 2026)
@@ -342,6 +346,64 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         clipChildren = false
     }
     private fun footButton(b: FrameLayout, v: View) = b.addView(v, LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
+
+    /** The compact daily strip keeps claim on the left and Share in the former timer slot. */
+    private fun goldenShareStrip(): View {
+        val ctx = context
+        fun rounded(from: String, to: String, stroke: String, radius: Float) =
+            GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c(from), Ui.c(to))).apply {
+                cornerRadius = m.px(radius)
+                setStroke(m.pi(1f).coerceAtLeast(1), Ui.c(stroke))
+            }
+        val fg = Ui.c("#50310E")
+        val claim = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = Ui.dpi(48f)
+            addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(29f), m.pi(29f)))
+            val labels = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            labels.addView(HD.tx(ctx, m, "Share TrueFind", 14f, fg, 900))
+            goldDailyCaption = HD.tx(ctx, m, "Daily reward", 12f, fg, 600)
+            labels.addView(goldDailyCaption)
+            addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = m.pi(9f) })
+            isFocusable = true
+            setOnClickListener { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
+        }
+        val share = FrameLayout(ctx).apply {
+            minimumWidth = Ui.dpi(66f)
+            minimumHeight = Ui.dpi(48f)
+            contentDescription = "Share App"
+            isFocusable = true
+            setOnClickListener { shareApp() }
+            Ui.pressable(this, 0.97f)
+            addView(HD.tx(ctx, m, "Share", 13f, Ui.c("#FFE294"), 900).apply {
+                gravity = Gravity.CENTER
+                setPadding(m.pi(10f), 0, m.pi(10f), 0)
+                background = rounded("#2B241B", "#13100D", "#C29A42", 9f)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LayoutParams(-1, m.pi(31f), Gravity.CENTER))
+        }
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded("#FFF0CF", "#F6D09D", "#DEC493", 12f)
+            minimumHeight = m.pi(57f)
+            setPaddingRelative(m.pi(13f), m.pi(1f), m.pi(9f), m.pi(1f))
+            addView(claim, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(share, LinearLayout.LayoutParams(-2, -2).apply { marginStart = m.pi(8f) })
+        }
+    }
+
+    private fun paintGoldenDaily() {
+        if (!::goldDailyCaption.isInitialized) return
+        val d = daily
+        goldDailyCaption.text = when {
+            claiming -> "Claiming…"
+            d == null -> "Daily reward"
+            d.ready -> "Claim ${Tf.inr((if (d.base > 0) d.base else d.amount).toLong())} Coins"
+            else -> "Claimed today"
+        }
+    }
 
     /**
      * Share with your friends (owner, 3 Dec 2026; replaces Daily Free Coins): the app's link with my invite code;
@@ -765,6 +827,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         refreshBoxes()
         if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
         if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
+        paintGoldenDaily()
         refreshMyPortrait()
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
