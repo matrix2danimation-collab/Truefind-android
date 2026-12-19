@@ -46,11 +46,16 @@ internal class SolidProfileRow(ctx: Context) : HorizontalScrollView(ctx) {
                 activePointer = event.getPointerId(0)
                 downX = event.x
                 downY = event.y
+                // The page sees MOVE before this row does. Claim the stream on DOWN
+                // so a diagonal horizontal swipe cannot be stolen by vertical slop.
+                parent?.requestDisallowInterceptTouchEvent(hasOverflow())
             }
             MotionEvent.ACTION_MOVE -> {
                 val i = event.findPointerIndex(activePointer)
                 if (i >= 0) axis = axis.update(event.getX(i) - downX, event.getY(i) - downY, slop)
-                if (axis == ProfileDragAxis.VERTICAL || !hasOverflow()) {
+                // A vertical drag can go to the page on its next MOVE. Keep a
+                // horizontal drag locked all the way to UP, even at either edge.
+                if (axis == ProfileDragAxis.VERTICAL) {
                     parent?.requestDisallowInterceptTouchEvent(false)
                 }
             }
@@ -64,12 +69,8 @@ internal class SolidProfileRow(ctx: Context) : HorizontalScrollView(ctx) {
             }
         }
         val handled = super.dispatchTouchEvent(event)
-        // Native HorizontalScrollView may grab DOWN to stop an existing fling.
-        // Do not let that prevent the outer page from taking a vertical drag.
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            parent?.requestDisallowInterceptTouchEvent(false)
-        }
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            parent?.requestDisallowInterceptTouchEvent(false)
             activePointer = -1
             axis = ProfileDragAxis.PENDING
         }
@@ -87,11 +88,7 @@ internal class SolidProfileRow(ctx: Context) : HorizontalScrollView(ctx) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_MOVE &&
             (axis != ProfileDragAxis.HORIZONTAL || !hasOverflow())) {
-            // If the row itself owns the touch (e.g. empty space or a stopped
-            // fling), let the vertical parent intercept instead of dragging X.
-            if (axis == ProfileDragAxis.VERTICAL || !hasOverflow()) {
-                parent?.requestDisallowInterceptTouchEvent(false)
-            }
+            // Do not feed a pending or vertical MOVE to the native X scroller.
             return true
         }
         return super.onTouchEvent(event)
