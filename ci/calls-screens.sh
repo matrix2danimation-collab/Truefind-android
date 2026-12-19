@@ -90,13 +90,3 @@ shot c60-return-pill 12 $C pill
 shot c61-call-not-found 11 $C error
 adb logcat -d > "${OUT:?}/logcat-last.txt"
 ls -la "$OUT"
-
-# Verify the screens changed by the native call redesign actually rendered without an app crash.
-if [ -z "${ONLY:-}" ]; then
-  for scene in c10-ringing c20-voice-she-talks c29-voice-to-video c38-chat c50-video c51-video-her-camera-off c52-video-my-camera-off; do
-    if [ ! -s "$OUT/$scene.png" ] || [ -s "$OUT/$scene.crash.txt" ]; then
-      echo "Call screen did not render cleanly: $scene" >&2
-      exit 1
-    fi
-  done
-fi

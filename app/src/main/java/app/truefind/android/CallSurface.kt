@@ -21,9 +21,9 @@ internal object CallSurface {
 }
 
 /** Only the ring animates: the photo, name and controls do not move with it. */
-internal class CallPortraitWave(ctx: Context) : LoopView(ctx, 2000L) {
+internal class CallPortraitWave(ctx: Context, waveColor: Int = Ui.c("#6C3BEF")) : LoopView(ctx, 2000L) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Ui.c("#6C3BEF"); style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.45f)
+        color = waveColor; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.45f)
     }
     private val path = Path()
     private val angles = DoubleArray(97) { PI * 2 * it / 96 }

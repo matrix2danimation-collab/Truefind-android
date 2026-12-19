@@ -42,28 +42,6 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      # The 2K caller animation is built into the authorized test Update only.
-      # The media itself stays in the private asset project; no raw or screenshot artifact.
-      - name: Fetch approved caller animation
-        if: github.ref == 'refs/heads/main'
-        uses: actions/checkout@v5
-        with:
-          repository: matrix2danimation-collab/Truefind
-          ref: 6ae4f7f4606a65a674f502f06a94f47a8c43050b
-          token: ${{ secrets.TRUEFIND_READ_TOKEN }}
-          path: caller-private-assets
-          sparse-checkout: assets/caller-light
-          persist-credentials: false
-
-      - name: Verify and stage 2K caller animation
-        if: github.ref == 'refs/heads/main'
-        run: |
-          set -euo pipefail
-          dst=app/src/main/res/raw/voice_ring_caller_2k.mp4
-          cat caller-private-assets/assets/caller-light/part-* > "$dst"
-          echo "a586f00e52c2b76f1ec205a0d84d61a01dfd6fcdc2585517f3c4bc07b4e376d3  $dst" | sha256sum -c
-          rm -rf caller-private-assets
-
       # the app's font (TrueFind Sans 2 = Plus Jakarta Sans at the old widths) is in the repo: app/src/main/assets/fonts/TrueFindSans-*.ttf
       - name: App font (Plus Jakarta Sans) is there
         run: |
@@ -106,14 +84,14 @@ jobs:
       - name: Build
         run: gradle assembleDebug $( [ "$TF_PREVIEW" = true ] && echo -PtfPreview=true ) --no-daemon --stacktrace
 
-      - name: Verify 2K in the in-app Update package only
-        if: github.ref == 'refs/heads/main'
+      - name: Verify legacy calling videos are absent
         run: |
           set -euo pipefail
           apk=app/build/outputs/apk/debug/app-debug.apk
-          hash="$(unzip -p "$apk" res/raw/voice_ring_caller_2k.mp4 | sha256sum | awk '{print $1}')"
-          test "$hash" = "a586f00e52c2b76f1ec205a0d84d61a01dfd6fcdc2585517f3c4bc07b4e376d3"
-          rm app/src/main/res/raw/voice_ring_caller_2k.mp4
+          if unzip -Z1 "$apk" | grep -E 'res/raw/voice_ring(_caller_2k)?\.mp4$'; then
+            echo "The legacy calling video must not be in the APK"
+            exit 1
+          fi
 
       # the Play Store build (release, -PtfStore=true) must not ask for the install permission that only the test
       # builds' Update button uses (Google Play doesn't allow self-updates); test builds keep it. Checked with the
