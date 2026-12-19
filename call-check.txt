@@ -1,0 +1,80 @@
+--------- beginning of crash
+12-19 17:28:33.438   525   608 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: NativeTombstoneManager:tombstoneWatcher
+12-19 17:28:33.438   525   608 E AndroidRuntime: java.lang.RuntimeException: Error flushing proto to stream
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.util.proto.ProtoOutputStream.flush(ProtoOutputStream.java:2518)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.BootReceiver.addTombstoneToDropBox(BootReceiver.java:375)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.os.NativeTombstoneManager.handleTombstone(NativeTombstoneManager.java:131)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.os.NativeTombstoneManager.-$$Nest$mhandleTombstone(NativeTombstoneManager.java:0)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.os.NativeTombstoneManager$TombstoneWatcher.lambda$onEvent$0(NativeTombstoneManager.java:575)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.os.NativeTombstoneManager$TombstoneWatcher.$r8$lambda$tfJ_q07NaI9c6UYttszi4EdMJ7Y(NativeTombstoneManager.java:0)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.os.NativeTombstoneManager$TombstoneWatcher$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-19 17:28:33.438   525   608 E AndroidRuntime: Caused by: java.io.InterruptedIOException: write interrupted
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at libcore.io.Linux.writeBytes(Native Method)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at libcore.io.Linux.write(Linux.java:296)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at libcore.io.ForwardingOs.write(ForwardingOs.java:943)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:448)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at libcore.io.IoBridge.write(IoBridge.java:646)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at java.io.FileOutputStream.write(FileOutputStream.java:406)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at java.io.FileOutputStream.write(FileOutputStream.java:384)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	at android.util.proto.ProtoOutputStream.flush(ProtoOutputStream.java:2515)
+12-19 17:28:33.438   525   608 E AndroidRuntime: 	... 12 more
+12-19 17:28:33.618  2928  3485 E AndroidRuntime: FATAL EXCEPTION: CronetInit
+12-19 17:28:33.618  2928  3485 E AndroidRuntime: Process: com.google.android.gms.unstable, PID: 2928
+12-19 17:28:33.618  2928  3485 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.620  1431  1431 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:33.620  1431  1431 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1431
+12-19 17:28:33.620  1431  1431 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.646   997  3454 E AndroidRuntime: FATAL EXCEPTION: Thread-11
+12-19 17:28:33.646   997  3454 E AndroidRuntime: Process: com.android.networkstack.process, PID: 997
+12-19 17:28:33.646   997  3454 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.850  3467  3467 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:33.850  3467  3467 E AndroidRuntime: PID: 3467
+12-19 17:28:33.850  3467  3467 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.868  1089  1089 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:33.868  1089  1089 E AndroidRuntime: Process: com.google.android.apps.nexuslauncher, PID: 1089
+12-19 17:28:33.868  1089  1089 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.896  1477  3226 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-19 17:28:33.896  1477  3226 E AndroidRuntime: Process: com.google.android.gms, PID: 1477
+12-19 17:28:33.896  1477  3226 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.898  1477  1525 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-19 17:28:33.898  1477  1525 E AndroidRuntime: Process: com.google.android.gms, PID: 1477
+12-19 17:28:33.898  1477  1525 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.910  1431  2766 E AndroidRuntime: FATAL EXCEPTION: lowpool[6]
+12-19 17:28:33.910  1431  2766 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1431
+12-19 17:28:33.910  1431  2766 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.914  1477  3254 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-19 17:28:33.914  1477  3254 E AndroidRuntime: Process: com.google.android.gms, PID: 1477
+12-19 17:28:33.914  1477  3254 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:33.943   836   836 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:33.943   836   836 E AndroidRuntime: Process: com.android.systemui, PID: 836
+12-19 17:28:33.943   836   836 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.085  1722  1722 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:34.085  1722  1722 E AndroidRuntime: Process: com.google.process.gservices, PID: 1722
+12-19 17:28:34.085  1722  1722 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.401  1558  1966 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+12-19 17:28:34.401  1558  1966 E AndroidRuntime: Process: com.google.android.inputmethod.latin, PID: 1558
+12-19 17:28:34.401  1558  1966 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.551  3418  3418 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:34.551  3418  3418 E AndroidRuntime: Process: app.truefind.android, PID: 3418
+12-19 17:28:34.551  3418  3418 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.562  1045  1045 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:34.562  1045  1045 E AndroidRuntime: Process: com.android.phone, PID: 1045
+12-19 17:28:34.562  1045  1045 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.564   837  1013 E AndroidRuntime: FATAL EXCEPTION: RoleControllerService
+12-19 17:28:34.564   837  1013 E AndroidRuntime: Process: com.google.android.permissioncontroller, PID: 837
+12-19 17:28:34.564   837  1013 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.566  1670  1670 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 17:28:34.566  1670  1670 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1670
+12-19 17:28:34.566  1670  1670 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.578  1582  1761 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+12-19 17:28:34.578  1582  1761 E AndroidRuntime: Process: com.google.android.apps.wellbeing, PID: 1582
+12-19 17:28:34.578  1582  1761 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-19 17:28:34.583  1670  1834 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+12-19 17:28:34.583  1670  1834 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1670
+12-19 17:28:34.583  1670  1834 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
