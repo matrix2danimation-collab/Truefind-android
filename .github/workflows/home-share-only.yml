@@ -51,6 +51,21 @@ jobs:
             adb exec-out screencap -p > share-check/chooser.png
             adb shell dumpsys activity activities > share-check/activities.txt
             grep -Ei 'mResumedActivity.*(chooser|intentresolver)|topResumedActivity.*(chooser|intentresolver)' share-check/activities.txt
+            adb shell input keyevent 4
+            sleep 4
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/daily-ready.xml
+            python3 -c 'import re,xml.etree.ElementTree as E; ns=list(E.parse("share-check/daily-ready.xml").iter("node")); assert any(n.get("text")=="Claim 10 Coins" for n in ns), "Demo reward not ready"; n=next(n for n in ns if n.get("text")=="Share TrueFind"); x,y,a,b=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+a)//2,(y+b)//2)' > share-check/daily-tap.txt
+            adb shell input tap $(cat share-check/daily-tap.txt)
+            sleep 3
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/daily-sheet.xml
+            python3 -c 'import re,xml.etree.ElementTree as E; ns=list(E.parse("share-check/daily-sheet.xml").iter("node")); n=next(n for n in ns if n.get("text")=="CLAIM NOW"); x,y,a,b=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+a)//2,(y+b)//2)' > share-check/claim-tap.txt
+            adb shell input tap $(cat share-check/claim-tap.txt)
+            sleep 5
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/daily-result.xml
+            python3 -c 'import xml.etree.ElementTree as E; ts={n.get("text") for n in E.parse("share-check/daily-result.xml").iter("node")}; assert "+10 coins" in ts and "GREAT!" in ts, ts; print("Passed: mock wallet reward credited ten coins")'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
