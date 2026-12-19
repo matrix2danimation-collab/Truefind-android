@@ -1596,8 +1596,8 @@ private class ShareStripReferenceBackground(
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     private val rect = android.graphics.RectF()
     private val colors = android.graphics.Color::parseColor
-    private val baseColors = arrayOf("#FAE8CE", "#F9E0BE", "#F9DFBC", "#FBDDB9", "#FCDCB5",
-        "#FBDAB1", "#FAD8AB", "#FCD6A9", "#FBD4A6", "#F9D2A1").map(colors).toIntArray()
+    private val baseColors = arrayOf("#FAE8CE", "#FAE3C4", "#FAE2C2", "#FBE0BF", "#FCDFBC",
+        "#FBDEB8", "#FBDCB3", "#FCDAB1", "#FBD8AE", "#FAD6AA").map(colors).toIntArray()
     private val creamColors = arrayOf("#F9E8CE", "#FAE8CE", "#FBE7CE", "#FBE6CA",
         "#FCE5C6", "#FBE2C3", "#FBE2C3").map(colors).toIntArray()
     private val baseStops = floatArrayOf(0f, 0.34f, 0.421f, 0.506f, 0.592f,
