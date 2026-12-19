@@ -45,12 +45,10 @@ class CallView(
     search: String,
     meId: String,
 ) : FrameLayout(ctx), CallSession.Host {
-    // Night Highlights: the phone's button strip under this screen is dark while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD); SecureScreen.set(this, isVisible) }
+    // Match the call surface through the Android system bar.
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallSurface.PAPER); SecureScreen.set(this, isVisible) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); SecureScreen.set(this, false); super.onDetachedFromWindow() }
 
-    // Native outgoing routes carry a peer hint before the server identifies our role.
-    private val launchedFromDial = mode == CallSession.Mode.REAL && hint?.optJSONObject("peer") != null
     val session = CallSession(ctx, callId, mode, hint, search, meId, this)
     private val main = Handler(Looper.getMainLooper())
     val layer = TfLayer(this)
@@ -325,6 +323,17 @@ class CallView(
         conn.bind()
     }
 
+    private fun reconnectButton(ctx: Context, solid: Boolean, click: () -> Unit) = Tf.row(ctx, Gravity.CENTER).apply {
+        val fg = if (solid) Color.WHITE else CallKit.PURPLE
+        background = Tf.box(if (solid) CallKit.PURPLE else CallSurface.ACTIVE, 999f)
+        setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
+        addView(ReconnectGlyph(ctx, fg, if (solid) CallKit.PURPLE else CallSurface.ACTIVE), Tf.ll(Ui.dpi(25f), Ui.dpi(25f), r = 7f))
+        addView(CallKit.t(ctx, "Reconnect", 14f, fg, 700))
+        contentDescription = "Reconnect chat"
+        setOnClickListener { click() }
+        Ui.pressable(this, .96f)
+    }
+
     private fun openPeer() {
         if (peerPage != null) return
         val p = PeerPage(context, session) { closePeer() }
@@ -350,12 +359,11 @@ class CallView(
     // The stage: before pick-up and calls that never connected (CallStageScreen)
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : FrameLayout(ctx) {
-        private val ringArt: CallerMovie
         private val panelDoodles: View
         private val statusRow: LinearLayout
         private val kind: TextView
         private val face = CallFace(ctx, 140f, 4f)
-        private val pulses = StagePulses(ctx)
+        private val pulses = CallPortraitWave(ctx)
         private val line: TextView
         private val sub: TextView
         private val status: TextView
@@ -365,39 +373,32 @@ class CallView(
         private val panel: FrameLayout
         private val panelContent: LinearLayout
 
-        private var fittedVoiceFooter = false
 
         init {
-            background = CallKit.nightPage()   // Night Highlights
+            setBackgroundColor(CallSurface.PAPER)
             isClickable = true
-            addView(CallKit.doodles(ctx), LayoutParams(-1, -1))
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
             addView(col, LayoutParams(-1, -1))
-            val top = Tf.row(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
-            top.addView(View(ctx), Tf.ll(Ui.dpi(86f), 1))
-            val mid = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-            mid.addView(CallKit.t(ctx, "True Find", 23f, CallKit.N_BRAND, 800), Tf.ll())
-            kind = CallKit.t(ctx, "", 11.5f, CallKit.N_SUB, 600)
-            mid.addView(kind, Tf.ll(t = 2f))
-            top.addView(mid, Tf.ll(0, Tf.W, 1f))
-            top.addView(CallKit.safeBadge(ctx))
-            col.addView(top)
+            kind = CallKit.t(ctx, "", 14f, CallSurface.INK, 700).apply {
+                gravity = Gravity.CENTER
+                background = Tf.box(CallSurface.SOFT, 999f)
+                setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
+            }
+            col.addView(kind, Tf.ll(Tf.W, Ui.dpi(34f), t = 24f, g = Gravity.CENTER_HORIZONTAL))
             val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
             val ph = FrameLayout(ctx).apply { clipChildren = false }
-            ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
+            ph.addView(pulses, LayoutParams(-1, -1))
             face.outlineSpotShadowColorCompat(Color.argb(110, 17, 33, 73))
-            ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-            center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-            line = CallKit.t(ctx, "", 24f, CallKit.N_INK, 800).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+            ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
+            center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(240f), Ui.dpi(230f)).apply { bottomMargin = Ui.dpi(12f) })
+            line = CallKit.t(ctx, "", 34f, CallSurface.INK, 800).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
             center.addView(line)
-            sub = CallKit.t(ctx, "", 14f, CallKit.N_SUB, 400).apply { gravity = Gravity.CENTER }
+            sub = CallKit.t(ctx, "", 15f, CallSurface.SUB, 500).apply { gravity = Gravity.CENTER }
             center.addView(sub, Tf.ll(t = 6f))
             col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
-            ringArt = CallerMovie(ctx, top, center)
-            addView(ringArt, indexOfChild(col), LayoutParams(-1, -1))
             col.gravity = Gravity.BOTTOM
-            panel = FrameLayout(ctx).apply { background = Tf.topRound(CallKit.N_CARD, 32f); clipToOutline = true }
-            panelDoodles = CallKit.panelDoodles(ctx)
+            panel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 28f, 1f, CallSurface.LINE); clipToOutline = true }
+            panelDoodles = View(ctx)
             panel.addView(panelDoodles, LayoutParams(-1, -1))
             panelContent = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
             statusRow = Tf.row(ctx)
@@ -410,28 +411,10 @@ class CallView(
             btn = CallKit.RoundBtn(ctx, "Cancel", 72f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700) { onButton() }
             panelContent.addView(btn, Tf.ll(t = 14f))
             panel.addView(panelContent, LayoutParams(-1, -2))
-            col.addView(panel, LinearLayout.LayoutParams(-1, -2))
+            col.addView(panel, Tf.ll(Tf.M, Tf.W, l = 30f, r = 30f, b = 16f))
         }
 
         private var action = ""
-
-        private fun fitVoiceFooter(fit: Boolean) {
-            if (fittedVoiceFooter == fit) return
-            fittedVoiceFooter = fit
-            panel.background = if (fit) null else Tf.topRound(CallKit.N_CARD, 32f)
-            panel.clipToOutline = !fit
-            btn.text.setTextColor(if (fit) Ui.c("#301A49") else Color.WHITE)
-            panelDoodles.visibility = if (fit) GONE else VISIBLE
-            statusRow.visibility = if (fit) GONE else VISIBLE
-            panelContent.setPadding(Ui.dpi(22f), Ui.dpi(if (fit) 4f else 22f),
-                Ui.dpi(22f), Ui.dpi(if (fit) 16f else 26f))
-            panelContent.layoutParams = (panelContent.layoutParams as LayoutParams).apply {
-                gravity = if (fit) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
-            }
-            btn.layoutParams = (btn.layoutParams as LinearLayout.LayoutParams).apply {
-                topMargin = Ui.dpi(if (fit) 0f else 14f)
-            }
-        }
 
         fun enter() {
             alpha = 0f; scaleX = .97f; scaleY = .97f
@@ -443,23 +426,9 @@ class CallView(
         fun bind() {
             val s = session
             val ss = s.screenState
-            // Active + connecting already means the other side answered; leave its UI alone.
-            val outgoingBeforeAnswer = (ss == "ringing" && s.isCaller) ||
-                (ss == "connecting" && s.call == null && (s.isCaller || (s.role.isEmpty() && launchedFromDial)))
-            val animateVoice = s.isVoice && !s.practice && !s.goingRandom && outgoingBeforeAnswer
-            if (animateVoice && (!fittedVoiceFooter || panel.translationY != 0f)) {
-                // The caller action must be tappable even before the first decoded frame.
-                animate().cancel()
-                alpha = 1f; scaleX = 1f; scaleY = 1f
-                panel.animate().cancel()
-                panel.translationY = 0f
-            }
-            fitVoiceFooter(animateVoice)
-            ringArt.show(animateVoice)
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
-            val rate = if (s.practice) 0 else s.rate
-            kind.showLabel(R.string.label_call_view_call, if (s.video) "Video" else "Voice", if (rate > 0) " · $rate coins/min" else "")
+            kind.text = if (s.video) "Video call" else "Voice chat"
             // a Reconnect call that can't reach her: "Riya is away · Connecting you to someone online…"
             if (s.goingRandom) {
                 line.showLabel(R.string.label_call_view_is_away, who.ifEmpty { "She" })
@@ -476,9 +445,7 @@ class CallView(
             }
             line.text = when {
                 stg == "ended" -> s.settledText
-                stg == "calling" && s.status == "active" && !s.practice -> "Connecting…"
-                stg == "ringing" && !s.practice -> "Ringing${if (who.isNotEmpty()) " $who" else ""}…"
-                else -> "Calling${if (who.isNotEmpty()) " $who" else ""}…"
+                else -> who.ifEmpty { "…" }
             }
             val st = s.settled
             sub.text = when {
@@ -486,18 +453,22 @@ class CallView(
                 s.error.isNotEmpty() -> "${s.error}${if (s.errorDetail.isNotEmpty()) " (${s.errorDetail})" else ""}"
                 stg == "ended" && st != null && st.seconds > 0 -> "Duration ${CallKit.fmt(st.seconds)}"
                 stg == "ended" -> ""
-                else -> "Please wait a moment"
+                stg == "ringing" -> "Ringing…"
+                else -> "Connecting…"
             }
             sub.visibility = if (sub.text.isEmpty()) GONE else VISIBLE
             face.setPhoto(s.otherPhoto)
             face.grey = stg == "ended"
-            pulses.on = !animateVoice && stg != "ended"
+            pulses.on = stg != "ended"
             pulses.visibility = if (stg == "ended") INVISIBLE else VISIBLE
             dotGreen.visibility = if (stg == "ended") GONE else VISIBLE
             dotRed.visibility = if (stg == "ended") VISIBLE else GONE
+            statusRow.visibility = GONE
+            btn.text.visibility = if (stg == "ended") VISIBLE else GONE
+            btn.text.setTextColor(CallSurface.INK)
             status.text = if (stg == "ended") "Not connected" else "Connecting"
             action = if (stg == "ended") "close" else "end"
-            val label = if (animateVoice) "End Call" else if (stg == "ended") "Close" else if (s.status == "active" && !s.practice) "End" else "Cancel"
+            val label = if (stg == "ended") "Close" else if (s.status == "active" && !s.practice) "End" else "Cancel"
             btn.set(label, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f))
         }
 
@@ -514,7 +485,6 @@ class CallView(
         private var builtVideo = false
 
         // background
-        private val doodles = CallKit.doodles(ctx)
         private val videoLayer = FrameLayout(ctx)
         private val poster = CoverImage(ctx)
         private val remoteBox = FrameLayout(ctx)
@@ -529,26 +499,14 @@ class CallView(
         // voice: the two people
         val meFace = CallFace(ctx, 116f, 4f)
         val peerFace = CallFace(ctx, 116f, 4f)
-        private val meBars = CallKit.Bars(ctx)
         private val peerBars = CallKit.Bars(ctx)
         private val peerLabel = CallKit.t(ctx, "…", 16.5f, CallKit.N_INK, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; gravity = Gravity.CENTER }
-        private val meHeart = HeartBadge(ctx, "wants to Reconnect with you")
         private val peerHeart = HeartBadge(ctx, "You asked to Reconnect")
-        private val muteBadge = FrameLayout(ctx)
-        private val peerMuteBadge = FrameLayout(ctx)
-        private lateinit var peopleRow: LinearLayout
         private lateinit var meCol: View
         private lateinit var peerCol: View
 
         // voice: the Reconnect card
         private lateinit var dateCard: LinearLayout
-        private lateinit var dateBox: FrameLayout
-        private val dateAsk = Tf.row(ctx)
-        private val dateSent = Tf.row(ctx)
-        private val dateTitle = CallKit.t(ctx, "", 18f, CallKit.N_INK, 800)
-        private lateinit var heartBtn: LinearLayout
-        private lateinit var heartCircle: FrameLayout
-        private val dateErr = CallKit.t(ctx, "", 13f, Ui.c("#FCA5A5"), 400)
 
         // video: her chip, my tile, the floating Reconnect
         val vPeerFace = CallFace(ctx, 46f, 3f, shadow = false)
@@ -559,6 +517,11 @@ class CallView(
         private val tile = FrameLayout(ctx)
         private val tileBox = FrameLayout(ctx)
         private val tilePhoto = CoverImage(ctx)
+        private val localCameraOff = CallKit.t(ctx, "Camera off", 11f, Color.WHITE, 700).apply {
+            gravity = Gravity.CENTER
+            background = Tf.box(Color.argb(220, 39, 34, 44), 8f)
+            visibility = GONE
+        }
         private val tileFace = CallFace(ctx, 84f, 0f, shadow = false)
         private val tileBorder = View(ctx)
         private val tileHeart = HeartBadge(ctx, "wants to Reconnect with you")
@@ -611,7 +574,7 @@ class CallView(
             removeAllViews()
             // the buttons are made new below: their look is set again by bind() (muted, speaker on … stay right)
             lastMuted = null; lastSpeaker = null; lastCamOff = null; lastVideoAsk = null
-            if (builtVideo) setBackgroundColor(Color.BLACK) else background = CallKit.nightPage()   // Night Highlights (voice)
+            setBackgroundColor(CallSurface.PAPER)
             if (builtVideo) {
                 videoLayer.removeAllViews()
                 videoLayer.addView(poster, LayoutParams(-1, -1))
@@ -619,25 +582,30 @@ class CallView(
                 videoLayer.addView(shade, LayoutParams(-1, -1))
                 videoLayer.addView(camOffView, LayoutParams(-1, -1))
                 videoLayer.setOnClickListener { hideUi = !hideUi; bind() }
-                addView(videoLayer, LayoutParams(-1, -1))
-            } else addView(doodles, LayoutParams(-1, -1))
+                videoLayer.background = Tf.box(CallSurface.SOFT, 24f)
+                videoLayer.clipToOutline = true
+                addView(videoLayer, LayoutParams(-1, -1).apply {
+                    leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(70f); bottomMargin = Ui.dpi(112f)
+                })
+            }
 
             content.removeAllViews()
             // header: the Report button sits on the left (drawn over it), brand in the middle, safety badge on the right
             val head = Tf.row(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
             head.addView(View(ctx), Tf.ll(Ui.dpi(86f), 1))
             val mid = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-            title.setTextColor(if (builtVideo) Color.WHITE else CallKit.N_BRAND)
+            title.text = if (builtVideo) "Video call" else "Voice chat"
+            title.setTextColor(CallSurface.INK)
             (title.parent as? ViewGroup)?.removeView(title)
             mid.addView(title, Tf.ll())
             val srow = Tf.row(ctx)
             srow.addView(CallKit.blinkDot(ctx, CallKit.GREEN), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 5f))
-            statusText.setTextColor(if (builtVideo) Color.WHITE else CallKit.N_SUB)
+            statusText.setTextColor(CallSurface.SUB)
             (statusText.parent as? ViewGroup)?.removeView(statusText)
             srow.addView(statusText)
             mid.addView(srow, Tf.ll(t = 2f))
             head.addView(mid, Tf.ll(0, Tf.W, 1f))
-            head.addView(CallKit.safeBadge(ctx))
+            head.addView(View(ctx), Tf.ll(Ui.dpi(86f), 1))
             content.addView(head)
 
             if (builtVideo) buildVideoTop(ctx) else buildVoicePeople(ctx)
@@ -646,7 +614,6 @@ class CallView(
                 buildVideoDate(ctx)
             } else {
                 buildDateCard(ctx)
-                content.addView(View(ctx), LinearLayout.LayoutParams(-1, 0, 1f))
             }
             buildPanel(ctx)
             val maxW = Ui.dpi(480f)
@@ -702,75 +669,27 @@ class CallView(
         }
 
         private fun buildVoicePeople(ctx: Context) {
-            peopleRow = Tf.row(ctx, Gravity.TOP).apply { setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0); clipChildren = false }
-            fun column(face: CallFace, label: View, bars: View): LinearLayout = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-                clipChildren = false
-                addView(face, Tf.ll(Ui.dpi(116f), Ui.dpi(116f)))
-                addView(label, Tf.ll(Ui.dpi(136f), Tf.W, t = 10f))
-                val bb = FrameLayout(ctx); bb.addView(bars, LayoutParams(-2, -2, Gravity.CENTER))
-                addView(bb, Tf.ll(Ui.dpi(136f), Ui.dpi(26f), t = 10f))
-            }
-            val you = CallKit.t(ctx, "You", 16.5f, CallKit.N_INK, 600).apply { gravity = Gravity.CENTER }
-            // the heart sits inside the photo's own square, on its top-right edge — never outside it (owner, 20 Nov:
-            // it stuck out and was cut off, on both phones)
-            meFace.badge(meHeart, 34f, 34f, rightDp = 0f, topDp = 0f)
-            muteBadge.background = Tf.circle(CallKit.RED)
-            muteBadge.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.MIC, 16f, Color.WHITE)) }, LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-            muteBadge.contentDescription = "Muted"
-            meFace.badge(muteBadge, 32f, 32f, rightDp = 0f, bottomDp = 2f)
-            peerMuteBadge.background = Tf.circle(CallKit.RED)
-            peerMuteBadge.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.MIC, 16f, Color.WHITE)) }, LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-            peerMuteBadge.contentDescription = "Their mic is off"
-            peerFace.badge(peerMuteBadge, 32f, 32f, rightDp = 0f, bottomDp = 2f)
-            peerFace.badge(peerHeart, 34f, 34f, rightDp = 0f, topDp = 0f)
-            meCol = column(meFace, you, meBars)
-            peerCol = column(peerFace, peerLabel, peerBars)
-            peopleRow.addView(meCol, Tf.ll(Ui.dpi(136f), Tf.W))
-            peopleRow.addView(View(ctx), Tf.ll(0, 1, 1f))
-            peopleRow.addView(peerCol, Tf.ll(Ui.dpi(136f), Tf.W))
-            content.addView(peopleRow, Tf.ll(Tf.M, Tf.W, t = 44f))
+            val block = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { gravity = Gravity.CENTER; clipChildren = false }
+            val frame = FrameLayout(ctx)
+            frame.addView(CallPortraitWave(ctx), LayoutParams(-1, -1))
+            frame.addView(peerFace, LayoutParams(Ui.dpi(152f), Ui.dpi(152f), Gravity.CENTER))
+            peerFace.badge(peerHeart, 32f, 32f, rightDp = 2f, topDp = 2f)
+            peerCol = block
+            meCol = View(ctx)
+            block.addView(frame, Tf.ll(Ui.dpi(245f), Ui.dpi(211f)))
+            peerLabel.setTextColor(CallSurface.INK)
+            peerLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(34f))
+            block.addView(peerLabel, Tf.ll(Tf.M, Tf.W, t = 9f))
+            val bars = FrameLayout(ctx)
+            bars.addView(peerBars, LayoutParams(-2, -2, Gravity.CENTER))
+            block.addView(bars, Tf.ll(Tf.W, Ui.dpi(22f), t = 5f))
+            content.addView(block, LinearLayout.LayoutParams(-1, 0, 1f))
         }
 
         private fun buildDateCard(ctx: Context) {
-            dateCard = Tf.col(ctx).apply { clipChildren = false }
-            // the card's hard shadow (4 px right and down), drawn behind it: the box is exactly the card's size
-            dateBox = object : FrameLayout(ctx) {
-                private val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }   // Night Highlights: flat, no hard shadow
-                private val rr = RectF()
-                override fun dispatchDraw(c: Canvas) {
-                    val d = Ui.dp(4f); val r = Ui.dp(20f)
-                    rr.set(d, d, width + d, height + d)
-                    c.drawRoundRect(rr, r, r, sp)
-                    super.dispatchDraw(c)
-                }
-            }.apply { clipChildren = false }
-            val card = FrameLayout(ctx).apply {
-                background = Tf.box(CallKit.N_CARD, 20f, 1f, CallKit.N_LINE)
-                setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
-                minimumHeight = Ui.dpi(66f)
-            }
-            // not liked yet: "Date Riya?" + the heart
-            dateTitle.setLineSpacing(0f, 1.1f)
-            dateAsk.addView(dateTitle, Tf.ll(0, Tf.W, 1f))
-            heartBtn = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { minimumWidth = Ui.dpi(64f) }
-            heartCircle = FrameLayout(ctx).apply { background = Tf.circle(Color.argb(41, 201, 184, 255)) }
-            heartCircle.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(28f)) }, LayoutParams(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
-            heartBtn.addView(heartCircle, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
-            heartBtn.addView(CallKit.t(ctx, "Reconnect", 12f, CallKit.N_BRAND, 700), Tf.ll(t = 2f))
-            heartBtn.setOnClickListener { like(heartBtn, heartCircle) }
-            dateAsk.addView(heartBtn, Tf.ll(l = 12f))
-            // after the heart: "Request sent" + Go to Chat
-            val sentLeft = Tf.row(ctx)
-            sentLeft.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(20f)) }, Tf.ll(Ui.dpi(20f), Ui.dpi(20f), r = 8f))
-            sentLeft.addView(CallKit.t(ctx, "Request sent", 18f, CallKit.N_INK, 800))
-            dateSent.addView(sentLeft, Tf.ll(0, Tf.W, 1f))
-            dateSent.addView(goChatPill(ctx, false), Tf.ll(Tf.W, Ui.dpi(44f), l = 12f))
-            card.addView(dateAsk, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
-            card.addView(dateSent, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
-            dateBox.addView(card, LayoutParams(-1, -2))
-            dateCard.addView(dateBox, Tf.ll(Tf.M, Tf.W))
-            dateCard.addView(dateErr, Tf.ll(Tf.M, Tf.W, l = 4f, t = 12f, r = 4f))
-            content.addView(dateCard, Tf.ll(Tf.M, Tf.W, l = 34f, t = 30f, r = 34f))
+            dateCard = Tf.col(ctx, Gravity.END)
+            dateCard.addView(reconnectButton(ctx, false) { openPeer() }, Tf.ll(Tf.W, Ui.dpi(46f)))
+            content.addView(dateCard, Tf.ll(Tf.M, Tf.W, l = 25f, r = 25f, b = 8f))
         }
 
         private fun goChatPill(ctx: Context, video: Boolean): LinearLayout = Tf.row(ctx, Gravity.CENTER).apply {
@@ -816,6 +735,7 @@ class CallView(
             tile.addView(tileBox, LayoutParams(-1, -1))
             tileBorder.isClickable = false
             tile.addView(tileBorder, LayoutParams(-1, -1))
+            tile.addView(localCameraOff, LayoutParams(-1, Ui.dpi(24f), Gravity.BOTTOM).apply { setMargins(Ui.dpi(5f), 0, Ui.dpi(5f), Ui.dpi(5f)) })
             tileHeart.scaleSmall()
             tile.addView(tileHeart, LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.END or Gravity.TOP).apply { rightMargin = Ui.dpi(5f); topMargin = Ui.dpi(5f) })
             tileHeart.elevation = Ui.dp(10f)
@@ -869,10 +789,10 @@ class CallView(
 
         private fun buildPanel(ctx: Context) {
             val v = builtVideo
-            panel = FrameLayout(ctx).apply { background = Tf.topRound(CallKit.N_CARD, if (v) 22f else 30f); clipToOutline = true; isClickable = true }
-            panel.addView(CallKit.panelDoodles(ctx), LayoutParams(-1, -1))
+            panel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 26f, 1f, CallSurface.LINE); clipToOutline = true; isClickable = true }
+            duration.setTextColor(CallSurface.INK); balance.setTextColor(CallSurface.INK)
             val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            if (v) pc.setPadding(Ui.dpi(16f), Ui.dpi(4f), Ui.dpi(16f), Ui.dpi(16f)) else pc.setPadding(Ui.dpi(22f), Ui.dpi(12f), Ui.dpi(22f), Ui.dpi(34f))
+            pc.setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(11f))
             if (v) {
                 val handle = FrameLayout(ctx).apply { setOnClickListener { hideUi = true; bind() }; contentDescription = "Hide call buttons" }
                 handle.addView(View(ctx).apply { background = Tf.box(Color.argb(89, 255, 255, 255), 3f) }, LayoutParams(Ui.dpi(40f), Ui.dpi(5f), Gravity.CENTER))
@@ -908,42 +828,45 @@ class CallView(
             bal.addView(plus, Tf.ll().apply { setMargins(-Ui.dpi(9f), -Ui.dpi(9f), -Ui.dpi(9f), -Ui.dpi(9f)) })
             right.addView(bal, Tf.ll())
             row.addView(right)
-            pc.addView(row, Tf.ll(Tf.M, Tf.W, b = if (v) 4f else 9f))
+            pc.addView(row, Tf.ll(Tf.M, Tf.W, b = 4f))
             val btns = Tf.row(ctx, Gravity.TOP).apply { setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0) }
             val s = session
-            val sz = if (v) 44f else 52f
-            muteBtn = CallKit.RoundBtn(ctx, "Mute", sz, Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255), CallKit.svg(CallKit.MIC, 24f), compact = v) { s.toggleMute() }
+            val sz = if (v) 44f else 46f
+            muteBtn = CallKit.RoundBtn(ctx, "Mute", sz, CallSurface.SOFT, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.MIC_ON, 22f, CallSurface.INK), compact = v) { s.toggleMute() }
             btns.addView(muteBtn); btns.addView(View(ctx), Tf.ll(0, 1, 1f))
             if (!v) {
                 // voice → video (owner, 20 Nov): asks the other person; the call then costs the video price
-                videoBtn = CallKit.RoundBtn(ctx, "Video", sz, Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255), CallKit.svg(CallKit.CAMERA, 24f)) {
+                videoBtn = CallKit.RoundBtn(ctx, "Video", sz, CallSurface.SOFT, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.CAMERA, 22f, CallSurface.INK)) {
                     if (s.videoAskMine) s.cancelVideoAsk() else s.askVideo()
                 }
                 videoBtn.contentDescription = "Switch to video call"
                 btns.addView(videoBtn); btns.addView(View(ctx), Tf.ll(0, 1, 1f))
             }
             if (v) {
-                camBtn = CallKit.RoundBtn(ctx, "Camera", 44f, Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255), CallKit.svg(CallKit.CAMERA, 24f), compact = true) { s.toggleCam() }
+                camBtn = CallKit.RoundBtn(ctx, "Camera", 44f, CallSurface.SOFT, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.CAMERA, 22f, CallSurface.INK), compact = true) { s.toggleCam() }
                 btns.addView(camBtn); btns.addView(View(ctx), Tf.ll(0, 1, 1f))
             }
-            val end = CallKit.RoundBtn(ctx, "End", if (v) 52f else 62f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700, compact = v) { askExitOrEnd() }
+            val end = CallKit.RoundBtn(ctx, "End", if (v) 50f else 54f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700, compact = v) { askExitOrEnd() }
             btns.addView(end); btns.addView(View(ctx), Tf.ll(0, 1, 1f))
             flipBtn = null; lastFlipOk = null
             if (v) {
                 // Flip: front ↔ back camera (owner, 23 Nov: only the front camera worked on a video call)
-                val fb = CallKit.RoundBtn(ctx, "Flip", 44f, Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255), CallKit.svg(CallKit.SWITCH_CAM, 24f), compact = true) { flipCamera() }
+                val fb = CallKit.RoundBtn(ctx, "Flip", 44f, CallSurface.SOFT, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.SWITCH_CAM, 22f, CallSurface.INK), compact = true) { flipCamera() }
                 fb.contentDescription = "Switch between front and back camera"
                 flipBtn = fb
                 btns.addView(fb); btns.addView(View(ctx), Tf.ll(0, 1, 1f))
             }
-            speakerBtn = CallKit.RoundBtn(ctx, "Speaker", sz, Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255), CallKit.svg(CallKit.SPEAKER, 24f), compact = v) { s.toggleSpeaker() }
+            speakerBtn = CallKit.RoundBtn(ctx, "Speaker", sz, CallSurface.SOFT, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.SPEAKER, 22f, CallSurface.INK), compact = v) { s.toggleSpeaker() }
             btns.addView(speakerBtn)
+            for (i in 0 until btns.childCount) (btns.getChildAt(i) as? CallKit.RoundBtn)?.apply {
+                text.visibility = GONE; minimumWidth = Ui.dpi(48f)
+            }
             pc.addView(btns, Tf.ll(Tf.M, Tf.W))
             panel.addView(pc, LayoutParams(-1, -2))
-            content.addView(panel, Tf.ll(Tf.M, Tf.W))
+            content.addView(panel, Tf.ll(Tf.M, Tf.W, l = 16f, r = 16f, b = 12f))
         }
 
-        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s.uppercase(), 10.5f, Ui.c("#E5DFFF"), 600).apply { letterSpacing = 1f / 10.5f }
+        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s.uppercase(), 10.5f, CallSurface.SUB, 600).apply { letterSpacing = 1f / 10.5f }
 
         private fun buildEnded(ctx: Context) {
             endedOverlay.removeAllViews()
@@ -962,6 +885,11 @@ class CallView(
             endedLabel.fontFeatureSettings = "tnum"
             card.addView(endedLabel.free(), Tf.ll(t = 10f))
             card.addView(endedNote.free(), Tf.ll(t = 10f))
+            card.addView(reconnectButton(ctx, true) { leave("/chats") }, Tf.ll(Tf.M, Ui.dpi(46f), t = 15f))
+            card.addView(CallKit.t(ctx, "Back", 14f, Color.WHITE, 700).apply {
+                gravity = Gravity.CENTER
+                setOnClickListener { session.onCallEnded() }
+            }, Tf.ll(Tf.M, Ui.dpi(44f), t = 3f))
             endedOverlay.addView(card, LayoutParams(-2, -2, Gravity.CENTER))
             endedOverlay.setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f))
             endedOverlay.visibility = GONE
@@ -1018,24 +946,14 @@ class CallView(
                 meFace.border(if (s.meSpeaking) CallKit.N_ACC else Color.WHITE)
                 peerFace.border(if (s.peerSpeaking) CallKit.N_ACC else Color.WHITE)
                 peerLabel.text = first.ifEmpty { "…" }
-                show(meBars, s.meSpeaking && !ended, invisible = true)
                 show(peerBars, s.peerSpeaking && !ended, invisible = true)
-                badge(meHeart, s.theyLiked)
                 badge(peerHeart, liked)
-                muteBadge.visibility = if (s.muted) VISIBLE else GONE
-                peerMuteBadge.visibility = if (s.peerMuted && !ended) VISIBLE else GONE
-                dateTitle.showLabel(R.string.label_call_view_reconnect_with, peerName)
-                dateAsk.visibility = if (liked) INVISIBLE else VISIBLE
-                dateSent.visibility = if (liked) VISIBLE else INVISIBLE
-                heartCircle.alpha = if (flying) .35f else 1f
-                dateErr.text = likeErr; dateErr.visibility = if (likeErr.isEmpty()) GONE else VISIBLE
-                heartBtn.contentDescription = "Reconnect with $peerName"
                 showBtns.visibility = GONE
                 val asking = s.videoAskMine
                 if (lastVideoAsk != asking) {
                     lastVideoAsk = asking
-                    videoBtn.set(if (asking) "Asking…" else "Video", if (asking) Color.WHITE else Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255),
-                        CallKit.svg(CallKit.CAMERA, 24f, if (asking) CallKit.PURPLE else Color.WHITE))
+                    videoBtn.set(if (asking) "Asking…" else "Video", if (asking) CallSurface.ACTIVE else CallSurface.SOFT, 0f, Color.TRANSPARENT,
+                        CallKit.svg(CallKit.CAMERA, 24f, if (asking) CallKit.PURPLE else CallSurface.INK))
                     videoBtn.contentDescription = if (asking) "Waiting for them to accept video. Tap to cancel" else "Switch to video call"
                 }
                 videoBtn.isEnabled = s.canSwitchVideo
@@ -1056,7 +974,7 @@ class CallView(
                 if (posterKey != s.otherPhoto) { posterKey = s.otherPhoto; CallPics.fill(ctx, s.otherPhoto, dm.widthPixels, dm.heightPixels) { b -> if (posterKey == s.otherPhoto) poster.bitmap = b } }
                 val rv = s.media?.remoteView
                 placeIn(remoteBox, rv)
-                if (s.practice) remoteBox.visibility = GONE else remoteBox.visibility = if (s.peerVideoOn) VISIBLE else INVISIBLE
+                remoteBox.visibility = if (s.practice) GONE else if (s.peerVideoOn) VISIBLE else INVISIBLE
                 // (test pictures: the made-up call can show her camera off too)
                 val peerOff = (!s.practice || s.mode == CallSession.Mode.PREVIEW) && !s.peerVideoOn
                 if (s.peerVideoOn) everVideo = true
@@ -1077,6 +995,8 @@ class CallView(
                     }
                     tileFace.visibility = if (tilePhoto.bitmap != null) GONE else VISIBLE
                 }
+                localCameraOff.visibility = if (s.camOff) VISIBLE else GONE
+                tile.contentDescription = if (s.camOff) "Your profile photo. Camera off" else "Your camera"
                 if (lastTileTalk != s.meSpeaking) { lastTileTalk = s.meSpeaking; tileBorder.background = Tf.box(Color.TRANSPARENT, 18f, 3f, if (s.meSpeaking) CallKit.LILAC else Color.WHITE) }
                 // tap the picture (or the arrow) to hide / show the buttons
                 val hidden = hideUi && !ended
@@ -1089,15 +1009,15 @@ class CallView(
                 showBtns.showLabel(R.string.label_call_view_show_buttons, if (s.showLeft && left1 != null && !ended) CallKit.fmtLeft(left1) + " left" else CallKit.fmt(s.seconds))
                 showBtns.visibility = if (hidden) VISIBLE else GONE
                 // Flip works while my camera is on (the practice call: once its camera is there)
-                val flipOk = !s.camOff && !ended && (!s.practice || practiceCam != null || s.mode == CallSession.Mode.PREVIEW)
+                val flipOk = camOn && !ended && (!s.practice || practiceCam != null || s.mode == CallSession.Mode.PREVIEW)
                 if (lastFlipOk != flipOk) {
                     lastFlipOk = flipOk
                     flipBtn?.let { fb -> fb.isEnabled = flipOk; fb.alpha = if (flipOk) 1f else .45f }
                 }
                 if (lastCamOff != s.camOff) {
                     lastCamOff = s.camOff
-                    camBtn.set(if (s.camOff) "Camera on" else "Camera", if (s.camOff) Color.WHITE else Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255),
-                        CallKit.svg(if (s.camOff) CallKit.CAMERA_OFF else CallKit.CAMERA, 24f, if (s.camOff) CallKit.INK else Color.WHITE))
+                    camBtn.set(if (s.camOff) "Camera on" else "Camera", if (s.camOff) CallSurface.OFF else CallSurface.ACTIVE, 0f, Color.TRANSPARENT,
+                        CallKit.svg(if (s.camOff) CallKit.CAMERA_OFF else CallKit.CAMERA, 24f, CallSurface.INK))
                 }
             }
             // the panel: the caller sees the time his coins have left, counting down (owner, 20 Nov — it used to
@@ -1127,13 +1047,13 @@ class CallView(
             }
             if (lastMuted != s.muted) {
                 lastMuted = s.muted
-                muteBtn.set(if (s.muted) "Unmute" else "Mute", if (s.muted) Color.WHITE else Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255),
-                    CallKit.svg(CallKit.MIC, 24f, if (s.muted) CallKit.INK else Color.WHITE))
+                muteBtn.set(if (s.muted) "Unmute" else "Mute", if (s.muted) CallSurface.OFF else CallSurface.SOFT, 0f, Color.TRANSPARENT,
+                    CallKit.svg(if (s.muted) CallKit.MIC else CallKit.MIC_ON, 24f, CallSurface.INK))
             }
             if (lastSpeaker != s.speakerOn) {
                 lastSpeaker = s.speakerOn
-                speakerBtn.set("Speaker", if (s.speakerOn) Color.WHITE else Color.argb(31, 255, 255, 255), 1f, Color.argb(56, 255, 255, 255),
-                    CallKit.svg(if (s.speakerOn) CallKit.SPEAKER_ON else CallKit.SPEAKER, 24f, if (s.speakerOn) CallKit.PURPLE else Color.WHITE))
+                speakerBtn.set("Speaker", if (s.speakerOn) CallSurface.ACTIVE else CallSurface.SOFT, 0f, Color.TRANSPARENT,
+                    CallKit.svg(if (s.speakerOn) CallKit.SPEAKER_ON else CallKit.SPEAKER, 24f, if (s.speakerOn) CallKit.PURPLE else CallSurface.INK))
             }
 
             // over the call (hidden while Go to Chat is open, unless the call is over)
@@ -1329,7 +1249,8 @@ class CallView(
             if (photo != raw) {
                 raw = photo
                 face.setPhoto(photo)
-                if (photo.isNotEmpty()) CallPics.blurred(context, photo, width.coerceAtLeast(Ui.dpi(360f)), height.coerceAtLeast(Ui.dpi(760f))) { b -> blur.bitmap = b } else blur.bitmap = null
+                blur.bitmap = null
+                if (photo.isNotEmpty()) CallPics.blurred(context, photo, width.coerceAtLeast(Ui.dpi(360f)), height.coerceAtLeast(Ui.dpi(760f))) { b -> if (raw == photo) blur.bitmap = b }
             }
             ring.background = Tf.circle(Color.TRANSPARENT, 2f, if (speaking) Color.argb(230, 184, 168, 255) else Color.argb(46, 255, 255, 255))
             name.text = CallKit.firstName(n).ifEmpty { "…" }

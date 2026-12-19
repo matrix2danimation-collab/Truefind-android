@@ -33,7 +33,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_BG) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
     private val video = Tf.s(call, "type") == "video"
-    private val ringArt: VoiceRingArt
+    private val ringArt = CallPortraitWave(ctx, CallKit.N_BRAND)
     private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .18f }
     private val face = CallFace(ctx, 156f, 4f)
     private val noteText = CallKit.t(ctx, "", 13.5f, Ui.c("#FDE68A"), 700)
@@ -78,10 +78,10 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         }
         mid.addView(chip, Tf.ll())
         val ph = FrameLayout(ctx).apply { clipChildren = false }
-        ph.addView(WaveRings(ctx), LayoutParams(Ui.dpi(156f), Ui.dpi(156f)))
+        ph.addView(ringArt, LayoutParams(-1, -1))
         face.elevation = Ui.dp(18f)
         face.outlineSpotShadowColorCompat(Color.argb(160, 0, 0, 0))
-        ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f)))
+        ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f), Gravity.CENTER))
         val badge = FrameLayout(ctx).apply {
             background = Tf.circle(if (video) Ui.c("#8063FF") else Ui.c("#16A34A"), 3f, Color.WHITE)
             elevation = Ui.dp(20f)
@@ -89,8 +89,8 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
             addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.svg(CallKit.VIDEO_GLYPH, 19f) else CallKit.svg(CallKit.PHONE, 18f)) },
                 LayoutParams(Ui.dpi(if (video) 19f else 18f), Ui.dpi(if (video) 19f else 18f), Gravity.CENTER))
         }
-        ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(6f) })
-        mid.addView(ph, Tf.ll(Ui.dpi(156f), Ui.dpi(156f), t = 14f + 14f, b = 6f))
+        ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(43f); bottomMargin = Ui.dpi(21f) })
+        mid.addView(ph, Tf.ll(Ui.dpi(234f), Ui.dpi(190f), t = 12f, b = 4f))
         mid.addView(CallKit.t(ctx, name, 32f, Color.WHITE, 800).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             setShadowLayer(Ui.dp(12f), 0f, Ui.dp(2f), Color.argb(77, 0, 0, 0))
@@ -100,10 +100,6 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         mid.addView(CallingDots(ctx), Tf.ll(t = 14f))
         col.addView(mid, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        ringArt = VoiceRingArt(ctx, top, mid)
-        col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
-        ringArt.caption(name, incomingLabel)
-        ringArt.show(!video)
 
         // Accept / Decline
         bottom = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; setPadding(Ui.dpi(34f), 0, Ui.dpi(34f), Ui.dpi(38f)) }
@@ -177,7 +173,8 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     }
 
     private fun paintBusy() {
-        ringArt.show(!video && !busy)
+        ringArt.on = !busy
+        ringArt.visibility = if (busy) View.INVISIBLE else View.VISIBLE
         declineBox.alpha = if (busy) .55f else 1f
         acceptBox.alpha = if (busy) .75f else 1f
         acceptPulse.visibility = if (busy) GONE else VISIBLE

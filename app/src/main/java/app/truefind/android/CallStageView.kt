@@ -31,7 +31,6 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
     private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
 
-    private val ringArt: VoiceRingArt
     private val kind: TextView
     private val photo: ImageView
     private val line: TextView
@@ -40,6 +39,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     private val cancelBox: LinearLayout
     private val spacer: View
     private val pulses: PulseView
+    private val callWave = CallPortraitWave(ctx, CallKit.N_BRAND)
     var onCancel: (() -> Unit)? = null
 
     init {
@@ -63,22 +63,21 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
         pulses = PulseView(ctx, LILAC)
-        ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
+        ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
+        ph.addView(callWave, LayoutParams(-1, -1))
         photo = ImageView(ctx).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LAV2); setStroke(Ui.dpi(4f), CallKit.N_CARD) }
             setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
             elevation = Ui.dp(8f)
         }
-        ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
+        ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
+        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(220f), Ui.dpi(179f)).apply { bottomMargin = Ui.dpi(18f) })
         line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Ui.text(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
         col.addView(center, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        ringArt = VoiceRingArt(ctx, top, center)
-        col.addView(ringArt, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // bottom panel
         val panel = LinearLayout(ctx).apply {
@@ -135,10 +134,10 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             photo.scaleType = ImageView.ScaleType.CENTER
             photo.setImageDrawable(PathIcon(if (video) PathIcon.VIDEO else PathIcon.PHONE, PURPLE, 52f))
         }
-        val animateVoice = !video && stage == "calling"
-        if (animateVoice) ringArt.caption(line.text, kind.text)
-        ringArt.show(animateVoice)
-        if (animateVoice) pulses.stop() else pulses.start()
+        val calling = stage == "calling"
+        callWave.visibility = if (calling) View.VISIBLE else View.GONE
+        pulses.visibility = if (calling) View.GONE else View.VISIBLE
+        if (calling) pulses.stop() else pulses.start()
         if (visibility != View.VISIBLE) {
             visibility = View.VISIBLE
             alpha = 0f; scaleX = 0.97f; scaleY = 0.97f
