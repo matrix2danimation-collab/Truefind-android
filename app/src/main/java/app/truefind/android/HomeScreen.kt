@@ -249,7 +249,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = m.pi(15f); marginEnd = m.pi(15f); topMargin = m.pi(16f)
+            topMargin = m.pi(16f)
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
@@ -346,51 +346,22 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     private fun footButton(b: FrameLayout, v: View) = b.addView(v, LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
 
-    /** The compact daily strip keeps claim on the left and Share in the former timer slot. */
+    /** Preserve the existing daily claim and native Share actions under the supplied Home artwork. */
     private fun goldenShareStrip(): View {
-        val ctx = context
-        fun rounded(from: String, to: String, stroke: String, radius: Float) =
-            GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c(from), Ui.c(to))).apply {
-                cornerRadius = m.px(radius)
-                setStroke(m.pi(1f).coerceAtLeast(1), Ui.c(stroke))
-            }
-        val fg = Ui.c("#50310E")
-        val claim = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = Ui.dpi(48f)
-            addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(29f), m.pi(29f)))
-            val labels = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            labels.addView(HD.tx(ctx, m, "Share TrueFind", 14f, fg, 900))
-            goldDailyCaption = HD.tx(ctx, m, "Daily reward", 12f, Ui.c("#745632"), 600)
-            labels.addView(goldDailyCaption)
-            addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = m.pi(9f) })
-            isFocusable = true
-            setOnClickListener { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
+        goldDailyCaption = TextView(context).apply {
+            text = "Daily reward"
+            setTextColor(Ui.c("#216B37"))
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            includeFontPadding = false
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            textDirection = View.TEXT_DIRECTION_LTR
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        val share = FrameLayout(ctx).apply {
-            minimumWidth = Ui.dpi(66f)
-            minimumHeight = Ui.dpi(48f)
-            contentDescription = "Share App"
-            isFocusable = true
-            setOnClickListener { shareApp() }
-            Ui.pressable(this, 0.97f)
-            addView(HD.tx(ctx, m, "Share", 13f, Ui.c("#FFE294"), 900).apply {
-                gravity = Gravity.CENTER
-                setPadding(m.pi(10f), 0, m.pi(10f), 0)
-                background = rounded("#2B241B", "#13100D", "#C29A42", 9f)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LayoutParams(-1, m.pi(31f), Gravity.CENTER))
-        }
-        return LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = ShareStripReferenceBackground(m.px(12f), m.pi(1f).coerceAtLeast(1).toFloat())
-            minimumHeight = m.pi(57f)
-            setPaddingRelative(m.pi(13f), m.pi(1f), m.pi(9f), m.pi(1f))
-            addView(claim, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(share, LinearLayout.LayoutParams(-2, -2).apply { marginStart = m.pi(8f) })
-        }
+        return HomeShareArtwork(context, goldDailyCaption,
+            onClaim = { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } },
+            onShare = { shareApp() })
     }
 
     private fun paintGoldenDaily() {
@@ -1553,67 +1524,80 @@ class PullGesture(ctx: Context) {
 @Suppress("unused") private val keepVG: Class<*> = ViewGroup::class.java
 
 /** Flat-color samples from the supplied 468x74 strip, with its original diagonal highlight. */
-private class ShareStripReferenceBackground(
-    private val radius: Float,
-    private val edge: Float
-) : android.graphics.drawable.Drawable() {
-    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    private val rect = android.graphics.RectF()
-    private val colors = android.graphics.Color::parseColor
-    private val baseColors = arrayOf("#FAE8CE", "#FAE3C4", "#FAE2C2", "#FBE0BF", "#FCDFBC",
-        "#FBDEB8", "#FBDCB3", "#FCDAB1", "#FBD8AE", "#FAD6AA").map(colors).toIntArray()
-    private val creamColors = arrayOf("#F9E8CE", "#FAE8CE", "#FBE7CE", "#FBE6CA",
-        "#FCE5C6", "#FBE2C3", "#FBE2C3").map(colors).toIntArray()
-    private val baseStops = floatArrayOf(0f, 0.34f, 0.421f, 0.506f, 0.592f,
-        0.677f, 0.763f, 0.848f, 0.934f, 1f)
-    private val creamStops = floatArrayOf(0f, 0.25f, 0.335f, 0.421f, 0.506f, 0.592f, 1f)
-    private var base: android.graphics.Shader? = null
-    private var highlight: android.graphics.Shader? = null
-    private var opacity = 255
-
-    override fun onBoundsChange(bounds: android.graphics.Rect) {
-        rect.set(bounds)
-        val w = rect.width()
-        val h = rect.height()
-        if (w <= 0f || h <= 0f) return
-        fun horizontal(samples: IntArray, stops: FloatArray) = android.graphics.LinearGradient(
-            rect.left, rect.top, rect.right, rect.top, samples, stops, android.graphics.Shader.TileMode.CLAMP
-        )
-        base = horizontal(baseColors, baseStops)
-        // The transition runs from x=303 at the top to x=149 at the bottom, in 468px reference coordinates.
-        val x = rect.left + w * (303f / 468f)
-        val slope = w * (154f / 468f) / h
-        val feather = (w * (7f / 468f)) / (1f + slope * slope)
-        val mask = android.graphics.LinearGradient(
-            x - feather / 2f, rect.top - slope * feather / 2f,
-            x + feather / 2f, rect.top + slope * feather / 2f,
-            android.graphics.Color.WHITE, android.graphics.Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP
-        )
-        highlight = android.graphics.ComposeShader(horizontal(creamColors, creamStops), mask, android.graphics.PorterDuff.Mode.DST_IN)
+/** Original 720x138 artwork; only the caption is live because the screenshot advertises a different reward. */
+private class HomeShareArtwork(
+    context: Context,
+    private val caption: TextView,
+    onClaim: () -> Unit,
+    onShare: () -> Unit
+) : FrameLayout(context) {
+    private val art = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.tf_home_share_reference)
+    private val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+    private val subtitleSample = android.graphics.Rect(138, 102, 506, 103)
+    private val subtitleMask = android.graphics.RectF(138f, 74f, 506f, 99f)
+    private val fullArt = android.graphics.RectF(0f, 0f, 720f, 138f)
+    private val claim = View(context).apply {
+        isFocusable = true
+        setOnClickListener { onClaim() }
+        androidx.core.view.ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = "android.widget.Button"
+                info.contentDescription = "Share True Find. ${caption.text}"
+            }
+        })
+    }
+    private val share = View(context).apply {
+        isFocusable = true
+        contentDescription = "Share App"
+        setOnClickListener { onShare() }
+        androidx.core.view.ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = "android.widget.Button"
+            }
+        })
     }
 
-    override fun draw(canvas: android.graphics.Canvas) {
-        if (rect.isEmpty) return
-        paint.style = android.graphics.Paint.Style.FILL
-        paint.alpha = opacity
-        paint.shader = base
-        canvas.drawRoundRect(rect, radius, radius, paint)
-        paint.shader = highlight
-        canvas.drawRoundRect(rect, radius, radius, paint)
-        paint.shader = null
-        paint.style = android.graphics.Paint.Style.STROKE
-        paint.strokeWidth = edge
-        paint.color = android.graphics.Color.rgb(227, 199, 159)
-        paint.alpha = opacity
-        val inset = edge / 2f
-        canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
-            (radius - inset).coerceAtLeast(0f), (radius - inset).coerceAtLeast(0f), paint)
+    init {
+        setWillNotDraw(false)
+        layoutDirection = View.LAYOUT_DIRECTION_LTR
+        addView(claim)
+        addView(share)
+        addView(caption)
     }
 
-    override fun setAlpha(alpha: Int) { opacity = alpha; invalidateSelf() }
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
-        paint.colorFilter = colorFilter
-        invalidateSelf()
+    private fun scaled(px: Int, width: Int): Int = (px * width + 360) / 720
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = scaled(113, w)
+        fun exact(v: Int) = MeasureSpec.makeMeasureSpec(v, MeasureSpec.EXACTLY)
+        caption.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 22f * w / 720f)
+        caption.measure(exact(scaled(504, w) - scaled(141, w)), exact(scaled(87, w) - scaled(60, w)))
+        claim.measure(exact(scaled(515, w)), exact(h))
+        share.measure(exact(w - scaled(515, w)), exact(h))
+        setMeasuredDimension(w, h)
     }
-    @Deprecated("Deprecated by Drawable") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val w = right - left
+        claim.layout(0, 0, claim.measuredWidth, height)
+        share.layout(claim.measuredWidth, 0, w, height)
+        val x = scaled(141, w)
+        val y = scaled(60, w)
+        caption.layout(x, y, x + caption.measuredWidth, y + caption.measuredHeight)
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val scale = width / 720f
+        val saved = canvas.save()
+        canvas.scale(scale, scale)
+        canvas.translate(0f, -14f)
+        canvas.drawBitmap(art, null, fullArt, paint)
+        // Replace just the old subtitle band with the unmarked row immediately below it.
+        canvas.drawBitmap(art, subtitleSample, subtitleMask, paint)
+        canvas.restoreToCount(saved)
+    }
 }
