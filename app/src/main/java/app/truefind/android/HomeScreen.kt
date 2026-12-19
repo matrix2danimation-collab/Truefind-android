@@ -250,7 +250,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = m.pi(16f); marginEnd = m.pi(16f); topMargin = m.pi(5f)
+            marginStart = m.pi(15f); marginEnd = m.pi(15f); topMargin = m.pi(5f)
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
@@ -362,7 +362,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             minimumHeight = Ui.dpi(48f)
             addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(29f), m.pi(29f)))
             val labels = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            labels.addView(HD.tx(ctx, m, "Daily Free Coins", 14f, fg, 900))
+            labels.addView(HD.tx(ctx, m, "Share TrueFind", 14f, fg, 900))
             goldDailyCaption = HD.tx(ctx, m, "Daily reward", 12f, fg, 600)
             labels.addView(goldDailyCaption)
             addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = m.pi(9f) })
@@ -387,6 +387,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = rounded("#FFF0CF", "#F6D09D", "#DEC493", 12f)
+            minimumHeight = m.pi(57f)
             setPaddingRelative(m.pi(13f), m.pi(1f), m.pi(9f), m.pi(1f))
             addView(claim, LinearLayout.LayoutParams(0, -2, 1f))
             addView(share, LinearLayout.LayoutParams(-2, -2).apply { marginStart = m.pi(8f) })
