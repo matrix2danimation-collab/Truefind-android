@@ -614,6 +614,8 @@ class CallSession(
         if (ending) return
         ending = true
         if (practice) { practiceEnd(); return }
+        // A staged ringing scene has a fabricated call ID and must never call the backend.
+        if (mode == Mode.PREVIEW) { host.leave(null); return }
         // closeCall disposes this session and queues CallEnder even while still ringing.
         if (closeRinging && mode == Mode.REAL && isCaller && !isRandom &&
             status == "ringing" && !everConnected) {

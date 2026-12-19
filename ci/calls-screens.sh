@@ -29,6 +29,33 @@ shot() {
   [ -n "$crash" ] && printf '%s\n' "$crash" > "${OUT:?}/${name:?}.crash.txt"
   { echo "== $name"; adb logcat -d -s TFDBG:I TFCALL:I | tail -5; } >> "${OUT:?}/debug.txt"
 }
+assert_outgoing() {
+  local name="$1" kind="$2" state="$3"
+  local xml="${OUT:?}/${name:?}.xml"
+  adb shell uiautomator dump /sdcard/tf-outgoing.xml >/dev/null || return 1
+  adb exec-out cat /sdcard/tf-outgoing.xml > "$xml" || return 1
+  python3 - "$xml" "$kind" "$state" <<'PY_CHECK'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+nodes = [n for n in root.iter('node') if n.get('package') == 'app.truefind.android']
+def bounds(n):
+    return tuple(map(int, re.findall(r'\d+', n.get('bounds', ''))))
+assert nodes, 'True Find is not visible'
+bottom = max(bounds(n)[3] for n in nodes)
+assert any(n.get('text') == sys.argv[2] for n in nodes), 'Call type is not visible'
+assert any(n.get('text') == sys.argv[3] for n in nodes), 'Call status is not visible'
+buttons = [n for n in nodes if n.get('content-desc') in ('Cancel', 'End Call') and n.get('clickable') == 'true']
+assert buttons and bounds(buttons[0])[1] > bottom * .72, 'Cancel is not near the bottom'
+for label in ('Mute', 'Speaker', 'Turn camera off' if sys.argv[2] == 'Video call' else 'Video available after answer'):
+    control = next((n for n in nodes if n.get('content-desc') == label), None)
+    assert control is not None and bounds(control)[1] > bottom * .72, f'{label} is missing from the bottom row'
+    assert control.get('enabled') == ('false' if label == 'Video available after answer' else 'true'), f'{label}: wrong enabled state'
+print(f'{sys.argv[2]} / {sys.argv[3]}: wave screen visible; all four controls near the bottom')
+PY_CHECK
+}
 C="--es tf_call"
 # Agora's call engine has to load on a phone: made and set up once like a video call, nobody is called
 adb shell am force-stop $PKG; adb logcat -c
@@ -44,7 +71,21 @@ shot c04-incoming-allow-mic 11 $C incoming-note
 shot c05-incoming-girl 11 $C incoming-voice --ez tf_girl true
 # before pick-up / not connected (the stage)
 shot c10-ringing 11 $C ringing
+if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
+  assert_outgoing c10-ringing "Voice chat" "Ringing…" || exit 1
+fi
 shot c10b-outgoing-dialing 11 $C dialing
+if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
+  assert_outgoing c10b-outgoing-dialing "Voice chat" "Connecting…" || exit 1
+fi
+shot c10c-outgoing-ringing-video 11 $C ringing-video
+if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
+  assert_outgoing c10c-outgoing-ringing-video "Video call" "Ringing…" || exit 1
+fi
+shot c10d-outgoing-dialing-video 11 $C dialing-video
+if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
+  assert_outgoing c10d-outgoing-dialing-video "Video call" "Connecting…" || exit 1
+fi
 shot c11-connecting 11 $C connecting
 shot c12-declined 11 $C declined
 shot c13-no-answer 11 $C missed
