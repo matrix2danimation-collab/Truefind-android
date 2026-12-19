@@ -1,0 +1,71 @@
+name: Verify Premium Templates are retired on Android
+on:
+  push:
+    branches: ["qa/remove-premium-profile-templates"]
+permissions:
+  contents: read
+jobs:
+  check-home-share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Assemble emulator APK
+        run: gradle assembleDebug -PtfAllAbis=true --no-daemon
+      - name: Compare Home and confirm Avatar still opens without Templates
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p share-check
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell settings put global hide_error_dialogs 1
+            adb shell input keyevent 82
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true --es tf_myring pr_bronze
+            sleep 12
+            adb exec-out screencap -p > share-check/bronze.png
+            adb shell am force-stop app.truefind.android
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true --es tf_myring pr_gold
+            sleep 12
+            adb shell uiautomator dump /sdcard/tf-ring.xml
+            adb pull /sdcard/tf-ring.xml share-check/home.xml
+            adb exec-out screencap -p > share-check/gold.png
+            ffmpeg -v error -i share-check/bronze.png -f rawvideo -pix_fmt rgb24 share-check/bronze.rgb
+            ffmpeg -v error -i share-check/gold.png -f rawvideo -pix_fmt rgb24 share-check/gold.rgb
+            python3 -c 'import re,struct,math,pathlib,xml.etree.ElementTree as E; p=pathlib.Path("share-check"); w,h=struct.unpack(">II",(p/"gold.png").read_bytes()[16:24]); n=next(n for n in E.parse(p/"home.xml").iter("node") if n.get("content-desc")=="My profile"); x,y,_,_=map(int,re.findall(r"\d+",n.get("bounds"))); d=54*w/390; a=(p/"bronze.rgb").read_bytes(); b=(p/"gold.rgb").read_bytes(); ids=[(yy*w+xx)*3 for yy in range(y,y+int(d*.50)) for xx in range(x,x+int(d)) if .36*d<math.hypot(xx-x-d/2,yy-y-d/2)<.50*d]; hits=sum(1 for i in ids if sum(abs(a[i+k]-b[i+k]) for k in range(3))>45); print("Home top-left Gold ring versus Bronze: changed annulus pixels",hits,"of",len(ids)); assert hits<len(ids)*.01'
+            adb shell am force-stop app.truefind.android
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview profile --ez tf_showcase true --es tf_myring pr_gold
+            sleep 12
+            adb shell uiautomator dump /sdcard/tf-profile.xml
+            adb pull /sdcard/tf-profile.xml share-check/profile.xml
+            adb exec-out screencap -p > share-check/profile.png
+            python3 -c 'import re,xml.etree.ElementTree as E; nodes=list(E.parse("share-check/profile.xml").iter("node")); names=[(n.get("text",""),n.get("content-desc","")) for n in nodes]; assert not any("template" in a.lower() or "template" in b.lower() for a,b in names),names; n=next(n for n in nodes if n.get("text")=="Avatar" or n.get("content-desc")=="Avatar"); x,y,a,b=map(int,re.findall(r"\d+",n.get("bounds"))); print((x+a)//2,(y+b)//2)' > share-check/avatartap.txt
+            adb shell input tap $(cat share-check/avatartap.txt)
+            sleep 4
+            adb shell uiautomator dump /sdcard/tf-avatars.xml
+            adb pull /sdcard/tf-avatars.xml share-check/avatars.xml
+            python3 -c 'import xml.etree.ElementTree as E; assert any(n.get("text")=="Avatars" for n in E.parse("share-check/avatars.xml").iter("node")); print("Avatar opens, Templates absent")'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: premium-templates-removed-preview
+          path: share-check
