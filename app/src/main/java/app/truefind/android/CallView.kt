@@ -369,6 +369,10 @@ class CallView(
         private val dotGreen = CallKit.blinkDot(ctx, CallKit.GREEN)
         private val dotRed = CallKit.blinkDot(ctx, Ui.c("#FF5A6A"))
         private val btn: CallKit.RoundBtn
+        private val controls: LinearLayout
+        private val mute: CallKit.RoundBtn
+        private val videoControl: CallKit.RoundBtn
+        private val speaker: CallKit.RoundBtn
         private val panel: FrameLayout
         private val panelContent: LinearLayout
 
@@ -399,7 +403,7 @@ class CallView(
             panel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 28f, 1f, CallSurface.LINE); clipToOutline = true }
             // The only child must wrap its content: a match-parent decoration makes
             // this panel fill the stage and leaves the weighted wave area at zero height.
-            panelContent = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
+            panelContent = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(18f)) }
             statusRow = Tf.row(ctx)
             val srow = statusRow
             srow.addView(dotGreen, Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
@@ -407,10 +411,23 @@ class CallView(
             status = CallKit.t(ctx, "", 13f, CallKit.N_CHIP, 400)
             srow.addView(status)
             panelContent.addView(srow, Tf.ll())
-            btn = CallKit.RoundBtn(ctx, "Cancel", 72f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700) { onButton() }
-            panelContent.addView(btn, Tf.ll(t = 14f))
+            btn = CallKit.RoundBtn(ctx, "Cancel", 54f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700) { onButton() }
+            controls = Tf.row(ctx, Gravity.CENTER_VERTICAL)
+            fun control(label: String, icon: String, click: () -> Unit) =
+                CallKit.RoundBtn(ctx, label, 44f, CallSurface.SOFT, 0f, Color.TRANSPARENT,
+                    CallKit.svg(icon, 22f, CallSurface.INK), compact = true, onClick = click)
+            mute = control("Mute", CallKit.MIC_ON) { session.toggleMute() }
+            videoControl = control("Video", CallKit.CAMERA) {
+                if (session.video) session.toggleCam()
+            }
+            speaker = control("Speaker", CallKit.SPEAKER) { session.toggleSpeaker() }
+            for (child in listOf(mute, videoControl, btn, speaker)) {
+                child.minimumWidth = 0
+                controls.addView(child, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            panelContent.addView(controls, Tf.ll(Tf.M, Tf.W))
             panel.addView(panelContent, LayoutParams(-1, -2))
-            col.addView(panel, Tf.ll(Tf.M, Tf.W, l = 30f, r = 30f, b = 16f))
+            col.addView(panel, Tf.ll(Tf.M, Tf.W, l = 16f, r = 16f, b = 16f))
         }
 
         private var action = ""
@@ -428,6 +445,24 @@ class CallView(
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
             kind.text = if (s.video) "Video call" else "Voice chat"
+            val outgoing = stg != "ended" && !s.goingRandom &&
+                (s.isCaller || s.call == null || s.practice)
+            for (control in listOf(mute, videoControl, speaker)) control.visibility = if (outgoing) VISIBLE else GONE
+            if (outgoing) {
+                bindSwitch(mute, if (s.muted) "Unmute" else "Mute",
+                    if (s.muted) CallKit.MIC else CallKit.MIC_ON, s.muted)
+                bindSwitch(videoControl, if (!s.video) "Video" else if (s.camOff) "Camera off" else "Camera",
+                    if (s.camOff) CallKit.CAMERA_OFF else CallKit.CAMERA, s.video && s.camOff)
+                videoControl.isEnabled = s.video
+                videoControl.alpha = if (s.video) 1f else .50f
+                videoControl.contentDescription = when {
+                    !s.video -> "Video available after answer"
+                    s.camOff -> "Turn camera on"
+                    else -> "Turn camera off"
+                }
+                bindSwitch(speaker, if (s.speakerOn) "Speaker on" else "Speaker",
+                    if (s.speakerOn) CallKit.SPEAKER_ON else CallKit.SPEAKER, s.speakerOn)
+            }
             // a Reconnect call that can't reach her: "Riya is away · Connecting you to someone online…"
             if (s.goingRandom) {
                 line.showLabel(R.string.label_call_view_is_away, who.ifEmpty { "She" })
@@ -463,12 +498,19 @@ class CallView(
             dotGreen.visibility = if (stg == "ended") GONE else VISIBLE
             dotRed.visibility = if (stg == "ended") VISIBLE else GONE
             statusRow.visibility = GONE
-            btn.text.visibility = if (stg == "ended") VISIBLE else GONE
+            btn.text.visibility = if (outgoing || stg == "ended") VISIBLE else GONE
             btn.text.setTextColor(CallSurface.INK)
             status.text = if (stg == "ended") "Not connected" else "Connecting"
             action = if (stg == "ended") "close" else "end"
-            val label = if (stg == "ended") "Close" else if (s.status == "active" && !s.practice) "End" else "Cancel"
+            val label = if (stg == "ended") "Close" else if (outgoing) "End Call" else if (s.status == "active" && !s.practice) "End" else "Cancel"
             btn.set(label, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f))
+        }
+
+        private fun bindSwitch(button: CallKit.RoundBtn, label: String, icon: String, selected: Boolean) {
+            val fg = if (selected) CallKit.PURPLE else CallSurface.INK
+            button.text.setTextColor(fg)
+            button.set(label, if (selected) CallSurface.ACTIVE else CallSurface.SOFT, 0f,
+                Color.TRANSPARENT, CallKit.svg(icon, 22f, fg))
         }
 
         // "End" on a call that is on asks first (Exit / End call); "Cancel" while it still rings stops it at once

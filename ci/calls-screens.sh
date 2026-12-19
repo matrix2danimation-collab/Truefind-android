@@ -47,9 +47,13 @@ assert nodes, 'True Find is not visible'
 bottom = max(bounds(n)[3] for n in nodes)
 assert any(n.get('text') == sys.argv[2] for n in nodes), 'Call type is not visible'
 assert any(n.get('text') == sys.argv[3] for n in nodes), 'Call status is not visible'
-buttons = [n for n in nodes if n.get('content-desc') == 'Cancel' and n.get('clickable') == 'true']
+buttons = [n for n in nodes if n.get('content-desc') in ('Cancel', 'End Call') and n.get('clickable') == 'true']
 assert buttons and bounds(buttons[0])[1] > bottom * .72, 'Cancel is not near the bottom'
-print(f'{sys.argv[2]} / {sys.argv[3]}: visible; Cancel near the bottom')
+for label in ('Mute', 'Speaker', 'Turn camera off' if sys.argv[2] == 'Video call' else 'Video available after answer'):
+    control = next((n for n in nodes if n.get('content-desc') == label), None)
+    assert control is not None and bounds(control)[1] > bottom * .72, f'{label} is missing from the bottom row'
+    assert control.get('enabled') == ('false' if label == 'Video available after answer' else 'true'), f'{label}: wrong enabled state'
+print(f'{sys.argv[2]} / {sys.argv[3]}: wave screen visible; all four controls near the bottom')
 PY_CHECK
 }
 C="--es tf_call"
