@@ -1,208 +1,180 @@
 package app.truefind.android
 
-import androidx.core.graphics.toColorInt
-
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.widget.*
+import androidx.core.graphics.toColorInt
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Measurements follow the 720px reference. Keep labels native and rewards server-driven. */
+/** Native Home activity cards, with the Share strip remaining the single Share entry. */
+@Suppress("UNUSED_PARAMETER")
 class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Unit,
                      dance: () -> Unit, sing: () -> Unit) : LinearLayout(ctx) {
-    private fun px(n: Int) = (resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
-    private val stride = px(668) + px(16)
-    private val markers = LinearLayout(ctx)
-    private val reward = TextView(ctx)
-    private var selected = -1
-    private val LAST = 3
-    private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
-        setColor(rgb.toColorInt())
-        cornerRadius = px(radius).toFloat()
+    private val accent = "#6C3BEF".toColorInt()
+    private val ink = "#231A35".toColorInt()
+    private val titles = listOf("Live Singing", "Top Games", "Live Dance")
+    private val captions = listOf("Listen in or take the mic", "Play solo or with a friend", "Catch a live performance")
+    private val actions = listOf("Open Singing", "Play Games", "Watch Live")
+    private val hues = listOf("#B22469", "#4638AD", "#006B62").map { it.toColorInt() }
+    private val tones = listOf("#FBE6EF", "#EAF0FA", "#E0F5EC").map { it.toColorInt() }
+    private val images = listOf(R.drawable.home_preview_singing,R.drawable.home_preview_games,R.drawable.home_preview_dance)
+    private val pressActions = listOf<(View) -> Unit>({ sing() }, games, { dance() })
+    private val rail = LinearLayout(ctx)
+    private val dots = LinearLayout(ctx)
+    private var stride = 1
+    private var slot = 6
+    private var shown = -1
+    private var finger = false
+    private var started = 0
+    private var snapped = false
+    private var resetAt = 0L
+    private val visibleBounds = android.graphics.Rect()
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).roundToInt()
+    private fun fill(c:Int, radius:Int, edge:Int=Color.TRANSPARENT) = GradientDrawable().apply{
+        setColor(c);cornerRadius=dp(radius).toFloat()
+        if(edge!=Color.TRANSPARENT)setStroke(dp(1),edge)
     }
-    private fun updateDots(index: Int) {
-        if (selected == index) return
-        selected = index
-        for (i in 0 until markers.childCount) {
-            val dot = (markers.getChildAt(i) as FrameLayout).getChildAt(0)
-            dot.background = rounded(if (i==index) "#6C3BEF" else "#DDD9E8",9)
-            dot.layoutParams = FrameLayout.LayoutParams(px(if(i==index) 36 else 14),px(14),Gravity.CENTER)
+    private fun nextAllowed(): Boolean {
+        if (!isAttachedToWindow || !hasWindowFocus() || windowVisibility != VISIBLE || finger) return false
+        if ((context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true) return false
+        if (Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f) == 0f) return false
+        return getGlobalVisibleRect(visibleBounds) && visibleBounds.height() >= dp(188)
+    }
+    private val auto:Runnable = object : Runnable {
+        override fun run() {
+            if (!isAttachedToWindow) return
+            if(nextAllowed() && SystemClock.uptimeMillis() >= resetAt) select(slot+1)
+            else postDelayed(this,350L)
         }
     }
-    private val pager = object : HorizontalScrollView(ctx) {
-        private var start = 0
-        private var released = false
-        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-            if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-                start = (scrollX.toFloat()/stride).roundToInt()
-                released = false
+    private fun arm() {
+        resetAt=SystemClock.uptimeMillis()+4000L
+        removeCallbacks(auto)
+        if(isAttachedToWindow)postDelayed(auto,4000L)
+    }
+    private val settle = Runnable {
+        if(slot !in 3..11) {
+            slot=6+slot.mod(3)
+            pager.scrollTo(slot*stride,0)
+        }
+        displaySelection()
+    }
+    private fun select(target:Int) {
+        slot=target.coerceIn(0,14)
+        val reduce = Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f
+        if(reduce)pager.scrollTo(slot*stride,0) else pager.smoothScrollTo(slot*stride,0)
+        displaySelection()
+        removeCallbacks(settle)
+        postDelayed(settle,420L)
+        arm()
+    }
+    private val pager:HorizontalScrollView = object : HorizontalScrollView(ctx) {
+        override fun dispatchTouchEvent(event:MotionEvent):Boolean {
+            if(event.actionMasked==MotionEvent.ACTION_DOWN) {
+                finger=true; started=(scrollX.toFloat()/stride).roundToInt(); snapped=false
+                removeCallbacks(auto); removeCallbacks(settle)
             }
-            val result = super.dispatchTouchEvent(ev)
-            if (!released && (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL)) {
-                val dx = scrollX - start*stride
-                snap(if (kotlin.math.abs(dx) > stride/6) dx.compareTo(0) else 0)
+            val handled=super.dispatchTouchEvent(event)
+            if(event.actionMasked==MotionEvent.ACTION_UP||event.actionMasked==MotionEvent.ACTION_CANCEL) {
+                finger=false
+                if(!snapped && slot==started) {
+                    val moved=scrollX-started*stride
+                    select(started+if(event.actionMasked==MotionEvent.ACTION_UP && abs(moved)>stride/5)moved.compareTo(0) else 0)
+                } else arm()
             }
-            return result
+            return handled
         }
-        override fun fling(velocityX: Int) { snap(velocityX.compareTo(0)) }
-        private fun snap(dir: Int) {
-            released = true
-            smoothScrollTo((start+dir).coerceIn(0,LAST)*stride,0)
+        override fun fling(velocityX:Int) {
+            snapped=true;select(started+velocityX.compareTo(0))
         }
-        override fun onScrollChanged(x:Int,y:Int,oldX:Int,oldY:Int) {
-            super.onScrollChanged(x,y,oldX,oldY)
-            updateDots((x.toFloat()/stride).roundToInt().coerceIn(0,LAST))
+        override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) {
+            super.onSizeChanged(w,h,oldw,oldh)
+            if(w<=dp(120) || w==oldw) return
+            val width=w-dp(64)
+            val gap=dp(10)
+            stride=width+gap
+            rail.setPadding((w-width)/2,0,(w-width)/2,0)
+            for(i in 0 until rail.childCount) rail.getChildAt(i).layoutParams=LinearLayout.LayoutParams(width,-1).apply{if(i>0)leftMargin=gap}
+            post { scrollTo(slot*stride,0);displaySelection() }
         }
     }
-    /** Keep artwork at its original proportions; the 4:5 card and its swipe geometry stay unchanged. */
-    private data class Poster(
-        val image: Int, val title: String, val kicker: String, val subtitle: String, val cta: String,
-        val topColor: String, val baseColor: String, val ink: String, val accent: String,
-        val sourceTop: Int, val sourceBottom: Int, val buttonColor: String, val buttonInk: String,
-        val sideInset: Int = 0
-    )
-    private fun posterLabel(text: String, size: Int, color: String, bold: Boolean) = TextView(context).apply {
-        this.text = text
-        setTextColor(color.toColorInt())
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size).toFloat())
-        typeface = if (bold) Ui.black else Ui.regular
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        maxLines = 1
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    private fun label(s:String,sp:Float,c:Int,bold:Boolean=false) = TextView(context).apply {
+        text=s;setTextSize(sp);setTextColor(c);typeface=if(bold) Ui.bold else Ui.regular;includeFontPadding=false
     }
-    private fun posterText(tile: FrameLayout, label: TextView, top: Int, height: Int) {
-        tile.addView(label, FrameLayout.LayoutParams(-1, px(height)).apply {
-            topMargin = px(top)
-            leftMargin = px(20)
-            rightMargin = px(20)
-        })
+    private fun displaySelection() {
+        if(shown==slot) return
+        shown=slot
+        for(i in 0 until 15) rail.getChildAt(i).importantForAccessibility =
+            if(i==slot) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        for(j in 0..2) {
+            val chosen=j==slot.mod(3)
+            val marker=dots.getChildAt(j) as FrameLayout
+            marker.isSelected=chosen
+            marker.getChildAt(0).apply {
+                background=fill(if(chosen)accent else "#D5CDE5".toColorInt(),12)
+                layoutParams=FrameLayout.LayoutParams(dp(if(chosen)20 else 7),dp(6),Gravity.CENTER)
+            }
+        }
     }
-    fun setShare(coins: Int) {
-        reward.text = if (coins > 0) "Earn $coins coins when a friend buys" else "Invite friends and earn coins"
+    private fun tile(i:Int,index:Int): LinearLayout {
+        val card=LinearLayout(context).apply{
+            orientation=VERTICAL;background=fill(Color.WHITE,20,"#E7E0EF".toColorInt())
+            setPadding(dp(15),dp(14),dp(15),dp(10))
+        }
+        val plate=FrameLayout(context).apply { background=fill(tones[i],15);clipToOutline=true }
+        val avatar=ImageView(context).apply {
+            setImageResource(images[i]);scaleType=ImageView.ScaleType.FIT_END
+            importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        plate.addView(avatar,FrameLayout.LayoutParams(dp(118),dp(132),Gravity.END or Gravity.BOTTOM).apply{rightMargin=dp(4)})
+        plate.addView(label(titles[i],20f,ink,true).apply { maxLines=2 },FrameLayout.LayoutParams(dp(142),-2,Gravity.START or Gravity.TOP).apply{leftMargin=dp(12);topMargin=dp(13)})
+        plate.addView(label(captions[i],13f,hues[i]).apply { maxLines=2 },FrameLayout.LayoutParams(dp(123),-2,Gravity.START or Gravity.CENTER_VERTICAL).apply{leftMargin=dp(12);topMargin=dp(19)})
+        card.addView(plate,LayoutParams(-1,0,1f))
+        val cta=label(actions[i]+"  →",14f,accent,true).apply{
+            gravity=Gravity.START or Gravity.CENTER_VERTICAL;setPadding(dp(10),0,dp(8),0)
+            maxLines=1;isFocusable=true
+            background=RippleDrawable(ColorStateList.valueOf(0x226C3BEF),fill("#F2ECFF".toColorInt(),12),null)
+            setOnClickListener { if(slot==index)pressActions[i](it) else select(index) }
+        }
+        card.addView(cta,LayoutParams(-1,dp(48)).apply{topMargin=dp(8)})
+        card.setOnClickListener { if(slot!=index)select(index) }
+        card.isFocusable=false
+        return card
     }
     init {
-        orientation = VERTICAL
-        val strip = LinearLayout(ctx)
-        strip.setPadding(px(26),0,px(26),0)
-        pager.isHorizontalScrollBarEnabled = false
-        pager.addView(strip)
-        addView(pager, LayoutParams(-1,px(835)))
-        markers.gravity = Gravity.CENTER
-        addView(markers, LayoutParams(-1,px(76)))
-        fun card(i:Int, poster:Poster, click:()->Unit) {
-            val title = poster.title
-            val tile = FrameLayout(ctx)
-            tile.background = rounded("#FFFFFF",34)
-            tile.clipToOutline = true
-            tile.addView(HomeActivityArtwork(ctx, poster.image, poster.sourceTop, poster.sourceBottom,
-                poster.topColor.toColorInt(), poster.baseColor.toColorInt(), poster.sideInset), FrameLayout.LayoutParams(-1,-1))
-            // Native headings and CTAs replace the printed ones which would otherwise be cropped
-            // or squeezed into the shorter card. The original WebP bytes stay untouched.
-            if (poster.kicker.isNotEmpty()) {
-                tile.addView(View(ctx).apply { background = rounded(poster.accent, 4) },
-                    FrameLayout.LayoutParams(px(138),px(5),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(14) })
-                posterText(tile, posterLabel(poster.kicker, 20, poster.accent, true).apply { letterSpacing=.09f }, 22, 30)
-                posterText(tile, posterLabel(title, 54, poster.ink, true), 52, 64)
-                posterText(tile, posterLabel(poster.subtitle, 24, poster.ink, false), 115, 34)
-            } else {
-                posterText(tile, posterLabel(title, 50, poster.ink, true), 34, 63)
-                // Always use the current offer, never a stretched or covered printed label.
-                reward.apply {
-                    gravity=Gravity.CENTER
-                    setTextColor(poster.ink.toColorInt())
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(24).toFloat())
-                    typeface=Ui.bold
-                    includeFontPadding=false
-                    maxLines=1
-                }
-                posterText(tile, reward, 100, 37)
+        orientation=VERTICAL
+        addView(label("Play & go live",18f,ink,true), LayoutParams(-1,-2).apply{leftMargin=dp(18);bottomMargin=dp(10)})
+        pager.isHorizontalScrollBarEnabled=false
+        pager.overScrollMode=OVER_SCROLL_NEVER
+        pager.addView(rail,FrameLayout.LayoutParams(-2,-1))
+        addView(pager,LayoutParams(-1,dp(214)))
+        repeat(15){index->rail.addView(tile(index%3,index),LayoutParams(dp(270),-1))}
+        dots.gravity=Gravity.CENTER
+        repeat(3){i->
+            val hit=FrameLayout(ctx).apply{
+                contentDescription=titles[i]
+                isFocusable=true
+                addView(View(ctx))
+                setOnClickListener { val k=(i-slot.mod(3)).mod(3); if(k!=0)select(slot+if(k==2)-1 else 1) }
             }
-            if (poster.cta.isNotEmpty()) {
-                tile.addView(posterLabel(poster.cta, 31, poster.buttonInk, true).apply {
-                    background = rounded(poster.buttonColor, 33)
-                }, FrameLayout.LayoutParams(px(452),px(66),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                    bottomMargin = px(33)
-                })
-            }
-            tile.contentDescription=title
-            tile.isFocusable=true
-            tile.setOnClickListener { click() }
-            strip.addView(tile,LayoutParams(px(668),px(835)).apply { if(i>0) leftMargin=px(16) })
-            val hit=FrameLayout(ctx)
-            hit.contentDescription=title
-            hit.addView(View(ctx))
-            hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
-            markers.addView(hit,LayoutParams(px(74),-1))
+            dots.addView(hit,LayoutParams(dp(48),-1))
         }
-        card(0, Poster(R.drawable.tf_feature_2, "Live Singing", "SINGING ROOMS", "Listen in or grab the mic.", "Join Singing →",
-            "#FFE7ED", "#FCD5DF", "#68143D", "#94315F", 650, 1790, "#FFF7FA", "#68143D")) { sing() }
-        card(1, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
-            "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { memoryMatch(ctx) }
-        card(2, Poster(R.drawable.tf_feature_0, "Live Dance", "DANCE ROOMS", "Catch a performance or take the stage.", "JOIN ROOM →",
-            "#FFF9E7", "#FFF2D8", "#57300E", "#A16C27", 355, 1780, "#FFFFFF", "#57300E")) { dance() }
-        card(3, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
-            "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
-        setShare(0)
-        updateDots(0)
+        addView(dots,LayoutParams(-1,dp(48)))
+        displaySelection()
     }
-
-    private fun memoryMatch(ctx: Context) {
-        val board = LinearLayout(ctx).apply {
-            orientation = VERTICAL
-            setPadding(px(30),px(16),px(30),px(12))
-        }
-        val score = TextView(ctx).apply { gravity = Gravity.CENTER }
-        board.addView(score,LayoutParams(-1,px(80)))
-        val cells = mutableListOf<TextView>()
-        val deck = (listOf("★","♥","♫","☀","◆","☂") + listOf("★","♥","♫","☀","◆","☂")).shuffled()
-        var first = -1
-        var pairs = 0
-        var moves = 0
-        var waiting = false
-        fun flip(i:Int, open:Boolean) {
-            cells[i].apply {
-                text = if (open) deck[i] else "?"
-                contentDescription = if (open) deck[i] else "Hidden tile ${i+1}"
-                background = rounded(if(open) "#EAE6FF" else "#6031D1",24)
-                setTextColor(if(open) "#43239A".toColorInt() else Color.WHITE)
-                isClickable = !open
-            }
-        }
-        score.text = "Find all 6 pairs"
-        repeat(3) {
-            val row = LinearLayout(ctx)
-            board.addView(row,LayoutParams(-1,px(124)))
-            repeat(4) {
-                val i = cells.size
-                val cell = TextView(ctx).apply {
-                    gravity = Gravity.CENTER
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(46).toFloat())
-                    isFocusable = true
-                }
-                cells.add(cell)
-                row.addView(cell,LayoutParams(0,-1,1f).apply { setMargins(px(6),px(6),px(6),px(6)) })
-                flip(i,false)
-                cell.setOnClickListener {
-                    if (waiting || first == i) return@setOnClickListener
-                    flip(i,true)
-                    val prev = first
-                    if (prev < 0) { first = i; return@setOnClickListener }
-                    first = -1
-                    moves++
-                    if (deck[prev] == deck[i]) pairs++ else {
-                        waiting = true
-                        board.postDelayed({ flip(prev,false); flip(i,false); waiting=false },750L)
-                    }
-                    score.text = if (pairs == 6) "You won in $moves moves!" else "$pairs / 6 pairs   ·   $moves moves"
-                }
-            }
-        }
-        android.app.AlertDialog.Builder(ctx).setTitle("Memory Match").setView(board)
-            .setNegativeButton("Close",null).setPositiveButton("Play again") { _, _ -> memoryMatch(ctx) }.show()
-    }
+    fun setShare(coins:Int) = Unit
+    override fun onAttachedToWindow(){super.onAttachedToWindow();arm()}
+    override fun onDetachedFromWindow(){removeCallbacks(auto);removeCallbacks(settle);super.onDetachedFromWindow()}
+    override fun onWindowFocusChanged(hasWindowFocus:Boolean){super.onWindowFocusChanged(hasWindowFocus);arm()}
 }

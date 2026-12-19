@@ -596,6 +596,29 @@ if [ "$SET" = wallet ]; then bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = walletplay ]; then ONLY=g bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = walletbot ]; then ONLY=01 bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native calls (their own list of screens, from the calls work)
+if [ "$SET" = nativecards ]; then
+  set -e
+  adb shell settings put global animator_duration_scale 0
+  adb shell am start -W -n "$PKG/.MainActivity" --es tf_preview home --es tf_open scroll3 > "$OUT/start.txt"
+  sleep 12
+  adb exec-out screencap -p > "$OUT/01-singing.png"
+  for pass in 1 2 3; do
+    adb shell uiautomator dump /sdcard/tf-home.xml >/dev/null
+    adb exec-out cat /sdcard/tf-home.xml > "$OUT/screen-$pass.xml"
+    read -r X Y < <(python3 -c 'import sys,re,xml.etree.ElementTree as E; a=("Open Singing","Play Games","Watch Live")[int(sys.argv[2])-1]; n=next(n for n in E.parse(sys.argv[1]).iter("node") if n.get("text","").startswith(a)); b=list(map(int,re.findall("[0-9]+",n.get("bounds")))); print((b[0]+b[2])//2,b[1]-30)' "$OUT/screen-$pass.xml" "$pass")
+    case "$pass" in
+      1|2) adb shell input swipe "$((X+120))" "$Y" "$((X-150))" "$Y" 350 ;;
+      3) adb shell input swipe "$((X-150))" "$Y" "$((X+120))" "$Y" 350 ;;
+    esac
+    sleep 2
+    case "$pass" in 1) f=02-games;; 2) f=03-dance;; 3) f=04-reverse;; esac
+    adb exec-out screencap -p > "$OUT/$f.png"
+  done
+  adb logcat -d -s AndroidRuntime:E > "$OUT/runtime.txt"
+  ! grep -q "FATAL EXCEPTION" "$OUT/runtime.txt"
+  exit 0
+fi
+
 if [ "$SET" = calls ]; then bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # only the microphone-off pictures of the calls (owner, 25 Nov)
 if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
