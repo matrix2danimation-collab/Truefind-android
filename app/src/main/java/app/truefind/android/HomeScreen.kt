@@ -250,7 +250,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
         column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
-            marginStart = m.pi(15f); marginEnd = m.pi(15f); topMargin = m.pi(5f)
+            marginStart = m.pi(15f); marginEnd = m.pi(15f); topMargin = m.pi(16f)
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
@@ -363,7 +363,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(29f), m.pi(29f)))
             val labels = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             labels.addView(HD.tx(ctx, m, "Share TrueFind", 14f, fg, 900))
-            goldDailyCaption = HD.tx(ctx, m, "Daily reward", 12f, fg, 600)
+            goldDailyCaption = HD.tx(ctx, m, "Daily reward", 12f, Ui.c("#745632"), 600)
             labels.addView(goldDailyCaption)
             addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = m.pi(9f) })
             isFocusable = true
