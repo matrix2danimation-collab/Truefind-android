@@ -1,0 +1,82 @@
+== m09-notify: app not on top
+    topResumedActivity=ActivityRecord{a010cd u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t17}
+12-19 09:17:37.482  7707  7770 I TFDBG   : slow frame #16 total=133ms anim=0 layout=0 draw=1 sync=1 issue=10 swap=45 gpu=60
+12-19 09:17:37.625  7707  7770 I TFDBG   : slow frame #18 total=116ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=57 gpu=60
+12-19 09:17:37.703  7707  7770 I TFDBG   : slow frame #20 total=111ms anim=0 layout=0 draw=0 sync=1 issue=6 swap=56 gpu=56
+12-19 09:17:37.894  7707  7707 I TFDBG   : preview open 
+12-19 09:17:37.974   522   542 D OomAdjuster: Not killing cached processes
+12-19 09:17:38.273  7707  7770 I TFDBG   : slow frame #25 total=120ms anim=0 layout=0 draw=0 sync=0 issue=14 swap=57 gpu=63
+12-19 09:17:38.302   522   539 V WindowManager: Sent Transition #26 createdAt=12-19 09:17:37.159 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=17 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=2 lastActiveTime=244346 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fe044e0 Task{cc8c8dd #17 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{67d7c63 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-19 09:17:38.338  7707  7770 I TFDBG   : slow frame #26 total=318ms anim=0 layout=0 draw=0 sync=0 issue=208 swap=52 gpu=61
+12-19 09:17:38.453  7707  7707 W ruefind.android: Verification of android.view.View app.truefind.android.ChatRoom.gifView(app.truefind.android.Gif, boolean, boolean, boolean) took 105.562ms (13063.32 bytecodes/s) (27008B approximate peak alloc)
+12-19 09:17:38.499  7707  7770 I TFDBG   : slow frame #27 total=323ms anim=0 layout=0 draw=0 sync=23 issue=5 swap=101 gpu=101
+12-19 09:17:38.516  7707  7707 I TFDBG   : frames so far 27 (slow >100ms: 20, worst 2000ms)
+12-19 09:17:38.516  7707  7707 I TFDBG   : preview open 
+12-19 09:17:38.720  7707  7770 I TFDBG   : slow frame #28 total=144ms anim=0 layout=0 draw=0 sync=1 issue=6 swap=66 gpu=79
+12-19 09:17:38.852  7707  7770 I TFDBG   : slow frame #29 total=200ms anim=0 layout=0 draw=0 sync=0 issue=62 swap=58 gpu=72
+12-19 09:17:38.934  7707  7770 I TFDBG   : slow frame #30 total=205ms anim=0 layout=0 draw=1 sync=1 issue=7 swap=79 gpu=93
+12-19 09:17:39.010  7707  7770 I TFDBG   : slow frame #31 total=152ms anim=0 layout=0 draw=0 sync=0 issue=3 swap=74 gpu=72
+12-19 09:17:39.072  7707  7770 I TFDBG   : slow frame #32 total=152ms anim=0 layout=18 draw=0 sync=1 issue=11 swap=64 gpu=70
+12-19 09:17:39.080  7707  7770 I TFDBG   : slow frame #33 total=118ms anim=0 layout=0 draw=0 sync=7 issue=10 swap=35 gpu=37
+12-19 09:17:39.219  7707  7770 I TFDBG   : slow frame #34 total=101ms anim=0 layout=0 draw=0 sync=0 issue=13 swap=54 gpu=54
+12-19 09:17:39.236  7707  7770 I TFDBG   : slow frame #35 total=138ms anim=0 layout=0 draw=0 sync=1 issue=6 swap=79 gpu=77
+12-19 09:17:39.306  7707  7770 I TFDBG   : slow frame #36 total=151ms anim=0 layout=1 draw=0 sync=3 issue=28 swap=31 gpu=48
+12-19 09:17:39.392  7707  7770 I TFDBG   : slow frame #37 total=135ms anim=0 layout=0 draw=0 sync=0 issue=22 swap=54 gpu=60
+12-19 09:17:39.479  7707  7770 I TFDBG   : slow frame #38 total=134ms anim=0 layout=0 draw=0 sync=4 issue=10 swap=49 gpu=57
+12-19 09:17:39.496  7707  7770 I TFDBG   : slow frame #39 total=118ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=48 gpu=49
+12-19 09:17:39.507  7707  7827 D ProfileInstaller: Installing profile for app.truefind.android
+12-19 09:17:39.587  7707  7770 I TFDBG   : slow frame #40 total=137ms anim=0 layout=0 draw=0 sync=14 issue=10 swap=55 gpu=61
+12-19 09:17:39.716  7707  7770 I TFDBG   : slow frame #41 total=117ms anim=0 layout=0 draw=0 sync=0 issue=26 swap=53 gpu=59
+12-19 09:17:39.794  7707  7770 I TFDBG   : slow frame #42 total=142ms anim=0 layout=0 draw=0 sync=0 issue=16 swap=63 gpu=63
+12-19 09:17:39.812  7707  7770 I TFDBG   : slow frame #43 total=150ms anim=0 layout=0 draw=0 sync=5 issue=9 swap=53 gpu=59
+12-19 09:17:39.886  7707  7770 I TFDBG   : slow frame #44 total=130ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=49 gpu=49
+12-19 09:17:40.005  7707  7770 I TFDBG   : slow frame #45 total=133ms anim=0 layout=0 draw=0 sync=0 issue=22 swap=46 gpu=46
+12-19 09:17:40.072  7707  7770 I TFDBG   : slow frame #46 total=139ms anim=0 layout=0 draw=0 sync=1 issue=8 swap=63 gpu=57
+12-19 09:17:40.075  7707  7770 I TFDBG   : slow frame #47 total=109ms anim=0 layout=0 draw=0 sync=1 issue=3 swap=46 gpu=48
+12-19 09:17:40.201  7707  7770 I TFDBG   : slow frame #48 total=119ms anim=0 layout=0 draw=0 sync=0 issue=20 swap=57 gpu=57
+12-19 09:17:40.256  7707  7770 I TFDBG   : slow frame #49 total=133ms anim=0 layout=0 draw=0 sync=1 issue=10 swap=52 gpu=35
+12-19 09:17:40.319  7707  7770 I TFDBG   : slow frame #50 total=116ms anim=0 layout=0 draw=0 sync=0 issue=10 swap=47 gpu=55
+12-19 09:17:40.394  7707  7770 I TFDBG   : slow frame #51 total=105ms anim=0 layout=0 draw=0 sync=0 issue=14 swap=48 gpu=48
+12-19 09:17:40.423  7707  7770 I TFDBG   : slow frame #52 total=102ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=66 gpu=72
+12-19 09:17:40.548  7707  7770 I TFDBG   : slow frame #53 total=117ms anim=0 layout=0 draw=0 sync=0 issue=21 swap=50 gpu=65
+12-19 09:17:40.549  7707  7707 I TFDBG   : frames so far 53 (slow >100ms: 46, worst 2000ms)
+12-19 09:17:40.567  7707  7770 I TFDBG   : slow frame #54 total=133ms anim=0 layout=0 draw=1 sync=1 issue=5 swap=74 gpu=59
+12-19 09:17:40.689  7707  7770 I TFDBG   : slow frame #55 total=152ms anim=0 layout=0 draw=0 sync=1 issue=17 swap=49 gpu=66
+12-19 09:17:40.749  7707  7770 I TFDBG   : slow frame #56 total=127ms anim=0 layout=0 draw=1 sync=0 issue=9 swap=65 gpu=65
+12-19 09:17:40.774  7707  7770 I TFDBG   : slow frame #57 total=118ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=51 gpu=52
+12-19 09:17:40.925  7707  7770 I TFDBG   : slow frame #58 total=154ms anim=0 layout=0 draw=0 sync=2 issue=22 swap=78 gpu=78
+12-19 09:17:40.999  7707  7770 I TFDBG   : slow frame #59 total=170ms anim=0 layout=0 draw=0 sync=2 issue=5 swap=65 gpu=74
+12-19 09:17:41.017  7707  7770 I TFDBG   : slow frame #60 total=142ms anim=0 layout=0 draw=0 sync=0 issue=8 swap=65 gpu=72
+12-19 09:17:41.096  7707  7770 I TFDBG   : slow frame #61 total=119ms anim=0 layout=0 draw=0 sync=0 issue=17 swap=46 gpu=50
+12-19 09:17:41.207  7707  7770 I TFDBG   : slow frame #62 total=104ms anim=0 layout=0 draw=0 sync=0 issue=29 swap=58 gpu=58
+12-19 09:17:41.271  7707  7770 I TFDBG   : slow frame #63 total=122ms anim=0 layout=0 draw=0 sync=0 issue=9 swap=45 gpu=58
+12-19 09:17:41.291  7707  7770 I TFDBG   : slow frame #64 total=107ms anim=0 layout=0 draw=0 sync=0 issue=11 swap=51 gpu=45
+12-19 09:17:41.400  7707  7770 I TFDBG   : slow frame #65 total=121ms anim=0 layout=0 draw=5 sync=0 issue=14 swap=38 gpu=48
+12-19 09:17:41.686  7707  7770 I TFDBG   : slow frame #69 total=102ms anim=0 layout=1 draw=0 sync=0 issue=12 swap=43 gpu=62
+12-19 09:17:41.687  7707  7770 I TFDBG   : slow frame #70 total=104ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=79 gpu=75
+12-19 09:17:41.809  7707  7770 I TFDBG   : slow frame #71 total=103ms anim=0 layout=0 draw=0 sync=1 issue=14 swap=53 gpu=65
+12-19 09:17:41.829  7707  7770 I TFDBG   : slow frame #72 total=104ms anim=0 layout=0 draw=0 sync=0 issue=12 swap=39 gpu=51
+12-19 09:17:41.954  7707  7770 I TFDBG   : slow frame #73 total=113ms anim=0 layout=2 draw=0 sync=0 issue=14 swap=54 gpu=54
+12-19 09:17:41.976  7707  7770 I TFDBG   : slow frame #74 total=122ms anim=0 layout=0 draw=0 sync=0 issue=24 swap=51 gpu=68
+12-19 09:17:42.090  7707  7770 I TFDBG   : slow frame #75 total=150ms anim=0 layout=0 draw=0 sync=6 issue=15 swap=63 gpu=72
+12-19 09:17:42.119  7707  7770 I TFDBG   : slow frame #76 total=135ms anim=0 layout=0 draw=0 sync=0 issue=4 swap=46 gpu=56
+12-19 09:17:42.250  7707  7770 I TFDBG   : slow frame #77 total=134ms anim=0 layout=0 draw=0 sync=0 issue=28 swap=56 gpu=63
+12-19 09:17:42.287  7707  7770 I TFDBG   : slow frame #78 total=153ms anim=0 layout=0 draw=0 sync=0 issue=19 swap=54 gpu=55
+12-19 09:17:42.364  7707  7770 I TFDBG   : slow frame #79 total=105ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=32 gpu=49
+12-19 09:17:42.441  7707  7770 I TFDBG   : slow frame #81 total=121ms anim=0 layout=0 draw=0 sync=3 issue=8 swap=56 gpu=63
+12-19 09:17:42.526  7707  7770 I TFDBG   : slow frame #82 total=143ms anim=0 layout=1 draw=0 sync=0 issue=13 swap=65 gpu=65
+12-19 09:17:42.581  7707  7707 I TFDBG   : frames so far 82 (slow >100ms: 71, worst 2000ms)
+12-19 09:17:42.638  7707  7770 I TFDBG   : slow frame #83 total=133ms anim=0 layout=0 draw=0 sync=0 issue=15 swap=49 gpu=57
+12-19 09:17:42.807  7707  7770 I TFDBG   : slow frame #86 total=101ms anim=0 layout=0 draw=0 sync=0 issue=7 swap=57 gpu=66
+12-19 09:17:42.895  7707  7770 I TFDBG   : slow frame #87 total=134ms anim=0 layout=0 draw=0 sync=1 issue=22 swap=53 gpu=68
+12-19 09:17:42.912  7707  7770 I TFDBG   : slow frame #88 total=141ms anim=0 layout=0 draw=0 sync=1 issue=5 swap=54 gpu=65
+12-19 09:17:43.002   522   818 D OomAdjuster: Not killing cached processes
+12-19 09:17:43.041  7707  7770 I TFDBG   : slow frame #89 total=120ms anim=0 layout=0 draw=0 sync=0 issue=14 swap=50 gpu=57
+12-19 09:17:43.069  7707  7770 I TFDBG   : slow frame #90 total=127ms anim=0 layout=0 draw=0 sync=1 issue=4 swap=75 gpu=74
+12-19 09:17:43.176  7707  7770 I TFDBG   : slow frame #91 total=155ms anim=0 layout=0 draw=0 sync=1 issue=13 swap=48 gpu=63
+12-19 09:17:43.211  7707  7770 I TFDBG   : slow frame #92 total=137ms anim=0 layout=0 draw=0 sync=1 issue=13 swap=57 gpu=66
+12-19 09:17:43.330  7707  7770 I TFDBG   : slow frame #93 total=152ms anim=0 layout=0 draw=0 sync=0 issue=17 swap=57 gpu=70
+12-19 09:17:43.332  7707  7770 I TFDBG   : slow frame #94 total=134ms anim=0 layout=0 draw=0 sync=0 issue=5 swap=51 gpu=55
+12-19 09:17:43.454  7707  7770 I TFDBG   : slow frame #95 total=120ms anim=0 layout=0 draw=0 sync=0 issue=14 swap=54 gpu=58
+12-19 09:17:43.521  7707  7770 I TFDBG   : slow frame #96 total=126ms anim=0 layout=0 draw=0 sync=1 issue=8 swap=61 gpu=65
+12-19 09:17:43.600  7707  7770 I TFDBG   : slow frame #97 total=131ms anim=0 layout=3 draw=0 sync=8 issue=7 swap=60 gpu=58
