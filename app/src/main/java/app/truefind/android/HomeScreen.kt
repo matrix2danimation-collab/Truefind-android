@@ -51,7 +51,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     var me: JSONObject? = null; private set
     /** Home's own photo (top-left) and the ring now round it — see [setMyRing] (declared before init: set while building) */
     private var myFace: FrameLayout? = null
-    private var myRingNow: String? = null
     var coins: Long? = null; private set
     private var earned: Long? = null
     private var daily: Daily? = null
@@ -751,9 +750,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val top = p.online.take(20)
         for ((i, x) in top.withIndex()) { Tf.pic(ctx, faceOf(x, i, myG)); Tf.pic(ctx, ringFaceOf(x, i, myG)) }
         for ((i, x) in p.news.withIndex()) Tf.pic(ctx, faceOf(x, i + 3, myG))
-        (top + p.news).map { PRing.tierOf(it.optString("card_style")) }.distinct().forEach {
-            Tf.pic(ctx, TrueFindArt.ring(it))
-        }
     }
     /** (the sorter's thread) the same lists render() makes — [onlineOf], [newOf] — from the people that just came */
     private fun prepOf(list: List<JSONObject>, show: List<JSONObject>, who: Who): Prep {
@@ -775,16 +771,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * own photo at the top-left too, the same ring others see on my Home card — Gold, Silver, Bronze or his still Crystal
      * Glow picture. No ring bought: the free Bronze ring (owner, 8 Dec 2026: the ring must always show).
      */
-    /**
-     * Which ring my photo wears: the shop's "active" ([MyRing]) — the server keeps it in my purchases, not on my
-     * profile row, so the profile row's card_style alone left the photo on Bronze though Silver was in use (owner,
-     * 8 Dec 2026). The test pictures (made-up member) still use the made-up profile's card_style.
-     */
-    private fun myRingStyle(): String =
-        if (Demo.on || pages.preview.isNotEmpty()) me?.optString("card_style").orEmpty()
-        else MyRing.style ?: me?.optString("card_style").orEmpty()
     private fun refreshMyPortrait() {
-        val face = myFace ?: return
+        if (myFace == null) return
         val raws = myPhotoRaws()
         val portrait = raws.firstOrNull()?.takeIf { MemberPortraits.bundled(it) }
             ?.let { TK.homePortrait(context, it) }
@@ -795,19 +783,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         pastelAvatar.visibility = if (portrait == null) View.GONE else View.VISIBLE
         avatar.visibility = if (portrait == null) View.VISIBLE else View.GONE
         if (portrait == null) avatar.setPhoto(raws)
-        val style = myRingStyle()
-        val st = if (PRing.isRing(style)) style else "pr_bronze"
-        val showRing = portrait == null || st != "pr_bronze"
-        val ringKey = if (showRing) st else "pastel"
-        if (ringKey == myRingNow) return
-        myRingNow = ringKey
-        val box = m.pi(FACE)
-        face.findViewWithTag<View>("myRing")?.let { face.removeView(it) }
-        val ph = if (showRing) Math.round(box * PRing.PHOTO) else box
-        avatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-        pastelAvatar.layoutParams = LayoutParams(ph, ph, Gravity.CENTER)
-        if (showRing) face.addView(ProfileRingView(context, PRing.tierOf(st)).apply { tag = "myRing" },
-            LayoutParams(box, box, Gravity.CENTER))
     }
     fun myPhotoRaws(): List<String> {
         TrueFindArt.selected(MyRing.avatar)?.let { return listOf("asset:$it") }
@@ -930,7 +905,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             val vid = i % 2 == 1
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i, myG), true, false,
                 if (vid) "Video call" else "Voice call", if (vid) TK.Icon.VIDEO else TK.Icon.PHONE,
-                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, tierOf(p, i), langOf(p),
+                { person(p) }, { if (Showcase.isShow(p)) say(Showcase.SAY) else callPerson(p, if (vid) "video" else "voice") }, -1, langOf(p),
                 rate = rateOf(if (vid) "video" else "voice"), homeTint = i % 3)
         } }, keepSkeleton = firstLoad) { pages.go("/explore") }
     }
@@ -947,21 +922,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val styles = ticketStyles(list, true)
         fillGrid(newGrid, list.mapIndexed { i, p -> {
             TK.Card(context, m, styles[i], HomeRules.firstName(p).ifEmpty { "Member" }, faceOf(p, i + 3, myG), HomeRules.isOnline(p), true,
-                "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, tierOf(p, i), langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day", homeTint = 3 + i % 3)   // (owner, 7 Dec 2026: the day plan, 36 coins)
+                "Chat", TK.Icon.NONE, { person(p) }, { chatWith(p) }, -1, langOf(p), rate = WData.PLANS.firstOrNull { it.key == "day" }?.coins ?: WData.fromCoins, rateUnit = "day", homeTint = 3 + i % 3)   // (owner, 7 Dec 2026: the day plan, 36 coins)
         } }, keepSkeleton = firstLoad) { pages.go("/explore") }
     }
 
-    /**
-     * the ring round a card's photo. Owner, 8 Dec 2026: the rings are Premium Profile Templates (PhotoRings.kt) — the one
-     * the person uses (card_style "pr_…": Silver 5, Gold 15, Crystal Glow 49 coins), Bronze (free) when they have none.
-     * The owner's demo people keep gold · silver · bronze in turn along the row (4 Dec 2026), and Aarav wears Crystal
-     * Glow (owner, 8 Dec 2026: "डेमो वाली प्रोफाइल पर एक पर लगा के भी दिखा", Showcase).
-     */
-    private fun tierOf(p: JSONObject, i: Int): Int {
-        val cs = p.optString("card_style")
-        if (Showcase.isShow(p) && !PRing.isRing(cs)) return i % 3
-        return PRing.tierOf(cs)
-    }
     /** the language on a person's profile (their first one); "Hindi" when they have not set one */
     private fun langOf(p: JSONObject): String {
         val a = p.optJSONArray("languages")
