@@ -1,0 +1,69 @@
+name: Verify black-gold Home Share banner on Android
+on:
+  push:
+    branches: ["qa/home-share-black-gold"]
+permissions:
+  contents: read
+jobs:
+  check-home-share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install PNG screenshot decoder
+        run: python3 -m pip install --disable-pip-version-check Pillow
+      - name: Assemble emulator APK
+        run: gradle assembleDebug -PtfAllAbis=true --no-daemon
+      - name: Inspect Home and open Android Share without sending
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p share-check
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell settings put global hide_error_dialogs 1
+            adb shell input keyevent 82
+            adb shell settings put secure anr_show_background 0
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true
+            sleep 12
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/home.xml
+            if grep -q 'Pixel Launcher isn.t responding' share-check/home.xml; then adb shell input keyevent 4; fi
+            if grep -q 'Pixel Launcher isn.t responding' share-check/home.xml; then adb shell am force-stop com.google.android.apps.nexuslauncher; fi
+            adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview home --ez tf_showcase true
+            sleep 10
+            adb shell uiautomator dump /sdcard/truefind-share.xml
+            adb pull /sdcard/truefind-share.xml share-check/home.xml
+            adb exec-out screencap -p > share-check/home.png
+            adb logcat -d -t 300 > share-check/startup.txt
+            python3 -c 'import re,xml.etree.ElementTree as E; from PIL import Image; nodes=list(E.parse("share-check/home.xml").iter("node")); box=lambda n:list(map(int,re.findall(r"[0-9]+",n.get("bounds","")))); claim=next(n for n in nodes if n.get("content-desc","").startswith("Share True Find. Claim 10 Coins") and n.get("clickable")=="true"); share=next(n for n in nodes if n.get("content-desc")=="Share App" and n.get("clickable")=="true"); a=box(claim); b=box(share); w=b[2]-a[0]; assert abs((b[3]-b[1])-113*w/720)<3; im=Image.open("share-check/home.png").convert("RGB"); src=Image.open("app/src/main/res/drawable-nodpi/tf_home_share_reference.jpg").convert("RGB"); pairs=[(360,33),(310,105),(510,50),(675,90),(86,66)]; ds=[sum(abs(i-j) for i,j in zip(src.getpixel((x,y)),im.getpixel((a[0]+round(x*w/720),a[1]+round((y-14)*w/720))))) for x,y in pairs]; print("Reference pixel deltas",ds); assert max(ds)<85; at=lambda x,y:im.getpixel((a[0]+round(x*w/720),a[1]+round((y-14)*w/720))); dark=[at(602,44),at(624,90)]; assert all(max(p)<70 and p[0]>=p[1]>=p[2] for p in dark),dark; rim=at(594,33); assert rim[0]>125 and rim[0]>rim[1]>rim[2],rim; label=[at(x,y) for x in range(554,636,2) for y in range(55,81,2)]; assert any(r>210 and g>175 and 105<b<190 for r,g,b in label); print("Black-gold Share, yellow reference artwork, and Claim 10 Coins verified",dark,rim)'
+            python3 -c 'import re,xml.etree.ElementTree as E; b=next(n for n in E.parse("share-check/home.xml").iter("node") if n.get("content-desc")=="Share App" and n.get("clickable")=="true"); x,y,x2,y2=map(int,re.findall(r"[0-9]+",b.get("bounds"))); print(x+int((x2-x)*0.45),(y+y2)//2)' > share-check/tap.txt
+            adb shell input tap $(cat share-check/tap.txt)
+            sleep 4
+            adb exec-out screencap -p > share-check/chooser.png
+            adb shell dumpsys activity activities > share-check/activities.txt
+            grep -Ei 'mResumedActivity.*(chooser|intentresolver)|topResumedActivity.*(chooser|intentresolver)' share-check/activities.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-share-black-gold-preview
+          path: share-check
