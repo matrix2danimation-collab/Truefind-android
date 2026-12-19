@@ -53,24 +53,8 @@ object ProfileHead {
         box.addView(inner, FrameLayout.LayoutParams(-1, -1))
         if (badge != null) box.addView(badge, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
         face.set(faceRaws)
-        val boxPx = Ui.dpi(size)
-        var ringNow: String? = null
-        var ringArt: View? = null
-        val setRing: (String) -> Unit = { style ->
-            val st = if (PRing.isRing(style)) style else "pr_bronze"
-            if (st != ringNow) {
-                ringNow = st
-                ringArt?.let { box.removeView(it) }; ringArt = null
-                // Keep the selected premium frame. The free bronze frame shouldn't hide the new silhouette.
-                val showRing = pastel == null || st != "pr_bronze"
-                val gap = if (showRing) Math.round(boxPx * (1f - PRing.PHOTO) / 2f) else 0
-                inner.layoutParams = FrameLayout.LayoutParams(-1, -1).apply { setMargins(gap, gap, gap, gap) }
-                if (showRing) ringArt = ProfileRingView(ctx, PRing.tierOf(st)).also {
-                    box.addView(it, box.indexOfChild(inner) + 1, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER))
-                }
-            }
-        }
-        setRing(ring)
+        // Profile photos no longer render the retired Premium Templates.
+        val setRing: (String) -> Unit = {}
         row.addView(box, LinearLayout.LayoutParams(Ui.dpi(size), Ui.dpi(size)))
 
         // ── name, Online, place, Followers · Following ──

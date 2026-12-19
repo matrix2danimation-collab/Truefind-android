@@ -900,8 +900,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         body.addView(weekly, gap(14f))
 
         val options = LinearLayout(ctx).apply { gravity=Gravity.CENTER }
-        options.addView(shopBox(Lu.User, "Avatar") { changeAvatar() }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { rightMargin=Ui.dpi(6f) })
-        options.addView(shopBox(Lu.Crown, "Templates") { openShopAll("template") }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { leftMargin=Ui.dpi(6f) })
+        options.addView(shopBox(Lu.User, "Avatar") { changeAvatar() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
         body.addView(options,LinearLayout.LayoutParams(-1,-2).apply { topMargin=Ui.dpi(20f) })
 
         // ── Log out, last (everything else is in Settings, top right) ──
@@ -1238,7 +1237,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             if (my != shopSeq || shopAccount != ReadCache.account()) return@invoke
             // (no answer: the cards stop shimmering and the empty places show, as before)
             if (!r.ok || !r.data.optBoolean("ok")) { if (!shopLoaded) { shopLoaded = true; refreshShop() }; return@invoke }
-            shopItems = ShopData.items(r.data)
+            shopItems = ShopData.items(r.data).filter { it.kind == "avatar" }
             shopLoaded = true
             shopCoins = ShopData.coins(r.data)
             val previous = MyRing.avatar
@@ -1281,6 +1280,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun openShopAll(kind: String) {
+        if (kind != "avatar") return  // Premium Templates are retired; the Avatar shop remains.
         shopPageClose?.invoke()
         // the shop's list not here yet (first visit, slow net): the page shows the loader and fills when it comes
         if (!shopLoaded) loadShop()
@@ -1291,6 +1291,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
     }
     private fun openShopBuy(item: ShopItemV) {
+        if (item.kind != "avatar") return  // No new template purchases or activations in this app.
         shopSheetClose?.invoke()
         shopSheetClose = ShopBuySheet.open(pages.layer, item, shopCoins,
             buy = { tap, done ->
