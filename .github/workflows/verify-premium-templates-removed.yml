@@ -22,6 +22,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Install PNG screenshot decoder
+        run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Assemble emulator APK
         run: gradle assembleDebug -PtfAllAbis=true --no-daemon
       - name: Compare Home and confirm Avatar still opens without Templates
@@ -49,8 +51,8 @@ jobs:
             adb shell uiautomator dump /sdcard/tf-ring.xml
             adb pull /sdcard/tf-ring.xml share-check/home.xml
             adb exec-out screencap -p > share-check/gold.png
-            ffmpeg -v error -i share-check/bronze.png -f rawvideo -pix_fmt rgb24 share-check/bronze.rgb
-            ffmpeg -v error -i share-check/gold.png -f rawvideo -pix_fmt rgb24 share-check/gold.rgb
+            python3 -c 'from PIL import Image; from pathlib import Path; Path("share-check/bronze.rgb").write_bytes(Image.open("share-check/bronze.png").convert("RGB").tobytes())'
+            python3 -c 'from PIL import Image; from pathlib import Path; Path("share-check/gold.rgb").write_bytes(Image.open("share-check/gold.png").convert("RGB").tobytes())'
             python3 -c 'import re,struct,math,pathlib,xml.etree.ElementTree as E; p=pathlib.Path("share-check"); w,h=struct.unpack(">II",(p/"gold.png").read_bytes()[16:24]); n=next(n for n in E.parse(p/"home.xml").iter("node") if n.get("content-desc")=="My profile"); x,y,_,_=map(int,re.findall(r"\d+",n.get("bounds"))); d=54*w/390; a=(p/"bronze.rgb").read_bytes(); b=(p/"gold.rgb").read_bytes(); ids=[(yy*w+xx)*3 for yy in range(y,y+int(d*.50)) for xx in range(x,x+int(d)) if .36*d<math.hypot(xx-x-d/2,yy-y-d/2)<.50*d]; hits=sum(1 for i in ids if sum(abs(a[i+k]-b[i+k]) for k in range(3))>45); print("Home top-left Gold ring versus Bronze: changed annulus pixels",hits,"of",len(ids)); assert hits<len(ids)*.01'
             adb shell am force-stop app.truefind.android
             adb shell am start -W -n app.truefind.android/.MainActivity --es tf_preview profile --ez tf_showcase true --es tf_myring pr_gold
