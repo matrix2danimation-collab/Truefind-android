@@ -386,7 +386,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded("#FFF0CF", "#F6D09D", "#DEC493", 12f)
+            background = ShareStripReferenceBackground(m.px(12f), m.pi(1f).coerceAtLeast(1).toFloat())
             minimumHeight = m.pi(57f)
             setPaddingRelative(m.pi(13f), m.pi(1f), m.pi(9f), m.pi(1f))
             addView(claim, LinearLayout.LayoutParams(0, -2, 1f))
@@ -1587,3 +1587,69 @@ class PullGesture(ctx: Context) {
 }
 
 @Suppress("unused") private val keepVG: Class<*> = ViewGroup::class.java
+
+/** Flat-color samples from the supplied 468x74 strip, with its original diagonal highlight. */
+private class ShareStripReferenceBackground(
+    private val radius: Float,
+    private val edge: Float
+) : android.graphics.drawable.Drawable() {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val rect = android.graphics.RectF()
+    private val colors = android.graphics.Color::parseColor
+    private val baseColors = arrayOf("#FAE8CE", "#F9E0BE", "#F9DFBC", "#FBDDB9", "#FCDCB5",
+        "#FBDAB1", "#FAD8AB", "#FCD6A9", "#FBD4A6", "#F9D2A1").map(colors).toIntArray()
+    private val creamColors = arrayOf("#F9E8CE", "#FAE8CE", "#FBE7CE", "#FBE6CA",
+        "#FCE5C6", "#FBE2C3", "#FBE2C3").map(colors).toIntArray()
+    private val baseStops = floatArrayOf(0f, 0.34f, 0.421f, 0.506f, 0.592f,
+        0.677f, 0.763f, 0.848f, 0.934f, 1f)
+    private val creamStops = floatArrayOf(0f, 0.25f, 0.335f, 0.421f, 0.506f, 0.592f, 1f)
+    private var base: android.graphics.Shader? = null
+    private var highlight: android.graphics.Shader? = null
+    private var opacity = 255
+
+    override fun onBoundsChange(bounds: android.graphics.Rect) {
+        rect.set(bounds)
+        val w = rect.width()
+        val h = rect.height()
+        if (w <= 0f || h <= 0f) return
+        fun horizontal(samples: IntArray, stops: FloatArray) = android.graphics.LinearGradient(
+            rect.left, rect.top, rect.right, rect.top, samples, stops, android.graphics.Shader.TileMode.CLAMP
+        )
+        base = horizontal(baseColors, baseStops)
+        // The transition runs from x=303 at the top to x=149 at the bottom, in 468px reference coordinates.
+        val x = rect.left + w * (303f / 468f)
+        val slope = w * (154f / 468f) / h
+        val feather = (w * (7f / 468f)) / (1f + slope * slope)
+        val mask = android.graphics.LinearGradient(
+            x - feather / 2f, rect.top - slope * feather / 2f,
+            x + feather / 2f, rect.top + slope * feather / 2f,
+            android.graphics.Color.WHITE, android.graphics.Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP
+        )
+        highlight = android.graphics.ComposeShader(horizontal(creamColors, creamStops), mask, android.graphics.PorterDuff.Mode.DST_IN)
+    }
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        if (rect.isEmpty) return
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.alpha = opacity
+        paint.shader = base
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        paint.shader = highlight
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        paint.shader = null
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = edge
+        paint.color = android.graphics.Color.rgb(227, 199, 159)
+        paint.alpha = opacity
+        val inset = edge / 2f
+        canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset,
+            (radius - inset).coerceAtLeast(0f), (radius - inset).coerceAtLeast(0f), paint)
+    }
+
+    override fun setAlpha(alpha: Int) { opacity = alpha; invalidateSelf() }
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
+        paint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+    @Deprecated("Deprecated by Drawable") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
