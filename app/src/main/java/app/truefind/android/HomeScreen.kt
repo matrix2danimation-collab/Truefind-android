@@ -248,6 +248,9 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // with Daily Free Coins as a small strip under it (the boxes are still made, only not shown)
 
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
+        column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = m.pi(16f); marginEnd = m.pi(16f); topMargin = m.pi(5f)
+        })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
         pages.nav.setGameFaces(loungeFaces(emptyList()))   // the round Games button's line (owner, 11 Dec 2026)
@@ -342,6 +345,35 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         clipChildren = false
     }
     private fun footButton(b: FrameLayout, v: View) = b.addView(v, LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
+
+    /** Compact Share App strip inspired by the gold Daily Free Coins reference. */
+    private fun goldenShareStrip(): View {
+        val ctx = context
+        val gold = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Ui.c("#FFF1CF"), Ui.c("#FFE4AF"), Ui.c("#F6CD8A"))).apply {
+            cornerRadius = m.px(12f)
+            setStroke(m.pi(1f).coerceAtLeast(1), Ui.c("#DFC18B"))
+        }
+        val pill = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            background = gold
+            setPaddingRelative(m.pi(14f), m.pi(7f), m.pi(14f), m.pi(7f))
+            addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(25f), m.pi(25f)))
+            addView(HD.tx(ctx, m, "Share App", 15f, Ui.c("#50310E"), 900).apply {
+                maxLines = 1
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = m.pi(9f) })
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
+        return FrameLayout(ctx).apply {
+            minimumHeight = Ui.dpi(48f)
+            contentDescription = "Share App"
+            isFocusable = true
+            setOnClickListener { shareApp() }
+            Ui.pressable(this, 0.98f)
+            addView(pill, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
+        }
+    }
 
     /**
      * Share with your friends (owner, 3 Dec 2026; replaces Daily Free Coins): the app's link with my invite code;
