@@ -359,7 +359,6 @@ class CallView(
     // The stage: before pick-up and calls that never connected (CallStageScreen)
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : FrameLayout(ctx) {
-        private val panelDoodles: View
         private val statusRow: LinearLayout
         private val kind: TextView
         private val face = CallFace(ctx, 140f, 4f)
@@ -398,8 +397,8 @@ class CallView(
             col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
             col.gravity = Gravity.BOTTOM
             panel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 28f, 1f, CallSurface.LINE); clipToOutline = true }
-            panelDoodles = View(ctx)
-            panel.addView(panelDoodles, LayoutParams(-1, -1))
+            // The only child must wrap its content: a match-parent decoration makes
+            // this panel fill the stage and leaves the weighted wave area at zero height.
             panelContent = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
             statusRow = Tf.row(ctx)
             val srow = statusRow

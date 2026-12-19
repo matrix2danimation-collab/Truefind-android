@@ -596,7 +596,8 @@ if [ "$SET" = wallet ]; then bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = walletplay ]; then ONLY=g bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = walletbot ]; then ONLY=01 bash ci/wallet-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native calls (their own list of screens, from the calls work)
-if [ "$SET" = calls ]; then bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
+if [ "$SET" = calls ]; then bash ci/calls-screens.sh "$APK" "$OUT"; exit $?; fi
+if [ "$SET" = calls-outgoing ]; then ONLY=c10 bash ci/calls-screens.sh "$APK" "$OUT"; exit $?; fi
 # only the microphone-off pictures of the calls (owner, 25 Nov)
 if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native Expert Talk, My Dashboard and Secret Dating Earning (their own list, from the expert-dash work)
