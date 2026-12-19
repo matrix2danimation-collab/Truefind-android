@@ -1523,8 +1523,7 @@ class PullGesture(ctx: Context) {
 
 @Suppress("unused") private val keepVG: Class<*> = ViewGroup::class.java
 
-/** Flat-color samples from the supplied 468x74 strip, with its original diagonal highlight. */
-/** Original 720x138 artwork; only the caption is live because the screenshot advertises a different reward. */
+/** Original 720x138 Home artwork with the live reward caption and the black-gold Share button. */
 private class HomeShareArtwork(
     context: Context,
     private val caption: TextView,
@@ -1536,6 +1535,22 @@ private class HomeShareArtwork(
     private val subtitleSample = android.graphics.Rect(138, 102, 506, 103)
     private val subtitleMask = android.graphics.RectF(138f, 74f, 506f, 99f)
     private val fullArt = android.graphics.RectF(0f, 0f, 720f, 138f)
+    private val shareRim = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Ui.c("#C29A42")
+    }
+    private val shareFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        shader = android.graphics.LinearGradient(
+            522f, 34f, 667f, 102f, Ui.c("#2B241B"), Ui.c("#13100D"),
+            android.graphics.Shader.TileMode.CLAMP
+        )
+    }
+    private val shareLabel = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = Ui.c("#FFE294")
+        textSize = 26f
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+    }
+    private val shareLabelBaseline = 68f - (shareLabel.ascent() + shareLabel.descent()) / 2f
     private val claim = View(context).apply {
         isFocusable = true
         setOnClickListener { onClaim() }
@@ -1598,6 +1613,10 @@ private class HomeShareArtwork(
         canvas.drawBitmap(art, null, fullArt, paint)
         // Replace just the old subtitle band with the unmarked row immediately below it.
         canvas.drawBitmap(art, subtitleSample, subtitleMask, paint)
+        // Cover the baked green pill only. Keep the original touch target and the surrounding artwork.
+        canvas.drawRoundRect(520f, 32f, 669f, 104f, 36f, 36f, shareRim)
+        canvas.drawRoundRect(522f, 34f, 667f, 102f, 34f, 34f, shareFill)
+        canvas.drawText("Share", 594.5f, shareLabelBaseline, shareLabel)
         canvas.restoreToCount(saved)
     }
 }
