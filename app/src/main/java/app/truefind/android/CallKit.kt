@@ -101,6 +101,7 @@ object CallKit {
         "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"$w\" stroke-linecap=\"round\" stroke-linejoin=\"round\">$inner</svg>"
     /** Icon.mic of the web: always drawn with its slash (the web passes off = true for both states) */
     val MIC = stroke(2.2f, "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/><path d=\"M3 3l18 18\"/>")
+    val MIC_ON = stroke(2.2f, "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/>")
     val SPEAKER = stroke(2.2f, "<path d=\"M11 5L6 9H3v6h3l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/>")
     val SPEAKER_ON = stroke(2.2f, "<path d=\"M11 5L6 9H3v6h3l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/><path d=\"M18.5 5.5a9 9 0 0 1 0 13\"/>")
     val CAMERA = stroke(2.2f, "<rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M16 10l6-3v10l-6-3z\"/>")

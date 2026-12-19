@@ -582,6 +582,7 @@ class CallSession(
         }
         if (rateAskRef) return
         if (ranOut && isPayer) return // stay so they can tap "Add coins"
+        if (talked && isRealDirectCall) return // keep Reconnect available on the ended card
         if (isCaller && !talked && !isRandom) {
             main.post(autoLeave)
             return
@@ -594,7 +595,7 @@ class CallSession(
     fun afterRating() {
         rateAskRef = false
         rateAsk = false
-        if (ranOut && isPayer) { emit(); return }
+        if ((ranOut && isPayer) || isRealDirectCall) { emit(); return }
         host.leave("/chats")
     }
 
