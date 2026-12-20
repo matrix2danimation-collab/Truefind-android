@@ -83,14 +83,10 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private var live = false
     private var error = ""
     private val number = LK.row(ctx)
-    private val input = WInput(ctx, 16f, "Mobile number", Color.BLACK).apply {
+    private val input = WInput(ctx, 13f, "Mobile number", Color.BLACK).apply {
         inputType = InputType.TYPE_CLASS_PHONE
         imeOptions = EditorInfo.IME_ACTION_DONE
         Compat.autofill(this, "phone"); Compat.autofillYes(this)
-    }
-    private val check = FrameLayout(ctx).apply {
-        background = CssBox(LK.c("#24C678"), 999f)
-        addView(ImageView(ctx).apply { setImageDrawable(WK.ico(WK.CHECK, Color.WHITE, 13f)) }, LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.CENTER))
     }
     private val hidden = WInput(ctx, 16f, "").apply {
         inputType = InputType.TYPE_CLASS_NUMBER
@@ -102,7 +98,12 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         Compat.autofill(this, "smsOTPCode")
     }
     private val boxes = OtpBoxes(ctx, WelcomePage.OTP_LENGTH, 45f, 10f, 8f, 22f)
-    private val resend = T36.t(ctx, "", 13f, LK.c("#CF3435"), 400)
+    private val resend = T36.t(ctx, "Resend OTP", 12f, LK.c("#5925AC"), 700)
+    private val sendButton = T36.t(ctx, "Send OTP →", 12f, Color.WHITE, 700).apply {
+        gravity = Gravity.CENTER
+        background = CssBox(LK.c("#5925AC"), 7f)
+        setOnClickListener { if (!busy && !passed && !sent) send(false) }
+    }
     private val errV = WK.err(ctx)
     private val cta = Cta(ctx, "Verify & Continue", heightDp = 52f, reference = true)
     private val tick = object : Runnable {
@@ -112,27 +113,39 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     init {
         val head = LK.col(ctx).apply {
             setBackgroundColor(Color.WHITE)
-            setPadding(Ui.dpi(2f), Ui.dpi(18f), Ui.dpi(2f), 0)
+            setPadding(0, 0, 0, 0)
             addView(art, LK.lp(-1, -2))
         }
-        val sheet = WK.sheet(ctx, 8f)
-        sheet.addView(T36.t(ctx, "Mobile Number", 15f, Color.BLACK, 700))
-        number.setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
+        val sheet = WK.sheet(ctx, 17f).apply {
+            background = CssBox(Color.WHITE, 18f, 1f, LK.c("#E6E5EA"))
+            setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
+            addView(T36.t(ctx, "Login with Mobile", 22f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
+            addView(T36.t(ctx, "Enter your mobile number and OTP to continue", 12f, LK.c("#515565"), 400).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2,t = 5f))
+        }
+        sheet.addView(T36.t(ctx, "Mobile Number", 15f, Color.BLACK, 700), LK.lp(t = 15f))
+        number.setPadding(Ui.dpi(7f), 0, Ui.dpi(6f), 0)
         number.addView(WK.artView(ctx, WK.FLAG, 26f), LK.lp(Ui.dpi(26f), Ui.dpi(26f), r = 8f))
         number.addView(T36.t(ctx, "+91", 16f, Color.BLACK, 700), LK.lp(r = 9f))
         number.addView(View(ctx).apply { setBackgroundColor(T36.LINE) }, LK.lp(Ui.dpi(1f), Ui.dpi(24f), r = 10f))
         number.addView(input, LK.lp(0, -1, weight = 1f))
-        number.addView(check, LK.lp(Ui.dpi(20f), Ui.dpi(20f), l = 6f))
+        number.addView(sendButton, LK.lp(Ui.dpi(84f), Ui.dpi(34f), l = 2f))
         sheet.addView(number, LK.lp(-1, Ui.dpi(50f), t = 6f))
-        sheet.addView(T36.t(ctx, "Enter OTP", 15f, Color.BLACK, 700), LK.lp(t = 15f))
+        val otpLine = LK.row(ctx)
+        otpLine.addView(T36.t(ctx, "Enter OTP", 14f, Color.BLACK, 700), LK.lp(0,-2,weight = 1f))
+        otpLine.addView(resend, LK.lp(-2,-2))
+        sheet.addView(otpLine, LK.lp(-1,-2,t = 13f))
         val otp = FrameLayout(ctx)
         otp.addView(boxes, LayoutParams(-1, -1)); otp.addView(hidden, LayoutParams(-1, -1))
         sheet.addView(otp, LK.lp(-1, Ui.dpi(45f), t = 8f))
-        sheet.addView(resend, LK.lp(-1, -2, t = 8f))
+        sheet.addView(T36.t(ctx, "✓  A 6-digit code will be sent on WhatsApp", 12f, LK.c("#247452"), 400), LK.lp(-1, -2, t = 8f))
         sheet.addView(errV, WK.errLp())
         sheet.addView(cta, LK.lp(-1, -2, t = 23f))
         sheet.addView(Pill36.rules(ctx, page.layer, false), LK.lp(-1, -2, t = 12f))
-        addView(WK.page(ctx, head, sheet), LayoutParams(-1, -1))
+        val outer = LK.col(ctx).apply {
+            setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
+            addView(sheet, LK.lp(-1,-2))
+        }
+        addView(WK.page(ctx, head, outer), LayoutParams(-1, -1))
         input.put(page.phone)
         input.onText = { raw ->
             val v = WelcomePage.cleanPhone(raw)
@@ -153,12 +166,13 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private fun left() = maxOf(0, WelcomePage.RESEND_SECONDS - ((SystemClock.elapsedRealtime() - page.sentAt) / 1000L).toInt())
     private fun drawResend() {
         val l = left()
-        resend.text = if (!sent) "A 6-digit code will be sent on WhatsApp" else if (l > 0) "Resend OTP in ${WelcomePage.pad2(l / 60)}:${WelcomePage.pad2(l % 60)}" else "Resend OTP"
+        resend.text = if (!sent) "Resend OTP" else if (l > 0) "Resend OTP in ${WelcomePage.pad2(l / 60)}:${WelcomePage.pad2(l % 60)}" else "Resend OTP"
         resend.isEnabled = sent && l == 0 && !busy && !passed
     }
     private fun draw() {
         if (!alive) return
-        check.visibility = if (WelcomePage.validPhone(page.phone)) View.VISIBLE else View.INVISIBLE
+        sendButton.isEnabled = !busy && !sent && !passed
+        sendButton.text = if (sent) "Sent ✓" else "Send OTP →"
         number.background = CssBox(Color.WHITE, 12f, 1.5f, if (error.isNotEmpty()) LK.bad else LK.c("#8A42E6"), shadows = listOf(Sh(0f, 0f, 0f, 3f, LK.c("#E9DDF8"))))
         input.isEnabled = !busy && !passed
         hidden.isEnabled = sent && !busy && !passed
@@ -166,7 +180,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val msg = error.ifEmpty { page.verifyNote.ifEmpty { page.loginNote } }
         errV.text = msg; errV.visibility = if (msg.isEmpty()) View.GONE else View.VISIBLE
         cta.setLabel("Verify & Continue")
-        cta.busy = busy; drawResend()
+        cta.off = !sent; cta.busy = busy; drawResend()
     }
     private fun send(force: Boolean) {
         if (!WelcomePage.validPhone(page.phone)) { error = "Please enter a valid 10-digit mobile number."; draw(); return }

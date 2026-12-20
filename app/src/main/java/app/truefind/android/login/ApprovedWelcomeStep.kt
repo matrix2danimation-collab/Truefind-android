@@ -24,24 +24,34 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         contentDescription = "True Find. Make your first true friend. Real voices. Real conversations. Anytime."
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
-    private val start = ImageButton(ctx).apply {
-        scaleType = ImageView.ScaleType.FIT_XY
-        setPadding(0, 0, 0, 0)
-        background = null
+    private val start = android.widget.TextView(ctx).apply {
+        text = "Get started  ↗"
+        gravity = android.view.Gravity.CENTER
+        setTextColor(Color.WHITE)
+        setTypeface(android.graphics.Typeface.DEFAULT_BOLD)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.BLACK)
+            cornerRadius = 1000f
+        }
         contentDescription = "Get started"
         isFocusable = true
         isEnabled = false
         setOnClickListener { if (isEnabled) page.go("login") }
+    }
+    private val footer = android.widget.TextView(ctx).apply {
+        text = "Safe & Private"
+        gravity = android.view.Gravity.CENTER
+        setTextColor(0xff555967.toInt())
     }
     private var scale = 1f
     private var originX = 0
     private var originY = 0
 
     init {
-        setBackgroundColor(Color.WHITE)
-        start.setImageBitmap(motionAsset(ctx, "button"))
+        setBackgroundColor(0xfff3f3fc.toInt())
         addView(artwork)
         addView(start)
+        addView(footer)
     }
 
     override fun setLive(v: Boolean) { start.isEnabled = v; artwork.active(v) }
@@ -53,33 +63,36 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = View.MeasureSpec.getSize(widthMeasureSpec)
         val h = View.MeasureSpec.getSize(heightMeasureSpec)
-        scale = min(w / 720f, h / 1600f)
-        originX = (w - px(720)) / 2
-        originY = (h - px(1672)) / 2
+        scale = min(w / 1152f, h / 1870f)
+        originX = (w - px(1152)) / 2
+        originY = (h - px(1870)) / 2
         fun exact(n: Int) = View.MeasureSpec.makeMeasureSpec(px(n).coerceAtLeast(0), View.MeasureSpec.EXACTLY)
-        artwork.measure(exact(720), exact(1425))
-        start.measure(exact(625), exact(113))
+        artwork.measure(exact(1152), exact(1590))
+        start.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 42f * scale)
+        footer.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 27f * scale)
+        start.measure(exact(768), exact(130))
+        footer.measure(exact(1152), exact(70))
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val artY = originY + px(0)
         artwork.layout(originX, artY, originX + artwork.measuredWidth, artY + artwork.measuredHeight)
-        val bx = originX + px(48)
-        val by = originY + px(1432)
+        val bx = originX + px(192)
+        val by = originY + px(1632)
+        footer.layout(originX, originY + px(1786), originX + footer.measuredWidth, originY + px(1786) + footer.measuredHeight)
         start.layout(bx, by, bx + start.measuredWidth, by + start.measuredHeight)
     }
 }
 
-/** Original brand and text stay fixed. Each approved avatar loops independently, with no mockup border. */
+/** Original brand and text stay fixed. All six portraits share one phase, with no mockup border. */
 private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val logo = motionAsset(ctx, "logo")
-    private val copy = motionAsset(ctx, "copy_bold_lower")
-    private val portraits = List(12) { motionAsset(ctx, "profile$it") }
-    private val centers = intArrayOf(180,552,965,1320,15,415,735,1130,370,750,1110,1460)
-    private val tops = intArrayOf(278,118,182,232,510,382,425,485,675,795,735,735)
-    private val period = 1660f
+    private val scene = motionAsset(ctx, "still")
+    private val portraits = List(6) { motionAsset(ctx, "face$it") }
+    private val xs = intArrayOf(500,70,395,680,206,674)
+    private val ys = intArrayOf(265,460,618,636,900,1017)
+    private val period = 1f
     private var offset = 0f
     private var playing = false
     private var animator: ValueAnimator? = null
@@ -94,7 +107,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         if (!isAttachedToWindow || animator != null) return
         if (android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         animator = ValueAnimator.ofFloat(offset, offset + period).apply {
-            duration = 24000L
+            duration = 6000L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener { offset = (it.animatedValue as Float) % period; invalidate() }
@@ -107,28 +120,24 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         if (width == 0 || height == 0) return
         canvas.save()
-        canvas.scale(width / 720f, height / 1425f)
-        canvas.drawColor(Color.WHITE)
-        canvas.drawBitmap(logo, 0f, 0f, paint)
+        canvas.scale(width / 1152f, height / 1590f)
+        canvas.drawBitmap(scene, 0f, 0f, paint)
         hit.clear()
+        val phase = offset * Math.PI * 2
+        val dx = 8f * kotlin.math.sin(phase).toFloat()
+        val dy = 13f * kotlin.math.cos(phase).toFloat()
         for (id in portraits.indices) {
             val avatar = portraits[id]
-            val x = (centers[id] - offset + period) % period
-            for (center in floatArrayOf(x, x - period)) {
-                val left = center - avatar.width / 2f
-                if (left >= 720f || left + avatar.width <= 0f) continue
-                val top = tops[id].toFloat()
-                val rect = RectF(left, top, left + avatar.width, top + avatar.height)
-                hit.add(id to rect)
-                val press = if (id == pressId) pressAmount else 0f
-                canvas.save()
-                canvas.translate(0f, 11f * press)
-                canvas.scale(1f - .1f * press, 1f - .1f * press, center, rect.centerY())
-                canvas.drawBitmap(avatar, null, rect, paint)
-                canvas.restore()
-            }
+            val left = xs[id] + dx
+            val top = ys[id] - 115f + dy
+            val rect = RectF(left, top, left + avatar.width, top + avatar.height)
+            hit.add(id to rect)
+            val k = if (id == pressId) 1f - .055f * pressAmount else 1f
+            canvas.save()
+            canvas.scale(k, k, rect.centerX(), rect.centerY())
+            canvas.drawBitmap(avatar, null, rect, paint)
+            canvas.restore()
         }
-        canvas.drawBitmap(copy, 0f, 1150f, paint)
         canvas.restore()
     }
 
@@ -146,8 +155,8 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         when (event.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> {
                 if (!playing || width == 0 || height == 0) return false
-                val x = event.x * 720f / width
-                val y = event.y * 1425f / height
+                val x = event.x * 1152f / width
+                val y = event.y * 1590f / height
                 val found = hit.lastOrNull { it.second.contains(x, y) } ?: return false
                 pressId = found.first; bounce(1f); return true
             }
@@ -165,41 +174,11 @@ private fun motionAsset(ctx: Context, name: String): Bitmap =
     }
 
 internal class SeatedLoginArt(ctx: Context) : ImageView(ctx) {
-    private val frames = motionAsset(ctx, "gesture")
-    private val source = Rect()
-    private val dest = RectF(205f,196f,365f,376f)
-    private val brush = Paint(Paint.FILTER_BITMAP_FLAG)
-    private var frameIndex = 12
-    private val wave = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 2800L
-        repeatCount = ValueAnimator.INFINITE
-        interpolator = LinearInterpolator()
-        addUpdateListener {
-            val next = (12 + 12 * kotlin.math.sin(it.animatedFraction * Math.PI * 2)).roundToInt()
-            if (frameIndex != next) { frameIndex = next; invalidate() }
-        }
-    }
     init {
         adjustViewBounds = true
         scaleType = ScaleType.FIT_CENTER
-        setImageBitmap(motionAsset(ctx, "seated"))
-        contentDescription = "TrueFind. Login with Mobile. Enter your mobile number and OTP to continue."
+        setImageBitmap(motionAsset(ctx, "chair"))
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    fun play(enabled: Boolean) {
-        if (enabled && isAttachedToWindow) {
-            if (!wave.isStarted) wave.start()
-        } else wave.cancel()
-    }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); play(windowVisibility == VISIBLE) }
-    override fun onDetachedFromWindow() { wave.cancel(); super.onDetachedFromWindow() }
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val x = frameIndex % 5 * 160
-        val y = frameIndex / 5 * 180
-        source.set(x,y,x+160,y+180)
-        canvas.save()
-        canvas.concat(imageMatrix)
-        canvas.drawBitmap(frames, source, dest, brush)
-        canvas.restore()
-    }
+    fun play(@Suppress("UNUSED_PARAMETER") enabled: Boolean) = Unit
 }
