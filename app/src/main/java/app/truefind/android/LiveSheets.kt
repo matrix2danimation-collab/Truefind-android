@@ -93,6 +93,52 @@ object LiveSheets {
         return BusyButton(box, btn, spin)
     }
 
+    /** Entry to the supported native live setup flows. Selecting a tile never starts a broadcast. */
+    fun createMenu(screen: LiveRoomsScreen) {
+        if (screen.home == null) return
+        val ctx = screen.context
+        val menu = sheet(screen, "Create", maxFraction = 0.55f)
+        fun option(label: String, icon: String, subtitle: String? = null, action: (() -> Unit)? = null) {
+            val enabled = action != null
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(Ui.dpi(10f), Ui.dpi(8f), Ui.dpi(10f), Ui.dpi(8f))
+                minimumHeight = Ui.dpi(56f); contentDescription = if (subtitle == null) label else "$label, $subtitle"
+                isEnabled = enabled; isFocusable = true
+                background = DK.pill(if (enabled) Ui.c("#F5F2FD") else Ui.c("#F3F2F5"))
+                if (action != null) {
+                    setOnClickListener { action() }
+                    Ui.pressable(this, 0.98f)
+                }
+            }
+            row.addView(ImageView(ctx).apply {
+                setImageDrawable(DIcon(icon, if (enabled) DK.INK else DK.SUB, 22f)); scaleType = ImageView.ScaleType.CENTER
+            }, DK.llp(Ui.dpi(40f), Ui.dpi(40f)))
+            val text = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            text.addView(DK.t(ctx, label, 16f, if (enabled) DK.INK else DK.SUB))
+            if (subtitle != null) text.addView(DK.t(ctx, subtitle, 12f, DK.SUB, false))
+            row.addView(text, DK.llp(0, DK.WRAP, 1f, l = 7f))
+            if (enabled) row.addView(ImageView(ctx).apply {
+                setImageDrawable(DIcon(DIcon.CHEVRON_RIGHT, DK.SUB, 17f)); scaleType = ImageView.ScaleType.CENTER
+            }, DK.llp(Ui.dpi(24f), Ui.dpi(24f)))
+            menu.body.addView(row, DK.llp(DK.MATCH, DK.WRAP, t = 7f))
+        }
+        option("Live Video", DIcon.VIDEO) {
+            val mine = liveMine(screen.home)
+            if (mine != null) { screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}") }
+            else goLive(screen)
+        }
+        // Audio-only hosting is refused by the current server; never silently open a video room.
+        option("Audio", DIcon.MIC, "Audio-only hosting is currently unavailable")
+        option("Singing", DIcon.MUSIC) {
+            val mine = liveMine(screen.home)
+            if (mine?.optString("category") == "Music") {
+                screen.sheets.close(); screen.nav.go("/live/${mine.optString("id")}")
+            } else goLive(screen, presetCats = listOf("Music"))
+        }
+        screen.sheets.open(menu)
+    }
+
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
     fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {

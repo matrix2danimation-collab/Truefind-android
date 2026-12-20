@@ -96,6 +96,9 @@ class CoverView(ctx: Context) : View(ctx) {
     var zoom = 1f
         set(v) { field = v; invalidate() }
     var fallbackFace = true  // draw the default picture when there is no photo
+    // Live directory may fit an illustrated portrait; all other covers keep the normal crop.
+    internal var portraitFitColor: Int? = null
+        set(v) { if (field != v) { field = v; invalidate() } }
 
     fun set(photo: String?) {
         val s = photo.orEmpty()
@@ -104,7 +107,11 @@ class CoverView(ctx: Context) : View(ctx) {
         reload()
     }
 
-    private fun wantPx(): Int = if (blur > 0f) Ui.dpi(36f) else max(Ui.dpi(120f), min(max(width, height), Ui.dpi(720f)))
+    private fun wantPx(): Int {
+        if (blur > 0f) return Ui.dpi(36f)
+        val target = if (portraitFitColor != null) min(width, height) else max(width, height)
+        return max(Ui.dpi(120f), min(target, Ui.dpi(720f)))
+    }
 
     private fun reload() {
         val s = src
@@ -124,7 +131,13 @@ class CoverView(ctx: Context) : View(ctx) {
             if (fallbackFace && width > 0) DefaultFace.draw(c, 0f, 0f, width.toFloat(), height.toFloat())
             return
         }
-        val s = max(width.toFloat() / b.width, height.toFloat() / b.height) * zoom
+        val toWidth = width.toFloat() / b.width
+        val toHeight = height.toFloat() / b.height
+        val fit = portraitFitColor
+        val s = if (fit != null) {
+            c.drawColor(fit)
+            min(toWidth, toHeight)
+        } else max(toWidth, toHeight) * zoom
         m.reset(); m.setScale(s, s)
         m.postTranslate((width - b.width * s) / 2f, (height - b.height * s) / 2f)
         c.drawBitmap(b, m, p)
