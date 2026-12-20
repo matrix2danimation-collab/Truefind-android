@@ -48,7 +48,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     private var originY = 0
 
     init {
-        setBackgroundColor(0xfff3f3fc.toInt())
+        setBackgroundColor(Color.WHITE)
         addView(artwork)
         addView(start)
         addView(footer)
@@ -88,10 +88,26 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
 /** Original brand and text stay fixed. All twelve portraits share one phase, with no mockup border. */
 private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val scene = motionAsset(ctx, "still")
-    private val portraits = List(12) { motionAsset(ctx, "profile$it") }
-    private val xs = intArrayOf(180,552,965,1320,15,415,735,1130,370,750,1110,1460)
-    private val ys = intArrayOf(278,118,182,232,510,382,425,485,675,795,735,735)
+    private val scene = motionAsset(ctx, "whiteframe")
+    private val strip = motionAsset(ctx, "connected")
+    private val more = listOf(2,3,4,7,10,11).map { motionAsset(ctx, "profile$it") }
+    private val shapes = listOf(
+        intArrayOf(508,405,524,357,551,328,571,314,596,283,635,274,675,275,711,291,739,321,757,349,789,374,805,404,805,456,788,487,751,514,712,549,656,589,593,594,553,578,519,541,510,474),
+        intArrayOf(84,571,109,524,145,506,178,476,210,468,252,473,291,492,312,524,326,569,360,600,375,638,375,674,353,709,310,740,194,778,141,783,102,766,77,721),
+        intArrayOf(399,726,407,685,438,661,464,654,476,632,505,621,534,628,550,654,587,665,614,688,618,737,591,800,552,848,519,862,476,858,438,826),
+        intArrayOf(685,791,711,746,750,717,773,672,807,644,851,638,897,645,930,669,954,702,978,750,989,859,970,908,938,942,886,950,844,942,716,888,684,854),
+        intArrayOf(212,1060,232,1011,275,977,294,966,311,940,334,930,362,906,410,914,442,905,477,921,499,951,512,969,565,989,595,1037,596,1102,566,1174,520,1259,454,1314,404,1324,347,1316,300,1278,265,1229,211,1115),
+        intArrayOf(681,1133,699,1093,731,1067,754,1039,790,1023,829,1024,866,1040,889,1082,926,1100,954,1137,956,1195,924,1244,881,1277,834,1277,812,1295,806,1317,762,1320,724,1304,693,1267)
+    ).map { points ->
+        android.graphics.Path().apply {
+            moveTo(points[0].toFloat(),points[1].toFloat())
+            for (i in 2 until points.size step 2) lineTo(points[i].toFloat(),points[i+1].toFloat())
+            close()
+        }
+    }
+    private val centers = intArrayOf(657,432,225,625,509,742,836,794,403,1114,818,1171,
+        1220,464,1580,767,1290,1045,1770,438,1840,1120,2070,747)
+    private val sizes = intArrayOf(300,300,216,295,375,266,305,278,307,292,337,321)
     private val period = 1f
     private var offset = 0f
     private var playing = false
@@ -107,7 +123,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         if (!isAttachedToWindow || animator != null) return
         if (android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         animator = ValueAnimator.ofFloat(offset, offset + period).apply {
-            duration = 24000L
+            duration = 20800L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener { offset = (it.animatedValue as Float) % period; invalidate() }
@@ -123,53 +139,77 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         canvas.scale(width / 1152f, height / 1590f)
         canvas.drawBitmap(scene, 0f, 0f, paint)
         hit.clear()
-        // One continuous track in 720-unit coordinates. Wrap only beyond
-        // the viewport, drawing both sides of the seam with the same tap ID.
-        val travel = offset * 1660f
-        for (id in portraits.indices) {
-            val avatar = portraits[id]
-            val center = (xs[id] - travel + 1660f) % 1660f
-            val side = avatar.width * .70f
-            val top = (128f + ys[id] * .59f) * 1.6f - 115f
-            for (copy in 0..1) {
-                val x = center - 1660f * copy - side / 2f
-                if (x >= 720f || x + side <= 0f) continue
-                val rect = RectF(x * 1.6f, top, (x + side) * 1.6f, top + side * 1.6f)
-                hit.add(id to rect)
-                val k = if (id == pressId) 1f - .055f * pressAmount else 1f
+        val travel = offset * strip.width
+        canvas.translate(-travel, -115f)
+        for (copy in 0..1) {
+            val origin = copy * strip.width.toFloat()
+            canvas.drawBitmap(strip, origin, 255f, paint)
+        }
+        for (copy in 0..1) {
+            val origin = copy * strip.width.toFloat()
+            for (id in sizes.indices) {
+                val x = origin + centers[id * 2]
+                val y = centers[id * 2 + 1].toFloat()
+                val r = sizes[id] / 2f
+                val local = x - travel
+                if (local < -r * 1.12f || local > 1152f + r * 1.12f) continue
+                hit.add(id to RectF(local-r,y-115f-r,local+r,y-115f+r))
+                if (id != pressId || pressAmount <= 0f) continue
                 canvas.save()
-                canvas.scale(k, k, rect.centerX(), rect.centerY())
-                canvas.drawBitmap(avatar, null, rect, paint)
+                val k = 1f + .085f * pressAmount
+                canvas.scale(k,k,x,y)
+                if (id < shapes.size) {
+                    canvas.translate(origin,0f)
+                    canvas.clipPath(shapes[id])
+                    canvas.drawBitmap(strip,0f,255f,paint)
+                } else {
+                    canvas.drawBitmap(more[id-6],null,RectF(x-r,y-r,x+r,y+r),paint)
+                }
                 canvas.restore()
             }
         }
         canvas.restore()
     }
 
-    private fun bounce(to: Float) {
+    private var downX = 0f
+    private var downY = 0f
+    private var pendingId = -1
+    private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+    override fun performClick(): Boolean {
+        super.performClick()
+        if (pendingId < 0) return false
         tapAnimation?.cancel()
-        tapAnimation = ValueAnimator.ofFloat(pressAmount, to).apply {
-            duration = if (to == 1f) 150L else 260L
-            interpolator = android.view.animation.DecelerateInterpolator()
+        pressId = pendingId
+        tapAnimation = ValueAnimator.ofFloat(0f,1f,0f).apply {
+            duration = 410L
             addUpdateListener { pressAmount = it.animatedValue as Float; invalidate() }
             start()
         }
+        return true
     }
-    override fun performClick(): Boolean { super.performClick(); return true }
     override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
         when (event.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> {
                 if (!playing || width == 0 || height == 0) return false
-                val x = event.x * 1152f / width
-                val y = event.y * 1590f / height
-                val found = hit.lastOrNull { it.second.contains(x, y) } ?: return false
-                pressId = found.first; bounce(1f); return true
+                downX = event.x
+                downY = event.y
+                pendingId = hit.lastOrNull {
+                    val rect = it.second
+                    val dx = downX * 1152f / width - rect.centerX()
+                    val dy = downY * 1590f / height - rect.centerY()
+                    dx*dx + dy*dy <= rect.width()*rect.width()*.25f
+                }?.first ?: -1
+                return pendingId >= 0
             }
-            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
-                bounce(0f); if (event.actionMasked == android.view.MotionEvent.ACTION_UP) performClick(); return true
+            android.view.MotionEvent.ACTION_MOVE -> if (kotlin.math.abs(event.x-downX) > slop ||
+                kotlin.math.abs(event.y-downY) > slop) pendingId = -1
+            android.view.MotionEvent.ACTION_UP -> {
+                if (playing && pendingId >= 0) performClick()
+                pendingId = -1
             }
-            else -> return pressId >= 0
+            android.view.MotionEvent.ACTION_CANCEL, android.view.MotionEvent.ACTION_POINTER_DOWN -> pendingId = -1
         }
+        return true
     }
 }
 

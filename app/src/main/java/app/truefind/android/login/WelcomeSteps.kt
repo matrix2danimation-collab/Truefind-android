@@ -105,7 +105,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         setOnClickListener { if (!busy && !passed && !sent) send(false) }
     }
     private val errV = WK.err(ctx)
-    private val cta = Cta(ctx, "Verify & Continue", heightDp = 52f, reference = true)
+    private val cta = Cta(ctx, "Verify & Continue", heightDp = 46f, reference = true)
     private val tick = object : Runnable {
         override fun run() { if (!alive || !live) return; drawResend(); main.postDelayed(this, 1000L) }
     }
@@ -119,7 +119,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val sheet = WK.sheet(ctx, 17f).apply {
             background = CssBox(Color.WHITE, 18f, 1f, LK.c("#E6E5EA"))
             setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
-            addView(T36.t(ctx, "Login with Mobile", 22f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
+            addView(T36.t(ctx, "Login with Mobile", 21f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
             addView(T36.t(ctx, "Enter your mobile number and OTP to continue", 12f, LK.c("#515565"), 400).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2,t = 5f))
         }
         sheet.addView(T36.t(ctx, "Mobile Number", 15f, Color.BLACK, 700), LK.lp(t = 15f))
@@ -129,7 +129,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         number.addView(View(ctx).apply { setBackgroundColor(T36.LINE) }, LK.lp(Ui.dpi(1f), Ui.dpi(24f), r = 10f))
         number.addView(input, LK.lp(0, -1, weight = 1f))
         number.addView(sendButton, LK.lp(Ui.dpi(84f), Ui.dpi(34f), l = 2f))
-        sheet.addView(number, LK.lp(-1, Ui.dpi(50f), t = 6f))
+        sheet.addView(number, LK.lp(-1, Ui.dpi(44f), t = 6f))
         val otpLine = LK.row(ctx)
         otpLine.addView(T36.t(ctx, "Enter OTP", 14f, Color.BLACK, 700), LK.lp(0,-2,weight = 1f))
         otpLine.addView(resend, LK.lp(-2,-2))
@@ -139,7 +139,10 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         sheet.addView(otp, LK.lp(-1, Ui.dpi(45f), t = 8f))
         sheet.addView(T36.t(ctx, "✓  A 6-digit code will be sent on WhatsApp", 12f, LK.c("#247452"), 400), LK.lp(-1, -2, t = 8f))
         sheet.addView(errV, WK.errLp())
-        sheet.addView(cta, LK.lp(-1, -2, t = 23f))
+        sheet.addView(cta, LK.lp(-1, -2, t = 18f))
+        sheet.addView(T36.t(ctx, "Private & secure login", 12f, LK.c("#626977"), 400).apply {
+            gravity = Gravity.CENTER
+        }, LK.lp(-1,-2,t = 10f))
         sheet.addView(Pill36.rules(ctx, page.layer, false), LK.lp(-1, -2, t = 12f))
         val outer = LK.col(ctx).apply {
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
@@ -173,7 +176,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         if (!alive) return
         sendButton.isEnabled = !busy && !sent && !passed
         sendButton.text = if (sent) "Sent ✓" else "Send OTP →"
-        number.background = CssBox(Color.WHITE, 12f, 1.5f, if (error.isNotEmpty()) LK.bad else LK.c("#8A42E6"), shadows = listOf(Sh(0f, 0f, 0f, 3f, LK.c("#E9DDF8"))))
+        number.background = CssBox(Color.WHITE, 12f, 1.5f, if (error.isNotEmpty()) LK.bad else LK.c("#7440BE"))
         input.isEnabled = !busy && !passed
         hidden.isEnabled = sent && !busy && !passed
         boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent)

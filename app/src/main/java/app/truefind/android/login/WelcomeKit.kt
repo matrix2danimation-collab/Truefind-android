@@ -216,7 +216,7 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
         set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false
         set(v) { field = v; look() }
-    private val on: android.graphics.drawable.Drawable = if (reference) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(LK.c("#783BE9"), LK.c("#8040E7"))).apply { cornerRadius = Ui.dp(18f) } else CssBox(T36.PRI, 16f)
+    private val on: android.graphics.drawable.Drawable = if (reference) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(LK.c("#482091"), LK.c("#7428E4"))).apply { cornerRadius = Ui.dp(10f) } else CssBox(T36.PRI, 16f)
     private val dim = CssBox(T36.PRI_D, 16f)
     init {
         clipChildren = false
@@ -231,8 +231,8 @@ internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private v
         val disabled = off || busy
         isEnabled = !disabled
         // :disabled → .45 and no shadow (busy buttons are disabled too)
-        background = if (disabled) dim else on
-        alpha = if (off && !busy) 0.55f else 1f
+        background = if (disabled && !reference) dim else on
+        alpha = if (off && !busy && !reference) 0.55f else 1f
     }
     override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(heightDp), MeasureSpec.EXACTLY))
     fun setLabel(s: String) { text.text = s }
