@@ -608,6 +608,10 @@ if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/exp
 if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 # Exercise these suites with the same ANGLE renderer as the large-list audit.
 # Require evidence of completion: adb can disconnect while a shell script still exits 0.
+if [ "$SET" = audit-overview-input ]; then
+  bash ci/overview-resume-test.sh "$APK" "$OUT"
+  exit $?
+fi
 if [ "$SET" = audit-recent-resume ]; then
   bash ci/fx-test.sh "$APK" "$OUT" 1 1 awayrecent
   exit $?
