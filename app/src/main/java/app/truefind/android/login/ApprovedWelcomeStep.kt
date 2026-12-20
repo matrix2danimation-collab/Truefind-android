@@ -20,34 +20,32 @@ import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
 internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
-    private val artwork = object : View(ctx) {
-        // Exclude the captured system bars, retaining the original artwork pixels.
-        private val picture = ctx.assets.open("login/welcome-4988.webp.b64").use { input ->
-            val bytes = android.util.Base64.decode(input.readBytes(), android.util.Base64.DEFAULT)
-            val source = checkNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
-            Bitmap.createBitmap(source, 0, 84, 864, 1404)
-        }
-        private val filter = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        private val black = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
-        override fun onDraw(canvas: Canvas) {
-            canvas.save()
-            canvas.translate(leftInset, 0f)
-            canvas.scale(fit, fit)
-            canvas.drawBitmap(picture, Rect(0, 0, 864, 116), RectF(0f, 0f, 864f, 116f), filter)
-            canvas.translate(0f, height / fit - 449f)
-            // Source coordinates exclude the original 84 px status area.
-            canvas.drawBitmap(picture, Rect(0, 956, 864, 1209), RectF(0f, 0f, 864f, 253f), filter)
-            canvas.drawBitmap(picture, Rect(0, 1330, 864, 1398), RectF(0f, 253f, 864f, 321f), filter)
-            canvas.drawBitmap(picture, Rect(0, 1398, 864, 1404), RectF(0f, 321f, 864f, 449f), filter)
-            canvas.drawRoundRect(98f, 321f, 766f, 429f, 54f, 54f, black)
-            // Keep the approved lettering and arrow together, with no stretching.
-            canvas.drawBitmap(picture, Rect(314, 1251, 550, 1301), RectF(302.2f, 347.5f, 561.8f, 402.5f), filter)
-            canvas.restore()
-        }
+    private val source = ctx.assets.open("login/welcome-4988.webp.b64").use { input ->
+        val bytes = android.util.Base64.decode(input.readBytes(), android.util.Base64.DEFAULT)
+        checkNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
     }
+    private fun panel(y: Int, rows: Int, label: String) = ImageView(ctx).apply {
+        scaleType = ImageView.ScaleType.FIT_XY
+        setImageBitmap(Bitmap.createBitmap(source, 0, y, 864, rows))
+        contentDescription = label
+    }
+    private val logo = panel(84, 116, "True Find")
+    private val headline = panel(1040, 253, "Make your FIRST TRUE friend. Real voices. Real conversations. Anytime.")
+    private val privacy = panel(1414, 68, "Safe & Private. 10,000+ live talks daily.")
     private val motion = MovingWelcomeArt(ctx)
     private val start = android.widget.Button(ctx).apply {
-        background = null
+        text = "Get started  ↗"
+        isAllCaps = false
+        gravity = android.view.Gravity.CENTER
+        includeFontPadding = false
+        setPadding(0, 0, 0, 0)
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        backgroundTintList = null
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.BLACK)
+            cornerRadius = 10000f
+        }
+        setTextColor(Color.WHITE)
         stateListAnimator = null
         contentDescription = "Get started"
         isEnabled = false
@@ -58,11 +56,11 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     private var motionTop = 0
 
     init {
-        artwork.contentDescription = "True Find. Live Voice Rooms. Real Indian Friends. Instant Connect. " +
-            "Make your FIRST TRUE friend. Real voices. Real conversations. Anytime. Safe & Private. 10,000+ live talks daily."
         setBackgroundColor(0xfff6f5fc.toInt())
-        addView(artwork)
         addView(motion)
+        addView(logo)
+        addView(headline)
+        addView(privacy)
         addView(start)
     }
 
@@ -77,15 +75,24 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         leftInset = (w - 864f * fit) / 2
         motionTop = (116 * fit).roundToInt()
         fun exact(n: Int) = View.MeasureSpec.makeMeasureSpec(n, View.MeasureSpec.EXACTLY)
-        artwork.measure(exact(w), exact(h))
+        val panelWidth = exact((864 * fit).roundToInt())
+        logo.measure(panelWidth, exact(motionTop))
+        headline.measure(panelWidth, exact((253 * fit).roundToInt()))
+        privacy.measure(panelWidth, exact((321 * fit).roundToInt() - headline.measuredHeight))
+        start.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 33f * fit)
         motion.measure(exact(w), exact((h - motionTop - (449 * fit).roundToInt()).coerceAtLeast(0)))
-        val target = maxOf((108 * fit).roundToInt(), (48 * resources.displayMetrics.density).roundToInt())
+        val target = (108 * fit).roundToInt()
         start.measure(exact((668 * fit).roundToInt()), exact(min(h, target)))
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        artwork.layout(0, 0, r - l, b - t)
+        val left = leftInset.roundToInt()
+        val right = left + logo.measuredWidth
+        val footer = motionTop + motion.measuredHeight
+        logo.layout(left, 0, right, motionTop)
+        headline.layout(left, footer, right, footer + headline.measuredHeight)
+        privacy.layout(left, headline.bottom, right, headline.bottom + privacy.measuredHeight)
         motion.layout(0, motionTop, motion.measuredWidth, motionTop + motion.measuredHeight)
         val x = (r - l - start.measuredWidth) / 2
         val y = (b - t - (74 * fit).roundToInt() - start.measuredHeight / 2).coerceIn(0, b - t - start.measuredHeight)
