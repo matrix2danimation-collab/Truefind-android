@@ -39,7 +39,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         setOnClickListener { if (isEnabled) page.go("login") }
     }
     private val footer = android.widget.TextView(ctx).apply {
-        text = "Safe & Private"
+        text = "🔒 Safe & Private • 10,000+ live talks daily"
         gravity = android.view.Gravity.CENTER
         setTextColor(0xff555967.toInt())
     }
@@ -48,7 +48,8 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     private var originY = 0
 
     init {
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(0xfff5f3ff.toInt())
+        artwork.setBackgroundColor(Color.WHITE)
         addView(artwork)
         addView(start)
         addView(footer)
@@ -65,9 +66,9 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         val h = View.MeasureSpec.getSize(heightMeasureSpec)
         scale = min(w / 1152f, h / 1870f)
         originX = (w - px(1152)) / 2
-        originY = (h - px(1870)) / 2
+        originY = h - px(1870)
         fun exact(n: Int) = View.MeasureSpec.makeMeasureSpec(px(n).coerceAtLeast(0), View.MeasureSpec.EXACTLY)
-        artwork.measure(exact(1152), exact(1590))
+        artwork.measure(exact(1152), View.MeasureSpec.makeMeasureSpec(originY + px(1590), View.MeasureSpec.EXACTLY))
         start.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 42f * scale)
         footer.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 27f * scale)
         start.measure(exact(768), exact(130))
@@ -76,7 +77,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val artY = originY + px(0)
+        val artY = 0
         artwork.layout(originX, artY, originX + artwork.measuredWidth, artY + artwork.measuredHeight)
         val bx = originX + px(192)
         val by = originY + px(1632)
@@ -133,11 +134,26 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     override fun onAttachedToWindow() { super.onAttachedToWindow(); if (playing) active(true) }
     override fun onDetachedFromWindow() { animator?.cancel(); animator = null; tapAnimation?.cancel(); super.onDetachedFromWindow() }
 
+    private var stripShift = 0f
+    private val tint = Paint().apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.MULTIPLY)
+    }
+    override fun onSizeChanged(w: Int,h: Int,oldw: Int,oldh: Int) {
+        super.onSizeChanged(w,h,oldw,oldh)
+        if (h > 0) tint.shader = android.graphics.LinearGradient(0f,0f,w.toFloat(),h.toFloat(),
+            intArrayOf(0xffedeaff.toInt(),0xfff0faf6.toInt(),Color.WHITE,0xfff5f3ff.toInt()),
+            null,android.graphics.Shader.TileMode.CLAMP)
+    }
     override fun onDraw(canvas: Canvas) {
         if (width == 0 || height == 0) return
         canvas.save()
-        canvas.scale(width / 1152f, height / 1590f)
-        canvas.drawBitmap(scene, 0f, 0f, paint)
+        val unit = width / 1152f
+        val extra = (height / unit - 1590f).coerceAtLeast(0f)
+        stripShift = extra * .5f
+        canvas.scale(unit, unit)
+        canvas.drawBitmap(scene, Rect(0,0,1152,140), RectF(0f,0f,1152f,140f), paint)
+        canvas.drawBitmap(scene, Rect(0,1285,1152,1590), RectF(0f,1285f+extra,1152f,1590f+extra), paint)
+        canvas.translate(0f,stripShift)
         hit.clear()
         val travel = offset * strip.width
         canvas.translate(-travel, -115f)
@@ -169,6 +185,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
             }
         }
         canvas.restore()
+        canvas.drawRect(0f,0f,width.toFloat(),height.toFloat(),tint)
     }
 
     private var downX = 0f
@@ -196,7 +213,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
                 pendingId = hit.lastOrNull {
                     val rect = it.second
                     val dx = downX * 1152f / width - rect.centerX()
-                    val dy = downY * 1590f / height - rect.centerY()
+                    val dy = downY * 1152f / width - stripShift - rect.centerY()
                     dx*dx + dy*dy <= rect.width()*rect.width()*.25f
                 }?.first ?: -1
                 return pendingId >= 0

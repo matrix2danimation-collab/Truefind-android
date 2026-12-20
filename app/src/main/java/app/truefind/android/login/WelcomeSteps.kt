@@ -105,21 +105,17 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         setOnClickListener { if (!busy && !passed && !sent) send(false) }
     }
     private val errV = WK.err(ctx)
-    private val cta = Cta(ctx, "Verify & Continue", heightDp = 46f, reference = true)
+    private val cta = Cta(ctx, "Verify & Continue", heightDp = 54f, reference = true)
     private val tick = object : Runnable {
         override fun run() { if (!alive || !live) return; drawResend(); main.postDelayed(this, 1000L) }
     }
     private val art = SeatedLoginArt(ctx)
     init {
-        val head = LK.col(ctx).apply {
-            setBackgroundColor(Color.WHITE)
-            setPadding(0, 0, 0, 0)
-            addView(art, LK.lp(-1, -2))
-        }
+        art.minimumHeight = Ui.dpi(112f)
         val sheet = WK.sheet(ctx, 17f).apply {
-            background = CssBox(Color.WHITE, 18f, 1f, LK.c("#E6E5EA"))
-            setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
-            addView(T36.t(ctx, "Login with Mobile", 21f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
+            background = null
+            setPadding(Ui.dpi(21f), Ui.dpi(14f), Ui.dpi(21f), Ui.dpi(20f))
+            addView(T36.t(ctx, "Login with Mobile", 24f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
             addView(T36.t(ctx, "Enter your mobile number and OTP to continue", 12f, LK.c("#515565"), 400).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2,t = 5f))
         }
         sheet.addView(T36.t(ctx, "Mobile Number", 15f, Color.BLACK, 700), LK.lp(t = 15f))
@@ -128,8 +124,8 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         number.addView(T36.t(ctx, "+91", 16f, Color.BLACK, 700), LK.lp(r = 9f))
         number.addView(View(ctx).apply { setBackgroundColor(T36.LINE) }, LK.lp(Ui.dpi(1f), Ui.dpi(24f), r = 10f))
         number.addView(input, LK.lp(0, -1, weight = 1f))
-        number.addView(sendButton, LK.lp(Ui.dpi(84f), Ui.dpi(34f), l = 2f))
-        sheet.addView(number, LK.lp(-1, Ui.dpi(44f), t = 6f))
+        number.addView(sendButton, LK.lp(Ui.dpi(88f), Ui.dpi(48f), l = 2f))
+        sheet.addView(number, LK.lp(-1, Ui.dpi(56f), t = 6f))
         val otpLine = LK.row(ctx)
         otpLine.addView(T36.t(ctx, "Enter OTP", 14f, Color.BLACK, 700), LK.lp(0,-2,weight = 1f))
         otpLine.addView(resend, LK.lp(-2,-2))
@@ -144,11 +140,17 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
             gravity = Gravity.CENTER
         }, LK.lp(-1,-2,t = 10f))
         sheet.addView(Pill36.rules(ctx, page.layer, false), LK.lp(-1, -2, t = 12f))
-        val outer = LK.col(ctx).apply {
-            setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
+        val content = LK.col(ctx).apply {
+            setBackgroundColor(Color.WHITE)
+            addView(art, LK.lp(-1, Ui.dpi(112f), weight = 1f))
             addView(sheet, LK.lp(-1,-2))
         }
-        addView(WK.page(ctx, head, outer), LayoutParams(-1, -1))
+        addView(android.widget.ScrollView(ctx).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(content, FrameLayout.LayoutParams(-1, -2))
+        }, LayoutParams(-1, -1))
         input.put(page.phone)
         input.onText = { raw ->
             val v = WelcomePage.cleanPhone(raw)
