@@ -27,25 +27,21 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
             val source = checkNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
             Bitmap.createBitmap(source, 0, 84, 864, 1404)
         }
-        private val brush = Paint(Paint.FILTER_BITMAP_FLAG).apply {
-            shader = android.graphics.BitmapShader(picture,
-                android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
-        }
+        private val filter = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val black = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
         override fun onDraw(canvas: Canvas) {
-            // Extend only pastel edge pixels into spare space on taller displays.
             canvas.save()
             canvas.translate(leftInset, 0f)
             canvas.scale(fit, fit)
-            val margin = leftInset / fit
-            val spare = topInset / fit
-            // Leave the logo at the top and anchor the title and CTA to the bottom.
-            canvas.drawRect(-margin, 0f, 864f + margin, 107f, brush)
-            canvas.drawBitmap(picture, Rect(0, 99, 864, 103),
-                RectF(0f, 107f, 864f, 108f + spare), null)
-            canvas.translate(0f, 2 * spare)
-            canvas.drawBitmap(picture, Rect(0, 964, 864, 968),
-                RectF(0f, 965f - spare, 864f, 966f), null)
-            canvas.drawRect(-margin, 966f, 864f + margin, 1404f, brush)
+            canvas.drawBitmap(picture, Rect(0, 0, 864, 116), RectF(0f, 0f, 864f, 116f), filter)
+            canvas.translate(0f, height / fit - 449f)
+            // Source coordinates exclude the original 84 px status area.
+            canvas.drawBitmap(picture, Rect(0, 956, 864, 1209), RectF(0f, 0f, 864f, 253f), filter)
+            canvas.drawBitmap(picture, Rect(0, 1330, 864, 1398), RectF(0f, 253f, 864f, 321f), filter)
+            canvas.drawBitmap(picture, Rect(0, 1398, 864, 1404), RectF(0f, 321f, 864f, 449f), filter)
+            canvas.drawRoundRect(98f, 321f, 766f, 429f, 54f, 54f, black)
+            // Keep the approved lettering and arrow together, with no stretching.
+            canvas.drawBitmap(picture, Rect(314, 1251, 550, 1301), RectF(302.2f, 347.5f, 561.8f, 402.5f), filter)
             canvas.restore()
         }
     }
@@ -59,7 +55,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     }
     private var fit = 1f
     private var leftInset = 0f
-    private var topInset = 0f
+    private var motionTop = 0
 
     init {
         artwork.contentDescription = "True Find. Live Voice Rooms. Real Indian Friends. Instant Connect. " +
@@ -79,21 +75,20 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         val h = View.MeasureSpec.getSize(heightMeasureSpec)
         fit = min(w / 864f, h / 1404f).coerceAtLeast(0.001f)
         leftInset = (w - 864f * fit) / 2
-        topInset = (h - 1404f * fit) / 2
+        motionTop = (116 * fit).roundToInt()
         fun exact(n: Int) = View.MeasureSpec.makeMeasureSpec(n, View.MeasureSpec.EXACTLY)
         artwork.measure(exact(w), exact(h))
-        motion.measure(exact((864 * fit).roundToInt()), exact((859 * fit).roundToInt()))
-        start.measure(exact((581 * fit).roundToInt()), exact((95 * fit).roundToInt()))
+        motion.measure(exact(w), exact((h - motionTop - (449 * fit).roundToInt()).coerceAtLeast(0)))
+        val target = maxOf((108 * fit).roundToInt(), (48 * resources.displayMetrics.density).roundToInt())
+        start.measure(exact((668 * fit).roundToInt()), exact(min(h, target)))
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         artwork.layout(0, 0, r - l, b - t)
-        val mx = leftInset.roundToInt()
-        val my = (topInset + 107 * fit).roundToInt()
-        motion.layout(mx, my, mx + motion.measuredWidth, my + motion.measuredHeight)
-        val x = (leftInset + 141 * fit).roundToInt()
-        val y = (2 * topInset + (1313 - 84) * fit).roundToInt()
+        motion.layout(0, motionTop, motion.measuredWidth, motionTop + motion.measuredHeight)
+        val x = (r - l - start.measuredWidth) / 2
+        val y = (b - t - (74 * fit).roundToInt() - start.measuredHeight / 2).coerceIn(0, b - t - start.measuredHeight)
         start.layout(x, y, x + start.measuredWidth, y + start.measuredHeight)
     }
 }
@@ -157,24 +152,26 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         if (width == 0 || height == 0) return
         canvas.save()
-        val unit = width / 1152f
+        val unit = height.toFloat() / strip.height
+        val visible = width / unit
+        val copies = kotlin.math.ceil(visible / strip.width).toInt()
         canvas.drawColor(Color.WHITE)
         canvas.scale(unit, unit)
         hit.clear()
         val travel = offset * strip.width
         canvas.translate(-travel, -255f)
-        for (copy in 0..1) {
+        for (copy in 0..copies) {
             val origin = copy * strip.width.toFloat()
             canvas.drawBitmap(strip, origin, 255f, paint)
         }
-        for (copy in 0..1) {
+        for (copy in 0..copies) {
             val origin = copy * strip.width.toFloat()
             for (id in sizes.indices) {
                 val x = origin + centers[id * 2]
                 val y = centers[id * 2 + 1].toFloat()
                 val r = sizes[id] / 2f
                 val local = x - travel
-                if (local < -r * 1.12f || local > 1152f + r * 1.12f) continue
+                if (local < -r * 1.12f || local > visible + r * 1.12f) continue
                 hit.add(id to RectF(local-r,y-255f-r,local+r,y-255f+r))
                 if (id != pressId || pressAmount <= 0f) continue
                 canvas.save()
@@ -218,8 +215,8 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
                 downY = event.y
                 pendingId = hit.lastOrNull {
                     val rect = it.second
-                    val dx = downX * 1152f / width - rect.centerX()
-                    val dy = downY * 1152f / width - rect.centerY()
+                    val dx = downX * strip.height / height - rect.centerX()
+                    val dy = downY * strip.height / height - rect.centerY()
                     dx*dx + dy*dy <= rect.width()*rect.width()*.25f
                 }?.first ?: -1
                 return pendingId >= 0
