@@ -24,7 +24,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         val bytes = android.util.Base64.decode(input.readBytes(), android.util.Base64.DEFAULT)
         checkNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
     }
-    private fun panel(y: Int, rows: Int, label: String) = ImageView(ctx).apply {
+    private fun panel(y: Int, rows: Int, label: String) = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_XY
         setImageBitmap(Bitmap.createBitmap(source, 0, y, 864, rows))
         contentDescription = label
