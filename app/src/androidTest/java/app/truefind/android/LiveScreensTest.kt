@@ -388,6 +388,7 @@ class LiveScreensTest {
         shot("L20_on_audio_seat")
         tap("Room menu"); pause(900)
         shot("L21_room_menu")
+        tap("More options"); pause(900)
         tap("Leave seat"); pause(800)
         tap("Yes, leave the seat"); pause(1500)
         check(waitFor(5000) { m { page()?.isCo() == false } }, "still on the audio seat after leaving")
@@ -415,7 +416,7 @@ class LiveScreensTest {
         shot("L25_gifts")
         tap("Teddy, 50 coins"); pause(200)
         tap("x5"); pause(300)
-        check(seesText("Send Gift · 250 coins"), "the price on the send button is not 5 × 50 = 250")
+        check(seesText("Send Teddy · 250 coins"), "the price on the send button is not 5 × 50 = 250")
         val b5 = fake.balance
         tap("Send Gift"); pause(900)
         shot("L26_gift_sent")
@@ -428,9 +429,12 @@ class LiveScreensTest {
         check(has("Send a gift to Rahul"), "the guest's sheet has no gift")
         check(seesText("On a seat · video"), "the guest's sheet does not say On a seat · video")
         back(); pause(500)
+        tap("Room menu"); pause(600)
+        tap("Room Info"); pause(1000)
         tap("Follow"); pause(1000)
         check(called("follow"), "follow not sent")
         check(has("Following"), "Follow did not turn into Following")
+        back(); pause(600)
         tap("Host profile"); pause(1500)
         shot("L28_host_profile")
         back(); pause(500)
@@ -553,13 +557,13 @@ class LiveScreensTest {
         act { it.open("/live") }; pause(1800)
         tap("Go Live"); pause(1100)
         val video = views("Live Video").singleOrNull()
-        val audio = views("Audio,", true).singleOrNull()
+        val audio = views("Audio").singleOrNull()
         val singing = views("Singing").lastOrNull()
         check(video != null && audio != null && singing != null, "Create choices are missing")
         if (video != null && audio != null && singing != null) check(m {
             video.parent === audio.parent && audio.parent === singing.parent &&
-                video.top < audio.top && audio.top < singing.top && !audio.isEnabled
-        }, "Create choices must be Video, unavailable Audio, Singing in order")
+                video.top < audio.top && audio.top < singing.top && audio.isEnabled
+        }, "Create choices must be Video, Audio, Singing in order")
         check(!called("go_live"), "Opening the Create sheet started a live")
         shot("L06_create_live")
         tap("Live Video"); pause(850)
@@ -630,6 +634,27 @@ class LiveScreensTest {
         shot("L50_video_engine")
         act { it.open("/live") }; pause(1200)
 
+        assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test fun audioOnlyCreation() {
+        act { it.open("/live") }
+        check(waitFor(8000) { has("Go Live") }, "Live directory did not load")
+        note("step: audio live")
+        tap("Go Live"); pause(800)
+        tap("Audio"); pause(850)
+        check(has("Choose thumbnail") && !has("Room name"), "Audio Live skipped the first thumbnail step")
+        tap("Use profile photo"); pause(900)
+        check(seesText("Microphone only"), "Audio setup did not disclose camera-free behavior")
+        type("Room name", "Audio Live Test")
+        val cameraAsks = a.cameraAsked
+        tap("Start Live")
+        check(waitFor(8000) { m { page()?.audioOnlyRoom() == true } }, "Audio room did not open")
+        check(fake.bodiesOf("go_live").any { it.contains("\"audio_only\":true") }, "Audio setup did not start a mic-only Cloudflare room")
+        check(m { page()?.audioOnlyRoom() == true && page()?.mySeatMedia() == "audio" }, "Host is not on a microphone-only stage")
+        check(!has("Turn camera on") && !has("Turn camera off") && a.cameraAsked == cameraAsks,
+            "Audio room showed a camera or asked for camera permission")
+        shot("L51_audio_live")
         note("calls: ${fake.log().groupingBy { it }.eachCount()}")
         assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
