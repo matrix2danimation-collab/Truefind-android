@@ -110,7 +110,8 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         1220,464,1580,767,1290,1045,1770,438,1840,1120,2070,747)
     private val sizes = intArrayOf(300,300,216,295,375,266,305,278,307,292,337,321)
     private val period = 1f
-    private var offset = 0f
+    // Match the reference opening frame at every density (448 of 1152 units).
+    private var offset = (centers[0] - 448f) / strip.width
     private var playing = false
     private var animator: ValueAnimator? = null
     private var tapAnimation: ValueAnimator? = null
