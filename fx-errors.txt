@@ -1,0 +1,379 @@
+--------- beginning of main
+12-20 12:50:03.035 E/DrmHalHidl( 3907): Failed to find passthrough drm factories
+12-20 12:50:03.108 E/system_server(  521): No package ID 7f found for resource ID 0x7f08060c.
+12-20 12:50:03.135 E/constellation( 1449): [event_manager] Couldn't get GCM token
+12-20 12:50:03.135 E/constellation( 1449): java.io.IOException: AUTHENTICATION_FAILED
+12-20 12:50:03.135 E/constellation( 1449): 	at asqz.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-20 12:50:03.135 E/constellation( 1449): 	at asqh.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 12:50:03.135 E/constellation( 1449): 	at asqh.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 12:50:03.135 E/constellation( 1449): 	at asqh.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:03.135 E/constellation( 1449): 	at com.google.android.gms.constellation.EventManager.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:03.135 E/constellation( 1449): 	at com.google.android.gms.constellation.EventManager.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-20 12:50:03.135 E/constellation( 1449): 	at com.google.android.gms.constellation.EventManager.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):24)
+12-20 12:50:03.135 E/constellation( 1449): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:03.135 E/constellation( 1449): 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 12:50:03.135 E/constellation( 1449): 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:03.135 E/constellation( 1449): 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-20 12:50:03.135 E/constellation( 1449): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:03.135 E/constellation( 1449): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:03.135 E/constellation( 1449): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:03.135 E/constellation( 1449): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:03.138 E/WVCdm   (  397): [oemcrypto_adapter_dynamic.cpp(1337):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-20 12:50:03.224 E/system_server(  521): No package ID 7f found for resource ID 0x7f15043b.
+12-20 12:50:03.320 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:03.334 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-20 12:50:03.366 E/IPCThreadState(  521): Binder transaction failure: 180589/29189/-22
+--------- beginning of system
+12-20 12:50:03.439 W/ActivityManager(  521): Slow operation: 56ms so far, now at startProcess: returned from zygote!
+12-20 12:50:03.475 W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: done updating battery stats
+12-20 12:50:03.475 W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: building log message
+12-20 12:50:03.475 I/ActivityManager(  521): Start proc 4043:com.google.android.gm/u0a142 for service {com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService}
+12-20 12:50:03.475 W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+12-20 12:50:03.475 W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: done updating pids map
+12-20 12:50:03.475 W/ActivityManager(  521): Slow operation: 86ms so far, now at startProcess: asking zygote to start proc
+12-20 12:50:03.481 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3928
+12-20 12:50:03.524 W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: returned from zygote!
+12-20 12:50:03.524 W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: done updating battery stats
+12-20 12:50:03.524 W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: building log message
+12-20 12:50:03.524 I/ActivityManager(  521): Start proc 4047:com.google.android.configupdater/u0a129 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-20 12:50:03.524 W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: starting to update pids map
+12-20 12:50:03.529 W/ActivityManager(  521): Slow operation: 140ms so far, now at startProcess: done updating pids map
+12-20 12:50:03.529 W/ActivityManager(  521): Slow operation: 83ms so far, now at startProcess: asking zygote to start proc
+12-20 12:50:03.859 W/ActivityManager(  521): Slow operation: 412ms so far, now at startProcess: returned from zygote!
+12-20 12:50:04.139 W/ActivityManager(  521): Slow operation: 692ms so far, now at startProcess: done updating battery stats
+12-20 12:50:04.139 W/ActivityManager(  521): Slow operation: 692ms so far, now at startProcess: building log message
+12-20 12:50:04.139 I/ActivityManager(  521): Start proc 4049:app.truefind.android/u0a192 for next-top-activity {app.truefind.android/app.truefind.android.MainActivity}
+12-20 12:50:04.139 W/ActivityManager(  521): Slow operation: 692ms so far, now at startProcess: starting to update pids map
+12-20 12:50:04.140 W/ActivityManager(  521): Slow operation: 694ms so far, now at startProcess: done updating pids map
+12-20 12:50:04.419 E/d.configupdater( 4047): Not starting debugger since process cannot load the jdwp agent.
+12-20 12:50:04.461 E/WakeLock( 1400): GCM_HB_ALARM release without a matched acquire!
+12-20 12:50:04.667 E/system_server(  521): No package ID 7f found for resource ID 0x7f08016f.
+12-20 12:50:04.667 E/system_server(  521): No package ID 7f found for resource ID 0x7f150336.
+12-20 12:50:04.667 E/system_server(  521): No package ID 7f found for resource ID 0x7f150335.
+12-20 12:50:04.700 E/WakeLock( 1400): GCM_HB_ALARM release without a matched acquire!
+12-20 12:50:04.922 W/ActivityManager(  521): Slow operation: 161ms so far, now at startProcess: returned from zygote!
+12-20 12:50:04.925 W/ActivityManager(  521): Slow operation: 163ms so far, now at startProcess: done updating battery stats
+12-20 12:50:04.925 W/ActivityManager(  521): Slow operation: 164ms so far, now at startProcess: building log message
+12-20 12:50:04.925 I/ActivityManager(  521): Start proc 4105:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+12-20 12:50:04.926 W/ActivityManager(  521): Slow operation: 164ms so far, now at startProcess: starting to update pids map
+12-20 12:50:04.926 W/ActivityManager(  521): Slow operation: 165ms so far, now at startProcess: done updating pids map
+12-20 12:50:04.954 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 4047
+12-20 12:50:04.960 E/constellation( 1449): [periodic_consent_checker] Couldn't sync with the server due to 
+12-20 12:50:04.960 E/constellation( 1449): acwp
+12-20 12:50:04.960 E/constellation( 1449): 	at com.google.android.gms.constellation.EventManager.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):29)
+12-20 12:50:04.960 E/constellation( 1449): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:04.960 E/constellation( 1449): 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 12:50:04.960 E/constellation( 1449): 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:04.960 E/constellation( 1449): 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-20 12:50:04.960 E/constellation( 1449): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:04.960 E/constellation( 1449): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:04.960 E/constellation( 1449): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:04.960 E/constellation( 1449): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:04.976 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:04.980 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:04.986 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:04.988 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:04.990 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:04.992 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.001 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.003 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.004 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.007 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.009 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.010 E/ConfigUpdater( 4047): ignoring update request
+12-20 12:50:05.080 E/system_server(  521): No package ID 7f found for resource ID 0x7f080107.
+12-20 12:50:05.080 E/system_server(  521): No package ID 7f found for resource ID 0x7f150560.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f0202f5.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f041721.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f0202f4.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f040768.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f0202f3.
+12-20 12:50:05.095 E/system_server(  521): No package ID 7f found for resource ID 0x7f040f6f.
+12-20 12:50:05.206 E/Authzen ( 1449): [AuthZenEventHandler] unknown action: com.google.android.chimera.IntentOperation.NEW_MODULE
+12-20 12:50:05.320 W/ActivityManager(  521): Slow operation: 113ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-20 12:50:05.655 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 4105
+12-20 12:50:06.311 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 4049
+12-20 12:50:06.392 E/PhenotypeRegOp( 1449): Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-20 12:50:06.406 E/PhenotypeRegOp( 1449): Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-20 12:50:06.406 E/PhenotypeRegOp( 1449): Attempting to overwrite config package for com.google.android.gms.cast [CONTEXT service_id=231 ]
+12-20 12:50:06.406 E/PhenotypeRegOp( 1449): Attempting to overwrite config package for com.google.android.gms.mobile_data_plan [CONTEXT service_id=231 ]
+12-20 12:50:06.483 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10142. pid: 4043
+12-20 12:50:06.533 E/PhenotypeRegOp( 1449): Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-20 12:50:06.652 I/ActivityManager(  521): com.google.android.packageinstaller is exempt from freezer
+12-20 12:50:06.668 E/native  ( 1449): E0000 00:00:1797771006.668818    2850 score-accumulator.cc:243] No scoring data for corpus [0]
+12-20 12:50:06.691 I/ActivityManager(  521): Start proc 4266:com.google.android.packageinstaller/u0a94 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-20 12:50:06.929 E/ActivityManager(  521): Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1046:com.android.settings/1000 pkg com.android.settings
+12-20 12:50:06.929 E/ActivityManager(  521): java.lang.Throwable
+12-20 12:50:06.929 E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-20 12:50:06.929 E/ActivityManager(  521): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:07.051 E/TaskPersister(  521): File error accessing recents directory (directory doesn't exist?).
+12-20 12:50:07.070 E/dlpn    ( 1400): RuntimeException while executing runnable dlqc{qze@68408c} with executor MoreExecutors.directExecutor()
+12-20 12:50:07.070 E/dlpn    ( 1400): java.lang.NullPointerException: Attempt to get length of null array
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at android.util.Base64.encode(Base64.java:496)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at android.util.Base64.encodeToString(Base64.java:458)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at com.google.android.gms.auth.proximity.RemoteDevice.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at qze.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at dlqc.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at dlpn.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at dlpn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at acei.done(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:07.070 E/dlpn    ( 1400): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:07.077 E/ackageinstaller( 4266): Not starting debugger since process cannot load the jdwp agent.
+12-20 12:50:07.360 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:07.362 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-20 12:50:07.383 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10094. pid: 4266
+12-20 12:50:07.614 E/GnpSdk  ( 4043): [TargetCreatorHelperImpl] Failed to get android ID.
+12-20 12:50:07.675 E/bwel    ( 1400): Phenotype registration failed [CONTEXT service_id=51 ]
+12-20 12:50:07.675 E/bwel    ( 1400): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-20 12:50:07.675 E/bwel    ( 1400): 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at bwel.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-20 12:50:07.675 E/bwel    ( 1400): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:08.128 E/AuthPII ( 1400): [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-20 12:50:08.128 E/AuthPII ( 1400): abcp: Long live credential not available.
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:08.128 E/AuthPII ( 1400): Message is Long live credential not available.
+12-20 12:50:08.128 E/AuthPII ( 1400): abcp: Long live credential not available.
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-20 12:50:08.128 E/AuthPII ( 1400): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:08.167 E/FirebaseInstanceId( 4043): Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-20 12:50:08.325 I/ActivityManager(  521): Start proc 4348:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): Retrieving snapshot for com.google.android.gm#com.google.android.gm_Hub failed
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at sah.I(PG:7)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at rvc.j(PG:2)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at rvc.k(PG:2)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at rvc.h(Unknown Source:6)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at hxt.run(PG:8)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:08.469 E/PhenotypeFlagCommitter( 4043): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:08.498 E/gs.intelligence( 4348): Not starting debugger since process cannot load the jdwp agent.
+12-20 12:50:08.900 E/AuthPII ( 1400): [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-20 12:50:08.900 E/AuthPII ( 1400): abcp: Long live credential not available.
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:08.900 E/AuthPII ( 1400): Message is Long live credential not available.
+12-20 12:50:08.900 E/AuthPII ( 1400): abcp: Long live credential not available.
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.transact(Binder.java:1183)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-20 12:50:08.900 E/AuthPII ( 1400): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:09.110 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4348
+12-20 12:50:09.128 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:09.155 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-20 12:50:09.398 E/ActivityManager(  521): Unable to freeze binder for 4348: -11
+12-20 12:50:09.461 I/ActivityManager(  521): Killing 4348:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+12-20 12:50:09.537 W/ActivityManager(  521): finishReceiver: no app for android.os.BinderProxy@90e5486
+12-20 12:50:09.581 I/ActivityManager(  521): Start proc 4395:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): Exception in upload method
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.cd.g.a.f.e(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:09.791 E/cr_CronetUrlRequestContext( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-20 12:50:09.887 E/A       ( 1741): onError
+12-20 12:50:09.887 E/A       ( 1741): com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.cd.g.a.f.e(PG:2)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-20 12:50:09.887 E/A       ( 1741): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 12:50:09.887 E/A       ( 1741): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-20 12:50:09.887 E/A       ( 1741): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 12:50:09.887 E/A       ( 1741): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 12:50:09.887 E/A       ( 1741): 	at java.lang.Thread.run(Thread.java:1012)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-20 12:50:09.887 E/A       ( 1741): Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-20 12:50:09.887 E/A       ( 1741): 	... 15 more
+12-20 12:50:09.887 E/A       ( 1741): Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-20 12:50:09.887 E/A       ( 1741): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-20 12:50:09.887 E/A       ( 1741): 	... 12 more
+12-20 12:50:09.951 E/gs.intelligence( 4395): Not starting debugger since process cannot load the jdwp agent.
+12-20 12:50:10.076 E/GnpSdk  ( 2142): [TargetCreatorHelperImpl] Failed to get android ID.
+12-20 12:50:10.283 I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4395
+12-20 12:50:10.571 E/IPCThreadState(  384): binder thread pool (1 threads) starved for 127 ms
+12-20 12:50:10.845 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:10.846 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-20 12:50:10.963 E/DeviceStateAutoRotHelpr( 1046): Mismatch between number of device states and device states descriptions.
+12-20 12:50:10.989 E/DeviceStateAutoRotHelpr( 1046): Mismatch between number of device states and device states descriptions.
+12-20 12:50:11.183 E/system_server(  521): No package ID 7f found for resource ID 0x7f08060c.
+12-20 12:50:11.188 E/system_server(  521): No package ID 7f found for resource ID 0x7f15043b.
+12-20 12:50:11.588 I/ActivityManager(  521): Finished processing BOOT_COMPLETED for u0
+12-20 12:50:11.788 E/GnpSdk  ( 1741): [TargetCreatorHelperImpl] Failed to get android ID.
+12-20 12:50:12.120 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:12.125 E/system_server(  521): No package ID 7f found for resource ID 0x7f08060c.
+12-20 12:50:12.125 E/system_server(  521): No package ID 7f found for resource ID 0x7f15043b.
+12-20 12:50:12.138 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-20 12:50:12.155 E/BpfHandler(  336): Unsupported protocol: 1
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): No service published for: ethernet
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.Context.getSystemService(Context.java:4420)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at com.android.settings.network.tether.TetherSettings$2.getNonIndexableKeys(TetherSettings.java:662)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at com.android.settings.search.SettingsSearchIndexablesProvider.getNonIndexableKeysFromProvider(SettingsSearchIndexablesProvider.java:284)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at com.android.settings.search.SettingsSearchIndexablesProvider.queryNonIndexableKeys(SettingsSearchIndexablesProvider.java:157)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.provider.SearchIndexablesProvider.query(SearchIndexablesProvider.java:127)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.ContentProvider.query(ContentProvider.java:1596)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-20 12:50:12.326 E/SystemServiceRegistry( 1046): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 12:50:12.346 E/ScreenResolutionController( 1046): No support
+12-20 12:50:12.464 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-20 12:50:12.465 E/RoleControllerServiceImpl(  834): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
