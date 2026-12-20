@@ -85,13 +85,13 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     }
 }
 
-/** Original brand and text stay fixed. All six portraits share one phase, with no mockup border. */
+/** Original brand and text stay fixed. All twelve portraits share one phase, with no mockup border. */
 private class MovingWelcomeArt(ctx: Context) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val scene = motionAsset(ctx, "still")
-    private val portraits = List(6) { motionAsset(ctx, "face$it") }
-    private val xs = intArrayOf(500,70,395,680,206,674)
-    private val ys = intArrayOf(265,460,618,636,900,1017)
+    private val portraits = List(12) { motionAsset(ctx, "profile$it") }
+    private val xs = intArrayOf(180,552,965,1320,15,415,735,1130,370,750,1110,1460)
+    private val ys = intArrayOf(278,118,182,232,510,382,425,485,675,795,735,735)
     private val period = 1f
     private var offset = 0f
     private var playing = false
@@ -107,7 +107,7 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         if (!isAttachedToWindow || animator != null) return
         if (android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         animator = ValueAnimator.ofFloat(offset, offset + period).apply {
-            duration = 6000L
+            duration = 24000L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener { offset = (it.animatedValue as Float) % period; invalidate() }
@@ -123,20 +123,25 @@ private class MovingWelcomeArt(ctx: Context) : View(ctx) {
         canvas.scale(width / 1152f, height / 1590f)
         canvas.drawBitmap(scene, 0f, 0f, paint)
         hit.clear()
-        val phase = offset * Math.PI * 2
-        val dx = 8f * kotlin.math.sin(phase).toFloat()
-        val dy = 13f * kotlin.math.cos(phase).toFloat()
+        // One continuous track in 720-unit coordinates. Wrap only beyond
+        // the viewport, drawing both sides of the seam with the same tap ID.
+        val travel = offset * 1660f
         for (id in portraits.indices) {
             val avatar = portraits[id]
-            val left = xs[id] + dx
-            val top = ys[id] - 115f + dy
-            val rect = RectF(left, top, left + avatar.width, top + avatar.height)
-            hit.add(id to rect)
-            val k = if (id == pressId) 1f - .055f * pressAmount else 1f
-            canvas.save()
-            canvas.scale(k, k, rect.centerX(), rect.centerY())
-            canvas.drawBitmap(avatar, null, rect, paint)
-            canvas.restore()
+            val center = (xs[id] - travel + 1660f) % 1660f
+            val side = avatar.width * .70f
+            val top = (128f + ys[id] * .59f) * 1.6f - 115f
+            for (copy in 0..1) {
+                val x = center - 1660f * copy - side / 2f
+                if (x >= 720f || x + side <= 0f) continue
+                val rect = RectF(x * 1.6f, top, (x + side) * 1.6f, top + side * 1.6f)
+                hit.add(id to rect)
+                val k = if (id == pressId) 1f - .055f * pressAmount else 1f
+                canvas.save()
+                canvas.scale(k, k, rect.centerX(), rect.centerY())
+                canvas.drawBitmap(avatar, null, rect, paint)
+                canvas.restore()
+            }
         }
         canvas.restore()
     }
