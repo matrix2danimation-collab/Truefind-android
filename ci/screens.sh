@@ -69,6 +69,18 @@ shot() {
 # the status screens (their own list; the Control Center's sets went with it on 14 Dec 2026)
 if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
+# welcomevid (owner, 21 Dec 2026): a video of the Welcome page moving, animations on
+if [ "$SET" = welcomevid ]; then
+  anims 1
+  adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb logcat -c
+  adb shell am start -W -n $PKG/.MainActivity --es tf_login welcome-intro >> "$OUT/start.txt" 2>&1
+  waitlog "preview open" 40; sleep 4
+  adb shell screenrecord --time-limit 24 --bit-rate 8000000 --size 720x1600 /sdcard/wv.mp4
+  sleep 2
+  adb pull /sdcard/wv.mp4 "$OUT/welcome.mp4"
+  adb exec-out screencap -p > "$OUT/after-video.png"
+  exit 0
+fi
 if [ "$SET" = msgx ]; then bash ci/msg-screens.sh "$APK" "$OUT"; exit 0; fi
 # the new Reconnect (owner, 30 Nov): its tab, the purple chat, the plan card (ci/rc-screens.sh)
 if [ "$SET" = rc ]; then bash ci/rc-screens.sh "$APK" "$OUT"; exit 0; fi
@@ -368,18 +380,6 @@ if [ "$SET" = ringq ]; then
   rshot r06-crystal-sheet 10 --es tf_open tcrystal
   rshot r07-silver-in-use 10 --es tf_open tsilver-in-use
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
-  exit 0
-fi
-# welcomevid (owner, 21 Dec 2026): a video of the Welcome page moving, animations on
-if [ "$SET" = welcomevid ]; then
-  anims 1
-  adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb logcat -c
-  adb shell am start -W -n $PKG/.MainActivity --es tf_login welcome-intro >> "$OUT/start.txt" 2>&1
-  waitlog "preview open" 40; sleep 4
-  adb shell screenrecord --time-limit 24 --bit-rate 8000000 --size 720x1600 /sdcard/wv.mp4
-  sleep 2
-  adb pull /sdcard/wv.mp4 "$OUT/welcome.mp4"
-  adb exec-out screencap -p > "$OUT/after-video.png"
   exit 0
 fi
 # rmvid (owner, 8 Dec 2026): a video of Random match moving, with the phone's animations on
