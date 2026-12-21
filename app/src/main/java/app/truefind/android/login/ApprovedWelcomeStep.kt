@@ -163,10 +163,10 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
     private fun top(y: Float, sc: Float) = (y - REF_TOP) * sc
     private fun bottom(y: Float, h: Int, sc: Float) = h - (REF_BOTTOM - y) * sc
 
-    /** the black "Get started" pill: x 154–785, y 1429–1531 in the picture, kept to the phone's bottom */
+    /** the black "Get started" pill: wider (x 89–852) and 50% taller (153) than the picture (owner, 21 Dec 2026), kept to the phone's bottom */
     fun buttonRect(w: Int, h: Int): RectF {
         val sc = scaleFor(w, h); val l = leftFor(w, sc)
-        return RectF(l + 154f * sc, bottom(1429f, h, sc), l + 785f * sc, bottom(1531f, h, sc))
+        return RectF(l + 89f * sc, bottom(1395f, h, sc), l + 852f * sc, bottom(1548f, h, sc))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -267,7 +267,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         val fw = tp.measureText(foot)
         val lockW = 15f * s; val gap = 12f * s
         val fx = x(470.5f) - (lockW + gap + fw) / 2f
-        val fb = bottom(1581f, h, s)
+        val fb = bottom(1592f, h, s)
         val lk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = FOOT }
         c.drawRoundRect(fx, fb - 13f * s, fx + lockW, fb + 1f * s, 2.6f * s, 2.6f * s, lk)
         lk.style = Paint.Style.STROKE; lk.strokeWidth = 2.4f * s
