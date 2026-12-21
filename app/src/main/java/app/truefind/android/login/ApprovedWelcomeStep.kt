@@ -88,7 +88,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         const val REF_BOTTOM = 1630f
         const val STRIP_K = 0.816f           // the moving strip's size in the picture
         const val STRIP_TOP = 208f
-        const val STRIP_BOTTOM = 1142f
+        const val STRIP_BOTTOM = 1117f
         const val STRIP_SHOWN = 1153f        // how much of the strip the picture shows across
         const val MAX_GROW = 1.2f
         private val INK = 0xff121826.toInt()
@@ -163,10 +163,10 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
     private fun top(y: Float, sc: Float) = (y - REF_TOP) * sc
     private fun bottom(y: Float, h: Int, sc: Float) = h - (REF_BOTTOM - y) * sc
 
-    /** the black "Get started" pill: x 154–785, y 1429–1531 in the picture, kept to the phone's bottom */
+    /** the black "Get started" pill: wider (x 89–852) and 50% taller (153) than the picture (owner, 21 Dec 2026), kept to the phone's bottom */
     fun buttonRect(w: Int, h: Int): RectF {
         val sc = scaleFor(w, h); val l = leftFor(w, sc)
-        return RectF(l + 154f * sc, bottom(1429f, h, sc), l + 785f * sc, bottom(1531f, h, sc))
+        return RectF(l + 89f * sc, bottom(1395f, h, sc), l + 852f * sc, bottom(1548f, h, sc))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -253,13 +253,13 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
             tp.color = ca; c.drawText(a, sx, baseline, tp)
             tp.color = cb; c.drawText(b2, sx + wa, baseline, tp)
         }
-        two("Make your ", INK, "FIRST", PURPLE, bottom(1229f, h, s))
-        two("TRUE", PURPLE, " friend.", INK, bottom(1304f, h, s))
+        two("Make your ", INK, "FIRST", PURPLE, bottom(1204f, h, s))
+        two("TRUE", PURPLE, " friend.", INK, bottom(1279f, h, s))
 
         // ── the line (x 185–755, baseline 1366) ──
         val line = "Real voices. Real conversations. Anytime."
         tp.typeface = fRegular; tp.textSize = fit(fRegular, line, 570f); tp.color = SUB
-        c.drawText(line, x(470f) - tp.measureText(line) / 2f, bottom(1366f, h, s), tp)
+        c.drawText(line, x(470f) - tp.measureText(line) / 2f, bottom(1341f, h, s), tp)
 
         // ── the safe line (lock + words, x 251–690, baseline 1581) ──
         val foot = "Safe & Private \u2022 10,000+ live talks daily"
@@ -267,7 +267,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         val fw = tp.measureText(foot)
         val lockW = 15f * s; val gap = 12f * s
         val fx = x(470.5f) - (lockW + gap + fw) / 2f
-        val fb = bottom(1581f, h, s)
+        val fb = bottom(1592f, h, s)
         val lk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = FOOT }
         c.drawRoundRect(fx, fb - 13f * s, fx + lockW, fb + 1f * s, 2.6f * s, 2.6f * s, lk)
         lk.style = Paint.Style.STROKE; lk.strokeWidth = 2.4f * s
