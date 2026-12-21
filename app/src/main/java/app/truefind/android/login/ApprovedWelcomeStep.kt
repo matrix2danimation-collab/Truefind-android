@@ -90,7 +90,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         const val STRIP_TOP = 208f
         const val STRIP_BOTTOM = 1142f
         const val STRIP_SHOWN = 1153f        // how much of the strip the picture shows across
-        const val MAX_GROW = 1.12f
+        const val MAX_GROW = 1.2f
         private val INK = 0xff121826.toInt()
         private val PURPLE = 0xff5b1fc4.toInt()
         private val LOGO_INK = 0xff22105a.toInt()
@@ -241,6 +241,15 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         fun two(a: String, ca: Int, b2: String, cb: Int, baseline: Float) {
             val wa = tp.measureText(a); val wb = tp.measureText(b2)
             val sx = x(470.5f) - (wa + wb) / 2f
+            if (b2.endsWith(".")) {
+                // Jakarta leaves a wide space before the full stop: close it up like the picture
+                val core = b2.dropLast(1); val wc = tp.measureText(core); val wd = tp.measureText(".")
+                val tight = wd * .35f
+                val sx2 = x(470.5f) - (wa + wb - tight) / 2f
+                tp.color = ca; c.drawText(a, sx2, baseline, tp)
+                tp.color = cb; c.drawText(core, sx2 + wa, baseline, tp); c.drawText(".", sx2 + wa + wc - tight, baseline, tp)
+                return
+            }
             tp.color = ca; c.drawText(a, sx, baseline, tp)
             tp.color = cb; c.drawText(b2, sx + wa, baseline, tp)
         }
