@@ -370,6 +370,18 @@ if [ "$SET" = ringq ]; then
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
+# welcomevid (owner, 21 Dec 2026): a video of the Welcome page moving, animations on
+if [ "$SET" = welcomevid ]; then
+  anims 1
+  adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb logcat -c
+  adb shell am start -W -n $PKG/.MainActivity --es tf_login welcome-intro >> "$OUT/start.txt" 2>&1
+  waitlog "preview open" 40; sleep 4
+  adb shell screenrecord --time-limit 24 --bit-rate 8000000 --size 720x1600 /sdcard/wv.mp4
+  sleep 2
+  adb pull /sdcard/wv.mp4 "$OUT/welcome.mp4"
+  adb exec-out screencap -p > "$OUT/after-video.png"
+  exit 0
+fi
 # rmvid (owner, 8 Dec 2026): a video of Random match moving, with the phone's animations on
 if [ "$SET" = rmvid ]; then
   R="--es tf_preview home --ez tf_showcase true"
