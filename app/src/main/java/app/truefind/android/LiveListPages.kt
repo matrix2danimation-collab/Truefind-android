@@ -138,7 +138,6 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     /** Home's Live cards ask for a filter ([wanted]) before they open this page (owner, 22 Dec 2026) */
     private fun takeWanted() { val k = wanted ?: return; wanted = null; pick(k) }
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible && wanted != null) post { takeWanted() } }
-    companion object { var wanted: String? = null }
 
     init {
         background = GradientDrawable().apply { setColor(Ui.c("#F2F0F7")) }
@@ -359,6 +358,8 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     }
 
     companion object {
+        /** the filter Home asked for ("live" · "dance" · "sing"), taken when the page is next seen */
+        var wanted: String? = null
         const val T_TITLE = 1; const val T_MINE = 2; const val T_SKELETON = 3; const val T_ERROR = 4; const val T_EMPTY = 5; const val T_ROOM = 6
         /** the card's background when the host has no photo (the design's gradients) */
         private val GRADS = listOf(
