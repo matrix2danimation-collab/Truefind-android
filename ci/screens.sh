@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = eight ] || [ "$SET" = webadmin ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = livedeck ] || [ "$SET" = eight ] || [ "$SET" = webadmin ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -547,6 +547,18 @@ if [ "$SET" = eight ]; then
   rshot e10-pressed-green 6 --es tf_open pressed
   rshot e11-offline 6 --es tf_open off
   rshot e12-finding 8 --es tf_open on
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
+# livedeck (owner, 22 Dec 2026): Home's three black Live cards — Talk, Dance, Singing in front, no one live, the row below
+if [ "$SET" = livedeck ]; then
+  R="--es tf_preview home --ez tf_live_home true"
+  rshot k01-talk 9
+  TAPTO="@1030 700" rshot k02-dance 9
+  TAPTO="@50 700" rshot k03-singing 9
+  R="--es tf_preview home"
+  rshot k04-none-live 9
+  rshot k05-lower 10 --es tf_open scroll2
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi

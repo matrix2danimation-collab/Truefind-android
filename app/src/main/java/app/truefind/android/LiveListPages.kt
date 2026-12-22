@@ -24,6 +24,9 @@ import org.json.JSONObject
 /** the lives of the Live page: Video Lounges only (owner, 7 Dec 2026: the audio rooms are gone from the Live page) */
 internal fun liveVideoRooms(home: JSONObject?): List<JSONObject> = DK.arr(home?.optJSONArray("rooms")).filter { it.optString("mode", "audio") == "video" }
 internal fun liveMine(home: JSONObject?): JSONObject? = home?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+private val SINGING = Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE)
+/** a singing room: its category is Music, or its name speaks of singing (the Live page's filter and Home's Live Singing card) */
+internal fun liveIsSinging(r: JSONObject): Boolean = r.optString("category") == "Music" || SINGING.containsMatchIn(r.optString("name"))
 /** the Live page's order: the ones you follow first, then by level, then by how many watch (the swipe follows it too) */
 internal fun liveOrder(home: JSONObject?): List<JSONObject> = liveVideoRooms(home).sortedWith(compareByDescending<JSONObject> { if (it.optBoolean("followed")) 1 else 0 }
     .thenByDescending { it.optInt("level") }.thenByDescending { it.optLong("viewers") })
@@ -128,9 +131,14 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             v.setTextColor(if (on) Color.WHITE else Ui.c("#1E1B4B"))
         }
     }
-    /** a singing room: its category is Music, or its name speaks of singing */
-    private fun isSinging(r: JSONObject): Boolean = r.optString("category") == "Music" ||
-        Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE).containsMatchIn(r.optString("name"))
+    private fun isSinging(r: JSONObject): Boolean = liveIsSinging(r)
+    private fun pick(key: String) {
+        if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
+    }
+    /** Home's Live cards ask for a filter ([wanted]) before they open this page (owner, 22 Dec 2026) */
+    private fun takeWanted() { val k = wanted ?: return; wanted = null; pick(k) }
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible && wanted != null) post { takeWanted() } }
+    companion object { var wanted: String? = null }
 
     init {
         background = GradientDrawable().apply { setColor(Ui.c("#F2F0F7")) }
@@ -158,9 +166,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             val chip = Ui.text(ctx, label, 16.5f, Ui.c("#1E1B4B")).apply {
                 gravity = Gravity.CENTER; isSingleLine = true
                 contentDescription = label
-                setOnClickListener {
-                    if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
-                }
+                setOnClickListener { pick(key) }
                 Ui.pressable(this, 0.95f)
             }
             chipViews[key] = chip

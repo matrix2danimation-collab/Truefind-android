@@ -12,14 +12,13 @@ import android.widget.*
 import kotlin.math.roundToInt
 
 /** Measurements follow the 720px reference. Keep labels native and rewards server-driven. */
-class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Unit,
-                     dance: () -> Unit, sing: () -> Unit) : LinearLayout(ctx) {
+class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Unit) : LinearLayout(ctx) {
     private fun px(n: Int) = (resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
     private val stride = px(668) + px(16)
     private val markers = LinearLayout(ctx)
     private val reward = TextView(ctx)
     private var selected = -1
-    private val LAST = 3
+    private val LAST = 1
     private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
         setColor(rgb.toColorInt())
         cornerRadius = px(radius).toFloat()
@@ -139,13 +138,10 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(px(74),-1))
         }
-        card(0, Poster(R.drawable.tf_feature_2, "Live Singing", "SINGING ROOMS", "Listen in or grab the mic.", "Join Singing →",
-            "#FFE7ED", "#FCD5DF", "#68143D", "#94315F", 650, 1790, "#FFF7FA", "#68143D")) { sing() }
-        card(1, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
+        // owner, 22 Dec 2026: singing and dance are among the black Live cards on top now; Games (and Share) stay here
+        card(0, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
             "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { memoryMatch(ctx) }
-        card(2, Poster(R.drawable.tf_feature_0, "Live Dance", "DANCE ROOMS", "Catch a performance or take the stage.", "JOIN ROOM →",
-            "#FFF9E7", "#FFF2D8", "#57300E", "#A16C27", 355, 1780, "#FFFFFF", "#57300E")) { dance() }
-        card(3, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
+        card(1, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
             "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
         setShare(0)
         updateDots(0)

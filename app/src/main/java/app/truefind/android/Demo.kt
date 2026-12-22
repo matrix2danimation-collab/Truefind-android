@@ -24,7 +24,17 @@ object Demo {
                 .put("level", 1).put("language", "Hindi").put("category", "Chat")
                 .put("host", JSONObject().put("name", n).put("user_id", "u$i").put("photo", "")))
         }
+        for (i in 5 until names.size) rooms.getJSONObject(i).put("name", "Sing with me").put("category", "Music")
         return JSONObject().put("rooms", rooms).put("can_host", true)
+    }
+    /** … and three dances (the Live Dance card) */
+    fun danceHomeData(): JSONObject {
+        val rooms = org.json.JSONArray()
+        listOf("Tanvi Shah", "Meher Gill", "Ishita Roy", "Karan Dev", "Riya Sen", "Nikhil Jha").forEachIndexed { i, n ->
+            rooms.put(JSONObject().put("id", "dn$i").put("mode", "solo").put("title", "Dance").put("live", true).put("viewers", 20 - i)
+                .put("host", JSONObject().put("name", n).put("user_id", "d$i").put("photo", "")))
+        }
+        return JSONObject().put("rooms", rooms)
     }
     var premium = false          // the made-up user has a Reconnect plan
     var girl = false              // the made-up user is a girl (sees boys)

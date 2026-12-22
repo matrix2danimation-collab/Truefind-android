@@ -2089,6 +2089,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         Demo.on = true
+        if (intent.getBooleanExtra("tf_live_home", false)) Demo.liveHome = true
         Demo.premium = intent.getBooleanExtra("tf_premium", false)
         Demo.girl = intent.getBooleanExtra("tf_girl", false)
         Demo.noBlur = intent.getBooleanExtra("tf_noblur", false)

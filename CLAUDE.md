@@ -62,3 +62,8 @@
   tickets are the same: no doodles, top in its ring's light colour (`FeedView.ticketPic(tier)`).
 - Explore (owner, 16 Dec 2026, night): a person's own template (her bought ring, the feed's `card_style`) shows round her
   photo there as on Home (the ring picture), with its light colour on the ticket; no template → gold / silver / bronze by place.
+- Home's Live cards (owner, 22 Dec 2026, his video): the one Live box (time-of-day banner "Late Night Talks") is gone; in its
+  place three black cards (`LiveDeck.kt`) — **Live Talk · Live Dance · Live Singing** — the front one big, the others smaller
+  at the sides and turned a little; they go round by themselves (4 s) and by a finger. Under them the live faces of the
+  **front card's** rooms (they change with the card). Red "LIVE · N rooms" tag = the real count; never a made-up LIVE.
+  Front card / button opens the Live page with that filter. **Games stays below** (`HomeActivities`: Games and Share only).

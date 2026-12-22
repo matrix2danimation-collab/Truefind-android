@@ -311,8 +311,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        squares = HomeActivities(ctx, m, { v -> openGamesFrom(v) }, { shareApp() },
-            { pages.go("/dance") }, { lounges.openSinging() })
+        squares = HomeActivities(ctx, m, { v -> openGamesFrom(v) }, { shareApp() })
         column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); bottomMargin = m.pi(10f) })
         body.add(squares)
 
@@ -826,10 +825,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
 
     /** the Audio Rooms live now (the same list as Live Room: liveRoom "home") for Audio Lounges */
     private fun loadLounges(done: (() -> Unit)? = null) {
-        if (Demo.on && Demo.liveHome) { if (::lounges.isInitialized) lounges.set(Demo.liveHomeData()); done?.invoke(); return }
+        if (Demo.on && Demo.liveHome) { if (::lounges.isInitialized) { lounges.set(Demo.liveHomeData()); lounges.setDance(Demo.danceHomeData()) }; done?.invoke(); return }
         if (!Api.ready && LiveApi.fake == null) { if (::lounges.isInitialized) lounges.set(null); done?.invoke(); return }
         if (loungesLoading) { done?.invoke(); return }
         loungesLoading = true
+        // the dances live now, for the Live Dance card (owner, 22 Dec 2026); a miss keeps what was shown
+        DanceApi.call("home") { r -> if (r.ok && ::lounges.isInitialized) lounges.setDance(r.data) }
         LiveApi.call("home") { r ->
             loungesLoading = false
             loungesAt = android.os.SystemClock.elapsedRealtime()
