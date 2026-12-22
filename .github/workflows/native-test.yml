@@ -123,7 +123,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          disable-animations: false
+          disable-animations: true
           script: |
             adb shell settings put global hide_error_dialogs 1 || true
             sleep 20
@@ -144,6 +144,7 @@ jobs:
       - name: Pictures into the log
         if: always()
         run: |
+          grep -h "TFPIC" logcat-live.txt || true
           which convert || sudo apt-get install -y -qq imagemagick > /dev/null 2>&1 || true
           for f in $(find shots -name '*.png' | sort); do
             n=$(basename "$f" .png)

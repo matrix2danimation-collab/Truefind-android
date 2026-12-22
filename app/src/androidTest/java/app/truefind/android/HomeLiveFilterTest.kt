@@ -36,6 +36,21 @@ class HomeLiveFilterTest {
         return out.toString()
     }
 
+    /** the screen drawn by the app itself (no screen capture: it stops the pretend phone) and sent through the log */
+    private fun picture(name: String) {
+        var b: android.graphics.Bitmap? = null
+        inst.runOnMainSync {
+            val v = a.window.decorView
+            val full = android.graphics.Bitmap.createBitmap(v.width / 3, v.height / 3, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(full); c.scale(1f / 3, 1f / 3)
+            try { v.draw(c); b = full } catch (e: Throwable) { android.util.Log.i("TFTEST", "no picture: $e") }
+        }
+        val out = java.io.ByteArrayOutputStream()
+        b?.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, out) ?: return
+        android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP).chunked(3000)
+            .forEach { android.util.Log.i("TFPIC", "$name $it"); Thread.sleep(15) }
+    }
+
     @Test fun eachCardOpensItsOwnList() {
         val fake = FakeLive()
         val dances = FakeDance()
@@ -54,7 +69,7 @@ class HomeLiveFilterTest {
         for ((i, k) in listOf("sing", "dance", "live", "sing").withIndex()) {
             inst.runOnMainSync { LiveHomePage.wanted = k; a.open("/live") }
             Thread.sleep(3500)
-            shell("screencap -p /data/local/tmp/tf-shots/H0${i + 1}-$k.png")
+            picture("H0${i + 1}-$k")
             val s = onScreen()
             android.util.Log.i("TFTEST", "$k: ${s.take(600)}")
             val singing = s.contains("Sing With Me"); val talk = s.contains("Chill Talk Room")
