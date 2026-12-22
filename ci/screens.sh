@@ -554,8 +554,9 @@ fi
 if [ "$SET" = livedeck ]; then
   R="--es tf_preview home --ez tf_live_home true"
   rshot k01-talk 9
-  TAPTO="@1030 700" rshot k02-dance 9
-  TAPTO="@50 700" rshot k03-singing 9
+  TAPTO="@1000 1000" rshot k02-dance 9
+  TAPTO="@80 1000" rshot k03-singing 9
+  DRAG="800 560 1000" rshot k06-finger 9
   R="--es tf_preview home"
   rshot k04-none-live 9
   rshot k05-lower 10 --es tf_open scroll2

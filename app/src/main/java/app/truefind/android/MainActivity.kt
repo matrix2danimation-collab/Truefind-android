@@ -2027,6 +2027,7 @@ class MainActivity : ComponentActivity() {
         if (preview == "backtest") { startBackTest(); return }
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
             preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
+            Demo.liveHome = intent.getBooleanExtra("tf_live_home", false)   // (test: people live now on Home, 22 Dec 2026)
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
             Demo.admin = intent.getBooleanExtra("tf_admin_role", false)
             Showcase.test = intent.getBooleanExtra("tf_showcase", false)
@@ -2089,7 +2090,6 @@ class MainActivity : ComponentActivity() {
             return
         }
         Demo.on = true
-        if (intent.getBooleanExtra("tf_live_home", false)) Demo.liveHome = true
         Demo.premium = intent.getBooleanExtra("tf_premium", false)
         Demo.girl = intent.getBooleanExtra("tf_girl", false)
         Demo.noBlur = intent.getBooleanExtra("tf_noblur", false)
