@@ -68,3 +68,6 @@
   them the live faces of the **front card's** rooms (round, thin red ring, LIVE). "LIVE · N rooms" = the real count; never a
   made-up LIVE. A tap opens the Live page on that list. No black cards (they looked foreign to the app). **Games stays
   below** (`HomeActivities`: Games and Share only).
+- Home's Live cards and live faces, smoothness (owner, 22 Dec 2026: "हैंग ना हो"): each card is painted **once** into a picture off
+  the main thread (`LiveDeck.paintCard`); only the LIVE tag's dot blinks over it. A live face is **one view** (`HomeLounges.LiveFace`),
+  made a few at a time; the row has 2 copies. Don't put per-frame redraws back on them. Speed test: set `scalelive` (24 rooms of each kind).
