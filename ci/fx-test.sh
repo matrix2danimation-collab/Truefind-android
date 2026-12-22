@@ -130,6 +130,10 @@ elif [ "$LIVE" = homeidle ]; then
     for k in 1 2 3 4; do adb shell input swipe 540 1800 540 700 250; sleep 1.2; adb shell input swipe 540 700 540 1800 250; sleep 1.2; done
   fi
   waitlog "fx step homeidle end" 120
+  # the Live cards pushed by a finger, eight times: the app's own work in every frame (framestats)
+  adb shell input swipe 540 700 540 2000 200; sleep 2; shot fx-homeidle-cards
+  adb shell dumpsys gfxinfo $PKG reset > /dev/null
+  for k in 1 2 3 4 5 6 7 8; do adb shell input swipe 860 1000 260 1000 160; sleep 1.1; adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/cards-frames.txt"; done
 elif [ "$LIVE" = scale ]; then
   for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
   waitlog "fx step scale end" 200

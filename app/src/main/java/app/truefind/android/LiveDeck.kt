@@ -18,13 +18,13 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
+import app.truefind.android.login.CssBox
 import androidx.core.graphics.toColorInt
 import androidx.core.graphics.withSave
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import kotlin.math.sin
 
 /** the three kinds of live rooms on Home's Live cards, in the order they stand */
 enum class LiveKind(val title: String, val cta: String, val ctaColor: String, val from: String, val to: String, val art: Int) {
@@ -204,71 +204,75 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
 
     // ═════════════════ one card ═════════════════
 
-    /** One card, drawn in the design's own measures (351 × 246; the coloured box starts 34 down, her head stands over it). */
-    private inner class LiveCard(ctx: Context, private val kind: LiveKind) : LoopView(ctx, 4000) {
-        override val minFrameMs = 33L
+    /**
+     * One card in the design's own measures (351 × 246; the coloured box starts 34 down, her head stands over it).
+     * Smooth (owner, 22 Dec 2026: "हैंग ना हो"): the whole card — colours, shadow, lights, friend, words, button — is painted ONCE,
+     * away from the main thread, into one picture for the graphics chip; a slide only moves that picture. Only the small
+     * LIVE tag is drawn over it, and its dot blinks on the app's one clock for all dots ([Blink]).
+     */
+    private inner class LiveCard(ctx: Context, private val kind: LiveKind) : FrameLayout(ctx) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(20f, 34f, 331f, 246f, kind.from.toColorInt(), kind.to.toColorInt(), Shader.TileMode.CLAMP)
-            setShadowLayer(16f, 0f, 8f, androidx.core.graphics.ColorUtils.setAlphaComponent(kind.from.toColorInt(), 64))
-        }
-        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; strokeWidth = 2.1f; color = kind.ctaColor.toColorInt() }
-        private val pic = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        private val titleP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = HD.fredoka(ctx); color = Color.WHITE; textSize = 31f }
-        private val btnP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; color = kind.ctaColor.toColorInt(); textSize = 15.5f }
+        private val pic = Paint(Paint.FILTER_BITMAP_FLAG)
         private val tagP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = 11.5f }
-        private var art: Bitmap? = null
+        private var card: Bitmap? = null
+        private var askedW = 0
         private var count: Int? = null
         private val dst = RectF()
-        private val path = Path()
-        private val box = Path().apply { addRoundRect(0f, 34f, 351f, 246f, 26f, 26f, Path.Direction.CW) }
-        /** the card and the free air over it: she is cut only at the card's round foot */
-        private val room = Path().apply { addRect(0f, -10f, 351f, 140f, Path.Direction.CW); op(box, Path.Op.UNION) }
-        private val words = kind.title.split(" ")
+        private val dot = View(ctx).apply {
+            background = CssBox(if (kind == LiveKind.TALK) Color.WHITE else RED, 999f)
+            visibility = INVISIBLE; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
 
         init {
+            setWillNotDraw(false); clipChildren = false
+            addView(dot)
+            if (!Lite.reducedMotion) Blink.add(dot, 1300L, .35f)
             describe()
-            Thread {
-                val b = try { BitmapFactory.decodeResource(ctx.resources, kind.art) } catch (_: Throwable) { null }
-                post { art = b; invalidate() }
-            }.start()
         }
-        fun setCount(n: Int?) { if (n == count) return; count = n; describe(); invalidate() }
+        fun setCount(n: Int?) {
+            if (n == count) return
+            count = n; describe(); dot.visibility = if ((n ?: 0) > 0) VISIBLE else INVISIBLE; invalidate()
+        }
         private fun tag(): String = when (val n = count ?: 0) { 0 -> "No one live yet"; 1 -> "LIVE · 1 room"; else -> "LIVE · $n rooms" }
         private fun describe() { contentDescription = "${kind.title}. ${tag()}. ${kind.cta}" }
 
-        override fun onDraw(c: Canvas) {
+        override fun onMeasure(ws: Int, hs: Int) {
+            val w = MeasureSpec.getSize(ws)
+            val d = MeasureSpec.makeMeasureSpec((w * 6f / 351f).roundToInt(), MeasureSpec.EXACTLY)
+            dot.measure(d, d)
+            setMeasuredDimension(w, MeasureSpec.getSize(hs))
+        }
+        override fun onLayout(ch: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val u = width / 351f
-            c.withSave {
-                c.scale(u, u)
-                c.drawRoundRect(0f, 34f, 351f, 246f, 26f, 26f, bg)
-                // two soft round lights behind the friend, breathing slowly
-                c.withSave {
-                    c.clipPath(box)
-                    val b = sin(2f * PI.toFloat() * t)
-                    p.color = Color.argb(28, 255, 255, 255); c.drawCircle(256f, 134f, 125f + 5f * b, p)
-                    p.color = Color.argb(32, 255, 255, 255); c.drawCircle(256f, 138f, 88f - 4f * b, p)
-                }
-                art?.let {
-                    val h = if (kind == LiveKind.SING) 214f else 226f; val w = h * it.width / it.height
-                    dst.set(MID - w / 2f, 246f - h, MID + w / 2f, 246f)
-                    c.withSave { c.clipPath(room); c.drawBitmap(it, null, dst, pic) }
-                }
-                drawTag(c)
-                c.drawText(words[0], 20f, 117f, titleP)
-                c.drawText(words[1], 20f, 149f, titleP)
-                val w = btnP.measureText(kind.cta)
-                p.color = Color.WHITE
-                c.drawRoundRect(20f, 166f, 20f + w + 64f, 208f, 21f, 21f, p)
-                c.drawText(kind.cta, 40f, 192.4f, btnP)
-                val x = 40f + w + 9f
-                c.drawLine(x, 187f, x + 14f, 187f, line)
-                path.rewind(); path.moveTo(x + 8.5f, 181.5f); path.lineTo(x + 14f, 187f); path.lineTo(x + 8.5f, 192.5f)
-                c.drawPath(path, line)
+            val x = (29f * u).roundToInt(); val y = (62f * u).roundToInt()
+            dot.layout(x, y, x + dot.measuredWidth, y + dot.measuredHeight)
+        }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            if (w <= 0 || w == askedW) return
+            askedW = w
+            painter.execute {
+                val b = try { paintCard(context, kind, w) } catch (_: Throwable) { null }
+                post { if (askedW == w && b != null) { card = b; invalidate() } }
             }
         }
 
-        /** LIVE · N rooms with a blinking dot while rooms of this kind are live (red on the purple card, white on the warm ones); else a quiet glass tag */
+        override fun onDraw(c: Canvas) {
+            val u = width / 351f
+            val b = card
+            if (b != null) {
+                val pad = BLEED * u
+                dst.set(-pad, 0f, width + pad, b.height.toFloat() * (width + 2 * pad) / b.width)
+                c.drawBitmap(b, null, dst, pic)
+            } else {
+                // (the first moment, until the picture is ready: the plain coloured box)
+                p.color = kind.from.toColorInt()
+                c.drawRoundRect(0f, 34f * u, width.toFloat(), 246f * u, 26f * u, 26f * u, p)
+            }
+            c.withSave { c.scale(u, u); drawTag(c) }
+        }
+
+        /** LIVE · N rooms while rooms of this kind are live (red on the purple card, white on the warm ones); else a quiet glass tag */
         private fun drawTag(c: Canvas) {
             val live = (count ?: 0) > 0
             val onRed = kind == LiveKind.TALK
@@ -277,18 +281,64 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             val lead = if (live) 20f else 10f
             p.color = if (!live) Color.argb(60, 255, 255, 255) else if (onRed) RED else Color.WHITE
             c.drawRoundRect(x0, y0, x0 + lead + tagP.measureText(s) + 10f, y0 + h, h / 2f, h / 2f, p)
-            if (live) {
-                p.color = if (onRed) Color.WHITE else RED
-                p.alpha = (255 * (.35f + .65f * (.5f + .5f * sin(t * 6f * PI.toFloat() + 1.5f)))).toInt()
-                c.drawCircle(x0 + 12f, y0 + h / 2f, 3f, p)
-                p.alpha = 255
-            }
             tagP.color = if (live && !onRed) "#D92318".toColorInt() else Color.WHITE
             c.drawText(s, x0 + lead, y0 + 15.2f, tagP)
         }
     }
 
     companion object {
+        /** room round the card in its picture, for the soft shadow */
+        private const val BLEED = 26f
+        /** the cards are painted here, one after the other */
+        private val painter = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "live-cards").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
+
+        /** the whole card but its LIVE tag, [w] px wide (+ [BLEED] at the sides and foot) */
+        private fun paintCard(ctx: Context, kind: LiveKind, w: Int): Bitmap {
+            val u = w / 351f
+            val out = Bitmap.createBitmap(((351f + 2 * BLEED) * u).roundToInt(), ((246f + BLEED) * u).roundToInt(), Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            c.scale(u, u); c.translate(BLEED, 0f)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val from = kind.from.toColorInt(); val ink = kind.ctaColor.toColorInt()
+            c.drawRoundRect(0f, 34f, 351f, 246f, 26f, 26f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(20f, 34f, 331f, 246f, from, kind.to.toColorInt(), Shader.TileMode.CLAMP)
+                setShadowLayer(14f, 0f, 7f, androidx.core.graphics.ColorUtils.setAlphaComponent(from, 64))
+            })
+            val box = Path().apply { addRoundRect(0f, 34f, 351f, 246f, 26f, 26f, Path.Direction.CW) }
+            // two soft round lights behind the friend
+            c.withSave {
+                c.clipPath(box)
+                p.color = Color.argb(28, 255, 255, 255); c.drawCircle(256f, 134f, 125f, p)
+                p.color = Color.argb(32, 255, 255, 255); c.drawCircle(256f, 138f, 88f, p)
+            }
+            BitmapFactory.decodeResource(ctx.resources, kind.art)?.let {
+                val h = if (kind == LiveKind.SING) 214f else 226f; val fw = h * it.width / it.height
+                // the card and the free air over it: she is cut only at the card's round foot
+                val room = Path().apply { addRect(0f, -10f, 351f, 140f, Path.Direction.CW); op(box, Path.Op.UNION) }
+                c.withSave {
+                    c.clipPath(room)
+                    c.drawBitmap(it, null, RectF(MID - fw / 2f, 246f - h, MID + fw / 2f, 246f), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+                }
+                it.recycle()
+            }
+            val words = kind.title.split(" ")
+            val titleP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = HD.fredoka(ctx); color = Color.WHITE; textSize = 31f }
+            c.drawText(words[0], 20f, 117f, titleP)
+            c.drawText(words[1], 20f, 149f, titleP)
+            val btnP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; color = ink; textSize = 15.5f }
+            val tw = btnP.measureText(kind.cta)
+            p.color = Color.WHITE
+            c.drawRoundRect(20f, 166f, 20f + tw + 64f, 208f, 21f, 21f, p)
+            c.drawText(kind.cta, 40f, 192.4f, btnP)
+            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; strokeWidth = 2.1f; color = ink }
+            val x = 40f + tw + 9f
+            c.drawLine(x, 187f, x + 14f, 187f, line)
+            c.drawPath(Path().apply { moveTo(x + 8.5f, 181.5f); lineTo(x + 14f, 187f); lineTo(x + 8.5f, 192.5f) }, line)
+            // straight into the graphics chip's memory, so its first showing costs the main thread nothing
+            if (android.os.Build.VERSION.SDK_INT >= 26) out.copy(Bitmap.Config.HARDWARE, false)?.let { out.recycle(); return it }
+            out.prepareToDraw()
+            return out
+        }
         private const val EVERY = 4000L
         private const val DOTS = 30f
         /** where the friend stands, across the card */

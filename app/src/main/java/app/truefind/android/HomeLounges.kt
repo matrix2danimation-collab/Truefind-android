@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import android.text.TextPaint
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -105,13 +106,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val f = faces.take(8); val at = if (f.isEmpty()) 0 else (i * 3) % f.size
             (f.drop(at) + f.take(at)).forEach { strip.add("asset:$it", null, false) { openKind(k) } }
         }
-        strip.done()
+        strip.done(if (strip.visibility == VISIBLE) 0L else 500L + 400L * i)
     }
     /** the front card changed: its faces fade in, the others go */
     private fun showFaces(k: LiveKind) {
         strips.forEachIndexed { i, v ->
             v.animate().cancel()
             if (i == k.ordinal) {
+                v.hurry()
                 if (v.visibility != VISIBLE) { v.alpha = 0f; v.translationX = m.px(24f); v.visibility = VISIBLE }
                 if (Lite.reducedMotion) { v.alpha = 1f; v.translationX = 0f } else v.animate().alpha(1f).translationX(0f).setDuration(260L).start()
             } else if (v.visibility == VISIBLE) {
@@ -211,51 +213,48 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         fun add(pic: String, name: String?, live: Boolean, tap: () -> Unit) { items.add(Item(pic, name, live, tap)) }
         fun clear() { removeCallbacks(grow); removeCallbacks(frame); items.clear(); setW = 0 }
-        fun done() { removeCallbacks(grow); build(1); if (width > 0) post { arrange() } }
+        /**
+         * The faces of [items] are made a few at a time (owner, 22 Dec 2026: "नीचे के लाइव्स भी हैंग ना हो"): the row in view gets the
+         * faces that fit the screen at once, the rest two a frame; a row not in view ([later] ms) waits its turn.
+         */
+        fun done(later: Long = 0L) {
+            removeCallbacks(grow); line.removeAllViews(); copies = 1
+            if (later <= 0L) { repeat(minOf(items.size, 6)) { addNext() }; postOnAnimation(grow) } else postDelayed(grow, later)
+        }
+        /** this row is coming into view: make its faces now if they are still waiting */
+        fun hurry() { if (line.childCount < minOf(items.size, 6)) { removeCallbacks(grow); while (line.childCount < minOf(items.size, 6)) addNext(); postOnAnimation(grow) } }
+        private fun addNext() { line.addView(chip(items[line.childCount % items.size]), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)) }
+        override fun hasOverlappingRendering() = false   // (its fade needs no extra layer)
         override fun draw(c: android.graphics.Canvas) {
             if (!Perf.on) { super.draw(c); return }
             val t0 = System.nanoTime(); super.draw(c); Perf.drew("LiveStrip (faces row)", System.nanoTime() - t0)
         }
-        private fun build(n: Int) {
-            removeCallbacks(grow)
-            copies = n
-            line.removeAllViews()
-            repeat(n) { items.forEach { line.addView(chip(it), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)) } }
-        }
-        /**
-         * (owner's phone report, 10 Dec 2026: making the two more copies of the faces at once held Home up ~250 ms) the
-         * extra copies are made two faces a frame; the row starts to move once they are all there
-         */
+        /** enough faces to overflow: two copies of the row, one after the other (it goes round); else one, standing still */
+        private fun wantCopies() = if (width > 0 && !Lite.reducedMotion && items.size * m.pi(CHIP_W) > width) 2 else 1
         private val grow = object : Runnable {
             override fun run() {
-                val want = items.size * 3
+                if (items.isEmpty()) return
+                copies = wantCopies()
+                val want = items.size * copies
                 var k = 0
-                while (line.childCount < want && k < 2) { line.addView(chip(items[line.childCount % items.size]), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)); k++ }
+                while (line.childCount < want && k < 2) { addNext(); k++ }
                 if (line.childCount < want) { postOnAnimation(this); return }
-                copies = 3
-                val one = items.size * m.pi(CHIP_W)
-                setW = one
-                post { scrollTo(setW, 0); tick() }
+                setW = if (copies == 2) items.size * m.pi(CHIP_W) else 0
+                if (setW > 0) tick()
             }
         }
         private fun chip(it: Item): View {
             val ctx = context
+            if (it.live) return LiveFace(ctx, it).apply {
+                contentDescription = "${it.name} is live"
+                setOnClickListener { _ -> it.tap() }
+                Ui.pressShort(this)
+            }
             val box = LinearLayout(ctx).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
             val ph = FrameLayout(ctx).apply { clipChildren = false }
             // Use the same transparent portrait and pastel silhouette as Home's Online cards.
             val art = TK.homePortrait(ctx, MemberPortraits.artwork(it.pic))
-            val pic: View = if (it.live) FrameLayout(ctx).apply {
-                // owner, 22 Dec 2026 (his pick 3): a live face is round, in a thin red ring
-                background = CssBox(Color.WHITE, 999f, 2.5f * m.z, "#FF3B30".toColorInt())
-                val inner = FrameLayout(ctx).apply {
-                    background = CssBox("#EDE6FF".toColorInt(), 999f)
-                    outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setOval(0, 0, v.width, v.height) }
-                    clipToOutline = true
-                    addView(if (art != null) ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageBitmap(art) }
-                        else PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(it.pic)) }, FrameLayout.LayoutParams(-1, -1))
-                }
-                addView(inner, FrameLayout.LayoutParams(-1, -1).apply { setMargins(m.pi(5f), m.pi(5f), m.pi(5f), m.pi(5f)) })
-            } else if (art != null) ImageView(ctx).apply {
+            val pic: View = if (art != null) ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setImageBitmap(art)
             } else FrameLayout(ctx).apply {
@@ -272,26 +271,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             pic.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             val boxPx = m.pi(PHOTO)
             ph.addView(pic, FrameLayout.LayoutParams(boxPx, boxPx, Gravity.CENTER_HORIZONTAL))
-            if (it.live) {
-                // owner, 8 Dec 2026 21:23: a white dot blinking in the LIVE tag, like a live light
-                val tag = LinearLayout(ctx).apply {
-                    orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = CssBox("#FF3B30".toColorInt(), 999f, 1.5f * m.z, Color.WHITE)
-                    setPadding(m.pi(6f), m.pi(1.5f), m.pi(7f), m.pi(1.5f))
-                }
-                val dot = View(ctx).apply { background = CssBox(Color.WHITE, 999f) }
-                tag.addView(dot, LinearLayout.LayoutParams(m.pi(5f), m.pi(5f)))
-                tag.addView(HD.tx(ctx, m, "LIVE", 8.5f, Color.WHITE, 900, .08f), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(3.5f) })
-                if (!Lite.reducedMotion) blink(dot)
-                ph.addView(tag, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = -m.pi(5f) })
-            }
             box.addView(ph, LinearLayout.LayoutParams(-1, m.pi(PHOTO)).apply { topMargin = m.pi(4f) })
-            if (it.name != null) {
-                box.addView(HD.tx(ctx, m, it.name, 12.5f, "#1E1B4B".toColorInt(), 800).apply {
-                    maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
-                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(7f); leftMargin = m.pi(2f); rightMargin = m.pi(2f) })
-            }
-            box.contentDescription = if (it.name != null) "${it.name} is live" else "Live rooms"
+            box.contentDescription = "Live rooms"
             box.setOnClickListener { _ -> it.tap() }
             Ui.pressShort(box)
             return box
@@ -300,16 +281,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             super.onSizeChanged(w, h, ow, oh)
             post { arrange() }
         }
-        /** enough faces to overflow: three copies, the middle one in view; else one copy, standing still */
         private fun arrange() {
-            if (items.isEmpty() || width == 0) return
-            val one = items.size * m.pi(CHIP_W)
-            val moving = !Lite.reducedMotion && one > width
-            val want = if (moving) 3 else 1
-            if (want == 3 && copies == 1 && line.childCount == items.size) { setW = 0; removeCallbacks(grow); postOnAnimation(grow); return }
-            if (want != copies) build(want)
-            setW = if (moving) one else 0
-            if (moving) post { scrollTo(setW, 0); tick() }
+            if (items.isEmpty() || width == 0 || copies == wantCopies() && line.childCount == items.size * copies) return
+            if (wantCopies() == 1 && line.childCount > items.size) { line.removeViews(items.size, line.childCount - items.size); copies = 1; setW = 0; scrollTo(0, 0); return }
+            removeCallbacks(grow)
+            if (line.childCount > 0) postOnAnimation(grow) else postDelayed(grow, 300L)
         }
         private val frame = object : Runnable {
             override fun run() {
@@ -333,11 +309,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private val seenRect = android.graphics.Rect()
         private var movedAt = 0L
         private fun tick() { removeCallbacks(frame); lastFrame = 0L; postOnAnimation(frame) }
-        /** keeps the middle copy in view: past it either way, it jumps back by one copy (the same faces, so no one sees it) */
+        /** past the first copy it jumps back by one (the same faces, so no one sees it); pushed to the very start, forward by one */
         private fun wrap() {
             if (setW == 0) return
-            if (scrollX >= 2 * setW) scrollTo(scrollX - setW, 0)
-            else if (scrollX < setW / 2) scrollTo(scrollX + setW, 0)
+            if (scrollX > setW) scrollTo(scrollX - setW, 0)
+            else if (scrollX <= 0) scrollTo(scrollX + setW, 0)
         }
         override fun onScrollChanged(l: Int, t: Int, ol: Int, ot: Int) { super.onScrollChanged(l, t, ol, ot); if (held) wrap() }
         @SuppressLint("ClickableViewAccessibility")
@@ -355,6 +331,62 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); if (setW > 0) tick() }
         override fun onDetachedFromWindow() { removeCallbacks(frame); super.onDetachedFromWindow() }
+    }
+
+    /**
+     * One live face: photo in a thin red ring, LIVE tag, name — drawn by ONE view (it was ten views a face, 22 Dec 2026).
+     * Inside it only the photo (it loads by itself) and the tag's white dot (it blinks on the one clock of all dots).
+     */
+    private inner class LiveFace(ctx: Context, private val it: Item) : FrameLayout(ctx) {
+        private val art = TK.homePortrait(ctx, MemberPortraits.artwork(it.pic))
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val nameP = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = m.px(12.5f); color = "#1E1B4B".toColorInt() }
+        private val tagP = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = m.px(8.5f); color = Color.WHITE; letterSpacing = .08f }
+        private val artP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private var shown: CharSequence = ""
+        private val tagW = tagP.measureText("LIVE")
+        private val red = "#FF3B30".toColorInt()
+        private val dot = View(ctx).apply { background = CssBox(Color.WHITE, 999f); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        init {
+            setWillNotDraw(false)
+            if (art == null) addView(PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; set(listOf(it.pic)) },
+                LayoutParams(m.pi(PHOTO - 10f), m.pi(PHOTO - 10f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(TOP + 5f) })
+            addView(dot, LayoutParams(m.pi(5f), m.pi(5f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(TAG_Y - 2.5f) })
+            dot.translationX = -(tagW + m.px(3.5f)) / 2f
+            if (!Lite.reducedMotion) blink(dot)
+        }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            shown = TextUtils.ellipsize(it.name ?: "", nameP, w - m.px(4f), TextUtils.TruncateAt.END)
+            val a = art ?: return
+            // the bundled friend: filling the circle, cut round by the brush (no clipping)
+            val d = m.px(PHOTO - 10f); val k = maxOf(d / a.width, d / a.height)
+            artP.shader = android.graphics.BitmapShader(a, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP).apply {
+                setLocalMatrix(android.graphics.Matrix().apply { setScale(k, k); postTranslate((w - a.width * k) / 2f, m.px(TOP + 5f) + (d - a.height * k) / 2f) })
+            }
+        }
+        override fun onDraw(c: Canvas) {
+            val cx = width / 2f; val cy = m.px(TOP + PHOTO / 2f)
+            p.style = Paint.Style.STROKE; p.strokeWidth = m.px(2.5f); p.color = red
+            c.drawCircle(cx, cy, m.px(PHOTO / 2f - 1.25f), p)
+            p.style = Paint.Style.FILL
+            if (art != null) {
+                val r = m.px(PHOTO / 2f - 5f)
+                p.color = "#EDE6FF".toColorInt(); c.drawCircle(cx, cy, r, p)
+                c.drawCircle(cx, cy, r, artP)
+            }
+            c.drawText(shown, 0, shown.length, cx - nameP.measureText(shown, 0, shown.length) / 2f, m.px(TOP + PHOTO + 20f), nameP)
+        }
+        override fun drawChild(c: Canvas, child: View, time: Long): Boolean {
+            // the tag stands over the photo and under its dot
+            if (child === dot) {
+                val hw = (tagW + m.px(5f + 3.5f + 13f)) / 2f; val cx = width / 2f; val y = m.px(TAG_Y); val hh = m.px(6.5f); val e = m.px(1.5f)
+                p.color = Color.WHITE; c.drawRoundRect(cx - hw - e, y - hh - e, cx + hw + e, y + hh + e, hh + e, hh + e, p)
+                p.color = red; c.drawRoundRect(cx - hw, y - hh, cx + hw, y + hh, hh, hh, p)
+                c.drawText("LIVE", cx - tagW / 2f + m.px(4.5f), y + m.px(3.05f), tagP)
+            }
+            return super.drawChild(c, child, time)
+        }
     }
 
     /**
@@ -1164,6 +1196,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private const val STRIP_H = 108f
         private const val CHIP_W = 84f
         private const val PHOTO = 70f
+        private const val TOP = 4f          // a live face's ring starts here
+        private const val TAG_Y = 72f       // the middle of its LIVE tag
         private const val MAX_STRIP = 24
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */

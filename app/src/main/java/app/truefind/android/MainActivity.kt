@@ -1795,7 +1795,7 @@ class MainActivity : ComponentActivity() {
         // test walk "homeidle" (owner, 10 Dec 2026, his phone's speed report): Home with people live in the Live box, left
         // alone for 20 s, then scrolled by the test script for ~12 s — how often Home is asked to draw, frames, report
         if (intent.getBooleanExtra("tf_fx_homeidle", false)) {
-            Demo.liveHome = true
+            Demo.liveHome = true; Demo.liveCrowd = true
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             // (later: the Speed check runs here, as it runs on the owner's phone from Settings)
             root.postDelayed({
