@@ -66,7 +66,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 8 Dec 2026: the Video Lounge box on top, the small game box under it (one under the other, full width)
         row.setPadding(0, m.pi(4f), 0, m.pi(10f))
         addView(row, LayoutParams(-1, -2).apply { topMargin = m.pi(5f) })
-        // owner, 22 Dec 2026 (from his video): the three black cards Live Talk · Live Dance · Live Singing in place of the one
+        // owner, 22 Dec 2026: the cards Live Talk · Live Dance · Live Singing (LiveDeck) in place of the one
         // Live box, and under them the faces live in the front card's rooms
         row.addView(deck, LayoutParams(-1, -2))
         for (f in strips) stage.addView(f, FrameLayout.LayoutParams(-1, -1))
@@ -243,9 +243,19 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val box = LinearLayout(ctx).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; clipChildren = false }
             val ph = FrameLayout(ctx).apply { clipChildren = false }
             // Use the same transparent portrait and pastel silhouette as Home's Online cards.
-            // This strip never adds the circular profile ring, including the default Bronze tier.
             val art = TK.homePortrait(ctx, MemberPortraits.artwork(it.pic))
-            val pic: View = if (art != null) ImageView(ctx).apply {
+            val pic: View = if (it.live) FrameLayout(ctx).apply {
+                // owner, 22 Dec 2026 (his pick 3): a live face is round, in a thin red ring
+                background = CssBox(Color.WHITE, 999f, 2.5f * m.z, "#FF3B30".toColorInt())
+                val inner = FrameLayout(ctx).apply {
+                    background = CssBox("#EDE6FF".toColorInt(), 999f)
+                    outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setOval(0, 0, v.width, v.height) }
+                    clipToOutline = true
+                    addView(if (art != null) ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageBitmap(art) }
+                        else PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(it.pic)) }, FrameLayout.LayoutParams(-1, -1))
+                }
+                addView(inner, FrameLayout.LayoutParams(-1, -1).apply { setMargins(m.pi(5f), m.pi(5f), m.pi(5f), m.pi(5f)) })
+            } else if (art != null) ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setImageBitmap(art)
             } else FrameLayout(ctx).apply {
@@ -1151,9 +1161,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 8 Dec 2026 20:03: the Live box taller (186 → 246) for its row of live faces; 20:23: the faces bigger (54 → 68)
         // and closer together, the names bigger — the box 262
         private const val CARD_H = 262f
-        private const val STRIP_H = 110f
+        private const val STRIP_H = 108f
         private const val CHIP_W = 84f
-        private const val PHOTO = 76f
+        private const val PHOTO = 70f
         private const val MAX_STRIP = 24
         private const val TITLE_GAP = 9f
         /** the game line (owner, 8 Dec 2026): its height and its faces' size */
