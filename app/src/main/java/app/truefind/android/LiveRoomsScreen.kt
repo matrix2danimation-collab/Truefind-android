@@ -101,7 +101,8 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
 
     /** the web address changed to a Live Room page (full = path + ?query) */
     fun route(full: String) {
-        if (full == currentPath) return
+        // the page is kept ready off the screen, so it never "becomes visible": hand it Home's filter here (22 Dec 2026)
+        if (full == currentPath) { if (parse(full)?.kind == "home") homePage?.takeWanted(); return }
         val t = parse(full) ?: return
         currentPath = full
         // Back = the page before this one in my own list; anything else is a new page (it slides in from the right)
@@ -120,6 +121,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
                 val hp = homePage ?: LiveHomePage(context, this).also { homePage = it }
                 closeRoom()
                 show(hp, !back)
+                hp.takeWanted()
                 tryGoLive()
                 if (t.demo) main.postDelayed({ if (current === hp) hp.openDemoIfAdmin() }, 300)
             }

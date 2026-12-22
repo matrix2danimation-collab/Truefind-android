@@ -99,7 +99,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val wallet = WalletTicket(ctx)
     private val coinText = wallet.amount
     private var coinsAsked = 0L
-    /** the filter on top: "dance" (Live Dance), "live" (every live) or "sing" (singing rooms). Live Dance shows its
+    /** the filter on top: "dance" (Live Dance), "live" (every live but the singing ones) or "sing" (singing rooms). Live Dance shows its
      *  lives here in the same boxes (owner, 16 Dec 2026: no separate page) */
     private var filter = "live"
     private var danceHome: JSONObject? = null
@@ -136,7 +136,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
     }
     /** Home's Live cards ask for a filter ([wanted]) before they open this page (owner, 22 Dec 2026) */
-    private fun takeWanted() { val k = wanted ?: return; wanted = null; pick(k) }
+    fun takeWanted() { val k = wanted ?: return; wanted = null; pick(k) }
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible && wanted != null) post { takeWanted() } }
 
     init {
@@ -272,7 +272,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             h == null -> items.add(Item(T_ERROR))
             else -> {
                 // the ones you follow first, then by level, then by how many watch
-                val list = liveOrder(h).let { all -> if (filter == "sing") all.filter { isSinging(it) } else all }
+                val list = liveOrder(h).filter { isSinging(it) == (filter == "sing") }
                 if (list.isEmpty()) items.add(Item(T_EMPTY)) else list.forEach { items.add(Item(T_ROOM, it)) }
             }
         }
