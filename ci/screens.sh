@@ -83,7 +83,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = livedeck ] || [ "$SET" = eight ] || [ "$SET" = webadmin ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = livedeck ] || [ "$SET" = scalelive ] || [ "$SET" = eight ] || [ "$SET" = webadmin ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -551,6 +551,25 @@ if [ "$SET" = eight ]; then
   exit 0
 fi
 # livedeck (owner, 22 Dec 2026): Home's three black Live cards — Talk, Dance, Singing in front, no one live, the row below
+# scalelive (owner, 22 Dec 2026: "हैंग ना हो"): 24 rooms of each kind live, animations on, the Live cards pushed by a finger —
+# the app's own work in each frame (framestats) in scale-*.txt
+if [ "$SET" = scalelive ]; then
+  R="--es tf_preview home --ez tf_live_home true --ez tf_live_crowd true"
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do T 15 adb shell settings put global $k 1; done
+  for n in 1 2 3; do
+    rshot scale-$n 10
+    alive || continue
+    # left alone: the cards go round and the faces drift by themselves
+    T 20 adb shell dumpsys gfxinfo $PKG reset > /dev/null
+    for k in 1 2 3 4 5 6; do sleep 1.5; T 20 adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/scale-rest.txt"; done
+    for k in 1 2 3 4 5 6 7 8; do T 10 adb shell input swipe 860 1000 260 1000 160; sleep 0.9; T 20 adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/scale-swipe.txt"; done
+    for k in 1 2 3 4; do T 10 adb shell input swipe 860 1480 260 1480 160; sleep 0.9; T 20 adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/scale-faces.txt"; done
+    T 60 adb exec-out screencap -p > "$OUT/scale-end-$n.png"
+    T 20 adb shell dumpsys meminfo $PKG | grep -E "Views:|TOTAL PSS|Graphics:|Native Heap:" >> "$OUT/scale-mem.txt"
+    T 20 adb logcat -d -s TFDBG:I | grep "slow task" >> "$OUT/scale-slow.txt"
+  done
+  exit 0
+fi
 if [ "$SET" = livedeck ]; then
   R="--es tf_preview home --ez tf_live_home true"
   rshot k01-talk 9
