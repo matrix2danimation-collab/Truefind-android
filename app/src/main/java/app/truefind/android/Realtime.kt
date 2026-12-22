@@ -59,6 +59,64 @@ object Realtime {
     private var legacyUntil = 0L
     private var userFails = 0
 
+    // ── Open Chat's table (22 Dec 2026): one more private channel, only while its page is on screen ──
+    private class Table(val topic: String, val onEvent: (JSONObject) -> Unit, val onState: (Boolean) -> Unit)
+    private var table: Table? = null
+    private var tableRef = ""          // "" = not asked; "…" / its ref = asked
+    private var tableJoined = false
+    private var tableFails = 0
+    private fun wanted(): Boolean = rooms.isNotEmpty() || table != null
+
+    /** joins the private channel [topic] ("oc:12"); [onEvent] gets each message's words, [onState] up / down. Returns "leave". */
+    fun table(topic: String, onEvent: (JSONObject) -> Unit, onState: (Boolean) -> Unit): () -> Unit {
+        val t = Table(topic, onEvent, onState)
+        leaveTable()
+        table = t; tableFails = 0
+        main.removeCallbacks(closeIdle)
+        if (ws == null) connect() else joinTable()
+        return { if (table === t) { leaveTable(); if (!wanted()) { main.removeCallbacks(closeIdle); main.postDelayed(closeIdle, 30_000) } } }
+    }
+    private fun leaveTable() {
+        val t = table ?: return
+        if (open && (tableJoined || tableRef.isNotEmpty())) send("realtime:${t.topic}", "phx_leave", JSONObject())
+        table = null; tableRef = ""; tableJoined = false
+    }
+    private fun joinTable() {
+        val t = table ?: return
+        if (!open || tableJoined || tableRef.isNotEmpty()) return
+        tableRef = "…"
+        io.execute {
+            val tok = try { Auth.fresh() } catch (e: Throwable) { Api.token }
+            main.post {
+                if (table !== t || !open || tableRef != "…") return@post
+                val config = JSONObject().put("broadcast", JSONObject().put("ack", false).put("self", false))
+                    .put("presence", JSONObject().put("key", "")).put("postgres_changes", org.json.JSONArray()).put("private", true)
+                tableRef = send("realtime:${t.topic}", "phx_join", JSONObject().put("config", config).put("access_token", tok), joinRef = true)
+            }
+        }
+    }
+    private fun tableDown(again: Boolean) {
+        val was = tableJoined
+        tableJoined = false; tableRef = ""
+        val t = table ?: return
+        if (was) t.onState(false)
+        if (!again) return
+        tableFails++
+        main.postDelayed({ if (table === t) joinTable() }, spread(minOf(60_000L, 3000L shl minOf(tableFails - 1, 5))))
+    }
+    private fun tableMessage(t: Table, event: String, m: JSONObject, payload: JSONObject) {
+        when (event) {
+            "phx_reply" -> {
+                if (tableRef != m.optString("ref")) return
+                if (payload.optString("status") == "ok") { tableJoined = true; tableRef = ""; tableFails = 0; android.util.Log.i("TFDBG", "live: joined open chat"); t.onState(true) }
+                else { android.util.Log.w("TFLive", "open chat: ${payload.optJSONObject("response")?.toString().orEmpty().take(160)}"); tableDown(true) }
+            }
+            "broadcast" -> if (payload.optString("event") == "oc") payload.optJSONObject("payload")?.let { t.onEvent(it) }
+            "phx_error", "phx_close" -> tableDown(true)
+            "system" -> if (payload.optString("status") == "error") tableDown(true)
+        }
+    }
+
     /** Listen to one entity (Message, Match …). Returns the "stop listening" function. */
     fun subscribe(entity: String, cb: (Event) -> Unit): () -> Unit {
         if (Demo.on) return {}
@@ -74,7 +132,7 @@ object Realtime {
                 val l = rooms[entity]
                 l?.remove(cb)
                 if (l != null && l.isEmpty()) { rooms.remove(entity); leave(entity) }
-                if (rooms.isEmpty()) { main.removeCallbacks(closeIdle); main.postDelayed(closeIdle, 30_000) }
+                if (!wanted()) { main.removeCallbacks(closeIdle); main.postDelayed(closeIdle, 30_000) }
             }
         }
     }
@@ -110,14 +168,15 @@ object Realtime {
         if (ws == null || t == usedToken) return
         // another account: its own channel is another one — a fresh connection
         val otherAccount = userMode() && userTopic != "realtime:u:${myId()}"
-        if (t.isEmpty() || !open || otherAccount) { close(); if (rooms.isNotEmpty() && t.isNotEmpty()) connect(); return }
+        if (t.isEmpty() || !open || otherAccount) { close(); if (wanted() && t.isNotEmpty()) connect(); return }
         usedToken = t
         if (userJoined) send(userTopic, "access_token", JSONObject().put("access_token", t))
+        if (tableJoined) table?.let { send("realtime:${it.topic}", "access_token", JSONObject().put("access_token", t)) }
         for (entity in joinedRooms.toList()) send(topic(entity), "access_token", JSONObject().put("access_token", t))
     }
 
-    private val closeIdle = Runnable { if (rooms.isEmpty()) close() }
-    private val reopen = Runnable { if (ws == null && rooms.isNotEmpty()) connect() }
+    private val closeIdle = Runnable { if (!wanted()) close() }
+    private val reopen = Runnable { if (ws == null && wanted()) connect() }
 
     private fun connect() {
         if (Api.token.isEmpty()) { later(); return }
@@ -134,6 +193,7 @@ object Realtime {
         main.removeCallbacks(reopen); main.removeCallbacks(beat)
         val w = ws; ws = null; open = false; joinedRooms.clear(); joinRefs.clear()
         userTopic = ""; userJoinRef = ""; userJoined = false
+        tableDown(false)
         setJoined(false)
         try { w?.close(1000, null) } catch (e: Exception) { /* gone */ }
     }
@@ -158,7 +218,7 @@ object Realtime {
     private fun lost() {
         ws = null; open = false; joinedRooms.clear(); joinRefs.clear()
         userTopic = ""; userJoinRef = ""; userJoined = false
-        main.removeCallbacks(beat); setJoined(false)
+        main.removeCallbacks(beat); tableDown(false); setJoined(false)
     }
 
     private fun opened() {
@@ -166,6 +226,7 @@ object Realtime {
         // a sign-in renewed while the socket was connecting is used from the start
         usedToken = Api.token
         if (wantUser()) joinUser() else for (entity in rooms.keys.toList()) join(entity)
+        joinTable()
         main.removeCallbacks(beat); main.postDelayed(beat, HEARTBEAT_MS)
     }
 
@@ -265,6 +326,7 @@ object Realtime {
         val payload = m.optJSONObject("payload") ?: JSONObject()
         if (topic == "phoenix") { if (event == "phx_reply" && m.optString("ref") == pendingBeat) pendingBeat = ""; return }
         if (userTopic.isNotEmpty() && topic == userTopic) { userMessage(event, m, payload); return }
+        table?.let { t -> if (topic == "realtime:${t.topic}") { tableMessage(t, event, m, payload); return } }
         val entity = topic.removePrefix("realtime:tf-").takeIf { topic.startsWith("realtime:tf-") } ?: return
         when (event) {
             "phx_reply" -> {

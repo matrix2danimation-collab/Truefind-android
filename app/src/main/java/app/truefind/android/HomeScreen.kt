@@ -917,12 +917,13 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var chatOpening = ""
     /** the people on #New's cards (test pictures tap the first one's Chat) */
     private var newPeople: List<JSONObject> = emptyList()
-    private fun chatWith(p: JSONObject) {
+    /** [stay]: this very person, also when she is offline (Open Chat's Reconnect, 22 Dec 2026); [say]: where a short note shows */
+    fun chatWith(p: JSONObject, stay: Boolean = false, say: (String) -> Unit = { this.say(it) }) {
         if (Showcase.isShow(p)) { say(Showcase.SAY); return }
         val uid = HomeRules.idOf(p)
         if (uid.isEmpty() || chatOpening.isNotEmpty()) return
         chatOpening = uid
-        Api.invoke("reconnect", JSONObject().put("action", "start").put("other_user_id", uid)) { r ->
+        Api.invoke("reconnect", JSONObject().put("action", "start").put("other_user_id", uid).put("stay", stay)) { r ->
             chatOpening = ""
             val d = r.data
             val id = d.optString("match_id")

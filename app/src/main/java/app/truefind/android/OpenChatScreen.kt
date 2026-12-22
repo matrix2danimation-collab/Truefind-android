@@ -1,0 +1,858 @@
+package app.truefind.android
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.text.Editable
+import android.text.InputFilter
+import android.text.InputType
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.core.content.edit
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Open Chat's own sign (the owner's pick 1, 22 Dec 2026): a white globe inside a chat bubble on a purple rounded
+ *  square. The same picture everywhere — never in a circle, never another colour, also when its tab is not open. */
+object OpenChatArt {
+    private val PURPLE = Ui.c("#6C4BFF")
+    private val globe = Svg.of("""<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-4.4 16.85L3.4 21l1.2-4.1A9 9 0 0 1 12 3z" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 12h17.2M12 3c2.7 2.5 3.9 5.5 3.9 9s-1.2 6.5-3.9 9c-2.7-2.5-3.9-5.5-3.9-9s1.2-6.5 3.9-9z" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/></svg>""")
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    fun draw(c: Canvas, l: Float, t: Float, size: Float) {
+        p.color = PURPLE
+        r.set(l, t, l + size, t + size)
+        c.drawRoundRect(r, size * .32f, size * .32f, p)
+        val g = size * .68f
+        globe.draw(c, l + (size - g) / 2f, t + (size - g) / 2f, g, g, Color.WHITE)
+    }
+    class Tile(ctx: Context) : View(ctx) { override fun onDraw(c: Canvas) = draw(c, 0f, 0f, minOf(width, height).toFloat()) }
+}
+
+/**
+ * OPEN CHAT (owner, 22 Dec 2026: "ओपन चैट … एक्सपर्ट टॉक की जगह") — one chat for everyone in the app, the bar's fourth page.
+ * A boy's text is 1 bought coin, a girl has 30 free texts a day. The page is WhatsApp-like: swipe = reply, one tap =
+ * Edit · Copy, two taps = ❤️, a long press = the emojis and Reply / Copy / Delete message (or Report / Block).
+ * A tap on a person shows only Reconnect (no voice or video call here).
+ *
+ * The owner asked that the page never says the price on the button, how many people read a text or how many are here.
+ * A boy is told once, before his very first text, that a text uses 1 coin ([askFirst]).
+ *
+ * The server decides everything (function openChat): who sits with whom (30 people at a table), the coins, the words.
+ * Live texts come on the table's own private channel ([Realtime.table]); while that is down the page asks by itself.
+ */
+@SuppressLint("ViewConstructor", "SetTextI18n")
+class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
+    private class Msg(var j: JSONObject, var state: Int = OK) {
+        var tries = 0
+        val at = SystemClock.elapsedRealtime()
+        val id: String get() = j.optString("id")
+        val key: String get() = j.optString("client_key")
+    }
+    private companion object {
+        const val OK = 0; const val SENDING = 1; const val FAILED = 2
+        const val WORDS = 200
+        const val KEEP = 200               // texts kept on the page
+        const val EDIT_MS = 15 * 60_000L
+        val PURPLE = Ui.c("#6C4BFF"); val DEEP = Ui.c("#5231D9"); val INK = Ui.c("#18213D"); val SUB = Ui.c("#56617F")
+        val PAGE = Ui.c("#F6F4FF"); val SOFT = Ui.c("#F0EDFF"); val EDGE = Ui.c("#ECE8FB"); val RED = Ui.c("#C62828")
+        val GIRL = Ui.c("#B8175E"); val BOY = Ui.c("#33457A")
+        val DIGITS = Regex("[0-9०-९](?:[\\s.,_/-]*[0-9०-९]){4,}")
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private var shown = false
+    private var appVisible = true
+    private var gen = 0
+    private var asking = false
+    private var askAgain = false
+    private var room = 0
+    private var me: JSONObject? = null
+    private var hidden = HashSet<String>()
+    private val list = ArrayList<Msg>()
+    private var loaded = false
+    private var failText = ""
+    private var account = ""
+    private var live = false
+    private var stopLive: (() -> Unit)? = null
+    private var liveTopic = ""
+    private var replyTo: Msg? = null
+    private var editing: Msg? = null
+    private var toolsFor = ""
+    private var unseen = 0
+    private var closeSheet: (() -> Unit)? = null
+
+    // ── the page ──
+    private val wallet = WalletTicket(ctx)
+    private val rv = RecyclerView(ctx)
+    private val lm = LinearLayoutManager(ctx).apply { stackFromEnd = true }
+    private val adapter = Adapter()
+    private val centre = vbox(ctx, 14f, Gravity.CENTER)
+    private val newPill = sdText(ctx, "", 14f, Color.WHITE)
+    private val warnBox = sdText(ctx, "", 14f, Ui.c("#8F1D12"), bold = false)
+    private val bar = hbox(ctx)
+    private val barTitle = sdText(ctx, "", 13f, DEEP)
+    private val barText = sdText(ctx, "", 14f, SUB, bold = false)
+    private val input = EditText(ctx)
+    private val counter = sdText(ctx, "", 12f, SUB)
+    private val emojiBtn = ImageView(ctx)
+    private val emojiRow = HorizontalScrollView(ctx)
+    private val sendBtn = ImageView(ctx)
+    private val foot = sdText(ctx, "", 13f, SUB, bold = false)
+    private var quiet = false
+
+    init {
+        background = GradientDrawable().apply { setColor(PAGE) }
+        isClickable = true
+        val col = vbox(ctx)
+        col.addView(header(), lp(MATCH, WRAP))
+        val mid = FrameLayout(ctx)
+        rv.layoutManager = lm; rv.adapter = adapter; rv.itemAnimator = null
+        rv.clipToPadding = false; rv.setPadding(dpi(14f), dpi(1f), dpi(14f), dpi(14f)); rv.overScrollMode = OVER_SCROLL_NEVER
+        rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(r: RecyclerView, dx: Int, dy: Int) { if (unseen > 0 && atEnd()) { unseen = 0; paintNew() } }
+        })
+        mid.addView(rv, LayoutParams(-1, -1))
+        centre.visibility = GONE
+        mid.addView(centre, LayoutParams(-1, -2, Gravity.CENTER).apply { leftMargin = dpi(30f); rightMargin = dpi(30f) })
+        newPill.apply {
+            background = rounded(PURPLE, 20f); gravity = Gravity.CENTER; setPadding(dpi(16f), dpi(9f), dpi(16f), dpi(9f)); elevation = Ui.dp(4f); visibility = GONE
+        }.press().onTap { toEnd() }
+        mid.addView(newPill, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dpi(10f) })
+        col.addView(mid, lp(MATCH, 0, 1f))
+        warnBox.apply { background = rounded(Ui.c("#FFE9E6"), 14f); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); lineHeight(1.12f); visibility = GONE }
+        col.addView(warnBox, lp(MATCH, WRAP, l = 14f, r = 14f, b = 10f))
+        col.addView(composer(), lp(MATCH, WRAP))
+        addView(col, LayoutParams(-1, -1))
+        paintCentre(); paintFoot()
+    }
+
+    private fun header(): View {
+        val h = hbox(context).apply { setBackgroundColor(Color.WHITE); setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(10f)); clipChildren = false; clipToPadding = false }
+        h.addView(OpenChatArt.Tile(context), lp(dpi(42f), dpi(42f), r = 10f))
+        h.addView(sdText(context, "Open Chat", 24f, INK).apply { typeface = HD.fredoka(context); setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(24f)); oneLine() }, lp(0, WRAP, 1f))
+        wallet.apply { contentDescription = "Your coins"; setOnClickListener { pages.go("/wallet") }; Ui.pressable(this, .95f) }
+        h.addView(wallet, lp(WRAP, dpi(WalletTicket.H), l = 8f))
+        return h
+    }
+
+    private fun composer(): View {
+        val box = vbox(context).apply {
+            background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(20f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+            setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(8f))
+            isClickable = true
+        }
+        // "Replying to Sneha" / "Edit message", over the box
+        bar.apply { background = rounded(PAGE, 14f); setPadding(dpi(14f), dpi(8f), dpi(4f), dpi(8f)); visibility = GONE }
+        val words = vbox(context, 1f)
+        words.addView(barTitle.oneLine(), lp(MATCH, WRAP)); words.addView(barText.oneLine(), lp(MATCH, WRAP))
+        bar.addView(words, lp(0, WRAP, 1f))
+        bar.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, SUB, 19f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel" }.onTap { dropBar() }, lp(dpi(44f), dpi(40f)))
+        box.addView(bar, lp(MATCH, WRAP, b = 9f))
+        // a row of quick emojis (the smiley in the box)
+        emojiRow.apply { isHorizontalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; background = rounded(PAGE, 23f); visibility = GONE }
+        val er = hbox(context).apply { setPadding(dpi(6f), 0, dpi(6f), 0) }
+        for (e in ChatRoom.EMOJIS) er.addView(sdText(context, e, 23f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER; contentDescription = "Add $e" }.onTap { addEmoji(e) }, lp(dpi(42f), dpi(46f)))
+        emojiRow.addView(er)
+        box.addView(emojiRow, lp(MATCH, WRAP, b = 9f))
+        val row = hbox(context, 0f, Gravity.BOTTOM)
+        val field = hbox(context).apply { background = rounded(SOFT, 24f); setPadding(dpi(4f), 0, dpi(12f), 0); minimumHeight = dpi(48f) }
+        emojiBtn.apply { setImageDrawable(Icon(Lucide.Smile, SUB, 23f, 2f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Emojis" }.press().onTap {
+            emojiRow.isVisible = !emojiRow.isVisible
+            emojiBtn.setImageDrawable(Icon(Lucide.Smile, if (emojiRow.isVisible) PURPLE else SUB, 23f, 2f))
+        }
+        field.addView(emojiBtn, lp(dpi(40f), dpi(48f)))
+        input.apply {
+            background = null; setTextColor(INK); setHintTextColor(Ui.c("#6A7391")); typeface = Ui.regular; hint = "Say something to everyone"
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f))
+            // one "Send" key on the keyboard, and the words still go on to the next line (up to 5)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            setHorizontallyScrolling(false); maxLines = 5
+            filters = arrayOf(InputFilter.LengthFilter(1600))
+            imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            setPadding(dpi(2f), dpi(12f), dpi(4f), dpi(12f)); contentDescription = "Your message"
+            setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEND) { send(); true } else false }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) { if (!quiet) warn(""); paintCounter() }
+            })
+        }
+        field.addView(input, lp(0, WRAP, 1f))
+        counter.visibility = GONE
+        field.addView(counter, lp(WRAP, WRAP, l = 4f))
+        row.addView(field, lp(0, WRAP, 1f))
+        sendBtn.apply { background = oval(PURPLE); setImageDrawable(Icon(Lucide.Send, Color.WHITE, 21f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Send" }.press().onTap { send() }
+        row.addView(sendBtn, lp(dpi(48f), dpi(48f), l = 9f))
+        box.addView(row, lp(MATCH, WRAP))
+        foot.gravity = Gravity.CENTER; foot.visibility = GONE
+        box.addView(foot, lp(MATCH, WRAP, t = 7f))
+        return box
+    }
+
+    // ═════════════════ shown / hidden (NativePages) ═════════════════
+    fun setShown(on: Boolean) {
+        if (on == shown) return
+        shown = on
+        visibility = if (on) VISIBLE else GONE
+        if (on) { checkAccount(); if (appVisible) start() } else { stop(15_000L); hideKeyboard(); closeSheet?.invoke(); closeSheet = null; toolsFor = "" }
+    }
+    fun onAppVisible(v: Boolean) {
+        if (v == appVisible) return
+        appVisible = v
+        if (!shown) return
+        if (v) { checkAccount(); start() } else stop(0L)
+    }
+    fun onBack(): Boolean {
+        if (toolsFor.isNotEmpty()) { openTools(""); return true }
+        if (emojiRow.isVisible) { emojiBtn.performClick(); return true }
+        if (editing != null || replyTo != null) { dropBar(); return true }
+        return false
+    }
+
+    /** another account on this phone: nothing of the last one stays */
+    private fun checkAccount() {
+        val a = myId()
+        if (a == account) return
+        account = a
+        list.clear(); me = null; room = 0; loaded = false; failText = ""; hidden.clear(); replyTo = null; editing = null; unseen = 0
+        quiet = true; input.setText(""); quiet = false
+        all(); paintBar(); paintNew(); paintCentre(); paintFoot()
+    }
+    private fun myId() = if (Demo.on) "demo-me" else Auth.userId
+
+    private val leave = Runnable { if (!Demo.on && Api.token.isNotEmpty()) Api.invoke("openChat", JSONObject().put("action", "leave")) { } }
+    private fun start() {
+        main.removeCallbacks(leave)
+        gen++; asking = false; askAgain = false
+        ask(true)
+    }
+    /** off the page: the live channel closes at once, the seat is given back [seatMs] later (a quick look at another tab keeps it) */
+    private fun stop(seatMs: Long) {
+        gen++; asking = false
+        main.removeCallbacks(poll)
+        dropLive()
+        main.removeCallbacks(leave)
+        if (room > 0) { if (seatMs <= 0) leave.run() else main.postDelayed(leave, seatMs) }
+    }
+
+    private val poll = Runnable { if (shown && appVisible) ask(!live) }
+    private fun plan() { main.removeCallbacks(poll); if (shown && appVisible) main.postDelayed(poll, if (Demo.on) 600_000L else if (live) 40_000L else Api.pace(8000)) }
+
+    /** my seat, my coins / free texts and (full) the texts */
+    private fun ask(full: Boolean) {
+        if (asking) { if (full) askAgain = true; return }
+        asking = true
+        val g = gen
+        val from = SystemClock.elapsedRealtime()
+        Api.invokeFront("openChat", JSONObject().put("action", "open").put("room", room).put("full", full)) { r ->
+            if (g != gen) return@invokeFront
+            asking = false
+            if (r.ok) {
+                failText = ""
+                hidden = HashSet(strings(r.data.optJSONArray("hidden")))
+                takeMe(r.data.optJSONObject("me"))
+                val newRoom = r.data.optInt("room")
+                val moved = newRoom != room
+                room = newRoom
+                r.data.optJSONArray("messages")?.let { takeAll(it, from, moved) }
+                loaded = true
+                listen(r.data.optString("topic"))
+            } else if (!loaded || r.status == 503) {
+                failText = r.data.optString("message").takeIf { it.isNotEmpty() && it.length < 160 } ?: "Couldn't open the chat. Check your internet and try again."
+            }
+            paintCentre()
+            if (askAgain) { askAgain = false; ask(true) } else plan()
+        }
+    }
+    private fun strings(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
+
+    private fun takeMe(m: JSONObject?) {
+        if (m == null) return
+        me = m
+        wallet.amount.text = LK.n(m.optDouble("coins", 0.0).toLong())
+        paintFoot()
+    }
+    private val girl: Boolean get() = me?.optBoolean("girl") ?: GoOnlineMode.isGirl(context)
+
+    // ── live ──
+    private fun listen(topic: String) {
+        if (topic.isEmpty() || topic == liveTopic || Demo.on) return
+        dropLive()
+        liveTopic = topic
+        stopLive = Realtime.table(topic, { d -> if (shown) onLive(d) }) { up ->
+            val was = live
+            live = up
+            // (what was written between my last look and this moment is read once)
+            if (up && !was && shown) ask(true) else if (!up) plan()
+        }
+    }
+    private fun dropLive() { stopLive?.invoke(); stopLive = null; liveTopic = ""; live = false }
+
+    private fun onLive(d: JSONObject) {
+        val id = d.optString("id")
+        when (d.optString("t")) {
+            "new" -> d.optJSONObject("m")?.let { add(it) }
+            "edit" -> change(id) { it.put("text", d.optString("text")).put("edited", true) }
+            "react" -> change(id) { it.put("reactions", d.optJSONObject("reactions") ?: JSONObject()) }
+            "del" -> gone(id)
+        }
+    }
+
+    // ── the list ──
+    private fun indexOf(id: String) = if (id.isEmpty()) -1 else list.indexOfLast { it.id == id }
+    private fun mine(m: Msg) = m.j.optString("user_id").let { it == myId() || it.isEmpty() }
+    private fun change(id: String, f: (JSONObject) -> Unit) { val i = indexOf(id); if (i >= 0) { f(list[i].j); adapter.notifyItemChanged(i) } }
+    private fun gone(id: String) {
+        val i = indexOf(id)
+        if (i >= 0) { list.removeAt(i); adapter.notifyItemRemoved(i) }
+        if (replyTo?.id == id || editing?.id == id) dropBar()
+        for ((k, m) in list.withIndex()) m.j.optJSONObject("reply_to")?.let { q -> if (q.optString("id") == id) { q.put("text", "Message deleted"); adapter.notifyItemChanged(k) } }
+        paintCentre()
+    }
+    private fun add(j: JSONObject) {
+        val who = j.optString("user_id")
+        if (who in hidden || indexOf(j.optString("id")) >= 0) return
+        // my own text, back from the server: it takes the place of the one waiting on the page
+        val key = j.optString("client_key")
+        if (who == myId() && key.isNotEmpty()) {
+            val i = list.indexOfLast { it.key == key }
+            if (i >= 0) { list[i].j = j; list[i].state = OK; adapter.notifyItemChanged(i); return }
+        }
+        // (texts still on their way stay last)
+        var at = list.size
+        while (at > 0 && list[at - 1].state != OK) at--
+        val end = atEnd()
+        list.add(at, Msg(j)); adapter.notifyItemInserted(at)
+        trim()
+        paintCentre()
+        if (end) toEnd() else { unseen++; paintNew() }
+    }
+    private fun trim() { if (list.size > KEEP) { val n = list.size - KEEP; repeat(n) { list.removeAt(0) }; adapter.notifyItemRangeRemoved(0, n) } }
+    private fun takeAll(a: JSONArray, from: Long, moved: Boolean) {
+        val end = atEnd() || !loaded || moved
+        val got = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("user_id") !in hidden }
+        val ids = got.mapTo(HashSet()) { it.optString("id") }
+        val keys = got.mapNotNullTo(HashSet()) { it.optString("client_key").ifEmpty { null } }
+        // kept: what came live while the question was on its way, and my texts still going
+        val keep = list.filter { if (it.state != OK) it.key !in keys else !moved && it.at >= from && it.id !in ids }
+        val same = keep.size + got.size == list.size && got.indices.all { k -> list[k].j.toString() == got[k].toString() }
+        if (same) return
+        list.clear(); got.mapTo(list) { Msg(it) }; list.addAll(keep)
+        all()
+        if (end) toEnd()
+    }
+    @SuppressLint("NotifyDataSetChanged") private fun all() = adapter.notifyDataSetChanged()
+    private fun atEnd(): Boolean = list.isEmpty() || lm.findLastVisibleItemPosition() >= list.size - 2
+    private fun toEnd() { unseen = 0; paintNew(); if (list.isNotEmpty()) rv.scrollToPosition(list.size - 1) }
+
+    private fun paintNew() { newPill.isVisible = unseen > 0; newPill.text = if (unseen == 1) "1 new message" else "$unseen new messages" }
+    private fun paintFoot() {
+        val m = me
+        foot.isVisible = m != null && girl
+        if (m != null && girl) m.optInt("free_left").let { foot.text = if (it == 1) "1 free text left today" else "$it free texts left today" }
+    }
+    private fun paintCounter() {
+        val n = words(input.text.toString())
+        counter.isVisible = n > WORDS - 40
+        counter.text = "$n/$WORDS"; counter.setTextColor(if (n > WORDS) RED else SUB)
+    }
+    private fun words(s: String) = s.trim().let { if (it.isEmpty()) 0 else it.split(Regex("\\s+")).size }
+    private fun paintCentre() {
+        centre.removeAllViews()
+        centre.isVisible = list.isEmpty()
+        if (list.isNotEmpty()) return
+        fun line(t: String) = centre.addView(sdText(context, t, 16f, SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(WRAP, WRAP))
+        when {
+            failText.isNotEmpty() -> {
+                line(failText)
+                centre.addView(sdText(context, "Try again", 15f, Color.WHITE).apply { background = rounded(PURPLE, 22f); gravity = Gravity.CENTER; setPadding(dpi(24f), 0, dpi(24f), 0) }.press().onTap { failText = ""; paintCentre(); ask(true) }, lp(WRAP, dpi(44f)))
+            }
+            !loaded -> centre.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(PURPLE) }, lp(dpi(30f), dpi(30f)))
+            else -> line("It's quiet here.\nBe the first to say something 👋")
+        }
+    }
+    private fun warn(t: String) {
+        warnBox.isVisible = t.isNotEmpty()
+        if (t.isEmpty()) return
+        val s = android.text.SpannableStringBuilder("Not sent. ").append(t)
+        s.setSpan(Compat.typefaceSpan(Ui.bold), 0, 9, 0)
+        warnBox.text = s
+    }
+    private fun say(t: String) = pages.toast.show(t, bottomPx = pages.nav.barPx + dpi(96f))
+
+    // ═════════════════ writing ═════════════════
+    private fun addEmoji(e: String) {
+        val at = input.selectionStart.let { if (it < 0) input.text.length else it }
+        input.text.insert(at, e)
+    }
+    private fun paintBar() {
+        val e = editing; val r = replyTo
+        bar.isVisible = e != null || r != null
+        sendBtn.setImageDrawable(if (e != null) Icon(Lucide.Check, Color.WHITE, 23f, 2.6f) else Icon(Lucide.Send, Color.WHITE, 21f, 2.2f))
+        sendBtn.contentDescription = if (e != null) "Save" else "Send"
+        if (e != null) { barTitle.text = "Edit message"; barText.text = flat(e.j) }
+        else if (r != null) { barTitle.text = if (mine(r)) "Replying to yourself" else "Replying to ${r.j.optString("name")}"; barText.text = flat(r.j) }
+    }
+    private fun flat(j: JSONObject) = j.optString("text").replace(Regex("\\s+"), " ").trim()
+    private fun setInput(t: String) { quiet = true; input.setText(t); input.setSelection(input.text.length); quiet = false; paintCounter() }
+    private fun dropBar() { if (editing != null) setInput(""); editing = null; replyTo = null; paintBar() }
+    private fun startReply(m: Msg) {
+        if (m.state != OK) return
+        openTools("")
+        if (editing != null) { editing = null; setInput("") }
+        replyTo = m; paintBar(); showKeyboard()
+    }
+    private fun startEdit(m: Msg) { openTools(""); replyTo = null; editing = m; setInput(m.j.optString("text")); paintBar(); showKeyboard() }
+
+    private val prefs = ctx.getSharedPreferences("tf_open_chat", Context.MODE_PRIVATE)
+    private fun send() {
+        val t = input.text.toString().trim()
+        if (t.isEmpty()) return
+        val n = words(t)
+        if (n > WORDS) { warn("A message can have up to $WORDS words. This one has $n."); return }
+        if (DIGITS.containsMatchIn(t)) { warn("Numbers can't be shared in Open Chat."); return }
+        editing?.let { saveEdit(it, t); return }
+        val m = me
+        if (m != null) {
+            if (girl) { if (m.optInt("free_left") <= 0) { warn("Your free texts for today are used. They come back tomorrow."); return } }
+            else {
+                val price = m.optDouble("price", 1.0)
+                if (price > 0 && m.optDouble("coins", 0.0) < price) { lowCoins(""); return }
+                // once, before his very first text: what it uses (coins are never taken without having been told)
+                if (price > 0 && !prefs.getBoolean("told_${myId()}", false)) { askFirst { send() }; return }
+            }
+        }
+        if (list.count { it.state == SENDING } >= 3) { say("One moment, your last texts are still going."); return }
+        val r = replyTo
+        val j = JSONObject().put("id", "").put("user_id", myId()).put("text", t).put("girl", girl).put("reactions", JSONObject())
+            .put("client_key", "oc" + java.util.UUID.randomUUID().toString().replace("-", ""))
+        if (r != null) j.put("reply_to", JSONObject().put("id", r.id).put("user_id", r.j.optString("user_id")).put("name", r.j.optString("name")).put("text", flat(r.j).take(140)))
+        list.add(Msg(j, SENDING)); adapter.notifyItemInserted(list.size - 1)
+        replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); toEnd()
+        pump()
+    }
+
+    // one text after another, in the order they were written
+    private var sending = false
+    private val again = Runnable { sending = false; pump() }
+    private fun pump() {
+        if (sending) return
+        val m = list.firstOrNull { it.state == SENDING } ?: return
+        sending = true
+        val acc = account
+        val p = JSONObject().put("action", "send").put("text", m.j.optString("text")).put("client_key", m.key)
+        m.j.optJSONObject("reply_to")?.let { p.put("reply_to_id", it.optString("id")) }
+        Api.invokeSend("openChat", p) { r ->
+            if (acc != account) { sending = false; return@invokeSend }
+            val err = r.data.optString("error")
+            when {
+                r.ok -> { r.data.optJSONObject("message")?.let { x ->
+                        val i = list.indexOf(m)
+                        if (i >= 0) {
+                            m.j = x; m.state = OK
+                            // (the live copy may have come first)
+                            val twin = list.indexOfFirst { it !== m && it.id == m.id }
+                            if (twin >= 0) { list.removeAt(twin); adapter.notifyItemRemoved(twin) }
+                            adapter.notifyItemChanged(list.indexOf(m))
+                        }
+                    }
+                    takeMe(r.data.optJSONObject("me")); sending = false; pump()
+                }
+                // the short pause between two texts: it goes by itself when the pause is over
+                err == "slow" -> main.postDelayed(again, r.data.optLong("wait_ms", 3000L).coerceIn(200L, 10_000L) + 80)
+                (r.status == 0 || r.status == 429 || r.status >= 500) && err != "open_chat_off" && m.tries < 2 -> { m.tries++; main.postDelayed(again, if (r.status == 429) Api.busyWaitMs(r) else 1500L * m.tries) }
+                r.status == 0 || r.status == 429 || (r.status >= 500 && err != "open_chat_off") -> { m.state = FAILED; list.indexOf(m).let { if (it >= 0) adapter.notifyItemChanged(it) }; sending = false; pump() }
+                else -> { sending = false; refused(m, err, r.data) }
+            }
+        }
+    }
+    /** the server said no (words, coins, free texts …): the text goes back into the box, nothing was taken */
+    private fun refused(m: Msg, err: String, d: JSONObject) {
+        takeMe(d.optJSONObject("me"))
+        // out of coins / free texts / muted: the ones behind it can't go either
+        val out = if (err == "coins" || err == "free_over" || err == "muted" || err == "open_chat_off") list.filter { it.state == SENDING } else listOf(m)
+        for (x in out) { val i = list.indexOf(x); if (i >= 0) { list.removeAt(i); adapter.notifyItemRemoved(i) } }
+        if (input.text.isBlank() && editing == null) setInput(out.joinToString(" ") { it.j.optString("text") }.take(1600))
+        paintCentre()
+        val say = d.optString("message").takeIf { it.isNotEmpty() && it.length < 200 } ?: "Something went wrong. Please try again."
+        if (err == "coins") lowCoins(if (d.optDouble("free_coins", 0.0) >= 1) say else "") else warn(say)
+        pump()
+    }
+    private fun saveEdit(m: Msg, t: String) {
+        if (t == m.j.optString("text")) { dropBar(); return }
+        val was = m.j.optString("text"); val wasEdited = m.j.optBoolean("edited")
+        editing = null; setInput(""); warn(""); paintBar()
+        change(m.id) { it.put("text", t).put("edited", true) }
+        Api.invokeSend("openChat", JSONObject().put("action", "edit").put("id", m.id).put("text", t)) { r ->
+            if (r.ok) return@invokeSend
+            change(m.id) { it.put("text", was).put("edited", wasEdited) }
+            if (input.text.isBlank() && replyTo == null && editing == null && indexOf(m.id) >= 0) { editing = m; setInput(t); paintBar() }
+            warn(r.data.optString("message").takeIf { it.isNotEmpty() && it.length < 200 } ?: "Couldn't save. Please try again.")
+        }
+    }
+
+    // ═════════════════ a text: tap, two taps, long press ═════════════════
+    private fun openTools(id: String) {
+        val old = toolsFor
+        if (old == id) return
+        toolsFor = id
+        indexOf(old).let { if (it >= 0) adapter.notifyItemChanged(it) }
+        indexOf(id).let { if (it >= 0) { adapter.notifyItemChanged(it); if (it == list.size - 1) rv.post { rv.scrollToPosition(it) } } }
+    }
+    private fun canEdit(m: Msg) = mine(m) && m.state == OK && System.currentTimeMillis() - SdRules.ms(m.j.optString("created_date")) < EDIT_MS
+    private fun copy(m: Msg) {
+        openTools("")
+        try {
+            (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Message", m.j.optString("text")))
+            if (android.os.Build.VERSION.SDK_INT < 33) say("Copied")
+        } catch (e: Exception) { say("Couldn't copy.") }
+    }
+    private fun react(m: Msg, emoji: String) {
+        if (m.state != OK) return
+        val now = m.j.optJSONObject("reactions") ?: JSONObject()
+        val old = now.optString(myId())
+        if (old == emoji) return
+        fun put(e: String) = change(m.id) { j -> val o = j.optJSONObject("reactions") ?: JSONObject().also { j.put("reactions", it) }; if (e.isEmpty()) o.remove(myId()) else o.put(myId(), e) }
+        put(emoji)
+        Api.invokeSend("openChat", JSONObject().put("action", "react").put("id", m.id).put("emoji", emoji)) { r ->
+            if (r.ok) return@invokeSend
+            put(old)
+            if (r.status in 400..499) r.data.optString("message").takeIf { it.isNotEmpty() && it.length < 120 }?.let { say(it) }
+        }
+    }
+    private fun delete(m: Msg) {
+        Api.invoke("openChat", JSONObject().put("action", "delete").put("id", m.id)) { r ->
+            if (r.ok || r.status == 404) gone(m.id) else say("Couldn't delete. Please try again.")
+        }
+    }
+
+    /** a white sheet from the bottom, as the app's others */
+    private fun sheet(fill: (LinearLayout, () -> Unit) -> Unit) {
+        closeSheet?.invoke()
+        hideKeyboard()
+        val panel = vbox(context).apply {
+            background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(26f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+            setPadding(dpi(20f), dpi(22f), dpi(20f), dpi(22f)); isClickable = true
+        }
+        var close: () -> Unit = {}
+        fill(panel) { close() }
+        close = pages.layer.sheet(panel, dim = Color.argb(128, 11, 23, 66), onClose = { closeSheet = null })
+        closeSheet = close
+    }
+    private fun title(t: String) = sdText(context, t, 24f, INK).apply { typeface = HD.fredoka(context); gravity = Gravity.CENTER; lineHeight(1.05f) }
+    private fun note(t: String) = sdText(context, t, 15f, SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }
+    private fun big(t: String, f: () -> Unit) = sdText(context, t, 17f, Color.WHITE).apply { background = rounded(PURPLE, 27f); gravity = Gravity.CENTER }.press().onTap(f)
+    private fun plain(t: String, f: () -> Unit) = sdText(context, t, 16f, SUB).apply { gravity = Gravity.CENTER }.press().onTap(f)
+    private fun rowOf(t: String, color: Int, f: () -> Unit) = sdText(context, t, 17f, color).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(6f), 0, dpi(6f), 0) }.press(.98f).onTap(f)
+
+    private fun holdMenu(m: Msg) {
+        if (m.state != OK) return
+        openTools("")
+        val my = mine(m)
+        sheet { p, close ->
+            val row = hbox(context)
+            val picked = m.j.optJSONObject("reactions")?.optString(myId()).orEmpty()
+            for ((i, e) in ChatExtras.REACTIONS.withIndex()) {
+                if (i > 0) row.addView(View(context), lp(0, 1, 1f))
+                row.addView(sdText(context, e, 25f, Color.BLACK, bold = false).apply {
+                    gravity = Gravity.CENTER; background = if (e == picked) oval(Ui.c("#DCD3FF")) else oval(PAGE); contentDescription = "React $e"
+                }.press().onTap { close(); react(m, if (e == picked) "" else e) }, lp(dpi(48f), dpi(48f)))
+            }
+            p.addView(row, lp(MATCH, WRAP, b = 8f))
+            fun item(t: String, c: Int, f: () -> Unit) = p.addView(rowOf(t, c) { close(); f() }, lp(MATCH, dpi(52f)))
+            item("Reply", INK) { startReply(m) }
+            item("Copy", INK) { copy(m) }
+            if (my) item("Delete message", RED) { delete(m) }
+            else { item("Report", RED) { main.postDelayed({ reportSheet(m) }, 260) }; item("Block ${m.j.optString("name")}", RED) { main.postDelayed({ blockSheet(m) }, 260) } }
+        }
+    }
+    private fun reportSheet(m: Msg) {
+        if (!shown) return
+        sheet { p, close ->
+            p.addView(title("What is wrong?"), lp(MATCH, WRAP, b = 8f))
+            for (r in listOf("Abuse", "Spam", "Sexual content", "Sharing contact details", "Other")) p.addView(rowOf(r, INK) {
+                close()
+                Api.invoke("openChat", JSONObject().put("action", "report").put("id", m.id).put("reason", r)) { x ->
+                    if (x.ok || x.status == 404) { hide(m.j.optString("user_id")); say("Thank you. Our team will check it.") } else say("Couldn't send the report. Please try again.")
+                }
+            }, lp(MATCH, dpi(52f)))
+        }
+    }
+    private fun blockSheet(m: Msg) {
+        if (!shown) return
+        val n = m.j.optString("name")
+        sheet { p, close ->
+            p.addView(title("Block $n?"), lp(MATCH, WRAP))
+            p.addView(note("You won't see each other's messages any more."), lp(MATCH, WRAP, t = 8f))
+            p.addView(big("Block") {
+                close()
+                Api.invoke("moderateUser", JSONObject().put("profile_id", m.j.optString("profile_id")).put("action", "block")) { r ->
+                    if (r.ok) { hide(m.j.optString("user_id")); say("$n is blocked.") } else say("Couldn't block. Please try again.")
+                }
+            }.apply { background = rounded(RED, 27f) }, lp(MATCH, dpi(54f), t = 18f))
+            p.addView(plain("Cancel") { close() }, lp(MATCH, dpi(44f), t = 8f))
+        }
+    }
+    /** someone I blocked or reported: their texts leave my page */
+    private fun hide(uid: String) {
+        if (uid.isEmpty() || uid == myId()) return
+        hidden.add(uid)
+        if (list.removeAll { it.j.optString("user_id") == uid }) { all(); paintCentre() }
+        if (replyTo?.j?.optString("user_id") == uid) dropBar()
+    }
+
+    /** a tap on a person (owner: only Reconnect here — no voice call, no video call) */
+    private fun person(m: Msg) {
+        if (mine(m) || m.state != OK) return
+        openTools("")
+        val n = m.j.optString("name")
+        sheet { p, close ->
+            val top = hbox(context, 15f)
+            top.addView(RoundPhoto(context, 88f).apply { set(listOf(faceOf(m.j))) }, lp(dpi(88f), dpi(88f)))
+            top.addView(title(n).apply { gravity = Gravity.START; oneLine() }, lp(0, WRAP, 1f))
+            p.addView(top, lp(MATCH, WRAP, b = 16f))
+            if (m.j.optBoolean("girl") != girl) {
+                p.addView(big("Reconnect") {
+                    close()
+                    pages.home.chatWith(JSONObject().put("user_id", m.j.optString("user_id")).put("id", m.j.optString("profile_id")).put("name", n).put("photo", faceOf(m.j)), stay = true) { say(it) }
+                }, lp(MATCH, dpi(54f)))
+                p.addView(note("Chat and talk with $n in private"), lp(MATCH, WRAP, t = 14f))
+            } else p.addView(big("Reply") { close(); startReply(m) }, lp(MATCH, dpi(54f)))   // (a private chat is between a girl and a boy)
+        }
+    }
+    private fun askFirst(go: () -> Unit) = sheet { p, close ->
+        p.gravity = Gravity.CENTER_HORIZONTAL
+        p.addView(ShineCoin(context), lp(dpi(64f), dpi(64f), b = 10f))
+        p.addView(title("Each text uses 1 coin"), lp(MATCH, WRAP))
+        p.addView(note("Reading is free. You see this only once."), lp(MATCH, WRAP, t = 8f))
+        p.addView(big("OK, send") { prefs.edit { putBoolean("told_${myId()}", true) }; close(); go() }, lp(MATCH, dpi(54f), t = 18f))
+        p.addView(plain("Not now") { close() }, lp(MATCH, dpi(44f), t = 8f))
+    }
+    private fun lowCoins(why: String) = sheet { p, close ->
+        p.gravity = Gravity.CENTER_HORIZONTAL
+        p.addView(ShineCoin(context), lp(dpi(72f), dpi(72f), b = 10f))
+        p.addView(title("Your coins are finished"), lp(MATCH, WRAP))
+        p.addView(note(why.ifEmpty { "You can keep reading for free. Add coins to write again." }), lp(MATCH, WRAP, t = 8f))
+        p.addView(big("Add coins") { close(); pages.go("/wallet") }, lp(MATCH, dpi(54f), t = 18f))
+        p.addView(plain("Keep reading") { close() }, lp(MATCH, dpi(44f), t = 8f))
+    }
+    private fun faceOf(j: JSONObject): String = MemberPortraits.chosen(j.optString("avatar")) ?: ("asset:" + TrueFindArt.face(j.optBoolean("girl"), j.optString("user_id")))
+
+    private fun showKeyboard() {
+        input.requestFocus()
+        if (Demo.on) return   // (test pictures: the page without the keyboard over it)
+        main.postDelayed({ try { (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, InputMethodManager.SHOW_IMPLICIT) } catch (e: Exception) { } }, 60)
+    }
+    private fun hideKeyboard() {
+        input.clearFocus()
+        try { (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0) } catch (e: Exception) { }
+    }
+    /** the page got smaller or bigger (the keyboard): the last text stays in sight */
+    private var lastH = 0
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val end = lastH > 0 && b - t != lastH && atEnd()
+        lastH = b - t
+        super.onLayout(changed, l, t, r, b)
+        if (end) rv.post { toEnd() }
+    }
+
+    // ═════════════════ one text ═════════════════
+    private inner class Adapter : RecyclerView.Adapter<Row>() {
+        override fun getItemCount() = list.size
+        override fun getItemViewType(position: Int) = if (mine(list[position])) 1 else 0
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int) = Row(FrameLayout(context), type == 1)
+        override fun onBindViewHolder(h: Row, position: Int) = h.bind(list[position])
+    }
+
+    private inner class Row(box: FrameLayout, private val my: Boolean) : RecyclerView.ViewHolder(box) {
+        private var m: Msg = Msg(JSONObject())
+        private val maxW = minOf(dpi(262f), resources.displayMetrics.widthPixels - dpi(28f + 53f + 8f))
+        private val face = RoundPhoto(context, 44f)
+        private val name = sdText(context, "", 13f, GIRL)
+        private val qWho = sdText(context, "", 13f, if (my) Color.WHITE else INK)
+        private val qText = sdText(context, "", 13f, if (my) Color.WHITE else INK, bold = false)
+        private val quote = vbox(context, 1f)
+        private val words = sdText(context, "", 16f, if (my) Color.WHITE else INK, bold = false)
+        private val edited = sdText(context, "Edited", 11.5f, if (my) Ui.c("#E4DDFF") else SUB, bold = false)
+        private val bubble = vbox(context)
+        private val pill = sdText(context, "", 13f, INK, bold = false)
+        private val tools = hbox(context, 8f)
+        private val fail = sdText(context, "Not sent · tap to try again", 13f, RED)
+        private val shape = GradientDrawable().apply {
+            setColor(if (my) PURPLE else Color.WHITE)
+            val a = Ui.dp(18f); val s = Ui.dp(5f)
+            cornerRadii = if (my) floatArrayOf(a, a, a, a, s, s, a, a) else floatArrayOf(a, a, a, a, a, a, s, s)
+        }
+        private val swipe: SwipeRow
+
+        init {
+            box.layoutParams = RecyclerView.LayoutParams(-1, -2)
+            box.clipChildren = false
+            box.setPadding(0, dpi(13f), 0, 0)
+            quote.background = rounded(if (my) Ui.c("#8468FF") else SOFT, 10f); quote.setPadding(dpi(10f), dpi(6f), dpi(10f), dpi(6f))
+            qText.maxLines = 2; qText.ellipsize = TextUtils.TruncateAt.END; qWho.oneLine()
+            for (t in listOf(qWho, qText)) t.maxWidth = maxW - dpi(48f)
+            words.maxWidth = maxW - dpi(28f); words.lineHeight(1.1f); name.maxWidth = maxW - dpi(28f); name.oneLine()
+            quote.addView(qWho, lp(WRAP, WRAP)); quote.addView(qText, lp(WRAP, WRAP))
+            if (!my) bubble.addView(name, lp(WRAP, WRAP, b = 2f))
+            bubble.addView(quote, lp(WRAP, WRAP, t = 2f, b = 6f))
+            bubble.addView(words, lp(WRAP, WRAP))
+            bubble.addView(edited, lp(WRAP, WRAP, t = 2f, gravity = Gravity.END))
+            pill.apply { background = rounded(Color.WHITE, 12f, 1f, EDGE); setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)); includeFontPadding = true }
+            val wrap = FrameLayout(context).apply { clipChildren = false }
+            wrap.addView(bubble, LayoutParams(-2, -2))
+            wrap.addView(pill, LayoutParams(-2, -2, Gravity.BOTTOM or (if (my) Gravity.START else Gravity.END)).apply { leftMargin = dpi(10f); rightMargin = dpi(10f) })
+            val col = vbox(context, 0f, if (my) Gravity.END else Gravity.START).apply { clipChildren = false }
+            col.addView(wrap, lp(WRAP, WRAP))
+            col.addView(tools, lp(WRAP, WRAP, t = 6f))
+            if (my) col.addView(fail, lp(WRAP, WRAP, t = 5f, r = 4f))
+            val line = hbox(context, 0f, if (my) Gravity.END else Gravity.BOTTOM or Gravity.START).apply { clipChildren = false }
+            if (!my) line.addView(face, lp(dpi(44f), dpi(44f), r = 9f))
+            line.addView(col, lp(WRAP, WRAP))
+            fun arrow() = ImageView(context).apply { setImageDrawable(Icon(ChatExtras.REPLY_ICON, PURPLE, 17f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; background = oval(Color.WHITE) }
+            swipe = SwipeRow(context, line, arrow() to arrow(), true, { startReply(m) }, { holdMenu(m) }, { openTools("") },
+                key = "oc" + System.identityHashCode(this), target = bubble, onDouble = { react(m, "❤️") })
+            box.addView(swipe, FrameLayout.LayoutParams(-1, -2))
+            bubble.setOnClickListener { swipe.tapLater { if (m.state == OK) openTools(if (toolsFor == m.id) "" else m.id) } }
+            face.setOnClickListener { person(m) }; Ui.pressable(face, .95f)
+            name.setOnClickListener { person(m) }
+            fail.setOnClickListener { m.state = SENDING; m.tries = 0; indexOfMsg()?.let { adapter.notifyItemChanged(it) }; pump() }
+        }
+        private fun indexOfMsg() = list.indexOf(m).takeIf { it >= 0 }
+
+        fun bind(x: Msg) {
+            m = x
+            val j = x.j
+            val text = j.optString("text")
+            if (!my) {
+                face.set(listOf(faceOf(j))); face.contentDescription = "Open ${j.optString("name")}"
+                name.text = j.optString("name"); name.setTextColor(if (j.optBoolean("girl")) GIRL else BOY)
+            }
+            val q = j.optJSONObject("reply_to")
+            quote.isVisible = q != null
+            if (q != null) { qWho.text = if (q.optString("user_id") == myId()) "You" else q.optString("name"); qText.text = q.optString("text").replace(Regex("\\s+"), " ") }
+            // only emojis (up to 5): big, without a bubble
+            val n = if (q == null) ChatExtras.emojiCount(text) else 0
+            val bigOne = n in 1..ChatExtras.BIG_MAX
+            words.text = text
+            words.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (bigOne) ChatExtras.bigSize(n) else 16f))
+            bubble.background = if (bigOne) null else shape
+            if (bigOne) bubble.setPadding(dpi(4f), 0, dpi(4f), 0) else bubble.setPadding(dpi(14f), dpi(if (my) 10f else 8f), dpi(14f), dpi(10f))
+            edited.isVisible = j.optBoolean("edited") && !bigOne
+            bubble.alpha = if (x.state == SENDING) .6f else 1f
+            bubble.contentDescription = if (my) "You: $text" else "${j.optString("name")}: $text"
+            val re = reactionsText(j.optJSONObject("reactions"))
+            pill.isVisible = re.isNotEmpty(); pill.text = re
+            (bubble.layoutParams as LayoutParams).let { val b = if (re.isNotEmpty()) dpi(12f) else 0; if (it.bottomMargin != b) { it.bottomMargin = b; bubble.layoutParams = it } }
+            fail.isVisible = x.state == FAILED
+            tools.removeAllViews()
+            val open = toolsFor.isNotEmpty() && toolsFor == x.id
+            tools.isVisible = open
+            if (open) {
+                fun tool(t: String, f: () -> Unit) = tools.addView(sdText(context, t, 14f, DEEP).apply { background = rounded(Color.WHITE, 20f, 1f, EDGE); gravity = Gravity.CENTER; setPadding(dpi(16f), 0, dpi(16f), 0) }.press().onTap(f), lp(WRAP, dpi(40f)))
+                if (canEdit(x)) tool("Edit") { startEdit(x) }
+                if (!my) tool("Reply") { startReply(x) }
+                tool("Copy") { copy(x) }
+            }
+        }
+        private fun reactionsText(o: JSONObject?): String {
+            if (o == null || o.length() == 0) return ""
+            val count = LinkedHashMap<String, Int>()
+            for (k in o.keys()) o.optString(k).takeIf { it.isNotEmpty() }?.let { count[it] = (count[it] ?: 0) + 1 }
+            val n = count.values.sum()
+            val top = count.entries.sortedByDescending { it.value }.take(3).joinToString("") { it.key }
+            return if (n > 1) "$top $n" else top
+        }
+    }
+
+    // ═════════════════ test pictures ═════════════════
+    fun previewOpen(action: String) {
+        val my = list.lastOrNull { mine(it) }
+        val her = list.lastOrNull { it.j.optString("name") == "Kavya" }
+        when (action) {
+            "person" -> her?.let { person(it) }
+            "same" -> list.lastOrNull { it.j.optString("name") == "Kabir" }?.let { person(it) }
+            "tools" -> my?.let { openTools(it.id) }
+            "hold" -> my?.let { holdMenu(it) }
+            "holdher" -> her?.let { holdMenu(it) }
+            "report" -> her?.let { reportSheet(it) }
+            "block" -> her?.let { blockSheet(it) }
+            "reply" -> her?.let { startReply(it) }
+            "edit" -> my?.let { startEdit(it) }
+            "emoji" -> emojiBtn.performClick()
+            "low" -> lowCoins("")
+            "first" -> { prefs.edit { clear() }; setInput("Hello sabko"); send() }
+            "number" -> { setInput("Call me 98765 43210"); send() }
+            "abuse" -> { prefs.edit { putBoolean("told_${myId()}", true) }; setInput("tu blockedword hai"); send() }
+            "sent" -> { prefs.edit { putBoolean("told_${myId()}", true) }; setInput("Good night everyone"); send(); main.postDelayed({ list.lastOrNull()?.let { react(it, "❤️") } }, 1200) }
+            "long" -> { setInput(List(170) { "chai" }.joinToString(" ")) }
+            "keyboard" -> { input.requestFocus(); (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }
+        }
+    }
+}
+
+/** Test pictures only (emulator, no login): a made-up Open Chat. */
+object OpenChatDemo {
+    private fun iso(minAgo: Long) = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
+        .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(System.currentTimeMillis() - minAgo * 60_000L))
+    var scene = ""
+    private var n = 0
+    private fun msg(who: String, girl: Boolean, text: String, min: Long, reply: JSONObject? = null, react: String = "", many: Int = 0): JSONObject {
+        val mine = who == "me"
+        val re = JSONObject(); repeat(many) { re.put("p$it", react) }
+        return JSONObject().put("id", "oc-${n++}").put("created_date", iso(min)).put("user_id", if (mine) "demo-me" else "demo-oc-$who").put("profile_id", "p-$who")
+            .put("name", if (mine) "Ankit" else who).put("avatar", if (mine) "" else who).put("girl", girl).put("text", text).put("reactions", re).put("edited", false)
+            .apply { if (reply != null) put("reply_to", JSONObject().put("id", reply.optString("id")).put("user_id", reply.optString("user_id")).put("name", reply.optString("name")).put("text", reply.optString("text"))) }
+    }
+    private fun me() = JSONObject().put("girl", Demo.girl).put("free_left", if (Demo.girl) 27 else 0).put("price", if (Demo.girl) 0 else 1).put("coins", if (scene == "nocoins") 0 else 1250)
+    fun function(name: String, p: JSONObject): Api.Result? {
+        if (name != "openChat") return null
+        fun ok(d: JSONObject) = Api.Result(200, d.put("ok", true), null)
+        return when (p.optString("action")) {
+            "open" -> {
+                if (scene == "off") return Api.Result(503, JSONObject().put("error", "open_chat_off").put("message", "Open Chat is closed for a while. Please come back later."), "open_chat_off")
+                n = 0
+                val sneha = msg("Sneha", true, "Hi! Kaun kaun abhi tak office mein hai?", 9, react = "❤️", many = 4)
+                val a = JSONArray()
+                if (scene != "empty") {
+                    a.put(msg("Rohan", false, "Kal match kaun kaun dekh raha hai", 16)); a.put(msg("Meera", true, "😂😂", 14))
+                    a.put(msg("Nisha", true, "Aaj bahut thand hai yaar", 12)); a.put(msg("Aarav", false, "Good evening everyone", 11)); a.put(sneha)
+                    a.put(msg("Kabir", false, "Main, aur chai bhi khatam 😅", 7, reply = sneha)); a.put(msg("Priya", true, "Koi acchi movie batao, weekend ke liye", 5))
+                    a.put(msg("me", Demo.girl, "Comedy dekho, mood accha rahega", 3)); a.put(msg("Kavya", true, "Haan! Thriller ke baad neend nahi aati", 1, react = "😂", many = 2))
+                }
+                if (scene == "speed") for (k in 0 until 180) a.put(msg(listOf("Sneha", "Kabir", "me", "Priya", "Rohan", "Kavya")[k % 6], k % 2 == 0, "Message ${k + 1}: aaj kya kiya? Kal milte hain sab log yahin par", 1, react = if (k % 5 == 0) "❤️" else "", many = if (k % 5 == 0) 2 else 0))
+                ok(JSONObject().put("room", 1).put("topic", "oc:1").put("me", me()).put("hidden", JSONArray()).put("messages", a))
+            }
+            "send" -> if (p.optString("text").contains("blockedword")) Api.Result(422, JSONObject().put("error", "blocked").put("message", "Abusive words aren't allowed. Please be respectful."), "blocked")
+                else ok(JSONObject().put("me", me()).put("message", msg("me", Demo.girl, p.optString("text"), 0).put("client_key", p.optString("client_key"))))
+            else -> ok(JSONObject())
+        }
+    }
+}

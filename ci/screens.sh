@@ -635,6 +635,7 @@ if [ "$SET" = call-connected-video ]; then ONLY=c50 bash ci/calls-screens.sh "$A
 # only the microphone-off pictures of the calls (owner, 25 Nov)
 if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; exit 0; fi
 # the native Expert Talk, My Dashboard and Secret Dating Earning (their own list, from the expert-dash work)
+if [ "$SET" = oc ]; then bash ci/oc-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/expert-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the native games (their own list of screens, from the Games work)
 if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi

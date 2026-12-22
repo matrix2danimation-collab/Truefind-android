@@ -302,6 +302,7 @@ object Demo {
         DemoCrowd.answer(name, payload, girl)?.let { return it }   // test set "scale": the full lists of a big crowd
         GoOnlineDemo.function(name, payload)?.let { return it }
         EtDemo.function(name, payload)?.let { return it }
+        OpenChatDemo.function(name, payload)?.let { return it }
         reconnectAnswer(name, payload)?.let { return it }
         DemoHome.function(name, payload)?.let { return it }
         if (name == "follow" && payload.optString("action") == "profile") return Api.Result(200, JSONObject().put("profile", DemoHome.memberProfile(payload.optString("user_id"))), null)

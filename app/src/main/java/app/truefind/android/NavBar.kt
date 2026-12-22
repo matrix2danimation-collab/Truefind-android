@@ -41,8 +41,9 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     // owner, 1 Dec (later): Games is out of the bar (the round button above it): Home · Explore · Expert Talk · Reconnect
     // owner, 3 Dec 2026: Live in the very centre (after Explore, before Expert Talk) — the blinking red dot with three
     // half-circle waves going out on each side; it opens Live Rooms (/live)
+    // owner, 22 Dec 2026: Open Chat in Expert Talk's place ("एक्सपर्ट टॉक की जगह पर लगाएंगे"), with its own globe sign
     private val items = listOf(Item("home", "Home", "/"), Item("explore", "Explore", "/explore"),
-        Item("live", "Live", "/live"), Item("expert", "Expert Talk", "/expert-talk"), Item("recent", "Reconnect", "/chats"))
+        Item("live", "Live", "/live"), Item("open", "Open Chat", "/open-chat"), Item("recent", "Reconnect", "/chats"))
 
 
     private val ON = Ui.c("#6c4bff"); private val OFF = Ui.c("#6b7a9c")
@@ -148,7 +149,6 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val reconnectOn = Svg.of(RcMark.SVG)
     private val reconnectOff = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/>" +
         "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-    private val expert = Svg.lucide(Lu.Headphones, 2f)
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -293,7 +293,8 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                     (if (isOn) reconnectOn else reconnectOff).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
                     if (unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
                 }
-                "expert" -> expert.draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col)
+                // Open Chat's own sign, the same whether its tab is open or not (owner, 22 Dec 2026: "बिना क्लिक किए भी ये ऐसा ही रहे")
+                "open" -> { val s = iconPx * 1.16f; OpenChatArt.draw(c, cx - s / 2f, iy + iconPx / 2f - s / 2f, s) }
                 "live" -> {}   // (its own small view draws it: [LiveSign])
             }
             c.restore()

@@ -974,7 +974,7 @@ class MainActivity : ComponentActivity() {
         p == "/" || p == "/home" || p == "/explore" || p == "/chats" || p == "/wallet" || p == "/profile" || p == "/profile/edit" ||
             p == "/register/verification" || p == "/secret-app" || p == "/reconnect-map" || Regex("^/chat/[^/]+$").matches(p) ||
             p == "/games" || p.startsWith("/games/") || p == "/dance" || p.startsWith("/dance/") || p == "/live" || p.startsWith("/live/") ||
-            p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings"
+            p == "/open-chat" || p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings"
     /** where [target] really leads: an unknown address is Home */
     private fun guard(target: String): String {
         var p = pathOnly(target)
@@ -1178,7 +1178,7 @@ class MainActivity : ComponentActivity() {
      * Between two of them the whole row slides, as FRND's bar pages do (owner, 7 Dec 2026) — see update().
      */
     private fun barIndex(p: String): Int = when (pathOnly(p).let { if (it == "/home") "/" else it }) {
-        "/" -> 0; "/explore" -> 1; "/live" -> 2; "/expert-talk" -> 3; "/chats" -> 4; else -> -1
+        "/" -> 0; "/explore" -> 1; "/live" -> 2; "/open-chat" -> 3; "/chats" -> 4; else -> -1
     }
     private fun uptime() = android.os.SystemClock.uptimeMillis()
 
@@ -1289,7 +1289,7 @@ class MainActivity : ComponentActivity() {
         0 -> pages.home
         1 -> if (GoOnlineMode.isGirl(this)) goOnline else explore
         2 -> if (::live.isInitialized) live else null
-        3 -> pages.expert
+        3 -> pages.openChat
         4 -> pages.recent
         else -> null
     }
@@ -1328,8 +1328,8 @@ class MainActivity : ComponentActivity() {
         // the Live Room page of the bar: made and laid out off the screen once (nothing asked from the server), so its first
         // visit is only a slide too (owner, 3 Dec 2026: "the bar's pages feel heavy")
         whenQuiet(3300, "Live") { if (::live.isInitialized && !liveOn) live.prepare() }
-        // Expert Talk from its last kept answer (no server call): its first visit is only a slide too
-        whenQuiet(4200, "Expert Talk") { if (!pages.onExpert) pages.expert.prepare() }
+        // Open Chat laid out once off the screen (nothing asked from the server, no seat taken): its first visit is only a slide too
+        whenQuiet(4200, "Open Chat") { if (!pages.onOpenChat) pages.openChat.keepReady() }
         // the chat page itself, made once off the screen (nothing opened, nothing asked from the server): the first chat
         // opened is then only filled and slid in, not built first (owner, 8 Dec 2026: "चैट … प्रोफाइल खोलते टाइम … कहीं भी हैंग ना हो")
         whenQuiet(5200, "a chat") { if (chatRoom == null) room() }
@@ -1339,6 +1339,7 @@ class MainActivity : ComponentActivity() {
         addAll(listOf(pages.home, explore, goOnline, pages.recent, wallet, secret, pages.profile))
         // the bar's Live Room page and Expert Talk stay ready while hidden too (owner, 3 Dec 2026)
         add(pages.expert)
+        add(pages.openChat)
         if (::live.isInitialized) add(live)
     }
     override fun onStop() {
@@ -1560,7 +1561,7 @@ class MainActivity : ComponentActivity() {
         if (showRoom) roomStrips() else {
             appBg.bottom = null
             navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (showGirl && goOnline.bottomColor != null) goOnline.bottomColor!! else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
-            pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
+            pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/open-chat" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
         }
         nightStrips()   // a call screen is up: its dark bottom wins
         // native Wallet: full screen
@@ -1658,7 +1659,7 @@ class MainActivity : ComponentActivity() {
         fun here() = router.path + router.search
         val cases: List<Pair<String, List<String>>> = listOf(
             "Explore" to listOf("/explore"),
-            "Expert Talk" to listOf("/expert-talk"),
+            "Open Chat" to listOf("/open-chat"),
             "Reconnect" to listOf("/chats"),
             "Games" to listOf("/games"),
             "Wallet" to listOf("/wallet"),
@@ -1672,7 +1673,7 @@ class MainActivity : ComponentActivity() {
             "Verification" to listOf("/register/verification"),
             "Explore > Wallet" to listOf("/explore", "/wallet"),
             "Reconnect > Wallet" to listOf("/chats", "/wallet"),
-            "Expert Talk > Wallet" to listOf("/expert-talk", "/wallet"),
+            "Open Chat > Wallet" to listOf("/open-chat", "/wallet"),
         )
         val step = 3200L
         var t = 6000L
@@ -1712,7 +1713,7 @@ class MainActivity : ComponentActivity() {
     /** test runs: which bar pages are on screen, kept ready off it ("parked") or not made / thrown away ("gone") */
     private fun pageStates(): String {
         fun st(v: View) = if (v.isVisible) "shown" else if (v is KeepPage && v.parked) (if (v.asleep) "asleep" else "parked") else "gone"
-        return "home=${st(pages.home)} explore=${st(explore)} live=${st(live)} expert=${st(pages.expert)} recent=${st(pages.recent)}"
+        return "home=${st(pages.home)} explore=${st(explore)} live=${st(live)} open=${st(pages.openChat)} recent=${st(pages.recent)}"
     }
 
     private fun startFxTest() {
@@ -1761,12 +1762,12 @@ class MainActivity : ComponentActivity() {
             "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
             // test set "barfx" (16–19, owner 3 Dec 2026): all five bar pages keep the bar and slide side by side; Back as on Go Online
             "Home -> Live (bar tap: the row slides, Explore passes by, the bar stays)" to { PageFx.barTap(); navigate("/live") },
-            "Live -> Expert Talk (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Live -> Open Chat (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/open-chat") },
             "Expert Talk -> Live (back: the row slides back)" to { goBack() },
             "Live -> Home (back: the row slides back, Explore passes by)" to { goBack() },
             // test set "barfx2" (16–23, owner 3 Dec 2026, "heavy"): the same, then Live and Expert Talk again from the bar — both
             // must still be there, kept ready off the screen ("parked"), not made again — and the slide the other way round
-            "Home -> Expert Talk (bar tap: Explore and Live pass by)" to { PageFx.barTap(); navigate("/expert-talk") },
+            "Home -> Open Chat (bar tap: Explore and Live pass by)" to { PageFx.barTap(); navigate("/open-chat") },
             "Expert Talk -> Reconnect (bar tap)" to { PageFx.barTap(); navigate("/chats") },
             "Reconnect -> Live (bar tap, the other way: Expert Talk passes by)" to { PageFx.barTap(); navigate("/live") },
             "Live -> Home (bar tap, the other way: Explore passes by)" to { PageFx.barTap(); navigate("/") },
@@ -1858,7 +1859,7 @@ class MainActivity : ComponentActivity() {
             val steps: List<Pair<String, () -> Unit>> = listOf(
                 "bar Explore" to { PageFx.barTap(); navigate("/explore") },
                 "bar Live" to { PageFx.barTap(); navigate("/live") },
-                "bar Expert Talk" to { PageFx.barTap(); navigate("/expert-talk") },
+                "bar Open Chat" to { PageFx.barTap(); navigate("/open-chat") },
                 "bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
                 "chat open" to { navigate("/chat/m1") },
                 "chat send a message" to { chatRoom?.preview("say", -1) },
@@ -1943,8 +1944,8 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.getBooleanExtra("tf_fx_bar", false)) {
-            val seq = listOf("live", "expert", "recent", "expert", "live", "explore", "home", "recent", "home", "expert",
-                "BACK", "BACK", "live", "home", "explore", "live", "expert", "recent", "BACK", "BACK", "BACK", "explore", "home")
+            val seq = listOf("live", "open", "recent", "open", "live", "explore", "home", "recent", "home", "open",
+                "BACK", "BACK", "live", "home", "explore", "live", "open", "recent", "BACK", "BACK", "BACK", "explore", "home")
             var t = 7000L
             // a second tap in the middle of a slide (owner, 7 Dec 2026: exactly FRND): Home → Reconnect, and while the row is
             // still sliding, Explore — the row must go on from where it stands (the log's "row … at"), not start again
@@ -2026,7 +2027,7 @@ class MainActivity : ComponentActivity() {
         if (preview == "fx") { startFxTest(); return }
         if (preview == "backtest") { startBackTest(); return }
         if (preview.startsWith("home") || preview.startsWith("nav") || preview.startsWith("profile") || preview.startsWith("builder") || preview.startsWith("verify") ||
-            preview.startsWith("et") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
+            preview.startsWith("et") || preview.startsWith("oc") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.liveCrowd = intent.getBooleanExtra("tf_live_crowd", false)   // (speed test: 24 rooms of each kind)
             Demo.liveHome = intent.getBooleanExtra("tf_live_home", false)   // (test: people live now on Home, 22 Dec 2026)
             Demo.girl = intent.getBooleanExtra("tf_girl", false)
@@ -2264,7 +2265,7 @@ class MainActivity : ComponentActivity() {
             AppWalk.Step("Home", { router.reset("/") }),
             AppWalk.Step("Explore", bar("/explore")),
             AppWalk.Step("Live", bar("/live")),
-            AppWalk.Step("Expert Talk", bar("/expert-talk")),
+            AppWalk.Step("Open Chat", bar("/open-chat")),
             AppWalk.Step("Reconnect", bar("/chats")),
             AppWalk.Step("Reconnect map", { navigate("/reconnect-map") }, scroll = false),
             AppWalk.Step("back to Reconnect", { goBack() }, scroll = false),
