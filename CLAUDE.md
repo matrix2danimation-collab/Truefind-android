@@ -71,3 +71,10 @@
 - Home's Live cards and live faces, smoothness (owner, 22 Dec 2026: "हैंग ना हो"): each card is painted **once** into a picture off
   the main thread (`LiveDeck.paintCard`); only the LIVE tag's dot blinks over it. A live face is **one view** (`HomeLounges.LiveFace`),
   made a few at a time; the row has 2 copies. Don't put per-frame redraws back on them. Speed test: set `scalelive` (24 rooms of each kind).
+- Open Chat (owner, 22 Dec 2026; `OpenChatScreen.kt`, server function `openChat`): one chat for everyone, the bar's **4th tab in
+  Expert Talk's place**. Its sign is his pick 1, the **white globe bubble on a purple rounded square** (`OpenChatArt`) — never in a
+  circle, never another colour, the **same when the tab is not open**. The page never says the price on Send, how many people read a
+  text, or how many are here ("ये मत दिखा, बिल्कुल नहीं"). A tap on a person shows **only Reconnect** (no voice / video call). Every girl
+  sees "N free texts left today". Swipe = reply, one tap = Edit · Copy, two taps = ❤️, long press = emojis + Reply / Copy / **Delete
+  message** (others: Report / Block). 200 words at most; no numbers, no contact details, no abuse in any language (the server checks).
+  A boy is told once, before his first text, that a text uses 1 coin. /expert-talk still opens (booked sessions) but is not in the bar.
