@@ -16,6 +16,7 @@ object Demo {
     @Volatile var on = false
     /** test walk "homeidle" (10 Dec 2026): Home's Live box with people live, as on the owner's phone */
     @Volatile var liveHome = false
+    @Volatile var liveCrowd = false
     fun liveHomeData(): JSONObject {
         val names = listOf("Aarohi Jain", "Aman Verma", "Rohan Gupta", "Pooja Mehta", "Arjun Malik", "Neha Arora", "Kabir Singh", "Simran Kaur", "Varun Rao")
         val rooms = org.json.JSONArray()
@@ -24,13 +25,18 @@ object Demo {
                 .put("level", 1).put("language", "Hindi").put("category", "Chat")
                 .put("host", JSONObject().put("name", n).put("user_id", "u$i").put("photo", "")))
         }
+        // (speed test "homeidle": a full house — 24 rooms of each kind)
+        if (liveCrowd) return JSONObject().put("can_host", true).put("rooms", org.json.JSONArray().apply {
+            for (k in 0 until 48) put(JSONObject().put("id", "lv$k").put("name", if (k % 2 == 0) "Late Night Talks" else "Sing with me").put("mode", "video").put("live", true)
+                .put("viewers", 60 - k).put("level", 1).put("category", if (k % 2 == 0) "Chat" else "Music").put("host", JSONObject().put("name", names[k % names.size]).put("user_id", "u$k").put("photo", "")))
+        })
         for (i in 5 until names.size) rooms.getJSONObject(i).put("name", "Sing with me").put("category", "Music")
         return JSONObject().put("rooms", rooms).put("can_host", true)
     }
     /** … and three dances (the Live Dance card) */
     fun danceHomeData(): JSONObject {
         val rooms = org.json.JSONArray()
-        listOf("Tanvi Shah", "Meher Gill", "Ishita Roy", "Karan Dev", "Riya Sen", "Nikhil Jha").forEachIndexed { i, n ->
+        (if (liveCrowd) (0 until 24).map { "Dancer $it" } else listOf("Tanvi Shah", "Meher Gill", "Ishita Roy", "Karan Dev", "Riya Sen", "Nikhil Jha")).forEachIndexed { i, n ->
             rooms.put(JSONObject().put("id", "dn$i").put("mode", "solo").put("title", "Dance").put("live", true).put("viewers", 20 - i)
                 .put("host", JSONObject().put("name", n).put("user_id", "d$i").put("photo", "")))
         }
