@@ -476,11 +476,3 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
 
     }
 }
-
-/** a gold ring around a button (the Go Live / Join buttons' box-shadow) */
-object LayerDrawableCompat {
-    fun goldRing(inner: GradientDrawable): android.graphics.drawable.Drawable {
-        val ring = GradientDrawable().apply { setColor(Color.TRANSPARENT); cornerRadius = Ui.dp(999f); setStroke(Ui.dpi(2f), Ui.ca("#ffd666", 0.85f)) }
-        return android.graphics.drawable.LayerDrawable(arrayOf(inner, ring))
-    }
-}

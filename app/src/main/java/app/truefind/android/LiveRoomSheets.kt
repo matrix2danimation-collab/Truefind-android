@@ -330,7 +330,7 @@ object LiveRoomSheets {
             val seatsTxt = if (left > 0) "$left seat${if (left > 1) "s" else ""} free now." else "All seats are taken right now."
             box.addView(DK.t(ctx, "$lead $seatsTxt", 14f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 12f))
             if (!isHost && !page.onSeat()) {
-                if (me.optBoolean("invited")) box.addView(DK.button(ctx, "Host invited you · Pay & Join", DIcon(DIcon.CHECK, Color.WHITE, 20f), colors = intArrayOf(Ui.c("#22c55e"), One.GREEN)).apply {
+                if (me.optBoolean("invited")) box.addView(DK.button(ctx, "Host invited you · Pay & Join", DIcon(DIcon.CHECK, Color.WHITE, 20f), colors = intArrayOf(One.GREEN, One.GREEN)).apply {
                     setOnClickListener { s.close(); joinDialog(page) }
                 }, DK.llp(DK.MATCH, Ui.dpi(50f), b = 12f))
                 else if (me.optBoolean("wish")) box.addView(DK.lineButton(ctx, "Cancel my request", DIcon(DIcon.HAND, DK.PURPLE, 20f)).apply {
@@ -402,7 +402,7 @@ object LiveRoomSheets {
         }
         val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         c.addView(err, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
-        val pay = LiveSheets.busyButton(ctx, "Pay & Join", null, One.BTN, sizeDp = 16f)
+        val pay = LiveSheets.busyButton(ctx, "Pay & Join", null, One.BTN, intArrayOf(One.GREEN, One.GREEN), 16f)
         pay.btn.contentDescription = "Pay & Join"
         c.addView(pay.box, DK.llp(DK.MATCH, Ui.dpi(One.BTN), t = 16f))
         c.addView(DK.t(ctx, "Coins are not returned if you leave or the host removes you.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))

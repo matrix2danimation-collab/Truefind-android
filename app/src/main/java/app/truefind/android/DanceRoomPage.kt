@@ -627,7 +627,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             bottom.addView(errText, DK.llp(b = 8f))
             val btnBox = FrameLayout(context)
             payBtn = DK.button(context, payLabel(fee), DIcon(DIcon.PLAY, Color.WHITE, 20f, Color.WHITE), 58f, 18f).apply {
-                background = LayerDrawableCompat.goldRing(DK.grad(DK.GRAD, 29f))
+                background = One.btnBg("pay")
                 contentDescription = "Join Live Room for $fee coins"
                 setOnClickListener { pay(fee) }
             }

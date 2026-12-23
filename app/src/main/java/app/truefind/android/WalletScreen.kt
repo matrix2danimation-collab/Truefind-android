@@ -2470,7 +2470,7 @@ class WalletScreen(
                 }
                 for ((kk, v) in radios) v.background = if (kk == f.method) WV.oval(Color.WHITE, WC.vivid, 6f) else WV.oval(Color.WHITE, One.TINT2, 2f)
                 s.content.addView(m, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
-                s.content.addView(WV.primary(ctx, "Pay ₹${wRupees(f.pack.price)}", WIcons.view(ctx, WIcons.LOCK, Color.WHITE, 16f)).apply { setOnClickListener { pay() } },
+                s.content.addView(WV.primary(ctx, "Pay ₹${wRupees(f.pack.price)}", WIcons.view(ctx, WIcons.LOCK, Color.WHITE, 16f), bg = One.GREEN).apply { setOnClickListener { pay() } },
                     WV.lp(WV.MATCH, Ui.dpi(50f), t = 14f))
                 s.content.addView(WV.text(ctx, "Secure payment · Coins are added to your wallet instantly", 12f, WC.soft).apply { gravity = Gravity.CENTER },
                     WV.lp(WV.MATCH, WV.WRAP, t = 10f))

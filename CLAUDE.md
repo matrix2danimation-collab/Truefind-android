@@ -35,7 +35,8 @@
   sparkles, "Play • Compete • Win", no arrow) and **Share True Find** (the Share strip's cream box, TF coin, brown title,
   "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is gone (12 Dec 2026; it was black and opened into a line). Online / #New tickets don't press in; only their Voice / Video / Chat button does. The Games tile's pad rocks left ↔ right (1.2 s a swing), its four buttons light in turn,
   and the light/reflection under it steps through VIBGYOR with each swing (11 Dec 23:18).
-- Call screens (owner, 11 Dec 2026: his pick 10 "Night Highlights" of ten call themes): every call screen — Random
+- (Until 23 Dec 2026; since then the call screens are white like every other page — see "One look" below.)
+  Call screens (owner, 11 Dec 2026: his pick 10 "Night Highlights" of ten call themes): every call screen — Random
   Match's finding screen (`MatchStage`), Explore's calling screen (`CallStageView`), the call's stage, the voice and
   video call (`CallView`), the incoming call (`IncomingView`) — is the dark night page `CallKit.nightPage()` (#120F2A with
   three soft violet / pink / sky lights), white words, lavender brand and talk bars (`CallKit.N_*`), thin lavender rings,
@@ -93,4 +94,6 @@
   paying, collecting, going online) · Voice purple, Video black, Chat pink on Home's cards · a round white Back / X · pop-ups from below
   white with a small grabber, title left, X right · the phone's own grey boxes are not used.
   Kept as they were on purpose: Home's Live cards, tickets and rings, the wallet ticket, Open Chat, the bar, the gold share strip, the
-  black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the dark incoming call.
+  black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
+  page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
+  Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
