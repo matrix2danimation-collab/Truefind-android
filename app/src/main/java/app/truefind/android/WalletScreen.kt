@@ -786,8 +786,8 @@ class WalletScreen(
         } else {
             // minutes from the app's real call prices (the ones Home / Explore show), whole minutes only, never more than true
             val hp = context.getSharedPreferences("tfhome", 0)
-            val voice = hp.getInt("rate_voice", 10).coerceAtLeast(1)
-            val video = hp.getInt("rate_video", 40).coerceAtLeast(1)
+            val voice = hp.getInt("rate_voice", 15).coerceAtLeast(1)
+            val video = hp.getInt("rate_video", 45).coerceAtLeast(1)
             val have = Math.max(0.0, Math.floor(coins))
             // video: bought coins only (free coins work only on voice calls — owner, 7 Dec 2026)
             val bought = Math.max(0.0, Math.floor(coins - Math.min(Math.max(0.0, wallet.num("free_coins")), Math.max(0.0, coins))))

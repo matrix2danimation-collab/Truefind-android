@@ -58,7 +58,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private var dailyFresh = false
     var profiles: List<JSONObject>? = null; private set
     private var needsApp = ""
-    var rates = intArrayOf(prefs.getInt("rate_voice", 10), prefs.getInt("rate_video", 40)); private set
+    var rates = intArrayOf(prefs.getInt("rate_voice", 15), prefs.getInt("rate_video", 45)); private set
     private var shown = false
     private var appVisible = true
     private var loadingAll = false

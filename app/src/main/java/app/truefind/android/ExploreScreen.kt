@@ -67,7 +67,7 @@ class ExploreScreen(
     private var error = ""
     private var coins: Long? = null
     private var coinsAt = 0L
-    private var rates = intArrayOf(10, 40) // voice, video (getAppConfig overrides)
+    private var rates = intArrayOf(15, 45) // voice, video (getAppConfig overrides)
     private var filter = "all"
     private var lastFilter: String? = null
     private var pollMs = POLL_MS
@@ -793,7 +793,7 @@ class ExploreScreen(
             btns.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) leftMargin = Ui.dpi(10f) })
         }
         sheet.addView(btns, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(14f) })
-        sheet.addView(Ui.text(ctx, if (gone) "She shows up here again when she opens True Find" else "Billed per second · minimum 1 minute",
+        sheet.addView(Ui.text(ctx, if (gone) "She shows up here again when she opens True Find" else "No charge if the call ends before 15 seconds",
             10.5f, Ui.c("#9ca3af"), false).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(9f) })
         layer.addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))

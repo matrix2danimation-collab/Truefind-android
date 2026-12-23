@@ -166,7 +166,7 @@ object DemoHome {
             "claimDailyCoins" -> if (payload.optBoolean("peek")) JSONObject().put("ready", !dailyTaken).put("amount", 10).put("streak", JSONObject().put("day", 3).put("done", 2).put("bonus_amount", 50))
                 else JSONObject().put("claimed", 10).put("amount", 10).put("next_at", iso(-24 * 60)).put("streak", JSONObject().put("day", 4).put("done", 3).put("bonus_amount", 50)).put("wallet", JSONObject().put("coins", 1260))
             "getDiscoverProfiles", "getOnlineNow" -> JSONObject().put("profiles", people())
-            "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 10).put("video", 40)))
+            "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 15).put("video", 45)))
             "shop" -> shop(payload)
             "getSecretActivity" -> JSONObject().put("counts", JSONObject().put("total", 3))
             "follow" -> when (payload.optString("action")) {
@@ -207,7 +207,7 @@ object DemoHome {
                 payload.optJSONObject("apply")?.let { a -> if (a.optString("kind") == "host") m.put("host_applied_at", iso(0)).put("host_status", "pending") else m.put("creator_submitted_at", iso(0)).put("creator_status", "pending") }
             })
             "startCall" -> return if (recentScene == "busy") Api.Result(409, JSONObject().put("error", "busy"), "busy")
-                else Api.Result(402, JSONObject().put("error", "insufficient_coins").put("rate", 40).put("balance", 12), "insufficient_coins")
+                else Api.Result(402, JSONObject().put("error", "insufficient_coins").put("rate", 45).put("balance", 12), "insufficient_coins")
             else -> JSONObject().put("ok", true)
         }
         return Api.Result(200, d, null)

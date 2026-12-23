@@ -568,7 +568,7 @@ object HD {
         private val rateWords: TextView
         private val rateMins: TextView
         private val rate: LinearLayout
-        private var rates = intArrayOf(10, 40)
+        private var rates = intArrayOf(15, 45)
         private val talkIcon: SvgView
         private lateinit var titleView: View
         private lateinit var stageView: View

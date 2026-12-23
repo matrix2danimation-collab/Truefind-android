@@ -309,7 +309,7 @@ object Demo {
         val d = when (name) {
             "getOnlineNow" -> JSONObject().put("me", JSONObject().put("gender", if (girl) "female" else "male").put("city", "Rohtak").put("state", "Haryana")).put("profiles", JSONArray()).put("online", 0).put("poll_ms", 15000)
             "getWallet" -> JSONObject().put("wallet", JSONObject().put("coins", 120))
-            "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 10).put("video", 40)))
+            "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 15).put("video", 45)))
             "getDiscoverProfiles" -> if (notJoined) JSONObject().put("needs_membership", "secret").put("profiles", org.json.JSONArray()) else JSONObject().put("profiles", people())
             "getMapProfiles" -> JSONObject().put("profiles", mapPeople()).put("premium", premium).put("premium_until", if (premium) iso(-3 * 24 * 60) else "")
                 .put("me", JSONObject().put("gender", if (girl) "female" else "male").put("city", "Rohtak").put("state", "Haryana"))

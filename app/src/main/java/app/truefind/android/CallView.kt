@@ -1066,7 +1066,7 @@ class CallView(
             val left = s.secsLeft
             val countDown = s.showLeft && left != null && !ended
             if (!v) {
-                val rate = if (s.practice) (if (s.video) 40 else 10) else s.rate
+                val rate = if (s.practice) (if (s.video) 45 else 15) else s.rate
                 minsChip.showLabel(R.string.label_call_view_coins_min, rate)
                 minsChip.visibility = if (s.showLeft && rate > 0 && !ended) VISIBLE else GONE
                 val want = if (countDown) "TIME LEFT" else "DURATION"

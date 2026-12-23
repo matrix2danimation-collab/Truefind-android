@@ -805,7 +805,7 @@ class CallSession(
         otherName = Tf.s(p, "name"); otherPhoto = Tf.s(p, "photo")
         val v = Tf.s(hint, "type") == "video"
         call = JSONObject().put("id", "demo").put("status", "active").put("type", if (v) "video" else "voice")
-            .put("rate_coins", if (v) 40 else 10).put("caller_id", "me").put("callee_id", "demo-user").put("app", "truefind")
+            .put("rate_coins", if (v) 45 else 15).put("caller_id", "me").put("callee_id", "demo-user").put("app", "truefind")
         role = "caller"
         profilesReady = true
         practiceRinging = hint?.optBoolean("skipRing") != true
@@ -887,7 +887,7 @@ class CallSession(
                 if (scene.contains("reconnect")) netState = "RECONNECTING"
                 if (scene.contains("ended")) { practiceEnded = true; practiceEndedAt = 312; meSpeaking = false; peerSpeaking = false }
                 if (scene.contains("ranout")) { ranOut = true; coins = 0 }
-                if (scene.contains("charged")) previewCharge = Math.round((if (video) 40 else 10) * 312 / 60.0) // 5:12 talked, as the server bills
+                if (scene.contains("charged")) previewCharge = Math.round((if (video) 45 else 15) * 312 / 60.0) // 5:12 talked, as the server bills
             }
         }
         emit()

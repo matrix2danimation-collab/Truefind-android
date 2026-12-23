@@ -92,7 +92,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         }.also { c.addView(it, Tf.ll(Tf.M, Tf.W, t = t)) }
         line("Price", "$rate coins per minute", 16f)
         line("Your balance", if (coins == null) "…" else "${Tf.inr(coins)} coins", 8f)
-        c.addView(Tf.t(ctx, "Billed per minute only while the call is connected (minimum 1 minute). You can end the call anytime.", 12.5f, C_SOFT, false).apply { setLineSpacing(Ui.dp(12.5f) * 0.45f, 1f) },
+        c.addView(Tf.t(ctx, "No charge if the call ends before 15 seconds. After that, coins are taken one minute at a time. You can end the call anytime.", 12.5f, C_SOFT, false).apply { setLineSpacing(Ui.dp(12.5f) * 0.45f, 1f) },
             Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
         val btns = Tf.row(ctx)
         if (coins != null && coins < rate) {
@@ -198,7 +198,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
             btns.addView(b, Tf.ll(0, Ui.dpi(58f), 1f).apply { if (!voice) leftMargin = Ui.dpi(10f) })
         }
         c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 16f))
-        c.addView(Tf.t(ctx, "Your balance: ${home.coins?.let { "${Tf.inr(it)} coins" } ?: "…"} · Billed only while connected (min. 1 minute)", 12.5f, C_SOFT, false).apply { gravity = Gravity.CENTER },
+        c.addView(Tf.t(ctx, "Your balance: ${home.coins?.let { "${Tf.inr(it)} coins" } ?: "…"} · No charge if the call ends before 15 seconds", 12.5f, C_SOFT, false).apply { gravity = Gravity.CENTER },
             Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
     }
 
