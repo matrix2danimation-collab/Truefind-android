@@ -1626,7 +1626,8 @@ class MainActivity : ComponentActivity() {
      * Test builds only, test set "backtest" (1 Dec 2026, owner: "Back must work right everywhere"): the phone's Back on
      * every page, with made-up data. For each case the app starts on Home, opens the case's pages one after another,
      * then presses the phone's Back until it is on Home again (at most 4 times), and writes where every Back led
-     * ("TFBACK" lines). A Back that stays on the same page, or lands on a page that was never open, is a PROBLEM.
+     * ("TFBACK" lines). A Back that stays on the same page, or lands on a page that was never open and is not one of the
+     * fixed steps, is a PROBLEM.
      */
     private fun startBackTest() {
         fxTest = true
@@ -1679,6 +1680,8 @@ class MainActivity : ComponentActivity() {
                         val problem = when {
                             isFinishing -> "PROBLEM the app closed"
                             after == before -> "PROBLEM Back stayed on the same page"
+                            // the owner's fixed steps (17 Nov: Wallet → Recent → Explore → Home) may lead to a page not opened before
+                            Router.stepAbove(pathOnly(before), before.substringAfter('?', "").let { q -> if (q.isEmpty()) "" else "?$q" }) == after -> "ok (his fixed step)"
                             seen.none { it == after || pathOnly(it) == pathOnly(after) } -> "PROBLEM landed on a page that was never open"
                             else -> "ok"
                         }

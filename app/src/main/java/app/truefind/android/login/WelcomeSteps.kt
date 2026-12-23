@@ -469,16 +469,7 @@ internal class GenderStep(ctx: Context, private val page: WelcomePage) : Welcome
             row.addView(card, LK.lp(0, Ui.dpi(154f), weight = 1f, r = if (v == "male") 12f else 0f))
         }
         sheet.addView(row, LK.lp(-1, -2, t = 8f))
-        val other = T36.t(ctx, "Other / Prefer not to say", 14f, T36.INK, 500).apply {
-            gravity = Gravity.CENTER
-            background = CssBox(Color.WHITE, 9f, 1f, T36.LINE)
-            setOnClickListener {
-                android.app.AlertDialog.Builder(ctx).setTitle("Gender selection")
-                    .setMessage("The current TrueFind matching and verification system supports Male and Female only. You may go back without selecting.")
-                    .setPositiveButton("OK", null).show()
-            }
-        }
-        sheet.addView(other, LK.lp(-1, Ui.dpi(40f), t = 16f))
+        // "Other / Prefer not to say" stood here and only answered "not supported": no choice is shown that does not work (23 Dec 2026)
         cta.setOnClickListener { if (page.gender == "male" || page.gender == "female") page.afterGender() }
         sheet.addView(LK.grow(ctx, 12f))
         sheet.addView(cta, LK.lp(-1, -2, t = 12f))
@@ -653,25 +644,28 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         val pic = FrameLayout(ctx).apply { clipChildren = false }
         avatar.scaleType = ImageView.ScaleType.CENTER_CROP
         avatar.background = CssBox(LK.c("#F4F4F5"), 999f)
-        avatar.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        // round for every picture (the ground's own outline did not cut the picture)
+        avatar.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setOval(0, 0, v.width, v.height) } }
         avatar.clipToOutline = true
         pic.addView(avatar, LayoutParams(Ui.dpi(132f), Ui.dpi(132f), Gravity.CENTER))
-        val add = T36.t(ctx, "Add Photo", 11f, T36.INK, 700).apply {
+        // on the circle's lower right edge, as in the approved design. They stood over the title before: a centred view moves
+        // by its whole margin, not by half of it (23 Dec 2026). "Avatar", not "Add Photo": the app has avatars, no photos.
+        val add = T36.t(ctx, "Avatar", 11f, T36.INK, 700).apply {
             gravity = Gravity.CENTER
             background = CssBox(Color.WHITE, 999f, 1f, T36.LINE)
-            contentDescription = "Add Photo — choose profile avatar"
-            setOnClickListener { chooseAvatar() }
-        }
-        val camera = FrameLayout(ctx).apply {
-            background = CssBox(T36.PRI, 999f)
-            addView(WK.icoView(ctx, Art36.icon("camera", 2f), Color.WHITE, 16f), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
             contentDescription = "Choose profile avatar"
             setOnClickListener { chooseAvatar() }
         }
-        pic.addView(camera, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER).apply { leftMargin = Ui.dpi(112f); topMargin = Ui.dpi(78f) })
-        pic.addView(add, LayoutParams(Ui.dpi(72f), Ui.dpi(22f), Gravity.CENTER).apply { leftMargin = Ui.dpi(112f); topMargin = Ui.dpi(130f) })
+        val pencil = FrameLayout(ctx).apply {
+            background = CssBox(T36.PRI, 999f, 2f, Color.WHITE)
+            addView(ImageView(ctx).apply { setImageDrawable(app.truefind.android.PUi.lu(app.truefind.android.Lu.Pencil, Color.WHITE, 15f, 2.2f)) }, LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
+            contentDescription = "Choose profile avatar"
+            setOnClickListener { chooseAvatar() }
+        }
+        pic.addView(pencil, LayoutParams(Ui.dpi(36f), Ui.dpi(36f), Gravity.CENTER).apply { leftMargin = Ui.dpi(51f); topMargin = Ui.dpi(40f) })
+        pic.addView(add, LayoutParams(Ui.dpi(58f), Ui.dpi(22f), Gravity.CENTER).apply { leftMargin = Ui.dpi(51f); topMargin = Ui.dpi(63f) })
         avatar.setOnClickListener { chooseAvatar() }
-        addView(WK.page(ctx, OnboardingArt.header(ctx, 5, "Create Your Profile", "Let others get to know the real you", pic, 144f) { page.goBack("profile") }, sheet), LayoutParams(-1, -1))
+        addView(WK.page(ctx, OnboardingArt.header(ctx, 5, "Create Your Profile", "Let others get to know the real you", pic, 152f) { page.goBack("profile") }, sheet), LayoutParams(-1, -1))
 
         nameIn.put(page.fName); dobIn.put(page.fDob); bioIn.put(page.fBio)
         bioIn.onText = { page.fBio = it.take(200) }

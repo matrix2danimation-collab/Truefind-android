@@ -20,15 +20,17 @@ internal object OnboardingArt {
     private val crops = mapOf(
         "mobile_header" to Crop("mobile_reference.webp", 148, 318, 758, 969),
         "brand" to Crop("onboarding_reference.webp", 205, 166, 130, 27),
-        "male_card" to Crop("onboarding_reference.webp", 250, 680, 112, 136),
-        "female_card" to Crop("onboarding_reference.webp", 457, 680, 112, 136),
+        // cut from the same approved design, without the buttons painted on it (a piece of its green tick, its camera and
+        // "Add Photo" showed on the page beside the real ones; 23 Dec 2026)
+        "male_card" to Crop("male_card.webp", 0, 0, 208, 272),
+        "female_card" to Crop("female_card.webp", 0, 0, 208, 272),
         "male_phone" to Crop("onboarding_reference.webp", 855, 236, 348, 286),
         "mobile" to Crop("mobile_reference.webp", 245, 448, 570, 650),
         "male" to Crop("onboarding_reference.webp", 260, 236, 310, 296),
-        "male_portrait" to Crop("onboarding_reference.webp", 1547, 251, 191, 193),
+        "male_portrait" to Crop("male_portrait.webp", 0, 0, 398, 398),
         "female" to Crop("onboarding_female.webp", 190, 158, 580, 605),
         "female_phone" to Crop("onboarding_female.webp", 1080, 158, 495, 605),
-        "female_portrait" to Crop("onboarding_female.webp", 222, 168, 370, 370)
+        "female_portrait" to Crop("female_portrait.webp", 0, 0, 420, 420)
     )
     private val cache = HashMap<String, Bitmap>()
     fun bitmap(ctx: Context, key: String): Bitmap? {

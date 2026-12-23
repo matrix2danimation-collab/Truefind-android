@@ -825,7 +825,8 @@ class CallView(
             vDateErr.setShadowLayer(Ui.dp(3f), 0f, Ui.dp(1f), Color.BLACK)
             vDateErr.maxWidth = Ui.dpi(160f)
             vDate.addView(vDateErr, Tf.ll(t = 6f))
-            content.addView(vDate, Tf.ll(Tf.W, Tf.W, r = 14f, b = 12f, g = Gravity.END))
+            // 24 from the screen's edge = 10 inside the picture: at 14 the word's last letter stood on the light page (23 Dec 2026)
+            content.addView(vDate, Tf.ll(Tf.W, Tf.W, r = 24f, b = 12f, g = Gravity.END))
         }
 
         private fun buildPanel(ctx: Context) {
