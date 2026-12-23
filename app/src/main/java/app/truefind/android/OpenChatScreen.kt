@@ -126,6 +126,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private val emojiRow = HorizontalScrollView(ctx)
     private val sendBtn = ImageView(ctx)
     private val foot = sdText(ctx, "", 13f, SUB, bold = false)
+    private val prefs = ctx.getSharedPreferences("tf_open_chat", Context.MODE_PRIVATE)
     private val hint = hbox(ctx)
     private val hintText = sdText(ctx, "", 13f, SUB, bold = false)
     private var quiet = false
@@ -444,7 +445,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
     private fun startEdit(m: Msg) { openTools(""); replyTo = null; editing = m; setInput(m.j.optString("text")); paintBar(); showKeyboard() }
 
-    private val prefs = ctx.getSharedPreferences("tf_open_chat", Context.MODE_PRIVATE)
     private fun send() {
         val t = input.text.toString().trim()
         if (t.isEmpty()) return
