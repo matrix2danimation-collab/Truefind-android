@@ -150,9 +150,8 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
     private fun memoryMatch(ctx: Context) {
         val board = LinearLayout(ctx).apply {
             orientation = VERTICAL
-            setPadding(px(30),px(16),px(30),px(12))
         }
-        val score = TextView(ctx).apply { gravity = Gravity.CENTER }
+        val score = Tf.t(ctx, "", 14.5f, One.SUB, false).apply { gravity = Gravity.CENTER }
         board.addView(score,LayoutParams(-1,px(80)))
         val cells = mutableListOf<TextView>()
         val deck = (listOf("★","♥","♫","☀","◆","☂") + listOf("★","♥","♫","☀","◆","☂")).shuffled()
@@ -164,8 +163,8 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             cells[i].apply {
                 text = if (open) deck[i] else "?"
                 contentDescription = if (open) deck[i] else "Hidden tile ${i+1}"
-                background = rounded(if(open) "#EAE6FF" else "#6031D1",24)
-                setTextColor(if(open) "#43239A".toColorInt() else Color.WHITE)
+                background = Tf.box(if (open) One.TINT else One.PRI, 14f)
+                setTextColor(if (open) One.DEEP else Color.WHITE)
                 isClickable = !open
             }
         }
@@ -198,7 +197,6 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                 }
             }
         }
-        android.app.AlertDialog.Builder(ctx).setTitle("Memory Match").setView(board)
-            .setNegativeButton("Close",null).setPositiveButton("Play again") { _, _ -> memoryMatch(ctx) }.show()
+        OneDialog(ctx, "Memory Match", body = board) { close -> listOf(One.btn(ctx, "Close", "second") { close() }, One.btn(ctx, "Play again") { close(); memoryMatch(ctx) }) }.show()
     }
 }

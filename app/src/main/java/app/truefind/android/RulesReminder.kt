@@ -43,49 +43,44 @@ class RulesReminder(private val ctx: Context, private val root: FrameLayout, pri
     var preview = false
 
     private val dim = FrameLayout(ctx).apply {
-        setBackgroundColor(Color.argb(115, 18, 22, 31))
+        setBackgroundColor(One.SCRIM)
         isClickable = true // nothing under it is tapped by mistake
         visibility = View.GONE
         elevation = Ui.dp(30f)
     }
-    private val okBtn = Tf.t(ctx, "I understand", 15.5f, Color.WHITE).apply {
-        gravity = Gravity.CENTER
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#603EFB"), Ui.c("#472EB7"))).apply { cornerRadius = Ui.dp(23f) }
-    }
+    private val okBtn = One.btn(ctx, "I understand") { understood() }
 
     init {
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.box(Color.WHITE, 22f)
-            setPadding(Ui.dpi(18f), Ui.dpi(20f), Ui.dpi(18f), Ui.dpi(16f))
+            background = One.dialogBg()
+            setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(18f))
             elevation = Ui.dp(12f)
             contentDescription = "A quick reminder of our rules"
         }
-        val icon = FrameLayout(ctx).apply { background = Tf.box(Ui.c("#EFEBFF"), 14f) }
+        val icon = FrameLayout(ctx).apply { background = Tf.circle(One.TINT) }
         icon.addView(ImageView(ctx).apply {
             setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6z\" fill=\"none\" stroke=\"#6C4BFF\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M8.5 12.2l2.4 2.4 4.6-4.8\" fill=\"none\" stroke=\"#6C4BFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 22f))
-        }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
-        card.addView(icon, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
-        card.addView(Tf.t(ctx, "A quick reminder of our rules", 19f, Ui.c("#12161F")), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
-        card.addView(Tf.t(ctx, "To keep True Find safe, everyone follows our Community Guidelines, Terms and Privacy Policy. If they are broken:", 14.5f, Ui.c("#545C6F"), false).apply { setLineSpacing(0f, 1.3f) },
+        }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
+        card.addView(icon, LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        card.addView(One.title(ctx, "A quick reminder of our rules", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
+        card.addView(Tf.t(ctx, "To keep True Find safe, everyone follows our Community Guidelines, Terms and Privacy Policy. If they are broken:", 14.5f, One.SUB, false).lineH(20f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
         for (p in POINTS) {
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(Tf.t(ctx, "•", 14f, Ui.c("#6C4BFF")), LinearLayout.LayoutParams(Ui.dpi(14f), -2))
-            row.addView(Tf.t(ctx, p, 14f, Ui.c("#12161F"), false).apply { setLineSpacing(0f, 1.3f) }, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(Tf.t(ctx, "•", 14f, One.PRI), LinearLayout.LayoutParams(Ui.dpi(14f), -2))
+            row.addView(Tf.t(ctx, p, 14f, One.INK, false).lineH(19f), LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
         }
         val links = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         for ((label, path) in listOf("Guidelines" to "/community-guidelines", "Terms" to "/terms", "Privacy" to "/privacy")) {
-            links.addView(Tf.t(ctx, label, 13.5f, Ui.c("#6C4BFF")).apply {
+            links.addView(Tf.t(ctx, label, 14f, One.PRI).apply {
                 setPadding(0, Ui.dpi(6f), Ui.dpi(16f), Ui.dpi(6f))
                 setOnClickListener { openPath(path) }
             })
         }
         card.addView(links, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-        card.addView(okBtn, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(10f) })
-        Ui.pressable(okBtn, 0.97f)
-        okBtn.setOnClickListener { understood() }
+        card.addView(okBtn, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(12f) })
         dim.addView(card, FrameLayout.LayoutParams(Ui.dpi(340f), -2, Gravity.CENTER))
         root.addView(dim, FrameLayout.LayoutParams(-1, -1))
     }

@@ -199,15 +199,17 @@ object One {
 
     /**
      * The small pop-up in the middle of the screen ("Not enough coins", "Log out?" …): [top] (a picture or a round icon),
-     * title, words, then its one or two [buttons] side by side ([btn]: the quiet one first, the main one last).
+     * title, words, [body] (a box to type in, a list), then its one or two [buttons] side by side ([btn]: the quiet one
+     * first, the main one last).
      */
-    fun dialogCard(ctx: Context, title: CharSequence, text: CharSequence?, buttons: List<View>, top: View? = null): LinearLayout = LinearLayout(ctx).apply {
+    fun dialogCard(ctx: Context, title: CharSequence, text: CharSequence?, buttons: List<View>, top: View? = null, body: View? = null): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         background = dialogBg(); isClickable = true
         setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(18f))
         if (top != null) addView(top, ((top.layoutParams as? LinearLayout.LayoutParams) ?: LinearLayout.LayoutParams(-2, -2)).apply { bottomMargin = Ui.dpi(12f) })
         addView(title(ctx, title, 20f).apply { gravity = Gravity.CENTER; maxLines = 3 }, LinearLayout.LayoutParams(-1, -2))
-        if (!text.isNullOrEmpty()) addView(Tf.t(ctx, text, 14.5f, SUB, false).lineH(20f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        if (!text.isNullOrEmpty()) addView(Tf.t(ctx, text, 14.5f, SUB, false).lineH(20f).apply { gravity = Gravity.CENTER; tag = "words" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        if (body != null) addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f) })
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.forEachIndexed { i, b -> row.addView(b, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { if (i > 0) leftMargin = Ui.dpi(10f) }) }
         if (buttons.isNotEmpty()) addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
@@ -298,4 +300,44 @@ class OneSeg(ctx: Context, labels: List<CharSequence>, private var on: Int = 0, 
         }
     }
     companion object { const val H = 46f }
+}
+
+/**
+ * The small pop-up as a window of its own ([One.dialogCard]), for what is not on a page: the app's update, a permission
+ * the phone must give, the memory game. (They were the phone's own grey boxes.) [buttons] gets the function that closes it.
+ */
+class OneDialog(ctx: Context, title: CharSequence, text: CharSequence? = null, body: View? = null, closable: Boolean = true,
+                onClosed: () -> Unit = {}, buttons: (() -> Unit) -> List<View> = { emptyList() }) {
+    private val d = android.app.Dialog(ctx)
+    private val card: LinearLayout
+    init {
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        card = One.dialogCard(ctx, title, text, buttons { close() }, body = body)
+        d.setContentView(card)
+        d.setCancelable(closable); d.setCanceledOnTouchOutside(closable)
+        d.setOnDismissListener { onClosed() }
+        d.window?.apply {
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            setDimAmount(.5f)
+            setLayout(minOf(Ui.dpi(340f), ctx.resources.displayMetrics.widthPixels - Ui.dpi(48f)), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+    }
+    fun show(): OneDialog { try { d.show() } catch (e: Exception) { /* the screen is closing */ }; return this }
+    /** other words in the open box ("Downloading… 40%") */
+    fun words(s: CharSequence) { card.findViewWithTag<TextView>("words")?.text = s }
+    fun close() { try { d.dismiss() } catch (e: Exception) { /* gone already */ } }
+}
+
+/** the app's short message ([TfToast]) from a place that has no page of its own (the update, the admin's approval) */
+object OneToast {
+    private var on: Pair<java.lang.ref.WeakReference<FrameLayout>, TfToast>? = null
+    fun show(ctx: Context, text: String, bad: Boolean = false, ms: Long = 3200) {
+        var c: Context? = ctx
+        while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+        val act = c as? android.app.Activity ?: return
+        if (act.isFinishing || act.isDestroyed) return
+        val root = act.findViewById<View>(android.R.id.content) as? FrameLayout ?: return
+        val t = on?.takeIf { it.first.get() === root }?.second ?: TfToast(root).also { on = java.lang.ref.WeakReference(root) to it }
+        t.show(text, bad = bad, bottomPx = Ui.dpi(110f), ms = ms)
+    }
 }

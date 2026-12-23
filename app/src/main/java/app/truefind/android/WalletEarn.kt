@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.Toast
 import app.truefind.android.login.CssBox
 import org.json.JSONObject
 
@@ -139,5 +138,5 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         } catch (e: Exception) { say("Could not open sharing on this phone.") }
     }
 
-    private fun say(t: String) = Toast.makeText(context, t, Toast.LENGTH_SHORT).show()
+    private fun say(t: String) = OneToast.show(context, t)
 }

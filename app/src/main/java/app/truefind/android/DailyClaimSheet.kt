@@ -31,9 +31,9 @@ import kotlin.math.sin
 /**
  * True Find · Daily Free Coins pop-up (components/home/DailyClaimSheet.jsx), native:
  * slides up from the bottom with the warm gold top, soft light rays, the slowly
- * turning burst, twinkles and the floating gold TF coin; CLAIM NOW claims (the coin
+ * turning burst, twinkles and the floating gold TF coin; "Claim now" claims (the coin
  * spins, confetti falls from the top, coins fly to the wallet, "Congratulations!");
- * GREAT! closes it.
+ * "Great!" closes it.
  */
 @SuppressLint("ViewConstructor")
 class DailyClaimSheet private constructor(ctx: Context, private val home: HomeScreen, private val pages: NativePages, private val daily: HomeScreen.Daily,
@@ -56,7 +56,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     private val amount = daily.amount
     private val day = daily.streak?.day ?: 1
 
-    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 9, 18, 41)) }
+    private val dim = View(ctx).apply { setBackgroundColor(One.SCRIM) }
     private val sheet = FrameLayout(ctx)
     private val title: TextView
     private val cong: TextView
@@ -66,7 +66,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
     private val amt: TextView
     private val msg: TextView
     private val btn: TextView
-    private val x = FrameLayout(ctx)
+    private val x: View
     private val fx = Confetti(ctx)
     private val dm = ctx.resources.displayMetrics
     private val sheetH: Int
@@ -77,7 +77,7 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         dim.setOnClickListener { if (phase != "busy") close() }
         val hostH = (pages.rootView().height - pages.rootView().paddingTop - pages.rootView().paddingBottom).takeIf { it > 0 } ?: dm.heightPixels
         sheetH = min(Ui.dpi(560f), (hostH * 0.86f).toInt())
-        sheet.background = Tf.topRound(Color.WHITE, 30f)
+        sheet.background = One.sheetBg()
         sheet.clipToOutline = true
         sheet.elevation = Ui.dp(12f)
         addView(sheet, LayoutParams(min(Ui.dpi(480f), dm.widthPixels), sheetH, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
@@ -90,31 +90,29 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
             sheet.addView(tw, LayoutParams(Ui.dpi(s * 1.4f), Ui.dpi(s * 1.4f)).apply { leftMargin = 0; topMargin = 0 })
             tw.post { tw.x = sheet.width * xf; tw.y = sheetH * yf }
         }
-        title = Tf.t(ctx, "FREE COINS", 24f, Ui.c("#3D2A10")).apply { gravity = Gravity.CENTER; letterSpacing = 3f / 24f }
+        title = One.title(ctx, "Free Coins", 26f).apply { gravity = Gravity.CENTER }
         sheet.addView(title, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
-        cong = Tf.t(ctx, "🎉 Congratulations!", 29f, Ui.c("#0F1D42")).apply { gravity = Gravity.CENTER; alpha = 0f; scaleX = .6f; scaleY = .6f }
+        cong = One.title(ctx, "🎉 Congratulations!", 26f).apply { gravity = Gravity.CENTER; alpha = 0f; scaleX = .6f; scaleY = .6f }
         sheet.addView(cong, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(34f) })
         coin.setImageBitmap(Tf.pic(ctx, "home/tf_coin.png")); coin.scaleType = ImageView.ScaleType.FIT_CENTER
         coinWrap.addView(coin, LayoutParams(-1, -1))
         sheet.addView(coinWrap, LayoutParams(Ui.dpi(150f), Ui.dpi(150f), Gravity.CENTER_HORIZONTAL).apply { topMargin = (sheetH * 0.20f).toInt() })
-        pill = Tf.t(ctx, "", 15f, Ui.c("#2F384F")).apply {
+        pill = Tf.t(ctx, "", 14.5f, One.DEEP).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Ui.c("#ECE8FF"), 16f); setPadding(Ui.dpi(6f), 0, Ui.dpi(14f), 0)
+            background = Tf.box(One.TINT, 16f); setPadding(Ui.dpi(6f), 0, Ui.dpi(14f), 0)
             compoundDrawablePadding = Ui.dpi(7f)
             setCompoundDrawablesWithIntrinsicBounds(StarChip(), null, null, null)
         }
         sheet.addView(pill, LayoutParams(-2, Ui.dpi(32f), Gravity.CENTER_HORIZONTAL).apply { topMargin = (sheetH * 0.55f).toInt() })
         amt = Tf.t(ctx, "", 52f, Ui.c("#C99A34")).apply { gravity = Gravity.CENTER; letterSpacing = -0.5f / 52f }
         sheet.addView(amt, LayoutParams(-1, -2).apply { topMargin = (sheetH * 0.61f).toInt() })
-        msg = Tf.t(ctx, "", 16f, Ui.c("#6B4A20"), false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(16f) * 0.42f, 1f) }
+        msg = Tf.t(ctx, "", 16f, One.SUB, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(16f) * 0.42f, 1f) }
         sheet.addView(msg, LayoutParams(-1, -2).apply { topMargin = (sheetH * 0.735f).toInt(); leftMargin = Ui.dpi(28f); rightMargin = Ui.dpi(28f) })
-        btn = ClaimButton(ctx).apply { setOnClickListener { if (phase == "done") close() else claim() } }
-        sheet.addView(btn, LayoutParams(Ui.dpi(228f), Ui.dpi(52f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dpi(26f) })
-        x.background = Tf.circle(Color.argb(179, 255, 255, 255))
-        x.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Ui.c("#6B4A20"), 16f, 2.4f)) }, LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-        x.contentDescription = "Close"
-        x.setOnClickListener { close() }
-        sheet.addView(x, LayoutParams(Ui.dpi(36f), Ui.dpi(36f), Gravity.END).apply { topMargin = Ui.dpi(14f); rightMargin = Ui.dpi(14f) })
+        // green, like every button that collects or pays ([One])
+        btn = One.btn(ctx, "", "pay") { if (phase == "done") close() else claim() }
+        sheet.addView(btn, LayoutParams(-1, Ui.dpi(One.BTN), Gravity.BOTTOM).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); bottomMargin = Ui.dpi(22f) })
+        x = One.x(ctx) { close() }
+        sheet.addView(x, LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), Gravity.END).apply { topMargin = Ui.dpi(14f); rightMargin = Ui.dpi(One.SIDE) })
         addView(fx, LayoutParams(-1, -1))
         render()
     }
@@ -127,10 +125,10 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         // owner, 7 Dec 2026: free coins only once, for a new member (no daily claims, no streak any more)
         msg.text = if (err.isNotEmpty()) err else if (done) "Added to your wallet. Enjoy your first call!"
             else "Welcome to True Find${if (first.isNotEmpty()) ", $first" else ""}! Your free coins are ready."
-        msg.setTextColor(if (err.isNotEmpty()) Ui.c("#C81E4F") else Ui.c("#6B4A20"))
+        msg.setTextColor(if (err.isNotEmpty()) One.RED else One.SUB)
         pill.text = if (done) "Claimed ✓" else "New member gift"
         amt.text = if (done) "+${if (gotAmount > 0) gotAmount else amount} coins" else "$amount coins"
-        btn.text = if (phase == "busy") "CLAIMING…" else if (done) "GREAT!" else "CLAIM NOW"
+        btn.text = if (phase == "busy") "Claiming…" else if (done) "Great!" else "Claim now"
         btn.isEnabled = phase != "busy" && phase != "out"
         btn.alpha = if (btn.isEnabled) 1f else .7f
         x.visibility = if (!done && phase != "busy") VISIBLE else GONE
@@ -286,45 +284,6 @@ class DailyClaimSheet private constructor(ctx: Context, private val home: HomeSc
         override fun setAlpha(a: Int) {}
         override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
         @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-    }
-
-    /** dark button with soft white waves and a shine sweeping across (2.6 s, from 1.2 s) */
-    private class ClaimButton(ctx: Context) : TextView(ctx) {
-        private val waves = Svg.of("<svg viewBox=\"0 0 228 52\"><g fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\".09\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M-10 40C30 10 50 70 92 26\"/><path d=\"M60 62C90 20 120 64 150 18\"/><path d=\"M130 60C160 28 190 70 238 14\"/></g></svg>")
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val clip = Path()
-        private var t = 0f
-        private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 2600; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator(); startDelay = 1200
-            addUpdateListener { t = it.animatedValue as Float; invalidate() }
-        }
-        init {
-            gravity = Gravity.CENTER
-            setTextColor(Ui.c("#FFD983")); typeface = Ui.bold; textSize = 18f
-            letterSpacing = 1f / 18f
-            includeFontPadding = false
-            background = Tf.box(Ui.c("#0F1D42"), 26f)
-            elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#0F1D42"))
-            Ui.pressable(this, .97f)
-        }
-        override fun onAttachedToWindow() { super.onAttachedToWindow(); anim.start() }
-        override fun onDetachedFromWindow() { anim.cancel(); super.onDetachedFromWindow() }
-        private val drawBounds = android.graphics.RectF()
-        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(71, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
-        override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            clip.reset(); clip.addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, h / 2f, h / 2f, Path.Direction.CW)
-            c.save(); c.clipPath(clip)
-            waves.draw(c, 0f, 0f, w, h, meet = false)
-            // shine: 40 % wide, from -60 % to +130 % in the first 60 % of the loop
-            val k = (t / .6f).coerceAtMost(1f)
-            val sx = -w * .6f + w * 1.9f * k
-            c.save(); c.translate(sx, 0f); c.skew(-0.364f, 0f)
-            p.shader = pGradient.line(0f, 0f, w * .4f, 0f)
-            c.drawRect(0f, 0f, w * .4f, h, p); p.shader = null
-            c.restore(); c.restore()
-            super.onDraw(c)
-        }
     }
 
     private class FlyCoin(ctx: Context) : View(ctx) {

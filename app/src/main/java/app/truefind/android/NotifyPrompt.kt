@@ -67,8 +67,8 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
     private val card = LinearLayout(act).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#E8E3FF"))
-        setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(6f), Ui.dpi(9f))
+        background = One.card()
+        setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f))
         elevation = Ui.dp(8f)
         if (Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Color.argb(150, 20, 39, 87); outlineAmbientShadowColor = Color.argb(60, 20, 39, 87) }
         isClickable = true
@@ -83,35 +83,31 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
         setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"#16A34A\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 24f))
         visibility = View.GONE
     }
-    private val title = Tf.t(act, "Never miss a call", 14f, Ui.c("#0E1B3D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-    private val sub = Tf.t(act, "Get calls and messages even when True Find is closed.", 12f, Ui.c("#55658A"), false).apply {
-        setLineSpacing(0f, 1.25f); maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END
+    private val title = Tf.t(act, "Never miss a call", 15f, One.INK).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+    private val sub = Tf.t(act, "Get calls and messages even when True Find is closed.", 13f, One.SUB, false).apply {
+        setLineSpacing(0f, 1.2f); maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END
     }
     private val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val later = ImageView(act).apply {
-        setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M7 7l10 10M17 7L7 17\" fill=\"none\" stroke=\"#8A93AD\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>", 18f))
+        setImageDrawable(Tf.svg("<svg viewBox=\"0 0 24 24\"><path d=\"M7 7l10 10M17 7L7 17\" fill=\"none\" stroke=\"#646478\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>", 18f))
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = "Not now"
     }
-    private val turnOn = Tf.t(act, "Turn on", 13f, Color.WHITE).apply {
-        gravity = Gravity.CENTER
-        setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#603EFB"), Ui.c("#472EB7"))).apply { cornerRadius = Ui.dp(17f) }
-    }
+    private val turnOn = One.btn(act, "Turn on", size = 14f)
     private var ring: ValueAnimator? = null
 
     init {
         iconBox.addView(bell, FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         iconBox.addView(tick, FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
-        card.addView(iconBox, LinearLayout.LayoutParams(Ui.dpi(36f), Ui.dpi(36f)))
+        card.addView(iconBox, LinearLayout.LayoutParams(Ui.dpi(38f), Ui.dpi(38f)))
         val words = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         words.addView(title)
         words.addView(sub, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(1f) })
         card.addView(words, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(10f); rightMargin = Ui.dpi(8f) })
-        buttons.addView(turnOn, LinearLayout.LayoutParams(-2, Ui.dpi(34f)))
+        buttons.addView(turnOn, LinearLayout.LayoutParams(-2, Ui.dpi(One.BTN_SMALL)))
         buttons.addView(later, LinearLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f)).apply { leftMargin = Ui.dpi(2f) })
         card.addView(buttons, LinearLayout.LayoutParams(-2, -2))
-        Ui.pressable(later, 0.97f); Ui.pressable(turnOn, 0.97f)
+        Ui.pressable(later, 0.97f)
         later.setOnClickListener { notNow() }
         turnOn.setOnClickListener { turnOnNow() }
         root.addView(card, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
@@ -294,7 +290,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
     private fun draw() {
         val done = state == "on" || state == "bgdone"; val blocked = state == "blocked"; val failed = state == "failed"
         val bg = state == "bg"
-        iconBox.background = Tf.box(if (done) Ui.c("#DCFCE7") else Ui.c("#EDE9FF"), 11f)
+        iconBox.background = Tf.circle(if (done) One.GREEN_BG else One.TINT)
         bell.visibility = if (done) View.GONE else View.VISIBLE
         tick.visibility = if (done) View.VISIBLE else View.GONE
         if (done) stopRing()

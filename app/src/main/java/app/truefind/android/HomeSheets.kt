@@ -21,8 +21,6 @@ import kotlin.math.min
 /** The pop-ups of Home.jsx: Random Match confirm, a person's sheet, all creators, dialogs, the matching screen. */
 class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     private val ctx: Context get() = home.context
-    private val C_INK = Ui.c("#0d1a3a"); private val C_SUB = Ui.c("#5d6985"); private val C_SOFT = Ui.c("#828da7"); private val C_DARK = Ui.c("#091125")
-    private fun btnBg(r: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#603efb"), Ui.c("#472eb7"))).apply { cornerRadius = Ui.dp(r) }
 
     private var closeConfirmFn: (() -> Unit)? = null
     private var closePersonFn: (() -> Unit)? = null
@@ -49,22 +47,15 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         return true
     }
 
-    /** The web's Sheet: white panel, handle, round X at the top right. */
+    /** A pop-up from below (one look, 23 Dec 2026): grabber, then [content] with its own head ([One.sheetHead]). */
     private fun sheet(label: String, content: View, onClose: () -> Unit = {}): () -> Unit {
-        val panel = FrameLayout(ctx).apply { background = Tf.topRound(Color.WHITE, 24f); contentDescription = label }
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(22f)) }
-        col.addView(View(ctx).apply { background = Tf.box(Ui.c("#d2c8ff"), 2f) }, Tf.ll(Ui.dpi(40f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
-        col.addView(content, Tf.ll(Tf.M, Tf.W))
-        panel.addView(col, FrameLayout.LayoutParams(-1, -2))
-        var close: () -> Unit = {}
-        val x = FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#efecff")); contentDescription = "Close"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Ui.c("#49587b"), 18f, 2.2f)) }, FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
-            setOnClickListener { close() }
+        val panel = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL; background = One.sheetBg(); contentDescription = label; isClickable = true
+            setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(20f))
         }
-        panel.addView(x, FrameLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.END).apply { topMargin = Ui.dpi(10f); rightMargin = Ui.dpi(12f) })
-        close = pages.layer.sheet(panel, Color.argb(115, 11, 22, 49), 0.88f, onClose = onClose)
-        return close
+        panel.addView(One.grabber(ctx), One.grabberLp())
+        panel.addView(content, Tf.ll(Tf.M, Tf.W))
+        return pages.layer.sheet(panel, One.SCRIM, 0.88f, onClose = onClose)
     }
 
     // ═════════════════ Random Match: confirm the price first ═════════════════
@@ -73,40 +64,23 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         val video = type == "video"
         val rate = home.rateOf(type)
         val coins = home.coins
+        val name = "Random ${if (video) "Video" else "Voice"} Call"
         val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        val top = Tf.row(ctx)
-        val ic = FrameLayout(ctx).apply { background = btnBg(16f); elevation = Ui.dp(4f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2")) }
-        ic.addView(ImageView(ctx).apply {
-            setImageDrawable(if (video) Tf.lu(Lu.Video, Color.WHITE, 26f, 1.6f, "#FFFFFF") else Tf.lu(Lu.Mic, Color.WHITE, 26f, 2.3f))
-        }, FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
-        top.addView(ic, Tf.ll(Ui.dpi(54f), Ui.dpi(54f), r = 14f))
-        val tt = Tf.col(ctx)
-        tt.addView(Tf.t(ctx, "Random ${if (video) "Video" else "Voice"} Call", 20f, C_INK))
-        tt.addView(Tf.t(ctx, "We'll connect you with someone who is online and free right now.", 14f, C_SUB, false).apply { setLineSpacing(Ui.dp(14f) * 0.4f - 0f, 1f) }, Tf.ll(t = 3f))
-        top.addView(tt, Tf.ll(0, Tf.W, 1f))
-        c.addView(top)
+        c.addView(One.sheetHead(ctx, name, "We'll connect you with someone who is online and free right now.") { closeConfirmFn?.invoke() })
         fun line(k: String, v: String, t: Float) = Tf.row(ctx).apply {
-            background = Tf.box(Ui.c("#f6f4ff"), 16f, 1f, Ui.c("#e6e0ff")); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
-            addView(Tf.t(ctx, k, 14.5f, C_SUB, false), Tf.ll(0, Tf.W, 1f))
-            addView(Tf.t(ctx, v, 16f, C_INK))
+            background = Tf.box(One.SOFT, One.R_FIELD); setPadding(Ui.dpi(14f), Ui.dpi(13f), Ui.dpi(14f), Ui.dpi(13f))
+            addView(Tf.t(ctx, k, 14.5f, One.SUB, false), Tf.ll(0, Tf.W, 1f))
+            addView(Tf.t(ctx, v, 16f, One.INK))
         }.also { c.addView(it, Tf.ll(Tf.M, Tf.W, t = t)) }
         line("Price", "$rate coins per minute", 16f)
         line("Your balance", if (coins == null) "…" else "${Tf.inr(coins)} coins", 8f)
-        c.addView(Tf.t(ctx, "No charge if the call ends before 15 seconds. After that, coins are taken one minute at a time. You can end the call anytime.", 12.5f, C_SOFT, false).apply { setLineSpacing(Ui.dp(12.5f) * 0.45f, 1f) },
+        c.addView(Tf.t(ctx, "No charge if the call ends before 15 seconds. After that, coins are taken one minute at a time. You can end the call anytime.", 13f, One.SUB, false).lineH(18f),
             Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
         val btns = Tf.row(ctx)
-        if (coins != null && coins < rate) {
-            btns.addView(Tf.t(ctx, "Add coins", 15.5f, Ui.c("#5430f4")).apply {
-                gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d0c6ff"))
-                setOnClickListener { closeConfirmFn?.invoke(); pages.go("/wallet") }
-            }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(50f), 1f, r = 10f))
-        }
-        btns.addView(Tf.t(ctx, "Find someone", 15.5f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = btnBg(16f); elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2"))
-            setOnClickListener { home.startRandom(type) }
-        }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(50f), 1.4f))
-        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 16f))
-        closeConfirmFn = sheet("Random ${if (video) "Video" else "Voice"} Call", c) { closeConfirmFn = null }
+        if (coins != null && coins < rate) btns.addView(One.btn(ctx, "Add coins", "second") { closeConfirmFn?.invoke(); pages.go("/wallet") }, Tf.ll(0, Ui.dpi(One.BTN), 1f, r = 10f))
+        btns.addView(One.btn(ctx, "Find someone") { home.startRandom(type) }, Tf.ll(0, Ui.dpi(One.BTN), 1.4f))
+        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 18f))
+        closeConfirmFn = sheet(name, c) { closeConfirmFn = null }
     }
 
     // ═════════════════ Weekly Top Creators: everyone ═════════════════
@@ -138,8 +112,8 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         // never Busy (owner, 23 Nov evening): online is "Online", also on another call — a call then goes to someone else
         val online = HomeRules.isOnline(p); val age = HomeRules.ageOf(p); val city = HomeRules.cityOf(p)
         val calling = home.callingType
-        val top = Tf.row(ctx).apply { setPadding(0, 0, Ui.dpi(30f), 0) }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#dfd8ff")); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
+        val top = Tf.row(ctx).apply { gravity = Gravity.TOP }
+        val ring = FrameLayout(ctx).apply { background = Tf.circle(if (online) One.ONLINE else One.TINT2); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         val full = HomeRules.photoOf(p)
         inner.addView(FacePic(ctx).apply { setPhoto(listOf(HomeRules.listPhoto(p, full), full)) }, FrameLayout.LayoutParams(-1, -1))
@@ -147,11 +121,8 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         top.addView(ring, Tf.ll(Ui.dpi(78f), Ui.dpi(78f), r = 14f))
         val info = Tf.col(ctx)
         val nameRow = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(4f))
-        nameRow.addView(Tf.t(ctx, "${HomeRules.fullName(p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 20f, C_INK))
-        if (HomeRules.isVerified(p)) nameRow.addView(Tf.t(ctx, "Verified", 11.5f, Ui.c("#1d4ed8")).apply {
-            background = Tf.box(Ui.c("#eff6ff"), 99f); setPadding(Ui.dpi(8f), Ui.dpi(2f), Ui.dpi(8f), Ui.dpi(2f))
-            compoundDrawablePadding = Ui.dpi(3f); setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.BadgeCheck, Ui.c("#1d4ed8"), 13f, 2.4f), null, null, null)
-            gravity = Gravity.CENTER_VERTICAL
+        nameRow.addView(One.title(ctx, "${HomeRules.fullName(p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 20f).apply {
+            if (HomeRules.isVerified(p)) { setCompoundDrawablesWithIntrinsicBounds(null, null, Seal(18f, One.PRI, Color.WHITE), null); compoundDrawablePadding = Ui.dpi(5f); contentDescription = "$text, verified" }
         })
         // her Reconnect star this month (Go Online, 2 Dec 2026: Silver 15 · Gold 45 · Diamond 90 Reconnects)
         val star = p.optString("star")
@@ -164,32 +135,33 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         })
         info.addView(nameRow)
         val st = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(2f))
-        st.addView(View(ctx).apply { background = Tf.circle(if (online) Ui.c("#22c55e") else Ui.c("#b6a5ff")) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
-        st.addView(Tf.t(ctx, if (online) "Online" else "Offline", 13.5f, if (online) Ui.c("#15803d") else Ui.c("#7a8bb1")))
-        if (city.isNotEmpty()) st.addView(Tf.t(ctx, "· ", 13.5f, C_SUB, false).apply {
+        st.addView(View(ctx).apply { background = Tf.circle(if (online) One.ONLINE else One.TINT2) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
+        st.addView(Tf.t(ctx, if (online) "Online" else "Offline", 13.5f, if (online) One.GREEN else One.SUB))
+        if (city.isNotEmpty()) st.addView(Tf.t(ctx, "· ", 13.5f, One.SUB, false).apply {
             text = "· "; compoundDrawablePadding = Ui.dpi(3f)
-        }.let { dot -> Tf.row(ctx).apply { addView(dot); addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MapPin, C_SUB, 13f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f)); addView(Tf.t(ctx, city, 13.5f, C_SUB, false)) } })
+        }.let { dot -> Tf.row(ctx).apply { addView(dot); addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MapPin, One.SUB, 13f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f)); addView(Tf.t(ctx, city, 13.5f, One.SUB, false)) } })
         info.addView(st, Tf.ll(t = 4f))
         val wm = HomeRules.weekMins(p)
-        if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, Ui.c("#5430f4")), Tf.ll(t = 3f))
-        top.addView(info, Tf.ll(0, Tf.W, 1f))
+        if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, One.PRI), Tf.ll(t = 3f))
+        top.addView(info, Tf.ll(0, Tf.W, 1f, t = 6f, r = 8f))
+        top.addView(One.x(ctx) { closePersonFn?.invoke() }, Tf.ll(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)))
         c.addView(top)
         // (Go Online, 2 Dec: a girl who is offline gets no ring — the call goes to someone who is online)
-        if (!online) c.addView(Tf.t(ctx, if (HomeRules.genderOf(p) == "f") "Offline now. A call goes to someone who is online." else "Offline now. You can still try to call — they may not pick up.", 13f, Ui.c("#5e6a85"), false).apply {
-            background = Tf.box(Ui.c("#f2efff"), 12f); setPadding(Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f))
-        }, Tf.ll(Tf.M, Tf.W, t = 12f))
+        if (!online) c.addView(Tf.t(ctx, if (HomeRules.genderOf(p) == "f") "Offline now. A call goes to someone who is online." else "Offline now. You can still try to call — they may not pick up.", 13.5f, One.SUB, false).lineH(18f).apply {
+            background = Tf.box(One.SOFT, 14f); setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
+        }, Tf.ll(Tf.M, Tf.W, t = 14f))
         val btns = Tf.row(ctx)
         for ((t, label) in listOf("voice" to "Voice Call", "video" to "Video Call")) {
             val voice = t == "voice"
             val b = Tf.col(ctx, Gravity.CENTER).apply {
-                background = if (voice) Tf.box(Color.WHITE, 16f, 1.5f, Ui.c("#d0c6ff")) else btnBg(16f)
-                if (!voice) { elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Ui.c("#4a2ec2")) }
+                // (his rule for Home's cards: Voice purple, Video black)
+                background = One.btnBg(if (voice) "main" else "black")
                 isEnabled = calling.isEmpty()
                 setOnClickListener { home.callPerson(p, t) }
             }
-            val fg = if (voice) Ui.c("#5430f4") else Color.WHITE
+            val fg = Color.WHITE
             val r1 = Tf.row(ctx, Gravity.CENTER)
-            if (calling == t) r1.addView(TfLoader(ctx, 17f, if (voice) Tf.BLUE else Color.WHITE), Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
+            if (calling == t) r1.addView(TfLoader(ctx, 17f, Color.WHITE), Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             else r1.addView(ImageView(ctx).apply { setImageDrawable(if (voice) Tf.lu(Lu.Mic, fg, 17f, 2.3f) else Tf.lu(Lu.Video, fg, 17f, 1.6f, "#FFFFFF")) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             r1.addView(Tf.t(ctx, label, 15.5f, fg))
             b.addView(r1)
@@ -197,31 +169,20 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
             Ui.pressable(b, 0.97f)
             btns.addView(b, Tf.ll(0, Ui.dpi(58f), 1f).apply { if (!voice) leftMargin = Ui.dpi(10f) })
         }
-        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 16f))
-        c.addView(Tf.t(ctx, "Your balance: ${home.coins?.let { "${Tf.inr(it)} coins" } ?: "…"} · No charge if the call ends before 15 seconds", 12.5f, C_SOFT, false).apply { gravity = Gravity.CENTER },
+        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 18f))
+        c.addView(Tf.t(ctx, "Your balance: ${home.coins?.let { "${Tf.inr(it)} coins" } ?: "…"} · No charge if the call ends before 15 seconds", 12.5f, One.SUB, false).apply { gravity = Gravity.CENTER },
             Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
     }
 
     // ═════════════════ dialogs ═════════════════
     fun dialog(title: String, text: String, goLabel: String? = null, icon: View? = null, onGo: (() -> Unit)? = null) {
         closeDialogFn?.invoke()
-        val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-            background = Tf.box(Color.WHITE, 22f); setPadding(Ui.dpi(20f), Ui.dpi(22f), Ui.dpi(20f), Ui.dpi(18f))
-            elevation = Ui.dp(10f); outlineSpotShadowColorCompat(Ui.c("#0d1937"))
-        }
-        if (icon != null) card.addView(icon, Tf.ll(Ui.dpi(58f), Ui.dpi(58f), b = 12f))
-        card.addView(Tf.t(ctx, title, 19f, C_INK).apply { gravity = Gravity.CENTER })
-        if (text.isNotEmpty()) card.addView(Tf.t(ctx, text, 14.5f, C_SUB, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(14.5f) * 0.45f, 1f) }, Tf.ll(t = 8f))
-        val row = Tf.row(ctx)
         var close: () -> Unit = {}
-        if (goLabel != null) row.addView(Tf.t(ctx, goLabel, 15f, Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = btnBg(14f); setOnClickListener { close(); closeAll(); onGo?.invoke() }
-        }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
-        row.addView(Tf.t(ctx, if (goLabel != null) "Not now" else "OK", 15f, Ui.c("#462eb3")).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Ui.c("#efebff"), 14f); setOnClickListener { close() }
-        }.also { Ui.pressable(it, 0.97f) }, Tf.ll(0, Ui.dpi(44f), 1f))
-        card.addView(row, Tf.ll(Tf.M, Tf.W, t = 18f))
-        close = pages.layer.dialog(card, Color.argb(128, 11, 22, 49)) { closeDialogFn = null }
+        icon?.layoutParams = LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(58f))
+        val card = One.dialogCard(ctx, title, text,
+            if (goLabel != null) listOf(One.btn(ctx, "Not now", "second") { close() }, One.btn(ctx, goLabel) { close(); closeAll(); onGo?.invoke() })
+            else listOf(One.btn(ctx, "OK") { close() }), icon)
+        close = pages.layer.dialog(card) { closeDialogFn = null }
         closeDialogFn = close
     }
 
@@ -328,20 +289,13 @@ object JoinCard {
     fun build(ctx: android.content.Context, app: String, onJoined: () -> Unit): View {
         val secret = app == "secret"
         val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-            // True Find: bg-background/70 · Reconnect: bg-card/85 (the web's dark card), amber edge
-            background = if (secret) Tf.box(Color.argb(217, 29, 40, 58), 24f, 1f, Color.argb(102, 252, 211, 77))
-                else Tf.box(Color.argb(179, 22, 31, 44), 24f, 1f, Color.argb(102, 255, 92, 97))
-            setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f))
+            background = One.card(); setPadding(Ui.dpi(20f), Ui.dpi(22f), Ui.dpi(20f), Ui.dpi(20f))
         }
-        // (Reconnect's card is new here — the web's card is centred, title included; Home's own card is left as it was)
-        card.addView(Tf.t(ctx, if (secret) "Reconnect" else "True Find", 18f, if (secret) Ui.c("#FDE68A") else Color.WHITE).apply { if (secret) gravity = Gravity.CENTER })
+        card.addView(One.title(ctx, if (secret) "Reconnect" else "True Find", 20f).apply { gravity = Gravity.CENTER })
         card.addView(Tf.t(ctx, if (secret) "A separate private membership with its own map, requests, chat, premium and wallet. Joining does not touch your True Find account."
-            else "Friendship discovery with its own likes, chats, calls and wallet. Joining does not touch your Reconnect account.", 14f, Color.argb(153, 255, 255, 255), false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(14f) * 0.6f, 1f) }, Tf.ll(t = 8f))
-        val err = Tf.t(ctx, "", 14f, Ui.c("#FCA5A5"), false).apply { gravity = Gravity.CENTER; visibility = View.GONE }
-        val btn = TfBtn(ctx, if (secret) "Join Reconnect" else "Join True Find", "primary", Tf.lu(Lu.Check, if (secret) Color.BLACK else Color.WHITE, 16f, 2f), 48f, 16f, 14f).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, if (secret) intArrayOf(Ui.c("#FCD34D"), Ui.c("#F59E0B")) else intArrayOf(Ui.c("#FF5C61"), Ui.c("#FF1A21"))).apply { cornerRadius = Ui.dp(16f) }
-            if (secret) text.setTextColor(Color.BLACK)
-        }
+            else "Friendship discovery with its own likes, chats, calls and wallet. Joining does not touch your Reconnect account.", 14.5f, One.SUB, false).lineH(20f).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
+        val err = Tf.t(ctx, "", 14f, One.RED, false).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        val btn = TfBtn(ctx, if (secret) "Join Reconnect" else "Join True Find", "primary", Tf.lu(Lu.Check, Color.WHITE, 16f, 2f))
         btn.setOnClickListener {
             if (btn.busy) return@setOnClickListener
             btn.busy = true; err.visibility = View.GONE

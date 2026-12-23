@@ -1,7 +1,6 @@
 package app.truefind.android
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
@@ -14,7 +13,6 @@ import android.text.InputType
 import android.util.Base64
 import android.view.Gravity
 import android.widget.EditText
-import android.widget.Toast
 import org.json.JSONObject
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -55,8 +53,7 @@ object AdminApprove {
         return publicKey()
     }
 
-    private fun toast(act: Activity, s: String) = Toast.makeText(act, s, Toast.LENGTH_LONG).show()
-    private fun dialog(act: Activity) = AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+    private fun toast(act: Activity, s: String) = OneToast.show(act, s, ms = 4000)
 
     /** a notification (or a link) of the panel: [path] = /admin-approve?id=…  or  /admin-approve?link=1 */
     fun open(act: Activity, path: String) {
@@ -93,18 +90,17 @@ object AdminApprove {
             filters = arrayOf(InputFilter.LengthFilter(6))
             hint = "6-digit code"
             gravity = Gravity.CENTER
-            textSize = 24f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(22f)); setTextColor(One.INK); setHintTextColor(One.HINT); typeface = Ui.bold
+            background = One.field(); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
         }
-        dialog(act)
-            .setTitle("Link this phone")
-            .setMessage("On the admin panel: Security → Link phone. Type the 6-digit code shown there, then touch the fingerprint sensor.")
-            .setView(box)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Link with fingerprint") { _, _ ->
+        OneDialog(act, "Link this phone", "On the admin panel: Security → Link phone. Type the 6-digit code shown there, then touch the fingerprint sensor.", box) { close -> listOf(
+            One.btn(act, "Cancel", "second") { close() },
+            One.btn(act, "Link phone") link@{
                 val code = box.text.toString().filter { it.isDigit() }
-                if (code.length != 6) { toast(act, "Type the 6-digit code."); return@setPositiveButton }
+                if (code.length != 6) { box.background = One.field(bad = true); return@link }
+                close()
                 val pub = try { makeKey() } catch (e: Exception) {
-                    toast(act, "Add a fingerprint in your phone's Settings first."); return@setPositiveButton
+                    toast(act, "Add a fingerprint in your phone's Settings first."); return@link
                 }
                 sign(act, "Link this phone", "Admin panel · fingerprint only", "tf-admin-link:$code") { sig ->
                     val body = JSONObject().put("action", "link").put("code", code).put("public_key", pub).put("signature", sig)
@@ -116,8 +112,8 @@ object AdminApprove {
                         if (id.isNotEmpty()) load(act, id, false)
                     }
                 }
-            }
-            .show()
+            })
+        }.show()
     }
 
     @androidx.annotation.RequiresApi(28)
@@ -127,16 +123,15 @@ object AdminApprove {
             val t = java.time.Instant.parse(ask.optString("created_date").replace(" ", "T").let { if (it.endsWith("Z") || it.contains("+")) it else it + "Z" })
             java.time.format.DateTimeFormatter.ofPattern("h:mm a").withZone(java.time.ZoneId.systemDefault()).format(t)
         } catch (e: Exception) { "" }
-        dialog(act)
-            .setTitle("Admin panel sign-in")
-            .setMessage("${ask.optString("device")}${if (time.isNotEmpty()) " · $time" else ""}\n\nIs this you?")
-            .setNegativeButton("Not me") { _, _ ->
+        OneDialog(act, "Admin panel sign-in", "${ask.optString("device")}${if (time.isNotEmpty()) " · $time" else ""}\n\nIs this you?") { close -> listOf(
+            One.btn(act, "Not me", "second") {
+                close()
                 Api.invoke("adminApprove", JSONObject().put("action", "decide").put("id", id).put("approve", false)) { r ->
                     if (!act.isFinishing) toast(act, if (r.ok) "Blocked. That sign-in can't open the panel." else r.data.optString("error").ifEmpty { "Try again." })
                 }
-            }
-            .setPositiveButton("Yes, it's me") { _, _ -> pickNumber(act, ask) }
-            .show()
+            },
+            One.btn(act, "Yes, it's me") { close(); pickNumber(act, ask) })
+        }.show()
     }
 
     /** the number to match: the panel shows one, the phone offers three (a stranger's sign-in can't be approved by a
@@ -147,10 +142,11 @@ object AdminApprove {
         val arr = ask.optJSONArray("choices")
         val nums = (0 until (arr?.length() ?: 0)).map { arr!!.optInt(it) }.filter { it in 10..99 }
         if (nums.size != 3) { toast(act, "Update the True Find app, then try again."); return }
-        dialog(act)
-            .setTitle("Tap the number shown on the admin panel")
-            .setItems(nums.map { "      $it      " }.toTypedArray()) { _, which ->
-                val pick = nums[which]
+        val row = android.widget.LinearLayout(act)
+        lateinit var box: OneDialog
+        nums.forEachIndexed { i, pick ->
+            row.addView(One.btn(act, "$pick", "soft", size = 22f) {
+                box.close()
                 sign(act, "Approve admin sign-in", "Number $pick · ${ask.optString("device")}", "tf-admin-approve:$id:${ask.optString("challenge")}:$pick") { sig ->
                     val body = JSONObject().put("action", "decide").put("id", id).put("approve", true).put("pick", pick)
                         .put("public_key", publicKey()).put("signature", sig)
@@ -159,9 +155,9 @@ object AdminApprove {
                         toast(act, if (r.ok) "Approved. The panel opens now." else r.data.optString("error").ifEmpty { "Could not approve. Try again." })
                     }
                 }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+            }, android.widget.LinearLayout.LayoutParams(0, Ui.dpi(56f), 1f).apply { if (i > 0) leftMargin = Ui.dpi(10f) })
+        }
+        box = OneDialog(act, "Tap the number shown on the admin panel", body = row) { close -> listOf(One.btn(act, "Cancel", "second") { close() }) }.show()
     }
 
     private var offered = false
@@ -175,12 +171,9 @@ object AdminApprove {
         val pub = publicKey()
         if (pub.isEmpty()) return // this phone isn't linked: nothing to unlock with (link it from the panel)
         offered = true
-        dialog(act)
-            .setTitle("Admin mode is locked")
-            .setMessage("Unlock the admin tools in this app with your fingerprint (for 12 hours).")
-            .setNegativeButton("Later", null)
-            .setPositiveButton("Unlock") { _, _ -> unlock(act, pub, done) }
-            .show()
+        OneDialog(act, "Admin mode is locked", "Unlock the admin tools in this app with your fingerprint (for 12 hours).") { close -> listOf(
+            One.btn(act, "Later", "second") { close() }, One.btn(act, "Unlock") { close(); unlock(act, pub, done) })
+        }.show()
     }
 
     @androidx.annotation.RequiresApi(28)

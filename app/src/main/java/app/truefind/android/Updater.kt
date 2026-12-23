@@ -3,7 +3,6 @@ package app.truefind.android
 import androidx.core.net.toUri
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -79,29 +78,23 @@ class Updater(private val activity: Activity) {
     }
 
     private fun say(text: String) {
-        if (!activity.isFinishing) android.widget.Toast.makeText(activity, text, android.widget.Toast.LENGTH_SHORT).show()
+        if (!activity.isFinishing) OneToast.show(activity, text)
     }
 
     private fun offer(url: String) {
         if (activity.isFinishing || activity.isDestroyed || showing) return
         if (holdOff()) { lastCheck = 0L; return } // a call came meanwhile: offered the next time instead
         showing = true
-        AlertDialog.Builder(activity)
-            .setTitle("Update available")
-            .setMessage("A new version of True Find is ready. Update now?")
-            .setPositiveButton("Update") { _, _ -> showing = false; download(url) }
-            .setNegativeButton("Later") { _, _ -> showing = false }
-            .setOnCancelListener { showing = false }
-            .show()
+        var going = false
+        OneDialog(activity, "Update available", "A new version of True Find is ready. Update now?", onClosed = { if (!going) showing = false }) { close -> listOf(
+            One.btn(activity, "Later", "second") { close() },
+            One.btn(activity, "Update") { going = true; close(); download(url) })
+        }.show()
     }
 
     private fun download(url: String) {
         showing = true
-        val box = AlertDialog.Builder(activity)
-            .setTitle("Updating True Find")
-            .setMessage("Downloading… 0%")
-            .setCancelable(false)
-            .show()
+        val box = OneDialog(activity, "Updating True Find", "Downloading… 0%", closable = false).show()
         thread {
             val file = File(dir, "TrueFind-update.apk")
             val ok = try {
@@ -138,7 +131,7 @@ class Updater(private val activity: Activity) {
                                 done += n
                                 if (total > 0) {
                                     val pct = (done * 100 / total).toInt()
-                                    if (pct != lastPct) { lastPct = pct; main.post { box.setMessage("Downloading… $pct%") } }
+                                    if (pct != lastPct) { lastPct = pct; main.post { box.words("Downloading… $pct%") } }
                                 }
                             }
                         }
@@ -154,12 +147,10 @@ class Updater(private val activity: Activity) {
             if (!ok) file.delete()
             main.post {
                 if (activity.isFinishing || activity.isDestroyed) return@post
-                box.dismiss()
+                box.close()
                 showing = false
                 if (ok) install(file)
-                else AlertDialog.Builder(activity).setTitle("Update failed")
-                    .setMessage("Please check your internet and try again.")
-                    .setPositiveButton("OK", null).show()
+                else OneDialog(activity, "Update failed", "Please check your internet and try again.") { close -> listOf(One.btn(activity, "OK") { close() }) }.show()
             }
         }
     }
@@ -186,14 +177,13 @@ class Updater(private val activity: Activity) {
         if (!canInstall()) {
             // first time only: Android asks to allow installs from True Find
             pendingApk = file
-            AlertDialog.Builder(activity)
-                .setTitle("One-time permission")
-                .setMessage("Android needs your OK to install updates from True Find. Turn on \"Allow from this source\", then come back.")
-                .setPositiveButton("Open settings") { _, _ ->
+            OneDialog(activity, "One-time permission", "Android needs your OK to install updates from True Find. Turn on \"Allow from this source\", then come back.") { close -> listOf(
+                One.btn(activity, "Later", "second") { close() },
+                One.btn(activity, "Open settings", size = 15f) {
+                    close()
                     activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${activity.packageName}".toUri()))
-                }
-                .setNegativeButton("Later", null)
-                .show()
+                })
+            }.show()
             return
         }
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
