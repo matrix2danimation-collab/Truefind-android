@@ -27,6 +27,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.truefind.android.One
 import app.truefind.android.Tf
 import app.truefind.android.T36
 import app.truefind.android.Ui
@@ -60,10 +61,10 @@ internal object LK {
     // ── Get Started → Login → OTP → Gender → Profile: theme 36 "Ice Glass" (owner, 1 Dec 2026; was Welcome.jsx's
     //    deep purple #4A1D96 / #6C2BD9 set). Red for mistakes and green stay as they were. ──
     val head = T36.PRI; val ink = T36.INK; val sub = T36.MUT; val line = T36.LINE; val purple = T36.PRI
-    val ring = T36.TINT; val bad = c("#E0527A"); val err = c("#C81E4F"); val link = T36.PRI; val tint = T36.TINT
-    val ph = T36.PH; val div = c("#DFE5EF"); val filledLine = T36.TINT2; val filledBg = T36.SURF2
+    val ring = T36.TINT; val bad = One.RED; val err = One.RED; val link = T36.PRI; val tint = T36.TINT
+    val ph = T36.PH; val div = One.LINE; val filledLine = T36.TINT2; val filledBg = T36.SURF2
     val sheetTitle = T36.INK; val sheetSub = T36.MUT; val optInk = T36.INK; val purpleDeep = T36.PRI_D
-    val green = c("#22C55E")
+    val green = One.ONLINE
 
     // ── the dark theme of the AuthLayout / NeonAuthShell / MFA pages (index.css :root) ──
     val bg = hsl(217f, 33f, 13f); val fg = hsl(210f, 40f, 98f); val card = hsl(217f, 33f, 17f); val primary = hsl(358f, 100f, 68f)

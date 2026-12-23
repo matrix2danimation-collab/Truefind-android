@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.truefind.android.One
 import app.truefind.android.Api
 import app.truefind.android.Svg
 import app.truefind.android.SvgDrawable
@@ -173,7 +174,7 @@ internal object WK {
                 addView(picture, FrameLayout.LayoutParams(Ui.dpi(84f), Ui.dpi(84f), Gravity.CENTER))
             }, LK.lp(Ui.dpi(92f), Ui.dpi(92f), t = 16f))
         }
-        col.addView(T36.t(ctx, title, 27f, T36.INK, 900, 1.2f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 16f))
+        col.addView(One.asTitle(T36.t(ctx, title, 26f, T36.INK, 900, 1.2f)).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 16f))
         col.addView(T36.t(ctx, sub, 15f, T36.MUT, 400, 1.4f).apply { gravity = Gravity.CENTER_HORIZONTAL }, LK.lp(-1, -2, t = 6f))
         return col
     }
@@ -205,42 +206,31 @@ internal object WK {
     }
 }
 
-/** The big purple button (theme 36): 56 high, round, a thin white edge and the purple glow; white bold 17 with
- *  the arrow; busy → white spinner. */
+/** The big button of the sign-in pages: the app's one main button ([One.btnBg]) — a flat purple pill, white words;
+ *  busy → a white spinner, off → half seen. */
 @SuppressLint("ViewConstructor")
-internal class Cta(ctx: Context, label: String, arrow: Boolean = true, private val heightDp: Float = 56f, private val reference: Boolean = false) : FrameLayout(ctx) {
-    private val content = LK.row(ctx, Gravity.CENTER)
-    private val text = T36.t(ctx, label, 17f, Color.WHITE, 700)
+internal class Cta(ctx: Context, label: String) : FrameLayout(ctx) {
+    private val text = T36.t(ctx, label, 16f, Color.WHITE, 700)
     private val loader = TfLoader(ctx, 20f, Color.WHITE).apply { visibility = View.GONE }
     var busy = false
-        set(v) { field = v; content.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
+        set(v) { field = v; text.visibility = if (v) View.INVISIBLE else View.VISIBLE; loader.visibility = if (v) View.VISIBLE else View.GONE; look() }
     var off = false
         set(v) { field = v; look() }
-    private val on: android.graphics.drawable.Drawable = if (reference) android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(LK.c("#482091"), LK.c("#7428E4"))).apply { cornerRadius = Ui.dp(10f) } else CssBox(T36.PRI, 16f)
-    private val dim = CssBox(T36.PRI_D, 16f)
     init {
-        clipChildren = false
-        content.addView(text)
-        if (arrow) { if (reference) content.addView(T36.t(ctx, "↗", 21f, Color.WHITE, 700), LK.lp(l = 10f)) else content.addView(WK.icoView(ctx, Art36.icon("ar", 2.4f), Color.WHITE, 20f), LK.lp(Ui.dpi(20f), Ui.dpi(20f), l = 10f)) }
-        addView(content, LayoutParams(-2, -2, Gravity.CENTER))
+        background = One.btnBg()
+        addView(text, LayoutParams(-2, -2, Gravity.CENTER))
         addView(loader, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
-        LK.press(this, 0.985f)
+        LK.press(this, 0.97f)
         look()
     }
-    private fun look() {
-        val disabled = off || busy
-        isEnabled = !disabled
-        // :disabled → .45 and no shadow (busy buttons are disabled too)
-        background = if (disabled && !reference) dim else on
-        alpha = if (off && !busy && !reference) 0.55f else 1f
-    }
-    override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(heightDp), MeasureSpec.EXACTLY))
+    private fun look() { isEnabled = !(off || busy); alpha = if (off && !busy) 0.5f else 1f }
+    override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(One.BTN), MeasureSpec.EXACTLY))
     fun setLabel(s: String) { text.text = s }
 }
 
 /**
  * A bottom sheet panel: grip, title + small line, close; then [header] views and a list that scrolls in the
- * rest of the room (.tfw-sheet: white, round 20 on top, max 80 % of the screen).
+ * rest of the room (the app's one pop-up from below; at most 80 % of the screen).
  */
 @SuppressLint("ViewConstructor")
 internal class SheetPanel(ctx: Context, title: String, sub: String, onClose: () -> Unit) : ViewGroup(ctx) {
@@ -248,23 +238,11 @@ internal class SheetPanel(ctx: Context, title: String, sub: String, onClose: () 
     val list = LK.col(ctx)
     val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(list, FrameLayout.LayoutParams(-1, -2)) }
     init {
-        background = CssBox(Color.WHITE, corners = floatArrayOf(20f, 20f, 0f, 0f), shadows = listOf(Sh(0f, -20f, 40f, -20f, LK.ca("#0F1D41", 0.45f))))
+        background = One.sheetBg()
         clipChildren = false
-        setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f))
-        top.addView(View(ctx).apply { background = CssBox(LK.c("#DBE1ED"), 9f) }, LK.lp(Ui.dpi(38f), Ui.dpi(4f), b = 12f, g = Gravity.CENTER_HORIZONTAL))
-        val head = LK.row(ctx)
-        val t = LK.col(ctx)
-        t.addView(LK.t(ctx, title, 17f, LK.sheetTitle, true))
-        t.addView(LK.t(ctx, sub, 11f, LK.sheetSub, false), LK.lp(t = 2f))
-        head.addView(t, LK.lp(0, -2, weight = 1f))
-        val x = FrameLayout(ctx).apply {
-            background = CssBox(LK.c("#EFEBFF"), 17f)
-            addView(ImageView(ctx).apply { setImageDrawable(WK.ico(WK.CLOSE, LK.sheetTitle, 17f)) }, FrameLayout.LayoutParams(Ui.dpi(17f), Ui.dpi(17f), Gravity.CENTER))
-            contentDescription = "Close"
-        }
-        LK.click(x, 0.94f) { onClose() }
-        head.addView(x, LK.lp(Ui.dpi(34f), Ui.dpi(34f), l = 12f))
-        top.addView(head, LK.lp(-1, -2))
+        setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(10f))
+        top.addView(One.grabber(ctx), One.grabberLp())
+        top.addView(One.sheetHead(ctx, title, sub, onClose), LK.lp(-1, -2))
         addView(top)
         addView(scroll)
     }

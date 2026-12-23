@@ -1,5 +1,6 @@
 package app.truefind.android.login
 
+import app.truefind.android.One
 import app.truefind.android.showLabel
 import app.truefind.android.R
 
@@ -73,10 +74,6 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         )
         /** the purple microphone with sound waves and the green tick (theme 36 art, like the shield of Verify OTP) */
         const val ART_MIC = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="f36mc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9881FF"/><stop offset="1" stop-color="#5D40DB"/></linearGradient><linearGradient id="f36mc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8070C6"/><stop offset="1" stop-color="#3F2C95"/></linearGradient><linearGradient id="f36mc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1C6FF"/><stop offset="1" stop-color="#A396DB"/></linearGradient><linearGradient id="f36mc4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64D68E"/><stop offset="1" stop-color="#1DA951"/></linearGradient><linearGradient id="f36mc5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient></defs><ellipse cx="100" cy="190" rx="50" ry="7" fill="rgba(0,0,0,0.1)"/><path d="M40 70 C30 84 30 108 40 122" fill="none" stroke="#C4B5FD" stroke-width="7" stroke-linecap="round"/><path d="M22 58 C6 82 6 110 22 134" fill="none" stroke="#D6CDFF" stroke-width="6" stroke-linecap="round"/><path d="M160 70 C170 84 170 108 160 122" fill="none" stroke="#C4B5FD" stroke-width="7" stroke-linecap="round"/><path d="M178 58 C194 82 194 110 178 134" fill="none" stroke="#D6CDFF" stroke-width="6" stroke-linecap="round"/><path d="M58 96 C58 124 78 142 100 142 C122 142 142 124 142 96" fill="none" stroke="url(#f36mc2)" stroke-width="9" stroke-linecap="round"/><rect x="94" y="142" width="12" height="26" rx="4" fill="url(#f36mc2)"/><rect x="70" y="164" width="60" height="12" rx="6" fill="url(#f36mc2)"/><rect x="70" y="22" width="60" height="104" rx="30" fill="url(#f36mc1)"/><path d="M100 22 A30 30 0 0 1 130 52 V96 A30 30 0 0 1 100 126 Z" fill="url(#f36mc2)" opacity=".55"/><rect x="82" y="50" width="36" height="6" rx="3" fill="url(#f36mc3)"/><rect x="82" y="64" width="36" height="6" rx="3" fill="url(#f36mc3)"/><rect x="82" y="78" width="36" height="6" rx="3" fill="url(#f36mc3)"/><ellipse cx="84" cy="44" rx="7" ry="16" fill="#FFFFFF" opacity=".32" transform="rotate(-12 84 44)"/><circle cx="152" cy="152" r="22" fill="url(#f36mc4)"/><path d="M141 152l8 8 13-15" fill="none" stroke="url(#f36mc5)" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
-        const val GREEN = "#15803D"
-        const val GREEN_BG = "#E8F8EE"
-        const val AMBER = "#9A5B00"
-        const val AMBER_BG = "#FFF4DD"
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -85,7 +82,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private val bars = VoiceBars(ctx)
     private val timer = T36.t(ctx, "0:0$SECONDS", 15f, T36.MUT, 700)
     private val note = LK.col(ctx)
-    private val cta = Cta(ctx, "Start recording", arrow = true, heightDp = 50f, reference = true)
+    private val cta = Cta(ctx, "Start recording")
     private val skip = WK.link(ctx, "Continue — our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }
     private var rec: Thread? = null
     @Volatile private var stopRec = false
@@ -104,7 +101,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         if (page.voiceLine.isEmpty()) page.voiceLine = LINES.random()
         // the line to read: a white card with a soft purple edge
         val card = LK.col(ctx).apply {
-            background = CssBox(Color.WHITE, 12f, 1f, T36.LINE)
+            background = One.card()
             setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
         }
         val lab = LK.row(ctx)
@@ -121,7 +118,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         sheet.addView(note, LK.lp(-1, -2, t = 12f))
         if (!page.voiceStandalone) {
             val next = LK.col(ctx).apply {
-                background = CssBox(Color.WHITE, 14f, 1f, T36.LINE)
+                background = One.card()
                 setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
                 addView(T36.t(ctx, "Video Verification", 15f, T36.INK, 700))
                 addView(T36.t(ctx, "Complete your profile first. A live video check is required before going online and earning.", 13f, T36.MUT, 400, 1.35f), LK.lp(t = 4f))
@@ -147,18 +144,17 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         note.removeAllViews()
         val st = page.voiceState
         cta.busy = st == "checking"
-        cta.off = st == "recording"
         when (st) {
             "recording" -> { setCta("Recording… speak now"); bars.live = true }
             "checking" -> { bars.live = false; note.addView(box("Checking your voice…", "This takes a few seconds.", T36.PRI, T36.TINT, "clock")) }
             "pass" -> {
                 bars.live = false; bars.done = true
-                note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. One more step: verify your face with a short live video, then go online and earn." else "You are a True Find Creator. Finish your profile, then verify your face once to take calls, go live and earn.", LK.c(GREEN), LK.c(GREEN_BG), "check"))
+                note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. One more step: verify your face with a short live video, then go online and earn." else "You are a True Find Creator. Finish your profile, then verify your face once to take calls, go live and earn.", One.GREEN, One.GREEN_BG, "check"))
                 setCta("Verify & Continue")
             }
             "again", "error" -> {
                 bars.live = false
-                note.addView(box(page.voiceTitle, page.voiceMsg, if (st == "error") LK.err else LK.c(AMBER), if (st == "error") T36.a(LK.err, 0.08f) else LK.c(AMBER_BG), "info"))
+                note.addView(box(page.voiceTitle, page.voiceMsg, if (st == "error") LK.err else One.AMBER, if (st == "error") One.RED_BG else One.AMBER_BG, "info"))
                 setCta(if (page.voiceTriesLeft == 0) (if (page.voiceStandalone) "Close" else "Continue") else "Try again")
             }
             else -> { bars.live = false; bars.done = false; setCta("Start recording") }
@@ -359,7 +355,7 @@ internal class VoiceBars(ctx: Context) : View(ctx) {
             val bh = max(bw, h * v)
             val x = i * (bw + gap)
             r.set(x, (h - bh) / 2f, x + bw, (h + bh) / 2f)
-            p.color = when { done -> LK.c(VoiceStep.GREEN); live -> T36.PRI; else -> T36.TINT2 }
+            p.color = when { done -> One.GREEN; live -> T36.PRI; else -> T36.TINT2 }
             c.drawRoundRect(r, bw / 2f, bw / 2f, p)
         }
     }
@@ -373,7 +369,7 @@ internal class MaleVerificationStep(ctx: Context, private val page: WelcomePage)
     init {
         val sheet = WK.sheet(ctx, 18f)
         fun card(title: String, description: String, icon: String) = LK.row(ctx, Gravity.TOP).apply {
-            background = CssBox(Color.WHITE, 12f, 1f, T36.LINE)
+            background = One.card()
             setPadding(Ui.dpi(13f), Ui.dpi(14f), Ui.dpi(13f), Ui.dpi(14f))
             val image = WK.icoView(ctx, Art36.icon(icon, 2f), T36.PRI, 22f).apply { background = CssBox(T36.TINT, 8f) }
             addView(image, LK.lp(Ui.dpi(36f), Ui.dpi(36f), r = 12f))
@@ -385,7 +381,7 @@ internal class MaleVerificationStep(ctx: Context, private val page: WelcomePage)
         sheet.addView(card("Voice Verification", "Not required for male accounts.", "mic"), LK.lp(-1, -2))
         sheet.addView(card("Video Verification", "Not required for male accounts. Your age will be checked when you enter your date of birth.", "camera"), LK.lp(-1, -2, t = 12f))
         sheet.addView(LK.grow(ctx, 16f))
-        val cta = Cta(ctx, "Verify & Continue", heightDp = 50f, reference = true)
+        val cta = Cta(ctx, "Verify & Continue")
         cta.setOnClickListener { page.voiceNext() }
         sheet.addView(cta, LK.lp(-1, -2, t = 18f))
         addView(WK.page(ctx, OnboardingArt.header(ctx, 4, "Verify Your Profile",

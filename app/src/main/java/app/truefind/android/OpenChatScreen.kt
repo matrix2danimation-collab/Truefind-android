@@ -578,7 +578,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun note(t: String) = sdText(context, t, 15f, SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }
     private fun big(t: String, kind: String = "main", f: () -> Unit) = One.btn(context, t, kind, onClick = f)
     private fun plain(t: String, f: () -> Unit) = One.textBtn(context, t, f)
-    private fun rowOf(t: String, color: Int, f: () -> Unit) = sdText(context, t, 17f, color).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(6f), 0, dpi(6f), 0) }.press(.98f).onTap(f)
 
     private fun holdMenu(m: Msg) {
         if (m.state != OK) return
@@ -594,23 +593,26 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 }.press().onTap { close(); react(m, if (e == picked) "" else e) }, lp(dpi(48f), dpi(48f)))
             }
             p.addView(row, lp(MATCH, WRAP, b = 8f))
-            fun item(t: String, c: Int, f: () -> Unit) = p.addView(rowOf(t, c) { close(); f() }, lp(MATCH, dpi(52f)))
-            item("Reply", INK) { startReply(m) }
-            item("Copy", INK) { copy(m) }
-            if (my) item("Delete message", RED) { delete(m) }
-            else { item("Report", RED) { main.postDelayed({ reportSheet(m) }, 260) }; item("Block ${m.j.optString("name")}", RED) { main.postDelayed({ blockSheet(m) }, 260) } }
+            fun item(icon: (Int) -> Drawable, t: String, red: Boolean = false, f: () -> Unit) = p.addView(One.menuRow(context, icon, t, danger = red) { close(); f() }, lp(MATCH, WRAP))
+            item({ c -> Icon(ChatExtras.REPLY_ICON, c, 22f, 2.1f) }, "Reply") { startReply(m) }
+            item({ c -> Tf.lu(Lu.Copy, c, 22f, 2f) }, "Copy") { copy(m) }
+            if (my) item({ c -> Icon(Lucide.Trash2, c, 22f) }, "Delete message", true) { delete(m) }
+            else {
+                item({ c -> Icon(Lucide.Flag, c, 22f) }, "Report", true) { main.postDelayed({ reportSheet(m) }, 260) }
+                item({ c -> Icon(Lucide.Ban, c, 22f) }, "Block ${m.j.optString("name")}", true) { main.postDelayed({ blockSheet(m) }, 260) }
+            }
         }
     }
     private fun reportSheet(m: Msg) {
         if (!shown) return
         sheet { p, close ->
             p.addView(One.sheetHead(context, "What is wrong?") { close() }, lp(MATCH, WRAP, b = 6f))
-            for (r in listOf("Abuse", "Spam", "Sexual content", "Sharing contact details", "Other")) p.addView(rowOf(r, INK) {
+            for (r in listOf("Abuse", "Spam", "Sexual content", "Sharing contact details", "Other")) p.addView(One.menuRow(context, null, r) {
                 close()
                 Api.invoke("openChat", JSONObject().put("action", "report").put("id", m.id).put("reason", r)) { x ->
                     if (x.ok || x.status == 404) { hide(m.j.optString("user_id")); say("Thank you. Our team will check it.") } else say("Couldn't send the report. Please try again.")
                 }
-            }, lp(MATCH, dpi(52f)))
+            }, lp(MATCH, WRAP))
         }
     }
     private fun blockSheet(m: Msg) {

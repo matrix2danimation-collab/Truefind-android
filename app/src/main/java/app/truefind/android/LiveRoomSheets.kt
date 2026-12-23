@@ -40,17 +40,9 @@ object LiveRoomSheets {
     private fun divider(ctx: Context) = View(ctx).apply { setBackgroundColor(DK.LINE) }
     private fun screenH(ctx: Context) = ctx.resources.displayMetrics.heightPixels
 
-    /** a menu row: icon + label (red for leaving / ending) */
+    /** a menu row: icon + label (red for leaving / ending) — the app's one menu row */
     private fun menuRow(ctx: Context, icon: String, label: String, red: Boolean, click: () -> Unit): View =
-        Ui.text(ctx, label, 16f, if (red) One.RED else DK.INK).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, if (red) One.RED else DK.PURPLE, 22f), null, null, null)
-            compoundDrawablePadding = Ui.dpi(14f)
-            setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
-            minHeight = Ui.dpi(52f)
-            isClickable = true; contentDescription = label
-            setOnClickListener { click() }
-        }
+        One.menuRow(ctx, { c -> DIcon(icon, c, 22f) }, label, danger = red, onClick = click)
 
     // ═════════════════════════════ ⋯ menu ═════════════════════════════
     fun menu(page: LiveRoomPage) {
@@ -60,7 +52,6 @@ object LiveRoomSheets {
         val host = page.isHost()
         fun add(icon: String, label: String, red: Boolean = false, f: () -> Unit) {
             s.body.addView(menuRow(ctx, icon, label, red) { s.close(); f() }, DK.llp(DK.MATCH, DK.WRAP))
-            s.body.addView(divider(ctx), DK.llp(DK.MATCH, Ui.dpi(1f)))
         }
         add(DIcon.INFO, "Room info") { panel(page, "info") }
         add(DIcon.BAR_CHART, "Room stats") { panel(page, "info", sub = "stats") }
@@ -931,9 +922,9 @@ object LiveRoomSheets {
 
         private fun subHead(col: LinearLayout, title: String) {
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            row.addView(DK.iconButton(ctx, DIcon(DIcon.CHEVRON_LEFT, DK.INK, 26f), 40f, null, "Back").apply { setOnClickListener { show("info", null) } })
-            row.addView(DK.t(ctx, title, 19f, DK.INK).apply { gravity = Gravity.CENTER; setPadding(0, 0, Ui.dpi(40f), 0) }, DK.llp(0, DK.WRAP, 1f))
-            col.addView(row, DK.llp(l = -6f, b = 8f))
+            row.addView(One.back(ctx) { show("info", null) }, DK.llp(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), r = 12f))
+            row.addView(One.title(ctx, title, 20f), DK.llp(0, DK.WRAP, 1f))
+            col.addView(row, DK.llp(b = 10f))
         }
         private fun subPage(): LinearLayout {
             val sv = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS }

@@ -391,7 +391,7 @@ internal object Pill36 {
     }
 
     /** "By continuing I accept the Community Guidelines, Terms of Use & Privacy Policy." (12, the links bold purple) */
-    fun rules(ctx: Context, layer: LoginLayer, center: Boolean): LText = WK.linked36(ctx, 12f, T36.MUT, T36.PRI, 1.5f,
+    fun rules(ctx: Context, layer: LoginLayer, center: Boolean): LText = WK.linked36(ctx, 13f, T36.MUT, T36.PRI, 1.45f,
         "By continuing I accept the " to null, "Community Guidelines" to { layer.openSite("/community-guidelines") }, ", " to null,
         "Terms of Use" to { layer.openSite("/terms") }, " & " to null, "Privacy Policy" to { layer.openSite("/privacy") }, "." to null).apply {
         if (center) gravity = Gravity.CENTER_HORIZONTAL

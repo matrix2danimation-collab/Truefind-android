@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import app.truefind.android.One
 import app.truefind.android.BrandLogo
 import app.truefind.android.T36
 import app.truefind.android.Ui
@@ -67,14 +68,14 @@ internal object OnboardingArt {
         val row = LK.row(ctx)
         row.addView(BrandLogo(ctx, 30f), LK.lp())
         row.addView(View(ctx), LK.lp(0, 1, weight = 1f))
-        if (step >= 3) row.addView(T36.t(ctx, "Step $step of 5", 12f, T36.MUT, 500).apply {
-            background = CssBox(LK.c("#F4F4F5"), 999f)
-            setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f))
+        if (step >= 3) row.addView(T36.t(ctx, "Step $step of 5", 13f, One.DEEP, 700).apply {
+            background = CssBox(One.TINT, 999f)
+            setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
         })
         col.addView(row, LK.lp(-1, -2))
         col.addView(picture, LK.lp(-1, Ui.dpi(height), t = 22f))
-        col.addView(T36.t(ctx, title, 25f, T36.INK, 900, 1.15f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 10f))
-        col.addView(T36.t(ctx, subtitle, 14f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 5f))
+        col.addView(One.asTitle(T36.t(ctx, title, 26f, T36.INK, 900, 1.15f)).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 10f))
+        col.addView(T36.t(ctx, subtitle, 15f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 5f))
         return col
     }
 }

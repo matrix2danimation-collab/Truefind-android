@@ -1,5 +1,6 @@
 package app.truefind.android.login
 
+import app.truefind.android.One
 import app.truefind.android.withSavedCanvas
 
 import app.truefind.android.showLabel
@@ -83,7 +84,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private var live = false
     private var error = ""
     private val number = LK.row(ctx)
-    private val input = WInput(ctx, 13f, "Mobile number", Color.BLACK).apply {
+    private val input = WInput(ctx, 16f, "Mobile number", One.INK).apply {
         inputType = InputType.TYPE_CLASS_PHONE
         imeOptions = EditorInfo.IME_ACTION_DONE
         Compat.autofill(this, "phone"); Compat.autofillYes(this)
@@ -97,15 +98,15 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         imeOptions = EditorInfo.IME_ACTION_DONE
         Compat.autofill(this, "smsOTPCode")
     }
-    private val boxes = OtpBoxes(ctx, WelcomePage.OTP_LENGTH, 45f, 10f, 8f, 22f)
-    private val resend = T36.t(ctx, "Resend OTP", 12f, LK.c("#5925AC"), 700)
-    private val sendButton = T36.t(ctx, "Send OTP →", 12f, Color.WHITE, 700).apply {
+    private val boxes = OtpBoxes(ctx, WelcomePage.OTP_LENGTH, 48f, 14f, 8f, 22f)
+    private val resend = T36.t(ctx, "Resend OTP", 13.5f, One.PRI, 700)
+    private val sendButton = T36.t(ctx, "Send OTP", 14f, Color.WHITE, 700).apply {
         gravity = Gravity.CENTER
-        background = CssBox(LK.c("#5925AC"), 7f)
+        background = One.btnBg()
         setOnClickListener { if (!busy && !passed && !sent) send(false) }
     }
     private val errV = WK.err(ctx)
-    private val cta = Cta(ctx, "Verify & Continue", heightDp = 54f, reference = true)
+    private val cta = Cta(ctx, "Verify & Continue")
     private val tick = object : Runnable {
         override fun run() { if (!alive || !live) return; drawResend(); main.postDelayed(this, 1000L) }
     }
@@ -115,28 +116,28 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val sheet = WK.sheet(ctx, 17f).apply {
             background = null
             setPadding(Ui.dpi(21f), Ui.dpi(14f), Ui.dpi(21f), Ui.dpi(20f))
-            addView(T36.t(ctx, "Login with Mobile", 24f, LK.ink, 700).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
-            addView(T36.t(ctx, "Enter your mobile number and OTP to continue", 12f, LK.c("#515565"), 400).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2,t = 5f))
+            addView(One.asTitle(T36.t(ctx, "Login with Mobile", 26f, LK.ink, 700)).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2))
+            addView(T36.t(ctx, "Enter your mobile number and OTP to continue", 14f, One.SUB, 400).apply { gravity = Gravity.CENTER }, LK.lp(-1,-2,t = 5f))
         }
-        sheet.addView(T36.t(ctx, "Mobile Number", 15f, Color.BLACK, 700), LK.lp(t = 15f))
-        number.setPadding(Ui.dpi(7f), 0, Ui.dpi(6f), 0)
+        sheet.addView(T36.t(ctx, "Mobile Number", 14f, One.INK, 700), LK.lp(t = 15f))
+        number.setPadding(Ui.dpi(12f), 0, Ui.dpi(6f), 0)
         number.addView(WK.artView(ctx, WK.FLAG, 26f), LK.lp(Ui.dpi(26f), Ui.dpi(26f), r = 8f))
-        number.addView(T36.t(ctx, "+91", 16f, Color.BLACK, 700), LK.lp(r = 9f))
+        number.addView(T36.t(ctx, "+91", 16f, One.INK, 700), LK.lp(r = 9f))
         number.addView(View(ctx).apply { setBackgroundColor(T36.LINE) }, LK.lp(Ui.dpi(1f), Ui.dpi(24f), r = 10f))
         number.addView(input, LK.lp(0, -1, weight = 1f))
-        number.addView(sendButton, LK.lp(Ui.dpi(88f), Ui.dpi(48f), l = 2f))
-        sheet.addView(number, LK.lp(-1, Ui.dpi(56f), t = 6f))
+        number.addView(sendButton, LK.lp(Ui.dpi(92f), Ui.dpi(40f), l = 2f))
+        sheet.addView(number, LK.lp(-1, Ui.dpi(52f), t = 6f))
         val otpLine = LK.row(ctx)
-        otpLine.addView(T36.t(ctx, "Enter OTP", 14f, Color.BLACK, 700), LK.lp(0,-2,weight = 1f))
+        otpLine.addView(T36.t(ctx, "Enter OTP", 14f, One.INK, 700), LK.lp(0,-2,weight = 1f))
         otpLine.addView(resend, LK.lp(-2,-2))
         sheet.addView(otpLine, LK.lp(-1,-2,t = 13f))
         val otp = FrameLayout(ctx)
         otp.addView(boxes, LayoutParams(-1, -1)); otp.addView(hidden, LayoutParams(-1, -1))
-        sheet.addView(otp, LK.lp(-1, Ui.dpi(45f), t = 8f))
-        sheet.addView(T36.t(ctx, "✓  A 6-digit code will be sent on WhatsApp", 12f, LK.c("#247452"), 400), LK.lp(-1, -2, t = 8f))
+        sheet.addView(otp, LK.lp(-1, Ui.dpi(48f), t = 8f))
+        sheet.addView(T36.t(ctx, "✓  A 6-digit code will be sent on WhatsApp", 13f, One.GREEN, 400), LK.lp(-1, -2, t = 8f))
         sheet.addView(errV, WK.errLp())
         sheet.addView(cta, LK.lp(-1, -2, t = 18f))
-        sheet.addView(T36.t(ctx, "Private & secure login", 12f, LK.c("#626977"), 400).apply {
+        sheet.addView(T36.t(ctx, "Private & secure login", 13f, One.SUB, 400).apply {
             gravity = Gravity.CENTER
         }, LK.lp(-1,-2,t = 10f))
         sheet.addView(Pill36.rules(ctx, page.layer, false), LK.lp(-1, -2, t = 12f))
@@ -162,6 +163,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         number.setOnClickListener { if (!busy && !passed) LK.showKeyboard(input) }
         hidden.onText = { v -> val d = WelcomePage.onlyDigits(v).take(WelcomePage.OTP_LENGTH); if (d != v) hidden.put(d); error = ""; draw() }
         hidden.setOnFocusChangeListener { _, _ -> draw() }
+        input.setOnFocusChangeListener { _, _ -> draw() }
         hidden.setOnEditorActionListener { _, _, _ -> submit(); true }
         boxes.setOnClickListener { if (sent && !busy && !passed) LK.showKeyboard(hidden) else if (!sent) submit() }
         resend.setOnClickListener { if (sent && !busy && !passed && left() == 0) send(true) }
@@ -177,8 +179,8 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private fun draw() {
         if (!alive) return
         sendButton.isEnabled = !busy && !sent && !passed
-        sendButton.text = if (sent) "Sent ✓" else "Send OTP →"
-        number.background = CssBox(Color.WHITE, 12f, 1.5f, if (error.isNotEmpty()) LK.bad else LK.c("#7440BE"))
+        sendButton.text = if (sent) "Sent ✓" else "Send OTP"
+        number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty())
         input.isEnabled = !busy && !passed
         hidden.isEnabled = sent && !busy && !passed
         boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent)
@@ -458,7 +460,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
 internal class GenderStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
     private val cards = HashMap<String, GenderCard>()
     private val hero = OnboardingArt.image(ctx, OnboardingArt.genderHero(page.gender))
-    private val cta = Cta(ctx, "Continue", heightDp = 50f, reference = true)
+    private val cta = Cta(ctx, "Continue")
     init {
         val sheet = WK.sheet(ctx, 18f)
         val row = LK.row(ctx)
@@ -512,7 +514,7 @@ internal class GenderCard(ctx: Context, private val kind: String, label: String)
         val male = kind == "male"
         val accent = LK.c(if (male) "#26A269" else "#D9589A")
         val pale = LK.c(if (male) "#E9F8EF" else "#FDEBF4")
-        background = CssBox(pale, 16f, if (v) 2f else 1f, if (v) accent else LK.c(if (male) "#C4E8D3" else "#F1C8DF"))
+        background = CssBox(pale, One.R_CARD, if (v) 2f else 1f, if (v) accent else LK.c(if (male) "#C4E8D3" else "#F1C8DF"))
         mark.background = CssBox(accent, 11f)
         mark.visibility = if (v) View.VISIBLE else View.INVISIBLE
         tick.visibility = if (v) View.VISIBLE else View.INVISIBLE
@@ -587,8 +589,8 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         minLines = 3; maxLines = 4
         gravity = Gravity.TOP or Gravity.START
         filters = arrayOf(InputFilter.LengthFilter(200))
-        background = CssBox(Color.WHITE, 12f, 1f, T36.LINE)
-        setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
+        background = One.field()
+        setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
     }
     private val nameRow = field(ctx, WK.PERSON, 16f, 17f)
     private val dobRow = field(ctx, WK.CALENDAR, 16f, 17f)
@@ -601,12 +603,12 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
     private val cityChev = WK.icoView(ctx, WK.CHEVRON, LK.sub, 13f, 8f)
     private val nameErr = WK.err(ctx); private val dobErr = WK.err(ctx); private val stateErr = WK.err(ctx); private val cityErr = WK.err(ctx)
     private val alert = LK.row(ctx, Gravity.TOP)
-    private val cta = Cta(ctx, "Create Profile", heightDp = 50f, reference = true)
+    private val cta = Cta(ctx, "Create Profile")
     private val avatar = ImageView(ctx)
     private var choosingLocation = false
 
     private fun field(ctx: Context, icon: String, iw: Float, ih: Float): LinearLayout = LK.row(ctx).apply {
-        setPadding(Ui.dpi(12f), 0, Ui.dpi(14f), 0)
+        setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
         val ic = FrameLayout(ctx).apply { background = CssBox(T36.TINT, 17f); addView(ImageView(ctx).apply { setImageDrawable(WK.ico(icon, T36.PRI, iw, ih)) }, LayoutParams(Ui.dpi(iw), Ui.dpi(ih), Gravity.CENTER)) }
         if (icon != WK.PERSON && icon != WK.CALENDAR) addView(ic, LK.lp(Ui.dpi(28f), Ui.dpi(28f), r = 8f))
     }
@@ -629,12 +631,12 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         cityRow.addView(body(ctx, "City", cityV), LK.lp(0, -2, weight = 1f))
         cityRow.addView(cityChev, LK.lp(Ui.dpi(13f), Ui.dpi(8f), l = 12f))
         val fields = LK.col(ctx)
-        fields.addView(T36.t(ctx, "Full Name", 14f, Color.BLACK, 700)); fields.addView(nameRow, LK.lp(-1, Ui.dpi(42f), t = 6f)); fields.addView(nameErr, WK.errLp())
-        fields.addView(T36.t(ctx, "Date of Birth", 14f, Color.BLACK, 700), LK.lp(t = 14f)); fields.addView(dobRow, LK.lp(-1, Ui.dpi(42f), t = 6f)); fields.addView(dobErr, WK.errLp())
+        fields.addView(T36.t(ctx, "Full Name", 14f, One.INK, 700)); fields.addView(nameRow, LK.lp(-1, Ui.dpi(48f), t = 6f)); fields.addView(nameErr, WK.errLp())
+        fields.addView(T36.t(ctx, "Date of Birth", 14f, One.INK, 700), LK.lp(t = 14f)); fields.addView(dobRow, LK.lp(-1, Ui.dpi(48f), t = 6f)); fields.addView(dobErr, WK.errLp())
         
         
         sheet.addView(fields, LK.lp(-1, -2, t = 12f))
-        sheet.addView(T36.t(ctx, "About Me / Bio", 14f, Color.BLACK, 700), LK.lp(t = 14f))
+        sheet.addView(T36.t(ctx, "About Me / Bio", 14f, One.INK, 700), LK.lp(t = 14f))
         sheet.addView(bioIn, LK.lp(-1, Ui.dpi(90f), t = 6f))
         alert.setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(11f))
         sheet.addView(alert, LK.lp(-1, -2, t = 12f))
@@ -643,7 +645,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         // theme 36: the round photo spot is the picture of the top (a white circle with the person, on the lavender circle)
         val pic = FrameLayout(ctx).apply { clipChildren = false }
         avatar.scaleType = ImageView.ScaleType.CENTER_CROP
-        avatar.background = CssBox(LK.c("#F4F4F5"), 999f)
+        avatar.background = CssBox(One.TINT, 999f)
         // round for every picture (the ground's own outline did not cut the picture)
         avatar.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setOval(0, 0, v.width, v.height) } }
         avatar.clipToOutline = true
@@ -718,7 +720,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         val showState = if (touched.contains("state") && page.fState.isEmpty()) "Please select your state." else ""
         val showCity = if (touched.contains("city") && page.fCity.isEmpty()) (if (page.fState.isNotEmpty()) "Please select your city." else "Select your state first.") else ""
         fun look(row: View, bad: Boolean, focused: Boolean) {
-            row.background = CssBox(Color.WHITE, 9f, 1f, if (bad) LK.bad else if (focused) T36.PRI else T36.LINE, shadows = if (focused) listOf(Sh(0f, 0f, 0f, 2f, T36.TINT)) else emptyList())
+            row.background = One.field(focused, bad)
         }
         look(nameRow, showName.isNotEmpty(), nameIn.hasFocus()); look(dobRow, showDob.isNotEmpty(), dobIn.hasFocus())
         look(stateRow, showState.isNotEmpty(), false); look(cityRow, showCity.isNotEmpty(), false)
@@ -736,9 +738,9 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         if (page.profileMsg.isNotEmpty()) {
             val bad = page.profileMsgType == "error"
             alert.visibility = View.VISIBLE
-            alert.background = CssBox(if (bad) LK.c("#FFF0F3") else LK.tint, 14f)
+            alert.background = CssBox(if (bad) One.RED_BG else One.TINT, 14f)
             alert.addView(WK.icoView(context, WK.INFO, if (bad) LK.err else LK.purple, 15f), LK.lp(Ui.dpi(15f), Ui.dpi(15f), t = 1.5f, r = 9f))
-            alert.addView(T36.t(context, page.profileMsg, 13f, if (bad) LK.c("#A11A3D") else T36.INK, 400, 1.4f), LK.lp(0, -2, weight = 1f))
+            alert.addView(T36.t(context, page.profileMsg, 13f, if (bad) One.RED else One.INK, 400, 1.4f), LK.lp(0, -2, weight = 1f))
         } else alert.visibility = View.GONE
         cta.busy = page.profileBusy
     }
@@ -778,13 +780,13 @@ internal object PickerSheet {
         var close: () -> Unit = {}
         val panel = SheetPanel(ctx, title, subtitle) { close() }
         val search = LK.row(ctx).apply {
-            background = CssBox(LK.c("#F2EFFF"), 999f, 1f, LK.c("#E4DEFF"))
+            background = One.field(radius = 999f)
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
         }
         search.addView(WK.icoView(ctx, WK.SEARCH, LK.ph, 17f), LK.lp(Ui.dpi(17f), Ui.dpi(17f), r = 10f))
-        val q = WInput(ctx, 14f, placeholder, LK.optInk, LK.ph).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS; contentDescription = placeholder }
+        val q = WInput(ctx, 15f, placeholder, LK.optInk, LK.ph).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS; contentDescription = placeholder }
         search.addView(q, LK.lp(0, -1, weight = 1f))
-        panel.top.addView(search, LK.lp(-1, Ui.dpi(42f), t = 12f, b = 6f))
+        panel.top.addView(search, LK.lp(-1, Ui.dpi(46f), t = 12f, b = 6f))
         fun fill(text: String) {
             panel.list.removeAllViews()
             val s = text.trim().lowercase()
@@ -793,9 +795,9 @@ internal object PickerSheet {
                 val on = o == value
                 val row = LK.row(ctx).apply {
                     setPadding(Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f))
-                    background = if (on) CssBox(LK.c("#EDE9FF")) else BottomLine(LK.c("#EBE7FF"))
+                    background = if (on) CssBox(One.TINT, 12f) else BottomLine(One.LINE)
                 }
-                row.addView(LK.t(ctx, o, 13.5f, if (on) LK.sheetTitle else LK.optInk, on), LK.lp(0, -2, weight = 1f))
+                row.addView(LK.t(ctx, o, 15f, if (on) One.DEEP else One.INK, on), LK.lp(0, -2, weight = 1f))
                 if (on) row.addView(WK.icoView(ctx, WK.CHECK, LK.purpleDeep, 17f), LK.lp(Ui.dpi(17f), Ui.dpi(17f), l = 10f))
                 row.isClickable = true
                 row.setOnClickListener { onPick(o); close() }
@@ -845,16 +847,16 @@ internal object InfoSheet {
         val panel = SheetPanel(ctx, "Rules & Privacy", "Every member agrees to these when joining True Find") { close() }
         val parts = if (first == "privacy") listOf("Your privacy & safety" to SAFETY, "Community guidelines" to RULES) else listOf("Community guidelines" to RULES, "Your privacy & safety" to SAFETY)
         for ((title, items) in parts) {
-            panel.list.addView(LK.t(ctx, title.uppercase(), 11.5f, LK.purpleDeep, true, ls = 0.69f), LK.lp(-1, -2, t = 14f, b = 8f, l = 10f, r = 10f))
+            panel.list.addView(One.section(ctx, title, 17f), LK.lp(-1, -2, t = 16f, b = 10f, l = 10f, r = 10f))
             for ((i, item) in items.withIndex()) {
                 val row = LK.row(ctx, Gravity.TOP)
-                row.addView(LK.icon(ctx, LK.lu(item.first, LK.purpleDeep, 16f), 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), t = 1f, r = 10f))
-                row.addView(LK.t(ctx, item.second, 13f, LK.optInk, false, 1.4f), LK.lp(0, -2, weight = 1f))
+                row.addView(LK.icon(ctx, LK.lu(item.first, One.PRI, 18f), 18f), LK.lp(Ui.dpi(18f), Ui.dpi(18f), t = 1f, r = 12f))
+                row.addView(LK.t(ctx, item.second, 14.5f, One.INK, false, 1.4f), LK.lp(0, -2, weight = 1f))
                 panel.list.addView(row, LK.lp(-1, -2, t = if (i == 0) 0f else 10f, l = 10f, r = 10f))
             }
         }
         // the full documents: the public pages on the website (web pages/Legal.jsx), in the phone's browser
-        val full = LK.t(ctx, "Read the full Terms of Use, Privacy Policy, Refund Policy and Child Safety Standards", 12.5f, LK.purpleDeep, true, 1.4f)
+        val full = LK.t(ctx, "Read the full Terms of Use, Privacy Policy, Refund Policy and Child Safety Standards", 14f, One.PRI, true, 1.4f)
         full.setOnClickListener {
             app.truefind.android.Site.open(ctx, app.truefind.android.Api.origin.trimEnd('/') + "/legal")   // in a tab over the app
         }

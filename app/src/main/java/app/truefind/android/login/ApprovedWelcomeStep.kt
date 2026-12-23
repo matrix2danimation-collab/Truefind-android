@@ -21,6 +21,9 @@ import android.view.ViewConfiguration
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import app.truefind.android.Brand
+import app.truefind.android.HD
+import app.truefind.android.One
+import app.truefind.android.Ui
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.min
@@ -28,8 +31,9 @@ import kotlin.math.roundToInt
 
 /**
  * Welcome (Get Started), the owner's picture "1000084988" (21 Dec 2026) fitted to the whole phone screen:
- * the TRUEFIND name on top, the title, line, black "Get started" and the safe line pinned to the bottom, one soft
- * lavender / mint page behind everything (no gap at the top or bottom on any phone). Between them the connected
+ * the TRUEFIND name on top, the title, line, "Get started" and the safe line pinned to the bottom, one soft
+ * lavender / mint page behind everything (no gap at the top or bottom on any phone). The app's one look (23 Dec 2026):
+ * the title in its title letters, the words in its own, the button in its purple (it was black). Between them the connected
  * profiles move together from right to left, the same motion as before (one strip, 20.8 s a round, endless);
  * a tap on a face pops it a little. All sizes are the picture's own (941 wide), scaled to the phone's width.
  */
@@ -92,18 +96,14 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         const val STRIP_BOTTOM = 1117f
         const val STRIP_SHOWN = 1153f        // how much of the strip the picture shows across
         const val MAX_GROW = 1.2f
-        private val INK = 0xff121826.toInt()
-        private val PURPLE = 0xff5b1fc4.toInt()
-        private val SUB = 0xff2b3240.toInt()
-        private val FOOT = 0xff6b7686.toInt()
+        private val INK = One.INK
+        private val PURPLE = One.PRI
+        private val SUB = One.SUB
+        private val FOOT = One.SUB
     }
 
-    private fun font(name: String, fallback: Typeface): Typeface = try {
-        Typeface.createFromAsset(context.assets, "fonts/$name")
-    } catch (e: Exception) { fallback }
-    private val fBlack = font("PlusJakartaSans-ExtraBold.ttf", Typeface.DEFAULT_BOLD)
-    private val fMedium = font("TrueFindSans-Medium.ttf", Typeface.DEFAULT)
-    private val fRegular = font("TrueFindSans-Regular.ttf", Typeface.DEFAULT)
+    private val fTitle: Typeface = HD.fredoka(ctx)
+    private val fWords: Typeface = Ui.regular
 
     // ── the moving profiles (unchanged motion) ──
     private val bmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -161,7 +161,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
     private fun top(y: Float, sc: Float) = (y - REF_TOP) * sc
     private fun bottom(y: Float, h: Int, sc: Float) = h - (REF_BOTTOM - y) * sc
 
-    /** the black "Get started" pill: wider (x 89–852) and 50% taller (153) than the picture (owner, 21 Dec 2026), kept to the phone's bottom */
+    /** the "Get started" pill: wider (x 89–852) and 50% taller (153) than the picture (owner, 21 Dec 2026), kept to the phone's bottom */
     fun buttonRect(w: Int, h: Int): RectF {
         val sc = scaleFor(w, h); val l = leftFor(w, sc)
         return RectF(l + 89f * sc, bottom(1395f, h, sc), l + 852f * sc, bottom(1548f, h, sc))
@@ -209,15 +209,14 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         Brand.draw(c, x(53f), top(132f, s), 254f * s / Brand.RATIO)
 
         // ── the title (line 1 x 199–742, baseline 1229; line 2 baseline 1304) ──
-        val ts = fit(fBlack, "Make your FIRST", 543f)
-        tp.typeface = fBlack; tp.textSize = ts
+        val ts = fit(fTitle, "Make your FIRST", 543f)
+        tp.typeface = fTitle; tp.textSize = ts
         fun two(a: String, ca: Int, b2: String, cb: Int, baseline: Float) {
             val wa = tp.measureText(a); val wb = tp.measureText(b2)
             val sx = x(470.5f) - (wa + wb) / 2f
             if (b2.endsWith(".")) {
-                // Jakarta leaves a wide space before the full stop: close it up like the picture
-                val core = b2.dropLast(1); val wc = tp.measureText(core); val wd = tp.measureText(".")
-                val tight = wd * .35f
+                val core = b2.dropLast(1); val wc = tp.measureText(core)
+                val tight = 0f
                 val sx2 = x(470.5f) - (wa + wb - tight) / 2f
                 tp.color = ca; c.drawText(a, sx2, baseline, tp)
                 tp.color = cb; c.drawText(core, sx2 + wa, baseline, tp); c.drawText(".", sx2 + wa + wc - tight, baseline, tp)
@@ -231,13 +230,13 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
 
         // ── the line (x 185–755, baseline 1366) ──
         val line = "Real voices. Real conversations. Anytime."
-        tp.typeface = fRegular; tp.textSize = fit(fRegular, line, 570f); tp.color = SUB
+        tp.typeface = fWords; tp.textSize = fit(fWords, line, 570f); tp.color = SUB
         c.drawText(line, x(470f) - tp.measureText(line) / 2f, bottom(1341f, h, s), tp)
 
         // ── the safe line (lock + words, x 251–690, baseline 1581) ──
         // (never a number we can't show is true: "10,000+ live talks daily" stood here until 23 Dec 2026)
         val foot = "Safe & Private \u2022 Verified creators"
-        tp.typeface = fRegular; tp.textSize = fit(fRegular, foot, 412f); tp.color = FOOT
+        tp.typeface = fWords; tp.textSize = fit(fWords, foot, 412f); tp.color = FOOT
         val fw = tp.measureText(foot)
         val lockW = 15f * s; val gap = 12f * s
         val fx = x(470.5f) - (lockW + gap + fw) / 2f
@@ -253,22 +252,13 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
 
     private fun drawButton(c: Canvas) {
         val r = buttonRect(width, height)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (buttonDown) 0xff2a2a33.toInt() else Color.BLACK }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.PRI }
         c.save()
         if (buttonDown) c.scale(.97f, .97f, r.centerX(), r.centerY())
         c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, p)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = fMedium; color = Color.WHITE; textSize = 100f }
-        val label = "Get started"
-        tp.textSize = 100f * 168f * s / tp.measureText(label)   // "Get started" x 360–528
-        val tw = tp.measureText(label)
-        val aw = 22f * s; val gap = 23f * s
-        val sx = r.centerX() - (tw + gap + aw) / 2f
-        val base = r.centerY() + 11f * s
-        c.drawText(label, sx, base, tp)
-        val ap = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 3f * s; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-        val ax = sx + tw + gap; val ay = base
-        c.drawLine(ax, ay, ax + aw, ay - aw, ap)
-        c.drawPath(Path().apply { moveTo(ax + 5f * s, ay - aw); lineTo(ax + aw, ay - aw); lineTo(ax + aw, ay - aw + 17f * s) }, ap)
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; color = Color.WHITE; textSize = r.height() * .3f; textAlign = Paint.Align.CENTER }
+        val fm = tp.fontMetrics
+        c.drawText("Get started", r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, tp)
         c.restore()
     }
 
