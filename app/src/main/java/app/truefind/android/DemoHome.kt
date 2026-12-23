@@ -27,7 +27,7 @@ object DemoHome {
         val list = if (g) GIRLS else BOYS
         val (n, c) = list[i % list.size]
         val busy = i % 5 == 3
-        return JSONObject().put("id", "demo-${if (g) "g" else "b"}$i").put("user_id", "demo-u${if (g) "g" else "b"}$i").put("name", "$n Sharma").put("full_name", "$n Sharma")
+        return JSONObject().put("id", "demo-${if (g) "g" else "b"}$i").put("user_id", "demo-u${if (g) "g" else "b"}$i").put("name", "$n Sharma").put("full_name", "$n Sharma").put("photo", "")
             .put("age", 20 + (i * 3) % 8).put("gender", if (g) "female" else "male").put("city", c).put("online", i % 7 != 6).put("busy", busy)
             .put("verified", i % 3 != 1).put("week_talk_minutes", listOf(842, 615, 410, 260, 190, 120, 75, 40, 0, 0)[i % 10]).put("last_active", iso(1))
     }
@@ -186,9 +186,9 @@ object DemoHome {
                         }
                     })
                 } else JSONObject().put("followers", 128).put("following", 36).put("people", JSONArray().apply {
-                    for (i in 0 until 6) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("state", "Haryana")
+                    for (i in 0 until 6) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("photo", "").put("gender", p.optString("gender")).put("state", "Haryana")
                         .put("online", i % 2 == 0).put("verified", i % 3 == 0).put("i_follow", i % 2 == 1).put("follows_me", payload.optString("kind") == "followers" || i == 0)) }
-                }).put("suggestions", JSONArray().apply { for (i in 6 until 9) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("i_follow", false).put("follows_me", false)) } })
+                }).put("suggestions", JSONArray().apply { for (i in 6 until 9) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("photo", "").put("gender", p.optString("gender")).put("i_follow", false).put("follows_me", false)) } })
                 else -> JSONObject().put("ok", true).put("followers", 128).put("following", 37)
             }
             "referral" -> if (payload.optString("action") == "mine") JSONObject().put("enabled", true).put("code", "TF7K2QX").put("reward", 50).put("min_recharge", 49)

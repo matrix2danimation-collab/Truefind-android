@@ -614,10 +614,10 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
         } else {
             val f = ps.isFemale
             infoList(view, listOf(
-                "How do I add coins?" to "Open Wallet from the bottom bar and choose a top-up.",
+                "How do I add coins?" to "Tap the coins at the top of Home and choose a pack.",
                 "How do I report someone?" to "Open their profile or chat, tap the menu and choose Report.",
-                "How many photos and reels can I add?" to "Up to 5 photos and 5 reels (each up to 30 seconds). Tap New on your Profile. They show on your profile at once.",
-                (if (f) "How do I become a Creator?" else "How do I become a Host?") to "Open Profile → " + (if (f) "Become a Creator" else "Become a Host") + " and follow the steps.",
+                "How do I change my avatar?" to "Open Profile, tap Avatar and choose one.",
+                (if (f) "How do I become a Creator?" else "How do I become a Host?") to (if (f) "Open Go Online from the bottom bar and tap Verify now: a short live video and your UPI." else "Open Profile → Settings → Verification and follow the steps."),
                 "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever."))
             val s = PSupport(ctx, ps)
             support = s

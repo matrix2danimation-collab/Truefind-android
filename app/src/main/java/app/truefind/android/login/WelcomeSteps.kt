@@ -823,17 +823,17 @@ internal class BottomLine(private val color: Int) : android.graphics.drawable.Dr
 internal object InfoSheet {
     private val SAFETY = listOf(
         LK.I.Smartphone to "Phone verified by OTP when you sign up",
-        LK.I.BadgeCheck to "Identity, photo and voice verification badges on profiles",
+        LK.I.BadgeCheck to "Creators pass a voice check and a live video check before they earn",
         LK.I.Ban to "Block anyone instantly from any profile or chat",
         LK.I.Flag to "Report a profile and moderators review it",
-        LK.I.Eye to "You control whether your city shows on the map",
+        LK.I.Eye to "You choose whether your city and state are shown",
         LK.I.Lock to "Your phone number, email and documents are never shown to others",
-        LK.I.Wallet to "All payments stay inside the app's secure wallet",
+        LK.I.Wallet to "Coins are bought only through Google Play",
     )
     private val RULES = listOf(
         LK.I.Users to "18+ only. One real account per person",
         LK.I.HeartHandshake to "Be respectful — harassment, abuse or hate speech gets banned",
-        LK.I.TriangleAlert to "No nudity or explicit content in photos or calls",
+        LK.I.TriangleAlert to "No nudity or explicit content in calls, lives or chats",
         LK.I.Wallet to "Never ask another member for money, OTPs or bank details",
         LK.I.Ban to "No fake profiles, impersonation or spam",
         LK.I.Flag to "Break the rules and your account can be suspended",

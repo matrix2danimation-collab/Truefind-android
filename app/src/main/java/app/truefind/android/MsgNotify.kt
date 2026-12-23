@@ -212,13 +212,18 @@ object MsgNotify {
             return round
         }
         if (f.exists()) try { BitmapFactory.decodeFile(f.path)?.let { return it } } catch (e: Throwable) { /* drawn instead */ }
-        return try { AvatarArt.forKey(w.pid.ifEmpty { w.name }, w.gender != "male", 192) } catch (e: Throwable) { null }
+        return drawn(ctx, w)
     }
     private fun faceKept(ctx: Context, w: Who): Bitmap? {
         val f = File(File(ctx.cacheDir, "msg-faces"), "${(w.from.ifEmpty { w.name }).hashCode().toUInt()}.png")
         if (f.exists()) try { BitmapFactory.decodeFile(f.path)?.let { return it } } catch (e: Throwable) { /* drawn instead */ }
-        return try { AvatarArt.forKey(w.pid.ifEmpty { w.name }, w.gender != "male", 192) } catch (e: Throwable) { null }
+        return drawn(ctx, w)
     }
+    /** no avatar chosen: the same illustrated face the app's cards show for this member (23 Dec 2026; before, another drawing) */
+    private fun drawn(ctx: Context, w: Who): Bitmap? = try {
+        val girl = w.gender != "male"
+        (if (w.from.isEmpty()) null else Tf.pic(ctx, TrueFindArt.face(girl, w.from))?.let { roundOf(it) }) ?: AvatarArt.forKey(w.pid.ifEmpty { w.name }, girl, 192)
+    } catch (e: Throwable) { null }
     private fun roundOf(src: Bitmap): Bitmap {
         val n = minOf(src.width, src.height)
         val sq = Bitmap.createBitmap(src, (src.width - n) / 2, (src.height - n) / 2, n, n)

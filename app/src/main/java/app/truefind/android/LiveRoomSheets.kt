@@ -1034,11 +1034,11 @@ object LiveRoomSheets {
             top.addView(tc, DK.llp(0, DK.WRAP, 1f))
             col.addView(top)
             listOf(Triple(DIcon.SHIELD_CHECK, "Be Respectful", "Treat everyone with kindness and respect. No bad language."),
-                Triple(DIcon.VIDEO, "No Nude or Adult Content", "No explicit, vulgar or illegal content on camera, in chat or in your photo."),
+                Triple(DIcon.VIDEO, "No Nude or Adult Content", "No explicit, vulgar or illegal content on camera or in chat."),
                 Triple(LK.MEGAPHONE, "No Harassment", "No abuse, threats, hate speech or bullying of anyone."),
                 Triple(LK.LINK2, "No Spam or Promotion", "No links, outside ads or selling. No asking for money."),
                 Triple(LK.LOCK, "Keep Contacts Private", "No phone numbers, social media IDs or links in any form. They are blocked."),
-                Triple(DIcon.USERS, "Keep it Real", "Use your real photo and be yourself. Only 18+ can join.")).forEach { (ic, t, sub) ->
+                Triple(DIcon.USERS, "Keep it Real", "Be yourself and be honest. Only 18+ can join.")).forEach { (ic, t, sub) ->
                 val r = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }

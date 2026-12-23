@@ -93,6 +93,8 @@ shot c14-connect-error 11 $C stage-error
 # the voice call
 shot c20-voice-she-talks 12 $C voice-talkp
 shot c21-voice-both-talk 12 $C voice-talkmp
+# the Play Store picture of a call (what a real call shows)
+shot c21s-voice-store 12 $C voice-store-talkmp
 shot c22-voice-muted-speaker 12 $C voice-talkp-muted-speaker
 shot c22b-voice-she-muted 12 $C voice-talkm-peermute
 shot c22c-video-both-muted 12 $C video-muted-peermute

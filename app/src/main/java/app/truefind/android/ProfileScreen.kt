@@ -848,7 +848,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val fol = followCounts?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers"))
         val fwg = followCounts?.get(1) ?: PR.countOf(p, listOf("following_count", "following"))
         val head = ProfileHead.build(ctx, displayRaws, name.ifEmpty { "Your name" }, vInfo.verified, true, "Online", locationText,
-            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, null, myRingNow(), expert = PR.truthy(profile?.opt("is_expert")))
+            fol.toLong(), fwg.toLong(), { openPeople("followers") }, { openPeople("following") }, null, myRingNow())
         headRing = head.setRing
         val av = head.photoBox
         val face = head.face
@@ -1275,7 +1275,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             renderPage()
             refreshShop()
             if (!shopLoaded) loadShop()
-            say(if (name.isEmpty()) "Your profile photo is back." else "Avatar applied.")
+            say(if (name.isEmpty()) "The default avatar is back." else "Avatar applied.")
         }
     }
 

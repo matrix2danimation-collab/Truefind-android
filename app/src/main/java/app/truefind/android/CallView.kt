@@ -979,7 +979,7 @@ class CallView(
             val liked = s.iLiked || landed
             val ended = s.ended
             val v = builtVideo
-            statusText.text = if (s.practice) "Demo call · nothing billed" else "Connected · HD Voice"
+            statusText.text = if (s.practice && !s.previewStore) "Demo call · nothing billed" else "Connected · HD Voice"
             // they gave ME a heart: a banner for a few seconds (the badge on my photo stays)
             if (s.theyLiked && !seenTheirs) { seenTheirs = true; toast("$peerName wants to Reconnect with you", 4000) }
 
@@ -1076,7 +1076,7 @@ class CallView(
             duration.text = if (countDown) CallKit.fmtLeft(left!!) else CallKit.fmt(s.seconds)
             duration.contentDescription = if (countDown) "Time left ${CallKit.fmtLeft(left!!)}" else "Duration ${CallKit.fmt(s.seconds)}"
             balance.text = when {
-                s.practice -> "Demo"
+                s.practice && !s.previewStore -> "Demo"
                 s.billingDelayed -> "Syncing…"
                 else -> s.coins?.toString() ?: "—"
             }

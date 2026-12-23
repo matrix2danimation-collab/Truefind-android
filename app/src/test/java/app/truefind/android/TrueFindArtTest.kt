@@ -45,4 +45,25 @@ class TrueFindArtTest {
         assertEquals(PRing.BRONZE, PRing.tierOf(null))
         assertFalse(PRing.isRing("pr_fake"))
     }
+
+    /**
+     * The avatars' addresses end in .jpg, their files in .png (18 Dec 2026): a loader that opens the address as it stands
+     * finds nothing. The call page did so for five days — everyone on a call was a grey figure (found 23 Dec 2026).
+     */
+    @Test fun everyLoaderOfAppPicturesGoesThroughSourcePath() {
+        val bad = File("src/main/java/app/truefind/android").walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
+            f.readLines().filter { "assets" in it && ".open(" in it && "removePrefix(\"asset:\")" in it && "sourcePath" !in it }.map { "${f.name}: ${it.trim()}" }
+        }.toList()
+        assertTrue(bad.toString(), bad.isEmpty())
+    }
+
+    /** on a call: the picture given, else the face the cards show for the same member — a grey figure only when nobody is known */
+    @Test fun aMemberWithoutAnAvatarHasAFaceOnCallsToo() {
+        assertEquals("asset:truefind/avatars/Kavya.jpg", MemberPortraits.ofCall("asset:truefind/avatars/Kavya.jpg", "u1", girl = true))
+        val face = MemberPortraits.ofCall("", "u1", girl = true)
+        assertEquals("asset:" + TrueFindArt.face(true, "u1"), face)
+        assertTrue(MemberPortraits.bundled(face))
+        assertTrue(MemberPortraits.bundled(MemberPortraits.ofCall("", "u2", girl = false)))
+        assertEquals("", MemberPortraits.ofCall("", "", girl = true))
+    }
 }

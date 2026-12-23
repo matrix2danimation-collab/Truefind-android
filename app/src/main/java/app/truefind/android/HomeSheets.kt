@@ -228,7 +228,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     fun safety(k: String) {
         val (svg, title, text) = when (k) {
             "verified" -> Triple(SAFE_V, "Verified Creators", "Every Creator is checked with a live video and approved by our team before she can earn. Real people only.")
-            "payments" -> Triple(SAFE_L, "Secure Payments", "All payments are 100% safe and encrypted. Your UPI and card details are never shown to anyone.")
+            "payments" -> Triple(SAFE_L, "Secure Payments", "Coins are paid for through Google Play. We never see your card or UPI details.")
             else -> Triple(SAFE_P, "Block Anytime", "Your chats and calls stay private. Your number is never shared, and you can block anyone anytime.")
         }
         dialog(title, text, icon = SvgView(ctx, Svg.of(svg)))

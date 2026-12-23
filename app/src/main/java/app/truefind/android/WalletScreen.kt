@@ -127,7 +127,8 @@ class WalletScreen(
 
     private val main = Handler(Looper.getMainLooper())
     private val PAY_GREEN = WC.payGreen
-    private val earn by lazy { WalletEarn(context) { load(quiet = true) } }
+    private val earnMade = lazy { WalletEarn(context) { load(quiet = true) } }
+    private val earn by earnMade
 
     // ── state (the same as the web page's) ──
     private var app = "truefind"
@@ -190,6 +191,8 @@ class WalletScreen(
     // twice on every visit — the owner's phone, 19 Nov: 14 of the Wallet's 51 frames late, the longest 262 ms.)
     private val drawnFrom = HashMap<String, String>()
     private var drawnMe: String? = null
+    /** Home's getWallet answer, whole: the first visit is drawn from it ([prepare], [drawFromHome]) */
+    private var offered: JSONObject? = null
     private var isAdmin = false
     private var tab = "coins"
     private var reqId = 0
@@ -351,6 +354,7 @@ class WalletScreen(
         shown = on
         if (!on) {
             visibility = View.GONE
+            main.removeCallbacks(offerTick)   // (the clock of the New user offer: only while the page is on screen)
             hiddenAt = System.currentTimeMillis()
             hideKeyboard()
             return
@@ -380,6 +384,8 @@ class WalletScreen(
             refreshQuietly() // back on the Wallet after another page: new balance and history
         }
         if (q["tab"] == "earnings") { tab = "earnings"; renderBody(); renderPayBar() }
+        if (offerClock != null) { main.removeCallbacks(offerTick); main.post(offerTick) }
+        if (earnMade.isInitialized()) earn.opened()
         // back from paying for a plan: say so, and check the plan again shortly
         val st = q["premium"].orEmpty()
         if (q["app"] == "secret" && st.isNotEmpty()) {
@@ -434,6 +440,9 @@ class WalletScreen(
     // ═════════════════ data ═════════════════
 
     private fun startLoad() {
+        // the first visit, with Home's answer at hand: already drawn in a quiet moment (or drawn now), the server is asked
+        // all the same — when its answer is the very same, nothing is built a second time
+        if (app == "truefind" && drawFromHome()) { offered = null; load(initial = true, known = true); loadProfile(); return }
         if (app == "secret") takeOfferedCredits()
         val c = cache[app]
         applyCached(c)
@@ -460,8 +469,45 @@ class WalletScreen(
     fun offer(d: JSONObject) {
         if (shown && app == "truefind") return   // on screen: its own answer is on its way
         val w = d.optJSONObject("wallet") ?: return
+        if (!everShown) offered = d
         cache["truefind"] = Cached(w, list(d.optJSONArray("transactions")), d.str("account_type").ifEmpty { "user" },
             d.str("my_profile_id").ifEmpty { null }, d.num("chat_rate_coins"), d.opt("first_offer") == true)
+    }
+
+    /**
+     * The page drawn once off the screen from the answer Home has read (the server is not asked), in a quiet moment after
+     * Home shows: the first visit is then only a move. (23 Dec 2026, the owner's Xiaomi: the first opening held the screen
+     * 399 ms — the whole page was built inside the tap's own move, and again when the server's same answer came.)
+     */
+    fun prepare() {
+        if (everShown || shown || !drawFromHome()) return
+        keepReady()
+    }
+    /** the page drawn from Home's answer (nothing to do when it already is); false: Home has none yet */
+    private fun drawFromHome(): Boolean {
+        val d = offered ?: return false
+        val sig = try { d.toString() } catch (e: Exception) { return false }
+        if (app == "truefind" && !loading && drawnFrom["truefind"] == sig) return true
+        app = "truefind"
+        take(d, "truefind")
+        loading = false
+        drawnFrom["truefind"] = sig
+        renderAll()
+        return true
+    }
+    /** what a getWallet answer holds, put into the page's state (nothing drawn) */
+    private fun take(d: JSONObject, forApp: String) {
+        wallet = d.optJSONObject("wallet")
+        transactions = list(d.optJSONArray("transactions"))
+        accountType = d.str("account_type").ifEmpty { "user" }
+        profileId = d.str("my_profile_id").ifEmpty { null }
+        rate = d.num("chat_rate_coins")
+        rateDraft = jsNum(rate)
+        if (rateEditReady) rateEdit.setText(rateDraft)
+        firstOffer = forApp == "truefind" && d.opt("first_offer") == true
+        if (forApp == "truefind") boughtOffers = d.optJSONArray("offers_bought")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.toSet() } ?: emptySet()
+        if (forApp == "truefind") offerUntilMs = wParseDate(d.str("offer_until")) ?: 0L
+        cache[forApp] = Cached(wallet, transactions, accountType, profileId, rate, firstOffer)
     }
 
     /**
@@ -493,7 +539,7 @@ class WalletScreen(
     }
 
     /** getWallet for the wallet on screen. A slow answer for the other wallet is dropped. */
-    private fun load(initial: Boolean = false, quiet: Boolean = false, done: ((Boolean) -> Unit)? = null) {
+    private fun load(initial: Boolean = false, quiet: Boolean = false, known: Boolean = false, done: ((Boolean) -> Unit)? = null) {
         val id = ++reqId
         val forApp = app
         // (21 Nov, owner: the Reconnect wallet kept loading forever. A first load that has no answer in 12 s
@@ -520,19 +566,10 @@ class WalletScreen(
             }
             val d = r.data
             val sig = try { d.toString() } catch (e: Exception) { "" }
-            // (only the quiet look after coming back: every other load draws the page as it always did)
-            val same = quiet && !loading && sig.isNotEmpty() && drawnFrom[forApp] == sig
-            wallet = d.optJSONObject("wallet")
-            transactions = list(d.optJSONArray("transactions"))
-            accountType = d.str("account_type").ifEmpty { "user" }
-            profileId = d.str("my_profile_id").ifEmpty { null }
-            rate = d.num("chat_rate_coins")
-            rateDraft = jsNum(rate)
-            if (rateEditReady) rateEdit.setText(rateDraft)
-            firstOffer = forApp == "truefind" && d.opt("first_offer") == true
-            if (forApp == "truefind") boughtOffers = d.optJSONArray("offers_bought")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() }.toSet() } ?: emptySet()
-            if (forApp == "truefind") offerUntilMs = wParseDate(d.str("offer_until")) ?: 0L
-            cache[forApp] = Cached(wallet, transactions, accountType, profileId, rate, firstOffer)
+            // (only the quiet look after coming back, and the first visit drawn from Home's answer: every other load draws
+            // the page as it always did)
+            val same = (quiet || known && note.isEmpty()) && !loading && sig.isNotEmpty() && drawnFrom[forApp] == sig
+            take(d, forApp)
             loading = false
             if (sig.isNotEmpty()) drawnFrom[forApp] = sig else drawnFrom.remove(forApp)
             if (!same) renderAll()
@@ -560,7 +597,8 @@ class WalletScreen(
                 val same = quiet && sig.isNotEmpty() && sig == drawnMe && wasAdmin == isAdmin
                 me = prof
                 drawnMe = sig.ifEmpty { null }
-                if (!same) { renderBody(); renderPayBar() }
+                // (the profile shows only on the Earnings side; without it nothing on the page changes — 23 Dec 2026)
+                if (!same && (showEarnings || wasAdmin != isAdmin)) { renderBody(); renderPayBar() }
             }
             done?.invoke()
         }
@@ -868,6 +906,7 @@ class WalletScreen(
             // owner, 9 Dec 2026: at the very bottom, Earn Coins — Daily free coins and Share & Earn (moved from Home)
             detach(earn)
             body.addView(earn, WV.lp(WV.MATCH, WV.WRAP, l = 2f, r = 2f, t = 34f, b = 8f))
+            if (shown) earn.opened()
         }
         if (coinsView && secret) secretSections()
 
@@ -1233,7 +1272,7 @@ class WalletScreen(
             }
             head.addView(clock, WV.lp(WV.WRAP, WV.WRAP, l = 8f, r = 2f))
             offerClock = clock
-            main.post(offerTick)
+            if (shown) main.post(offerTick)
         }
         box.addView(head, WV.lp(WV.MATCH, WV.WRAP))
         box.addView(packGrid(openOffers, true, 8f), WV.lp(WV.MATCH, WV.WRAP, t = 16f))
@@ -1261,7 +1300,7 @@ class WalletScreen(
     private fun trustGrid(): View {
         val ctx = context
         val items = listOf(
-            Triple(Lu.ShieldCheck, "100% secure", "Paid via Google Play"),
+            Triple(Lu.ShieldCheck, "Secure payment", "Paid via Google Play"),
             Triple("<path d=\"M13 2 3 14h9l-1 8 10-12h-9z\"/>", "Instant coins", "Added right after payment"),
             Triple(Lu.Lock, "Safe & private", "We never see card details"),
             Triple(Lu.Headphones, "Help & support", "Write to us anytime"),
@@ -1466,7 +1505,7 @@ class WalletScreen(
             plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(78f), t = 16f))
             first = false
         } else if (sdOffer) {
-            plans.addView(WV.text(ctx, "First time offer: add your photo, name, age, state and city in your profile to unlock it.", 13.5f, Ui.c("#6C3BEF"), true, 19f),
+            plans.addView(WV.text(ctx, "First time offer: complete your name, age, state and city in your profile to unlock it.", 13.5f, Ui.c("#6C3BEF"), true, 19f),
                 WV.lp(WV.MATCH, WV.WRAP, t = 14f, l = 4f, r = 4f))
         }
         WData.PLANS.forEach { p ->
@@ -2426,8 +2465,8 @@ class WalletScreen(
                 val s = WSheet(this, "Buy coins", { closeFlow() })
                 val c = WV.card(ctx, 18f, 18f).apply { gravity = Gravity.CENTER_HORIZONTAL }
                 c.addView(WCoins.flat(ctx, 44f))
-                c.addView(WV.text(ctx, "Coming soon", 18f, WC.ink, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.WRAP, WV.WRAP, t = 10f))
-                c.addView(WV.text(ctx, "Buying coins is not available yet. We are connecting UPI payments, and you will be able to buy coins here very soon. No money is taken from you now.",
+                c.addView(WV.text(ctx, "Not available right now", 18f, WC.ink, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.WRAP, WV.WRAP, t = 10f))
+                c.addView(WV.text(ctx, "Google Play could not open the payment just now. Please try again in a little while. No money was taken.",
                     14f, WC.sub, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 6f))
                 s.content.addView(c, WV.lp(WV.MATCH, WV.WRAP))
                 s.content.addView(WV.primary(ctx, "OK").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 14f))

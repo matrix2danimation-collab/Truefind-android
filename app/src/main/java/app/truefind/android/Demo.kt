@@ -31,7 +31,8 @@ object Demo {
                 .put("viewers", 60 - k).put("level", 1).put("category", if (k % 2 == 0) "Chat" else "Music").put("host", JSONObject().put("name", names[k % names.size]).put("user_id", "u$k").put("photo", "")))
         })
         for (i in 5 until names.size) rooms.getJSONObject(i).put("name", "Sing with me").put("category", "Music")
-        return JSONObject().put("rooms", rooms).put("can_host", true)
+        // (the faces the server's answer gets in Api.call: without this the test pictures showed grey figures)
+        return JSONObject().put("rooms", rooms).put("can_host", true).also { MemberPortraits.resolve("liveRoom", it) }
     }
     /** … and three dances (the Live Dance card) */
     fun danceHomeData(): JSONObject {
@@ -40,7 +41,7 @@ object Demo {
             rooms.put(JSONObject().put("id", "dn$i").put("mode", "solo").put("title", "Dance").put("live", true).put("viewers", 20 - i)
                 .put("host", JSONObject().put("name", n).put("user_id", "d$i").put("photo", "")))
         }
-        return JSONObject().put("rooms", rooms)
+        return JSONObject().put("rooms", rooms).also { MemberPortraits.resolve("liveDance", it) }
     }
     var premium = false          // the made-up user has a Reconnect plan
     var girl = false              // the made-up user is a girl (sees boys)

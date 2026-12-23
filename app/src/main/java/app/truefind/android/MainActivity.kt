@@ -272,6 +272,11 @@ class MainActivity : ComponentActivity() {
             AppHealth.issue("hang", "frozen", code = "RESTARTED", detail = "Frame recovery timed out — restarting · $note", now = true)
             AppHealth.saveNow()
         } catch (e: Throwable) { }
+        openAfresh()
+    }
+
+    /** the app closes and opens again at once: nothing it held in memory is left */
+    private fun openAfresh() {
         try {
             val i = packageManager.getLaunchIntentForPackage(packageName)?.apply {
                 addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -757,7 +762,23 @@ class MainActivity : ComponentActivity() {
         enterNative(t, false)
     }
 
+    /** the account that signed out while the app stayed open ("" = none did) */
+    private var leftAccount = ""
+    private var openingAfresh = false
+
     private fun enterNative(target: String, restored: Boolean, move: Router.Move = Router.Move.RESET) {
+        // Another account signed in while the app stayed open: every page still holds the last one's name, coins and
+        // earnings. The app opens afresh, so the next person never sees them, not even for a moment (23 Dec 2026).
+        if (openingAfresh) return
+        val account = ReadCache.account()
+        if (leftAccount.isNotEmpty() && account.isNotEmpty() && account != leftAccount) {
+            openingAfresh = true
+            note("another account: the app opens afresh")
+            Auth.keepNow(this)   // (the new sign-in is on the phone before the app closes)
+            showBusy(true)
+            openAfresh()
+            return
+        }
         native = true; leaving = false; signingOut = false
         main.removeCallbacks(leaveTimeout); showBusy(false)
         Session.save(this)
@@ -823,6 +844,7 @@ class MainActivity : ComponentActivity() {
         if (!leaving && native) return
         main.removeCallbacks(leaveTimeout)
         val old = Api.token
+        ReadCache.account().let { if (it.isNotEmpty()) leftAccount = it }
         ReadCache.clear()   // the saved answers belong to the account that is leaving
         Session.clear(this)
         GoOnlineMode.clear(this)
@@ -1314,6 +1336,9 @@ class MainActivity : ComponentActivity() {
         // the chat page itself, made once off the screen (nothing opened, nothing asked from the server): the first chat
         // opened is then only filled and slid in, not built first (owner, 8 Dec 2026: "चैट … प्रोफाइल खोलते टाइम … कहीं भी हैंग ना हो")
         whenQuiet(5200, "a chat") { if (chatRoom == null) room() }
+        // the Wallet, drawn once from the balance Home has just read (nothing asked from the server): its first opening held
+        // the screen longest of all pages (his phone's report, 22 Dec 2026: 399 ms)
+        whenQuiet(6400, "Wallet") { if (!walletPreviewing) wallet.prepare() }
     }
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {

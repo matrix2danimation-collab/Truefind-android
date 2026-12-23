@@ -302,7 +302,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             if (creator) column.addView(sdRow(), DashK.lp(m, -1f, -2f))
             column.addView(chartCard(data, loading, creator), DashK.lp(m, -1f, -2f))
         }
-        if (!loading && creator) column.addView(DashK.t(ctx, m, "Earnings are counted when a call, gift or game is settled. To take money out, open Wallet → Earnings.${if (data!!.optBoolean("capped")) " Very old activity may not be shown in the graph." else ""}", 12f, DashK.SUB, lh = 17.4f).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { setMargins(m.pi(4f), 0, m.pi(4f), 0) })
+        if (!loading && creator) column.addView(DashK.t(ctx, m, "Earnings are counted when a call or gift is settled. To take money out, open Go Online and tap Withdraw.${if (data!!.optBoolean("capped")) " Very old activity may not be shown in the graph." else ""}", 12f, DashK.SUB, lh = 17.4f).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { setMargins(m.pi(4f), 0, m.pi(4f), 0) })
         if (!loading && data!!.optBoolean("partial") && err.isEmpty()) column.addView(DashK.t(ctx, m, "Some numbers could not load right now. Open again in a moment to refresh.", 12f, DashK.SUB).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
         if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, Ui.c("#B91C1C")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
         if (y > 0) scroll.post { scroll.scrollTo(0, y) }

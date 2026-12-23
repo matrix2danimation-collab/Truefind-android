@@ -2,6 +2,7 @@ package app.truefind.android
 
 import androidx.core.content.edit
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -199,6 +200,10 @@ object Auth {
         }
         return true
     }
+
+    /** the kept sign-in is written to the phone now, not "in a moment" (the app is about to close itself) */
+    @SuppressLint("ApplySharedPref")
+    fun keepNow(ctx: Context) { try { prefs(ctx).edit().commit() } catch (e: Throwable) { } }
 
     /** signed out on this phone: the tokens are forgotten (the server is told by [logout]) */
     fun clear(ctx: Context) {

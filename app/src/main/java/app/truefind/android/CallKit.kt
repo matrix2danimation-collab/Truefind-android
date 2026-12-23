@@ -438,7 +438,8 @@ object CallPics {
         when {
             raw.startsWith(DRAWN) -> faces.get(raw)
             raw.startsWith("data:") -> { val b = Base64.decode(raw.substringAfter(","), Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size) }
-            raw.startsWith("asset:") -> ctx.assets.open(MemberPortraits.artwork(raw).removePrefix("asset:")).use { BitmapFactory.decodeStream(it) }
+            // (sourcePath: the avatars are PNG files since 18 Dec 2026, their addresses still say .jpg — the call page showed a grey figure)
+            raw.startsWith("asset:") -> ctx.assets.open(TrueFindArt.sourcePath(MemberPortraits.artwork(raw).removePrefix("asset:"))).use { BitmapFactory.decodeStream(it) }
             else -> null
         }
     } catch (e: Throwable) { null }

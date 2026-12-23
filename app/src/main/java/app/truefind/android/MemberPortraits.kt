@@ -14,6 +14,13 @@ object MemberPortraits {
         return "asset:" + TrueFindArt.path(group[Math.floorMod(index, group.size)])
     }
 
+    /**
+     * The picture of someone on the call page: the one that came with the call, else the same illustrated face the
+     * app's cards show for this member (nobody who has not chosen an avatar is a grey figure there; 23 Dec 2026).
+     */
+    fun ofCall(photo: String, id: String, girl: Boolean): String =
+        photo.ifEmpty { if (id.isEmpty()) "" else "asset:" + TrueFindArt.face(girl, id) }
+
     // Remap the original demo art too, including references from the previous version's read cache.
     fun artwork(value: String): String {
         val path = value.removePrefix("asset:")

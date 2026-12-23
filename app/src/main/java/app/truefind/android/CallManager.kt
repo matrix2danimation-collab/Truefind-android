@@ -407,7 +407,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         v.outlineProvider = null
         root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         incomingView = v
-        v.setPhoto(Tf.s(c, "caller_photo"))
+        // (calls are between a boy and a girl: the caller's own face when no avatar was chosen)
+        v.setPhoto(MemberPortraits.ofCall(Tf.s(c, "caller_photo"), Tf.s(c, "caller_id"), girl = !GoOnlineMode.isGirl(act)))
         // in the background the ringing notification (Push) rings; the app rings once it is on screen
         if (visible || Push.token(act).isEmpty()) ringer.start()
         // while it rings: still ringing? (the caller may hang up); and a safety stop when it would have timed out

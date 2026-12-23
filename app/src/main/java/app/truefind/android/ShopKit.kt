@@ -308,8 +308,8 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val ctx = context
         val selected = MyRing.avatar
         grid.addView(Tf.t(ctx, "Choose your avatar", 21f, T36.INK))
-        grid.addView(Tf.t(ctx, "Use one avatar across True Find. Your name and gallery stay the same.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
-        if (selected != null) grid.addView(Tf.t(ctx, if (applying == "") "Saving…" else "Use my profile photo", 14f, T36.PRI).apply {
+        grid.addView(Tf.t(ctx, "Everyone sees this avatar across True Find.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
+        if (selected != null) grid.addView(Tf.t(ctx, if (applying == "") "Saving…" else "Use the default avatar", 14f, T36.PRI).apply {
             background = Tf.box(T36.TINT, 12f); gravity = Gravity.CENTER
             isEnabled = applying == null; setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
         }, Tf.ll(Tf.M, Ui.dpi(46f), b = 12f))

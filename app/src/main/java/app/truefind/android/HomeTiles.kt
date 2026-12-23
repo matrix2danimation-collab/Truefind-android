@@ -190,7 +190,7 @@ object HomeTiles {
         f.addView(Tf.tpx(ctx, brand, m.px(15f), Ui.c("#4C34B2")))
         // what keeps members safe — only what the app really does (owner, 19 Nov: no "100 % trusted", no © line)
         for ((i, line) in listOf(
-            "Every new photo is checked by our team",
+            "Creators are checked by our team before they earn",
             "Phone numbers and links are blocked in chats",
             "Report or block anyone, anytime",
         ).withIndex()) {

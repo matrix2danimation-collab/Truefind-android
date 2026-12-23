@@ -34,8 +34,11 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         addView(daily, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         addView(share, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         draw()
-        load()
     }
+
+    private var asked = false
+    /** the Wallet is on screen: today's coins and my share code are asked for, once (never while the page is only kept ready) */
+    fun opened() { if (asked) return; asked = true; load() }
 
     private fun load() {
         Api.invoke("claimDailyCoins", JSONObject().put("peek", true)) { r ->

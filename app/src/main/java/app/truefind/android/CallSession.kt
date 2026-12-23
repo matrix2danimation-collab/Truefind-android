@@ -212,7 +212,7 @@ class CallSession(
                         if (disposed) return
                         if (p != null && p.first.isNotEmpty()) otherName = p.first
                         val photo = p?.second.orEmpty().ifEmpty { Tf.s(h, "photo") }.ifEmpty { if (role == "callee") Tf.s(c, "caller_photo") else "" }
-                        if (photo.isNotEmpty()) otherPhoto = photo
+                        MemberPortraits.ofCall(photo, otherId, girl = !GoOnlineMode.isGirl(ctx)).let { if (it.isNotEmpty()) otherPhoto = it }
                         emit()
                     }
                     if (o.first.isNotEmpty()) apply(o) else peerFromRecent(otherId) { apply(it) }
@@ -237,7 +237,9 @@ class CallSession(
         val q = JSONObject().put("\$or", JSONArray().put(JSONObject().put("created_by_id", uid)).put(JSONObject().put("demo_user_id", uid)))
         Api.filter("UserProfile", q, limit = 1) { r ->
             val p = if (r.ok) Tf.list(r).firstOrNull() else null
-            done(Tf.s(p, "full_name") to (MemberPortraits.chosen(Tf.s(p, "card_avatar")) ?: Tf.s(p, "profile_picture")))
+            val photo = MemberPortraits.chosen(Tf.s(p, "card_avatar")) ?: Tf.s(p, "profile_picture")
+            // (my own record, no avatar chosen: the face my card shows; other people's records are private and come back empty)
+            done(Tf.s(p, "full_name") to if (p == null) photo else MemberPortraits.ofCall(photo, uid, girl = Tf.s(p, "gender") == "female"))
         }
     }
 
@@ -872,6 +874,7 @@ class CallSession(
             }
             else -> {
                 practiceSec = if (scene.contains("long")) 754 else 83
+                previewStore = scene.contains("store")
                 val talk = Regex("talk([mp]+)").find(scene)?.groupValues?.get(1).orEmpty()
                 peerSpeaking = talk.contains("p")
                 meSpeaking = talk.contains("m")
@@ -897,6 +900,8 @@ class CallSession(
 
     /** test pictures: a real call's stage screen is drawn (not the practice call) */
     private var previewAsReal = false
+    /** the Play Store pictures: the page as a real call shows it ("Connected", the balance), not as the practice call */
+    var previewStore = false; private set
     /** test pictures: the coins charged on the "Call ended" card */
     var previewCharge = 0L; private set
     /** test pictures: the low-balance pill and the seconds left */
