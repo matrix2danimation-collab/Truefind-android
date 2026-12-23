@@ -40,7 +40,7 @@ internal object LoginApi {
             val token = Auth.fresh()
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 requestMethod = method
-                connectTimeout = 15000
+                connectTimeout = minOf(15000, timeoutMs)
                 readTimeout = timeoutMs
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("X-App-Id", Supa.APP_ID)
@@ -76,6 +76,9 @@ internal object LoginApi {
         demo?.let { d -> main.postDelayed({ done(d("fn", name, payload)) }, 350); return }
         run({ sendRenewing("POST", "${Api.base}/functions/$name", payload.toString()) }, done)
     }
+
+    /** One quick ask on the caller's own thread (never the main one), 5 seconds at most: sendPhoneOtp before a login code. */
+    fun askFirst(name: String, payload: JSONObject): R = send("POST", "${Api.base}/functions/$name", payload.toString(), 5000)
 
     /** entities.UserProfile.filter(query): the member's own profile (signed in) */
     fun profiles(query: JSONObject, limit: Int = 0, done: (R) -> Unit) {

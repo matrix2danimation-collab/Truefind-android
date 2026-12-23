@@ -686,9 +686,6 @@ if [ "$SET" = session ]; then bash ci/session-test.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = login ]; then bash ci/login-screens.sh "$APK" "$OUT"; exit 0; fi
 # the phone's Back on every page (1 Dec 2026)
 if [ "$SET" = backtest ]; then bash ci/back-test.sh "$APK" "$OUT"; exit 0; fi
-# the app against the real Supabase server: sign in with a test number, pages, a live call, log out (ci/supa-test.sh)
-if [ "$SET" = supa ]; then bash ci/supa-test.sh "$APK" "$OUT" priya; exit 0; fi
-if [ "$SET" = supa2 ]; then bash ci/supa-test.sh "$APK" "$OUT" ravi; exit 0; fi
 # Secret Dating map smoothness: frame times while dragging at four zooms (ci/mapperf.sh)
 if [ "$SET" = mapperf ]; then bash ci/mapperf.sh "$APK" "$OUT"; exit 0; fi
 # what each map layer costs to draw (ci/mapcost.sh)

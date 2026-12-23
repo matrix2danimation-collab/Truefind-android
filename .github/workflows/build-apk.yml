@@ -38,7 +38,7 @@ jobs:
       - name: Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.14.3"
 
@@ -210,7 +210,7 @@ jobs:
       # the same file on the Releases page (one tap to download it on the phone, then upload it in Play Console)
       - name: Put the Play Store bundle on the Releases page
         if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && hashFiles('TrueFind-play.aab') != ''
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: play-build
           name: Google Play build
@@ -268,7 +268,7 @@ jobs:
       # only main reaches the phone's Update button; work branches are tested first
       - name: Put the APK on the Releases page
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: test-build
           name: Test build
@@ -282,7 +282,7 @@ jobs:
       # the Preview app (branch supabase-app): its own release, read only by the Preview app's Update button
       - name: Put the Preview APK on the Releases page
         if: env.TF_PREVIEW == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: preview-build
           name: Preview build
@@ -324,7 +324,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Photograph the native screens on an Android phone (emulator)
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           arch: x86_64

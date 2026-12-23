@@ -823,13 +823,13 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         Api.async({
             val bytes = try { v.readBytes() } catch (e: Throwable) { null }
             if (bytes == null) "" else {
-                // private first; a normal upload when that is not possible
-                val a = PUp.send(true, bytes, name, "video/mp4")
-                val uri = if (a.ok) PR.s(a.data, "file_uri").ifEmpty { PR.s(a.data.optJSONObject("data"), "file_uri") } else ""
-                uri.ifEmpty {
-                    val b = PUp.send(false, bytes, name, "video/mp4")
-                    if (b.ok) PR.s(b.data, "file_url").ifEmpty { PR.s(b.data, "url") }.ifEmpty { PR.s(b.data.optJSONObject("data"), "file_url") } else ""
+                // private only, asked twice. (Until 23 Dec 2026 a second, open upload stood here for when the private one
+                // failed: a creator's face video could have ended up at an address anyone can open.)
+                fun sent(): String {
+                    val a = PUp.send(true, bytes, name, "video/mp4")
+                    return if (a.ok) PR.s(a.data, "file_uri").ifEmpty { PR.s(a.data.optJSONObject("data"), "file_uri") } else ""
                 }
+                sent().ifEmpty { try { Thread.sleep(1500) } catch (e: Throwable) { }; sent() }
             }
         }) { uri ->
             if (!alive) return@async

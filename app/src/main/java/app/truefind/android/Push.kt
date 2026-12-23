@@ -43,6 +43,18 @@ object Push {
     const val EXTRA_URL = "tf_push_url"
     const val EXTRA_CALL = "tf_push_call"
     const val EXTRA_ACT = "tf_push_act"
+    private const val EXTRA_KEY = "tf_push_key"
+    /**
+     * This phone's own mark on a call notification's tap (23 Dec 2026, security check): any app on the phone may start True
+     * Find's screen, and one that wrote "call …, answer" on it got the call page over the lock screen. A call opens this way
+     * only with the mark, which never leaves the phone.
+     */
+    @Synchronized private fun tapKey(ctx: Context): String {
+        val p = prefs(ctx)
+        p.getString(EXTRA_KEY, null)?.takeIf { it.isNotEmpty() }?.let { return it }
+        return java.util.UUID.randomUUID().toString().also { p.edit().putString(EXTRA_KEY, it).apply() }
+    }
+    fun ownTap(ctx: Context, i: Intent): Boolean = i.getStringExtra(EXTRA_KEY) == tapKey(ctx)
     private const val CH_CALL = "tf_calls"
     internal const val CH_MSG = "tf_messages"
     private const val CH_INFO = "tf_info"
@@ -193,6 +205,7 @@ object Push {
             action = "app.truefind.android.PUSH.$req"
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(EXTRA_URL, url); putExtra(EXTRA_CALL, call); putExtra(EXTRA_ACT, act)
+            if (call.isNotEmpty()) putExtra(EXTRA_KEY, tapKey(ctx))
         }
         return PendingIntent.getActivity(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }

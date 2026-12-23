@@ -242,30 +242,6 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * 60 pictures a second (owner, 10 Dec 2026 — his phone's own speed reports: the same Home was late in 12% of its
-     * frames at 60 a second and in 35% at 90 a second, and the phone ran "severe" hot). A steady 60 looks smoother than a
-     * 90 that keeps missing, and the phone stays cooler. Only the rate changes (same screen size); a phone without a 60
-     * mode keeps its own.
-     */
-    private fun sixty() {
-        try {
-            @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
-            val cur = d.mode
-            val m = d.supportedModes.filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
-                .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
-            if (kotlin.math.abs(m.refreshRate - 60f) > 1.5f) return
-            // (10 Dec 2026, evening) only Android's plain way now. The extra ways added for Xiaomi (a second rate request and
-            // Android 15's per-view frame-rate vote, through a back door) came in with 999 — and from 1007 on, the owner's
-            // phone had its first "screen stopped, app waiting for a frame that never came" freezes, coming back from Recents.
-            // His Speed check shows 60 a second with this plain way alone.
-            window.attributes = window.attributes.apply {
-                preferredDisplayModeId = m.modeId
-                preferredRefreshRate = 0f // One display vote at startup, never a mode change on resume.
-            }
-        } catch (e: Throwable) { }
-    }
-
-    /**
      * (10 Dec 2026, owner: "reopened from Recents — the screen froze, nothing worked") AppHealth's watcher calls this
      * when the main thread is idle but no message gets through: Android is holding them back until the next screen
      * frame, and that frame never comes. It asks Android for a frame again (the plain way) and notes what waits at the
@@ -360,7 +336,11 @@ class MainActivity : ComponentActivity() {
         root.background = appBg
         boot("start")
         setContentView(root)
-        sixty()
+        // The phone's own picture rate (60, 90 or 120) is never asked to change (23 Dec 2026). From 10 Dec the app asked for a
+        // steady 60; on the owner's Xiaomi every way back from Recents (90 a second) into the app then switched the screen's
+        // mode, and some of those switches lost the frame the app was waiting for: Home stood still and had to start again
+        // (App Health: 21 restarts in 11 days, none before the ask, none on a phone that ignores it). What made 90 heavy
+        // then is gone: moving things draw in every other frame there (FrameGate), cards are drawn once.
         addNavyStrip()
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
@@ -950,6 +930,7 @@ class MainActivity : ComponentActivity() {
         val url = i.getStringExtra(Push.EXTRA_URL)
         if (call.isEmpty() && url == null) return null
         i.removeExtra(Push.EXTRA_CALL); i.removeExtra(Push.EXTRA_URL)
+        if (call.isNotEmpty() && !Push.ownTap(this, i)) return null   // not from our own notification: the app just opens
         if (call.isNotEmpty()) {
             android.util.Log.i("TFDBG", "push open call=$call act=${i.getStringExtra(Push.EXTRA_ACT).orEmpty()} cold=$cold")
             showOverLock(true)

@@ -338,8 +338,9 @@ class ExpertTalkScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             watchBusy = false
             if (!watching) return@call
             if (!r.ok) {
-                // no longer an expert (left Expert Talk): stop; anything else (no internet, a busy server): later
-                if (r.status == 403) { watching = false; return@call }
+                // no longer an expert (left Expert Talk), or Expert Talk is closed (410, since 22 Dec 2026): stop; anything
+                // else (no internet, a busy server): later
+                if (r.status == 403 || r.status == 410) { watching = false; return@call }
                 watchSoon(60_000)
                 return@call
             }

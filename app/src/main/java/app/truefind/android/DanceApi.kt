@@ -74,6 +74,7 @@ object DanceApi {
     fun photoUrl(src: String, done: (String?) -> Unit) {
         if (src.isBlank()) { done(null); return }
         if (src.startsWith("http://") || src.startsWith("https://")) { done(src); return }
+        if (!Photos.stored(src)) { done(null); return }
         synchronized(signed) { signed[src]?.let { if (System.currentTimeMillis() - it.second < 4 * 60_000L) { done(it.first); return } } }
         if (fake != null || !Api.ready) { done(null); return }
         signPool.execute {
@@ -119,7 +120,7 @@ object DanceImages {
         if (synchronized(failed) { failed.contains(src) }) { done(null); return }
         waiting[key]?.let { it.add(done); return }
         waiting[key] = mutableListOf(done)
-        if (MemberPortraits.bundled(src)) {
+        if (src.startsWith("asset:") || MemberPortraits.bundled(src)) {
             // A local asset never needs a file-signing request. Both loaders complete on main.
             if (round) Photos.load(listOf(src), px) { finish(key, src, it) }
             else Photos.loadFull(src, px) { finish(key, src, it) }

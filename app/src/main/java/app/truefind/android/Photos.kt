@@ -30,6 +30,9 @@ object Photos {
         return TrueFindArt.originalDetail(path)?.copy(Bitmap.Config.ARGB_8888, false)
     }
     private fun local(u: String) = u.startsWith("asset:")
+    /** A file kept on our server: only these get a signed address. Anything else ("null", an old name) is no picture, so it
+     *  is never asked for — every Home open sent about three such asks that could only fail (23 Dec 2026). */
+    fun stored(raw: String) = raw.startsWith("private/") || raw.startsWith("public/") || raw.startsWith("sb://")
     /** the picture's bytes: downloaded, or read from the app for "asset:" */
     private fun bytesOf(u: String): ByteArray? {
         if (local(u)) return assets?.open(TrueFindArt.sourcePath(MemberPortraits.artwork(u).removePrefix("asset:")))?.use { it.readBytes() }
@@ -98,6 +101,7 @@ object Photos {
     fun url(raw: String, done: (String) -> Unit) {
         if (raw.isBlank()) { done(""); return }
         if (raw.startsWith("http") || raw.startsWith("demo:") || local(raw)) { done(raw); return }
+        if (!stored(raw)) { done(""); return }
         cachedLink(raw)?.let { done(it); return }
         signing[raw]?.let { it.add(done); return }
         val session = photoSession

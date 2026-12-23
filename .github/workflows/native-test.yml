@@ -30,7 +30,7 @@ jobs:
       - name: Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.14.3"
 
@@ -81,7 +81,7 @@ jobs:
       - name: Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || yes | sdkmanager --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.14.3"
 
@@ -112,7 +112,7 @@ jobs:
         run: nohup bash -c 'while true; do echo "$(date -u +%T) $(free -m | awk "/Mem:/{print \"mem used \"\$3\" MB, free \"\$4\" MB\"}") $(free -m | awk "/Swap:/{print \"swap used \"\$3\" MB\"}") $(df -h / | awk "NR==2{print \"disk free \"\$4}")"; sleep 10; done' > /tmp/mon.txt 2>&1 &
 
       - name: Open every screen on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # a stuck test or emulator must not eat the whole job: the pictures and the log still come out
         timeout-minutes: 36
         with:

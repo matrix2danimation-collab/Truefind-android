@@ -52,7 +52,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
 
     init {
         screen.contentDescription = "True Find. Live Voice Rooms. Real Indian Friends. Instant Connect. " +
-            "Make your FIRST TRUE friend. Real voices. Real conversations. Anytime. Safe & Private. 10,000+ live talks daily."
+            "Make your FIRST TRUE friend. Real voices. Real conversations. Anytime. Safe & Private. Verified creators."
         setBackgroundColor(WelcomeScreenView.BASE)
         addView(screen)
         addView(start)
@@ -262,7 +262,8 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         c.drawText(line, x(470f) - tp.measureText(line) / 2f, bottom(1341f, h, s), tp)
 
         // ── the safe line (lock + words, x 251–690, baseline 1581) ──
-        val foot = "Safe & Private \u2022 10,000+ live talks daily"
+        // (never a number we can't show is true: "10,000+ live talks daily" stood here until 23 Dec 2026)
+        val foot = "Safe & Private \u2022 Verified creators"
         tp.typeface = fRegular; tp.textSize = fit(fRegular, foot, 412f); tp.color = FOOT
         val fw = tp.measureText(foot)
         val lockW = 15f * s; val gap = 12f * s

@@ -275,6 +275,13 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         val p = phone
         LoginApi.demo?.let { d -> main.postDelayed({ val r = d("fn", "sendPhoneOtp", JSONObject().put("phone", p)); otpSent = true; otpPhone = p; sentAt = SystemClock.elapsedRealtime(); demoOtp = r.data.optString("demo_code"); done("") }, 350); return }
         net.execute {
+            // the server hears the number from the app first (it counts codes per network and lets this number have one);
+            // only its clear "no" stops here — a slow or missing answer never keeps anyone from signing in
+            val ok = try { LoginApi.askFirst("sendPhoneOtp", JSONObject().put("phone", p).put("country_code", "91")) } catch (e: Throwable) { null }
+            if (ok != null && (ok.status == 429 || ok.status == 400) && ok.data.optString("error").isNotEmpty()) {
+                main.post { done(ok.data.optString("error")) }
+                return@execute
+            }
             val r = app.truefind.android.Supa.auth("POST", "otp", JSONObject().put("phone", "+91$p"))
             main.post {
                 android.util.Log.i("TFDBG", "login: otp sent ${r.status}")

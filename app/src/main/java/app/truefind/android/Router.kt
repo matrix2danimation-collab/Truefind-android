@@ -116,10 +116,15 @@ class Router {
     /**
      * Owner, 16 Dec 2026: The old games are removed from True Find (a new game comes later).
      * Any old link to them (a notification, a saved address, a deep link) opens Home instead.
+     * Expert Talk went on 22 Dec 2026 (the server answers "closed"): its links open Open Chat, which has its place in the bar.
      */
     private fun closed(full: String): String {
         val p = full.substringBefore('?').substringBefore('#')
-        return if (p == "/games" || p.startsWith("/games/")) "/" else full
+        return when {
+            p == "/games" || p.startsWith("/games/") -> "/"
+            p == "/expert-talk" || p.startsWith("/expert-talk/") -> "/open-chat"
+            else -> full
+        }
     }
 
     fun go(full: String, state: JSONObject? = null, replace: Boolean = false) {
