@@ -52,7 +52,8 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         val circle = FrameLayout(ctx).apply { background = Tf.circle(One.TINT); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         circle.addView(photo, LayoutParams(-1, -1)); circle.addView(icon, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.CENTER))
         ph.addView(circle, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
-        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
+        // (the rings spread to 248: the words start under them)
+        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { topMargin = Ui.dpi(30f); bottomMargin = Ui.dpi(60f) })
         line = One.title(ctx, "", 26f).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Tf.t(ctx, "", 15f, One.SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }

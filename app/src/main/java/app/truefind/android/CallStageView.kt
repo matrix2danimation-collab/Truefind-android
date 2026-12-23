@@ -59,7 +59,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f))
         }
         ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
-        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(220f), Ui.dpi(179f)).apply { bottomMargin = Ui.dpi(18f) })
+        center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(220f), Ui.dpi(179f)).apply { bottomMargin = Ui.dpi(30f) })
         line = One.title(ctx, "", 26f).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
         sub = Ui.text(ctx, "", 15f, One.SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }

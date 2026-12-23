@@ -260,8 +260,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val now = SystemClock.uptimeMillis()
         // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
 
-        // (one look, 23 Dec 2026: the plain white page behind the moving cards; it was lavender with "TF" doodles)
-        canvas.drawColor(One.PAGE)
+        // (one look, 23 Dec 2026: the page's own white is behind the moving cards; it was lavender with "TF" doodles. No
+        // drawColor here: Explore does not clip its children, and a hidden Explore is still drawn — it would paint every page white)
 
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }

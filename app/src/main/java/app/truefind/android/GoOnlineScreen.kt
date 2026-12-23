@@ -679,14 +679,14 @@ class GoOnlineScreen(
         }
         val left = tile(false)
         left.addView(T36.t(ctx, "$count", 22f, INK, 900, 1.15f).apply { maxLines = 1 })
-        left.addView(T36.t(ctx, if (count == 1) "Reconnect this month" else "Reconnects this month", 12f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        left.addView(T36.t(ctx, if (count == 1) "Reconnect this month" else "Reconnects this month", 11.5f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         stats.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
         val right = tile(true)
         val gRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         gRow.addView(T36.t(ctx, "+${rsPaise(rupeesMonth)}", 22f, One.GREEN, 900, 1.15f).apply { maxLines = 1 })
         right.addView(gRow)
-        right.addView(T36.t(ctx, "Earned this month", 12f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        right.addView(T36.t(ctx, "Earned this month", 11.5f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         stats.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(10f) })
         bonus.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
@@ -739,7 +739,7 @@ class GoOnlineScreen(
         val ctx = context
         val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val bigT = T36.t(ctx, big, 18f, fg, 900, 1.2f).apply { maxLines = 1 }
-        words.addView(bigT)
+        words.addView(bigT, LinearLayout.LayoutParams(-2, -2))
         words.addView(T36.t(ctx, small, 12f, T36.a(fg, 0.88f), 700, 1.25f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(1f) })
         return words to bigT
     }

@@ -74,11 +74,11 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         addView(col, LayoutParams(-1, -1))
         // intro
         val intro = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(4f)) }
-        val ht = FrameLayout(ctx).apply { background = Tf.box(head, 14f) }
-        ht.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Heart, Color.WHITE, 23f, 2f, "#fff")) }, LayoutParams(-2, -2, Gravity.CENTER))
+        val ht = FrameLayout(ctx).apply { background = Tf.box(One.TINT, 14f) }
+        ht.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Heart, One.PRI, 23f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
         intro.addView(ht, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val ic = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        titleView = Tf.t(ctx, "", 19f, ink).lineH(24f)
+        titleView = One.asTitle(Tf.t(ctx, "", 19f, ink).lineH(24f))
         ic.addView(titleView)
         ic.addView(PUi.para(ctx, "Tell people who you are — name, story and photos.", 13f, sub, 18f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         intro.addView(ic, LinearLayout.LayoutParams(0, -2, 1f))
