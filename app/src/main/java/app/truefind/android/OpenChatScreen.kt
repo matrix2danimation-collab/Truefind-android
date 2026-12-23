@@ -62,7 +62,8 @@ object OpenChatArt {
  * A tap on a person shows only Reconnect (no voice or video call here).
  *
  * The owner asked that the page never says the price on the button, how many people read a text or how many are here.
- * A boy is told once, before his very first text, that a text uses 1 coin ([askFirst]).
+ * A boy sees one small line over the box until his very first text: a text uses 1 coin ([hint]; it was a pop-up until
+ * 23 Dec 2026, the owner had it taken away).
  *
  * The server decides everything (function openChat): who sits with whom (30 people at a table), the coins, the words.
  * Live texts come on the table's own private channel ([Realtime.table]); while that is down the page asks by itself.
@@ -125,6 +126,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private val emojiRow = HorizontalScrollView(ctx)
     private val sendBtn = ImageView(ctx)
     private val foot = sdText(ctx, "", 13f, SUB, bold = false)
+    private val hint = hbox(ctx)
+    private val hintText = sdText(ctx, "", 13f, SUB, bold = false)
     private var quiet = false
 
     init {
@@ -168,6 +171,11 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(8f))
             isClickable = true
         }
+        // what a text uses: one small line, gone for good after OK or his first text
+        hint.visibility = GONE
+        hint.addView(hintText.oneLine(), lp(0, WRAP, 1f, l = 6f))
+        hint.addView(sdText(context, "OK", 14f, PURPLE).apply { gravity = Gravity.CENTER; contentDescription = "OK, understood" }.press().onTap { told() }, lp(dpi(48f), dpi(36f)))
+        box.addView(hint, lp(MATCH, WRAP, b = 4f))
         // "Replying to Sneha" / "Edit message", over the box
         bar.apply { background = rounded(PAGE, 14f); setPadding(dpi(14f), dpi(8f), dpi(4f), dpi(8f)); visibility = GONE }
         val words = vbox(context, 1f)
@@ -373,8 +381,13 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun toEnd() { unseen = 0; paintNew(); if (list.isNotEmpty()) rv.scrollToPosition(list.size - 1) }
 
     private fun paintNew() { newPill.isVisible = unseen > 0; newPill.text = if (unseen == 1) "1 new message" else "$unseen new messages" }
+    private val price: Double get() = me?.optDouble("price", 1.0) ?: 1.0
+    private fun needsHint() = !girl && price > 0 && !prefs.getBoolean("told_${myId()}", false)
+    private fun told() { prefs.edit { putBoolean("told_${myId()}", true) }; hint.isVisible = false }
     private fun paintFoot() {
         val m = me
+        hint.isVisible = needsHint()
+        hintText.text = LK.n(price.toLong()).let { if (it == "1") "Each text uses 1 coin" else "Each text uses $it coins" }
         foot.isVisible = m != null && girl
         if (m != null && girl) m.optInt("free_left").let { foot.text = if (it == 1) "1 free text left today" else "$it free texts left today" }
     }
@@ -443,10 +456,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (m != null) {
             if (girl) { if (m.optInt("free_left") <= 0) { warn("Your free texts for today are used. They come back tomorrow."); return } }
             else {
-                val price = m.optDouble("price", 1.0)
                 if (price > 0 && m.optDouble("coins", 0.0) < price) { lowCoins(""); return }
-                // once, before his very first text: what it uses (coins are never taken without having been told)
-                if (price > 0 && !prefs.getBoolean("told_${myId()}", false)) { askFirst { send() }; return }
             }
         }
         if (list.count { it.state == SENDING } >= 3) { say("One moment, your last texts are still going."); return }
@@ -483,6 +493,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                             adapter.notifyItemChanged(list.indexOf(m))
                         }
                     }
+                    if (needsHint()) told()   // (he wrote it with the line in sight)
                     takeMe(r.data.optJSONObject("me")); sending = false; pump()
                 }
                 // the short pause between two texts: it goes by itself when the pause is over
@@ -647,14 +658,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             } else p.addView(big("Reply") { close(); startReply(m) }, lp(MATCH, dpi(54f)))   // (a private chat is between a girl and a boy)
         }
     }
-    private fun askFirst(go: () -> Unit) = sheet { p, close ->
-        p.gravity = Gravity.CENTER_HORIZONTAL
-        p.addView(ShineCoin(context), lp(dpi(64f), dpi(64f), b = 10f))
-        p.addView(title("Each text uses 1 coin"), lp(MATCH, WRAP))
-        p.addView(note("Reading is free. You see this only once."), lp(MATCH, WRAP, t = 8f))
-        p.addView(big("OK, send") { prefs.edit { putBoolean("told_${myId()}", true) }; close(); go() }, lp(MATCH, dpi(54f), t = 18f))
-        p.addView(plain("Not now") { close() }, lp(MATCH, dpi(44f), t = 8f))
-    }
     private fun lowCoins(why: String) = sheet { p, close ->
         p.gravity = Gravity.CENTER_HORIZONTAL
         p.addView(ShineCoin(context), lp(dpi(72f), dpi(72f), b = 10f))
@@ -808,10 +811,11 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             "edit" -> my?.let { startEdit(it) }
             "emoji" -> emojiBtn.performClick()
             "low" -> lowCoins("")
-            "first" -> { prefs.edit { clear() }; setInput("Hello sabko"); send() }
+            "first" -> { prefs.edit { clear() }; paintFoot() }
+            "firstsent" -> { prefs.edit { clear() }; paintFoot(); setInput("Hello sabko"); send() }
             "number" -> { setInput("Call me 98765 43210"); send() }
-            "abuse" -> { prefs.edit { putBoolean("told_${myId()}", true) }; setInput("tu blockedword hai"); send() }
-            "sent" -> { prefs.edit { putBoolean("told_${myId()}", true) }; setInput("Good night everyone"); send(); main.postDelayed({ list.lastOrNull()?.let { react(it, "❤️") } }, 1200) }
+            "abuse" -> { told(); setInput("tu blockedword hai"); send() }
+            "sent" -> { told(); setInput("Good night everyone"); send(); main.postDelayed({ list.lastOrNull()?.let { react(it, "❤️") } }, 1200) }
             "long" -> { setInput(List(170) { "chai" }.joinToString(" ")) }
             "keyboard" -> { input.requestFocus(); (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }
         }

@@ -77,4 +77,5 @@
   text, or how many are here ("ये मत दिखा, बिल्कुल नहीं"). A tap on a person shows **only Reconnect** (no voice / video call). Every girl
   sees "N free texts left today". Swipe = reply, one tap = Edit · Copy, two taps = ❤️, long press = emojis + Reply / Copy / **Delete
   message** (others: Report / Block). 200 words at most; no numbers, no contact details, no abuse in any language (the server checks).
-  A boy is told once, before his first text, that a text uses 1 coin. /expert-talk still opens (booked sessions) but is not in the bar.
+  No pop-up about the price (owner, 23 Dec 2026: "हटा दे इसको"): a boy sees one small line, "Each text uses 1 coin · OK", over the
+  box only until OK or his first text. /expert-talk still opens (booked sessions) but is not in the bar.

@@ -46,6 +46,8 @@ shot oc06-hold-her 3 $P oc --es tf_open holdher
 shot oc07-reply 3 $P oc --es tf_open reply
 shot oc08-edit 3 $P oc --es tf_open edit
 shot oc09-first 3 $P oc --es tf_open first
+shot oc09b-first-sent 5 $P oc --es tf_open firstsent
+shot oc09c-first-girl 5 $P oc --ez tf_girl true --es tf_open first
 shot oc10-low 3 $P oc --es tf_open low
 shot oc11-number 3 $P oc --es tf_open number
 shot oc12-abuse 4 $P oc --es tf_open abuse
