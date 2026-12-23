@@ -123,7 +123,7 @@ object LiveRoomSheets {
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, Ui.dpi(10f)) }
         head.addView(AvatarView(ctx, 58f).apply { set(u.optString("photo")) })
         val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
-        tx.addView(DK.t(ctx, u.optString("name") + if (self) " (you)" else "", 18f, DK.INK))
+        tx.addView(One.asTitle(DK.t(ctx, u.optString("name") + if (self) " (you)" else "", 18f, DK.INK)))
         val video = page.isVideoRoom()
         val audioGuest = co && live.optString("media") == "audio"
         tx.addView(when {
@@ -530,7 +530,9 @@ object LiveRoomSheets {
             if (giftsOnly) {
                 tabsRow.background = null
                 tabsRow.setPadding(0, 0, 0, 0)
-                tabsRow.addView(One.title(ctx, "Send a gift", 20f).apply { gravity = Gravity.CENTER_VERTICAL; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
+                tabsRow.addView(One.sheetHead(ctx, "Send a gift") { dismiss() }.apply {
+                    ((getChildAt(0) as? ViewGroup)?.getChildAt(0))?.contentDescription = "Gifts title"
+                }, DK.llp(0, DK.WRAP, 1f))
                 return
             }
             val viewers = page.room()?.optLong("viewers") ?: 0
@@ -857,7 +859,7 @@ object LiveRoomSheets {
                 pic.addView(CoverView(ctx).apply { set(host.optString("photo")) }, DK.flp())
                 head.addView(pic, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
                 val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
-                tx.addView(DK.t(ctx, room.optString("name"), 18f, DK.INK))
+                tx.addView(One.asTitle(DK.t(ctx, room.optString("name"), 18f, DK.INK)))
                 tx.addView(Ui.text(ctx, "Room ID: ${room.optString("code")}", 14f, DK.SUB, false).apply {
                     setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(DIcon.COPY, DK.SUB, 15f), null); compoundDrawablePadding = Ui.dpi(6f)
                     contentDescription = "Copy Room ID"; isClickable = true; setOnClickListener { page.copyId() }
@@ -1063,7 +1065,7 @@ object LiveRoomSheets {
                 val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 top.addView(LevelBadgeView(ctx, 112f, true).apply { level = lv })
                 val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(14f), 0, 0, 0) }
-                tc.addView(DK.t(ctx, "Level $lv", 26f, DK.INK))
+                tc.addView(One.asTitle(DK.t(ctx, "Level $lv", 26f, DK.INK)))
                 val max = d.optBoolean("max")
                 val xp = d.optLong("xp"); val lxp = d.optLong("level_xp"); val nxp = d.optLong("next_xp")
                 val pct = if (max) 1f else ((xp - lxp).toFloat() / max(1L, nxp - lxp)).coerceIn(0f, 1f)

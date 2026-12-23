@@ -90,7 +90,7 @@ object DanceSheets {
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(AvatarView(ctx, 60f, One.EDGE).apply { set(host.optString("photo")) })
         val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
-        tx.addView(DK.t(ctx, host.optString("name"), 18f, DK.INK).apply {
+        tx.addView(One.asTitle(DK.t(ctx, host.optString("name"), 18f, DK.INK)).apply {
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, VerifiedBadge(16f), null); compoundDrawablePadding = Ui.dpi(4f)
         }, DK.llp(DK.WRAP, DK.WRAP))
         tx.addView(DK.t(ctx, "Host · ${room.optString("language")}", 13.5f, DK.SUB, false))
@@ -290,20 +290,12 @@ object DanceSheets {
         val ctx = s.context
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, Ui.dpi(4f), 0, Ui.dpi(6f)) }
         head.addView(AvatarView(ctx, 76f, One.EDGE).apply { set(u.optString("photo")) })
-        head.addView(DK.t(ctx, u.optString("name"), 19f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
+        head.addView(One.asTitle(DK.t(ctx, u.optString("name"), 19f, DK.INK)).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
         val onStage = page.targets().firstOrNull { it.optString("user_id") == u.optString("user_id") }
         if (onStage != null) head.addView(Ui.text(ctx, onStage.optString("label"), 13f, DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
         s.body.addView(head)
         fun row(icon: String, label: String, danger: Boolean, click: () -> Unit) {
-            s.body.addView(Ui.text(ctx, label, 15f, if (danger) DK.ERR else DK.INK).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(if (danger) One.RED_BG else One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), if (danger) Ui.c("#fecdd3") else DK.LINE) }
-                setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
-                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, if (danger) DK.ERR else DK.PURPLE, 20f), null, null, null); compoundDrawablePadding = Ui.dpi(12f)
-                isClickable = true; contentDescription = label
-                setOnClickListener { click() }
-                Ui.pressable(this, 0.98f)
-            }, DK.llp(DK.MATCH, Ui.dpi(52f), t = 8f))
+            s.body.addView(One.menuRow(ctx, { c -> DIcon(icon, c, 22f) }, label, danger = danger, onClick = click), DK.llp(DK.MATCH, DK.WRAP))
         }
         val isHost = page.hostMode()
         val isDancer = onStage != null && onStage.optString("label") != "Host"
@@ -348,7 +340,7 @@ object DanceSheets {
         val err = DK.t(ctx, "", 14f, DK.ERR, true, 0).apply { visibility = View.GONE }
         s.body.addView(err, DK.llp(t = 8f))
         var busy = false
-        val btn = DK.button(ctx, "Send report", DIcon(DIcon.FLAG, Color.WHITE, 17f), colors = intArrayOf(Ui.c("#f43f5e"), One.RED))
+        val btn = DK.button(ctx, "Send report", DIcon(DIcon.FLAG, Color.WHITE, 17f), colors = intArrayOf(One.RED, One.RED))
         btn.setOnClickListener {
             if (busy) return@setOnClickListener
             val d = details.text.toString().trim()
@@ -433,7 +425,7 @@ object DanceSheets {
         val ctx = s.context
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, Ui.dpi(6f), 0, Ui.dpi(4f)) }
         box.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(54f)) }, DK.llp(Ui.dpi(54f), Ui.dpi(54f)))
-        box.addView(DK.t(ctx, "Not enough coins", 20f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 10f, b = 6f))
+        box.addView(One.asTitle(DK.t(ctx, "Not enough coins", 20f, DK.INK)).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 10f, b = 6f))
         val sb = SpannableStringBuilder("This needs ")
         var a = sb.length; sb.append(DK.n(need)); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
         sb.append(" coins. You have "); a = sb.length; sb.append(DK.n(balance)); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0); sb.append(".")
@@ -447,11 +439,11 @@ object DanceSheets {
     fun confirm(screen: LiveDanceScreen, title: String, text: String, yes: String, onYes: () -> Unit) {
         val s = sheet(screen, null)
         val ctx = s.context
-        s.body.addView(DK.t(ctx, title, 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f, b = 6f))
+        s.body.addView(One.asTitle(DK.t(ctx, title, 20f, DK.INK, true, 0)).apply { gravity = Gravity.CENTER }, DK.llp(t = 6f, b = 6f))
         s.body.addView(DK.t(ctx, text, 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(DK.lineButton(ctx, "Cancel").apply { contentDescription = "Cancel"; setOnClickListener { s.close() } }, DK.llp(0, Ui.dpi(50f), 1f, r = 5f))
-        row.addView(DK.button(ctx, yes, colors = intArrayOf(Ui.c("#f43f5e"), One.RED)).apply { contentDescription = yes; setOnClickListener { s.close(); onYes() } }, DK.llp(0, Ui.dpi(50f), 1f, l = 5f))
+        row.addView(DK.button(ctx, yes, colors = intArrayOf(One.RED, One.RED)).apply { contentDescription = yes; setOnClickListener { s.close(); onYes() } }, DK.llp(0, Ui.dpi(50f), 1f, l = 5f))
         s.body.addView(row)
         screen.sheets.open(s)
     }

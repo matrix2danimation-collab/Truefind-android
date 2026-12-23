@@ -201,7 +201,7 @@ object LK {
     val PURPLE = DK.PURPLE
     val PINK = DK.PINK
     val GRAD = DK.GRAD
-    val RED_GRAD = intArrayOf(Ui.c("#f43f5e"), Ui.c("#dc2626"))
+    val RED_GRAD = intArrayOf(One.RED, One.RED)
     val PINK_GRAD = intArrayOf(Ui.c("#ff4d8d"), Ui.c("#c026d3"))
 
     /** the dark "glass" chips on the room (rgba(22,8,44,.48) + a thin white edge) */

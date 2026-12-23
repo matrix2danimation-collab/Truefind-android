@@ -302,7 +302,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                     background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = floatArrayOf(Ui.dp(18f), Ui.dp(18f), Ui.dp(18f), Ui.dp(18f), 0f, 0f, 0f, 0f) }
                     setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(14f))
                 }
-                row.addView(Ui.text(ctx, "Video Lounges 🎥", 18f, One.INK), DK.llp(0, DK.WRAP, 1f))
+                row.addView(One.title(ctx, "Video Lounges 🎥", 18f), DK.llp(0, DK.WRAP, 1f))
                 val n = liveVideoRooms(screen.home).size
                 if (n > 0) row.addView(Ui.text(ctx, "$n live", 13f, One.PRI))
                 f.addView(row, DK.flp(DK.MATCH, DK.WRAP))

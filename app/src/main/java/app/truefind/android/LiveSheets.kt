@@ -355,10 +355,10 @@ object LiveSheets {
                 fun paint() {
                     fb.text = if (followed) "Following" else "Follow"
                     fb.contentDescription = fb.text
-                    fb.setTextColor(if (followed) DK.PURPLE else Color.WHITE)
-                    fb.background = if (followed) DK.pill(One.TINT) else DK.grad(DK.GRAD, 25f)
-                    fb.elevation = if (followed) 0f else Ui.dp(5f)
-                    fb.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(if (followed) DIcon.CHECK else DIcon.PLUS, if (followed) DK.PURPLE else Color.WHITE, 19f), null, null, null)
+                    // (the main button beside it is Reconnect: "रिकनेक्ट ज़रूर दिखे")
+                    val k = if (followed) "soft" else "second"
+                    fb.setTextColor(One.btnInk(k)); fb.background = One.btnBg(k)
+                    fb.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(if (followed) DIcon.CHECK else DIcon.PLUS, One.btnInk(k), 19f), null, null, null)
                 }
                 paint()
                 fb.setOnClickListener {
@@ -374,7 +374,7 @@ object LiveSheets {
                 }
                 btns.addView(fb, DK.llp(0, Ui.dpi(50f), 1f))
                 // Reconnect (owner, 9 Dec 2026: "रिकनेक्ट ज़रूर दिखे") — their Reconnect chat, the same steps as on a profile
-                if (uid.isNotEmpty()) btns.addView(DK.button(ctx, "Reconnect", DIcon(DIcon.HEART, Color.WHITE, 18f), colors = intArrayOf(Ui.c("#FF4D8D"), Ui.c("#E11D74"))).apply {
+                if (uid.isNotEmpty()) btns.addView(DK.button(ctx, "Reconnect", DIcon(DIcon.HEART, Color.WHITE, 18f)).apply {
                     contentDescription = "Reconnect"
                     setOnClickListener { s.close(); reconnect(screen, uid, prof ?: host) }
                 }, DK.llp(0, Ui.dpi(50f), 1f, l = 10f))
