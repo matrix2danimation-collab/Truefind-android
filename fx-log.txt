@@ -1,0 +1,1630 @@
+--------- beginning of main
+12-23 09:44:03.389 I/TFDBG   ( 4528): boot start 219 ms
+12-23 09:44:03.399 I/TFDBG   ( 4528): boot content 11 ms
+12-23 09:44:03.592 I/TFDBG   ( 4528): boot explore 192 ms
+12-23 09:44:03.866 I/TFDBG   ( 4528): boot secret 275 ms
+12-23 09:44:03.960 I/TFDBG   ( 4528): boot page nav 88 ms
+12-23 09:44:04.368 I/TFDBG   ( 4528): boot page home 408 ms
+12-23 09:44:04.401 I/TFDBG   ( 4528): boot page profile 31 ms
+12-23 09:44:04.413 I/TFDBG   ( 4528): boot page verify 11 ms
+12-23 09:44:04.435 I/TFDBG   ( 4528): boot page expert 20 ms
+12-23 09:44:04.649 I/TFDBG   ( 4528): boot page open chat 213 ms
+12-23 09:44:04.659 I/TFDBG   ( 4528): boot page dash 10 ms
+12-23 09:44:04.663 I/TFDBG   ( 4528): boot page earn 3 ms
+12-23 09:44:04.688 I/TFDBG   ( 4528): boot page recent 22 ms
+12-23 09:44:04.716 I/TFDBG   ( 4528): boot pages 850 ms
+12-23 09:44:04.724 I/TFDBG   ( 4528): boot calls 7 ms
+12-23 09:44:04.799 I/TFDBG   ( 4528): boot wallet 75 ms
+12-23 09:44:04.803 I/TFDBG   ( 4528): boot games 4 ms
+12-23 09:44:04.813 I/TFDBG   ( 4528): boot dance 10 ms
+12-23 09:44:04.853 I/TFDBG   ( 4528): boot status 40 ms
+12-23 09:44:04.861 I/TFDBG   ( 4528): boot status 8 ms
+12-23 09:44:04.869 I/TFDBG   ( 4528): boot live 8 ms
+12-23 09:44:04.873 I/TFDBG   ( 4528): boot login 5 ms
+12-23 09:44:05.104 I/TFDBG   ( 4528): slow task 42 ms: app.ActivityThread$H
+12-23 09:44:05.852 I/TFDBG   ( 4528): slow task 746 ms: a frame (layout + drawing)
+12-23 09:44:05.911 I/TFDBG   ( 4528): slow task 50 ms: AppStatus$$ExternalSyntheticLambda13
+12-23 09:44:05.916 I/TFDBG   ( 4528): secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-23 09:44:05.942 I/TFDBG   ( 4528): slow frame #1 total=2950ms anim=0 layout=680 draw=2 sync=25 issue=28 swap=5 gpu=34
+12-23 09:44:06.100 I/TFDBG   ( 4528): slow task 145 ms: HomeLounges$LiveStrip$grow$1
+12-23 09:44:06.254 I/TFDBG   ( 4528): lap 105.7 ms: updateNow: pages.update
+12-23 09:44:06.255 I/TFDBG   ( 4528): lap 4.9 ms: updateNow: chat open/close
+12-23 09:44:06.282 I/TFDBG   ( 4528): lap 25.4 ms: updateNow: bars, strips
+12-23 09:44:06.285 I/TFDBG   ( 4528): lap 3.7 ms: updateNow: wallet
+12-23 09:44:06.293 I/TFDBG   ( 4528): lap 7.6 ms: updateNow: games
+12-23 09:44:06.432 I/TFDBG   ( 4528): lap 138.8 ms: updateNow: status, notify, rules
+12-23 09:44:06.438 I/TFDBG   ( 4528): lap 6.3 ms: update: updateNow
+12-23 09:44:06.441 I/TFDBG   ( 4528): slow task 297 ms: MainActivity$$ExternalSyntheticLambda11
+12-23 09:44:06.963 I/TFDBG   ( 4528): slow task 504 ms: a frame (layout + drawing)
+12-23 09:44:07.046 I/TFDBG   ( 4528): slow task 82 ms: Api$$ExternalSyntheticLambda23
+12-23 09:44:08.504 I/TFDBG   ( 4528): slow task 1450 ms: a frame (layout + drawing)
+12-23 09:44:08.516 I/TFDBG   ( 4528): fx step start
+12-23 09:44:08.644 I/TFDBG   ( 4528): slow task 70 ms: com.google.android.gms.internal.cloudmessaging.zzf
+12-23 09:44:08.700 I/TFDBG   ( 4528): slow frame #2 total=2358ms anim=6 layout=187 draw=290 sync=1 issue=1447 swap=99 gpu=97
+12-23 09:44:08.762 I/TFDBG   ( 4528): slow task 115 ms: Api$$ExternalSyntheticLambda23
+12-23 09:44:08.961 I/TFDBG   ( 4528): slow task 198 ms: a frame (layout + drawing)
+12-23 09:44:09.222 I/TFDBG   ( 4528): slow frame #3 total=2461ms anim=19 layout=23 draw=0 sync=70 issue=122 swap=205 gpu=259
+12-23 09:44:09.224 I/TFDBG   ( 4528): slow task 247 ms: app.ActivityThread$H
+12-23 09:44:09.241 I/TFDBG   ( 4528): slow frame #4 total=2145ms anim=17 layout=62 draw=57 sync=80 issue=138 swap=102 gpu=101
+12-23 09:44:09.451 I/TFDBG   ( 4528): slow task 226 ms: app.ActivityThread$H
+12-23 09:44:09.529 I/TFDBG   ( 4528): slow task 72 ms: a frame (layout + drawing)
+12-23 09:44:09.615 I/TFDBG   ( 4528): slow frame #5 total=829ms anim=16 layout=15 draw=9 sync=0 issue=23 swap=4 gpu=81
+12-23 09:44:09.677 I/TFDBG   ( 4528): slow task 144 ms: NotifyPrompt$check$1
+12-23 09:44:09.710 I/TFDBG   ( 4528): lap 13.5 ms: home render: the top, the boxes
+12-23 09:44:09.808 I/TFDBG   ( 4528): lap 99.0 ms: home render: Online (sorted off the main thread)
+12-23 09:44:09.818 I/TFDBG   ( 4528): lap 9.1 ms: home render: #New (sorted off the main thread)
+12-23 09:44:09.819 I/TFDBG   ( 4528): slow task 122 ms: Home: the people on the page
+12-23 09:44:10.009 I/TFDBG   ( 4528): slow task 186 ms: a frame (layout + drawing)
+12-23 09:44:10.119 I/TFDBG   ( 4528): slow frame #6 total=632ms anim=49 layout=28 draw=12 sync=0 issue=76 swap=2 gpu=104
+12-23 09:44:10.232 I/TFDBG   ( 4528): slow task 198 ms: a frame (layout + drawing)
+12-23 09:44:10.315 I/TFDBG   ( 4528): slow frame #7 total=464ms anim=34 layout=19 draw=15 sync=0 issue=8 swap=126 gpu=195
+12-23 09:44:10.454 I/TFDBG   ( 4528): slow task 187 ms: a frame (layout + drawing)
+12-23 09:44:10.531 I/TFDBG   ( 4528): slow frame #8 total=483ms anim=69 layout=25 draw=26 sync=0 issue=61 swap=2 gpu=78
+12-23 09:44:10.662 I/TFDBG   ( 4528): slow task 190 ms: a frame (layout + drawing)
+12-23 09:44:10.853 I/TFDBG   ( 4528): slow frame #9 total=488ms anim=24 layout=37 draw=8 sync=0 issue=133 swap=12 gpu=81
+12-23 09:44:10.863 I/TFDBG   ( 4528): slow task 146 ms: a frame (layout + drawing)
+12-23 09:44:11.115 I/TFDBG   ( 4528): slow frame #10 total=483ms anim=9 layout=6 draw=4 sync=14 issue=61 swap=78 gpu=204
+12-23 09:44:11.126 I/TFDBG   ( 4528): slow task 260 ms: a frame (layout + drawing)
+12-23 09:44:11.226 I/TFDBG   ( 4528): slow frame #11 total=527ms anim=69 layout=13 draw=4 sync=0 issue=269 swap=1 gpu=82
+12-23 09:44:11.359 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:44:11.547 I/TFDBG   ( 4528): slow frame #12 total=656ms anim=131 layout=74 draw=38 sync=6 issue=80 swap=143 gpu=189
+12-23 09:44:11.565 I/TFDBG   ( 4528): slow task 186 ms: a frame (layout + drawing)
+12-23 09:44:11.765 I/TFDBG   ( 4528): slow frame #13 total=746ms anim=34 layout=37 draw=19 sync=31 issue=163 swap=13 gpu=74
+12-23 09:44:11.769 I/TFDBG   ( 4528): slow task 185 ms: a frame (layout + drawing)
+12-23 09:44:11.930 I/TFDBG   ( 4528): slow task 158 ms: a frame (layout + drawing)
+12-23 09:44:11.940 I/TFDBG   ( 4528): slow frame #14 total=701ms anim=11 layout=16 draw=1 sync=19 issue=183 swap=1 gpu=79
+12-23 09:44:12.282 I/TFDBG   ( 4528): slow frame #15 total=666ms anim=17 layout=25 draw=1 sync=2 issue=75 swap=77 gpu=230
+12-23 09:44:12.284 I/TFDBG   ( 4528): slow task 350 ms: a frame (layout + drawing)
+12-23 09:44:12.446 I/TFDBG   ( 4528): slow frame #16 total=700ms anim=11 layout=23 draw=2 sync=0 issue=149 swap=202 gpu=219
+12-23 09:44:12.456 I/TFDBG   ( 4528): slow task 170 ms: a frame (layout + drawing)
+12-23 09:44:12.651 I/TFDBG   ( 4528): slow frame #17 total=727ms anim=34 layout=29 draw=8 sync=4 issue=158 swap=13 gpu=64
+12-23 09:44:12.869 I/TFDBG   ( 4528): slow task 405 ms: a frame (layout + drawing)
+12-23 09:44:13.095 I/TFDBG   ( 4528): slow frame #18 total=1016ms anim=21 layout=14 draw=2 sync=2 issue=190 swap=214 gpu=313
+12-23 09:44:13.107 I/TFDBG   ( 4528): slow task 231 ms: a frame (layout + drawing)
+12-23 09:44:13.288 I/TFDBG   ( 4528): slow frame #19 total=811ms anim=5 layout=11 draw=1 sync=13 issue=219 swap=9 gpu=78
+12-23 09:44:13.414 I/TFDBG   ( 4528): slow frame #20 total=916ms anim=13 layout=3 draw=0 sync=6 issue=65 swap=110 gpu=235
+12-23 09:44:13.691 I/TFDBG   ( 4528): slow task 579 ms: NotifyPrompt$check$1
+12-23 09:44:13.716 I/TFDBG   ( 4528): lap 8.8 ms: reconnect apply: the list's sign
+12-23 09:44:13.725 I/TFDBG   ( 4528): lap 8.2 ms: reconnect render: All/Unread, the token chip
+12-23 09:44:13.774 I/TFDBG   ( 4528): lap 46.3 ms: reconnect render: "Reconnect with …?"
+12-23 09:44:13.801 I/TFDBG   ( 4528): slow frame #21 total=880ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=6 gpu=87
+12-23 09:44:13.817 I/TFDBG   ( 4528): lap 45.6 ms: reconnect list: what is made, what goes
+12-23 09:44:13.825 I/TFDBG   ( 4528): lap 8.5 ms: reconnect list: what stays
+12-23 09:44:14.005 I/TFDBG   ( 4528): slow task 179 ms: Reconnect: the rows on the screen
+12-23 09:44:14.005 I/TFDBG   ( 4528): slow task 298 ms: RecentScreen$$ExternalSyntheticLambda10
+12-23 09:44:14.112 I/TFDBG   ( 4528): slow task 82 ms: a frame (layout + drawing)
+12-23 09:44:14.208 I/TFDBG   ( 4528): slow task 95 ms: a frame (layout + drawing)
+12-23 09:44:14.209 I/TFDBG   ( 4528): slow frame #22 total=390ms anim=0 layout=0 draw=0 sync=0 issue=2 swap=9 gpu=87
+12-23 09:44:14.511 I/TFDBG   ( 4528): slow frame #23 total=300ms anim=7 layout=1 draw=2 sync=0 issue=66 swap=83 gpu=222
+12-23 09:44:14.534 I/TFDBG   ( 4528): slow task 319 ms: a frame (layout + drawing)
+12-23 09:44:14.537 I/TFDBG   ( 4528): fx step audit 1 bar Explore (at /)
+12-23 09:44:14.546 I/TFDBG   ( 4528): lap 6.7 ms: updateNow: dance, live
+12-23 09:44:14.554 I/TFDBG   ( 4528): lap 8.1 ms: updateNow: pages.update
+12-23 09:44:14.562 I/TFDBG   ( 4528): lap 8.0 ms: updateNow: chat open/close
+12-23 09:44:14.565 I/TFDBG   ( 4528): lap 2.3 ms: updateNow: explore setShown
+12-23 09:44:14.580 I/TFDBG   ( 4528): lap 13.2 ms: updateNow: reconnect setShown
+12-23 09:44:14.582 I/TFDBG   ( 4528): lap 2.8 ms: updateNow: bars, strips
+12-23 09:44:14.598 I/TFDBG   ( 4528): slow frame #24 total=543ms anim=0 layout=0 draw=0 sync=0 issue=321 swap=16 gpu=76
+12-23 09:44:14.620 I/TFDBG   ( 4528): lap 36.0 ms: update: the move set going (PageFx.run)
+12-23 09:44:14.620 I/TFDBG   ( 4528): slow task 83 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:14.848 I/TFDBG   ( 4528): slow task 226 ms: a frame (layout + drawing)
+12-23 09:44:14.864 I/TFDBG   ( 4528): slow frame #25 total=714ms anim=0 layout=3 draw=0 sync=17 issue=213 swap=1 gpu=83
+12-23 09:44:14.885 I/TFFX    ( 4528): trace TAB 200ms at 16.7 -> 0.3528 row 2 at 0.3528
+12-23 09:44:15.170 I/TFDBG   ( 4528): slow task 304 ms: a frame (layout + drawing)
+12-23 09:44:15.185 I/TFFX    ( 4528): trace TAB 200ms at 41.7 -> 0.6890 row 2 at 0.6890
+12-23 09:44:15.605 I/TFDBG   ( 4528): slow frame #26 total=1172ms anim=0 layout=14 draw=33 sync=105 issue=301 swap=2 gpu=233
+12-23 09:44:15.607 I/TFDBG   ( 4528): slow task 434 ms: a frame (layout + drawing)
+12-23 09:44:15.614 I/TFFX    ( 4528): TAB 200ms took 983ms, 3 frames, longest gap 433ms
+12-23 09:44:15.616 I/TFDBG   ( 4528): lap 996.0 ms: updateNow: dance, live
+12-23 09:44:15.735 I/TFDBG   ( 4528): slow frame #27 total=1007ms anim=6 layout=1 draw=4 sync=4 issue=431 swap=0 gpu=63
+12-23 09:44:15.785 I/TFDBG   ( 4528): slow task 174 ms: a frame (layout + drawing)
+12-23 09:44:15.986 I/TFDBG   ( 4528): slow frame #28 total=966ms anim=1 layout=0 draw=0 sync=0 issue=65 swap=56 gpu=189
+12-23 09:44:15.999 I/TFDBG   ( 4528): slow task 197 ms: a frame (layout + drawing)
+12-23 09:44:16.238 I/TFDBG   ( 4528): slow frame #29 total=906ms anim=3 layout=0 draw=0 sync=0 issue=255 swap=10 gpu=116
+12-23 09:44:16.240 I/TFDBG   ( 4528): slow task 234 ms: a frame (layout + drawing)
+12-23 09:44:16.344 I/TFDBG   ( 4528): slow frame #30 total=689ms anim=4 layout=49 draw=19 sync=10 issue=112 swap=121 gpu=200
+12-23 09:44:16.376 I/TFDBG   ( 4528): slow task 132 ms: a frame (layout + drawing)
+12-23 09:44:16.762 I/TFDBG   ( 4528): slow frame #31 total=801ms anim=0 layout=5 draw=6 sync=4 issue=82 swap=49 gpu=286
+12-23 09:44:16.765 I/TFDBG   ( 4528): slow task 388 ms: a frame (layout + drawing)
+12-23 09:44:16.868 I/TFDBG   ( 4528): slow task 97 ms: ExploreScreen$$ExternalSyntheticLambda7
+12-23 09:44:16.959 I/TFDBG   ( 4528): slow frame #32 total=839ms anim=0 layout=0 draw=1 sync=1 issue=385 swap=2 gpu=105
+12-23 09:44:17.118 I/TFDBG   ( 4528): slow frame #33 total=849ms anim=0 layout=0 draw=5 sync=3 issue=192 swap=50 gpu=150
+12-23 09:44:17.450 I/TFDBG   ( 4528): slow task 580 ms: a frame (layout + drawing)
+12-23 09:44:17.602 I/TFDBG   ( 4528): slow task 137 ms: a frame (layout + drawing)
+12-23 09:44:17.621 I/TFDBG   ( 4528): slow frame #34 total=1185ms anim=1 layout=1 draw=538 sync=8 issue=24 swap=1 gpu=148
+12-23 09:44:17.934 I/TFDBG   ( 4528): slow frame #35 total=1045ms anim=0 layout=2 draw=13 sync=145 issue=134 swap=3 gpu=157
+12-23 09:44:17.941 I/TFDBG   ( 4528): slow task 309 ms: a frame (layout + drawing)
+12-23 09:44:18.084 I/TFDBG   ( 4528): slow task 142 ms: a frame (layout + drawing)
+12-23 09:44:18.086 I/TFDBG   ( 4528): fx step audit 2 bar Live (at /explore)
+12-23 09:44:18.184 I/TFDBG   ( 4528): lap 94.6 ms: updateNow: dance, live
+12-23 09:44:18.203 I/TFDBG   ( 4528): lap 18.8 ms: updateNow: pages.update
+12-23 09:44:18.210 I/TFDBG   ( 4528): lap 7.2 ms: updateNow: chat open/close
+12-23 09:44:18.212 I/TFDBG   ( 4528): lap 2.0 ms: updateNow: reconnect setShown
+12-23 09:44:18.220 I/TFDBG   ( 4528): lap 5.9 ms: update: the move set going (PageFx.run)
+12-23 09:44:18.222 I/TFDBG   ( 4528): slow task 136 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:18.356 I/TFDBG   ( 4528): slow frame #36 total=741ms anim=0 layout=5 draw=20 sync=172 issue=138 swap=0 gpu=139
+12-23 09:44:18.485 I/TFDBG   ( 4528): slow frame #37 total=786ms anim=0 layout=0 draw=24 sync=79 issue=65 swap=128 gpu=238
+12-23 09:44:18.601 I/TFDBG   ( 4528): slow task 376 ms: a frame (layout + drawing)
+12-23 09:44:18.609 I/TFFX    ( 4528): trace TAB 200ms at 16.7 -> 0.3528 row 2 at 0.3528
+12-23 09:44:18.658 I/TFDBG   ( 4528): slow task 55 ms: a frame (layout + drawing)
+12-23 09:44:18.662 I/TFFX    ( 4528): trace TAB 200ms at 41.7 -> 0.6890 row 2 at 0.6890
+12-23 09:44:18.941 I/TFDBG   ( 4528): slow frame #38 total=897ms anim=0 layout=14 draw=7 sync=248 issue=48 swap=3 gpu=223
+12-23 09:44:18.943 I/TFDBG   ( 4528): slow task 281 ms: a frame (layout + drawing)
+12-23 09:44:18.953 I/TFFX    ( 4528): TAB 200ms took 733ms, 3 frames, longest gap 299ms
+12-23 09:44:18.955 I/TFDBG   ( 4528): lap 735.1 ms: updateNow: dance, live
+12-23 09:44:18.958 I/TFDBG   ( 4528): lap 3.0 ms: updateNow: pages.update
+12-23 09:44:18.961 I/TFDBG   ( 4528): lap 3.0 ms: updateNow: chat open/close
+12-23 09:44:19.169 I/TFDBG   ( 4528): slow frame #39 total=880ms anim=2 layout=0 draw=1 sync=8 issue=212 swap=59 gpu=231
+12-23 09:44:19.169 I/TFDBG   ( 4528): slow task 221 ms: a frame (layout + drawing)
+12-23 09:44:19.384 I/TFDBG   ( 4528): slow frame #40 total=664ms anim=2 layout=1 draw=0 sync=0 issue=170 swap=61 gpu=185
+12-23 09:44:19.499 I/TFDBG   ( 4528): slow task 302 ms: a frame (layout + drawing)
+12-23 09:44:19.625 I/TFDBG   ( 4528): slow frame #41 total=816ms anim=9 layout=0 draw=8 sync=7 issue=114 swap=94 gpu=204
+12-23 09:44:19.642 I/TFDBG   ( 4528): slow task 141 ms: a frame (layout + drawing)
+12-23 09:44:19.750 I/TFDBG   ( 4528): slow frame #42 total=488ms anim=0 layout=45 draw=29 sync=114 issue=126 swap=14 gpu=55
+12-23 09:44:19.826 I/TFDBG   ( 4528): slow task 100 ms: a frame (layout + drawing)
+12-23 09:44:20.111 I/TFDBG   ( 4528): slow frame #43 total=666ms anim=0 layout=1 draw=0 sync=9 issue=33 swap=64 gpu=193
+12-23 09:44:20.126 I/TFDBG   ( 4528): slow task 299 ms: a frame (layout + drawing)
+12-23 09:44:20.188 I/TFDBG   ( 4528): slow frame #44 total=599ms anim=0 layout=0 draw=0 sync=12 issue=351 swap=8 gpu=63
+12-23 09:44:20.364 I/TFDBG   ( 4528): slow task 233 ms: a frame (layout + drawing)
+12-23 09:44:20.504 I/TFDBG   ( 4528): slow frame #45 total=699ms anim=1 layout=0 draw=3 sync=6 issue=59 swap=134 gpu=171
+12-23 09:44:20.654 I/TFDBG   ( 4528): slow task 279 ms: a frame (layout + drawing)
+12-23 09:44:20.760 I/TFDBG   ( 4528): slow frame #46 total=823ms anim=0 layout=0 draw=3 sync=50 issue=128 swap=145 gpu=181
+12-23 09:44:20.769 I/TFDBG   ( 4528): slow task 112 ms: a frame (layout + drawing)
+12-23 09:44:20.944 I/TFDBG   ( 4528): slow frame #47 total=744ms anim=0 layout=0 draw=0 sync=0 issue=37 swap=73 gpu=202
+12-23 09:44:20.945 I/TFDBG   ( 4528): slow task 120 ms: a frame (layout + drawing)
+12-23 09:44:21.189 I/TFDBG   ( 4528): slow frame #48 total=751ms anim=1 layout=0 draw=0 sync=0 issue=121 swap=60 gpu=246
+12-23 09:44:21.190 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:44:21.260 I/TFDBG   ( 4528): slow task 69 ms: a frame (layout + drawing)
+12-23 09:44:21.534 I/TFDBG   ( 4528): slow frame #49 total=632ms anim=0 layout=0 draw=0 sync=1 issue=181 swap=61 gpu=299
+12-23 09:44:21.538 I/TFDBG   ( 4528): slow task 259 ms: a frame (layout + drawing)
+12-23 09:44:21.550 I/TFDBG   ( 4528): fx step audit 3 bar Open Chat (at /live)
+12-23 09:44:21.566 I/TFDBG   ( 4528): lap 8.5 ms: updateNow: dance, live
+12-23 09:44:21.585 I/TFDBG   ( 4528): lap 19.1 ms: updateNow: pages.update
+12-23 09:44:21.732 I/TFDBG   ( 4528): slow frame #50 total=618ms anim=0 layout=0 draw=0 sync=53 issue=289 swap=1 gpu=47
+12-23 09:44:21.786 I/TFDBG   ( 4528): slow task 197 ms: a frame (layout + drawing)
+12-23 09:44:21.794 I/TFDBG   ( 4528): slow frame #51 total=505ms anim=0 layout=0 draw=0 sync=6 issue=183 swap=7 gpu=55
+12-23 09:44:21.807 I/TFFX    ( 4528): trace TAB 200ms at 16.7 -> 0.3528 row 2 at 0.3528
+12-23 09:44:22.355 I/TFDBG   ( 4528): slow task 564 ms: a frame (layout + drawing)
+12-23 09:44:22.357 I/TFFX    ( 4528): TAB 200ms took 766ms, 2 frames, longest gap 566ms
+12-23 09:44:22.358 I/TFDBG   ( 4528): lap 770.5 ms: updateNow: dance, live
+12-23 09:44:22.597 I/TFDBG   ( 4528): slow frame #52 total=784ms anim=0 layout=12 draw=17 sync=221 issue=259 swap=6 gpu=128
+12-23 09:44:22.602 I/TFDBG   ( 4528): slow task 244 ms: a frame (layout + drawing)
+12-23 09:44:22.827 I/TFDBG   ( 4528): slow frame #53 total=1120ms anim=1 layout=493 draw=39 sync=14 issue=244 swap=2 gpu=134
+12-23 09:44:22.952 I/TFDBG   ( 4528): slow task 336 ms: a frame (layout + drawing)
+12-23 09:44:23.093 I/TFDBG   ( 4528): slow frame #54 total=1122ms anim=1 layout=2 draw=0 sync=17 issue=123 swap=88 gpu=208
+12-23 09:44:23.146 I/TFDBG   ( 4528): slow task 192 ms: a frame (layout + drawing)
+12-23 09:44:23.287 I/TFDBG   ( 4528): slow frame #55 total=533ms anim=0 layout=0 draw=3 sync=117 issue=2 swap=178 gpu=195
+12-23 09:44:23.327 I/TFDBG   ( 4528): slow task 170 ms: a frame (layout + drawing)
+12-23 09:44:23.430 I/TFDBG   ( 4528): slow frame #56 total=722ms anim=0 layout=30 draw=0 sync=0 issue=160 swap=37 gpu=61
+12-23 09:44:23.443 I/TFDBG   ( 4528): slow task 101 ms: a frame (layout + drawing)
+12-23 09:44:23.686 I/TFDBG   ( 4528): slow frame #57 total=600ms anim=0 layout=0 draw=5 sync=5 issue=22 swap=74 gpu=207
+12-23 09:44:23.694 I/TFDBG   ( 4528): slow task 248 ms: a frame (layout + drawing)
+12-23 09:44:23.875 I/TFDBG   ( 4528): slow task 159 ms: a frame (layout + drawing)
+12-23 09:44:23.937 I/TFDBG   ( 4528): slow task 59 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:44:23.951 I/TFDBG   ( 4528): slow frame #58 total=588ms anim=0 layout=0 draw=0 sync=0 issue=263 swap=0 gpu=74
+12-23 09:44:24.107 I/TFDBG   ( 4528): slow frame #59 total=634ms anim=0 layout=0 draw=0 sync=14 issue=67 swap=89 gpu=204
+12-23 09:44:24.130 I/TFDBG   ( 4528): slow task 190 ms: a frame (layout + drawing)
+12-23 09:44:24.181 I/TFDBG   ( 4528): slow frame #60 total=716ms anim=0 layout=1 draw=0 sync=0 issue=246 swap=17 gpu=66
+12-23 09:44:24.337 I/TFDBG   ( 4528): slow task 186 ms: a frame (layout + drawing)
+12-23 09:44:24.501 I/TFDBG   ( 4528): slow frame #61 total=632ms anim=0 layout=0 draw=0 sync=3 issue=46 swap=149 gpu=181
+12-23 09:44:24.518 I/TFDBG   ( 4528): slow task 172 ms: a frame (layout + drawing)
+12-23 09:44:24.661 I/TFDBG   ( 4528): slow frame #62 total=420ms anim=0 layout=0 draw=0 sync=6 issue=167 swap=12 gpu=61
+12-23 09:44:24.663 I/TFDBG   ( 4528): slow task 97 ms: a frame (layout + drawing)
+12-23 09:44:24.769 I/TFDBG   ( 4528): slow task 99 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:44:24.861 I/TFDBG   ( 4528): slow task 81 ms: a frame (layout + drawing)
+12-23 09:44:24.871 I/TFDBG   ( 4528): slow frame #63 total=440ms anim=0 layout=0 draw=0 sync=6 issue=43 swap=94 gpu=217
+12-23 09:44:25.139 I/TFDBG   ( 4528): slow frame #64 total=416ms anim=0 layout=0 draw=0 sync=10 issue=110 swap=75 gpu=196
+12-23 09:44:25.147 I/TFDBG   ( 4528): slow task 267 ms: a frame (layout + drawing)
+12-23 09:44:25.154 I/TFDBG   ( 4528): fx step audit 4 bar Reconnect (at /open-chat)
+12-23 09:44:25.186 I/TFDBG   ( 4528): lap 28.2 ms: updateNow: pages.update
+12-23 09:44:25.198 I/TFDBG   ( 4528): lap 12.5 ms: updateNow: chat open/close
+12-23 09:44:25.201 I/TFDBG   ( 4528): slow task 47 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:25.387 I/TFDBG   ( 4528): slow frame #65 total=523ms anim=0 layout=0 draw=0 sync=0 issue=285 swap=1 gpu=73
+12-23 09:44:25.468 I/TFDBG   ( 4528): slow frame #66 total=576ms anim=0 layout=0 draw=0 sync=12 issue=231 swap=56 gpu=65
+12-23 09:44:25.600 I/TFDBG   ( 4528): slow task 392 ms: a frame (layout + drawing)
+12-23 09:44:25.609 I/TFFX    ( 4528): trace TAB 200ms at 16.7 -> 0.3528 row 2 at 0.3528
+12-23 09:44:25.808 I/TFDBG   ( 4528): slow task 204 ms: a frame (layout + drawing)
+12-23 09:44:25.822 I/TFFX    ( 4528): trace TAB 200ms at 41.7 -> 0.6890 row 2 at 0.6890
+12-23 09:44:26.125 I/TFDBG   ( 4528): slow frame #67 total=893ms anim=0 layout=149 draw=140 sync=105 issue=202 swap=1 gpu=249
+12-23 09:44:26.126 I/TFDBG   ( 4528): slow task 309 ms: a frame (layout + drawing)
+12-23 09:44:26.133 I/TFFX    ( 4528): TAB 200ms took 916ms, 3 frames, longest gap 299ms
+12-23 09:44:26.142 I/TFDBG   ( 4528): lap 940.7 ms: updateNow: dance, live
+12-23 09:44:26.334 I/TFDBG   ( 4528): slow frame #68 total=1054ms anim=4 layout=2 draw=0 sync=8 issue=241 swap=64 gpu=208
+12-23 09:44:26.365 I/TFDBG   ( 4528): slow task 213 ms: a frame (layout + drawing)
+12-23 09:44:26.641 I/TFDBG   ( 4528): slow frame #69 total=850ms anim=2 layout=0 draw=0 sync=0 issue=142 swap=67 gpu=197
+12-23 09:44:26.648 I/TFDBG   ( 4528): slow task 275 ms: a frame (layout + drawing)
+12-23 09:44:26.884 I/TFDBG   ( 4528): slow frame #70 total=913ms anim=16 layout=0 draw=13 sync=6 issue=124 swap=182 gpu=277
+12-23 09:44:26.930 I/TFDBG   ( 4528): slow task 268 ms: a frame (layout + drawing)
+12-23 09:44:27.137 I/TFDBG   ( 4528): slow frame #71 total=862ms anim=0 layout=0 draw=0 sync=3 issue=237 swap=41 gpu=119
+12-23 09:44:27.156 I/TFDBG   ( 4528): slow task 181 ms: a frame (layout + drawing)
+12-23 09:44:27.242 I/TFDBG   ( 4528): lap 78.7 ms: reconnect apply: kept (cache, chats)
+12-23 09:44:27.259 I/TFDBG   ( 4528): lap 10.5 ms: reconnect apply: the list's sign
+12-23 09:44:27.282 I/TFDBG   ( 4528): lap 18.6 ms: reconnect render: All/Unread, the token chip
+12-23 09:44:27.413 I/TFDBG   ( 4528): slow frame #72 total=616ms anim=0 layout=0 draw=0 sync=8 issue=71 swap=136 gpu=269
+12-23 09:44:27.431 I/TFDBG   ( 4528): lap 147.7 ms: reconnect render: "Reconnect with …?"
+12-23 09:44:27.433 I/TFDBG   ( 4528): lap 3.4 ms: reconnect list: what is made, what goes
+12-23 09:44:27.549 I/TFDBG   ( 4528): slow frame #73 total=576ms anim=0 layout=0 draw=0 sync=11 issue=251 swap=0 gpu=129
+12-23 09:44:27.579 I/TFDBG   ( 4528): slow task 145 ms: Reconnect: the rows on the screen
+12-23 09:44:27.580 I/TFDBG   ( 4528): slow task 416 ms: RecentScreen$$ExternalSyntheticLambda10
+12-23 09:44:27.753 I/TFDBG   ( 4528): slow task 172 ms: a frame (layout + drawing)
+12-23 09:44:28.017 I/TFDBG   ( 4528): slow frame #74 total=697ms anim=0 layout=149 draw=17 sync=0 issue=4 swap=0 gpu=118
+12-23 09:44:28.127 I/TFDBG   ( 4528): slow task 318 ms: quiet moment: Profile made ready (its frame follows)
+12-23 09:44:28.166 I/TFDBG   ( 4528): slow frame #75 total=351ms anim=0 layout=0 draw=0 sync=0 issue=223 swap=36 gpu=125
+12-23 09:44:28.240 I/TFDBG   ( 4528): slow task 108 ms: quiet moment: getting a page ready: a chat (its frame follows)
+12-23 09:44:28.541 I/TFDBG   ( 4528): slow task 299 ms: quiet moment: getting a page ready: Wallet (its frame follows)
+12-23 09:44:28.721 I/TFDBG   ( 4528): slow task 179 ms: a frame (layout + drawing)
+12-23 09:44:28.742 I/TFDBG   ( 4528): fx step audit 5 chat open (at /chats)
+12-23 09:44:28.751 I/TFDBG   ( 4528): lap 4.6 ms: updateNow: pages.update
+12-23 09:44:28.760 I/TFDBG   ( 4528): lap 9.2 ms: chat open: reset, chat details
+12-23 09:44:28.769 I/TFDBG   ( 4528): lap 8.5 ms: chat open: locals, notifications, draft
+12-23 09:44:28.781 I/TFDBG   ( 4528): lap 11.2 ms: renderAll: header
+12-23 09:44:28.787 I/TFDBG   ( 4528): lap 4.8 ms: renderAll: composer
+12-23 09:44:28.796 I/TFDBG   ( 4528): lap 8.3 ms: chat open: live updates
+12-23 09:44:28.807 I/TFDBG   ( 4528): lap 9.7 ms: updateNow: bars, strips
+12-23 09:44:28.815 I/TFDBG   ( 4528): lap 7.1 ms: update: the move set going (PageFx.run)
+12-23 09:44:28.815 I/TFDBG   ( 4528): slow task 73 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:29.002 I/TFDBG   ( 4528): slow task 182 ms: a frame (layout + drawing)
+12-23 09:44:29.039 I/TFFX    ( 4528): trace PUSH 440ms at 16.7 -> 0.0067
+12-23 09:44:29.241 I/TFDBG   ( 4528): slow frame #76 total=1046ms anim=0 layout=136 draw=36 sync=1 issue=3 swap=2 gpu=139
+12-23 09:44:29.577 I/TFDBG   ( 4528): slow task 551 ms: a frame (layout + drawing)
+12-23 09:44:29.641 I/TFDBG   ( 4528): slow task 50 ms: ExploreScreen$$ExternalSyntheticLambda7
+12-23 09:44:29.652 I/TFFX    ( 4528): trace PUSH 440ms at 41.7 -> 0.0461
+12-23 09:44:29.715 I/TFDBG   ( 4528): slow frame #77 total=798ms anim=0 layout=19 draw=19 sync=1 issue=375 swap=3 gpu=291
+12-23 09:44:29.729 I/TFDBG   ( 4528): slow task 86 ms: a frame (layout + drawing)
+12-23 09:44:29.735 I/TFFX    ( 4528): trace PUSH 440ms at 66.7 -> 0.1460
+12-23 09:44:29.833 I/TFDBG   ( 4528): slow frame #78 total=992ms anim=4 layout=0 draw=0 sync=287 issue=190 swap=3 gpu=104
+12-23 09:44:29.836 I/TFDBG   ( 4528): slow task 102 ms: a frame (layout + drawing)
+12-23 09:44:29.900 I/TFFX    ( 4528): PUSH 440ms took 1066ms, 4 frames, longest gap 616ms
+12-23 09:44:29.902 I/TFDBG   ( 4528): lap 1086.5 ms: updateNow: dance, live
+12-23 09:44:29.907 I/TFDBG   ( 4528): lap 5.2 ms: updateNow: pages.update
+12-23 09:44:29.911 I/TFDBG   ( 4528): lap 3.8 ms: updateNow: chat open/close
+12-23 09:44:30.133 I/TFDBG   ( 4528): slow frame #79 total=983ms anim=1 layout=0 draw=3 sync=16 issue=93 swap=4 gpu=214
+12-23 09:44:30.141 I/TFDBG   ( 4528): slow task 245 ms: a frame (layout + drawing)
+12-23 09:44:30.196 I/TFDBG   ( 4528): lap 285.0 ms: renderAll: header
+12-23 09:44:30.222 I/TFDBG   ( 4528): lap 25.1 ms: renderAll: error, info
+12-23 09:44:30.266 I/TFDBG   ( 4528): lap 43.7 ms: renderAll: list
+12-23 09:44:30.286 I/TFDBG   ( 4528): lap 21.0 ms: renderAll: tail, tray
+12-23 09:44:30.293 I/TFDBG   ( 4528): lap 7.1 ms: renderAll: composer
+12-23 09:44:30.313 I/TFDBG   ( 4528): lap 20.0 ms: renderAll: lock, fx
+12-23 09:44:30.319 I/TFDBG   ( 4528): slow task 153 ms: after a move: an answer
+12-23 09:44:30.409 I/TFDBG   ( 4528): lap 95.5 ms: renderList: start
+12-23 09:44:30.446 I/TFDBG   ( 4528): lap 37.3 ms: renderList: entries()
+12-23 09:44:30.474 I/TFDBG   ( 4528): slow frame #80 total=633ms anim=2 layout=0 draw=0 sync=6 issue=202 swap=84 gpu=251
+12-23 09:44:30.621 I/TFDBG   ( 4528): slow frame #81 total=820ms anim=11 layout=5 draw=0 sync=1 issue=344 swap=15 gpu=90
+12-23 09:44:30.797 I/TFDBG   ( 4528): lap 350.7 ms: renderList: rows made
+12-23 09:44:30.807 I/TFDBG   ( 4528): lap 10.3 ms: renderList: ticks
+12-23 09:44:30.808 I/TFDBG   ( 4528): slow task 477 ms: after a move: the chat's calls
+12-23 09:44:30.989 I/TFDBG   ( 4528): slow frame #82 total=276ms anim=0 layout=0 draw=7 sync=0 issue=124 swap=100 gpu=143
+12-23 09:44:31.117 I/TFDBG   ( 4528): slow frame #83 total=249ms anim=0 layout=0 draw=0 sync=0 issue=48 swap=200 gpu=200
+12-23 09:44:31.355 I/TFDBG   ( 4528): slow frame #84 total=224ms anim=0 layout=0 draw=16 sync=0 issue=134 swap=0 gpu=72
+12-23 09:44:31.489 I/TFDBG   ( 4528): slow frame #85 total=302ms anim=0 layout=0 draw=2 sync=2 issue=240 swap=51 gpu=57
+12-23 09:44:31.497 I/TFDBG   ( 4528): slow task 689 ms: a frame (layout + drawing)
+12-23 09:44:31.577 I/TFDBG   ( 4528): lap 769.8 ms: renderAll: header
+12-23 09:44:31.606 I/TFDBG   ( 4528): lap 29.5 ms: renderAll: error, info
+12-23 09:44:31.676 I/TFDBG   ( 4528): lap 69.3 ms: renderList: start
+12-23 09:44:31.680 I/TFDBG   ( 4528): lap 4.2 ms: renderList: entries()
+12-23 09:44:31.683 I/TFDBG   ( 4528): lap 3.5 ms: renderList: ticks
+12-23 09:44:31.685 I/TFDBG   ( 4528): lap 2.0 ms: renderAll: list
+12-23 09:44:31.701 I/TFDBG   ( 4528): lap 15.9 ms: renderAll: tail, tray
+12-23 09:44:31.733 I/TFDBG   ( 4528): lap 21.7 ms: renderAll: composer
+12-23 09:44:31.734 I/TFDBG   ( 4528): lap 10.9 ms: renderAll: lock, fx
+12-23 09:44:31.735 I/TFDBG   ( 4528): slow task 226 ms: answer of getChats put on the page
+12-23 09:44:31.836 I/TFDBG   ( 4528): slow task 99 ms: a frame (layout + drawing)
+12-23 09:44:31.915 I/TFDBG   ( 4528): slow task 74 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:44:31.995 I/TFDBG   ( 4528): slow frame #86 total=1707ms anim=0 layout=224 draw=71 sync=260 issue=113 swap=10 gpu=103
+12-23 09:44:32.265 I/TFDBG   ( 4528): slow task 69 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:44:32.291 I/TFDBG   ( 4528): slow frame #87 total=1267ms anim=0 layout=26 draw=59 sync=1 issue=52 swap=105 gpu=223
+12-23 09:44:32.294 I/TFDBG   ( 4528): fx step audit 6 chat send a message (at /chat/m1)
+12-23 09:44:32.550 I/TFDBG   ( 4528): slow frame #88 total=635ms anim=0 layout=1 draw=1 sync=0 issue=286 swap=8 gpu=116
+12-23 09:44:32.682 I/TFDBG   ( 4528): slow frame #89 total=669ms anim=0 layout=0 draw=0 sync=0 issue=274 swap=8 gpu=83
+12-23 09:44:32.932 I/TFDBG   ( 4528): lap 10.4 ms: send: the box emptied
+12-23 09:44:32.935 I/TFDBG   ( 4528): lap 3.4 ms: send: safety check
+12-23 09:44:32.937 I/TFDBG   ( 4528): lap 1.5 ms: send: on its way (outbox)
+12-23 09:44:32.942 I/TFDBG   ( 4528): lap 5.6 ms: renderAll: header
+12-23 09:44:32.952 I/TFDBG   ( 4528): lap 9.6 ms: renderAll: error, info
+12-23 09:44:32.959 I/TFDBG   ( 4528): lap 7.7 ms: renderList: start
+12-23 09:44:32.962 I/TFDBG   ( 4528): lap 2.8 ms: renderList: entries()
+12-23 09:44:32.971 I/TFDBG   ( 4528): lap 8.7 ms: renderList: rows made
+12-23 09:44:32.975 I/TFDBG   ( 4528): lap 3.9 ms: renderList: ticks
+12-23 09:44:32.981 I/TFDBG   ( 4528): lap 3.3 ms: renderAll: composer
+12-23 09:44:32.986 I/TFDBG   ( 4528): lap 5.1 ms: renderAll: lock, fx
+12-23 09:44:32.986 I/TFDBG   ( 4528): preview open say
+12-23 09:44:32.987 I/TFDBG   ( 4528): slow task 693 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:33.129 I/TFDBG   ( 4528): slow frame #90 total=816ms anim=0 layout=6 draw=2 sync=0 issue=10 swap=4 gpu=93
+12-23 09:44:33.518 I/TFDBG   ( 4528): slow task 492 ms: app.ActivityThread$H
+12-23 09:44:33.545 I/TFDBG   ( 4528): lap 548.8 ms: renderAll: header
+12-23 09:44:33.559 I/TFDBG   ( 4528): lap 24.1 ms: renderAll: error, info
+12-23 09:44:33.580 I/TFDBG   ( 4528): lap 20.3 ms: renderList: start
+12-23 09:44:33.582 I/TFDBG   ( 4528): lap 1.8 ms: renderList: entries()
+12-23 09:44:33.584 I/TFDBG   ( 4528): lap 2.0 ms: renderList: rows made
+12-23 09:44:33.596 I/TFDBG   ( 4528): lap 10.4 ms: renderAll: composer
+12-23 09:44:33.597 I/TFDBG   ( 4528): slow task 64 ms: Api$$ExternalSyntheticLambda14
+12-23 09:44:33.643 I/TFDBG   ( 4528): slow task 43 ms: a frame (layout + drawing)
+12-23 09:44:33.744 I/TFDBG   ( 4528): slow frame #91 total=654ms anim=0 layout=0 draw=0 sync=0 issue=27 swap=6 gpu=95
+12-23 09:44:33.747 I/TFDBG   ( 4528): slow task 101 ms: a frame (layout + drawing)
+12-23 09:44:34.058 I/TFDBG   ( 4528): slow task 309 ms: a frame (layout + drawing)
+12-23 09:44:34.247 I/TFDBG   ( 4528): slow frame #92 total=366ms anim=0 layout=23 draw=8 sync=0 issue=23 swap=81 gpu=237
+12-23 09:44:34.249 I/TFDBG   ( 4528): slow frame #93 total=499ms anim=8 layout=0 draw=0 sync=0 issue=247 swap=53 gpu=123
+12-23 09:44:34.253 I/TFDBG   ( 4528): slow task 192 ms: a frame (layout + drawing)
+12-23 09:44:34.376 I/TFDBG   ( 4528): slow frame #94 total=672ms anim=0 layout=0 draw=0 sync=0 issue=206 swap=2 gpu=84
+12-23 09:44:34.473 I/TFDBG   ( 4528): slow task 211 ms: a frame (layout + drawing)
+12-23 09:44:34.795 I/TFDBG   ( 4528): slow frame #95 total=781ms anim=2 layout=0 draw=0 sync=9 issue=131 swap=78 gpu=149
+12-23 09:44:35.063 I/TFDBG   ( 4528): slow frame #96 total=794ms anim=0 layout=0 draw=0 sync=1 issue=321 swap=11 gpu=109
+12-23 09:44:35.069 I/TFDBG   ( 4528): slow task 595 ms: a frame (layout + drawing)
+12-23 09:44:35.375 I/TFDBG   ( 4528): slow frame #97 total=902ms anim=0 layout=0 draw=0 sync=0 issue=256 swap=4 gpu=116
+12-23 09:44:35.491 I/TFDBG   ( 4528): slow task 265 ms: a frame (layout + drawing)
+12-23 09:44:35.560 I/TFDBG   ( 4528): slow frame #98 total=1017ms anim=0 layout=2 draw=0 sync=0 issue=264 swap=6 gpu=136
+12-23 09:44:35.666 I/TFDBG   ( 4528): slow task 174 ms: a frame (layout + drawing)
+12-23 09:44:35.758 I/TFDBG   ( 4528): slow frame #99 total=612ms anim=0 layout=0 draw=0 sync=0 issue=178 swap=95 gpu=162
+12-23 09:44:35.864 I/TFDBG   ( 4528): slow task 160 ms: a frame (layout + drawing)
+12-23 09:44:35.953 I/TFDBG   ( 4528): slow frame #100 total=794ms anim=0 layout=0 draw=0 sync=0 issue=104 swap=94 gpu=159
+12-23 09:44:36.073 I/TFDBG   ( 4528): slow task 203 ms: a frame (layout + drawing)
+12-23 09:44:36.078 I/TFDBG   ( 4528): fx step audit 7 chat send another (at /chat/m1)
+12-23 09:44:36.101 I/TFDBG   ( 4528): lap 8.5 ms: send: the box emptied
+12-23 09:44:36.103 I/TFDBG   ( 4528): lap 2.7 ms: send: safety check
+12-23 09:44:36.106 I/TFDBG   ( 4528): lap 3.1 ms: send: on its way (outbox)
+12-23 09:44:36.122 I/TFDBG   ( 4528): lap 15.5 ms: renderAll: header
+12-23 09:44:36.126 I/TFDBG   ( 4528): lap 3.9 ms: renderAll: error, info
+12-23 09:44:36.130 I/TFDBG   ( 4528): lap 4.7 ms: renderList: start
+12-23 09:44:36.142 I/TFDBG   ( 4528): lap 9.8 ms: renderList: rows made
+12-23 09:44:36.164 I/TFDBG   ( 4528): lap 19.9 ms: renderAll: composer
+12-23 09:44:36.180 I/TFDBG   ( 4528): lap 16.0 ms: renderAll: lock, fx
+12-23 09:44:36.191 I/TFDBG   ( 4528): lap 10.9 ms: send: shown
+12-23 09:44:36.191 I/TFDBG   ( 4528): preview open say
+12-23 09:44:36.192 I/TFDBG   ( 4528): slow task 113 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:36.322 I/TFDBG   ( 4528): slow frame #101 total=652ms anim=0 layout=0 draw=0 sync=11 issue=87 swap=114 gpu=191
+12-23 09:44:36.346 I/TFDBG   ( 4528): slow task 153 ms: a frame (layout + drawing)
+12-23 09:44:36.500 I/TFDBG   ( 4528): slow task 146 ms: a frame (layout + drawing)
+12-23 09:44:36.506 I/TFDBG   ( 4528): lap 315.0 ms: renderAll: header
+12-23 09:44:36.545 I/TFDBG   ( 4528): slow frame #102 total=684ms anim=0 layout=0 draw=0 sync=9 issue=242 swap=20 gpu=89
+12-23 09:44:36.556 I/TFDBG   ( 4528): lap 49.7 ms: renderAll: error, info
+12-23 09:44:36.641 I/TFDBG   ( 4528): lap 85.6 ms: renderList: start
+12-23 09:44:36.645 I/TFDBG   ( 4528): lap 1.8 ms: renderList: entries()
+12-23 09:44:36.667 I/TFDBG   ( 4528): lap 3.3 ms: renderList: rows made
+12-23 09:44:36.670 I/TFDBG   ( 4528): lap 23.5 ms: renderList: ticks
+12-23 09:44:36.675 I/TFDBG   ( 4528): lap 4.2 ms: renderAll: tail, tray
+12-23 09:44:36.718 I/TFDBG   ( 4528): lap 43.3 ms: renderAll: composer
+12-23 09:44:36.720 I/TFDBG   ( 4528): lap 2.2 ms: renderAll: lock, fx
+12-23 09:44:36.738 I/TFDBG   ( 4528): slow task 236 ms: Api$$ExternalSyntheticLambda14
+12-23 09:44:36.816 I/TFDBG   ( 4528): slow frame #103 total=733ms anim=0 layout=28 draw=15 sync=8 issue=66 swap=77 gpu=224
+12-23 09:44:36.837 I/TFDBG   ( 4528): slow task 94 ms: a frame (layout + drawing)
+12-23 09:44:36.956 I/TFDBG   ( 4528): slow frame #104 total=678ms anim=0 layout=0 draw=0 sync=0 issue=323 swap=7 gpu=84
+12-23 09:44:36.960 I/TFDBG   ( 4528): slow task 110 ms: a frame (layout + drawing)
+12-23 09:44:37.160 I/TFDBG   ( 4528): slow frame #105 total=766ms anim=0 layout=60 draw=23 sync=0 issue=80 swap=44 gpu=232
+12-23 09:44:37.282 I/TFDBG   ( 4528): slow task 320 ms: a frame (layout + drawing)
+12-23 09:44:37.533 I/TFDBG   ( 4528): slow frame #106 total=586ms anim=0 layout=0 draw=0 sync=4 issue=198 swap=115 gpu=187
+12-23 09:44:37.537 I/TFDBG   ( 4528): slow task 251 ms: a frame (layout + drawing)
+12-23 09:44:37.665 I/TFDBG   ( 4528): slow task 103 ms: MainActivity$watchFrames$tick$1
+12-23 09:44:37.875 I/TFDBG   ( 4528): slow frame #107 total=850ms anim=0 layout=0 draw=0 sync=8 issue=70 swap=180 gpu=355
+12-23 09:44:37.911 I/TFDBG   ( 4528): slow task 244 ms: a frame (layout + drawing)
+12-23 09:44:38.132 I/TFDBG   ( 4528): slow frame #108 total=978ms anim=0 layout=0 draw=0 sync=25 issue=310 swap=5 gpu=101
+12-23 09:44:38.140 I/TFDBG   ( 4528): slow task 227 ms: a frame (layout + drawing)
+12-23 09:44:38.355 I/TFDBG   ( 4528): slow frame #109 total=883ms anim=0 layout=3 draw=0 sync=0 issue=254 swap=7 gpu=79
+12-23 09:44:38.365 I/TFDBG   ( 4528): slow task 219 ms: a frame (layout + drawing)
+12-23 09:44:38.613 I/TFDBG   ( 4528): slow frame #110 total=749ms anim=7 layout=0 draw=0 sync=6 issue=211 swap=4 gpu=87
+12-23 09:44:38.619 I/TFDBG   ( 4528): slow task 229 ms: a frame (layout + drawing)
+12-23 09:44:38.724 I/TFDBG   ( 4528): slow frame #111 total=765ms anim=0 layout=0 draw=0 sync=27 issue=223 swap=4 gpu=97
+12-23 09:44:38.844 I/TFDBG   ( 4528): slow task 220 ms: a frame (layout + drawing)
+12-23 09:44:38.957 I/TFDBG   ( 4528): slow frame #112 total=750ms anim=4 layout=0 draw=0 sync=5 issue=101 swap=110 gpu=187
+12-23 09:44:39.057 I/TFDBG   ( 4528): slow task 211 ms: a frame (layout + drawing)
+12-23 09:44:39.282 I/TFDBG   ( 4528): slow frame #113 total=697ms anim=1 layout=0 draw=0 sync=9 issue=118 swap=88 gpu=161
+12-23 09:44:39.294 I/TFDBG   ( 4528): slow task 231 ms: a frame (layout + drawing)
+12-23 09:44:39.511 I/TFDBG   ( 4528): slow frame #114 total=727ms anim=0 layout=0 draw=0 sync=12 issue=217 swap=6 gpu=90
+12-23 09:44:39.524 I/TFDBG   ( 4528): slow task 204 ms: a frame (layout + drawing)
+12-23 09:44:39.639 I/TFDBG   ( 4528): slow frame #115 total=730ms anim=0 layout=0 draw=0 sync=21 issue=201 swap=4 gpu=79
+12-23 09:44:39.733 I/TFDBG   ( 4528): slow task 206 ms: a frame (layout + drawing)
+12-23 09:44:39.737 I/TFDBG   ( 4528): fx step audit 8 chat emoji tray (at /chat/m1)
+12-23 09:44:39.742 I/TFDBG   ( 4528): preview open emoji
+12-23 09:44:39.861 I/TFDBG   ( 4528): slow frame #116 total=726ms anim=0 layout=0 draw=0 sync=8 issue=115 swap=88 gpu=162
+12-23 09:44:39.968 I/TFDBG   ( 4528): slow task 219 ms: a frame (layout + drawing)
+12-23 09:44:40.201 I/TFDBG   ( 4528): slow frame #117 total=679ms anim=0 layout=3 draw=0 sync=1 issue=128 swap=95 gpu=147
+12-23 09:44:40.204 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:44:40.462 I/TFDBG   ( 4528): slow frame #118 total=728ms anim=0 layout=43 draw=5 sync=12 issue=224 swap=1 gpu=88
+12-23 09:44:40.478 I/TFDBG   ( 4528): slow task 270 ms: a frame (layout + drawing)
+12-23 09:44:40.722 I/TFDBG   ( 4528): slow frame #119 total=790ms anim=0 layout=0 draw=0 sync=5 issue=253 swap=9 gpu=89
+12-23 09:44:40.738 I/TFDBG   ( 4528): slow task 241 ms: a frame (layout + drawing)
+12-23 09:44:40.877 I/TFDBG   ( 4528): slow frame #120 total=830ms anim=0 layout=0 draw=0 sync=24 issue=230 swap=10 gpu=98
+12-23 09:44:40.952 I/TFDBG   ( 4528): slow task 205 ms: a frame (layout + drawing)
+12-23 09:44:41.123 I/TFDBG   ( 4528): slow frame #121 total=822ms anim=0 layout=0 draw=0 sync=8 issue=135 swap=68 gpu=152
+12-23 09:44:41.172 I/TFDBG   ( 4528): slow task 213 ms: a frame (layout + drawing)
+12-23 09:44:41.351 I/TFDBG   ( 4528): slow frame #122 total=736ms anim=0 layout=0 draw=0 sync=6 issue=166 swap=42 gpu=123
+12-23 09:44:41.388 I/TFDBG   ( 4528): slow task 215 ms: a frame (layout + drawing)
+12-23 09:44:41.609 I/TFDBG   ( 4528): slow task 215 ms: a frame (layout + drawing)
+12-23 09:44:41.612 I/TFDBG   ( 4528): slow frame #123 total=693ms anim=0 layout=0 draw=0 sync=4 issue=185 swap=25 gpu=97
+12-23 09:44:41.919 I/TFDBG   ( 4528): slow frame #124 total=720ms anim=0 layout=0 draw=1 sync=9 issue=211 swap=1 gpu=93
+12-23 09:44:41.924 I/TFDBG   ( 4528): slow task 312 ms: a frame (layout + drawing)
+12-23 09:44:42.238 I/TFDBG   ( 4528): slow task 311 ms: a frame (layout + drawing)
+12-23 09:44:42.291 I/TFDBG   ( 4528): slow task 52 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:44:42.466 I/TFDBG   ( 4528): slow frame #125 total=893ms anim=1 layout=0 draw=0 sync=5 issue=203 swap=103 gpu=175
+12-23 09:44:42.469 I/TFDBG   ( 4528): slow task 171 ms: a frame (layout + drawing)
+12-23 09:44:42.602 I/TFDBG   ( 4528): slow frame #126 total=918ms anim=0 layout=0 draw=0 sync=61 issue=167 swap=1 gpu=81
+12-23 09:44:42.691 I/TFDBG   ( 4528): slow task 217 ms: a frame (layout + drawing)
+12-23 09:44:42.955 I/TFDBG   ( 4528): slow frame #127 total=676ms anim=0 layout=0 draw=0 sync=3 issue=123 swap=88 gpu=177
+12-23 09:44:42.960 I/TFDBG   ( 4528): slow task 267 ms: a frame (layout + drawing)
+12-23 09:44:43.116 I/TFDBG   ( 4528): slow frame #128 total=736ms anim=0 layout=0 draw=0 sync=4 issue=264 swap=2 gpu=92
+12-23 09:44:43.208 I/TFDBG   ( 4528): slow task 214 ms: a frame (layout + drawing)
+12-23 09:44:43.210 I/TFDBG   ( 4528): fx step audit 9 chat GIF tray (at /chat/m1)
+12-23 09:44:43.346 I/TFDBG   ( 4528): preview open gif
+12-23 09:44:43.346 I/TFDBG   ( 4528): slow task 136 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:43.435 I/TFDBG   ( 4528): slow frame #129 total=798ms anim=0 layout=0 draw=0 sync=38 issue=119 swap=88 gpu=158
+12-23 09:44:43.456 I/TFDBG   ( 4528): slow task 108 ms: a frame (layout + drawing)
+12-23 09:44:43.683 I/TFDBG   ( 4528): slow frame #130 total=804ms anim=0 layout=0 draw=0 sync=10 issue=222 swap=5 gpu=92
+12-23 09:44:43.686 I/TFDBG   ( 4528): slow task 221 ms: a frame (layout + drawing)
+12-23 09:44:43.914 I/TFDBG   ( 4528): slow frame #131 total=748ms anim=3 layout=72 draw=23 sync=2 issue=131 swap=103 gpu=178
+12-23 09:44:43.924 I/TFDBG   ( 4528): slow task 234 ms: a frame (layout + drawing)
+12-23 09:44:44.157 I/TFDBG   ( 4528): slow frame #132 total=645ms anim=0 layout=0 draw=0 sync=5 issue=225 swap=1 gpu=91
+12-23 09:44:44.158 I/TFDBG   ( 4528): slow task 229 ms: a frame (layout + drawing)
+12-23 09:44:44.327 I/TFDBG   ( 4528): slow frame #133 total=784ms anim=0 layout=0 draw=0 sync=9 issue=227 swap=0 gpu=108
+12-23 09:44:44.407 I/TFDBG   ( 4528): slow task 246 ms: a frame (layout + drawing)
+12-23 09:44:44.573 I/TFDBG   ( 4528): slow frame #134 total=802ms anim=1 layout=1 draw=0 sync=0 issue=171 swap=76 gpu=185
+12-23 09:44:44.650 I/TFDBG   ( 4528): slow task 239 ms: a frame (layout + drawing)
+12-23 09:44:44.944 I/TFDBG   ( 4528): slow frame #135 total=807ms anim=1 layout=0 draw=1 sync=4 issue=167 swap=70 gpu=174
+12-23 09:44:44.949 I/TFDBG   ( 4528): slow task 297 ms: a frame (layout + drawing)
+12-23 09:44:45.141 I/TFDBG   ( 4528): slow frame #136 total=886ms anim=0 layout=0 draw=0 sync=3 issue=293 swap=3 gpu=120
+12-23 09:44:45.218 I/TFDBG   ( 4528): slow task 265 ms: a frame (layout + drawing)
+12-23 09:44:45.581 I/TFDBG   ( 4528): slow frame #137 total=897ms anim=0 layout=0 draw=0 sync=4 issue=188 swap=76 gpu=185
+12-23 09:44:45.590 I/TFDBG   ( 4528): slow task 366 ms: a frame (layout + drawing)
+12-23 09:44:45.913 I/TFDBG   ( 4528): slow frame #138 total=1013ms anim=0 layout=0 draw=0 sync=5 issue=358 swap=0 gpu=110
+12-23 09:44:45.931 I/TFDBG   ( 4528): slow task 334 ms: a frame (layout + drawing)
+12-23 09:44:45.972 I/TFDBG   ( 4528): slow task 40 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:44:46.134 I/TFDBG   ( 4528): slow frame #139 total=1067ms anim=0 layout=0 draw=0 sync=16 issue=314 swap=1 gpu=115
+12-23 09:44:46.194 I/TFDBG   ( 4528): slow task 220 ms: a frame (layout + drawing)
+12-23 09:44:46.489 I/TFDBG   ( 4528): slow frame #140 total=1032ms anim=0 layout=0 draw=4 sync=5 issue=212 swap=36 gpu=140
+12-23 09:44:46.490 I/TFDBG   ( 4528): slow task 291 ms: a frame (layout + drawing)
+12-23 09:44:46.722 I/TFDBG   ( 4528): slow frame #141 total=989ms anim=0 layout=0 draw=0 sync=0 issue=311 swap=0 gpu=115
+12-23 09:44:46.756 I/TFDBG   ( 4528): slow task 264 ms: a frame (layout + drawing)
+12-23 09:44:46.863 I/TFDBG   ( 4528): slow frame #142 total=867ms anim=0 layout=0 draw=1 sync=0 issue=239 swap=18 gpu=116
+12-23 09:44:46.869 I/TFDBG   ( 4528): slow task 103 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:44:47.033 I/TFDBG   ( 4528): slow task 162 ms: a frame (layout + drawing)
+12-23 09:44:47.033 I/TFDBG   ( 4528): fx step audit 10 chat back to the list (at /chat/m1)
+12-23 09:44:47.039 I/TFDBG   ( 4528): lap 3.8 ms: updateNow: pages.update
+12-23 09:44:47.051 I/TFDBG   ( 4528): lap 12.2 ms: updateNow: chat open/close
+12-23 09:44:47.060 I/TFDBG   ( 4528): lap 8.9 ms: updateNow: sizes
+12-23 09:44:47.074 I/TFDBG   ( 4528): lap 14.0 ms: updateNow: bars, strips
+12-23 09:44:47.098 I/TFDBG   ( 4528): lap 21.4 ms: update: the move set going (PageFx.run)
+12-23 09:44:47.102 I/TFDBG   ( 4528): slow task 68 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:47.294 I/TFDBG   ( 4528): slow frame #143 total=923ms anim=0 layout=0 draw=0 sync=121 issue=161 swap=0 gpu=103
+12-23 09:44:47.301 I/TFDBG   ( 4528): slow task 198 ms: a frame (layout + drawing)
+12-23 09:44:47.305 I/TFFX    ( 4528): trace POP 440ms at 16.7 -> 0.0067
+12-23 09:44:47.596 I/TFDBG   ( 4528): slow frame #144 total=898ms anim=0 layout=0 draw=0 sync=8 issue=252 swap=3 gpu=117
+12-23 09:44:47.600 I/TFDBG   ( 4528): slow task 297 ms: a frame (layout + drawing)
+12-23 09:44:47.617 I/TFFX    ( 4528): trace POP 440ms at 41.7 -> 0.0461
+12-23 09:44:47.994 I/TFDBG   ( 4528): slow frame #145 total=950ms anim=0 layout=6 draw=46 sync=4 issue=291 swap=6 gpu=253
+12-23 09:44:47.999 I/TFDBG   ( 4528): slow task 397 ms: a frame (layout + drawing)
+12-23 09:44:48.020 I/TFFX    ( 4528): trace POP 440ms at 66.7 -> 0.1460
+12-23 09:44:48.243 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:44:48.247 I/TFFX    ( 4528): POP 440ms took 1133ms, 4 frames, longest gap 416ms
+12-23 09:44:48.256 I/TFDBG   ( 4528): lap 1157.3 ms: updateNow: dance, live
+12-23 09:44:48.258 I/TFDBG   ( 4528): lap 2.9 ms: updateNow: pages.update
+12-23 09:44:48.267 I/TFDBG   ( 4528): lap 5.4 ms: updateNow: chat open/close
+12-23 09:44:48.267 I/TFDBG   ( 4528): lap 4.2 ms: updateNow: sizes
+12-23 09:44:48.273 I/TFDBG   ( 4528): lap 5.1 ms: updateNow: explore setShown
+12-23 09:44:48.276 I/TFDBG   ( 4528): lap 3.0 ms: updateNow: reconnect setShown
+12-23 09:44:48.484 I/TFDBG   ( 4528): slow frame #146 total=982ms anim=1 layout=1 draw=0 sync=0 issue=395 swap=1 gpu=99
+12-23 09:44:48.485 I/TFDBG   ( 4528): slow frame #147 total=1035ms anim=1 layout=0 draw=0 sync=17 issue=226 swap=0 gpu=106
+12-23 09:44:48.508 I/TFDBG   ( 4528): slow task 263 ms: a frame (layout + drawing)
+12-23 09:44:48.705 I/TFDBG   ( 4528): slow frame #148 total=952ms anim=9 layout=0 draw=0 sync=0 issue=243 swap=11 gpu=94
+12-23 09:44:48.706 I/TFDBG   ( 4528): slow task 195 ms: a frame (layout + drawing)
+12-23 09:44:48.833 I/TFDBG   ( 4528): slow frame #149 total=800ms anim=30 layout=9 draw=40 sync=7 issue=84 swap=115 gpu=239
+12-23 09:44:48.849 I/TFDBG   ( 4528): slow task 128 ms: a frame (layout + drawing)
+12-23 09:44:48.901 I/TFDBG   ( 4528): lap 24.3 ms: reconnect apply: the list's sign
+12-23 09:44:48.918 I/TFDBG   ( 4528): lap 16.1 ms: reconnect render: All/Unread, the token chip
+12-23 09:44:49.051 I/TFDBG   ( 4528): lap 105.3 ms: reconnect render: "Reconnect with …?"
+12-23 09:44:49.053 I/TFDBG   ( 4528): lap 30.0 ms: reconnect list: what is made, what goes
+12-23 09:44:49.131 I/TFDBG   ( 4528): lap 77.3 ms: reconnect list: what stays
+12-23 09:44:49.189 I/TFDBG   ( 4528): slow frame #150 total=533ms anim=0 layout=0 draw=0 sync=0 issue=113 swap=17 gpu=235
+12-23 09:44:49.221 I/TFDBG   ( 4528): slow task 90 ms: Reconnect: the rows on the screen
+12-23 09:44:49.226 I/TFDBG   ( 4528): slow task 353 ms: RecentScreen$$ExternalSyntheticLambda10
+12-23 09:44:49.317 I/TFDBG   ( 4528): slow frame #151 total=563ms anim=0 layout=2 draw=6 sync=58 issue=259 swap=2 gpu=119
+12-23 09:44:49.458 I/TFDBG   ( 4528): slow task 227 ms: a frame (layout + drawing)
+12-23 09:44:49.577 I/TFDBG   ( 4528): slow task 111 ms: a frame (layout + drawing)
+12-23 09:44:49.590 I/TFDBG   ( 4528): slow frame #152 total=711ms anim=0 layout=96 draw=22 sync=0 issue=84 swap=0 gpu=117
+12-23 09:44:49.705 I/TFDBG   ( 4528): slow task 114 ms: a frame (layout + drawing)
+12-23 09:44:49.870 I/TFDBG   ( 4528): slow frame #153 total=575ms anim=0 layout=0 draw=0 sync=6 issue=106 swap=123 gpu=239
+12-23 09:44:49.980 I/TFDBG   ( 4528): slow task 266 ms: a frame (layout + drawing)
+12-23 09:44:50.200 I/TFDBG   ( 4528): slow frame #154 total=467ms anim=0 layout=0 draw=3 sync=8 issue=151 swap=107 gpu=208
+12-23 09:44:50.203 I/TFDBG   ( 4528): slow task 163 ms: a frame (layout + drawing)
+12-23 09:44:50.210 I/TFDBG   ( 4528): fx step audit 11 Reconnect map (at /chats)
+12-23 09:44:50.500 I/TFDBG   ( 4528): slow frame #155 total=372ms anim=8 layout=0 draw=0 sync=11 issue=36 swap=118 gpu=285
+12-23 09:44:50.581 I/TFDBG   ( 4528): slow task 335 ms: a frame (layout + drawing)
+12-23 09:44:50.605 I/TFDBG   ( 4528): slow frame #156 total=350ms anim=0 layout=0 draw=0 sync=1 issue=272 swap=0 gpu=75
+12-23 09:44:50.745 I/TFDBG   ( 4528): slow task 82 ms: a frame (layout + drawing)
+12-23 09:44:50.867 I/TFDBG   ( 4528): slow frame #157 total=257ms anim=7 layout=2 draw=0 sync=5 issue=115 swap=5 gpu=114
+12-23 09:44:51.022 I/TFDBG   ( 4528): slow task 274 ms: a frame (layout + drawing)
+12-23 09:44:51.125 I/TFDBG   ( 4528): slow frame #158 total=438ms anim=0 layout=8 draw=0 sync=3 issue=120 swap=151 gpu=231
+12-23 09:44:51.278 I/TFDBG   ( 4528): slow task 232 ms: a frame (layout + drawing)
+12-23 09:44:51.355 I/TFDBG   ( 4528): slow frame #159 total=584ms anim=0 layout=6 draw=0 sync=1 issue=92 swap=146 gpu=216
+12-23 09:44:51.481 I/TFDBG   ( 4528): slow task 69 ms: a frame (layout + drawing)
+12-23 09:44:51.851 I/TFDBG   ( 4528): slow frame #160 total=291ms anim=0 layout=0 draw=0 sync=2 issue=51 swap=123 gpu=229
+12-23 09:44:51.852 I/TFDBG   ( 4528): slow task 368 ms: a frame (layout + drawing)
+12-23 09:44:51.965 I/TFDBG   ( 4528): slow task 108 ms: LiveDeck$auto$1
+12-23 09:44:51.976 I/TFDBG   ( 4528): slow frame #161 total=489ms anim=0 layout=0 draw=0 sync=4 issue=110 swap=255 gpu=253
+12-23 09:44:52.012 I/TFDBG   ( 4528): slow task 46 ms: a frame (layout + drawing)
+12-23 09:44:52.366 I/TFDBG   ( 4528): slow frame #162 total=635ms anim=0 layout=0 draw=0 sync=110 issue=34 swap=10 gpu=130
+12-23 09:44:52.370 I/TFDBG   ( 4528): slow task 340 ms: a frame (layout + drawing)
+12-23 09:44:52.498 I/TFDBG   ( 4528): slow task 63 ms: a frame (layout + drawing)
+12-23 09:44:52.810 I/TFDBG   ( 4528): slow frame #163 total=224ms anim=0 layout=0 draw=0 sync=0 issue=96 swap=3 gpu=125
+12-23 09:44:52.812 I/TFDBG   ( 4528): slow task 276 ms: a frame (layout + drawing)
+12-23 09:44:52.902 I/TFDBG   ( 4528): slow frame #164 total=444ms anim=6 layout=0 draw=0 sync=30 issue=93 swap=181 gpu=259
+12-23 09:44:53.066 I/TFDBG   ( 4528): slow task 198 ms: a frame (layout + drawing)
+12-23 09:44:53.158 I/TFDBG   ( 4528): slow frame #165 total=597ms anim=0 layout=0 draw=18 sync=12 issue=29 swap=157 gpu=244
+12-23 09:44:53.313 I/TFDBG   ( 4528): slow task 230 ms: a frame (layout + drawing)
+12-23 09:44:53.586 I/TFDBG   ( 4528): slow frame #166 total=565ms anim=1 layout=0 draw=0 sync=3 issue=83 swap=152 gpu=283
+12-23 09:44:53.596 I/TFDBG   ( 4528): slow task 249 ms: a frame (layout + drawing)
+12-23 09:44:53.841 I/TFDBG   ( 4528): slow frame #167 total=376ms anim=0 layout=0 draw=0 sync=0 issue=257 swap=5 gpu=116
+12-23 09:44:53.845 I/TFDBG   ( 4528): slow task 214 ms: a frame (layout + drawing)
+12-23 09:44:53.849 I/TFDBG   ( 4528): fx step audit 12 map back (at /chats)
+12-23 09:44:53.852 I/TFDBG   ( 4528): lap 1.9 ms: updateNow: pages.update
+12-23 09:44:53.866 I/TFDBG   ( 4528): lap 12.0 ms: updateNow: reconnect setShown
+12-23 09:44:53.868 I/TFDBG   ( 4528): lap 2.1 ms: updateNow: bars, strips
+12-23 09:44:53.870 I/TFDBG   ( 4528): lap 1.7 ms: updateNow: status, notify, rules
+12-23 09:44:53.875 I/TFDBG   ( 4528): lap 4.9 ms: update: updateNow
+12-23 09:44:53.877 I/TFDBG   ( 4528): lap 1.7 ms: update: after updateNow, before the move
+12-23 09:44:53.881 I/TFDBG   ( 4528): lap 4.3 ms: update: the move set going (PageFx.run)
+12-23 09:44:54.207 I/TFDBG   ( 4528): slow task 319 ms: a frame (layout + drawing)
+12-23 09:44:54.257 I/TFFX    ( 4528): trace TAB 400ms at 16.7 -> 0.1917 row 4 at 2.4250
+12-23 09:44:54.382 I/TFDBG   ( 4528): slow frame #168 total=383ms anim=0 layout=0 draw=0 sync=0 issue=84 swap=128 gpu=282
+12-23 09:44:54.385 I/TFDBG   ( 4528): slow task 150 ms: a frame (layout + drawing)
+12-23 09:44:54.406 I/TFFX    ( 4528): trace TAB 400ms at 41.7 -> 0.4231 row 4 at 1.7308
+12-23 09:44:54.585 I/TFDBG   ( 4528): slow frame #169 total=584ms anim=4 layout=64 draw=22 sync=0 issue=399 swap=0 gpu=66
+12-23 09:44:54.592 I/TFDBG   ( 4528): slow task 187 ms: a frame (layout + drawing)
+12-23 09:44:54.611 I/TFFX    ( 4528): trace TAB 400ms at 66.7 -> 0.5981 row 4 at 1.2056
+12-23 09:44:54.692 I/TFDBG   ( 4528): slow frame #170 total=726ms anim=13 layout=0 draw=7 sync=0 issue=185 swap=24 gpu=54
+12-23 09:44:54.710 I/TFDBG   ( 4528): slow task 113 ms: a frame (layout + drawing)
+12-23 09:44:54.736 I/TFFX    ( 4528): trace TAB 400ms at 91.7 -> 0.7279 row 4 at 0.8164
+12-23 09:44:54.881 I/TFDBG   ( 4528): slow frame #171 total=561ms anim=1 layout=1 draw=0 sync=4 issue=29 swap=66 gpu=197
+12-23 09:44:54.882 I/TFDBG   ( 4528): slow task 150 ms: a frame (layout + drawing)
+12-23 09:44:54.914 I/TFFX    ( 4528): TAB 400ms took 999ms, 5 frames, longest gap 199ms
+12-23 09:44:54.916 I/TFDBG   ( 4528): lap 1034.4 ms: updateNow: dance, live
+12-23 09:44:55.145 I/TFDBG   ( 4528): slow task 262 ms: a frame (layout + drawing)
+12-23 09:44:55.149 I/TFDBG   ( 4528): slow frame #172 total=666ms anim=2 layout=3 draw=0 sync=38 issue=90 swap=58 gpu=256
+12-23 09:44:55.389 I/TFDBG   ( 4528): slow frame #173 total=644ms anim=4 layout=0 draw=5 sync=4 issue=191 swap=64 gpu=195
+12-23 09:44:55.389 I/TFDBG   ( 4528): slow task 240 ms: a frame (layout + drawing)
+12-23 09:44:55.676 I/TFDBG   ( 4528): slow frame #174 total=783ms anim=3 layout=0 draw=0 sync=1 issue=126 swap=116 gpu=259
+12-23 09:44:55.683 I/TFDBG   ( 4528): slow task 251 ms: a frame (layout + drawing)
+12-23 09:44:55.962 I/TFDBG   ( 4528): slow frame #175 total=861ms anim=1 layout=1 draw=69 sync=1 issue=289 swap=2 gpu=129
+12-23 09:44:55.963 I/TFDBG   ( 4528): slow task 276 ms: a frame (layout + drawing)
+12-23 09:44:56.233 I/TFDBG   ( 4528): slow frame #176 total=900ms anim=0 layout=5 draw=45 sync=9 issue=119 swap=153 gpu=286
+12-23 09:44:56.237 I/TFDBG   ( 4528): slow task 264 ms: a frame (layout + drawing)
+12-23 09:44:56.512 I/TFDBG   ( 4528): slow frame #177 total=890ms anim=0 layout=1 draw=2 sync=13 issue=256 swap=0 gpu=119
+12-23 09:44:56.512 I/TFDBG   ( 4528): slow task 231 ms: a frame (layout + drawing)
+12-23 09:44:56.739 I/TFDBG   ( 4528): slow frame #178 total=916ms anim=1 layout=0 draw=10 sync=65 issue=56 swap=152 gpu=255
+12-23 09:44:56.741 I/TFDBG   ( 4528): slow task 216 ms: a frame (layout + drawing)
+12-23 09:44:57.133 I/TFDBG   ( 4528): slow frame #179 total=866ms anim=1 layout=9 draw=6 sync=0 issue=101 swap=130 gpu=252
+12-23 09:44:57.138 I/TFDBG   ( 4528): slow task 391 ms: a frame (layout + drawing)
+12-23 09:44:57.286 I/TFDBG   ( 4528): slow frame #180 total=836ms anim=1 layout=0 draw=59 sync=6 issue=108 swap=276 gpu=275
+12-23 09:44:57.297 I/TFDBG   ( 4528): slow task 158 ms: a frame (layout + drawing)
+12-23 09:44:57.610 I/TFDBG   ( 4528): slow frame #181 total=903ms anim=5 layout=0 draw=10 sync=1 issue=156 swap=2 gpu=158
+12-23 09:44:57.613 I/TFDBG   ( 4528): slow task 296 ms: a frame (layout + drawing)
+12-23 09:44:57.963 I/TFDBG   ( 4528): slow frame #182 total=943ms anim=8 layout=0 draw=16 sync=24 issue=136 swap=156 gpu=351
+12-23 09:44:57.969 I/TFDBG   ( 4528): slow task 354 ms: a frame (layout + drawing)
+12-23 09:44:57.970 I/TFDBG   ( 4528): fx step audit 13 bar Home (at /explore)
+12-23 09:44:58.019 I/TFDBG   ( 4528): lap 38.8 ms: updateNow: pages.update
+12-23 09:44:58.040 I/TFDBG   ( 4528): lap 21.7 ms: updateNow: chat open/close
+12-23 09:44:58.050 I/TFDBG   ( 4528): lap 9.1 ms: updateNow: reconnect setShown
+12-23 09:44:58.077 I/TFDBG   ( 4528): lap 24.0 ms: updateNow: status, notify, rules
+12-23 09:44:58.077 I/TFDBG   ( 4528): lap 1.9 ms: update: updateNow
+12-23 09:44:58.082 I/TFDBG   ( 4528): lap 5.0 ms: update: the move set going (PageFx.run)
+12-23 09:44:58.082 I/TFDBG   ( 4528): slow task 112 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:44:58.234 I/TFDBG   ( 4528): slow frame #183 total=884ms anim=2 layout=0 draw=7 sync=3 issue=187 swap=149 gpu=292
+12-23 09:44:58.367 I/TFDBG   ( 4528): slow task 283 ms: a frame (layout + drawing)
+12-23 09:44:58.374 I/TFFX    ( 4528): trace TAB 200ms at 16.7 -> 0.3528 row 2 at 0.6472
+12-23 09:44:58.656 I/TFDBG   ( 4528): slow frame #184 total=1040ms anim=0 layout=0 draw=8 sync=44 issue=246 swap=18 gpu=126
+12-23 09:44:58.701 I/TFDBG   ( 4528): slow task 330 ms: a frame (layout + drawing)
+12-23 09:44:58.763 I/TFFX    ( 4528): trace TAB 200ms at 41.7 -> 0.6890 row 2 at 0.3110
+12-23 09:44:58.895 I/TFDBG   ( 4528): slow frame #185 total=1115ms anim=12 layout=167 draw=91 sync=1 issue=294 swap=36 gpu=82
+12-23 09:44:58.899 I/TFDBG   ( 4528): slow task 169 ms: a frame (layout + drawing)
+12-23 09:44:58.909 I/TFFX    ( 4528): TAB 200ms took 816ms, 3 frames, longest gap 366ms
+12-23 09:44:58.914 I/TFDBG   ( 4528): lap 831.7 ms: updateNow: dance, live
+12-23 09:44:58.936 I/TFDBG   ( 4528): lap 22.1 ms: updateNow: pages.update
+12-23 09:44:58.968 I/TFDBG   ( 4528): slow frame #186 total=831ms anim=3 layout=0 draw=2 sync=29 issue=166 swap=1 gpu=63
+12-23 09:44:59.090 I/TFDBG   ( 4528): slow task 187 ms: a frame (layout + drawing)
+12-23 09:44:59.150 I/TFDBG   ( 4528): slow frame #187 total=755ms anim=17 layout=0 draw=0 sync=4 issue=71 swap=112 gpu=159
+12-23 09:44:59.160 I/TFDBG   ( 4528): slow task 68 ms: app.job.JobServiceEngine$JobHandler
+12-23 09:44:59.436 I/TFDBG   ( 4528): slow frame #188 total=594ms anim=31 layout=2 draw=8 sync=3 issue=52 swap=3 gpu=211
+12-23 09:44:59.438 I/TFDBG   ( 4528): slow task 251 ms: a frame (layout + drawing)
+12-23 09:44:59.710 I/TFDBG   ( 4528): slow frame #189 total=633ms anim=0 layout=0 draw=0 sync=6 issue=161 swap=85 gpu=210
+12-23 09:44:59.714 I/TFDBG   ( 4528): slow task 272 ms: a frame (layout + drawing)
+12-23 09:44:59.811 I/TFDBG   ( 4528): slow frame #190 total=615ms anim=1 layout=0 draw=0 sync=9 issue=265 swap=0 gpu=81
+12-23 09:44:59.813 I/TFDBG   ( 4528): slow task 88 ms: a frame (layout + drawing)
+12-23 09:45:00.213 I/TFDBG   ( 4528): slow frame #191 total=833ms anim=1 layout=0 draw=0 sync=11 issue=71 swap=15 gpu=232
+12-23 09:45:00.216 I/TFDBG   ( 4528): slow task 365 ms: a frame (layout + drawing)
+12-23 09:45:00.233 I/TFDBG   ( 4528): slow frame #192 total=757ms anim=0 layout=0 draw=5 sync=38 issue=178 swap=185 gpu=189
+12-23 09:45:00.366 I/TFDBG   ( 4528): slow task 148 ms: a frame (layout + drawing)
+12-23 09:45:00.681 I/TFDBG   ( 4528): slow frame #193 total=681ms anim=1 layout=0 draw=3 sync=82 issue=61 swap=6 gpu=66
+12-23 09:45:00.684 I/TFDBG   ( 4528): slow task 309 ms: a frame (layout + drawing)
+12-23 09:45:00.908 I/TFDBG   ( 4528): slow frame #194 total=876ms anim=4 layout=1 draw=0 sync=14 issue=301 swap=0 gpu=73
+12-23 09:45:00.913 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:45:01.072 I/TFDBG   ( 4528): slow frame #195 total=734ms anim=2 layout=0 draw=0 sync=1 issue=221 swap=4 gpu=72
+12-23 09:45:01.076 I/TFDBG   ( 4528): slow task 147 ms: a frame (layout + drawing)
+12-23 09:45:01.221 I/TFDBG   ( 4528): slow frame #196 total=833ms anim=3 layout=0 draw=0 sync=1 issue=67 swap=90 gpu=231
+12-23 09:45:01.348 I/TFDBG   ( 4528): slow task 271 ms: a frame (layout + drawing)
+12-23 09:45:01.353 I/TFDBG   ( 4528): lap 2.1 ms: home render: the top, the boxes
+12-23 09:45:01.379 I/TFDBG   ( 4528): lap 25.9 ms: home render: Online (sorted off the main thread)
+12-23 09:45:01.383 I/TFDBG   ( 4528): lap 3.4 ms: home render: #New (sorted off the main thread)
+12-23 09:45:01.390 I/TFDBG   ( 4528): fx step audit 14 Wallet (at /)
+12-23 09:45:01.400 I/TFDBG   ( 4528): lap 8.6 ms: updateNow: pages.update
+12-23 09:45:01.429 I/TFDBG   ( 4528): lap 27.7 ms: updateNow: bars, strips
+12-23 09:45:01.431 I/TFDBG   ( 4528): lap 1.8 ms: updateNow: wallet
+12-23 09:45:01.439 I/TFDBG   ( 4528): lap 8.2 ms: updateNow: games
+12-23 09:45:01.440 I/TFDBG   ( 4528): lap 1.5 ms: updateNow: status, notify, rules
+12-23 09:45:01.447 I/TFDBG   ( 4528): lap 5.2 ms: update: the move set going (PageFx.run)
+12-23 09:45:01.456 I/TFDBG   ( 4528): slow task 65 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:01.509 I/TFDBG   ( 4528): slow frame #197 total=720ms anim=1 layout=0 draw=0 sync=0 issue=142 swap=129 gpu=200
+12-23 09:45:01.510 I/TFDBG   ( 4528): slow task 52 ms: a frame (layout + drawing)
+12-23 09:45:01.586 I/TFFX    ( 4528): trace PUSH 440ms at 16.7 -> 0.0067
+12-23 09:45:01.849 I/TFDBG   ( 4528): slow frame #198 total=716ms anim=1 layout=3 draw=0 sync=54 issue=20 swap=87 gpu=240
+12-23 09:45:01.853 I/TFDBG   ( 4528): slow task 278 ms: a frame (layout + drawing)
+12-23 09:45:01.866 I/TFFX    ( 4528): trace PUSH 440ms at 41.7 -> 0.0461
+12-23 09:45:02.210 I/TFDBG   ( 4528): slow frame #199 total=939ms anim=1 layout=12 draw=11 sync=69 issue=271 swap=1 gpu=183
+12-23 09:45:02.211 I/TFDBG   ( 4528): slow task 355 ms: a frame (layout + drawing)
+12-23 09:45:02.224 I/TFFX    ( 4528): trace PUSH 440ms at 66.7 -> 0.1460
+12-23 09:45:02.439 I/TFDBG   ( 4528): slow task 222 ms: a frame (layout + drawing)
+12-23 09:45:02.457 I/TFFX    ( 4528): PUSH 440ms took 983ms, 4 frames, longest gap 366ms
+12-23 09:45:02.462 I/TFDBG   ( 4528): lap 1015.6 ms: updateNow: dance, live
+12-23 09:45:02.465 I/TFDBG   ( 4528): lap 3.1 ms: updateNow: pages.update
+12-23 09:45:02.542 I/TFDBG   ( 4528): slow frame #200 total=859ms anim=11 layout=63 draw=24 sync=4 issue=181 swap=172 gpu=299
+12-23 09:45:02.634 I/TFDBG   ( 4528): slow frame #201 total=949ms anim=1 layout=0 draw=0 sync=6 issue=118 swap=78 gpu=209
+12-23 09:45:02.637 I/TFDBG   ( 4528): slow task 196 ms: a frame (layout + drawing)
+12-23 09:45:02.891 I/TFDBG   ( 4528): slow frame #202 total=883ms anim=4 layout=0 draw=0 sync=1 issue=128 swap=89 gpu=217
+12-23 09:45:02.897 I/TFDBG   ( 4528): slow task 257 ms: a frame (layout + drawing)
+12-23 09:45:03.007 I/TFDBG   ( 4528): slow frame #203 total=755ms anim=10 layout=4 draw=0 sync=0 issue=257 swap=2 gpu=91
+12-23 09:45:04.560 I/TFDBG   ( 4528): fx step audit 15 Wallet back (at /wallet)
+12-23 09:45:04.564 I/TFDBG   ( 4528): lap 3.3 ms: updateNow: pages.update
+12-23 09:45:04.567 I/TFDBG   ( 4528): lap 3.2 ms: updateNow: chat open/close
+12-23 09:45:04.583 I/TFDBG   ( 4528): lap 14.0 ms: updateNow: bars, strips
+12-23 09:45:04.601 I/TFDBG   ( 4528): lap 18.4 ms: updateNow: wallet
+12-23 09:45:04.604 I/TFDBG   ( 4528): slow task 44 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:04.641 I/TFFX    ( 4528): trace POP 440ms at 16.7 -> 0.0067
+12-23 09:45:04.664 I/TFFX    ( 4528): trace POP 440ms at 33.3 -> 0.0277
+12-23 09:45:04.914 I/TFDBG   ( 4528): slow frame #204 total=233ms anim=0 layout=3 draw=1 sync=0 issue=15 swap=15 gpu=162
+12-23 09:45:04.915 I/TFDBG   ( 4528): slow task 253 ms: a frame (layout + drawing)
+12-23 09:45:04.923 I/TFFX    ( 4528): trace POP 440ms at 58.3 -> 0.1052
+12-23 09:45:05.096 I/TFDBG   ( 4528): slow frame #205 total=401ms anim=8 layout=0 draw=0 sync=0 issue=149 swap=113 gpu=229
+12-23 09:45:05.184 I/TFDBG   ( 4528): slow task 266 ms: a frame (layout + drawing)
+12-23 09:45:05.207 I/TFFX    ( 4528): trace POP 440ms at 83.3 -> 0.2499
+12-23 09:45:05.307 I/TFDBG   ( 4528): slow frame #206 total=590ms anim=4 layout=0 draw=0 sync=3 issue=178 swap=86 gpu=138
+12-23 09:45:05.307 I/TFDBG   ( 4528): slow task 116 ms: a frame (layout + drawing)
+12-23 09:45:05.310 I/TFFX    ( 4528): trace POP 440ms at 108.3 -> 0.4219
+12-23 09:45:05.496 I/TFDBG   ( 4528): slow frame #207 total=750ms anim=8 layout=0 draw=0 sync=7 issue=46 swap=65 gpu=191
+12-23 09:45:05.497 I/TFDBG   ( 4528): slow task 187 ms: a frame (layout + drawing)
+12-23 09:45:05.533 I/TFFX    ( 4528): trace POP 440ms at 133.3 -> 0.5631
+12-23 09:45:05.748 I/TFDBG   ( 4528): slow frame #208 total=683ms anim=12 layout=1 draw=0 sync=1 issue=123 swap=66 gpu=184
+12-23 09:45:05.786 I/TFDBG   ( 4528): slow task 288 ms: a frame (layout + drawing)
+12-23 09:45:05.822 I/TFFX    ( 4528): POP 440ms took 1183ms, 7 frames, longest gap 283ms
+12-23 09:45:05.826 I/TFDBG   ( 4528): lap 1222.2 ms: updateNow: dance, live
+12-23 09:45:05.829 I/TFDBG   ( 4528): lap 2.5 ms: updateNow: pages.update
+12-23 09:45:05.844 I/TFDBG   ( 4528): slow frame #209 total=607ms anim=1 layout=1 draw=0 sync=1 issue=248 swap=38 gpu=74
+12-23 09:45:05.963 I/TFDBG   ( 4528): slow task 174 ms: a frame (layout + drawing)
+12-23 09:45:06.094 I/TFDBG   ( 4528): slow frame #210 total=706ms anim=4 layout=0 draw=3 sync=4 issue=56 swap=111 gpu=172
+12-23 09:45:06.098 I/TFDBG   ( 4528): slow task 133 ms: a frame (layout + drawing)
+12-23 09:45:06.217 I/TFDBG   ( 4528): slow frame #211 total=650ms anim=19 layout=1 draw=6 sync=0 issue=64 swap=72 gpu=189
+12-23 09:45:06.366 I/TFDBG   ( 4528): slow task 264 ms: a frame (layout + drawing)
+12-23 09:45:06.488 I/TFDBG   ( 4528): slow frame #212 total=570ms anim=13 layout=2 draw=0 sync=7 issue=112 swap=151 gpu=201
+12-23 09:45:06.493 I/TFDBG   ( 4528): slow task 118 ms: a frame (layout + drawing)
+12-23 09:45:06.637 I/TFDBG   ( 4528): slow frame #213 total=650ms anim=1 layout=4 draw=31 sync=0 issue=51 swap=68 gpu=211
+12-23 09:45:06.757 I/TFDBG   ( 4528): slow task 254 ms: a frame (layout + drawing)
+12-23 09:45:06.844 I/TFDBG   ( 4528): slow frame #214 total=714ms anim=1 layout=2 draw=1 sync=0 issue=146 swap=122 gpu=193
+12-23 09:45:06.858 I/TFDBG   ( 4528): slow task 98 ms: a frame (layout + drawing)
+12-23 09:45:07.119 I/TFDBG   ( 4528): slow frame #215 total=647ms anim=2 layout=0 draw=1 sync=18 issue=52 swap=29 gpu=214
+12-23 09:45:07.119 I/TFDBG   ( 4528): slow task 250 ms: a frame (layout + drawing)
+12-23 09:45:07.214 I/TFDBG   ( 4528): slow task 94 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:45:07.314 I/TFDBG   ( 4528): slow frame #216 total=715ms anim=1 layout=0 draw=0 sync=22 issue=161 swap=73 gpu=185
+12-23 09:45:07.315 I/TFDBG   ( 4528): slow task 87 ms: a frame (layout + drawing)
+12-23 09:45:07.555 I/TFDBG   ( 4528): slow frame #217 total=715ms anim=1 layout=1 draw=1 sync=0 issue=110 swap=87 gpu=250
+12-23 09:45:07.557 I/TFDBG   ( 4528): slow task 232 ms: a frame (layout + drawing)
+12-23 09:45:07.561 I/TFDBG   ( 4528): lap 2.4 ms: home render: the top, the boxes
+12-23 09:45:07.578 I/TFDBG   ( 4528): lap 17.4 ms: home render: Online (sorted off the main thread)
+12-23 09:45:07.585 I/TFDBG   ( 4528): lap 6.7 ms: home render: #New (sorted off the main thread)
+12-23 09:45:07.819 I/TFDBG   ( 4528): slow frame #218 total=817ms anim=1 layout=0 draw=0 sync=0 issue=155 swap=86 gpu=226
+12-23 09:45:07.822 I/TFDBG   ( 4528): slow task 236 ms: a frame (layout + drawing)
+12-23 09:45:08.015 I/TFDBG   ( 4528): slow frame #219 total=649ms anim=1 layout=0 draw=0 sync=45 issue=218 swap=1 gpu=75
+12-23 09:45:08.041 I/TFDBG   ( 4528): slow task 217 ms: a frame (layout + drawing)
+12-23 09:45:08.172 I/TFDBG   ( 4528): slow frame #220 total=753ms anim=4 layout=0 draw=10 sync=0 issue=76 swap=133 gpu=184
+12-23 09:45:08.176 I/TFDBG   ( 4528): slow task 133 ms: a frame (layout + drawing)
+12-23 09:45:08.235 I/TFDBG   ( 4528): slow task 59 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:45:08.411 I/TFDBG   ( 4528): slow frame #221 total=684ms anim=1 layout=7 draw=0 sync=11 issue=43 swap=89 gpu=193
+12-23 09:45:08.417 I/TFDBG   ( 4528): slow task 170 ms: a frame (layout + drawing)
+12-23 09:45:08.418 I/TFDBG   ( 4528): fx step audit 16 Profile (at /)
+12-23 09:45:08.426 I/TFDBG   ( 4528): lap 6.6 ms: updateNow: pages.update
+12-23 09:45:08.434 I/TFDBG   ( 4528): lap 3.9 ms: update: the move set going (PageFx.run)
+12-23 09:45:08.575 I/TFDBG   ( 4528): slow frame #222 total=638ms anim=1 layout=0 draw=0 sync=31 issue=199 swap=6 gpu=77
+12-23 09:45:08.689 I/TFDBG   ( 4528): slow task 254 ms: a frame (layout + drawing)
+12-23 09:45:08.745 I/TFFX    ( 4528): trace PUSH 150ms at 16.7 -> 0.0302
+12-23 09:45:08.846 I/TFDBG   ( 4528): slow frame #223 total=633ms anim=2 layout=0 draw=3 sync=3 issue=69 swap=88 gpu=208
+12-23 09:45:08.849 I/TFDBG   ( 4528): slow task 156 ms: a frame (layout + drawing)
+12-23 09:45:08.854 I/TFFX    ( 4528): trace PUSH 150ms at 41.7 -> 0.1786
+12-23 09:45:09.156 I/TFDBG   ( 4528): slow frame #224 total=741ms anim=1 layout=36 draw=14 sync=113 issue=158 swap=1 gpu=156
+12-23 09:45:09.206 I/TFDBG   ( 4528): slow task 353 ms: a frame (layout + drawing)
+12-23 09:45:09.213 I/TFFX    ( 4528): PUSH 150ms took 766ms, 3 frames, longest gap 350ms
+12-23 09:45:09.217 I/TFDBG   ( 4528): lap 783.5 ms: updateNow: dance, live
+12-23 09:45:09.336 I/TFDBG   ( 4528): slow frame #225 total=806ms anim=50 layout=0 draw=0 sync=4 issue=304 swap=46 gpu=94
+12-23 09:45:09.439 I/TFDBG   ( 4528): slow task 231 ms: a frame (layout + drawing)
+12-23 09:45:09.541 I/TFDBG   ( 4528): slow frame #226 total=697ms anim=1 layout=6 draw=0 sync=0 issue=48 swap=78 gpu=205
+12-23 09:45:09.543 I/TFDBG   ( 4528): slow task 101 ms: a frame (layout + drawing)
+12-23 09:45:09.684 I/TFDBG   ( 4528): slow frame #227 total=800ms anim=6 layout=1 draw=0 sync=0 issue=126 swap=83 gpu=203
+12-23 09:45:09.757 I/TFDBG   ( 4528): slow task 212 ms: Api$$ExternalSyntheticLambda23
+12-23 09:45:09.855 I/TFDBG   ( 4528): slow task 82 ms: a frame (layout + drawing)
+12-23 09:45:09.939 I/TFDBG   ( 4528): slow frame #228 total=477ms anim=0 layout=50 draw=18 sync=5 issue=2 swap=3 gpu=71
+12-23 09:45:11.760 I/TFDBG   ( 4528): fx step audit 17 Edit profile (at /profile)
+12-23 09:45:11.813 I/TFDBG   ( 4528): lap 52.4 ms: updateNow: pages.update
+12-23 09:45:11.815 I/TFDBG   ( 4528): lap 1.6 ms: updateNow: chat open/close
+12-23 09:45:11.818 I/TFDBG   ( 4528): lap 2.3 ms: updateNow: bars, strips
+12-23 09:45:11.819 I/TFDBG   ( 4528): slow task 59 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:11.885 I/TFDBG   ( 4528): slow task 65 ms: a frame (layout + drawing)
+12-23 09:45:11.965 I/TFDBG   ( 4528): slow frame #229 total=186ms anim=0 layout=35 draw=9 sync=0 issue=15 swap=2 gpu=65
+12-23 09:45:15.360 I/TFDBG   ( 4528): fx step audit 18 Edit profile back (at /profile?edit=1)
+12-23 09:45:15.367 I/TFDBG   ( 4528): lap 6.1 ms: updateNow: pages.update
+12-23 09:45:15.371 I/TFDBG   ( 4528): lap 3.3 ms: updateNow: bars, strips
+12-23 09:45:15.512 I/TFDBG   ( 4528): slow task 49 ms: a frame (layout + drawing)
+12-23 09:45:18.962 I/TFDBG   ( 4528): fx step audit 19 Settings (at /profile)
+12-23 09:45:19.054 I/TFDBG   ( 4528): lap 90.3 ms: updateNow: pages.update
+12-23 09:45:19.055 I/TFDBG   ( 4528): slow task 93 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:19.125 I/TFDBG   ( 4528): slow task 69 ms: a frame (layout + drawing)
+12-23 09:45:19.403 I/TFDBG   ( 4528): slow frame #231 total=241ms anim=0 layout=46 draw=20 sync=1 issue=2 swap=1 gpu=75
+12-23 09:45:19.410 I/TFDBG   ( 4528): slow task 269 ms: a frame (layout + drawing)
+12-23 09:45:19.660 I/TFDBG   ( 4528): slow frame #232 total=467ms anim=1 layout=1 draw=0 sync=1 issue=271 swap=3 gpu=124
+12-23 09:45:19.662 I/TFDBG   ( 4528): slow task 249 ms: a frame (layout + drawing)
+12-23 09:45:19.807 I/TFDBG   ( 4528): slow frame #233 total=666ms anim=0 layout=0 draw=0 sync=3 issue=119 swap=129 gpu=263
+12-23 09:45:19.936 I/TFDBG   ( 4528): slow task 270 ms: a frame (layout + drawing)
+12-23 09:45:20.032 I/TFDBG   ( 4528): slow frame #234 total=876ms anim=1 layout=1 draw=0 sync=4 issue=132 swap=136 gpu=223
+12-23 09:45:22.562 I/TFDBG   ( 4528): fx step audit 20 Settings > Notifications (at /profile?settings=1)
+12-23 09:45:22.604 I/TFDBG   ( 4528): lap 36.0 ms: updateNow: pages.update
+12-23 09:45:22.607 I/TFDBG   ( 4528): lap 3.3 ms: updateNow: chat open/close
+12-23 09:45:22.608 I/TFDBG   ( 4528): slow task 46 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:22.691 I/TFDBG   ( 4528): slow task 82 ms: a frame (layout + drawing)
+12-23 09:45:23.074 I/TFDBG   ( 4528): slow frame #235 total=235ms anim=0 layout=30 draw=8 sync=0 issue=45 swap=2 gpu=102
+12-23 09:45:23.242 I/TFDBG   ( 4528): slow task 542 ms: a frame (layout + drawing)
+12-23 09:45:23.576 I/TFDBG   ( 4528): slow frame #236 total=629ms anim=1 layout=0 draw=0 sync=1 issue=377 swap=47 gpu=163
+12-23 09:45:23.633 I/TFDBG   ( 4528): slow task 388 ms: a frame (layout + drawing)
+12-23 09:45:23.768 I/TFDBG   ( 4528): slow frame #237 total=979ms anim=1 layout=0 draw=0 sync=0 issue=268 swap=205 gpu=280
+12-23 09:45:23.770 I/TFDBG   ( 4528): slow task 122 ms: a frame (layout + drawing)
+12-23 09:45:23.920 I/TFDBG   ( 4528): slow frame #238 total=1200ms anim=2 layout=0 draw=0 sync=0 issue=72 swap=95 gpu=239
+12-23 09:45:26.162 I/TFDBG   ( 4528): fx step audit 21 Settings > Privacy (at /profile?settings=notifications)
+12-23 09:45:26.176 I/TFDBG   ( 4528): lap 10.1 ms: update: before updateNow
+12-23 09:45:26.212 I/TFDBG   ( 4528): lap 36.0 ms: updateNow: pages.update
+12-23 09:45:26.213 I/TFDBG   ( 4528): slow task 51 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:26.296 I/TFDBG   ( 4528): slow task 59 ms: a frame (layout + drawing)
+12-23 09:45:26.338 I/TFDBG   ( 4528): slow frame #239 total=165ms anim=1 layout=7 draw=10 sync=0 issue=2 swap=1 gpu=91
+12-23 09:45:26.456 I/TFDBG   ( 4528): slow task 133 ms: a frame (layout + drawing)
+12-23 09:45:26.662 I/TFDBG   ( 4528): slow frame #240 total=320ms anim=1 layout=0 draw=0 sync=0 issue=104 swap=108 gpu=204
+12-23 09:45:26.669 I/TFDBG   ( 4528): slow task 209 ms: a frame (layout + drawing)
+12-23 09:45:26.925 I/TFDBG   ( 4528): slow frame #241 total=566ms anim=7 layout=0 draw=0 sync=8 issue=97 swap=101 gpu=252
+12-23 09:45:26.926 I/TFDBG   ( 4528): slow task 255 ms: a frame (layout + drawing)
+12-23 09:45:27.258 I/TFDBG   ( 4528): slow task 327 ms: a frame (layout + drawing)
+12-23 09:45:27.261 I/TFDBG   ( 4528): slow frame #242 total=664ms anim=1 layout=1 draw=0 sync=1 issue=145 swap=107 gpu=234
+12-23 09:45:27.265 I/TFDBG   ( 4528): slow frame #243 total=800ms anim=1 layout=0 draw=0 sync=0 issue=125 swap=214 gpu=219
+12-23 09:45:29.762 I/TFDBG   ( 4528): fx step audit 22 Settings > Blocked (at /profile?settings=privacy)
+12-23 09:45:29.774 I/TFDBG   ( 4528): lap 11.1 ms: updateNow: pages.update
+12-23 09:45:29.779 I/TFDBG   ( 4528): lap 4.8 ms: updateNow: chat open/close
+12-23 09:45:30.036 I/TFDBG   ( 4528): slow task 212 ms: a frame (layout + drawing)
+12-23 09:45:30.036 I/TFDBG   ( 4528): slow frame #244 total=129ms anim=2 layout=6 draw=2 sync=1 issue=1 swap=1 gpu=96
+12-23 09:45:30.238 I/TFDBG   ( 4528): slow frame #245 total=328ms anim=1 layout=0 draw=0 sync=0 issue=225 swap=1 gpu=98
+12-23 09:45:30.249 I/TFDBG   ( 4528): slow task 210 ms: a frame (layout + drawing)
+12-23 09:45:30.491 I/TFDBG   ( 4528): slow frame #246 total=559ms anim=1 layout=5 draw=0 sync=0 issue=100 swap=107 gpu=243
+12-23 09:45:30.494 I/TFDBG   ( 4528): slow task 238 ms: a frame (layout + drawing)
+12-23 09:45:30.762 I/TFDBG   ( 4528): slow frame #247 total=783ms anim=0 layout=0 draw=0 sync=0 issue=134 swap=120 gpu=241
+12-23 09:45:30.765 I/TFDBG   ( 4528): slow task 268 ms: a frame (layout + drawing)
+12-23 09:45:30.891 I/TFDBG   ( 4528): slow frame #248 total=793ms anim=4 layout=1 draw=0 sync=0 issue=264 swap=7 gpu=98
+12-23 09:45:31.037 I/TFDBG   ( 4528): slow task 60 ms: a frame (layout + drawing)
+12-23 09:45:33.362 I/TFDBG   ( 4528): fx step audit 23 Settings > Memberships (at /profile?settings=blocked)
+12-23 09:45:33.380 I/TFDBG   ( 4528): lap 16.9 ms: updateNow: pages.update
+12-23 09:45:33.624 I/TFDBG   ( 4528): slow frame #249 total=133ms anim=0 layout=5 draw=2 sync=0 issue=1 swap=7 gpu=85
+12-23 09:45:33.624 I/TFDBG   ( 4528): slow task 205 ms: a frame (layout + drawing)
+12-23 09:45:33.836 I/TFDBG   ( 4528): slow frame #250 total=318ms anim=1 layout=0 draw=0 sync=0 issue=202 swap=1 gpu=93
+12-23 09:45:33.840 I/TFDBG   ( 4528): slow task 215 ms: a frame (layout + drawing)
+12-23 09:45:34.156 I/TFDBG   ( 4528): slow frame #251 total=566ms anim=1 layout=0 draw=0 sync=1 issue=102 swap=107 gpu=251
+12-23 09:45:34.172 I/TFDBG   ( 4528): slow task 330 ms: a frame (layout + drawing)
+12-23 09:45:34.318 I/TFDBG   ( 4528): slow task 144 ms: a frame (layout + drawing)
+12-23 09:45:34.324 I/TFDBG   ( 4528): slow frame #252 total=821ms anim=1 layout=0 draw=0 sync=5 issue=315 swap=13 gpu=94
+12-23 09:45:34.534 I/TFDBG   ( 4528): slow frame #253 total=900ms anim=4 layout=2 draw=0 sync=2 issue=83 swap=12 gpu=273
+12-23 09:45:36.962 I/TFDBG   ( 4528): fx step audit 24 Settings > Verification (at /profile?settings=memberships)
+12-23 09:45:36.992 I/TFDBG   ( 4528): lap 29.9 ms: updateNow: pages.update
+12-23 09:45:36.994 I/TFDBG   ( 4528): lap 1.6 ms: updateNow: chat open/close
+12-23 09:45:37.223 I/TFDBG   ( 4528): slow task 194 ms: a frame (layout + drawing)
+12-23 09:45:37.233 I/TFDBG   ( 4528): slow frame #254 total=153ms anim=0 layout=12 draw=6 sync=0 issue=1 swap=1 gpu=97
+12-23 09:45:37.457 I/TFDBG   ( 4528): slow frame #255 total=350ms anim=0 layout=0 draw=0 sync=0 issue=100 swap=100 gpu=241
+12-23 09:45:37.469 I/TFDBG   ( 4528): slow task 245 ms: a frame (layout + drawing)
+12-23 09:45:37.714 I/TFDBG   ( 4528): slow frame #256 total=550ms anim=0 layout=0 draw=0 sync=0 issue=138 swap=95 gpu=217
+12-23 09:45:37.721 I/TFDBG   ( 4528): slow task 250 ms: a frame (layout + drawing)
+12-23 09:45:37.928 I/TFDBG   ( 4528): slow frame #257 total=777ms anim=1 layout=0 draw=0 sync=1 issue=254 swap=6 gpu=109
+12-23 09:45:37.933 I/TFDBG   ( 4528): slow task 210 ms: a frame (layout + drawing)
+12-23 09:45:38.047 I/TFDBG   ( 4528): slow frame #258 total=800ms anim=1 layout=0 draw=0 sync=0 issue=103 swap=102 gpu=220
+12-23 09:45:39.326 I/TFDBG   ( 4528): slow task 62 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:45:40.348 I/TFDBG   ( 4528): slow task 85 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:45:40.562 I/TFDBG   ( 4528): fx step audit 25 Settings > Apply (at /profile?settings=verification)
+12-23 09:45:40.619 I/TFDBG   ( 4528): lap 55.7 ms: updateNow: pages.update
+12-23 09:45:40.622 I/TFDBG   ( 4528): lap 3.5 ms: updateNow: chat open/close
+12-23 09:45:40.623 I/TFDBG   ( 4528): slow task 60 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:40.688 I/TFDBG   ( 4528): slow task 64 ms: a frame (layout + drawing)
+12-23 09:45:40.750 I/TFDBG   ( 4528): slow task 61 ms: Api$$ExternalSyntheticLambda23
+12-23 09:45:40.910 I/TFDBG   ( 4528): slow task 147 ms: a frame (layout + drawing)
+12-23 09:45:40.962 I/TFDBG   ( 4528): slow task 45 ms: PApply$$ExternalSyntheticLambda1
+12-23 09:45:41.223 I/TFDBG   ( 4528): slow frame #259 total=534ms anim=0 layout=35 draw=5 sync=4 issue=183 swap=12 gpu=221
+12-23 09:45:41.228 I/TFDBG   ( 4528): slow task 262 ms: a frame (layout + drawing)
+12-23 09:45:41.499 I/TFDBG   ( 4528): slow frame #260 total=701ms anim=1 layout=108 draw=16 sync=2 issue=332 swap=1 gpu=105
+12-23 09:45:41.516 I/TFDBG   ( 4528): slow task 282 ms: a frame (layout + drawing)
+12-23 09:45:41.603 I/TFDBG   ( 4528): slow frame #261 total=807ms anim=3 layout=12 draw=5 sync=6 issue=267 swap=10 gpu=84
+12-23 09:45:42.162 I/TFDBG   ( 4528): slow task 49 ms: a frame (layout + drawing)
+12-23 09:45:44.162 I/TFDBG   ( 4528): fx step audit 26 Followers (at /profile?settings=apply)
+12-23 09:45:44.184 I/TFDBG   ( 4528): lap 21.4 ms: updateNow: pages.update
+12-23 09:45:44.415 I/TFDBG   ( 4528): slow frame #262 total=139ms anim=0 layout=6 draw=2 sync=0 issue=10 swap=6 gpu=91
+12-23 09:45:44.416 I/TFDBG   ( 4528): slow task 192 ms: a frame (layout + drawing)
+12-23 09:45:44.540 I/TFDBG   ( 4528): slow task 123 ms: answer of follow put on the page
+12-23 09:45:44.626 I/TFDBG   ( 4528): slow frame #263 total=348ms anim=0 layout=0 draw=0 sync=0 issue=87 swap=109 gpu=238
+12-23 09:45:44.750 I/TFDBG   ( 4528): slow frame #264 total=533ms anim=1 layout=0 draw=0 sync=0 issue=126 swap=84 gpu=202
+12-23 09:45:44.909 I/TFDBG   ( 4528): slow task 368 ms: a frame (layout + drawing)
+12-23 09:45:45.180 I/TFDBG   ( 4528): slow frame #265 total=814ms anim=171 layout=137 draw=53 sync=24 issue=14 swap=4 gpu=96
+12-23 09:45:45.205 I/TFDBG   ( 4528): slow task 251 ms: a frame (layout + drawing)
+12-23 09:45:45.390 I/TFDBG   ( 4528): slow frame #266 total=532ms anim=0 layout=0 draw=3 sync=0 issue=230 swap=14 gpu=79
+12-23 09:45:45.392 I/TFDBG   ( 4528): slow task 186 ms: a frame (layout + drawing)
+12-23 09:45:45.503 I/TFDBG   ( 4528): slow frame #267 total=517ms anim=0 layout=0 draw=0 sync=1 issue=192 swap=1 gpu=73
+12-23 09:45:47.762 I/TFDBG   ( 4528): fx step audit 27 another member's profile (at /profile?people=followers)
+12-23 09:45:47.824 I/TFDBG   ( 4528): slow task 43 ms: answer of follow put on the page
+12-23 09:45:47.952 I/TFDBG   ( 4528): slow task 128 ms: a frame (layout + drawing)
+12-23 09:45:48.139 I/TFDBG   ( 4528): slow frame #268 total=127ms anim=0 layout=1 draw=1 sync=0 issue=2 swap=1 gpu=110
+12-23 09:45:48.144 I/TFDBG   ( 4528): slow task 190 ms: a frame (layout + drawing)
+12-23 09:45:48.389 I/TFDBG   ( 4528): slow frame #269 total=433ms anim=1 layout=17 draw=6 sync=0 issue=290 swap=2 gpu=71
+12-23 09:45:48.393 I/TFDBG   ( 4528): slow task 247 ms: a frame (layout + drawing)
+12-23 09:45:48.712 I/TFDBG   ( 4528): slow frame #270 total=694ms anim=0 layout=0 draw=0 sync=3 issue=69 swap=173 gpu=306
+12-23 09:45:48.719 I/TFDBG   ( 4528): slow task 323 ms: a frame (layout + drawing)
+12-23 09:45:48.847 I/TFDBG   ( 4528): slow frame #271 total=883ms anim=0 layout=0 draw=0 sync=5 issue=125 swap=191 gpu=324
+12-23 09:45:51.362 I/TFDBG   ( 4528): fx step audit 28 Dashboard (at /profile?people=followers)
+12-23 09:45:51.383 I/TFDBG   ( 4528): lap 20.4 ms: updateNow: pages.update
+12-23 09:45:51.390 I/TFDBG   ( 4528): lap 5.6 ms: updateNow: bars, strips
+12-23 09:45:51.392 I/TFDBG   ( 4528): lap 1.8 ms: updateNow: status, notify, rules
+12-23 09:45:51.473 I/TFDBG   ( 4528): lap 68.1 ms: updateNow: pages.update
+12-23 09:45:51.477 I/TFDBG   ( 4528): lap 2.8 ms: updateNow: bars, strips
+12-23 09:45:51.482 I/TFDBG   ( 4528): slow task 120 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:51.555 I/TFFX    ( 4528): trace PUSH 440ms at 16.7 -> 0.0067
+12-23 09:45:51.611 I/TFDBG   ( 4528): slow task 88 ms: a frame (layout + drawing)
+12-23 09:45:51.613 I/TFFX    ( 4528): trace PUSH 440ms at 41.7 -> 0.0461
+12-23 09:45:51.724 I/TFDBG   ( 4528): slow frame #272 total=346ms anim=0 layout=15 draw=14 sync=1 issue=35 swap=0 gpu=154
+12-23 09:45:51.849 I/TFDBG   ( 4528): slow task 236 ms: a frame (layout + drawing)
+12-23 09:45:51.857 I/TFFX    ( 4528): trace PUSH 440ms at 66.7 -> 0.1460
+12-23 09:45:52.062 I/TFDBG   ( 4528): slow frame #273 total=441ms anim=34 layout=0 draw=0 sync=0 issue=155 swap=129 gpu=222
+12-23 09:45:52.064 I/TFDBG   ( 4528): slow task 212 ms: a frame (layout + drawing)
+12-23 09:45:52.071 I/TFFX    ( 4528): trace PUSH 440ms at 91.7 -> 0.3084
+12-23 09:45:52.297 I/TFDBG   ( 4528): slow frame #274 total=660ms anim=1 layout=0 draw=0 sync=13 issue=78 swap=122 gpu=250
+12-23 09:45:52.427 I/TFDBG   ( 4528): slow task 361 ms: a frame (layout + drawing)
+12-23 09:45:52.441 I/TFFX    ( 4528): trace PUSH 440ms at 116.7 -> 0.4733
+12-23 09:45:52.582 I/TFDBG   ( 4528): slow frame #275 total=800ms anim=1 layout=0 draw=1 sync=1 issue=125 swap=105 gpu=240
+12-23 09:45:52.584 I/TFDBG   ( 4528): slow task 156 ms: a frame (layout + drawing)
+12-23 09:45:52.593 I/TFFX    ( 4528): PUSH 440ms took 1099ms, 6 frames, longest gap 349ms
+12-23 09:45:52.595 I/TFDBG   ( 4528): lap 1112.6 ms: updateNow: dance, live
+12-23 09:45:52.792 I/TFDBG   ( 4528): slow frame #276 total=784ms anim=3 layout=0 draw=0 sync=13 issue=131 swap=140 gpu=218
+12-23 09:45:52.798 I/TFDBG   ( 4528): slow task 212 ms: a frame (layout + drawing)
+12-23 09:45:52.977 I/TFDBG   ( 4528): slow frame #277 total=837ms anim=2 layout=0 draw=1 sync=2 issue=80 swap=127 gpu=249
+12-23 09:45:52.979 I/TFDBG   ( 4528): slow task 179 ms: a frame (layout + drawing)
+12-23 09:45:53.168 I/TFDBG   ( 4528): slow frame #278 total=646ms anim=4 layout=0 draw=1 sync=0 issue=115 swap=65 gpu=196
+12-23 09:45:53.170 I/TFDBG   ( 4528): slow task 189 ms: a frame (layout + drawing)
+12-23 09:45:53.286 I/TFDBG   ( 4528): slow frame #279 total=684ms anim=0 layout=0 draw=0 sync=0 issue=123 swap=67 gpu=178
+12-23 09:45:53.288 I/TFDBG   ( 4528): slow task 106 ms: a frame (layout + drawing)
+12-23 09:45:53.523 I/TFDBG   ( 4528): slow frame #280 total=650ms anim=0 layout=0 draw=1 sync=1 issue=109 swap=5 gpu=182
+12-23 09:45:53.524 I/TFDBG   ( 4528): slow task 232 ms: a frame (layout + drawing)
+12-23 09:45:53.704 I/TFDBG   ( 4528): slow task 177 ms: a frame (layout + drawing)
+12-23 09:45:53.705 I/TFDBG   ( 4528): slow frame #281 total=646ms anim=0 layout=0 draw=0 sync=0 issue=174 swap=61 gpu=180
+12-23 09:45:53.924 I/TFDBG   ( 4528): slow frame #282 total=650ms anim=0 layout=0 draw=0 sync=4 issue=112 swap=62 gpu=204
+12-23 09:45:53.931 I/TFDBG   ( 4528): slow task 224 ms: a frame (layout + drawing)
+12-23 09:45:54.055 I/TFDBG   ( 4528): slow task 112 ms: answer of getDashboard put on the page
+12-23 09:45:54.056 I/TFDBG   ( 4528): slow task 112 ms: after a move: getDashboard
+12-23 09:45:54.135 I/TFDBG   ( 4528): slow frame #283 total=733ms anim=0 layout=0 draw=1 sync=20 issue=121 swap=79 gpu=200
+12-23 09:45:54.375 I/TFDBG   ( 4528): slow task 318 ms: a frame (layout + drawing)
+12-23 09:45:54.380 I/TFDBG   ( 4528): lap 3.6 ms: home render: the top, the boxes
+12-23 09:45:54.402 I/TFDBG   ( 4528): lap 21.5 ms: home render: Online (sorted off the main thread)
+12-23 09:45:54.404 I/TFDBG   ( 4528): lap 2.5 ms: home render: #New (sorted off the main thread)
+12-23 09:45:54.420 I/TFDBG   ( 4528): slow frame #284 total=684ms anim=0 layout=0 draw=0 sync=0 issue=116 swap=187 gpu=188
+12-23 09:45:54.551 I/TFDBG   ( 4528): slow frame #285 total=754ms anim=0 layout=91 draw=27 sync=34 issue=159 swap=3 gpu=60
+12-23 09:45:54.552 I/TFDBG   ( 4528): slow task 121 ms: a frame (layout + drawing)
+12-23 09:45:54.745 I/TFDBG   ( 4528): slow frame #286 total=570ms anim=0 layout=0 draw=0 sync=0 issue=58 swap=66 gpu=197
+12-23 09:45:54.746 I/TFDBG   ( 4528): slow task 193 ms: a frame (layout + drawing)
+12-23 09:45:54.952 I/TFDBG   ( 4528): slow task 205 ms: a frame (layout + drawing)
+12-23 09:45:54.955 I/TFDBG   ( 4528): slow frame #287 total=450ms anim=15 layout=13 draw=0 sync=1 issue=127 swap=63 gpu=197
+12-23 09:45:55.130 I/TFDBG   ( 4528): slow frame #288 total=624ms anim=1 layout=0 draw=0 sync=0 issue=132 swap=69 gpu=190
+12-23 09:45:55.132 I/TFDBG   ( 4528): slow task 158 ms: a frame (layout + drawing)
+12-23 09:45:55.133 I/TFDBG   ( 4528): fx step audit 29 Verification (at /dashboard)
+12-23 09:45:55.158 I/TFDBG   ( 4528): lap 23.9 ms: updateNow: pages.update
+12-23 09:45:55.169 I/TFDBG   ( 4528): lap 10.3 ms: updateNow: chat open/close
+12-23 09:45:55.173 I/TFDBG   ( 4528): lap 4.5 ms: updateNow: sizes
+12-23 09:45:55.181 I/TFDBG   ( 4528): lap 7.4 ms: updateNow: bars, strips
+12-23 09:45:55.187 I/TFDBG   ( 4528): lap 6.4 ms: updateNow: wallet
+12-23 09:45:55.190 I/TFDBG   ( 4528): lap 2.5 ms: update: after updateNow, before the move
+12-23 09:45:55.198 I/TFDBG   ( 4528): lap 2.5 ms: update: the move set going (PageFx.run)
+12-23 09:45:55.198 I/TFDBG   ( 4528): slow task 65 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:45:55.270 I/TFDBG   ( 4528): slow frame #289 total=683ms anim=0 layout=0 draw=3 sync=0 issue=120 swap=61 gpu=193
+12-23 09:45:55.391 I/TFDBG   ( 4528): slow task 182 ms: a frame (layout + drawing)
+12-23 09:45:55.409 I/TFFX    ( 4528): trace PUSH 440ms at 16.7 -> 0.0067
+12-23 09:45:55.607 I/TFDBG   ( 4528): slow frame #290 total=688ms anim=3 layout=0 draw=0 sync=1 issue=141 swap=116 gpu=177
+12-23 09:45:55.649 I/TFDBG   ( 4528): slow task 252 ms: a frame (layout + drawing)
+12-23 09:45:55.670 I/TFFX    ( 4528): trace PUSH 440ms at 41.7 -> 0.0461
+12-23 09:45:55.832 I/TFDBG   ( 4528): slow frame #291 total=732ms anim=0 layout=11 draw=25 sync=6 issue=214 swap=36 gpu=99
+12-23 09:45:55.854 I/TFDBG   ( 4528): slow task 199 ms: a frame (layout + drawing)
+12-23 09:45:55.867 I/TFFX    ( 4528): trace PUSH 440ms at 66.7 -> 0.1460
+12-23 09:45:55.932 I/TFDBG   ( 4528): slow frame #292 total=697ms anim=13 layout=0 draw=0 sync=6 issue=179 swap=17 gpu=91
+12-23 09:45:55.935 I/TFDBG   ( 4528): slow task 76 ms: a frame (layout + drawing)
+12-23 09:45:55.937 I/TFFX    ( 4528): trace PUSH 440ms at 91.7 -> 0.3084
+12-23 09:45:56.286 I/TFDBG   ( 4528): slow frame #293 total=733ms anim=4 layout=0 draw=1 sync=5 issue=71 swap=4 gpu=215
+12-23 09:45:56.289 I/TFDBG   ( 4528): slow task 353 ms: a frame (layout + drawing)
+12-23 09:45:56.396 I/TFFX    ( 4528): PUSH 440ms took 1083ms, 5 frames, longest gap 349ms
+12-23 09:45:56.403 I/TFDBG   ( 4528): lap 1210.5 ms: updateNow: dance, live
+12-23 09:45:56.410 I/TFDBG   ( 4528): slow frame #294 total=706ms anim=3 layout=0 draw=1 sync=4 issue=348 swap=1 gpu=97
+12-23 09:45:56.545 I/TFDBG   ( 4528): slow task 254 ms: a frame (layout + drawing)
+12-23 09:45:56.638 I/TFDBG   ( 4528): slow frame #295 total=720ms anim=1 layout=0 draw=0 sync=2 issue=120 swap=113 gpu=187
+12-23 09:45:56.643 I/TFDBG   ( 4528): slow task 94 ms: a frame (layout + drawing)
+12-23 09:45:56.789 I/TFDBG   ( 4528): slow frame #296 total=805ms anim=9 layout=1 draw=0 sync=24 issue=51 swap=37 gpu=150
+12-23 09:45:56.851 I/TFDBG   ( 4528): slow task 147 ms: Api$$ExternalSyntheticLambda23
+12-23 09:45:56.900 I/TFDBG   ( 4528): slow task 48 ms: a frame (layout + drawing)
+12-23 09:45:56.919 I/TFDBG   ( 4528): slow frame #297 total=500ms anim=0 layout=0 draw=0 sync=1 issue=110 swap=42 gpu=162
+12-23 09:45:57.197 I/TFDBG   ( 4528): slow frame #298 total=500ms anim=3 layout=26 draw=6 sync=3 issue=10 swap=7 gpu=149
+12-23 09:45:57.202 I/TFDBG   ( 4528): slow task 280 ms: a frame (layout + drawing)
+12-23 09:45:57.265 I/TFDBG   ( 4528): slow frame #299 total=382ms anim=0 layout=0 draw=0 sync=13 issue=266 swap=0 gpu=60
+12-23 09:45:57.268 I/TFDBG   ( 4528): slow task 62 ms: a frame (layout + drawing)
+12-23 09:45:57.574 I/TFDBG   ( 4528): slow frame #300 total=516ms anim=11 layout=0 draw=0 sync=4 issue=56 swap=4 gpu=165
+12-23 09:45:57.580 I/TFDBG   ( 4528): slow task 309 ms: a frame (layout + drawing)
+12-23 09:45:57.633 I/TFDBG   ( 4528): slow frame #301 total=689ms anim=2 layout=1 draw=0 sync=3 issue=304 swap=0 gpu=41
+12-23 09:45:58.564 I/TFDBG   ( 4528): fx step audit 30 Games (at /register/verification)
+12-23 09:45:58.576 I/TFDBG   ( 4528): lap 11.5 ms: updateNow: pages.update
+12-23 09:45:58.579 I/TFDBG   ( 4528): lap 2.0 ms: updateNow: bars, strips
+12-23 09:45:58.581 I/TFDBG   ( 4528): lap 2.0 ms: updateNow: status, notify, rules
+12-23 09:45:58.597 I/TFDBG   ( 4528): lap 11.5 ms: update: the move set going (PageFx.run)
+12-23 09:45:58.620 I/TFFX    ( 4528): trace POP 440ms at 16.7 -> 0.0067
+12-23 09:45:58.658 I/TFFX    ( 4528): trace POP 440ms at 41.7 -> 0.0461
+12-23 09:45:58.848 I/TFDBG   ( 4528): slow frame #302 total=152ms anim=0 layout=3 draw=5 sync=0 issue=5 swap=0 gpu=116
+12-23 09:45:58.849 I/TFDBG   ( 4528): slow task 192 ms: a frame (layout + drawing)
+12-23 09:45:58.864 I/TFFX    ( 4528): trace POP 440ms at 66.7 -> 0.1460
+12-23 09:45:59.030 I/TFDBG   ( 4528): slow frame #303 total=357ms anim=3 layout=0 draw=0 sync=0 issue=111 swap=113 gpu=235
+12-23 09:45:59.031 I/TFDBG   ( 4528): slow task 181 ms: a frame (layout + drawing)
+12-23 09:45:59.040 I/TFFX    ( 4528): trace POP 440ms at 91.7 -> 0.3084
+12-23 09:45:59.360 I/TFDBG   ( 4528): slow frame #304 total=533ms anim=5 layout=0 draw=0 sync=5 issue=115 swap=60 gpu=193
+12-23 09:45:59.361 I/TFDBG   ( 4528): slow task 328 ms: a frame (layout + drawing)
+12-23 09:45:59.367 I/TFDBG   ( 4528): slow frame #305 total=692ms anim=4 layout=4 draw=0 sync=2 issue=129 swap=193 gpu=192
+12-23 09:45:59.373 I/TFFX    ( 4528): trace POP 440ms at 116.7 -> 0.4733
+12-23 09:45:59.384 I/TFFX    ( 4528): trace POP 440ms at 133.3 -> 0.5631
+12-23 09:45:59.548 I/TFDBG   ( 4528): slow frame #306 total=658ms anim=1 layout=37 draw=0 sync=0 issue=9 swap=11 gpu=171
+12-23 09:45:59.553 I/TFDBG   ( 4528): slow task 169 ms: a frame (layout + drawing)
+12-23 09:45:59.565 I/TFFX    ( 4528): POP 440ms took 949ms, 7 frames, longest gap 333ms
+12-23 09:45:59.574 I/TFDBG   ( 4528): lap 980.2 ms: updateNow: dance, live
+12-23 09:45:59.577 I/TFDBG   ( 4528): lap 2.2 ms: updateNow: pages.update
+12-23 09:45:59.578 I/TFDBG   ( 4528): lap 1.7 ms: updateNow: chat open/close
+12-23 09:45:59.972 I/TFDBG   ( 4528): slow frame #307 total=720ms anim=3 layout=0 draw=0 sync=9 issue=159 swap=5 gpu=219
+12-23 09:45:59.974 I/TFDBG   ( 4528): slow task 416 ms: a frame (layout + drawing)
+12-23 09:46:00.101 I/TFDBG   ( 4528): slow task 125 ms: a frame (layout + drawing)
+12-23 09:46:00.256 I/TFDBG   ( 4528): slow frame #308 total=771ms anim=14 layout=3 draw=2 sync=3 issue=121 swap=2 gpu=69
+12-23 09:46:00.262 I/TFDBG   ( 4528): slow task 157 ms: a frame (layout + drawing)
+12-23 09:46:00.496 I/TFDBG   ( 4528): slow frame #309 total=779ms anim=1 layout=0 draw=1 sync=4 issue=64 swap=89 gpu=188
+12-23 09:46:00.510 I/TFDBG   ( 4528): slow task 239 ms: a frame (layout + drawing)
+12-23 09:46:00.661 I/TFDBG   ( 4528): slow frame #310 total=576ms anim=1 layout=0 draw=0 sync=10 issue=221 swap=15 gpu=79
+12-23 09:46:00.665 I/TFDBG   ( 4528): slow task 147 ms: a frame (layout + drawing)
+12-23 09:46:00.817 I/TFDBG   ( 4528): slow frame #311 total=683ms anim=1 layout=0 draw=1 sync=9 issue=59 swap=84 gpu=235
+12-23 09:46:00.820 I/TFDBG   ( 4528): slow task 148 ms: a frame (layout + drawing)
+12-23 09:46:01.096 I/TFDBG   ( 4528): slow frame #312 total=713ms anim=1 layout=0 draw=0 sync=10 issue=141 swap=6 gpu=212
+12-23 09:46:01.100 I/TFDBG   ( 4528): slow task 277 ms: a frame (layout + drawing)
+12-23 09:46:01.302 I/TFDBG   ( 4528): slow frame #313 total=690ms anim=1 layout=0 draw=1 sync=25 issue=176 swap=78 gpu=198
+12-23 09:46:01.303 I/TFDBG   ( 4528): slow task 179 ms: a frame (layout + drawing)
+12-23 09:46:01.354 I/TFDBG   ( 4528): slow task 50 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:01.369 I/TFDBG   ( 4528): lap 7.5 ms: home render: the top, the boxes
+12-23 09:46:01.403 I/TFDBG   ( 4528): lap 33.8 ms: home render: Online (sorted off the main thread)
+12-23 09:46:01.415 I/TFDBG   ( 4528): lap 12.0 ms: home render: #New (sorted off the main thread)
+12-23 09:46:01.419 I/TFDBG   ( 4528): slow task 57 ms: Home: the people on the page
+12-23 09:46:01.509 I/TFDBG   ( 4528): slow frame #314 total=758ms anim=1 layout=0 draw=0 sync=12 issue=106 swap=82 gpu=218
+12-23 09:46:01.513 I/TFDBG   ( 4528): slow task 67 ms: a frame (layout + drawing)
+12-23 09:46:01.772 I/TFDBG   ( 4528): slow frame #315 total=787ms anim=3 layout=3 draw=1 sync=1 issue=133 swap=74 gpu=196
+12-23 09:46:01.778 I/TFDBG   ( 4528): slow task 256 ms: a frame (layout + drawing)
+12-23 09:46:01.866 I/TFDBG   ( 4528): slow frame #316 total=695ms anim=0 layout=0 draw=0 sync=7 issue=252 swap=0 gpu=86
+12-23 09:46:01.867 I/TFDBG   ( 4528): slow task 86 ms: a frame (layout + drawing)
+12-23 09:46:02.216 I/TFDBG   ( 4528): slow frame #317 total=616ms anim=0 layout=0 draw=0 sync=1 issue=88 swap=4 gpu=217
+12-23 09:46:02.237 I/TFDBG   ( 4528): slow task 360 ms: a frame (layout + drawing)
+12-23 09:46:02.373 I/TFDBG   ( 4528): slow frame #318 total=759ms anim=1 layout=0 draw=0 sync=0 issue=352 swap=14 gpu=68
+12-23 09:46:02.374 I/TFDBG   ( 4528): slow task 103 ms: a frame (layout + drawing)
+12-23 09:46:02.375 I/TFDBG   ( 4528): fx step audit 31 Heart Chase (at /)
+12-23 09:46:02.593 I/TFDBG   ( 4528): slow frame #319 total=716ms anim=0 layout=4 draw=0 sync=17 issue=41 swap=77 gpu=216
+12-23 09:46:02.597 I/TFDBG   ( 4528): slow task 221 ms: a frame (layout + drawing)
+12-23 09:46:02.835 I/TFDBG   ( 4528): slow frame #320 total=816ms anim=0 layout=0 draw=0 sync=0 issue=137 swap=83 gpu=200
+12-23 09:46:02.839 I/TFDBG   ( 4528): slow task 241 ms: a frame (layout + drawing)
+12-23 09:46:02.989 I/TFDBG   ( 4528): slow frame #321 total=637ms anim=0 layout=0 draw=0 sync=0 issue=242 swap=1 gpu=78
+12-23 09:46:02.991 I/TFDBG   ( 4528): slow task 147 ms: a frame (layout + drawing)
+12-23 09:46:03.180 I/TFDBG   ( 4528): slow frame #322 total=707ms anim=1 layout=0 draw=0 sync=5 issue=74 swap=71 gpu=184
+12-23 09:46:03.182 I/TFDBG   ( 4528): slow task 189 ms: a frame (layout + drawing)
+12-23 09:46:03.425 I/TFDBG   ( 4528): slow frame #323 total=667ms anim=1 layout=0 draw=0 sync=0 issue=112 swap=77 gpu=193
+12-23 09:46:03.444 I/TFDBG   ( 4528): slow task 261 ms: a frame (layout + drawing)
+12-23 09:46:03.574 I/TFDBG   ( 4528): slow frame #324 total=636ms anim=1 layout=0 draw=0 sync=0 issue=246 swap=14 gpu=70
+12-23 09:46:03.576 I/TFDBG   ( 4528): slow task 129 ms: a frame (layout + drawing)
+12-23 09:46:03.701 I/TFDBG   ( 4528): slow frame #325 total=683ms anim=0 layout=0 draw=0 sync=4 issue=53 swap=74 gpu=195
+12-23 09:46:03.820 I/TFDBG   ( 4528): slow task 242 ms: a frame (layout + drawing)
+12-23 09:46:04.023 I/TFDBG   ( 4528): slow frame #326 total=697ms anim=0 layout=0 draw=0 sync=0 issue=124 swap=118 gpu=192
+12-23 09:46:04.026 I/TFDBG   ( 4528): slow task 202 ms: a frame (layout + drawing)
+12-23 09:46:04.184 I/TFDBG   ( 4528): slow frame #327 total=617ms anim=0 layout=0 draw=0 sync=4 issue=199 swap=0 gpu=72
+12-23 09:46:04.187 I/TFDBG   ( 4528): slow task 154 ms: a frame (layout + drawing)
+12-23 09:46:04.412 I/TFDBG   ( 4528): slow frame #328 total=733ms anim=0 layout=0 draw=4 sync=1 issue=71 swap=87 gpu=231
+12-23 09:46:04.416 I/TFDBG   ( 4528): slow task 226 ms: a frame (layout + drawing)
+12-23 09:46:04.618 I/TFDBG   ( 4528): slow frame #329 total=697ms anim=0 layout=0 draw=0 sync=0 issue=140 swap=86 gpu=216
+12-23 09:46:04.621 I/TFDBG   ( 4528): slow task 204 ms: a frame (layout + drawing)
+12-23 09:46:04.840 I/TFDBG   ( 4528): slow frame #330 total=721ms anim=5 layout=0 draw=0 sync=0 issue=129 swap=76 gpu=224
+12-23 09:46:04.920 I/TFDBG   ( 4528): slow task 269 ms: a frame (layout + drawing)
+12-23 09:46:05.040 I/TFDBG   ( 4528): slow frame #331 total=759ms anim=4 layout=0 draw=0 sync=2 issue=145 swap=153 gpu=205
+12-23 09:46:05.044 I/TFDBG   ( 4528): slow task 123 ms: a frame (layout + drawing)
+12-23 09:46:05.255 I/TFDBG   ( 4528): slow frame #332 total=708ms anim=1 layout=0 draw=0 sync=1 issue=48 swap=71 gpu=217
+12-23 09:46:05.256 I/TFDBG   ( 4528): slow task 209 ms: a frame (layout + drawing)
+12-23 09:46:05.390 I/TFDBG   ( 4528): slow frame #333 total=717ms anim=1 layout=0 draw=20 sync=8 issue=132 swap=74 gpu=197
+12-23 09:46:05.392 I/TFDBG   ( 4528): slow task 135 ms: a frame (layout + drawing)
+12-23 09:46:05.667 I/TFDBG   ( 4528): slow frame #334 total=616ms anim=1 layout=0 draw=0 sync=4 issue=120 swap=11 gpu=197
+12-23 09:46:05.669 I/TFDBG   ( 4528): slow task 274 ms: a frame (layout + drawing)
+12-23 09:46:05.938 I/TFDBG   ( 4528): slow task 267 ms: a frame (layout + drawing)
+12-23 09:46:05.986 I/TFDBG   ( 4528): slow frame #335 total=795ms anim=0 layout=0 draw=0 sync=4 issue=177 swap=90 gpu=283
+12-23 09:46:06.008 I/TFDBG   ( 4528): slow task 69 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:06.202 I/TFDBG   ( 4528): slow frame #336 total=767ms anim=1 layout=0 draw=0 sync=0 issue=190 swap=74 gpu=207
+12-23 09:46:06.220 I/TFDBG   ( 4528): slow task 211 ms: a frame (layout + drawing)
+12-23 09:46:06.245 I/TFDBG   ( 4528): fx step audit 32 Mood Changer (at /)
+12-23 09:46:06.252 I/TFDBG   ( 4528): lap 1.8 ms: updateNow: pages.update
+12-23 09:46:06.253 I/TFDBG   ( 4528): lap 1.6 ms: updateNow: chat open/close
+12-23 09:46:06.413 I/TFDBG   ( 4528): slow frame #337 total=878ms anim=1 layout=0 draw=0 sync=0 issue=271 swap=12 gpu=70
+12-23 09:46:06.428 I/TFDBG   ( 4528): slow task 172 ms: a frame (layout + drawing)
+12-23 09:46:06.536 I/TFDBG   ( 4528): slow frame #338 total=802ms anim=0 layout=0 draw=17 sync=39 issue=163 swap=8 gpu=78
+12-23 09:46:06.664 I/TFDBG   ( 4528): slow task 223 ms: a frame (layout + drawing)
+12-23 09:46:06.802 I/TFDBG   ( 4528): slow frame #339 total=636ms anim=8 layout=0 draw=0 sync=12 issue=96 swap=119 gpu=161
+12-23 09:46:06.802 I/TFDBG   ( 4528): slow task 138 ms: a frame (layout + drawing)
+12-23 09:46:07.043 I/TFDBG   ( 4528): slow frame #340 total=628ms anim=1 layout=0 draw=0 sync=15 issue=34 swap=79 gpu=231
+12-23 09:46:07.077 I/TFDBG   ( 4528): slow task 248 ms: a frame (layout + drawing)
+12-23 09:46:07.247 I/TFDBG   ( 4528): slow frame #341 total=667ms anim=1 layout=1 draw=2 sync=0 issue=150 swap=119 gpu=189
+12-23 09:46:07.298 I/TFDBG   ( 4528): slow task 219 ms: a frame (layout + drawing)
+12-23 09:46:07.478 I/TFDBG   ( 4528): slow frame #342 total=637ms anim=6 layout=0 draw=5 sync=18 issue=162 swap=55 gpu=75
+12-23 09:46:07.487 I/TFDBG   ( 4528): slow task 188 ms: a frame (layout + drawing)
+12-23 09:46:07.596 I/TFDBG   ( 4528): slow frame #343 total=724ms anim=10 layout=0 draw=0 sync=4 issue=177 swap=2 gpu=90
+12-23 09:46:07.597 I/TFDBG   ( 4528): slow task 109 ms: a frame (layout + drawing)
+12-23 09:46:07.919 I/TFDBG   ( 4528): slow frame #344 total=666ms anim=0 layout=0 draw=0 sync=10 issue=87 swap=16 gpu=198
+12-23 09:46:07.966 I/TFDBG   ( 4528): slow task 352 ms: a frame (layout + drawing)
+12-23 09:46:08.023 I/TFDBG   ( 4528): slow frame #345 total=695ms anim=3 layout=0 draw=0 sync=11 issue=310 swap=14 gpu=87
+12-23 09:46:08.147 I/TFDBG   ( 4528): slow task 156 ms: a frame (layout + drawing)
+12-23 09:46:08.292 I/TFDBG   ( 4528): slow frame #346 total=674ms anim=9 layout=0 draw=0 sync=56 issue=32 swap=122 gpu=179
+12-23 09:46:08.293 I/TFDBG   ( 4528): slow task 129 ms: a frame (layout + drawing)
+12-23 09:46:08.357 I/TFDBG   ( 4528): slow task 63 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:08.509 I/TFDBG   ( 4528): slow task 152 ms: a frame (layout + drawing)
+12-23 09:46:08.512 I/TFDBG   ( 4528): slow frame #347 total=816ms anim=3 layout=0 draw=3 sync=1 issue=61 swap=77 gpu=219
+12-23 09:46:08.648 I/TFDBG   ( 4528): slow frame #348 total=633ms anim=1 layout=0 draw=5 sync=37 issue=102 swap=80 gpu=218
+12-23 09:46:08.784 I/TFDBG   ( 4528): slow task 273 ms: a frame (layout + drawing)
+12-23 09:46:08.945 I/TFDBG   ( 4528): slow frame #349 total=672ms anim=1 layout=2 draw=0 sync=2 issue=138 swap=133 gpu=202
+12-23 09:46:08.949 I/TFDBG   ( 4528): slow task 163 ms: a frame (layout + drawing)
+12-23 09:46:09.191 I/TFDBG   ( 4528): slow frame #350 total=666ms anim=24 layout=3 draw=0 sync=2 issue=68 swap=93 gpu=207
+12-23 09:46:09.198 I/TFDBG   ( 4528): slow task 244 ms: a frame (layout + drawing)
+12-23 09:46:09.404 I/TFDBG   ( 4528): slow frame #351 total=681ms anim=1 layout=0 draw=0 sync=5 issue=236 swap=6 gpu=69
+12-23 09:46:09.419 I/TFDBG   ( 4528): slow task 220 ms: a frame (layout + drawing)
+12-23 09:46:09.511 I/TFDBG   ( 4528): slow frame #352 total=655ms anim=14 layout=0 draw=0 sync=0 issue=209 swap=11 gpu=77
+12-23 09:46:09.631 I/TFDBG   ( 4528): slow task 164 ms: a frame (layout + drawing)
+12-23 09:46:09.635 I/TFDBG   ( 4528): fx step audit 33 Live Dance (at /)
+12-23 09:46:09.698 I/TFDBG   ( 4528): lap 59.1 ms: updateNow: dance, live
+12-23 09:46:09.700 I/TFDBG   ( 4528): lap 2.7 ms: updateNow: pages.update
+12-23 09:46:09.721 I/TFDBG   ( 4528): slow frame #353 total=674ms anim=1 layout=0 draw=0 sync=48 issue=32 swap=129 gpu=204
+12-23 09:46:09.724 I/TFDBG   ( 4528): lap 22.8 ms: updateNow: bars, strips
+12-23 09:46:09.729 I/TFDBG   ( 4528): lap 3.1 ms: update: after updateNow, before the move
+12-23 09:46:09.765 I/TFDBG   ( 4528): lap 37.8 ms: update: the move set going (PageFx.run)
+12-23 09:46:09.777 I/TFDBG   ( 4528): slow task 141 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:46:09.978 I/TFDBG   ( 4528): slow frame #354 total=734ms anim=1 layout=0 draw=0 sync=89 issue=139 swap=2 gpu=89
+12-23 09:46:10.493 I/TFDBG   ( 4528): slow task 598 ms: a frame (layout + drawing)
+12-23 09:46:10.508 I/TFFX    ( 4528): trace PUSH 440ms at 16.7 -> 0.0067
+12-23 09:46:10.992 I/TFDBG   ( 4528): slow task 493 ms: a frame (layout + drawing)
+12-23 09:46:10.996 I/TFFX    ( 4528): PUSH 440ms took 1199ms, 2 frames, longest gap 483ms
+12-23 09:46:10.997 I/TFDBG   ( 4528): lap 1231.5 ms: updateNow: dance, live
+12-23 09:46:11.008 I/TFDBG   ( 4528): slow frame #355 total=1510ms anim=0 layout=436 draw=92 sync=4 issue=289 swap=2 gpu=373
+12-23 09:46:11.213 I/TFDBG   ( 4528): slow task 219 ms: a frame (layout + drawing)
+12-23 09:46:11.508 I/TFDBG   ( 4528): slow frame #356 total=1656ms anim=74 layout=5 draw=9 sync=390 issue=201 swap=0 gpu=258
+12-23 09:46:11.596 I/TFDBG   ( 4528): slow task 381 ms: a frame (layout + drawing)
+12-23 09:46:11.990 I/TFDBG   ( 4528): slow frame #357 total=1315ms anim=3 layout=4 draw=6 sync=2 issue=259 swap=123 gpu=354
+12-23 09:46:11.996 I/TFDBG   ( 4528): slow task 394 ms: a frame (layout + drawing)
+12-23 09:46:12.330 I/TFDBG   ( 4528): slow frame #358 total=1116ms anim=0 layout=0 draw=0 sync=1 issue=229 swap=168 gpu=302
+12-23 09:46:12.331 I/TFDBG   ( 4528): slow task 333 ms: a frame (layout + drawing)
+12-23 09:46:12.382 I/TFDBG   ( 4528): slow task 51 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:12.494 I/TFDBG   ( 4528): slow frame #359 total=1250ms anim=0 layout=0 draw=0 sync=0 issue=130 swap=203 gpu=352
+12-23 09:46:12.496 I/TFDBG   ( 4528): slow task 112 ms: a frame (layout + drawing)
+12-23 09:46:12.956 I/TFDBG   ( 4528): slow frame #360 total=1183ms anim=0 layout=0 draw=0 sync=52 issue=94 swap=16 gpu=317
+12-23 09:46:12.969 I/TFDBG   ( 4528): slow task 466 ms: a frame (layout + drawing)
+12-23 09:46:13.152 I/TFDBG   ( 4528): slow frame #361 total=1120ms anim=0 layout=0 draw=0 sync=19 issue=442 swap=0 gpu=176
+12-23 09:46:13.291 I/TFDBG   ( 4528): slow task 321 ms: a frame (layout + drawing)
+12-23 09:46:13.344 I/TFDBG   ( 4528): slow task 49 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:13.348 I/TFDBG   ( 4528): fx step audit 34 Home again (at /dance)
+12-23 09:46:13.361 I/TFDBG   ( 4528): lap 11.4 ms: updateNow: dance, live
+12-23 09:46:13.371 I/TFDBG   ( 4528): lap 10.7 ms: updateNow: pages.update
+12-23 09:46:13.420 I/TFDBG   ( 4528): lap 47.9 ms: updateNow: bars, strips
+12-23 09:46:13.449 I/TFDBG   ( 4528): lap 28.2 ms: updateNow: status, notify, rules
+12-23 09:46:13.496 I/TFDBG   ( 4528): lap 46.7 ms: update: after updateNow, before the move
+12-23 09:46:13.498 I/TFDBG   ( 4528): lap 2.1 ms: update: the move set going (PageFx.run)
+12-23 09:46:13.498 I/TFDBG   ( 4528): slow task 149 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:46:13.662 I/TFDBG   ( 4528): slow frame #362 total=1019ms anim=11 layout=0 draw=0 sync=12 issue=183 swap=136 gpu=295
+12-23 09:46:13.663 I/TFDBG   ( 4528): slow task 151 ms: a frame (layout + drawing)
+12-23 09:46:13.689 I/TFFX    ( 4528): trace POP 440ms at 16.7 -> 0.0067
+12-23 09:46:13.897 I/TFDBG   ( 4528): slow frame #363 total=1273ms anim=0 layout=0 draw=0 sync=82 issue=86 swap=202 gpu=325
+12-23 09:46:13.904 I/TFDBG   ( 4528): slow task 238 ms: a frame (layout + drawing)
+12-23 09:46:13.946 I/TFFX    ( 4528): trace POP 440ms at 41.7 -> 0.0461
+12-23 09:46:14.171 I/TFDBG   ( 4528): slow frame #364 total=1016ms anim=0 layout=22 draw=2 sync=1 issue=121 swap=111 gpu=244
+12-23 09:46:14.188 I/TFDBG   ( 4528): slow task 283 ms: a frame (layout + drawing)
+12-23 09:46:14.202 I/TFFX    ( 4528): trace POP 440ms at 66.7 -> 0.1460
+12-23 09:46:14.389 I/TFDBG   ( 4528): slow frame #365 total=750ms anim=1 layout=0 draw=0 sync=8 issue=266 swap=13 gpu=124
+12-23 09:46:14.391 I/TFDBG   ( 4528): slow task 201 ms: a frame (layout + drawing)
+12-23 09:46:14.440 I/TFFX    ( 4528): trace POP 440ms at 91.7 -> 0.3084
+12-23 09:46:14.659 I/TFDBG   ( 4528): slow frame #366 total=898ms anim=23 layout=0 draw=0 sync=25 issue=97 swap=81 gpu=284
+12-23 09:46:14.663 I/TFDBG   ( 4528): slow task 267 ms: a frame (layout + drawing)
+12-23 09:46:14.686 I/TFFX    ( 4528): POP 440ms took 1166ms, 5 frames, longest gap 283ms
+12-23 09:46:14.687 I/TFDBG   ( 4528): lap 1189.8 ms: updateNow: dance, live
+12-23 09:46:14.935 I/TFDBG   ( 4528): slow frame #367 total=833ms anim=1 layout=0 draw=0 sync=6 issue=195 swap=68 gpu=204
+12-23 09:46:14.938 I/TFDBG   ( 4528): slow task 273 ms: a frame (layout + drawing)
+12-23 09:46:15.104 I/TFDBG   ( 4528): slow frame #368 total=792ms anim=2 layout=0 draw=0 sync=5 issue=266 swap=0 gpu=72
+12-23 09:46:15.105 I/TFDBG   ( 4528): slow task 163 ms: a frame (layout + drawing)
+12-23 09:46:15.219 I/TFDBG   ( 4528): slow frame #369 total=659ms anim=9 layout=1 draw=16 sync=1 issue=74 swap=93 gpu=93
+12-23 09:46:15.226 I/TFDBG   ( 4528): slow task 117 ms: a frame (layout + drawing)
+12-23 09:46:15.513 I/TFDBG   ( 4528): slow frame #370 total=733ms anim=3 layout=0 draw=0 sync=4 issue=100 swap=15 gpu=219
+12-23 09:46:15.514 I/TFDBG   ( 4528): slow task 276 ms: a frame (layout + drawing)
+12-23 09:46:15.668 I/TFDBG   ( 4528): slow frame #371 total=700ms anim=1 layout=0 draw=0 sync=41 issue=156 swap=91 gpu=240
+12-23 09:46:15.848 I/TFDBG   ( 4528): slow task 328 ms: a frame (layout + drawing)
+12-23 09:46:15.905 I/TFDBG   ( 4528): slow task 55 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:15.921 I/TFDBG   ( 4528): slow frame #372 total=768ms anim=1 layout=15 draw=1 sync=6 issue=147 swap=180 gpu=230
+12-23 09:46:16.088 I/TFDBG   ( 4528): slow task 181 ms: a frame (layout + drawing)
+12-23 09:46:16.164 I/TFDBG   ( 4528): slow frame #373 total=896ms anim=14 layout=3 draw=2 sync=76 issue=158 swap=5 gpu=76
+12-23 09:46:16.321 I/TFDBG   ( 4528): slow task 212 ms: a frame (layout + drawing)
+12-23 09:46:16.342 I/TFDBG   ( 4528): lap 1.9 ms: home render: the top, the boxes
+12-23 09:46:16.519 I/TFDBG   ( 4528): lap 40.1 ms: home render: Online (sorted off the main thread)
+12-23 09:46:16.524 I/TFDBG   ( 4528): lap 141.5 ms: home render: #New (sorted off the main thread)
+12-23 09:46:16.524 I/TFDBG   ( 4528): slow task 183 ms: Home: the people on the page
+12-23 09:46:16.526 I/TFDBG   ( 4528): slow frame #374 total=812ms anim=1 layout=0 draw=0 sync=20 issue=60 swap=151 gpu=205
+12-23 09:46:16.585 I/TFDBG   ( 4528): slow task 40 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:16.803 I/TFDBG   ( 4528): slow frame #375 total=661ms anim=1 layout=0 draw=0 sync=2 issue=192 swap=10 gpu=91
+12-23 09:46:16.812 I/TFDBG   ( 4528): slow task 226 ms: a frame (layout + drawing)
+12-23 09:46:16.812 I/TFDBG   ( 4528): fx step audit 35 log out: the sign-in page (at /)
+12-23 09:46:16.939 I/TFDBG   ( 4528): mode: sign-in page shown
+12-23 09:46:16.947 I/TFDBG   ( 4528): lap 6.0 ms: updateNow: pages.update
+12-23 09:46:16.948 I/TFDBG   ( 4528): lap 2.7 ms: updateNow: chat open/close
+12-23 09:46:16.953 I/TFDBG   ( 4528): lap 3.8 ms: updateNow: bars, strips
+12-23 09:46:16.954 I/TFDBG   ( 4528): slow task 141 ms: MainActivity$$ExternalSyntheticLambda95
+12-23 09:46:16.959 I/TFDBG   ( 4528): slow frame #376 total=678ms anim=0 layout=0 draw=0 sync=0 issue=78 swap=197 gpu=193
+12-23 09:46:17.062 I/TFDBG   ( 4528): slow frame #377 total=484ms anim=0 layout=4 draw=0 sync=0 issue=149 swap=2 gpu=72
+12-23 09:46:17.075 I/TFDBG   ( 4528): slow task 84 ms: a frame (layout + drawing)
+12-23 09:46:17.240 I/TFDBG   ( 4528): slow frame #378 total=608ms anim=0 layout=1 draw=2 sync=1 issue=62 swap=31 gpu=173
+12-23 09:46:17.244 I/TFDBG   ( 4528): slow task 168 ms: a frame (layout + drawing)
+12-23 09:46:17.404 I/TFDBG   ( 4528): slow frame #379 total=392ms anim=0 layout=0 draw=0 sync=1 issue=139 swap=39 gpu=167
+12-23 09:46:17.405 I/TFDBG   ( 4528): slow task 161 ms: a frame (layout + drawing)
+12-23 09:46:17.407 I/TFDBG   ( 4528): login: next 200 ok
+12-23 09:46:17.407 I/TFDBG   ( 4528): mode: signed in: the app's own pages take over
+12-23 09:46:17.422 I/TFDBG   ( 4528): lap 8.1 ms: updateNow: pages.update
+12-23 09:46:17.429 I/TFDBG   ( 4528): lap 7.5 ms: updateNow: chat open/close
+12-23 09:46:17.443 I/TFDBG   ( 4528): lap 13.8 ms: updateNow: sizes
+12-23 09:46:17.461 I/TFDBG   ( 4528): lap 16.5 ms: updateNow: bars, strips
+12-23 09:46:17.467 I/TFDBG   ( 4528): lap 5.7 ms: updateNow: wallet
+12-23 09:46:17.468 I/TFDBG   ( 4528): mode: sign-in page hidden
+12-23 09:46:17.484 I/TFDBG   ( 4528): lap 14.7 ms: updateNow: pages.update
+12-23 09:46:17.485 I/TFDBG   ( 4528): mode: native at /
+12-23 09:46:17.524 I/TFDBG   ( 4528): lap 34.2 ms: updateNow: bars, strips
+12-23 09:46:17.525 I/TFDBG   ( 4528): slow task 118 ms: login.LoginApi$$ExternalSyntheticLambda0
+12-23 09:46:17.564 I/TFDBG   ( 4528): slow frame #380 total=529ms anim=2 layout=0 draw=0 sync=1 issue=125 swap=33 gpu=154
+12-23 09:46:17.712 I/TFDBG   ( 4528): slow task 173 ms: a frame (layout + drawing)
+12-23 09:46:17.785 I/TFDBG   ( 4528): slow frame #381 total=633ms anim=0 layout=0 draw=0 sync=4 issue=115 swap=106 gpu=188
+12-23 09:46:17.791 I/TFDBG   ( 4528): slow task 66 ms: a frame (layout + drawing)
+12-23 09:46:17.986 I/TFDBG   ( 4528): slow frame #382 total=533ms anim=5 layout=39 draw=72 sync=8 issue=39 swap=76 gpu=203
+12-23 09:46:17.989 I/TFDBG   ( 4528): slow task 154 ms: a frame (layout + drawing)
+12-23 09:46:18.264 I/TFDBG   ( 4528): slow frame #383 total=583ms anim=1 layout=0 draw=4 sync=3 issue=120 swap=77 gpu=218
+12-23 09:46:18.267 I/TFDBG   ( 4528): slow task 228 ms: a frame (layout + drawing)
+12-23 09:46:18.351 I/TFDBG   ( 4528): slow frame #384 total=600ms anim=10 layout=5 draw=3 sync=4 issue=132 swap=79 gpu=221
+12-23 09:46:18.472 I/TFDBG   ( 4528): slow task 201 ms: a frame (layout + drawing)
+12-23 09:46:18.480 I/TFDBG   ( 4528): lap 3.2 ms: home render: the top, the boxes
+12-23 09:46:18.493 I/TFDBG   ( 4528): lap 12.3 ms: home render: Online (sorted off the main thread)
+12-23 09:46:18.510 I/TFDBG   ( 4528): lap 17.6 ms: home render: #New (sorted off the main thread)
+12-23 09:46:18.613 I/TFDBG   ( 4528): slow frame #385 total=669ms anim=0 layout=0 draw=0 sync=0 issue=149 swap=116 gpu=178
+12-23 09:46:18.615 I/TFDBG   ( 4528): slow task 99 ms: a frame (layout + drawing)
+12-23 09:46:18.877 I/TFDBG   ( 4528): slow frame #386 total=734ms anim=5 layout=5 draw=0 sync=46 issue=22 swap=74 gpu=207
+12-23 09:46:18.898 I/TFDBG   ( 4528): slow task 277 ms: a frame (layout + drawing)
+12-23 09:46:19.031 I/TFDBG   ( 4528): slow frame #387 total=645ms anim=2 layout=0 draw=2 sync=7 issue=257 swap=16 gpu=79
+12-23 09:46:19.032 I/TFDBG   ( 4528): slow task 132 ms: a frame (layout + drawing)
+12-23 09:46:19.230 I/TFDBG   ( 4528): slow task 180 ms: a frame (layout + drawing)
+12-23 09:46:19.232 I/TFDBG   ( 4528): slow frame #388 total=614ms anim=1 layout=0 draw=0 sync=5 issue=58 swap=72 gpu=201
+12-23 09:46:19.519 I/TFDBG   ( 4528): slow frame #389 total=733ms anim=1 layout=0 draw=0 sync=16 issue=107 swap=74 gpu=206
+12-23 09:46:19.530 I/TFDBG   ( 4528): slow task 298 ms: a frame (layout + drawing)
+12-23 09:46:19.600 I/TFDBG   ( 4528): slow frame #390 total=668ms anim=1 layout=0 draw=0 sync=3 issue=287 swap=8 gpu=60
+12-23 09:46:19.729 I/TFDBG   ( 4528): slow task 194 ms: a frame (layout + drawing)
+12-23 09:46:19.937 I/TFDBG   ( 4528): slow frame #391 total=721ms anim=1 layout=0 draw=3 sync=5 issue=68 swap=124 gpu=180
+12-23 09:46:19.941 I/TFDBG   ( 4528): slow task 164 ms: a frame (layout + drawing)
+12-23 09:46:20.122 I/TFDBG   ( 4528): slow frame #392 total=741ms anim=1 layout=1 draw=1 sync=4 issue=201 swap=2 gpu=103
+12-23 09:46:20.125 I/TFDBG   ( 4528): slow task 170 ms: a frame (layout + drawing)
+12-23 09:46:20.239 I/TFDBG   ( 4528): slow task 103 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:20.378 I/TFDBG   ( 4528): slow frame #393 total=650ms anim=1 layout=0 draw=0 sync=0 issue=104 swap=80 gpu=204
+12-23 09:46:20.385 I/TFDBG   ( 4528): slow task 144 ms: a frame (layout + drawing)
+12-23 09:46:20.393 I/TFDBG   ( 4528): fx step audit 36 log in: phone number (at /)
+12-23 09:46:20.464 I/TFDBG   ( 4528): slow frame #394 total=644ms anim=1 layout=0 draw=0 sync=72 issue=186 swap=1 gpu=74
+12-23 09:46:20.475 I/TFDBG   ( 4528): slow task 68 ms: a frame (layout + drawing)
+12-23 09:46:20.794 I/TFDBG   ( 4528): slow frame #395 total=683ms anim=4 layout=0 draw=0 sync=12 issue=61 swap=15 gpu=187
+12-23 09:46:20.811 I/TFDBG   ( 4528): slow task 335 ms: a frame (layout + drawing)
+12-23 09:46:20.972 I/TFDBG   ( 4528): slow frame #396 total=618ms anim=1 layout=9 draw=1 sync=4 issue=318 swap=4 gpu=83
+12-23 09:46:20.973 I/TFDBG   ( 4528): slow task 158 ms: a frame (layout + drawing)
+12-23 09:46:20.974 I/TFDBG   ( 4528): login: next 200 ok
+12-23 09:46:21.102 I/TFDBG   ( 4528): slow frame #397 total=666ms anim=1 layout=0 draw=0 sync=12 issue=68 swap=84 gpu=213
+12-23 09:46:21.117 I/TFDBG   ( 4528): slow task 136 ms: a frame (layout + drawing)
+12-23 09:46:21.448 I/TFDBG   ( 4528): slow frame #398 total=767ms anim=1 layout=1 draw=0 sync=0 issue=121 swap=21 gpu=217
+12-23 09:46:21.450 I/TFDBG   ( 4528): slow task 332 ms: a frame (layout + drawing)
+12-23 09:46:21.610 I/TFDBG   ( 4528): slow frame #399 total=691ms anim=0 layout=13 draw=1 sync=1 issue=328 swap=1 gpu=73
+12-23 09:46:21.610 I/TFDBG   ( 4528): slow task 158 ms: a frame (layout + drawing)
+12-23 09:46:21.812 I/TFDBG   ( 4528): slow frame #400 total=733ms anim=2 layout=0 draw=0 sync=0 issue=75 swap=81 gpu=204
+12-23 09:46:21.866 I/TFDBG   ( 4528): slow task 238 ms: a frame (layout + drawing)
+12-23 09:46:22.066 I/TFDBG   ( 4528): slow frame #401 total=765ms anim=0 layout=0 draw=0 sync=1 issue=206 swap=52 gpu=115
+12-23 09:46:22.068 I/TFDBG   ( 4528): slow task 201 ms: a frame (layout + drawing)
+12-23 09:46:22.213 I/TFDBG   ( 4528): slow frame #402 total=671ms anim=1 layout=0 draw=0 sync=1 issue=193 swap=6 gpu=72
+12-23 09:46:22.214 I/TFDBG   ( 4528): slow task 144 ms: a frame (layout + drawing)
+12-23 09:46:22.437 I/TFDBG   ( 4528): slow frame #403 total=707ms anim=1 layout=0 draw=0 sync=1 issue=66 swap=77 gpu=218
+12-23 09:46:22.438 I/TFDBG   ( 4528): slow task 223 ms: a frame (layout + drawing)
+12-23 09:46:22.439 I/TFDBG   ( 4528): preview open 
+12-23 09:46:22.692 I/TFDBG   ( 4528): slow frame #404 total=666ms anim=4 layout=0 draw=0 sync=0 issue=137 swap=86 gpu=211
+12-23 09:46:22.863 I/TFDBG   ( 4528): slow frame #405 total=700ms anim=1 layout=0 draw=0 sync=8 issue=246 swap=56 gpu=86
+12-23 09:46:22.949 I/TFDBG   ( 4528): slow task 510 ms: login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:23.032 I/TFDBG   ( 4528): slow task 79 ms: a frame (layout + drawing)
+12-23 09:46:23.119 I/TFDBG   ( 4528): slow task 55 ms: a frame (layout + drawing)
+12-23 09:46:23.267 I/TFDBG   ( 4528): slow task 146 ms: a frame (layout + drawing)
+12-23 09:46:23.270 I/TFDBG   ( 4528): slow frame #406 total=872ms anim=0 layout=20 draw=43 sync=0 issue=2 swap=1 gpu=86
+12-23 09:46:23.503 I/TFDBG   ( 4528): slow frame #407 total=440ms anim=1 layout=4 draw=2 sync=0 issue=193 swap=0 gpu=136
+12-23 09:46:23.503 I/TFDBG   ( 4528): slow task 235 ms: a frame (layout + drawing)
+12-23 09:46:23.734 I/TFDBG   ( 4528): slow frame #408 total=557ms anim=1 layout=0 draw=0 sync=1 issue=136 swap=97 gpu=231
+12-23 09:46:23.734 I/TFDBG   ( 4528): slow task 230 ms: a frame (layout + drawing)
+12-23 09:46:23.891 I/TFDBG   ( 4528): slow frame #409 total=750ms anim=1 layout=0 draw=0 sync=2 issue=130 swap=98 gpu=243
+12-23 09:46:23.897 I/TFDBG   ( 4528): slow task 123 ms: a frame (layout + drawing)
+12-23 09:46:23.906 I/TFDBG   ( 4528): fx step audit 37 log in: the code (at /)
+12-23 09:46:24.229 I/TFDBG   ( 4528): slow frame #410 total=817ms anim=1 layout=0 draw=0 sync=50 issue=101 swap=11 gpu=210
+12-23 09:46:24.248 I/TFDBG   ( 4528): slow task 337 ms: a frame (layout + drawing)
+12-23 09:46:24.457 I/TFDBG   ( 4528): slow frame #411 total=821ms anim=4 layout=0 draw=0 sync=13 issue=317 swap=15 gpu=105
+12-23 09:46:24.458 I/TFDBG   ( 4528): slow task 209 ms: a frame (layout + drawing)
+12-23 09:46:24.462 I/TFDBG   ( 4528): login: next 200 ok
+12-23 09:46:24.677 I/TFDBG   ( 4528): slow frame #412 total=816ms anim=3 layout=3 draw=14 sync=0 issue=90 swap=121 gpu=276
+12-23 09:46:24.746 I/TFDBG   ( 4528): slow task 279 ms: a frame (layout + drawing)
+12-23 09:46:24.855 I/TFDBG   ( 4528): slow frame #413 total=907ms anim=1 layout=7 draw=1 sync=0 issue=269 swap=13 gpu=108
+12-23 09:46:24.982 I/TFDBG   ( 4528): slow task 234 ms: a frame (layout + drawing)
+12-23 09:46:25.186 I/TFDBG   ( 4528): slow frame #414 total=817ms anim=1 layout=12 draw=1 sync=6 issue=110 swap=120 gpu=221
+12-23 09:46:25.188 I/TFDBG   ( 4528): slow task 200 ms: a frame (layout + drawing)
+12-23 09:46:25.608 I/TFDBG   ( 4528): slow frame #415 total=833ms anim=1 layout=0 draw=0 sync=6 issue=97 swap=100 gpu=227
+12-23 09:46:25.609 I/TFDBG   ( 4528): slow task 420 ms: a frame (layout + drawing)
+12-23 09:46:25.655 I/TFDBG   ( 4528): slow frame #416 total=841ms anim=3 layout=0 draw=0 sync=0 issue=125 swap=290 gpu=290
+12-23 09:46:25.747 I/TFDBG   ( 4528): slow task 135 ms: a frame (layout + drawing)
+12-23 09:46:25.884 I/TFDBG   ( 4528): slow frame #417 total=846ms anim=1 layout=0 draw=0 sync=0 issue=23 swap=116 gpu=230
+12-23 09:46:26.103 I/TFDBG   ( 4528): slow task 354 ms: a frame (layout + drawing)
+12-23 09:46:26.104 I/TFDBG   ( 4528): preview open 
+12-23 09:46:26.179 I/TFDBG   ( 4528): slow task 74 ms: login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:26.311 I/TFDBG   ( 4528): slow frame #418 total=988ms anim=5 layout=0 draw=0 sync=1 issue=138 swap=208 gpu=299
+12-23 09:46:26.317 I/TFDBG   ( 4528): slow task 134 ms: a frame (layout + drawing)
+12-23 09:46:26.380 I/TFDBG   ( 4528): slow task 58 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:26.545 I/TFDBG   ( 4528): slow frame #419 total=789ms anim=0 layout=3 draw=1 sync=90 issue=5 swap=121 gpu=229
+12-23 09:46:26.551 I/TFDBG   ( 4528): slow task 168 ms: a frame (layout + drawing)
+12-23 09:46:26.669 I/TFDBG   ( 4528): slow frame #420 total=892ms anim=1 layout=24 draw=5 sync=10 issue=225 swap=3 gpu=107
+12-23 09:46:26.794 I/TFDBG   ( 4528): slow task 241 ms: a frame (layout + drawing)
+12-23 09:46:27.069 I/TFDBG   ( 4528): slow frame #421 total=753ms anim=1 layout=9 draw=7 sync=4 issue=115 swap=118 gpu=278
+12-23 09:46:27.079 I/TFDBG   ( 4528): slow task 282 ms: a frame (layout + drawing)
+12-23 09:46:27.315 I/TFDBG   ( 4528): slow frame #422 total=791ms anim=0 layout=0 draw=0 sync=7 issue=155 swap=114 gpu=251
+12-23 09:46:27.359 I/TFDBG   ( 4528): slow task 236 ms: a frame (layout + drawing)
+12-23 09:46:27.402 I/TFDBG   ( 4528): slow task 40 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:27.596 I/TFDBG   ( 4528): slow frame #423 total=916ms anim=0 layout=0 draw=0 sync=5 issue=130 swap=112 gpu=275
+12-23 09:46:27.599 I/TFDBG   ( 4528): slow task 192 ms: a frame (layout + drawing)
+12-23 09:46:27.602 I/TFDBG   ( 4528): fx step audit 38 log in: gender (at /)
+12-23 09:46:27.848 I/TFDBG   ( 4528): slow frame #424 total=900ms anim=1 layout=20 draw=4 sync=1 issue=161 swap=118 gpu=233
+12-23 09:46:27.857 I/TFDBG   ( 4528): slow task 243 ms: a frame (layout + drawing)
+12-23 09:46:28.100 I/TFDBG   ( 4528): slow frame #425 total=850ms anim=1 layout=3 draw=7 sync=17 issue=96 swap=137 gpu=250
+12-23 09:46:28.101 I/TFDBG   ( 4528): slow task 242 ms: a frame (layout + drawing)
+12-23 09:46:28.347 I/TFDBG   ( 4528): slow frame #426 total=788ms anim=3 layout=16 draw=4 sync=0 issue=249 swap=1 gpu=118
+12-23 09:46:28.349 I/TFDBG   ( 4528): slow task 243 ms: a frame (layout + drawing)
+12-23 09:46:28.350 I/TFDBG   ( 4528): login: next 200 ok
+12-23 09:46:28.601 I/TFDBG   ( 4528): slow frame #427 total=829ms anim=1 layout=0 draw=1 sync=6 issue=115 swap=126 gpu=253
+12-23 09:46:28.611 I/TFDBG   ( 4528): slow task 259 ms: a frame (layout + drawing)
+12-23 09:46:28.898 I/TFDBG   ( 4528): slow frame #428 total=815ms anim=1 layout=0 draw=0 sync=0 issue=123 swap=129 gpu=254
+12-23 09:46:28.898 I/TFDBG   ( 4528): slow task 281 ms: a frame (layout + drawing)
+12-23 09:46:29.130 I/TFDBG   ( 4528): slow frame #429 total=900ms anim=1 layout=5 draw=1 sync=14 issue=104 swap=173 gpu=291
+12-23 09:46:29.136 I/TFDBG   ( 4528): slow task 235 ms: a frame (layout + drawing)
+12-23 09:46:29.363 I/TFDBG   ( 4528): slow frame #430 total=863ms anim=4 layout=0 draw=0 sync=0 issue=235 swap=4 gpu=111
+12-23 09:46:29.364 I/TFDBG   ( 4528): slow task 212 ms: a frame (layout + drawing)
+12-23 09:46:29.627 I/TFDBG   ( 4528): slow task 261 ms: a frame (layout + drawing)
+12-23 09:46:29.634 I/TFDBG   ( 4528): slow frame #431 total=834ms anim=1 layout=3 draw=1 sync=17 issue=94 swap=116 gpu=232
+12-23 09:46:29.897 I/TFDBG   ( 4528): slow task 263 ms: a frame (layout + drawing)
+12-23 09:46:29.922 I/TFDBG   ( 4528): preview open 
+12-23 09:46:30.047 I/TFDBG   ( 4528): slow task 124 ms: login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:30.144 I/TFDBG   ( 4528): slow frame #432 total=833ms anim=1 layout=0 draw=0 sync=4 issue=116 swap=140 gpu=261
+12-23 09:46:30.150 I/TFDBG   ( 4528): slow frame #433 total=800ms anim=1 layout=0 draw=0 sync=3 issue=118 swap=129 gpu=247
+12-23 09:46:30.273 I/TFDBG   ( 4528): slow frame #434 total=889ms anim=10 layout=6 draw=1 sync=1 issue=260 swap=14 gpu=126
+12-23 09:46:30.275 I/TFDBG   ( 4528): slow task 226 ms: a frame (layout + drawing)
+12-23 09:46:30.352 I/TFDBG   ( 4528): slow task 76 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:30.472 I/TFDBG   ( 4528): slow task 114 ms: a frame (layout + drawing)
+12-23 09:46:30.563 I/TFDBG   ( 4528): slow frame #435 total=874ms anim=1 layout=8 draw=18 sync=202 issue=92 swap=0 gpu=84
+12-23 09:46:30.699 I/TFDBG   ( 4528): slow task 209 ms: quiet moment: Profile made ready (its frame follows)
+12-23 09:46:30.789 I/TFDBG   ( 4528): slow task 55 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:31.049 I/TFDBG   ( 4528): slow frame #436 total=836ms anim=6 layout=3 draw=1 sync=251 issue=7 swap=1 gpu=167
+12-23 09:46:31.054 I/TFDBG   ( 4528): slow task 263 ms: a frame (layout + drawing)
+12-23 09:46:31.294 I/TFDBG   ( 4528): slow frame #437 total=703ms anim=0 layout=16 draw=4 sync=11 issue=156 swap=149 gpu=265
+12-23 09:46:31.309 I/TFDBG   ( 4528): slow task 243 ms: a frame (layout + drawing)
+12-23 09:46:31.311 I/TFDBG   ( 4528): fx step audit 39 log in: profile (at /)
+12-23 09:46:31.645 I/TFDBG   ( 4528): slow task 328 ms: a frame (layout + drawing)
+12-23 09:46:31.769 I/TFDBG   ( 4528): slow frame #438 total=747ms anim=1 layout=2 draw=1 sync=4 issue=241 swap=1 gpu=163
+12-23 09:46:31.920 I/TFDBG   ( 4528): slow task 273 ms: a frame (layout + drawing)
+12-23 09:46:32.053 I/TFDBG   ( 4528): slow frame #439 total=970ms anim=1 layout=0 draw=0 sync=1 issue=309 swap=0 gpu=157
+12-23 09:46:32.210 I/TFDBG   ( 4528): slow task 288 ms: a frame (layout + drawing)
+12-23 09:46:32.211 I/TFDBG   ( 4528): login: next 200 ok
+12-23 09:46:32.227 I/TFDBG   ( 4528): slow frame #440 total=992ms anim=1 layout=1 draw=1 sync=0 issue=157 swap=148 gpu=287
+12-23 09:46:32.456 I/TFDBG   ( 4528): slow frame #441 total=984ms anim=1 layout=9 draw=1 sync=1 issue=133 swap=153 gpu=259
+12-23 09:46:32.464 I/TFDBG   ( 4528): slow task 243 ms: a frame (layout + drawing)
+12-23 09:46:32.727 I/TFDBG   ( 4528): slow frame #442 total=926ms anim=1 layout=6 draw=5 sync=1 issue=246 swap=4 gpu=132
+12-23 09:46:32.727 I/TFDBG   ( 4528): slow task 261 ms: a frame (layout + drawing)
+12-23 09:46:32.983 I/TFDBG   ( 4528): slow frame #443 total=901ms anim=4 layout=50 draw=4 sync=10 issue=120 swap=128 gpu=254
+12-23 09:46:32.986 I/TFDBG   ( 4528): slow task 258 ms: a frame (layout + drawing)
+12-23 09:46:33.290 I/TFDBG   ( 4528): slow frame #444 total=864ms anim=2 layout=1 draw=0 sync=1 issue=122 swap=138 gpu=265
+12-23 09:46:33.296 I/TFDBG   ( 4528): slow task 284 ms: a frame (layout + drawing)
+12-23 09:46:33.423 I/TFDBG   ( 4528): slow frame #445 total=933ms anim=4 layout=2 draw=0 sync=0 issue=124 swap=184 gpu=302
+12-23 09:46:33.542 I/TFDBG   ( 4528): slow task 239 ms: a frame (layout + drawing)
+12-23 09:46:33.544 I/TFDBG   ( 4528): preview open 
+12-23 09:46:33.667 I/TFDBG   ( 4528): slow task 122 ms: login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:33.742 I/TFDBG   ( 4528): slow task 73 ms: MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:33.850 I/TFDBG   ( 4528): slow frame #446 total=952ms anim=1 layout=0 draw=0 sync=8 issue=121 swap=116 gpu=273
+12-23 09:46:33.855 I/TFDBG   ( 4528): slow task 108 ms: a frame (layout + drawing)
+12-23 09:46:34.165 I/TFDBG   ( 4528): slow task 306 ms: a frame (layout + drawing)
+12-23 09:46:34.168 I/TFDBG   ( 4528): slow frame #447 total=933ms anim=5 layout=6 draw=17 sync=136 issue=24 swap=147 gpu=276
+12-23 09:46:34.477 I/TFDBG   ( 4528): slow frame #448 total=966ms anim=3 layout=65 draw=30 sync=1 issue=125 swap=186 gpu=317
+12-23 09:46:34.481 I/TFDBG   ( 4528): slow task 313 ms: a frame (layout + drawing)
+12-23 09:46:34.865 I/TFDBG   ( 4528): slow frame #449 total=903ms anim=3 layout=0 draw=0 sync=0 issue=311 swap=2 gpu=189
+12-23 09:46:34.869 I/TFDBG   ( 4528): slow task 386 ms: a frame (layout + drawing)
+12-23 09:46:34.930 I/TFDBG   ( 4528): slow task 60 ms: MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:35.158 I/TFDBG   ( 4528): slow frame #450 total=1124ms anim=2 layout=0 draw=0 sync=0 issue=187 swap=197 gpu=318
+12-23 09:46:35.239 I/TFDBG   ( 4528): slow task 307 ms: a frame (layout + drawing)
+12-23 09:46:35.286 I/TFDBG   ( 4528): slow frame #451 total=1033ms anim=1 layout=0 draw=0 sync=0 issue=118 swap=226 gpu=293
+12-23 09:46:35.414 I/TFDBG   ( 4528): slow task 167 ms: a frame (layout + drawing)
+12-23 09:46:35.802 I/TFDBG   ( 4528): slow task 387 ms: a frame (layout + drawing)
+12-23 09:46:35.804 I/TFDBG   ( 4528): slow frame #452 total=1123ms anim=0 layout=6 draw=1 sync=0 issue=74 swap=124 gpu=331
+12-23 09:46:36.070 I/TFDBG   ( 4528): slow frame #453 total=983ms anim=1 layout=10 draw=1 sync=8 issue=201 swap=179 gpu=306
+12-23 09:46:36.080 I/TFDBG   ( 4528): slow task 277 ms: a frame (layout + drawing)
+12-23 09:46:36.221 I/TFDBG   ( 4528): fx step perf| True Find · page speed · build 0.1.1332
+12-23 09:46:36.222 I/TFDBG   ( 4528): fx step perf| Phone: Google sdk_gphone64_x86_64 · Android 14
+12-23 09:46:36.222 I/TFDBG   ( 4528): fx step perf| Screen: 1080×2209 · now 60 pictures a second (can do: 60)
+12-23 09:46:36.223 I/TFDBG   ( 4528): fx step perf| Battery saver: off · animation speed setting: 1.0× · heat: normal
+12-23 09:46:36.223 I/TFDBG   ( 4528): fx step perf| Page move speed (the app's test setting): as measured (1×)
+12-23 09:46:36.223 I/TFDBG   ( 4528): fx step perf| Counted since 09:44:04 (now 09:46:36)
+12-23 09:46:36.224 I/TFDBG   ( 4528): fx step perf| Android allows an ordinary frame about 17 ms here (one tick is 16.7 ms)
+12-23 09:46:36.224 I/TFDBG   ( 4528): fx step perf| "late" = the picture came after the tick it was meant for · "ticks lost" = how many ticks the old picture stayed on in all
+12-23 09:46:36.225 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.225 I/TFDBG   ( 4528): fx step perf| PAGE MOVES — times · frames · late · ticks lost · typical frame · longest wait
+12-23 09:46:36.225 I/TFDBG   ( 4528): fx step perf|   OPEN Home → Live Dance  ×1 · 2 frames · 2 late (100.0%) · 175 ticks lost · typical 101 ms · longest 1657 ms
+12-23 09:46:36.225 I/TFDBG   ( 4528): fx step perf|   TAB Live Rooms → Open Chat  ×1 · 2 frames · 2 late (100.0%) · 132 ticks lost · typical 101 ms · longest 1122 ms
+12-23 09:46:36.226 I/TFDBG   ( 4528): fx step perf|   TAB Home → Explore  ×1 · 3 frames · 3 late (100.0%) · 169 ticks lost · typical 101 ms · longest 1008 ms
+12-23 09:46:36.226 I/TFDBG   ( 4528): fx step perf|   BACK Chat room → Reconnect  ×1 · 4 frames · 4 late (100.0%) · 221 ticks lost · typical 101 ms · longest 1036 ms
+12-23 09:46:36.226 I/TFDBG   ( 4528): fx step perf|   TAB Open Chat → Reconnect  ×1 · 3 frames · 3 late (100.0%) · 165 ticks lost · typical 101 ms · longest 1054 ms
+12-23 09:46:36.226 I/TFDBG   ( 4528): fx step perf|   OPEN Reconnect → Chat room  ×1 · 4 frames · 4 late (100.0%) · 201 ticks lost · typical 101 ms · longest 992 ms
+12-23 09:46:36.226 I/TFDBG   ( 4528): fx step perf|   OPEN Home → Wallet  ×1 · 4 frames · 4 late (100.0%) · 201 ticks lost · typical 101 ms · longest 950 ms
+12-23 09:46:36.227 I/TFDBG   ( 4528): fx step perf|   BACK Live Dance → Home  ×1 · 5 frames · 5 late (100.0%) · 229 ticks lost · typical 101 ms · longest 898 ms
+12-23 09:46:36.227 I/TFDBG   ( 4528): fx step perf|   TAB Explore → Live Rooms  ×1 · 3 frames · 3 late (100.0%) · 137 ticks lost · typical 101 ms · longest 880 ms
+12-23 09:46:36.228 I/TFDBG   ( 4528): fx step perf|   OPEN Home → Profile  ×1 · 3 frames · 3 late (100.0%) · 134 ticks lost · typical 101 ms · longest 806 ms
+12-23 09:46:36.228 I/TFDBG   ( 4528): fx step perf|   OPEN Dashboard → Verification  ×1 · 5 frames · 5 late (100.0%) · 213 ticks lost · typical 101 ms · longest 805 ms
+12-23 09:46:36.228 I/TFDBG   ( 4528): fx step perf|   TAB Explore → Home  ×1 · 3 frames · 3 late (100.0%) · 126 ticks lost · typical 101 ms · longest 831 ms
+12-23 09:46:36.229 I/TFDBG   ( 4528): fx step perf|   OPEN Home → Dashboard  ×1 · 6 frames · 6 late (100.0%) · 242 ticks lost · typical 101 ms · longest 838 ms
+12-23 09:46:36.229 I/TFDBG   ( 4528): fx step perf|   TAB Reconnect → Explore  ×1 · 5 frames · 5 late (100.0%) · 196 ticks lost · typical 101 ms · longest 783 ms
+12-23 09:46:36.229 I/TFDBG   ( 4528): fx step perf|   BACK Wallet → Home  ×1 · 7 frames · 7 late (100.0%) · 255 ticks lost · typical 101 ms · longest 750 ms
+12-23 09:46:36.232 I/TFDBG   ( 4528): fx step perf|   BACK Verification → Home  ×1 · 7 frames · 7 late (100.0%) · 225 ticks lost · typical 101 ms · longest 772 ms
+12-23 09:46:36.232 I/TFDBG   ( 4528): fx step perf|   ALL MOVES: 66 frames · 66 late (100.0%) · 3021 ticks lost · longest 1657 ms
+12-23 09:46:36.232 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.232 I/TFDBG   ( 4528): fx step perf| PAGES WHILE OPEN (their own animations) — frames · late · ticks lost · typical frame (of it: the app's own part · painting · graphics chip) · longest wait
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Home: 178 frames · 178 late (100.0%) · 7667 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 1511 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Chat room: 64 frames · 64 late (100.0%) · 2871 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 1708 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Profile (inside): 42 frames · 42 late (100.0%) · 1342 ticks lost · typical 101 ms (app 83 · painting 101 · chip 101) · longest 1200 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Reconnect: 27 frames · 27 late (100.0%) · 845 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 1047 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Explore: 21 frames · 21 late (100.0%) · 1085 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 1185 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Open Chat: 13 frames · 13 late (100.0%) · 439 ticks lost · typical 101 ms (app 85 · painting 101 · chip 101) · longest 784 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Dashboard: 13 frames · 13 late (100.0%) · 497 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 754 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Live Rooms: 10 frames · 10 late (100.0%) · 377 ticks lost · typical 101 ms (app 77 · painting 101 · chip 101) · longest 824 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Live Dance: 7 frames · 7 late (100.0%) · 471 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 1273 ms
+12-23 09:46:36.233 I/TFDBG   ( 4528): fx step perf|   Verification: 5 frames · 5 late (100.0%) · 149 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 689 ms
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   ?: 3 frames · 3 late (100.0%) · 414 ticks lost · typical 101 ms (app 101 · painting 101 · chip 101) · longest 2461 ms
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Profile: 3 frames · 3 late (100.0%) · 46 ticks lost · typical 101 ms (app 101 · painting 7 · chip 71) · longest 478 ms
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf| DRAWING WHILE NOBODY TOUCHES (no finger for 1 s, no page moving) — page on screen: frames · in how many seconds
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Home: 168 frames in 43 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Chat room: 61 frames in 17 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Profile (inside): 41 frames in 12 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Reconnect: 23 frames in 9 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Explore: 14 frames in 6 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Open Chat: 11 frames in 4 s
+12-23 09:46:36.234 I/TFDBG   ( 4528): fx step perf|   Dashboard: 10 frames in 3 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|   Live Rooms: 8 frames in 3 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|   who asked to be drawn meanwhile (page on screen · page it is in › view × times, in how many different seconds):
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Home · HomeScreen › BreathDot ×171 in 45 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Home · HomeScreen › LiveStrip ×166 in 44 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Home · HomeScreen › ShineCoin ×64 in 25 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Home · HomeScreen › TextView ×114 in 15 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › LinearLayout ×243 in 13 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › ScrollView ×75 in 12 s
+12-23 09:46:36.235 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › TextView ×154 in 11 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › ImageView ×141 in 11 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › FrameLayout ×119 in 11 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › View ×75 in 11 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|     Profile (inside) · ProfileScreen › TfBtn ×13 in 8 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|     Explore · ExploreScreen › FeedView ×18 in 6 s
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf| DRAWING THE MOVING THINGS (main thread) — what · ms a second · draws · ms each
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|   BreathDot 0.3 ms/s · 195 · 0.27 ms
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|   LiveStrip (faces row) 0.3 ms/s · 194 · 0.23 ms
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|   Block 0.1 ms/s · 42 · 0.33 ms
+12-23 09:46:36.236 I/TFDBG   ( 4528): fx step perf|   NewWords 0.0 ms/s · 12 · 0.10 ms
+12-23 09:46:36.237 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.249 I/TFDBG   ( 4528): slow frame #454 total=941ms anim=1 layout=0 draw=0 sync=0 issue=264 swap=11 gpu=152
+12-23 09:46:36.250 I/TFDBG   ( 4528): fx step perf| WHO ASKED FOR A NEW LAYOUT OF THE PAGE (looked at most 5 times a second) — page · where · times
+12-23 09:46:36.250 I/TFDBG   ( 4528): fx step perf|   Home · HomeLounges$LiveStrip.addNext:226 ×9
+12-23 09:46:36.250 I/TFDBG   ( 4528): fx step perf|   Home · NativePages.sizeTo:232 ×6
+12-23 09:46:36.250 I/TFDBG   ( 4528): fx step perf|   Profile (inside) · PSettings.setPanel:368 ×5
+12-23 09:46:36.251 I/TFDBG   ( 4528): fx step perf|   ? · HomeLounges$LiveStrip.addNext:226 ×2
+12-23 09:46:36.251 I/TFDBG   ( 4528): fx step perf|   Explore · ExploreScreen.loadWallet$lambda$59:532 ×2
+12-23 09:46:36.251 I/TFDBG   ( 4528): fx step perf|   Explore · ScreenLabelsKt.showLabel:7 ×2
+12-23 09:46:36.260 I/TFDBG   ( 4528): fx step perf|   Reconnect · RecentScreen.drawSeg:446 ×2
+12-23 09:46:36.261 I/TFDBG   ( 4528): fx step perf|   Profile · NativePages.sizeTo:232 ×1
+12-23 09:46:36.261 I/TFDBG   ( 4528): fx step perf|   Live Rooms · LiveHomePage.render:264 ×1
+12-23 09:46:36.261 I/TFDBG   ( 4528): fx step perf|   Profile (inside) · PSettings.setPanel:397 ×1
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf| LONGEST WAITS SINCE COUNTING STARTED — when · where · how long · what took the time
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:44:09 ?: 2461 ms · waiting to start 561 · graphics chip 259 · swap 205 · painting 122 · sync 70 · layout 23 · animation 19
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:44:08 ?: 2359 ms · painting 1447 · waiting to start 324 · drawing 290 · layout 187 · swap 99 · graphics chip 97
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:44:09 ?: 2145 ms · waiting to start 1686 · painting 138 · swap 102 · graphics chip 101 · sync 80 · layout 62 · drawing 57 · animation 17
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:44:32 Chat room: 1708 ms · waiting to start 650 · sync 260 · layout 224 · painting 113 · graphics chip 103 · drawing 71 · swap 10
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:46:11 OPEN Home → Live Dance: 1657 ms · waiting to start 694 · sync 390 · graphics chip 258 · painting 201 · animation 74 · drawing 9
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:46:11 Home: 1511 ms · layout 436 · graphics chip 373 · waiting to start 314 · painting 289 · drawing 92
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:46:11 OPEN Home → Live Dance: 1315 ms · waiting to start 482 · graphics chip 354 · painting 259 · swap 123
+12-23 09:46:36.262 I/TFDBG   ( 4528): fx step perf|   09:46:13 Live Dance: 1273 ms · waiting to start 483 · graphics chip 325 · swap 202 · painting 86 · sync 82
+12-23 09:46:36.263 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.263 I/TFDBG   ( 4528): fx step perf| SLOWEST WORK SINCE COUNTING STARTED — when · how long · what
+12-23 09:46:36.277 I/TFDBG   ( 4528): fx step perf|   09:44:08 1450 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:05 746 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:32 693 ms · MainActivity$$ExternalSyntheticLambda95
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:31 689 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:46:10 598 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:35 595 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:17 580 ms · a frame (layout + drawing)
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf|   09:44:13 579 ms · NotifyPrompt$check$1
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.278 I/TFDBG   ( 4528): fx step perf| LONG WAITS (50 ms or more, the newest last) — when · where · how long · what took the time
+12-23 09:46:36.279 I/TFDBG   ( 4528): fx step perf|   09:46:25 Home: 818 ms · graphics chip 221 · waiting to start 208 · swap 120 · painting 110 · layout 12
+12-23 09:46:36.279 I/TFDBG   ( 4528): fx step perf|   09:46:25 Home: 833 ms · waiting to start 276 · graphics chip 227 · swap 100 · painting 97
+12-23 09:46:36.279 I/TFDBG   ( 4528): fx step perf|   09:46:25 Home: 841 ms · swap 290 · graphics chip 290 · waiting to start 240 · painting 125
+12-23 09:46:36.289 I/TFDBG   ( 4528): fx step perf|   09:46:25 Home: 846 ms · graphics chip 230 · waiting to start 178 · swap 116 · painting 23
+12-23 09:46:36.296 I/TFDBG   ( 4528): fx step perf|   09:46:26 Home: 988 ms · waiting to start 416 · graphics chip 299 · swap 208 · painting 138
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:26 Home: 790 ms · graphics chip 229 · swap 121 · waiting to start 120 · sync 90
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:26 Home: 893 ms · waiting to start 426 · painting 225 · graphics chip 107 · layout 24 · sync 10
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:27 Home: 753 ms · graphics chip 278 · waiting to start 194 · swap 118 · painting 115 · layout 9
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:27 Home: 792 ms · graphics chip 251 · painting 155 · waiting to start 141 · swap 114
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:27 Home: 917 ms · graphics chip 275 · waiting to start 241 · painting 130 · swap 112
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:27 Home: 900 ms · waiting to start 279 · graphics chip 233 · painting 161 · swap 118 · layout 20
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:28 Home: 850 ms · waiting to start 305 · graphics chip 250 · swap 137 · painting 96 · sync 17
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:28 Home: 788 ms · painting 249 · waiting to start 199 · graphics chip 118 · layout 16
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:28 Home: 830 ms · graphics chip 253 · waiting to start 251 · swap 126 · painting 115
+12-23 09:46:36.297 I/TFDBG   ( 4528): fx step perf|   09:46:28 Home: 815 ms · graphics chip 254 · waiting to start 194 · swap 129 · painting 123
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:29 Home: 900 ms · graphics chip 291 · waiting to start 250 · swap 173 · painting 104 · sync 14
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:29 Home: 863 ms · waiting to start 242 · painting 235 · graphics chip 111
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:29 Home: 835 ms · waiting to start 262 · graphics chip 232 · swap 116 · painting 94 · sync 17
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:30 Home: 834 ms · waiting to start 262 · graphics chip 261 · swap 140 · painting 116
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:30 Home: 800 ms · graphics chip 247 · waiting to start 170 · swap 129 · painting 118
+12-23 09:46:36.298 I/TFDBG   ( 4528): fx step perf|   09:46:30 Home: 889 ms · painting 260 · waiting to start 254 · graphics chip 126 · swap 14 · animation 10
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:30 Home: 874 ms · waiting to start 397 · sync 202 · painting 92 · graphics chip 84 · drawing 18 · layout 8
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:31 Home: 836 ms · waiting to start 381 · sync 251 · graphics chip 167
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:31 Home: 703 ms · graphics chip 265 · waiting to start 238 · painting 156 · swap 149 · layout 16 · sync 11
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:31 Home: 748 ms · painting 241 · graphics chip 163 · waiting to start 78
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:32 Home: 970 ms · painting 309 · waiting to start 261 · graphics chip 157
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:32 Home: 993 ms · graphics chip 287 · waiting to start 261 · painting 157 · swap 148
+12-23 09:46:36.302 I/TFDBG   ( 4528): fx step perf|   09:46:32 Home: 984 ms · waiting to start 318 · graphics chip 259 · swap 153 · painting 133 · layout 9
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:32 Home: 927 ms · waiting to start 262 · painting 246 · graphics chip 132
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:32 Home: 901 ms · waiting to start 276 · graphics chip 254 · swap 128 · painting 120 · layout 50 · sync 10
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:33 Home: 865 ms · graphics chip 265 · waiting to start 222 · swap 138 · painting 122
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:33 Home: 933 ms · graphics chip 302 · waiting to start 261 · swap 184 · painting 124
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:33 Home: 953 ms · waiting to start 275 · graphics chip 273 · painting 121 · swap 116 · sync 8
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:34 Home: 934 ms · graphics chip 276 · waiting to start 265 · swap 147 · sync 136 · painting 24 · drawing 17
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:34 Home: 967 ms · waiting to start 418 · graphics chip 317 · swap 186 · painting 125 · layout 65 · drawing 30
+12-23 09:46:36.303 I/TFDBG   ( 4528): fx step perf|   09:46:34 Home: 904 ms · painting 311 · graphics chip 189 · waiting to start 96
+12-23 09:46:36.304 I/TFDBG   ( 4528): fx step perf|   09:46:35 Home: 1124 ms · waiting to start 349 · graphics chip 318 · swap 197 · painting 187
+12-23 09:46:36.304 I/TFDBG   ( 4528): fx step perf|   09:46:35 Home: 1034 ms · graphics chip 293 · waiting to start 242 · swap 226 · painting 118
+12-23 09:46:36.304 I/TFDBG   ( 4528): fx step perf|   09:46:35 Home: 1123 ms · waiting to start 439 · graphics chip 331 · swap 124 · painting 74
+12-23 09:46:36.304 I/TFDBG   ( 4528): fx step perf|   09:46:36 Home: 984 ms · waiting to start 313 · graphics chip 306 · painting 201 · swap 179 · layout 10 · sync 8
+12-23 09:46:36.304 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.307 I/TFDBG   ( 4528): fx step perf| SLOW WORK ON THE APP'S MAIN THREAD (40 ms or more, the newest last) — when · how long · what
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:18 99 ms · a frame (layout + drawing)
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:18 277 ms · a frame (layout + drawing)
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:19 132 ms · a frame (layout + drawing)
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:19 180 ms · a frame (layout + drawing)
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:19 298 ms · a frame (layout + drawing)
+12-23 09:46:36.308 I/TFDBG   ( 4528): fx step perf|   09:46:19 194 ms · a frame (layout + drawing)
+12-23 09:46:36.309 I/TFDBG   ( 4528): fx step perf|   09:46:19 164 ms · a frame (layout + drawing)
+12-23 09:46:36.309 I/TFDBG   ( 4528): fx step perf|   09:46:20 170 ms · a frame (layout + drawing)
+12-23 09:46:36.309 I/TFDBG   ( 4528): fx step perf|   09:46:20 103 ms · MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:20 144 ms · a frame (layout + drawing)
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:20 68 ms · a frame (layout + drawing)
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:20 335 ms · a frame (layout + drawing)
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:20 158 ms · a frame (layout + drawing)
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:21 136 ms · a frame (layout + drawing)
+12-23 09:46:36.310 I/TFDBG   ( 4528): fx step perf|   09:46:21 332 ms · a frame (layout + drawing)
+12-23 09:46:36.313 I/TFDBG   ( 4528): fx step perf|   09:46:21 158 ms · a frame (layout + drawing)
+12-23 09:46:36.313 I/TFDBG   ( 4528): fx step perf|   09:46:21 238 ms · a frame (layout + drawing)
+12-23 09:46:36.313 I/TFDBG   ( 4528): fx step perf|   09:46:22 201 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:22 144 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:22 223 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:22 510 ms · login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 79 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 55 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 146 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 235 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 230 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:23 123 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:24 337 ms · a frame (layout + drawing)
+12-23 09:46:36.314 I/TFDBG   ( 4528): fx step perf|   09:46:24 209 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:24 279 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:24 234 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:25 200 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:25 420 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:25 135 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:26 354 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:26 74 ms · login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:26 134 ms · a frame (layout + drawing)
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:26 58 ms · MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:36.315 I/TFDBG   ( 4528): fx step perf|   09:46:26 168 ms · a frame (layout + drawing)
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:26 241 ms · a frame (layout + drawing)
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:27 282 ms · a frame (layout + drawing)
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:27 236 ms · a frame (layout + drawing)
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:27 40 ms · MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:27 192 ms · a frame (layout + drawing)
+12-23 09:46:36.316 I/TFDBG   ( 4528): fx step perf|   09:46:27 243 ms · a frame (layout + drawing)
+12-23 09:46:36.318 I/TFDBG   ( 4528): fx step perf|   09:46:28 242 ms · a frame (layout + drawing)
+12-23 09:46:36.318 I/TFDBG   ( 4528): fx step perf|   09:46:28 243 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:28 259 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:28 281 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:29 235 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:29 212 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:29 261 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:29 263 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:30 124 ms · login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:30 226 ms · a frame (layout + drawing)
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:30 76 ms · MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:36.319 I/TFDBG   ( 4528): fx step perf|   09:46:30 114 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:30 209 ms · quiet moment: Profile made ready (its frame follows)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:30 55 ms · MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:31 263 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:31 243 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:31 328 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:31 273 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:32 288 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:32 243 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:32 261 ms · a frame (layout + drawing)
+12-23 09:46:36.320 I/TFDBG   ( 4528): fx step perf|   09:46:32 258 ms · a frame (layout + drawing)
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:33 284 ms · a frame (layout + drawing)
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:33 239 ms · a frame (layout + drawing)
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:33 122 ms · login.LoginLayer$$ExternalSyntheticLambda0
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:33 73 ms · MainActivity$$ExternalSyntheticLambda97
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:33 108 ms · a frame (layout + drawing)
+12-23 09:46:36.321 I/TFDBG   ( 4528): fx step perf|   09:46:34 306 ms · a frame (layout + drawing)
+12-23 09:46:36.322 I/TFDBG   ( 4528): fx step perf|   09:46:34 313 ms · a frame (layout + drawing)
+12-23 09:46:36.322 I/TFDBG   ( 4528): fx step perf|   09:46:34 386 ms · a frame (layout + drawing)
+12-23 09:46:36.322 I/TFDBG   ( 4528): fx step perf|   09:46:34 60 ms · MainActivity$$ExternalSyntheticLambda98
+12-23 09:46:36.322 I/TFDBG   ( 4528): fx step perf|   09:46:35 307 ms · a frame (layout + drawing)
+12-23 09:46:36.323 I/TFDBG   ( 4528): fx step perf|   09:46:35 167 ms · a frame (layout + drawing)
+12-23 09:46:36.323 I/TFDBG   ( 4528): fx step perf|   09:46:35 387 ms · a frame (layout + drawing)
+12-23 09:46:36.323 I/TFDBG   ( 4528): fx step perf|   09:46:36 277 ms · a frame (layout + drawing)
+12-23 09:46:36.325 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.325 I/TFDBG   ( 4528): fx step perf| LAST MOVES — planned · really took · frames · late · longest wait · first frame (getting ready) · app's work before it (bar taps) · app's part of its busiest frame
+12-23 09:46:36.325 I/TFDBG   ( 4528): fx step perf|   09:44:21 TAB Live Rooms → Open Chat: 200 ms · 770 ms · 2 frames · 2 late (132 ticks) · longest 1122 ms · first 1121 ms · work 34 ms · app 729 ms
+12-23 09:46:36.325 I/TFDBG   ( 4528): fx step perf|   09:44:25 TAB Open Chat → Reconnect: 200 ms · 932 ms · 3 frames · 3 late (165 ticks) · longest 1054 ms · first 1054 ms · work 45 ms · app 401 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:44:28 OPEN Reconnect → Chat room: 440 ms · 1086 ms · 4 frames · 4 late (201 ticks) · longest 992 ms · first 992 ms · app 595 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:44:47 BACK Chat room → Reconnect: 440 ms · 1159 ms · 4 frames · 4 late (221 ticks) · longest 1036 ms · first 983 ms · app 397 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:44:53 TAB Reconnect → Explore: 400 ms · 1033 ms · 5 frames · 5 late (196 ticks) · longest 783 ms · first 727 ms · app 374 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:44:58 TAB Explore → Home: 200 ms · 831 ms · 3 frames · 3 late (126 ticks) · longest 831 ms · first 831 ms · work 108 ms · app 386 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:01 OPEN Home → Wallet: 440 ms · 1011 ms · 4 frames · 4 late (201 ticks) · longest 950 ms · first 860 ms · app 350 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:04 BACK Wallet → Home: 440 ms · 1219 ms · 7 frames · 7 late (255 ticks) · longest 750 ms · first 402 ms · app 285 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:08 OPEN Home → Profile: 150 ms · 780 ms · 3 frames · 3 late (134 ticks) · longest 806 ms · first 806 ms · app 358 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:51 BACK Profile → Home: 300 ms · 84 ms · 0 frames · 0 late (0 ticks) · longest 0 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:51 OPEN Home → Dashboard: 440 ms · 1111 ms · 6 frames · 6 late (242 ticks) · longest 838 ms · first 442 ms · app 365 ms
+12-23 09:46:36.326 I/TFDBG   ( 4528): fx step perf|   09:45:55 OPEN Dashboard → Verification: 440 ms · 1207 ms · 5 frames · 5 late (213 ticks) · longest 805 ms · first 697 ms · app 462 ms
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf|   09:45:58 BACK Verification → Home: 440 ms · 972 ms · 7 frames · 7 late (225 ticks) · longest 772 ms · first 152 ms · app 331 ms
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf|   09:46:09 OPEN Home → Live Dance: 440 ms · 1231 ms · 2 frames · 2 late (175 ticks) · longest 1657 ms · first 1657 ms · app 784 ms
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf|   09:46:13 BACK Live Dance → Home: 440 ms · 1189 ms · 5 frames · 5 late (229 ticks) · longest 898 ms · first 751 ms · app 262 ms
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf| SERVER ANSWERS THAT FAILED (the newest last, kept when the app closes) — when · call · code: start of the answer
+12-23 09:46:36.327 I/TFDBG   ( 4528): fx step perf|   (none)
+12-23 09:46:36.330 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.330 I/TFDBG   ( 4528): fx step perf| REQUESTS THIS PHONE SENT — last minute: 0 · last 5 minutes: 0
+12-23 09:46:36.330 I/TFDBG   ( 4528): fx step perf| 
+12-23 09:46:36.331 I/TFDBG   ( 4528): fx step audit end
+12-23 09:46:36.331 I/TFDBG   ( 4528): slow task 247 ms: MainActivity$$ExternalSyntheticLambda100
+12-23 09:46:36.386 I/TFDBG   ( 4528): slow task 54 ms: a frame (layout + drawing)
+12-23 09:46:36.437 I/TFDBG   ( 4528): slow task 48 ms: NotifyPrompt$check$1
+12-23 09:46:36.680 I/TFDBG   ( 4528): slow frame #455 total=1074ms anim=1 layout=5 draw=1 sync=1 issue=158 swap=139 gpu=263
+12-23 09:46:36.682 I/TFDBG   ( 4528): slow task 236 ms: a frame (layout + drawing)
+12-23 09:46:36.972 I/TFDBG   ( 4528): slow frame #456 total=1033ms anim=7 layout=0 draw=0 sync=9 issue=116 swap=175 gpu=341
+12-23 09:46:36.977 I/TFDBG   ( 4528): slow task 293 ms: a frame (layout + drawing)
+12-23 09:46:37.311 I/TFDBG   ( 4528): slow frame #457 total=792ms anim=2 layout=4 draw=1 sync=0 issue=292 swap=2 gpu=164
+12-23 09:46:37.312 I/TFDBG   ( 4528): slow task 333 ms: a frame (layout + drawing)
+12-23 09:46:37.626 I/TFDBG   ( 4528): slow frame #458 total=995ms anim=0 layout=0 draw=0 sync=5 issue=158 swap=168 gpu=316
+12-23 09:46:37.627 I/TFDBG   ( 4528): slow task 313 ms: a frame (layout + drawing)
