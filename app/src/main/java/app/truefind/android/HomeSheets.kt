@@ -162,7 +162,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
             val fg = Color.WHITE
             val r1 = Tf.row(ctx, Gravity.CENTER)
             if (calling == t) r1.addView(TfLoader(ctx, 17f, Color.WHITE), Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
-            else r1.addView(ImageView(ctx).apply { setImageDrawable(if (voice) Tf.lu(Lu.Mic, fg, 17f, 2.3f) else Tf.lu(Lu.Video, fg, 17f, 1.6f, "#FFFFFF")) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
+            else r1.addView(ImageView(ctx).apply { setImageDrawable(if (voice) PathIcon(PathIcon.PHONE, fg, 15f) else Tf.lu(Lu.Video, fg, 17f, 1.6f, "#FFFFFF")) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             r1.addView(Tf.t(ctx, label, 15.5f, fg))
             b.addView(r1)
             b.addView(Tf.t(ctx, "${home.rateOf(t)} coins/min", 12f, fg, false).apply { alpha = 0.85f }, Tf.ll(t = 2f))

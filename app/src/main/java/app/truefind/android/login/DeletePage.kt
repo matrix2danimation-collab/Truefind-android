@@ -45,7 +45,7 @@ internal class DeletePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) {
         tile.addView(ImageView(ctx).apply { setImageDrawable(LK.lu(LK.I.Trash2, purple, 22f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
         col.addView(tile, LK.lp(Ui.dpi(48f), Ui.dpi(48f)))
         col.addView(One.title(ctx, "Delete your account", 24f), LK.lp(t = 12f, b = 4f))
-        col.addView(LK.t(ctx, "You can delete your True Find account and its data at any time.", 15f, sub, false, 21f / 15f), LK.lp(-1, -2))
+        col.addView(LK.t(ctx, "You can delete your True Find account and its data at any time.", 14f, sub, false, 20f / 14f), LK.lp(-1, -2))
 
         // In the app (fastest)
         val steps = LK.col(ctx)

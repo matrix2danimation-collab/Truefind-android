@@ -85,3 +85,12 @@
   Delete account). App icon: the bars and the badge in white on the logo's purple (`ic_launcher_bg/_fg.xml`); the notification mark
   (`ic_stat_tf.xml`) has the same shapes. The heart with a "T", the slanted "True Find" with a heart and the round "True Find" with a
   red heart are the old logos: never bring them back, never draw another logo beside this one. Picture test: set `icon`.
+- **One look for the whole app (owner, 23 Dec 2026: "हर जगह का यूआई एकदम एक जैसा होना चाहिए"):** `One.kt` holds it — every page,
+  pop-up, button, box to type in, switch and short message takes its colours, title letters, corners and pieces from there. A new page is
+  made of `One.bar` / `One.tabBar`, `One.title` / `One.section` (Fredoka), `One.card`, `One.btn`, `One.field`, `OneSeg`, `One.sheetHead`,
+  `One.dialogCard` / `OneDialog`, `One.menuRow`, `OneToast`; nothing draws its own purple, corner or button. In short: white page · one
+  purple #6C4BFF · titles in Fredoka, all other words in Lato · flat pill buttons (purple main, white second, red delete; green only for
+  paying, collecting, going online) · Voice purple, Video black, Chat pink on Home's cards · a round white Back / X · pop-ups from below
+  white with a small grabber, title left, X right · the phone's own grey boxes are not used.
+  Kept as they were on purpose: Home's Live cards, tickets and rings, the wallet ticket, Open Chat, the bar, the gold share strip, the
+  black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the dark incoming call.

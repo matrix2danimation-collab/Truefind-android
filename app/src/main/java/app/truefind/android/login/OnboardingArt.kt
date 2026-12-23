@@ -75,7 +75,7 @@ internal object OnboardingArt {
         col.addView(row, LK.lp(-1, -2))
         col.addView(picture, LK.lp(-1, Ui.dpi(height), t = 22f))
         col.addView(One.asTitle(T36.t(ctx, title, 26f, T36.INK, 900, 1.15f)).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 10f))
-        col.addView(T36.t(ctx, subtitle, 15f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 5f))
+        col.addView(T36.t(ctx, subtitle, 14f, T36.MUT, 400, 1.35f).apply { gravity = Gravity.CENTER }, LK.lp(-1, -2, t = 5f))
         return col
     }
 }

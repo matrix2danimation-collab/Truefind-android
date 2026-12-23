@@ -85,7 +85,7 @@ class NotifyPrompt(private val act: ComponentActivity, private val root: FrameLa
     }
     private val title = Tf.t(act, "Never miss a call", 15f, One.INK).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
     private val sub = Tf.t(act, "Get calls and messages even when True Find is closed.", 13f, One.SUB, false).apply {
-        setLineSpacing(0f, 1.2f); maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END
+        setLineSpacing(0f, 1.2f); maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END
     }
     private val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val later = ImageView(act).apply {

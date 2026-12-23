@@ -5,7 +5,6 @@ import androidx.core.graphics.withSave
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.Gravity
@@ -60,7 +59,7 @@ class SdLayer(private val host: FrameLayout) {
     fun sheet(panel: View, z: Float = 37f, locked: () -> Boolean = { false }, onClose: () -> Unit = {}, maxVh: Float = 0f): () -> Unit {
         val ctx = host.context
         val box = FrameLayout(ctx)
-        val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 60, 0, 25)); alpha = 0f }
+        val dim = View(ctx).apply { setBackgroundColor(One.SCRIM); alpha = 0f }
         box.addView(dim, FrameLayout.LayoutParams(-1, -1))
         // the web's max-height: N vh = N % of the page's own height (the screen inside the phone's bars)
         val maxH = if (maxVh > 0f) (maxVh * (host.height - host.paddingTop - host.paddingBottom)).toInt().coerceAtLeast(Ui.dpi(300f))

@@ -160,7 +160,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
-    private val VIOLET = Ui.c("#7C3AED"); private val DOT_OFF = Ui.c("#B0BAD1")
+    private val DOT_OFF = Ui.c("#B0BAD1")
     /** the metal rings' colours (the same as Home's TierRing), going once round: gold, silver, bronze */
     private val TIER_COLS = arrayOf(
         intArrayOf(Ui.c("#F9D976"), Ui.c("#C68B12"), Ui.c("#FFF1B0"), Ui.c("#D9A22A"), Ui.c("#F9D976")),
@@ -381,11 +381,11 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 c.drawBitmap(it, null, tmpRect, pBmp)
             }
 
-            // call mark at the bottom of the photo: purple camera = video, green phone = voice
+            // call mark at the bottom of the photo: Voice purple, Video black, as every call button of the app (owner, 23 Dec 2026)
             val video = p.callType == "video"
             val br = MARK_R; val by = r - MARK_IN
             pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
-            pFill.color = if (gone) GREY else if (video) VIOLET else GREEN
+            pFill.color = if (gone) GREY else if (video) One.BLACK else One.PRI
             c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
             c.withSave {
             val icon = if (video) Ui.dp(14f) else Ui.dp(13f)

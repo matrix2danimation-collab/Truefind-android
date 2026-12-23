@@ -682,7 +682,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // name (+ tick) ........ when
         val when0 = agoText(it.activityAt)
         val l1 = RecentLine(ctx, Ui.dpi(21f)).add(Tf.t(ctx, it.name, 15.5f, INK).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }, shrinks = true)
-        if (it.verified) l1.add(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.BadgeCheck, PURPLE, 14f, 2.2f)) }, 4f, Ui.dpi(14f), Ui.dpi(14f))
+        if (it.verified) l1.add(ImageView(ctx).apply { setImageDrawable(Seal(15f, One.PRI)) }, 4f, Ui.dpi(15f), Ui.dpi(15f))
         val hot = it.unread > 0 || (!it.open && it.openedBy == "them")
         l1.add(Tf.t(ctx, when0, 12f, if (hot) PURPLE else SOFT, hot), 8f, atEnd = true)
         col.addView(l1, LinearLayout.LayoutParams(-1, Ui.dpi(21f)))

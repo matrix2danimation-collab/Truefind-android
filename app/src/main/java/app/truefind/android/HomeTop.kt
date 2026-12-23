@@ -235,7 +235,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         TopRank.amongText(res.among).takeIf { it.isNotEmpty() }?.let { t.addView(Tf.t(ctx, it.replaceFirstChar { ch -> ch.uppercase() }, 12.5f, SUB, false), Tf.ll(t = 3f)) }
         box.addView(t, Tf.ll(0, Tf.W, 1f))
         val right = Tf.col(ctx, Gravity.END)
-        right.addView(Tf.t(ctx, TopRank.timeText(res.myMinutes), 15f, PURPLE).apply { maxLines = 1 })
+        right.addView(Tf.t(ctx, TopRank.timeText(res.myMinutes), 15f, PURPLE).apply { maxLines = 1 }, Tf.ll())
         if (res.among == "creators") right.addView(cashLine(ctx, res.myEarned), Tf.ll(t = 4f))
         box.addView(right, Tf.ll(l = 8f))
         box.contentDescription = "Your rank " + (res.myRank?.toString() ?: "not known") + ", " + TopRank.timeText(res.myMinutes) + " this week"
@@ -261,7 +261,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, Tf.ll(0, Tf.W, 1f))
         val right = Tf.col(ctx, Gravity.END)
-        right.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 15f, INK).apply { maxLines = 1 })
+        right.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 15f, INK).apply { maxLines = 1 }, Tf.ll())   // (its own width: "min" was cut off)
         right.addView(cashLine(ctx, r.earned), Tf.ll(t = 4f))
         row.addView(right, Tf.ll(l = 10f))
         row.contentDescription = "Number ${r.rank}, ${HomeRules.firstName(r.p)}, ${TopRank.timeText(r.minutes)}, earned ${TopRank.rupees(r.earned)} this week"
