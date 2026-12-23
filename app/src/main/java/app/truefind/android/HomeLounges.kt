@@ -83,7 +83,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun roomsOf(k: LiveKind): List<JSONObject> = when (k) {
         LiveKind.TALK -> liveOrder(lastHome).filter { !liveIsSinging(it) }
         LiveKind.SING -> liveOrder(lastHome).filter { liveIsSinging(it) }
-        LiveKind.DANCE -> DK.arr(dance?.optJSONArray("rooms")).filter { it.optBoolean("live", true) }
+        LiveKind.DANCE -> if (LiveDanceScreen.SOON) emptyList() else DK.arr(dance?.optJSONArray("rooms")).filter { it.optBoolean("live", true) }
     }
     private fun fillAll() = LiveKind.entries.forEach { fill(it) }
     private fun fill(k: LiveKind) {
