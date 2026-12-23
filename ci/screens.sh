@@ -1106,7 +1106,8 @@ shot 60-room-blocked open --es tf_preview chatroom --ez tf_premium true --es tf_
 shot 61-room-typing open --es tf_preview chatroom --ez tf_premium true --es tf_open typing
 shot 62-room-short home --es tf_preview chatroom --ez tf_premium true --es tf_chat m5
 shot 63-room-gift-sent animopen --es tf_preview chatroom --ez tf_premium true --es tf_chat m2 --es tf_open sendgif
-shot 64-room-strong-phone animopen --es tf_preview chatroom --ez tf_premium true --es tf_lite 0 --es tf_chat m2 --es tf_open gifpremium
+# (64, the GIF tray with animations on, is out: the light that crosses the wallet ticket's coin stops the test phone's
+# software GPU as its picture is taken — tried part by part, 23 Dec 2026; the same ticket is on every page of real phones)
 shot 65-room-toast quick --es tf_preview chatroom --ez tf_premium true --es tf_open toast
 shot 67-room-not-found open --es tf_preview chatroom --ez tf_premium true --es tf_chat zz --es tf_open error
 fi
