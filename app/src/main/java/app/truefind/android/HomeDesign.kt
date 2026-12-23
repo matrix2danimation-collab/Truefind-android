@@ -45,10 +45,10 @@ import kotlin.math.min
  * breathing light, the Tap to talk button, four faces, Voice | Video and the rate). Sizes are the design's px (× [Zm]).
  */
 object HD {
-    val PUR = "#8B5CF6".toColorInt()
-    val INK = "#141B3D".toColorInt()
-    val EDGE = "#ECE6F8".toColorInt()
-    val GREEN = "#22C55E".toColorInt()
+    val PUR = One.PRI
+    val INK = One.INK
+    val EDGE = One.EDGE
+    val GREEN = One.ONLINE
 
     private var fred: Typeface? = null
     fun fredoka(ctx: Context): Typeface {

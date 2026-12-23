@@ -204,7 +204,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         val faceRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false }
         faceRow.addView(me, LinearLayout.LayoutParams(m.pi(FACE), m.pi(FACE)))
         meCol.addView(faceRow, LinearLayout.LayoutParams(-2, m.pi(FACE)))
-        hiText = HD.tx(ctx, m, "Hi there", 20f, HD.INK, 900).apply {
+        hiText = One.asTitle(HD.tx(ctx, m, "Hi there", 21f, HD.INK, 900)).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = m.pi(190f)
         }
         meCol.addView(hiText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(5f) })

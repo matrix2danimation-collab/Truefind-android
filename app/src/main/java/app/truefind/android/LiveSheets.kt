@@ -109,7 +109,7 @@ object LiveSheets {
             }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
             // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
             val needFace = female && home.optBoolean("need_face")
-            box.addView(DK.t(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
+            box.addView(One.title(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
             box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
             box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
                 setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
@@ -324,7 +324,7 @@ object LiveSheets {
             stat(LK.k(stats.optLong("gifts")), "Gifts", 2)
             wrap.addView(grid, DK.llp(t = 14f))
             // their photos (1–2 of the 5 a member can put up)
-            val photosHead = DK.t(ctx, "Photos", 15.5f, DK.INK).apply { visibility = View.GONE }
+            val photosHead = One.section(ctx, "Photos", 17f).apply { visibility = View.GONE }
             wrap.addView(photosHead, DK.llp(t = 16f))
             val photosRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
             wrap.addView(photosRow, DK.llp(DK.MATCH, Ui.dpi(176f), t = 8f))

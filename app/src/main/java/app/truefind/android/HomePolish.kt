@@ -87,7 +87,7 @@ object HP {
     @SuppressLint("ViewConstructor")
     class Round(ctx: Context, m: Zm, icon: String, tint: Int) : FrameLayout(ctx) {
         init {
-            background = CssBox(Color.WHITE, 999f, 1f * m.z, "#ECE6FB".toColorInt(), listOf(Sh(0f, 3f * m.z, 10f * m.z, 0f, Color.argb(36, 60, 30, 140))))
+            background = One.circle()   // (the round button of every page's top)
             addView(SvgView(ctx, Svg.of(icon), tint).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(m.pi(21f), m.pi(21f), Gravity.CENTER))
         }

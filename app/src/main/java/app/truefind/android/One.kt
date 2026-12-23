@@ -131,7 +131,7 @@ object One {
      * A page's top: [left] (a round Back, or the page's sign), the title, and the page's own things at the right
      * (round buttons, the wallet ticket), each 8 apart. White, 60 high, 16 at the sides.
      */
-    fun bar(ctx: Context, left: View?, title: TextView, right: List<View> = emptyList(), side: Float = SIDE): LinearLayout = LinearLayout(ctx).apply {
+    fun bar(ctx: Context, left: View?, title: View, right: List<View> = emptyList(), side: Float = SIDE): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(PAGE); minimumHeight = Ui.dpi(60f)
         clipChildren = false; clipToPadding = false

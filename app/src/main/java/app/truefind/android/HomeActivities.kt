@@ -28,7 +28,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         selected = index
         for (i in 0 until markers.childCount) {
             val dot = (markers.getChildAt(i) as FrameLayout).getChildAt(0)
-            dot.background = rounded(if (i==index) "#6C3BEF" else "#DDD9E8",9)
+            dot.background = Tf.box(if (i==index) One.PRI else One.TINT2, 999f)
             dot.layoutParams = FrameLayout.LayoutParams(px(if(i==index) 36 else 14),px(14),Gravity.CENTER)
         }
     }
@@ -106,10 +106,10 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                 tile.addView(View(ctx).apply { background = rounded(poster.accent, 4) },
                     FrameLayout.LayoutParams(px(138),px(5),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(14) })
                 posterText(tile, posterLabel(poster.kicker, 20, poster.accent, true).apply { letterSpacing=.09f }, 22, 30)
-                posterText(tile, posterLabel(title, 54, poster.ink, true), 52, 64)
+                posterText(tile, One.asTitle(posterLabel(title, 54, poster.ink, true), null), 52, 64)
                 posterText(tile, posterLabel(poster.subtitle, 24, poster.ink, false), 115, 34)
             } else {
-                posterText(tile, posterLabel(title, 50, poster.ink, true), 34, 63)
+                posterText(tile, One.asTitle(posterLabel(title, 50, poster.ink, true), null), 34, 63)
                 // Always use the current offer, never a stretched or covered printed label.
                 reward.apply {
                     gravity=Gravity.CENTER
@@ -123,6 +123,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             }
             if (poster.cta.isNotEmpty()) {
                 tile.addView(posterLabel(poster.cta, 31, poster.buttonInk, true).apply {
+                    typeface = Ui.bold
                     background = rounded(poster.buttonColor, 33)
                 }, FrameLayout.LayoutParams(px(452),px(66),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
                     bottomMargin = px(33)

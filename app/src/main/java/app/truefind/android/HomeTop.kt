@@ -1,6 +1,5 @@
 package app.truefind.android
 
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withSave
 
 import android.annotation.SuppressLint
@@ -65,7 +64,8 @@ object TopRank {
 
 /**
  * Home → Weekly Top Creators → See all: a page of its own.
- * Look (owner, 1 Dec, from his "Final Scoreboard" picture): a purple top — X, the title in the middle — the first
+ * Look (owner, 1 Dec, from his "Final Scoreboard" picture; since 23 Dec 2026 with the round Back and the title letters
+ * every page has): a purple top — Back, the title — the first
  * three standing on a podium (1 in the middle on the tallest block, 2 on the left, 3 on the right), each with a
  * small rank badge on the photo, the name and a white pill with the talk time; on every block a medal on a purple
  * ribbon (gold 1, silver 2, bronze 3). Under it a white list: "Your rank", then 4 to 30 — place, photo, name and
@@ -76,14 +76,14 @@ object TopRank {
 @SuppressLint("ViewConstructor")
 class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sheets: HomeSheets, private val close: () -> Unit) : FrameLayout(ctx) {
     companion object {
-        /** the page's purple: the same as Home's top strip under the clock (#5325CD), so the two meet without a line */
-        val TOP = Ui.c("#5325CD"); val LOW = Ui.c("#7942F6")
+        /** the page's purple: the app's own, deep at the top */
+        val TOP = One.DEEP; val LOW = One.PRI
         val GOLD = intArrayOf(Ui.c("#FFC83D"), Ui.c("#F0A000"), Ui.c("#FFE596"))
         val SILVER = intArrayOf(Ui.c("#D9DDE4"), Ui.c("#A9B0BC"), Ui.c("#F2F4F7"))
         val BRONZE = intArrayOf(Ui.c("#F7A04A"), Ui.c("#DC6E12"), Ui.c("#FFCB96"))
         fun metal(rank: Int) = when (rank) { 1 -> GOLD; 2 -> SILVER; else -> BRONZE }
     }
-    private val PURPLE = Ui.c("#5B3BE8"); private val DEEP = Ui.c("#402C9A"); private val INK = Ui.c("#1B192C"); private val SUB = Ui.c("#646478")
+    private val PURPLE = One.PRI; private val DEEP = One.DEEP; private val INK = One.INK; private val SUB = One.SUB
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; overScrollMode = View.OVER_SCROLL_NEVER }
     private val col = Tf.col(ctx)
     private var data: JSONObject? = null
@@ -92,25 +92,18 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     private val pull: PagePull
 
     init {
-        background = T36.page()
+        setBackgroundColor(One.PAGE)
         isClickable = true
         val page = Tf.col(ctx)
-        // header on the purple: X · title in the middle · (the same width empty, so the title stays in the middle)
-        val head = Tf.row(ctx).apply { setBackgroundColor(TOP); setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(4f)) }
-        head.addView(ImageView(ctx).apply {
-            setImageDrawable(Tf.lu(Lu.X, Color.WHITE, 24f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Close"
-            setOnClickListener { close() }
-        }.also { Ui.pressable(it, 0.92f) }, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
-        val tcol = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-        tcol.addView(Tf.t(ctx, "Weekly Top Creators", 19f, Color.WHITE).apply { gravity = Gravity.CENTER })
-        tcol.addView(Tf.t(ctx, "Most talk time on calls · cash earned · last 7 days", 12f, Ui.c("#EBEAF1"), false).apply { gravity = Gravity.CENTER }, Tf.ll(t = 2f))
-        head.addView(tcol, Tf.ll(0, Tf.W, 1f))
-        head.addView(View(ctx), Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
-        page.addView(head, Tf.ll(Tf.M, Tf.W))
+        // header on the purple: the round Back · the title and its line
+        val tcol = Tf.col(ctx)
+        tcol.addView(One.title(ctx, "Weekly Top Creators", 21f, Color.WHITE))
+        tcol.addView(Tf.t(ctx, "Most talk time on calls · cash earned · last 7 days", 12.5f, Ui.c("#EBEAF1"), false).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Tf.ll(t = 1f))
+        page.addView(One.bar(ctx, One.back(ctx) { close() }, tcol).apply { setBackgroundColor(TOP) }, Tf.ll(Tf.M, Tf.W))
         scroll.addView(col, LayoutParams(-1, -2))
         page.addView(scroll, Tf.ll(Tf.M, 0, 1f))
         addView(page, LayoutParams(-1, -1))
-        pull = PagePull(this, topDp = 58f, canPull = { isShown && !scroll.canScrollVertically(-1) }) { done -> load(done) }
+        pull = PagePull(this, topDp = 66f, canPull = { isShown && !scroll.canScrollVertically(-1) }) { done -> load(done) }
         render()
         load(null)
     }
@@ -162,7 +155,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         // the white part: "Your rank" first, then 4 … 30
         if (res.fromServer) col.addView(yourRank(ctx, res), Tf.ll(Tf.M, Tf.W, l = 14f, t = 14f, r = 14f, b = 4f))
         res.rest.forEachIndexed { i, row ->
-            if (i > 0) col.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EAEDF4")) }, Tf.ll(Tf.M, 1, l = 20f, r = 20f))
+            if (i > 0) col.addView(View(ctx).apply { setBackgroundColor(One.LINE) }, Tf.ll(Tf.M, 1, l = 20f, r = 20f))
             col.addView(rowView(ctx, row), Tf.ll(Tf.M, Tf.W))
         }
         if (!res.fromServer) col.addView(Tf.t(ctx, "Couldn't load this week's ranking. Pull down to try again.", 12.5f, SUB, false).apply { gravity = Gravity.CENTER },
@@ -209,7 +202,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = Gravity.CENTER
             }, Tf.ll(Tf.M, Tf.W, l = 4f, t = 4f, r = 4f))
             // the white pill with the talk time
-            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, Ui.c("#5325CD")).apply {
+            c.addView(Tf.t(ctx, TopRank.timeText(r.minutes), 12.5f, One.DEEP).apply {
                 gravity = Gravity.CENTER; maxLines = 1
                 background = Tf.box(Color.WHITE, 14f)
                 setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
@@ -229,16 +222,16 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     // ── Your rank ──
     private fun yourRank(ctx: Context, res: TopRank.Result): View {
         val box = Tf.row(ctx).apply {
-            background = Tf.box(Ui.c("#F3F0FF"), 16f, 1f, Ui.c("#D8CFFF"))
+            background = Tf.box(One.TINT, One.R_CARD, 1f, One.TINT2)
             setPadding(Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
         }
         box.addView(Tf.t(ctx, res.myRank?.let { "$it" } ?: "—", 16f, DEEP).apply { gravity = Gravity.CENTER; maxLines = 1 }, Tf.ll(Ui.dpi(40f), Tf.W))
         val raws = home.myPhotoRaws()
-        val ph = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#B6A5FF")); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
+        val ph = FrameLayout(ctx).apply { background = Tf.circle(One.PRI); setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f)) }
         ph.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(raws) }, LayoutParams(-1, -1))
         box.addView(ph, Tf.ll(Ui.dpi(46f), Ui.dpi(46f), l = 4f, r = 12f))
         val t = Tf.col(ctx)
-        t.addView(Tf.t(ctx, "Your rank", 15.5f, INK))
+        t.addView(One.title(ctx, "Your rank", 17f))
         TopRank.amongText(res.among).takeIf { it.isNotEmpty() }?.let { t.addView(Tf.t(ctx, it.replaceFirstChar { ch -> ch.uppercase() }, 12.5f, SUB, false), Tf.ll(t = 3f)) }
         box.addView(t, Tf.ll(0, Tf.W, 1f))
         val right = Tf.col(ctx, Gravity.END)
@@ -253,14 +246,14 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     private fun rowView(ctx: Context, r: TopRank.Row): View {
         val row = Tf.row(ctx).apply {
             setPadding(Ui.dpi(20f), Ui.dpi(12f), Ui.dpi(20f), Ui.dpi(12f))
-            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Ui.c("#14000000")), null, Color.WHITE.toDrawable())
+            background = One.rowTouch()
             setOnClickListener { if (Showcase.isShow(r.p)) home.say(Showcase.SAY) else sheets.person(r.p) }
         }
         row.addView(Tf.t(ctx, "${r.rank}", 16f, INK).apply { maxLines = 1 }, Tf.ll(Ui.dpi(30f), Tf.W))
         val full = HomeRules.photoOf(r.p)
         val phWrap = FrameLayout(ctx).apply { clipChildren = false }
         phWrap.addView(RectPhoto(ctx, Ui.dp(999f)).apply { set(listOf(HomeRules.listPhoto(r.p, full), full)) }, LayoutParams(Ui.dpi(52f), Ui.dpi(52f)))
-        if (HomeRules.isOnline(r.p)) phWrap.addView(View(ctx).apply { background = Tf.circle(Ui.c("#1A9A50"), 2f, Color.WHITE) },
+        if (HomeRules.isOnline(r.p)) phWrap.addView(View(ctx).apply { background = Tf.circle(One.ONLINE, 2f, Color.WHITE) },
             LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.END or Gravity.BOTTOM))
         row.addView(phWrap, Tf.ll(Ui.dpi(52f), Ui.dpi(52f), r = 16f))
         val age = HomeRules.ageOf(r.p)
@@ -276,7 +269,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
     }
 
     // ── the cash earned this week: a green note and the rupees (owner, 16 Dec 2026) ──
-    private val CASH = Ui.c("#14874A")
+    private val CASH = One.GREEN
     /** on the podium: a green pill, a white note and "₹3,720" */
     private fun cashPill(ctx: Context, rs: Int): View {
         val r = Tf.row(ctx, Gravity.CENTER).apply {

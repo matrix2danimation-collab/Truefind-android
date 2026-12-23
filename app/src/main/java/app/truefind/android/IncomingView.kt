@@ -83,7 +83,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         face.outlineSpotShadowColorCompat(Color.argb(160, 0, 0, 0))
         ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f), Gravity.CENTER))
         val badge = FrameLayout(ctx).apply {
-            background = Tf.circle(if (video) Ui.c("#8063FF") else Ui.c("#16A34A"), 3f, Color.WHITE)
+            background = Tf.circle(if (video) One.PRI else One.GREEN, 3f, Color.WHITE)
             elevation = Ui.dp(20f)
             outlineSpotShadowColorCompat(Color.argb(77, 0, 0, 0))
             addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.svg(CallKit.VIDEO_GLYPH, 19f) else CallKit.svg(CallKit.PHONE, 18f)) },

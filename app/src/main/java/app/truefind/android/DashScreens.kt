@@ -31,11 +31,12 @@ import kotlin.math.roundToInt
 
 /** Shared look of My Dashboard and Reconnect Earning (390 px design, zoomed to the phone like the web). */
 object DashK {
-    val INK = Ui.c("#1B192C"); val SUB = Ui.c("#646478"); val BODY = Ui.c("#41495B"); val PURPLE = Ui.c("#6C3BEF"); val DEEP = Ui.c("#5325CD")
-    val LINE = Ui.c("#EBEAF1"); val SOFT = Ui.c("#E2E8F2"); val TINT = Ui.c("#F1ECFF"); val PAGE = T36.BG
+    // (owner, 23 Dec 2026: one look for the whole app — [One]'s colours, under the names these two pages use)
+    val INK = One.INK; val SUB = One.SUB; val BODY = One.SUB; val PURPLE = One.PRI
+    val LINE = One.EDGE; val SOFT = One.LINE; val TINT = One.SOFT
     /** Reconnect's purple and lavender (owner, 30 Nov: no pink) */
-    val RC = Ui.c("#6C3BEF"); val RC_BG = Ui.c("#EEEAFF")
-    val PINK = Ui.c("#DB2777"); val PINK_BG = Ui.c("#FCE7F3"); val GREEN = Ui.c("#047857"); val GREEN_BG = Ui.c("#D1FAE5"); val AMBER = Ui.c("#92400E"); val AMBER_BG = Ui.c("#FEF3C7")
+    val RC = One.PRI; val RC_BG = One.TINT
+    val GREEN = One.GREEN; val GREEN_BG = One.GREEN_BG; val AMBER = One.AMBER; val AMBER_BG = One.AMBER_BG
 
     fun num(v: Any?): Double = when (v) { is Number -> v.toDouble().takeIf { it.isFinite() } ?: 0.0; is String -> v.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0; else -> 0.0 }
     private fun inFmt(max: Int) = NumberFormat.getNumberInstance(Locale("en", "IN")).apply { maximumFractionDigits = max }
@@ -43,7 +44,7 @@ object DashK {
     fun plain(v: Any?): String { val n = num(v); return if (abs(n) >= 100) inFmt(0).format(floor(n)) else inFmt(2).format(Math.round(n * 100) / 100.0) }
     fun inr(v: Any?) = "₹ ${plain(v)}"
 
-    private const val ST = "fill=\"none\" stroke=\"#6C3BEF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
+    private const val ST = "fill=\"none\" stroke=\"#6C4BFF\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
     val ICON_CALL = "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z\" $ST/></svg>"
     val ICON_VIDEO = "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"6.5\" width=\"12.5\" height=\"11\" rx=\"2.5\" $ST/><path d=\"M15.5 10.5l5-3v9l-5-3\" $ST/></svg>"
     val ICON_TIME = "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" $ST/><path d=\"M12 7.5V12l3 2\" $ST/></svg>"
@@ -68,26 +69,11 @@ object DashK {
     /** an inline SVG drawn at a zoomed size */
     fun svg(ctx: Context, m: Zm, markup: String, w: Float, h: Float = w): View = SvgView(ctx, Svg.of(markup)).apply { layoutParams = lp(m, w, h) }
 
-    /** the round back button of these pages (44, white, soft line, chevron) */
-    fun back(ctx: Context, m: Zm, onClick: () -> Unit): View = FrameLayout(ctx).apply {
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setStroke(maxOf(1, m.pi(1f)), SOFT) }
-        addView(svg(ctx, m, "<svg viewBox=\"0 0 24 24\"><path d=\"M14.5 5l-7 7 7 7\" fill=\"none\" stroke=\"#1B192C\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 20f), FrameLayout.LayoutParams(m.pi(20f), m.pi(20f), Gravity.CENTER))
-        contentDescription = "Back"
-        setOnClickListener { onClick() }
-        Ui.pressable(this, .96f)
-    }
-
-    /** header: back · title (centred) · space */
-    fun header(ctx: Context, m: Zm, title: String, size: Float, onBack: () -> Unit): View {
-        val r = row(ctx, m, 0f)
-        r.addView(FrameLayout(ctx).apply { addView(back(ctx, m, onBack), FrameLayout.LayoutParams(m.pi(44f), m.pi(44f), Gravity.START or Gravity.CENTER_VERTICAL)) }, lp(m, 0f, 44f, 1f))
-        r.addView(t(ctx, m, title, size, INK, true).apply { maxLines = 1; letterSpacing = if (size >= 20f) -.01f else 0f })
-        r.addView(View(ctx), lp(m, 0f, 44f, 1f))
-        return r
-    }
+    /** a card's title, in the app's title letters */
+    fun head(ctx: Context, m: Zm, s: CharSequence, size: Float = 17f): TextView = One.asTitle(t(ctx, m, s, size, INK, true)).apply { maxLines = 1 }
 
     /** the light shimmer of a loading number (.tfd-sk / -dark) */
-    fun skel(ctx: Context, dark: Boolean, r: Float = 8f) = EtSkel(ctx, r, if (dark) Ui.c("#5D3AFA") else Ui.c("#E9E3FF"), if (dark) Ui.c("#6C3BEF") else Ui.c("#F5F3FF"))
+    fun skel(ctx: Context, dark: Boolean, r: Float = 8f) = EtSkel(ctx, r, if (dark) Ui.c("#5D3AFA") else One.TINT, if (dark) Ui.c("#7B5EFF") else One.SOFT)
 
     /** the white three-part box (This Week · This Month · All Time) */
     fun three(ctx: Context, m: Zm, items: List<Pair<String, String>>, loading: Boolean, cellBg: Int = Color.WHITE, lineColor: Int = SOFT, radius: Float = 14f, labelOneLine: Boolean = true, valueSize: Float = 16f): View {
@@ -150,14 +136,17 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private val tick = object : Runnable { override fun run() { refresh(); main.postDelayed(this, Api.pace(30_000)) } }
 
     init {
-        background = T36.page()
+        setBackgroundColor(One.PAGE)
         isClickable = true
         val wrap = FrameLayout(ctx)
-        column.setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(24f))
+        column.setPadding(m.pi(16f), m.pi(6f), m.pi(16f), m.pi(24f))
         wrap.addView(column, FrameLayout.LayoutParams(m.pi(390f), -2, Gravity.CENTER_HORIZONTAL))
         scroll.addView(wrap, FrameLayout.LayoutParams(-1, -2))
-        addView(scroll, LayoutParams(-1, -1))
-        pull = PagePull(this, canPull = { shown && isShown && !scroll.canScrollVertically(-1) }) { done -> pullDone.add(done); main.removeCallbacks(retryRun); refresh(); if (!inFlight) told() }
+        val page = Tf.col(ctx)
+        page.addView(One.bar(ctx, "My Dashboard") { pages.historyBack() }, Tf.ll(Tf.M, Tf.W))
+        page.addView(scroll, Tf.ll(Tf.M, 0, 1f))
+        addView(page, LayoutParams(-1, -1))
+        pull = PagePull(this, topDp = 62f, canPull = { shown && isShown && !scroll.canScrollVertically(-1) }) { done -> pullDone.add(done); main.removeCallbacks(retryRun); refresh(); if (!inFlight) told() }
     }
     /** pulled down to refresh: told when the numbers are back */
     private val pullDone = ArrayList<() -> Unit>()
@@ -275,15 +264,11 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         shownJson = key
         val y = scroll.scrollY
         column.removeAllViews()
-        column.addView(DashK.header(ctx, m, "My Dashboard", 20f) { pages.historyBack() }, DashK.lp(m, -1f, 44f))
         if (err.isNotEmpty() && errorAction.isNotEmpty()) {
-            val c = DashK.col(ctx, m, 12f, Gravity.CENTER_HORIZONTAL).apply { background = DashK.box(m, Color.WHITE, 20f, DashK.LINE); setPadding(m.pi(18f), m.pi(22f), m.pi(18f), m.pi(22f)) }
+            val c = DashK.col(ctx, m, 12f, Gravity.CENTER_HORIZONTAL).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(18f), m.pi(22f), m.pi(18f), m.pi(22f)) }
             c.addView(DashK.t(ctx, m, err, 15f, DashK.BODY, lh = 21f).apply { gravity = Gravity.CENTER })
-            c.addView(DashK.t(ctx, m, if (busy) "Loading…" else if (errorAction.startsWith("/login")) "Sign in again" else "Finish profile", 14.5f, Color.WHITE, true).apply {
-                gravity = Gravity.CENTER; background = DashK.box(m, DashK.PURPLE, 22f); setPadding(m.pi(22f), 0, m.pi(22f), 0)
-                alpha = if (busy) .6f else 1f
-                setOnClickListener { pages.go(errorAction) }
-            }, DashK.lp(m, -2f, 44f))
+            c.addView(One.btn(ctx, if (busy) "Loading…" else if (errorAction.startsWith("/login")) "Sign in again" else "Finish profile") { pages.go(errorAction) }
+                .apply { alpha = if (busy) .6f else 1f }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)))
             column.addView(c, DashK.lp(m, -1f, -2f))
             return
         }
@@ -304,7 +289,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         }
         if (!loading && creator) column.addView(DashK.t(ctx, m, "Earnings are counted when a call or gift is settled. To take money out, open Go Online and tap Withdraw.${if (data!!.optBoolean("capped")) " Very old activity may not be shown in the graph." else ""}", 12f, DashK.SUB, lh = 17.4f).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { setMargins(m.pi(4f), 0, m.pi(4f), 0) })
         if (!loading && data!!.optBoolean("partial") && err.isEmpty()) column.addView(DashK.t(ctx, m, "Some numbers could not load right now. Open again in a moment to refresh.", 12f, DashK.SUB).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
-        if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, Ui.c("#B91C1C")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
+        if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, One.RED).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
         if (y > 0) scroll.post { scroll.scrollTo(0, y) }
     }
 
@@ -313,7 +298,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private fun meCard(data: JSONObject?, loading: Boolean, creator: Boolean): View {
         val ctx = context
         val p = data?.optJSONObject("profile")
-        val c = DashK.row(ctx, m, 14f).apply { background = DashK.box(m, Color.WHITE, 20f, DashK.LINE); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        val c = DashK.row(ctx, m, 14f).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
         val ph = FrameLayout(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(T36.TINT); setStroke(m.pi(2f), DashK.PURPLE) } }
         if (!loading) ph.addView(EtPhoto(ctx, 60f * m.z).apply { set(TrueFindArt.selected(MyRing.avatar)?.let { "asset:$it" } ?: Et.s(p, "photo")) }, FrameLayout.LayoutParams(m.pi(60f), m.pi(60f), Gravity.CENTER))
         c.addView(ph, DashK.lp(m, 64f, 64f))
@@ -321,16 +306,16 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val nm = DashK.row(ctx, m, 6f)
         if (loading) nm.addView(DashK.skel(ctx, false), DashK.lp(m, 120f, 23f))
         else {
-            nm.addView(DashK.one(DashK.t(ctx, m, Et.s(p, "name").ifEmpty { "You" }, 19f, DashK.INK, true)), LinearLayout.LayoutParams(-2, -2, 0f).apply { weight = 0f })
-            if (p?.optBoolean("verified") == true) nm.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"8\" fill=\"#6C3BEF\"/><path d=\"M5.5 9.2l2.4 2.4 4.6-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 17f).apply { contentDescription = "Verified" })
+            nm.addView(DashK.one(One.asTitle(DashK.t(ctx, m, Et.s(p, "name").ifEmpty { "You" }, 20f, DashK.INK, true))), LinearLayout.LayoutParams(-2, -2, 0f).apply { weight = 0f })
+            if (p?.optBoolean("verified") == true) nm.addView(DashK.svg(ctx, m, "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"8\" fill=\"#6C4BFF\"/><path d=\"M5.5 9.2l2.4 2.4 4.6-5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", 17f).apply { contentDescription = "Verified" })
         }
         col.addView(nm)
         val joined = monthYear(Et.s(p, "joined"))
         col.addView(DashK.t(ctx, m, if (loading) " " else if (joined.isNotEmpty()) "Member since $joined" else "True Find member", 12.5f, DashK.SUB))
         if (loading) col.addView(View(ctx), DashK.lp(m, 1f, 22f).apply { topMargin = m.pi(3f) })
         else col.addView(DashK.row(ctx, m, 6f).apply {
-            addView(pill(Et.s(p, "label").ifEmpty { "Member" }, if (creator) DashK.AMBER_BG else Ui.c("#E7E1FF"), if (creator) DashK.AMBER else Ui.c("#5B3BE8")))
-            if (p?.optBoolean("verified") == true) addView(pill("Verified", Ui.c("#E7E1FF"), Ui.c("#5B3BE8")))
+            addView(pill(Et.s(p, "label").ifEmpty { "Member" }, if (creator) DashK.AMBER_BG else One.TINT, if (creator) DashK.AMBER else One.DEEP))
+            if (p?.optBoolean("verified") == true) addView(pill("Verified", One.TINT, One.DEEP))
         }, DashK.lp(m, -2f, -2f).apply { topMargin = m.pi(3f) })
         c.addView(col, DashK.lp(m, 0f, -2f, 1f))
         return c
@@ -351,7 +336,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             Triple(DashK.ICON_TIME, talkTime(DashK.num(st?.opt("talk_seconds"))), "Talk time"))
         if (loading || creator) items.add(Triple(DashK.ICON_GIFT, DashK.plain(st?.opt("gifts")), "Gifts"))
         for ((ic, v, l) in items) {
-            val c = DashK.col(ctx, m, 2f, Gravity.CENTER).apply { background = DashK.box(m, Color.WHITE, 16f, DashK.LINE) }
+            val c = DashK.col(ctx, m, 2f, Gravity.CENTER).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE) }
             c.addView(DashK.svg(ctx, m, ic, 22f))
             if (loading) c.addView(DashK.skel(ctx, false), DashK.lp(m, 34f, 21f)) else c.addView(DashK.t(ctx, m, v, 17f, DashK.INK, true, 21f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2))
             c.addView(DashK.t(ctx, m, l, 11.5f, DashK.SUB, lh = 14f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2))
@@ -367,11 +352,11 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val sec = data.optJSONObject("secret")
         val on = sec?.optBoolean("active") == true
         val c = DashK.row(ctx, m, 12f).apply {
-            background = DashK.box(m, Color.WHITE, 18f, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
+            background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
             setOnClickListener { go("/chats") }
             Ui.pressable(this, .98f)
         }
-        val color = if (on) "#047857" else "#6C3BEF"
+        val color = if (on) "#15803D" else "#6C4BFF"
         c.addView(FrameLayout(ctx).apply { background = DashK.circ(if (on) DashK.GREEN_BG else DashK.RC_BG); addView(DashK.svg(ctx, m, heart(color), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect plan", 16f, DashK.INK, true))
@@ -386,14 +371,14 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private fun moneyCard(data: JSONObject?, loading: Boolean, creator: Boolean): View {
         val ctx = context
         val money = data?.optJSONObject("money")
-        val c = DashK.col(ctx, m, 0f).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(T36.PRI_D, T36.PRI)).apply { cornerRadius = m.px(20f) }; setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        val c = DashK.col(ctx, m, 0f).apply { background = One.hero(20f * m.z); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
         val top = DashK.row(ctx, m, 8f).apply { minimumHeight = m.pi(24f) }
-        top.addView(DashK.t(ctx, m, if (loading) " " else if (creator) "Total Earnings" else "Coins Spent", 13.5f, Ui.c("#DDD5FF")), DashK.lp(m, 0f, -2f, 1f))
+        top.addView(DashK.t(ctx, m, if (loading) " " else if (creator) "Total Earnings" else "Coins Spent", 13.5f, Ui.c("#E9E3FF")), DashK.lp(m, 0f, -2f, 1f))
         val pct = money?.opt("change_pct")
         if (pct is Number) {
             val p = pct.toDouble()
             val txt = "${if (p > 0) "+" else if (p < 0) "−" else ""}${EtM.jsNum(abs(p))}% vs last week"   // as the web writes it
-            top.addView(DashK.t(ctx, m, txt, 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = DashK.box(m, Ui.c("#603EFB"), 12f); setPadding(m.pi(9f), 0, m.pi(9f), 0); maxLines = 1 }, DashK.lp(m, -2f, 24f))
+            top.addView(DashK.t(ctx, m, txt, 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = DashK.box(m, Color.argb(56, 255, 255, 255), 12f); setPadding(m.pi(9f), 0, m.pi(9f), 0); maxLines = 1 }, DashK.lp(m, -2f, 24f))
         }
         c.addView(top, DashK.lp(m, -1f, -2f))
         val money0 = { v: Any? -> if (creator) DashK.inr(v) else "${DashK.plain(v)} coins" }
@@ -407,11 +392,11 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     private fun sdRow(): View {
         val ctx = context
         val c = DashK.row(ctx, m, 12f).apply {
-            background = DashK.box(m, Color.WHITE, 18f, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
+            background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f))
             setOnClickListener { go("/secret-earnings") }
             Ui.pressable(this, .98f)
         }
-        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.RC_BG); addView(DashK.svg(ctx, m, heart("#6C3BEF"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
+        c.addView(FrameLayout(ctx).apply { background = DashK.circ(DashK.RC_BG); addView(DashK.svg(ctx, m, heart("#6C4BFF"), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         c.addView(DashK.col(ctx, m, 2f).apply {
             addView(DashK.t(ctx, m, "Reconnect Earning", 16f, DashK.INK, true))
             addView(DashK.t(ctx, m, "Reconnect bonus, renewals, gifts", 12.5f, DashK.SUB))
@@ -422,7 +407,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
 
     private fun chartCard(data: JSONObject?, loading: Boolean, creator: Boolean): View {
         val ctx = context
-        val c = DashK.col(ctx, m, 10f).apply { background = DashK.box(m, Color.WHITE, 20f, DashK.LINE); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        val c = DashK.col(ctx, m, 10f).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
         val money = data?.optJSONObject("money")
         val title = if (creator) "Earnings Overview" else "Spending Overview"
         val period = mapOf("week" to "Last 7 days", "month" to "Last 30 days", "all" to "All time")
@@ -430,20 +415,11 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val moneyTxt = if (creator) DashK.inr(sum) else "${DashK.plain(sum)} coins"
         val head = DashK.row(ctx, m, 8f)
         head.addView(DashK.col(ctx, m, 1f).apply {
-            addView(DashK.t(ctx, m, if (loading) "Overview" else title, 16f, DashK.INK, true).apply { maxLines = 1 })
+            addView(DashK.head(ctx, m, if (loading) "Overview" else title))
             addView(DashK.one(DashK.t(ctx, m, if (loading) " " else "${period[tab]}: $moneyTxt", 12f, DashK.SUB)))
         }, DashK.lp(m, 0f, -2f, 1f))
-        val seg = DashK.row(ctx, m, 0f).apply { background = DashK.box(m, DashK.TINT, 18f); setPadding(m.pi(3f), m.pi(3f), m.pi(3f), m.pi(3f)) }
-        for ((k, l) in listOf("week" to "Week", "month" to "Month", "all" to "All")) {
-            val on = tab == k
-            seg.addView(DashK.t(ctx, m, l, 12.5f, if (on) Color.WHITE else DashK.BODY, true).apply {
-                gravity = Gravity.CENTER; setPadding(m.pi(11f), 0, m.pi(11f), 0)
-                background = if (on) DashK.box(m, DashK.PURPLE, 15f) else null
-                isSelected = on
-                setOnClickListener { tab = k; render() }
-            }, DashK.lp(m, -2f, 30f))
-        }
-        head.addView(seg, DashK.lp(m, -2f, 36f))
+        val tabs = listOf("week", "month", "all")
+        head.addView(OneSeg(ctx, listOf("Week", "Month", "All"), tabs.indexOf(tab).coerceAtLeast(0), 13f) { tab = tabs[it]; render() }, LinearLayout.LayoutParams(m.pi(172f), Ui.dpi(40f)))
         c.addView(head, DashK.lp(m, -1f, -2f))
         val area = FrameLayout(ctx)
         val pts = Et.objs(data?.optJSONObject("series")?.optJSONArray(tab)).ifEmpty { (0 until 7).map { JSONObject().put("l", "").put("v", 0) } }
@@ -539,14 +515,17 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
     private var seq = 0
 
     init {
-        background = T36.page()
+        setBackgroundColor(One.PAGE)
         isClickable = true
         val wrap = FrameLayout(ctx)
-        column.setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(24f))
+        column.setPadding(m.pi(16f), m.pi(6f), m.pi(16f), m.pi(24f))
         wrap.addView(column, FrameLayout.LayoutParams(m.pi(390f), -2, Gravity.CENTER_HORIZONTAL))
         scroll.addView(wrap, FrameLayout.LayoutParams(-1, -2))
-        addView(scroll, LayoutParams(-1, -1))
-        pull = PagePull(this, canPull = { shown && isShown && !scroll.canScrollVertically(-1) }) { done -> load(done) }
+        val page = Tf.col(ctx)
+        page.addView(One.bar(ctx, "Reconnect Earning") { pages.historyBack() }, Tf.ll(Tf.M, Tf.W))
+        page.addView(scroll, Tf.ll(Tf.M, 0, 1f))
+        addView(page, LayoutParams(-1, -1))
+        pull = PagePull(this, topDp = 62f, canPull = { shown && isShown && !scroll.canScrollVertically(-1) }) { done -> load(done) }
     }
 
     fun setShown(on: Boolean, search: String) {
@@ -591,30 +570,27 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
     private fun render() {
         val ctx = context
         column.removeAllViews()
-        column.addView(DashK.header(ctx, m, "Reconnect Earning", 19f) { pages.historyBack() }, DashK.lp(m, -1f, 44f))
         val data = d
         if (data?.optBoolean("viewed_by_admin") == true) column.addView(DashK.t(ctx, m, "Admin view · ${Et.s(data.optJSONObject("creator"), "name").ifEmpty { "Creator" }}", 12.5f, DashK.AMBER, true).apply {
             gravity = Gravity.CENTER; background = DashK.box(m, DashK.AMBER_BG, 12f); setPadding(m.pi(12f), m.pi(8f), m.pi(12f), m.pi(8f))
         }, DashK.lp(m, -1f, -2f))
         if (err.isNotEmpty() && data == null) {
-            val c = DashK.col(ctx, m, 12f, Gravity.CENTER_HORIZONTAL).apply { background = DashK.box(m, Color.WHITE, 20f, DashK.LINE); setPadding(m.pi(18f), m.pi(22f), m.pi(18f), m.pi(22f)) }
+            val c = DashK.col(ctx, m, 12f, Gravity.CENTER_HORIZONTAL).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(18f), m.pi(22f), m.pi(18f), m.pi(22f)) }
             c.addView(DashK.t(ctx, m, err, 15f, DashK.BODY, lh = 21f).apply { gravity = Gravity.CENTER })
-            c.addView(DashK.t(ctx, m, if (busy) "Loading…" else "Try again", 14.5f, Color.WHITE, true).apply {
-                gravity = Gravity.CENTER; background = DashK.box(m, DashK.PURPLE, 22f); setPadding(m.pi(22f), 0, m.pi(22f), 0); alpha = if (busy) .6f else 1f
-                setOnClickListener { if (!busy) load() }
-            }, DashK.lp(m, -2f, 44f))
+            c.addView(One.btn(ctx, if (busy) "Loading…" else "Try again") { if (!busy) load() }
+                .apply { alpha = if (busy) .6f else 1f }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)))
             column.addView(c, DashK.lp(m, -1f, -2f))
             return
         }
         val loading = data == null
         val total = data?.optJSONObject("total")
         // ── total this month ──
-        val tc = DashK.col(ctx, m, 0f).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(T36.PRI_D, T36.PRI)).apply { cornerRadius = m.px(20f) }; setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
-        tc.addView(DashK.t(ctx, m, "Reconnect · this month", 13.5f, Ui.c("#DDD5FF")))
+        val tc = DashK.col(ctx, m, 0f).apply { background = One.hero(20f * m.z); setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(16f)) }
+        tc.addView(DashK.t(ctx, m, "Reconnect · this month", 13.5f, Ui.c("#E9E3FF")))
         if (loading) tc.addView(DashK.skel(ctx, true), DashK.lp(m, 150f, 40f).apply { topMargin = m.pi(2f) })
         else tc.addView(DashK.t(ctx, m, DashK.inr(total?.opt("month")), 32f, Color.WHITE, true, 40f), DashK.lp(m, -2f, -2f).apply { topMargin = m.pi(2f) })
         tc.addView(DashK.three(ctx, m, listOf("This Week" to DashK.inr(total?.opt("week")), "This Month" to DashK.inr(total?.opt("month")), "All Time" to DashK.inr(total?.opt("all"))), loading, labelOneLine = false), DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(12f) })
-        tc.addView(DashK.t(ctx, m, "Tap Reconnect on calls you enjoyed — earn more", 12.5f, Ui.c("#DDD5FF")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(10f) })
+        tc.addView(DashK.t(ctx, m, "Tap Reconnect on calls you enjoyed — earn more", 12.5f, Ui.c("#E9E3FF")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { topMargin = m.pi(10f) })
         column.addView(tc, DashK.lp(m, -1f, -2f))
         val lb = data?.optJSONObject("like_bonus"); val rb = data?.optJSONObject("renewal_bonus"); val gf = data?.optJSONObject("gifts"); val lm = data?.optJSONObject("locked_messages"); val rates = data?.optJSONObject("rates")
         column.addView(part("heart", DashK.RC, DashK.RC_BG, "Reconnect bonus", data?.let { DashK.inr(lb?.opt("inr_month")) },
@@ -631,13 +607,13 @@ class SecretEarningsScreen(ctx: Context, val pages: NativePages) : FrameLayout(c
                 "Renewal bonus: ${DashK.inr(rates?.opt("renewal"))} when your message brings him back. One message per locked chat. Only you can see this page.${if (data.optBoolean("capped")) " Very old activity may not be counted." else ""}",
                 12f, DashK.SUB, lh = 18f).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f).apply { setMargins(m.pi(4f), 0, m.pi(4f), 0) })
         }
-        if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, Ui.c("#B91C1C")).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
+        if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, One.RED).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
     }
 
     /** one of the four parts: icon, title, the money this month, and two or three small facts */
     private fun part(kind: String, color: Int, bg: Int, title: String, money: String?, facts: List<Pair<String, String>>, loading: Boolean): View {
         val ctx = context
-        val c = DashK.col(ctx, m, 10f).apply { background = DashK.box(m, Color.WHITE, 18f, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f)) }
+        val c = DashK.col(ctx, m, 10f).apply { background = DashK.box(m, Color.WHITE, One.R_CARD, DashK.LINE); setPadding(m.pi(16f), m.pi(14f), m.pi(16f), m.pi(14f)) }
         val top = DashK.row(ctx, m, 12f)
         top.addView(FrameLayout(ctx).apply { background = DashK.circ(bg); addView(DashK.svg(ctx, m, icon(kind, hex(color)), 22f), FrameLayout.LayoutParams(m.pi(22f), m.pi(22f), Gravity.CENTER)) }, DashK.lp(m, 40f, 40f))
         top.addView(DashK.t(ctx, m, title, 16f, DashK.INK, true), DashK.lp(m, 0f, -2f, 1f))

@@ -151,7 +151,7 @@ class WalletTicket(ctx: Context, private val z: Float = 1f, coin: Boolean = true
         val INK = "#2D1657".toColorInt()
         private val EDGE = "#D2C4FA".toColorInt()
         private val DASH = "#C3B3F5".toColorInt()
-        private val PLUS_COLOR = "#6C3CE9".toColorInt()
+        private val PLUS_COLOR = One.PRI
         private const val PLUS = """<svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>"""
     }
 }
