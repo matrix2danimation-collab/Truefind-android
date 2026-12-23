@@ -18,30 +18,31 @@ import app.truefind.android.login.LText
 
 /** True Find · shared native surfaces, accents and text hierarchy. */
 object T36 {
-    /** neutral canvas */
-    val BG = "#F6F6FA".toColorInt()
+    // (owner, 23 Dec 2026 — one look for the whole app: these are [One]'s colours now, under the names the pages use)
+    /** the page: white, like Home */
+    val BG = Color.WHITE
     /** cards and sheets */
     val SURF = Color.WHITE
     /** a very light purple fill (OTP boxes, soft buttons) */
-    val SURF2 = "#F6F6FA".toColorInt()
+    val SURF2 = "#F7F5FF".toColorInt()
     /** main text (deep navy) */
     val INK = "#1B192C".toColorInt()
     /** second text (blue-grey, 5.3:1 on the page) */
     val MUT = "#646478".toColorInt()
     /** hints in text boxes */
-    val PH = "#78788B".toColorInt()
+    val PH = "#7D7D92".toColorInt()
     /** the purple of buttons, links and the picked tab */
-    val PRI = "#6C3BEF".toColorInt()
+    val PRI = "#6C4BFF".toColorInt()
     /** a lighter purple (gradients) */
     val PRI2 = "#8C73FF".toColorInt()
     /** a deeper purple (pressed, the far end of gradients) */
-    val PRI_D = "#5325CD".toColorInt()
+    val PRI_D = "#5231D9".toColorInt()
     /** light lavender behind icons and picked rows */
-    val TINT = "#F1ECFF".toColorInt()
+    val TINT = "#F1EDFF".toColorInt()
     /** a stronger lavender (dots that are not picked, rings) */
-    val TINT2 = "#D6CDFF".toColorInt()
+    val TINT2 = "#DCD4FF".toColorInt()
     /** borders and dividers */
-    val LINE = "#DEDEE9".toColorInt()
+    val LINE = "#E6E1F6".toColorInt()
     /** ice blue and lavender accents */
     val SKY = "#7DD3FC".toColorInt()
     val LAV = "#C4B5FD".toColorInt()

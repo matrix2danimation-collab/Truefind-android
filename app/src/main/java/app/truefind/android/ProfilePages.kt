@@ -15,21 +15,18 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
 
-/** A page of the Profile address: purple (or black) top + the rounded part under it, scrolling. */
-private fun pageShell(ctx: Context, head: View, ground: Int, bottomPad: Float): Triple<ScrollView, LinearLayout, LinearLayout> {
-    val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true; setBackgroundColor(ground) }
-    val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-    col.addView(head, LinearLayout.LayoutParams(-1, -2))
+/** A page of the Profile address: the app's top bar, which stays, and the part under it, scrolling. */
+private fun pageShell(ctx: Context, head: View, bottomPad: Float): Pair<LinearLayout, LinearLayout> {
+    val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(One.PAGE) }
+    page.addView(head, LinearLayout.LayoutParams(-1, -2))
+    val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     val body = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = Tf.topRound(ground, 28f)
-        setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(bottomPad))
+        setPadding(Ui.dpi(One.SIDE), Ui.dpi(8f), Ui.dpi(One.SIDE), Ui.dpi(bottomPad))
     }
-    // as high as what is in it (23 Dec 2026): as a stretching part with a margin above 0 taken off, Android made it 28 short
-    // of the screen's end when everything just fitted — on a tall phone "Save changes" was cut in half
-    col.addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(28f) })
-    scroll.addView(col, FrameLayout.LayoutParams(-1, -2))
-    return Triple(scroll, col, body)
+    scroll.addView(body, FrameLayout.LayoutParams(-1, -2))
+    page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    return page to body
 }
 
 /**
@@ -43,7 +40,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private val start: Draft
     private val d: Draft
     private var busy = false
-    private val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
+    private val face = PImg(ctx, round = true).apply { placeholder = One.TINT }
     private val avatarBtn: TextView
     private val avatarSpin = TfLoader(ctx, 16f, PC.head)
     private val topSave: FrameLayout
@@ -60,40 +57,25 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val p = ps.profile
         start = Draft(PR.s(p, "full_name").ifEmpty { ps.name }, PR.s(p, "bio"), PR.s(p, "state"), PR.s(p, "city"), p?.opt("location_visible") != false)
         d = start.copy()
-        // Save on the purple top
+        // Save, at the right of the top
         topSave = FrameLayout(ctx).apply {
-            background = Tf.box(Color.WHITE, 12f); contentDescription = "Save"; minimumWidth = Ui.dpi(68f)
+            background = One.btnBg("soft"); contentDescription = "Save"; minimumWidth = Ui.dpi(72f)
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             setOnClickListener { save() }; Ui.pressable(this, .97f)
-            layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(44f))
+            layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(One.ROUND))
         }
-        topSaveText = Tf.t(ctx, "Save", 14.5f, PC.head)
+        topSaveText = Tf.t(ctx, "Save", 15f, One.DEEP)
         topSave.addView(topSaveText, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         topSave.addView(topSaveSpin, FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
         topSaveSpin.visibility = GONE
-        val head = Tf.col(ctx).apply {
-            setBackgroundColor(Color.WHITE)
-            setPadding(Ui.dpi(8f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(46f))
-        }
-        val toolbar = Tf.row(ctx)
-        toolbar.addView(FrameLayout(ctx).apply {
-            contentDescription = "Back to profile"
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronLeft, T36.INK, 22f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { back() }; Ui.pressable(this)
-        }, Tf.ll(Ui.dpi(46f), Ui.dpi(46f)))
-        toolbar.addView(Tf.t(ctx, "Edit profile", 20f, PC.ink), Tf.ll(0, Tf.W, 1f))
-        topSave.background = Tf.box(T36.TINT, 14f)
-        toolbar.addView(topSave)
-        head.addView(toolbar, Tf.ll(Tf.M, Tf.W))
-        head.addView(PUi.para(ctx, "Update your avatar, name, bio and location.", 14f, PC.sub, 20f), Tf.ll(Tf.M, Tf.W, l = 12f, t = 10f))
-        val (scroll, _, body) = pageShell(ctx, head, Color.WHITE, 100f)
+        val (page, body) = pageShell(ctx, One.bar(ctx, One.back(ctx, "Back to profile") { back() }, One.title(ctx, "Edit profile"), listOf(topSave)), 100f)
         // photo
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val fwrap = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
+        val fwrap = FrameLayout(ctx).apply { background = Tf.circle(One.TINT, 1f, One.TINT2); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
         fwrap.addView(face, FrameLayout.LayoutParams(-1, -1))
         row.addView(fwrap, LinearLayout.LayoutParams(Ui.dpi(64f), Ui.dpi(64f)).apply { rightMargin = Ui.dpi(14f) })
-        val ab = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, PC.head); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); setOnClickListener { if (!ps.uploadingAvatar) ps.changeAvatar() }; Ui.pressable(this, .97f) }
-        avatarBtn = Tf.t(ctx, "Choose avatar", 14f, PC.head).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(8f) }
+        val ab = FrameLayout(ctx).apply { background = One.btnBg("second"); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0); setOnClickListener { if (!ps.uploadingAvatar) ps.changeAvatar() }; Ui.pressable(this, .97f) }
+        avatarBtn = Tf.t(ctx, "Choose avatar", 15f, One.DEEP).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(8f) }
         ab.addView(avatarBtn, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL))
         ab.addView(avatarSpin, FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER_VERTICAL))
         row.addView(ab, LinearLayout.LayoutParams(-2, Ui.dpi(44f)))
@@ -112,7 +94,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         count.showLabel(R.string.label_ad_media_value, d.bio.length, PR.MAX_BIO)
         // state (a list to choose from, like the web's select)
         body.addView(label("State"))
-        val sel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, PC.line); setPadding(Ui.dpi(14f), 0, Ui.dpi(12f), 0); contentDescription = "State"; setOnClickListener { pickState() } }
+        val sel = FrameLayout(ctx).apply { background = One.field(); setPadding(Ui.dpi(14f), 0, Ui.dpi(12f), 0); contentDescription = "State"; setOnClickListener { pickState() } }
         stateText = Tf.t(ctx, "", 16f, PC.ink, false).ell()
         sel.addView(stateText, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(24f) })
         sel.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronDown, PC.sub, 16f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END))
@@ -122,15 +104,15 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val cityIn = TfInput(ctx, "Your city").apply { setText(d.city); maxLen(40); contentDescription = "City"; onText = { d.city = it } }
         body.addView(cityIn, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
         // show my location
-        val loc = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(Color.WHITE, 14f, 1f, PC.line); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); minimumHeight = Ui.dpi(56f) }
+        val loc = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0); minimumHeight = Ui.dpi(56f) }
         loc.addView(Tf.t(ctx, "Show my location on profile", 14.5f, PC.ink).lineH(20f), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
         val tg = TfToggle(ctx, PC.wine).apply { set(d.locationVisible, false); contentDescription = "Show my location on profile" }
         tg.onChange = { v -> d.locationVisible = v; tg.set(v) }
         loc.addView(tg)
         body.addView(loc, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
-        saveBtn = PUi.btn(ctx, "Save changes", height = 50f, radius = 12f) { save() }
+        saveBtn = PUi.btn(ctx, "Save changes", height = 50f) { save() }
         body.addView(saveBtn, LinearLayout.LayoutParams(-1, Ui.dpi(50f)).apply { topMargin = Ui.dpi(16f) })
-        addView(scroll, LayoutParams(-1, -1))
+        addView(page, LayoutParams(-1, -1))
         renderState()
         profileChanged()
     }
@@ -196,7 +178,7 @@ class PEditPage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 }
 
 /**
- * Followers / Following (?people=followers | following): black top with the two tabs, the
+ * Followers / Following (?people=followers | following): the app's top bar and its one switch, the
  * list (Follow / Follow back / Following), "People you can follow", Unfollow asks first.
  */
 @SuppressLint("ViewConstructor")
@@ -207,22 +189,21 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
     private var error = ""
     private var busyId = ""
     private var alive = true
-    private val tabs = LinearLayout(ctx)
+    private var title: TextView? = null
+    private val tabs = OneSeg(ctx, listOf("Followers", "Following")) { i -> KINDS[i].let { if (kind != it) ps.replaceQuery("?people=$it") } }
     private val body: LinearLayout
+    private companion object { val KINDS = listOf("followers", "following") }
 
     init {
         background = T36.page()
         isClickable = true
         lists["followers"] = null; lists["following"] = null
-        tabs.orientation = LinearLayout.HORIZONTAL
-        tabs.background = Tf.box(PC.fHeadBtn, 12f)
-        tabs.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
         tabs.contentDescription = "Followers or Following"
-        tabs.layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(44f))
-        val head = PUi.pageHead(ctx, "Followers and Following", PUi.headBtn(ctx, "Back to profile", PUi.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.2f), PC.fHeadBtn) { ps.backToPage() },
-            null, listOf(tabs), bg = PC.fHead, subColor = PC.fOnHead)
-        val shell = pageShell(ctx, head, Color.WHITE, 28f)
-        body = shell.third
+        val head = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(One.PAGE) }
+        head.addView(One.bar(ctx, "Followers") { ps.backToPage() }.also { title = it.getChildAt(1) as TextView }, LinearLayout.LayoutParams(-1, -2))
+        head.addView(tabs, LinearLayout.LayoutParams(-1, Ui.dpi(OneSeg.H)).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(4f); bottomMargin = Ui.dpi(6f) })
+        val shell = pageShell(ctx, head, 28f)
+        body = shell.second
         addView(shell.first, LayoutParams(-1, -1))
     }
 
@@ -236,28 +217,16 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
     }
 
     fun renderTabs() {
-        val ctx = context
-        tabs.removeAllViews()
         val fc = ps.followCounts
         val p = ps.profile
         val counts = listOf(fc?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers")), fc?.get(1) ?: PR.countOf(p, listOf("following_count", "following")))
-        listOf("followers" to "Followers", "following" to "Following").forEachIndexed { i, (id, text) ->
-            val on = kind == id
-            val sp = android.text.SpannableStringBuilder("$text ")
-            val st = sp.length
-            sp.append(counts[i].toString())
-            sp.setSpan(TfTypefaceSpan(Ui.regular), st, sp.length, 0)
-            val t = Tf.t(ctx, sp, 14.5f, if (on) Color.WHITE else PC.fTabOff).apply {
-                gravity = Gravity.CENTER; background = if (on) Tf.box(PC.fTabOn, 9f) else null
-                contentDescription = "$text ${counts[i]}"
-                setOnClickListener { if (kind != id) ps.replaceQuery("?people=$id") }
-                Ui.pressable(this, .97f)
-            }
-            tabs.addView(t, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) leftMargin = Ui.dpi(4f) })
-        }
+        listOf("Followers", "Following").forEachIndexed { i, text -> tabs.label(i, "$text ${counts[i]}") }
+        val at = KINDS.indexOf(kind).coerceAtLeast(0)
+        tabs.set(at)
+        title?.text = if (at == 0) "Followers" else "Following"
     }
 
-    private fun box(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f, 1f, PC.fLine); clipToOutline = true }
+    private fun box(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = One.card(); clipToOutline = true; setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
 
     private fun render() {
         val ctx = context
@@ -280,7 +249,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
             b.addView(t, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
             val (a, sub) = if (kind == "followers") "No followers yet" to "When someone follows you, they will show here."
                 else "You are not following anyone yet" to (if (suggestions.isNotEmpty()) "Follow someone from the list below to see them here." else "People you follow will show here.")
-            b.addView(Tf.t(ctx, a, 15f, PC.fHead).lineH(20f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(2f) })
+            b.addView(One.section(ctx, a).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(2f) })
             b.addView(PUi.para(ctx, sub, 13f, PC.fSub, 18f).apply { gravity = Gravity.CENTER })
             body.addView(b)
         }
@@ -291,7 +260,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         }
         if (suggestions.isNotEmpty()) {
             val sec = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            sec.addView(Tf.t(ctx, "People you can follow", 15f, PC.fHead).lineH(20f), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
+            sec.addView(One.section(ctx, "People you can follow"), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
             sec.addView(PUi.para(ctx, "Follow someone and they show in your Following list.", 12.5f, PC.fSub, 17f),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(10f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
             val b = box()
@@ -315,13 +284,13 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         ring.addView(face, FrameLayout.LayoutParams(-1, -1))
         faceBox.addView(ring, FrameLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)))
         face.post { face.setPhoto(listOf(PR.s(p, "photo"))) }
-        if (PR.truthy(p.opt("online"))) faceBox.addView(View(ctx).apply { background = Tf.circle(PC.green, 2f, Color.WHITE); contentDescription = "Online" },
+        if (PR.truthy(p.opt("online"))) faceBox.addView(View(ctx).apply { background = Tf.circle(One.ONLINE, 2f, Color.WHITE); contentDescription = "Online" },
             FrameLayout.LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = -Ui.dpi(1f); bottomMargin = -Ui.dpi(1f) })
         r.addView(faceBox, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val nr = ShrinkRow(ctx, Ui.dpi(5f))
-        nr.addView(Tf.t(ctx, name, 14.5f, PC.fHead).lineH(19f).ell())
-        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6C3BEF")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
+        nr.addView(Tf.t(ctx, name, 15f, One.INK).lineH(19f).ell())
+        if (PR.truthy(p.opt("verified"))) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 16f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = ViewGroup.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)) })
         mid.addView(nr, LinearLayout.LayoutParams(-2, -2))
         val place = listOf(PR.s(p, "city"), PR.s(p, "state")).filter { it.isNotEmpty() }.joinToString(", ")
         val iFollow = PR.truthy(p.opt("i_follow")); val followsMe = PR.truthy(p.opt("follows_me"))
@@ -338,13 +307,13 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
             Ui.pressable(r, .98f)
         }
         val btnBox = FrameLayout(ctx).apply { setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0); contentDescription = "$label $name" }
-        val pill = FrameLayout(ctx).apply { background = Tf.box(if (iFollow) PC.fBtnOn else PC.fHead, 10f); minimumWidth = Ui.dpi(96f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
-        if (busyId == uid) pill.addView(TfLoader(ctx, 15f, if (iFollow) PC.fHead else Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
-        else pill.addView(Tf.t(ctx, label, 13.5f, if (iFollow) PC.fHead else Color.WHITE).apply {
+        val pill = FrameLayout(ctx).apply { background = One.btnBg(if (iFollow) "soft" else "main"); minimumWidth = Ui.dpi(96f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
+        if (busyId == uid) pill.addView(TfLoader(ctx, 15f, if (iFollow) One.PRI else Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER))
+        else pill.addView(Tf.t(ctx, label, 13.5f, if (iFollow) One.DEEP else Color.WHITE).apply {
             gravity = Gravity.CENTER; maxLines = 1
-            if (iFollow) { compoundDrawablePadding = Ui.dpi(5f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Check, PC.fHead, 14f, 2.6f), null, null, null) }
+            if (iFollow) { compoundDrawablePadding = Ui.dpi(5f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Check, One.DEEP, 14f, 2.6f), null, null, null) }
         }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        btnBox.addView(pill, FrameLayout.LayoutParams(-2, Ui.dpi(34f), Gravity.CENTER_VERTICAL))
+        btnBox.addView(pill, FrameLayout.LayoutParams(-2, Ui.dpi(One.BTN_SMALL), Gravity.CENTER_VERTICAL))
         btnBox.setOnClickListener { if (busyId.isEmpty()) press(p) }
         Ui.pressable(btnBox, .97f)
         r.addView(btnBox, LinearLayout.LayoutParams(-2, Ui.dpi(44f)))
@@ -371,7 +340,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         fun item(icon: String, title: String, sub: String, color: Int, go: () -> Unit): View {
             val r = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(60f)
-                background = Tf.box(PC.faint, 14f); setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
+                background = One.card(One.R_FIELD); setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
                 contentDescription = title
                 setOnClickListener { close(); go() }
                 Ui.pressable(this, .98f)
@@ -393,13 +362,13 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
     private fun askRemove(p: JSONObject) {
         val name = PR.s(p, "name").ifEmpty { "Member" }
         PConfirm(ps.pages.layer, "Remove $name?", "$name will be taken off your Followers list. They won't be told.", "Remove",
-            danger = true, dark = true, onConfirm = { box -> box.close(); act(p, "remove_follower") })
+            danger = true, onConfirm = { box -> box.close(); act(p, "remove_follower") })
     }
 
     private fun askBlock(p: JSONObject) {
         val name = PR.s(p, "name").ifEmpty { "Member" }
         PConfirm(ps.pages.layer, "Block $name?", "$name won't be able to call or message you, and you won't see each other in True Find. You can unblock in Settings → Blocked users.", "Block",
-            danger = true, dark = true, onConfirm = { box -> box.close(); act(p, "block") })
+            danger = true, onConfirm = { box -> box.close(); act(p, "block") })
     }
 
     /** Remove follower / Block on the server, then the lists and counts as they are now */
@@ -430,7 +399,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         if (PR.truthy(p.opt("i_follow"))) {
             val name = PR.s(p, "name")
             PConfirm(ps.pages.layer, "Unfollow $name?", "They will be removed from your Following list. You can follow them again anytime.", "Unfollow",
-                danger = true, dark = true, onConfirm = { box -> box.close(); setFollow(p, false) })
+                danger = true, onConfirm = { box -> box.close(); setFollow(p, false) })
         } else setFollow(p, true)
     }
 

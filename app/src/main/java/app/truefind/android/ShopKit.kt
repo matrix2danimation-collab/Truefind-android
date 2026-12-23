@@ -161,7 +161,8 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private var fillSeq = 0
     private val grid = Tf.col(ctx)
     private val sv = ScrollView(ctx)
-    private val coinText = Tf.t(ctx, "", 14f, Ui.c("#B45309"))
+    /** the wallet ticket, as on every page that shows the wallet (his rule of 7 Dec 2026) */
+    private val ticket = WalletTicket(ctx).apply { contentDescription = "Your coins"; setOnClickListener { wallet() }; Ui.pressable(this, .95f) }
     /** test pictures only: the page scrolled to its end */
     fun previewScroll() { sv.post { sv.scrollTo(0, grid.height) } }
     /** Home's measures (390-wide design px): the template cards are exactly Home's size */
@@ -172,26 +173,10 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         setBackgroundColor(Color.WHITE)
         isClickable = true
         val page = Tf.col(ctx)
-        val head = Tf.row(ctx).apply { setPadding(Ui.dpi(4f), Ui.dpi(6f), Ui.dpi(16f), Ui.dpi(6f)) }
-        head.addView(FrameLayout(ctx).apply {
-            contentDescription = "Back"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ChevronLeft, T36.INK, 24f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { close() }; Ui.pressable(this, .95f)
-        }, Tf.ll(Ui.dpi(48f), Ui.dpi(48f)))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", 20f, T36.INK), Tf.ll(0, Tf.W, 1f))
-        val pill = Tf.row(ctx).apply {
-            background = Tf.box(T36.TINT, 99f)
-            setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
-            setOnClickListener { wallet() }; Ui.pressable(this)
-        }
-        pill.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
-        coinText.setTextColor(T36.INK)
-        pill.addView(coinText)
-        pill.addView(Tf.t(ctx, "+", 19f, T36.PRI), Tf.ll(l = 7f))
-        head.addView(pill)
+        val head = One.bar(ctx, if (ShopUi.isAvatar(kind)) "Avatars" else "Templates", listOf(ticket)) { close() }
         page.addView(head, Tf.ll(Tf.M, Tf.W))
         sv.isVerticalScrollBarEnabled = false; sv.overScrollMode = View.OVER_SCROLL_NEVER
-        grid.setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(28f))
+        grid.setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(28f))
         sv.addView(grid, LayoutParams(-1, -2))
         page.addView(sv, Tf.ll(Tf.M, 0, 1f))
         addView(page, LayoutParams(-1, -1))
@@ -199,7 +184,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     }
     fun refresh() {
         val ctx = context
-        coinText.text = coins()?.let { Tf.inr(it) } ?: "—"
+        ticket.amount.text = coins()?.let { Tf.inr(it) } ?: "—"
         grid.removeAllViews()
         val seq = ++fillSeq
         // Templates (owner, 7 Dec 2026): the old background templates are gone. Owner, 8 Dec 2026: the Premium Profile
@@ -307,10 +292,10 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun avatarGrid(seq: Int) {
         val ctx = context
         val selected = MyRing.avatar
-        grid.addView(Tf.t(ctx, "Choose your avatar", 21f, T36.INK))
+        grid.addView(One.section(ctx, "Choose your avatar", 20f))
         grid.addView(Tf.t(ctx, "Everyone sees this avatar across True Find.", 14f, T36.MUT, false), Tf.ll(Tf.M, Tf.W, t = 6f, b = 12f))
         if (selected != null) grid.addView(Tf.t(ctx, if (applying == "") "Saving…" else "Use the default avatar", 14f, T36.PRI).apply {
-            background = Tf.box(T36.TINT, 12f); gravity = Gravity.CENTER
+            background = One.btnBg("soft"); gravity = Gravity.CENTER
             isEnabled = applying == null; setOnClickListener { chooseAvatar("") }; Ui.pressable(this)
         }, Tf.ll(Tf.M, Ui.dpi(46f), b = 12f))
         val people = TrueFindArt.forGender(avatarGender())
@@ -324,7 +309,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             names.forEach { name ->
                 val active = name == selected
                 val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-                    background = Tf.box(if (active) T36.TINT else Color.WHITE, 16f, 1f, if (active) T36.PRI else T36.LINE)
+                    background = Tf.box(if (active) One.TINT else Color.WHITE, One.R_CARD, if (active) 1.5f else 1f, if (active) One.PRI else One.EDGE)
                     setPadding(0, Ui.dpi(8f), 0, Ui.dpi(10f))
                     val number = people.indexOf(name) + 1
                     contentDescription = if (active) "Avatar $number, in use" else "Apply avatar $number"
@@ -339,9 +324,9 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                     active -> "✓ In use"
                     else -> "Apply"
                 }
-                tile.addView(Tf.t(ctx, label, 14f, if (active) Ui.c("#097552") else T36.PRI_D).apply {
+                tile.addView(Tf.t(ctx, label, 14f, if (active) One.GREEN else One.DEEP).apply {
                     gravity = Gravity.CENTER
-                    background = Tf.box(if (active) Ui.c("#D9FAEC") else T36.TINT, 12f)
+                    background = if (active) Tf.box(One.GREEN_BG, 999f) else One.btnBg("soft")
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, Tf.ll(Tf.M, Ui.dpi(34f), l = 8f, r = 8f, t = 9f))
                 row.addView(tile, Tf.ll(0, Tf.W, 1f, l = 3f, r = 3f))

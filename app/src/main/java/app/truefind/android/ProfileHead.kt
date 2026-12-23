@@ -16,10 +16,8 @@ import android.widget.TextView
  * Following. The same top on his own Profile (with the camera badge) and on another member's profile.
  */
 object ProfileHead {
-    val INK = Ui.c("#1B192C")
-    val SUB = Ui.c("#646478")
-    val PINK_A = Ui.c("#FB4F74")
-    val PINK_B = Ui.c("#E0156F")
+    val INK = One.INK
+    val SUB = One.SUB
     private const val PIN = "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>"
 
     class Parts(val view: LinearLayout, val photoBox: FrameLayout, val face: PImg,
@@ -45,7 +43,7 @@ object ProfileHead {
             ?.takeIf { MemberPortraits.bundled(it) }
             ?.let { TK.homePortrait(ctx, it) }
         val face = PImg(ctx, round = pastel == null, pastelAvatar = pastel).apply {
-            placeholder = if (pastel == null) Ui.c("#E9E7F2") else Color.TRANSPARENT
+            placeholder = if (pastel == null) One.TINT else Color.TRANSPARENT
             shimmer = pastel == null
         }
         val inner = FrameLayout(ctx).apply { if (pastel == null) background = Tf.circle(Color.WHITE) }
@@ -61,22 +59,22 @@ object ProfileHead {
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         // (a long name is cut, the tick stays beside it)
         val nr = ShrinkRow(ctx, Ui.dpi(5f))
-        nr.addView(Tf.t(ctx, name.ifEmpty { "Member" }, 22f, INK).lineH(28f).ell())
-        if (verified) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 18f, 2f, "#6C3BEF")); contentDescription = "Verified"; layoutParams = android.view.ViewGroup.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)) })
+        nr.addView(One.title(ctx, name.ifEmpty { "Member" }, 22f))
+        if (verified) nr.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.BadgeCheck, Color.WHITE, 18f, 2f, "#6C4BFF")); contentDescription = "Verified"; layoutParams = android.view.ViewGroup.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)) })
         col.addView(nr, LinearLayout.LayoutParams(-1, -2))
         if (expert) col.addView(expertPill(ctx), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
         if (online != null) {
             col.addView(Tf.t(ctx, onlineText, 13f, SUB, false).lineH(18f).apply {
                 compoundDrawablePadding = Ui.dpi(6f)
-                setCompoundDrawablesWithIntrinsicBounds(DotDrawable(if (online) PC.online else Ui.c("#A3A9B8"), 8f), null, null, null)
+                setCompoundDrawablesWithIntrinsicBounds(DotDrawable(if (online) One.ONLINE else One.HINT, 8f), null, null, null)
             }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
         }
         if (place.isNotEmpty()) {
             val pill = Tf.t(ctx, place, 12.5f, INK, false).lineH(16f).apply {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
-                background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(9f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f))
+                background = Tf.box(One.TINT, 999f); setPadding(Ui.dpi(9f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f))
                 compoundDrawablePadding = Ui.dpi(5f); gravity = Gravity.CENTER_VERTICAL
-                setCompoundDrawablesWithIntrinsicBounds(PUi.lu(PIN, Color.WHITE, 14f, 2f, "#6C3BEF"), null, null, null)
+                setCompoundDrawablesWithIntrinsicBounds(PUi.lu(PIN, Color.WHITE, 14f, 2f, "#6C4BFF"), null, null, null)
                 contentDescription = "Location: $place"
             }
             col.addView(pill, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(7f) })
@@ -93,7 +91,7 @@ object ProfileHead {
             return c
         }
         nums.addView(num(followers, "Followers", onFollowers), LinearLayout.LayoutParams(0, -2, 1f))
-        nums.addView(View(ctx).apply { setBackgroundColor(Ui.c("#D9D4EE")) }, LinearLayout.LayoutParams(Ui.dpi(1f), Ui.dpi(30f)))
+        nums.addView(View(ctx).apply { setBackgroundColor(One.EDGE) }, LinearLayout.LayoutParams(Ui.dpi(1f), Ui.dpi(30f)))
         nums.addView(num(following, "Following", onFollowing), LinearLayout.LayoutParams(0, -2, 1f))
         col.addView(nums, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         row.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(14f) })
@@ -104,8 +102,7 @@ object ProfileHead {
     private const val CHECK_CHECK = "<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>"
     fun expertPill(ctx: Context): TextView = Tf.t(ctx, "Verified Expert", 12f, Color.WHITE).lineH(15f).apply {
         maxLines = 1
-        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Ui.c("#5B3BE8"), Ui.c("#8B6CFF"))).apply { cornerRadius = Ui.dp(999f) }
+        background = One.btnBg()
         setPadding(Ui.dpi(8f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
         compoundDrawablePadding = Ui.dpi(4f); gravity = Gravity.CENTER_VERTICAL
         setCompoundDrawablesWithIntrinsicBounds(PUi.lu(CHECK_CHECK, Color.WHITE, 14f, 2.4f), null, null, null)
@@ -120,19 +117,9 @@ object ProfileHead {
     }
     private fun trim(v: Double): String { val s = String.format(java.util.Locale.US, "%.1f", Math.floor(v * 10) / 10); return s.removeSuffix(".0") }
 
-    /** the pink Follow button look (filled) */
-    fun pinkFill(radiusDp: Float) = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(PINK_A, PINK_B)).apply { cornerRadius = Ui.dp(radiusDp) }
-
-    /** a button: icon + words, filled pink or white with a light pink line */
-    fun button(ctx: Context, label: String, icon: String, filled: Boolean, onClick: () -> Unit): FrameLayout = FrameLayout(ctx).apply {
-        background = if (filled) pinkFill(12f) else Tf.box(Color.WHITE, 12f, 1.5f, Ui.c("#F6C3D6"))
-        if (filled) elevation = Ui.dp(2f)
-        contentDescription = label
-        addView(Tf.t(ctx, label, 15.5f, if (filled) Color.WHITE else INK).apply {
-            maxLines = 1; gravity = Gravity.CENTER_VERTICAL
-            compoundDrawablePadding = Ui.dpi(7f)
-            setCompoundDrawablesWithIntrinsicBounds(PUi.lu(icon, if (filled) Color.WHITE else INK, 18f, 2f), null, null, null)
-        }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        setOnClickListener { onClick() }; Ui.pressable(this, .97f)
-    }
+    /** a button of a profile (Follow, Message, Back to Chat): the app's button with an icon — [filled] purple, else white with an edge */
+    fun button(ctx: Context, label: String, icon: String, filled: Boolean, onClick: () -> Unit): FrameLayout =
+        TfBtn(ctx, label, if (filled) "primary" else "light", PUi.lu(icon, if (filled) Color.WHITE else One.DEEP, 18f, 2f)).apply {
+            contentDescription = label; setOnClickListener { onClick() }
+        }
 }

@@ -5,7 +5,6 @@ import androidx.core.view.isEmpty
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -86,15 +85,10 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
 
     private fun bar(): View {
         val ctx = context
-        val bar = FrameLayout(ctx)
-        fun circle(icon: String, desc: String, go: (View) -> Unit) = FrameLayout(ctx).apply {
-            background = Tf.circle(Color.WHITE); elevation = Ui.dp(1.5f); contentDescription = desc
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, ProfileHead.INK, 20f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { go(this) }; Ui.pressable(this, .94f)
-        }
-        bar.addView(circle("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", "Back") { close() }, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
-        if (p != null && p?.optBoolean("me") != true) bar.addView(circle(Lu.EllipsisVertical, "More") { v -> pages.chatMenu?.invoke(v) { close() } ?: menu() }, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
-        return bar
+        val more = if (p != null && p?.optBoolean("me") != true)
+            listOf(One.round(ctx, PUi.lu(Lu.EllipsisVertical, One.INK, 20f, 2f), "More") { }.apply { setOnClickListener { v -> pages.chatMenu?.invoke(v) { close() } ?: menu() } })
+        else emptyList()
+        return One.bar(ctx, "Profile", more) { close() }
     }
 
     private fun render() {
@@ -102,10 +96,9 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         col.removeAllViews()
         val top = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; clipChildren = false
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#D6CDFF"), Ui.c("#E5E0FF"), T36.BG))
-            setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(14f))
+            setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(14f))
         }
-        top.addView(bar(), LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
+        col.addView(bar(), LinearLayout.LayoutParams(-1, -2))
         col.addView(top, LinearLayout.LayoutParams(-1, -2))
         val d = p
         if (d == null) {
@@ -137,11 +130,11 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
             val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             val iFollow = d.optBoolean("i_follow")
             val label = if (iFollow) "Following" else if (d.optBoolean("follows_me")) "Follow back" else "Follow"
-            val fb = if (busy) FrameLayout(ctx).apply { background = ProfileHead.pinkFill(12f); addView(TfLoader(ctx, 18f, Color.WHITE), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER)) }
+            val fb = if (busy) TfBtn(ctx, label).apply { busy = true }
                 else ProfileHead.button(ctx, label, if (iFollow) Lu.Check else USER_PLUS, !iFollow) { tapFollow() }
-            btns.addView(fb, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
+            btns.addView(fb, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f))
             btns.addView(if (pages.fromChat) ProfileHead.button(ctx, "Back to Chat", Lu.MessageCircle, false) { close() }
-                else ProfileHead.button(ctx, "Message", Lu.MessageCircle, false) { message() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { leftMargin = Ui.dpi(10f) })
+                else ProfileHead.button(ctx, "Message", Lu.MessageCircle, false) { message() }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { leftMargin = Ui.dpi(10f) })
             body.addView(btns, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         }
         // ── Bio ──
@@ -149,11 +142,11 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         if (bio.isNotEmpty()) {
             val b = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#EEEAFF"), Ui.c("#DFD8FF"))).apply { cornerRadius = Ui.dp(16f) }
+                background = One.card()
                 setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
             }
-            b.addView(Tf.t(ctx, "Bio", 15.5f, ProfileHead.INK).lineH(20f))
-            b.addView(Tf.t(ctx, bio, 14f, Ui.c("#424C63"), false).lineH(20f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
+            b.addView(One.section(ctx, "Bio"))
+            b.addView(Tf.t(ctx, bio, 14.5f, One.SUB, false).lineH(20f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
             body.addView(b, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f) })
         }
         // ── Interests ──
@@ -161,8 +154,8 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         if (interests.isNotEmpty()) {
             body.addView(secHead(Lu.Sparkles, "Interests"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
             val flow = SdProfileView.Flow(ctx, 8f)
-            for (t in interests) flow.addView(Tf.t(ctx, t, 13.5f, Ui.c("#4A2FC5")).apply {
-                background = Tf.box(Color.WHITE, 999f, 1f, Ui.c("#E1DBFF")); setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
+            for (t in interests) flow.addView(Tf.t(ctx, t, 13.5f, One.DEEP).apply {
+                background = Tf.box(Color.WHITE, 999f, 1.5f, One.EDGE); setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
             })
             body.addView(flow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }
@@ -185,8 +178,8 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
     private fun secHead(icon: String, title: String): View {
         val ctx = context
         val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, Ui.c("#6C4BFF"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
-        r.addView(Tf.t(ctx, title, 17f, ProfileHead.INK).lineH(22f))
+        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, One.PRI, 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        r.addView(One.section(ctx, title))
         return r
     }
 
@@ -236,7 +229,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         if (busy) return
         if (d.optBoolean("i_follow")) {
             PConfirm(pages.layer, "Unfollow ${Tf.firstName(d.optString("name")).ifEmpty { "them" }}?", "They will be removed from your Following list. You can follow them again anytime.", "Unfollow",
-                danger = true, dark = true, onConfirm = { box -> box.close(); setFollow(false) })
+                danger = true, onConfirm = { box -> box.close(); setFollow(false) })
         } else setFollow(true)
     }
     private fun setFollow(on: Boolean) {
@@ -302,7 +295,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         val d = p ?: return
         val name = Tf.firstName(d.optString("name")).ifEmpty { "them" }
         PConfirm(pages.layer, "Block $name?", "They can't see you or call you, and you stop following each other. You can unblock them in Settings → Blocked users.", "Block",
-            danger = true, dark = true, onConfirm = { box ->
+            danger = true, onConfirm = { box ->
                 Api.invoke("follow", JSONObject().put("action", "block").put("user_id", userId)) { r ->
                     box.close()
                     if (r.ok && !PR.truthy(r.data.opt("error"))) { toast("You blocked $name.", false, top = true, ms = 3000, style = "profile"); onChanged(); close() }
@@ -327,45 +320,31 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
     private var error = ""
     private var busyId = ""
     private val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-    private val tabs = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = Tf.box(Color.WHITE, 14f); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
+    private val tabs = OneSeg(ctx, listOf("Followers", "Following"), if (kind == "following") 1 else 0) { i ->
+        val id = if (i == 1) "following" else "followers"
+        if (kind != id) { kind = id; renderTabs(); render(); load(id) }
+    }
     private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(40f)) }
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
 
     init {
         background = T36.page()
-        val top = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#D6CDFF"), Ui.c("#E5E0FF"), T36.BG))
-            setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(10f))
-        }
-        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(Color.WHITE); elevation = Ui.dp(1.5f); contentDescription = "Back"
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", ProfileHead.INK, 20f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { close() }; Ui.pressable(this, .94f)
-        }, LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)))
-        bar.addView(Tf.t(ctx, name, 18f, ProfileHead.INK).lineH(24f).ell(), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
-        top.addView(bar, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-        top.addView(tabs, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(10f) })
-        col.addView(top, LinearLayout.LayoutParams(-1, -2))
+        val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(One.bar(ctx, name) { close() }, LinearLayout.LayoutParams(-1, -2))
+        page.addView(tabs, LinearLayout.LayoutParams(-1, Ui.dpi(OneSeg.H)).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(4f) })
         col.addView(body, LinearLayout.LayoutParams(-1, -2))
         scroll.addView(col, LayoutParams(-1, -2))
-        addView(scroll, LayoutParams(-1, -1))
+        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        addView(page, LayoutParams(-1, -1))
         PullRefresh.inPlace(scroll, canPull = { busyId.isEmpty() }) { done -> load(kind, done) }
         renderTabs(); render(); load(kind)
     }
 
     private fun renderTabs() {
-        val ctx = context
-        tabs.removeAllViews()
-        listOf("followers" to "Followers", "following" to "Following").forEach { (id, label) ->
-            val on = id == kind
-            val n = if (id == "followers") followers else following
-            tabs.addView(Tf.t(ctx, "$label ${ProfileHead.short(n)}", 14.5f, if (on) Color.WHITE else ProfileHead.SUB).apply {
-                gravity = Gravity.CENTER; background = if (on) Tf.box(Ui.c("#6C4BFF"), 11f) else null; contentDescription = "$label: $n"
-                setOnClickListener { if (kind != id) { kind = id; renderTabs(); render(); load(id) } }
-            }, LinearLayout.LayoutParams(0, -1, 1f))
+        listOf("Followers" to followers, "Following" to following).forEachIndexed { i, (label, n) ->
+            tabs.label(i, "$label ${ProfileHead.short(n)}"); tabs.tab(i).contentDescription = "$label: $n"
         }
+        tabs.set(if (kind == "following") 1 else 0)
     }
 
     private fun load(k: String, done: () -> Unit = {}) {
@@ -396,9 +375,9 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
             rows.isEmpty() -> body.addView(Tf.t(ctx, if (kind == "followers") "No followers yet." else "Not following anyone yet.", 14f, PC.sub, false).apply { gravity = Gravity.CENTER },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f) })
             else -> {
-                val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f) }
+                val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
                 rows.forEachIndexed { i, p ->
-                    if (i > 0) box.addView(View(ctx).apply { setBackgroundColor(Ui.c("#EEEAF8")) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+                    if (i > 0) box.addView(View(ctx).apply { setBackgroundColor(One.LINE) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
                     box.addView(row(p), LinearLayout.LayoutParams(-1, -2))
                 }
                 body.addView(box, LinearLayout.LayoutParams(-1, -2))
@@ -417,10 +396,10 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
         }
         Ui.pressable(r, .98f)
         val face = FrameLayout(ctx).apply { clipChildren = false }
-        val img = PImg(ctx, round = true).apply { placeholder = Ui.c("#E9E7F2") }
+        val img = PImg(ctx, round = true).apply { placeholder = One.TINT }
         face.addView(img, LayoutParams(-1, -1))
         img.set(listOf(p.optString("photo_thumb"), p.optString("photo")).filter { it.isNotBlank() })
-        if (p.optBoolean("online")) face.addView(View(ctx).apply { background = Tf.circle(PC.green, 2f, Color.WHITE) },
+        if (p.optBoolean("online")) face.addView(View(ctx).apply { background = Tf.circle(One.ONLINE, 2f, Color.WHITE) },
             LayoutParams(Ui.dpi(13f), Ui.dpi(13f), Gravity.END or Gravity.BOTTOM))
         r.addView(face, LinearLayout.LayoutParams(Ui.dpi(46f), Ui.dpi(46f)).apply { rightMargin = Ui.dpi(12f) })
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -435,14 +414,14 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
         r.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         if (!p.optBoolean("me") && uid.isNotEmpty()) {
             val label = if (iF) "Following" else if (fm) "Follow back" else "Follow"
-            val b: View = if (busyId == uid) FrameLayout(ctx).apply { background = ProfileHead.pinkFill(10f); addView(TfLoader(ctx, 15f, Color.WHITE), LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER)) }
-                else Tf.t(ctx, label, 13.5f, if (iF) ProfileHead.INK else Color.WHITE).apply {
+            val b: View = if (busyId == uid) FrameLayout(ctx).apply { background = One.btnBg(); addView(TfLoader(ctx, 15f, Color.WHITE), LayoutParams(Ui.dpi(15f), Ui.dpi(15f), Gravity.CENTER)) }
+                else Tf.t(ctx, label, 13.5f, if (iF) One.DEEP else Color.WHITE).apply {
                     gravity = Gravity.CENTER; maxLines = 1; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
-                    background = if (iF) Tf.box(Color.WHITE, 10f, 1.5f, Ui.c("#F6C3D6")) else ProfileHead.pinkFill(10f)
+                    background = One.btnBg(if (iF) "soft" else "main")
                     contentDescription = "$label $nm"
                     setOnClickListener { toggle(p) }; Ui.pressable(this, .96f)
                 }
-            r.addView(b, LinearLayout.LayoutParams(Ui.dpi(104f), Ui.dpi(34f)))
+            r.addView(b, LinearLayout.LayoutParams(Ui.dpi(104f), Ui.dpi(One.BTN_SMALL)))
         }
         return r
     }
@@ -462,6 +441,6 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
             }
         }
         if (!on) PConfirm(host.layer, "Unfollow ${Tf.firstName(p.optString("name")).ifEmpty { "them" }}?", "They will be removed from your Following list. You can follow them again anytime.", "Unfollow",
-            danger = true, dark = true, onConfirm = { box -> box.close(); go() }) else go()
+            danger = true, onConfirm = { box -> box.close(); go() }) else go()
     }
 }

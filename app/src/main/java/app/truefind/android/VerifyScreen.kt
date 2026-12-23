@@ -21,21 +21,13 @@ import kotlin.math.min
 
 /** Colours of the Verification and Edit-your-profile pages (pages/GenderVerification.jsx, ProfileBuilder.jsx N) */
 private object VC {
-    val head = Ui.c("#4A2FC5"); val headBtn = Ui.c("#5F3CFA"); val onHead = Ui.c("#D5CCFF"); val ground = T36.BG; val line = Ui.c("#DED7FF")
-    val tint = Ui.c("#EBE6FF"); val wineLine = Ui.c("#D5CCFF"); val ink = Ui.c("#0D1A3A"); val sub = Ui.c("#525D77")
-    val green = Ui.c("#15803D"); val greenBg = Ui.c("#E8F7EE"); val amber = Ui.c("#B45309"); val amberBg = Ui.c("#FFF4E0"); val red = Ui.c("#B91C1C"); val redBg = Ui.c("#FDECEC")
+    val head = One.PRI; val ground = One.PAGE; val line = One.EDGE
+    val tint = One.TINT; val wineLine = One.TINT2; val ink = One.INK; val sub = One.SUB
+    val green = One.GREEN; val greenBg = One.GREEN_BG; val amber = One.AMBER; val amberBg = One.AMBER_BG; val red = One.RED; val redBg = One.RED_BG
 }
 
-/** The purple top that stays while the page scrolls: back button + title + "TrueFind". */
-internal fun stickyTop(ctx: Context, title: String, onBack: () -> Unit): LinearLayout {
-    val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(VC.head); setPadding(Ui.dpi(16f), Ui.dpi(52f), Ui.dpi(16f), Ui.dpi(14f)) }
-    bar.addView(PUi.headBtn(ctx, "Back", PUi.lu(Lu.ChevronLeft, Color.WHITE, 22f, 2.2f)) { onBack() }, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
-    val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-    t.addView(Tf.t(ctx, title, 17f, Color.WHITE).lineH(22f).apply { tag = "title" })
-    t.addView(Tf.t(ctx, "TrueFind", 13f, VC.onHead, false).lineH(18f))
-    bar.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
-    return bar
-}
+/** The top that stays while the page scrolls: the app's one top bar. */
+internal fun stickyTop(ctx: Context, title: String, onBack: () -> Unit): LinearLayout = One.bar(ctx, title, onBack = onBack).apply { getChildAt(1).tag = "title" }
 
 /** fade + rise in (.22 s), like tfv-in / tfb-in */
 internal fun riseIn(v: View, delay: Long = 0) {
@@ -62,7 +54,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
     private var resubmit = false
     private var seq = 0
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
-    private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(28f)) }
+    private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(28f)) }
     private var form: VideoUpiForm? = null
 
     init {
@@ -139,7 +131,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
     }
 
     // ── pieces ──
-    private fun card(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 18f, 1f, VC.line); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
+    private fun card(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
     internal fun cardHead(icon: String, title: String, sub: String?, right: View?): LinearLayout = vCardHead(context, icon, title, sub, right)
     private fun gap() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f) }
 
@@ -169,11 +161,11 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         val showForm = isFemale && (status == "none" || resubmit)
         // title
         val hd = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(4f)) }
-        val t = FrameLayout(ctx).apply { background = Tf.box(VC.head, 14f) }
-        t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ShieldCheck, Color.WHITE, 25f, 2.1f)) }, LayoutParams(-2, -2, Gravity.CENTER))
+        val t = FrameLayout(ctx).apply { background = One.soft(15f) }
+        t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ShieldCheck, One.PRI, 25f, 2.1f)) }, LayoutParams(-2, -2, Gravity.CENTER))
         hd.addView(t, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        tc.addView(Tf.t(ctx, if (isFemale) "Live video verification" else "Age verification", 19f, VC.ink).lineH(24f))
+        tc.addView(One.section(ctx, if (isFemale) "Live video verification" else "Age verification"))
         tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. Needed once before you go online and earn." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         hd.addView(tc, LinearLayout.LayoutParams(0, -2, 1f))
@@ -182,8 +174,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         if (error.isNotEmpty()) body.addView(vNote(ctx, error), gap())
         if (isFemale) {
             if (showForm) {
-                // the picture has a white ground: on this page's light grey it stood in a white box (23 Dec 2026)
-                val art = app.truefind.android.login.OnboardingArt.image(ctx, "female_phone").apply { setColorFilter(VC.ground, android.graphics.PorterDuff.Mode.MULTIPLY) }
+                val art = app.truefind.android.login.OnboardingArt.image(ctx, "female_phone")
                 body.addView(art, LinearLayout.LayoutParams(-1, Ui.dpi(174f)).apply { topMargin = Ui.dpi(8f) })
                 val f = keepForm ?: VideoUpiForm(ctx, pages) { fields ->
                     val np = JSONObject(p.toString()); fields.keys().forEach { np.put(it, fields.get(it)) }
@@ -198,7 +189,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
                 val c = card()
                 c.addView(cardHead(Lu.XCircle, "Verification not approved", "Please record a new, clear live video.", badge(ctx, "rejected")))
                 val reason = PR.faceReason(p)
-                if (reason.isNotEmpty()) c.addView(PUi.para(ctx, "Reason: $reason", 13f, Ui.c("#991B1B"), 18f).apply { background = Tf.box(VC.redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) },
+                if (reason.isNotEmpty()) c.addView(PUi.para(ctx, "Reason: $reason", 13f, One.RED, 18f).apply { background = Tf.box(VC.redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) },
                     LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
                 c.addView(vBtn(ctx, "Try again", "primary", Lu.RefreshCw, 16f) { resubmit = true; render() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
                 body.addView(c, gap()); riseIn(c)
@@ -217,7 +208,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         c.addView(cardHead(Lu.ShieldCheck, "Age verification", "Confirm you are 18 or older.", badge(ctx, PR.s(p, "age_verification_status"))))
         c.addView(PUi.para(ctx, "Your date of birth is already captured from your profile. We confirm your age to keep the community safe. A government ID may be requested during review.", 13.5f, VC.sub, 19f),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
-        val info = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(VC.ground, 14f, 1f, VC.line); setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
+        val info = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(One.SOFT, 14f); setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
         listOf("Registered age" to "${PR.s(p, "age")} years", "Date of birth" to PR.s(p, "date_of_birth")).forEachIndexed { i, (a, b) ->
             if (i > 0) info.addView(View(ctx).apply { setBackgroundColor(VC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(10f), 0, Ui.dpi(10f)) }
@@ -257,7 +248,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
 
 internal fun vCardHead(ctx: Context, icon: String, title: String, sub: String?, right: View?): LinearLayout {
     val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    val t = FrameLayout(ctx).apply { background = Tf.box(VC.tint, 11f) }
+    val t = FrameLayout(ctx).apply { background = One.soft(13f) }
     t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, VC.head, 20f, 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
     r.addView(t, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(12f) })
     val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -269,26 +260,23 @@ internal fun vCardHead(ctx: Context, icon: String, title: String, sub: String?, 
     return LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; addView(r, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) }) }
 }
 
-/** Btn of the verification page: primary purple, light white, record red; 48 high, round 14, bold 15 */
+/** Btn of the verification page (the app's button, [One.btnBg]): primary purple, light white, record red; 48 high */
 internal fun vBtn(ctx: Context, label: String, kind: String = "primary", icon: String? = null, iconSize: Float = 17f, busySpin: Boolean = false, dot: Boolean = false, onClick: () -> Unit): LinearLayout {
-    val (bg, fg, stroke) = when (kind) {
-        "light" -> Triple(Color.WHITE, VC.head, VC.line)
-        "record" -> Triple(VC.red, Color.WHITE, 0)
-        else -> Triple(VC.head, Color.WHITE, 0)
-    }
+    val one = when (kind) { "light" -> "second"; "record" -> "danger"; else -> "main" }
+    val fg = One.btnInk(one)
     return LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-        background = if (stroke != 0) Tf.box(bg, 14f, 1.5f, stroke) else Tf.box(bg, 14f)
+        background = One.btnBg(one)
         if (busySpin) addView(TfLoader(ctx, 18f, fg), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { rightMargin = Ui.dpi(8f) })
         if (dot) addView(View(ctx).apply { background = Tf.circle(Color.WHITE) }, LinearLayout.LayoutParams(Ui.dpi(12f), Ui.dpi(12f)).apply { rightMargin = Ui.dpi(8f) })
         if (icon != null) addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, fg, iconSize)) }, LinearLayout.LayoutParams(Ui.dpi(iconSize), Ui.dpi(iconSize)).apply { rightMargin = Ui.dpi(8f) })
-        addView(Tf.t(ctx, label, 15f, fg))
+        addView(Tf.t(ctx, label, 16f, fg))
         setOnClickListener { onClick() }
         Ui.pressable(this, .97f)
     }
 }
 
-internal fun vNote(ctx: Context, text: String): TextView = PUi.para(ctx, text, 13f, Ui.c("#991B1B"), 18f, bold = true).apply {
+internal fun vNote(ctx: Context, text: String): TextView = PUi.para(ctx, text, 13f, One.RED, 18f, bold = true).apply {
     gravity = Gravity.CENTER; background = Tf.box(VC.redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
 }
 
@@ -336,17 +324,17 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
 
     init {
         // step 1
-        val c1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 18f, 1f, VC.line); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
+        val c1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
         c1.addView(head1, LinearLayout.LayoutParams(-1, -2))
-        val poseBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; background = Tf.box(VC.amberBg, 14f, 1f, Ui.c("#FED7AA")); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }
-        poseBox.addView(Tf.t(ctx, "In your video, do this pose", 12f, Ui.c("#9A3412"), false).lineH(16f).apply { gravity = Gravity.CENTER })
-        poseBox.addView(Tf.t(ctx, pose, 15f, Ui.c("#7C2D12")).lineH(20f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(3f) })
-        poseBox.addView(Tf.t(ctx, "and say these numbers out loud", 12f, Ui.c("#9A3412"), false).lineH(16f).apply {
-            gravity = Gravity.CENTER; compoundDrawablePadding = Ui.dpi(4f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Mic, Ui.c("#9A3412"), 13f), null, null, null)
+        val poseBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; background = Tf.box(One.AMBER_BG, 14f); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }
+        poseBox.addView(Tf.t(ctx, "In your video, do this pose", 12f, One.AMBER, false).lineH(16f).apply { gravity = Gravity.CENTER })
+        poseBox.addView(Tf.t(ctx, pose, 15f, One.INK).lineH(20f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(3f) })
+        poseBox.addView(Tf.t(ctx, "and say these numbers out loud", 12f, One.AMBER, false).lineH(16f).apply {
+            gravity = Gravity.CENTER; compoundDrawablePadding = Ui.dpi(4f); setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Mic, One.AMBER, 13f), null, null, null)
         }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(8f) })
         poseBox.addView(Tf.t(ctx, code, 24f, VC.ink).lineH(30f).apply { gravity = Gravity.CENTER; letterSpacing = 0.3f }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
         c1.addView(poseBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(12f) })
-        box.background = Tf.box(VC.tint, 14f, 1f, VC.wineLine)
+        box.background = Tf.box(One.TINT, 14f)
         box.clipToOutline = true
         box.addView(preview, FrameLayout.LayoutParams(-1, -1))
         player.setBackgroundColor(Color.TRANSPARENT)
@@ -370,7 +358,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
             if (player.isPlaying) { player.pause(); playIcon.visibility = View.VISIBLE } else { player.start(); playIcon.visibility = View.GONE }
         }
         // step 2
-        val c2 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 18f, 1f, VC.line); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
+        val c2 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
         c2.addView(vCardHead(ctx, Lu.Wallet, "Step 2 · UPI details", "Your earnings will be paid to this UPI.", null))
         c2.addView(label("Full name (exactly as on your UPI / bank account)"))
         val nameIn = TfInput(ctx, "e.g. Priya Sharma").apply { maxLen(60); contentDescription = "Full name on your UPI" }

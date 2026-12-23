@@ -32,10 +32,10 @@ object PostGrid {
     private const val REEL_MARK = "<svg viewBox=\"0 0 24 24\"><rect x=\"2.6\" y=\"3.4\" width=\"18.8\" height=\"18.8\" rx=\"5\" fill=\"#000000\" fill-opacity=\"0.22\"/>" +
         "<rect x=\"2.6\" y=\"2.6\" width=\"18.8\" height=\"18.8\" rx=\"5\" fill=\"#FFFFFF\"/><path d=\"M9.6 7.6v9.2l7.3-4.6z\" fill=\"#15141F\"/></svg>"
 
-    private val INK = Ui.c("#111111")
-    private val OFF = Ui.c("#9AA1B4")
-    private val HAIR = Ui.c("#DCD6F2")
-    private val SOFT = Ui.c("#8A93A8")
+    private val INK = One.INK
+    private val OFF = One.HINT
+    private val HAIR = One.EDGE
+    private val SOFT = One.HINT
     const val RIGHTS = "© 2026 True Find. All rights reserved."
 
     /** a member's reels from the server ({ video, thumb, sec }), newest first */
@@ -44,7 +44,7 @@ object PostGrid {
         if (v.isBlank()) null else Post(true, v, o.optString("thumb"), o.optDouble("sec", 0.0))
     }
 
-    /** the two tabs (everything · reels only), Instagram's dark line under the one showing and a hairline under both */
+    /** the two tabs (everything · reels only), a purple line under the one showing and a hairline under both */
     fun tabs(ctx: Context, active: Int, onTab: (Int) -> Unit): View {
         val row = FrameLayout(ctx)
         val icons = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -54,8 +54,8 @@ object PostGrid {
                 contentDescription = desc; isSelected = on
                 setOnClickListener { onTab(i) }
             }
-            t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(ic, if (on) INK else OFF, 24f, 1.8f)) }, FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
-            if (on) t.addView(View(ctx).apply { setBackgroundColor(INK) }, FrameLayout.LayoutParams(-1, Ui.dpi(1.5f), Gravity.BOTTOM))
+            t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(ic, if (on) One.PRI else OFF, 24f, 1.8f)) }, FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
+            if (on) t.addView(View(ctx).apply { setBackgroundColor(One.PRI) }, FrameLayout.LayoutParams(-1, Ui.dpi(2f), Gravity.BOTTOM))
             icons.addView(t, LinearLayout.LayoutParams(0, -1, 1f))
         }
         row.addView(View(ctx).apply { setBackgroundColor(HAIR) }, FrameLayout.LayoutParams(-1, Ui.dpi(1f), Gravity.BOTTOM))
@@ -89,7 +89,7 @@ object PostGrid {
 
     /** one place: the photo or the reel's cover cut to fill it; a reel has the white play mark top right */
     fun tile(ctx: Context, post: Post, desc: String, dim: Boolean = false): FrameLayout {
-        val cell = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#ECE8FB")); contentDescription = desc }
+        val cell = FrameLayout(ctx).apply { setBackgroundColor(One.TINT); contentDescription = desc }
         val img = PImg(ctx, 0f).apply { empty = "none"; shimmer = true; alpha = if (dim) 0.55f else 1f }
         cell.addView(img, FrameLayout.LayoutParams(-1, -1))
         img.set(listOf(if (post.reel) post.thumb else post.ref))
@@ -125,7 +125,7 @@ object PostGrid {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             contentDescription = "New photo or reel"; setOnClickListener { onTap() }
         }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE, 1.5f, Ui.c("#CFC6F3")) }
+        val ring = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE, 1.5f, One.TINT2) }
         ring.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Plus, INK, 30f, 1.4f)) }, FrameLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER))
         col.addView(ring, LinearLayout.LayoutParams(Ui.dpi(66f), Ui.dpi(66f)))
         col.addView(Tf.t(ctx, "New", 12.5f, INK).lineH(16f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(6f) })
@@ -150,7 +150,7 @@ object PostGrid {
             setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.CalendarDays, SOFT, 14f, 2f), null, null, null)
         }
     }
-    fun rightsLine(ctx: Context): TextView = Tf.t(ctx, RIGHTS, 12f, Ui.c("#9AA2B6"), false).lineH(16f).apply { gravity = Gravity.CENTER }
+    fun rightsLine(ctx: Context): TextView = Tf.t(ctx, RIGHTS, 12f, One.HINT, false).lineH(16f).apply { gravity = Gravity.CENTER }
 
     /** the end of another member's profile: when they joined, then the rights line */
     fun footer(ctx: Context, joinedIso: String?): View {

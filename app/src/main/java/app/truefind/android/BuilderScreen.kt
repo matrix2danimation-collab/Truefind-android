@@ -30,8 +30,8 @@ import java.util.Calendar
 @SuppressLint("ViewConstructor")
 class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(ctx) {
     private val MAX_IMAGES = 5
-    private val head = Ui.c("#4A2FC5"); private val ground = T36.BG; private val line = Ui.c("#DED7FF"); private val tint = Ui.c("#EBE6FF")
-    private val dash = Ui.c("#B3A2FF"); private val ink = Ui.c("#0D1A3A"); private val sub = Ui.c("#525D77"); private val redBg = Ui.c("#FDECEC")
+    private val head = One.PRI; private val ground = One.SOFT; private val line = One.EDGE; private val tint = One.TINT
+    private val dash = One.TINT2; private val ink = One.INK; private val sub = One.SUB; private val redBg = One.RED_BG
 
     private var shown = false
     private var profile: JSONObject? = null
@@ -105,7 +105,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         val two = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val g1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         g1.addView(label("Gender"))
-        genderText = Tf.t(ctx, "", 16f, sub, false).ell().apply { gravity = Gravity.CENTER_VERTICAL; background = Tf.box(ground, 12f, 1.5f, line); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0) }
+        genderText = Tf.t(ctx, "", 16f, sub, false).ell().apply { gravity = Gravity.CENTER_VERTICAL; background = Tf.box(ground, One.R_FIELD, 1.5f, line); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0) }
         g1.addView(genderText, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
         two.addView(g1, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
         val g2 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -122,10 +122,10 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
     }
 
     private fun gap() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f) }
-    private fun card(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 18f, 1f, line); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
+    private fun card(): LinearLayout = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
     private fun label(t: String): TextView = Tf.t(context, t, 13f, sub).lineH(18f).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(6f) } }
     private fun selectBox(into: LinearLayout, desc: String, icon: String, onTap: () -> Unit): TextView {
-        val f = FrameLayout(context).apply { background = Tf.box(Color.WHITE, 12f, 1.5f, line); setPadding(Ui.dpi(14f), 0, Ui.dpi(12f), 0); contentDescription = desc; setOnClickListener { onTap() } }
+        val f = FrameLayout(context).apply { background = One.field(); setPadding(Ui.dpi(14f), 0, Ui.dpi(12f), 0); contentDescription = desc; setOnClickListener { onTap() } }
         val t = Tf.t(context, "", 16f, ink, false).ell()
         f.addView(t, LayoutParams(-1, -2, Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(24f) })
         f.addView(ImageView(context).apply { setImageDrawable(PUi.lu(icon, sub, 17f)) }, LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END))
@@ -194,21 +194,21 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         }
         // error
         errBox.removeAllViews()
-        if (error.isNotEmpty()) errBox.addView(PUi.para(ctx, error, 13f, Ui.c("#991B1B"), 18f, bold = true).apply { gravity = Gravity.CENTER; background = Tf.box(redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }, LayoutParams(-1, -2))
+        if (error.isNotEmpty()) errBox.addView(PUi.para(ctx, error, 13f, One.RED, 18f, bold = true).apply { gravity = Gravity.CENTER; background = Tf.box(redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)) }, LayoutParams(-1, -2))
         errBox.visibility = if (error.isNotEmpty()) VISIBLE else GONE
         // photos
         countPill.showLabel(R.string.label_builder_screen_min_2, images.size, MAX_IMAGES)
         renderGrid()
         // details
         dobText.text = if (birthDate.isNotEmpty()) showDate(birthDate) else "dd/mm/yyyy"
-        dobText.setTextColor(if (birthDate.isNotEmpty()) ink else Ui.c("#8D98B1"))
+        dobText.setTextColor(if (birthDate.isNotEmpty()) ink else One.HINT)
         genderText.text = when (gender) { "female" -> "Woman"; "male" -> "Man"; else -> "Not set" }
         prefText.text = when (preferred) { "female" -> "Women"; "male" -> "Men"; "both" -> "Everyone"; else -> "Select" }
-        prefText.setTextColor(if (preferred.isNotEmpty()) ink else Ui.c("#8D98B1"))
+        prefText.setTextColor(if (preferred.isNotEmpty()) ink else One.HINT)
         // save
         saveBox.removeAllViews()
         val b = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = Tf.box(head, 14f)
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = One.btnBg()
             if (saving) { addView(TfLoader(ctx, 18f, Color.WHITE), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { rightMargin = Ui.dpi(8f) }); alpha = 0.55f }
             addView(Tf.t(ctx, if (saving) "Saving…" else if (profile != null) "Save changes" else "Create profile", 15f, Color.WHITE))
             setOnClickListener { if (!saving) save() }

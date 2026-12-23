@@ -34,23 +34,22 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Colours of the Profile, Edit Profile, Settings and Followers screens (pages/Profile.jsx C, N, F, TILE). */
+/** Colours of the Profile, Edit Profile, Settings and Followers screens — [One]'s, under the names these pages use. */
 object PC {
     // C
-    val wine = Ui.c("#6C3BEF"); val plum = Ui.c("#5325CD"); val wineSoft = Ui.c("#F1ECFF"); val wineLine = Ui.c("#D5CCFF")
-    val find = Ui.c("#8C1466"); val line = Ui.c("#E3E1ED"); val faint = Ui.c("#F6F6FA"); val ink = Ui.c("#1B192C"); val sub = Ui.c("#646478")
-    val green = Ui.c("#16A34A"); val red = Ui.c("#B91C1C")
+    val wine = One.PRI; val plum = One.DEEP; val wineSoft = One.TINT; val wineLine = One.TINT2
+    val find = One.PRI; val line = One.LINE; val faint = One.SOFT; val ink = One.INK; val sub = One.SUB
+    val green = One.GREEN; val red = One.RED
     // N
-    val head = wine; val headBtn = Ui.c("#5F3CFA"); val deep = plum; val onHead = wineLine; val ground = faint; val tint = wineSoft
-    val share = Ui.c("#DFD8FF"); val dash = Ui.c("#B3A2FF"); val dashSoft = Ui.c("#C4B6FF"); val text = Ui.c("#303B53"); val online = Ui.c("#4ADE80")
-    val amberBg = Ui.c("#FFF1D6"); val amber = Ui.c("#7A4B00"); val greenBg = Ui.c("#E3F5EA"); val nGreen = Ui.c("#0F6B3F")
+    val head = wine; val headBtn = One.DEEP; val deep = plum; val onHead = wineLine; val ground = One.PAGE; val tint = wineSoft
+    val share = One.TINT2; val dash = Ui.c("#B3A2FF"); val dashSoft = Ui.c("#C4B6FF"); val text = One.INK; val online = One.ONLINE
+    val amberBg = One.AMBER_BG; val amber = One.AMBER; val greenBg = One.GREEN_BG; val nGreen = One.GREEN
     // F (Followers / Following)
-    val fHead = Ui.c("#12161F"); val fHeadBtn = Ui.c("#22293A"); val fOnHead = Ui.c("#ADB6CC"); val fTabOn = Ui.c("#7A5CFF"); val fTabOff = Ui.c("#CDD4E5")
-    val fLine = Ui.c("#E4E8F0"); val fSub = Ui.c("#545C6F"); val fFace = Ui.c("#E8E3FF"); val fFaceLine = Ui.c("#D3C9FF"); val fBtnOn = Ui.c("#EDF0F6"); val fBadge = Ui.c("#6C3BEF")
-    // TILE (dark square tiles of the Settings list)
-    val tNotifications = Ui.c("#B45309"); val tWallet = Ui.c("#047857"); val tRefer = Ui.c("#BE185D"); val tHost = Ui.c("#6C3BEF")
-    val tVerification = Ui.c("#1D4ED8"); val tMemberships = Ui.c("#A16207"); val tPrivacy = Ui.c("#0F766E"); val tBlocked = Ui.c("#B91C1C")
-    val tSecurity = Ui.c("#6C3BEF"); val tHelp = Ui.c("#0E7490"); val tLogout = Ui.c("#334155"); val tDelete = Ui.c("#7F1D1D")
+    val fLine = One.LINE; val fSub = One.SUB; val fFace = One.TINT; val fFaceLine = One.TINT2; val fBtnOn = One.TINT; val fBadge = One.PRI
+    // TILE: the square behind an icon — the app's one purple (they were ten different dark colours)
+    val tNotifications = One.PRI; val tWallet = One.PRI; val tRefer = One.PRI; val tHost = One.PRI
+    val tVerification = One.PRI; val tMemberships = One.PRI; val tPrivacy = One.PRI; val tBlocked = One.PRI
+    val tSecurity = One.PRI; val tHelp = One.PRI; val tLogout = One.PRI; val tDelete = One.PRI
 }
 
 /** The rules of Profile.jsx (same as the server, the Control Center and the Wallet). */
@@ -295,65 +294,11 @@ object PUi {
         layoutParams = LinearLayout.LayoutParams(Ui.dpi(sizeDp), Ui.dpi(sizeDp))
     }
 
-    /** Square button on the purple top bar (back, settings, close): 44 × 44, round 12 */
-    fun headBtn(ctx: Context, label: String, d: Drawable, bg: Int = PC.headBtn, onClick: () -> Unit): FrameLayout = FrameLayout(ctx).apply {
-        background = Tf.box(bg, 12f)
-        contentDescription = label
-        addView(ImageView(ctx).apply { setImageDrawable(d) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        setOnClickListener { onClick() }
-        Ui.pressable(this, .97f)
-        layoutParams = LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f))
-    }
-
-    /**
-     * The flat purple top of Profile, Edit Profile and Settings: "TrueFind" and the page name between
-     * two buttons, then [children]. A soft circle at the top right (and a ring at the bottom left).
-     */
-    fun pageHead(ctx: Context, sub: String, left: View?, right: View?, children: List<View> = emptyList(), pad: Float = 52f, gap: Float = 20f,
-                 ring: Boolean = false, bg: Int = PC.head, subColor: Int = PC.onHead): FrameLayout {
-        val box = FrameLayout(ctx).apply { setBackgroundColor(bg); clipChildren = true }
-        box.addView(HeadDeco(ctx, ring), FrameLayout.LayoutParams(-1, -1))
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(20f), Ui.dpi(52f), Ui.dpi(20f), Ui.dpi(pad)) }
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(44f) }
-        if (left != null) row.addView(left, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
-        val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        t.addView(Tf.t(ctx, "TrueFind", 17f, Color.WHITE).lineH(22f))
-        t.addView(Tf.t(ctx, sub, 13f, subColor, false).lineH(18f))
-        row.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
-        if (right != null) {
-            val w = right.layoutParams?.width ?: LinearLayout.LayoutParams.WRAP_CONTENT
-            row.addView(right, LinearLayout.LayoutParams(w, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(12f) })
-        }
-        col.addView(row)
-        for (v in children) col.addView(v, (v.layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-1, -2)).apply { topMargin = Ui.dpi(gap) })
-        box.addView(col, FrameLayout.LayoutParams(-1, -2))
-        return box
-    }
-
-    private class HeadDeco(ctx: Context, private val ring: Boolean) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        // decoration only: takes the size of the top, never makes it bigger
-        override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(if (MeasureSpec.getMode(w) == MeasureSpec.EXACTLY) MeasureSpec.getSize(w) else 0, if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else 0)
-        override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            p.style = Paint.Style.FILL; p.color = Color.argb(15, 255, 255, 255)
-            // 240 circle at top −90, right −70
-            c.drawCircle(w + Ui.dp(70f) - Ui.dp(120f), -Ui.dp(90f) + Ui.dp(120f), Ui.dp(120f), p)
-            if (ring) {
-                // 170 ring (1.5 line) at bottom −70, left −60
-                p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.5f); p.color = Color.argb(31, 255, 255, 255)
-                c.drawCircle(-Ui.dp(60f) + Ui.dp(85f), h + Ui.dp(70f) - Ui.dp(85f), Ui.dp(85f) - Ui.dp(0.75f), p)
-            }
-        }
-    }
-
     /** Title row of a card: small square icon, title and one thing on the right */
     fun secHead(ctx: Context, iconInner: String, title: String, right: View?): LinearLayout {
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(44f) }
-        val tile = FrameLayout(ctx).apply { background = Tf.box(PC.tint, 8f) }
-        tile.addView(ImageView(ctx).apply { setImageDrawable(lu(iconInner, PC.head, 15f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        row.addView(tile, LinearLayout.LayoutParams(Ui.dpi(28f), Ui.dpi(28f)).apply { rightMargin = Ui.dpi(10f) })
-        row.addView(Tf.t(ctx, title, 15f, PC.ink).lineH(20f), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(ImageView(ctx).apply { setImageDrawable(lu(iconInner, One.PRI, 20f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        row.addView(One.section(ctx, title), LinearLayout.LayoutParams(0, -2, 1f))
         if (right != null) row.addView(right)
         return row
     }
@@ -368,10 +313,10 @@ object PUi {
 
     fun statusPill(ctx: Context, status: String): TextView {
         val (label, bg, fg) = when (status) {
-            "approved" -> Triple("Approved", Ui.c("#E8F7EE"), PC.green)
-            "pending" -> Triple("Under review", Ui.c("#FFF4E0"), Ui.c("#B45309"))
-            "rejected" -> Triple("Rejected", Ui.c("#FDECEC"), PC.red)
-            else -> Triple("Not applied", PC.faint, PC.sub)
+            "approved" -> Triple("Approved", One.GREEN_BG, One.GREEN)
+            "pending" -> Triple("Under review", One.AMBER_BG, One.AMBER)
+            "rejected" -> Triple("Rejected", One.RED_BG, One.RED)
+            else -> Triple("Not applied", One.TINT, One.SUB)
         }
         return Tf.t(ctx, label, 12f, fg).apply {
             gravity = Gravity.CENTER; background = Tf.box(bg, 999f); setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0)
@@ -380,17 +325,17 @@ object PUi {
         }
     }
 
-    /** dark square tile with a white line icon */
-    fun tile(ctx: Context, color: Int, iconInner: String, size: Float = 42f): FrameLayout = FrameLayout(ctx).apply {
-        background = Tf.box(color, (size * 0.27f).roundToInt().toFloat())
-        addView(ImageView(ctx).apply { setImageDrawable(lu(iconInner, Color.WHITE, (size * 0.48f).roundToInt().toFloat(), 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+    /** a light purple square with a purple line icon (the app's one icon square) */
+    fun tile(ctx: Context, @Suppress("UNUSED_PARAMETER") color: Int, iconInner: String, size: Float = 42f): FrameLayout = FrameLayout(ctx).apply {
+        background = One.soft((size * 0.32f).roundToInt().toFloat())
+        addView(ImageView(ctx).apply { setImageDrawable(lu(iconInner, One.PRI, (size * 0.48f).roundToInt().toFloat(), 2.1f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         layoutParams = LinearLayout.LayoutParams(Ui.dpi(size), Ui.dpi(size))
     }
 
-    /** Btn: 48 high, round 14, bold 15 — primary / light / danger */
-    fun btn(ctx: Context, label: String, kind: String = "primary", iconInner: String? = null, iconSize: Float = 18f, height: Float = 48f, radius: Float = 14f, onClick: () -> Unit): TfBtn {
-        val fg = when (kind) { "light" -> PC.plum; else -> Color.WHITE }
-        return TfBtn(ctx, label, kind, iconInner?.let { lu(it, fg, iconSize) }, height, radius, 15f).apply { setOnClickListener { onClick() } }
+    /** Btn: 48 high, a pill, bold 16 — primary / light / danger ([One.btnBg]) */
+    fun btn(ctx: Context, label: String, kind: String = "primary", iconInner: String? = null, iconSize: Float = 18f, height: Float = 48f, onClick: () -> Unit): TfBtn {
+        val fg = when (kind) { "light", "soft" -> One.DEEP; else -> Color.WHITE }
+        return TfBtn(ctx, label, kind, iconInner?.let { lu(it, fg, iconSize) }, height).apply { setOnClickListener { onClick() } }
     }
 
     /** icon + text side by side in the middle of a wide button (the web's centred flex row with a gap) */
@@ -409,37 +354,25 @@ object PUi {
         val ctx = layer.ctx
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.topRound(Color.WHITE, 24f)
-            setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(18f))
+            background = One.sheetBg()
+            setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(18f))
             isClickable = true
         }
-        panel.addView(View(ctx).apply { background = Tf.box(Ui.c("#D9D0FF"), 2f) }, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(4f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = Ui.dpi(14f) })
-        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
-        val tcol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        tcol.addView(Tf.t(ctx, title, 17f, PC.ink).lineH(22f))
-        if (!sub.isNullOrEmpty()) tcol.addView(para(ctx, sub, 12.5f, PC.sub, 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
-        head.addView(tcol, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
         var close: () -> Unit = {}
-        val x = FrameLayout(ctx).apply {
-            background = Tf.circle(PC.faint); contentDescription = "Close"
-            addView(ImageView(ctx).apply { setImageDrawable(lu(Lu.X, PC.ink, 17f, 2.4f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { close() }
-            Ui.pressable(this, .97f)
-        }
-        head.addView(x, LinearLayout.LayoutParams(Ui.dpi(34f), Ui.dpi(34f)))
-        panel.addView(head, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
+        panel.addView(One.grabber(ctx), One.grabberLp())
+        panel.addView(One.sheetHead(ctx, title, sub) { close() }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
         panel.addView(content, LinearLayout.LayoutParams(-1, -2))
-        close = layer.sheet(panel, Color.argb(115, 8, 17, 37), 0.92f, 20f, { false }, onClose)
+        close = layer.sheet(panel, One.SCRIM, 0.92f, 20f, { false }, onClose)
         return close
     }
 }
 
 /**
  * Confirm of Profile.jsx: centred box with Cancel / OK. [typeToConfirm] asks the member to
- * type a word first (DELETE). [dark]: black box with white text (Followers / Following).
+ * type a word first (DELETE). (Followers / Following had a black one until 23 Dec 2026: the same white box everywhere now.)
  * [onConfirm] gets this box: call [done] when the work ended, or [close].
  */
-class PConfirm(private val layer: TfLayer, title: String, text: String, confirmLabel: String = "OK", danger: Boolean = false, dark: Boolean = false,
+class PConfirm(private val layer: TfLayer, title: String, text: String, confirmLabel: String = "OK", danger: Boolean = false,
                typeToConfirm: String? = null, private val onConfirm: (PConfirm) -> Unit, onClosed: () -> Unit = {}) {
     private val ctx = layer.ctx
     private var busy = false
@@ -451,33 +384,32 @@ class PConfirm(private val layer: TfLayer, title: String, text: String, confirmL
     init {
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.box(if (dark) PC.fHead else Color.WHITE, 22f)
-            setPadding(Ui.dpi(18f), Ui.dpi(20f), Ui.dpi(18f), Ui.dpi(16f))
+            background = One.dialogBg()
+            setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(18f))
         }
-        card.addView(Tf.t(ctx, title, 17f, if (dark) Color.WHITE else PC.ink).apply { gravity = Gravity.CENTER })
-        card.addView(PUi.para(ctx, text, 13.5f, if (dark) PC.fOnHead else PC.sub, 19f).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(14f) })
+        card.addView(One.title(ctx, title, 20f).apply { gravity = Gravity.CENTER; maxLines = 3 })
+        card.addView(PUi.para(ctx, text, 14.5f, One.SUB, 20f).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(18f) })
         var input: TfInput? = null
         if (!typeToConfirm.isNullOrEmpty()) {
             input = TfInput(ctx, "Type $typeToConfirm to confirm").apply { gravity = Gravity.CENTER; contentDescription = "Type $typeToConfirm to confirm" }
             card.addView(input, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { bottomMargin = Ui.dpi(12f) })
         }
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        cancel = TfBtn(ctx, "Cancel", "light", null, 44f, 14f, 15f).apply {
-            if (dark) { background = Tf.box(PC.fHeadBtn, 14f); this.text.setTextColor(Color.WHITE) }
+        cancel = TfBtn(ctx, "Cancel", "light").apply {
             setOnClickListener { if (!busy) close() }
         }
-        ok = TfBtn(ctx, confirmLabel, if (danger) "danger" else "primary", null, 44f, 14f, 15f).apply {
+        ok = TfBtn(ctx, confirmLabel, if (danger) "danger" else "primary").apply {
             setOnClickListener { if (!busy && !off) { busy = true; refresh(); onConfirm(this@PConfirm) } }
         }
-        row.addView(cancel, LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f).apply { rightMargin = Ui.dpi(10f) })
-        row.addView(ok, LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f))
+        row.addView(cancel, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { rightMargin = Ui.dpi(10f) })
+        row.addView(ok, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f))
         card.addView(row)
         if (input != null) {
             ok.off = true
             input.onText = { t -> ok.off = t.trim().uppercase() != typeToConfirm }
         }
-        closer = layer.dialog(card, Color.argb(128, 8, 17, 37), 340f, 40f, { busy }) { closed = true; onClosed() }
+        closer = layer.dialog(card, One.SCRIM, 340f, 40f, { busy }) { closed = true; onClosed() }
     }
     private fun refresh() { ok.busy = busy; cancel.off = busy }
     /** the work ended (the box stays open) */
@@ -597,7 +529,7 @@ object PViewer {
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(16f)); isClickable = true }
             actions.forEachIndexed { i, a ->
                 val fg = if (a.danger) Ui.c("#FCA5A5") else Color.WHITE
-                val b = PUi.iconText(ctx, a.label, a.iconInner, 14f, fg, 17f, 7f, Tf.box(if (a.danger) Color.argb(46, 220, 38, 38) else Color.argb(31, 255, 255, 255), 14f)).apply {
+                val b = PUi.iconText(ctx, a.label, a.iconInner, 14f, fg, 17f, 7f, Tf.box(if (a.danger) Color.argb(46, 220, 38, 38) else Color.argb(31, 255, 255, 255), 999f)).apply {
                     setOnClickListener { a.onClick() }
                     Ui.pressable(this, .97f)
                 }

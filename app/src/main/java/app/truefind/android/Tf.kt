@@ -29,7 +29,7 @@ object Tf {
     fun isoNow(): String = IsoTime.isoUtc(System.currentTimeMillis())
 
     /** The True Find blue of the "long train" loader */
-    val BLUE = Ui.c("#6C4BFF")
+    val BLUE = One.PRI
 
     // ───────── text ─────────
     fun t(ctx: Context, s: CharSequence, sizeDp: Float, color: Int, bold: Boolean = true): TextView = TextView(ctx).apply {

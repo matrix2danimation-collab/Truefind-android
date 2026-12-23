@@ -58,7 +58,7 @@ class TfLoader @JvmOverloads constructor(ctx: Context, private val sizeDp: Float
 }
 
 /** The on / off switch of Profile (46 × 28). */
-class TfToggle @JvmOverloads constructor(ctx: Context, private val onColor: Int = Ui.c("#4A2FC5")) : View(ctx) {
+class TfToggle @JvmOverloads constructor(ctx: Context, private val onColor: Int = One.PRI) : View(ctx) {
     var on = false
         private set
     var onChange: ((Boolean) -> Unit)? = null
@@ -74,7 +74,7 @@ class TfToggle @JvmOverloads constructor(ctx: Context, private val onColor: Int 
     }
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(46f), Ui.dpi(28f))
     override fun onDraw(c: Canvas) {
-        p.color = blend(Ui.c("#CED5E5"), onColor, k)
+        p.color = blend(Ui.c("#D9D6E6"), onColor, k)
         r.set(0f, 0f, width.toFloat(), height.toFloat()); c.drawRoundRect(r, height / 2f, height / 2f, p)
         p.color = Color.WHITE
         val x = Ui.dp(3f) + (Ui.dp(21f) - Ui.dp(3f)) * k
@@ -85,11 +85,12 @@ class TfToggle @JvmOverloads constructor(ctx: Context, private val onColor: Int 
 }
 
 /**
- * Profile's button (Btn): primary purple, light white with a line, or danger red;
- * 48 high, round 14, bold 15. busy → the loader instead of the text.
+ * The app's button with a busy state (owner, 23 Dec 2026: every button the same — [One.btnBg]): a flat pill, purple
+ * ("primary", "dark"), white with an edge ("light"), light purple ("soft") or red ("danger"); 48 high, bold 16.
+ * busy → the loader instead of the text.
  */
 class TfBtn(ctx: Context, label: CharSequence, val kind: String = "primary", icon: Drawable? = null,
-            private val heightDp: Float = 48f, radiusDp: Float = 14f, sizeDp: Float = 15f) : FrameLayout(ctx) {
+            private val heightDp: Float = 48f, radiusDp: Float = 999f, sizeDp: Float = 16f) : FrameLayout(ctx) {
     val text: TextView
     private val loader: TfLoader
     var busy = false
@@ -98,19 +99,15 @@ class TfBtn(ctx: Context, label: CharSequence, val kind: String = "primary", ico
         set(v) { field = v; refresh() }
 
     init {
-        val (bg, fg) = when (kind) {
-            "light" -> Tf.box(Color.WHITE, radiusDp, 1.5f, Ui.c("#DED7FF")) to Ui.c("#3C2A8F")
-            "danger" -> Tf.box(Ui.c("#B91C1C"), radiusDp) to Color.WHITE
-            "dark" -> Tf.box(Ui.c("#12161F"), radiusDp) to Color.WHITE
-            else -> Tf.box(Ui.c("#4A2FC5"), radiusDp) to Color.WHITE
-        }
-        background = bg
+        val one = when (kind) { "light" -> "second"; "danger" -> "danger"; "soft" -> "soft"; else -> "main" }
+        val fg = One.btnInk(one)
+        background = One.btnBg(one, radiusDp)
         text = Tf.t(ctx, label, sizeDp, fg).apply {
             gravity = Gravity.CENTER
             if (icon != null) { compoundDrawablePadding = Ui.dpi(8f); setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null) }
         }
         addView(text, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        loader = TfLoader(ctx, 18f, if (kind == "light") Tf.BLUE else Color.WHITE).apply { visibility = GONE }
+        loader = TfLoader(ctx, 18f, if (kind == "light" || kind == "soft") One.PRI else Color.WHITE).apply { visibility = GONE }
         addView(loader, LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
         Ui.pressable(this, 0.97f)
     }
@@ -125,9 +122,11 @@ class TfBtn(ctx: Context, label: CharSequence, val kind: String = "primary", ico
  * fades. The phone's Back closes the top one first.
  */
 class TfLayer(private val host: FrameLayout) {
-    private class Item(val view: View, val back: () -> Boolean, val close: () -> Unit)
+    private class Item(val view: View, val back: () -> Boolean, val close: () -> Unit, val sheet: Boolean)
     private val stack = ArrayList<Item>()
     val open: Boolean get() = stack.isNotEmpty()
+    /** a pop-up from below is on top (a short message then shows above it: [TfToast.overSheet]) */
+    val sheetOpen: Boolean get() = stack.lastOrNull()?.sheet == true
     var onChange: (() -> Unit)? = null
     /** the page on top (theme 36: the Weekly Top page asks for its purple under the clock) */
     val top: View? get() = stack.lastOrNull()?.view
@@ -137,10 +136,10 @@ class TfLayer(private val host: FrameLayout) {
     fun closeAll() { for (i in stack.toList()) remove(i.view, false) }
     fun has(v: View) = stack.any { it.view === v }
 
-    private fun add(v: View, back: () -> Boolean, close: () -> Unit, z: Float) {
+    private fun add(v: View, back: () -> Boolean, close: () -> Unit, z: Float, sheet: Boolean = false) {
         v.elevation = Ui.dp(60f) + z
         host.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        stack.add(Item(v, back, close))
+        stack.add(Item(v, back, close, sheet))
         onChange?.invoke()
     }
 
@@ -157,7 +156,7 @@ class TfLayer(private val host: FrameLayout) {
      * Bottom sheet: dim + panel (already filled), sliding up (.34 s, 70 ms late).
      * The panel scrolls when taller than [maxFrac] of the screen. Returns close().
      */
-    fun sheet(panel: View, dim: Int = Color.argb(115, 11, 22, 49), maxFrac: Float = 0.88f, z: Float = 20f,
+    fun sheet(panel: View, dim: Int = One.SCRIM, maxFrac: Float = 0.88f, z: Float = 20f,
               locked: () -> Boolean = { false }, onClose: () -> Unit = {}): () -> Unit {
         val box = FrameLayout(ctx)
         val dimV = View(ctx).apply { setBackgroundColor(dim); alpha = 0f }
@@ -181,7 +180,7 @@ class TfLayer(private val host: FrameLayout) {
         }
         dimV.setOnClickListener { if (!locked()) close() }
         box.isClickable = true
-        add(box, { locked() }, close, z)
+        add(box, { locked() }, close, z, sheet = true)
         dimV.animate().alpha(1f).setDuration(200).start()
         scroll.translationY = 4000f
         scroll.post {
@@ -210,7 +209,7 @@ class TfLayer(private val host: FrameLayout) {
     }
 
     /** A centred dialog: dim + card popping in (scale .94 → 1). Tap on the dim closes unless locked. */
-    fun dialog(card: View, dim: Int = Color.argb(128, 11, 22, 49), widthDp: Float = 340f, z: Float = 40f,
+    fun dialog(card: View, dim: Int = One.SCRIM, widthDp: Float = 340f, z: Float = 40f,
                locked: () -> Boolean = { false }, onClose: () -> Unit = {}): () -> Unit {
         val box = FrameLayout(ctx)
         val dimV = View(ctx).apply { setBackgroundColor(dim) }
@@ -244,35 +243,37 @@ class TfLayer(private val host: FrameLayout) {
     }
 }
 
-/** A short message over everything (Home: above the bottom bar; Profile: under the status bar). */
+/**
+ * A short message over everything. One place for it on every page (one look, 23 Dec 2026): above the bottom bar's height —
+ * and at the top only while a pop-up from below is open ([overSheet]), so it never lies on the pop-up's button.
+ */
 class TfToast(private val host: FrameLayout) {
     private val main = Handler(Looper.getMainLooper())
     private var view: TextView? = null
+    var overSheet: () -> Boolean = { false }
     private val hide = Runnable { view?.let { v -> v.animate().alpha(0f).setDuration(180).withEndAction { host.removeView(v); if (view === v) view = null }.start() } }
 
-    /** top = true: under the status bar (Profile); else bottom above [bottomPx] (Home). */
+    /** [bottomPx]: how far above the bottom (a page with a bar or a box to write in); 0: the usual place */
+    @Suppress("UNUSED_PARAMETER")
     fun show(text: String, bad: Boolean = false, top: Boolean = false, bottomPx: Int = 0, ms: Long = 2600, style: String = "home") {
         main.removeCallbacks(hide)
         view?.let { host.removeView(it) }
         val ctx = host.context
-        val v = Tf.t(ctx, text, if (style == "home") 14.5f else 13.5f, Color.WHITE).apply {
+        val v = Tf.t(ctx, text, 14.5f, Color.WHITE).apply {
             gravity = Gravity.CENTER
             setLineSpacing(0f, 1.15f)
-            if (style == "home") {
-                background = Tf.box(Color.argb(235, 13, 25, 57), 999f)
-                setPadding(Ui.dpi(18f), Ui.dpi(11f), Ui.dpi(18f), Ui.dpi(11f))
-            } else {
-                background = Tf.box(if (bad) Ui.c("#7F1D1D") else Ui.c("#0D1A3A"), 14f)
-                setPadding(Ui.dpi(16f), Ui.dpi(11f), Ui.dpi(16f), Ui.dpi(11f))
-            }
+            // (one look, 23 Dec 2026: the same dark message on every page; a mistake is told by its words, in red)
+            background = One.toastBg(bad)
+            setPadding(Ui.dpi(18f), Ui.dpi(11f), Ui.dpi(18f), Ui.dpi(11f))
             maxWidth = (host.width * 0.88f).toInt().coerceAtLeast(Ui.dpi(200f))
             elevation = Ui.dp(200f)
             isClickable = false
         }
-        val lp = FrameLayout.LayoutParams(-2, -2, (if (top) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL)
-        if (top) lp.topMargin = Ui.dpi(36f) else lp.bottomMargin = bottomPx
+        val up = overSheet()
+        val lp = FrameLayout.LayoutParams(-2, -2, (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL)
+        if (up) lp.topMargin = Ui.dpi(24f) else lp.bottomMargin = if (bottomPx > 0) bottomPx else Ui.dpi(88f)
         host.addView(v, lp)
-        v.alpha = 0f; v.scaleX = if (style == "home") 1f else 0.94f; v.scaleY = v.scaleX
+        v.alpha = 0f; v.scaleX = 0.96f; v.scaleY = 0.96f
         v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start()
         view = v
         main.postDelayed(hide, ms)
@@ -280,19 +281,19 @@ class TfToast(private val host: FrameLayout) {
     fun clear() { main.removeCallbacks(hide); view?.let { host.removeView(it) }; view = null }
 }
 
-/** One-line text input styled like .tfp-input (48 high, round 12, 1.5 line; purple line when focused). */
+/** The box to type in (one look, 23 Dec 2026: [One.field]): 48 high, corners 16, a thin lavender edge — purple while typing. */
 @SuppressLint("ViewConstructor")
-class TfInput(ctx: Context, hint: String, multiLine: Boolean = false, lines: Int = 1, private val lineColor: Int = Ui.c("#DED7FF"),
-              private val focusColor: Int = Ui.c("#4A2FC5")) : EditText(ctx) {
+class TfInput(ctx: Context, hint: String, multiLine: Boolean = false, lines: Int = 1, private val lineColor: Int = One.EDGE,
+              private val focusColor: Int = One.PRI) : EditText(ctx) {
     var onText: ((String) -> Unit)? = null
     init {
         setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f))
         typeface = Ui.regular
-        setTextColor(Ui.c("#0D1A3A"))
-        setHintTextColor(Ui.c("#8D98B1"))
+        setTextColor(One.INK)
+        setHintTextColor(One.HINT)
         this.hint = hint
         includeFontPadding = false
-        background = Tf.box(Color.WHITE, 12f, 1.5f, lineColor)
+        background = Tf.box(Color.WHITE, One.R_FIELD, 1.5f, lineColor)
         if (multiLine) {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             setLines(lines); gravity = Gravity.TOP or Gravity.START
@@ -305,7 +306,7 @@ class TfInput(ctx: Context, hint: String, multiLine: Boolean = false, lines: Int
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
             minHeight = Ui.dpi(48f)
         }
-        setOnFocusChangeListener { _, f -> background = Tf.box(Color.WHITE, 12f, 1.5f, if (f) focusColor else lineColor) }
+        setOnFocusChangeListener { _, f -> background = Tf.box(Color.WHITE, One.R_FIELD, 1.5f, if (f) focusColor else lineColor) }
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}

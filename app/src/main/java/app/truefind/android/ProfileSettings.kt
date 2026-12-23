@@ -34,8 +34,8 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private class Item(val id: String, val title: String, val sub: String?, val icon: String, val color: Int, val go: String? = null, val action: (() -> Unit)? = null, val danger: Boolean = false)
 
     private val ease = PathInterpolator(.25f, .6f, .3f, 1f)
-    private val dim = View(ctx).apply { setBackgroundColor(Color.argb(115, 8, 17, 37)) }
-    private val aside = FrameLayout(ctx).apply { setBackgroundColor(Ui.c("#F6F6FA")) }
+    private val dim = View(ctx).apply { setBackgroundColor(One.SCRIM) }
+    private val aside = FrameLayout(ctx).apply { setBackgroundColor(One.PAGE) }
     private val listScroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val listCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private var panelView: View? = null
@@ -48,13 +48,10 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
     private var meHolder: FrameLayout? = null
     private var groupsCol: LinearLayout? = null
     private val notWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
-    // ── the look of Profile (owner, 30 Nov): light purple top, round white back button, white boxes on a pale page ──
-    // (set before init: init draws the list at once)
-    private val TOP = T36.BG
-    private val PAGE = Ui.c("#F6F6FA")
-    private val INK = T36.INK
-    private val GREY = Ui.c("#646478")
-    private val SEP = T36.LINE
+    // ── the look of the whole app (One.kt, 23 Dec 2026) ── (set before init: init draws the list at once)
+    private val INK = One.INK
+    private val GREY = One.SUB
+    private val SEP = One.LINE
     /** other words people look for, per setting: what is inside its screen (its title and the line under it are searched too) */
     private val words = mapOf(
         "notifications" to "notification alerts likes messages",
@@ -180,24 +177,9 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         else -> items().flatten().firstOrNull { it.id == id }?.title ?: ""
     }
 
-    private fun roundBack(desc: String, onClick: () -> Unit): View = FrameLayout(context).apply {
-        background = Tf.circle(Color.WHITE); elevation = Ui.dp(1.5f); contentDescription = desc
-        addView(ImageView(context).apply { setImageDrawable(PUi.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", INK, 20f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
-        setOnClickListener { onClick() }; Ui.pressableFirm(this, .94f)
-    }
-    /** the top of Settings and of each screen: light purple, back button, title (the clock's strip above it is the same
-     *  light purple — MainActivity's pageStrip, like Profile) */
-    private fun topBar(title: String, back: View, tagName: String? = null): LinearLayout {
-        val ctx = context
-        val bar = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(TOP, T36.BG))
-            setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(14f))
-        }
-        bar.addView(back, LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(14f) })
-        bar.addView(Tf.t(ctx, title, 20f, INK).lineH(26f).ell().apply { if (tagName != null) tag = tagName }, LinearLayout.LayoutParams(0, -2, 1f))
-        return bar
-    }
+    /** the top of Settings and of each screen: the app's one top bar */
+    private fun topBar(title: String, back: View, tagName: String? = null): LinearLayout =
+        One.bar(context, back, One.title(context, title).apply { if (tagName != null) tag = tagName })
 
     private fun renderList() {
         val ctx = context
@@ -205,10 +187,10 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             // the frame, once: the head, the search box, my card, the list, the wordmark
             listCol.removeAllViews()
             listCol.background = T36.page()
-            listCol.addView(topBar("Settings", roundBack("Close settings") { ps.closeDrawer() }), LinearLayout.LayoutParams(-1, -2))
+            listCol.addView(topBar("Settings", One.back(ctx, "Close settings") { ps.closeDrawer() }), LinearLayout.LayoutParams(-1, -2))
             val body = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL; background = T36.page()
-                setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(22f))
+                setPadding(Ui.dpi(16f), Ui.dpi(6f), Ui.dpi(16f), Ui.dpi(22f))
             }
             body.addView(searchBox(), LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
             val holder = FrameLayout(ctx); meHolder = holder
@@ -232,11 +214,11 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val ctx = context
         val me = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(68f)
-            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); background = Tf.box(Color.WHITE, 16f)
+            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); background = One.card()
             contentDescription = "Back to my profile"; setOnClickListener { ps.closeDrawer() }; Ui.pressableFirm(this, .97f)
         }
-        val fw = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E2DBFF"), 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
-        val face = PImg(ctx, round = true).apply { placeholder = Ui.c("#E2DBFF") }
+        val fw = FrameLayout(ctx).apply { background = Tf.circle(One.TINT, 1f, PC.wineLine); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
+        val face = PImg(ctx, round = true).apply { placeholder = One.TINT }
         fw.addView(face, FrameLayout.LayoutParams(-1, -1))
         face.set(ps.displayRaws)
         me.addView(fw, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
@@ -244,7 +226,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         mc.addView(Tf.t(ctx, ps.name.ifEmpty { "Your name" }, 15.5f, INK).lineH(20f).ell())
         mc.addView(Tf.t(ctx, "Joined ${PR.fmtDate(ps.joinedAt).ifEmpty { "—" }}", 13f, GREY, false).lineH(17f))
         me.addView(mc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
-        me.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#949BAC"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
+        me.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, One.HINT, 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
         return me
     }
 
@@ -258,7 +240,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
 
     private fun searchBox(): View {
         val ctx = context
-        fun edge(on: Boolean) = if (on) Tf.box(Color.WHITE, 16f, 1.5f, PC.head) else Tf.box(Color.WHITE, 16f)
+        fun edge(on: Boolean) = One.field(on)
         val box = FrameLayout(ctx).apply {
             background = edge(false)
             // when the cursor leaves the box it rests here (on old phones it would jump straight back into the box)
@@ -273,7 +255,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         val input = EditText(ctx).apply {
             background = null; setPadding(Ui.dpi(42f), 0, Ui.dpi(44f), 0)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); typeface = Ui.regular; includeFontPadding = false
-            setTextColor(PC.ink); setHintTextColor(Ui.c("#8D98B1"))
+            setTextColor(PC.ink); setHintTextColor(One.HINT)
             hint = "Search settings"
             isSingleLine = true; maxLines = 1; gravity = Gravity.CENTER_VERTICAL or Gravity.START
             inputType = InputType.TYPE_CLASS_TEXT
@@ -328,12 +310,12 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             return
         }
         for (group in groups) {
-            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); clipToOutline = true }
+            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); clipToOutline = true; setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
             val title = if (searching) "" else groupTitle(group)
-            if (title.isNotEmpty()) box.addView(Tf.t(ctx, title, 17f, INK).lineH(22f), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(10f) })
+            if (title.isNotEmpty()) box.addView(One.section(ctx, title), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(4f) })
             group.forEachIndexed { i, it ->
-                if (i > 0 || title.isNotEmpty()) box.addView(View(ctx).apply { setBackgroundColor(SEP) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
-                val red = Ui.c("#B42318")
+                if (i > 0) box.addView(View(ctx).apply { setBackgroundColor(SEP) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)).apply { leftMargin = Ui.dpi(52f) })
+                val red = One.RED
                 val row = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(58f)
                     setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
@@ -345,7 +327,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
                 tc.addView(Tf.t(ctx, it.title, 15f, if (it.danger) red else INK, false).lineH(20f))
                 if (!it.sub.isNullOrEmpty()) tc.addView(Tf.t(ctx, it.sub, 12.5f, GREY, false).lineH(16f).ell())
                 row.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
-                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#949BAC"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
+                row.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, One.HINT, 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
                 box.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
             col.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
@@ -374,7 +356,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         listScroll.animate().translationX(-aside.width * 0.25f).alpha(0f).setDuration(260).setInterpolator(ease).start()
         val ctx = context
         val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = T36.page(); isClickable = true }
-        page.addView(topBar(titleOf(id), roundBack("Back") { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
+        page.addView(topBar(titleOf(id), One.back(ctx) { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
         val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(24f)) }
         sc.addView(content, LayoutParams(-1, -2))
@@ -418,17 +400,24 @@ abstract class PPanel(val ctx: Context, val ps: ProfileScreen) {
     fun col(l: Float = 16f, t: Float = 4f, r: Float = 16f, b: Float = 24f) = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(l), Ui.dpi(t), Ui.dpi(r), Ui.dpi(b)) }
     fun lp(top: Float = 0f) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(top) }
     fun line(): View = View(ctx).apply { setBackgroundColor(PC.line) }
-    /** title + text rows with a line under each (Security, Help) */
-    fun infoList(into: LinearLayout, rows: List<Pair<String, String>>) {
-        for ((t, s) in rows) {
-            val r = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(13f), 0, Ui.dpi(13f)) }
-            r.addView(Tf.t(ctx, t, 14f, PC.ink))
-            r.addView(PUi.para(ctx, s, 13f, PC.sub, 19f), lp(3f))
-            into.addView(r, lp())
-            into.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
-        }
+    /** a white card of rows, a thin line between them ([addRow]) */
+    fun rowsCard(): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(3f), Ui.dpi(16f), Ui.dpi(3f)) }
+    fun addRow(card: LinearLayout, row: View) {
+        if (card.childCount > 0) card.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+        card.addView(row, lp())
     }
-    fun card(): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 18f, 1f, PC.line); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
+    /** title + text rows in one card (Security, Help) */
+    fun infoList(into: LinearLayout, rows: List<Pair<String, String>>) {
+        val c = rowsCard()
+        for ((t, s) in rows) {
+            val r = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(12f)) }
+            r.addView(Tf.t(ctx, t, 15f, PC.ink))
+            r.addView(PUi.para(ctx, s, 13.5f, PC.sub, 19f), lp(3f))
+            addRow(c, r)
+        }
+        into.addView(c, lp())
+    }
+    fun card(): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
 }
 
 class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
@@ -436,7 +425,7 @@ class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
     init { refresh() }
     /** Sounds (15 Dec 2026, Sounds.kt): the app's own sounds on / off, and True Find's ringtone for incoming calls */
     private fun soundsCard() {
-        val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 14f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
+        val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(4f), Ui.dpi(16f), Ui.dpi(4f)) }
         fun row(title: String, sub: String, on: Boolean, onSet: (Boolean) -> Unit) {
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(10f), 0, Ui.dpi(10f)) }
             val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -466,6 +455,8 @@ class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             view.addView(e, lp())
             return
         }
+        val listCard = rowsCard()
+        view.addView(listCard, lp())
         for (n in list) {
             val read = PR.truthy(n.opt("read")) || PR.truthy(n.opt("is_read"))
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(12f)) }
@@ -476,8 +467,7 @@ class PNotifications(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             if (title.isNotEmpty() && msg.isNotEmpty()) c.addView(Tf.t(ctx, msg, 13f, PC.sub, false), lp(2f))
             c.addView(Tf.t(ctx, PR.fmtDate(PR.s(n, "created_date")), 11.5f, PC.sub, false), lp(4f))
             row.addView(c, LinearLayout.LayoutParams(0, -2, 1f))
-            view.addView(row, lp())
-            view.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+            addRow(listCard, row)
         }
     }
 }
@@ -490,7 +480,7 @@ class PVerification(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val p = ps.profile
         val vi = ps.vInfo
         val st = ps.applyStatus
-        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)); background = Tf.box(if (vi.verified) Ui.c("#ECFDF3") else PC.faint, 18f) }
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)); background = if (vi.verified) Tf.box(One.GREEN_BG, One.R_CARD) else One.card() }
         top.addView(PUi.icon(ctx, PUi.lu(Lu.BadgeCheck, if (vi.verified) PC.green else PC.sub, 30f), 30f), LinearLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f)).apply { rightMargin = Ui.dpi(12f) })
         val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         tc.addView(Tf.t(ctx, if (vi.verified) "Your profile is verified" else if (vi.pending) "Verification under review" else "Not verified yet", 15f, PC.ink))
@@ -503,13 +493,14 @@ class PVerification(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         if (PR.truthy(p?.opt("voice_verification_status"))) rows.add("Voice" to p?.opt("voice_verification_status"))
         if (PR.truthy(p?.opt("pan_verification_status"))) rows.add("PAN card" to p?.opt("pan_verification_status"))
         rows.add((if (ps.isFemale) "Creator" else "Host") to (if (st == "none") "" else st))
+        val rc = rowsCard()
         for ((label, v) in rows) {
-            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(13f), Ui.dpi(2f), Ui.dpi(13f)) }
-            r.addView(Tf.t(ctx, label, 14f, PC.ink), LinearLayout.LayoutParams(0, -2, 1f))
+            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(13f), 0, Ui.dpi(13f)) }
+            r.addView(Tf.t(ctx, label, 15f, PC.ink), LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(PUi.statusPill(ctx, PR.norm(v)))
-            view.addView(r, lp())
-            view.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+            addRow(rc, r)
         }
+        view.addView(rc, lp(12f))
         if (st != "approved") view.addView(PUi.btn(ctx, if (ps.applyKind == "creator") "Become a Creator" else "Become a Host", "light") { ps.openPanel("apply") },
             LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(16f) })
     }
@@ -550,7 +541,7 @@ class PPrivacy(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
     override val view = col()
     private val tg = TfToggle(ctx, PC.wine).apply { contentDescription = "Show my location" }
     init {
-        val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Tf.box(Color.WHITE, 16f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
+        val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f)) }
         val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         t.addView(Tf.t(ctx, "Show my location", 14f, PC.ink))
         t.addView(Tf.t(ctx, "Only your city and state are shown.", 12.5f, PC.sub, false), lp(2f))
@@ -576,18 +567,19 @@ class PBlocked(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             view.addView(Tf.t(ctx, "You haven't blocked anyone.", 13.5f, PC.sub, false).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }, lp())
             return
         }
+        val bc = rowsCard()
+        view.addView(bc, lp())
         for (b in ps.blocked) {
             val name = PR.s(b, "blocked_name")
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(12f)) }
-            r.addView(Tf.t(ctx, name.ifEmpty { "U" }.take(1).uppercase(), 16f, PC.plum).apply { gravity = Gravity.CENTER; background = Tf.circle(PC.faint) },
+            r.addView(Tf.t(ctx, name.ifEmpty { "U" }.take(1).uppercase(), 16f, PC.plum).apply { gravity = Gravity.CENTER; background = Tf.circle(One.TINT) },
                 LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(12f) })
             r.addView(Tf.t(ctx, name.ifEmpty { "User" }, 14f, PC.ink).ell(), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
             r.addView(Tf.t(ctx, "Unblock", 13f, PC.wine).apply {
-                gravity = Gravity.CENTER; background = Tf.box(Color.TRANSPARENT, 10f, 1.5f, PC.line); setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
+                gravity = Gravity.CENTER; background = One.btnBg("second"); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
                 setOnClickListener { ps.unblock(b) }; Ui.pressableFirm(this, .97f)
-            }, LinearLayout.LayoutParams(-2, Ui.dpi(34f)))
-            view.addView(r, lp())
-            view.addView(line(), LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+            }, LinearLayout.LayoutParams(-2, Ui.dpi(One.BTN_SMALL)))
+            addRow(bc, r)
         }
     }
 }
@@ -720,9 +712,9 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             else -> "Earn money on True Find. Complete the steps below and apply."
         }
         c.addView(PUi.para(ctx, text, 13.5f, PC.sub, 19f), lp(10f))
-        if (status == "rejected" && reason.isNotEmpty()) c.addView(Tf.t(ctx, "Reason: $reason", 13f, Ui.c("#991B1B"), false).apply { background = Tf.box(Ui.c("#FDECEC"), 12f); setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f)) }, lp(10f))
+        if (status == "rejected" && reason.isNotEmpty()) c.addView(Tf.t(ctx, "Reason: $reason", 13f, One.RED, false).apply { background = Tf.box(One.RED_BG, 12f); setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f)) }, lp(10f))
         view.addView(c, lp())
-        view.addView(Tf.t(ctx, "What you need", 13f, PC.ink), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(8f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
+        view.addView(One.section(ctx, "What you need"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(8f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
         val m = minutes
         val needs = ArrayList<String>()
         if (kind == "host") needs.add(if (femaleHost) "At least 5 hours of video calls on True Find${if (m != null) " (you have ${m / 60} h ${m % 60} min)" else ""}"
@@ -740,7 +732,7 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             view.addView(row, lp())
         }
         if (kind == "host" && m != null && !minutesOk) {
-            val bar = FrameLayout(ctx).apply { background = Tf.box(PC.faint, 999f); clipToOutline = true }
+            val bar = FrameLayout(ctx).apply { background = Tf.box(One.TINT, 999f); clipToOutline = true }
             val fill = View(ctx).apply { background = Tf.box(PC.wine, 0f) }
             bar.addView(fill, FrameLayout.LayoutParams(0, -1))
             bar.post { (fill.layoutParams as FrameLayout.LayoutParams).width = (bar.width * minOf(1.0, m.toDouble() / needMinutes)).toInt(); fill.requestLayout() }
@@ -774,9 +766,9 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         }
         idIn.onText = { t -> val c = t.replace(Regex("\\s"), ""); if (c != t) { idIn.setText(c); idIn.setSelection(c.length) }; upiId = c }
         view.addView(idIn, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-        val warn = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = Tf.box(Ui.c("#FFF7ED"), 14f, 1f, Ui.c("#FED7AA")); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
-        warn.addView(PUi.icon(ctx, PUi.lu(Lu.AlertTriangle, Ui.c("#B45309"), 18f), 18f), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { topMargin = Ui.dpi(1f); rightMargin = Ui.dpi(10f) })
-        warn.addView(PUi.para(ctx, "Your UPI name must match your profile name (${name.ifEmpty { "your name" }}). If it does not match, your application will be rejected.", 12.5f, Ui.c("#7C2D12"), 18f, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        val warn = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = Tf.box(One.AMBER_BG, One.R_FIELD); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
+        warn.addView(PUi.icon(ctx, PUi.lu(Lu.AlertTriangle, One.AMBER, 18f), 18f), LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)).apply { topMargin = Ui.dpi(1f); rightMargin = Ui.dpi(10f) })
+        warn.addView(PUi.para(ctx, "Your UPI name must match your profile name (${name.ifEmpty { "your name" }}). If it does not match, your application will be rejected.", 12.5f, One.AMBER, 18f, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
         view.addView(warn, lp(12f))
         val ag = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val box = FrameLayout(ctx)

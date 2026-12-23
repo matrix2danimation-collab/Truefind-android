@@ -115,6 +115,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         callPill.elevation = Ui.dp(18f)
         root.addView(callPill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL))
         layer.onChange = { onChange() }
+        toast.overSheet = { layer.sheetOpen }
         // the keyboard came or went on Open Chat: its page takes the whole room above it (no bar in between)
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (openShown) root.post { fitOpenChat() } }
     }

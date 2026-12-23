@@ -471,7 +471,6 @@ class MainActivity : ComponentActivity() {
 
         boot("calls")
         wallet = WalletScreen(this, { p, state -> navigate(p, state) }, { walletBack() }, { url -> openCheckout(url) }, { app -> walletAddress(app) })
-        wallet.onHistory = { update() }   // theme 36: the strip under the clock follows the transactions page (ice) and back (purple)
         wallet.visibility = View.GONE
         root.addView(wallet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
@@ -1478,10 +1477,6 @@ class MainActivity : ComponentActivity() {
         // dark buttons on a light strip, light buttons on a dark one (the night call screens, 11 Dec 2026)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.4
     }
-    private val WALLET_TOP = Color.rgb(91, 59, 232)  /* theme 36 (was #5B21B6) */ // the Wallet's purple top (#5B21B6, owner 27 Nov): no white strip above it
-    private val PROFILE_TOP = Color.rgb(214, 205, 255) // Profile's light purple top, Blinkit-style (owner 28 Nov; theme 36: #D9CCFA → #D6CDFF)
-    private val CALLBACK_TOP = T36.BG  /* theme 36: the ice-blue page (was #F7F7FB) */ // Call Back's off-white page, on up under the clock (owner, 27 Nov)
-    private val HOME_TOP = Color.WHITE  // the new Home is white at its top (owner, 2 Dec 2026, the Claude Design "Home"); before: theme 36 (owner, 1 Dec 2026): the Ice Glass Home is ice blue at its top too (was the purple header #8A4CEC)
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
      *  Explore keeps its own purple strip (exploreStatusBar). */
@@ -1585,8 +1580,9 @@ class MainActivity : ComponentActivity() {
         roomShown = showRoom
         if (showRoom) roomStrips() else {
             appBg.bottom = null
-            navStrip(if (showSecret) Rs.BG_END else if (!inApp) T36.BG else if (showGirl && goOnline.bottomColor != null) goOnline.bottomColor!! else if (pages.navShown) Color.WHITE else T36.BG)   // the bar's blush (23 Nov); the sign-in pages' ice blue; theme 36: the white bottom bar, else the page's ice blue
-            pageStrip(if (show) null else if (showGirl) goOnline.topColor else if (showSecret) SD_TOP else if (!inApp) T36.BG else if (p == "/games" || p == "/open-chat" || p == "/expert-talk" || p.startsWith("/expert-talk/")) T36.BG else if (inApp && (p.isEmpty() || p == "/home")) (if (pages.layer.top is TopCreatorsPage) TopCreatorsPage.TOP else HOME_TOP) else if (inApp && p == "/wallet") (if (::wallet.isInitialized && wallet.historyShown) T36.BG else WALLET_TOP) else if (inApp && p == "/chats") CALLBACK_TOP else if (inApp && p == "/profile" && (search.isEmpty() || search.contains("settings="))) PROFILE_TOP else if (inApp && (p == "/profile/edit" || p == "/register/verification" || (p == "/profile" && search.contains("edit=1")))) PC.head else if (inApp && p == "/profile" && search.contains("people=")) PC.fHead else T36.BG)   // theme 36: every other page is the ice page (was white); the edit / verification pages' purple top and Followers' dark top under the clock
+            // one look (23 Dec 2026): every page is white from the clock to the phone's buttons; only "Finding match…" is dark
+            navStrip(if (showGirl) goOnline.bottomColor ?: One.PAGE else One.PAGE)
+            pageStrip(if (showGirl) goOnline.topColor else One.PAGE)
         }
         nightStrips()   // a call screen is up: its dark bottom wins
         // native Wallet: full screen
@@ -1655,9 +1651,8 @@ class MainActivity : ComponentActivity() {
         watchFrames()
         wallet.source = WalletDemo(scene)
         wallet.setShown(true, if (scene.startsWith("secret")) "app=secret" else "")
-        // (theme 36) the strips the real app shows: the Wallet's purple, the transactions page's ice blue
-        pageStrip(WALLET_TOP); navStrip(T36.BG)
-        wallet.onHistory = { pageStrip(if (wallet.historyShown) T36.BG else WALLET_TOP) }
+        // (the strips the real app shows)
+        pageStrip(One.PAGE); navStrip(One.PAGE)
         val open = intent.getStringExtra("tf_open").orEmpty()
         if (open.isNotEmpty()) root.postDelayed({ wallet.previewOpen(open) }, 2500)
     }
@@ -2122,7 +2117,7 @@ class MainActivity : ComponentActivity() {
             // opening stopped at that time; "games-intro-film" = the opening one frame at a time (filmGamesIntro)
             val intro = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-intro-") }
             if (intro != null) {
-                root.post { pages.startPreview(preview, ""); pageStrip(HOME_TOP) }
+                root.post { pages.startPreview(preview, ""); pageStrip(One.PAGE) }
                 root.postDelayed({
                     GameApi.demo = true
                     val gi = gamesIntroOver(window.decorView as ViewGroup, open = {
@@ -2147,22 +2142,10 @@ class MainActivity : ComponentActivity() {
                 }, 4000)
                 return
             }
-            // (theme 36) the strip the real app shows on that page: Home's ice (the Weekly Top's purple when it is open), the
-            // Profile's lavender, the purple / dark tops of the edit, verification and Followers pages, else the ice page
             root.post {
                 val open = intent.getStringExtra("tf_open").orEmpty()
                 pages.startPreview(preview, open)
-                pageStrip(when {
-                    preview.startsWith("home") -> if (open == "all" || open == "all2") TopCreatorsPage.TOP else HOME_TOP   // (the Weekly Top opens a moment later)
-                    preview.startsWith("builder") || preview.startsWith("verify") -> PC.head
-                    preview.startsWith("profile") -> when {
-                        open.startsWith("edit=1") -> PC.head
-                        open.startsWith("people=") -> PC.fHead
-                        open.isEmpty() || open == "scroll" || open.startsWith("settings=") -> PROFILE_TOP
-                        else -> T36.BG
-                    }
-                    else -> T36.BG
-                })
+                pageStrip(One.PAGE)
             }
             return
         }

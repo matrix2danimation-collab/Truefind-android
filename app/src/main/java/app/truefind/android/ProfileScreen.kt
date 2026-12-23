@@ -642,16 +642,16 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 val icon = ImageView(ctx)
                 ic.addView(icon, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
                 inRow.addView(ic, LinearLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f)).apply { rightMargin = Ui.dpi(10f) })
-                inRow.addView(Tf.t(ctx, key, 13.5f, PC.ink).ell(), LinearLayout.LayoutParams(0, -2, 1f))
+                inRow.addView(Tf.t(ctx, key, 14.5f, PC.ink).ell(), LinearLayout.LayoutParams(0, -2, 1f))
                 cell.addView(inRow, FrameLayout.LayoutParams(-1, -1))
                 val tick = FrameLayout(ctx).apply { background = Tf.circle(PC.wine) }
                 tick.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Color.WHITE, 11f, 3.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
                 cell.addView(tick, FrameLayout.LayoutParams(Ui.dpi(17f), Ui.dpi(17f), Gravity.END or Gravity.TOP).apply { topMargin = Ui.dpi(5f); rightMargin = Ui.dpi(5f) })
                 val paint = {
                     val on = sel.contains(key)
-                    cell.background = Tf.box(if (on) Ui.c("#EFEBFF") else Color.WHITE, 13f, 1.5f, if (on) PC.wine else PC.line)
-                    ic.background = Tf.box(if (on) PC.wine else PC.faint, 9f)
-                    icon.setImageDrawable(PUi.lu(inner, if (on) Color.WHITE else PC.plum, 16f, 2.1f))
+                    cell.background = Tf.box(if (on) One.TINT else Color.WHITE, One.R_FIELD, 1.5f, if (on) One.PRI else One.EDGE)
+                    ic.background = Tf.box(if (on) One.PRI else One.TINT, 10f)
+                    icon.setImageDrawable(PUi.lu(inner, if (on) Color.WHITE else One.PRI, 16f, 2.1f))
                     tick.visibility = if (on) VISIBLE else GONE
                     cell.contentDescription = key + if (on) ", selected" else ""
                 }
@@ -689,20 +689,18 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             return
         }
         center.gravity = Gravity.CENTER; center.setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0)
-        center.addView(PUi.wordmark(ctx, 24f), LinearLayout.LayoutParams(-2, -2))
+        center.addView(BrandLogo(ctx, 32f), LinearLayout.LayoutParams(-2, -2))
         center.addView(Tf.t(ctx, loadError.ifEmpty { "Your profile is not set up yet." }, 14f, PC.sub, false).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(14f) })
         val b = if (loadError.isNotEmpty()) PUi.btn(ctx, "Try again", "primary", Lu.RefreshCw, 17f) { load() } else PUi.btn(ctx, "Complete my profile") { pages.go("/welcome") }
         center.addView(b, LinearLayout.LayoutParams(min(Ui.dpi(280f), resources.displayMetrics.widthPixels - Ui.dpi(48f)), Ui.dpi(48f)).apply { topMargin = Ui.dpi(14f) })
     }
 
-    private fun cardBox(radius: Float = 18f) = Tf.box(Color.WHITE, radius, 1f, PC.line)
+    private fun cardBox() = One.card()
 
-    // ═════════════════ 28 Nov (owner): the page laid out like Blinkit's "Your account", in light purple ═════════════════
-    private val TOP = Color.WHITE
-    private val PAGE = Color.WHITE
-    private val INK = T36.INK
-    private val GREY = Ui.c("#646478")
+    // ═════════════════ the page (28 Nov 2026, owner: laid out like Blinkit's "Your account"; one look: 23 Dec 2026) ═════════════════
+    private val INK = One.INK
+    private val GREY = One.SUB
     private var photoSheetBox: LinearLayout? = null
     /** the photos on the page itself, and the premium templates under "Templates" */
     private var photoInline: LinearLayout? = null
@@ -710,25 +708,15 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var photoSheetClose: (() -> Unit)? = null
     /** the bar that stays at the top once the name has scrolled away (Blinkit: "← Profile") */
     private val stickBar = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        setBackgroundColor(Color.WHITE); elevation = Ui.dp(1f); alpha = 0f; visibility = GONE
-        setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f)); isClickable = true
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(One.PAGE); alpha = 0f; visibility = GONE; isClickable = true
     }
     private var nameBottom = Ui.dpi(260f)
 
-    private fun roundBack(): View = FrameLayout(context).apply {
-        background = Tf.circle(Color.WHITE)
-        elevation = Ui.dp(1.5f)
-        contentDescription = "Back"
-        addView(ImageView(context).apply { setImageDrawable(PUi.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", INK, 20f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        setOnClickListener { pages.historyBack() }
-        Ui.pressable(this, .94f)
-    }
-
     private fun setupStick() {
         if (stickBar.parent != null) return
-        stickBar.addView(roundBack(), LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)))
-        stickBar.addView(Tf.t(context, "Profile", 17f, INK), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(14f) })
+        stickBar.addView(One.bar(context, "Profile") { pages.historyBack() }, LinearLayout.LayoutParams(-1, -2))
+        stickBar.addView(View(context).apply { setBackgroundColor(One.LINE) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
         addView(stickBar, LayoutParams(-1, -2, Gravity.TOP))
         scroll.viewTreeObserver.addOnScrollChangedListener { syncStick() }
     }
@@ -761,31 +749,28 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         stickBar.alpha = 0f; stickBar.isClickable = false; stickBar.visibility = GONE
     }
 
-    /** one line of a list: icon, words, (value), arrow — it sinks a little under the finger (the owner's Blinkit video) */
-    private fun listRow(icon: String, label: String, value: String = "", valueColor: Int = GREY, arrow: Boolean = true, onClick: (() -> Unit)? = null): LinearLayout {
+    /** one line of a list: icon, words, arrow — like the lines of Settings */
+    private fun listRow(icon: String, label: String, onClick: () -> Unit): LinearLayout {
         val ctx = context
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(Ui.dpi(16f), 0, Ui.dpi(14f), 0); minimumHeight = Ui.dpi(52f)
-            background = Tf.box(Color.WHITE, 12f)
-            contentDescription = if (value.isNotEmpty()) "$label: $value" else label
+            setPadding(Ui.dpi(16f), 0, Ui.dpi(14f), 0)
+            contentDescription = label
+            setOnClickListener { onClick() }; Ui.pressable(this, .97f)
         }
-        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, INK, 21f, 1.7f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
-        r.addView(Tf.t(ctx, label, 15f, INK, false).lineH(20f).ell(), LinearLayout.LayoutParams(0, -2, 1f))
-        if (value.isNotEmpty()) r.addView(Tf.t(ctx, value, 13.5f, valueColor, valueColor != GREY).lineH(18f).ell(), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(8f); rightMargin = Ui.dpi(if (arrow) 6f else 2f) })
-        if (arrow) r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, Ui.c("#949BAC"), 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
-        if (onClick != null) { r.setOnClickListener { onClick() }; Ui.pressable(r, .96f) }
+        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, One.PRI, 21f, 1.9f)) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(14f) })
+        r.addView(Tf.t(ctx, label, 15f, INK).lineH(20f).ell(), LinearLayout.LayoutParams(0, -2, 1f))
+        r.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, One.HINT, 18f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f)))
         return r
     }
 
-    /** a white box with a title and lines (thin lines between them) */
-    private fun listBox(title: String, rows: List<View>): LinearLayout {
+    /** a white card of lines, a thin line between them */
+    private fun listBox(rows: List<View>): LinearLayout {
         val ctx = context
-        val b = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f); clipChildren = false }
-        if (title.isNotEmpty()) b.addView(Tf.t(ctx, title, 17f, INK).lineH(22f), LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(10f) })
+        val b = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f), Ui.dpi(1f)) }
         rows.forEachIndexed { i, v ->
-            if (i > 0 || title.isNotEmpty()) b.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E9E4FF")) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
-            b.addView(v, LinearLayout.LayoutParams(-1, Ui.dpi(52f)))
+            if (i > 0) b.addView(View(ctx).apply { setBackgroundColor(One.LINE) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)).apply { leftMargin = Ui.dpi(52f) })
+            b.addView(v, LinearLayout.LayoutParams(-1, Ui.dpi(56f)))
         }
         return b
     }
@@ -820,29 +805,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         pageCol.removeAllViews()
         pageCol.setBackgroundColor(Color.WHITE)
 
-        // ── the top: light purple fading into the page, round back button, big photo, name, Online · place ──
-        val top = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(TOP, Color.WHITE, PAGE))
-            setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(18f))
-            clipChildren = false
-        }
-        val bar = FrameLayout(ctx)
-        bar.addView(roundBack(), FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.START or Gravity.CENTER_VERTICAL))
-        bar.addView(Tf.t(ctx, "Profile", 21f, T36.INK), FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(50f) })
-        bar.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(T36.TINT); contentDescription = "Wallet"
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Wallet, T36.PRI, 20f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { pages.go("/wallet") }; Ui.pressable(this)
-        }, FrameLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(48f) })
-        // Settings in the top-right corner (owner, 30 Nov)
-        bar.addView(FrameLayout(ctx).apply {
-            contentDescription = "Settings"   // just the icon, no white circle behind it (owner, 30 Nov)
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Settings, INK, 24f, 1.8f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { openDrawer(null) }; Ui.pressable(this, .94f)
-        }, FrameLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.END or Gravity.CENTER_VERTICAL))
-        top.addView(bar, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
+        // ── the top: the app's top bar with the Wallet and Settings (owner, 30 Nov: Settings in the top-right corner) ──
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(18f)); clipChildren = false }
+        pageCol.addView(One.bar(ctx, "Profile", listOf(
+            One.round(ctx, PUi.lu(Lu.Wallet, INK, 20f, 2f), "Wallet") { pages.go("/wallet") },
+            One.round(ctx, PUi.lu(Lu.Settings, INK, 21f, 1.9f), "Settings") { openDrawer(null) })) { pages.historyBack() }, LinearLayout.LayoutParams(-1, -2))
 
         // ── Instagram-style top (owner, 4 Dec 2026): photo on the left; name, Online, place, Followers · Following ──
         val fol = followCounts?.get(0) ?: PR.countOf(p, listOf("followers_count", "followers"))
@@ -859,11 +826,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         pageCol.addView(top, LinearLayout.LayoutParams(-1, -2))
         top.post { nameBottom = (top.bottom - Ui.dpi(40f)).coerceAtLeast(Ui.dpi(120f)) }
 
-        val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), Ui.dpi(20f)); clipChildren = false }
+        val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(20f)); clipChildren = false }
 
         val bioText = PR.s(p, "bio")
         val ban = Tf.row(ctx).apply {
-            setPadding(Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f))
+            setPadding(0, Ui.dpi(8f), Ui.dpi(4f), Ui.dpi(8f))
             minimumHeight = Ui.dpi(44f)
             contentDescription = if (bioText.isEmpty()) "Add your bio" else "Edit bio: $bioText"
             setOnClickListener { bioSheet() }; Ui.pressable(this, .97f)
@@ -877,41 +844,32 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // ── three tiles: Edit Profile, Share Profile, Dashboard ──
         val tiles = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
         listOf(Triple(Lu.Pencil, "Edit Profile") { openEdit() }, Triple(Lu.Share2, "Share Profile") { share() }, Triple(Lu.LayoutDashboard, "Dashboard") { pages.go("/dashboard") }).forEachIndexed { i, (ic, t, go) ->
-            val color = if (i == 0) Color.WHITE else T36.INK
+            val color = if (i == 0) Color.WHITE else One.DEEP
             val tile = Tf.row(ctx, Gravity.CENTER).apply {
-                background = Tf.box(if (i == 0) T36.PRI else T36.BG, 12f)
+                background = One.btnBg(if (i == 0) "main" else "soft")
                 contentDescription = t; setOnClickListener { go() }; Ui.pressable(this, .97f)
             }
             if (resources.displayMetrics.widthPixels >= Ui.dpi(375f)) {
                 tile.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(ic, color, 15f, 2f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
             }
             tile.addView(Tf.t(ctx, t, 12.5f, color).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            tiles.addView(tile, Tf.ll(0, Ui.dpi(46f), 1f, l = if (i > 0) 6f else 0f))
+            tiles.addView(tile, Tf.ll(0, Ui.dpi(44f), 1f, l = if (i > 0) 8f else 0f))
         }
         body.addView(tiles, gap(4f))
-        val weekly = Tf.row(ctx).apply {
-            background = Tf.box(T36.TINT, 16f)
-            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
-            setOnClickListener { pages.home.sheets.allCreators() }; Ui.pressable(this, .98f)
-        }
-        weekly.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, T36.PRI, 24f, 2f)) }, Tf.ll(Ui.dpi(24f), Ui.dpi(24f), r = 12f))
-        weekly.addView(Tf.t(ctx, "Weekly top creators", 15f, T36.INK), Tf.ll(0, Tf.W, 1f))
-        weekly.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronRight, T36.PRI, 20f, 2f)) })
-        body.addView(weekly, gap(14f))
-
-        val options = LinearLayout(ctx).apply { gravity=Gravity.CENTER }
-        options.addView(shopBox(Lu.User, "Avatar") { changeAvatar() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-        body.addView(options,LinearLayout.LayoutParams(-1,-2).apply { topMargin=Ui.dpi(20f) })
+        // Weekly top creators · Avatar, in one card like the lines of Settings (a second fast tap while a page slides in does nothing)
+        body.addView(listBox(listOf(
+            listRow(Lu.Crown, "Weekly top creators") { pages.home.sheets.allCreators() },
+            listRow(Lu.User, "Avatar") { if (shopPage == null) changeAvatar() })), gap(16f))
 
         // ── Log out, last (everything else is in Settings, top right) ──
         val lo = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = Tf.box(Color.WHITE, 14f, 1.5f, Ui.c("#FCD7D7")); contentDescription = "Log out"
+            background = One.btnBg("second"); contentDescription = "Log out"
             setOnClickListener { doLogout() }; Ui.pressable(this, .97f)
         }
-        lo.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.LogOut, Ui.c("#DC2626"), 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
-        lo.addView(Tf.t(ctx, "Log out", 15.5f, Ui.c("#DC2626")).lineH(20f))
-        body.addView(lo, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(22f) })
+        lo.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.LogOut, One.RED, 20f, 2f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)).apply { rightMargin = Ui.dpi(8f) })
+        lo.addView(Tf.t(ctx, "Log out", 16f, One.RED).lineH(20f))
+        body.addView(lo, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(16f) })
 
         // ── at the very bottom: when I joined, True Find + the version, grey, and the rights line (owner, 8 Dec 2026:
         // "बंदा कब ज्वाइन करा था, और ऑल रिजर्व 2026 फ्रॉम ट्रू फाइंड") ──
@@ -929,22 +887,6 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun gap(dp: Float) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(dp) }
-
-    /** a small white box with a purple icon and its word (Avatar / Templates in the Photos line, owner 7 Dec 2026) */
-    private fun shopBox(icon: String, word: String, go: () -> Unit): View {
-        val ctx = context
-        return LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#EBEAF1"))
-            setPadding(Ui.dpi(9f), 0, Ui.dpi(11f), 0)
-            contentDescription = word
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, Ui.c("#6C3BEF"), 15f, 2.1f)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(5f) })
-            addView(Tf.t(ctx, word, 13f, INK).lineH(17f).apply { maxLines = 1 })
-            // one tap opens one page: a second fast tap while it slides in does nothing
-            setOnClickListener { if (shopPage == null) go() }
-            Ui.pressable(this, .95f)
-        }
-    }
 
     /**
      * "NEW" on Templates with a neon shine, seen from far (owner, 30 Nov): the same purple tag and words, a soft purple glow
@@ -1094,11 +1036,11 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = Tf.box(Color.WHITE, 16f, 1f, PC.line); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+            background = One.card(); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
             contentDescription = title; setOnClickListener { go() }; Ui.pressable(this, .97f)
         }
-        val ic = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#F1EDFF")) }
-        ic.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, INK, 22f, 1.8f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
+        val ic = FrameLayout(ctx).apply { background = One.soft(14f) }
+        ic.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(icon, One.PRI, 22f, 1.8f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
         r.addView(ic, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)).apply { rightMargin = Ui.dpi(12f) })
         val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         t.addView(Tf.t(ctx, title, 16f, INK).lineH(20f))
@@ -1138,13 +1080,13 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         layoutParams = ViewGroup.LayoutParams(-2, Ui.dpi(hDp))
     }
 
-    private fun flatBtn(label: String, inner: String, bg: Int, fg: Int, onClick: () -> Unit): View = PUi.iconText(context, label, inner, 15f, fg, 16f, 8f, Tf.box(bg, 12f)).apply {
+    private fun flatBtn(label: String, inner: String, bg: Int, fg: Int, onClick: () -> Unit): View = PUi.iconText(context, label, inner, 15f, fg, 16f, 8f, Tf.box(bg, 999f)).apply {
         setOnClickListener { onClick() }; Ui.pressable(this, .97f)
     }
 
     private fun infoCard(inner: String, tileBg: Int, tileFg: Int, label: String, value: String, valueColor: Int, onClick: (() -> Unit)?): LinearLayout {
         val ctx = context
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = cardBox(16f); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = cardBox(); setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
         val t = FrameLayout(ctx).apply { background = Tf.box(tileBg, 9f) }
         t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(inner, tileFg, 16f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         c.addView(t, LinearLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f)).apply { rightMargin = Ui.dpi(10f) })
