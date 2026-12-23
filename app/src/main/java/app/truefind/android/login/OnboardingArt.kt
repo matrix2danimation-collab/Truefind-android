@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import app.truefind.android.BrandLogo
 import app.truefind.android.T36
 import app.truefind.android.Ui
 
@@ -19,7 +20,6 @@ internal object OnboardingArt {
     private data class Crop(val asset: String, val x: Int, val y: Int, val w: Int, val h: Int)
     private val crops = mapOf(
         "mobile_header" to Crop("mobile_reference.webp", 148, 318, 758, 969),
-        "brand" to Crop("onboarding_reference.webp", 205, 166, 130, 27),
         // cut from the same approved design, without the buttons painted on it (a piece of its green tick, its camera and
         // "Add Photo" showed on the page beside the real ones; 23 Dec 2026)
         "male_card" to Crop("male_card.webp", 0, 0, 208, 272),
@@ -65,8 +65,7 @@ internal object OnboardingArt {
             setPadding(Ui.dpi(24f), Ui.dpi(28f), Ui.dpi(24f), 0)
         }
         val row = LK.row(ctx)
-        val logo = image(ctx, "brand").apply { contentDescription = "TrueFind"; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES }
-        row.addView(logo, LK.lp(Ui.dpi(97f), Ui.dpi(23f)))
+        row.addView(BrandLogo(ctx, 30f), LK.lp())
         row.addView(View(ctx), LK.lp(0, 1, weight = 1f))
         if (step >= 3) row.addView(T36.t(ctx, "Step $step of 5", 12f, T36.MUT, 500).apply {
             background = CssBox(LK.c("#F4F4F5"), 999f)

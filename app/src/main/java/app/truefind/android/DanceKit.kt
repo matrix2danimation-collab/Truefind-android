@@ -237,21 +237,8 @@ object DK {
     }
     fun italic(): Typeface = Typeface.create(Ui.bold, Typeface.BOLD_ITALIC)
 
-    /** "True Find" in the web's gradient italic, with the heart */
-    fun logo(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        addView(ImageView(ctx).apply { setImageDrawable(LogoHeart()) }, LinearLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(24f)))
-        val tv = object : TextView(ctx) {
-            override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-                super.onSizeChanged(w, h, ow, oh)
-                paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, Ui.c("#9077ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
-            }
-        }
-        // (the slanted "d" leans out of its own width and a text box cuts there: a thin space after it keeps it whole, 23 Dec 2026)
-        tv.setText(R.string.label_dance_kit_true_find); tv.typeface = italic(); tv.includeFontPadding = false
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); tv.setTextColor(Ui.c("#7b5eff")); tv.isSingleLine = true
-        addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dpi(6f) })
-    }
+    /** the app's logo (Brand.kt) in the top bar */
+    fun logo(ctx: Context): View = BrandLogo(ctx, 28f)
 
     // ── buttons ──
     /** btn(): purple pill, white bold text, optional icon */
@@ -514,21 +501,6 @@ class VerifiedBadge(sizeDp: Float) : Drawable() {
     override fun draw(c: Canvas) {
         c.withSave { c.translate(bounds.left.toFloat(), bounds.top.toFloat()); c.scale(bounds.width() / 24f, bounds.height() / 24f)
         c.drawPath(star, fill); c.drawPath(tick, line); }
-    }
-    override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(cf: ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
-}
-
-/** The heart of the "True Find" logo (DanceLogo). */
-class LogoHeart : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val heart = PathParser.createPathFromPathData("M13 21.5C6 16.6 2 12.9 2 8.4 2 5.3 4.4 3 7.4 3c2.2 0 4.1 1.2 5.6 3.1C14.5 4.2 16.4 3 18.6 3 21.6 3 24 5.3 24 8.4c0 4.5-4 8.2-11 13.1z")
-    override fun draw(c: Canvas) {
-        val b = bounds
-        c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 26f, b.height() / 24f)
-        p.shader = LinearGradient(0f, 0f, 26f, 24f, Ui.c("#9982ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
-        c.drawPath(heart, p); }
     }
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}

@@ -370,7 +370,7 @@ class AppStatus(
         if (!on) { updView?.let { setVisible(it, false) }; return }
         val v = updView ?: run {
             val (page, col) = column(act)
-            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(BrandLogo(act, 34f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
             col.addView(iconBox(act, UPDATE_ICON, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
             col.addView(Tf.t(act, "Update True Find", 19f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
             col.addView(Tf.t(act, "A new version of True Find is ready. Please update to keep using the app.", 14f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(20f) },
@@ -420,7 +420,7 @@ class AppStatus(
         if (!on) { maintView?.let { setVisible(it, false) }; return }
         val v = maintView ?: run {
             val (page, col) = column(act)
-            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(BrandLogo(act, 34f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
             col.addView(iconBox(act, AdIc.MaintWrench, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
             col.addView(Tf.t(act, "We'll be back soon", 19f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
             val msg = Tf.t(act, "", 14f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(20f) }
@@ -566,7 +566,7 @@ class AppStatus(
     private fun buildError(kind: String): FrameLayout {
         if (kind == "crash" || kind == "load-server") {
             val (page, col) = column(act)
-            col.addView(Tf.t(act, "True Find", 22f, Ui.c("#4A2FC5")).apply { letterSpacing = 0.2f / 22f }, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
+            col.addView(BrandLogo(act, 34f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(26f) })
             col.addView(iconBox(act, AdIc.ErrorMark, Ui.c("#4A2FC5")), LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)).apply { bottomMargin = Ui.dpi(16f) })
             col.addView(Tf.t(act, "Something went wrong", 18f, Ui.c("#12161F")).apply { gravity = Gravity.CENTER })
             col.addView(Tf.t(act, if (kind == "crash") "Sorry, this screen ran into a problem. Our team has been told. Please try again." else "True Find could not open right now. Please try again.", 13.5f, Ui.c("#545C6F"), false).apply { gravity = Gravity.CENTER; lineH(19f) },

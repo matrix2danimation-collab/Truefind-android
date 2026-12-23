@@ -20,6 +20,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
+import app.truefind.android.Brand
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.min
@@ -93,8 +94,6 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         const val MAX_GROW = 1.2f
         private val INK = 0xff121826.toInt()
         private val PURPLE = 0xff5b1fc4.toInt()
-        private val LOGO_INK = 0xff22105a.toInt()
-        private val LOGO_ICON = 0xff5f22c4.toInt()
         private val SUB = 0xff2b3240.toInt()
         private val FOOT = 0xff6b7686.toInt()
     }
@@ -103,7 +102,6 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
         Typeface.createFromAsset(context.assets, "fonts/$name")
     } catch (e: Exception) { fallback }
     private val fBlack = font("PlusJakartaSans-ExtraBold.ttf", Typeface.DEFAULT_BOLD)
-    private val fBold = font("PlusJakartaSans-Bold.ttf", Typeface.DEFAULT_BOLD)
     private val fMedium = font("TrueFindSans-Medium.ttf", Typeface.DEFAULT)
     private val fRegular = font("TrueFindSans-Regular.ttf", Typeface.DEFAULT)
 
@@ -207,33 +205,8 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
             return 100f * width * s / tp.measureText(text)
         }
 
-        // ── TRUEFIND (icon x 53–112, y 132–187; name x 129–307, baseline 172) ──
-        val ic = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LOGO_ICON; strokeCap = Paint.Cap.ROUND; strokeWidth = 5.4f * s }
-        val bars = floatArrayOf(55.8f,151.6f,165.4f, 65.5f,143.5f,173.5f, 75.3f,133f,184f, 84.9f,147.3f,169f, 94.9f,140.4f,161f, 104.9f,151.6f,161f)
-        for (i in bars.indices step 3) c.drawLine(x(bars[i]), top(bars[i + 1], s), x(bars[i]), top(bars[i + 2], s), ic)
-        val bcx = x(99.9f); val bcy = top(174.7f, s)
-        val badge = Path()
-        val n = 9
-        for (k in 0 until n * 2) {
-            val ang = Math.PI * 2 * k / (n * 2) - Math.PI / 2
-            val r = (if (k % 2 == 0) 12.6f else 10.6f) * s
-            val px = bcx + (r * Math.cos(ang)).toFloat(); val py = bcy + (r * Math.sin(ang)).toFloat()
-            if (k == 0) badge.moveTo(px, py) else badge.lineTo(px, py)
-        }
-        badge.close()
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 3.2f * s; strokeJoin = Paint.Join.ROUND }
-        c.drawPath(badge, ring)
-        c.drawPath(badge, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = LOGO_ICON; strokeJoin = Paint.Join.ROUND; style = Paint.Style.FILL_AND_STROKE; strokeWidth = 1.2f * s })
-        val tick = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = 2.6f * s; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-        c.drawPath(Path().apply { moveTo(bcx - 5f * s, bcy + .3f * s); lineTo(bcx - 1.6f * s, bcy + 3.6f * s); lineTo(bcx + 5.2f * s, bcy - 3.6f * s) }, tick)
-        tp.typeface = fBold; tp.textSize = 100f
-        val wTrue = tp.measureText("TRUE")
-        tp.typeface = fMedium
-        val wFind = tp.measureText("FIND")
-        val logoSize = 100f * 178f * s / (wTrue + wFind)
-        tp.color = LOGO_INK; tp.textSize = logoSize
-        tp.typeface = fBold; c.drawText("TRUE", x(129f), top(172f, s), tp)
-        tp.typeface = fMedium; c.drawText("FIND", x(129f) + wTrue * logoSize / 100f, top(172f, s), tp)
+        // ── the logo (x 53–307, y 132–187): the final one (owner, 23 Dec 2026), the same everywhere (Brand.kt) ──
+        Brand.draw(c, x(53f), top(132f, s), 254f * s / Brand.RATIO)
 
         // ── the title (line 1 x 199–742, baseline 1229; line 2 baseline 1304) ──
         val ts = fit(fBlack, "Make your FIRST", 543f)

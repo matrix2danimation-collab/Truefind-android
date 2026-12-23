@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.truefind.android.BrandLogo
 import app.truefind.android.TfLoader
 import app.truefind.android.Ui
 import org.json.JSONObject
@@ -38,7 +39,7 @@ internal class DeletePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer) {
         built = true
         val ctx = context
         val col = LK.col(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(26f), Ui.dpi(16f), Ui.dpi(40f)) }
-        col.addView(LK.t(ctx, "True Find", 22f, purple, true), LK.lp(t = 6f, b = 18f))
+        col.addView(BrandLogo(ctx, 32f), LK.lp(t = 6f, b = 18f))
         val tile = FrameLayout(ctx).apply { background = CssBox(tint, 14f) }
         tile.addView(ImageView(ctx).apply { setImageDrawable(LK.lu(LK.I.Trash2, purple, 22f)) }, FrameLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
         col.addView(tile, LK.lp(Ui.dpi(48f), Ui.dpi(48f)))
