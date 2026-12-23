@@ -1955,7 +1955,8 @@ class MainActivity : ComponentActivity() {
                 "Settings > Apply" to { navigate("/profile?settings=apply") },
                 "Followers" to { navigate("/profile?people=followers") },
                 "another member's profile" to { pages.profile.previewOpen("member") },
-                "Dashboard" to { pages.layer.closeAll(); router.reset("/"); navigate("/dashboard") },
+                // (as a tapped notification opens it, with the member's profile still open: the profile must go, 23 Dec 2026)
+                "Dashboard" to { router.reset("/"); pushOpen(Intent().putExtra(Push.EXTRA_URL, "/dashboard"), false) },
                 "Verification" to { navigate("/register/verification") },
                 "Games" to { router.reset("/"); navigate("/games") },
                 "Heart Chase" to { navigate("/games/heart-chase") },
