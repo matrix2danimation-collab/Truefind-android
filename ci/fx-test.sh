@@ -13,7 +13,7 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != awayrecent ] && [ "$LIVE" != auditwalk ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != awayrecent ] && [ "$LIVE" != auditwalk ] && [ "$LIVE" != liveroom ] && X="$X --ez tf_fx_live true"
 # LIVE "awayhome" (owner, 10 Dec 2026: back from Recents the screen froze): Home put away and brought back again and again
 [ "$LIVE" = awayhome ] && X="$X --ez tf_fx_away true --es tf_fx_room /"
 [ "$LIVE" = awayrecent ] && X="$X --ez tf_fx_away true --es tf_fx_room /chats"
@@ -30,6 +30,8 @@ X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # with a small crowd and with the full lists the server sends from about a thousand online on; every answer's time logged
 [ "$LIVE" = scale ] && X="$X --ez tf_fx_scale true"
 [ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
+# LIVE "liveroom" (set liveroom, owner 23 Dec 2026): very busy Live rooms with made-up people, watched, swiped, hosted
+[ "$LIVE" = liveroom ] && X="$X --ez tf_fx_live_room true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
 ADB="$(command -v adb)"
@@ -44,6 +46,7 @@ for k in animator_duration_scale transition_animation_scale window_animation_sca
 adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # the long walks (audit, scale) stay on Home for a few seconds first: Android's own "Allow notifications?" box then came
 # up over the app (pm clear resets the answer) and the test phone stopped logging (8 Dec 2026) — answered "Allow" here
+if [ "$LIVE" = liveroom ]; then for p in POST_NOTIFICATIONS CAMERA RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p > /dev/null 2>&1; done; fi
 if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ] || [ "$LIVE" = awayrecent ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 adb logcat -c
 # what the app writes, as it happens
@@ -145,6 +148,17 @@ elif [ "$LIVE" = auditwalk ]; then
 elif [ "$LIVE" = audit ]; then
   for k in 2 5 10 14 17 19 21 24 25 27 28 29 33 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
   waitlog "fx step audit end" 200
+elif [ "$LIVE" = liveroom ]; then
+  waitlog "fx step liveroom 1 " 60 && { sleep 6; shot fx-lr-1-list; }
+  waitlog "fx step liveroom 2 " 60 && { sleep 6; shot fx-lr-2-room; sleep 14; shot fx-lr-2-room-busy; }
+  waitlog "fx step liveroom 3 " 60 && { sleep 4; shot fx-lr-3-gifts; }
+  if waitlog "fx step liveroom 5 " 60; then
+    for k in 1 2 3 4; do adb shell input swipe 540 1500 540 500 180; sleep 5; done; shot fx-lr-5-next
+  fi
+  waitlog "fx step liveroom 7 " 90 && { sleep 8; shot fx-lr-7-host; sleep 16; shot fx-lr-7-host-busy; }
+  waitlog "fx step liveroom 8 " 60 && { sleep 4; shot fx-lr-8-joinlist; }
+  waitlog "fx step liveroom end" 60
+  adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|Views:|Graphics:|Native Heap:" > "$OUT/mem.txt"
 elif [ "$LIVE" = chat ]; then
   for k in 2 4 6 8; do waitlog "fx step chat open $k done" 120 && shot fx-chat-$k || { alive || break; }; done
   waitlog "fx step chat end" 150

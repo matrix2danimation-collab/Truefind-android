@@ -681,6 +681,8 @@ if [ "$SET" = chatfx ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 chat; exit 0; 
 # audit (owner, 8 Dec 2026: "check the whole app, nothing may hang"): every page and action, every slow task named
 if [ "$SET" = auditwalk ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 auditwalk; exit 0; fi
 if [ "$SET" = audit ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 audit; exit 0; fi
+# very busy Live rooms with made-up people (owner, 23 Dec 2026: does Live hang?)
+if [ "$SET" = liveroom ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 liveroom; exit 0; fi
 # homeidle (owner, 10 Dec 2026): Home with people live, left alone 20 s, then scrolled — draw asks a second, report
 if [ "$SET" = appwalk ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 appwalk; exit 0; fi
 if [ "$SET" = awayhome ]; then bash ci/fx-test.sh "$APK" "$OUT" 1 1 awayhome; exit 0; fi

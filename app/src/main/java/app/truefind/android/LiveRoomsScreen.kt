@@ -462,6 +462,15 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
 
     /** the page on top (tests) */
     val currentPage: View? get() = current
+    /** test runs: opens a sheet of the room on screen */
+    fun previewOpen(what: String) {
+        val p = roomPage ?: return
+        when (what) {
+            "gifts" -> LiveRoomSheets.panel(p, "gifts")
+            "wish" -> LiveRoomSheets.wish(p)
+            "menu" -> LiveRoomSheets.menu(p)
+        }
+    }
 }
 
 /**

@@ -1750,6 +1750,33 @@ class MainActivity : ComponentActivity() {
             }, 11_000)
             return
         }
+        // test set "liveroom" (owner, 23 Dec 2026: "लाइव हैंग हो रहा है … ये रिपोर्ट निकालनी है"): very busy Live rooms with made-up
+        // people (LiveDemo: 300 texts a minute, gifts, Super Chats), watched, swiped through, then hosted; every slow piece
+        // of work is in the log
+        if (intent.getBooleanExtra("tf_fx_live_room", false)) {
+            LiveDemo.start()
+            var t = 2000L
+            fun step(what: String, stay: Long, act: () -> Unit) {
+                root.postDelayed({ say("liveroom $what"); act() }, t)
+                // (words cut or on top of each other: looked at twice while the page stays)
+                for (k in listOf(3500L, 5500L)) root.postDelayed({ CutWords.scan(window.decorView, "live $what") }, t + k)
+                t += stay
+            }
+            step("0 Home", 7000) { say("start"); router.reset("/") }
+            step("1 the Live page", 9000) { PageFx.barTap(); navigate("/live") }
+            step("2 a busy room", 34_000) { navigate("/live/" + LiveDemo.ROOM) }
+            step("3 the gifts", 8000) { live.previewOpen("gifts") }
+            step("4 back to the room", 6000) { onBackPressedDispatcher.onBackPressed() }
+            step("5 swiped to the next lives", 28_000) { }
+            step("6 back to the Live page", 7000) { onBackPressedDispatcher.onBackPressed() }
+            step("7 my own room", 40_000) { navigate("/live/" + LiveDemo.MINE) }
+            step("8 the Join list", 9000) { live.previewOpen("wish") }
+            root.postDelayed({
+                Perf.report(this).lines().forEach { say("perf| $it") }
+                say("liveroom end: ${LiveDemo.sent} texts, gifts and Super Chats came in")
+            }, t)
+            return
+        }
         // each move stops part of the way (45 %) for a picture ("fx frozen N"), then ends 9 s later (steps 24 s apart:
         // the test phone takes several seconds per picture)
         // test sets "fx" (steps 1–6) and "fx2" (7–11) each on their own test phone: the emulator tends to stop
