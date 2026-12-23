@@ -71,7 +71,9 @@ internal object CutWords {
         val room = t.height - t.compoundPaddingTop - t.compoundPaddingBottom
         val most = lay.height - room
         val edge = if (own?.drawsItself == true) 0 else (if (most == t.scrollY) 0 else t.extendedPaddingBottom) - lift.coerceAtMost(0)
-        val clip = if (own?.drawsItself == true) Rect(at[0], at[1], at[0] + t.width, at[1] + t.height)
+        // (…and 2 dp under their box, where the box round it lets them)
+        val spill = if ((t.parent as? ViewGroup)?.clipChildren == false) Ui.dpi(2f) else 0
+        val clip = if (own?.drawsItself == true) Rect(at[0], at[1], at[0] + t.width, at[1] + t.height + spill)
             else Rect(at[0] + t.compoundPaddingLeft, at[1], at[0] + t.width - t.compoundPaddingRight, at[1] + t.height - edge)
         val scrolls = clipOf(t, clip)
         val union = Rect()

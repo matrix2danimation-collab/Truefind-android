@@ -131,7 +131,15 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
 
     // the boxes
     private val mainBox = SeatBox(true)
-    private val sideBoxes = List(LK.VIDEO_SEATS) { SeatBox(false) }
+    private val sideBoxes = ArrayList<SeatBox>(LK.VIDEO_SEATS)
+    /** the 6 seats are made two at a time, right after the room's first picture (23 Dec 2026: all at once held the screen as a live opened) */
+    private val moreSeats = object : Runnable {
+        override fun run() {
+            repeat(2) { if (sideBoxes.size < LK.VIDEO_SEATS) SeatBox(false).let { sideBoxes.add(it); seatsLayer.addView(it) } }
+            bindSeats()
+            if (sideBoxes.size < LK.VIDEO_SEATS) main.post(this)
+        }
+    }
 
     // pinned Super Chats + chat
     private val pinScroll = HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
@@ -195,7 +203,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         col.addView(bar(), DK.llp(DK.MATCH, DK.WRAP))
         root.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         // the 6 seats over the video: 3 on the left, 3 on the right, under the top bar
-        sideBoxes.forEach { seatsLayer.addView(it) }
         root.addView(seatsLayer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         root.addView(hearts, DK.flp(Ui.dpi(60f), Ui.dpi(300f), Gravity.BOTTOM or Gravity.END, r = 8f, b = 128f))
         giftBtn.setOnClickListener { LiveRoomSheets.panel(page, "gifts") }
@@ -204,6 +211,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         root.addView(giftLayer, DK.flp())
         giftLayer.isClickable = false
         main.postDelayed(ticker, 1000)
+        main.post(moreSeats)
         root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) { main.removeCallbacks(ticker); main.postDelayed(ticker, 1000) }
             override fun onViewDetachedFromWindow(v: View) {
@@ -462,15 +470,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val watching = page.watching()
         onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
         onlineTv.contentDescription = "$watching watching"
-        val (big, side) = seating()
-        mainBox.bind(big)
-        // my own request waits in the first empty seat
-        var pendingShown = false
-        side.forEachIndexed { i, p ->
-            val pending = p == null && !pendingShown && page.me()?.optBoolean("wish") == true && !page.onSeat()
-            if (pending) pendingShown = true
-            sideBoxes[i].bind(p, pending)
-        }
+        bindSeats()
         val reqs = page.wishlist().size
         reqPill.visibility = if (isHost) View.VISIBLE else View.GONE
         reqPillCount.text = "$reqs"
@@ -496,14 +496,18 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         syncPins()
     }
 
-    override fun videoChanged() {
+    override fun videoChanged() = bindSeats()
+
+    /** who sits where, on the big screen and on the seats made so far */
+    private fun bindSeats() {
         val (big, side) = seating()
         mainBox.bind(big)
+        // my own request waits in the first empty seat
         var pendingShown = false
         side.forEachIndexed { i, p ->
             val pending = p == null && !pendingShown && page.me()?.optBoolean("wish") == true && !page.onSeat()
             if (pending) pendingShown = true
-            sideBoxes[i].bind(p, pending)
+            sideBoxes.getOrNull(i)?.bind(p, pending)
         }
     }
 
@@ -569,16 +573,14 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         private val centerAv = AvatarView(ctx, if (big) 64f else 40f, Ui.ca("#ffffff", 0.3f), 1.5f)
         private val centerTx = Ui.text(ctx, "", if (big) 12f else 10f, SUBTLE, false)
         private val badge = Ui.text(ctx, "HOST", if (big) 10f else 9f, Ui.c("#1A0B2E"))
-        private val ratePill = Ui.text(ctx, "", 10f, Ui.c("#1A0B2E"))
         private val namePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         private val nameTx = Ui.text(ctx, "", if (big) 12f else 10f, Color.WHITE)
         /** a seat box's name can be this wide (6 seats, 8 Dec 2026: the boxes are narrower — onSizeChanged) */
         private var nameMax = Ui.dpi(46f)
         private val micIc = ImageView(ctx)
-        private val empty = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        private val pending = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        private val reqBtn = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        private val reqCount = Ui.text(ctx, "", 10f, Color.WHITE)
+        /** "+ Join" and "Request sent": made when the seat needs them the first time */
+        private var empty: LinearLayout? = null
+        private var pending: LinearLayout? = null
         private var p: P? = null
         private var showsVideo = false
 
@@ -594,11 +596,6 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             addView(shade, DK.flp(DK.MATCH, Ui.dpi(if (big) 120f else 60f), Gravity.BOTTOM))
             badge.apply { gravity = Gravity.CENTER; background = DK.grad(GOLD_GRAD, 99f); letterSpacing = 0.08f; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) }
             addView(badge, DK.flp(DK.WRAP, Ui.dpi(if (big) 20f else 17f), Gravity.TOP or Gravity.START, l = 8f, t = 8f))
-            ratePill.apply {
-                gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.ca("#FFD200", 0.92f)); setPadding(Ui.dpi(5f), 0, Ui.dpi(7f), 0)
-                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(12f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
-            }
-            addView(ratePill, DK.flp(DK.WRAP, Ui.dpi(18f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
             namePill.background = GradientDrawable().apply { setColor(Ui.ca("#000000", 0.45f)); cornerRadius = Ui.dp(99f) }
             namePill.setPadding(Ui.dpi(if (big) 8f else 6f), Ui.dpi(3f), Ui.dpi(if (big) 8f else 6f), Ui.dpi(3f))
             LK.ellipsize(nameTx)
@@ -607,34 +604,33 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             // the big screen: the name only when a guest is in it (the top bar shows the host), at the top middle between the seats
             addView(namePill, if (big) DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = 122f)
                 else DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 5f, b = 5f))
-            // an empty seat: "+ Join"
-            empty.addView(FrameLayout(ctx).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.22f)) }
-                addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-            }, DK.llp(Ui.dpi(40f), Ui.dpi(40f)))
-            empty.addView(Ui.text(ctx, "+ Join", 11f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 8f))
-            addView(empty, DK.flp())
-            // my request is waiting
-            pending.addView(DotsSpinner(ctx, GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
-            pending.addView(Ui.text(ctx, "Request sent", if (big) 11f else 10f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
-            pending.addView(Ui.text(ctx, if (big) "Waiting for host…" else "Waiting…", 10f, SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
-            addView(pending, DK.flp())
-            // the host's Requests button (big box)
-            reqBtn.apply {
-                background = GradientDrawable().apply { setColor(Ui.ca("#0F071E", 0.55f)); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.16f)) }
-                setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0)
-                addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.USER_PLUS, Color.WHITE, 13f, stroke = 2.2f)) }, DK.llp(Ui.dpi(13f), Ui.dpi(13f), r = 5f))
-                addView(Ui.text(ctx, "Requests", 11f, Color.WHITE))
-                reqCount.apply { gravity = Gravity.CENTER; background = DK.pill(Ui.c("#FF1E42")); setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0); minWidth = Ui.dpi(16f) }
-                addView(reqCount, DK.llp(DK.WRAP, Ui.dpi(16f), l = 5f))
-                isClickable = true; contentDescription = "Join requests"
-                setOnClickListener { LoungeSheets.requests(page) }
-                visibility = View.GONE
-            }
-            addView(reqBtn, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.END, t = 8f, r = 8f))
             isClickable = true
             setOnClickListener { if (big) tappedBig() else tapped() }
             // no press: a seat box stays still when tapped (owner, 7 Dec 2026)
+        }
+
+        private fun column() = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        /** an empty seat: "+ Join" */
+        private fun showEmpty(on: Boolean) {
+            if (on && empty == null) empty = column().also { e ->
+                e.addView(FrameLayout(ctx).apply {
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.22f)) }
+                    addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+                }, DK.llp(Ui.dpi(40f), Ui.dpi(40f)))
+                e.addView(Ui.text(ctx, "+ Join", 11f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 8f))
+                addView(e, DK.flp())
+            }
+            empty?.visibility = if (on) View.VISIBLE else View.GONE
+        }
+        /** my request is waiting */
+        private fun showPending(on: Boolean) {
+            if (on && pending == null) pending = column().also { e ->
+                e.addView(DotsSpinner(ctx, GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
+                e.addView(Ui.text(ctx, "Request sent", if (big) 11f else 10f, Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
+                e.addView(Ui.text(ctx, if (big) "Waiting for host…" else "Waiting…", 10f, SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
+                addView(e, DK.flp())
+            }
+            pending?.visibility = if (on) View.VISIBLE else View.GONE
         }
 
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -652,24 +648,15 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             if (!person.host) tapped()
         }
 
-        fun setRequests(n: Int) {
-            reqBtn.visibility = if (n >= 0) View.VISIBLE else View.GONE
-            reqCount.text = "$n"
-            reqCount.visibility = if (n > 0) View.VISIBLE else View.GONE
-            reqBtn.contentDescription = if (n > 0) "Join requests: $n" else "Join requests"
-            // the host's own rate pill never shows on the big box (the Requests button is there)
-            if (n >= 0) ratePill.visibility = View.GONE
-        }
-
         fun bind(person: P?, waiting: Boolean = false) {
             p = person
             val demo = page.room()?.optBoolean("demo") == true
-            empty.visibility = if (person == null && !waiting) View.VISIBLE else View.GONE
-            pending.visibility = if (person == null && waiting) View.VISIBLE else View.GONE
+            showEmpty(person == null && !waiting)
+            showPending(person == null && waiting)
             if (person == null) {
                 bg.colors = intArrayOf(Ui.ca("#ffffff", 0.06f), Ui.ca("#ffffff", 0.03f))
                 cover.visibility = View.GONE; center.visibility = View.GONE; shade.visibility = View.GONE
-                badge.visibility = View.GONE; namePill.visibility = View.GONE; ratePill.visibility = View.GONE
+                badge.visibility = View.GONE; namePill.visibility = View.GONE
                 setVideo(null)
                 contentDescription = if (waiting) "Your request is waiting for the host" else if (page.isHost()) "Empty seat: see requests" else "Empty seat: join"
                 paintSpeaking()
@@ -682,10 +669,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             nameTx.text = if (person.me) (if (big) "${DK.first(person.name)} (you)" else "You") else DK.first(person.name)
             micIc.setImageDrawable(DIcon(if (person.muted) DIcon.MIC_OFF else DIcon.MIC, if (person.muted) Ui.c("#FF6B81") else Color.WHITE, 12f, stroke = 2.4f))
             badge.visibility = if (person.host && !big) View.VISIBLE else View.GONE
-            // my own paid seat shows its price a minute
-            val rate = if (person.me && !person.host) page.me()?.optInt("seat_rate") ?: 0 else 0
-            ratePill.visibility = View.GONE   // owner, 8 Dec 2026: no "N/min" on the seat box (not for me, not for others)
-            ratePill.showLabel(R.string.label_video_room_views_min, rate)
+            // (owner, 8 Dec 2026: no "N/min" on the seat box — not for me, not for others)
             // what shows: the video, or the photo (a demo room's "video", or while the video starts), or camera off / audio only
             val v = page.video
             val tv: View? = when {

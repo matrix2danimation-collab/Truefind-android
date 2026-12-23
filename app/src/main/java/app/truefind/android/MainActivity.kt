@@ -1652,6 +1652,7 @@ class MainActivity : ComponentActivity() {
     /** Test mode: the native Wallet with made-up data (WalletDemo), no web page, no login. */
     private fun startWalletPreview(scene: String) {
         walletPreviewing = true
+        watchFrames()
         wallet.source = WalletDemo(scene)
         wallet.setShown(true, if (scene.startsWith("secret")) "app=secret" else "")
         // (theme 36) the strips the real app shows: the Wallet's purple, the transactions page's ice blue
@@ -2262,10 +2263,10 @@ class MainActivity : ComponentActivity() {
                 android.util.Log.i("TFDBG", "slow frame #$frames total=${total}ms anim=${ms(m, android.view.FrameMetrics.ANIMATION_DURATION)} layout=${ms(m, android.view.FrameMetrics.LAYOUT_MEASURE_DURATION)} draw=${ms(m, android.view.FrameMetrics.DRAW_DURATION)} sync=${ms(m, android.view.FrameMetrics.SYNC_DURATION)} issue=${ms(m, android.view.FrameMetrics.COMMAND_ISSUE_DURATION)} swap=${ms(m, android.view.FrameMetrics.SWAP_BUFFERS_DURATION)} gpu=$gpu")
             }
         }, android.os.Handler(t.looper))
-        val scene = listOf("tf_preview", "tf_login", "tf_misc", "tf_open", "tf_chat").mapNotNull { intent.getStringExtra(it)?.ifEmpty { null } }.joinToString("/")
+        val scene = listOf("tf_preview", "tf_login", "tf_misc", "tf_call", "tf_wallet", "tf_open", "tf_chat").mapNotNull { intent.getStringExtra(it)?.ifEmpty { null } }.joinToString("/")
         val tick = object : Runnable { override fun run() {
             android.util.Log.i("TFDBG", "frames so far $frames (slow >100ms: $slow, worst ${worst}ms)")
-            if (preview.isNotEmpty() && !fxTest) CutWords.scan(window.decorView, scene)
+            if (scene.isNotEmpty() && !fxTest) CutWords.scan(window.decorView, scene)
             root.postDelayed(this, 2000)
         } }
         root.postDelayed(tick, 2000)

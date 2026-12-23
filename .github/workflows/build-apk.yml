@@ -139,7 +139,7 @@ jobs:
       # build is also made as an APK (with the test phone's x86_64 part, signed with this computer's debug key — for
       # the check only, never shipped): the "screens" job below starts it on the emulator (ci/store-smoke.sh).
       - name: Play build R8 check (launch branch)
-        if: github.ref_name == 'launch-ready'
+        if: github.ref_name == 'launch-ready' || github.ref_name == 'audit-23dec'
         run: |
           mkdir -p store-check
           set +e
@@ -159,12 +159,12 @@ jobs:
           grep -oE 'foregroundServiceType="[^"]+"' "$rel" | sort -u >> store-check/permissions.txt
           ls -la app/build/outputs/mapping/release/ >> store-check/r8.txt 2>&1
           tail -40 store-check/r8.txt
-          cd store-check && git init -q && git checkout -q -b screens-launch-ready-store
+          cd store-check && git init -q && git checkout -q -b screens-${{ github.ref_name }}-store
           git add -A && git -c user.name=ci -c user.email=ci@truefind.local commit -q -m "store check ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens-launch-ready-store
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" screens-${{ github.ref_name }}-store
           grep -q "r8 exit 0" r8.txt
       - uses: actions/upload-artifact@v4
-        if: github.ref_name == 'launch-ready'
+        if: github.ref_name == 'launch-ready' || github.ref_name == 'audit-23dec'
         with:
           name: TrueFind-store-emu-apk
           path: TrueFind-store-emu.apk
@@ -315,7 +315,7 @@ jobs:
           name: TrueFind-emu-apk
       # the launch branch: the shrunk Play build too (ci/store-smoke.sh starts it after the photos)
       - uses: actions/download-artifact@v4
-        if: github.ref_name == 'launch-ready'
+        if: github.ref_name == 'launch-ready' || github.ref_name == 'audit-23dec'
         with:
           name: TrueFind-store-emu-apk
       - name: Enable KVM (fast emulator)

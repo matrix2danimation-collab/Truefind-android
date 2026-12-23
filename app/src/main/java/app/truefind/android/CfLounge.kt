@@ -63,10 +63,20 @@ class CfLounge(
 ) : LoungeEngine {
 
     companion object {
-        private var ready: Boolean? = null
+        @Volatile private var ready: Boolean? = null
         private var eglBase: EglBase? = null
         private var factory: PeerConnectionFactory? = null
         const val DEFAULT_STUN = "stun:stun.cloudflare.com:3478"
+
+        /**
+         * Loads WebRTC away from the main thread as soon as a live is tapped, so it is there when the room answers
+         * (23 Dec 2026, "Live hang ना हो": the app's first live held the screen while this big library loaded).
+         */
+        fun warm(ctx: Context) {
+            if (ready != null) return
+            val app = ctx.applicationContext
+            Thread({ supported(app) }, "tf-cf-load").start()
+        }
 
         /** WebRTC can load on this phone (made once for the app, kept) */
         @Synchronized fun supported(ctx: Context): Boolean {

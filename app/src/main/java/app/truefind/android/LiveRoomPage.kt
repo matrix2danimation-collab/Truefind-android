@@ -162,6 +162,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun start() {
         if (started) return
         started = true
+        CfLounge.warm(context)
         LiveApi.call("join", JSONObject().put("room_id", roomId)) { r ->
             // swiped on before the room answered (Shorts): leave it again at once, so nobody stays counted in it
             if (closed) { if (r.ok && !r.data.optBoolean("ended") && r.data.optJSONObject("me")?.optString("role") == "viewer") LiveApi.call("leave", JSONObject().put("room_id", roomId)) { }; return@call }
@@ -169,7 +170,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             val d = r.data
             d.optJSONArray("blocked")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { blocked.add(it) } }
             followed = d.optBoolean("followed")
+            Perf.lap("<")
             apply(d, true)
+            Perf.lap("live room: made and filled")
             joined = !d.optBoolean("ended")
             if (!joined) return@call
             syncVoice()
@@ -579,7 +582,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         val lv = video ?: LoungeVideo(context, roomId, this).also { video = it }
         // Cloudflare, and who sends now: the room says, every time
         lv.setRtc(st?.optJSONObject("rtc"), bigUid(), me()?.optInt("agora_uid") ?: 0)
+        Perf.lap("live room: before its video")
         lv.start()
+        Perf.lap("live room: its video started")
         lv.setSeat(onSeat(), mySeatMedia() == "audio")
         lv.setMuted(myMuted())
         lv.setCamOff(me()?.optBoolean("cam_off") == true)
@@ -742,9 +747,12 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private fun showLive() {
         val l: LiveRoomViews = if (isVideoRoom()) VideoRoomViews(this) else LiveViews()
         live = l
+        Perf.lap("live room: its views")
         swap(l.root)
         l.update()
+        Perf.lap("live room: who sits where")
         l.chatChanged()
+        Perf.lap("live room: the first texts")
     }
 
     // ───────── ended / can't open ─────────

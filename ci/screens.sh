@@ -620,10 +620,7 @@ rshot r08-recent-busy 3 --es tf_open busy --es tf_scene busy
 rshot r09-recent-unfollow 4 --es tf_open unfollow
 rshot r10-recent-follow-toast 2 --es tf_open follow
 # the phone's Back: full profile → card → list; a message closes first
-BACKS=1 rshot r17-recent-back-full 4 --es tf_open full
-BACKS=2 rshot r18-recent-back-twice 4 --es tf_open full
-BACKS=1 rshot r19-recent-back-message 3 --es tf_open coins
-BACKS=1 rshot r20-recent-back-photo 5 --es tf_open viewer
+# (r17–r20, Back out of the old profile card, went on 23 Dec 2026: a tap opens the chat now; Back is tested by set "backtest")
 alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
 exit 0
 fi
