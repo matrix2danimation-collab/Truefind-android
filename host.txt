@@ -1,0 +1,21 @@
+== scale-1 08:30:21
+               total        used        free      shared  buff/cache   available
+Mem:           15983        4569        3551          47        8254       11413
+    PID   RSS    VSZ %CPU COMMAND
+   2814 3323148 5707776 211 qemu-system-x86
+   2071 421808 1732848 4.0 hosted-compute-
+   2183 136120 274505824 3.6 Runner.Worker
+== scale-2 08:31:48
+               total        used        free      shared  buff/cache   available
+Mem:           15983        4669        3295          48        8411       11313
+    PID   RSS    VSZ %CPU COMMAND
+   2814 3443644 5805980 301 qemu-system-x86
+   2071 389976 1732912 2.3 hosted-compute-
+   2183 136124 274505812 2.2 Runner.Worker
+== scale-3 08:33:18
+               total        used        free      shared  buff/cache   available
+Mem:           15983        4378        3406          48        8591       11604
+    PID   RSS    VSZ %CPU COMMAND
+   2814 3505984 5846356 325 qemu-system-x86
+   2183 136124 274505812 1.6 Runner.Worker
+   2101 118312 1440272 3.4 provjobd3477274
