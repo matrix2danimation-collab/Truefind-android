@@ -20,16 +20,16 @@ import org.json.JSONObject
 import kotlin.math.max
 
 private object HC {
-    val ink = Ui.c("#0D1A3A"); val sub = Ui.c("#525D77"); val soft = Ui.c("#7E88A0"); val line = Ui.c("#DED7FF"); val faint = Ui.c("#F2EFFF")
-    val purple = Ui.c("#4A2FC5"); val purpleSoft = Ui.c("#EBE6FF"); val black = Ui.c("#12161F"); val red = Ui.c("#B91C1C")
-    val green = Ui.c("#0F6B3F"); val greenBg = Ui.c("#E3F5EA"); val amber = Ui.c("#7A4B00"); val amberBg = Ui.c("#FFF1D6")
+    val ink = One.INK; val sub = One.SUB; val soft = One.HINT; val line = One.EDGE; val faint = One.SOFT
+    val purple = One.PRI; val purpleSoft = One.TINT; val red = One.RED
+    val green = One.GREEN; val greenBg = One.GREEN_BG; val amber = One.AMBER; val amberBg = One.AMBER_BG
 }
 
 private fun pill(ctx: Context, label: String, bg: Int, fg: Int): TextView = Tf.t(ctx, label, 11.5f, fg).apply {
     gravity = Gravity.CENTER; background = Tf.box(bg, 999f); setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0); maxLines = 1
     layoutParams = LinearLayout.LayoutParams(-2, Ui.dpi(22f))
 }
-private fun hCard(ctx: Context): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f, 1f, HC.line); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
+private fun hCard(ctx: Context): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
 
 /**
  * Refer & Earn (components/ReferPanel.jsx): my invite code (copy / share), the numbers, a
@@ -104,7 +104,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             if (err.isNotEmpty()) {
                 c.addView(Tf.t(ctx, err, 14f, HC.red, false).apply { gravity = Gravity.CENTER })
                 c.addView(Tf.t(ctx, "Try again", 14f, HC.purple).apply {
-                    gravity = Gravity.CENTER; background = Tf.box(HC.purpleSoft, 12f); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
+                    gravity = Gravity.CENTER; background = One.btnBg("soft"); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
                     setOnClickListener { err = ""; render(); load() }; Ui.pressable(this, .97f)
                 }, LinearLayout.LayoutParams(-2, Ui.dpi(40f)).apply { topMargin = Ui.dpi(10f) })
             } else c.addView(TfLoader(ctx, 24f, HC.purple), LinearLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f)))
@@ -113,7 +113,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         }
         if (d.opt("enabled") != true && !PR.truthy(d.opt("enabled"))) {
             val c = hCard(ctx).apply { gravity = Gravity.CENTER_HORIZONTAL }
-            c.addView(Tf.t(ctx, "Refer & Earn is paused right now", 15f, HC.ink).apply { gravity = Gravity.CENTER })
+            c.addView(One.section(ctx, "Refer & Earn is paused right now").apply { gravity = Gravity.CENTER; maxLines = 2 })
             c.addView(Tf.t(ctx, "Please check again later.", 13f, HC.sub, false).apply { gravity = Gravity.CENTER }, lp(4f))
             view.addView(c, lp())
             return
@@ -123,22 +123,22 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val minR = PR.s(d, "min_recharge")
         val message = "Join me on True Find — talk to real people on voice and video calls. Use my invite code $myCode: when you buy anything on True Find (a coin pack or a Reconnect plan), I get $reward coins as a thank-you. ${Api.origin}/?ref=${Uri.encode(myCode)}"
         // the offer + my code
-        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(HC.black, 16f); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.hero(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
         val r1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val gift = FrameLayout(ctx).apply { background = Tf.box(Color.argb(31, 255, 255, 255), 12f) }
+        val gift = FrameLayout(ctx).apply { background = Tf.box(Color.argb(41, 255, 255, 255), 13f) }
         gift.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Gift, Color.WHITE, 21f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         r1.addView(gift, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(10f) })
         val t1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        t1.addView(Tf.t(ctx, "Invite friends, get $reward coins", 17f, Color.WHITE))
-        t1.addView(Tf.t(ctx, "After your friend's first purchase on True Find", 12.5f, Ui.c("#BDC7DD"), false), lp(1f))
+        t1.addView(One.title(ctx, "Invite friends, get $reward coins", 18f, Color.WHITE).apply { maxLines = 2 })
+        t1.addView(Tf.t(ctx, "After your friend's first purchase on True Find", 13f, One.TINT2, false), lp(1f))
         r1.addView(t1, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(r1)
-        top.addView(Tf.t(ctx, "YOUR INVITE CODE", 11.5f, Ui.c("#BDC7DD")).apply { letterSpacing = 1f / 11.5f }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(6f) })
+        top.addView(Tf.t(ctx, "Your invite code", 13f, One.TINT2), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(6f) })
         val r2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        r2.addView(Tf.t(ctx, myCode, 22f, HC.black).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 13f); letterSpacing = 3f / 22f; contentDescription = "Your invite code" },
+        r2.addView(Tf.t(ctx, myCode, 22f, One.INK).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, One.R_FIELD); letterSpacing = 3f / 22f; contentDescription = "Your invite code" },
             LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { rightMargin = Ui.dpi(8f) })
         val cp = FrameLayout(ctx).apply {
-            background = Tf.box(Color.argb(36, 255, 255, 255), 13f); contentDescription = "Copy code"
+            background = Tf.circle(Color.argb(41, 255, 255, 255)); contentDescription = "Copy code"
             addView(ImageView(ctx).apply { setImageDrawable(if (copied) PUi.lu(Lu.Check, Color.WHITE, 20f) else PUi.lu(Lu.Copy, Color.WHITE, 19f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener {
                 if (ps.copy(myCode)) { copied = true; render(); postDelayedSafe(1600) { copied = false; render() } } else ps.say("Could not copy. Please copy the code by hand.", true)
@@ -147,9 +147,9 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         }
         r2.addView(cp, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)))
         top.addView(r2)
-        top.addView(PUi.iconText(ctx, "Share invite", Lu.Share2, 15f, Color.WHITE, 18f, 8f, Tf.box(Ui.c("#7A5CFF"), 13f)).apply {
+        top.addView(PUi.iconText(ctx, "Share invite", Lu.Share2, 16f, One.DEEP, 18f, 8f, Tf.box(Color.WHITE, 999f)).apply {
             setOnClickListener { share(message) }; Ui.pressable(this, .97f)
-        }, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(10f) })
+        }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(12f) })
         view.addView(top, lp())
         // numbers
         val s = d.optJSONObject("stats")
@@ -157,14 +157,14 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         listOf("Joined" to "joined", "Rewarded" to "rewarded", "Coins earned" to "coins").forEachIndexed { i, (l, k) ->
             val c = hCard(ctx).apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(8f), Ui.dpi(10f), Ui.dpi(8f), Ui.dpi(10f)) }
             c.addView(Tf.t(ctx, Tf.inr((PR.firstNum(s, listOf(k)) ?: 0.0)), 20f, HC.ink).apply { gravity = Gravity.CENTER })
-            c.addView(Tf.t(ctx, l, 11.5f, HC.sub).apply { gravity = Gravity.CENTER }, lp(1f))
+            c.addView(Tf.t(ctx, l, 12.5f, HC.sub).apply { gravity = Gravity.CENTER }, lp(1f))
             nums.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = Ui.dpi(8f) })
         }
         view.addView(nums, lp(12f))
         // a friend's code (first 7 days only)
         if (PR.truthy(d.opt("can_enter_code"))) {
             val c = hCard(ctx)
-            c.addView(Tf.t(ctx, "Have a friend's code?", 14.5f, HC.ink))
+            c.addView(One.section(ctx, "Have a friend's code?", 17f))
             val days = PR.firstNum(d, listOf("enter_days_left"))?.toLong() ?: 0
             c.addView(Tf.t(ctx, "You can add it in your first 7 days · ${PR.s(d, "enter_days_left")} day${if (days > 1) "s" else ""} left", 12.5f, HC.sub, false),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(10f) })
@@ -172,11 +172,11 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             val input = TfInput(ctx, "Friend's code", lineColor = HC.line).apply {
                 setText(code); sizeDp(16f); typeface = Ui.bold; letterSpacing = 2f / 16f; contentDescription = "Friend's invite code"
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                background = Tf.box(Color.WHITE, 12f, 1f, HC.line); setOnFocusChangeListener { _, _ -> }
+                background = One.field(); setOnFocusChangeListener { _, f -> background = One.field(f) }
                 setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
             }
             row.addView(input, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { rightMargin = Ui.dpi(8f) })
-            val ab = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = Tf.box(HC.purple, 12f); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0) }
+            val ab = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; background = One.btnBg(); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0) }
             if (busy) ab.addView(TfLoader(ctx, 16f, Color.WHITE), LinearLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f)).apply { rightMargin = Ui.dpi(6f) })
             ab.addView(Tf.t(ctx, "Apply", 14.5f, Color.WHITE))
             val paintBtn = { val on = !busy && code.length >= 7; ab.alpha = if (on) 1f else 0.5f; ab.isEnabled = on }
@@ -206,7 +206,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         }
         // how it works
         val how = hCard(ctx)
-        how.addView(Tf.t(ctx, "How it works", 14.5f, HC.ink), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(8f) })
+        how.addView(One.section(ctx, "How it works", 17f), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(8f) })
         listOf("1" to "Share your code or link with a friend.", "2" to "They sign up and enter your code in their first 7 days (the link fills it in).",
             "3" to "When they buy anything for the first time — a coin pack or a Reconnect plan — you get $reward coins.").forEach { (n, t) ->
             // (lined up by hand: lined up by its first line, the words went 2 lower than the row and their last line was cut)
@@ -215,13 +215,13 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
             r.addView(PUi.para(ctx, t, 13.5f, HC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = Ui.dpi(2f) })
             how.addView(r)
         }
-        how.addView(PUi.para(ctx, "One reward per new person and phone. Codes used on the same phone, fake accounts or misuse get no coins and can lead to a ban.", 11.5f, HC.soft, 16f), lp(8f))
+        how.addView(PUi.para(ctx, "One reward per new person and phone. Codes used on the same phone, fake accounts or misuse get no coins and can lead to a ban.", 12f, HC.soft, 17f), lp(8f))
         view.addView(how, lp(12f))
         // my friends
         val friends = Tf.arr(d.optJSONArray("friends"))
         if (friends.isNotEmpty()) {
             val c = hCard(ctx)
-            c.addView(Tf.t(ctx, "Friends who joined", 14.5f, HC.ink), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(4f) })
+            c.addView(One.section(ctx, "Friends who joined", 17f), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(4f) })
             friends.forEachIndexed { i, f ->
                 if (i > 0) c.addView(View(ctx).apply { setBackgroundColor(HC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
                 val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(9f), 0, Ui.dpi(9f)) }
@@ -240,7 +240,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
 
     private fun statusPill(st: String): TextView = when (st) {
         "rewarded" -> pill(ctx, "Coins earned", HC.greenBg, HC.green)
-        "not_eligible" -> pill(ctx, "Not eligible", Ui.c("#E6E0FF"), HC.sub)
+        "not_eligible" -> pill(ctx, "Not eligible", One.TINT, HC.sub)
         else -> pill(ctx, "Waiting for recharge", HC.amberBg, HC.amber)
     }
 
@@ -259,7 +259,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     private fun label(k: String) = CATS.firstOrNull { it.first == k }?.second
 
     val view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-    private val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 16f, 1f, HC.line); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
+    private val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
     private var tickets: List<JSONObject>? = null
     private var email = ""; private var whatsapp = ""
     private var openId = ""
@@ -272,7 +272,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     private var reply = ""; private var replyBusy = false
 
     init {
-        view.addView(Tf.t(ctx, "CONTACT SUPPORT", 12f, HC.soft).apply { letterSpacing = 0.4f / 12f }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
+        view.addView(One.section(ctx, "Contact support"), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
         view.addView(box, LinearLayout.LayoutParams(-1, -2))
         render()
         load()
@@ -306,17 +306,17 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
 
     private fun home() {
         box.addView(PUi.para(ctx, "Didn't find your answer? Write to us — our team replies here and you get a notification.", 13.5f, HC.sub, 19f))
-        box.addView(PUi.iconText(ctx, "New message", Lu.Plus, 15f, Color.WHITE, 17f, 8f, Tf.box(HC.black, 13f)).apply {
+        box.addView(PUi.iconText(ctx, "New message", Lu.Plus, 16f, Color.WHITE, 18f, 8f, One.btnBg()).apply {
             setOnClickListener { writing = true; render() }; Ui.pressable(this, .97f)
-        }, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(12f) })
+        }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(12f) })
         if (email.isNotEmpty() || whatsapp.isNotEmpty()) {
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            fun link(t: String, inner: String, go: () -> Unit) = PUi.iconText(ctx, t, inner, 13f, HC.purple, 15f, 6f, Tf.box(Color.WHITE, 12f, 1.5f, HC.line)).apply {
+            fun link(t: String, inner: String, go: () -> Unit) = PUi.iconText(ctx, t, inner, 14f, One.DEEP, 16f, 6f, One.btnBg("second")).apply {
                 setOnClickListener { go() }; Ui.pressable(this, .97f)
             }
-            if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())) }, LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f))
+            if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())) }, LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f))
             if (whatsapp.isNotEmpty()) row.addView(link("WhatsApp", Lu.MessageCircle) { open(Intent(Intent.ACTION_VIEW, ("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")).toUri())) },
-                LinearLayout.LayoutParams(0, Ui.dpi(40f), 1f).apply { if (row.isNotEmpty()) leftMargin = Ui.dpi(8f) })
+                LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f).apply { if (row.isNotEmpty()) leftMargin = Ui.dpi(8f) })
             box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         }
         val t = tickets
@@ -325,7 +325,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
             f.addView(TfLoader(ctx, 20f, HC.purple), FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER_HORIZONTAL))
             box.addView(f, LinearLayout.LayoutParams(-1, -2))
         } else if (t.isNotEmpty()) {
-            box.addView(Tf.t(ctx, "Your conversations", 12.5f, HC.ink), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(4f) })
+            box.addView(One.section(ctx, "Your conversations", 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(4f) })
             for (tk in t) {
                 box.addView(View(ctx).apply { setBackgroundColor(HC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
                 val msgs = Tf.arr(tk.optJSONArray("messages"))
@@ -353,7 +353,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
 
     private fun statusPill(st: String): TextView = when (st) {
         "answered" -> pill(ctx, "Replied", HC.greenBg, HC.green)
-        "closed" -> pill(ctx, "Closed", Ui.c("#E6E0FF"), HC.sub)
+        "closed" -> pill(ctx, "Closed", One.TINT, HC.sub)
         else -> pill(ctx, "Waiting for reply", HC.amberBg, HC.amber)
     }
 
@@ -411,7 +411,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
         box.addView(list, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
         if (PR.s(tk, "status") != "closed") {
             val input = TfInput(ctx, "Write a reply…", multiLine = true, lines = 3, lineColor = HC.line).apply {
-                setText(reply); filters = arrayOf(InputFilter.LengthFilter(2000)); sizeDp(14f); background = Tf.box(Color.WHITE, 13f, 1.5f, HC.line)
+                setText(reply); filters = arrayOf(InputFilter.LengthFilter(2000)); sizeDp(15f); background = One.field()
                 setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
             }
             box.addView(input, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
@@ -428,7 +428,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
                     else { replyBusy = false; render(); ps.say(errOf(r, "Could not send. Please try again."), true) }
                 }
             }
-            box.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
+            box.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)))
             box.addView(Tf.t(ctx, "My problem is solved · close this", 13f, HC.sub).apply {
                 gravity = Gravity.CENTER
                 setOnClickListener {
@@ -457,9 +457,9 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     }
 
     private fun sendBtn(label: String, busyNow: Boolean): FrameLayout = FrameLayout(ctx).apply {
-        background = Tf.box(HC.purple, 13f)
+        background = One.btnBg()
         if (busyNow) addView(TfLoader(ctx, 18f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
-        else addView(Tf.t(ctx, label, 15f, Color.WHITE).apply {
+        else addView(Tf.t(ctx, label, 16f, Color.WHITE).apply {
             gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(8f)
             setCompoundDrawablesWithIntrinsicBounds(PUi.lu(Lu.Send, Color.WHITE, 16f), null, null, null)
         }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -468,19 +468,15 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
 
     private fun newMessage() {
         val hd = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        hd.addView(Tf.t(ctx, "New message", 15f, HC.ink), LinearLayout.LayoutParams(0, -2, 1f))
-        hd.addView(FrameLayout(ctx).apply {
-            background = Tf.box(HC.faint, 10f); contentDescription = "Cancel"
-            addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.X, HC.sub, 16f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { writing = false; render() }; Ui.pressable(this, .97f)
-        }, LinearLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f)))
+        hd.addView(One.section(ctx, "New message"), LinearLayout.LayoutParams(0, -2, 1f))
+        hd.addView(One.x(ctx, "Cancel") { writing = false; render() }, LinearLayout.LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)))
         box.addView(hd, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
         box.addView(Tf.t(ctx, "What is it about?", 12.5f, HC.sub, false), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(8f) })
         val chips = FlowRow(ctx, Ui.dpi(7f), Ui.dpi(7f))
         val paints = ArrayList<() -> Unit>()
         for ((k, l) in CATS) {
-            val c = Tf.t(ctx, l, 13f, HC.sub).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0); layoutParams = android.view.ViewGroup.LayoutParams(-2, Ui.dpi(32f)) }
-            val paint = { val on = category == k; c.background = Tf.box(if (on) HC.purpleSoft else Color.WHITE, 999f, 1.5f, if (on) HC.purple else HC.line); c.setTextColor(if (on) HC.purple else HC.sub) }
+            val c = Tf.t(ctx, l, 13f, HC.sub).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0); layoutParams = android.view.ViewGroup.LayoutParams(-2, Ui.dpi(36f)) }
+            val paint = { One.paintChip(c, category == k) }
             paint(); paints.add(paint)
             c.setOnClickListener { category = k; paints.forEach { it() } }
             Ui.pressable(c, .97f)
@@ -489,7 +485,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
         box.addView(chips, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(12f) })
         val draft = text
         val input = TfInput(ctx, "Tell us what happened. Add details like the date, the amount or the person's name.", multiLine = true, lines = 5, lineColor = HC.line).apply {
-            setText(draft); filters = arrayOf(InputFilter.LengthFilter(2000)); sizeDp(14f); background = Tf.box(Color.WHITE, 13f, 1.5f, HC.line)
+            setText(draft); filters = arrayOf(InputFilter.LengthFilter(2000)); sizeDp(15f); background = One.field()
             setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
         }
         box.addView(input, LinearLayout.LayoutParams(-1, -2))
@@ -526,7 +522,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
                 else { render(); ps.say(errOf(r, "Could not send. Please try again."), true) }
             }
         }
-        box.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
+        box.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)))
         box.addView(hint, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         paint()
     }

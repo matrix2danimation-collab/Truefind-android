@@ -215,9 +215,6 @@ class WalletScreen(
     private val page = WV.box(ctx, true)
     private val headerStrip = FrameLayout(ctx)
     private val header = WMax(ctx)
-    private val backBtn = FrameLayout(ctx)
-    private val helpBtn = FrameLayout(ctx)
-    private val titleSub: TextView
     private val switchBox = WV.box(ctx, false)
     private val switchTabs = ArrayList<TextView>()
     private val balanceBox = FrameLayout(ctx)
@@ -257,20 +254,10 @@ class WalletScreen(
         scroll.onShift = { px -> for (i in 0 until body.childCount) body.getChildAt(i).translationY = px }
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        titleSub = WV.text(ctx, "Wallet", 21f, T36.INK, true, 28f)
-        val toolbar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            setPadding(Ui.dpi(4f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(8f))
-        }
-        backBtn.contentDescription = "Back"
-        backBtn.addView(WIcons.view(ctx, "M19 12H5M12 19l-7-7 7-7", T36.INK, 22f), LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
-        backBtn.setOnClickListener { if (!onBack()) webBack() }
-        toolbar.addView(backBtn, WV.lp(Ui.dpi(48f), Ui.dpi(48f)))
-        toolbar.addView(titleSub, WV.lp(0, WV.WRAP, weight = 1f))
-        helpBtn.contentDescription = "Transaction history"
-        helpBtn.addView(WIcons.view(ctx, "M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h5", T36.PRI, 21f), LayoutParams(Ui.dpi(21f), Ui.dpi(21f), Gravity.CENTER))
-        helpBtn.setOnClickListener { openHistory() }
-        toolbar.addView(helpBtn, WV.lp(Ui.dpi(44f), Ui.dpi(44f)))
-        page.addView(toolbar, WV.lp(WV.MATCH, WV.WRAP))
+        // the app's one top bar: Back, "Wallet", the transactions at the right
+        page.addView(One.bar(ctx, "Wallet", listOf(One.round(ctx, PathIcon("M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h5", One.INK, 19f, 2f), "Transaction history") { openHistory() })) {
+            if (!onBack()) webBack()
+        }, WV.lp(WV.MATCH, WV.WRAP))
         header.setPadding(Ui.dpi(18f), Ui.dpi(20f), Ui.dpi(18f), Ui.dpi(20f))
         header.addView(headTop, WV.lp(WV.MATCH, WV.WRAP))
         headLeft.setPadding(0, 0, Ui.dpi(100f), 0)
@@ -288,7 +275,7 @@ class WalletScreen(
             val words = SpannableStringBuilder()
             if (icon != null) { words.append("\uFFFC"); words.setSpan(IconSpan(icon, Ui.dpi(7f), false), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             words.append(label)
-            val t = WV.text(ctx, words, 15.5f, Ui.c("#646478"), true).apply {
+            val t = WV.text(ctx, words, 14.5f, One.SUB, true).apply {
                 gravity = Gravity.CENTER
                 isClickable = true
                 setOnClickListener { switchApp(k) }
@@ -296,19 +283,17 @@ class WalletScreen(
                 contentDescription = label
             }
             switchTabs.add(t)
-            switchBox.addView(t, WV.lp(0, WV.MATCH, l = if (switchTabs.size > 1) 4f else 0f, weight = 1f))
+            switchBox.addView(t, WV.lp(0, WV.MATCH, weight = 1f))
         }
         headLeft.addView(balanceBox, WV.lp(WV.MATCH, WV.WRAP, t = 0f))
         header.addView(minuteChips, WV.lp(WV.MATCH, WV.WRAP, t = 16f))
-        headerStrip.background = android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(T36.PRI_D, T36.PRI, Ui.c("#814CFF"))
-        ).apply { cornerRadius = Ui.dp(22f) }
+        headerStrip.background = One.hero()
         headerStrip.addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        page.addView(headerStrip, WV.lp(WV.MATCH, WV.WRAP, l = 14f, r = 14f, b = 4f))
+        page.addView(headerStrip, WV.lp(WV.MATCH, WV.WRAP, l = One.SIDE, r = One.SIDE, b = 2f))
 
         // the white page under it
-        sheet.background = null   // theme 36: the page's ice blue and snow show through
-        body.setPadding(Ui.dpi(12f), Ui.dpi(18f), Ui.dpi(12f), Ui.dpi(170f))
+        sheet.background = null
+        body.setPadding(Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(170f))
         sheet.addView(body, WV.lp(WV.MATCH, WV.WRAP))
         page.addView(sheet, WV.lp(WV.MATCH, 0, weight = 1f))
 
@@ -329,15 +314,6 @@ class WalletScreen(
         super.onSizeChanged(w, h, oldw, oldh)
         val lift = Ui.dpi(WData.payLiftDp(w / Ui.density))
         (payHost.layoutParams as LayoutParams).let { if (it.bottomMargin != lift) { it.bottomMargin = lift; payHost.layoutParams = it } }
-    }
-
-    private fun headButton(f: FrameLayout, icon: String, label: String, onTap: () -> Unit) {
-        f.contentDescription = label
-        f.isClickable = true
-        f.setOnClickListener { onTap() }
-        f.addView(WIcons.view(context, icon, Color.WHITE, 22f).apply {
-            layoutParams = LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER)
-        })
     }
 
     // ═════════════════ shown / hidden (follows the web address) ═════════════════
@@ -760,16 +736,12 @@ class WalletScreen(
         val t = T
         background = T36.page()
         scroll.background = T36.page()
-        titleSub.setText(R.string.label_wallet_screen_wallet)
-        backBtn.background = null
-        helpBtn.background = Tf.circle(T36.TINT)
-        titleSub.setTextColor(T36.INK)
-        switchBox.background = WV.round(Ui.c("#ECECF3"), 14f)
+        // (the app's one switch, drawn like [OneSeg]: a light purple pill, the open side a white pill)
+        switchBox.background = WV.round(One.TINT, 999f)
         for (tv in switchTabs) {
             val on = tv.tag == app
-            tv.setTextColor(if (on) T36.PRI else T36.MUT)
-            tv.background = if (on) WV.round(Color.WHITE, 11f) else null
-            tv.elevation = if (on) Ui.dp(2f) else 0f
+            tv.setTextColor(if (on) One.PRI else One.SUB)
+            tv.background = if (on) WV.round(Color.WHITE, 999f) else null
             tv.isSelected = on
         }
         balanceBox.removeAllViews()
@@ -869,7 +841,7 @@ class WalletScreen(
         body.removeAllViews()
         packTiles.clear(); planRows.clear(); if (!historyOpen) txSection = null; helpSection = null; draftBox = null
         detach(switchBox)
-        body.addView(switchBox, WV.lp(WV.MATCH, Ui.dpi(50f), l = 2f, r = 2f, b = 22f))
+        body.addView(switchBox, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = 2f, r = 2f, b = 20f))
         if (loading && !secret) {
             val f = FrameLayout(ctx)
             f.addView(WSpinner(ctx, 30f, t.accent).apply { layoutParams = LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER) })
@@ -896,9 +868,9 @@ class WalletScreen(
         if (showEarnings && tab == "earnings") section(earningsPanel())
 
         if (coinsView && !secret) {
-            body.addView(WV.box(ctx, false, Gravity.END).apply { addView(historyLink()) }, WV.lp(WV.MATCH, WV.WRAP, r = 4f))
+            body.addView(WV.box(ctx, false, Gravity.END).apply { addView(historyLink()) }, WV.lp(WV.MATCH, WV.WRAP, r = 2f))
             if (offerOn) body.addView(offerCard(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, r = 2f, t = 12f))
-            body.addView(packagesHead(), WV.lp(WV.MATCH, WV.WRAP, l = 4f, t = if (offerOn) 20f else 8f))
+            body.addView(packagesHead(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, t = if (offerOn) 20f else 8f))
             body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
             body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 36f))
             body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
@@ -934,7 +906,7 @@ class WalletScreen(
         val t = T
         val text = WV.text(context, note, 14f, t.ink).apply {
             gravity = Gravity.CENTER
-            background = WV.round(t.tint, 14f, t.tintLine)
+            background = WV.round(t.tint, One.R_FIELD)
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -942,7 +914,7 @@ class WalletScreen(
         if (!loadFailedNote) return text
         val box = WV.box(context, true, Gravity.CENTER_HORIZONTAL)
         box.addView(text, WV.lp(WV.MATCH, WV.WRAP))
-        box.addView(WV.button(context, "Try again", t.accent, Color.WHITE, 40f, 12f, 14f).apply {
+        box.addView(WV.button(context, "Try again", t.accent, Color.WHITE, 40f, 999f, 14.5f).apply {
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             setOnClickListener { if (!spinner.spinning) refreshNow() }
         }, WV.lp(WV.WRAP, Ui.dpi(40f), t = 10f))
@@ -985,7 +957,7 @@ class WalletScreen(
     /** "Coin packages" (big, black) on the left, "Transaction history ▤" on the right (design 1). */
     private fun packagesHead(): View {
         val r = WV.box(context, false, Gravity.CENTER_VERTICAL)
-        r.addView(WV.text(context, "Coin packages", 21f, Ui.c("#111111"), true, 26f).apply { maxLines = 1 }, WV.lp(0, WV.WRAP, weight = 1f))
+        r.addView(One.section(context, "Coin packages", 20f), WV.lp(0, WV.WRAP, weight = 1f))
         r.addView(WV.text(context, "Earn coins", 14f, T36.PRI, true).apply {
             gravity = Gravity.CENTER
             setOnClickListener {
@@ -1012,11 +984,6 @@ class WalletScreen(
 
     /** "Transaction history" (owner, 27 Nov): the transactions open in a sheet of their own, never on the page. */
     private var historyOpen = false
-    /** theme 36: the transactions page and "Payment successful" are ice blue at their top, so the strip under the
-     *  clock follows them (MainActivity) */
-    val historyShown: Boolean get() = historyOpen || resultIce
-    private var resultIce = false
-    var onHistory: (() -> Unit)? = null
     private var txPage: FrameLayout? = null
     private var txNewestFirst = true
 
@@ -1035,27 +1002,12 @@ class WalletScreen(
         }
         val col = WV.box(ctx, true)
         // top: ← Transactions ......... filter
-        val top = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dpi(8f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(6f)) }
-        top.addView(FrameLayout(ctx).apply {
-            isClickable = true; contentDescription = "Back"
-            setOnClickListener { closeHistory() }
-            addView(WIcons.view(ctx, "M19 12H5M12 19l-7-7 7-7", Ui.c("#111111"), 22f), LayoutParams(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
-        }, WV.lp(Ui.dpi(44f), Ui.dpi(44f)))
-        top.addView(WV.text(ctx, "Transactions", 21f, T36.INK, true, 28f), WV.lp(0, WV.WRAP, weight = 1f))
-        top.addView(FrameLayout(ctx).apply {
-            background = WV.round(T36.PRI, 12f)
-            isClickable = true; contentDescription = "Filter and sort transactions"
-            setOnClickListener { filterHistory() }
-            addView(WIcons.view(ctx, "M4 6h16M7 12h10M10 18h4", Color.WHITE, 18f), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
-        }, WV.lp(Ui.dpi(36f), Ui.dpi(36f)))
-        col.addView(top, WV.lp(WV.MATCH, WV.WRAP))
-        // All | Credits | Debits — a grey track, the chosen one a white pill
-        val seg = WV.box(ctx, false).apply {
-            background = WV.round(Ui.c("#EAEDF4"), 10f)
-            setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f))
-        }
-        col.addView(seg, WV.lp(WV.MATCH, Ui.dpi(40f), l = 20f, r = 20f, t = 14f))
-        val list = WV.box(ctx, true).apply { setPadding(Ui.dpi(20f), Ui.dpi(6f), Ui.dpi(20f), Ui.dpi(30f)) }
+        col.addView(One.bar(ctx, "Transactions", listOf(One.round(ctx, PathIcon("M4 6h16M7 12h10M10 18h4", One.INK, 18f, 2.2f), "Filter and sort transactions") { filterHistory() })) { closeHistory() },
+            WV.lp(WV.MATCH, WV.WRAP))
+        // All | Credits | Debits: the app's one switch
+        val seg = OneSeg(ctx, listOf("All", "Credits", "Debits"), 0) { i -> txFilter = TX_KINDS[i]; fillTxPage() }
+        col.addView(seg, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, r = One.SIDE, t = 4f))
+        val list = WV.box(ctx, true).apply { setPadding(Ui.dpi(One.SIDE), Ui.dpi(6f), Ui.dpi(One.SIDE), Ui.dpi(30f)) }
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; addView(list) }
         // (owner, 1 Dec) scrolling down, the rows slid up over the back arrow, "Transactions" and All / Credits /
         // Debits, which then showed through between them: the column lets its children draw outside themselves
@@ -1071,7 +1023,6 @@ class WalletScreen(
         loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txPage = pg
-        onHistory?.invoke()
         pg.alpha = 0f; pg.translationY = Ui.dp(28f); pg.scaleX = 0.985f; pg.scaleY = 0.985f
         pg.post {
             pg.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320)
@@ -1079,7 +1030,8 @@ class WalletScreen(
         }
         renderPayBar()
     }
-    private var txSeg: LinearLayout? = null
+    private var txSeg: OneSeg? = null
+    private val TX_KINDS = listOf("all", "credit", "debit")
     private var txScroll: ScrollView? = null
     private var txList: LinearLayout? = null
 
@@ -1104,11 +1056,11 @@ class WalletScreen(
             fun option(label: String, on: Boolean, tap: () -> Unit) {
                 val v = WV.text(ctx, if (on) "✓   $label" else label, 15f, if (on) T36.PRI_D else T36.INK, on)
                 v.gravity = Gravity.CENTER_VERTICAL
-                v.background = WV.round(if (on) T36.TINT else T36.BG, 12f)
+                v.background = if (on) WV.round(One.TINT, One.R_FIELD, One.PRI, 1.5f) else WV.round(Color.WHITE, One.R_FIELD, One.EDGE, 1.5f)
                 v.setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
                 v.isSelected = on
                 v.setOnClickListener { tap(); paint() }
-                rows.addView(v, WV.lp(WV.MATCH, Ui.dpi(48f), t = 6f))
+                rows.addView(v, WV.lp(WV.MATCH, Ui.dpi(48f), t = if (rows.isEmpty()) 0f else 8f))
             }
             option("All transactions", chosen == "all") { chosen = "all" }
             option("Credits", chosen == "credit") { chosen = "credit" }
@@ -1134,25 +1086,14 @@ class WalletScreen(
         val ctx = context
         val seg = txSeg ?: return
         val list = txList ?: return
-        seg.removeAllViews()
-        for ((k, label) in listOf("all" to "All", "credit" to "Credits", "debit" to "Debits")) {
-            val on = txFilter == k
-            seg.addView(WV.text(ctx, label, 14f, if (on) Ui.c("#111111") else Ui.c("#646478"), on).apply {
-                gravity = Gravity.CENTER
-                background = if (on) WV.round(Color.WHITE, 8f) else null
-                if (on) outlineSpotShadowColorCompat(Color.argb(70, 166, 146, 255))
-                elevation = if (on) Ui.dp(2f) else 0f
-                isClickable = true; isSelected = on
-                setOnClickListener { txFilter = k; fillTxPage() }
-            }, WV.lp(0, WV.MATCH, weight = 1f))
-        }
+        seg.set(TX_KINDS.indexOf(txFilter).coerceAtLeast(0))
         list.removeAllViews()
         // newest on top (owner, 1 Dec): by date and time; rows with the same time keep the server's order
         val items = filteredTx.withIndex().sortedWith(compareBy<IndexedValue<JSONObject>>(
             { (wParseDate(it.value.str("created_date")) ?: 0L).let { t -> if (txNewestFirst) -t else t } }, { it.index }))
             .map { it.value }
         if (items.isEmpty()) {
-            list.addView(WV.text(ctx, if (txFilter == "all") "No transactions yet" else "Nothing here yet", 15f, Ui.c("#646478")).apply { gravity = Gravity.CENTER },
+            list.addView(WV.text(ctx, if (txFilter == "all") "No transactions yet" else "Nothing here yet", 15f, One.SUB).apply { gravity = Gravity.CENTER },
                 WV.lp(WV.MATCH, WV.WRAP, t = 60f))
             return
         }
@@ -1167,15 +1108,11 @@ class WalletScreen(
             if (k != lastDay) {
                 lastDay = k
                 val label = when (k) { today -> "Today"; yest -> "Yesterday"; "" -> "Earlier"; else -> java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.US).format(java.util.Date(t)) }
-                list.addView(WV.text(ctx, label, 13f, Ui.c("#646478"), true, 18f), WV.lp(WV.MATCH, WV.WRAP, t = if (list.isNotEmpty()) 16f else 10f, b = 8f))
+                list.addView(WV.text(ctx, label, 13.5f, One.SUB, true, 18f), WV.lp(WV.MATCH, WV.WRAP, t = if (list.isNotEmpty()) 16f else 10f, b = 8f))
             }
             val plus = tx.num("amount") >= 0
             val r = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-                // a glowing white card on the off-white page (owner, 27 Nov): pure white, a very light edge and a
-                // soft lavender-white glow around it; the text and the page colour stay as they were
-                background = WV.round(Color.WHITE, 12f, Ui.c("#EEEAFF"))
-                elevation = Ui.dp(3f)
-                outlineSpotShadowColorCompat(Color.argb(70, 166, 146, 255))
+                background = One.card()
                 setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
                 isClickable = true
                 setOnClickListener { openTx(tx) }
@@ -1183,13 +1120,13 @@ class WalletScreen(
             }
             r.addView(txBadge(tx, plus), WV.lp(Ui.dpi(36f), Ui.dpi(36f)))
             val c = WV.box(ctx, true)
-            c.addView(WV.text(ctx, tx.str("description").ifEmpty { tx.str("type") }.ifEmpty { if (plus) "Coins added" else "Coins spent" }, 14f, Ui.c("#111111"), true, 19f).apply {
+            c.addView(WV.text(ctx, tx.str("description").ifEmpty { tx.str("type") }.ifEmpty { if (plus) "Coins added" else "Coins spent" }, 14.5f, One.INK, true, 19f).apply {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             })
-            if (t > 0) c.addView(WV.text(ctx, rowDate.format(java.util.Date(t)).replace("AM", "am").replace("PM", "pm"), 11.5f, Ui.c("#8790A4"), false, 16f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
+            if (t > 0) c.addView(WV.text(ctx, rowDate.format(java.util.Date(t)).replace("AM", "am").replace("PM", "pm"), 12.5f, One.HINT, false, 16f), WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             r.addView(c, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
             val money = if (tx.optBoolean("_plan")) "−₹" + wRupees(tx.num("amount_inr")) else (if (plus) "+" else "−") + wRupees(Math.abs(tx.num("amount")))
-            r.addView(WV.text(ctx, money, 14.5f, if (plus) Ui.c("#16A34A") else Ui.c("#DC2626"), true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
+            r.addView(WV.text(ctx, money, 15f, if (plus) One.GREEN else One.RED, true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
             list.addView(r, WV.lp(WV.MATCH, WV.WRAP, b = 10f))
         }
     }
@@ -1204,7 +1141,7 @@ class WalletScreen(
         val d = (tx.str("description") + " " + tx.str("type")).lowercase(java.util.Locale.ROOT)
         val f = FrameLayout(ctx)
         if (tx.optBoolean("_plan")) {
-            f.background = WV.round(Ui.c("#EEEAFF"), 18f)
+            f.background = WV.round(One.TINT, 18f)
             // (owner, 7 Dec 2026: no green bolt — Reconnect's own mark, the bottom bar's two chat bubbles)
             f.addView(android.widget.ImageView(ctx).apply { setImageDrawable(RcMark.drawable(19f)) }, LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
             return f
@@ -1215,7 +1152,7 @@ class WalletScreen(
         }
         when {
             d.contains("gift") -> {
-                f.background = WV.round(Ui.c("#FCE7F3"), 10f, Ui.c("#F9A8D4"))
+                f.background = WV.round(Ui.c("#FCE7F3"), 18f)
                 f.addView(WIcons.view(ctx, WIcons.GIFT, Ui.c("#DB2777"), 18f), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
             }
             d.contains("daily") || d.contains("free coin") || d.contains("streak") || d.contains("reward") || d.contains("welcome") || d.contains("bonus") -> {
@@ -1237,7 +1174,6 @@ class WalletScreen(
         dismissFilters()
         val pg = txPage ?: return
         historyOpen = false
-        onHistory?.invoke()
         txPage = null; txSeg = null; txList = null; txScroll = null
         pg.animate().alpha(0f).translationY(Ui.dp(20f)).setDuration(200)
             .setInterpolator(android.view.animation.AccelerateInterpolator(1.4f)).withLayer().withEndAction { removeView(pg) }.start()
@@ -1311,12 +1247,12 @@ class WalletScreen(
             pair.forEachIndexed { ci, (ic, t, sub) ->
                 val cell = WV.box(ctx, false, Gravity.TOP)
                 cell.contentDescription = "$t. $sub"
-                val dot = android.widget.FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#E7F8EE")) }
-                dot.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#16A34A"), 14f, 2.4f)) }, android.widget.FrameLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(14f), Gravity.CENTER))
+                val dot = android.widget.FrameLayout(ctx).apply { background = Tf.circle(One.GREEN_BG) }
+                dot.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, One.GREEN, 14f, 2.4f)) }, android.widget.FrameLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(14f), Gravity.CENTER))
                 cell.addView(dot, WV.lp(Ui.dpi(28f), Ui.dpi(28f)))
                 val col = WV.box(ctx, true)
-                col.addView(WV.text(ctx, t, 13.5f, Ui.c("#111111"), true, 17f).apply { maxLines = 1 }, WV.lp(WV.MATCH, WV.WRAP))
-                col.addView(WV.text(ctx, sub, 11.5f, Ui.c("#646478"), false, 15f).apply { maxLines = 2 }, WV.lp(WV.MATCH, WV.WRAP, t = 1f))
+                col.addView(WV.text(ctx, t, 13.5f, One.INK, true, 17f).apply { maxLines = 1 }, WV.lp(WV.MATCH, WV.WRAP))
+                col.addView(WV.text(ctx, sub, 12f, One.SUB, false, 16f).apply { maxLines = 2 }, WV.lp(WV.MATCH, WV.WRAP, t = 1f))
                 cell.addView(col, WV.lp(0, WV.WRAP, l = 10f, weight = 1f))
                 row.addView(cell, WV.lp(0, WV.WRAP, l = if (ci == 1) 10f else 0f, weight = 1f))
             }
@@ -1331,11 +1267,11 @@ class WalletScreen(
         val sb = android.text.SpannableStringBuilder("By buying coins you agree to our ")
         fun link(w: String) {
             val a = sb.length; sb.append(w)
-            sb.setSpan(android.text.style.ForegroundColorSpan(Ui.c("#5B3BE8")), a, sb.length, 0)
+            sb.setSpan(android.text.style.ForegroundColorSpan(One.PRI), a, sb.length, 0)
             sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
         }
         link("Terms"); sb.append(" and "); link("Refund policy"); sb.append(".\nCoins can be used only inside True Find.")
-        return WV.text(context, sb, 11.5f, Ui.c("#81899D"), false, 17f).apply { gravity = Gravity.CENTER }
+        return WV.text(context, sb, 12f, One.HINT, false, 17f).apply { gravity = Gravity.CENTER }
     }
 
     private fun secureLine(): View {
@@ -1395,7 +1331,6 @@ class WalletScreen(
 
         init {
             clipChildren = false; clipToPadding = false
-            elevation = Ui.dp(1f)
             isClickable = true
             setOnClickListener { pick(p.id) }
             WV.press(this)
@@ -1410,14 +1345,14 @@ class WalletScreen(
                 scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, WV.lp(Ui.dpi(74f), Ui.dpi(40f)))
-            col.addView(WV.text(context, wRupees(p.coins), 18f, Ui.c("#6C3BEF"), true, 22f).apply { gravity = Gravity.CENTER },
+            col.addView(WV.text(context, wRupees(p.coins), 18f, One.PRI, true, 22f).apply { gravity = Gravity.CENTER },
                 WV.lp(WV.WRAP, WV.WRAP, t = 6f))
-            col.addView(WV.text(context, "coins", 11f, Ui.c("#838EA7"), true, 14f).apply { gravity = Gravity.CENTER })
+            col.addView(WV.text(context, "coins", 11.5f, One.HINT, true, 14f).apply { gravity = Gravity.CENTER })
             col.addView(Space(context), WV.lp(1, 0, weight = 1f))
             strip = WV.box(context, true, Gravity.CENTER).apply { setPadding(0, Ui.dpi(7f), 0, Ui.dpi(7f)) }
-            strip.addView(WV.text(context, "₹${wRupees(p.price)}", 15.5f, Ui.c("#646478"), true, 19f).apply { gravity = Gravity.CENTER })
+            strip.addView(WV.text(context, "₹${wRupees(p.price)}", 15.5f, One.SUB, true, 19f).apply { gravity = Gravity.CENTER })
             priceTv = strip.getChildAt(0) as TextView
-            if (was > 0) strip.addView(WV.text(context, "₹${wRupees(was)}", 10.5f, Ui.c("#8F9AB2"), true, 13f).apply {
+            if (was > 0) strip.addView(WV.text(context, "₹${wRupees(was)}", 11f, One.HINT, true, 14f).apply {
                 gravity = Gravity.CENTER
                 paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
                 wasTv = this
@@ -1446,7 +1381,7 @@ class WalletScreen(
                 } else tag
                 addView(WV.text(context, words, 10.5f, Color.WHITE, true, 14f).apply {
                     maxLines = 1
-                    background = WV.round(Ui.c("#6C3BEF"), 11f)
+                    background = WV.round(One.PRI, 11f)
                     setPadding(Ui.dpi(10f), Ui.dpi(3f), Ui.dpi(10f), Ui.dpi(3f))
                 }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(-10f) })
             }
@@ -1462,14 +1397,14 @@ class WalletScreen(
         /** Selected (owner, 27 Nov — like his reference): white card, a bold green border, the price strip filled green. */
         private fun paint() {
             val green = T36.PRI
-            val r = Ui.dp(14f)
-            background = if (on) WV.round(T36.TINT, 14f, green, 2f) else WV.round(Color.WHITE, 14f, T36.LINE)
+            val r = Ui.dp(One.R_CARD)
+            background = if (on) WV.round(One.TINT, One.R_CARD, green, 2f) else One.card()
             strip.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (on) green else T36.SURF2)
                 cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r)
             }
             priceTv?.setTextColor(if (on) Color.WHITE else T36.PRI_D)
-            wasTv?.setTextColor(if (on) Color.argb(210, 255, 255, 255) else Ui.c("#8F9AB2"))
+            wasTv?.setTextColor(if (on) Color.argb(210, 255, 255, 255) else One.HINT)
             tick.visibility = if (on) View.VISIBLE else View.GONE
             isSelected = on
         }
@@ -1492,11 +1427,11 @@ class WalletScreen(
         // offer (while it is open for this member) and the three plans — name and days on the left, the price and
         // "3 ⚡" on the right. Tap one: it turns green and the green button comes up below.
         val plans = WV.box(ctx, true)
-        plans.addView(WV.text(ctx, "Plans", 21f, t.ink, true, 26f), WV.lp(WV.MATCH, WV.WRAP, l = 2f))
+        plans.addView(One.section(ctx, "Plans", 20f), WV.lp(WV.MATCH, WV.WRAP, l = 2f))
         val perk = WV.box(ctx, false, Gravity.CENTER_VERTICAL)
         for (ic in listOf(Lu.MessagesSquare, RC.PHONE))
-            perk.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, Ui.c("#15803D"), 18f, 2.2f)) }, WV.lp(Ui.dpi(18f), Ui.dpi(18f), r = 6f))
-        perk.addView(WV.text(ctx, "Unlimited chat · voice & video call back", 14f, Ui.c("#15803D"), true, 19f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, WV.lp(0, WV.WRAP, l = 2f, weight = 1f))
+            perk.addView(android.widget.ImageView(ctx).apply { setImageDrawable(Tf.lu(ic, One.GREEN, 18f, 2.2f)) }, WV.lp(Ui.dpi(18f), Ui.dpi(18f), r = 6f))
+        perk.addView(WV.text(ctx, "Unlimited chat · voice & video call back", 14f, One.GREEN, true, 19f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, WV.lp(0, WV.WRAP, l = 2f, weight = 1f))
         plans.addView(perk, WV.lp(WV.MATCH, WV.WRAP, t = 6f, l = 2f))
         var first = true
         if (sdOffer && sdIntro?.opt("available") == true) {
@@ -1505,7 +1440,7 @@ class WalletScreen(
             plans.addView(row, WV.lp(WV.MATCH, Ui.dpi(78f), t = 16f))
             first = false
         } else if (sdOffer) {
-            plans.addView(WV.text(ctx, "First time offer: complete your name, age, state and city in your profile to unlock it.", 13.5f, Ui.c("#6C3BEF"), true, 19f),
+            plans.addView(WV.text(ctx, "First time offer: complete your name, age, state and city in your profile to unlock it.", 13.5f, One.PRI, true, 19f),
                 WV.lp(WV.MATCH, WV.WRAP, t = 14f, l = 4f, r = 4f))
         }
         WData.PLANS.forEach { p ->
@@ -1545,27 +1480,27 @@ class WalletScreen(
             contentDescription = if (offer) "First time offer, $price coins for $credits Reconnect" else "$name plan, $line, $price coins, $credits Reconnects"
             val left = WV.box(context, true).apply { setPadding(Ui.dpi(18f), 0, Ui.dpi(8f), 0) }
             val top = WV.box(context, false, Gravity.CENTER_VERTICAL)
-            nameV = WV.text(context, name, 18f, Ui.c("#1B192C"), true, 23f)
+            nameV = WV.text(context, name, 18f, One.INK, true, 23f)
             top.addView(nameV)
             val t = if (offer) "Once" else tag
             if (t != null) top.addView(WV.text(context, t, 11f, Color.WHITE, true, 15f).apply {
                 maxLines = 1
-                background = WV.round(if (offer) Ui.c("#6C3BEF") else Ui.c("#EF4444"), 6f)
-                setPadding(Ui.dpi(7f), Ui.dpi(2f), Ui.dpi(7f), Ui.dpi(2f))
+                background = WV.round(One.PRI, 999f)   // (the same tag as "Most popular" on a coin pack)
+                setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
             }, WV.lp(WV.WRAP, WV.WRAP, l = 8f))
             left.addView(top)
-            lineV = WV.text(context, line, 14f, Ui.c("#646478"), false, 19f)
+            lineV = WV.text(context, line, 14f, One.SUB, false, 19f)
             left.addView(lineV, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
             addView(left, WV.lp(0, WV.WRAP, weight = 1f))
             val right = WV.box(context, true, Gravity.CENTER)
-            priceV = WV.text(context, price, if (offer) 19f else 22f, Ui.c("#1B192C"), true, 26f).apply { gravity = Gravity.CENTER }
+            priceV = WV.text(context, price, if (offer) 19f else 22f, One.INK, true, 26f).apply { gravity = Gravity.CENTER }
             if (offer || coinPrice) {
                 // "5 [coin]" · "149 [coin]"
                 val coin = WCoins.small(context)?.let { b -> WCoins.sharp(b, Ui.dpi(20f)).toDrawable(resources).apply { setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f)) } }
                 if (coin != null) priceV.text = SpannableStringBuilder("$price ￼").apply { setSpan(IconSpan(coin, 0, true), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             }
             right.addView(priceV)
-            countV = WV.text(context, RcBolt.after(context, "$credits", 15f, 3f), 14.5f, Ui.c("#1B192C"), true, 19f).apply { gravity = Gravity.CENTER }
+            countV = WV.text(context, RcBolt.after(context, "$credits", 15f, 3f), 14.5f, One.INK, true, 19f).apply { gravity = Gravity.CENTER }
             right.addView(countV, WV.lp(WV.WRAP, WV.WRAP, t = 2f))
             addView(right, WV.lp(Ui.dpi(108f), WV.MATCH))
             on = planSel == key
@@ -1576,15 +1511,15 @@ class WalletScreen(
         private fun paint() {
             val g = on
             bg.fill = when { g -> Color.WHITE; offer -> T36.TINT; else -> Color.WHITE }  // theme 36: white tickets on the ice-blue page
-            bg.dash = Ui.c("#D4CAFF")
+            bg.dash = One.TINT2
             bg.stripe = if (g) WC.payGreen else 0
-            bg.edge = if (g) Ui.c("#D3C9FF") else 0
+            bg.edge = if (g) One.PRI else One.EDGE   // (white tickets on the white page: the app's thin edge)
             invalidate()
             animate().scaleX(if (g) 1.02f else 1f).scaleY(if (g) 1.02f else 1f).setDuration(160).start()
-            nameV.setTextColor(if (offer) Ui.c("#6C3BEF") else Ui.c("#1B192C"))
-            lineV.setTextColor(Ui.c("#646478"))
-            priceV.setTextColor(Ui.c("#1B192C"))
-            countV.setTextColor(Ui.c("#1B192C"))
+            nameV.setTextColor(if (offer) One.PRI else One.INK)
+            lineV.setTextColor(One.SUB)
+            priceV.setTextColor(One.INK)
+            countV.setTextColor(One.INK)
             isSelected = g
         }
     }
@@ -1790,13 +1725,13 @@ class WalletScreen(
         setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f))
         typeface = Ui.regular
         setTextColor(WC.ink)
-        setHintTextColor(Ui.c("#8C97B1"))
+        setHintTextColor(One.HINT)
         this.hint = hint
         inputType = InputType.TYPE_CLASS_NUMBER
         imeOptions = EditorInfo.IME_ACTION_DONE
         maxLines = 1
         isSingleLine = true
-        background = WV.round(Ui.c("#FAF9FF"), 14f, Ui.c("#DFD8FF"), 1.5f)
+        background = One.field()
         setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
         gravity = Gravity.CENTER_VERTICAL
     }
@@ -1847,7 +1782,7 @@ class WalletScreen(
         if (status == "rejected" && reason.isNotEmpty()) c1.addView(alertBox("Reason: $reason", "#FDECEC", "#F6C3C3", "#991B1B"), WV.lp(WV.MATCH, WV.WRAP, t = 12f))
         if (status == "rejected" || status == "none") {
             val label = if (isMaleHost) (if (status == "rejected") "Apply again" else "Become a Host") else (if (status == "rejected") "Verify again" else "Verify now")
-            c1.addView(WV.button(ctx, label, WC.head, Color.WHITE, 46f, 16f, 15.5f, WIcons.view(ctx, WIcons.REFRESH, Color.WHITE, 16f)).apply {
+            c1.addView(WV.button(ctx, label, WC.head, Color.WHITE, 46f, 999f, 15.5f, WIcons.view(ctx, WIcons.REFRESH, Color.WHITE, 16f)).apply {
                 setOnClickListener { go(if (isMaleHost) "/profile?open=host" else "/register/verification", null) }
             }, WV.lp(WV.MATCH, Ui.dpi(46f), t = 14f))
         }
@@ -1860,7 +1795,7 @@ class WalletScreen(
         val grid = WV.box(ctx, false)
         for ((label, value) in listOf("Total earned" to earned, "Withdrawn" to payout.paidTotal, "In process" to pendingAmount)) {
             val b = WV.box(ctx, true, Gravity.CENTER).apply {
-                background = WV.round(Ui.c("#F8F7FF"), 14f, WC.line)
+                background = WV.round(One.SOFT, 14f)
                 setPadding(Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f))
             }
             b.addView(WV.text(ctx, "₹${wRupees(value)}", 16f, WC.ink, true).apply { gravity = Gravity.CENTER })
@@ -1979,7 +1914,7 @@ class WalletScreen(
 
     private fun breakdownBox(b: WBreakdown): View {
         val box = WV.box(context, true).apply {
-            background = WV.round(Ui.c("#F8F7FF"), 16f, WC.line)
+            background = WV.round(One.SOFT, One.R_FIELD)
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
         }
         val red = Ui.c("#B91C1C")
@@ -2055,7 +1990,7 @@ class WalletScreen(
         }
         r.addView(rateEdit, WV.lp(0, Ui.dpi(46f), weight = 1f))
         val lead: View? = if (savingRate) WSpinner(ctx, 16f, Color.WHITE) else null
-        r.addView(WV.button(ctx, if (savingRate) "" else "Save", WC.head, Color.WHITE, 46f, 14f, 15f, lead, 0f).apply {
+        r.addView(WV.button(ctx, if (savingRate) "" else "Save", WC.head, Color.WHITE, 46f, 999f, 15f, lead, 0f).apply {
             setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0)
             alpha = if (savingRate) 0.6f else 1f
             setOnClickListener { saveRate() }
@@ -2208,8 +2143,7 @@ class WalletScreen(
         }, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
         bar.addView(col, WV.lp(0, WV.WRAP, l = 6f, weight = 1f))
         val btn = WV.box(ctx, false, Gravity.CENTER).apply {
-            background = WV.round(Color.WHITE, 16f)
-            elevation = Ui.dp(2f)
+            background = WV.round(Color.WHITE, 999f)
             setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
             isClickable = true
             alpha = if (off && !busy) 0.7f else 1f
@@ -2246,8 +2180,7 @@ class WalletScreen(
         }, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
         bar.addView(col, WV.lp(0, WV.WRAP, l = 12f, weight = 1f))
         val btn = WV.box(ctx, false, Gravity.CENTER).apply {
-            background = WV.round(Color.WHITE, 16f)
-            elevation = Ui.dp(2f)
+            background = WV.round(Color.WHITE, 999f)
             setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
             isClickable = true
             setOnClickListener { if (!opening) openBuy(p) }
@@ -2340,7 +2273,6 @@ class WalletScreen(
         flow = null
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
-        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         if (was != null && was.step == "done") coinsFly(was.pack.id, if (was.coins >= 0) was.coins else was.pack.coins)
     }
@@ -2457,7 +2389,6 @@ class WalletScreen(
         val f = flow ?: return closeFlow()
         sheetUi?.dismiss(); sheetUi = null
         resultLayer?.let { removeView(it) }; resultLayer = null
-        if (resultIce) { resultIce = false; onHistory?.invoke() }
         renderPayBar()
         val ctx = context
         when (f.step) {
@@ -2465,7 +2396,7 @@ class WalletScreen(
                 val s = WSheet(this, "Buy coins", { closeFlow() })
                 val c = WV.card(ctx, 18f, 18f).apply { gravity = Gravity.CENTER_HORIZONTAL }
                 c.addView(WCoins.flat(ctx, 44f))
-                c.addView(WV.text(ctx, "Not available right now", 18f, WC.ink, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.WRAP, WV.WRAP, t = 10f))
+                c.addView(One.section(ctx, "Not available right now").apply { gravity = Gravity.CENTER }, WV.lp(WV.WRAP, WV.WRAP, t = 10f))
                 c.addView(WV.text(ctx, "Google Play could not open the payment just now. Please try again in a little while. No money was taken.",
                     14f, WC.sub, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 6f))
                 s.content.addView(c, WV.lp(WV.MATCH, WV.WRAP))
@@ -2493,7 +2424,7 @@ class WalletScreen(
                     r.addView(CoinArtView(ctx, p.art, 64f))
                     r.addView(WV.text(ctx, "${wRupees(p.coins)} coins", 16f, WC.ink, true), WV.lp(0, WV.WRAP, l = 10f, weight = 1f))
                     r.addView(WV.text(ctx, "₹${wRupees(p.price)}", 15f, WC.vivid, true).apply {
-                        background = WV.round(Ui.c("#F6F6FA"), 10f)
+                        background = WV.round(One.TINT, 999f)
                         setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f))
                     }, WV.lp(WV.WRAP, WV.WRAP, l = 10f))
                     c.addView(if (i < WData.PACKS.size - 1) WV.withBottomLine(ctx, r, WC.line) else r, WV.lp(WV.MATCH, WV.WRAP))
@@ -2532,11 +2463,11 @@ class WalletScreen(
                     radios.add(k to radio)
                     r.setOnClickListener {
                         f.method = k
-                        for ((kk, v) in radios) v.background = if (kk == k) WV.oval(Color.WHITE, WC.vivid, 6f) else WV.oval(Color.WHITE, Ui.c("#C2B4FF"), 2f)
+                        for ((kk, v) in radios) v.background = if (kk == k) WV.oval(Color.WHITE, WC.vivid, 6f) else WV.oval(Color.WHITE, One.TINT2, 2f)
                     }
                     m.addView(if (i < WData.PAY_APPS.size - 1) WV.withBottomLine(ctx, r, WC.line) else r, WV.lp(WV.MATCH, WV.WRAP))
                 }
-                for ((kk, v) in radios) v.background = if (kk == f.method) WV.oval(Color.WHITE, WC.vivid, 6f) else WV.oval(Color.WHITE, Ui.c("#C2B4FF"), 2f)
+                for ((kk, v) in radios) v.background = if (kk == f.method) WV.oval(Color.WHITE, WC.vivid, 6f) else WV.oval(Color.WHITE, One.TINT2, 2f)
                 s.content.addView(m, WV.lp(WV.MATCH, WV.WRAP, t = 12f))
                 s.content.addView(WV.primary(ctx, "Pay ₹${wRupees(f.pack.price)}", WIcons.view(ctx, WIcons.LOCK, Color.WHITE, 16f)).apply { setOnClickListener { pay() } },
                     WV.lp(WV.MATCH, Ui.dpi(50f), t = 14f))
@@ -2555,26 +2486,30 @@ class WalletScreen(
         val done = f.step == "done"
         val coinsAdded = if (f.coins >= 0) f.coins else f.pack.coins.toLong()
         val layer = FrameLayout(ctx).apply {
-            if (done) background = T36.page() else setBackgroundColor(WC.head)   // theme 36: "Payment successful" on the ice page (was white)
+            setBackgroundColor(One.PAGE)   // (white like every page; "Payment failed" / "pending" were whole purple pages)
             isClickable = true
             alpha = 0f
         }
         val col = WMax(ctx, 400f).apply { gravity = Gravity.CENTER_HORIZONTAL }
-        val fg = if (done) WC.ink else Color.WHITE
+        fun sign(icon: String, color: Int, bg: Int, size: Float): FrameLayout = FrameLayout(ctx).apply {
+            background = WV.oval(bg)
+            addView(WIcons.view(ctx, icon, color, size).apply { layoutParams = LayoutParams(Ui.dpi(size), Ui.dpi(size), Gravity.CENTER) })
+        }
+        fun head(words: String): TextView = One.title(ctx, words, 24f).apply { gravity = Gravity.CENTER; maxLines = 2 }
         when (f.step) {
             "processing" -> {
-                col.addView(WSpinner(ctx, 80f, Color.WHITE).apply { contentDescription = "Processing" }, WV.lp(Ui.dpi(80f), Ui.dpi(80f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                col.addView(WV.text(ctx, "Processing payment…", 24f, fg, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 26f))
-                col.addView(WV.text(ctx, "₹${wRupees(f.pack.price)} via ${WData.methodName(f.method)}", 14f, fg).apply { gravity = Gravity.CENTER; alpha = 0.85f }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
-                col.addView(WV.text(ctx, "Please do not close the app", 13f, fg).apply { gravity = Gravity.CENTER; alpha = 0.7f }, WV.lp(WV.MATCH, WV.WRAP, t = 4f))
+                col.addView(WSpinner(ctx, 80f, One.PRI).apply { contentDescription = "Processing" }, WV.lp(Ui.dpi(80f), Ui.dpi(80f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+                col.addView(head("Processing payment…"), WV.lp(WV.MATCH, WV.WRAP, t = 26f))
+                col.addView(WV.text(ctx, "₹${wRupees(f.pack.price)} via ${WData.methodName(f.method)}", 14.5f, One.SUB).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+                col.addView(WV.text(ctx, "Please do not close the app", 13.5f, One.HINT).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 4f))
             }
             "done" -> {
-                val circle = FrameLayout(ctx).apply { background = WV.oval(WC.head) }
+                val circle = FrameLayout(ctx).apply { background = WV.oval(One.ONLINE) }
                 val check = WCheckView(ctx)
                 circle.addView(check, LayoutParams(Ui.dpi(46f), Ui.dpi(46f), Gravity.CENTER))
                 col.addView(circle, WV.lp(Ui.dpi(92f), Ui.dpi(92f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
                 popIn(circle); check.start()
-                col.addView(WV.text(ctx, "Payment successful", 24f, WC.deep, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 20f))
+                col.addView(head("Payment successful"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
                 val r = WV.box(ctx, false, Gravity.CENTER)
                 r.addView(WCoins.flat(ctx, 34f))
                 r.addView(WV.text(ctx, wRupees(coinsAdded), 40f, WC.ink, true), WV.lp(WV.WRAP, WV.WRAP, l = 8f))
@@ -2592,27 +2527,25 @@ class WalletScreen(
             }
             "pending" -> {
                 // paid at Google, not confirmed yet (a UPI payment can take a few minutes): the coins come by themselves
-                val circle = FrameLayout(ctx).apply { background = WV.oval(Color.argb(41, 255, 255, 255)) }
-                circle.addView(WIcons.view(ctx, WIcons.CLOCK, Color.WHITE, 50f).apply { layoutParams = LayoutParams(Ui.dpi(50f), Ui.dpi(50f), Gravity.CENTER) })
+                val circle = sign(WIcons.CLOCK, One.AMBER, One.AMBER_BG, 46f)
                 col.addView(circle, WV.lp(Ui.dpi(88f), Ui.dpi(88f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
                 popIn(circle)
-                col.addView(WV.text(ctx, "Payment pending", 24f, fg, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 20f))
+                col.addView(head("Payment pending"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
                 col.addView(WV.text(ctx, "Your ${wRupees(f.pack.coins)} coins will be added as soon as Google confirms the payment. UPI can take a few minutes — you can close this screen.",
-                    14f, fg, false, 20f).apply { gravity = Gravity.CENTER; alpha = 0.88f }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
-                col.addView(WV.primary(ctx, "Back to wallet", bg = Color.WHITE, fg = WC.deep).apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
+                    14.5f, One.SUB, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+                col.addView(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
             }
             else -> {
-                val circle = FrameLayout(ctx).apply { background = WV.oval(Color.argb(41, 255, 255, 255)) }
-                circle.addView(WIcons.view(ctx, WIcons.CIRCLE_X, Ui.c("#FECACA"), 52f).apply { layoutParams = LayoutParams(Ui.dpi(52f), Ui.dpi(52f), Gravity.CENTER) })
+                val circle = sign(WIcons.X, One.RED, One.RED_BG, 44f)
                 col.addView(circle, WV.lp(Ui.dpi(88f), Ui.dpi(88f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
                 popIn(circle)
-                col.addView(WV.text(ctx, "Payment failed", 24f, fg, true).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 20f))
-                col.addView(WV.text(ctx, f.error, 14f, fg, false, 20f).apply { gravity = Gravity.CENTER; alpha = 0.88f }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+                col.addView(head("Payment failed"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
+                col.addView(WV.text(ctx, f.error, 14.5f, One.SUB, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
                 col.addView(WV.text(ctx, if (f.method == "gplay") "If money was taken, your coins are added by themselves — open the Wallet again in a little while."
-                    else "If money was debited, your bank returns it in 3–5 working days.", 12.5f, fg, false, 18f).apply { gravity = Gravity.CENTER; alpha = 0.7f },
+                    else "If money was debited, your bank returns it in 3–5 working days.", 13f, One.HINT, false, 18f).apply { gravity = Gravity.CENTER },
                     WV.lp(WV.MATCH, WV.WRAP, t = 6f))
-                col.addView(WV.primary(ctx, "Back to wallet", bg = Color.WHITE, fg = WC.deep).apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
-                col.addView(WV.text(ctx, "Get help", 14f, Color.WHITE, true).apply {
+                col.addView(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
+                col.addView(WV.text(ctx, "Get help", 14.5f, One.PRI, true).apply {
                     gravity = Gravity.CENTER
                     isClickable = true
                     setOnClickListener { closeFlow(); goToHelp() }
@@ -2628,7 +2561,6 @@ class WalletScreen(
         layer.elevation = Ui.dp(30f)
         layer.animate().alpha(1f).setDuration(200).start()
         resultLayer = layer
-        resultIce = done; onHistory?.invoke()
     }
 
     /** Runs the (admin demo) top-up and drives the Processing → Success / Failed screens. */

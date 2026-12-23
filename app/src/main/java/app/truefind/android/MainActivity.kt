@@ -348,7 +348,7 @@ class MainActivity : ComponentActivity() {
         // (PageHost: pages that were shown once stay ready while hidden, so coming back to them is only a move)
         root = PageHost(this).apply { clipChildren = false }
         // white as before; the strip under the phone's status bar turns Explore's purple while Explore is open
-        appBg = AppBackground({ root.paddingTop }, { if (::explore.isInitialized) explore.headerHeight else 0 })
+        appBg = AppBackground { root.paddingTop }
         appBg.bottomStrip = { root.paddingBottom }
         root.background = appBg
         boot("start")
@@ -1439,20 +1439,10 @@ class MainActivity : ComponentActivity() {
         v.layoutParams = lp
     }
 
-    /** Explore open: the phone's status bar sits on Explore's purple (white clock and icons); elsewhere white as before. */
-    private fun exploreStatusBar(on: Boolean) {
-        if (appBg.purple == on) return
-        appBg.purple = on
-        stripNow = -1   // (the page's own strip colour is set again after this)
-        // (3 Dec 2026: the phone's status bar is navy on Explore too)
-        navyStatusBar()
-    }
-
     /** Reconnect's bar is showing: the page's blush runs on under the phone's own button strip — the strip is
      *  painted the same blush (older phones paint it themselves) and the bar may draw over the padding (owner, 21 Nov) */
     private var sdBottomOn: Boolean? = null
 
-    private val SD_TOP = Rs.BG_TOP                  // Reconnect's blush page, at its top (23 Nov; was the pink #FB5C94)
     private var roomShown = false
     /** one Reconnect chat is open: maroon behind the clock (white clock), blush over the phone's buttons */
     private fun roomStrips() {
@@ -1479,9 +1469,8 @@ class MainActivity : ComponentActivity() {
     }
     private var stripNow: Int? = -1
     /** the status bar's strip in [col] (null: white as before); white clock and icons on a chat's maroon, dark elsewhere.
-     *  Explore keeps its own purple strip (exploreStatusBar). */
+     */
     private fun pageStrip(col: Int?) {
-        if (appBg.purple) return
         if (stripNow == col) return
         stripNow = col
         appBg.top = col
@@ -1569,7 +1558,6 @@ class MainActivity : ComponentActivity() {
         if (show || explore.isVisible || explore.isOn) explore.setShown(show)
         if (showGirl || goOnline.isVisible || goOnline.isOn) goOnline.setShown(showGirl)
         Perf.lap("updateNow: explore setShown")
-        exploreStatusBar(show)
         secret.setShown(showSecret, secretView.ifEmpty { secret.page }, search)
         Perf.lap("updateNow: reconnect setShown")
         if (secretView.isNotEmpty()) sdNav.current = secretView
@@ -2198,7 +2186,6 @@ class MainActivity : ComponentActivity() {
         val view = when (preview) { "secret-map" -> "map"; "secret-chat" -> "chat"; else -> "home" }
         if (screen === explore) {
             explore.setShown(true)
-            exploreStatusBar(true)
             // the bottom bar under Explore too, as in the app (its Explore tab joins the Voice / Video / Random panel)
             pages.nav.visibility = View.VISIBLE; pages.nav.current = "explore"; pages.nav.seamless = false
             root.post { val innerH = root.height - root.paddingTop - root.paddingBottom; if (innerH > 0) sizeTo(explore, innerH - pages.nav.barPx) }
@@ -2207,8 +2194,8 @@ class MainActivity : ComponentActivity() {
             // Reconnect's own bar under its pages, as in the app
             sdNav.current = view; sdNav.visibility = View.VISIBLE
             sdBottom(true)
-            navStrip(Rs.BG_END)
-            pageStrip(SD_TOP)
+            navStrip(One.PAGE)
+            pageStrip(One.PAGE)
             root.post { sizeSecretPage() }
         }
         if (open.isNotEmpty()) root.postDelayed({ secret.previewOpen(open) }, 3500)

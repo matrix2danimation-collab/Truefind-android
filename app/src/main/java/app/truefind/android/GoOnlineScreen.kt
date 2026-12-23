@@ -120,18 +120,8 @@ class GoOnlineScreen(
 ) : KeepPage(ctx) {
 
     companion object {
-        // Colours: no. 3 "Midnight & Neon" from his 20 combos (owner, 2 Dec 2026): midnight top while offline, neon
-        // green once online, a deep-purple My cash card
-        val GREEN = Ui.c("#16A34A")
-        val ORANGE = Ui.c("#111827")   // offline top (the name stays; it was carrot orange)
-        val INK = Ui.c("#18213D")
-        val SUB = Ui.c("#56627F")
-        // no. 35 "Pastel Dream" (owner, 2 Dec 2026): plum top offline, mint green online, pink → lavender My Hearts card
-        val PLUM = Ui.c("#3B3355")
-        val MINT = Ui.c("#34C38F")
-        val PAGE_BG = Ui.c("#FAF7FF")
-        val P_INK = Ui.c("#5C1230")
-        val P_SUB = Ui.c("#7A1238")
+        val INK = One.INK
+        val SUB = One.SUB
         /**
          * The earnings card's picture (owner, 7 Dec 2026, 16:14 — "जेम को ख़त्म कर दे"; it was the green TF Gem): two green
          * notes, a little 3D — the back one tilted and darker, the front one with a light edge, a ₹ in a round seal, a
@@ -141,17 +131,10 @@ class GoOnlineScreen(
         /** the My Hearts card's heart, a little 3D: pink → magenta body, a soft dark rim at the bottom, a light shine top-left */
         const val HEART_3D = """<svg viewBox="0 0 48 45"><defs><radialGradient id="h3b" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FF8AD8"/><stop offset="0.55" stop-color="#E23FC8"/><stop offset="1" stop-color="#A3179A"/></radialGradient><linearGradient id="h3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path fill="#2A0E6E" fill-opacity="0.35" d="M24 44.5s-17-10.6-21.2-20.8C-.2 14.3 8.8 4.9 17.2 7.7c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 33.9 24 44.5 24 44.5z"/><path fill="url(#h3b)" d="M24 42s-17-10.6-21.2-20.8C-.2 11.8 8.8 2.4 17.2 5.2c3.4 1.2 5.6 3.6 6.8 5.6 1.2-2 3.4-4.4 6.8-5.6 8.4-2.8 17.4 6.6 14.4 16C41 31.4 24 42 24 42z"/><ellipse cx="13.5" cy="13" rx="6.5" ry="4.2" fill="url(#h3s)" transform="rotate(-28 13.5 13)"/><circle cx="31.5" cy="11.5" r="1.6" fill="#FFFFFF" fill-opacity="0.7"/></svg>"""
         const val HEART = """<svg viewBox="0 0 24 22"><path fill="#D946EF" d="M12 21s-8.5-5.3-10.6-10.4C-.1 5.9 4.4 1.2 8.6 2.6 10.3 3.2 11.4 4.4 12 5.4c.6-1 1.7-2.2 3.4-2.8 4.2-1.4 8.7 3.3 7.2 8C20.5 15.7 12 21 12 21z"/></svg>"""
-        // design B "Earnings card" (owner, 6 Dec 2026)
-        val B_PAGE = Ui.c("#F8F7FF")
-        val B_INK = Ui.c("#1A1530")
-        val B_SUB = Ui.c("#6B6685")
-        val B_LABEL = Ui.c("#8D88A6")
-        val B_PURPLE = Ui.c("#4B2FC9")
-        val B_GREEN = Ui.c("#12A36B")
-        val B_GREEN_DARK = Ui.c("#0E8A5A")
         val ICON_HISTORY = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>"""
-        val BODY = Ui.c("#3D4A6B")
-        val GOLD_TXT = Ui.c("#8A5F00")
+        val GOLD_TXT = One.AMBER
+        /** the page's top (sign, name, History), dp */
+        const val BAR = 60f
         const val POLL_MS = 30_000L
         const val TICK_MS = 20_000L
         /** the "Finding match…" screen checks in this often (the server stops sending calls after 75 s without) */
@@ -190,9 +173,9 @@ class GoOnlineScreen(
 
     /** the strip under the phone's clock follows the top's colour (MainActivity paints it) */
     var onTop: (Int) -> Unit = {}
-    val topColor: Int get() = if (finding != null) FindingView.TOP else if (historyPage != null) T36.BG else B_PAGE
-    /** the strip under the phone's own buttons while "Finding match…" or History covers the bar (null: as for every page) */
-    val bottomColor: Int? get() = if (finding != null) FindingView.BOTTOM else if (historyPage != null) T36.BG else null
+    val topColor: Int get() = if (finding != null) FindingView.TOP else One.PAGE
+    /** the strip under the phone's own buttons while "Finding match…" covers the bar (null: as for every page) */
+    val bottomColor: Int? get() = if (finding != null) FindingView.BOTTOM else null
     /** "Finding match…" came or went (MainActivity paints the strips again) */
     var onFinding: () -> Unit = {}
     /** a call rings or is on (MainActivity: CallManager.busyWithCall) — a call never sets her offline */
@@ -216,15 +199,13 @@ class GoOnlineScreen(
     // ── views ──
     private val scroll = ScrollView(ctx)
     private val col = LinearLayout(ctx)
-    private val top = FrameLayout(ctx)
     private val face = FacePic(ctx)
     private val greet: TextView
     private val hi: TextView
-    private val textBox = LinearLayout(ctx)
     private val title: TextView
     private val subIcon = ImageView(ctx)
+    private val lead: TextView
     private val sub: TextView
-    private val mascot = GoMascot(ctx)
     private val cash = FrameLayout(ctx)
     private val amount: TextView
     private lateinit var heartsN: TextView
@@ -256,7 +237,7 @@ class GoOnlineScreen(
     private var collect: (() -> Unit)? = null
 
     init {
-        background = GoPageBg()   // design B (6 Dec 2026): light page, a soft mint glow top-left and lavender top-right
+        background = GoPageBg()   // the white page; all green from the tap on Go Online until "Finding match…" is up
         clipChildren = false
 
         col.orientation = LinearLayout.VERTICAL
@@ -266,14 +247,12 @@ class GoOnlineScreen(
         scroll.overScrollMode = View.OVER_SCROLL_NEVER
         scroll.clipChildren = false
         scroll.addView(col, FrameLayout.LayoutParams(-1, -2))
-        addView(scroll, LayoutParams(-1, -1))
+        addView(scroll, LayoutParams(-1, -1).apply { topMargin = Ui.dpi(BAR) })
         // pull down at the top: where she stands loads again — the Claude-style refresh button (owner, 8 Dec 2026)
         PullRefresh.inPlace(scroll, canPull = { shown && !switching }) { done -> load { done() } }
 
-        // ═════ the top (owner, 6 Dec 2026 — his pick "4", design B "Earnings card"): no coloured band any more —
-        // the big title on the light page, the line under it, and History as a white square on the right ═════
-        top.background = null
-        top.clipChildren = false
+        // ═════ the top: the app's one top (one look, 23 Dec 2026) — the tab's mic on its purple sign, "Go Online", History at
+        // the right; it stays while the page scrolls. Under it "Go online, earn cash!" and the line (it was a big title) ═════
         val hello = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val names = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         greet = T36.t(ctx, Home36.greeting(), 13f, SUB, 400, 1.2f)
@@ -282,47 +261,34 @@ class GoOnlineScreen(
         hello.addView(names)
         // (no photo / "Good afternoon" / "Hi, name" row at the top — owner, 2 Dec 2026; kept here unseen)
 
-        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
-        textBox.orientation = LinearLayout.VERTICAL
-        title = T36.t(ctx, "Go online,\nearn cash!", 27f, B_INK, 900, 1.1f)
-        title.setPadding(0, Ui.dpi(2f), 0, Ui.dpi(8f))   // the 💸 reaches above / below the letters: not cut (owner, 6 Dec 2026)
-        textBox.addView(title)
+        title = One.title(ctx, "Go Online", 24f)
+        // History: her earnings and her withdrawals (owner, 7 Dec 2026; it opened her calls before)
+        val hist = One.round(ctx, SvgDrawable(Svg.of(ICON_HISTORY), 19f, 19f, One.INK), "History") { openHistory("earnings") }
+        addView(One.bar(ctx, One.Sign(ctx, Tf.lu(Lu.Mic, Color.WHITE, 22f, 2.4f)), title, listOf(hist)).apply { background = null }, LayoutParams(-1, Ui.dpi(BAR), Gravity.TOP))
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        lead = T36.t(ctx, "Go online, earn cash! 💸", 17f, One.GREEN, 900, 1.35f)
+        top.addView(lead)
         val subRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        subRow.addView(subIcon, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f); topMargin = Ui.dpi(1f) })
-        sub = T36.t(ctx, "", 12.5f, B_SUB, 400, 1.35f)
+        subRow.addView(subIcon, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f); topMargin = Ui.dpi(1.5f) })
+        sub = T36.t(ctx, "", 13.5f, SUB, 400, 1.35f)
         subRow.addView(sub, LinearLayout.LayoutParams(0, -2, 1f))
-        textBox.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(0f) })
-        head.addView(textBox, LinearLayout.LayoutParams(0, -2, 1f))
-        val hist = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 13f, 1f, Ui.c("#E6E0FA"))
-            contentDescription = "History"
-            // her earnings and her withdrawals (owner, 7 Dec 2026; it opened her calls before)
-            setOnClickListener { openHistory("earnings") }
-            Ui.pressable(this, 0.94f)
-        }
-        hist.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_HISTORY), 19f, 19f, B_PURPLE)) }, LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
-        head.addView(hist, LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { leftMargin = Ui.dpi(12f) })
-        top.addView(head, LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(14f) })
-        top.addView(mascot, LayoutParams(Ui.dpi(88f), Ui.dpi(95f), Gravity.END or Gravity.TOP))
-        mascot.visibility = View.GONE
-        col.addView(top, LinearLayout.LayoutParams(-1, -2))
+        top.addView(subRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+        col.addView(top, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(4f) })
 
         // ═════ My earnings — the purple card (design B; owner, 7 Dec 2026, 16:14: no TF Gems any more — everything she
         // earns, calls, gifts, Super Chat, the Reconnect Bonus, waits here in ₹ until she taps Collect; then it goes into
         // her cash): the ₹ to collect, what comes here, ₹ a minute of a call, Collect ═════
-        cash.background = WalletCardArt()
-        cash.elevation = Ui.dp(12f)
-        cash.outlineSpotShadowColorCompat(Color.argb(200, 75, 47, 201))
+        cash.background = One.hero()
         cash.clipChildren = false
         cash.setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f))
         val cardCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val heartRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val hCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        hCol.addView(T36.t(ctx, "MY EARNINGS", 10.5f, Color.argb(191, 255, 255, 255), 700, 1.2f, 1.6f))
+        hCol.addView(T36.t(ctx, "My earnings", 15f, Color.argb(235, 255, 255, 255), 700, 1.3f))
         heartsN = T36.t(ctx, "₹0", 32f, Color.WHITE, 900, 1.1f).apply { maxLines = 1 }
-        hCol.addView(heartsN, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(4f) })
+        hCol.addView(heartsN, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(3f) })
         // what comes into this card (owner, 7 Dec 2026: "गिफ्ट मिले, सुपर चैट मिले, वो सभी यहाँ पर आ जाए")
-        heartsWorth = T36.t(ctx, "Calls, gifts & Super Chat", 11.5f, Ui.c("#7DF0C1"), 700, 1.3f).apply {
+        heartsWorth = T36.t(ctx, "Calls, gifts & Super Chat", 12f, Ui.c("#A8F5D3"), 700, 1.3f).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             background = CssBox(Color.argb(51, 75, 227, 164), 10f)
             setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
@@ -334,63 +300,53 @@ class GoOnlineScreen(
             LinearLayout.LayoutParams(Ui.dpi(62f), Ui.dpi(53f)).apply { leftMargin = Ui.dpi(10f) })
         cardCol.addView(heartRow)
         cardCol.addView(rateChips, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
-        collectBtn = T36.t(ctx, "Collect", 14f, B_PURPLE, 900, 1.2f).apply {
+        collectBtn = T36.t(ctx, "Collect", 15.5f, One.DEEP, 900, 1.2f).apply {
             gravity = Gravity.CENTER; maxLines = 1
-            background = CssBox(Color.WHITE, 14f)
+            background = CssBox(Color.WHITE, 999f)
             contentDescription = "Collect"
             setOnClickListener { collect() }
             Ui.pressable(this, 0.97f)
         }
-        cardCol.addView(collectBtn, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { topMargin = Ui.dpi(14f) })
+        cardCol.addView(collectBtn, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(14f) })
         cash.addView(cardCol, LayoutParams(-1, -2))
-        col.addView(cash, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(18f) })
+        col.addView(cash, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(14f) })
 
         // ═════ her cash: the white panel tucked under the card, with Withdraw ═════
         val cashBox = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Color.WHITE, 22f, shadows = listOf(Sh(0f, 8f, 20f, 0f, Color.argb(20, 75, 47, 201))))
-            elevation = Ui.dp(1f)
+            background = One.card(22f)
             setPadding(Ui.dpi(16f), Ui.dpi(40f), Ui.dpi(14f), Ui.dpi(16f))
         }
         val cashCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val cashHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        cashHead.addView(T36.t(ctx, "AVAILABLE CASH", 10f, B_LABEL, 700, 1.2f, 1.4f))
-        inProcess = T36.t(ctx, "", 10f, Ui.c("#8A5F00"), 700, 1.2f).apply { visibility = View.GONE }
+        cashHead.addView(T36.t(ctx, "Available cash", 13.5f, SUB, 700, 1.25f))
+        inProcess = T36.t(ctx, "", 11.5f, One.AMBER, 700, 1.2f).apply { visibility = View.GONE }
         cashHead.addView(inProcess, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(8f) })
         cardChip.visibility = View.GONE
         cashCol.addView(cashHead)
-        amount = T36.t(ctx, "₹–", 24f, B_INK, 900, 1.15f).apply { maxLines = 1 }
+        amount = T36.t(ctx, "₹–", 24f, INK, 900, 1.15f).apply { maxLines = 1 }
         cashCol.addView(amount, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(3f) })
         val tw = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        today = T36.t(ctx, "₹–", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1 }
-        week = T36.t(ctx, "₹–", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1 }
-        tw.addView(T36.t(ctx, "Today: ", 11f, B_SUB, 400, 1.3f)); tw.addView(today)
-        tw.addView(T36.t(ctx, " · This week: ", 11f, B_SUB, 400, 1.3f)); tw.addView(week)
+        today = T36.t(ctx, "₹–", 12f, SUB, 700, 1.3f).apply { maxLines = 1 }
+        week = T36.t(ctx, "₹–", 12f, SUB, 700, 1.3f).apply { maxLines = 1 }
+        tw.addView(T36.t(ctx, "Today: ", 12f, SUB, 400, 1.3f)); tw.addView(today)
+        tw.addView(T36.t(ctx, " · This week: ", 12f, SUB, 400, 1.3f)); tw.addView(week)
         cashCol.addView(tw, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(2f) })
         cashBox.addView(cashCol, LinearLayout.LayoutParams(0, -2, 1f))
-        val wd = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Ui.c("#FFC93C"), 14f, gradient = intArrayOf(Ui.c("#FFC93C"), Ui.c("#F5A80E")))
-            setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
-            contentDescription = "Withdraw"
-            setOnClickListener { openWithdraw() }
-        }
-        wd.addView(T36.t(ctx, "Withdraw", 14f, Ui.c("#3A2600"), 900, 1.2f))
-        wd.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_ARROW), 14f, 14f, Ui.c("#3A2600"))) }, LinearLayout.LayoutParams(Ui.dpi(14f), Ui.dpi(14f)).apply { leftMargin = Ui.dpi(6f) })
-        Ui.pressable(wd, 0.96f)
-        cashBox.addView(wd, LinearLayout.LayoutParams(-2, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(10f) })
+        val wd = One.btn(ctx, "Withdraw", size = 15f) { openWithdraw() }
+        cashBox.addView(wd, LinearLayout.LayoutParams(-2, Ui.dpi(42f)).apply { leftMargin = Ui.dpi(10f) })
         col.addView(cashBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = -Ui.dpi(26f) })
 
         // ═════ Reconnect Bonus (filled by renderBonus) ═════
         bonus.orientation = LinearLayout.VERTICAL
-        bonus.background = CssBox(Color.WHITE, 22f, shadows = listOf(Sh(0f, 6f, 18f, 0f, Color.argb(20, 75, 47, 201))))
+        bonus.background = One.card()
         bonus.setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f))
-        col.addView(bonus, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(16f) })
+        col.addView(bonus, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(14f) })
 
         // ═════ notifications off: calls can't ring while the app is closed ═════
         warn.orientation = LinearLayout.HORIZONTAL
         warn.gravity = Gravity.CENTER_VERTICAL
-        warn.background = CssBox(Ui.c("#FFF7E6"), 16f, 1f, Ui.c("#FDE3A7"))
+        warn.background = CssBox(One.AMBER_BG, 18f)
         warn.setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
         warn.visibility = View.GONE
         warn.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_BELL_OFF), 22f, 22f, Ui.c("#B45309"))) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
@@ -409,7 +365,7 @@ class GoOnlineScreen(
         // (a soft fade of the page's colour behind it: what scrolls under it never shows around the button)
         addView(View(ctx).apply {
             background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(T36.a(B_PAGE, 0f), T36.a(B_PAGE, 0.94f), B_PAGE))
+                intArrayOf(T36.a(One.PAGE, 0f), T36.a(One.PAGE, 0.94f), One.PAGE))
         }, LayoutParams(-1, Ui.dpi(64f + 16f + 30f), Gravity.BOTTOM))
         button.isClickable = true
         button.setOnClickListener { toggle() }
@@ -642,30 +598,12 @@ class GoOnlineScreen(
         val full = me?.optString("photo").orEmpty()
         face.setPhoto(MemberPortraits.chosen(MyRing.avatar)?.let { listOf(it) } ?: listOf(me?.optString("photo_thumb").orEmpty(), full))
 
-        // top (design B): dark title on the light page — "You're online!" in green with its dot once she is online
+        // the top: "Go Online", or "You're online!" once she is (under "Finding match…")
         onTop(topColor)
-        if (online) {
-            val dot = SvgDrawable(Svg.of("""<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#12A36B" fill-opacity="0.22"/><circle cx="10" cy="10" r="5" fill="#12A36B"/></svg>"""), 20f, 20f)
-            dot.setBounds(0, 0, Ui.dpi(20f), Ui.dpi(20f))
-            title.text = SpannableStringBuilder("  You're online!").apply {
-                setSpan(android.text.style.ImageSpan(dot, android.text.style.DynamicDrawableSpan.ALIGN_BASELINE), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(ForegroundColorSpan(B_GREEN), 2, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(26f / T36.SCALE))
-            (title as? LText)?.cssLine(Ui.dp(1.12f * 26f))
-            subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 15f, 15f, B_GREEN))
-            sub.setText(R.string.label_go_online_screen_calls_can_ring_now_keep_the)
-        } else {
-            title.text = SpannableStringBuilder("Go online,\n").apply {
-                val st = length
-                append("earn cash! 💸")
-                setSpan(ForegroundColorSpan(B_GREEN), st, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(27f / T36.SCALE))
-            (title as? LText)?.cssLine(Ui.dp(1.1f * 27f))
-            subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 15f, 15f, B_SUB))
-            sub.setText(R.string.label_go_online_screen_turn_on_availability_to_start_receiving)
-        }
+        title.text = if (online) "You're online!" else "Go Online"
+        lead.visibility = if (online) View.GONE else View.VISIBLE
+        subIcon.setImageDrawable(SvgDrawable(Svg.of(ICON_CLOCK), 15f, 15f, if (online) One.GREEN else SUB))
+        sub.setText(if (online) R.string.label_go_online_screen_calls_can_ring_now_keep_the else R.string.label_go_online_screen_turn_on_availability_to_start_receiving)
 
         // My cash
         val m = d?.optJSONObject("money")
@@ -687,9 +625,9 @@ class GoOnlineScreen(
         if (hv > 0) chipTexts.add("🎙️ Voice ${rsPaise(hv)}/min")
         if (hd > 0) chipTexts.add("📹 Video ${rsPaise(hd)}/min")
         for (s in chipTexts) {
-            rateChips.addView(T36.t(context, s, 11f, Color.WHITE, 700, 1.2f).apply {
+            rateChips.addView(T36.t(context, s, 12f, Color.WHITE, 700, 1.2f).apply {
                 maxLines = 1
-                background = CssBox(Color.argb(36, 255, 255, 255), 9f)
+                background = CssBox(Color.argb(36, 255, 255, 255), 999f)
                 setPadding(Ui.dpi(9f), Ui.dpi(5f), Ui.dpi(9f), Ui.dpi(5f))
             })
         }
@@ -718,42 +656,42 @@ class GoOnlineScreen(
 
         // ── head: Reconnect Bonus · the green "₹2 each" pill ──
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        head.addView(T36.t(ctx, "Reconnect Bonus", 16.5f, B_INK, 900, 1.2f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        head.addView(One.section(ctx, "Reconnect Bonus"),
             LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(8f) })
         val pill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = CssBox(Ui.c("#E8FBF2"), 12f)
+            background = CssBox(One.GREEN_BG, 999f)
             setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
         }
-        pill.addView(T36.t(ctx, "₹$per each", 11f, B_GREEN_DARK, 900, 1.2f).apply { maxLines = 1 })
+        pill.addView(T36.t(ctx, "₹$per each", 12f, One.GREEN, 900, 1.2f).apply { maxLines = 1 })
         head.addView(pill)
         bonus.addView(head)
-        bonus.addView(T36.t(ctx, "Get ₹$per when someone new reconnects with you.", 12.5f, B_SUB, 400, 1.4f),
+        bonus.addView(T36.t(ctx, "Get ₹$per when someone new reconnects with you.", 13.5f, SUB, 400, 1.4f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
 
         // ── this month: Reconnects · ₹ ──
         val stats = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         fun tile(green: Boolean): LinearLayout = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = if (green) CssBox(Ui.c("#EFFBF5"), 14f, 1.5f, Ui.c("#BFEFD8")) else CssBox(Ui.c("#FBFAFF"), 14f, 1.5f, Ui.c("#EEEAFB"))
+            background = CssBox(if (green) One.GREEN_BG else One.SOFT, 14f)
             setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
         }
         val left = tile(false)
-        left.addView(T36.t(ctx, "$count", 22f, B_INK, 900, 1.15f).apply { maxLines = 1 })
-        left.addView(T36.t(ctx, if (count == 1) "Reconnect this month" else "Reconnects this month", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        left.addView(T36.t(ctx, "$count", 22f, INK, 900, 1.15f).apply { maxLines = 1 })
+        left.addView(T36.t(ctx, if (count == 1) "Reconnect this month" else "Reconnects this month", 12f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         stats.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
         val right = tile(true)
         val gRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        gRow.addView(T36.t(ctx, "+${rsPaise(rupeesMonth)}", 22f, B_GREEN_DARK, 900, 1.15f).apply { maxLines = 1 })
+        gRow.addView(T36.t(ctx, "+${rsPaise(rupeesMonth)}", 22f, One.GREEN, 900, 1.15f).apply { maxLines = 1 })
         right.addView(gRow)
-        right.addView(T36.t(ctx, "Earned this month", 11f, B_SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
+        right.addView(T36.t(ctx, "Earned this month", 12f, SUB, 700, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         stats.addView(right, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(10f) })
         bonus.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
 
         // ── the rule, small ──
-        bonus.addView(T36.t(ctx, "Once per person · only people who have bought coins count", 11.5f, B_LABEL, 400, 1.35f),
+        bonus.addView(T36.t(ctx, "Once per person · only people who have bought coins count", 12f, One.HINT, 400, 1.35f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
     }
 
@@ -793,22 +731,16 @@ class GoOnlineScreen(
     }
 
     private var drawnBtn = ""
-    // design B (owner, 6 Dec 2026): Go Online a green bar (#0E9A62 → #1BC585) with a white power key on the right;
-    // online a white bar with a green border and a green key
-    private fun bigFill(online: Boolean): Drawable =
-        if (online) CssBox(Color.WHITE, 22f, 2f, B_GREEN, shadows = listOf(Sh(0f, 8f, 18f, 0f, Color.argb(40, 18, 163, 107))))
-        else GoBtnArt()
-    /** the bar's words on the left and the round-cornered key on the right */
-    private fun btnRow(big: String, small: String, fg: Int, keyBg: Int, keyFg: Int): Pair<LinearLayout, TextView> {
+    /** Go Online: the app's green pill (paying, collecting, going online); online: a white pill with a thin green edge */
+    private fun bigFill(online: Boolean): Drawable = if (online) Tf.box(Color.WHITE, 999f, 2f, One.GREEN) else One.btnBg("pay")
+    /** the button's two lines, in its middle */
+    private fun btnRow(big: String, small: String, fg: Int): Pair<LinearLayout, TextView> {
         val ctx = context
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(20f), 0, Ui.dpi(7f), 0) }
-        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val bigT = T36.t(ctx, big, 18f, fg, 900, 1.2f).apply { maxLines = 1 }
         words.addView(bigT)
-        words.addView(T36.t(ctx, small, 11f, T36.a(fg, 0.85f), 700, 1.25f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(1f) })
-        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        // (no power key on the right — owner, 6 Dec 2026; the whole bar is still the button)
-        return row to bigT
+        words.addView(T36.t(ctx, small, 12f, T36.a(fg, 0.88f), 700, 1.25f).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(1f) })
+        return words to bigT
     }
     private fun paintButton() {
         val kind = if (switching) "busy" else if (online) "on" else "off"
@@ -828,19 +760,19 @@ class GoOnlineScreen(
             "on" -> {
                 button.background = bigFill(online = true)
                 button.contentDescription = "Online. Tap to go offline"
-                val (row, t) = btnRow("Online · ${minutesText()}", "Tap to go offline", B_GREEN, B_GREEN, Color.WHITE)
+                val (row, t) = btnRow("Online · ${minutesText()}", "Tap to go offline", One.GREEN)
                 onBtnText = t
                 button.addView(row, LayoutParams(-1, -1))
             }
             "off" -> {
                 button.background = bigFill(online = false)
                 button.contentDescription = "Go Online"
-                button.addView(btnRow("Go Online", "Calls come only while you're online", Color.WHITE, Color.WHITE, Ui.c("#0E9A62")).first, LayoutParams(-1, -1))
+                button.addView(btnRow("Go Online", "Calls come only while you're online", Color.WHITE).first, LayoutParams(-1, -1))
             }
             else -> {
                 button.background = bigFill(online)
                 button.contentDescription = "One moment"
-                button.addView(T36.t(context, if (online) "Going offline…" else "Going online…", 17f, if (online) B_GREEN else Color.WHITE, 900, 1.2f).apply { gravity = Gravity.CENTER },
+                button.addView(T36.t(context, if (online) "Going offline…" else "Going online…", 17f, if (online) One.GREEN else Color.WHITE, 900, 1.2f).apply { gravity = Gravity.CENTER },
                     LayoutParams(-1, -1))
             }
         }
@@ -887,17 +819,9 @@ class GoOnlineScreen(
     private fun batteryTip() {
         GoOnlineMode.markSeen(context, "battery", "1")
         val ctx = context
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        val ic = FrameLayout(ctx).apply { background = CssBox(Ui.c("#FFF4D6"), 38f) }
-        ic.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_BATTERY), 34f, 34f, Ui.c("#B45309"))) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
-        c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
-        c.addView(T36.t(ctx, "One quick setting", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
-        c.addView(T36.t(ctx, "So calls reach you instantly, set True Find's Battery to \u201CNo restrictions\u201D.\nSettings → Battery → No restrictions", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-        c.addView(bigButton("Open settings", Ui.c("#B45309"), Color.WHITE, Color.argb(77, 180, 83, 9)) { closeLayer(); FindingView.openBatterySettings(context) },
-            LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
-        c.addView(T36.t(ctx, "Go online now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer(); toggle() } },
-            LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        val c = One.ask(ctx, One.dialogIcon(ctx, SvgDrawable(Svg.of(ICON_BATTERY), 34f, 34f, One.AMBER), One.AMBER_BG, 72f), "One quick setting",
+            "So calls reach you instantly, set True Find's Battery to \u201CNo restrictions\u201D.\nSettings → Battery → No restrictions",
+            One.btn(ctx, "Open settings") { closeLayer(); FindingView.openBatterySettings(context) }, One.textBtn(ctx, "Go online now") { closeLayer(); toggle() })
         sheet("battery", c)
     }
 
@@ -926,7 +850,7 @@ class GoOnlineScreen(
     }
 
     private fun dim(onTap: () -> Unit): View = View(context).apply {
-        setBackgroundColor(Color.argb(158, 10, 16, 40))
+        setBackgroundColor(One.SCRIM)
         setOnClickListener { onTap() }
         alpha = 0f
         animate().alpha(1f).setDuration(220).start()
@@ -949,13 +873,12 @@ class GoOnlineScreen(
         l.addView(dim { closeLayer() }, LayoutParams(-1, -1))
         val s = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = CssBox(Color.WHITE, 0f, corners = floatArrayOf(28f, 28f, 0f, 0f))
-            setPadding(Ui.dpi(22f), Ui.dpi(12f), Ui.dpi(22f), Ui.dpi(24f))
+            background = One.sheetBg()
+            setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(20f))
             isClickable = true
-            clipChildren = false; clipToPadding = false   // (the buttons' soft shadows are not cut)
         }
         (body as? ViewGroup)?.clipChildren = false
-        s.addView(View(ctx).apply { background = CssBox(Ui.c("#D9DFEE"), 3f) }, LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(5f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        s.addView(One.grabber(ctx), One.grabberLp())
         s.addView(body, LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = false; overScrollMode = View.OVER_SCROLL_NEVER }
         sc.addView(s, LayoutParams(-1, -2))
@@ -969,10 +892,7 @@ class GoOnlineScreen(
     }
 
     private fun message(title: String, text: String) {
-        val c = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        c.addView(T36.t(context, title, 20f, INK, 900, 1.25f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
-        c.addView(T36.t(context, text, 14.5f, SUB, 400, 1.45f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-        c.addView(bigButton("OK", Ui.c("#EEF2FF"), INK) { closeLayer() }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(20f) })
+        val c = One.ask(context, null, title, text, One.btn(context, "OK") { closeLayer() })
         sheet("message", c)
     }
 
@@ -982,16 +902,9 @@ class GoOnlineScreen(
     /** "Voice Check needed": tapping Go Online before she is a Creator */
     private fun voiceSheet() {
         val ctx = context
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        c.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(app.truefind.android.login.VoiceStep.ART_MIC), 96f, 96f)) },
-            LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(96f)).apply { topMargin = Ui.dpi(18f) })
-        c.addView(T36.t(ctx, "Voice Check needed", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(12f) })
-        c.addView(T36.t(ctx, "Only verified creators can go online and earn. Read one short line aloud — it takes 8 seconds.", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-        c.addView(bigButton("Start Voice Check", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) { openVoiceCheck() },
-            LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
-        c.addView(T36.t(ctx, "Not now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
-            LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        val art = ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(app.truefind.android.login.VoiceStep.ART_MIC), 96f, 96f)); layoutParams = LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(96f)) }
+        val c = One.ask(ctx, art, "Voice Check needed", "Only verified creators can go online and earn. Read one short line aloud — it takes 8 seconds.",
+            One.btn(ctx, "Start Voice Check") { openVoiceCheck() }, One.textBtn(ctx, "Not now") { closeLayer() })
         sheet("voice-ask", c)
     }
 
@@ -1003,27 +916,15 @@ class GoOnlineScreen(
     private fun faceSheet() {
         val ctx = context
         val st = data?.optJSONObject("money")?.optString("verify").orEmpty()
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        val ic = FrameLayout(ctx).apply { background = CssBox(Ui.c("#EEEAFF"), 38f) }
-        ic.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.ShieldCheck, Ui.c("#6C4BFF"), 34f, 2.1f)) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
-        c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
         val title = when (st) { "pending" -> "Checking your video"; "rejected" -> "Please verify again"; else -> "Verify your face once" }
         val text = when (st) {
             "pending" -> "Our team is checking your live video. You can go online and earn as soon as you are verified."
             "rejected" -> "Your live video was not approved. Record a new, clear video to go online and earn."
             else -> "Before you go online and earn, record a short live video and add your UPI. It keeps True Find safe for everyone."
         }
-        c.addView(T36.t(ctx, title, 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
-        c.addView(T36.t(ctx, text, 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
-        if (st == "pending") {
-            c.addView(bigButton("OK", Ui.c("#EEF2FF"), INK) { closeLayer() }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(22f) })
-        } else {
-            c.addView(bigButton(if (st == "rejected") "Verify again" else "Verify now", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) {
-                closeLayer(); go("/register/verification", null)
-            }, LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
-            c.addView(T36.t(ctx, "Not now", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
-                LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
-        }
+        val ic = One.dialogIcon(ctx, Tf.lu(Lu.ShieldCheck, One.PRI, 34f, 2.1f), size = 72f)
+        val c = if (st == "pending") One.ask(ctx, ic, title, text, One.btn(ctx, "OK") { closeLayer() })
+            else One.ask(ctx, ic, title, text, One.btn(ctx, if (st == "rejected") "Verify again" else "Verify now") { closeLayer(); go("/register/verification", null) }, One.textBtn(ctx, "Not now") { closeLayer() })
         sheet("face-ask", c)
     }
 
@@ -1054,41 +955,24 @@ class GoOnlineScreen(
         if (preview.isNotEmpty()) v.preview(preview, "")
     }
 
-    private fun bigButton(label: String, bg: Int, color: Int, shadow: Int = 0, click: () -> Unit): TextView =
-        T36.t(context, label, 17f, color, 900, 1.2f).apply {
-            gravity = Gravity.CENTER
-            background = CssBox(bg, 28f, shadows = if (shadow != 0) listOf(Sh(0f, 8f, 20f, 0f, shadow)) else emptyList())
-            setOnClickListener { click() }
-            Ui.pressable(this, 0.97f)
-        }
-
     /** 2 calls in a row ended within 10 s, or that never reached her phone: she was put offline (the design "Auto offline") */
     private fun autoOffline(d: JSONObject) {
         val ctx = context
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        val ic = FrameLayout(ctx).apply { background = CssBox(Ui.c("#FDECEC"), 38f) }
-        ic.addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(ICON_MISSED), 34f, 34f, Ui.c("#D92D20"))) }, LayoutParams(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
-        c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(76f), Ui.dpi(76f)).apply { topMargin = Ui.dpi(22f) })
-        c.addView(T36.t(ctx, "You're offline now", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
         val n = d.optInt("missed_limit", 2)
         val short = d.optString("offline_reason") == "short_calls"
-        c.addView(T36.t(ctx, if (short) "You ended $n calls in a row within 10 seconds, so we set you offline. No calls will come until you go online again."
-            else "$n calls in a row didn't connect to your phone, so we set you offline. Check your internet, then go online again.", 15f, SUB, 400, 1.5f).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        val text = if (short) "You ended $n calls in a row within 10 seconds, so we set you offline. No calls will come until you go online again."
+            else "$n calls in a row didn't connect to your phone, so we set you offline. Check your internet, then go online again."
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        fun chip(s: String, fg: Int, bg: Int) = T36.t(ctx, s, 13f, fg, 700, 1.2f).apply { background = CssBox(bg, 14f); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f)) }
-        chips.addView(chip(if (short) "$n short calls" else "$n calls not connected", Ui.c("#B42318"), Ui.c("#FDECEC")))
+        fun chip(s: String, fg: Int, bg: Int) = T36.t(ctx, s, 13f, fg, 700, 1.2f).apply { background = CssBox(bg, 999f); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f)) }
+        chips.addView(chip(if (short) "$n short calls" else "$n calls not connected", One.RED, One.RED_BG))
         val from = Tf.ms(d.optString("went_online_at")); val to = Tf.ms(d.optString("offline_at"))
         if (from > 0 && to > from) {
             val mins = (to - from) / 60_000L
             val dur = if (mins < 60) "$mins min" else "${mins / 60} hr${if (mins % 60 > 0) " ${mins % 60} min" else ""}"
-            chips.addView(chip("Online for $dur", BODY, Ui.c("#F0F3FA")), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(8f) })
+            chips.addView(chip("Online for $dur", One.DEEP, One.TINT), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(8f) })
         }
-        c.addView(chips, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f) })
-        c.addView(bigButton("Go Online again", Ui.c("#0A8A4E"), Color.WHITE, Color.argb(77, 10, 138, 78)) { closeLayer(); if (!online) toggle() },
-            LinearLayout.LayoutParams(-1, Ui.dpi(56f)).apply { topMargin = Ui.dpi(22f) })
-        c.addView(T36.t(ctx, "Stay offline", 16f, SUB, 700, 1.2f).apply { gravity = Gravity.CENTER; setOnClickListener { closeLayer() } },
-            LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(6f) })
+        val c = One.ask(ctx, One.dialogIcon(ctx, SvgDrawable(Svg.of(ICON_MISSED), 34f, 34f, One.RED), One.RED_BG, 72f), "You're offline now", text,
+            One.btn(ctx, "Go Online again", "pay") { closeLayer(); if (!online) toggle() }, One.textBtn(ctx, "Stay offline") { closeLayer() }, chips)
         sheet("auto", c)
     }
 
@@ -1100,10 +984,10 @@ class GoOnlineScreen(
         val level = party.optString("level")
         val amountTxt = rs(party.optDouble("bonus", 0.0))
         val l = FrameLayout(ctx).apply { elevation = Ui.dp(40f); isClickable = true }
-        l.addView(View(ctx).apply { setBackgroundColor(Color.argb(158, 10, 16, 40)) }, LayoutParams(-1, -1))
+        l.addView(View(ctx).apply { setBackgroundColor(One.SCRIM) }, LayoutParams(-1, -1))
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = CssBox(Color.WHITE, 28f, shadows = listOf(Sh(0f, 20f, 50f, 0f, Color.argb(89, 0, 0, 0))))
+            background = One.dialogBg()
             setPadding(Ui.dpi(22f), 0, Ui.dpi(22f), Ui.dpi(22f))
             clipChildren = false
             clipToPadding = false   // (the confetti top reaches the card's edges)
@@ -1114,17 +998,13 @@ class GoOnlineScreen(
         val month = party.optString("month_name").ifEmpty { "Last month" }
         card.addView(T36.t(ctx, "${month.uppercase()} · ${levelLabel(level).uppercase()}", 13f, GOLD_TXT, 900, 1.2f, 1.5f).apply { gravity = Gravity.CENTER })
         val first = d.optJSONObject("me")?.optString("first_name").orEmpty()
-        card.addView(T36.t(ctx, if (first.isNotEmpty()) "Congratulations, $first! 🎉" else "Congratulations! 🎉", 22f, INK, 900, 1.2f).apply { gravity = Gravity.CENTER },
+        card.addView(One.title(ctx, if (first.isNotEmpty()) "Congratulations, $first! 🎉" else "Congratulations! 🎉", 22f).apply { gravity = Gravity.CENTER; maxLines = 2 },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-        card.addView(T36.t(ctx, "You earned a Reconnect Bonus of", 14f, BODY, 400, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-        card.addView(T36.t(ctx, amountTxt, 44f, Ui.c("#0B7F47"), 900, 1.1f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
+        card.addView(T36.t(ctx, "You earned a Reconnect Bonus of", 14.5f, SUB, 400, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
+        card.addView(T36.t(ctx, amountTxt, 44f, One.GREEN, 900, 1.1f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
         val n = party.optInt("reconnects", 0)
         card.addView(T36.t(ctx, "$n Reconnects last month · added to My cash", 13f, SUB, 400, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f) })
-        val collectBtn = T36.t(ctx, "Collect $amountTxt", 17f, INK, 900, 1.2f).apply {
-            gravity = Gravity.CENTER
-            background = LayerDrawable(arrayOf(CssBox(Ui.c("#FFB800"), 26f, shadows = listOf(Sh(0f, 6f, 14f, 0f, Color.argb(89, 255, 184, 0)))), GradientBox(intArrayOf(Ui.c("#FFD54F"), Ui.c("#FFB800")), 26f, vertical = true)))
-            Ui.pressable(this, 0.97f)
-        }
+        val collectBtn = One.btn(ctx, "Collect $amountTxt", "pay")
         val done = {
             GoOnlineMode.markSeen(context, "party", id)
             closeLayer()
@@ -1132,7 +1012,7 @@ class GoOnlineScreen(
             toast.show("$amountTxt added to My cash", bottomPx = Ui.dpi(88f))
         }
         collectBtn.setOnClickListener { done() }
-        card.addView(collectBtn, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(18f) })
+        card.addView(collectBtn, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(18f) })
         val nextWord = when (level) { "diamond" -> "New month started. Stay a Diamond Star! 💎"; "gold" -> "New month started. Go for Diamond! 💎"; else -> "New month started. Go for Gold! ⭐" }
         card.addView(T36.t(ctx, nextWord, 12.5f, SUB, 400, 1.3f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
         val w = min(Ui.dpi(350f), resources.displayMetrics.widthPixels - Ui.dpi(40f))
@@ -1150,15 +1030,14 @@ class GoOnlineScreen(
         val m = d.optJSONObject("money") ?: JSONObject()
         val ctx = context
         val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        c.addView(T36.t(ctx, "Withdraw", 22f, INK, 900, 1.2f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
         val balance = m.optDouble("balance", 0.0)
-        c.addView(T36.t(ctx, "My cash: ${rs(balance)}", 14f, SUB, 700, 1.3f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+        c.addView(One.sheetHead(ctx, "Withdraw", "My cash: ${rs(balance)}") { closeLayer() })
         val verify = m.optString("verify")
         val upi = m.optString("upi")
         val payout = m.optJSONObject("payout") ?: JSONObject()
         val state = payout.optString("state")
-        fun note(s: CharSequence, fg: Int = BODY, bg: Int = Ui.c("#F4F6FB"), border: Int = Ui.c("#E3E8F2")) = T36.t(ctx, s, 14f, fg, 400, 1.45f).apply {
-            background = CssBox(bg, 14f, 1f, border); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+        fun note(s: CharSequence, fg: Int = SUB, bg: Int = One.SOFT) = T36.t(ctx, s, 14f, fg, 400, 1.45f).apply {
+            background = CssBox(bg, 14f); setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         }
         val lp = { t: Float -> LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(t) } }
         when {
@@ -1166,25 +1045,25 @@ class GoOnlineScreen(
                 c.addView(note(if (verify == "pending") "Our team is checking your verification. You can withdraw once you are verified."
                     else if (verify == "rejected") "Your verification was not approved. Please verify again to unlock withdrawals."
                     else "Before your first withdrawal, verify once with a short live video and your UPI. Your earnings stay safe meanwhile."), lp(16f))
-                if (verify != "pending") c.addView(bigButton(if (verify == "rejected") "Verify again" else "Verify now", Ui.c("#6C4BFF"), Color.WHITE, Color.argb(60, 108, 75, 255)) {
+                if (verify != "pending") c.addView(One.btn(ctx, if (verify == "rejected") "Verify again" else "Verify now") {
                     closeLayer(); go("/register/verification", null)
-                }, LinearLayout.LayoutParams(-1, Ui.dpi(52f)).apply { topMargin = Ui.dpi(16f) })
+                }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(16f) })
             }
             upi.isEmpty() -> c.addView(note("Your payout UPI is being set up by our team. Please check back soon."), lp(16f))
             state == "pending" -> {
                 val amt = payout.optDouble("amount", 0.0)
-                c.addView(note("${rs(amt)} requested on ${Tf.dateTime(payout.optString("at"))}. Usually paid within 2 working days.", Ui.c("#92400E"), Ui.c("#FFF7E6"), Ui.c("#FDE3A7")), lp(16f))
+                c.addView(note("${rs(amt)} requested on ${Tf.dateTime(payout.optString("at"))}. Usually paid within 2 working days.", One.AMBER, One.AMBER_BG), lp(16f))
                 c.addView(breakdown(amt, m), lp(12f))
                 c.addView(upiLine(upi), lp(12f))
             }
             else -> {
-                if (state == "rejected") c.addView(note("Your last request was not paid${payout.optString("reason").let { if (it.isNotEmpty()) ": $it" else "." }}", Ui.c("#991B1B"), Ui.c("#FDECEC"), Ui.c("#F6C3C3")), lp(14f))
+                if (state == "rejected") c.addView(note("Your last request was not paid${payout.optString("reason").let { if (it.isNotEmpty()) ": $it" else "." }}", One.RED, One.RED_BG), lp(14f))
                 c.addView(upiLine(upi), lp(14f))
                 val most = Math.floor(balance).toLong()
                 val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 val box = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = CssBox(Ui.c("#F8F7FF"), 14f, 1.5f, Ui.c("#DFD8FF")); setPadding(Ui.dpi(14f), 0, Ui.dpi(10f), 0)
+                    background = One.field(); setPadding(Ui.dpi(14f), 0, Ui.dpi(10f), 0)
                 }
                 box.addView(T36.t(ctx, "₹", 20f, INK, 900, 1.2f))
                 val edit = EditText(ctx).apply {
@@ -1196,19 +1075,19 @@ class GoOnlineScreen(
                     textSize = 20f
                     typeface = Ui.black
                     setTextColor(INK)
-                    setHintTextColor(Ui.c("#9AA5BF"))
+                    setHintTextColor(One.HINT)
                     setSingleLine(true)
                 }
                 box.addView(edit, LinearLayout.LayoutParams(0, -1, 1f))
                 row.addView(box, LinearLayout.LayoutParams(0, Ui.dpi(52f), 1f))
-                row.addView(T36.t(ctx, "Max", 14f, Ui.c("#5B3BE8"), 900, 1.2f).apply {
-                    gravity = Gravity.CENTER; background = CssBox(Color.WHITE, 14f, 1.5f, Ui.c("#DFD8FF")); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
+                row.addView(T36.t(ctx, "Max", 14.5f, One.DEEP, 900, 1.2f).apply {
+                    gravity = Gravity.CENTER; background = One.btnBg("soft"); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
                     setOnClickListener { edit.showLabel(R.string.label_amount_entry, most); edit.setSelection(edit.text.length) }
                 }, LinearLayout.LayoutParams(-2, Ui.dpi(52f)).apply { leftMargin = Ui.dpi(8f) })
                 c.addView(row, lp(14f))
                 val bd = FrameLayout(ctx)
                 c.addView(bd, lp(12f))
-                val err = T36.t(ctx, "", 13.5f, Ui.c("#B42318"), 700, 1.35f).apply { visibility = View.GONE }
+                val err = T36.t(ctx, "", 13.5f, One.RED, 700, 1.35f).apply { visibility = View.GONE }
                 fun fill() {
                     bd.removeAllViews()
                     val n = edit.text.toString().trim().toLongOrNull() ?: 0L
@@ -1223,15 +1102,15 @@ class GoOnlineScreen(
                 fill()
                 c.addView(err, lp(10f))
                 val off = most < WData.MIN_WITHDRAW
-                val send = bigButton("Request withdrawal", Ui.c("#15803D"), Color.WHITE, Color.argb(70, 21, 128, 61)) {
-                    if (sending) return@bigButton
+                val send = One.btn(ctx, "Request withdrawal", "pay") {
+                    if (sending) return@btn
                     val amt = edit.text.toString().trim().toLongOrNull() ?: 0L
                     val why = when {
                         amt < WData.MIN_WITHDRAW -> "Minimum withdrawal is ₹${WData.MIN_WITHDRAW}."
                         amt > most -> "You can withdraw up to ₹${wRupees(most)}."
                         else -> ""
                     }
-                    if (why.isNotEmpty()) { err.text = why; err.visibility = View.VISIBLE; return@bigButton }
+                    if (why.isNotEmpty()) { err.text = why; err.visibility = View.VISIBLE; return@btn }
                     sending = true
                     hideKeyboard(edit)
                     Api.invoke("updateMyProfile", JSONObject().put("withdraw", JSONObject().put("amount", amt))) { r ->
@@ -1248,7 +1127,7 @@ class GoOnlineScreen(
                         }
                     }
                 }.apply { alpha = if (off) 0.5f else 1f; isEnabled = !off }
-                c.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(54f)).apply { topMargin = Ui.dpi(12f) })
+                c.addView(send, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(12f) })
                 if (off) c.addView(T36.t(ctx, "You need at least ₹${WData.MIN_WITHDRAW} to withdraw.", 12.5f, SUB, 400, 1.35f).apply { gravity = Gravity.CENTER }, lp(8f))
             }
         }
@@ -1270,10 +1149,10 @@ class GoOnlineScreen(
         val b = WData.breakdown(gross, m.optString("payout_fy"), m.optDouble("payout_fy_share_paid", 0.0))
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = CssBox(Ui.c("#F8F7FF"), 16f, 1f, Ui.c("#E6E1FF"))
+            background = CssBox(One.SOFT, 16f)
             setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         }
-        val red = Ui.c("#B91C1C")
+        val red = One.RED
         fun row(label: String, value: String, color: Int? = null, strong: Boolean = false, first: Boolean = false) {
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             r.addView(T36.t(ctx, label, 13.5f, color ?: SUB, if (strong) 900 else 400, 1.3f), LinearLayout.LayoutParams(0, -2, 1f))
@@ -1283,8 +1162,8 @@ class GoOnlineScreen(
         row("Withdraw amount", "₹${wRupees(b.gross)}", first = true)
         if (WData.APP_FEE_PCT > 0) row("True Find charge (${WData.APP_FEE_PCT}%, GST included)", "− ₹${wRupees(b.fee)}", red)
         row("Govt. TDS (${if (b.tdsApplies) WData.TDS_PCT else 0}%)", "− ₹${wRupees(b.tds)}", red)
-        box.addView(View(ctx).apply { setBackgroundColor(Ui.c("#E6E1FF")) }, LinearLayout.LayoutParams(-1, max(1, Ui.dpi(1f))).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(2f) })
-        row("You receive", "₹${wRupees(b.net)}", Ui.c("#0B7F47"), strong = true)
+        box.addView(View(ctx).apply { setBackgroundColor(One.EDGE) }, LinearLayout.LayoutParams(-1, max(1, Ui.dpi(1f))).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(2f) })
+        row("You receive", "₹${wRupees(b.net)}", One.GREEN, strong = true)
         return box
     }
 
@@ -1508,8 +1387,8 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         val s = w / 350f
-        // the card's round top corners (28)
-        clip.reset(); val rr = Ui.dp(28f)
+        // the card's round top corners
+        clip.reset(); val rr = Ui.dp(One.R_DIALOG)
         clip.addRoundRect(drawBounds.also { bounds -> bounds.set(0f, 0f, w, h) }, floatArrayOf(rr, rr, rr, rr, 0f, 0f, 0f, 0f), Path.Direction.CW)
         c.withSavedCanvas { c.clipPath(clip)
             p.shader = pRadial.circle(w / 2f, h * 0.7f, max(w, h) * 0.7f)
@@ -1549,7 +1428,7 @@ class PartyArt(ctx: Context, level: String) : LoopView(ctx, 7800L) {
 }
 
 /** test pictures: the Go Online page's made-up answers (Demo mode) — [scene]: on · off · new · party · auto · gold · empty */
-/** design B's page (owner, 6 Dec 2026): light lavender-white with a soft mint glow top-left and a lavender one top-right */
+/** the Go Online page's ground: white; all green while she goes online (owner, 12 Dec 2026) */
 class GoPageBg : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     /** 0 = the light page, 1 = all green (Go Online pressed — owner, 12 Dec 2026); it fades over 300 ms */
@@ -1574,14 +1453,8 @@ class GoPageBg : Drawable() {
         // screen, so that colour covered Home and the bottom bar on the phone (white screen, 6 Dec 2026)
         val ox = b.left.toFloat(); val oy = b.top.toFloat()
         c.withSave { c.clipRect(b); c.translate(ox, oy)
-        p.shader = null; p.color = GoOnlineScreen.B_PAGE
+        p.shader = null; p.color = One.PAGE
         c.drawRect(0f, 0f, w, h, p)
-        val r1 = w * 1.0f
-        p.shader = RadialGradient(0f, 0f, r1, intArrayOf(Ui.c("#E2F8EC"), Color.argb(0, 226, 248, 236)), null, Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, minOf(h, r1), p)
-        val cx = w; val cy = h * 0.06f
-        p.shader = RadialGradient(cx, cy, r1, intArrayOf(Ui.c("#ECE4FF"), Color.argb(0, 236, 228, 255)), null, Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, w, minOf(h, cy + r1), p)
         if (green > 0f) {
             p.shader = LinearGradient(0f, 0f, 0f, h, greenTop, greenBottom, Shader.TileMode.CLAMP)
             p.alpha = Math.round(255 * green)
@@ -1594,54 +1467,6 @@ class GoPageBg : Drawable() {
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
-}
-
-/** design B's My Hearts card: a deep purple → violet diagonal with two soft circles, round 26 (and its outline for the shadow) */
-class WalletCardArt : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val r = RectF()
-    private val clip = Path()
-    override fun draw(c: Canvas) {
-        val b = bounds; if (b.isEmpty) return
-        val rad = Ui.dp(26f)
-        r.set(b)
-        clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-        c.withSavedCanvas { c.clipPath(clip)
-            p.color = Color.BLACK   // full alpha: the circles below leave a faint colour behind for the next draw
-            p.shader = LinearGradient(r.left, r.top, r.right, r.bottom, intArrayOf(Ui.c("#3B1FB0"), Ui.c("#5C3BE6"), Ui.c("#8E5CFF")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-            c.drawRect(r, p)
-            p.shader = null
-            // (no soft circles on it — owner, 6 Dec 2026)
-        }
-    }
-    override fun getOutline(outline: android.graphics.Outline) { outline.setRoundRect(bounds, Ui.dp(26f)) }
-    override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(cf: ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
-}
-
-/** design B's Go Online bar: green left → right, round 22, a soft green glow under it and a light line on top */
-class GoBtnArt : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val r = RectF()
-    override fun draw(c: Canvas) {
-        val b = bounds; if (b.isEmpty) return
-        val rad = Ui.dp(22f)
-        r.set(b)
-        glow.color = Color.argb(70, 18, 163, 107)
-        glow.maskFilter = android.graphics.BlurMaskFilter(Ui.dp(14f), android.graphics.BlurMaskFilter.Blur.NORMAL)
-        c.drawRoundRect(RectF(r.left + Ui.dp(10f), r.top + Ui.dp(14f), r.right - Ui.dp(10f), r.bottom + Ui.dp(10f)), rad, rad, glow)
-        p.color = Color.BLACK
-        p.shader = LinearGradient(r.left, 0f, r.right, 0f, Ui.c("#0E9A62"), Ui.c("#1BC585"), Shader.TileMode.CLAMP)
-        c.drawRoundRect(r, rad, rad, p)
-        p.shader = null
-        p.color = Color.argb(46, 255, 255, 255)
-        c.drawRoundRect(RectF(r.left + rad * 0.6f, r.top + Ui.dp(1f), r.right - rad * 0.6f, r.top + Ui.dp(3f)), Ui.dp(1f), Ui.dp(1f), p)
-    }
-    override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(cf: ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 /** the Reconnect bar: light lavender track, green fill (a little dot even at 0) */

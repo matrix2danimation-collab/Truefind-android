@@ -98,15 +98,18 @@ object One {
     fun sheetBg(): GradientDrawable = Tf.topRound(Color.WHITE, R_SHEET)
     fun dialogBg(): GradientDrawable = Tf.box(Color.WHITE, R_DIALOG)
     fun circle(): GradientDrawable = Tf.circle(Color.WHITE, 1f, EDGE)
+    /** the purple card that holds money (the Wallet's balance, a creator's earnings) or the invite code */
+    fun hero(radius: Float = 22f): GradientDrawable = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(DEEP, PRI, Ui.c("#814CFF"))).apply { cornerRadius = Ui.dp(radius) }
     /** the short message over a page: dark ink, white words; red when something went wrong */
     fun toastBg(bad: Boolean = false): GradientDrawable = Tf.box(if (bad) Ui.c("#B3261E") else Color.argb(240, 27, 25, 44), 22f)
 
-    /** a button's fill. [kind]: main · second · soft · danger · black */
+    /** a button's fill. [kind]: main · second · soft · danger · black · pay (green: paying, collecting, going online) */
     fun btnBg(kind: String = "main", radius: Float = 999f): GradientDrawable = when (kind) {
         "second" -> Tf.box(Color.WHITE, radius, 1.5f, EDGE)
         "soft" -> Tf.box(TINT, radius)
         "danger" -> Tf.box(RED, radius)
         "black" -> Tf.box(BLACK, radius)
+        "pay" -> Tf.box(GREEN, radius)
         else -> Tf.box(PRI, radius)
     }
     fun btnInk(kind: String = "main"): Int = when (kind) { "second", "soft" -> DEEP; else -> Color.WHITE }
@@ -192,6 +195,42 @@ object One {
     /** the quiet choice under a main button: "Not now", "Cancel", "Skip" */
     fun textBtn(ctx: Context, label: CharSequence, onClick: () -> Unit): TextView = Tf.t(ctx, label, 15f, SUB).apply {
         gravity = Gravity.CENTER; setOnClickListener { onClick() }; Ui.pressable(this, .97f)
+    }
+
+    /**
+     * The small pop-up in the middle of the screen ("Not enough coins", "Log out?" …): [top] (a picture or a round icon),
+     * title, words, then its one or two [buttons] side by side ([btn]: the quiet one first, the main one last).
+     */
+    fun dialogCard(ctx: Context, title: CharSequence, text: CharSequence?, buttons: List<View>, top: View? = null): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+        background = dialogBg(); isClickable = true
+        setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(18f))
+        if (top != null) addView(top, ((top.layoutParams as? LinearLayout.LayoutParams) ?: LinearLayout.LayoutParams(-2, -2)).apply { bottomMargin = Ui.dpi(12f) })
+        addView(title(ctx, title, 20f).apply { gravity = Gravity.CENTER; maxLines = 3 }, LinearLayout.LayoutParams(-1, -2))
+        if (!text.isNullOrEmpty()) addView(Tf.t(ctx, text, 14.5f, SUB, false).lineH(20f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        buttons.forEachIndexed { i, b -> row.addView(b, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { if (i > 0) leftMargin = Ui.dpi(10f) }) }
+        if (buttons.isNotEmpty()) addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
+    }
+    /** the icon over a pop-up's title: a light round place with the icon in it */
+    fun dialogIcon(ctx: Context, icon: Drawable, bg: Int = TINT, size: Float = 56f): FrameLayout = FrameLayout(ctx).apply {
+        background = Tf.circle(bg)
+        addView(ImageView(ctx).apply { setImageDrawable(icon) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        layoutParams = LinearLayout.LayoutParams(Ui.dpi(size), Ui.dpi(size))
+    }
+
+    /**
+     * A pop-up from below that asks one thing ("Voice Check needed", "Turn on notifications" …): [top] (a [dialogIcon] or
+     * a picture), title, words, [extra] (small chips, a list), the main [button], and the [quiet] choice under it.
+     */
+    fun ask(ctx: Context, top: View?, title: CharSequence, text: CharSequence?, button: View, quiet: View? = null, extra: View? = null): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+        if (top != null) addView(top, ((top.layoutParams as? LinearLayout.LayoutParams) ?: LinearLayout.LayoutParams(-2, -2)).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(14f) })
+        addView(title(ctx, title, 22f).apply { gravity = Gravity.CENTER; maxLines = 3 }, LinearLayout.LayoutParams(-1, -2))
+        if (!text.isNullOrEmpty()) addView(Tf.t(ctx, text, 15f, SUB, false).lineH(21.5f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
+        if (extra != null) addView(extra, ((extra.layoutParams as? LinearLayout.LayoutParams) ?: LinearLayout.LayoutParams(-2, -2)).apply { topMargin = Ui.dpi(16f) })
+        addView(button, LinearLayout.LayoutParams(-1, Ui.dpi(BTN)).apply { topMargin = Ui.dpi(20f) })
+        if (quiet != null) addView(quiet, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(4f) })
     }
 
     /** a chip to pick (Popular · Sweet …, a report's reasons): picked = light purple with a purple edge */

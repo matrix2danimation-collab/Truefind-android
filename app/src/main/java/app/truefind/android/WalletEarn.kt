@@ -30,7 +30,7 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
 
     init {
         orientation = VERTICAL
-        addView(HD.tx(ctx, m, "Earn Coins", 19f, Ui.c("#14122B"), 900), LayoutParams(-2, -2).apply { leftMargin = m.pi(4f) })
+        addView(One.section(ctx, "Earn Coins", 20f), LayoutParams(-2, -2))
         addView(daily, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         addView(share, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         draw()
@@ -57,10 +57,10 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         }
     }
 
-    private fun card(top: String, bottom: String): LinearLayout = LinearLayout(context).apply {
+    /** the app's white card */
+    private fun card(): LinearLayout = LinearLayout(context).apply {
         orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Ui.c(top), Ui.c(bottom))).apply { cornerRadius = m.px(18f); setStroke(m.pi(1f), Ui.c("#F2E3B3")) }
+        background = One.card()
         setPadding(m.pi(14f), m.pi(14f), m.pi(14f), m.pi(14f))
     }
 
@@ -75,14 +75,14 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
 
     private fun words(box: LinearLayout, title: String, sub: CharSequence) {
         val w = LinearLayout(context).apply { orientation = VERTICAL }
-        w.addView(HD.tx(context, m, title, 16.5f, Ui.c("#7A3E0B"), 900))
-        w.addView(HD.tx(context, m, sub, 12.5f, Ui.c("#3F6212"), 700).apply { maxLines = 3; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+        w.addView(HD.tx(context, m, title, 16f, One.INK, 900))
+        w.addView(HD.tx(context, m, sub, 13f, One.SUB, 600).apply { maxLines = 3; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         box.addView(w, LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f); rightMargin = m.pi(10f) })
     }
 
     private fun draw() {
         daily.removeAllViews()
-        val d = card("#FFF7DD", "#FDEFC2")
+        val d = card()
         d.addView(HD.coin(context, big = true), LayoutParams(m.pi(48f), m.pi(48f)))
         val sub = when (ready) {
             true -> "${if (amount > 0) amount else 10} coins ready for you today"
@@ -90,22 +90,22 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
             null -> "Free coins every day"
         }
         words(d, "Daily Free Coins", sub)
-        if (ready == true) d.addView(pill(if (claiming) "…" else "Collect", Ui.c("#16A34A")) { collect() }, LayoutParams(-2, m.pi(42f)))
+        if (ready == true) d.addView(pill(if (claiming) "…" else "Collect", One.GREEN) { collect() }, LayoutParams(-2, m.pi(40f)))
         daily.addView(d, LayoutParams(-1, -2))
 
         share.removeAllViews()
         val col = LinearLayout(context).apply { orientation = VERTICAL }
-        val s = card("#F5F0FF", "#E9DFFF").apply { (background as android.graphics.drawable.GradientDrawable).setStroke(m.pi(1f), Ui.c("#DCCBFF")) }
+        val s = card()
         s.addView(HD.coin(context, big = true), LayoutParams(m.pi(48f), m.pi(48f)))
         val w = LinearLayout(context).apply { orientation = VERTICAL }
-        w.addView(HD.tx(context, m, "Share & Earn $reward Coins", 16.5f, Ui.c("#4C1D95"), 900))
+        w.addView(HD.tx(context, m, "Share & Earn $reward Coins", 16f, One.INK, 900))
         w.addView(HD.tx(context, m, "Share True Find with a friend. When your friend joins with your link and buys anything — a coin pack or a Reconnect plan — you get $reward coins.",
-            12.5f, Ui.c("#5B5675"), 600).apply { maxLines = 5; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
+            13f, One.SUB, 600).apply { maxLines = 5; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
         s.addView(w, LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f); rightMargin = m.pi(10f) })
         col.addView(s, LayoutParams(-1, -2))
-        col.addView(pill("Share", Ui.c("#7C3AED")) { doShare() }, LayoutParams(-1, m.pi(46f)).apply { topMargin = m.pi(10f) })
+        col.addView(pill("Share", One.PRI) { doShare() }, LayoutParams(-1, m.pi(One.BTN)).apply { topMargin = m.pi(10f) })
         col.addView(HD.tx(context, m, "Your friend sees this in the message too. The coins come once, after your friend's first purchase.",
-            11.5f, Ui.c("#81899D"), 600).apply { maxLines = 3; ellipsize = null; gravity = Gravity.CENTER }, LayoutParams(-1, -2).apply { topMargin = m.pi(8f) })
+            12f, One.HINT, 600).apply { maxLines = 3; ellipsize = null; gravity = Gravity.CENTER }, LayoutParams(-1, -2).apply { topMargin = m.pi(8f) })
         share.addView(col, LayoutParams(-1, -2))
     }
 

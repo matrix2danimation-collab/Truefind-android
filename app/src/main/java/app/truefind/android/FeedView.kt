@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 /**
  * Explore's moving feed, drawn natively (no web page): round profile bubbles
  * in the same fixed pattern as the web — one left + one right, then one in the
- * centre, again and again — over the still wallpaper (pearl white with thin purple heart doodles, [Wallpaper]).
+ * centre, again and again — over the plain white page.
  *  - Moves up on its own (32.5 per second; 25 until 8 Dec 2026) each time Explore is opened; once you
  *    touch it, it stops drifting until Explore is opened again.
  *  - Drag up or down; it glides on after you let go (the phone's own fling).
@@ -260,10 +260,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         val now = SystemClock.uptimeMillis()
         // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
 
-        // the wallpaper stands still behind the moving bubbles (plain ground colour until its picture is there)
-        // theme 36 (owner, 1 Dec 2026): the Ice Glass page — ice blue with the faint snow doodles (was "Moti · Dil")
-        snow.setBounds(0, 0, width, height)
-        snow.draw(canvas)
+        // (one look, 23 Dec 2026: the plain white page behind the moving cards; it was lavender with "TF" doodles)
+        canvas.drawColor(One.PAGE)
 
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }
@@ -432,9 +430,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     private val tmpRect = RectF()
 
-    // the wallpaper's picture is drawn in the background the first time; the feed shows it as soon as it is there
-    private val snow = SparkleSky.page()   // 4 Dec (owner): "2 · Sparkle Night"
-
     private fun blink(now: Long): Float {
         // opacity 1 → .25 → 1 every 1.1 s (ease-in-out)
         val f = (now % 1100L) / 1100f
@@ -506,55 +501,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 onTap(p)
                 return
             }
-        }
-    }
-}
-
-/**
- * Explore's wallpaper (design "#83-1 Moti · Dil", chosen by the owner on 20 Nov): pearl white with thin purple
- * heart doodles, for the native app only (the web's Explore keeps its older purple background). One picture of
- * 360 × 420 (assets/explore/moti-dil.svg), drawn once, off the main thread, and then repeated across the feed.
- */
-object Wallpaper {
-    val GROUND: Int = SparkleSky.BG
-    private const val FILE = "explore/moti-dil.svg"
-    /** how strongly the doodles show (of 255): 36 ≈ 14 % (owner, 30 Nov: barely there, seen only when you look closely; was 100 %) */
-    private const val DOODLE_ALPHA = 36
-
-    /** the repeating picture; null until it has been drawn (the plain ground colour shows meanwhile) */
-    var paint: Paint? = null
-        private set
-    private var asked = false
-    private val waiting = ArrayList<() -> Unit>()
-
-    /** Draws the picture if that has not been done yet; [ready] is called (on the main thread) once it is there. */
-    fun load(ctx: Context, ready: () -> Unit) {
-        if (paint != null) return
-        waiting.add(ready)
-        if (asked) return
-        asked = true
-        val assets = ctx.applicationContext.assets
-        val w = Ui.dpi(360f); val h = Ui.dpi(420f)
-        Api.async({
-            try {
-                val xml = assets.open(FILE).bufferedReader().use { it.readText() }
-                val tile = createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                val c = Canvas(tile)
-                c.drawColor(GROUND)
-                // the doodles very faint (owner, 30 Nov): seen only when you look closely
-                val layer = c.saveLayerAlpha(0f, 0f, w.toFloat(), h.toFloat(), DOODLE_ALPHA)
-                Svg.once(xml).draw(c, 0f, 0f, w.toFloat(), h.toFloat(), meet = false)
-                c.restoreToCount(layer)
-                tile.setHasAlpha(false)   // nothing shows through it: the phone draws it without blending
-                Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
-            } catch (e: Throwable) {
-                null   // no picture (not enough memory, a broken file): the plain ground colour stays
-            }
-        }) { made ->
-            paint = made
-            val call = ArrayList(waiting)
-            waiting.clear()
-            if (made != null) call.forEach { it() }
         }
     }
 }

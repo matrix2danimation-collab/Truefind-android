@@ -39,8 +39,8 @@ class WTheme(
 ) {
     companion object {
         val TRUEFIND = WTheme(
-            Ui.c("#6C3BEF"), Ui.c("#5F3CFA"), Ui.c("#5325CD"), Ui.c("#D5CCFF"), Ui.c("#E2DBFF"),
-            Ui.c("#F6F6FA"), Ui.c("#D5CCFF"), Ui.c("#E3E1ED"), Ui.c("#1B192C"), Ui.c("#646478"), Ui.c("#6C3BEF"),
+            One.PRI, One.PRI, One.DEEP, One.TINT2, One.TINT,
+            One.TINT, One.TINT2, One.EDGE, One.INK, One.SUB, One.PRI,
         )
         val SECRET = WTheme(
             Ui.c("#A3154F"), Ui.c("#B8346A"), Ui.c("#7C0E3B"), Ui.c("#FAD4E2"), Ui.c("#FBE1EB"),
@@ -51,14 +51,14 @@ class WTheme(
 
 /** Wallet.jsx's C colours (earnings cards, sheets, results). */
 object WC {
-    val ink = Ui.c("#1B192C")
-    val deep = Ui.c("#5325CD")
-    val vivid = Ui.c("#6C3BEF")
-    val sub = Ui.c("#646478")
-    val soft = Ui.c("#646478")
-    val line = Ui.c("#E3E1ED")
-    val green = Ui.c("#0F6B3F")
-    val head = Ui.c("#6C3BEF")   // HEAD / BTN
+    val ink = One.INK
+    val deep = One.DEEP
+    val vivid = One.PRI
+    val sub = One.SUB
+    val soft = One.SUB
+    val line = One.EDGE
+    val green = One.GREEN
+    val head = One.PRI   // HEAD / BTN
     val payGreen = Ui.c("#16B85C")
 }
 
@@ -465,35 +465,6 @@ class WSpinner(ctx: Context, private val sizeDp: Float, private val color: Int) 
     override fun onDraw(c: Canvas) {
         LoadArc.draw(c, width / 2f, height / 2f, minOf(width, height).toFloat(), color, p)
     }
-}
-
-/**
- * The green Pay bar: linear-gradient(180deg, #4BEB92 0%, #22D46B 55%, #1AC460 100%)
- * with the thin white light along its top edge (inset 0 1.5px 0 rgba(255,255,255,.7)).
- */
-class PayGreenDrawable(private val radiusDp: Float) : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val hi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(178, 255, 255, 255) }
-    private val r = RectF()
-    private val clip = Path()
-    override fun draw(c: Canvas) {
-        val b = bounds
-        r.set(b)
-        val rad = Ui.dp(radiusDp)
-        p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(),
-            intArrayOf(Ui.c("#4BEB92"), Ui.c("#22D46B"), Ui.c("#1AC460")), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-        c.drawRoundRect(r, rad, rad, p)
-        // inner top light, 1.5px, clipped to the rounded shape
-        c.withSave {
-        clip.reset(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-        c.clipPath(clip)
-        c.drawRect(r.left, r.top, r.right, r.top + Ui.dp(1.5f), hi)
-        }
-    }
-    override fun setAlpha(alpha: Int) { p.alpha = alpha }
-    override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf }
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 // ───────── numbers and dates, the same as the web ─────────

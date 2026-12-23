@@ -5,12 +5,10 @@ import androidx.core.graphics.drawable.toDrawable
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -73,7 +71,7 @@ object ShopData {
 }
 
 object ShopUi {
-    private val GOLD = Ui.c("#B45309")
+    private val GOLD = One.AMBER
     fun isAvatar(kind: String) = kind == "avatar"
 
     /** the picture: an avatar is round, a template is a rounded square */
@@ -122,7 +120,7 @@ object ShopUi {
             val n = if (round) 5 else 4
             for (i in 0 until n) {
                 val cell = FrameLayout(ctx).apply {
-                    background = if (round) Tf.dashedBox(Ui.c("#F9F8FF"), 999f, 1.5f, PC.dashSoft) else Tf.dashedBox(Ui.c("#F9F8FF"), 12f, 1.5f, PC.dashSoft)
+                    background = if (round) Tf.dashedBox(One.SOFT, 999f, 1.5f, PC.dashSoft) else Tf.dashedBox(One.SOFT, 12f, 1.5f, PC.dashSoft)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 cell.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(if (round) Lu.User else Lu.Crown, PC.dash, 18f, 2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -248,7 +246,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun storeGrid(list: List<ShopItemV>, seq: Int) {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Stand out on Home", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(One.section(ctx, "Stand out on Home", 20f), Tf.ll(Tf.M, Tf.W))
         grid.addView(Tf.t(ctx, "Pick a template — your card in Online and #New shows in it, for everyone.", 13f, PC.sub, false), Tf.ll(Tf.M, Tf.W, t = 2f, b = 14f))
         val inner = resources.displayMetrics.widthPixels - 2 * Ui.dpi(14f)
         val tileW = (inner - Ui.dpi(12f)) / 2
@@ -263,7 +261,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             val i = r * 2 + j
             val st = ShopData.ticket(it) ?: return@forEachIndexed
             val tile = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-                background = Tf.box(Color.WHITE, 20f); elevation = Ui.dp(2f); clipChildren = false
+                background = One.card(); clipChildren = false
                 setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
                 contentDescription = "${it.name}, ${if (it.active) "in use" else if (it.owned) "owned" else "${it.price} coins"}"
             }
@@ -342,7 +340,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun ringGrid(list: List<ShopItemV>) {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Premium profile rings", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(One.section(ctx, "Premium profile rings", 20f), Tf.ll(Tf.M, Tf.W))
         grid.addView(Tf.t(ctx, "Your ring appears around your profile photo for everyone on Home.", 14f, PC.sub, false), Tf.ll(Tf.M, Tf.W, t = 2f, b = 12f))
         val gap = Ui.dpi(10f)
         val tileW = (resources.displayMetrics.widthPixels - 2 * Ui.dpi(14f) - 2 * gap) / 3
@@ -352,7 +350,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             three.forEachIndexed { j, it -> row.addView(ringTile(it, tileW, face), LinearLayout.LayoutParams(tileW, -2).apply { if (j > 0) leftMargin = gap }) }
             if (three.size < 3 && r == list.lastIndex / 3) {
                 row.addView(Tf.t(ctx, "Change\navatar", 15f, T36.PRI).apply {
-                    background = Tf.box(T36.BG, 16f)
+                    background = One.soft(One.R_CARD)
                     gravity = Gravity.CENTER
                     setOnClickListener { avatars() }; Ui.pressable(this)
                 }, Tf.ll(tileW, Tf.M, l = 10f))
@@ -372,7 +370,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             contentDescription = "${it.name}, ${when { it.active -> "in use"; it.price == 0 -> "free"; it.owned -> "owned"; else -> "${it.price} coins" }}"
             setOnClickListener { _ -> onTap(it) }
         }
-        tile.background = Tf.box(if (it.active) T36.SURF2 else Color.WHITE, 16f, 1f, if (it.active) T36.TINT2 else Color.WHITE)
+        tile.background = if (it.active) Tf.box(One.SOFT, One.R_CARD, 1f, One.TINT2) else null   // (his rule of 12 Dec: no box behind a ring)
         val ringPx = min(Ui.dpi(98f), tileW - Ui.dpi(12f))
         val stage = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         stage.addView(PRing.preview(ctx, tier, face, ringPx), FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER))
@@ -389,9 +387,9 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val b = Tf.row(ctx, Gravity.CENTER)
         when {
             it.active -> {
-                b.background = Tf.box(Ui.c("#E7F8EE"), 99f)
-                b.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Ui.c("#0E9F55"), 13f, 3f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f))
-                b.addView(Tf.t(ctx, "In use", 12.5f, Ui.c("#0E9F55")))
+                b.background = Tf.box(One.GREEN_BG, 99f)
+                b.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, One.GREEN, 13f, 3f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f))
+                b.addView(Tf.t(ctx, "In use", 12.5f, One.GREEN))
             }
             it.price == 0 -> {
                 val bronze = it.id == "pr_bronze"
@@ -399,11 +397,11 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
                 b.addView(Tf.t(ctx, if (bronze) "Free" else "Use", 13f, if (bronze) Color.WHITE else T36.PRI_D))
             }
             it.owned -> {
-                b.background = Tf.box(Color.WHITE, 99f, 1.5f, Ui.c("#6C3BEF"))
-                b.addView(Tf.t(ctx, "Use", 12.5f, Ui.c("#6C3BEF")))
+                b.background = Tf.box(Color.WHITE, 99f, 1.5f, One.PRI)
+                b.addView(Tf.t(ctx, "Use", 12.5f, One.PRI))
             }
             else -> {
-                b.background = Tf.box(Ui.c("#6C3BEF"), 99f)
+                b.background = Tf.box(One.PRI, 99f)
                 b.addView(WCoins.flat(ctx, 15f), Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
                 b.addView(Tf.t(ctx, "${it.price}", 13f, Color.WHITE))
             }
@@ -416,12 +414,12 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
     private fun profileTemplatesSection() {
         val ctx = context
         grid.setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(28f))
-        grid.addView(Tf.t(ctx, "Premium profile rings", 21f, PC.ink), Tf.ll(Tf.M, Tf.W))
+        grid.addView(One.section(ctx, "Premium profile rings", 20f), Tf.ll(Tf.M, Tf.W))
         val empty = Tf.col(ctx, Gravity.CENTER).apply {
-            background = Tf.box(Color.WHITE, 20f); elevation = Ui.dp(2f)
+            background = One.card()
             setPadding(Ui.dpi(16f), Ui.dpi(28f), Ui.dpi(16f), Ui.dpi(28f))
         }
-        empty.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, Ui.c("#B9A9F5"), 30f, 2f)) }, Tf.ll(Ui.dpi(30f), Ui.dpi(30f)))
+        empty.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, One.TINT2, 30f, 2f)) }, Tf.ll(Ui.dpi(30f), Ui.dpi(30f)))
         empty.addView(Tf.t(ctx, "Coming soon", 15f, PC.sub).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
         grid.addView(empty, Tf.ll(Tf.M, Tf.W, t = 14f))
     }
@@ -430,16 +428,16 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
         val b = Tf.row(ctx, Gravity.CENTER)
         when {
             it.active -> {
-                b.background = Tf.box(Ui.c("#E7F8EE"), 12f)
-                b.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Ui.c("#0E9F55"), 15f, 3f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
-                b.addView(Tf.t(ctx, "In use", 14.5f, Ui.c("#0E9F55")))
+                b.background = Tf.box(One.GREEN_BG, 999f)
+                b.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, One.GREEN, 15f, 3f)) }, Tf.ll(Ui.dpi(15f), Ui.dpi(15f), r = 4f))
+                b.addView(Tf.t(ctx, "In use", 14.5f, One.GREEN))
             }
             it.owned -> {
-                b.background = Tf.box(Color.WHITE, 12f, 2f, Ui.c("#6C3BEF"))
-                b.addView(Tf.t(ctx, "Use this", 14.5f, Ui.c("#6C3BEF")))
+                b.background = One.btnBg("second")
+                b.addView(Tf.t(ctx, "Use this", 14.5f, One.PRI))
             }
             else -> {
-                b.background = Tf.box(Ui.c("#6C3BEF"), 12f)
+                b.background = One.btnBg()
                 b.addView(Tf.t(ctx, "Buy ·", 14.5f, Color.WHITE), Tf.ll(r = 5f))
                 b.addView(WCoins.flat(ctx, 16f), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
                 b.addView(Tf.t(ctx, "${it.price}", 14.5f, Color.WHITE))
@@ -452,7 +450,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
 }
 
 /**
- * The Buy sheet, made like the Wallet's: purple top, a white card over it, the green bar at the bottom —
+ * The Buy sheet, in the app's one look: title and X, a white card, the green button at the bottom —
  * "Buy for N coins". Not enough coins → "Add coins" (the Wallet). Already owned → "You own this".
  */
 object ShopBuySheet {
@@ -476,18 +474,13 @@ object ShopBuySheet {
         /** the server's reason when coins are there but free ones (free coins work only for voice calls) */
         var shortNote = ""
 
-        val panel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.topRound(Color.WHITE, 26f); isClickable = true }
-        val head = Tf.row(ctx).apply { background = Tf.topRound(WC.head, 26f); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(40f)) }
-        head.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(Color.argb(41, 255, 255, 255)); contentDescription = "Close"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, Color.WHITE, 18f, 2.4f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { if (!busy) close() }
-        }, Tf.ll(Ui.dpi(36f), Ui.dpi(36f)))
-        head.addView(Tf.t(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else if (ring) "Profile ring" else if (item.owned) "Template" else "Buy template", 18f, Color.WHITE), Tf.ll(l = 10f))
-        panel.addView(head, Tf.ll(Tf.M, Tf.W))
+        val panel = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.sheetBg(); isClickable = true; setPadding(0, Ui.dpi(10f), 0, 0) }
+        panel.addView(One.grabber(ctx), One.grabberLp())
+        panel.addView(One.sheetHead(ctx, if (ShopUi.isAvatar(item.kind)) "Buy avatar" else if (ring) "Profile ring" else if (item.owned) "Template" else "Buy template") { if (!busy) close() },
+            Tf.ll(Tf.M, Tf.W, l = One.SIDE, r = One.SIDE, b = 14f))
 
         val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-            background = Tf.box(Color.WHITE, 20f, 1f, WC.line); elevation = Ui.dp(3f)
+            background = One.card()
             setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(18f))
         }
         val round = ShopUi.isAvatar(item.kind)
@@ -508,7 +501,7 @@ object ShopBuySheet {
             card.addView(pad, Tf.ll(Tf.W, Tf.W))
         } else {
             val frame = FrameLayout(ctx).apply {
-                background = if (round) Tf.circle(PC.faint, 3f, Ui.c("#C4B6FF")) else Tf.box(PC.faint, 20f, 3f, Ui.c("#C4B6FF"))
+                background = if (round) Tf.circle(PC.faint, 3f, One.TINT2) else Tf.box(PC.faint, 20f, 3f, One.TINT2)
                 setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
             }
             frame.addView(ShopUi.art(ctx, item, item.kind), FrameLayout.LayoutParams(-1, -1))
@@ -516,27 +509,22 @@ object ShopBuySheet {
         }
         card.addView(Tf.t(ctx, item.name, 18f, WC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
         val priceRow = Tf.row(ctx, Gravity.CENTER)
-        if (item.price == 0) priceRow.addView(Tf.t(ctx, "Free", 16f, Ui.c("#0E9F55")))
+        if (item.price == 0) priceRow.addView(Tf.t(ctx, "Free", 16f, One.GREEN))
         else {
             priceRow.addView(WCoins.flat(ctx, 18f), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 5f))
-            priceRow.addView(Tf.t(ctx, "${item.price} coins", 16f, Ui.c("#B45309")))
+            priceRow.addView(Tf.t(ctx, "${item.price} coins", 16f, One.AMBER))
         }
         card.addView(priceRow, Tf.ll(Tf.M, Tf.W, t = 4f))
         val note = Tf.t(ctx, "", 13.5f, WC.sub, false).apply { gravity = Gravity.CENTER }
         card.addView(note, Tf.ll(Tf.M, Tf.W, t = 10f))
-        val cardWrap = FrameLayout(ctx).apply { setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0) }
-        cardWrap.addView(card, FrameLayout.LayoutParams(-1, -2))
-        panel.addView(cardWrap, Tf.ll(Tf.M, Tf.W).apply { topMargin = -Ui.dpi(26f) })
+        panel.addView(card, Tf.ll(Tf.M, Tf.W, l = One.SIDE, r = One.SIDE))
 
-        val bar = FrameLayout(ctx).apply {
-            background = PayGreenDrawable(16f); elevation = Ui.dp(10f)
-            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(view: View, outline: Outline) { outline.setRoundRect(0, 0, view.width, view.height, Ui.dp(16f)) } }
-        }
-        val barText = Tf.t(ctx, "", 17f, Ui.c("#05301A")).apply { gravity = Gravity.CENTER }
-        val spin = WSpinner(ctx, 20f, Ui.c("#05301A")).apply { visibility = View.GONE }
+        val bar = FrameLayout(ctx).apply { background = One.btnBg("pay") }
+        val barText = Tf.t(ctx, "", 16f, Color.WHITE).apply { gravity = Gravity.CENTER }
+        val spin = WSpinner(ctx, 20f, Color.WHITE).apply { visibility = View.GONE }
         bar.addView(barText, FrameLayout.LayoutParams(-1, -1))
         bar.addView(spin, FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
-        panel.addView(bar, Tf.ll(Tf.M, Ui.dpi(56f), l = 16f, t = 16f, r = 16f, b = 22f))
+        panel.addView(bar, Tf.ll(Tf.M, Ui.dpi(One.BTN), l = One.SIDE, t = 16f, r = One.SIDE, b = 20f))
 
         fun paint() {
             when {
@@ -583,7 +571,7 @@ object ShopBuySheet {
         }
         Ui.pressable(bar, 0.98f)
         paint()
-        close = layer.sheet(panel, Color.argb(128, 12, 23, 52), 0.92f, 22f, { busy })
+        close = layer.sheet(panel, One.SCRIM, 0.92f, One.R_SHEET, { busy })
         return close
     }
 }

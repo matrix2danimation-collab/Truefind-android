@@ -74,9 +74,9 @@ object WV {
     /** .tfw-press: shrinks a little while pressed. */
     fun press(v: View, scale: Float = 0.97f) = Ui.pressable(v, scale)
 
-    /** The white card: border 1px #DED7FF, radius 20. */
+    /** The white card (the app's: [One.card]). */
     fun card(ctx: Context, padL: Float, padT: Float, padR: Float = padL, padB: Float = padT): LinearLayout = box(ctx, true).apply {
-        background = round(Color.WHITE, 20f, WC.line)
+        background = One.card()
         setPadding(Ui.dpi(padL), Ui.dpi(padT), Ui.dpi(padR), Ui.dpi(padB))
     }
 
@@ -94,12 +94,12 @@ object WV {
         press(this)
     }
 
-    /** primaryBtn(): height 50, radius 16, purple, white 15.5 bold. */
+    /** the app's main button: a flat purple pill, 50 high, white 16 bold. */
     fun primary(ctx: Context, label: CharSequence, lead: View? = null, bg: Int = WC.head, fg: Int = Color.WHITE): LinearLayout =
-        button(ctx, label, bg, fg, 50f, 16f, 15.5f, lead)
+        button(ctx, label, bg, fg, One.BTN, 999f, 16f, lead)
 
-    /** h2: 18px bold, line height 24. */
-    fun h2(ctx: Context, s: String, color: Int): TextView = text(ctx, s, 18f, color, true, 24f)
+    /** a section's title, in the app's title letters */
+    fun h2(ctx: Context, s: String, color: Int): TextView = One.title(ctx, s, 19f, color)
 
     /** <Row label value strong /> with its bottom line (none on the last row). */
     fun row(ctx: Context, label: String, value: String, strong: Boolean = false, last: Boolean = false, valueColor: Int = WC.ink): View {
@@ -154,7 +154,7 @@ object WV {
             plus -> WIcons.ARROW_DOWN_LEFT
             else -> WIcons.ARROW_UP_RIGHT
         }
-        val f = FrameLayout(ctx).apply { background = round(if (plus) Ui.c("#EEFAF2") else Ui.c("#EFECFF"), 14f) }
+        val f = FrameLayout(ctx).apply { background = round(if (plus) One.GREEN_BG else One.TINT, 14f) }
         f.addView(WIcons.view(ctx, icon, if (plus) WC.green else WC.vivid, 19f, 2.3f).apply {
             layoutParams = FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER)
         })
@@ -198,19 +198,19 @@ class WMax @JvmOverloads constructor(ctx: Context, private val maxDp: Float = 48
 }
 
 /**
- * SheetShell: dims the page and slides a white sheet up from the bottom with
- * a purple header (close ✕ or back ‹ and the title). Tap outside to close.
+ * The Wallet's pop-up from below, in the app's one look ([One.sheetBg], [One.sheetHead]): a grabber, the title at the
+ * left, the round X at the right ([onBack]: a round Back before the title). A tap outside closes it.
  */
 class WSheet(private val host: FrameLayout, title: String, private val onClose: () -> Unit, onBack: (() -> Unit)? = null) {
     private val ctx = host.context
     val root = FrameLayout(ctx)
     private val panel = WMax(ctx)
     private val sheetView: View
-    /** where the cards go (margin: -26px 14px 0, over the header) */
+    /** where the cards go */
     val content: LinearLayout = WV.box(ctx, true)
 
     init {
-        root.setBackgroundColor(Color.argb(128, 12, 23, 52))
+        root.setBackgroundColor(One.SCRIM)
         root.elevation = Ui.dp(40f) // above the pull-down circle
         root.isClickable = true
         root.setOnClickListener { onClose() }
@@ -219,28 +219,16 @@ class WSheet(private val host: FrameLayout, title: String, private val onClose: 
         val scroll = WMaxScroll(ctx, 0.92f).apply {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
-            background = WV.topRound(Color.WHITE, 26f)
+            background = One.sheetBg()
             clipToOutline = true
             isClickable = true // taps on the sheet stay on the sheet
         }
-        panel.setPadding(0, 0, 0, Ui.dpi(18f))
-
-        val head = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            background = WV.topRound(Color.WHITE, 26f)
-            setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(40f))
-        }
-        val btn = FrameLayout(ctx).apply {
-            background = WV.oval(T36.BG)
-            contentDescription = if (onBack != null) "Back" else "Close"
-            isClickable = true
-            setOnClickListener { (onBack ?: onClose)() }
-        }
-        val icon = if (onBack != null) WIcons.view(ctx, WIcons.CHEVRON_LEFT, T36.INK, 20f) else WIcons.view(ctx, WIcons.X, T36.INK, 18f)
-        btn.addView(icon, FrameLayout.LayoutParams(icon.layoutParams.width, icon.layoutParams.height, Gravity.CENTER))
-        head.addView(btn, WV.lp(Ui.dpi(36f), Ui.dpi(36f)))
-        head.addView(WV.text(ctx, title, 19f, T36.INK, true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
-        panel.addView(head, WV.lp(WV.MATCH, WV.WRAP))
-        panel.addView(content, WV.lp(WV.MATCH, WV.WRAP, l = 14f, t = -26f, r = 14f))
+        panel.setPadding(0, Ui.dpi(10f), 0, Ui.dpi(18f))
+        panel.addView(One.grabber(ctx), One.grabberLp())
+        val head = One.sheetHead(ctx, title, null, onClose)
+        if (onBack != null) head.addView(One.back(ctx) { onBack() }, 0, WV.lp(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), r = 12f))
+        panel.addView(head, WV.lp(WV.MATCH, WV.WRAP, l = One.SIDE, r = One.SIDE, b = 14f))
+        panel.addView(content, WV.lp(WV.MATCH, WV.WRAP, l = One.SIDE, r = One.SIDE))
 
         scroll.addView(panel, FrameLayout.LayoutParams(WV.MATCH, WV.WRAP))
         root.addView(scroll, FrameLayout.LayoutParams(WV.MATCH, WV.WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {

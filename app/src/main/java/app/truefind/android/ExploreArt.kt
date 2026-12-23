@@ -183,27 +183,18 @@ class PanelLight(private val radiusDp: Float) : Drawable() {
 }
 
 /**
- * The app's background, which also fills the strip under the phone's status bar (clock, network, battery).
- * Everywhere it is white, as before; while Explore is open ([purple]) that strip is the purple of Explore's top box,
- * with the top of the box's soft white light, so box and strip read as one piece (owner, 20 Nov, like YouTube).
- * [strip] = the strip's height (the status bar), [box] = the height of Explore's top box (for the light).
+ * The app's background, which also fills the strip under the phone's status bar (clock, network, battery): white, or a
+ * page's own colour ([top], [bottom] — the dark call screens and "Finding match…"). [strip] = that strip's height.
  */
-class AppBackground(private val strip: () -> Int, private val box: () -> Int) : Drawable() {
-    var purple = false
-        set(v) { if (field != v) { field = v; invalidateSelf() } }
-    /** the strip under the status bar in the page's own top colour (Reconnect pink, Home's light lilac; owner, 21 Nov) */
+class AppBackground(private val strip: () -> Int) : Drawable() {
     var top: Int? = null
         set(v) { if (field != v) { field = v; invalidateSelf() } }
-    /** the strip over the phone's own buttons (and behind the keyboard) in the page's bottom colour: a Reconnect
-     *  chat ends in blush, not in a separate white strip (23 Nov). [bottomStrip] = that strip's height. */
+    /** the strip over the phone's own buttons (and behind the keyboard) in the page's bottom colour. [bottomStrip] = that strip's height. */
     var bottom: Int? = null
         set(v) { if (field != v) { field = v; invalidateSelf() } }
     var bottomStrip: () -> Int = { 0 }
     private val topPaint = Paint()
     private val white = Paint().apply { color = Color.WHITE }
-    private val base = Paint().apply { color = ExploreArt.NIGHT_TOP }   // the top of Explore's box (plate 28 "Night Sky", 30 Nov)
-    private val light = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var lightFor = -1L
 
     override fun draw(c: Canvas) {
         val b = bounds
@@ -212,48 +203,10 @@ class AppBackground(private val strip: () -> Int, private val box: () -> Int) : 
         if (bc != null && bs > 0) { topPaint.color = bc; c.drawRect(b.left.toFloat(), b.bottom - bs.toFloat(), b.right.toFloat(), b.bottom.toFloat(), topPaint) }
         val s = strip()
         val tc = top
-        if (!purple && tc != null && s > 0) { topPaint.color = tc; c.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.top + s.toFloat(), topPaint); return }
-        if (!purple || s <= 0) return
-        val t = b.top.toFloat(); val bottom = t + s
-        c.drawRect(b.left.toFloat(), t, b.right.toFloat(), bottom, base)
-        // the box's light (TopLight) has its middle 8 % of the box's height above the box's top: drawn here the same way
-        val w = b.width().toFloat(); val h = box().coerceAtLeast(1).toFloat()
-        val key = (w.toLong() shl 32) or (h.toLong() shl 12) or s.toLong()
-        if (key != lightFor) {
-            lightFor = key
-            light.shader = RadialGradient(0f, 0f, 1f,
-                intArrayOf(Color.argb(107, 255, 255, 255), Color.argb(46, 229, 223, 255), Color.argb(0, 229, 223, 255)), floatArrayOf(0f, 0.40f, 1f),
-                Shader.TileMode.CLAMP).apply {
-                setLocalMatrix(Matrix().apply { setScale(0.60f * w, 0.90f * h); postTranslate(b.left + 0.5f * w, bottom - 0.08f * h) })
-            }
-        }
-        // (no white light here either: the top box is plain purple since 20 Nov)
+        if (tc != null && s > 0) { topPaint.color = tc; c.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.top + s.toFloat(), topPaint) }
     }
 
     override fun setAlpha(alpha: Int) {}
     override fun setColorFilter(cf: ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
-}
-
-/**
- * A soft patch of one colour that fades out towards its edges (an oval as wide and as tall as the view).
- * Explore puts it behind its "no one online" note, so the words read cleanly over the wallpaper's doodles.
- * [strength] is how solid the middle is (0..1); it stays that solid up to [solid] of the way out.
- */
-class SoftPatch(color: Int, strength: Float, private val solid: Float) : Drawable() {
-    private val clear = color and 0x00FFFFFF
-    private val full = clear or ((255 * strength).roundToInt().coerceIn(0, 255) shl 24)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    override fun onBoundsChange(bounds: Rect) {
-        if (bounds.width() <= 0 || bounds.height() <= 0) { paint.shader = null; return }
-        paint.shader = RadialGradient(0f, 0f, 1f, intArrayOf(full, full, clear), floatArrayOf(0f, solid, 1f), Shader.TileMode.CLAMP).apply {
-            setLocalMatrix(Matrix().apply { setScale(bounds.width() / 2f, bounds.height() / 2f); postTranslate(bounds.exactCenterX(), bounds.exactCenterY()) })
-        }
-    }
-
-    override fun draw(c: Canvas) { if (paint.shader != null) c.drawRect(bounds, paint) }
-    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
-    override fun setColorFilter(cf: ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
