@@ -727,7 +727,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 val (words, bad) = callLine(it.call)
                 val video = it.call.optString("type") == "video"
                 line.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, if (bad) RED else PURPLE, 14f, 2.1f)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
-                txt = Tf.t(ctx, words, 13f, if (bad) RED else SUB, false)
+                // (a narrow phone, "Unlock" beside it: the sign in front says voice or video already, so the minutes fit)
+                val tight = !it.open && ctx.resources.displayMetrics.widthPixels / Ui.density < 375f
+                txt = Tf.t(ctx, if (tight) words.replace(" · Voice · ", " · ").replace(" · Video · ", " · ") else words, 13f, if (bad) RED else SUB, false)
             }
             else -> txt = Tf.t(ctx, "Say hi 👋", 13f, SUB, false)
         }

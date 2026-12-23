@@ -67,6 +67,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val main = Handler(Looper.getMainLooper())
 
     companion object {
+        private const val LINES_AT_ONCE = 5
         val BG_TOP = Ui.c("#0F071E")
         val BG_BOTTOM = Ui.c("#1A0B2E")
         val SUBTLE = Ui.c("#B8A9C9")
@@ -268,7 +269,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(8f), 0, 0, 0) }
         LK.ellipsize(hostName).maxWidth = Ui.dpi(140f)
         hostName.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, VerifiedBadge(14f), null); hostName.compoundDrawablePadding = Ui.dpi(4f)
-        tx.addView(hostName)
+        // (as wide as the name: without a width of its own it was only as wide as "👑 Host", so "Kavya" stood there as "Ka…" — 23 Dec 2026)
+        tx.addView(hostName, DK.llp(DK.WRAP, DK.WRAP))
         tx.addView(Ui.text(ctx, "👑 Host", 10.5f, Color.WHITE).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = DK.grad(intArrayOf(T36.PRI, T36.PRI_D), 99f, GradientDrawable.Orientation.LEFT_RIGHT)
@@ -838,17 +840,27 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val list = page.visibleMsgs().takeLast(80)
         val ids = list.map { it.optString("id") }.toSet()
         chatViews.keys.filter { it !in ids }.forEach { k -> chatViews.remove(k)?.let { chatCol.removeView(it) } }
-        var added = false
-        for (m in list) {
-            val id = m.optString("id")
-            if (chatViews.containsKey(id)) continue
+        chatRest = list.filter { !chatViews.containsKey(it.optString("id")) }
+        main.removeCallbacks(chatMore)
+        addLines()
+    }
+    /**
+     * The new lines, a few at a time (23 Dec 2026, "Live hang ना हो"): a full room brings forty texts at once, and making
+     * them all in one go held the screen.
+     */
+    private var chatRest: List<JSONObject> = emptyList()
+    private val chatMore = Runnable { addLines() }
+    private fun addLines() {
+        val now = chatRest.take(LINES_AT_ONCE)
+        chatRest = chatRest.drop(LINES_AT_ONCE)
+        for (m in now) {
             val v = chatLine(m)
-            chatViews[id] = v
+            chatViews[m.optString("id")] = v
             chatCol.addView(v, DK.llp(DK.WRAP, DK.WRAP, t = 3f))
-            added = true
         }
         // a new line shows at once — unless the person scrolled up to read older ones
-        if (added && chatAtEnd) chatScroll.post { chatCol.let { chatScroll.scrollTo(0, maxOf(0, it.height - chatScroll.height)) } }
+        if (now.isNotEmpty() && chatAtEnd) chatScroll.post { chatCol.let { chatScroll.scrollTo(0, maxOf(0, it.height - chatScroll.height)) } }
+        if (chatRest.isNotEmpty()) main.postDelayed(chatMore, 40L)
     }
 
     /** one compact chat line (the design: "Name: text" bubbles; gifts gold; Super Chats in their tier colours) */

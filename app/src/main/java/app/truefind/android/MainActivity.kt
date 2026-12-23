@@ -284,13 +284,24 @@ class MainActivity : ComponentActivity() {
             if (i != null) {
                 val pi = android.app.PendingIntent.getActivity(this, 7301, i,
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_CANCEL_CURRENT)
+                // only the second way, should the first not open it: the app takes it back as it opens (forgetSecondStart). It
+                // used to come 0.3 s later whatever happened, and the app, already open again, started once more (23 Dec 2026)
                 (getSystemService(ALARM_SERVICE) as? android.app.AlarmManager)?.set(android.app.AlarmManager.ELAPSED_REALTIME,
-                    android.os.SystemClock.elapsedRealtime() + 300L, pi)
+                    android.os.SystemClock.elapsedRealtime() + 3000L, pi)
                 // the person has just tapped the app: it may open itself again straight away too
                 try { startActivity(i) } catch (e: Throwable) { }
             }
         } catch (e: Throwable) { }
         Thread { try { Thread.sleep(120) } catch (e: Throwable) { }; android.os.Process.killProcess(android.os.Process.myPid()); kotlin.system.exitProcess(0) }.start()
+    }
+    /** the app is open again: the second start openAfresh had put in the phone's clock is not needed any more */
+    private fun forgetSecondStart() {
+        try {
+            val i = packageManager.getLaunchIntentForPackage(packageName) ?: return
+            val pi = android.app.PendingIntent.getActivity(applicationContext, 7301, i, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_NO_CREATE) ?: return
+            (getSystemService(ALARM_SERVICE) as? android.app.AlarmManager)?.cancel(pi)
+            pi.cancel()
+        } catch (e: Throwable) { }
     }
     private fun lifecycleState(): String = when { isFinishing -> "finishing"; isDestroyed -> "destroyed"; else -> if (hasWindowFocus()) "shown" else "no focus" }
 
@@ -299,6 +310,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Ui.init(this)
         SecureScreen.attach(this)   // no screenshots of calls, lives, the face check, chat photos (15 Dec 2026)
+        Thread { forgetSecondStart() }.start()
         Sounds.init(this)           // True Find's own sounds (15 Dec 2026)
         AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
@@ -965,9 +977,16 @@ class MainActivity : ComponentActivity() {
         // an admin panel sign-in waiting for this phone's fingerprint (or a phone to link): approved here (AdminApprove)
         if (pathOnly(u) == "/admin-approve") { main.postDelayed({ if (!isFinishing) AdminApprove.open(this, u) }, if (cold) 1200L else 0L); return if (cold) "/" else null }
         if (cold) return u
+        openedFromOutsideNow()
         navigate(u)
         return null
     }
+
+    /**
+     * A tapped notification or link opens a page while something lies over the one on screen (a member's profile, a sheet):
+     * that goes first. It used to stay on top of Home, Reconnect, Open Chat, Profile and Dashboard, so the tap seemed to do nothing.
+     */
+    private fun openedFromOutsideNow() { if (::pages.isInitialized) pages.layer.closeAll() }
 
     private fun isOurs(u: Uri): Boolean = u.scheme == "https" && ORIGINS.contains("https://${u.host}")
 
@@ -1771,6 +1790,8 @@ class MainActivity : ComponentActivity() {
             step("6 back to the Live page", 7000) { onBackPressedDispatcher.onBackPressed() }
             step("7 my own room", 40_000) { navigate("/live/" + LiveDemo.MINE) }
             step("8 the Join list", 9000) { live.previewOpen("wish") }
+            step("9 the dance lives", 9000) { router.reset("/"); navigate("/dance") }
+            step("10 a dance battle", 34_000) { navigate("/dance/" + LiveDemo.DANCE) }
             root.postDelayed({
                 Perf.report(this).lines().forEach { say("perf| $it") }
                 say("liveroom end: ${LiveDemo.sent} texts, gifts and Super Chats came in")
@@ -1933,7 +1954,7 @@ class MainActivity : ComponentActivity() {
                 "Settings > Apply" to { navigate("/profile?settings=apply") },
                 "Followers" to { navigate("/profile?people=followers") },
                 "another member's profile" to { pages.profile.previewOpen("member") },
-                "Dashboard" to { router.reset("/"); navigate("/dashboard") },
+                "Dashboard" to { pages.layer.closeAll(); router.reset("/"); navigate("/dashboard") },
                 "Verification" to { navigate("/register/verification") },
                 "Games" to { router.reset("/"); navigate("/games") },
                 "Heart Chase" to { navigate("/games/heart-chase") },
@@ -2428,7 +2449,7 @@ class MainActivity : ComponentActivity() {
         val data = intent.data
         if (pushOpen(intent, false) != null) return
         data?.takeIf { isOurs(it) }?.let { u ->
-            if (native) navigate((u.encodedPath ?: "/").ifEmpty { "/" } + (u.encodedQuery?.let { "?$it" } ?: ""))
+            if (native) { openedFromOutsideNow(); navigate((u.encodedPath ?: "/").ifEmpty { "/" } + (u.encodedQuery?.let { "?$it" } ?: "")) }
         }
     }
 

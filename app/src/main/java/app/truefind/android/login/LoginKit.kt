@@ -181,6 +181,15 @@ open class LText(ctx: Context) : TextView(ctx) {
         return this
     }
     private fun half(): Float { val fm = paint.fontMetricsInt; return (lhPx - (fm.descent - fm.ascent)) / 2f }
+    /** how far the words are moved from where a plain TextView draws them (px) */
+    internal val lift: Float get() = if (lhPx <= 0f || (layoutParams?.height ?: -2) > 0) 0f else half()
+    /**
+     * Lines set closer than the letters are tall: TextView cuts its own drawing at its edge (and at its padding), and that
+     * edge moved up with the words, so the lower part of g, y, p and of 💸 was gone ("What’s your gender?", "earn cash! 💸" —
+     * 23 Dec 2026). Such words are drawn here, without that cut.
+     */
+    internal val drawsItself: Boolean get() = lift < 0f && !text.isNullOrEmpty() && compoundPaddingLeft == paddingLeft && compoundPaddingRight == paddingRight &&
+        compoundPaddingTop == paddingTop && compoundPaddingBottom == paddingBottom && (layout?.height ?: 0) >= height - paddingTop - paddingBottom
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         if (lhPx <= 0f || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) return
@@ -191,6 +200,14 @@ open class LText(ctx: Context) : TextView(ctx) {
     }
     override fun onDraw(canvas: Canvas) {
         if (lhPx <= 0f || (layoutParams?.height ?: -2) > 0) { super.onDraw(canvas); return }
+        if (drawsItself) {
+            paint.color = currentTextColor
+            paint.drawableState = drawableState
+            val lay = layout; val right = width.toFloat(); val low = height + Ui.dp(2f)
+            val x = paddingLeft.toFloat(); val y = paddingTop + half()
+            canvas.withSave { canvas.clipRect(0f, 0f, right, low); canvas.translate(x, y); lay.draw(canvas) }
+            return
+        }
         canvas.withSave { canvas.translate(0f, half()); super.onDraw(canvas); }
     }
 }

@@ -1318,20 +1318,23 @@ class ChatRoom(
 
     // ═════════════ header ═════════════
     private fun buildHeader(): View {
-        val row = hbox(context, 8f).apply { setPadding(dpi(2f), dpi(8f), dpi(4f), dpi(8f)) }
+        // on a phone 360 wide (most small ones) "Simran" had room for two letters only: less room round the photo and the menu (23 Dec 2026)
+        val small = resources.displayMetrics.widthPixels / Ui.density < 390f
+        val face = if (small) 44f else 48f
+        val row = hbox(context, if (small) 5f else 8f).apply { setPadding(dpi(2f), dpi(8f), dpi(4f), dpi(8f)) }
         headRow = row
         row.addView(ImageView(context).apply { headBack = this; setImageDrawable(Icon(Lucide.ArrowLeft, Color.WHITE, 26f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Back to chats" }
-            .press().onTap { goBack() }, lp(dpi(44f), dpi(44f)))
+            .press().onTap { goBack() }, lp(dpi(if (small) 36f else 44f), dpi(44f)))
         val ph = FrameLayout(context)
         headRing.setPadding(dpi(2.5f), dpi(2.5f), dpi(2.5f), dpi(2.5f))
         val white = headWhite.apply { background = oval(pk.tint, 2f, Color.WHITE); setPadding(dpi(2f), dpi(2f), dpi(2f), dpi(2f)) }
         white.addView(headPhoto, LayoutParams(-1, -1)); headRing.addView(white, LayoutParams(-1, -1))
-        ph.addView(headRing, LayoutParams(dpi(48f), dpi(48f)))
+        ph.addView(headRing, LayoutParams(dpi(face), dpi(face)))
         headDot.background = oval(pk.green, 2.5f, Color.WHITE)
         ph.addView(headDot, LayoutParams(dpi(13f), dpi(13f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = dpi(1f); bottomMargin = dpi(1f) })
         ph.elevation = Ui.dp(3f)
         ph.press().onTap { openProfile() }
-        row.addView(ph, lp(dpi(48f), dpi(48f)))
+        row.addView(ph, lp(dpi(face), dpi(face)))
         val t = vbox(context).apply { setPadding(0, dpi(2f), 0, dpi(2f)) }
         t.addView(headName, lp(WRAP, WRAP))
         headStatus.orientation = LinearLayout.HORIZONTAL; headStatus.gravity = Gravity.CENTER_VERTICAL
@@ -1340,7 +1343,7 @@ class ChatRoom(
         row.addView(t, lp(0, WRAP, 1f))
         menuBtn.setImageDrawable(Icon(Lucide.MoreVertical, Color.WHITE, 24f, 2.6f)); menuBtn.scaleType = ImageView.ScaleType.CENTER; menuBtn.contentDescription = "Chat options"
         menuBtn.press().onTap { gifOpen = false; renderTray(); menu() }
-        row.addView(menuBtn, lp(dpi(44f), dpi(44f)))
+        row.addView(menuBtn, lp(dpi(if (small) 34f else 44f), dpi(44f)))
         return row
     }
     /** the notch's two buttons (owner, 30 Nov): voice call first (white), then video call (black) — rounded squares,

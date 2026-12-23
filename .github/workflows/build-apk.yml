@@ -335,7 +335,7 @@ jobs:
           # emulator itself as soon as the signed-in Home draws, seen 3 times on 24 Nov — and on 1 Dec the test Home too, set
           # "gamesfab" — and "topq", the Weekly Top page over Home; 8 Dec 2026: the long walks "audit" and "scale" — the
           # emulator's log line and the app both stopped 15–25 s after the start, five runs in a row; other sets as before)
-          emulator-options: -no-window ${{ (startsWith(matrix.set, 'supa') || startsWith(matrix.set, 'gamesfab') || startsWith(matrix.set, 'topq') || startsWith(matrix.set, 'back') || startsWith(matrix.set, 'bar') || startsWith(matrix.set, 'sizes') || startsWith(matrix.set, 'audit') || startsWith(matrix.set, 'scale') || startsWith(matrix.set, 'liveroom')) && '-gpu swangle_indirect' || '-gpu swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window ${{ (startsWith(matrix.set, 'supa') || startsWith(matrix.set, 'gamesfab') || startsWith(matrix.set, 'topq') || startsWith(matrix.set, 'back') || startsWith(matrix.set, 'bar') || startsWith(matrix.set, 'sizes') || startsWith(matrix.set, 'audit') || startsWith(matrix.set, 'scale') || startsWith(matrix.set, 'liveroom') || startsWith(matrix.set, 'homeidle')) && '-gpu swangle_indirect' || '-gpu swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
           script: |
             bash ci/screens.sh TrueFind-emu.apk shots ${{ matrix.set }}
             if [ -f TrueFind-store-emu.apk ]; then bash ci/store-smoke.sh TrueFind-store-emu.apk shots; fi

@@ -125,11 +125,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     }
 
     /** the sign that tells if something changed (without the clock, chat, likes, coins) */
-    private fun liveSig(d: JSONObject): String {
-        val c = JSONObject(d.toString())
-        c.remove("now"); c.remove("messages"); c.remove("likes"); c.remove("balance")
-        return c.toString()
-    }
+    private fun liveSig(d: JSONObject): String = LK.sigOf(d, "now", "messages", "likes", "balance")
 
     private fun schedule(ms: Long) {
         main.removeCallbacks(loop)
@@ -176,9 +172,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         val now = DK.ms(d.optString("now"))
         if (now > 0) offsetMs = now - System.currentTimeMillis()
         if (d.has("balance") && !d.isNull("balance")) balance = d.optLong("balance")
-        val sig = run {
-            val c = JSONObject(d.toString()); c.remove("now"); c.remove("messages"); c.remove("likes"); c.toString()
-        }
+        val sig = LK.sigOf(d, "now", "messages", "likes")
         var changed = false
         if (first || sig != stSig) { stSig = sig; st = d; changed = true }
         if (d.optBoolean("ended")) { setPhase("ended"); return }
@@ -466,7 +460,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         val (pill, coins) = DK.coinPill(context)
         pill.contentDescription = "Coins. Add coins"
         pill.setOnClickListener { openWallet() }
-        top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(34f)))
+        top.clipChildren = false; top.clipToPadding = false
+        top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H)))
         coins.text = balance?.let { DK.n(it) } ?: "…"
         return top to coins
     }
@@ -757,7 +752,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             coins = c
             pill.contentDescription = "Coins. Add coins"
             pill.setOnClickListener { openWallet() }
-            top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(34f)))
+            top.clipChildren = false; top.clipToPadding = false
+            top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H)))
             menu.orientation = LinearLayout.VERTICAL
             menu.addView(top, DK.llp(DK.MATCH, Ui.dpi(54f)))
             root.background = DanceArena.background()

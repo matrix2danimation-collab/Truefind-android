@@ -228,7 +228,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
 
     private fun apply(d: JSONObject, first: Boolean) {
         // nothing changed in the room (only the clock): keep the screen as it is
-        val sig = run { val c = JSONObject(d.toString()); c.remove("now"); c.remove("messages"); c.remove("likes"); c.toString() }
+        val sig = LK.sigOf(d, "now", "messages", "likes")
         var changed = false
         if (first || sig != stSig) { stSig = sig; st = d; changed = true }
         if (d.optBoolean("ended")) { ended = true; showEnd(); return }

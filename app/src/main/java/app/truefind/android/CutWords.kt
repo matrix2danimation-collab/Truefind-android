@@ -25,6 +25,7 @@ internal object CutWords {
 
     private var before = emptySet<String>()
     private val said = HashSet<String>()
+    private val looked = HashSet<String>()
 
     fun scan(root: View, page: String) {
         val now = LinkedHashSet<String>()
@@ -32,6 +33,8 @@ internal object CutWords {
             val all = ArrayList<Words>()
             walk(root, 1f, ArrayList(), all, now)
             overlaps(all, now)
+            // (so the results say that this page was looked at, and how much was on it)
+            if (all.isNotEmpty() && looked.add(page)) android.util.Log.i(TAG, "looked at | $page | ${all.size} texts")
         } catch (e: Throwable) {
             android.util.Log.i(TAG, "$page | the check stopped: ${e.javaClass.simpleName}")
         }
@@ -62,9 +65,14 @@ internal object CutWords {
         if (lines == 0) return
         if (lay.getEllipsisCount(lines - 1) > 0) out.add("shortened | ${words(t)}")
         // where Android itself cuts this box's own drawing (TextView.onDraw)
+        // (the app's own LText moves its words a little, and draws tight lines without that cut)
+        val own = t as? app.truefind.android.login.LText
+        val lift = (own?.lift ?: 0f).toInt()
         val room = t.height - t.compoundPaddingTop - t.compoundPaddingBottom
         val most = lay.height - room
-        val clip = Rect(at[0], at[1], at[0] + t.width, at[1] + t.height - if (most == t.scrollY) 0 else t.extendedPaddingBottom)
+        val edge = if (own?.drawsItself == true) 0 else (if (most == t.scrollY) 0 else t.extendedPaddingBottom) - lift.coerceAtMost(0)
+        val clip = if (own?.drawsItself == true) Rect(at[0], at[1], at[0] + t.width, at[1] + t.height)
+            else Rect(at[0] + t.compoundPaddingLeft, at[1], at[0] + t.width - t.compoundPaddingRight, at[1] + t.height - edge)
         val scrolls = clipOf(t, clip)
         val union = Rect()
         val r = Rect(); val g = Rect()
@@ -74,7 +82,7 @@ internal object CutWords {
             val base = t.getLineBounds(i, r)
             t.paint.getTextBounds(text, from, to, g)
             val left = at[0] + t.compoundPaddingLeft + lay.getLineLeft(i).toInt() - t.scrollX
-            val ink = Rect(left, at[1] + base + g.top - t.scrollY, left + lay.getLineWidth(i).toInt(), at[1] + base + g.bottom - t.scrollY)
+            val ink = Rect(left, at[1] + base + g.top - t.scrollY + lift, left + lay.getLineWidth(i).toInt(), at[1] + base + g.bottom - t.scrollY + lift)
             // wholly outside: hidden on purpose (a closed part of the page, a list's next row)
             if (ink.top >= clip.bottom || ink.bottom <= clip.top || ink.left >= clip.right || ink.right <= clip.left) continue
             union.union(ink)
@@ -83,8 +91,9 @@ internal object CutWords {
             val right = ink.right - clip.right; val leftOut = clip.left - ink.left
             if (below >= SEEN) out.add("cut below ${below}px | ${words(t)}")
             if (above >= SEEN) out.add("cut above ${above}px | ${words(t)}")
-            // (a line's width can be a little more than its ink)
-            if (right > SEEN + t.textSize * .12f) out.add("cut right ${right}px | ${words(t)}")
+            // (a line's width can be a little more than its ink; a slanted last letter leans out of it)
+            val lean = left + g.right - clip.right
+            if (right > SEEN + t.textSize * .12f || lean >= SEEN) out.add("cut right ${max(right, lean)}px | ${words(t)}")
             if (leftOut > SEEN + t.textSize * .12f) out.add("cut left ${leftOut}px | ${words(t)}")
         }
         if (!union.isEmpty && union.intersect(clip)) all.add(Words(t, Rect(union), ArrayList(path)))

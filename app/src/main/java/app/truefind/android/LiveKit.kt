@@ -268,6 +268,15 @@ object LK {
         }
 
     /** a ⋯/icon text row of a menu sheet */
+    /**
+     * A room's answer as one string without the parts in [skip] (its clock, chat, likes): the same string = nothing on the
+     * page changed. Made without copying the whole answer first (it was copied with all its texts, twice, at every answer).
+     */
+    fun sigOf(d: org.json.JSONObject, vararg skip: String): String {
+        val c = org.json.JSONObject()
+        for (k in d.keys()) if (k !in skip) c.put(k, d.opt(k))
+        return c.toString()
+    }
     fun ellipsize(tv: TextView): TextView { tv.isSingleLine = true; tv.ellipsize = TextUtils.TruncateAt.END; return tv }
 
     fun round(v: Double): Int = v.roundToInt()

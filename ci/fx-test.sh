@@ -157,6 +157,8 @@ elif [ "$LIVE" = liveroom ]; then
   fi
   waitlog "fx step liveroom 7 " 90 && { sleep 8; shot fx-lr-7-host; sleep 16; shot fx-lr-7-host-busy; }
   waitlog "fx step liveroom 8 " 60 && { sleep 4; shot fx-lr-8-joinlist; }
+  waitlog "fx step liveroom 9 " 60 && { sleep 5; shot fx-lr-9-dance; }
+  waitlog "fx step liveroom 10 " 60 && { sleep 7; shot fx-lr-10-battle; sleep 14; shot fx-lr-10-battle-busy; }
   waitlog "fx step liveroom end" 60
   adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|Views:|Graphics:|Native Heap:" > "$OUT/mem.txt"
 elif [ "$LIVE" = chat ]; then

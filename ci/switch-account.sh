@@ -16,6 +16,8 @@ adb shell am start -W -n $PKG/.MainActivity --es tf_preview fx --ez tf_fx_switch
 sleep 2
 before=$(adb shell pidof $PKG | tr -d '\r')
 adb exec-out screencap -p > "$OUT/switch-before.png"
+# the sign-in page the first one's log-out ends on
+for i in $(seq 1 40); do adb logcat -d -s TFDBG:I | grep -q "mode: sign-in page shown" && { sleep 1; adb exec-out screencap -p > "$OUT/switch-signin.png"; break; }; sleep 0.5; done
 seen=""
 for i in $(seq 1 60); do
   adb logcat -d -s TFDBG:I | grep -q "another account: the app opens afresh" && { seen=1; break; }
@@ -34,5 +36,6 @@ cat "$OUT/switch-log.txt"
 { [ -n "$after" ] && [ "$before" != "$after" ]; } || echo "the app did not open again by itself (before=$before after=$after)" >> "$OUT/problems.txt"
 grep -q "$PKG" "$OUT/top.txt" || echo "the app is not on the screen after opening again" >> "$OUT/problems.txt"
 grep -q 'name="uid">member-b' "$OUT/switch-log.txt" || echo "the second member's sign-in is not on the phone" >> "$OUT/problems.txt"
+[ "$(grep -c "mode: start: sign-in kept" "$OUT/switch-log.txt")" -le 1 ] || echo "the app started more than once" >> "$OUT/problems.txt"
 adb shell svc wifi enable; adb shell svc data enable
 [ ! -s "$OUT/problems.txt" ]

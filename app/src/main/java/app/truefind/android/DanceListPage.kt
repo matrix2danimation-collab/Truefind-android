@@ -62,7 +62,8 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         coinText = coins
         pill.contentDescription = "Coins. Add coins"
         pill.setOnClickListener { screen.nav.go("/wallet") }
-        top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(34f)))
+        top.clipChildren = false; top.clipToPadding = false   // (the ticket's soft shadow falls a little round it)
+        top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H)))
         col.addView(top, DK.llp(DK.MATCH, Ui.dpi(56f)))
         col.addView(View(ctx).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
         // ── the list ──

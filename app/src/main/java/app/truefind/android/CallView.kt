@@ -1078,13 +1078,13 @@ class CallView(
             balance.text = when {
                 s.practice && !s.previewStore -> "Demo"
                 s.billingDelayed -> "Syncing…"
-                else -> s.coins?.toString() ?: "—"
+                else -> s.coins?.let { wRupees(it) } ?: "—"   // (1,250 — as on every other page)
             }
             val billed = s.call?.optInt("charged_coins",0) ?: 0
             if (!s.practice && billed > lastBilled && !ended) {
                 lastBilled = billed
                 val earned = s.call?.optDouble("creator_earned",0.0) ?: 0.0
-                toast(if (s.isPayer) "$billed coins charged this call" else
+                toast(if (s.isPayer) "${wRupees(billed.toLong())} coins charged this call" else
                     String.format(java.util.Locale.US,"₹%.2f earned this call",earned),2400)
             }
             if (lastMuted != s.muted) {
@@ -1183,7 +1183,7 @@ class CallView(
             if (charged > 0) {
                 endedNote.addView(Tf.row(ctx).apply {
                     addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(CallKit.COINS, 16f, Ui.c("#FFB800"))) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
-                    addView(CallKit.t(ctx, "$charged coins charged", 14f, Color.argb(204, 255, 255, 255), 400))
+                    addView(CallKit.t(ctx, "${wRupees(charged)} coins charged", 14f, Color.argb(204, 255, 255, 255), 400))
                 }, Tf.ll())
             }
             if (addCoins) {

@@ -247,6 +247,7 @@ object DK {
                 paint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, Ui.c("#9077ff"), Ui.c("#6341fc"), Shader.TileMode.CLAMP)
             }
         }
+        // (the slanted "d" leans out of its own width and a text box cuts there: a thin space after it keeps it whole, 23 Dec 2026)
         tv.setText(R.string.label_dance_kit_true_find); tv.typeface = italic(); tv.includeFontPadding = false
         tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); tv.setTextColor(Ui.c("#7b5eff")); tv.isSingleLine = true
         addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dpi(6f) })
@@ -350,24 +351,10 @@ object DK {
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(20f))
     }
 
-    /** the coin pill in the top bar (coins + "+"), opens the Wallet */
+    /** the coins in the top bar, opens the Wallet: the same white ticket with the TF coin as on every page (owner, 7 Dec 2026) */
     fun coinPill(ctx: Context): Pair<LinearLayout, TextView> {
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = grad(intArrayOf(Ui.c("#122450"), Ui.c("#462eb0")), 99f)
-            setPadding(Ui.dpi(7f), 0, Ui.dpi(6f), 0)
-            isClickable = true
-            Ui.pressable(this, 0.96f)
-        }
-        row.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(20f)) }, LinearLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f)))
-        val tv = Ui.text(ctx, "…", 14f, Color.WHITE)
-        row.addView(tv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dpi(5f); rightMargin = Ui.dpi(5f) })
-        row.addView(FrameLayout(ctx).apply {
-            background = oval(Ui.ca("#ffffff", 0.18f))
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, Color.WHITE, 14f)); scaleType = ImageView.ScaleType.CENTER },
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)))
-        return row to tv
+        val t = WalletTicket(ctx).apply { Ui.pressable(this, 0.95f) }
+        return t to t.amount
     }
 
     /** web's ModeIcon: 💃 / swords / users */
@@ -486,20 +473,28 @@ class DIcon(data: String, private val color: Int, sizeDp: Float, private val fil
     }
 }
 
-/** The web's CoinIcon (gold coin with the money mark). */
+/** The coin beside a price: the TF coin picture (owner: always the TF coin, never another one; until 23 Dec 2026 it was a "$" coin). */
 class CoinIcon(sizeDp: Float) : Drawable() {
+    private companion object {
+        private var pic: android.graphics.Bitmap? = null
+        fun tfCoin(): android.graphics.Bitmap? = pic ?: runCatching {
+            Photos.assets?.open("home/tf_coin_sm.png")?.use { android.graphics.BitmapFactory.decodeStream(it) }
+        }.getOrNull()?.also { it.setHasMipMap(true); pic = it }
+    }
     private val px = Ui.dpi(sizeDp)
+    private val soft = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val box = android.graphics.RectF()
     private val outer = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#f5a400") }
     private val inner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#ffc83d") }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f; color = Ui.c("#e08e00") }
-    private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f; strokeCap = Paint.Cap.ROUND; color = Ui.c("#a65f00") }
-    private val s = PathParser.createPathFromPathData("M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.6 0-2.7.9-2.7 2.1 0 2.8 5.6 1.6 5.6 4.3 0 1.3-1.2 2.2-2.9 2.2-1.2 0-2.3-.6-2.8-1.6M12 6.4v11.2")
     override fun getIntrinsicWidth() = px
     override fun getIntrinsicHeight() = px
     override fun draw(c: Canvas) {
         val b = bounds
+        val coin = tfCoin()
+        if (coin != null) { box.set(b); c.drawBitmap(coin, null, box, soft); return }
         c.withSave { c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
-        c.drawCircle(12f, 12f, 10.5f, outer); c.drawCircle(12f, 12f, 8.3f, inner); c.drawCircle(12f, 12f, 8.3f, ring); c.drawPath(s, mark)
+        c.drawCircle(12f, 12f, 10.5f, outer); c.drawCircle(12f, 12f, 8.3f, inner); c.drawCircle(12f, 12f, 8.3f, ring)
         }
     }
     override fun setAlpha(alpha: Int) {}
