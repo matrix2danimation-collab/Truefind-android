@@ -11,6 +11,11 @@ adb shell settings put system screen_off_timeout 600000
 # the test phone shows no "… isn't responding" boxes over the pictures (they only cover the screen)
 adb shell settings put global hide_error_dialogs 1
 
+# words the app itself finds cut, shortened or on top of each other, on every page photographed (CutWords, 23 Dec 2026)
+( while true; do timeout 900 adb logcat -v brief -s TFCUT:I 2>/dev/null; sleep 2; done >> "$OUT/cuts.txt" ) &
+CUTS=$!
+trap 'kill $CUTS 2>/dev/null; sort -u "$OUT/cuts.txt" 2>/dev/null | grep -v "^-----" | sed -E "s/^I\/TFCUT *\( *[0-9]+\): //" | sort | uniq > "$OUT/cuts.tmp"; mv "$OUT/cuts.tmp" "$OUT/cuts.txt"' EXIT
+
 # wait until a line with $1 is in the app's test log (max $2 s)
 waitlog() {
   local t=0
@@ -642,6 +647,8 @@ if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/exp
 if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 # Exercise these suites with the same ANGLE renderer as the large-list audit.
 # Require evidence of completion: adb can disconnect while a shell script still exits 0.
+# one member signs out, another signs in while the app stays open (23 Dec 2026)
+if [ "$SET" = switchacc ]; then bash ci/switch-account.sh "$APK" "$OUT"; exit $?; fi
 if [ "$SET" = audit-recent-resume ]; then
   bash ci/fx-test.sh "$APK" "$OUT" 1 1 awayrecent
   exit $?

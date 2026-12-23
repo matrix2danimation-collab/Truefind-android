@@ -19,6 +19,13 @@ class RouterClosedPagesTest {
         for (l in listOf("/games", "/games/heart-chase", "/games?x=1")) assertEquals(l, "/", opened(l))
     }
 
+    /** the old photo editor asks for two photos nobody can add any more: its links open Edit profile (23 Dec 2026) */
+    @Test fun oldPhotoEditorOpensEditProfile() {
+        val r = Router().apply { reset("/"); go("/profile/edit") }
+        assertEquals("/profile", r.path)
+        assertEquals("?edit=1", r.search)
+    }
+
     @Test fun otherPagesAreLeftAlone() {
         for (l in listOf("/open-chat", "/wallet", "/explore", "/live", "/profile")) assertEquals(l, opened(l))
     }

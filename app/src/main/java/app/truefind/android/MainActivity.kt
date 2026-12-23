@@ -1737,6 +1737,19 @@ class MainActivity : ComponentActivity() {
         fun say(what: String) = android.util.Log.i("TFDBG", "fx step $what")
         native = true
         calls.enabled = true
+        // test set "switchacc" (23 Dec 2026): one member signs out, another signs in while the app stays open → the app must
+        // open afresh. Both sign-ins are made up and the test phone's internet is off: no server is asked.
+        if (intent.getBooleanExtra("tf_fx_switch", false)) {
+            fun madeUp(id: String): String = "x." + android.util.Base64.encodeToString(JSONObject().put("sub", id).toString().toByteArray(),
+                android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING) + ".x"
+            root.postDelayed({ Demo.on = false; Api.token = madeUp("member-a"); say("switch: ${ReadCache.account()} signs out"); leaving = true; finishSignOut("/welcome") }, 6000)
+            root.postDelayed({
+                Auth.take(this, JSONObject().put("access_token", madeUp("member-b")).put("refresh_token", "r").put("expires_in", 3600).put("user", JSONObject().put("id", "member-b")))
+                say("switch: ${ReadCache.account()} signs in")
+                signedIn("/")
+            }, 11_000)
+            return
+        }
         // each move stops part of the way (45 %) for a picture ("fx frozen N"), then ends 9 s later (steps 24 s apart:
         // the test phone takes several seconds per picture)
         // test sets "fx" (steps 1–6) and "fx2" (7–11) each on their own test phone: the emulator tends to stop
@@ -1914,6 +1927,9 @@ class MainActivity : ComponentActivity() {
             var t = 9000L
             steps.forEachIndexed { k, (name, act) ->
                 root.postDelayed({ say("audit ${k + 1} $name (at ${router.path}${router.search})"); act() }, t)
+                // (words cut or on top of each other: looked at twice, when the page has come to rest)
+                root.postDelayed({ CutWords.scan(window.decorView, "walk ${k + 1} $name") }, t + 2300L)
+                root.postDelayed({ CutWords.scan(window.decorView, "walk ${k + 1} $name") }, t + 3300L)
                 t += 3600L
             }
             root.postDelayed({ Perf.report(this).lines().forEach { say("perf| $it") }; say("audit end") }, t + 1000L)
@@ -2198,7 +2214,12 @@ class MainActivity : ComponentActivity() {
                 android.util.Log.i("TFDBG", "slow frame #$frames total=${total}ms anim=${ms(m, android.view.FrameMetrics.ANIMATION_DURATION)} layout=${ms(m, android.view.FrameMetrics.LAYOUT_MEASURE_DURATION)} draw=${ms(m, android.view.FrameMetrics.DRAW_DURATION)} sync=${ms(m, android.view.FrameMetrics.SYNC_DURATION)} issue=${ms(m, android.view.FrameMetrics.COMMAND_ISSUE_DURATION)} swap=${ms(m, android.view.FrameMetrics.SWAP_BUFFERS_DURATION)} gpu=$gpu")
             }
         }, android.os.Handler(t.looper))
-        val tick = object : Runnable { override fun run() { android.util.Log.i("TFDBG", "frames so far $frames (slow >100ms: $slow, worst ${worst}ms)"); root.postDelayed(this, 2000) } }
+        val scene = listOf("tf_preview", "tf_login", "tf_misc", "tf_open", "tf_chat").mapNotNull { intent.getStringExtra(it)?.ifEmpty { null } }.joinToString("/")
+        val tick = object : Runnable { override fun run() {
+            android.util.Log.i("TFDBG", "frames so far $frames (slow >100ms: $slow, worst ${worst}ms)")
+            if (preview.isNotEmpty() && !fxTest) CutWords.scan(window.decorView, scene)
+            root.postDelayed(this, 2000)
+        } }
         root.postDelayed(tick, 2000)
     }
 

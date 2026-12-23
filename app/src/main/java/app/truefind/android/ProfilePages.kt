@@ -25,7 +25,9 @@ private fun pageShell(ctx: Context, head: View, ground: Int, bottomPad: Float): 
         background = Tf.topRound(ground, 28f)
         setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(bottomPad))
     }
-    col.addView(body, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = -Ui.dpi(28f) })
+    // as high as what is in it (23 Dec 2026): as a stretching part with a margin above 0 taken off, Android made it 28 short
+    // of the screen's end when everything just fitted — on a tall phone "Save changes" was cut in half
+    col.addView(body, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(28f) })
     scroll.addView(col, FrameLayout.LayoutParams(-1, -2))
     return Triple(scroll, col, body)
 }

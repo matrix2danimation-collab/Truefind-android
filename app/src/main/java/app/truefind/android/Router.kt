@@ -123,6 +123,8 @@ class Router {
         return when {
             p == "/games" || p.startsWith("/games/") -> "/"
             p == "/expert-talk" || p.startsWith("/expert-talk/") -> "/open-chat"
+            // the old editor asks for two photos, and profiles have an avatar now: Edit profile (23 Dec 2026)
+            p == "/profile/edit" -> "/profile?edit=1"
             else -> full
         }
     }

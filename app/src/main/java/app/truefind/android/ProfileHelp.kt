@@ -209,9 +209,10 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         how.addView(Tf.t(ctx, "How it works", 14.5f, HC.ink), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(8f) })
         listOf("1" to "Share your code or link with a friend.", "2" to "They sign up and enter your code in their first 7 days (the link fills it in).",
             "3" to "When they buy anything for the first time — a coin pack or a Reconnect plan — you get $reward coins.").forEach { (n, t) ->
-            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(5f), 0, Ui.dpi(5f)) }
+            // (lined up by hand: lined up by its first line, the words went 2 lower than the row and their last line was cut)
+            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false; setPadding(0, Ui.dpi(5f), 0, Ui.dpi(5f)) }
             r.addView(Tf.t(ctx, n, 12f, HC.purple).apply { gravity = Gravity.CENTER; background = Tf.circle(HC.purpleSoft) }, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
-            r.addView(PUi.para(ctx, t, 13.5f, HC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(PUi.para(ctx, t, 13.5f, HC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = Ui.dpi(2f) })
             how.addView(r)
         }
         how.addView(PUi.para(ctx, "One reward per new person and phone. Codes used on the same phone, fake accounts or misuse get no coins and can lead to a ban.", 11.5f, HC.soft, 16f), lp(8f))

@@ -193,15 +193,16 @@ object WData {
 
 // ───────── numbers and dates, the same as the web ─────────
 
-/** toLocaleString("en-IN"): 1,23,456 — and up to 3 decimals when there are any (9,999.6). */
+/** Indian grouping (1,23,456); paise in two figures, only when there are any (9,999.60). */
 fun wRupees(v: Double): String {
     if (!v.isFinite()) return if (v.isNaN()) "NaN" else if (v > 0) "∞" else "-∞"
-    val d = java.math.BigDecimal(v).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros()
+    // paise always in two figures ("2,388.40", not "2,388.4"), and only when there are any (23 Dec 2026)
+    val d = java.math.BigDecimal.valueOf(v).setScale(2, java.math.RoundingMode.HALF_UP)
     val neg = d.signum() < 0
     val plain = d.abs().toPlainString()
     val dot = plain.indexOf('.')
     val s = if (dot >= 0) plain.substring(0, dot) else plain
-    val frac = if (dot >= 0) plain.substring(dot) else ""
+    val frac = if (dot >= 0) plain.substring(dot).takeIf { it != ".00" }.orEmpty() else ""
     val whole = if (s.length <= 3) s else {
         val last3 = s.takeLast(3)
         var rest = s.dropLast(3)

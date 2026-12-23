@@ -143,7 +143,7 @@ elif [ "$LIVE" = auditwalk ]; then
   for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
   waitlog "fx step appwalk end" 120
 elif [ "$LIVE" = audit ]; then
-  for k in 5 10 16 19 27 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
+  for k in 2 5 10 14 17 19 21 24 25 27 28 29 33 35 38; do waitlog "fx step audit $k " 150 && { sleep 2; shot fx-audit-$k; } || { alive || break; }; done
   waitlog "fx step audit end" 200
 elif [ "$LIVE" = chat ]; then
   for k in 2 4 6 8; do waitlog "fx step chat open $k done" 120 && shot fx-chat-$k || { alive || break; }; done

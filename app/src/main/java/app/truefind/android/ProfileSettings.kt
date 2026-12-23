@@ -727,7 +727,8 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val needs = ArrayList<String>()
         if (kind == "host") needs.add(if (femaleHost) "At least 5 hours of video calls on True Find${if (m != null) " (you have ${m / 60} h ${m % 60} min)" else ""}"
             else "At least ${PR.HOST_MIN_MINUTES} minutes of calls on True Find${if (m != null) " (you have $m)" else ""}")
-        needs.add("A ${PR.VIDEO_SECONDS}-second live selfie video (camera only)")
+        // (a creator's video is the Verification page's, 6 seconds; a host's is this page's own)
+        needs.add("A ${if (kind == "creator") VideoUpiForm.REC_SECONDS else PR.VIDEO_SECONDS}-second live selfie video (camera only)")
         needs.add("Your UPI name and UPI ID for payments")
         needs.add("Your UPI name must match your profile name, otherwise it will be rejected")
         for (t in needs) {
