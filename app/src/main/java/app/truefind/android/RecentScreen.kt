@@ -125,7 +125,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     // owner, 7 Dec 2026: the chip is drawn as the wallet's ticket, the same design as on every other page ([WalletTicket])
     private val leftChip = WalletTicket(ctx, coin = false)
     private val promptBox = FrameLayout(ctx)
-    private val seg = LinearLayout(ctx)
+    private val seg: OneSeg
     // owner, 12 Dec 2026: the chats are one box — no gap between them, a thin line between two chats
     private val listBox = RecentRowsBox(ctx)
     private val spinner = PullSpinner(ctx)
@@ -141,46 +141,35 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         scroll.isFillViewport = true
         scroll.clipChildren = false
         pull.addView(scroll, LayoutParams(-1, -1))
-        addView(pull, LayoutParams(-1, -1))
+        addView(pull, LayoutParams(-1, -1).apply { topMargin = Ui.dpi(BAR) })
         val content = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         scroll.addView(content, LayoutParams(-1, -2))
         column.clipChildren = false; column.clipToPadding = false
         column.setPadding(0, 0, 0, Ui.dpi(120f))
         content.addView(column, LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
 
-        // "Reconnect" with the bottom bar's Reconnect mark before it, its line; on the right, small, "⚡ 2 left"
-        // (owner, 30 Nov: "टॉप कॉर्नर राइट में छोटा सा दिखना चाहिए कि वन लेफ्ट, टू लेफ्ट … छोटा सा लोगो … उसके साथ")
-        val top = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dpi(20f), Ui.dpi(30f), Ui.dpi(20f), 0)
-        }
-        val titleRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; contentDescription = "Reconnect" }
-        titleRow.addView(ImageView(ctx).apply { setImageDrawable(RcMark.drawable(27f)); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(Ui.dpi(27f), Ui.dpi(27f)))
-        titleRow.addView(Tf.t(ctx, "Reconnect", 22f, Ui.c("#111111")), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(9f) })
+        // the app's one top (one look, 23 Dec 2026): the two chat bubbles on the purple sign, "Reconnect", "N token left" as
+        // the wallet's ticket; it stays while the list scrolls. Its line is the first thing of the page
         leftChip.setOnClickListener { pages.go("/wallet?app=secret") }
         Ui.pressable(leftChip, .95f)
         leftChip.visibility = View.INVISIBLE
-        // (the ticket's soft shadow falls a little under it: the rows above it let it show)
-        titleRow.clipChildren = false; top.clipChildren = false; top.clipToPadding = false
-        titleRow.addView(leftChip, LinearLayout.LayoutParams(-2, Ui.dpi(WalletTicket.H)).apply { leftMargin = Ui.dpi(10f) })
-        top.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
-        top.addView(Tf.t(ctx, "Chat and call again with people you talked to", 12.5f, Ui.c("#525D77"), false), LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(5f) })
-        column.addView(top, LinearLayout.LayoutParams(-1, -2))
+        addView(One.tabBar(ctx, One.Sign(ctx, Tf.lu(Lu.MessagesSquare, Color.WHITE, 22f, 2.3f)), "Reconnect", listOf(leftChip)).apply { contentDescription = "Reconnect" },
+            LayoutParams(-1, Ui.dpi(BAR), Gravity.TOP))
+        column.addView(Tf.t(ctx, "Chat and call again with people you talked to", 13.5f, One.SUB, false),
+            LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(2f) })
         // "Reconnect with Riya?" right after a call
-        column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
-        // All / Unread on a light track
-        seg.orientation = LinearLayout.HORIZONTAL
-        seg.background = Tf.box(Ui.c("#E5DFFF"), 12f)
-        seg.setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
-        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(44f)).apply { leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f); topMargin = Ui.dpi(20f) })
+        column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) })
+        // All / Unread: the app's one switch
+        seg = OneSeg(ctx, listOf("All", "Unread")) { i -> val k = if (i == 0) "all" else "unread"; if (filter != k) { filter = k; render() } }
+        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(OneSeg.H)).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(12f) })
         listBox.orientation = LinearLayout.VERTICAL
         listBox.clipChildren = false; listBox.clipToPadding = false
         listBox.setPadding(0, Ui.dpi(10f), 0, 0)   // the first chat as far down as before (its own 10 gap is gone)
-        column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(20f); rightMargin = Ui.dpi(20f) })
+        column.addView(listBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(4f); leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) })
 
         // pull down at the top: the list loads again (the Claude-style refresh button, 7 Dec 2026)
         spinner.elevation = Ui.dp(20f)
-        addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(4f) })
+        addView(spinner, LayoutParams(Ui.dpi(42f), Ui.dpi(42f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(BAR + 2f) })
         pull.canPull = { scroll.scrollY <= 0 && !pages.layer.open && !spinner.spinning }
         pull.onPull = { d -> spinner.pull(d, 64f) }
         pull.onRelease = { d -> if (d >= 64f) refreshNow() else spinner.hide() }
@@ -381,11 +370,13 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     // ═════════════════ the words on screen ═════════════════
     companion object {
         private val IN = Locale("en", "IN")
-        private val INK = Ui.c("#111111")
-        private val SUB = Ui.c("#525D77")
-        private val SOFT = Ui.c("#8790A4")
-        private val PURPLE = Ui.c("#6C4BFF")
-        private val RED = Ui.c("#DC2626")
+        /** the page's top (sign, name, token ticket), dp */
+        private const val BAR = 60f
+        private val INK = One.INK
+        private val SUB = One.SUB
+        private val SOFT = One.HINT
+        private val PURPLE = One.PRI
+        private val RED = One.RED
 
         private fun ms(t: String?): Long = Tf.ms(t, plainUtc = true)
         /** two ticks (lucide check-check) */
@@ -442,20 +433,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ drawing ═════════════════
     private fun drawSeg() {
-        val ctx = context
-        seg.removeAllViews()
         val unread = items.orEmpty().count { it.unread > 0 }
-        for ((k, label) in listOf("all" to "All", "unread" to if (unread > 0) "Unread ($unread)" else "Unread")) {
-            val on = filter == k
-            seg.addView(Tf.t(ctx, label, 13f, if (on) INK else Ui.c("#636D85")).apply {
-                gravity = Gravity.CENTER
-                background = if (on) Tf.box(Color.WHITE, 9f) else null
-                elevation = if (on) Ui.dp(2f) else 0f
-                isClickable = true; isSelected = on
-                contentDescription = label
-                setOnClickListener { if (filter != k) { filter = k; render() } }
-            }, LinearLayout.LayoutParams(0, -1, 1f))
-        }
+        seg.label(1, if (unread > 0) "Unread ($unread)" else "Unread")
+        seg.set(if (filter == "all") 0 else 1)
     }
 
     private fun render() {
@@ -471,13 +451,13 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val w = ArrayList<Any>()
         when {
             all == null -> w.addAll(shimmers ?: List(5) { i ->
-                RecentShimmer(ctx, 14f, Ui.c("#EDEFF5"), Ui.c("#F7F5FF")).apply { layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) -4f else 10f) } }
+                RecentShimmer(ctx, One.R_CARD, One.TINT, One.SOFT).apply { layoutParams = LinearLayout.LayoutParams(-1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(if (i == 0) -4f else 10f) } }
             }.also { shimmers = it })
             failed && all.isEmpty() -> w.add(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }.apply {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f) } })
             all.isEmpty() -> w.add(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}.apply {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f) } })
-            list!!.isEmpty() -> w.add(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, Ui.c("#636D85"), false).apply {
+            list!!.isEmpty() -> w.add(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, One.SUB, false).apply {
                 gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(30f) } })
             else -> {
                 // (one row per chat: the same chat twice would want the same row in two places — the first one counts)
@@ -489,9 +469,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 rows.keys.retainAll(keep)
             }
         }
-        if (all != null && all.isNotEmpty()) w.add(lockNote ?: Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12f, Ui.c("#636D85"), false).apply {
+        if (all != null && all.isNotEmpty()) w.add(lockNote ?: Tf.t(ctx, "Numbers, links and IDs are never shared in chat.", 12.5f, One.SUB, false).apply {
             gravity = Gravity.CENTER
-            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, Ui.c("#636D85"), 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
+            setCompoundDrawablesWithIntrinsicBounds(Tf.lu(Lu.Lock, One.SUB, 13f), null, null, null); compoundDrawablePadding = Ui.dpi(6f)
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(16f); gravity = Gravity.CENTER_HORIZONTAL }
         }.also { lockNote = it })
         if (all != null) shimmers = null
@@ -649,30 +629,25 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         promptBox.visibility = VISIBLE
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.box(Color.WHITE, 18f, 1.5f, Ui.c("#D4CAFF"))
-            elevation = Ui.dp(3f); outlineSpotShadowColorCompat(Color.argb(90, 108, 75, 255))
+            background = One.card()
             setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(12f))
         }
         val top = Tf.row(ctx)
         top.addView(RecentFace(ctx, 46f).apply { setPhoto(listOf(it.photo, it.full)) }, Tf.ll(Ui.dpi(46f), Ui.dpi(46f)))
         val t = Tf.col(ctx)
-        t.addView(Tf.t(ctx, "Reconnect with ${it.first}?", 16.5f, INK).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
-        t.addView(Tf.t(ctx, "You talked ${lengthText(c!!.optInt("seconds"))} · chat and call again anytime", 12.5f, SUB, false).apply { maxLines = 2 }, Tf.ll(t = 3f))
+        t.addView(One.section(ctx, "Reconnect with ${it.first}?"))
+        t.addView(Tf.t(ctx, "You talked ${lengthText(c!!.optInt("seconds"))} · chat and call again anytime", 13f, SUB, false).apply { maxLines = 2 }, Tf.ll(t = 3f))
         top.addView(t, Tf.ll(0, Tf.W, 1f, l = 12f))
         card.addView(top)
         val btns = Tf.row(ctx)
-        btns.addView(Tf.t(ctx, "Not now", 14.5f, SUB).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 12f, 1f, Ui.c("#E1DBFF")); isClickable = true
-            setOnClickListener { prefs.edit { putBoolean("no_${c.optString("id")}", true) }; drawPrompt() }
-            Ui.pressable(this, .96f)
-        }, Tf.ll(0, Ui.dpi(42f), 1f, r = 10f))
+        btns.addView(One.btn(ctx, "Not now", "second", size = 15f) { prefs.edit { putBoolean("no_${c.optString("id")}", true) }; drawPrompt() }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
         btns.addView(Tf.row(ctx, Gravity.CENTER).apply {
-            background = Tf.box(PURPLE, 12f); isClickable = true; contentDescription = "Reconnect with ${it.first}"
+            background = One.btnBg(); isClickable = true; contentDescription = "Reconnect with ${it.first}"
             addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
             addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
             setOnClickListener { _ -> reconnectTap(it) }
             Ui.pressable(this, .96f)
-        }, Tf.ll(0, Ui.dpi(42f), 1.4f))
+        }, Tf.ll(0, Ui.dpi(44f), 1.4f))
         card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
         promptBox.addView(card, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
     }
@@ -706,10 +681,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val col = Tf.col(ctx)
         // name (+ tick) ........ when
         val when0 = agoText(it.activityAt)
-        val l1 = RecentLine(ctx, Ui.dpi(21f)).add(Tf.t(ctx, it.name, 15f, INK).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }, shrinks = true)
+        val l1 = RecentLine(ctx, Ui.dpi(21f)).add(Tf.t(ctx, it.name, 15.5f, INK).apply { maxLines = 1; isSingleLine = true; ellipsize = TextUtils.TruncateAt.END }, shrinks = true)
         if (it.verified) l1.add(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.BadgeCheck, PURPLE, 14f, 2.2f)) }, 4f, Ui.dpi(14f), Ui.dpi(14f))
         val hot = it.unread > 0 || (!it.open && it.openedBy == "them")
-        l1.add(Tf.t(ctx, when0, 11.5f, if (hot) PURPLE else SOFT, hot), 8f, atEnd = true)
+        l1.add(Tf.t(ctx, when0, 12f, if (hot) PURPLE else SOFT, hot), 8f, atEnd = true)
         col.addView(l1, LinearLayout.LayoutParams(-1, Ui.dpi(21f)))
 
         // the second line: typing · their message · "Sana reconnected with you" · our last call
@@ -719,34 +694,34 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val showMsg = it.lastText.isNotEmpty() && (it.call == null || msgAt >= callAt)
         val txt: TextView
         when {
-            it.typing && it.open -> txt = Tf.t(ctx, "typing…", 13f, PURPLE, true)
-            showMsg -> txt = Tf.t(ctx, (if (it.lastMine) "You: " else "") + it.lastText, 13f, if (it.unread > 0) Ui.c("#0D1A3A") else SUB, it.unread > 0)
-            it.open && it.openedBy == "them" -> txt = Tf.t(ctx, "${it.first} reconnected with you · Say hi 👋", 13f, PURPLE, true)
-            it.open && it.call == null -> txt = Tf.t(ctx, "Reconnected · Say hi 👋", 13f, PURPLE, true)
+            it.typing && it.open -> txt = Tf.t(ctx, "typing…", 13.5f, PURPLE, true)
+            showMsg -> txt = Tf.t(ctx, (if (it.lastMine) "You: " else "") + it.lastText, 13.5f, if (it.unread > 0) INK else SUB, it.unread > 0)
+            it.open && it.openedBy == "them" -> txt = Tf.t(ctx, "${it.first} reconnected with you · Say hi 👋", 13.5f, PURPLE, true)
+            it.open && it.call == null -> txt = Tf.t(ctx, "Reconnected · Say hi 👋", 13.5f, PURPLE, true)
             it.call != null -> {
                 val (words, bad) = callLine(it.call)
                 val video = it.call.optString("type") == "video"
                 line.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, if (bad) RED else PURPLE, 14f, 2.1f)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
                 // (a narrow phone, "Unlock" beside it: the sign in front says voice or video already, so the minutes fit)
                 val tight = !it.open && ctx.resources.displayMetrics.widthPixels / Ui.density < 375f
-                txt = Tf.t(ctx, if (tight) words.replace(" · Voice · ", " · ").replace(" · Video · ", " · ") else words, 13f, if (bad) RED else SUB, false)
+                txt = Tf.t(ctx, if (tight) words.replace(" · Voice · ", " · ").replace(" · Video · ", " · ") else words, 13.5f, if (bad) RED else SUB, false)
             }
-            else -> txt = Tf.t(ctx, "Say hi 👋", 13f, SUB, false)
+            else -> txt = Tf.t(ctx, "Say hi 👋", 13.5f, SUB, false)
         }
         txt.maxLines = 1; txt.isSingleLine = true; txt.ellipsize = TextUtils.TruncateAt.END
         line.addView(txt, Tf.ll(0, Tf.W, 1f))
         when {
             !it.open -> line.addView(Tf.row(ctx, Gravity.CENTER).apply {
-                background = Tf.box(Ui.c("#EEEAFF"), 99f, 1f, Ui.c("#DBD4FF")); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
+                background = One.btnBg("soft"); setPadding(Ui.dpi(9f), 0, Ui.dpi(10f), 0)
                 addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.Lock, PURPLE, 12f, 2.4f)) }, Tf.ll(Ui.dpi(12f), Ui.dpi(12f), r = 5f))
-                addView(Tf.t(ctx, "Unlock", 12f, PURPLE))
+                addView(Tf.t(ctx, "Unlock", 12.5f, One.DEEP))
                 contentDescription = "Locked. Unlock chat"
             }, Tf.ll(Tf.W, Ui.dpi(24f), l = 8f))
             it.unread > 0 -> line.addView(Tf.t(ctx, if (it.unread > 99) "99+" else "${it.unread}", 11.5f, Color.WHITE).apply {
                 gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); minWidth = Ui.dpi(20f); setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
             }, Tf.ll(Tf.W, Ui.dpi(20f), l = 8f))
             showMsg && it.lastMine -> line.addView(ImageView(ctx).apply {
-                setImageDrawable(Tf.lu(CHECKS, if (it.lastRead) Ui.c("#16A34A") else Ui.c("#B1B9CB"), 16f, 2.2f))
+                setImageDrawable(Tf.lu(CHECKS, if (it.lastRead) One.GREEN else One.HINT, 16f, 2.2f))
                 contentDescription = if (it.lastRead) "Seen" else "Sent"
             }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), l = 8f))
         }
@@ -764,21 +739,16 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val ctx = context
         val c = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = Tf.box(Color.WHITE, 16f, 1f, RC.line)
+            background = One.card()
             setPadding(Ui.dpi(21f), Ui.dpi(30f), Ui.dpi(21f), Ui.dpi(30f))
         }
         val ic = FrameLayout(ctx).apply { background = Tf.circle(RC.soft) }
         ic.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, RC.purple, 26f)) }, LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
         c.addView(ic, LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(58f)))
-        c.addView(Tf.t(ctx, title, 18f, RC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
+        c.addView(One.section(ctx, title).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 12f))
         c.addView(Tf.t(ctx, text, 14f, RC.sub, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(3f), 1f) }, Tf.ll(Tf.M, Tf.W, t = 6f))
         if (button != null) {
-            val b = Tf.t(ctx, button, 15f, Color.WHITE).apply {
-                gravity = Gravity.CENTER; background = RC.btn(12f); setPadding(Ui.dpi(22f), 0, Ui.dpi(22f), 0)
-                setOnClickListener { onTap() }
-            }
-            Ui.pressable(b, 0.95f)
-            c.addView(b, LinearLayout.LayoutParams(-2, Ui.dpi(42f)).apply { topMargin = Ui.dpi(14f) })
+            c.addView(One.btn(ctx, button, size = 15f) { onTap() }, LinearLayout.LayoutParams(-2, Ui.dpi(44f)).apply { topMargin = Ui.dpi(14f) })
         }
         return c
     }
@@ -885,28 +855,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun dialog(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
         closeDialog?.invoke()
         val ctx = context
-        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(107, 12, 24, 54)); contentDescription = title }
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = ShadowBox(Color.WHITE, 20f, 24f, 50f, -20f, Color.argb(128, 20, 39, 87))
-            setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(16f))
-            isClickable = true
-        }
-        card.addView(Tf.t(ctx, title, 19f, RC.ink).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
-        card.addView(Tf.t(ctx, text, 14.5f, RC.sub, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(3f), 1f) }, Tf.ll(Tf.M, Tf.W, t = 8f, b = 18f))
+        val box = FrameLayout(ctx).apply { setBackgroundColor(One.SCRIM); contentDescription = title }
         var close: () -> Unit = {}
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        fun btn(label: String, fill: Int?, color: Int, onTap: () -> Unit): TextView = Tf.t(ctx, label, 15.5f, color).apply {
-            gravity = Gravity.CENTER
-            background = if (fill != null) Tf.box(fill, 12f) else Tf.box(Color.WHITE, 12f, 1f, RC.line)
-            setOnClickListener { onTap() }
-            Ui.pressable(this, 0.95f)
-        }
-        if (action != null) {
-            row.addView(btn("Cancel", null, RC.sub) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f).apply { rightMargin = Ui.dpi(10f) })
-            row.addView(btn(action, RED, Color.WHITE) { close(); onAction() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
-        } else row.addView(btn("OK", PURPLE, Color.WHITE) { close() }, LinearLayout.LayoutParams(0, Ui.dpi(46f), 1f))
-        card.addView(row, LinearLayout.LayoutParams(-1, Ui.dpi(46f)))
+        val card = One.dialogCard(ctx, title, text,
+            if (action != null) listOf(One.btn(ctx, "Cancel", "second") { close() }, One.btn(ctx, action, "danger") { close(); onAction() })
+            else listOf(One.btn(ctx, "OK") { close() }))
         val hostW = pages.rootView().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         box.addView(card, LayoutParams(minOf(Ui.dpi(340f), hostW - Ui.dpi(48f)), -2, Gravity.CENTER))
         box.setOnClickListener { close() }
@@ -935,15 +888,15 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
 /**
  * Reconnect's list (owner, 12 Dec 2026: "सब चैट के अलग-अलग डिब्बे जोड़कर एक बड़ा डिब्बा, बीच में कोई खाली जगह नहीं"): the chat
- * rows next to each other are drawn as one white box — round 14 corners, a thin lavender edge, a soft purple shadow —
+ * rows next to each other are drawn as one white box — round corners and a thin lavender edge, as the app's cards —
  * with a thin line between two chats (from the name, not under the photo). Other views in the list (loading cards,
  * messages, the lock note) are left as they are.
  */
 class RecentRowsBox(ctx: Context) : LinearLayout(ctx) {
     companion object { val ROW: Int get() = R.id.tf_recent_row }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; setShadowLayer(Ui.dp(8f), 0f, Ui.dp(3f), Color.argb(34, 166, 146, 255)) }
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = Ui.c("#EEEAFF") }
-    private val line = Paint().apply { color = Ui.c("#F0EDFA"); strokeWidth = Ui.dp(1f) }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = Ui.dp(1f); color = One.EDGE }
+    private val line = Paint().apply { color = One.LINE; strokeWidth = Ui.dp(1f) }
     private val r = android.graphics.RectF()
     private val runOf = HashMap<View, Path>()
     private val runs = ArrayList<Path>()
@@ -951,7 +904,7 @@ class RecentRowsBox(ctx: Context) : LinearLayout(ctx) {
     private fun isRow(v: View) = v.isVisible && v.getTag(ROW) == true
     override fun dispatchDraw(canvas: Canvas) {
         runOf.clear(); runs.clear()
-        val rad = Ui.dp(14f)
+        val rad = Ui.dp(One.R_CARD)
         var i = 0
         while (i < childCount) {
             if (!isRow(getChildAt(i))) { i++; continue }

@@ -38,23 +38,23 @@ object LiveSheets {
         s.addView(DK.t(s.context, text, 14f, DK.INK, true, 0), DK.llp(t = top, b = 8f))
 
     fun input(ctx: android.content.Context, hint: String, max: Int, lines: Int = 1): EditText = EditText(ctx).apply {
-        this.hint = hint; setHintTextColor(Ui.c("#8f9bb7")); setTextColor(DK.INK); typeface = Ui.regular
+        this.hint = hint; setHintTextColor(One.HINT); setTextColor(DK.INK); typeface = Ui.regular
         setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (lines > 1) 15.5f else 16f))
         filters = arrayOf(InputFilter.LengthFilter(max))
-        background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1.5f), DK.LINE) }
+        background = One.field()
+        setOnFocusChangeListener { _, f -> background = One.field(f) }
         if (lines > 1) { minLines = lines; maxLines = lines + 2; gravity = Gravity.TOP or Gravity.START; setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f)) }
         else { isSingleLine = true; setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0) }
     }
 
-    /** a sideways row of choice chips (on = purple, off = white with a line) */
+    /** a sideways row of choice chips ([One.paintChip]) */
     fun chipRow(s: LinearLayout, options: List<String>, selected: String, onPick: (String) -> Unit): HorizontalScrollView {
         val ctx = s.context
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         val views = ArrayList<TextView>()
         fun paint(sel: String) = views.forEach { v ->
             val on = v.tag == sel
-            v.setTextColor(if (on) Color.WHITE else DK.INK)
-            v.background = if (on) DK.grad(DK.GRAD, 19f) else DK.pill(Color.WHITE, DK.LINE, 1.5f)
+            One.paintChip(v, on)
             v.isSelected = on
         }
         options.forEach { o ->
@@ -158,10 +158,10 @@ object LiveSheets {
             setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f))
         }
         note.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.USERS, DK.PURPLE, 19f)) }, DK.llp(Ui.dpi(19f), Ui.dpi(19f), t = 1f))
-        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) },
+        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.2f) },
             DK.llp(0, DK.WRAP, 1f, l = 10f))
         s.body.addView(note, DK.llp(t = 14f))
-        val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE }
+        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }
         s.body.addView(err, DK.llp(t = 12f))
         val start = busyButton(ctx, if (mine?.optBoolean("live") == true) "Restart Live" else "Start Live", DIcon(DIcon.RADIO, Color.WHITE, 20f))
         start.btn.contentDescription = "Start Live"
@@ -200,13 +200,13 @@ object LiveSheets {
             val danger = it.action == "demo_clear"
             val row = LinearLayout(s.context).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(if (danger) Ui.c("#fff5f5") else Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                background = GradientDrawable().apply { setColor(if (danger) One.RED_BG else One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                 setPadding(Ui.dpi(12f), Ui.dpi(13f), Ui.dpi(12f), Ui.dpi(13f))
                 isClickable = true; contentDescription = it.title
                 Ui.pressable(this, 0.98f)
             }
-            val ic = FrameLayout(s.context).apply { background = DK.oval(if (danger) Ui.c("#fee2e2") else DK.SOFT) }
-            val icon = ImageView(s.context).apply { setImageDrawable(DIcon(it.icon, if (danger) Ui.c("#dc2626") else DK.PURPLE, 21f)); scaleType = ImageView.ScaleType.CENTER }
+            val ic = FrameLayout(s.context).apply { background = DK.oval(if (danger) One.RED_BG else DK.SOFT) }
+            val icon = ImageView(s.context).apply { setImageDrawable(DIcon(it.icon, if (danger) One.RED else DK.PURPLE, 21f)); scaleType = ImageView.ScaleType.CENTER }
             ic.addView(icon, DK.flp())
             row.addView(ic, DK.llp(Ui.dpi(42f), Ui.dpi(42f)))
             val tx = LinearLayout(s.context).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
@@ -245,8 +245,8 @@ object LiveSheets {
         listOf<CharSequence>(first, "Weekly starts every Monday, Monthly on the 1st (Indian time). All Time never resets.",
             "Top 30 hosts are shown. Higher levels and ranks get more visibility in Live Rooms.").forEach { line ->
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            r.addView(Ui.text(ctx, "•", 15f, Ui.c("#3d2a90")), DK.llp(Ui.dpi(16f), DK.WRAP))
-            r.addView(DK.t(ctx, line, 15f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.3f) }, DK.llp(0, DK.WRAP, 1f))
+            r.addView(Ui.text(ctx, "•", 15f, One.DEEP), DK.llp(Ui.dpi(16f), DK.WRAP))
+            r.addView(DK.t(ctx, line, 15f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.3f) }, DK.llp(0, DK.WRAP, 1f))
             s.body.addView(r, DK.llp(t = 4f, b = 2f))
         }
         screen.sheets.open(s)
@@ -289,7 +289,7 @@ object LiveSheets {
             val live = room.optBoolean("live")
             val liveRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             liveRow.addView(if (live) BlinkDot(ctx, Ui.c("#22c55e")) else View(ctx).apply { background = DK.oval(Ui.c("#afb9cf")) }, DK.llp(Ui.dpi(9f), Ui.dpi(9f), r = 6f))
-            liveRow.addView(Ui.text(ctx, if (live) "Live now" else "Offline", 13.5f, if (live) Ui.c("#16a34a") else DK.SUB))
+            liveRow.addView(Ui.text(ctx, if (live) "Live now" else "Offline", 13.5f, if (live) One.GREEN else DK.SUB))
             mid.addView(liveRow, DK.llp(DK.WRAP, DK.WRAP, t = 4f))
             top.addView(mid, DK.llp(0, DK.WRAP, 1f))
             top.addView(LevelBadgeView(ctx, 78f, true).apply { level = d.optInt("level", 1) })
@@ -298,7 +298,7 @@ object LiveSheets {
             if (bio.isNotBlank()) {
                 val sb = SpannableStringBuilder("“ ").append(bio)
                 sb.setSpan(android.text.style.ForegroundColorSpan(DK.PURPLE), 0, 1, 0); sb.setSpan(android.text.style.RelativeSizeSpan(1.5f), 0, 1, 0)
-                wrap.addView(DK.t(ctx, sb, 14.5f, Ui.c("#3d2a90"), false, 0).apply {
+                wrap.addView(DK.t(ctx, sb, 14.5f, One.DEEP, false, 0).apply {
                     background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(14f) }
                     setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(11f)); setLineSpacing(0f, 1.2f)
                 }, DK.llp(t = 14f))
@@ -356,7 +356,7 @@ object LiveSheets {
                     fb.text = if (followed) "Following" else "Follow"
                     fb.contentDescription = fb.text
                     fb.setTextColor(if (followed) DK.PURPLE else Color.WHITE)
-                    fb.background = if (followed) DK.pill(Ui.c("#eae5ff")) else DK.grad(DK.GRAD, 25f)
+                    fb.background = if (followed) DK.pill(One.TINT) else DK.grad(DK.GRAD, 25f)
                     fb.elevation = if (followed) 0f else Ui.dp(5f)
                     fb.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(if (followed) DIcon.CHECK else DIcon.PLUS, if (followed) DK.PURPLE else Color.WHITE, 19f), null, null, null)
                 }

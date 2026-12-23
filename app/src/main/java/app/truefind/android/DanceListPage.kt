@@ -39,33 +39,25 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
     private val adapter = Adapter()
     private val coinText: TextView
     private val flask: View
+    private val name: TextView
     private val goLive: TextView
     private val poll = Runnable { load(); schedule() }
 
     init {
         background = T36.page()
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        // ── top bar (TopHeader) ──
-        val top = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(Ui.dpi(4f), 0, Ui.dpi(10f), 0)
-            background = GradientDrawable().apply { setColor(Ui.ca("#ffffff", 0.9f)) }
-        }
-        top.addView(DK.iconButton(ctx, DIcon(DIcon.CHEVRON_LEFT, DK.INK, 28f), 44f, null, "Back").apply { setOnClickListener { back() } })
-        top.addView(DK.logo(ctx), DK.llp(0, DK.WRAP, 1f, l = 0f))
+        // ── the app's one top: Back, the page's name, (admin: Demo), the wallet ticket ──
         flask = DK.iconButton(ctx, DIcon(DIcon.FLASK, Color.WHITE, 15f), 30f, DK.pill(Ui.c("#0f766e")), "Demo mode").apply {
             visibility = View.GONE
             setOnClickListener { DanceSheets.demo(screen, inRoom = false) { load() } }
+            layoutParams = ViewGroup.LayoutParams(Ui.dpi(36f), Ui.dpi(30f))
         }
-        top.addView(flask, DK.llp(Ui.dpi(36f), Ui.dpi(30f), r = 6f))
         val (pill, coins) = DK.coinPill(ctx)
         coinText = coins
         pill.contentDescription = "Coins. Add coins"
         pill.setOnClickListener { screen.nav.go("/wallet") }
-        top.clipChildren = false; top.clipToPadding = false   // (the ticket's soft shadow falls a little round it)
-        top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H)))
-        col.addView(top, DK.llp(DK.MATCH, Ui.dpi(56f)))
-        col.addView(View(ctx).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
+        name = One.title(ctx, "Live Dance")
+        col.addView(One.bar(ctx, One.back(ctx) { back() }, name, listOf(flask, pill)), DK.llp(DK.MATCH, DK.WRAP))
         // ── the list ──
         val glm = GridLayoutManager(ctx, 2)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -74,19 +66,20 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         rv.layoutManager = glm
         rv.adapter = adapter
         rv.clipToPadding = false
-        rv.setPadding(Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(120f))
+        rv.setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(120f))
         rv.itemAnimator = null
         rv.setHasFixedSize(true)
         col.addView(rv, DK.llp(DK.MATCH, 0, 1f))
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         // ── Go Live Dance (approved hosts / creators) ──
-        goLive = DK.button(ctx, "Go Live Dance", DIcon(DIcon.RADIO, Color.WHITE, 21f), 56f, 17f).apply {
-            setPadding(Ui.dpi(30f), 0, Ui.dpi(30f), 0)
-            background = LayerDrawableCompat.goldRing(DK.grad(DK.GRAD, 28f))
+        goLive = DK.button(ctx, "Go Live Dance", DIcon(DIcon.RADIO, Color.WHITE, 20f), One.BTN, 16f).apply {
+            setPadding(Ui.dpi(28f), 0, Ui.dpi(28f), 0)
+            elevation = Ui.dp(8f)   // (it floats over the list)
+            outlineSpotShadowColorCompat(One.PRI)
             visibility = View.GONE
             setOnClickListener { openGoLive() }
         }
-        addView(goLive, DK.flp(DK.WRAP, Ui.dpi(56f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
+        addView(goLive, DK.flp(DK.WRAP, Ui.dpi(One.BTN), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
         render()
         // (the circle comes down under the 56 dp top bar)
         pull = PagePull(this, topDp = 60f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> load(done) }
@@ -96,6 +89,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         if (m == mode && adapter.itemCount > 0) return
         val was = mode
         mode = m
+        name.text = if (m.isEmpty()) "Live Dance" else DK.mode(m).label
         render()
         rv.scrollToPosition(0)
         if (animate && was != m) {
@@ -213,7 +207,6 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         when (it.type) {
             T_TITLE -> {
                 val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(10f), Ui.dpi(2f), Ui.dpi(10f), Ui.dpi(12f)) }
-                col.addView(Ui.text(ctx, if (mode.isEmpty()) "Live Dance 💃" else DK.mode(mode).label, 25f, DK.INK).apply { letterSpacing = -0.01f })
                 val n = rooms().count { r -> r.optString("mode") == mode }
                 col.addView(DK.t(ctx, if (mode.isEmpty()) "Watch, vote and support your favourite dancers." else "$n live now · tap a live to join", 14f, DK.SUB, false).apply { setPadding(0, Ui.dpi(4f), 0, 0) })
                 f.addView(col)
@@ -222,7 +215,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
                 val r = it.room!!
                 val card = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = DK.grad(DK.GRAD, 18f); elevation = Ui.dp(6f)
+                    background = DK.grad(DK.GRAD, One.R_CARD)
                     setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
                     contentDescription = "Go back to your live"
                     setOnClickListener { screen.nav.go("/dance/${r.optString("id")}") }
@@ -272,11 +265,11 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             txt.addView(DK.t(ctx, m.label, 15.5f, DK.INK))
             txt.addView(DK.t(ctx, m.line, 13f, DK.SUB, false, 2))
             row.addView(txt, DK.llp(0, DK.WRAP, 1f))
-            row.addView(Ui.text(ctx, "${m.fee}", 13f, Ui.c("#92400e")).apply {
+            row.addView(Ui.text(ctx, "${m.fee}", 13f, One.AMBER).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.TICKET, Ui.c("#92400e"), 15f), null, null, null)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.TICKET, One.AMBER, 15f), null, null, null)
                 compoundDrawablePadding = Ui.dpi(4f)
-                background = GradientDrawable().apply { setColor(Ui.c("#fff7e6")); cornerRadius = Ui.dp(12f); setStroke(Ui.dpi(1f), Ui.c("#f7d58a")) }
+                background = GradientDrawable().apply { setColor(One.AMBER_BG); cornerRadius = Ui.dp(12f) }
                 setPadding(Ui.dpi(9f), Ui.dpi(6f), Ui.dpi(9f), Ui.dpi(6f))
             })
             card.addView(row)
@@ -304,10 +297,8 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         init {
             orientation = VERTICAL
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT).apply { setMargins(Ui.dpi(6f), 0, Ui.dpi(6f), Ui.dpi(16f)) }
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(24f); setStroke(Ui.dpi(1f), DK.LINE) }
-            elevation = Ui.dp(6f)
-            outlineSpotShadowColorCompat(Ui.c("#5834f8"))
-            DK.roundClip(this, 24f)
+            background = One.card(22f)
+            DK.roundClip(this, 22f)
             isClickable = true
             Ui.pressable(this, 0.98f)
             addView(head, DK.llp(DK.MATCH, Ui.dpi(178f)))
@@ -329,9 +320,9 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             }
             topRow.addView(watch, DK.llp(DK.WRAP, Ui.dpi(24f), l = 6f))
             topRow.addView(View(ctx), DK.llp(0, 1, 1f))
-            fee = Ui.text(ctx, "", 13f, Ui.c("#92400e")).apply {
+            fee = Ui.text(ctx, "", 13f, One.AMBER).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = DK.pill(Ui.c("#fff7e6"))
+                background = DK.pill(One.AMBER_BG)
                 setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(15f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
             }
@@ -342,14 +333,14 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
             head.addView(icon, DK.flp(Ui.dpi(92f), Ui.dpi(92f), Gravity.BOTTOM or Gravity.END, r = 14f, b = 12f))
             // title, line, faces bottom-left
             val txt = LinearLayout(ctx).apply { orientation = VERTICAL }
-            title = Ui.text(ctx, "", 26f, Color.WHITE).apply { letterSpacing = -0.01f }
+            title = One.title(ctx, "", 25f, Color.WHITE)
             line = DK.t(ctx, "", 13.5f, Ui.ca("#ffffff", 0.92f), false, 2).apply { setPadding(0, Ui.dpi(4f), 0, 0) }
             faces.orientation = HORIZONTAL; faces.gravity = Gravity.CENTER_VERTICAL
             txt.addView(title); txt.addView(line); txt.addView(faces, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
             head.addView(txt, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, 16f, 0f, 120f, 16f))
             addView(stepsBox, DK.llp(DK.MATCH, DK.WRAP, l = 12f, t = 12f, r = 12f, b = 10f))
             cta = DK.button(ctx, "", null, 46f, 15.5f).apply {
-                background = DK.grad(DK.GRAD, 14f); elevation = 0f; isClickable = false
+                isClickable = false
                 setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(DIcon.CHEVRON_RIGHT, Color.WHITE, 19f), null); compoundDrawablePadding = Ui.dpi(6f)
             }
             addView(cta, DK.llp(DK.MATCH, Ui.dpi(46f), l = 12f, r = 12f, b = 12f))
@@ -406,9 +397,7 @@ class DanceListPage(ctx: Context, private val screen: LiveDanceScreen) : FrameLa
         init {
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT).apply { setMargins(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f)) }
             background = DK.stageBg()
-            DK.roundClip(this, 20f)
-            elevation = Ui.dp(5f)
-            outlineSpotShadowColorCompat(Ui.c("#412c9b"))
+            DK.roundClip(this, One.R_CARD)
             isClickable = true
             Ui.pressable(this, 0.97f)
             addView(photo, DK.flp())

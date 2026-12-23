@@ -41,7 +41,7 @@ import org.json.JSONObject
 /** Open Chat's own sign (the owner's pick 1, 22 Dec 2026): a white globe inside a chat bubble on a purple rounded
  *  square. The same picture everywhere — never in a circle, never another colour, also when its tab is not open. */
 object OpenChatArt {
-    private val PURPLE = Ui.c("#6C4BFF")
+    private val PURPLE = One.PRI
     private val globe = Svg.of("""<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-4.4 16.85L3.4 21l1.2-4.1A9 9 0 0 1 12 3z" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 12h17.2M12 3c2.7 2.5 3.9 5.5 3.9 9s-1.2 6.5-3.9 9c-2.7-2.5-3.9-5.5-3.9-9s1.2-6.5 3.9-9z" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/></svg>""")
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
@@ -81,8 +81,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         const val WORDS = 200
         const val KEEP = 200               // texts kept on the page
         const val EDIT_MS = 15 * 60_000L
-        val PURPLE = Ui.c("#6C4BFF"); val DEEP = Ui.c("#5231D9"); val INK = Ui.c("#18213D"); val SUB = Ui.c("#56617F")
-        val PAGE = Ui.c("#F6F4FF"); val SOFT = Ui.c("#F0EDFF"); val EDGE = Ui.c("#ECE8FB"); val RED = Ui.c("#C62828")
+        val PURPLE = One.PRI; val DEEP = One.DEEP; val INK = One.INK; val SUB = One.SUB
+        val PAGE = One.SOFT; val SOFT = One.TINT; val EDGE = One.EDGE; val RED = One.RED
         val GIRL = Ui.c("#B8175E"); val BOY = Ui.c("#33457A")
         val DIGITS = Regex("[0-9०-९](?:[\\s.,_/-]*[0-9०-९]){4,}")
     }
@@ -116,7 +116,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private val adapter = Adapter()
     private val centre = vbox(ctx, 14f, Gravity.CENTER)
     private val newPill = sdText(ctx, "", 14f, Color.WHITE)
-    private val warnBox = sdText(ctx, "", 14f, Ui.c("#8F1D12"), bold = false)
+    private val warnBox = sdText(ctx, "", 14f, One.RED, bold = false)
     private val bar = hbox(ctx)
     private val barTitle = sdText(ctx, "", 13f, DEEP)
     private val barText = sdText(ctx, "", 14f, SUB, bold = false)
@@ -150,7 +150,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         }.press().onTap { toEnd() }
         mid.addView(newPill, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dpi(10f) })
         col.addView(mid, lp(MATCH, 0, 1f))
-        warnBox.apply { background = rounded(Ui.c("#FFE9E6"), 14f); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); lineHeight(1.12f); visibility = GONE }
+        warnBox.apply { background = rounded(One.RED_BG, 14f); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); lineHeight(1.12f); visibility = GONE }
         col.addView(warnBox, lp(MATCH, WRAP, l = 14f, r = 14f, b = 10f))
         col.addView(composer(), lp(MATCH, WRAP))
         addView(col, LayoutParams(-1, -1))
@@ -158,12 +158,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
 
     private fun header(): View {
-        val h = hbox(context).apply { setBackgroundColor(Color.WHITE); setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(10f)); clipChildren = false; clipToPadding = false }
-        h.addView(OpenChatArt.Tile(context), lp(dpi(42f), dpi(42f), r = 10f))
-        h.addView(sdText(context, "Open Chat", 24f, INK).apply { typeface = HD.fredoka(context); setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(24f)); oneLine() }, lp(0, WRAP, 1f))
         wallet.apply { contentDescription = "Your coins"; setOnClickListener { pages.go("/wallet") }; Ui.pressable(this, .95f) }
-        h.addView(wallet, lp(WRAP, dpi(WalletTicket.H), l = 8f))
-        return h
+        return One.tabBar(context, OpenChatArt.Tile(context), "Open Chat", listOf(wallet))
     }
 
     private fun composer(): View {
@@ -198,7 +194,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         }
         field.addView(emojiBtn, lp(dpi(40f), dpi(48f)))
         input.apply {
-            background = null; setTextColor(INK); setHintTextColor(Ui.c("#6A7391")); typeface = Ui.regular; hint = "Say something to everyone"
+            background = null; setTextColor(INK); setHintTextColor(One.HINT); typeface = Ui.regular; hint = "Say something to everyone"
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f))
             // one "Send" key on the keyboard, and the words still go on to the next line (up to 5)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
@@ -569,18 +565,19 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         closeSheet?.invoke()
         hideKeyboard()
         val panel = vbox(context).apply {
-            background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(26f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
-            setPadding(dpi(20f), dpi(22f), dpi(20f), dpi(22f)); isClickable = true
+            background = One.sheetBg()
+            setPadding(dpi(One.SIDE), dpi(10f), dpi(One.SIDE), dpi(20f)); isClickable = true
         }
+        panel.addView(One.grabber(context), One.grabberLp())
         var close: () -> Unit = {}
         fill(panel) { close() }
-        close = pages.layer.sheet(panel, dim = Color.argb(128, 11, 23, 66), onClose = { closeSheet = null })
+        close = pages.layer.sheet(panel, dim = One.SCRIM, onClose = { closeSheet = null })
         closeSheet = close
     }
-    private fun title(t: String) = sdText(context, t, 24f, INK).apply { typeface = HD.fredoka(context); gravity = Gravity.CENTER; lineHeight(1.05f) }
+    private fun title(t: String) = One.title(context, t, 22f).apply { gravity = Gravity.CENTER; maxLines = 3 }
     private fun note(t: String) = sdText(context, t, 15f, SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }
-    private fun big(t: String, f: () -> Unit) = sdText(context, t, 17f, Color.WHITE).apply { background = rounded(PURPLE, 27f); gravity = Gravity.CENTER }.press().onTap(f)
-    private fun plain(t: String, f: () -> Unit) = sdText(context, t, 16f, SUB).apply { gravity = Gravity.CENTER }.press().onTap(f)
+    private fun big(t: String, kind: String = "main", f: () -> Unit) = One.btn(context, t, kind, onClick = f)
+    private fun plain(t: String, f: () -> Unit) = One.textBtn(context, t, f)
     private fun rowOf(t: String, color: Int, f: () -> Unit) = sdText(context, t, 17f, color).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(6f), 0, dpi(6f), 0) }.press(.98f).onTap(f)
 
     private fun holdMenu(m: Msg) {
@@ -593,7 +590,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             for ((i, e) in ChatExtras.REACTIONS.withIndex()) {
                 if (i > 0) row.addView(View(context), lp(0, 1, 1f))
                 row.addView(sdText(context, e, 25f, Color.BLACK, bold = false).apply {
-                    gravity = Gravity.CENTER; background = if (e == picked) oval(Ui.c("#DCD3FF")) else oval(PAGE); contentDescription = "React $e"
+                    gravity = Gravity.CENTER; background = if (e == picked) oval(One.TINT2) else oval(PAGE); contentDescription = "React $e"
                 }.press().onTap { close(); react(m, if (e == picked) "" else e) }, lp(dpi(48f), dpi(48f)))
             }
             p.addView(row, lp(MATCH, WRAP, b = 8f))
@@ -607,7 +604,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun reportSheet(m: Msg) {
         if (!shown) return
         sheet { p, close ->
-            p.addView(title("What is wrong?"), lp(MATCH, WRAP, b = 8f))
+            p.addView(One.sheetHead(context, "What is wrong?") { close() }, lp(MATCH, WRAP, b = 6f))
             for (r in listOf("Abuse", "Spam", "Sexual content", "Sharing contact details", "Other")) p.addView(rowOf(r, INK) {
                 close()
                 Api.invoke("openChat", JSONObject().put("action", "report").put("id", m.id).put("reason", r)) { x ->
@@ -622,13 +619,13 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         sheet { p, close ->
             p.addView(title("Block $n?"), lp(MATCH, WRAP))
             p.addView(note("You won't see each other's messages any more."), lp(MATCH, WRAP, t = 8f))
-            p.addView(big("Block") {
+            p.addView(big("Block", "danger") {
                 close()
                 Api.invoke("moderateUser", JSONObject().put("profile_id", m.j.optString("profile_id")).put("action", "block")) { r ->
                     if (r.ok) { hide(m.j.optString("user_id")); say("$n is blocked.") } else say("Couldn't block. Please try again.")
                 }
-            }.apply { background = rounded(RED, 27f) }, lp(MATCH, dpi(54f), t = 18f))
-            p.addView(plain("Cancel") { close() }, lp(MATCH, dpi(44f), t = 8f))
+            }, lp(MATCH, dpi(One.BTN), t = 20f))
+            p.addView(plain("Cancel") { close() }, lp(MATCH, dpi(46f), t = 4f))
         }
     }
     /** someone I blocked or reported: their texts leave my page */
@@ -653,9 +650,9 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 p.addView(big("Reconnect") {
                     close()
                     pages.home.chatWith(JSONObject().put("user_id", m.j.optString("user_id")).put("id", m.j.optString("profile_id")).put("name", n).put("photo", faceOf(m.j)), stay = true) { say(it) }
-                }, lp(MATCH, dpi(54f)))
+                }, lp(MATCH, dpi(One.BTN)))
                 p.addView(note("Chat and talk with $n in private"), lp(MATCH, WRAP, t = 14f))
-            } else p.addView(big("Reply") { close(); startReply(m) }, lp(MATCH, dpi(54f)))   // (a private chat is between a girl and a boy)
+            } else p.addView(big("Reply") { close(); startReply(m) }, lp(MATCH, dpi(One.BTN)))   // (a private chat is between a girl and a boy)
         }
     }
     private fun lowCoins(why: String) = sheet { p, close ->
@@ -663,8 +660,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         p.addView(ShineCoin(context), lp(dpi(72f), dpi(72f), b = 10f))
         p.addView(title("Your coins are finished"), lp(MATCH, WRAP))
         p.addView(note(why.ifEmpty { "You can keep reading for free. Add coins to write again." }), lp(MATCH, WRAP, t = 8f))
-        p.addView(big("Add coins") { close(); pages.go("/wallet") }, lp(MATCH, dpi(54f), t = 18f))
-        p.addView(plain("Keep reading") { close() }, lp(MATCH, dpi(44f), t = 8f))
+        p.addView(big("Add coins") { close(); pages.go("/wallet") }, lp(MATCH, dpi(One.BTN), t = 20f))
+        p.addView(plain("Keep reading") { close() }, lp(MATCH, dpi(46f), t = 4f))
     }
     private fun faceOf(j: JSONObject): String = MemberPortraits.chosen(j.optString("avatar")) ?: ("asset:" + TrueFindArt.face(j.optBoolean("girl"), j.optString("user_id")))
 

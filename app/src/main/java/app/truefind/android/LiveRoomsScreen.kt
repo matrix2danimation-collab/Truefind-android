@@ -479,10 +479,10 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
  */
 @SuppressLint("ViewConstructor")
 class LiveDialog(ctx: Context, private val screen: LiveRoomsScreen) : FrameLayout(ctx) {
-    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#081125", 0.6f)); alpha = 0f }
+    private val dim = View(ctx).apply { setBackgroundColor(One.SCRIM); alpha = 0f }
     val card = android.widget.LinearLayout(ctx).apply {
         orientation = android.widget.LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(26f) }
+        background = One.dialogBg()
         elevation = Ui.dp(20f)
         setPadding(Ui.dpi(22f), Ui.dpi(26f), Ui.dpi(22f), Ui.dpi(22f))
         isClickable = true
@@ -496,8 +496,8 @@ class LiveDialog(ctx: Context, private val screen: LiveRoomsScreen) : FrameLayou
         dim.setOnClickListener { close() }
         val box = FrameLayout(ctx)
         box.addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        box.addView(DK.iconButton(ctx, DIcon(DIcon.X, DK.INK, 22f), 38f, null, "Close").apply { setOnClickListener { close() } },
-            LayoutParams(Ui.dpi(38f), Ui.dpi(38f), Gravity.TOP or Gravity.END).apply { topMargin = Ui.dpi(10f); rightMargin = Ui.dpi(10f) })
+        box.addView(One.x(ctx) { close() },
+            LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), Gravity.TOP or Gravity.END).apply { topMargin = Ui.dpi(10f); rightMargin = Ui.dpi(10f) })
         addView(box, LayoutParams(Ui.dpi(340f).coerceAtMost(ctx.resources.displayMetrics.widthPixels - Ui.dpi(44f)), LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
 

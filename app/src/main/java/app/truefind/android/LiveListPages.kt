@@ -11,7 +11,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -35,8 +34,7 @@ internal fun liveOrder(home: JSONObject?): List<JSONObject> = liveVideoRooms(hom
 internal fun liveMineBanner(ctx: Context, r: JSONObject, open: () -> Unit): View {
     val card = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        background = DK.grad(DK.GRAD, 18f); elevation = Ui.dp(6f)
-        outlineSpotShadowColorCompat(Ui.c("#6d4cff"))
+        background = DK.grad(DK.GRAD, One.R_CARD)
         setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         contentDescription = "You are live: ${r.optString("name")}. Tap to go back"
         isClickable = true
@@ -53,10 +51,10 @@ internal fun liveMineBanner(ctx: Context, r: JSONObject, open: () -> Unit): View
 }
 
 /** the floating "+ Go Live" / "Open My Live" button at the bottom of the Live page */
-internal fun liveGoLiveButton(ctx: Context): TextView = DK.button(ctx, "Go Live", null, 54f, 17f).apply {
+internal fun liveGoLiveButton(ctx: Context): TextView = DK.button(ctx, "Go Live", null, One.BTN, 16f).apply {
     setPadding(Ui.dpi(14f), 0, Ui.dpi(26f), 0)
-    background = DK.grad(DK.GRAD, 27f)
-    elevation = Ui.dp(10f)
+    elevation = Ui.dp(8f)   // (it floats over the lives)
+    outlineSpotShadowColorCompat(One.PRI)
     compoundDrawablePadding = Ui.dpi(8f)
     val plus = object : android.graphics.drawable.Drawable() {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Ui.ca("#ffffff", 0.22f) }
@@ -123,14 +121,9 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         put("seats_taken", 0); put("full", false); put("dance", true)
         put("viewers", d.optLong("viewers") + 1)
     }
-    private val chipViews = LinkedHashMap<String, TextView>()
-    private fun paintChips() {
-        for ((k, v) in chipViews) {
-            val on = k == filter
-            v.background = GradientDrawable().apply { cornerRadius = Ui.dp(22f); setColor(if (on) Ui.c("#1E1B4B") else Color.WHITE); if (!on) setStroke(Ui.dpi(1f), Ui.c("#E4E0F0")) }
-            v.setTextColor(if (on) Color.WHITE else Ui.c("#1E1B4B"))
-        }
-    }
+    private val FILTERS = listOf("dance" to "Live Dance", "live" to "Live", "sing" to "Singing")
+    private lateinit var chips: OneSeg
+    private fun paintChips() = chips.set(FILTERS.indexOfFirst { it.first == filter }.coerceAtLeast(0))
     private fun isSinging(r: JSONObject): Boolean = liveIsSinging(r)
     private fun pick(key: String) {
         if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
@@ -140,39 +133,22 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible && wanted != null) post { takeWanted() } }
 
     init {
-        background = GradientDrawable().apply { setColor(Ui.c("#F2F0F7")) }
+        setBackgroundColor(One.PAGE)
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        // the white top: "Live" · Leaderboard · coins (the design)
-        val bar = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, Ui.dp(18f), Ui.dp(18f), Ui.dp(18f), Ui.dp(18f)) }
-            setPadding(Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
-        }
-        bar.addView(Ui.text(ctx, "Live", 22f, Ui.c("#1E1B4B")).apply { letterSpacing = -0.01f }, DK.llp(0, DK.WRAP, 1f))
-        bar.addView(DK.iconButton(ctx, DIcon(DIcon.TROPHY, Ui.c("#1E1B4B"), 22f), 40f, null, "Leaderboard").apply { setOnClickListener { screen.nav.go("/live/leaderboard") } })
+        // the app's one top (one look, 23 Dec 2026): the Live sign, "Live", Leaderboard, the wallet ticket
         wallet.apply {
             contentDescription = "Your coins"
             setOnClickListener { screen.nav.go("/wallet") }
             Ui.pressable(this, 0.95f)
         }
-        bar.clipChildren = false; bar.clipToPadding = false   // (the ticket's soft shadow falls a little round it, inside the bar)
-        bar.addView(wallet, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H), l = 4f))
-        col.addView(bar, DK.llp(DK.MATCH, DK.WRAP))
-        // the filters Live Dance · Live · Singing (owner, 16 Dec 2026: big — the three share the whole row; each its own list, here)
-        val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0) }
-        for ((key, label) in listOf("dance" to "Live Dance", "live" to "Live", "sing" to "Singing")) {
-            val chip = Ui.text(ctx, label, 16.5f, Ui.c("#1E1B4B")).apply {
-                gravity = Gravity.CENTER; isSingleLine = true
-                contentDescription = label
-                setOnClickListener { pick(key) }
-                Ui.pressable(this, 0.95f)
-            }
-            chipViews[key] = chip
-            chips.addView(chip, DK.llp(0, Ui.dpi(46f), 1f, l = if (chips.isNotEmpty()) 8f else 0f))
-        }
+        val board = One.round(ctx, DIcon(DIcon.TROPHY, One.INK, 20f), "Leaderboard") { screen.nav.go("/live/leaderboard") }
+        col.addView(One.tabBar(ctx, One.Sign(ctx, DIcon(DIcon.RADIO, Color.WHITE, 22f, stroke = 2.4f)), "Live", listOf(board, wallet)), DK.llp(DK.MATCH, DK.WRAP))
+        // Live Dance · Live · Singing (owner, 16 Dec 2026: big — the three share the whole row; each its own list, here): the
+        // app's one switch
+        chips = OneSeg(ctx, FILTERS.map { it.second }, 1, 15.5f) { i -> pick(FILTERS[i].first) }
         paintChips()
-        col.addView(chips, DK.llp(DK.MATCH, DK.WRAP, t = 10f))
+        col.addView(chips, DK.llp(DK.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, t = 2f, r = One.SIDE))
         // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
         val glm = GridLayoutManager(ctx, 2)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -195,7 +171,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 out.bottom = gap
             }
         })
-        col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 8f))
+        col.addView(rv, DK.llp(DK.MATCH, 0, 1f, t = 10f))
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         goLive.setOnClickListener {
             if (filter == "dance") {
@@ -205,7 +181,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             }
             val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen)
         }
-        addView(goLive, DK.flp(DK.WRAP, Ui.dpi(54f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
+        addView(goLive, DK.flp(DK.WRAP, Ui.dpi(One.BTN), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
         render()
         pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
     }
@@ -326,12 +302,12 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                     background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = floatArrayOf(Ui.dp(18f), Ui.dp(18f), Ui.dp(18f), Ui.dp(18f), 0f, 0f, 0f, 0f) }
                     setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(14f))
                 }
-                row.addView(Ui.text(ctx, "Video Lounges 🎥", 18f, Ui.c("#1E1B4B")), DK.llp(0, DK.WRAP, 1f))
+                row.addView(Ui.text(ctx, "Video Lounges 🎥", 18f, One.INK), DK.llp(0, DK.WRAP, 1f))
                 val n = liveVideoRooms(screen.home).size
-                if (n > 0) row.addView(Ui.text(ctx, "$n live", 13f, Ui.c("#6D28D9")))
+                if (n > 0) row.addView(Ui.text(ctx, "$n live", 13f, One.PRI))
                 f.addView(row, DK.flp(DK.MATCH, DK.WRAP))
             }
-            T_MINE -> f.addView(liveMineBanner(ctx, it.room!!) { openRoom(it.room) }, DK.flp(DK.MATCH, DK.WRAP, l = 12f, t = 4f, r = 12f, b = 10f))
+            T_MINE -> f.addView(liveMineBanner(ctx, it.room!!) { openRoom(it.room) }, DK.flp(DK.MATCH, DK.WRAP, l = One.SIDE, t = 2f, r = One.SIDE, b = 10f))
             T_ERROR -> {
                 val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(10f), Ui.dpi(40f), Ui.dpi(10f), Ui.dpi(40f)) }
                 val dance = filter == "dance"
@@ -346,10 +322,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                     setPadding(Ui.dpi(18f), Ui.dpi(30f), Ui.dpi(18f), Ui.dpi(36f))
                 }
                 c.addView(FrameLayout(ctx).apply {
-                    background = DK.oval(Ui.c("#ebe6ff"))
+                    background = DK.oval(One.TINT)
                     addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, DK.PURPLE, 34f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(78f), Ui.dpi(78f)))
-                c.addView(DK.t(ctx, when (filter) { "sing" -> "No one is singing right now"; "dance" -> "No one is dancing right now"; else -> "No one is live right now" }, 17.5f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
+                c.addView(DK.t(ctx, when (filter) { "sing" -> "No one is singing right now"; "dance" -> "No one is dancing right now"; else -> "No one is live right now" }, 18f, DK.INK, true, 0).apply { One.asTitle(this); gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
                 c.addView(DK.t(ctx, if (screen.home?.optBoolean("can_host") == true) "Go live and invite people to your seats." else "Check back soon. New lives start all the time.", 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP))
                 c.fadeUpIn()
@@ -379,7 +355,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private class SkeletonCard(ctx: Context) : TallFrame(ctx) {
         init {
             layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#e7e2ff"), Ui.c("#f3f0ff"), Ui.c("#e7e2ff")))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.TINT, One.SOFT, One.TINT))
         }
     }
 
@@ -473,7 +449,8 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
     private var err = ""
     private var all = false
     private var seq = 0
-    private val tabs = ArrayList<TextView>()
+    private val PERIODS = listOf("week" to "Weekly", "month" to "Monthly", "all" to "All Time")
+    private lateinit var tabs: OneSeg
     private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     private val sv = ScrollView(ctx)
 
@@ -481,39 +458,21 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         background = T36.page()
         isClickable = true
         sv.isVerticalScrollBarEnabled = false
+        val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, Ui.dpi(40f)) }
         sv.addView(col)
-        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), 0) }
-        head.addView(DK.iconButton(ctx, DIcon(DIcon.CHEVRON_LEFT, DK.INK, 28f), 44f, null, "Back").apply { setOnClickListener { screen.nav.back() } })
-        head.addView(Ui.text(ctx, "Leaderboard", 24f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(0, DK.WRAP, 1f))
-        head.addView(DK.iconButton(ctx, DIcon(DIcon.INFO, DK.PURPLE, 24f), 44f, null, "How the ranking works").apply { setOnClickListener { LiveSheets.rankInfo(screen) } })
-        col.addView(head)
-        val tabRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("week" to "Weekly", "month" to "Monthly", "all" to "All Time").forEach { (k, l) ->
-            val t = Ui.text(ctx, l, 15f, DK.INK).apply {
-                gravity = Gravity.CENTER; tag = k; contentDescription = l; isClickable = true
-                setOnClickListener { if (period != k) { period = k; paintTabs(); load() } }
-            }
-            tabs.add(t)
-            tabRow.addView(t, DK.llp(0, Ui.dpi(42f), 1f, l = if (tabs.size == 1) 0f else 8f))
-        }
-        col.addView(tabRow, DK.llp(DK.MATCH, DK.WRAP, l = 16f, t = 12f, r = 16f))
+        page.addView(One.bar(ctx, "Leaderboard", listOf(One.round(ctx, DIcon(DIcon.INFO, One.INK, 20f), "How the ranking works") { LiveSheets.rankInfo(screen) })) { screen.nav.back() }, DK.llp(DK.MATCH, DK.WRAP))
+        tabs = OneSeg(ctx, PERIODS.map { it.second }) { i -> val k = PERIODS[i].first; if (period != k) { period = k; paintTabs(); load() } }
+        page.addView(tabs, DK.llp(DK.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, t = 4f, r = One.SIDE))
+        page.addView(sv, DK.llp(DK.MATCH, 0, 1f, t = 6f))
         col.addView(body, DK.llp())
-        addView(sv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        paintTabs()
+        addView(page, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         pull = PagePull(this, canPull = { isShown && !sv.canScrollVertically(-1) }) { done -> load(done) }
     }
 
     fun onShown() { if (data == null || err.isNotEmpty()) load() }
 
-    private fun paintTabs() {
-        tabs.forEach { t ->
-            val on = t.tag == period
-            t.setTextColor(if (on) Color.WHITE else DK.INK)
-            t.background = if (on) DK.grad(DK.GRAD, 21f) else DK.pill(Color.WHITE, DK.LINE, 1.5f)
-            t.isSelected = on
-        }
-    }
+    private fun paintTabs() = tabs.set(PERIODS.indexOfFirst { it.first == period }.coerceAtLeast(0))
 
     private fun load(done: (() -> Unit)? = null) {
         val my = ++seq
@@ -536,7 +495,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         val top = DK.arr(d.optJSONArray("top"))
         if (top.isEmpty()) {
             val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(28f), Ui.dpi(50f), Ui.dpi(28f), Ui.dpi(20f)) }
-            c.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.TROPHY, Ui.c("#c2b4ff"), 46f)) })
+            c.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.TROPHY, One.TINT2, 46f)) })
             c.addView(DK.t(ctx, "No gifts yet ${when (period) { "week" -> "this week"; "month" -> "this month"; else -> "" }}".trim(), 16f, DK.INK, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
             c.addView(DK.t(ctx, "Hosts appear here when they receive gifts in their live rooms.", 14f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
             body.addView(c)
@@ -551,7 +510,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
                 override fun draw(c: android.graphics.Canvas) {
                     val b = bounds
                     val rad = Math.max(1f, b.width() * 0.9f)
-                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(Ui.c("#e8e3ff"), Ui.c("#f8f6ff")), floatArrayOf(0f, 0.7f), android.graphics.Shader.TileMode.CLAMP)
+                    val sh = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf(One.TINT2, One.SOFT), floatArrayOf(0f, 0.7f), android.graphics.Shader.TileMode.CLAMP)
                     sh.setLocalMatrix(android.graphics.Matrix().apply { setScale(rad, Math.max(1f, b.height() * 0.8f)); postTranslate(b.exactCenterX(), b.top + b.height() * 0.1f) })
                     p.shader = sh
                     r.set(b); c.drawRoundRect(r, Ui.dp(26f), Ui.dp(26f), p)
@@ -574,7 +533,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         top.drop(3).take(if (all) 27 else 7).forEach { rows.addView(row(it, false), DK.llp(b = 4f)) }
         body.addView(rows, DK.llp(DK.MATCH, DK.WRAP, l = 14f, t = 16f, r = 14f))
         if (top.size > 10) {
-            body.addView(DK.lineButton(ctx, if (all) "Show Top 10" else "View Top 30 Ranking", stroke = Ui.c("#d0c6ff")).apply {
+            body.addView(DK.lineButton(ctx, if (all) "Show Top 10" else "View Top 30 Ranking").apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(LK.CHEVRON_DOWN, DK.PURPLE, 19f).let { if (all) RotatedDrawable(it) else it }, null)
                 compoundDrawablePadding = Ui.dpi(8f)
                 setOnClickListener { all = !all; render() }
@@ -621,8 +580,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         val f = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = if (you) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#f2efff"), Ui.c("#f9f8ff"))).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1.5f), Ui.c("#beb0ff")) }
-                else GradientDrawable().apply { setColor(if (p.optInt("rank") % 2 == 1) Color.TRANSPARENT else Ui.c("#f5f3ff")); cornerRadius = Ui.dp(16f) }
+            background = if (you) Tf.box(One.TINT, 16f, 1.5f, One.PRI) else Tf.box(if (p.optInt("rank") % 2 == 1) Color.TRANSPARENT else One.SOFT, 16f)
             setPadding(Ui.dpi(if (you) 14f else 12f), Ui.dpi(if (you) 14f else 9f), Ui.dpi(if (you) 14f else 12f), Ui.dpi(if (you) 14f else 9f))
             isClickable = true
             contentDescription = "${if (you) "You, " else ""}rank ${p.optInt("rank")}: ${p.optString("name")}"

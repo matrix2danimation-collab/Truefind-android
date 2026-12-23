@@ -53,13 +53,13 @@ object DanceSheets {
             val danger = it.action == "demo_clear"
             val row = LinearLayout(s.context).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(if (danger) Ui.c("#fff5f5") else Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                background = GradientDrawable().apply { setColor(if (danger) One.RED_BG else One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                 setPadding(Ui.dpi(12f), Ui.dpi(13f), Ui.dpi(12f), Ui.dpi(13f))
                 isClickable = true; contentDescription = it.title
                 Ui.pressable(this, 0.98f)
             }
-            val ic = FrameLayout(s.context).apply { background = DK.oval(if (danger) Ui.c("#fee2e2") else DK.SOFT) }
-            val icon = ImageView(s.context).apply { setImageDrawable(DIcon(it.icon, if (danger) Ui.c("#dc2626") else DK.PURPLE, 21f)); scaleType = ImageView.ScaleType.CENTER }
+            val ic = FrameLayout(s.context).apply { background = DK.oval(if (danger) One.RED_BG else DK.SOFT) }
+            val icon = ImageView(s.context).apply { setImageDrawable(DIcon(it.icon, if (danger) One.RED else DK.PURPLE, 21f)); scaleType = ImageView.ScaleType.CENTER }
             ic.addView(icon, DK.flp())
             row.addView(ic, DK.llp(Ui.dpi(42f), Ui.dpi(42f)))
             val tx = LinearLayout(s.context).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
@@ -88,7 +88,7 @@ object DanceSheets {
         val s = sheet(screen, "Room Info")
         val ctx = s.context
         val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(AvatarView(ctx, 60f, Ui.c("#dfd8ff")).apply { set(host.optString("photo")) })
+        top.addView(AvatarView(ctx, 60f, One.EDGE).apply { set(host.optString("photo")) })
         val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
         tx.addView(DK.t(ctx, host.optString("name"), 18f, DK.INK).apply {
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, VerifiedBadge(16f), null); compoundDrawablePadding = Ui.dpi(4f)
@@ -185,7 +185,7 @@ object DanceSheets {
                 row.addView(Ui.text(s.context, if (rank <= 3) listOf("🥇", "🥈", "🥉")[rank - 1] else "$rank", if (rank <= 3) 20f else 15f, DK.SUB).apply { gravity = Gravity.CENTER }, DK.llp(Ui.dpi(28f), DK.WRAP))
                 row.addView(AvatarView(s.context, 42f, if (rank == 1) Ui.c("#f5b301") else null).apply { set(t.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, l = 10f))
                 row.addView(DK.t(s.context, t.optString("name"), 15f, DK.INK), DK.llp(0, DK.WRAP, 1f, l = 10f))
-                row.addView(Ui.text(s.context, DK.n(t.optLong("coins")), 15f, Ui.c("#92400e")).apply {
+                row.addView(Ui.text(s.context, DK.n(t.optLong("coins")), 15f, One.AMBER).apply {
                     setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(16f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
                 })
                 s.body.addView(row); s.body.addView(divider(s), DK.llp(DK.MATCH, Ui.dpi(1f)))
@@ -224,7 +224,7 @@ object DanceSheets {
         }, DK.llp(0, DK.WRAP, 1f))
         val st = b.optString("status")
         head.addView(Ui.text(ctx, when { st == "running" -> "● Live now"; st == "cancelled" -> "Stopped"; b.optString("winner") == "tie" -> "Tie"; else -> "Finished" }, 12.5f,
-            when (st) { "running" -> Ui.c("#e11d48"); "cancelled" -> DK.SUB; else -> Ui.c("#15803d") }))
+            when (st) { "running" -> One.RED; "cancelled" -> DK.SUB; else -> One.GREEN }))
         card.addView(head, DK.llp(b = 8f))
         val pa = DK.pct(b.optInt("votes_a"), b.optInt("votes_b"))
         listOf(0, 1).forEach { i ->
@@ -246,7 +246,7 @@ object DanceSheets {
             sb.setSpan(CoinSpan(), at - 1, at, 0)
             line.addView(DK.t(ctx, sb, 12f, DK.SUB, false))
             mid.addView(line)
-            val bar = FracBar(ctx, Ui.c("#ebe7ff"), if (i == 0) DK.BAR_A else DK.BAR_B, 4f).apply { frac = pc / 100f }
+            val bar = FracBar(ctx, One.TINT, if (i == 0) DK.BAR_A else DK.BAR_B, 4f).apply { frac = pc / 100f }
             mid.addView(bar, DK.llp(DK.MATCH, Ui.dpi(8f), t = 4f))
             row.addView(mid, DK.llp(0, DK.WRAP, 1f))
             row.addView(Ui.text(ctx, "$pc%", 14f, DK.INK).apply { gravity = Gravity.END }, DK.llp(Ui.dpi(40f), DK.WRAP))
@@ -274,10 +274,10 @@ object DanceSheets {
                 row.addView(DK.t(s.context, u.optString("name"), 15f, DK.INK), DK.llp(0, DK.WRAP, 1f, l = 10f))
                 val role = u.optString("role")
                 val tag = when (role) { "host" -> "👑 Host"; "dancer" -> "💃 Dancer${if (u.optInt("seat") > 0) " ${u.optInt("seat")}" else ""}"; else -> "" }
-                if (tag.isNotEmpty()) row.addView(Ui.text(s.context, tag, 12f, if (role == "host") Ui.c("#92400e") else DK.PURPLE).apply {
+                if (tag.isNotEmpty()) row.addView(Ui.text(s.context, tag, 12f, if (role == "host") One.AMBER else DK.PURPLE).apply {
                     background = DK.pill(if (role == "host") Ui.c("#fff3d6") else DK.SOFT); setPadding(Ui.dpi(9f), Ui.dpi(3f), Ui.dpi(9f), Ui.dpi(3f))
                 })
-                if (u.optBoolean("muted") && role != "viewer") row.addView(ImageView(s.context).apply { setImageDrawable(DIcon(DIcon.MIC_OFF, Ui.c("#e11d48"), 16f)) }, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
+                if (u.optBoolean("muted") && role != "viewer") row.addView(ImageView(s.context).apply { setImageDrawable(DIcon(DIcon.MIC_OFF, One.RED, 16f)) }, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
                 s.body.addView(row); s.body.addView(divider(s), DK.llp(DK.MATCH, Ui.dpi(1f)))
             }
         }
@@ -289,7 +289,7 @@ object DanceSheets {
         val s = sheet(screen, null)
         val ctx = s.context
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, Ui.dpi(4f), 0, Ui.dpi(6f)) }
-        head.addView(AvatarView(ctx, 76f, Ui.c("#dfd8ff")).apply { set(u.optString("photo")) })
+        head.addView(AvatarView(ctx, 76f, One.EDGE).apply { set(u.optString("photo")) })
         head.addView(DK.t(ctx, u.optString("name"), 19f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
         val onStage = page.targets().firstOrNull { it.optString("user_id") == u.optString("user_id") }
         if (onStage != null) head.addView(Ui.text(ctx, onStage.optString("label"), 13f, DK.PURPLE), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
@@ -297,7 +297,7 @@ object DanceSheets {
         fun row(icon: String, label: String, danger: Boolean, click: () -> Unit) {
             s.body.addView(Ui.text(ctx, label, 15f, if (danger) DK.ERR else DK.INK).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(if (danger) Ui.c("#fff5f5") else Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), if (danger) Ui.c("#fecdd3") else DK.LINE) }
+                background = GradientDrawable().apply { setColor(if (danger) One.RED_BG else One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), if (danger) Ui.c("#fecdd3") else DK.LINE) }
                 setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, if (danger) DK.ERR else DK.PURPLE, 20f), null, null, null); compoundDrawablePadding = Ui.dpi(12f)
                 isClickable = true; contentDescription = label
@@ -336,10 +336,11 @@ object DanceSheets {
         }
         s.body.addView(chips, DK.llp())
         val details = EditText(ctx).apply {
-            hint = "What happened?"; setHintTextColor(Ui.c("#8f9bb7")); setTextColor(DK.INK); typeface = Ui.regular
+            hint = "What happened?"; setHintTextColor(One.HINT); setTextColor(DK.INK); typeface = Ui.regular
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); gravity = Gravity.TOP or Gravity.START
             minLines = 4; maxLines = 6; filters = arrayOf(InputFilter.LengthFilter(500))
-            background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1f), DK.LINE) }
+            background = One.field()
+            setOnFocusChangeListener { _, f -> background = One.field(f) }
             setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
             contentDescription = "What happened"
         }
@@ -347,7 +348,7 @@ object DanceSheets {
         val err = DK.t(ctx, "", 14f, DK.ERR, true, 0).apply { visibility = View.GONE }
         s.body.addView(err, DK.llp(t = 8f))
         var busy = false
-        val btn = DK.button(ctx, "Send report", DIcon(DIcon.FLAG, Color.WHITE, 17f), colors = intArrayOf(Ui.c("#f43f5e"), Ui.c("#be123c")))
+        val btn = DK.button(ctx, "Send report", DIcon(DIcon.FLAG, Color.WHITE, 17f), colors = intArrayOf(Ui.c("#f43f5e"), One.RED))
         btn.setOnClickListener {
             if (busy) return@setOnClickListener
             val d = details.text.toString().trim()
@@ -405,9 +406,10 @@ object DanceSheets {
         val a = lab.length; lab.append(" (optional)"); lab.setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a, lab.length, 0)
         s.body.addView(DK.t(ctx, lab, 14.5f, DK.INK), DK.llp(t = 14f, b = 6f))
         val name = EditText(ctx).apply {
-            hint = "e.g. Laung Laachi"; setHintTextColor(Ui.c("#8f9bb7")); setTextColor(DK.INK); typeface = Ui.regular
+            hint = "e.g. Laung Laachi"; setHintTextColor(One.HINT); setTextColor(DK.INK); typeface = Ui.regular
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15.5f)); isSingleLine = true; filters = arrayOf(InputFilter.LengthFilter(60))
-            background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1f), DK.LINE) }
+            background = One.field()
+            setOnFocusChangeListener { _, f -> background = One.field(f) }
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
             contentDescription = "Song name"
         }
@@ -449,7 +451,7 @@ object DanceSheets {
         s.body.addView(DK.t(ctx, text, 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
         val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(DK.lineButton(ctx, "Cancel").apply { contentDescription = "Cancel"; setOnClickListener { s.close() } }, DK.llp(0, Ui.dpi(50f), 1f, r = 5f))
-        row.addView(DK.button(ctx, yes, colors = intArrayOf(Ui.c("#f43f5e"), Ui.c("#be123c"))).apply { contentDescription = yes; setOnClickListener { s.close(); onYes() } }, DK.llp(0, Ui.dpi(50f), 1f, l = 5f))
+        row.addView(DK.button(ctx, yes, colors = intArrayOf(Ui.c("#f43f5e"), One.RED)).apply { contentDescription = yes; setOnClickListener { s.close(); onYes() } }, DK.llp(0, Ui.dpi(50f), 1f, l = 5f))
         s.body.addView(row)
         screen.sheets.open(s)
     }
@@ -479,7 +481,7 @@ object DanceSheets {
             tx.addView(DK.t(ctx, info.label, 15.5f, DK.INK))
             tx.addView(DK.t(ctx, info.line, 12.5f, DK.SUB, false, 2))
             row.addView(tx, DK.llp(0, DK.WRAP, 1f))
-            row.addView(Ui.text(ctx, "${info.fee}", 12f, Ui.c("#92400e")).apply {
+            row.addView(Ui.text(ctx, "${info.fee}", 12f, One.AMBER).apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
             })
             modeRows.add(row)
@@ -487,9 +489,10 @@ object DanceSheets {
         }
         s.body.addView(DK.t(ctx, "Live title (optional)", 13.5f, DK.INK), DK.llp(t = 6f, b = 6f))
         val title = EditText(ctx).apply {
-            hint = "e.g. Bollywood Night 💃"; setHintTextColor(Ui.c("#8f9bb7")); setTextColor(DK.INK); typeface = Ui.regular
+            hint = "e.g. Bollywood Night 💃"; setHintTextColor(One.HINT); setTextColor(DK.INK); typeface = Ui.regular
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15.5f)); isSingleLine = true; filters = arrayOf(InputFilter.LengthFilter(40))
-            background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1f), DK.LINE) }
+            background = One.field()
+            setOnFocusChangeListener { _, f -> background = One.field(f) }
             setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
             contentDescription = "Live title"
         }
@@ -505,8 +508,8 @@ object DanceSheets {
             langRow.addView(c, DK.llp(DK.WRAP, Ui.dpi(34f), r = 6f))
         }
         s.body.addView(android.widget.HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(langRow) }, DK.llp())
-        val note = DK.t(ctx, "", 13f, Ui.c("#78350f"), false, 0).apply {
-            background = GradientDrawable().apply { setColor(Ui.c("#fff7e6")); cornerRadius = Ui.dp(14f); setStroke(Ui.dpi(1f), Ui.c("#f7d58a")) }
+        val note = DK.t(ctx, "", 13f, One.AMBER, false, 0).apply {
+            background = GradientDrawable().apply { setColor(One.AMBER_BG); cornerRadius = Ui.dp(14f) }
             setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)); setLineSpacing(0f, 1.25f)
         }
         s.body.addView(note, DK.llp(t = 12f))
@@ -521,7 +524,7 @@ object DanceSheets {
         paint = {
             modeRows.forEach { row ->
                 val on = row.tag == mode
-                row.background = GradientDrawable().apply { setColor(if (on) Ui.c("#f2efff") else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
+                row.background = GradientDrawable().apply { setColor(if (on) One.TINT else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
                 val ic = row.getChildAt(0) as FrameLayout
                 ic.removeAllViews()
                 ic.background = if (on) DK.grad(DK.GRAD, 13f) else GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(13f) }
@@ -579,7 +582,7 @@ object DanceSheets {
                 val requested = r.optInt("seat")
                 val who = if (page.roomJson()?.optString("mode") == "team" && DanceTeams.valid(requested)) name + " · " + DanceTeams.team(requested) + " #" + requested else name
                 row.addView(DK.t(ctx, who, 14f, DK.INK, true, 2), DK.llp(0, DK.WRAP, 1f, l = 10f, r = 8f))
-                val no = DK.iconButton(ctx, DIcon(DIcon.X, DK.ERR, 19f), 40f, DK.oval(Ui.c("#fff1f2")), "Decline $name")
+                val no = DK.iconButton(ctx, DIcon(DIcon.X, DK.ERR, 19f), 40f, DK.oval(One.RED_BG), "Decline $name")
                 val canAccept = !running && free > 0
                 val yesBox = FrameLayout(ctx)
                 val yes = DK.button(ctx, "Accept", DIcon(DIcon.CHECK, Color.WHITE, 16f), 40f, 14f).apply {
@@ -652,7 +655,7 @@ object DanceSheets {
             genres.forEach { g ->
                 val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 row.addView(DK.t(ctx, "${DK.GENRE_ICON[g.optString("name")] ?: "🎵"} ${g.optString("name")}", 13.5f, DK.INK), DK.llp(Ui.dpi(104f), DK.WRAP))
-                val track = FracBar(ctx, Ui.c("#ebe7ff"), DK.GRAD, 6f).apply { frac = g.optInt("count").toFloat() / max }
+                val track = FracBar(ctx, One.TINT, DK.GRAD, 6f).apply { frac = g.optInt("count").toFloat() / max }
                 row.addView(track, DK.llp(0, Ui.dpi(12f), 1f, l = 8f, r = 8f))
                 row.addView(Ui.text(ctx, "${g.optInt("count")}", 14f, DK.INK).apply { gravity = Gravity.END }, DK.llp(Ui.dpi(26f), DK.WRAP))
                 box.addView(row, DK.llp(b = 6f))
@@ -680,7 +683,7 @@ object DanceSheets {
                     val g = r.optString("genre")
                     tx.addView(DK.t(ctx, "${DK.GENRE_ICON[g] ?: "🎵"} $g${if (r.optString("style").isNotBlank()) " · ${r.optString("style")}" else ""}${if (r.optString("song").isNotBlank()) " · “${r.optString("song")}”" else ""}", 12.5f, DK.SUB, false, 2))
                     row.addView(tx, DK.llp(0, DK.WRAP, 1f))
-                    row.addView(DK.iconButton(ctx, DIcon(DIcon.X, DK.ERR, 17f), 36f, DK.oval(Ui.c("#fff1f2")), "Remove request").apply { setOnClickListener { answer(listOf(id), "rejected", "x$id") } }, DK.llp(Ui.dpi(36f), Ui.dpi(36f), r = 8f))
+                    row.addView(DK.iconButton(ctx, DIcon(DIcon.X, DK.ERR, 17f), 36f, DK.oval(One.RED_BG), "Remove request").apply { setOnClickListener { answer(listOf(id), "rejected", "x$id") } }, DK.llp(Ui.dpi(36f), Ui.dpi(36f), r = 8f))
                     val playBox = FrameLayout(ctx)
                     val play = DK.button(ctx, "Play", DIcon(DIcon.PLAY, Color.WHITE, 13f, Color.WHITE), 36f, 13f).apply {
                         contentDescription = "Mark as played"; elevation = 0f; setPadding(Ui.dpi(11f), 0, Ui.dpi(11f), 0)
@@ -737,8 +740,8 @@ object DanceSheets {
         fun paint() {
             cells.forEach { c ->
                 val on = c.tag == m
-                c.background = if (on) DK.grad(DK.GRAD, 16f) else GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
-                for (k in 0 until c.childCount) (c.getChildAt(k) as TextView).setTextColor(if (on) Color.WHITE else DK.INK)
+                c.background = Tf.box(if (on) One.TINT else Color.WHITE, 16f, 1.5f, if (on) One.PRI else One.EDGE)
+                for (k in 0 until c.childCount) (c.getChildAt(k) as TextView).setTextColor(if (on) One.DEEP else DK.INK)
                 c.isSelected = on
             }
             if (!busy) start.showLabel(R.string.label_dance_sheets_start_min_battle, m)
@@ -837,7 +840,7 @@ object DanceSheets {
                 }
                 cell.addView(Ui.text(ctx, "", 30f, DK.INK, false).apply { tag = "e"; gravity = Gravity.CENTER })
                 cell.addView(DK.t(ctx, "", 11.5f, DK.INK).apply { tag = "n"; gravity = Gravity.CENTER })
-                cell.addView(Ui.text(ctx, "", 11.5f, Ui.c("#92400e")).apply { tag = "p"; setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(12f), null, null, null); compoundDrawablePadding = Ui.dpi(2f) })
+                cell.addView(Ui.text(ctx, "", 11.5f, One.AMBER).apply { tag = "p"; setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(12f), null, null, null); compoundDrawablePadding = Ui.dpi(2f) })
                 cell.layoutParams = androidx.recyclerview.widget.RecyclerView.LayoutParams(DK.MATCH, DK.WRAP).apply { setMargins(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
                 return object : androidx.recyclerview.widget.RecyclerView.ViewHolder(cell) {}
             }
@@ -848,7 +851,7 @@ object DanceSheets {
                 v.findViewWithTag<TextView>("n").text = g.name
                 v.findViewWithTag<TextView>("p").text = DK.n(g.price)
                 val on = g.id == sel
-                v.background = GradientDrawable().apply { setColor(if (on) Ui.c("#f2efff") else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
+                v.background = GradientDrawable().apply { setColor(if (on) One.TINT else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
                 v.contentDescription = "${g.name}, ${g.price} coins"
                 v.setOnClickListener { sel = g.id; paint() }
             }
@@ -863,7 +866,7 @@ object DanceSheets {
                 val on = t.optString("user_id") == to
                 val chip = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = GradientDrawable().apply { setColor(if (on) Ui.c("#f2efff") else Color.WHITE); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
+                    background = GradientDrawable().apply { setColor(if (on) One.TINT else Color.WHITE); cornerRadius = Ui.dp(99f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
                     setPadding(Ui.dpi(4f), 0, Ui.dpi(12f), 0)
                     isClickable = true; contentDescription = "Gift to ${t.optString("name")}"
                     setOnClickListener { to = t.optString("user_id"); paint() }
@@ -882,8 +885,7 @@ object DanceSheets {
             }
             counts.forEachIndexed { i, c ->
                 val on = DK.GIFT_COUNTS[i] == count
-                c.setTextColor(if (on) Color.WHITE else DK.INK)
-                c.background = if (on) DK.grad(DK.GRAD, 10f) else GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(10f); setStroke(Ui.dpi(1f), DK.LINE) }
+                One.paintChip(c, on)
                 c.setOnClickListener { count = DK.GIFT_COUNTS[i]; paint() }
             }
             adapter.notifyItemRangeChanged(0, adapter.itemCount)

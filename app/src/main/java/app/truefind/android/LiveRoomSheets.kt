@@ -42,9 +42,9 @@ object LiveRoomSheets {
 
     /** a menu row: icon + label (red for leaving / ending) */
     private fun menuRow(ctx: Context, icon: String, label: String, red: Boolean, click: () -> Unit): View =
-        Ui.text(ctx, label, 16f, if (red) Ui.c("#dc2626") else DK.INK).apply {
+        Ui.text(ctx, label, 16f, if (red) One.RED else DK.INK).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, if (red) Ui.c("#dc2626") else DK.PURPLE, 22f), null, null, null)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(icon, if (red) One.RED else DK.PURPLE, 22f), null, null, null)
             compoundDrawablePadding = Ui.dpi(14f)
             setPadding(Ui.dpi(6f), 0, Ui.dpi(6f), 0)
             minHeight = Ui.dpi(52f)
@@ -106,7 +106,7 @@ object LiveRoomSheets {
             row.addView(DK.t(ctx, medal, if (i < 3) 22f else 15f, DK.SUB, true, 0).apply { gravity = Gravity.CENTER }, DK.llp(Ui.dpi(34f), DK.WRAP))
             row.addView(AvatarView(ctx, 40f).apply { set(m.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, l = 4f))
             row.addView(LK.ellipsize(DK.t(ctx, m.optString("name"), 15.5f, DK.INK)), DK.llp(0, DK.WRAP, 1f, l = 12f, r = 8f))
-            row.addView(Ui.text(ctx, LK.n(coins), 15f, Ui.c("#B45309")).apply {
+            row.addView(Ui.text(ctx, LK.n(coins), 15f, One.AMBER).apply {
                 gravity = Gravity.CENTER_VERTICAL; setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(18f), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
             })
             if (i > 0) s.body.addView(divider(ctx), DK.llp(DK.MATCH, Ui.dpi(1f)))
@@ -137,9 +137,9 @@ object LiveRoomSheets {
         val audioGuest = co && live.optString("media") == "audio"
         tx.addView(when {
             hostP -> LK.hostTag(ctx, false, true)
-            co && video -> Ui.text(ctx, if (audioGuest) "🎙 On a seat · audio only" else "🎥 On a seat · video", 11.5f, Ui.c("#4a2fc5")).apply {
+            co && video -> Ui.text(ctx, if (audioGuest) "🎙 On a seat · audio only" else "🎥 On a seat · video", 11.5f, One.DEEP).apply {
                 gravity = Gravity.CENTER; isSingleLine = true; minHeight = Ui.dpi(20f); setPadding(Ui.dpi(7f), 0, Ui.dpi(7f), 0)
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#e1dbff"), Ui.c("#bfb0ff"))).apply { cornerRadius = Ui.dp(99f) }
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.EDGE, One.TINT2)).apply { cornerRadius = Ui.dp(99f) }
             }
             co -> LK.hostTag(ctx, true, true)
             else -> DK.t(ctx, "In the room", 13.5f, DK.SUB, false)
@@ -257,7 +257,7 @@ object LiveRoomSheets {
             }, ViewGroup.MarginLayoutParams(DK.WRAP, Ui.dpi(36f)))
         }
         paintShots()
-        val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { visibility = View.GONE }
+        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }
         s.body.addView(err, DK.llp(t = 10f))
         val send = LiveSheets.busyButton(ctx, "Send Report", DIcon(DIcon.FLAG, Color.WHITE, 19f))
         s.body.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 14f))
@@ -302,7 +302,7 @@ object LiveRoomSheets {
         val s = LiveSheets.sheet(screen, "Block ${u.optString("name")}?")
         val isHostP = u.optString("user_id") == page.host()?.optString("user_id")
         s.body.addView(DK.t(ctx, "You won't see their messages in rooms and they can't contact you.${if (isHostP) " You will leave this room." else ""}", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 16f))
-        val err = DK.t(ctx, "", 14f, Ui.c("#dc2626"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         s.body.addView(err, DK.llp(b = 8f))
         val b = LiveSheets.busyButton(ctx, "Block", DIcon(DIcon.BAN, Color.WHITE, 19f), colors = LK.RED_GRAD)
         s.body.addView(b.box, DK.llp(DK.MATCH, Ui.dpi(50f)))
@@ -339,7 +339,7 @@ object LiveRoomSheets {
             val seatsTxt = if (left > 0) "$left seat${if (left > 1) "s" else ""} free now." else "All seats are taken right now."
             box.addView(DK.t(ctx, "$lead $seatsTxt", 14f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(b = 12f))
             if (!isHost && !page.onSeat()) {
-                if (me.optBoolean("invited")) box.addView(DK.button(ctx, "Host invited you · Pay & Join", DIcon(DIcon.CHECK, Color.WHITE, 20f), colors = intArrayOf(Ui.c("#22c55e"), Ui.c("#15803d"))).apply {
+                if (me.optBoolean("invited")) box.addView(DK.button(ctx, "Host invited you · Pay & Join", DIcon(DIcon.CHECK, Color.WHITE, 20f), colors = intArrayOf(Ui.c("#22c55e"), One.GREEN)).apply {
                     setOnClickListener { s.close(); joinDialog(page) }
                 }, DK.llp(DK.MATCH, Ui.dpi(50f), b = 12f))
                 else if (me.optBoolean("wish")) box.addView(DK.lineButton(ctx, "Cancel my request", DIcon(DIcon.HAND, DK.PURPLE, 20f)).apply {
@@ -358,7 +358,7 @@ object LiveRoomSheets {
                 val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
                 tx.addView(DK.t(ctx, if (u.optString("user_id") == page.myId()) "You" else u.optString("name"), 15.5f, DK.INK))
                 val inv = u.optBoolean("invited")
-                tx.addView(DK.t(ctx, if (inv) "Invited to a seat" else "Wants to join", 12.5f, if (inv) Ui.c("#16a34a") else DK.SUB, inv))
+                tx.addView(DK.t(ctx, if (inv) "Invited to a seat" else "Wants to join", 12.5f, if (inv) One.GREEN else DK.SUB, inv))
                 row.addView(tx, DK.llp(0, DK.WRAP, 1f))
                 if (isHost && !inv) {
                     val inviteBtn = DK.button(ctx, "Invite", null, 38f, 14f).apply { setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); contentDescription = "Invite ${u.optString("name")}" }
@@ -390,12 +390,12 @@ object LiveRoomSheets {
             background = DK.oval(DK.SOFT)
             addView(ImageView(ctx).apply { setImageDrawable(DIcon(if (audio) DIcon.MIC else LK.USER_PLUS, DK.PURPLE, 32f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
         }, DK.llp(Ui.dpi(64f), Ui.dpi(64f)))
-        c.addView(DK.t(ctx, "Join as Co-Host?", 22f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-        c.addView(DK.t(ctx, "Host is requesting coins to join the ${if (audio) "audio" else "live"} as Co-Host${if (audio) ". Your mic will be on." else ". Your camera and mic will be on."}", 15f, Ui.c("#414d69"), false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+        c.addView(One.title(ctx, "Join as Co-Host?", 22f).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
+        c.addView(DK.t(ctx, "Host is requesting coins to join the ${if (audio) "audio" else "live"} as Co-Host${if (audio) ". Your mic will be on." else ". Your camera and mic will be on."}", 15f, One.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
         val fee = page.fee()
         val pill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#f0edff"), Ui.c("#e9e3ff"))).apply { cornerRadius = Ui.dp(18f) }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.TINT, One.TINT)).apply { cornerRadius = Ui.dp(18f) }
             setPadding(Ui.dpi(26f), Ui.dpi(12f), Ui.dpi(26f), Ui.dpi(12f))
         }
         val coins2 = FrameLayout(ctx)
@@ -409,11 +409,11 @@ object LiveRoomSheets {
         LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
             if (r.ok) { mine.showLabel(R.string.label_live_room_sheets_your_coins, LK.n(r.data.optJSONObject("wallet")?.optLong("coins") ?: 0)); mine.visibility = View.VISIBLE }
         }
-        val err = DK.t(ctx, "", 14f, Ui.c("#be123c"), true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         c.addView(err, DK.llp(DK.WRAP, DK.WRAP, t = 10f))
-        val pay = LiveSheets.busyButton(ctx, "Pay & Join", null, 54f, sizeDp = 18f)
+        val pay = LiveSheets.busyButton(ctx, "Pay & Join", null, One.BTN, sizeDp = 16f)
         pay.btn.contentDescription = "Pay & Join"
-        c.addView(pay.box, DK.llp(DK.MATCH, Ui.dpi(54f), t = 16f))
+        c.addView(pay.box, DK.llp(DK.MATCH, Ui.dpi(One.BTN), t = 16f))
         c.addView(DK.t(ctx, "Coins are not returned if you leave or the host removes you.", 12f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
         pay.btn.setOnClickListener {
             if (pay.busy) return@setOnClickListener
@@ -470,7 +470,7 @@ object LiveRoomSheets {
                 setOnClickListener { s.close(); page.act("rate", JSONObject().put("up", up), "Thanks for rating!") }
                 Ui.pressable(this, 0.97f)
             }
-            b.addView(ImageView(ctx).apply { setImageDrawable(DIcon(icon, if (up) DK.PURPLE else Ui.c("#94a3b8"), 30f)) })
+            b.addView(ImageView(ctx).apply { setImageDrawable(DIcon(icon, if (up) DK.PURPLE else One.HINT, 30f)) })
             b.addView(Ui.text(ctx, label, 15f, DK.INK).apply { gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 8f))
             row.addView(b, DK.llp(0, DK.WRAP, 1f, l = if (i == 0) 0f else 12f))
         }
@@ -493,7 +493,7 @@ object LiveRoomSheets {
         private val ctx = page.screen.context
         val s = DanceSheet(ctx, screen.layer, null, scroll = false, pad = false, maxFraction = 0.82f, onClosed = { if (page.panel === this) page.panel = null; usersTimer?.let { t -> page.removeCallbacks(t) } })
         private val wrap = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(16f)) }
-        private val tabsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = GradientDrawable().apply { setColor(Ui.c("#ebe7ff")); cornerRadius = Ui.dp(26f) }; setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
+        private val tabsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = GradientDrawable().apply { setColor(One.TINT); cornerRadius = Ui.dp(26f) }; setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
         private val content = FrameLayout(ctx)
         private var chatAdapter: ChatAdapter? = null
         private var chatRv: RecyclerView? = null
@@ -539,15 +539,15 @@ object LiveRoomSheets {
             if (giftsOnly) {
                 tabsRow.background = null
                 tabsRow.setPadding(0, 0, 0, 0)
-                tabsRow.addView(Ui.text(ctx, "Send a gift", 19f, DK.INK).apply { gravity = Gravity.CENTER; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
+                tabsRow.addView(One.title(ctx, "Send a gift", 20f).apply { gravity = Gravity.CENTER_VERTICAL; contentDescription = "Gifts title" }, DK.llp(0, Ui.dpi(36f), 1f))
                 return
             }
             val viewers = page.room()?.optLong("viewers") ?: 0
             listOf("chat" to "Chat", "users" to "Users (${LK.c(viewers)})", "gifts" to "Gifts", "info" to "Info").forEach { (k, l) ->
                 val on = k == tab
-                tabsRow.addView(Ui.text(ctx, l, 14.5f, if (on) Color.WHITE else DK.INK).apply {
+                tabsRow.addView(Ui.text(ctx, l, 14.5f, if (on) One.PRI else One.SUB).apply {
                     gravity = Gravity.CENTER; isSingleLine = true
-                    background = if (on) DK.grad(DK.GRAD, 22f) else null
+                    background = if (on) DK.pill(Color.WHITE) else null
                     contentDescription = l; isClickable = true; isSelected = on
                     setOnClickListener { if (tab != k || sub != null) show(k, null) }
                 }, DK.llp(0, Ui.dpi(40f), if (k == "users") 1.35f else 1f))
@@ -612,9 +612,9 @@ object LiveRoomSheets {
                 chips.removeAllViews()
                 listOf("all" to "All (${LK.c(d.optLong("total"))})", "online" to "Online (${LK.c(d.optLong("online"))})", "hosts" to "Hosts (${d.optInt("hosts")})").forEach { (k, l) ->
                     val on = usersFilter == k
-                    chips.addView(Ui.text(ctx, l, 14f, if (on) Color.WHITE else DK.INK).apply {
+                    chips.addView(Ui.text(ctx, l, 14f, DK.INK).apply {
                         gravity = Gravity.CENTER; contentDescription = l; isClickable = true; isSelected = on
-                        background = if (on) DK.grad(DK.GRAD, 19f) else DK.pill(Color.WHITE, DK.LINE, 1.5f)
+                        One.paintChip(this, on)
                         setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
                         if (k == "online") { setCompoundDrawablesRelativeWithIntrinsicBounds(object : android.graphics.drawable.Drawable() {
                             private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#22c55e") }
@@ -721,10 +721,10 @@ object LiveRoomSheets {
             col.addView(countRow, DK.llp(t = 10f))
             val err = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(Ui.c("#fff1f2")); cornerRadius = Ui.dp(12f) }
+                background = GradientDrawable().apply { setColor(One.RED_BG); cornerRadius = Ui.dp(12f) }
                 setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)); visibility = View.GONE
             }
-            val errTv = DK.t(ctx, "", 14f, Ui.c("#be123c"), true, 0)
+            val errTv = DK.t(ctx, "", 14f, One.RED, true, 0)
             err.addView(errTv, DK.llp(0, DK.WRAP, 1f))
             err.addView(Ui.text(ctx, "Recharge", 14f, DK.PURPLE).apply { isClickable = true; setPadding(Ui.dpi(8f), Ui.dpi(4f), 0, Ui.dpi(4f)); setOnClickListener { s.close(); screen.nav.go("/wallet") } })
             col.addView(err, DK.llp(t = 10f))
@@ -755,7 +755,7 @@ object LiveRoomSheets {
                     v.findViewWithTag<TextView>("n").text = g.name
                     v.findViewWithTag<TextView>("p").text = LK.n(g.price)
                     val on = sel?.id == g.id
-                    v.background = if (on) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#f1eeff"), Color.WHITE)).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(2f), DK.PURPLE) }
+                    v.background = if (on) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(One.TINT, Color.WHITE)).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(2f), DK.PURPLE) }
                         else GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = Ui.dp(16f) }
                     v.elevation = 0f
                     v.contentDescription = "${g.name}, ${g.price} coins"
@@ -814,8 +814,7 @@ object LiveRoomSheets {
                 }
                 countViews.forEachIndexed { i, v ->
                     val on = LK.GIFT_COUNTS[i] == count
-                    v.setTextColor(if (on) Color.WHITE else DK.INK)
-                    v.background = if (on) DK.grad(DK.GRAD, 17f) else DK.pill(DK.SOFT, DK.SOFT, 1f)
+                    One.paintChip(v, on)
                     v.isSelected = on
                     v.setOnClickListener { count = LK.GIFT_COUNTS[i]; paint() }
                 }
@@ -877,14 +876,14 @@ object LiveRoomSheets {
                     val f = page.followed
                     head.addView(DK.button(ctx, if (f) "Following" else "Follow", DIcon(if (f) DIcon.CHECK else LK.STAR, if (f) DK.PURPLE else Color.WHITE, 16f), 40f, 14.5f).apply {
                         setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0); elevation = 0f
-                        if (f) { background = DK.pill(Ui.c("#eae5ff")); setTextColor(DK.PURPLE) }
+                        if (f) { background = DK.pill(One.TINT); setTextColor(DK.PURPLE) }
                         setOnClickListener { page.toggleFollow(false) }
                     }, DK.llp(DK.WRAP, Ui.dpi(40f)))
                 }
                 col.addView(head)
                 val hostRow = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                    background = GradientDrawable().apply { setColor(One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                     setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
                     isClickable = true; contentDescription = "Host ${host.optString("name")}"
                     setOnClickListener { openHostSheet(page) }
@@ -910,7 +909,7 @@ object LiveRoomSheets {
                     }, DK.llp(Ui.dpi(44f), Ui.dpi(44f)))
                     val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
                     t.addView(DK.t(ctx, title, 16f, DK.INK))
-                    if (subT != null) t.addView(DK.t(ctx, subT, 13.5f, Ui.c("#414d69"), false, 3).apply { setLineSpacing(0f, 1.15f) }, DK.llp(t = 2f))
+                    if (subT != null) t.addView(DK.t(ctx, subT, 13.5f, One.SUB, false, 3).apply { setLineSpacing(0f, 1.15f) }, DK.llp(t = 2f))
                     if (extra != null) t.addView(extra, DK.llp(t = 4f))
                     r.addView(t, DK.llp(0, DK.WRAP, 1f))
                     r.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.CHEVRON_RIGHT, DK.SUB, 20f)) })
@@ -950,7 +949,7 @@ object LiveRoomSheets {
             val col = subPage()
             subHead(col, "Room Stats")
             var period = "day"
-            val tabs = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = GradientDrawable().apply { setColor(Ui.c("#ebe7ff")); cornerRadius = Ui.dp(24f) }; setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
+            val tabs = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; background = GradientDrawable().apply { setColor(One.TINT); cornerRadius = Ui.dp(24f) }; setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)) }
             col.addView(tabs)
             val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             col.addView(body)
@@ -960,8 +959,8 @@ object LiveRoomSheets {
                 tabs.removeAllViews()
                 listOf("day" to "Daily", "week" to "Weekly").forEach { (k, l) ->
                     val on = k == period
-                    tabs.addView(Ui.text(ctx, l, 15f, if (on) Color.WHITE else DK.INK).apply {
-                        gravity = Gravity.CENTER; background = if (on) DK.grad(DK.GRAD, 20f) else null; isClickable = true; isSelected = on; contentDescription = l
+                    tabs.addView(Ui.text(ctx, l, 15f, if (on) One.PRI else One.SUB).apply {
+                        gravity = Gravity.CENTER; background = if (on) DK.pill(Color.WHITE) else null; isClickable = true; isSelected = on; contentDescription = l
                         setOnClickListener { if (period != k) { period = k; paintTabs(); load() } }
                     }, DK.llp(0, Ui.dpi(40f), 1f))
                 }
@@ -985,7 +984,7 @@ object LiveRoomSheets {
                             val (ic, v, l) = tiles[rowI * 2 + ci]
                             val t = LinearLayout(ctx).apply {
                                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                                background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                                background = GradientDrawable().apply { setColor(One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                                 setPadding(Ui.dpi(12f), Ui.dpi(13f), Ui.dpi(12f), Ui.dpi(13f))
                             }
                             t.addView(ImageView(ctx).apply { setImageDrawable(DIcon(ic, DK.PURPLE, 26f)) })
@@ -999,7 +998,7 @@ object LiveRoomSheets {
                     }
                     val gift = LinearLayout(ctx).apply {
                         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#ede9ff"), Ui.c("#f8f6ff"))).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.TINT, One.SOFT)).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                         setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f))
                     }
                     gift.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.GIFT, DK.PURPLE, 34f)) })
@@ -1024,13 +1023,13 @@ object LiveRoomSheets {
             subHead(col, "Room Rules")
             val top = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#e9e3ff"), Ui.c("#f5f3ff"))).apply { cornerRadius = Ui.dp(18f) }
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.TINT, One.SOFT)).apply { cornerRadius = Ui.dp(18f) }
                 setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f))
             }
             top.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.SHIELD_CHECK, DK.PURPLE, 46f)) })
             val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(14f), 0, 0, 0) }
             tc.addView(DK.t(ctx, "Room Rules", 18.5f, DK.INK))
-            tc.addView(DK.t(ctx, "Follow these rules to keep the room safe, respectful and fun for everyone.", 13.5f, Ui.c("#414d69"), false, 0).apply { setLineSpacing(0f, 1.15f) })
+            tc.addView(DK.t(ctx, "Follow these rules to keep the room safe, respectful and fun for everyone.", 13.5f, One.SUB, false, 0).apply { setLineSpacing(0f, 1.15f) })
             top.addView(tc, DK.llp(0, DK.WRAP, 1f))
             col.addView(top)
             listOf(Triple(DIcon.SHIELD_CHECK, "Be Respectful", "Treat everyone with kindness and respect. No bad language."),
@@ -1077,15 +1076,15 @@ object LiveRoomSheets {
                 val max = d.optBoolean("max")
                 val xp = d.optLong("xp"); val lxp = d.optLong("level_xp"); val nxp = d.optLong("next_xp")
                 val pct = if (max) 1f else ((xp - lxp).toFloat() / max(1L, nxp - lxp)).coerceIn(0f, 1f)
-                tc.addView(FracBar(ctx, Ui.c("#e5e0ff"), DK.GRAD, 6f).apply { frac = pct }, DK.llp(DK.MATCH, Ui.dpi(12f), t = 8f))
-                tc.addView(DK.t(ctx, if (max) "${LK.n(xp)} XP · Max level" else if (xp >= nxp) "${LK.n(xp)} XP · XP goal done ✅" else "${LK.n(xp)} / ${LK.n(nxp)} XP", 14.5f, Ui.c("#3d2a90"), true, 0), DK.llp(t = 6f))
+                tc.addView(FracBar(ctx, One.EDGE, DK.GRAD, 6f).apply { frac = pct }, DK.llp(DK.MATCH, Ui.dpi(12f), t = 8f))
+                tc.addView(DK.t(ctx, if (max) "${LK.n(xp)} XP · Max level" else if (xp >= nxp) "${LK.n(xp)} XP · XP goal done ✅" else "${LK.n(xp)} / ${LK.n(nxp)} XP", 14.5f, One.DEEP, true, 0), DK.llp(t = 6f))
                 tc.addView(DK.t(ctx, "${t.label} · ${d.optString("reward")}", 12.5f, DK.SUB, false, 0), DK.llp(t = 2f))
                 top.addView(tc, DK.llp(0, DK.WRAP, 1f))
                 col.addView(top)
                 if (!max) {
                     val nb = LinearLayout(ctx).apply {
                         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#ede9ff"), Ui.c("#f9f8ff"))).apply { cornerRadius = Ui.dp(16f) }
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(One.TINT, One.SOFT)).apply { cornerRadius = Ui.dp(16f) }
                         setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
                     }
                     nb.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.GIFT, Ui.c("#f59e0b"), 30f)) })
@@ -1105,9 +1104,9 @@ object LiveRoomSheets {
                         val c3 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
                         val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
                         line.addView(DK.t(ctx, title, 14.5f, DK.INK), DK.llp(0, DK.WRAP, 1f))
-                        line.addView(DK.t(ctx, note ?: "${LK.n(have)} / ${LK.n(needN)}${if (unit.isNotEmpty()) " $unit" else ""}", 14.5f, Ui.c("#3d2a90"), true), DK.llp(DK.WRAP, DK.WRAP, l = 8f))
+                        line.addView(DK.t(ctx, note ?: "${LK.n(have)} / ${LK.n(needN)}${if (unit.isNotEmpty()) " $unit" else ""}", 14.5f, One.DEEP, true), DK.llp(DK.WRAP, DK.WRAP, l = 8f))
                         c3.addView(line)
-                        if (note == null) c3.addView(FracBar(ctx, Ui.c("#e5e0ff"), DK.GRAD, 4f).apply { frac = if (needN > 0) have.toFloat() / needN else 1f }, DK.llp(DK.MATCH, Ui.dpi(8f), t = 6f))
+                        if (note == null) c3.addView(FracBar(ctx, One.EDGE, DK.GRAD, 4f).apply { frac = if (needN > 0) have.toFloat() / needN else 1f }, DK.llp(DK.MATCH, Ui.dpi(8f), t = 6f))
                         rr.addView(c3, DK.llp(0, DK.WRAP, 1f))
                         col.addView(rr)
                     }
@@ -1132,7 +1131,7 @@ object LiveRoomSheets {
                     "Higher level = higher place in Live Rooms, more trust and more rewards. Maximum level: 40.").forEach { line ->
                     val rr = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
                     rr.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.CHECK, DK.PURPLE, 17f)) }, DK.llp(Ui.dpi(17f), Ui.dpi(17f), t = 1f))
-                    rr.addView(DK.t(ctx, line, 13.5f, Ui.c("#3d2a90"), false, 0).apply { setLineSpacing(0f, 1.2f) }, DK.llp(0, DK.WRAP, 1f, l = 8f))
+                    rr.addView(DK.t(ctx, line, 13.5f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.2f) }, DK.llp(0, DK.WRAP, 1f, l = 8f))
                     rules.addView(rr, DK.llp(t = 6f))
                 }
                 col.addView(rules, DK.llp(t = 14f))
@@ -1167,7 +1166,7 @@ object LiveRoomSheets {
                 val chip = FrameLayout(ctx).apply { addView(LK.levelChip(ctx, i + 1, true), FrameLayout.LayoutParams(DK.WRAP, DK.WRAP, Gravity.START or Gravity.CENTER_VERTICAL)) }
                 val cells = listOf(chip, DK.t(ctx, LK.n(lv.xp), 12.5f, DK.INK, here), DK.t(ctx, "${lv.days}", 12.5f, DK.INK, here), DK.t(ctx, LK.n(lv.hours), 12.5f, DK.INK, here),
                     DK.t(ctx, "${LK.n(lv.visitors)} · ${lv.reward}", 12.5f, DK.INK, here, 0).apply { setLineSpacing(0f, 1.1f) })
-                t.addView(cellRow(cells, if (here) Ui.c("#e9e4ff") else if (i % 2 == 1) Color.WHITE else Ui.c("#f8f7ff"), false))
+                t.addView(cellRow(cells, if (here) One.TINT else if (i % 2 == 1) Color.WHITE else One.SOFT, false))
             }
         }
 
@@ -1251,7 +1250,7 @@ object LiveRoomSheets {
             f.removeAllViews()
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply { setColor(Ui.c("#faf9ff")); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
+                background = GradientDrawable().apply { setColor(One.SOFT); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), DK.LINE) }
                 setPadding(Ui.dpi(10f), Ui.dpi(9f), Ui.dpi(10f), Ui.dpi(9f))
                 isClickable = true; contentDescription = u.optString("name")
                 setOnClickListener { page.panel?.dismiss(); page.openUser(JSONObject(u.toString()).put("self", me)) }
@@ -1263,7 +1262,7 @@ object LiveRoomSheets {
             else nm.append(" ").append(LiveRoomPage.tagOf(u.optString("user_id")))
             c.addView(DK.t(ctx, nm, 16f, DK.INK))
             val onMic = u.optBoolean("on_mic"); val online = u.optBoolean("online")
-            c.addView(Ui.text(ctx, if (onMic) "On mic" else if (online) "Online" else "Away", 13.5f, Ui.c("#3d2a90"), false).apply {
+            c.addView(Ui.text(ctx, if (onMic) "On mic" else if (online) "Online" else "Away", 13.5f, One.DEEP, false).apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (onMic) Ui.c("#ec4899") else if (online) Ui.c("#22c55e") else Ui.c("#bbc3d7")); setSize(Ui.dpi(8f), Ui.dpi(8f)) }, null, null, null)
                 compoundDrawablePadding = Ui.dpi(5f)
             }, DK.llp(DK.WRAP, DK.WRAP, t = 3f))
@@ -1291,7 +1290,7 @@ class RadioDot(ctx: Context) : View(ctx) {
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = DK.PURPLE }
     override fun onDraw(c: Canvas) {
         val r = width / 2f
-        ring.color = if (on) DK.PURPLE else Ui.c("#bfb0ff")
+        ring.color = if (on) DK.PURPLE else One.TINT2
         c.drawCircle(r, r, r - ring.strokeWidth / 2f, ring)
         if (on) c.drawCircle(r, r, Ui.dp(5f), dot)
     }
@@ -1299,7 +1298,7 @@ class RadioDot(ctx: Context) : View(ctx) {
 
 /** The area chart of Room Stats (ActivityChart): the most people each hour today, or each day this week. */
 class ActivityChart(ctx: Context, private val data: List<JSONObject>, private val day: Boolean) : View(ctx) {
-    private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#e8e3ff"); strokeWidth = Ui.dp(1f) }
+    private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.EDGE; strokeWidth = Ui.dp(1f) }
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#6d7995"); textSize = Ui.dp(10f) }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#8367ff"); style = Paint.Style.STROKE; strokeWidth = Ui.dp(2.4f); strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
     private val area = Paint(Paint.ANTI_ALIAS_FLAG)

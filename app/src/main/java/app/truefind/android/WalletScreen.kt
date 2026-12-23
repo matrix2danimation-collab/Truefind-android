@@ -1162,7 +1162,7 @@ class WalletScreen(
             }
             // calls: only the arrow's colour changes, the round background stays as it was (owner, 27 Nov)
             d.contains("missed") -> arrow(WIcons.ARROW_DOWN_LEFT, Ui.c("#DC2626"), if (plus) "#E3F0FD" else "#FDECE3")
-            (d.contains("call") || d.contains("video") || d.contains("voice")) && plus -> arrow(WIcons.ARROW_DOWN_LEFT, Ui.c("#111111"), "#E3F0FD")
+            (d.contains("call") || d.contains("video") || d.contains("voice")) && plus -> arrow(WIcons.ARROW_DOWN_LEFT, One.INK, "#E3F0FD")
             d.contains("call") || d.contains("video") || d.contains("voice") -> arrow(WIcons.ARROW_UP_RIGHT, Ui.c("#16A34A"), "#FDECE3")
             plus -> arrow(WIcons.ARROW_DOWN_LEFT, Ui.c("#3B82F6"), "#E3F0FD")
             else -> arrow(WIcons.ARROW_UP_RIGHT, Ui.c("#F07A3A"), "#FDECE3")
@@ -1507,12 +1507,13 @@ class WalletScreen(
             WV.press(this)
         }
 
-        /** picked (owner, 1 Dec, way H): white, a little bigger, a thin edge and a green band down the left edge */
+        /** picked (owner, 1 Dec, way H): white, a little bigger, a thin edge and a band down the left edge (purple like every
+         *  picked thing since 23 Dec 2026; it was green) */
         private fun paint() {
             val g = on
             bg.fill = when { g -> Color.WHITE; offer -> T36.TINT; else -> Color.WHITE }  // theme 36: white tickets on the ice-blue page
             bg.dash = One.TINT2
-            bg.stripe = if (g) WC.payGreen else 0
+            bg.stripe = if (g) One.PRI else 0
             bg.edge = if (g) One.PRI else One.EDGE   // (white tickets on the white page: the app's thin edge)
             invalidate()
             animate().scaleX(if (g) 1.02f else 1f).scaleY(if (g) 1.02f else 1f).setDuration(160).start()
@@ -2124,11 +2125,9 @@ class WalletScreen(
      */
     private fun rcPayBar(title: String, adds: Int, payText: String, busy: Boolean, off: Boolean, line2: String? = null, go: () -> Unit): LinearLayout {
         val ctx = context
-        // black, with the white Pay button (owner, 1 Dec: colour 6 of 8)
+        // green like the coin packs' Pay bar (one look, 23 Dec 2026; it was black — owner, 1 Dec: colour 6 of 8)
         val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#17122A"), Ui.c("#0B0816")),
-            ).apply { cornerRadius = Ui.dp(24f) }
+            background = payFill()
             elevation = Ui.dp(10f)
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
             isClickable = true
@@ -2151,19 +2150,21 @@ class WalletScreen(
             WV.press(this)
         }
         payBtn = btn
-        if (busy) btn.addView(WSpinner(ctx, 16f, Ui.c("#111111")), WV.lp(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
-        btn.addView(WV.text(ctx, payText, 16f, Ui.c("#111111"), true).apply { maxLines = 1 })
+        if (busy) btn.addView(WSpinner(ctx, 16f, One.INK), WV.lp(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
+        btn.addView(WV.text(ctx, payText, 16f, One.INK, true).apply { maxLines = 1 })
         bar.addView(btn, WV.lp(WV.WRAP, Ui.dpi(48f), l = 8f))
         bar.setOnClickListener { if (!off) go() }
         return bar
     }
 
+    /** the Pay bar's green (the same on both sides of the Wallet) */
+    private fun payFill() = android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(One.GREEN, Ui.c("#166534"))).apply { cornerRadius = Ui.dp(24f) }
+
     private fun coinPayBar(p: WPack, opening: Boolean): LinearLayout {
         val ctx = context
         val bar = WV.box(ctx, false, Gravity.CENTER_VERTICAL).apply {
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#15803D"), Ui.c("#166534")),
-            ).apply { cornerRadius = Ui.dp(24f) }
+            background = payFill()
             elevation = Ui.dp(10f)
             setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
             isClickable = true
@@ -2187,8 +2188,8 @@ class WalletScreen(
             WV.press(this)
         }
         payBtn = btn
-        if (opening) btn.addView(WSpinner(ctx, 16f, Ui.c("#111111")), WV.lp(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
-        btn.addView(WV.text(ctx, "Pay ₹${wRupees(p.price)}", 16f, Ui.c("#111111"), true).apply { maxLines = 1 })
+        if (opening) btn.addView(WSpinner(ctx, 16f, One.INK), WV.lp(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
+        btn.addView(WV.text(ctx, "Pay ₹${wRupees(p.price)}", 16f, One.INK, true).apply { maxLines = 1 })
         bar.addView(btn, WV.lp(WV.WRAP, Ui.dpi(48f), l = 8f))
         bar.setOnClickListener { if (!opening) openBuy(p) }
         return bar

@@ -46,20 +46,21 @@ import kotlin.math.roundToInt
  */
 object DK {
     // ── colours (C in LiveRooms.jsx) ──
-    val INK = Ui.c("#1B192C")
-    val SUB = Ui.c("#646478")
-    val LINE = Ui.c("#EBEAF1")
-    val SOFT = Ui.c("#F1ECFF")
-    val PURPLE = Ui.c("#6C3BEF")
-    val DEEP = Ui.c("#5834f8")
+    // (one look, 23 Dec 2026: the app's own colours; the purple run is one flat purple now)
+    val INK = One.INK
+    val SUB = One.SUB
+    val LINE = One.EDGE
+    val SOFT = One.TINT
+    val PURPLE = One.PRI
+    val DEEP = One.DEEP
     val PINK = Ui.c("#ff2d6f")
-    val ROSE = Ui.c("#be123c")
-    val STEP_TEXT = Ui.c("#414d69")
-    val GRAD = intArrayOf(Ui.c("#8569ff"), Ui.c("#6C3BEF"), Ui.c("#5834f8"))
+    val ROSE = One.RED
+    val STEP_TEXT = One.SUB
+    val GRAD = intArrayOf(One.PRI, One.PRI)
     val BAR_A = intArrayOf(Ui.c("#6c4bff"), Ui.c("#8569ff"))
     val BAR_B = intArrayOf(Ui.c("#f43f8e"), Ui.c("#ff6aa8"))
     val GOLD_TEXT = Ui.c("#ffd166")
-    val ERR = Ui.c("#be123c")
+    val ERR = One.RED
 
     // ── modes ──
     class ModeInfo(val key: String, val label: String, val short: String, val fee: Int, val line: String, val banner: String)
@@ -172,21 +173,11 @@ object DK {
     fun glassOval(a: Float = 0.45f): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL; setColor(Ui.ca("#0A142E", a)); setStroke(Ui.dpi(1f), Ui.ca("#ffffff", 0.18f))
     }
-    fun card(radiusDp: Float = 20f, bg: Int = Ui.ca("#ffffff", 0.94f), stroke: Int = LINE): GradientDrawable =
+    fun card(radiusDp: Float = One.R_CARD, bg: Int = Color.WHITE, stroke: Int = LINE): GradientDrawable =
         GradientDrawable().apply { setColor(bg); cornerRadius = Ui.dp(radiusDp); setStroke(Ui.dpi(1f), stroke) }
 
-    /** PAGE_BG: linear-gradient(180deg,#f2efff 0%,#fcfbff 38%,#F1ECFF 100%) */
-    fun pageBg(): Drawable = object : Drawable() {
-        private val p = Paint()
-        override fun draw(c: Canvas) {
-            val b = bounds
-            p.shader = LinearGradient(0f, b.top.toFloat(), 0f, b.bottom.toFloat(), intArrayOf(Ui.c("#f2efff"), Ui.c("#fcfbff"), Ui.c("#F1ECFF")), floatArrayOf(0f, 0.38f, 1f), Shader.TileMode.CLAMP)
-            c.drawRect(b, p)
-        }
-        override fun setAlpha(alpha: Int) {}
-        override fun setColorFilter(colorFilter: ColorFilter?) {}
-        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
-    }
+    /** the page: white like every page */
+    fun pageBg(): Drawable = android.graphics.drawable.ColorDrawable(One.PAGE)
 
     /** STAGE_BG: dark purple with a purple glow top-left and a pink glow top-right */
     fun stageBg(): Drawable = object : Drawable() {
@@ -241,22 +232,20 @@ object DK {
     fun logo(ctx: Context): View = BrandLogo(ctx, 28f)
 
     // ── buttons ──
-    /** btn(): purple pill, white bold text, optional icon */
+    /** the app's main button: a flat purple pill, white bold words, an icon if any */
     fun button(ctx: Context, label: CharSequence, icon: Drawable? = null, heightDp: Float = 50f, sizeDp: Float = 16.5f, colors: IntArray = GRAD): TextView =
         DButton(ctx, label, sizeDp, Color.WHITE).apply {
             gravity = Gravity.CENTER
-            background = grad(colors, heightDp / 2f)
+            background = grad(colors, 999f)
             if (icon != null) { setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null); compoundDrawablePadding = Ui.dpi(8f) }
             setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
             minHeight = Ui.dpi(heightDp)
-            elevation = Ui.dp(5f)
-            outlineSpotShadowColorCompat(Ui.c("#6C3BEF"))
             isClickable = true; isFocusable = true
             Ui.pressable(this, 0.97f)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(heightDp))
         }
-    /** btnLine(): white pill with a purple line */
-    fun lineButton(ctx: Context, label: CharSequence, icon: Drawable? = null, heightDp: Float = 50f, color: Int = PURPLE, stroke: Int = PURPLE, sizeDp: Float = 16f): TextView =
+    /** the app's second button: a white pill with a thin edge */
+    fun lineButton(ctx: Context, label: CharSequence, icon: Drawable? = null, heightDp: Float = 50f, color: Int = DEEP, stroke: Int = LINE, sizeDp: Float = 16f): TextView =
         DButton(ctx, label, sizeDp, color).apply {
             gravity = Gravity.CENTER
             background = pill(Color.WHITE, stroke, 1.5f)
@@ -266,20 +255,17 @@ object DK {
             Ui.pressable(this, 0.97f)
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dpi(heightDp))
         }
-    /** a chip that can be on (purple) or off (white) */
-    fun chip(ctx: Context, label: CharSequence, on: Boolean, heightDp: Float = 34f, sizeDp: Float = 13.5f): TextView =
-        Ui.text(ctx, label, sizeDp, if (on) Color.WHITE else INK).apply {
+    /** a chip to pick: picked = light purple with a purple edge, else white ([One.paintChip]) */
+    fun chip(ctx: Context, label: CharSequence, on: Boolean, heightDp: Float = 36f, sizeDp: Float = 14f): TextView =
+        Ui.text(ctx, label, sizeDp, INK).apply {
             gravity = Gravity.CENTER
             setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0)
-            background = if (on) grad(GRAD, 99f) else pill(Color.WHITE, LINE)
+            One.paintChip(this, on)
             minHeight = Ui.dpi(heightDp)
             isClickable = true
             Ui.pressable(this, 0.97f)
         }
-    fun paintChip(tv: TextView, on: Boolean) {
-        tv.setTextColor(if (on) Color.WHITE else INK)
-        tv.background = if (on) grad(GRAD, 99f) else pill(Color.WHITE, LINE)
-    }
+    fun paintChip(tv: TextView, on: Boolean) = One.paintChip(tv, on)
 
     /** a round icon button */
     fun iconButton(ctx: Context, icon: Drawable, sizeDp: Float, bg: Drawable?, desc: String): FrameLayout = FrameLayout(ctx).apply {
@@ -558,9 +544,9 @@ class DotsSpinner @JvmOverloads constructor(ctx: Context, private val color: Int
 class DanceToast(ctx: Context) : TextView(ctx) {
     private val hideRun = Runnable { animate().alpha(0f).setDuration(200).withEndAction { visibility = GONE }.start() }
     init {
-        setTextColor(Color.WHITE); typeface = Ui.bold; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(14f))
+        setTextColor(Color.WHITE); typeface = Ui.bold; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(14.5f))
         gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f)
-        background = GradientDrawable().apply { setColor(Ui.ca("#0a142e", 0.92f)); cornerRadius = Ui.dp(14f) }
+        background = One.toastBg()
         setPadding(Ui.dpi(16f), Ui.dpi(11f), Ui.dpi(16f), Ui.dpi(11f))
         elevation = Ui.dp(12f)
         visibility = GONE
@@ -590,7 +576,7 @@ class DanceSheet(
     private val maxFraction: Float = 0.88f,
     val onClosed: (() -> Unit)? = null,
 ) : FrameLayout(ctx) {
-    private val dim = View(ctx).apply { setBackgroundColor(Ui.ca("#081125", 0.5f)); alpha = 0f }
+    private val dim = View(ctx).apply { setBackgroundColor(One.SCRIM); alpha = 0f }
     val panel = object : LinearLayout(ctx) {
         override fun onMeasure(wSpec: Int, hSpec: Int) {
             val cap = (host.height * maxFraction).toInt()
@@ -635,21 +621,13 @@ class DanceSheet(
         addView(dim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         dim.setOnClickListener { close() }
         panel.orientation = LinearLayout.VERTICAL
-        panel.background = GradientDrawable().apply {
-            setColor(Color.WHITE)
-            cornerRadii = floatArrayOf(Ui.dp(24f), Ui.dp(24f), Ui.dp(24f), Ui.dp(24f), 0f, 0f, 0f, 0f)
-        }
+        panel.background = One.sheetBg()
         panel.elevation = Ui.dp(16f)
         panel.isClickable = true
-        panel.addView(View(ctx).apply { background = DK.pill(Ui.c("#d4caff")) },
-            LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(4.5f)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = Ui.dpi(9f) })
-        if (title != null) {
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(20f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(4f)) }
-            row.addView(Ui.text(ctx, title, 19f, DK.INK).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(34f), 0, 0, 0) }, LinearLayout.LayoutParams(0, DK.WRAP, 1f))
-            row.addView(DK.iconButton(ctx, DIcon(DIcon.X, DK.INK, 22f), 36f, null, "Close").apply { setOnClickListener { close() } })
-            panel.addView(row)
-        }
-        val p = if (pad) intArrayOf(Ui.dpi(18f), Ui.dpi(8f), Ui.dpi(18f), Ui.dpi(18f)) else intArrayOf(0, 0, 0, 0)
+        panel.setPadding(0, Ui.dpi(10f), 0, 0)
+        panel.addView(One.grabber(ctx), One.grabberLp(if (title != null) 14f else 4f))
+        if (title != null) panel.addView(One.sheetHead(ctx, title) { close() }, LinearLayout.LayoutParams(DK.MATCH, DK.WRAP).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); bottomMargin = Ui.dpi(4f) })
+        val p = if (pad) intArrayOf(Ui.dpi(One.SIDE), Ui.dpi(8f), Ui.dpi(One.SIDE), Ui.dpi(18f)) else intArrayOf(0, 0, 0, 0)
         body.setPadding(p[0], p[1], p[2], p[3])
         if (scroll) {
             val sv = android.widget.ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS; isFillViewport = false }
@@ -742,12 +720,8 @@ class SheetSlot {
     }
 }
 
-/** linear layout background helper: rounded white "card" with soft shadow */
-fun View.danceCard(radiusDp: Float = 20f) {
-    background = DK.card(radiusDp)
-    elevation = Ui.dp(3f)
-    outlineSpotShadowColorCompat(Ui.c("#5834f8"))
-}
+/** the app's white card */
+fun View.danceCard(radiusDp: Float = One.R_CARD) { background = DK.card(radiusDp) }
 
 /** animate a View's alpha 0→1 in (lr-in) */
 fun View.fadeUpIn(delay: Long = 0) {

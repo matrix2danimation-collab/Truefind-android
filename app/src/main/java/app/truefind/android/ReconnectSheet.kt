@@ -33,14 +33,13 @@ object ReconnectSheet {
     /** the person to reconnect with (null: just the plans, from "Get more") */
     class Person(val userId: String, val matchId: String, val name: String, val photo: String, val line: String)
 
-    private val INK = Ui.c("#111111")
-    private val SUB = Ui.c("#525D77")
-    private val SOFT = Ui.c("#636D85")
-    private val PURPLE = Ui.c("#6C4BFF")
-    private val LAV = Ui.c("#EEEAFF")
-    private val LINE = Ui.c("#DED7FF")
-    private val GREEN = Ui.c("#16B85C")
-    private val RED = Ui.c("#DC2626")
+    private val INK = One.INK
+    private val SUB = One.SUB
+    private val SOFT = One.HINT
+    private val PURPLE = One.PRI
+    private val LAV = One.TINT
+    private val LINE = One.EDGE
+    private val RED = One.RED
 
     private var openNow = false
 
@@ -62,12 +61,11 @@ object ReconnectSheet {
         var note = ""
         var noteBad = false
 
-        val box = FrameLayout(ctx).apply { setBackgroundColor(Color.argb(122, 12, 24, 54)); isClickable = true; contentDescription = "Reconnect" }
+        val box = FrameLayout(ctx).apply { setBackgroundColor(One.SCRIM); isClickable = true; contentDescription = "Reconnect" }
         val cardW = minOf(Ui.dpi(360f), hostWidth - Ui.dpi(32f))
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = Tf.box(Color.WHITE, 24f)
-            elevation = Ui.dp(20f); outlineSpotShadowColorCompat(Color.argb(150, 12, 24, 54))
+            background = One.dialogBg()
             setPadding(Ui.dpi(18f), Ui.dpi(22f), Ui.dpi(18f), Ui.dpi(10f))
             isClickable = true
         }
@@ -77,13 +75,7 @@ object ReconnectSheet {
         val frame = FrameLayout(ctx)
         frame.addView(card, FrameLayout.LayoutParams(-1, -2))
         // ✕ at the top right
-        val x = FrameLayout(ctx).apply {
-            background = Tf.circle(Ui.c("#EFECFF")); contentDescription = "Close"; isClickable = true
-            elevation = Ui.dp(22f)   // over the card (it has its own shadow, 20)
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.X, SOFT, 16f, 2.4f)) }, FrameLayout.LayoutParams(Ui.dpi(16f), Ui.dpi(16f), Gravity.CENTER))
-            setOnClickListener { if (!busy) close() }
-        }
-        frame.addView(x, FrameLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f), Gravity.END or Gravity.TOP).apply { topMargin = Ui.dpi(12f); rightMargin = Ui.dpi(12f) })
+        frame.addView(One.x(ctx) { if (!busy) close() }, FrameLayout.LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), Gravity.END or Gravity.TOP).apply { topMargin = Ui.dpi(10f); rightMargin = Ui.dpi(10f) })
         scroll.addView(frame)
         box.addView(scroll, FrameLayout.LayoutParams(cardW, -2, Gravity.CENTER))
         box.setOnClickListener { if (!busy) close() }
@@ -103,9 +95,9 @@ object ReconnectSheet {
             head.addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 30f, 2.1f)) }, FrameLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER))
             card.addView(head, Tf.ll(Ui.dpi(64f), Ui.dpi(64f)))
         }
-        card.addView(Tf.t(ctx, if (person != null) "Reconnect with $first" else "Reconnect plans", 22f, INK).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 10f))
+        card.addView(One.title(ctx, if (person != null) "Reconnect with $first" else "Reconnect plans", 22f).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 10f))
         val subLine = person?.line?.takeIf { it.isNotEmpty() } ?: if (person != null) "Chat and call $first again anytime." else "Chat and call again with people you talked to."
-        card.addView(Tf.t(ctx, subLine, 13.5f, SUB, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 4f))
+        card.addView(Tf.t(ctx, subLine, 14f, SUB, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 4f))
 
         // ── what Reconnect gives ──
         val feats = Tf.row(ctx, Gravity.TOP)
@@ -115,7 +107,7 @@ object ReconnectSheet {
                 background = Tf.box(LAV, 12f)
                 addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(icon, PURPLE, 19f, 2.1f)) }, FrameLayout.LayoutParams(Ui.dpi(19f), Ui.dpi(19f), Gravity.CENTER))
             }, Tf.ll(Ui.dpi(38f), Ui.dpi(38f)))
-            f.addView(Tf.t(ctx, label, 12f, Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 6f))
+            f.addView(Tf.t(ctx, label, 12.5f, INK).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W, t = 6f))
             feats.addView(f, Tf.ll(0, Tf.W, 1f, l = 2f, r = 2f))
         }
         card.addView(feats, Tf.ll(Tf.M, Tf.W, t = 16f))
@@ -125,10 +117,7 @@ object ReconnectSheet {
         card.addView(body, Tf.ll(Tf.M, Tf.W, t = 8f))
         val noteView = Tf.t(ctx, "", 13f, RED, false).apply { gravity = Gravity.CENTER; visibility = View.GONE }
         card.addView(noteView, Tf.ll(Tf.M, Tf.W, t = 10f))
-        val later = Tf.t(ctx, "Not now", 14.5f, SOFT).apply {
-            gravity = Gravity.CENTER; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(6f)); isClickable = true
-            setOnClickListener { if (!busy) close() }
-        }
+        val later = One.textBtn(ctx, "Not now") { if (!busy) close() }.apply { setPadding(0, Ui.dpi(12f), 0, Ui.dpi(6f)) }
         card.addView(later, Tf.ll(Tf.M, Tf.W))
 
         fun say(t: String, bad: Boolean) { note = t; noteBad = bad }
@@ -222,9 +211,9 @@ object ReconnectSheet {
             }
         }
 
-        fun bigButton(label: CharSequence, fill: Int, onTap: () -> Unit): View {
+        fun bigButton(label: CharSequence, kind: String, onTap: () -> Unit): View {
             val b = FrameLayout(ctx).apply {
-                background = Tf.box(fill, 14f); elevation = Ui.dp(4f); outlineSpotShadowColorCompat(fill)
+                background = One.btnBg(kind)
                 isClickable = true; contentDescription = label.toString().replace("\uFFFC", "coins").replace("\u2060", "")
                 setOnClickListener { onTap() }
             }
@@ -238,29 +227,29 @@ object ReconnectSheet {
             val on = p.key == planKey
             val r = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = Tf.box(Color.WHITE, 14f, if (on) 2f else 1.5f, if (on) GREEN else LINE)
+                background = Tf.box(if (on) One.TINT else Color.WHITE, One.R_FIELD, 1.5f, if (on) PURPLE else LINE)
                 clipToOutline = true
                 isClickable = true; contentDescription = "${p.name} plan, ${p.coins} coins, ${p.days}, ${p.credits} Reconnects"
                 setOnClickListener { if (!busy && planKey != p.key) { planKey = p.key; render() } }
             }
             val left = Tf.col(ctx).apply { setPadding(Ui.dpi(14f), 0, Ui.dpi(6f), 0) }
             val name = Tf.row(ctx)
-            name.addView(Tf.t(ctx, p.name, 15.5f, Ui.c("#0D1A3A")))
+            name.addView(Tf.t(ctx, p.name, 15.5f, INK))
             if (p.tag != null) name.addView(Tf.t(ctx, p.tag, 10.5f, Color.WHITE).apply {
-                background = Tf.box(Ui.c("#EF4444"), 6f); setPadding(Ui.dpi(6f), Ui.dpi(2f), Ui.dpi(6f), Ui.dpi(2f))
+                background = Tf.box(PURPLE, 999f); setPadding(Ui.dpi(8f), Ui.dpi(2f), Ui.dpi(8f), Ui.dpi(2f))
             }, Tf.ll(l = 7f))
             left.addView(name)
             // "1 day · 3 token" (owner, 7 Dec 2026: "token" in place of the green bolt)
             left.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "${p.days} · ${p.credits}", 14f, 3f) }, Tf.ll(t = 2f))
-            left.addView(Tf.t(ctx, "Unlimited chat · voice & video call back", 11f, Ui.c("#15803D")).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, Tf.ll(t = 1f))
+            left.addView(Tf.t(ctx, "Unlimited chat · voice & video call back", 11.5f, One.GREEN).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, Tf.ll(t = 1f))
             r.addView(left, Tf.ll(0, Tf.W, 1f))
             val price = FrameLayout(ctx).apply {
                 background = GradientDrawable().apply {
-                    setColor(if (on) GREEN else Ui.c("#F8F7FF"))
-                    val rr = Ui.dp(12.5f); cornerRadii = floatArrayOf(0f, 0f, rr, rr, rr, rr, 0f, 0f)
+                    setColor(if (on) PURPLE else One.SOFT)
+                    val rr = Ui.dp(One.R_FIELD - 1.5f); cornerRadii = floatArrayOf(0f, 0f, rr, rr, rr, rr, 0f, 0f)
                 }
                 // the price in True Find coins: "149 ⬤" (owner, 7 Dec 2026)
-                addView(Tf.t(ctx, "", 17f, if (on) Color.WHITE else Ui.c("#0D1A3A")).apply { gravity = Gravity.CENTER; text = RcCoins.after(ctx, "${p.coins}", 15f, 3f) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                addView(Tf.t(ctx, "", 17f, if (on) Color.WHITE else INK).apply { gravity = Gravity.CENTER; text = RcCoins.after(ctx, "${p.coins}", 15f, 3f) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             }
             r.addView(price, Tf.ll(Ui.dpi(82f), Tf.M))
             return r
@@ -269,7 +258,7 @@ object ReconnectSheet {
         render = render@{
             body.removeAllViews()
             noteView.text = note
-            noteView.setTextColor(if (noteBad) RED else Ui.c("#0F7A3E"))
+            noteView.setTextColor(if (noteBad) RED else One.GREEN)
             noteView.visibility = if (note.isEmpty()) View.GONE else View.VISIBLE
             later.visibility = if (busy) View.INVISIBLE else View.VISIBLE
             val d = data
@@ -285,12 +274,12 @@ object ReconnectSheet {
             val until = plan?.optString("until").orEmpty()
             // a Reconnect left: one tap, the chat opens
             if (person != null && credits >= 1) {
-                body.addView(bigButton("Reconnect with $first", PURPLE) { unlock() }, Tf.ll(Tf.M, Ui.dpi(52f), t = 18f))
+                body.addView(bigButton("Reconnect with $first", "main") { unlock() }, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 18f))
                 body.addView(Tf.t(ctx, "Uses 1 of your $credits Reconnects · $planName plan${if (until.isNotEmpty()) " ends ${dateText(until)}" else ""}", 12.5f, SOFT, false).apply { gravity = Gravity.CENTER },
                     Tf.ll(Tf.M, Tf.W, t = 8f))
                 return@render
             }
-            if (active && credits < 1) body.addView(Tf.t(ctx, "Your $planName plan's Reconnects are used up.", 13f, Ui.c("#B45309"), false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
+            if (active && credits < 1) body.addView(Tf.t(ctx, "Your $planName plan's Reconnects are used up.", 13f, One.AMBER, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
             else if (active) body.addView(Tf.t(ctx, "$planName plan · $credits Reconnects left${if (until.isNotEmpty()) " · ends ${dateText(until)}" else ""}", 13f, SOFT, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
             // the first-time offer (5 coins → 1 Reconnect — owner, 1 Dec), while it is open for this member
             val intro = d.optJSONObject("intro")
@@ -299,20 +288,20 @@ object ReconnectSheet {
                 val given = intro.optInt("credits", 1).takeIf { it > 0 } ?: 1
                 val offer = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = Tf.box(LAV, 14f, 1f, Ui.c("#DBD4FF")); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
+                    background = Tf.box(LAV, One.R_FIELD); setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
                 }
                 val t = Tf.col(ctx)
-                t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, Ui.c("#4A2FC5")))
+                t.addView(Tf.t(ctx, "First time? Try it for $coins coins", 14f, One.DEEP))
                 t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply { text = RcBolt.after(ctx, "$given", 14f, 3f) }, Tf.ll(t = 2f))
                 offer.addView(t, Tf.ll(0, Tf.W, 1f))
                 offer.addView(Tf.t(ctx, "Try", 14f, Color.WHITE).apply {
-                    gravity = Gravity.CENTER; background = Tf.box(PURPLE, 10f); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
+                    gravity = Gravity.CENTER; background = One.btnBg(); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
                     isClickable = true; setOnClickListener { tryIntro() }; Ui.pressable(this, .95f)
                 }, Tf.ll(Tf.W, Ui.dpi(36f)))
                 body.addView(offer, Tf.ll(Tf.M, Tf.W, t = 14f))
             }
             val h = Tf.row(ctx)
-            h.addView(Tf.t(ctx, "Choose a Reconnect plan", 15f, INK), Tf.ll(0, Tf.W, 1f))
+            h.addView(One.section(ctx, "Choose a Reconnect plan", 17f), Tf.ll(0, Tf.W, 1f))
             h.addView(Tf.t(ctx, "Same for everyone", 11.5f, SOFT, false))
             body.addView(h, Tf.ll(Tf.M, Tf.W, t = 16f))
             for (p in WData.PLANS) body.addView(planRow(p), Tf.ll(Tf.M, Ui.dpi(68f), t = 8f))
@@ -324,7 +313,7 @@ object ReconnectSheet {
             if (paid != null) {
                 val line = if (free > 0) "You have ${RcCoins.num(paid)} coins to use here · ${RcCoins.num(free)} free coins work only on voice calls"
                     else "You have ${RcCoins.num(paid)} coins"
-                body.addView(Tf.t(ctx, line, 11.5f, if (free > 0) Ui.c("#B45309") else SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
+                body.addView(Tf.t(ctx, line, 11.5f, if (free > 0) One.AMBER else SOFT, false).apply { gravity = Gravity.CENTER; setLineSpacing(Ui.dp(2f), 1f) },
                     Tf.ll(Tf.M, Tf.W, t = 6f))
             }
             val plan2 = WData.PLANS.find { it.key == planKey }
@@ -335,7 +324,7 @@ object ReconnectSheet {
                 person != null -> RcCoins.price(ctx, "Pay ", plan2.coins, 15f, " · Reconnect with $first")
                 else -> RcCoins.price(ctx, "Pay ", plan2.coins, 15f)
             }
-            body.addView(bigButton(payLabel, if (short) PURPLE else GREEN) { if (short) addCoins() else buy() }, Tf.ll(Tf.M, Ui.dpi(52f), t = 12f))
+            body.addView(bigButton(payLabel, if (short) "main" else "pay") { if (short) addCoins() else buy() }, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 12f))
         }
 
         load = {
