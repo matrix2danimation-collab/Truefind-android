@@ -1,0 +1,419 @@
+--------- beginning of system
+12-23 05:31:58.191 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 10185. pid: 3686
+--------- beginning of main
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): Service error while downloading from url='https://gstatic.com/matchmaker/kg_actions_ranking_table/211005/table_5f787033cc44fc7a8804e0030b2bf848.zip'
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): qhi: CANCELLED: Client cancelled.
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at qhg.i(Unknown Source:2)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at qur.Q(PG:2)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at qkv.a(PG:3)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at qlo.run(PG:2)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at qqt.run(PG:2)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:31:58.255 E/AstreaHttpConnection( 1628): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): Usage reporting check failed [CONTEXT service_id=299 ]
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): java.util.concurrent.ExecutionException: java.util.concurrent.TimeoutException
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlrv.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlqm.r(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at aupz.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at aupw.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlqe.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlph.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlqs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlpi.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlpj.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlod.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlob.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlnv.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlnv.l(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlnv.p(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cocr.gr(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cfrq.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at acdl.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at aofa.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at aofb.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cfrr.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cfsg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cfsi.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at cfsr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at avye.ll(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at avye.dispatchMessage(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at android.os.Looper.loop(Looper.java:294)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): Caused by: java.util.concurrent.TimeoutException
+12-23 05:31:58.262 E/GmsCoreLogger( 1404): 	... 11 more
+12-23 05:31:58.298 E/system_server(  520): No package ID 7f found for resource ID 0x7f08060c.
+12-23 05:31:58.298 E/system_server(  520): No package ID 7f found for resource ID 0x7f15043b.
+12-23 05:31:58.439 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 1027. pid: 3710
+12-23 05:31:58.465 E/AuthPII ( 1404): [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-23 05:31:58.465 E/AuthPII ( 1404): abcp: Long live credential not available.
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 05:31:58.465 E/AuthPII ( 1404): Message is Long live credential not available.
+12-23 05:31:58.465 E/AuthPII ( 1404): abcp: Long live credential not available.
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 05:31:58.465 E/AuthPII ( 1404): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 05:31:58.493 I/ActivityManager(  520): Killing 3710:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-23 05:31:58.554 W/ActivityManager(  520): finishReceiver: no app for android.os.BinderProxy@72b50af
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): Failed to get boot count.
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at aakb.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at aagr.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:31:58.615 E/CCTFlatFileLogStore( 1404): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:31:58.617 W/ActivityManager(  520): Slow operation: 66ms so far, now at startProcess: done updating battery stats
+12-23 05:31:58.617 W/ActivityManager(  520): Slow operation: 66ms so far, now at startProcess: building log message
+12-23 05:31:58.617 I/ActivityManager(  520): Start proc 3772:app.truefind.android/u0a192 for next-top-activity {app.truefind.android/app.truefind.android.MainActivity}
+12-23 05:31:58.617 W/ActivityManager(  520): Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-23 05:31:58.617 W/ActivityManager(  520): Slow operation: 66ms so far, now at startProcess: done updating pids map
+12-23 05:31:58.646 E/AppOps  (  520): attributionTag VCN not declared in manifest of android
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): No service published for: ethernet
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.lambda$new$3(Tethering.java:345)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering.$r8$lambda$bts3FsOwVdwDhrwMjvAr9kV3Jgs(Tethering.java:0)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.Tethering$$ExternalSyntheticLambda7.accept(R8$$SyntheticClass:0)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at com.android.networkstack.tethering.util.VersionedBroadcastListener$Receiver.onReceive(VersionedBroadcastListener.java:103)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.Looper.loop(Looper.java:294)
+12-23 05:31:58.703 E/SystemServiceRegistry(  980): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 05:31:58.807 E/CellBroadcastConfigService( 1253): fails to setCellBroadcastRanges, result = 2
+12-23 05:31:58.831 E/AppOps  (  520): attributionTag VCN not declared in manifest of android
+12-23 05:31:58.833 E/AppOps  (  520): attributionTag VCN not declared in manifest of android
+12-23 05:31:58.856 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 05:31:58.858 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 05:31:58.950 E/WakeLock( 1404): GCM_HB_ALARM release without a matched acquire!
+12-23 05:31:59.373 W/ActivityManager(  520): Slow operation: 221ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+12-23 05:31:59.374 W/ActivityManager(  520): Slow operation: 222ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-23 05:31:59.379 E/FirebaseInstanceId( 1702): Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 05:31:59.386 I/ActivityManager(  520): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<3937ce8 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-23 05:31:59.449 E/FirebaseInstanceId( 1728): Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 05:31:59.460 E/system_server(  520): No package ID 7f found for resource ID 0x7f080107.
+12-23 05:31:59.460 E/system_server(  520): No package ID 7f found for resource ID 0x7f150560.
+12-23 05:31:59.593 E/FirebaseInstanceId( 2434): Topic sync or token retrieval failed on hard failure exceptions: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 05:31:59.636 I/ActivityManager(  520): com.android.shell is exempt from freezer
+12-23 05:31:59.699 W/ActivityManager(  520): Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-23 05:31:59.919 W/ActivityManager(  520): Slow operation: 285ms so far, now at startProcess: done updating battery stats
+12-23 05:31:59.919 W/ActivityManager(  520): Slow operation: 285ms so far, now at startProcess: building log message
+12-23 05:31:59.919 I/ActivityManager(  520): Start proc 3803:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-23 05:31:59.919 W/ActivityManager(  520): Slow operation: 285ms so far, now at startProcess: starting to update pids map
+12-23 05:31:59.919 W/ActivityManager(  520): Slow operation: 285ms so far, now at startProcess: done updating pids map
+12-23 05:32:00.100 E/WakeLock( 1404): GCM_HB_ALARM release without a matched acquire!
+12-23 05:32:00.176 E/m.android.shell( 3803): Not starting debugger since process cannot load the jdwp agent.
+12-23 05:32:00.368 E/IPCThreadState(  520): binder thread pool (31 threads) starved for 123 ms
+12-23 05:32:00.402 W/ActivityManager(  520): Slow operation: 72ms so far, now at attachApplicationLocked: before bindApplication
+12-23 05:32:00.404 W/ActivityManager(  520): Slow operation: 74ms so far, now at attachApplicationLocked: immediately before bindApplication
+12-23 05:32:00.404 W/ActivityManager(  520): Slow operation: 74ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-23 05:32:00.404 W/ActivityManager(  520): Slow operation: 74ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-23 05:32:00.503 W/ActivityManager(  520): Slow operation: 99ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+12-23 05:32:00.746 E/ActivityManager(  520): Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1045:com.android.settings/1000 pkg com.android.settings
+12-23 05:32:00.746 E/ActivityManager(  520): java.lang.Throwable
+12-23 05:32:00.746 E/ActivityManager(  520): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-23 05:32:00.746 E/ActivityManager(  520): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 05:32:00.929 W/ActivityManager(  520): Slow operation: 231ms so far, now at startProcess: returned from zygote!
+12-23 05:32:00.971 E/AuthPII ( 1404): [GoogleAccountDataServiceImpl] getToken() -> BAD_AUTHENTICATION. App: com.google.android.gms, Service: oauth2:https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/account.capabilities https://www.googleapis.com/auth/account.service_flags
+12-23 05:32:00.971 E/AuthPII ( 1404): abcp: Long live credential not available.
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 05:32:00.971 E/AuthPII ( 1404): Message is Long live credential not available.
+12-23 05:32:00.971 E/AuthPII ( 1404): abcp: Long live credential not available.
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mbt.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mca.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lzx.m(:com.google.android.gms@231818047@23.18.18 (190800-535401451):48)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lyz.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lze.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mcs.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at mcs.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at lye.hasFeatures(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.accounts.AbstractAccountAuthenticator$Transport.hasFeatures(AbstractAccountAuthenticator.java:324)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.accounts.IAccountAuthenticator$Stub.onTransact(IAccountAuthenticator.java:299)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at aumo.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.transact(Binder.java:1183)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at aoey.onTransact(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-23 05:32:00.971 E/AuthPII ( 1404): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): Cannot create worker: com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): java.lang.NoSuchMethodException: com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker.<init> [class android.content.Context, class androidx.work.WorkerParameters, interface com.google.common.util.concurrent.ListeningExecutorService]
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at java.lang.Class.getDeclaredConstructor(Class.java:3063)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at com.android.devicelockcontroller.policy.TaskWorkerFactory.createWorker(TaskWorkerFactory.java:53)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at androidx.work.DelegatingWorkerFactory.createWorker(DelegatingWorkerFactory.java:71)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at androidx.work.WorkerFactory.createWorkerWithDefaultFallback(WorkerFactory.java:82)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at androidx.work.impl.WorkerWrapper.runWorker(WorkerWrapper.java:240)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at androidx.work.impl.WorkerWrapper.run(WorkerWrapper.java:142)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:32:00.991 E/TaskWorkerFactory( 1808): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:32:01.007 W/ActivityManager(  520): Slow operation: 309ms so far, now at startProcess: done updating battery stats
+12-23 05:32:01.007 W/ActivityManager(  520): Slow operation: 309ms so far, now at startProcess: building log message
+12-23 05:32:01.007 I/ActivityManager(  520): Start proc 3864:com.google.android.configupdater/u0a130 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-23 05:32:01.007 W/ActivityManager(  520): Slow operation: 309ms so far, now at startProcess: starting to update pids map
+12-23 05:32:01.007 W/ActivityManager(  520): Slow operation: 309ms so far, now at startProcess: done updating pids map
+12-23 05:32:01.186 E/d.configupdater( 3864): Not starting debugger since process cannot load the jdwp agent.
+12-23 05:32:01.366 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3803
+12-23 05:32:01.404 E/system_server(  520): No package ID 7f found for resource ID 0x7f0202f5.
+12-23 05:32:01.404 E/system_server(  520): No package ID 7f found for resource ID 0x7f041721.
+12-23 05:32:01.405 E/system_server(  520): No package ID 7f found for resource ID 0x7f0202f4.
+12-23 05:32:01.405 E/system_server(  520): No package ID 7f found for resource ID 0x7f040768.
+12-23 05:32:01.405 E/system_server(  520): No package ID 7f found for resource ID 0x7f0202f3.
+12-23 05:32:01.405 E/system_server(  520): No package ID 7f found for resource ID 0x7f040f6f.
+12-23 05:32:01.477 E/TaskPersister(  520): File error accessing recents directory (directory doesn't exist?).
+12-23 05:32:01.664 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 05:32:01.665 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 05:32:01.897 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 3772
+12-23 05:32:01.916 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 3864
+12-23 05:32:02.064 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.209 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.303 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.327 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.365 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.412 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.416 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.426 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.433 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.441 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.446 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.448 E/ConfigUpdater( 3864): ignoring update request
+12-23 05:32:02.705 E/PackageManager(  520): Optimistic bind failed.
+12-23 05:32:02.705 E/PackageManager(  520): java.util.concurrent.TimeoutException: [Optimistic Bind] Didn't bind to resolver in time!
+12-23 05:32:02.705 E/PackageManager(  520): 	at com.android.server.pm.InstantAppResolverConnection.waitForBindLocked(InstantAppResolverConnection.java:160)
+12-23 05:32:02.705 E/PackageManager(  520): 	at com.android.server.pm.InstantAppResolverConnection.bind(InstantAppResolverConnection.java:225)
+12-23 05:32:02.705 E/PackageManager(  520): 	at com.android.server.pm.InstantAppResolverConnection.lambda$optimisticBind$0(InstantAppResolverConnection.java:255)
+12-23 05:32:02.705 E/PackageManager(  520): 	at com.android.server.pm.InstantAppResolverConnection.$r8$lambda$kGQeuNdbvFwGn-CghEuSr5znX00(InstantAppResolverConnection.java:0)
+12-23 05:32:02.705 E/PackageManager(  520): 	at com.android.server.pm.InstantAppResolverConnection$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:0)
+12-23 05:32:02.705 E/PackageManager(  520): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 05:32:02.705 E/PackageManager(  520): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 05:32:02.705 E/PackageManager(  520): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 05:32:02.705 E/PackageManager(  520): 	at android.os.Looper.loop(Looper.java:294)
+12-23 05:32:02.705 E/PackageManager(  520): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 05:32:02.707 W/ActivityManager(  520): Slow operation: 100ms so far, now at startProcess: returned from zygote!
+12-23 05:32:02.727 W/ActivityManager(  520): Slow operation: 121ms so far, now at startProcess: done updating battery stats
+12-23 05:32:02.728 W/ActivityManager(  520): Slow operation: 121ms so far, now at startProcess: building log message
+12-23 05:32:02.728 I/ActivityManager(  520): Start proc 3971:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+12-23 05:32:02.728 W/ActivityManager(  520): Slow operation: 121ms so far, now at startProcess: starting to update pids map
+12-23 05:32:02.728 W/ActivityManager(  520): Slow operation: 122ms so far, now at startProcess: done updating pids map
+12-23 05:32:02.972 E/DrmHalHidl( 3686): Failed to find passthrough drm factories
+12-23 05:32:03.070 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 05:32:03.074 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 05:32:03.229 E/WVCdm   (  396): [oemcrypto_adapter_dynamic.cpp(1337):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-23 05:32:03.245 I/ActivityManager(  520): Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 3971
+12-23 05:32:03.576 E/native  ( 1473): E0000 00:00:1798003923.575728    3576 filesystem.cc:96] Opening file /data/user/0/com.google.android.gms/files/AppDataSearch/main/cur/compact_status for read failed: No such file or directory
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): Error locating SCO method
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): java.lang.NoSuchMethodException: android.bluetooth.BluetoothHeadset.startScoUsingVirtualVoiceCall [class android.bluetooth.BluetoothDevice]
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at java.lang.Class.getMethod(Class.java:2937)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at java.lang.Class.getMethod(Class.java:2449)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at com.google.android.apps.gsa.speech.audio.a.l.<clinit>(PG:1)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at com.google.android.apps.gsa.speech.audio.a.i.onServiceConnected(PG:1)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at android.bluetooth.BluetoothProfileConnector$3.handleMessage(BluetoothProfileConnector.java:234)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at android.os.Looper.loop(Looper.java:294)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at java.lang.reflect.Method.invoke(Native Method)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-23 05:32:03.739 E/VS.BluetoothShim( 1650): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-23 05:32:03.837 E/Authzen ( 1473): [AuthZenEventHandler] unknown action: com.google.android.chimera.IntentOperation.NEW_MODULE
+12-23 05:32:03.919 W/ActivityManager(  520): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-23 05:32:04.377 E/.apps.wellbeing( 1542): Failed to open APK '/data/app/~~iyKWu0tQM6vrFoR_cYja_w==/app.truefind.android-0vikfPI8tXtOdfJvptczrg==/base.apk': I/O error
+12-23 05:32:04.390 E/.apps.wellbeing( 1542): Failed to open APK '/data/app/~~iyKWu0tQM6vrFoR_cYja_w==/app.truefind.android-0vikfPI8tXtOdfJvptczrg==/base.apk': I/O error
+12-23 05:32:04.390 E/ResourcesManager( 1542): failed to add asset path '/data/app/~~iyKWu0tQM6vrFoR_cYja_w==/app.truefind.android-0vikfPI8tXtOdfJvptczrg==/base.apk'
+12-23 05:32:04.390 E/ResourcesManager( 1542): java.io.IOException: Failed to load asset path /data/app/~~iyKWu0tQM6vrFoR_cYja_w==/app.truefind.android-0vikfPI8tXtOdfJvptczrg==/base.apk
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.content.res.ApkAssets.nativeLoad(Native Method)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.content.res.ApkAssets.<init>(ApkAssets.java:298)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.content.res.ApkAssets.loadFromPath(ApkAssets.java:147)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.loadApkAssets(ResourcesManager.java:474)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.-$$Nest$mloadApkAssets(Unknown Source:0)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager$ApkAssetsSupplier.load(ResourcesManager.java:167)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.createAssetManager(ResourcesManager.java:550)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.createResourcesImpl(ResourcesManager.java:637)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.findOrCreateResourcesImplForKeyLocked(ResourcesManager.java:689)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.createResources(ResourcesManager.java:1035)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ResourcesManager.getResources(ResourcesManager.java:1138)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ActivityThread.getTopLevelResources(ActivityThread.java:2597)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2060)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2046)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2363)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.content.pm.PackageItemInfo.loadUnsafeLabel(PackageItemInfo.java:222)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.content.pm.PackageItemInfo.loadLabel(PackageItemInfo.java:212)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at android.app.ApplicationPackageManager.getApplicationLabel(ApplicationPackageManager.java:2408)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at crm.f(PG:6)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at cdm.apply(PG:74)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.i.accept(SourceFile:27)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.P0.accept(SourceFile:3)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.a.forEachRemaining(SourceFile:20)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.c.v(SourceFile:21)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.c.C(SourceFile:8)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.I0.e(SourceFile:1)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.c.F(SourceFile:35)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at j$.util.stream.g1.collect(SourceFile:83)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at bsv.a(PG:14)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at jza.a(PG:30)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at jza.a(PG:42)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at lne.a(PG:1)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at lmk.run(PG:4)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at lng.run(PG:1)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at llo.run(PG:3)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at idn.run(PG:5)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at huo.run(PG:51)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:32:04.390 E/ResourcesManager( 1542): 	at idx.run(PG:5)
+12-23 05:32:04.583 E/HotwordModelPopulator( 1714): Failed to add hotword file group for 'hotword_model_en-US_okg' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-23 05:32:04.669 I/ActivityManager(  520): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10131; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<3937ce8 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-23 05:32:04.832 E/HotwordModelPopulator( 1714): Failed to add hotword file group for 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-23 05:32:04.867 E/HotwordModelPopulator( 1714): Failed to add hotword file group for 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data
+12-23 05:32:05.670 E/system_server(  520): No package ID 7f found for resource ID 0x7f08060c.
+12-23 05:32:05.670 E/system_server(  520): No package ID 7f found for resource ID 0x7f15043b.
+12-23 05:32:05.789 E/ActivityManager(  520): Cannot find package for uid: 1013
+12-23 05:32:05.791 E/MediaPlayerService(  473): Couldn't open fd for content://settings/system/notification_sound
+12-23 05:32:05.792 E/MediaPlayerNative(  837): Unable to create media player
+12-23 05:32:05.889 W/ActivityManager(  520): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-23 05:32:05.899 W/ActivityManager(  520): Unbind failed: could not find connection for android.os.BinderProxy@3f1a686
+12-23 05:32:05.925 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 05:32:05.938 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 05:32:05.985 E/system_server(  520): No package ID 7f found for resource ID 0x7f08016f.
+12-23 05:32:05.985 E/system_server(  520): No package ID 7f found for resource ID 0x7f150336.
+12-23 05:32:05.985 E/system_server(  520): No package ID 7f found for resource ID 0x7f150335.
+12-23 05:32:05.997 E/system_server(  520): No package ID 7f found for resource ID 0x7f080107.
+12-23 05:32:05.997 E/system_server(  520): No package ID 7f found for resource ID 0x7f150560.
+12-23 05:32:06.649 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-23 05:32:06.685 E/RoleControllerServiceImpl(  839): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-23 05:32:06.853 E/PhenotypeRegOp( 1473): Attempting to overwrite config package for com.google.android.gms.games [CONTEXT service_id=231 ]
+12-23 05:32:06.921 E/constellation( 1473): [event_manager] Couldn't get GCM token
+12-23 05:32:06.921 E/constellation( 1473): java.io.IOException: AUTHENTICATION_FAILED
+12-23 05:32:06.921 E/constellation( 1473): 	at asqz.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 05:32:06.921 E/constellation( 1473): 	at asqh.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 05:32:06.921 E/constellation( 1473): 	at asqh.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 05:32:06.921 E/constellation( 1473): 	at asqh.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:32:06.921 E/constellation( 1473): 	at com.google.android.gms.constellation.EventManager.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:06.921 E/constellation( 1473): 	at com.google.android.gms.constellation.EventManager.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-23 05:32:06.921 E/constellation( 1473): 	at com.google.android.gms.constellation.EventManager.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):24)
+12-23 05:32:06.921 E/constellation( 1473): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:06.921 E/constellation( 1473): 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 05:32:06.921 E/constellation( 1473): 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:06.921 E/constellation( 1473): 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-23 05:32:06.921 E/constellation( 1473): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:06.921 E/constellation( 1473): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:32:06.921 E/constellation( 1473): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:32:06.921 E/constellation( 1473): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:32:06.921 E/PhenotypeRegOp( 1473): Attempting to overwrite config package for com.google.android.gms.maps#com.google.android.gms [CONTEXT service_id=231 ]
+12-23 05:32:06.921 E/PhenotypeRegOp( 1473): Attempting to overwrite config package for com.google.android.gms.cast [CONTEXT service_id=231 ]
+12-23 05:32:06.921 E/PhenotypeRegOp( 1473): Attempting to overwrite config package for com.google.android.gms.mobile_data_plan [CONTEXT service_id=231 ]
+12-23 05:32:06.922 E/PhenotypeRegOp( 1473): Attempting to overwrite config package for com.google.android.gms.udc [CONTEXT service_id=231 ]
+12-23 05:32:07.366 E/dlpn    ( 1404): RuntimeException while executing runnable dlqc{qze@f3fd1db} with executor MoreExecutors.directExecutor()
+12-23 05:32:07.366 E/dlpn    ( 1404): java.lang.NullPointerException: Attempt to get length of null array
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at android.util.Base64.encode(Base64.java:496)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at android.util.Base64.encodeToString(Base64.java:458)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at com.google.android.gms.auth.proximity.RemoteDevice.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at qze.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at dlqc.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at dlpn.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at dlpn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at acei.done(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-23 05:32:07.366 E/dlpn    ( 1404): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:32:07.534 E/constellation( 1473): [periodic_consent_checker] Couldn't sync with the server due to 
+12-23 05:32:07.534 E/constellation( 1473): acwp
+12-23 05:32:07.534 E/constellation( 1473): 	at com.google.android.gms.constellation.EventManager.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):29)
+12-23 05:32:07.534 E/constellation( 1473): 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:07.534 E/constellation( 1473): 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-23 05:32:07.534 E/constellation( 1473): 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-23 05:32:07.534 E/constellation( 1473): 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-23 05:32:07.534 E/constellation( 1473): 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-23 05:32:07.534 E/constellation( 1473): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-23 05:32:07.534 E/constellation( 1473): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-23 05:32:07.534 E/constellation( 1473): 	at java.lang.Thread.run(Thread.java:1012)
+12-23 05:32:08.504 E/BpfHandler(  336): Unsupported protocol: 1
+12-23 05:32:08.603 E/FirebaseMessaging( 3772): Topic sync or token retrieval failed on hard failure exceptions: java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED. Won't retry the operation.
+12-23 05:32:08.891 E/GnpSdk  ( 2022): [TargetCreatorHelperImpl] Failed to get android ID.
+12-23 05:32:08.996 E/system_server(  520): No package ID 7f found for resource ID 0x7f08060c.
+12-23 05:32:08.996 E/system_server(  520): No package ID 7f found for resource ID 0x7f15043b.
