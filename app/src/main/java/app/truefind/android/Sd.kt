@@ -70,21 +70,18 @@ object KP : SdPal {
     override fun badge() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#F43D95"), Rs.c("#C80962"))).apply { shape = GradientDrawable.OVAL }
 }
 
-/** Reconnect now (owner, 30 Nov): the Wallet's purple on white, flat buttons (was maroon on blush, 23 Nov).
- *  The same names as the pink had. */
+/** Reconnect's names for the app's one look ([One], 23 Dec 2026: "हर जगह का यूआई एकदम एक जैसा"). */
 object K : SdPal {
-    override val wine = Ui.c("#4A2FC5"); override val wine2 = Ui.c("#5B3BE8"); override val rose = Ui.c("#6C4BFF"); override val hot = Ui.c("#6C4BFF"); override val deep = Ui.c("#3B298B")
-    override val ink = Ui.c("#0A142D"); override val ink2 = Ui.c("#0F1D41"); override val sub = Ui.c("#525D77"); override val soft = Ui.c("#8790A4")
-    override val tint = Ui.c("#EEEAFF"); override val tint2 = Ui.c("#F7F5FF"); override val line = Ui.c("#DBD4FF"); override val line2 = Ui.c("#E8E3FF")
-    override val green = Ui.c("#22C55E"); override val pill = Ui.c("#6C4BFF")
+    override val wine = One.DEEP; override val wine2 = One.DEEP; override val rose = One.PRI; override val hot = One.PRI; override val deep = One.INK
+    override val ink = One.INK; override val ink2 = One.INK; override val sub = One.SUB; override val soft = One.HINT
+    override val tint = One.TINT; override val tint2 = One.SOFT; override val line = One.EDGE; override val line2 = One.EDGE
+    override val green = One.ONLINE; override val pill = One.PRI
     /** the main button: flat purple */
-    override fun btn(radiusDp: Float) = GradientDrawable().apply { setColor(Rs.M); cornerRadius = Ui.dp(radiusDp) }
-    /** a bottom sheet: a breath of lavender at its top, then white */
-    override fun sheet() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#EAE5FF"), Color.WHITE, Color.WHITE)).apply {
-        cornerRadii = floatArrayOf(Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), Ui.dp(28f), 0f, 0f, 0f, 0f)
-    }
+    override fun btn(radiusDp: Float): GradientDrawable = Tf.box(One.PRI, radiusDp)
+    /** a pop-up from below */
+    override fun sheet(): GradientDrawable = One.sheetBg()
     /** the round icon box: flat purple */
-    override fun badge() = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Rs.M) }
+    override fun badge(): GradientDrawable = Tf.circle(One.PRI)
 }
 
 /**

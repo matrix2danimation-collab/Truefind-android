@@ -233,6 +233,25 @@ object One {
         if (quiet != null) addView(quiet, LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(4f) })
     }
 
+    /**
+     * One choice in a pop-up's list (the ⋮ of a page, a long press on a message): a line [icon] in the row's own colour,
+     * the words, and a small line under them when it needs one. Red for Block, Delete, Leave, Report.
+     */
+    fun menuRow(ctx: Context, icon: ((Int) -> Drawable)?, label: CharSequence, sub: CharSequence? = null, danger: Boolean = false, onClick: () -> Unit): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = Ui.dpi(if (sub.isNullOrEmpty()) 52f else 60f)
+        setPadding(Ui.dpi(4f), Ui.dpi(6f), Ui.dpi(4f), Ui.dpi(6f))
+        if (icon != null) addView(ImageView(ctx).apply { setImageDrawable(icon(if (danger) RED else PRI)); scaleType = ImageView.ScaleType.CENTER },
+            LinearLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f)).apply { rightMargin = Ui.dpi(14f) })
+        val t = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        t.addView(Tf.t(ctx, label, 16f, if (danger) RED else INK))
+        if (!sub.isNullOrEmpty()) t.addView(Tf.t(ctx, sub, 13f, SUB, false).lineH(17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+        addView(t, LinearLayout.LayoutParams(0, -2, 1f))
+        contentDescription = label
+        setOnClickListener { onClick() }
+        Ui.pressable(this, .98f)
+    }
+
     /** a chip to pick (Popular · Sweet …, a report's reasons): picked = light purple with a purple edge */
     fun paintChip(t: TextView, on: Boolean) {
         t.background = if (on) Tf.box(TINT, 999f, 1.5f, PRI) else Tf.box(Color.WHITE, 999f, 1.5f, EDGE)

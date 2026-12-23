@@ -26,28 +26,25 @@ import androidx.core.graphics.PathParser
  * the change of the earlier pinks into this look.
  */
 object Rs {
-    /** purple: buttons, the open tab (owner, 30 Nov: Reconnect wears the Wallet's purple; it was maroon) */
-    val M = Ui.c("#6C4BFF")
-    val M_DARK = Ui.c("#5B3BE8")
-    /** big titles ("Chats") */
-    val M_INK = Ui.c("#322472")
-    /** line icons and the words on white chips */
-    val ICON = Ui.c("#4A2FC5")
-    val LOGO = Ui.c("#4A2FC5")
-    val INK = Ui.c("#0A142D")
-    val SUB = Ui.c("#525D77")
-    val SOFT = Ui.c("#8790A4")
-    val TIME = Ui.c("#566892")
-    /** the page: the app's off-white (Wallet, Transactions) */
-    val BG_TOP = T36.BG
-    val BG_END = T36.BG
-    val LINE = Ui.c("#E2DBFF")
-    val CHIP = Ui.c("#FBFAFF")
-    val TINT = Ui.c("#EEEAFF")
-    val DECO = Ui.c("#DDD6FF")
+    /** (one look, 23 Dec 2026: every colour here is one of [One]'s) */
+    val M = One.PRI
+    val M_DARK = One.DEEP
+    val M_INK = One.INK
+    val ICON = One.DEEP
+    val LOGO = One.DEEP
+    val INK = One.INK
+    val SUB = One.SUB
+    val SOFT = One.HINT
+    val TIME = One.SUB
+    val BG_TOP = One.PAGE
+    val BG_END = One.PAGE
+    val LINE = One.EDGE
+    val CHIP = Color.WHITE
+    val TINT = One.TINT
+    val DECO = One.EDGE
     /** the verified seal */
-    val SEAL = Ui.c("#7A5CFF")
-    val RED = Ui.c("#F03A4C")
+    val SEAL = One.PRI
+    val RED = One.RED
 
     /** headings: the app's own bold font (was the phone's serif with the maroon look) */
     val serif: Typeface get() = Ui.bold

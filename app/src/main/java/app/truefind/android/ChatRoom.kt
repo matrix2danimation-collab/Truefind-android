@@ -17,12 +17,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RadialGradient
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaPlayer
@@ -59,9 +55,10 @@ import kotlin.math.sin
 
 /**
  * Reconnect chat room for one match (/chat/:matchId) — the web's src/pages/ChatRoom.jsx, native.
- * The owner's picture (30 Nov): a white page with a deep purple panel ([ChatPanel]); the video call and voice call
- * buttons sit in the white notch at its top right; their messages are soft see-through bubbles, mine white; the
- * message box is a white pill (smiley · GIF) with a round white send button.
+ * One look (owner, 23 Dec 2026: "हर जगह का यूआई एकदम एक जैसा"): the same page as Open Chat — a white top (round Back, who
+ * it is, Voice, Video in black, ⋮), a very light page behind the bubbles (mine purple, theirs white), and the white box
+ * to write in at the bottom (smiley · GIF · a round purple Send). Every kind of chat looks the same; only a Reconnect
+ * chat ([reconnect]) has the call buttons, the free messages and the lock.
  * Reconnect (owner, 2 Dec 2026): free for girls — her chats are always open. A boy's chat is open once HE
  * reconnected (1 Reconnect from his plan): chat + voice / video call from here. Until then he has 2 free messages
  * ([freeLeft]: the "Hi 👋" sent when he tapped Reconnect, and one more) — then the message box locks. A locked chat
@@ -124,7 +121,7 @@ class ChatRoom(
     private var callBusy = ""
     private var callHandle: CallStart.Handle? = null
     /** a Reconnect chat that is not open for me yet: calls, reactions, edits ask for a Reconnect first */
-    private val locked get() = sdLook && !open
+    private val locked get() = reconnect && !open
     /** a boy's free messages still left in a chat that is not open for him (2: none sent yet) */
     private var freeLeft = 0
     /** no free messages here because today's 3 free chats are used up (owner, 7 Dec 2026: "रोज़ सिर्फ़ 3 लड़कियों तक") */
@@ -145,33 +142,20 @@ class ChatRoom(
     /** the box's words are being set by the app (a draft, an edit): no "typing…" for that */
     private var quietText = false
 
-    // ── the look: a Reconnect chat wears the maroon and blush of the owner's picture (23 Nov);
-    //    True Find's own chats keep the pink they had. Every colour below asks which one it is. ──
-    private val sdLook get() = chatApp != "truefind"
-    private val pk: SdPal get() = if (sdLook) K else KP
-    // theme 36 (owner, 1 Dec 2026: the 36 colours everywhere): True Find's own chats' pinks take the 36 purples too
-    private fun pc(hex: String): Int = Rs.c(hex)
-    private fun pa(a: Int, r: Int, g: Int, b: Int): Int = Rs.argb(a, r, g, b)
-    /** words and icons drawn straight on the page (not on a card): black on the blush, white on the pink */
-    private val onBg get() = if (sdLook) Rs.INK else Color.WHITE
-    private fun ckBtn(radiusDp: Float, ring: Int? = null): GradientDrawable = if (sdLook) K.btn(radiusDp).apply { if (ring != null) setStroke(Ui.dpi(2f), ring) } else CK.btn(radiusDp, ring)
-    private fun ckOval(): GradientDrawable = if (sdLook) K.badge() else CK.btnOval()
-    private fun ckPill(radiusDp: Float): GradientDrawable = if (sdLook) K.btn(radiusDp) else CK.pill(radiusDp)
-    /** the phone's strips around this chat: white behind the clock (the page's own white over the panel), the
-     *  panel's purple over the phone's buttons (a page open over the chat: its off-white); True Find's own chats:
-     *  white as before (null) */
-    val stripTop: Int? get() = if (!sdLook) KP.PAGE[0] else if (layer.pageOpen) Rs.BG_TOP else Color.WHITE   // theme 36: True Find's own chats: their purple top under the clock (was white)
-    val stripBottom: Int? get() = if (!sdLook) null else if (layer.pageOpen) Rs.BG_END else ChatPanel.PURPLE
+    // ── the look (one for every chat) ──
+    /** a Reconnect chat (call buttons, free messages, the lock) — not one of the app's older own chats */
+    private val reconnect get() = chatApp != "truefind"
+    /** the phone's strips around this chat: white, like its top and its box to write in */
+    val stripTop: Int? get() = One.PAGE
+    val stripBottom: Int? get() = One.PAGE
     var onStrip: (() -> Unit)? = null
 
     // ── views ──
-    private val headPhoto = RoundPhoto(ctx, 43f)
-    private val headRing = FrameLayout(ctx)
+    private val headPhoto = RoundPhoto(ctx, 44f)
     private val headDot = View(ctx)
-    private val headName = sdText(ctx, "", 20f, Color.WHITE).oneLine()
-    private var headBack: ImageView? = null
+    private val headName = One.title(ctx, "", 19f)
     private val headStatus = LinearLayout(ctx)
-    private val menuBtn = ImageView(ctx)
+    private lateinit var menuBtn: View
     private val errorBox = vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
     private val scroll = ScrollView(ctx)
     private val listWrap = vbox(ctx, 6f)
@@ -179,23 +163,19 @@ class ChatRoom(
     private val emptyBox = vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
     private val listCol = vbox(ctx, 6f)
     private val tailCol = vbox(ctx, 6f)
-    private val spinner = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(pk.rose) }
-    private val failBtn = sdText(ctx, "Message didn't send. Check your internet and tap to try again.", 14.5f, CK.red)
+    private val spinner = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.PRI) }
+    private val failBtn = sdText(ctx, "Message didn't send. Check your internet and tap to try again.", 14.5f, One.RED)
     private val tray = FrameLayout(ctx)
     private val composer = FrameLayout(ctx)
     private val input = EditText(ctx)
-    private val counter = sdText(ctx, "", 12f, pk.soft, bold = false)
-    private val gifBtn = sdText(ctx, "GIF", 14f, pk.hot)
-    // Reconnect's look (23 Nov): the gifts on their own round button, a smiley for a row of quick emojis
-    private val backdrop = PinkBackdrop(ctx)
+    private val counter = sdText(ctx, "", 12f, One.SUB, bold = false)
+    private val gifBtn = sdText(ctx, "GIF", 12.5f, One.PRI)
     private val headBand = FrameLayout(ctx)
-    private val headWhite = FrameLayout(ctx)
-    private val giftBtn = ImageView(ctx)
+    // a smiley for a row of quick emojis
     private val emojiBtn = ImageView(ctx)
     private val emojiBar = android.widget.HorizontalScrollView(ctx)
     private var emojiOpen = false
-    private var lookNow: Boolean? = null
-    private val unblockBtn = sdText(ctx, "Unblock", 15f, Color.WHITE)
+    private val unblockBtn = One.btn(ctx, "Unblock", "second", size = 14f)
     private val sendBtn = FrameLayout(ctx)
     private val sendIcon = ImageView(ctx)
     private val sendSpin = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }
@@ -203,14 +183,11 @@ class ChatRoom(
     private val blockedBar = LinearLayout(ctx)
     /** "Replying to Priya" / "Edit message" with the words, over the message box (✕ takes it away) */
     private val replyBar = LinearLayout(ctx)
-    private val replyIcon = ImageView(ctx)
-    private val replyTitle = sdText(ctx, "", 13.5f, VIOLET)
-    private val replyBody = sdText(ctx, "", 14f, Ui.c("#636D85"), bold = false).oneLine()
-    private val blockedText = sdText(ctx, "", 15.5f, pk.ink2, bold = false)
+    private val replyTitle = sdText(ctx, "", 13f, One.DEEP)
+    private val replyBody = sdText(ctx, "", 14f, One.SUB, bold = false).oneLine()
+    private val blockedText = sdText(ctx, "", 15f, One.INK, bold = false)
     private var fx: GiftFxView? = null
-    // the purple page, and the notch's two round buttons: video call · voice call (owner's picture, 30 Nov)
-    private val panel = ChatPanel(ctx)
-    private lateinit var headRow: LinearLayout
+    // the two call buttons at the top: voice (white) · video (black)
     private val callBox = LinearLayout(ctx)
     private val videoBtn = FrameLayout(ctx)
     private val phoneBtn = FrameLayout(ctx)
@@ -218,9 +195,9 @@ class ChatRoom(
     private val lockBar = LinearLayout(ctx)
     // "Connecting…" / "No internet" under the header, only while the live connection is down (ConnWatch)
     private val conn = ConnWatch()
-    private val connBar = sdText(ctx, "", 13.5f, pk.ink2).apply {
-        gravity = Gravity.CENTER; setPadding(dpi(12f), dpi(7f), dpi(12f), dpi(7f))
-        background = rounded(pc("#FFF7E0"), 14f, 1f, pc("#F5D98B")); visibility = GONE
+    private val connBar = sdText(ctx, "", 13.5f, One.AMBER).apply {
+        gravity = Gravity.CENTER; setPadding(dpi(14f), dpi(7f), dpi(14f), dpi(7f))
+        background = rounded(One.AMBER_BG, 99f); visibility = GONE
         contentDescription = "Connection status"
     }
     private var unsubConn: (() -> Unit)? = null
@@ -243,19 +220,18 @@ class ChatRoom(
         isClickable = true
         // the safety rules (many large patterns) are built now, off the main thread — not at the first "Send" (ChatSafety.warm)
         safetyWarm()
-        addView(backdrop, LayoutParams(-1, -1))
-        addView(panel, LayoutParams(-1, -1))
+        // (a colour, not a picture: nothing is drawn behind the bubbles while the chat moves)
+        setBackgroundColor(One.SOFT)
         val colv = vbox(ctx)
         addView(colv, LayoutParams(-1, -1))
         headBand.addView(buildHeader(), LayoutParams(-1, -2))
-        headBand.addView(buildCallBox())
         colv.addView(headBand, lp(MATCH, WRAP))
         colv.addView(connBar, lp(WRAP, WRAP, t = 8f, gravity = Gravity.CENTER_HORIZONTAL))
-        errorBox.background = rounded(pc("#FFF1F3"), 16f, 1f, pc("#F8B4C2"))
-        errorBox.setPadding(dpi(12f), dpi(12f), dpi(12f), dpi(12f)); errorBox.visibility = GONE
+        errorBox.background = rounded(One.RED_BG, One.R_FIELD)
+        errorBox.setPadding(dpi(14f), dpi(14f), dpi(14f), dpi(14f)); errorBox.visibility = GONE
         colv.addView(errorBox, lp(MATCH, WRAP, l = 14f, r = 14f, t = 12f))
         scroll.isVerticalScrollBarEnabled = false; scroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS; scroll.isFillViewport = true
-        listWrap.setPadding(dpi(12f), dpi(12f), dpi(12f), dpi(8f))
+        listWrap.setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(8f))
         listWrap.addView(infoBox, lp(MATCH, WRAP))
         listWrap.addView(spinner, lp(dpi(30f), dpi(30f), t = 64f, b = 64f, gravity = Gravity.CENTER_HORIZONTAL))
         listWrap.addView(listCol, lp(MATCH, WRAP))
@@ -292,83 +268,22 @@ class ChatRoom(
                 if (content - scroll.scrollY - oh < dpi(240f)) scroll.post { scroll.scrollTo(0, max(0, content - scroll.height)) }
             }
         }
-        failBtn.gravity = Gravity.CENTER; failBtn.background = rounded(pc("#FFF1F3"), 16f, 1f, pc("#F8B4C2")); failBtn.setPadding(dpi(11f), dpi(11f), dpi(11f), dpi(11f))
+        failBtn.gravity = Gravity.CENTER; failBtn.background = rounded(One.RED_BG, 14f); failBtn.setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f))
         failBtn.visibility = GONE; failBtn.onTap { send() }
-        colv.addView(failBtn, lp(MATCH, WRAP, l = 12f, r = 12f, t = 4f))
+        colv.addView(failBtn, lp(MATCH, WRAP, l = 14f, r = 14f, t = 4f, b = 8f))
         tray.visibility = GONE
-        colv.addView(tray, lp(MATCH, WRAP, l = 10f, r = 10f))
-        buildEmojiBar()
-        colv.addView(emojiBar, lp(MATCH, dpi(46f), l = 12f, r = 12f, t = 4f))
+        colv.addView(tray, lp(MATCH, WRAP, l = 10f, r = 10f, b = 10f))
         buildLockBar()
-        colv.addView(lockBar, lp(MATCH, WRAP, l = 12f, r = 12f, t = 6f))
+        colv.addView(lockBar, lp(MATCH, WRAP, l = 14f, r = 14f, t = 4f, b = 10f))
+        buildEmojiBar()
         colv.addView(buildComposer(), lp(MATCH, WRAP))
-        // a page over the chat (their profile) has the blush behind the clock; back in the chat, the maroon again
         layer.onChange = { onStrip?.invoke() }
         applyLook()
     }
 
-    /** the parts built once — the page behind, the top band, the message box — in this chat's look (see sdLook) */
+    /** the parts that depend on the kind of chat: the call buttons are a Reconnect chat's */
     private fun applyLook() {
-        val rose = sdLook
-        if (lookNow == rose) return
-        // bubbles already drawn in the other look are drawn again (the next renderList builds them afresh)
-        if (lookNow != null) { listCol.removeAllViews(); tailCol.removeAllViews(); ticks.clear(); shownKeys = emptyList(); trimmed = -1 }
-        lookNow = rose
-        // Reconnect (owner's picture, 30 Nov): the white page with the purple panel; True Find's own chats: the pink
-        panel.visibility = if (rose) VISIBLE else GONE
-        backdrop.visibility = if (rose) GONE else VISIBLE
-        backdrop.rose = false
-        backdrop.dense = false
-        headBand.background = null
-        headBand.setPadding(0, 0, 0, dpi(if (rose) 9f else 0f))
-        // the header on the panel, left of the notch (photo, name) — and the notch's call buttons
-        (headRow.layoutParams as? LayoutParams)?.let { p ->
-            if (rose) { p.height = dpi(50f); p.topMargin = dpi(ChatPanel.TOP + 15f); p.rightMargin = dpi(ChatPanel.NOTCH_W + 2f) }
-            else { p.height = LayoutParams.WRAP_CONTENT; p.topMargin = 0; p.rightMargin = 0 }
-            headRow.layoutParams = p
-        }
-        headRow.setPadding(dpi(2f), dpi(if (rose) 0f else 8f), dpi(4f), dpi(if (rose) 0f else 8f))
-        callBox.visibility = if (rose) VISIBLE else GONE
-        headWhite.background = oval(pk.tint, 2f, Color.WHITE)
-        // theme 36: the Reconnect panel is ice blue, so its words and the back arrow are navy (the pink keeps white)
-        headName.setTextColor(if (rose) T36.INK else Color.WHITE)
-        headBack?.setImageDrawable(Icon(Lucide.ArrowLeft, if (rose) T36.INK else Color.WHITE, 26f, 2.3f))
-        menuBtn.setImageDrawable(Icon(Lucide.MoreVertical, if (rose) T36.INK else Color.WHITE, 24f, 2.6f))
-        spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(if (rose) T36.PRI else pk.rose)
-        // no round gift button any more: the GIF chip in the message box opens the gifts (the picture)
-        giftBtn.visibility = GONE
-        emojiBtn.visibility = if (rose) VISIBLE else GONE
-        gifBtn.visibility = VISIBLE
-        // the message box: (smiley) message … GIF in Reconnect; GIF message … in the pink
-        inputBox.removeAllViews()
-        if (rose) {
-            inputBox.addView(emojiBtn, lp(dpi(40f), dpi(44f)))
-            inputBox.addView(input, lp(0, dpi(48f), 1f))
-            inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
-            inputBox.addView(gifBtn, lp(WRAP, dpi(26f), r = 8f))
-        } else {
-            inputBox.addView(gifBtn, lp(WRAP, dpi(36f)))
-            inputBox.addView(input, lp(0, dpi(48f), 1f))
-            inputBox.addView(emojiBtn, lp(dpi(38f), dpi(44f)))
-            inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
-        }
-        inputBox.background = rounded(Color.WHITE, 28f, if (rose) 0f else 1.5f, pk.line)
-        inputBox.elevation = if (rose) 0f else Ui.dp(3f)
-        inputBox.setPadding(dpi(if (rose) 6f else 6f), 0, dpi(6f), 0)
-        inputBox.minimumHeight = dpi(if (rose) 54f else 52f)
-        gifBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (rose) 12.5f else 14f))
-        gifBtn.setPadding(dpi(if (rose) 7f else 11f), 0, dpi(if (rose) 7f else 11f), 0)
-        input.setTextColor(if (rose) Ui.c("#0D1A3A") else pk.ink); input.setHintTextColor(if (rose) Ui.c("#8F9AB2") else pc("#A8909C"))
-        counter.setTextColor(pk.soft)
-        (sendBtn.layoutParams as? LinearLayout.LayoutParams)?.let { p -> p.width = dpi(if (rose) 54f else 52f); p.height = p.width; sendBtn.layoutParams = p }
-        sendBtn.background = if (rose) oval(T36.PRI) else ckOval()
-        paintSendIcon()
-        sendSpin.indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
-        composer.setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(if (rose) 14f else 12f))
-        blockedBar.background = rounded(Color.WHITE, 20f, 1f, pk.line); blockedBar.elevation = if (rose) 0f else Ui.dp(3f)
-        blockedText.setTextColor(pk.ink2)
-        unblockBtn.background = ckPill(19f)
-        if (!rose) emojiOpen = false
+        callBox.visibility = if (reconnect) VISIBLE else GONE
         renderEmoji()
         renderTray()
         onStrip?.invoke()
@@ -377,7 +292,7 @@ class ChatRoom(
     // ── a row of quick emojis over the message box (the smiley in it) ──
     private fun buildEmojiBar() {
         emojiBar.isHorizontalScrollBarEnabled = false; emojiBar.overScrollMode = View.OVER_SCROLL_NEVER
-        emojiBar.background = rounded(Color.WHITE, 23f, 1f, Rs.LINE)
+        emojiBar.background = rounded(One.SOFT, 23f)
         val row = hbox(context).apply { setPadding(dpi(6f), 0, dpi(6f), 0) }
         for (e in EMOJIS) row.addView(TextView(context).apply {
             text = e; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(23f)); setTextColor(Color.BLACK); gravity = Gravity.CENTER; includeFontPadding = false; contentDescription = "Add $e"
@@ -391,9 +306,9 @@ class ChatRoom(
         input.text.insert(at, e)
     }
     private fun renderEmoji() {
-        val on = emojiOpen && sdLook && blockRow == null
+        val on = emojiOpen && blockRow == null
         emojiBar.visibility = if (on) VISIBLE else GONE
-        emojiBtn.setImageDrawable(Icon(Lucide.Smile, if (on) Rs.M else Rs.SOFT, 23f, 2f))
+        emojiBtn.setImageDrawable(Icon(Lucide.Smile, if (on) One.PRI else One.SUB, 23f, 2f))
     }
 
     // ═════════════ open / close (the route /chat/:id) ═════════════
@@ -423,8 +338,8 @@ class ChatRoom(
             chatApp = if (c.optString("app") == "truefind") "truefind" else "secret"
             otherPhotoRaw = SdRules.s(other, "photo")
         }
-        // a chat not seen in a list yet (opened from a notification): the look it had last time, so a True Find chat
-        // does not flash Reconnect's maroon first
+        // a chat not seen in a list yet (opened from a notification): the kind it was last time (no call buttons on an
+        // older chat of the app's own)
         if (ChatCache.chat(id) == null && prefs.getString("chat_app_$id", "") == "truefind") chatApp = "truefind"
         Perf.lap("chat open: reset, chat details")
         ChatCache.messages(id)?.let { list -> messages.addAll(list.filter { ChatKeep.fresh(it) }); loading = false }
@@ -537,7 +452,7 @@ class ChatRoom(
             "gifpremium" -> { gifOpen = true; gifTab = "premium"; renderTray() }
             "menu" -> menu()
             "report" -> report()
-            "gift" -> gifOf("bouquet")?.let { giftSheet(it) }
+            "gift" -> { balance = 4; gifOf("bouquet")?.let { giftSheet(it) } }
             "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
             "held" -> { input.setText(R.string.example_mera_number_98765_43210_hai); send() }
             "say" -> { input.setText(R.string.example_hello_kaise_ho); send() }
@@ -920,8 +835,8 @@ class ChatRoom(
             "insufficient_coins" -> { error = "Not enough balance. This chat costs ₹${d.opt("rate")} per message and you have ₹${d.opt("balance")}."; lowCoins = true; renderError() }
             "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
             "reconnect_required" -> { open = false; freeLeft = 0; freeLimit = d.optBoolean("free_limit", false); ChatCache.chat(matchId)?.put("open", false)?.put("free_left", 0)?.put("free_limit", freeLimit); renderAll(); openUnlock() }
-            "verify_required" -> say(d.optString("message").ifEmpty { "Verify your profile to chat." }, "verify")
-            "premium_required" -> say(d.optString("message").ifEmpty { "Chat is for Premium members." }, "premium")
+            "verify_required" -> ask("Verification needed", d.optString("message").ifEmpty { "Verify your profile to chat." }, "Verify now") { go("/profile?open=creator", null) }
+            "premium_required" -> ask("Chat is locked", d.optString("message").ifEmpty { "Chat is for Premium members." }, "Unlock") { go("/wallet?app=secret", null) }
             "profile_incomplete" -> say(d.optString("message").ifEmpty { "Add your name, age, state and city to chat." }, "err")
             else -> when {
                 isPrivacyError(d) -> say(d.optString("reason").ifEmpty { d.optString("message") }.ifEmpty { "For your safety, numbers, links, IDs and abusive words can't be sent." }, "err")
@@ -1156,10 +1071,8 @@ class ChatRoom(
     }
     /** the send button: the paper plane — a tick while editing (Instagram's "save") */
     private fun paintSendIcon() {
-        val rose = sdLook
         val e = editing != null
-        sendIcon.setImageDrawable(if (e) Icon(Lucide.Check, Color.WHITE, 24f, 2.6f) else if (rose) Icon(SEND_SOLID, Color.WHITE, 23f, 1.2f, Color.WHITE) else Icon(Lucide.Send, Color.WHITE, 21f))
-        sendIcon.translationX = if (e) 0f else if (rose) Ui.dp(1.5f) else -Ui.dp(2f)
+        sendIcon.setImageDrawable(if (e) Icon(Lucide.Check, Color.WHITE, 23f, 2.6f) else Icon(Lucide.Send, Color.WHITE, 21f, 2.2f))
         sendBtn.contentDescription = if (e) "Save" else "Send"
     }
     private fun renderReplyBar() {
@@ -1168,11 +1081,9 @@ class ChatRoom(
         if (e == null && r == null) { replyBar.visibility = GONE; return }
         replyBar.visibility = VISIBLE
         if (e != null) {
-            replyIcon.setImageDrawable(Icon(Lucide.Pencil, VIOLET, 17f, 2.2f))
             replyTitle.setText(R.string.label_chat_room_edit_message)
             replyBody.text = e.optString("text").replace(Regex("\\s+"), " ")
         } else if (r != null) {
-            replyIcon.setImageDrawable(Icon(ChatExtras.REPLY_ICON, VIOLET, 17f, 2.2f))
             replyTitle.text = if (isMine(r)) "Replying to yourself" else "Replying to ${firstName.ifEmpty { "them" }}"
             replyBody.text = ChatExtras.shortText(r) { id -> gifOf(id)?.let { g -> "${g.e} ${g.label}" } }
         }
@@ -1260,7 +1171,7 @@ class ChatRoom(
         hideKeyboard()
         val mine = isMine(m)
         val current = ChatExtras.str(m, if (mine) "sender_reaction" else "receiver_reaction")
-        val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(64, 8, 17, 37)); isClickable = true; elevation = Ui.dp(40f) }
+        val dim = FrameLayout(context).apply { setBackgroundColor(Color.argb(72, 18, 14, 40)); isClickable = true; elevation = Ui.dp(40f) }
         dim.setOnClickListener { closeReactions() }
         val bar = hbox(context, 2f).apply {
             background = rounded(Color.WHITE, 99f); elevation = Ui.dp(12f); setPadding(dpi(8f), dpi(5f), dpi(8f), dpi(5f)); isClickable = true
@@ -1269,7 +1180,7 @@ class ChatRoom(
         for (e in ChatExtras.REACTIONS) {
             val v = sdText(context, e, 27f, Color.BLACK, bold = false).apply {
                 gravity = Gravity.CENTER; includeFontPadding = true
-                if (e == current) background = oval(Ui.c("#E9E4FF"))
+                if (e == current) background = oval(One.TINT2)
                 contentDescription = if (e == current) "Remove $e" else "React $e"
             }
             v.press(0.85f).onTap { closeReactions(); react(m, e) }
@@ -1317,48 +1228,42 @@ class ChatRoom(
     }
 
     // ═════════════ header ═════════════
+    /** the top of every page, for one person: round Back · photo, name, Online · Voice (white), Video (black), ⋮ */
     private fun buildHeader(): View {
-        // on a phone 360 wide (most small ones) "Simran" had room for two letters only: less room round the photo and the menu (23 Dec 2026)
+        // on a phone 360 wide (most small ones) "Simran" must still fit whole: a little less room round everything
         val small = resources.displayMetrics.widthPixels / Ui.density < 390f
-        val face = if (small) 44f else 48f
-        val row = hbox(context, if (small) 5f else 8f).apply { setPadding(dpi(2f), dpi(8f), dpi(4f), dpi(8f)) }
-        headRow = row
-        row.addView(ImageView(context).apply { headBack = this; setImageDrawable(Icon(Lucide.ArrowLeft, Color.WHITE, 26f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Back to chats" }
-            .press().onTap { goBack() }, lp(dpi(if (small) 36f else 44f), dpi(44f)))
+        val btn = if (small) 38f else One.ROUND
+        val face = if (small) 40f else 44f
+        val side = if (small) 10f else One.SIDE
+        val gap = if (small) 6f else 8f
+        val row = hbox(context).apply { setBackgroundColor(One.PAGE); minimumHeight = dpi(60f); setPadding(dpi(side), dpi(8f), dpi(side), dpi(8f)) }
+        row.addView(One.back(context, "Back to chats") { goBack() }, lp(dpi(btn), dpi(btn), r = if (small) 8f else 12f))
         val ph = FrameLayout(context)
-        headRing.setPadding(dpi(2.5f), dpi(2.5f), dpi(2.5f), dpi(2.5f))
-        val white = headWhite.apply { background = oval(pk.tint, 2f, Color.WHITE); setPadding(dpi(2f), dpi(2f), dpi(2f), dpi(2f)) }
-        white.addView(headPhoto, LayoutParams(-1, -1)); headRing.addView(white, LayoutParams(-1, -1))
-        ph.addView(headRing, LayoutParams(dpi(face), dpi(face)))
-        headDot.background = oval(pk.green, 2.5f, Color.WHITE)
-        ph.addView(headDot, LayoutParams(dpi(13f), dpi(13f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = dpi(1f); bottomMargin = dpi(1f) })
-        ph.elevation = Ui.dp(3f)
+        ph.addView(headPhoto, LayoutParams(dpi(face), dpi(face)))
+        headDot.background = oval(One.ONLINE, 2.5f, Color.WHITE)
+        ph.addView(headDot, LayoutParams(dpi(14f), dpi(14f), Gravity.END or Gravity.BOTTOM))
         ph.press().onTap { openProfile() }
-        row.addView(ph, lp(dpi(face), dpi(face)))
+        row.addView(ph, lp(dpi(face), dpi(face), r = if (small) 8f else 10f))
         val t = vbox(context).apply { setPadding(0, dpi(2f), 0, dpi(2f)) }
         t.addView(headName, lp(WRAP, WRAP))
         headStatus.orientation = LinearLayout.HORIZONTAL; headStatus.gravity = Gravity.CENTER_VERTICAL
-        t.addView(headStatus, lp(MATCH, WRAP, t = 1f))
+        t.addView(headStatus, lp(MATCH, WRAP, t = 2f))
         t.onTap { openProfile() }
         row.addView(t, lp(0, WRAP, 1f))
-        menuBtn.setImageDrawable(Icon(Lucide.MoreVertical, Color.WHITE, 24f, 2.6f)); menuBtn.scaleType = ImageView.ScaleType.CENTER; menuBtn.contentDescription = "Chat options"
-        menuBtn.press().onTap { gifOpen = false; renderTray(); menu() }
-        row.addView(menuBtn, lp(dpi(if (small) 34f else 44f), dpi(44f)))
+        row.addView(buildCallBox(btn, gap), lp(WRAP, WRAP, l = gap))
+        menuBtn = One.round(context, Icon(Lucide.MoreVertical, One.INK, 20f, 2.4f), "Chat options") { gifOpen = false; renderTray(); menu() }
+        row.addView(menuBtn, lp(dpi(btn), dpi(btn), l = gap))
         return row
     }
-    /** the notch's two buttons (owner, 30 Nov): voice call first (white), then video call (black) — rounded squares,
-     *  no longer circles */
+    /** the two call buttons (owner, 30 Nov): voice first (white), then video (black) — round, like every button of a page's top */
     private val callOrder get() = listOf(phoneBtn to "voice", videoBtn to "video")
-    private fun buildCallBox(): View {
+    private fun buildCallBox(btn: Float, gap: Float): View {
         callBox.orientation = LinearLayout.HORIZONTAL; callBox.gravity = Gravity.CENTER_VERTICAL
         for ((b, type) in callOrder) {
-            b.background = if (type == "video") rounded(VIDEO_BLACK, CALL_RADIUS) else rounded(Color.WHITE, CALL_RADIUS, 1.5f, Ui.c("#DBD4FF"))
+            b.background = if (type == "video") oval(One.BLACK) else One.circle()
             b.contentDescription = if (type == "video") "Video call" else "Voice call"
             b.press().onTap { tapCall(type) }
-            callBox.addView(b, lp(dpi(ChatPanel.BTN), dpi(ChatPanel.BTN), l = if (type == "voice") 0f else 10f))
-        }
-        callBox.layoutParams = LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
-            topMargin = dpi(ChatPanel.BTN_TOP); rightMargin = dpi((ChatPanel.NOTCH_W - ChatPanel.BTN * 2 - 10f) / 2f)
+            callBox.addView(b, lp(dpi(btn), dpi(btn), l = if (type == "voice") 0f else gap))
         }
         renderCallBtns()
         return callBox
@@ -1366,11 +1271,11 @@ class ChatRoom(
     private fun renderCallBtns() {
         for ((b, type) in callOrder) {
             b.removeAllViews()
-            val ink = if (type == "video") Color.WHITE else T36.PRI
-            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(if (type == "video") Color.WHITE else VIOLET) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
+            val ink = if (type == "video") Color.WHITE else One.PRI
+            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(ink) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
             else {
-                val size = if (type == "video") 21f else 19f
-                b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ink, size, 1.9f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
+                val size = if (type == "video") 20f else 18f
+                b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ink, size, 2f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
             }
             b.alpha = if (callBusy.isNotEmpty() && callBusy != type) .5f else 1f
         }
@@ -1422,18 +1327,12 @@ class ChatRoom(
         }
     }
     /** a box in the middle: title, text and OK — or Not now / [action] */
-    private fun ask(title: String, text: String, action: String? = null, onAction: () -> Unit = {}) {
-        val box = FrameLayout(context).apply { setBackgroundColor(Color.argb(115, 12, 24, 54)); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)); contentDescription = title }
-        val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { background = rounded(Color.WHITE, 24f); setPadding(dpi(18f), dpi(22f), dpi(18f), dpi(16f)); elevation = Ui.dp(16f); isClickable = true }
-        card.addView(sdText(context, title, 20f, pk.ink).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
-        card.addView(sdText(context, text, 15f, pk.sub, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, t = 8f, b = 18f))
+    private fun ask(title: String, text: String, action: String? = null, kind: String = "main", quiet: String = "Not now", onAction: () -> Unit = {}) {
+        val box = FrameLayout(context).apply { setBackgroundColor(One.SCRIM); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)); contentDescription = title }
         var close: () -> Unit = {}
-        val two = hbox(context, 10f)
-        if (action != null) {
-            two.addView(sdText(context, "Not now", 16f, pk.ink2).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 14f, 1f, pk.line) }.press().onTap { close() }, lp(0, dpi(48f), 1f))
-            two.addView(sdText(context, action, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(VIOLET, 14f) }.press().onTap { close(); onAction() }, lp(0, dpi(48f), 1f))
-        } else two.addView(sdText(context, "OK", 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(VIOLET, 14f) }.press().onTap { close() }, lp(0, dpi(48f), 1f))
-        card.addView(two, lp(MATCH, WRAP))
+        val card = One.dialogCard(context, title, text,
+            if (action != null) listOf(One.btn(context, quiet, "second") { close() }, One.btn(context, action, kind) { close(); onAction() })
+            else listOf(One.btn(context, "OK") { close() }))
         box.addView(card, LayoutParams(dpi(340f).coerceAtMost(resources.displayMetrics.widthPixels - dpi(48f)), -2, Gravity.CENTER))
         box.setOnClickListener { close() }
         close = layer.fade(box, z = 85f)
@@ -1442,8 +1341,8 @@ class ChatRoom(
     /** a locked chat, over the message box: 🔒 "Chat locked · Reconnect with Priya to chat…" · Unlock */
     private fun buildLockBar() {
         lockBar.orientation = LinearLayout.HORIZONTAL; lockBar.gravity = Gravity.CENTER_VERTICAL
-        lockBar.background = rounded(Color.WHITE, 18f, 1f, T36.LINE)
-        lockBar.setPadding(dpi(12f), dpi(10f), dpi(10f), dpi(10f))
+        lockBar.background = One.card()
+        lockBar.setPadding(dpi(12f), dpi(11f), dpi(12f), dpi(11f))
         lockBar.visibility = GONE
         lockBar.isClickable = true
         lockBar.setOnClickListener { openUnlock() }
@@ -1455,18 +1354,17 @@ class ChatRoom(
         lockBar.removeAllViews()
         val free = !boxLocked
         lockBar.addView(FrameLayout(context).apply {
-            background = oval(T36.TINT)
-            addView(ImageView(context).apply { setImageDrawable(Icon(if (free) Lucide.MessageCircleMore else Lucide.Lock, T36.PRI, 16f, 2.2f)) }, LayoutParams(dpi(16f), dpi(16f), Gravity.CENTER))
-        }, lp(dpi(34f), dpi(34f)))
+            background = oval(One.TINT)
+            addView(ImageView(context).apply { setImageDrawable(Icon(if (free) Lucide.MessageCircleMore else Lucide.Lock, One.PRI, 18f, 2.2f)) }, LayoutParams(dpi(18f), dpi(18f), Gravity.CENTER))
+        }, lp(dpi(38f), dpi(38f)))
         val t = vbox(context)
         // free messages left (not reconnected yet — owner, 2 Dec 2026): "1 free message left", then the lock
-        t.addView(sdText(context, if (free) "$freeLeft free message${if (freeLeft == 1) "" else "s"} left" else "Chat locked", 14.5f, T36.INK))
+        t.addView(sdText(context, if (free) "$freeLeft free message${if (freeLeft == 1) "" else "s"} left" else "Chat locked", 15f, One.INK))
         t.addView(sdText(context, if (free) "Reconnect for unlimited chat, voice call and video call with ${firstName.ifEmpty { "them" }}."
             else if (freeLimit) "Free messages are for 3 people a day. Reconnect with ${firstName.ifEmpty { "them" }} to chat and call."
-            else "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 12.5f, LAV, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
+            else "Reconnect with ${firstName.ifEmpty { "them" }} to chat, voice call and video call again.", 13f, One.SUB, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
         lockBar.addView(t, lp(0, WRAP, 1f, l = 10f, r = 8f))
-        lockBar.addView(sdText(context, "Unlock", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(T36.PRI, 12f); setPadding(dpi(14f), 0, dpi(14f), 0); contentDescription = "Unlock chat" }
-            .press().onTap { openUnlock() }, lp(WRAP, dpi(36f)))
+        lockBar.addView(One.btn(context, "Unlock", size = 14f) { openUnlock() }.apply { contentDescription = "Unlock chat" }, lp(WRAP, dpi(One.BTN_SMALL)))
         lockBar.contentDescription = if (free) "$freeLeft free messages left. Reconnect for unlimited chat and calls" else "Chat locked. Reconnect to chat and call again"
     }
     /** a locked chat's message box, gifts or call buttons: the Reconnect plan card for this person */
@@ -1499,26 +1397,17 @@ class ChatRoom(
     private val isVerified get() = other?.let { it.optBoolean("verified") || it.optBoolean("is_verified") } == true
     private fun renderHeader() {
         val o = other
-        headPhoto.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(o, "profile_id", "id")).put("gender", SdRules.s(o, "gender")), Ui.dpi(43f)))
-        // on the maroon band: a white ring (no stories any more, 26 Nov)
-        headRing.background = if (sdLook) oval(Color.WHITE)
-            else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Rs.c("#F7569F"), Rs.c("#C7105F"))).apply { shape = GradientDrawable.OVAL }
+        headPhoto.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(o, "profile_id", "id")).put("gender", SdRules.s(o, "gender")), Ui.dpi(44f)))
         headDot.visibility = if (isOnline && !loading) VISIBLE else GONE
-        headDot.background = if (sdLook) oval(Ui.c("#22C55E"), 2.5f, ChatPanel.PURPLE) else oval(pk.green, 2.5f, Color.WHITE)
-        headName.text = (if (sdLook) firstName else SdRules.s(o, "name")).ifEmpty { if (loading) "" else "Chat" }
-        headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else if (sdLook) Seal(18f, T36.PRI, Color.WHITE) else Seal(19f, Color.WHITE, pk.rose), null); headName.compoundDrawablePadding = dpi(6f)
+        headName.text = firstName.ifEmpty { if (loading) "" else "Chat" }
+        headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else Seal(17f, One.PRI, Color.WHITE), null); headName.compoundDrawablePadding = dpi(5f)
         headStatus.removeAllViews()
         if (!loading) {
-            when {
-                sdLook -> headStatus.addView(sdText(context, if (otherTyping) "typing…" else if (isOnline) "Online" else lastSeenOf(o), 14f, LAV, bold = otherTyping).oneLine(), lp(0, WRAP, 1f))
-                otherTyping -> headStatus.addView(sdText(context, "typing…", 13.5f, Color.WHITE))
-                isOnline -> { headStatus.addView(View(context).apply { background = oval(pk.green) }, lp(dpi(8f), dpi(8f), r = 5f)); headStatus.addView(sdText(context, "Online now", 13.5f, Color.WHITE, bold = false)) }
-                else -> headStatus.addView(sdText(context, lastSeenOf(o), 13.5f, Color.WHITE, bold = false))
-            }
-            if (!otherTyping && !sdLook) headStatus.addView(sdText(context, " · tap for profile", 13.5f, pa(217, 255, 255, 255), bold = false).oneLine(), lp(0, WRAP, 1f))
+            headStatus.addView(sdText(context, if (otherTyping) "typing…" else if (isOnline) "Online" else lastSeenOf(o), 13f,
+                if (otherTyping) One.PRI else if (isOnline) One.GREEN else One.SUB, bold = otherTyping || isOnline).oneLine(), lp(0, WRAP, 1f))
         }
         menuBtn.visibility = if (SdRules.s(o, "profile_id").isNotEmpty()) VISIBLE else GONE
-        (headPhoto.parent?.parent?.parent as? View)?.contentDescription = "Open ${SdRules.s(o, "name").ifEmpty { "user" }}'s profile"
+        (headPhoto.parent as? View)?.contentDescription = "Open ${SdRules.s(o, "name").ifEmpty { "user" }}'s profile"
         renderCallBtns()
     }
 
@@ -1526,11 +1415,10 @@ class ChatRoom(
         errorBox.removeAllViews()
         errorBox.visibility = if (error.isEmpty()) GONE else VISIBLE
         if (error.isEmpty()) return
-        errorBox.addView(sdText(context, error, 15f, CK.red, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
-        if (other == null && !lowCoins) errorBox.addView(btn("Open Reconnect") { replace("/chats") }, lp(MATCH, dpi(44f), t = 10f))
-        if (lowCoins) errorBox.addView(btn("Top up in Wallet") { go("/wallet?app=$chatApp", null) }, lp(MATCH, dpi(44f), t = 10f))
+        errorBox.addView(sdText(context, error, 15f, One.RED, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
+        if (other == null && !lowCoins) errorBox.addView(One.btn(context, "Open Reconnect") { replace("/chats") }, lp(MATCH, dpi(48f), t = 12f))
+        if (lowCoins) errorBox.addView(One.btn(context, "Top up in Wallet") { go("/wallet?app=$chatApp", null) }, lp(MATCH, dpi(48f), t = 12f))
     }
-    private fun btn(t: String, onClick: () -> Unit) = sdText(context, t, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = ckBtn(22f) }.press().onTap { onClick() }
 
     // ═════════════ the list ═════════════
     private fun renderAll() {
@@ -1543,12 +1431,12 @@ class ChatRoom(
         infoBox.removeAllViews()
         if (loading || error.isNotEmpty()) return
         // (no "Chat open till … · … left" any more: a chat once opened stays open — owner, 20 Nov)
-        infoBox.addView(infoPill("Numbers, links, IDs, email & abusive words are not sent", Lucide.ShieldCheck, pk.sub, false), lp(WRAP, WRAP, t = 2f, b = 8f))
+        infoBox.addView(infoPill("Numbers, links, IDs, email & abusive words are not sent", Lucide.ShieldCheck), lp(WRAP, WRAP, t = 2f, b = 8f))
         // (owner, 8 Dec 2026: chats keep 3 days, then go for both — from the server too)
-        infoBox.addView(infoPill("Messages disappear after 3 days", Lucide.Clock, pk.sub, false), lp(WRAP, WRAP, b = 8f))
+        infoBox.addView(infoPill("Messages disappear after 3 days", Lucide.Clock), lp(WRAP, WRAP, b = 8f))
     }
-    private fun infoPill(t: String, icon: String, color: Int, bold: Boolean) = sdText(context, t, if (bold) 13.5f else 13f, if (sdLook) LAV else color, bold = bold).icon(Icon(icon, if (sdLook) LAV else pk.rose, 15f), 7f).apply {
-        gravity = Gravity.CENTER_VERTICAL; background = if (sdLook) rounded(Color.WHITE, 99f) else rounded(Color.WHITE, 99f, 1f, pk.line2)
+    private fun infoPill(t: String, icon: String) = sdText(context, t, 13f, One.SUB, bold = false).icon(Icon(icon, One.SUB, 15f), 7f).apply {
+        gravity = Gravity.CENTER_VERTICAL; background = rounded(Color.WHITE, 99f)
         setPadding(dpi(13f), dpi(7f), dpi(13f), dpi(7f)); lineHeight(1.1f)
     }
 
@@ -1572,7 +1460,7 @@ class ChatRoom(
         // from the night before stayed at the very end, so a message sent today was hidden above them)
         val spots = ArrayList<Spot>(messages.size + calls.size + held.size)
         for (m in messages) spots.add(Spot(SdRules.ms(m.optString("created_date")), m, null))
-        if (sdLook) for (c in calls) spots.add(Spot(SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") }), null, c))
+        if (reconnect) for (c in calls) spots.add(Spot(SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") }), null, c))
         for (h in myHeld()) spots.add(Spot(h.optLong("at"), null, null, h))
         // (a message still on its way has no server time yet: it stays at the end)
         spots.sortWith(compareBy<Spot>({ if (it.msg?.has("_local") == true && it.msg.optString("_local") != "failed") 1 else 0 }, { if (it.at > 0) it.at else Long.MAX_VALUE }))
@@ -1586,15 +1474,15 @@ class ChatRoom(
             if (d.isNotEmpty() && d != lastDay) { out.add("d-$key0" to { divider(d) }); lastDay = d }
             if (c != null) { out.add(key0 to { callView(c) }); continue }
             val m = sp.msg ?: continue
-            // Reconnect (the picture): the time shows once, under the last bubble of a run from the same person
+            // the time shows once, under the last bubble of a run from the same person
             var j = i + 1
             while (j < spots.size && spots[j].held != null) j++
             val nx = spots.getOrNull(j)
             val nm = nx?.msg
-            val last = !sdLook || nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d || j != i + 1
+            val last = nx == null || nm == null || isMine(nm) != isMine(m) || nx.at - sp.at > 5 * 60_000L || dayOf(nx.at) != d || j != i + 1
             val failed = m.optString("_local") == "failed"
             val ver = ChatExtras.version(m) + (if (actionsFor.isNotEmpty() && actionsFor == key0) ".a" else "") + (if (m.has("reply_to")) ".$firstName" else "")
-            out.add((if (sdLook && last) "$key0|t" else key0) + (if (failed) "|f" else "") + "|v$ver" to { bubble(m, last) })
+            out.add((if (last) "$key0|t" else key0) + (if (failed) "|f" else "") + "|v$ver" to { bubble(m, last) })
         }
         return out
     }
@@ -1603,7 +1491,7 @@ class ChatRoom(
         spinner.visibility = if (loading) VISIBLE else GONE
         renderEmpty(noMsgs && error.isEmpty())
         // (a chat with no messages yet still shows our calls)
-        if (loading || (noMsgs && (!sdLook || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
+        if (loading || (noMsgs && (!reconnect || calls.isEmpty()))) { listCol.removeAllViews(); shownKeys = emptyList(); return }
         Perf.lap("renderList: start")
         val all = entries()
         Perf.lap("renderList: entries()")
@@ -1667,39 +1555,22 @@ class ChatRoom(
     private fun renderEmpty(show: Boolean) {
         emptyBox.removeAllViews()
         if (!show) return
-        emptyBox.setPadding(dpi(10f), dpi(if (sdLook && calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
-        val glow = if (sdLook) Color.TRANSPARENT else pa(71, 160, 20, 80)
+        emptyBox.setPadding(dpi(10f), dpi(if (calls.isNotEmpty()) 26f else 44f), dpi(10f), dpi(44f))
         val who = firstName.ifEmpty { "them" }
         val lead = if (boxLocked) "Reconnect with " else "Say hi to "
         val sub = if (boxLocked) "Unlock the chat to message, voice call and video call $who again."
             else if (locked) "You have $freeLeft free message${if (freeLeft == 1) "" else "s"}. Reconnect for unlimited chat and calls." else "Send a message or a GIF."
         val wave = sdText(context, if (boxLocked) "🔒" else "👋", 50f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER }
-        if (sdLook) {
-            // the Reconnect chat's light page (owner, 2 Dec 2026: "साफ दिखे, अच्छा दिखे, दूर से" — the white words were
-            // lost on it): a white card, big dark words with the name in purple, the line under it in dark grey
-            val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply {
-                background = rounded(Color.WHITE, 26f, 1f, T36.TINT)
-                elevation = Ui.dp(4f)
-                setPadding(dpi(20f), dpi(20f), dpi(20f), dpi(22f))
-            }
-            card.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
-            val title = android.text.SpannableStringBuilder(lead).apply {
-                val at = length
-                append(who)
-                setSpan(android.text.style.ForegroundColorSpan(T36.PRI), at, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            card.addView(sdText(context, title, 28f, T36.INK).apply { gravity = Gravity.CENTER; contentDescription = lead + who }, lp(MATCH, WRAP, t = 8f, b = 6f))
-            card.addView(sdText(context, sub, 16.5f, T36.MUT, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
-            emptyBox.addView(card, lp(MATCH, WRAP, l = 8f, r = 8f))
-        } else {
-            emptyBox.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
-            emptyBox.addView(sdText(context, lead + who, 26f, Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 10f, b = 4f))
-            emptyBox.addView(sdText(context, sub, 16f, Color.WHITE, bold = true).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER; lineHeight(1.15f) }, lp(MATCH, WRAP))
-        }
+        // (owner, 2 Dec 2026: "साफ दिखे, अच्छा दिखे, दूर से": a white card, big dark words, the line under it in grey)
+        val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { background = One.card(One.R_SHEET); setPadding(dpi(20f), dpi(20f), dpi(20f), dpi(22f)) }
+        card.addView(wave, lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL)); if (!boxLocked) Emoji.animate(wave, "wave")
+        card.addView(One.title(context, lead + who, 24f).apply { gravity = Gravity.CENTER; maxLines = 2 }, lp(MATCH, WRAP, t = 10f, b = 6f))
+        card.addView(sdText(context, sub, 15.5f, One.SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
+        emptyBox.addView(card, lp(MATCH, WRAP, l = 8f, r = 8f))
         if (blockRow == null && !boxLocked) {
             val r = hbox(context, 10f, Gravity.CENTER)
             for (g in GIFS.take(3)) {
-                val b = FrameLayout(context).apply { background = rounded(Color.WHITE, 20f, 1f, pk.line); elevation = Ui.dp(3f); contentDescription = "Send ${g.label} GIF" }
+                val b = FrameLayout(context).apply { background = One.card(); contentDescription = "Send ${g.label} GIF" }
                 val e = sdText(context, g.e, 34f, Color.BLACK, bold = false); b.addView(e, LayoutParams(-2, -2, Gravity.CENTER)); Emoji.animate(e, g.cls)
                 b.press().onTap { pickGif(g) }
                 r.addView(b, lp(dpi(74f), dpi(74f)))
@@ -1711,18 +1582,17 @@ class ChatRoom(
         tailCol.removeAllViews()
         for (p in pending) {
             val f = FrameLayout(context).apply { alpha = 0.85f; setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(22f)) }
-            if (sdLook) f.addView(FrameLayout(context).apply { background = bubbleBg(true, false); setPadding(dpi(12f), dpi(10f), dpi(16f), dpi(10f)); addView(giftCard(p.gif, true)) }, LayoutParams(-2, -2))
-            else f.addView(gifView(p.gif, big = false, showPrice = false, onPink = false), LayoutParams(-2, -2))
-            val tag = hbox(context, 4f).apply { background = rounded(Color.WHITE, 9f, 1f, pk.line2); setPadding(dpi(8f), dpi(2f), dpi(8f), dpi(2f)) }
-            tag.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(pk.sub) }, lp(dpi(12f), dpi(12f)))
-            tag.addView(sdText(context, "Sending", 11.5f, pk.sub, bold = false))
+            f.addView(FrameLayout(context).apply { background = bubbleBg(true, false); setPadding(dpi(12f), dpi(10f), dpi(16f), dpi(10f)); addView(giftCard(p.gif, true)) }, LayoutParams(-2, -2))
+            val tag = hbox(context, 4f).apply { background = rounded(Color.WHITE, 99f, 1f, One.EDGE); setPadding(dpi(8f), dpi(2f), dpi(8f), dpi(2f)) }
+            tag.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.SUB) }, lp(dpi(12f), dpi(12f)))
+            tag.addView(sdText(context, "Sending", 11.5f, One.SUB, bold = false))
             f.addView(tag, LayoutParams(-2, -2, Gravity.END or Gravity.BOTTOM).apply { rightMargin = dpi(4f) })
             tailCol.addView(f, lp(WRAP, WRAP, gravity = Gravity.END))
         }
         if (otherTyping) {
             val b = hbox(context, 4f).apply { background = bubbleBg(false, false); setPadding(dpi(15f), dpi(12f), dpi(15f), dpi(12f)) }
             b.contentDescription = "${firstName.ifEmpty { "They" }} is typing"
-            for (i in 0 until 3) { val d = View(context).apply { background = oval(if (sdLook) T36.PRI else pk.rose) }; b.addView(d, lp(dpi(7f), dpi(7f))); Emoji.typingDot(d, i) }
+            for (i in 0 until 3) { val d = View(context).apply { background = oval(One.PRI) }; b.addView(d, lp(dpi(7f), dpi(7f))); Emoji.typingDot(d, i) }
             tailCol.addView(b, lp(WRAP, WRAP))
         }
     }
@@ -1762,24 +1632,22 @@ class ChatRoom(
     }
 
     private fun divider(t: String) = FrameLayout(context).apply {
-        val pill = if (sdLook) sdText(context, t, 12f, T36.MUT).apply { letterSpacing = .03f; background = rounded(Color.WHITE, 99f); setPadding(dpi(12f), dpi(4f), dpi(12f), dpi(4f)) }
-            else sdText(context, t, 12.5f, pk.sub).apply { letterSpacing = .03f; background = rounded(Color.WHITE, 99f, 1f, pk.line2); setPadding(dpi(13f), dpi(4f), dpi(13f), dpi(4f)) }
+        val pill = sdText(context, t, 12f, One.SUB).apply { background = rounded(Color.WHITE, 99f); setPadding(dpi(12f), dpi(4f), dpi(12f), dpi(4f)) }
         addView(pill, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(8f); bottomMargin = dpi(4f) })
     }
 
-    private val maxBubble get() = ((resources.displayMetrics.widthPixels - dpi(24f)) * 0.8f).toInt()
+    private val maxBubble get() = ((resources.displayMetrics.widthPixels - dpi(28f)) * 0.8f).toInt()
+    /** a bubble, the same as Open Chat's: mine purple, theirs white, the corner towards its writer small */
     private fun bubbleBg(mine: Boolean, bare: Boolean): Drawable? {
         if (bare) return null
-        // Reconnect, theme 36 (1 Dec 2026): mine in the 36 purple, theirs white — on the ice-blue panel
-        if (sdLook) return if (mine) rounded(T36.PRI, 18f) else rounded(Color.WHITE, 18f)
-        val r = Ui.dp(18f); val s = Ui.dp(6f)
-        val radii = if (mine) floatArrayOf(r, r, r, r, s, s, r, r) else floatArrayOf(r, r, r, r, r, r, s, s)
-        return if (mine) CssGradient(160f, intArrayOf(Rs.c("#F43D95"), Rs.c("#E3086C"), Rs.c("#C80962")), floatArrayOf(0f, .55f, 1f), radii, Ui.dp(1.5f), Color.WHITE)
-        else GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = radii; setStroke(dpi(1f), pk.line2) }
+        val r = Ui.dp(18f); val q = Ui.dp(5f)
+        return GradientDrawable().apply {
+            setColor(if (mine) One.PRI else Color.WHITE)
+            cornerRadii = if (mine) floatArrayOf(r, r, r, r, q, q, r, r) else floatArrayOf(r, r, r, r, r, r, q, q)
+        }
     }
-    /** one message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person */
     /**
-     * One message. [last]: Reconnect shows the time (and my ticks) under it — the last of a run from one person.
+     * One message. [last]: (and my ticks) shows under it — the last of a run from one person.
      * Like Instagram (owner, 1 Dec): a message of only emojis (up to 5) shows big, without a bubble; a reply shows the
      * message it answers over it; reactions sit on its lower edge; "Edited" under an edited one. A tap on my message:
      * Edit · Copy; a long press on any: a row of emojis; a swipe to the right: reply to it.
@@ -1791,20 +1659,17 @@ class ChatRoom(
         val g0 = if (k == "gif") gifOf(m.optString("gif_id")) else null
         // only emojis, up to 5 (owner: "पाँच तक बिना background के, उससे ज़्यादा पर text वाला background")
         val bigN = if (k == "text") ChatExtras.emojiCount(m.optString("text")).takeIf { it in 1..ChatExtras.BIG_MAX } ?: 0 else 0
-        // a gift: the pink look shows it bare; Reconnect in a bubble, as a card (the picture's "Sent you a gift")
-        val bare = (k == "gif" && SdRules.s(m, "gif_url").isEmpty() && !(sdLook && g0 != null)) || bigN > 0
+        // a gift: in a bubble, as a card (the picture's "Sent you a gift")
+        val bare = (k == "gif" && SdRules.s(m, "gif_url").isEmpty() && g0 == null) || bigN > 0
         val b = vbox(context)
         b.background = bubbleBg(mine, bare)
-        if (!bare && !sdLook) { b.elevation = Ui.dp(2f); b.outlineSpotShadowColorCompat(if (mine) Rs.argb(178, 200, 9, 98) else Rs.argb(89, 150, 0, 60)) }
         when {
-            bigN > 0 -> b.setPadding(dpi(2f), 0, dpi(2f), dpi(if (sdLook) 0f else 2f))
+            bigN > 0 -> b.setPadding(dpi(2f), 0, dpi(2f), 0)
             k == "photo" -> b.setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f))
-            sdLook && k == "gif" && g0 != null -> b.setPadding(dpi(10f), dpi(10f), dpi(16f), dpi(10f))
-            sdLook -> b.setPadding(dpi(15f), dpi(10f), dpi(15f), dpi(10f))
-            k == "gif" -> if (bare) b.setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(4f)) else b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
-            else -> b.setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
+            k == "gif" && g0 != null -> b.setPadding(dpi(10f), dpi(10f), dpi(16f), dpi(10f))
+            else -> b.setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(10f))
         }
-        val inkOnBubble = if (sdLook) (if (mine) Color.WHITE else T36.INK) else if (mine) Color.WHITE else pk.ink
+        val inkOnBubble = if (mine) Color.WHITE else One.INK
         when (k) {
             "photo" -> b.addView(photoBubble(SdRules.s(m, "media_uri", "media_url")), lp(dpi(210f).coerceAtMost(maxBubble), (dpi(210f).coerceAtMost(maxBubble) * 5 / 4)))
             // (a voice note's colours go with its bubble: white parts on a coloured one)
@@ -1814,16 +1679,12 @@ class ChatRoom(
                 val url = SdRules.s(m, "gif_url")
                 if (url.startsWith("https://")) b.addView(ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; clipToOutline = true; outlineProvider = roundOutline(14f); Photos.loadFull(url, 600) { bm -> if (bm != null) setImageBitmap(bm) } }, lp(dpi(170f), dpi(170f)))
                 else if (g == null) b.addView(sdText(context, "GIF", 13f, inkOnBubble, bold = false).apply { alpha = 0.7f }, lp(WRAP, WRAP))
-                else if (sdLook) b.addView(giftCard(g, mine), lp(WRAP, WRAP))
-                else {
-                    b.addView(gifView(g, big = false, showPrice = mine, onPink = false), lp(WRAP, WRAP, gravity = Gravity.CENTER_HORIZONTAL))
-                    if (!mine) b.addView(sdText(context, "You earned ${fmtHalf(g.price)}", 12f, pc("#17803A")).icon(Icon(Lucide.CoinsIcon, pc("#17803A"), 12f), 4f).apply { gravity = Gravity.CENTER }, lp(WRAP, WRAP, t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
-                }
+                else b.addView(giftCard(g, mine), lp(WRAP, WRAP))
             }
             else -> if (bigN > 0) {
                 // big emojis, nothing behind them (the phone's own emoji pictures)
                 b.addView(sdText(context, m.optString("text").trim(), ChatExtras.bigSize(bigN), Color.BLACK, bold = false).apply { includeFontPadding = true; setTextIsSelectable(false) }, lp(WRAP, WRAP))
-            } else b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(30f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
+            } else b.addView(sdText(context, m.optString("text"), 16f, inkOnBubble, bold = false).apply { lineHeight(1.15f); maxWidth = maxBubble - dpi(28f); setTextIsSelectable(false) }, lp(WRAP, WRAP))
         }
         val edited = k == "text" && ChatExtras.str(m, "edited_at").isNotEmpty() && !local
         val col = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
@@ -1833,22 +1694,13 @@ class ChatRoom(
         // the reactions on its lower edge
         reactionPill(m)?.let { col.addView(it, lp(WRAP, WRAP, l = if (mine) 0f else 12f, r = if (mine) 12f else 0f, t = -7f)) }
         val timeText = (if (edited) "Edited · " else "") + timeOf(SdRules.ms(m.optString("created_date")))
-        if (sdLook) {
-            // the time under the bubble, outside it (and my two ticks)
-            if (last) {
-                val meta = hbox(context, 4f, Gravity.CENTER_VERTICAL)
-                meta.addView(sdText(context, timeText, 11.5f, TIME_LAV, bold = false))
-                if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = false; paintTick(tick, m) }
-                col.addView(meta, lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
-            } else if (edited) col.addView(sdText(context, "Edited", 11.5f, TIME_LAV, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 4f, b = 2f))
-        } else {
-            val meta = hbox(context, 4f, Gravity.END or Gravity.CENTER_VERTICAL)
-            if (k == "photo") meta.setPadding(dpi(6f), 0, dpi(6f), dpi(2f))
-            val metaColor = if (mine && !bare && k != "photo") pa(217, 255, 255, 255) else pk.soft
-            meta.addView(sdText(context, timeText, 11.5f, metaColor, bold = false))
-            if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; tick.tag = (bare || k == "photo"); paintTick(tick, m) }
-            b.addView(meta, lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
-        }
+        // the time under the bubble, outside it (and my two ticks)
+        if (last) {
+            val meta = hbox(context, 4f, Gravity.CENTER_VERTICAL)
+            meta.addView(sdText(context, timeText, 11.5f, One.SUB, bold = false))
+            if (mine) { val tick = ImageView(context); meta.addView(tick, lp(dpi(14f), dpi(14f))); ticks[keyOf(m)] = tick; paintTick(tick, m) }
+            col.addView(meta, lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
+        } else if (edited) col.addView(sdText(context, "Edited", 11.5f, One.SUB, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 4f, b = 2f))
         // a tap on my message: Edit · Copy under it
         if (actionsFor.isNotEmpty() && actionsFor == keyOf(m)) col.addView(actionsRow(m), lp(WRAP, WRAP, t = 4f, b = 6f))
         notSent(m, col, b)
@@ -1866,9 +1718,9 @@ class ChatRoom(
     }
     /** the arrow that grows in behind a message while it is swiped (reply) */
     private fun replyArrow(): View = ImageView(context).apply {
-        setImageDrawable(Icon(ChatExtras.REPLY_ICON, if (sdLook) T36.PRI else pk.rose, 17f, 2.3f))
+        setImageDrawable(Icon(ChatExtras.REPLY_ICON, One.PRI, 17f, 2.2f))
         scaleType = ImageView.ScaleType.CENTER
-        background = oval(if (sdLook) T36.TINT else pk.tint)
+        background = oval(Color.WHITE)
         contentDescription = "Reply"
     }
     /** a reply's quote: "You replied to Priya" and the message it answers (a tap goes up to it) */
@@ -1886,12 +1738,12 @@ class ChatRoom(
         }
         val words = ChatExtras.shortText(orig ?: q) { id -> gifOf(id)?.let { g -> "${g.e} ${g.label}" } }.ifEmpty { "Message" }
         val box = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
-        box.addView(sdText(context, caption, 12f, if (sdLook) TIME_LAV else pk.sub, bold = false)
-            .icon(Icon(ChatExtras.REPLY_ICON, if (sdLook) TIME_LAV else pk.sub, 12f, 2.2f), 4f).apply { gravity = Gravity.CENTER_VERTICAL }, lp(WRAP, WRAP, l = 4f, r = 4f, b = 3f))
-        val qb = sdText(context, words, 14f, if (sdLook) LAV else pk.ink2, bold = false).apply {
+        box.addView(sdText(context, caption, 12f, One.SUB, bold = false)
+            .icon(Icon(ChatExtras.REPLY_ICON, One.SUB, 12f, 2.2f), 4f).apply { gravity = Gravity.CENTER_VERTICAL }, lp(WRAP, WRAP, l = 4f, r = 4f, b = 3f))
+        val qb = sdText(context, words, 14f, One.SUB, bold = false).apply {
             maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; lineHeight(1.1f)
             maxWidth = (maxBubble * 0.86f).toInt()
-            background = if (sdLook) rounded(Color.argb(200, 255, 255, 255), 16f, 1f, T36.LINE) else rounded(Color.argb(200, 255, 255, 255), 16f, 1f, pk.line2)
+            background = rounded(Color.WHITE, 16f, 1f, One.EDGE)
             setPadding(dpi(13f), dpi(8f), dpi(13f), dpi(8f))
             contentDescription = "$caption: $words"
         }
@@ -1904,29 +1756,29 @@ class ChatRoom(
         val list = listOf(ChatExtras.str(m, "sender_reaction"), ChatExtras.str(m, "receiver_reaction")).filter { it.isNotEmpty() }
         if (list.isEmpty()) return null
         val t = if (list.size == 2 && list[0] == list[1]) "${list[0]} 2" else list.joinToString(" ")
-        return sdText(context, t, 14f, Ui.c("#0D1A3A"), bold = false).apply {
+        return sdText(context, t, 13f, One.INK, bold = false).apply {
             includeFontPadding = true
-            background = rounded(Color.WHITE, 99f, 1.5f, if (sdLook) ChatPanel.PURPLE else pk.line2)
-            setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)); elevation = Ui.dp(3f)
+            background = rounded(Color.WHITE, 12f, 1f, One.EDGE)
+            setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f))
             contentDescription = "Reactions: $t"
         }
     }
     /** a tap on my message: a small Edit · Copy under it */
     private fun actionsRow(m: JSONObject): View {
-        val row = hbox(context, 0f).apply { background = rounded(Color.WHITE, 99f, 1f, Ui.c("#DED7FF")); elevation = Ui.dp(4f); setPadding(dpi(3f), 0, dpi(3f), 0) }
-        fun item(icon: Drawable, label: String, desc: String, f: () -> Unit) = sdText(context, label, 13.5f, Ui.c("#0D1A3A")).icon(icon, 6f).apply {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(8f)); contentDescription = desc
-        }.press().onTap(f)
-        row.addView(item(Icon(Lucide.Pencil, VIOLET, 15f, 2.2f), "Edit", "Edit this message") { startEdit(m) })
-        row.addView(View(context).apply { setBackgroundColor(Ui.c("#DED7FF")) }, lp(dpi(1f), dpi(18f)))
-        row.addView(item(Tf.lu(Lu.Copy, VIOLET, 15f, 2.2f), "Copy", "Copy this message") { copyMessage(m) })
+        // (two small white pills, the same as under a message of Open Chat)
+        val row = hbox(context, 8f)
+        fun tool(label: String, desc: String, f: () -> Unit) = row.addView(sdText(context, label, 14f, One.DEEP).apply {
+            background = rounded(Color.WHITE, 20f, 1f, One.EDGE); gravity = Gravity.CENTER; setPadding(dpi(16f), 0, dpi(16f), 0); contentDescription = desc
+        }.press().onTap(f), lp(WRAP, dpi(40f)))
+        tool("Edit", "Edit this message") { startEdit(m) }
+        tool("Copy", "Copy this message") { copyMessage(m) }
         return row
     }
     /** a gift in Reconnect's chat (the picture): its picture in a soft tile · "Sent you a gift" · its name.
      *  The words are one text (its lines in their own sizes and colours), so no line can be cut off. */
     private fun giftCard(g: Gif, mine: Boolean): View {
         val row = hbox(context, 12f)
-        val tile = FrameLayout(context).apply { background = rounded(if (mine) Color.argb(46, 255, 255, 255) else T36.TINT, 12f) }
+        val tile = FrameLayout(context).apply { background = rounded(if (mine) Color.argb(46, 255, 255, 255) else One.TINT, 12f) }
         val e = sdText(context, g.e, 25f, Color.BLACK, bold = false)
         tile.addView(e, LayoutParams(-2, -2, Gravity.CENTER)); Emoji.animate(e, g.cls)
         row.addView(tile, lp(dpi(48f), dpi(48f)))
@@ -1937,10 +1789,10 @@ class ChatRoom(
             sb.setSpan(android.text.style.ForegroundColorSpan(color), a0, sb.length, 0)
             if (bold) sb.setSpan(Compat.typefaceSpan(Ui.bold), a0, sb.length, 0)
         }
-        part(if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Color.WHITE else T36.INK, true)
+        part(if (mine) "You sent a gift" else "Sent you a gift", 15.5f, if (mine) Color.WHITE else One.INK, true)
         sb.append("\n")
-        part(if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) ON_MINE_SOFT else T36.MUT, false)
-        if (!mine) { sb.append("\n"); part("You earned ${fmtHalf(g.price)}", 12.5f, Ui.c("#15803D"), true) }
+        part(if (mine) "${g.label} · ${g.price} coin${if (g.price == 1) "" else "s"}" else g.label, 13.5f, if (mine) ON_MINE_SOFT else One.SUB, false)
+        if (!mine) { sb.append("\n"); part("You earned ${fmtHalf(g.price)}", 12.5f, One.GREEN, true) }
         val t = sdText(context, sb, 13.5f, Color.WHITE, bold = false).apply { setLineSpacing(Ui.dp(2.5f), 1f) }
         row.addView(t, lp(WRAP, WRAP))
         row.contentDescription = (if (mine) "You sent a gift: " else "Sent you a gift: ") + g.label
@@ -1961,10 +1813,10 @@ class ChatRoom(
         val sec = c.optInt("seconds")
         val at = SdRules.ms(c.optString("started_at").ifEmpty { c.optString("at") })
         // (title, second line, circle colour, second line on my white bubble, second line on their see-through one)
-        val green = arrayOf(Ui.c("#22C55E"), Ui.c("#15803D"), Ui.c("#86EFAC"))
-        val red = arrayOf(Ui.c("#EF4444"), Ui.c("#DC2626"), Ui.c("#FCA5A5"))
-        val amber = arrayOf(Ui.c("#F59E0B"), Ui.c("#B45309"), Ui.c("#FCD34D"))
-        val live = arrayOf(VIOLET, T36.MUT, ON_MINE_SOFT)
+        val green = arrayOf(One.ONLINE, One.GREEN, Ui.c("#86EFAC"))
+        val red = arrayOf(Ui.c("#EF4444"), One.RED, Ui.c("#FCA5A5"))
+        val amber = arrayOf(Ui.c("#F59E0B"), One.AMBER, Ui.c("#FCD34D"))
+        val live = arrayOf(One.PRI, One.SUB, ON_MINE_SOFT)
         val (title, sub, col) = when (c.optString("status")) {
             "ringing" -> Triple("$kind call", "Calling…", live)
             "active" -> Triple("$kind call", "On call now", live)
@@ -1982,12 +1834,12 @@ class ChatRoom(
             addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (video) Lu.Video else RC.PHONE, Color.WHITE, 18f, 2.2f)) }, LayoutParams(dpi(18f), dpi(18f), Gravity.CENTER))
         }, lp(dpi(38f), dpi(38f)))
         val words = vbox(context)
-        words.addView(sdText(context, title, 15.5f, if (!sdLook) (if (mine) Ui.c("#0D1A3A") else Color.WHITE) else if (mine) Color.WHITE else T36.INK).oneLine(), lp(WRAP, WRAP))
-        words.addView(sdText(context, sub, 13.5f, if (!sdLook) (if (mine) col[1] else col[2]) else if (mine) col[2] else col[1]).oneLine(), lp(WRAP, WRAP, t = 1f))
+        words.addView(sdText(context, title, 15.5f, if (mine) Color.WHITE else One.INK).oneLine(), lp(WRAP, WRAP))
+        words.addView(sdText(context, sub, 13.5f, if (mine) col[2] else col[1]).oneLine(), lp(WRAP, WRAP, t = 1f))
         b.addView(words, lp(WRAP, WRAP))
         val out = vbox(context, 0f, if (mine) Gravity.END else Gravity.START)
         out.addView(b, lp(WRAP, WRAP))
-        if (at > 0) out.addView(sdText(context, timeOf(at), 11.5f, TIME_LAV, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
+        if (at > 0) out.addView(sdText(context, timeOf(at), 11.5f, One.SUB, bold = false), lp(WRAP, WRAP, l = 3f, r = 3f, t = 5f, b = 6f))
         out.contentDescription = "$title, $sub" + (if (at > 0) ", " + timeOf(at) else "")
         return out
     }
@@ -1998,16 +1850,13 @@ class ChatRoom(
         else -> "${sec / 3600} hr ${(sec % 3600) / 60} min"
     }
     private fun paintTick(v: ImageView, m: JSONObject) {
-        val onWhite = v.tag == true
         when (m.optString("_local")) {
-            "sending" -> { v.setImageDrawable(Icon(Lucide.Clock, if (sdLook && !onWhite) TIME_LAV else if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(204, 255, 255, 255), 13f, 2.2f)); v.contentDescription = "Sending"; return }
-            "failed" -> { v.setImageDrawable(Icon(ALERT, if (sdLook && !onWhite) Ui.c("#DC2626") else CK.red, 14f, 2.4f)); v.contentDescription = "Not sent"; return }
+            "sending" -> { v.setImageDrawable(Icon(Lucide.Clock, One.HINT, 13f, 2.2f)); v.contentDescription = "Sending"; return }
+            "failed" -> { v.setImageDrawable(Icon(ALERT, One.RED, 14f, 2.4f)); v.contentDescription = "Not sent"; return }
         }
+        // two ticks always: purple when read, grey when only sent
         val read = m.optBoolean("read")
-        // same as the web (ChatRoom.jsx): two ticks always — blue when read, grey / soft white when only sent.
-        // Reconnect: under the bubble on the purple — lavender when sent, sky blue when read
-        if (sdLook && !onWhite) v.setImageDrawable(Icon(Lucide.CheckCheck, if (read) T36.PRI else TIME_LAV, 14f))
-        else v.setImageDrawable(if (read) Icon(Lucide.CheckCheck, Ui.c("#3B82F6"), 14f) else Icon(Lucide.CheckCheck, if (onWhite) Color.argb(179, 140, 135, 139) else Color.argb(179, 255, 255, 255), 14f))
+        v.setImageDrawable(Icon(Lucide.CheckCheck, if (read) One.PRI else One.HINT, 14f))
         v.contentDescription = if (read) "Read" else "Sent"
     }
     /**
@@ -2020,8 +1869,8 @@ class ChatRoom(
         val key = m.optString("client_key")
         val why = m.optString("_why")
         val tryAgain = { ChatOutbox.retry(key) }
-        val line = sdText(context, "Not sent · Tap to try again", 12.5f, if (sdLook) Ui.c("#DC2626") else CK.red)
-            .icon(Icon(ALERT, if (sdLook) Ui.c("#DC2626") else CK.red, 14f, 2.4f), 5f)
+        val line = sdText(context, "Not sent · Tap to try again", 13f, One.RED)
+            .icon(Icon(ALERT, One.RED, 14f, 2.4f), 5f)
         line.gravity = Gravity.CENTER_VERTICAL
         line.contentDescription = "Not sent. Tap to try again." + if (why.isNotEmpty()) " $why" else ""
         line.setPadding(dpi(4f), dpi(3f), dpi(4f), dpi(5f))
@@ -2032,25 +1881,25 @@ class ChatRoom(
     private fun heldView(h: JSONObject): View {
         val col = vbox(context, 0f, Gravity.END)
         val row = hbox(context, 7f)
-        row.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 15f, 3f)); scaleType = ImageView.ScaleType.CENTER; background = oval(CK.red); elevation = Ui.dp(2f); contentDescription = "Not sent" }, lp(dpi(24f), dpi(24f)))
+        row.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 15f, 3f)); scaleType = ImageView.ScaleType.CENTER; background = oval(One.RED); contentDescription = "Not sent" }, lp(dpi(24f), dpi(24f)))
         val b = vbox(context).apply {
-            background = GradientDrawable().apply { setColor(pc("#FFF1F3")); val r = Ui.dp(18f); val s = Ui.dp(6f); cornerRadii = floatArrayOf(r, r, r, r, s, s, r, r); setStroke(dpi(1f), pc("#F8B4C2")) }
-            setPadding(dpi(13f), dpi(9f), dpi(13f), dpi(7f))
+            background = GradientDrawable().apply { setColor(One.RED_BG); val r = Ui.dp(18f); val q = Ui.dp(5f); cornerRadii = floatArrayOf(r, r, r, r, q, q, r, r) }
+            setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(8f))
         }
-        b.addView(sdText(context, h.optString("text"), 16f, pc("#6B1730"), bold = false).apply { lineHeight(1.15f); maxWidth = (resources.displayMetrics.widthPixels * 0.86f).toInt() - dpi(80f) }, lp(WRAP, WRAP))
-        b.addView(sdText(context, timeOf(h.optLong("at")), 11.5f, pc("#B04A63"), bold = false).icon(Icon(Lucide.X, CK.red, 13f, 3f), 4f, end = true), lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
+        b.addView(sdText(context, h.optString("text"), 16f, One.INK, bold = false).apply { lineHeight(1.15f); maxWidth = (resources.displayMetrics.widthPixels * 0.86f).toInt() - dpi(80f) }, lp(WRAP, WRAP))
+        b.addView(sdText(context, timeOf(h.optLong("at")), 11.5f, One.SUB, bold = false).icon(Icon(Lucide.X, One.RED, 13f, 3f), 4f, end = true), lp(WRAP, WRAP, t = 3f, gravity = Gravity.END))
         row.addView(b, lp(WRAP, WRAP))
         col.addView(row, lp(WRAP, WRAP))
         val note = hbox(context, 8f, Gravity.END or Gravity.CENTER_VERTICAL).apply { background = rounded(Color.WHITE, 12f); setPadding(dpi(10f), dpi(3f), dpi(10f), dpi(3f)) }
-        note.addView(sdText(context, "Not sent · ${h.optString("reason")}", 13f, CK.red).apply { maxWidth = (resources.displayMetrics.widthPixels * 0.6f).toInt() })
-        note.addView(sdText(context, "Remove", 13f, pk.sub).apply { paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG; contentDescription = "Remove this unsent message"; setPadding(0, dpi(2f), 0, dpi(2f)) }.onTap { dropHeld(h.optString("id")) })
+        note.addView(sdText(context, "Not sent · ${h.optString("reason")}", 13f, One.RED).apply { maxWidth = (resources.displayMetrics.widthPixels * 0.6f).toInt() })
+        note.addView(sdText(context, "Remove", 13f, One.PRI).apply { contentDescription = "Remove this unsent message"; setPadding(0, dpi(2f), 0, dpi(2f)) }.onTap { dropHeld(h.optString("id")) })
         col.addView(note, lp(WRAP, WRAP, t = 4f))
         return FrameLayout(context).apply { addView(col, LayoutParams(-2, -2, Gravity.END)) }
     }
     private fun photoBubble(uri: String): View {
-        val f = FrameLayout(context).apply { background = rounded(pk.tint, 14f); clipToOutline = true; outlineProvider = roundOutline(14f); contentDescription = "Open photo" }
+        val f = FrameLayout(context).apply { background = rounded(One.TINT, 14f); clipToOutline = true; outlineProvider = roundOutline(14f); contentDescription = "Open photo" }
         val img = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        val sp = ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(pk.rose) }
+        val sp = ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.PRI) }
         f.addView(img, LayoutParams(-1, -1)); f.addView(sp, LayoutParams(dpi(22f), dpi(22f), Gravity.CENTER))
         var loaded: Bitmap? = null
         Photos.loadFull(uri, 1200) { b -> if (b != null) { loaded = b; img.setImageBitmap(b); sp.visibility = GONE } }
@@ -2059,7 +1908,7 @@ class ChatRoom(
     }
     private fun voiceBubble(uri: String, secs: Double, mine: Boolean): View {
         val r = hbox(context, 10f).apply { minimumWidth = dpi(190f) }
-        val play = FrameLayout(context).apply { background = oval(if (mine) Color.WHITE else pk.pill) }
+        val play = FrameLayout(context).apply { background = oval(if (mine) Color.WHITE else One.PRI) }
         val ic = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER }
         play.addView(ic, LayoutParams(-1, -1))
         r.addView(play, lp(dpi(38f), dpi(38f)))
@@ -2071,17 +1920,17 @@ class ChatRoom(
                 val n = 26; val gap = Ui.dp(2f); val bw = (width - gap * (n - 1)) / n
                 for (i in 0 until n) {
                     val hh = Ui.dp((5 + abs(sin(i * 1.7 + uri.length)) * 15).toFloat())
-                    p.color = if ((i / 26f) * 100 < pct) (if (mine) Color.WHITE else pk.hot) else if (mine) pa(115, 255, 255, 255) else pc("#F3C6DA")
+                    p.color = if ((i / 26f) * 100 < pct) (if (mine) Color.WHITE else One.PRI) else if (mine) Color.argb(115, 255, 255, 255) else One.TINT2
                     val x = i * (bw + gap); c.drawRoundRect(x, (height - hh) / 2, x + bw, (height + hh) / 2, Ui.dp(2f), Ui.dp(2f), p)
                 }
             }
         }
         right.addView(bars, lp(MATCH, dpi(22f)))
-        val time = sdText(context, mmss(secs), 11.5f, if (mine) pa(217, 255, 255, 255) else pk.soft, bold = false)
+        val time = sdText(context, mmss(secs), 11.5f, if (mine) Color.argb(217, 255, 255, 255) else One.SUB, bold = false)
         time.fontFeatureSettings = "tnum"   // the playing time keeps still (all digits one width)
         right.addView(time)
         r.addView(right, lp(0, WRAP, 1f))
-        fun paint(playing: Boolean) { ic.setImageDrawable(Icon(if (playing) Lucide.Pause else Lucide.Play, if (mine) pk.hot else Color.WHITE, 17f, 2f, if (mine) pk.hot else Color.WHITE)) }
+        fun paint(playing: Boolean) { ic.setImageDrawable(Icon(if (playing) Lucide.Pause else Lucide.Play, if (mine) One.PRI else Color.WHITE, 17f, 2f, if (mine) One.PRI else Color.WHITE)) }
         paint(false)
         play.contentDescription = "Play voice message"
         play.press().onTap {
@@ -2097,113 +1946,9 @@ class ChatRoom(
 
     // ═════════════ GIF gifts ═════════════
     private fun fmtHalf(p: Int) = if (p % 2 == 0) (p / 2).toString() else (p / 2.0).toString()
-    private fun gifView(g: Gif, big: Boolean, showPrice: Boolean, onPink: Boolean): View {
-        val size = if (big) 70f else 46f
-        val emoji: View = if (g.many) {
-            FrameLayout(context).apply {
-                for ((i, t) in listOf(Triple(-0.32f, 0.12f, 0.8f), Triple(0.32f, 0.12f, 0.8f), Triple(0f, 0f, 1f)).withIndex()) {
-                    val e = sdText(context, g.e, size * t.third, Color.BLACK, bold = false)
-                    addView(e, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { leftMargin = dpi(size * 1.6f * t.first * 0.6f * 2); topMargin = dpi(size * 1.15f * t.second) })
-                    Emoji.animate(e, g.cls, i * 200L)
-                }
-                minimumWidth = dpi(size * 1.6f); minimumHeight = dpi(size * 1.15f)
-            }
-        } else sdText(context, g.e, size, Color.BLACK, bold = false).also { Emoji.animate(it, g.cls) }
-        if (!g.vip) {
-            val v = vbox(context, 2f, Gravity.CENTER_HORIZONTAL).apply { if (big) setPadding(dpi(8f), dpi(4f), dpi(8f), dpi(4f)) }
-            v.addView(emoji, lp(WRAP, WRAP))
-            v.addView(sdText(context, g.label, if (big) 18f else 15f, if (onPink) Color.WHITE else pk.wine, italic = true), lp(WRAP, WRAP))
-            if (showPrice) v.addView(sdText(context, g.price.toString(), 11.5f, if (onPink) Color.WHITE else pk.hot).icon(Icon(Lucide.CoinsIcon, if (onPink) Color.WHITE else pk.hot, 12f), 3f).apply { alpha = 0.9f }, lp(WRAP, WRAP))
-            return v
-        }
-        // premium gift card: gold frame, glow, sparkles, shine
-        val w = if (big) 190f else 150f
-        val card = FrameLayout(context).apply {
-            background = VipBg(); clipToOutline = true; outlineProvider = roundOutline(20f); elevation = Ui.dp(4f)
-            outlineSpotShadowColorCompat(pa(191, 200, 10, 100))
-            setPadding(dpi(if (big) 10f else 8f), dpi(if (big) 16f else 12f), dpi(if (big) 10f else 8f), dpi(if (big) 12f else 10f))
-        }
-        val glowTop = if (big) 50f else 40f
-        card.addView(Glow(context, size).also { Emoji.animate(it, "glow") }, LayoutParams(dpi(size * 2), dpi(size * 2), Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(glowTop - size) - dpi(if (big) 16f else 12f) })
-        if (!Lite.on) card.addView(Sparkles(context, size * 0.85f), LayoutParams(dpi(size * 2), dpi(size * 2), Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(glowTop - size) - dpi(if (big) 16f else 12f) })
-        val v = vbox(context, 0f, Gravity.CENTER_HORIZONTAL)
-        v.addView(emoji, lp(WRAP, WRAP))
-        v.addView(sdText(context, g.label, if (big) 20f else 17f, Color.WHITE, italic = true).shadow(6f, 1f, pa(128, 90, 0, 30)), lp(WRAP, WRAP, t = 4f))
-        val chip = sdText(context, "PREMIUM" + if (showPrice) " · " else "", 11f, pc("#5A2A00")).apply {
-            letterSpacing = .06f; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(pc("#FBE7B5"), pc("#E2B04F"))).apply { cornerRadius = Ui.dp(99f) }
-            setPadding(dpi(8f), dpi(2f), dpi(8f), dpi(2f))
-        }
-        if (showPrice) chip.text = android.text.SpannableStringBuilder("PREMIUM · ").append(coinSpan(11f, pc("#5A2A00"))).append(g.price.toString())
-        v.addView(chip, lp(WRAP, WRAP, t = 4f))
-        card.addView(v, LayoutParams(-1, -2))
-        if (!Lite.on) card.addView(Shine(context), LayoutParams(-1, -1))
-        return FrameLayout(context).apply { addView(card, LayoutParams(dpi(w), -2)) }
-    }
-    private fun coinSpan(sizeDp: Float, color: Int): CharSequence {
-        val s = android.text.SpannableString("￼")
-        val d = Icon(Lucide.CoinsIcon, color, sizeDp); d.setBounds(0, 0, d.intrinsicWidth, d.intrinsicHeight)
-        s.setSpan(IconSpan(d, Ui.dpi(3f), false), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        return s
-    }
-    /** radial-gradient(120% 90% at 50% 0%, rgba(255,226,170,.6), rgba(226,20,112,.92) 55%, rgba(128,6,56,.98)) + gold border */
-    private class VipBg(private val strong: Boolean = false) : Drawable() {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Ui.c("#F8E2AD"); strokeWidth = Ui.dp(1.5f) }
-        override fun onBoundsChange(b: android.graphics.Rect) {
-            p.shader = RadialGradient(0f, 0f, 1f, intArrayOf(Color.argb(if (strong) 191 else 153, 255, 226, 170), Rs.argb(235, 226, 20, 112), Rs.argb(250, 128, 6, 56)), floatArrayOf(0f, if (strong) .6f else .55f, 1f), Shader.TileMode.CLAMP).apply {
-                setLocalMatrix(android.graphics.Matrix().apply { setScale(b.width() * 1.2f, b.height() * 0.9f); postTranslate(b.exactCenterX(), b.top.toFloat()) })
-            }
-        }
-        override fun draw(c: Canvas) { val r = Ui.dp(if (strong) 16f else 20f); val b = RectF(bounds); c.drawRoundRect(b, r, r, p); b.inset(Ui.dp(.75f), Ui.dp(.75f)); c.drawRoundRect(b, r, r, s) }
-        override fun setAlpha(a: Int) {}
-        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
-        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-    }
-    private class Glow(ctx: Context, private val size: Float) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-            p.shader = RadialGradient(w / 2f, h / 2f, w / 2f * 1.414f, intArrayOf(Color.argb(153, 255, 236, 190), Rs.argb(51, 255, 160, 200), Color.argb(0, 0, 0, 0)), floatArrayOf(0f, .5f, .7f), Shader.TileMode.CLAMP)
-        }
-        override fun onDraw(c: Canvas) { c.drawCircle(width / 2f, height / 2f, width / 2f, p) }
-    }
-    /** three ✨ orbiting the gift */
-    private class Sparkles(ctx: Context, private val radiusDp: Float) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = Ui.dp(10f); textAlign = Paint.Align.CENTER }
-        private val t0 = System.currentTimeMillis()
-        override fun onDraw(c: Canvas) {
-            val now = System.currentTimeMillis() - t0
-            for (i in 0 until 3) {
-                val dur = (2.6 + i * 0.7) * 1000; val delay = -i * 900
-                val a = 2 * Math.PI * (((now - delay) % dur) / dur)
-                val x = width / 2f + (Ui.dp(radiusDp) * kotlin.math.cos(a)).toFloat(); val y = height / 2f + (Ui.dp(radiusDp) * sin(a)).toFloat()
-                c.drawText("✨", x, y + Ui.dp(4f), p)
-            }
-            if (!Lite.reducedMotion && isShown) postInvalidateOnAnimation()
-        }
-    }
-    /** the light sweeping across a premium gift */
-    private class Shine(ctx: Context) : View(ctx) {
-        private val p = Paint()
-        private val t0 = System.currentTimeMillis()
-        private val pGradient = app.truefind.android.GradientBrush(LinearGradient(0f, 0f, 1f, 0f, intArrayOf(Color.argb(0, 255, 255, 255), Color.argb(77, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP))
-        override fun onDraw(c: Canvas) {
-            if (Lite.reducedMotion) return
-            val f = ((System.currentTimeMillis() - t0) % 3200) / 3200f
-            val k = if (f < 0.6f) EASE.getInterpolation(f / 0.6f) else 1f
-            val w = width * 0.4f
-            val x = (-1.4f + k * 3.8f) * w
-            c.withSavedCanvas { c.skew(-0.32f, 0f); c.translate(x, 0f)
-                p.shader = pGradient.line(0f, 0f, w, 0f)
-            c.drawRect(0f, 0f, w, height.toFloat(), p); }
-            if (isShown) postInvalidateOnAnimation()
-        }
-        companion object { val EASE = android.view.animation.AccelerateDecelerateInterpolator() }
-    }
-
     /**
      * A tap on a gift sends it at once (owner, 1 Dec: "एक बार select करने पर ही send"); only when the coins are too few
-     * does the box with "Top up" open. (Two taps in a row on gifts send one: the second waits 0.7 s.)
+     * does the "Not enough coins" pop-up open. (Two taps in a row on gifts send one: the second waits 0.7 s.)
      */
     private fun pickGif(g: Gif) {
         val now = System.currentTimeMillis()
@@ -2223,32 +1968,26 @@ class ChatRoom(
         tray.removeAllViews()
         tray.visibility = if (gifOpen && blockRow == null) VISIBLE else GONE
         if (tray.isGone) tray.tag = null
-        if (sdLook) { gifBtn.background = rounded(if (gifOpen) VIOLET else Color.WHITE, 7f, 1.6f, VIOLET); gifBtn.setTextColor(if (gifOpen) Color.WHITE else VIOLET) }
-        else { gifBtn.background = rounded(if (gifOpen) pk.pill else pk.tint, 18f); gifBtn.setTextColor(if (gifOpen) Color.WHITE else pk.hot) }
-        giftBtn.background = if (gifOpen) oval(Rs.M) else oval(Color.WHITE, 1f, Rs.LINE)
-        giftBtn.setImageDrawable(Icon(Lucide.Gift, if (gifOpen) Color.WHITE else Rs.M, 24f, 1.9f))
+        gifBtn.background = rounded(if (gifOpen) One.PRI else Color.WHITE, 8f, 1.5f, One.PRI); gifBtn.setTextColor(if (gifOpen) Color.WHITE else One.PRI)
         if (!gifOpen || blockRow != null) return
-        val box = vbox(context).apply { background = rounded(Color.WHITE, 22f, 1f, pk.line2); setPadding(dpi(10f), dpi(10f), dpi(10f), dpi(8f)); elevation = Ui.dp(6f) }
-        val head = hbox(context, 8f)
-        head.addView(sdText(context, "Send a GIF", 20f, pk.deep), lp(0, WRAP, 1f))
-        val bal = sdText(context, "${balance ?: "–"} ", 14f, pk.wine).apply {
-            gravity = Gravity.CENTER_VERTICAL; background = rounded(pk.tint2, 16f, 1f, pk.line); setPadding(dpi(11f), 0, dpi(11f), 0)
-            setCompoundDrawablesWithIntrinsicBounds(Icon(Lucide.CoinsIcon, pk.hot, 15f), null, null, null); compoundDrawablePadding = dpi(5f)
-            append(android.text.SpannableString("+").apply { setSpan(android.text.style.ForegroundColorSpan(pk.hot), 0, 1, 0); setSpan(android.text.style.RelativeSizeSpan(16f / 14f), 0, 1, 0) })
-            contentDescription = "Balance ${balance ?: "–"} coins. Top up"
-        }
-        head.addView(bal.press().onTap { go("/wallet?app=$chatApp", null) }, lp(WRAP, dpi(32f)))
-        head.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, pk.wine, 20f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Close GIFs" }.onTap { gifOpen = false; renderTray() }, lp(dpi(36f), dpi(36f)))
-        box.addView(head, lp(MATCH, WRAP, l = 2f, r = 2f, b = 8f))
+        val box = vbox(context).apply { background = One.card(22f); setPadding(dpi(12f), dpi(12f), dpi(12f), dpi(10f)); clipChildren = false; clipToPadding = false }
+        val head = hbox(context, 8f).apply { clipChildren = false }
+        head.addView(One.title(context, "Send a GIF", 20f), lp(0, WRAP, 1f))
+        // (the wallet is the same ticket everywhere — owner, 7 Dec 2026)
+        head.addView(WalletTicket(context).apply {
+            amount.text = balance?.let { LK.n(it.toLong()) } ?: "…"; contentDescription = "Balance ${balance ?: "–"} coins. Top up"
+            setOnClickListener { go("/wallet?app=$chatApp", null) }; Ui.pressable(this, .95f)
+        }, lp(WRAP, dpi(WalletTicket.H)))
+        head.addView(One.x(context, "Close GIFs") { gifOpen = false; renderTray() }, lp(dpi(One.ROUND), dpi(One.ROUND)))
+        box.addView(head, lp(MATCH, WRAP, b = 10f))
         // the categories
         val tabsScroll = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val tabs = hbox(context, 6f)
         var selectedTab: View? = null
         for (t in GIF_GROUPS) {
             val on = gifTab == t.first
-            val tv = sdText(context, (if (t.first == "premium") "👑 " else "") + t.second, 14f, if (on) Color.WHITE else pk.wine).apply {
-                gravity = Gravity.CENTER; setPadding(dpi(14f), 0, dpi(14f), 0)
-                background = if (on) (if (t.first == "premium") GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(pc("#F2B84B"), pc("#FF6FAF"), pc("#E3086C"))).apply { cornerRadius = Ui.dp(17f) } else ckPill(17f)) else rounded(Color.WHITE, 17f, 1f, pk.line2)
+            val tv = sdText(context, (if (t.first == "premium") "👑 " else "") + t.second, 14f, One.INK).apply {
+                gravity = Gravity.CENTER; setPadding(dpi(14f), 0, dpi(14f), 0); One.paintChip(this, on)
             }
             if (on) selectedTab = tv
             tabs.addView(tv.press().onTap { gifTab = t.first; renderTray() }, lp(WRAP, dpi(34f)))
@@ -2260,7 +1999,7 @@ class ChatRoom(
         val gridScroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val grid = vbox(context, 8f)
         val list = GIFS.filter { it.g == gifTab }
-        val cellW = (resources.displayMetrics.widthPixels - dpi(20f) - dpi(20f) - dpi(8f) * 3) / 4
+        val cellW = (resources.displayMetrics.widthPixels - dpi(20f) - dpi(24f) - dpi(8f) * 3) / 4
         for (i in list.indices step 4) {
             val row = hbox(context, 8f, Gravity.TOP)
             for (g in list.subList(i, min(i + 4, list.size))) row.addView(gifTile(g), lp(cellW, (cellW / 0.86f).toInt()))
@@ -2283,46 +2022,39 @@ class ChatRoom(
             false
         }
         box.addView(gridScroll, lp(MATCH, dpi(214f)))
-        box.addView(sdText(context, "Swipe left or right for more · Text messages are free", 12.5f, pk.soft, bold = false).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 8f))
+        box.addView(sdText(context, "Swipe left or right for more · Text messages are free", 12.5f, One.SUB, bold = false).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 8f))
         tray.addView(box, LayoutParams(-1, -2))
         if (tray.tag != "up") { tray.tag = "up"; tray.translationY = Ui.dp(300f); tray.animate().translationY(0f).setStartDelay(70).setDuration(340).setInterpolator(SdLayer.EASE_UP).start() }
     }
     private fun gifTile(g: Gif): View {
         val v = vbox(context, 3f, Gravity.CENTER).apply {
-            background = if (g.vip) VipBg(true) else rounded(pk.tint2, 16f, 1f, pk.line2)
-            if (g.vip) { elevation = Ui.dp(4f); outlineSpotShadowColorCompat(pa(178, 200, 10, 100)) }
+            // (the same tile as the live rooms' gifts)
+            background = One.card(16f)
             setPadding(dpi(2f), dpi(6f), dpi(2f), dpi(6f))
             contentDescription = "${g.label} GIF, ${g.price} ${if (g.price == 1) "coin" else "coins"}"
         }
         val e = sdText(context, g.e, 30f, Color.BLACK, bold = false); v.addView(e, lp(WRAP, WRAP)); Emoji.animate(e, g.cls)
-        v.addView(sdText(context, g.label, 12f, if (g.vip) Color.WHITE else pk.wine).oneLine().apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
-        val price = sdText(context, g.price.toString(), 12f, if (g.vip) pc("#5A2A00") else pk.hot).icon(Icon(Lucide.CoinsIcon, if (g.vip) pc("#5A2A00") else pk.hot, 12f), 3f).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            if (g.vip) { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(pc("#FBE7B5"), pc("#E2B04F"))).apply { cornerRadius = Ui.dp(99f) }; setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)) }
-        }
+        v.addView(sdText(context, g.label, 12f, One.INK).oneLine().apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
+        val price = sdText(context, g.price.toString(), 12f, One.AMBER).icon(CoinIcon(12f), 3f).apply { gravity = Gravity.CENTER_VERTICAL }
         v.addView(price, lp(WRAP, WRAP))
         return v.press().onTap { pickGif(g) }
     }
 
     // ═════════════ composer — text + GIF only ═════════════
     private fun buildComposer(): View {
-        composer.setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(12f))
-        val row = hbox(context, 8f, Gravity.BOTTOM)
-        // Reconnect's look: the gifts on a round button of their own, left of the message box
-        giftBtn.setImageDrawable(Icon(Lucide.Gift, Rs.M, 24f, 1.9f)); giftBtn.scaleType = ImageView.ScaleType.CENTER
-        giftBtn.background = oval(Color.WHITE, 1f, Rs.LINE); giftBtn.contentDescription = "Gifts"
-        giftBtn.press().onTap { gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); emojiOpen = false; renderEmoji() }; renderTray() }
-        row.addView(giftBtn, lp(dpi(52f), dpi(52f)))
+        composer.background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(20f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+        composer.setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(12f)); composer.isClickable = true
+        val row = hbox(context, 0f, Gravity.BOTTOM)
+        // (smiley) message … GIF
         inputBox.orientation = LinearLayout.HORIZONTAL; inputBox.gravity = Gravity.CENTER_VERTICAL
-        inputBox.background = rounded(Color.WHITE, 26f, 1.5f, pk.line)
-        inputBox.elevation = Ui.dp(3f); inputBox.outlineSpotShadowColorCompat(pa(115, 150, 0, 60))
-        inputBox.setPadding(dpi(6f), 0, dpi(6f), 0); inputBox.minimumHeight = dpi(52f)
-        gifBtn.gravity = Gravity.CENTER; gifBtn.letterSpacing = .05f; gifBtn.setPadding(dpi(11f), 0, dpi(11f), 0); gifBtn.contentDescription = "GIFs"
-        gifBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); if (emojiOpen) { emojiOpen = false; renderEmoji() } }; renderTray() }
-        inputBox.addView(gifBtn, lp(WRAP, dpi(36f)))
-        input.background = null; input.setTextColor(pk.ink); input.setHintTextColor(pc("#A8909C")); input.typeface = Ui.regular
+        inputBox.background = rounded(One.TINT, 24f)
+        inputBox.setPadding(dpi(4f), 0, dpi(12f), 0); inputBox.minimumHeight = dpi(48f)
+        emojiBtn.scaleType = ImageView.ScaleType.CENTER; emojiBtn.contentDescription = "Emojis"
+        emojiBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
+        inputBox.addView(emojiBtn, lp(dpi(40f), dpi(48f)))
+        input.background = null; input.setTextColor(One.INK); input.setHintTextColor(One.HINT); input.typeface = Ui.regular
         input.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f)); input.isSingleLine = true; input.filters = arrayOf(InputFilter.LengthFilter(500))
-        input.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI; input.setPadding(dpi(6f), 0, dpi(6f), 0)
+        input.imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI; input.setPadding(dpi(2f), 0, dpi(4f), 0)
         input.contentDescription = "Message"
         input.setOnClickListener { if (boxLocked) openUnlock() }
         input.setOnEditorActionListener { _, a, ev -> if (a == EditorInfo.IME_ACTION_SEND || (ev?.keyCode == KeyEvent.KEYCODE_ENTER && ev.action == KeyEvent.ACTION_DOWN)) { send(); true } else false }
@@ -2332,47 +2064,45 @@ class ChatRoom(
             override fun afterTextChanged(s: Editable?) { onType(s.toString()) }
         })
         input.setOnFocusChangeListener { _, f ->
-            inputBox.background = rounded(Color.WHITE, 26f, if (sdLook) 1f else 1.5f, if (f) pk.rose else pk.line)
             if (f) { if (gifOpen) { gifOpen = false; renderTray() }; main.postDelayed({ scrollToEnd(false) }, 250) }
         }
         inputBox.addView(input, lp(0, dpi(48f), 1f))
-        emojiBtn.scaleType = ImageView.ScaleType.CENTER; emojiBtn.contentDescription = "Emojis"
-        emojiBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; emojiOpen = !emojiOpen; if (emojiOpen && gifOpen) { gifOpen = false; renderTray() }; renderEmoji() }
-        inputBox.addView(emojiBtn, lp(dpi(38f), dpi(44f)))
         counter.visibility = GONE
-        inputBox.addView(counter, lp(WRAP, WRAP, r = 4f))
+        inputBox.addView(counter, lp(WRAP, WRAP, l = 4f, r = 6f))
+        gifBtn.gravity = Gravity.CENTER; gifBtn.letterSpacing = .05f; gifBtn.setPadding(dpi(7f), 0, dpi(7f), 0); gifBtn.contentDescription = "GIFs"
+        gifBtn.press().onTap { if (boxLocked) { openUnlock(); return@onTap }; gifOpen = !gifOpen; if (gifOpen) { hideKeyboard(); if (emojiOpen) { emojiOpen = false; renderEmoji() } }; renderTray() }
+        inputBox.addView(gifBtn, lp(WRAP, dpi(26f)))
         row.addView(inputBox, lp(0, WRAP, 1f))
-        sendBtn.background = ckOval()
-        sendIcon.setImageDrawable(Icon(Lucide.Send, Color.WHITE, 21f)); sendIcon.scaleType = ImageView.ScaleType.CENTER; sendIcon.translationX = -Ui.dp(2f)
+        sendBtn.background = oval(One.PRI)
+        sendIcon.scaleType = ImageView.ScaleType.CENTER
         sendBtn.addView(sendIcon, LayoutParams(-1, -1)); sendBtn.addView(sendSpin, LayoutParams(dpi(21f), dpi(21f), Gravity.CENTER)); sendSpin.visibility = GONE
-        sendBtn.contentDescription = "Send"
+        paintSendIcon()
         sendBtn.press().onTap { send() }
-        row.addView(sendBtn, lp(dpi(52f), dpi(52f)))
+        row.addView(sendBtn, lp(dpi(48f), dpi(48f), l = 9f))
         // swipe to reply / Edit (owner, 1 Dec): "Replying to Priya" · the words · ✕, over the message box
         replyBar.orientation = LinearLayout.HORIZONTAL; replyBar.gravity = Gravity.CENTER_VERTICAL
-        replyBar.background = rounded(Color.WHITE, 18f); replyBar.setPadding(dpi(12f), dpi(8f), dpi(4f), dpi(8f))
-        replyIcon.scaleType = ImageView.ScaleType.CENTER
-        replyIcon.background = rounded(Ui.c("#EEEAFF"), 10f)
-        replyBar.addView(replyIcon, lp(dpi(34f), dpi(34f), r = 10f))
+        replyBar.background = rounded(One.SOFT, 14f); replyBar.setPadding(dpi(14f), dpi(8f), dpi(4f), dpi(8f))
         val replyWords = vbox(context)
         replyWords.addView(replyTitle.oneLine(), lp(WRAP, WRAP))
         replyWords.addView(replyBody, lp(MATCH, WRAP, t = 2f))
         replyBar.addView(replyWords, lp(0, WRAP, 1f))
         replyBar.addView(ImageView(context).apply {
-            setImageDrawable(Icon(Lucide.X, Ui.c("#636D85"), 18f, 2.4f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel"
-        }.onTap { cancelBar() }, lp(dpi(44f), dpi(44f)))
+            setImageDrawable(Icon(Lucide.X, One.SUB, 19f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel"
+        }.onTap { cancelBar() }, lp(dpi(44f), dpi(40f)))
         replyBar.visibility = GONE
         val stack = vbox(context)
-        stack.addView(replyBar, lp(MATCH, WRAP, b = 8f))
+        stack.addView(replyBar, lp(MATCH, WRAP, b = 9f))
+        stack.addView(emojiBar, lp(MATCH, dpi(46f), b = 9f))
         stack.addView(row, lp(MATCH, WRAP))
         composer.addView(stack, LayoutParams(-1, -2))
         // blocked: "You blocked Priya." · Unblock
         blockedBar.orientation = LinearLayout.HORIZONTAL; blockedBar.gravity = Gravity.CENTER_VERTICAL
-        blockedBar.background = rounded(Color.WHITE, 20f, 1f, pk.line); blockedBar.elevation = Ui.dp(3f)
-        blockedBar.setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f))
-        blockedBar.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Ban, CK.red, 19f)) }, lp(dpi(19f), dpi(19f), r = 10f))
+        blockedBar.background = rounded(One.SOFT, 16f)
+        blockedBar.setPadding(dpi(14f), dpi(10f), dpi(12f), dpi(10f))
+        blockedBar.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Ban, One.RED, 19f)) }, lp(dpi(19f), dpi(19f), r = 10f))
         blockedBar.addView(blockedText, lp(0, WRAP, 1f))
-        blockedBar.addView(unblockBtn.apply { gravity = Gravity.CENTER; background = ckPill(19f); setPadding(dpi(16f), 0, dpi(16f), 0) }.press().onTap { unblock() }, lp(WRAP, dpi(38f), l = 10f))
+        unblockBtn.setOnClickListener { unblock() }
+        blockedBar.addView(unblockBtn, lp(WRAP, dpi(One.BTN_SMALL), l = 10f))
         blockedBar.visibility = GONE
         composer.addView(blockedBar, LayoutParams(-1, -2))
         return composer
@@ -2394,10 +2124,6 @@ class ChatRoom(
     }
     private fun renderSendState() {
         val t = input.text.toString()
-        val can = t.trim().isNotEmpty()
-        // Reconnect: the round white button stays white; only its plane is faint while there is nothing to send
-        if (sdLook) { sendBtn.alpha = 1f; sendBtn.elevation = 0f; sendIcon.alpha = if (can || locked) 1f else 0.5f }
-        else { sendBtn.alpha = if (can) 1f else 0.45f; sendBtn.elevation = if (can) Ui.dp(6f) else 0f; sendIcon.alpha = 1f }
         sendIcon.visibility = VISIBLE; sendSpin.visibility = GONE
         counter.visibility = if (t.length > 400) VISIBLE else GONE; counter.showLabel(R.string.label_chat_room_500, t.length)
     }
@@ -2457,7 +2183,7 @@ class ChatRoom(
     private fun oldProfilePage() {
         val o = other ?: return
         val root = FrameLayout(context)
-        if (sdLook) root.setBackgroundColor(Rs.BG_TOP) else root.addView(PinkBackdrop(context).apply { rose = false }, LayoutParams(-1, -1))
+        root.setBackgroundColor(One.PAGE); root.isClickable = true
         val sc = ScrollView(context).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS }
         root.addView(sc, LayoutParams(-1, -1))
         val col = vbox(context)
@@ -2475,64 +2201,45 @@ class ChatRoom(
             val about = SdRules.s(d, "bio", "about", "description")
             val verified = d.optBoolean("verified") || d.optBoolean("is_verified") || SdRules.s(d, "account_type").lowercase() == "creator"
             val online = isOnline
-            // top bar
-            val top = FrameLayout(context).apply { setPadding(dpi(6f), dpi(16f), dpi(8f), 0) }
-            top.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.ArrowLeft, onBg, 26f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Back to chat" }.press().onTap { close() },
-                LayoutParams(dpi(44f), dpi(44f), Gravity.START))
-            val more = ImageView(context).apply { setImageDrawable(Icon(Lucide.MoreVertical, onBg, 24f, 2.6f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "More options" }
-            top.addView(more.press().onTap { profileMenu(more) { close() } }, LayoutParams(dpi(44f), dpi(44f), Gravity.END))
-            col.addView(top, lp(MATCH, WRAP))
-            // round photo
-            val ph = FrameLayout(context)
-            val ring = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(pc("#F7569F"), pc("#C7105F"))).apply { shape = GradientDrawable.OVAL }; setPadding(dpi(4f), dpi(4f), dpi(4f), dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(pa(153, 200, 16, 100)) }
-            val white = FrameLayout(context).apply { background = oval(Color.WHITE); setPadding(dpi(5f), dpi(5f), dpi(5f), dpi(5f)) }
-            val photo = RoundPhoto(context, 186f)
-            photo.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", pid).put("gender", SdRules.s(o, "gender")), Ui.dpi(186f)))
-            white.addView(photo, LayoutParams(-1, -1)); ring.addView(white, LayoutParams(-1, -1))
-            ph.addView(ring, LayoutParams(dpi(204f), dpi(204f)))
-            if (verified) ph.addView(ImageView(context).apply { setImageDrawable(Seal(46f, if (sdLook) Rs.SEAL else KP.rose)); scaleType = ImageView.ScaleType.CENTER; background = oval(Color.WHITE); elevation = Ui.dp(10f) }, LayoutParams(dpi(54f), dpi(54f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = dpi(2f); bottomMargin = dpi(8f) })
-            ph.contentDescription = if (otherPhotoRaw.isNotEmpty()) "See ${first.ifEmpty { "their" }} photo" else "No photo"
-            ph.onTap { Photos.loadFull(otherPhotoRaw, 1600) { b -> if (b != null) viewPhoto(b) } }
-            col.addView(ph, lp(dpi(204f), dpi(204f), t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
-            // name · city
-            val nameRow = hbox(context, 10f, Gravity.CENTER)
-            val glow = if (sdLook) Color.TRANSPARENT else Rs.argb(71, 160, 20, 80)
-            nameRow.addView((if (sdLook) Rs.title(context, first.ifEmpty { "Member" } + (age?.let { ", $it" } ?: ""), 28f) else sdText(context, first.ifEmpty { "Member" } + (age?.let { ", $it" } ?: ""), 30f, Color.WHITE)).oneLine().shadow(2f, 1f, glow), lp(WRAP, WRAP))
-            if (online) nameRow.addView(LiveDot(context, 12f))
-            col.addView(nameRow, lp(MATCH, WRAP, l = 24f, r = 24f, t = 18f))
-            col.addView(sdText(context, if (online) "Online now" else lastSeenOf(o), 15f, if (sdLook) Rs.SUB else Color.WHITE).shadow(2f, 1f, glow).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 6f))
-            if (where.isNotEmpty()) col.addView(sdText(context, where, 17f, onBg).oneLine().shadow(2f, 1f, glow).icon(Icon(Lucide.MapPin, if (sdLook) Rs.ICON else Color.WHITE, 19f, 2f), 6f), lp(WRAP, WRAP, t = 6f, gravity = Gravity.CENTER_HORIZONTAL))
+            lateinit var more: View
+            more = One.round(context, Icon(Lucide.MoreVertical, One.INK, 20f, 2.4f), "More options") { profileMenu(more) { close() } }
+            col.addView(One.bar(context, "", listOf(more)) { close() }, lp(MATCH, WRAP))
+            // round photo, name, online, place
+            val photo = RoundPhoto(context, 132f)
+            photo.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", pid).put("gender", SdRules.s(o, "gender")), Ui.dpi(132f)))
+            photo.contentDescription = if (otherPhotoRaw.isNotEmpty()) "See ${first.ifEmpty { "their" }} photo" else "No photo"
+            photo.onTap { Photos.loadFull(otherPhotoRaw, 1600) { b -> if (b != null) viewPhoto(b) } }
+            col.addView(photo, lp(dpi(132f), dpi(132f), t = 4f, gravity = Gravity.CENTER_HORIZONTAL))
+            col.addView(One.title(context, first.ifEmpty { "Member" } + (age?.let { ", $it" } ?: ""), 24f).apply {
+                setCompoundDrawablesWithIntrinsicBounds(null, null, if (verified) Seal(20f, One.PRI, Color.WHITE) else null, null); compoundDrawablePadding = dpi(6f)
+            }, lp(WRAP, WRAP, l = 24f, r = 24f, t = 14f, gravity = Gravity.CENTER_HORIZONTAL))
+            col.addView(sdText(context, if (online) "Online" else lastSeenOf(o), 14.5f, if (online) One.GREEN else One.SUB, bold = online).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 5f))
+            if (where.isNotEmpty()) col.addView(sdText(context, where, 14.5f, One.SUB, bold = false).oneLine().icon(Icon(Lucide.MapPin, One.PRI, 16f, 2f), 5f), lp(WRAP, WRAP, t = 6f, gravity = Gravity.CENTER_HORIZONTAL))
             // main button: back to the chat
-            val back = sdText(context, "Back to Chat", 22f, Color.WHITE).icon(Icon(Lucide.MessageCircleMore, Color.WHITE, 27f, 2f), 10f).apply { gravity = Gravity.CENTER }
-            val backBox = FrameLayout(context).apply { background = ckBtn(30f, Color.WHITE); elevation = Ui.dp(6f); outlineSpotShadowColorCompat(pa(191, 190, 0, 85)); addView(back, LayoutParams(-2, -1, Gravity.CENTER)) }
-            col.addView(backBox.press().onTap { close() }, lp(MATCH, dpi(60f), l = 24f, r = 24f, t = 18f))
-            col.addView(sdText(context, "Your private chat with ${first.ifEmpty { "them" }}. Numbers, links and IDs stay hidden.", 14f, pk.wine).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, l = 24f, r = 24f, t = 8f))
+            col.addView(One.btn(context, "Back to Chat", icon = Icon(Lucide.MessageCircleMore, Color.WHITE, 20f, 2f)) { close() }, lp(MATCH, dpi(One.BTN), l = 16f, r = 16f, t = 18f))
+            col.addView(sdText(context, "Your private chat with ${first.ifEmpty { "them" }}. Numbers, links and IDs stay hidden.", 13.5f, One.SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, l = 24f, r = 24f, t = 8f))
             // about
-            val sec = vbox(context).apply { setPadding(dpi(24f), 0, dpi(24f), 0) }
+            val sec = vbox(context).apply { setPadding(dpi(16f), 0, dpi(16f), 0) }
             if (about.isNotEmpty()) {
-                sec.addView(sdText(context, "About Me", 21f, pc("#A1144A")))
-                sec.addView(sdText(context, about, 17f, pc("#161216"), bold = false).lineHeight(1.2f), lp(MATCH, WRAP, t = 8f))
+                sec.addView(One.section(context, "Bio"))
+                sec.addView(sdText(context, about, 15.5f, One.INK, bold = false).lineHeight(1.2f), lp(MATCH, WRAP, t = 6f))
             }
             val g = SdRules.sexOf(d)
             val job = SdRules.s(d, "profession", "job", "work", "occupation")
-            val chips = listOfNotNull(age?.let { Lucide.Calendar to "$it Years" }, g.takeIf { it.isNotEmpty() }?.let { Lucide.User to if (it == "f") "Female" else "Male" },
-                job.takeIf { it.isNotEmpty() }?.let { Lucide.Briefcase to it },
-                SdRules.s(d, "education").takeIf { it.isNotEmpty() }?.let { Lucide.Sparkles to it }).take(5)
-            if (chips.isNotEmpty()) sec.addView(SdProfileView.Flow(context, 6f).apply {
-                for ((ic, t) in chips) addView(sdText(context, t, 14.5f, pk.ink, bold = false).icon(Icon(ic, pc("#97294B"), 16f, 2f), 5f).apply { gravity = Gravity.CENTER_VERTICAL; background = rounded(Color.WHITE, 999f, 1f, pc("#EED6E2")); setPadding(dpi(9f), 0, dpi(11f), 0); minHeight = dpi(36f) })
-            }, lp(MATCH, WRAP, t = 14f))
             val tagsArr = d.optJSONArray("interests") ?: d.optJSONArray("hobbies")
             val tags = (0 until (tagsArr?.length() ?: 0)).map { tagsArr!!.opt(it).toString() }.take(8)
-            if (tags.isNotEmpty()) sec.addView(SdProfileView.Flow(context, 6f).apply {
-                for (t in tags) addView(sdText(context, t, 14f, pk.wine).apply { background = rounded(pk.tint2, 99f, 1f, pk.line); setPadding(dpi(12f), dpi(7f), dpi(12f), dpi(7f)) })
-            }, lp(MATCH, WRAP, t = 8f))
+            val chips = listOfNotNull(age?.let { "$it Years" }, g.takeIf { it.isNotEmpty() }?.let { if (it == "f") "Female" else "Male" },
+                job.takeIf { it.isNotEmpty() }, SdRules.s(d, "education").takeIf { it.isNotEmpty() }).take(5) + tags
+            if (chips.isNotEmpty()) sec.addView(SdProfileView.Flow(context, 8f).apply {
+                for (t in chips) addView(sdText(context, t, 14f, One.INK).apply { gravity = Gravity.CENTER_VERTICAL; background = rounded(Color.WHITE, 99f, 1f, One.EDGE); setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(8f)) })
+            }, lp(MATCH, WRAP, t = 14f))
             val main1 = SdRules.s(d, "photo"); val main2 = SdRules.s(d, "profile_picture")
             val pics = photoListOf(d).filter { it != main1 && it != main2 }.take(4)
             if (pics.isNotEmpty()) {
                 val row = hbox(context, 8f, Gravity.TOP)
-                val side = (resources.displayMetrics.widthPixels - dpi(48f) - dpi(8f) * 3) / 4
+                val side = (resources.displayMetrics.widthPixels - dpi(32f) - dpi(8f) * 3) / 4
                 for (u in pics) {
-                    val f = FrameLayout(context).apply { background = rounded(pk.tint, 14f, 1f, pk.line2); clipToOutline = true; outlineProvider = roundOutline(14f); contentDescription = "See photo" }
+                    val f = FrameLayout(context).apply { background = rounded(One.TINT, 14f); clipToOutline = true; outlineProvider = roundOutline(14f); contentDescription = "See photo" }
                     val img = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
                     f.addView(img, LayoutParams(-1, -1))
                     Photos.loadFull(u, 600) { b -> if (b != null) img.setImageBitmap(b) }
@@ -2541,27 +2248,11 @@ class ChatRoom(
                 sec.addView(row, lp(MATCH, WRAP, t = 14f))
             }
             col.addView(sec, lp(MATCH, WRAP, t = 18f))
-            if (verified) {
-                val v = vbox(context).apply { setPadding(dpi(24f), 0, dpi(24f), 0) }
-                v.addView(sdText(context, "Verification", 21f, pc("#A1144A")))
-                val box = hbox(context, 12f).apply { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(pc("#FDE5F1"), pc("#FFF6FA"))).apply { cornerRadius = Ui.dp(18f); setStroke(dpi(1f), pc("#F5C7DC")) }; setPadding(dpi(14f), dpi(13f), dpi(14f), dpi(13f)) }
-                box.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.ShieldCheck, pk.rose, 38f, 1.8f)) }, lp(dpi(38f), dpi(38f)))
-                val tx = vbox(context); tx.addView(sdText(context, "Verified Member", 17f, pc("#A91C56"))); tx.addView(sdText(context, "Identity & profile verified for a safer experience.", 14f, pk.ink2, bold = false).lineHeight(1.1f), lp(WRAP, WRAP, t = 2f))
-                box.addView(tx, lp(0, WRAP, 1f))
-                v.addView(box, lp(MATCH, WRAP, t = 10f))
-                col.addView(v, lp(MATCH, WRAP, t = 22f))
-            }
-            // rules + block / report
-            val rules = hbox(context, 10f, Gravity.TOP).apply { background = rounded(Color.WHITE, 16f, 1f, pk.line2); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)) }
-            rules.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Lock, pk.rose, 17f)) }, lp(dpi(17f), dpi(17f), t = 1f))
-            rules.addView(sdText(context, "Chat only. Phone numbers, email, links and social IDs (Instagram, Telegram, WhatsApp…) are not allowed — such messages are not sent.", 14f, pk.sub, bold = false).lineHeight(1.2f), lp(0, WRAP, 1f))
-            col.addView(rules, lp(MATCH, WRAP, l = 24f, r = 24f, t = 16f))
-            val two = hbox(context, 10f, Gravity.CENTER)
-            two.addView(sdText(context, if (blockRow != null) "Unblock" else "Block", 15.5f, CK.red).icon(Icon(Lucide.Ban, CK.red, 16f), 6f).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 22f, 1f, pc("#f3a7b5")); setPadding(dpi(18f), 0, dpi(18f), 0) }
-                .press().onTap { close(); if (blockRow != null) unblock() else confirm("block") }, lp(WRAP, dpi(44f)))
-            two.addView(sdText(context, "Report", 15.5f, pk.ink2).icon(Icon(Lucide.Flag, pk.ink2, 16f), 6f).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 22f, 1f, pk.line); setPadding(dpi(18f), 0, dpi(18f), 0) }
-                .press().onTap { close(); report() }, lp(WRAP, dpi(44f)))
-            col.addView(two, lp(MATCH, WRAP, t = 14f, b = 30f))
+            // the chat's rules
+            val rules = hbox(context, 10f, Gravity.TOP).apply { background = rounded(One.SOFT, One.R_CARD); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)) }
+            rules.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Lock, One.PRI, 17f)) }, lp(dpi(17f), dpi(17f), t = 1f))
+            rules.addView(sdText(context, "Chat only. Phone numbers, email, links and social IDs (Instagram, Telegram, WhatsApp…) are not allowed — such messages are not sent.", 14f, One.SUB, bold = false).lineHeight(1.2f), lp(0, WRAP, 1f))
+            col.addView(rules, lp(MATCH, WRAP, l = 16f, r = 16f, t = 18f, b = 30f))
         }
         draw()
         close = layer.page(root, z = 78f)
@@ -2571,64 +2262,47 @@ class ChatRoom(
             if (row != null) use(row) else Api.get("UserProfile", pid) { g -> if (g.ok && g.data.length() > 0) use(g.data) }
         }
     }
+    /** their profile's ⋮: Block / Unblock, Report — a pop-up from below, like every ⋮ */
+    @Suppress("UNUSED_PARAMETER")
     private fun profileMenu(anchor: View, closePage: () -> Unit) {
-        val panel = vbox(context).apply { background = rounded(Color.WHITE, 16f, 1f, pk.line2); setPadding(dpi(6f), dpi(6f), dpi(6f), dpi(6f)); elevation = Ui.dp(10f) }
-        val pop = android.widget.PopupWindow(panel, dpi(176f), ViewGroup.LayoutParams.WRAP_CONTENT, true)
-        pop.elevation = Ui.dp(10f)
-        panel.addView(sdText(context, if (blockRow != null) "Unblock" else "Block", 15.5f, CK.red).icon(Icon(Lucide.Ban, CK.red, 17f), 10f).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(10f), 0, dpi(10f), 0) }
-            .onTap { pop.dismiss(); closePage(); if (blockRow != null) unblock() else confirm("block") }, lp(MATCH, dpi(44f)))
-        panel.addView(sdText(context, "Report", 15.5f, pk.ink2).icon(Icon(Lucide.Flag, pk.ink2, 17f), 10f).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(10f), 0, dpi(10f), 0) }
-            .onTap { pop.dismiss(); closePage(); report() }, lp(MATCH, dpi(44f)))
-        pop.showAsDropDown(anchor, -dpi(176f) + anchor.width - dpi(4f), dpi(2f))
+        val p = sheetPanel()
+        var close: () -> Unit = {}
+        p.addView(One.sheetHead(context, SdRules.s(other, "name").ifEmpty { "Options" }) { close() }, lp(MATCH, WRAP, b = 6f))
+        if (blockRow != null) p.addView(One.menuRow(context, { c -> Icon(Lucide.Ban, c, 22f) }, "Unblock", "Let them message you again") { close(); closePage(); unblock() }, lp(MATCH, WRAP))
+        else p.addView(One.menuRow(context, { c -> Icon(Lucide.Ban, c, 22f) }, "Block", "They won't be able to message you", danger = true) { close(); closePage(); confirm("block") }, lp(MATCH, WRAP))
+        p.addView(One.menuRow(context, { c -> Icon(Lucide.Flag, c, 22f) }, "Report", "Spam, harassment, inappropriate photos…", danger = true) { close(); closePage(); report() }, lp(MATCH, WRAP))
+        p.contentDescription = "Profile options"
+        close = layer.sheet(p, z = 84f, maxVh = 0.88f)
     }
 
     private fun sheetPanel(): LinearLayout = vbox(context).apply {
-        background = pk.sheet(); setPadding(dpi(18f), dpi(10f), dpi(18f), dpi(18f))
-        addView(View(context).apply { background = rounded(pc("#F2C3D8"), 3f) }, lp(dpi(44f), dpi(5f), b = 14f, gravity = Gravity.CENTER_HORIZONTAL))
-    }
-    private fun sheetRow(icon: String, label: String, sub: String?, danger: Boolean, onClick: () -> Unit): View {
-        val r = hbox(context, 12f).apply { background = rounded(Color.WHITE, 16f, 1f, if (danger) pc("#F8C9D3") else pk.line2); setPadding(dpi(12f), dpi(8f), dpi(12f), dpi(8f)); minimumHeight = dpi(58f) }
-        r.addView(ImageView(context).apply { setImageDrawable(Icon(icon, if (danger) CK.red else pk.rose, 20f)); scaleType = ImageView.ScaleType.CENTER; background = rounded(if (danger) pc("#FFE4E8") else pk.tint, 12f) }, lp(dpi(40f), dpi(40f)))
-        val t = vbox(context)
-        t.addView(sdText(context, label, 16f, if (danger) CK.red else pk.ink2))
-        if (sub != null) t.addView(sdText(context, sub, 13f, pk.sub, bold = false), lp(WRAP, WRAP, t = 1f))
-        r.addView(t, lp(0, WRAP, 1f))
-        return r.press().onTap { onClick() }
+        background = One.sheetBg(); setPadding(dpi(One.SIDE), dpi(10f), dpi(One.SIDE), dpi(18f)); isClickable = true
+        addView(One.grabber(context), One.grabberLp())
     }
     private fun menu() {
         val p = sheetPanel()
-        val head = hbox(context, 12f).apply { setPadding(dpi(4f), 0, dpi(4f), dpi(8f)) }
-        val ring = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(pc("#F7569F"), pc("#C7105F"))).apply { shape = GradientDrawable.OVAL }; setPadding(dpi(2f), dpi(2f), dpi(2f), dpi(2f)) }
-        val w = FrameLayout(context).apply { background = oval(pk.tint, 2f, Color.WHITE); setPadding(dpi(2f), dpi(2f), dpi(2f), dpi(2f)) }
-        val ph = RoundPhoto(context, 42f); ph.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(other, "profile_id")), Ui.dpi(42f)))
-        w.addView(ph, LayoutParams(-1, -1)); ring.addView(w, LayoutParams(-1, -1))
-        head.addView(ring, lp(dpi(50f), dpi(50f)))
-        head.addView(sdText(context, SdRules.s(other, "name"), 22f, pk.deep).oneLine(), lp(0, WRAP, 1f))
-        p.addView(head, lp(MATCH, WRAP))
         var close: () -> Unit = {}
-        p.addView(sheetRow(Lucide.User, "View profile", null, false) { close(); profilePage() }, lp(MATCH, WRAP, t = 8f))
-        p.addView(sheetRow(if (pinned) Lucide.PinOff else Lucide.Pin, if (pinned) "Unpin chat" else "Pin chat", if (pinned) "It goes back to its normal place" else "Keep it at the top of your chats", false) { close(); togglePin() }, lp(MATCH, WRAP, t = 8f))
-        if (blockRow != null) p.addView(sheetRow(Lucide.Ban, "Unblock", "Let them message you again", false) { close(); unblock() }, lp(MATCH, WRAP, t = 8f))
-        else p.addView(sheetRow(Lucide.Ban, "Block", "They won't be able to message you", true) { close(); confirm("block") }, lp(MATCH, WRAP, t = 8f))
-        p.addView(sheetRow(Lucide.Trash2, "Delete chat", "Removes this conversation for you", true) { close(); confirm("delete") }, lp(MATCH, WRAP, t = 8f))
-        p.addView(sheetRow(Lucide.Flag, "Report", "Spam, harassment, inappropriate photos…", true) { close(); report() }, lp(MATCH, WRAP, t = 8f))
+        val head = hbox(context, 12f)
+        val ph = RoundPhoto(context, 44f); ph.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(other, "profile_id")), Ui.dpi(44f)))
+        head.addView(ph, lp(dpi(44f), dpi(44f)))
+        head.addView(One.title(context, SdRules.s(other, "name"), 20f), lp(0, WRAP, 1f))
+        head.addView(One.x(context) { close() }, lp(dpi(One.ROUND), dpi(One.ROUND)))
+        p.addView(head, lp(MATCH, WRAP, b = 8f))
+        fun row(icon: String, label: String, sub: String?, danger: Boolean, f: () -> Unit) = p.addView(One.menuRow(context, { c -> Icon(icon, c, 22f) }, label, sub, danger) { close(); f() }, lp(MATCH, WRAP))
+        row(Lucide.User, "View profile", null, false) { profilePage() }
+        row(if (pinned) Lucide.PinOff else Lucide.Pin, if (pinned) "Unpin chat" else "Pin chat", if (pinned) "It goes back to its normal place" else "Keep it at the top of your chats", false) { togglePin() }
+        if (blockRow != null) row(Lucide.Ban, "Unblock", "Let them message you again", false) { unblock() }
+        else row(Lucide.Ban, "Block", "They won't be able to message you", true) { confirm("block") }
+        row(Lucide.Trash2, "Delete chat", "Removes this conversation for you", true) { confirm("delete") }
+        row(Lucide.Flag, "Report", "Spam, harassment, inappropriate photos…", true) { report() }
         p.contentDescription = "Chat options"
         close = layer.sheet(p, z = 80f, maxVh = 0.88f)
     }
     private fun confirm(kind: String) {
-        val box = FrameLayout(context).apply { setBackgroundColor(pa(115, 60, 0, 25)); setPadding(dpi(24f), dpi(24f), dpi(24f), dpi(24f)) }
-        val card = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { background = rounded(Color.WHITE, 24f, 1f, pk.line2); setPadding(dpi(18f), dpi(22f), dpi(18f), dpi(16f)); elevation = Ui.dp(16f); isClickable = true }
-        card.addView(sdText(context, if (kind == "delete") "Delete this chat?" else "Block ${firstName}?", 24f, pk.deep).apply { gravity = Gravity.CENTER })
-        card.addView(sdText(context, if (kind == "delete") "All messages in this chat will be removed for you. This can't be undone." else "They won't be able to message you. You can unblock anytime from this chat or Settings.", 15.5f, pk.sub, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, t = 8f, b = 18f))
-        var close: () -> Unit = {}
-        val two = hbox(context, 10f)
-        two.addView(sdText(context, "Cancel", 16f, pk.ink2).apply { gravity = Gravity.CENTER; background = rounded(Color.WHITE, 24f, 1f, pk.line) }.press().onTap { close() }, lp(0, dpi(48f), 1f))
-        two.addView(sdText(context, if (kind == "delete") "Delete" else "Block", 16f, Color.WHITE).apply { gravity = Gravity.CENTER; background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(pc("#F0506C"), pc("#C0153D"))).apply { cornerRadius = Ui.dp(24f) } }
-            .press().onTap { close(); if (kind == "delete") deleteChat() else block() }, lp(0, dpi(48f), 1f))
-        card.addView(two, lp(MATCH, WRAP))
-        box.addView(card, LayoutParams(dpi(340f).coerceAtMost(resources.displayMetrics.widthPixels - dpi(48f)), -2, Gravity.CENTER))
-        box.setOnClickListener { close() }
-        close = layer.fade(box, z = 85f)
+        val del = kind == "delete"
+        ask(if (del) "Delete this chat?" else "Block $firstName?",
+            if (del) "All messages in this chat will be removed for you. This can't be undone." else "They won't be able to message you. You can unblock anytime from this chat or Settings.",
+            if (del) "Delete" else "Block", kind = "danger", quiet = "Cancel") { if (del) deleteChat() else block() }
     }
 
     /** "Pin chat" / "Unpin chat": only my own list changes (pinChat); the chat list puts it on top at once */
@@ -2690,12 +2364,11 @@ class ChatRoom(
         val p = sheetPanel()
         var reason = ""; var details = ""; val shots = ArrayList<Shot>(); var busy = false
         var close: () -> Unit = {}
-        p.addView(sdText(context, "Report ${firstName}", 25f, pk.deep), lp(MATCH, WRAP, l = 4f, r = 4f, b = 4f))
-        p.addView(sdText(context, "Your report is private. Our team checks it and can remove them from the app. They'll also be blocked for you.", 15f, pk.sub, bold = false).lineHeight(1.2f), lp(MATCH, WRAP, l = 4f, r = 4f, b = 12f))
-        val reasons = vbox(context, 6f)
+        p.addView(One.sheetHead(context, "Report $firstName", "Your report is private. Our team checks it and can remove them from the app. They'll also be blocked for you.") { if (!busy) close() }, lp(MATCH, WRAP, b = 14f))
+        val reasons = vbox(context, 8f)
         p.addView(reasons, lp(MATCH, WRAP))
         val detailsIn = EditText(context)
-        val hint = sdText(context, "", 13f, pk.soft, bold = false)
+        val hint = sdText(context, "", 13f, One.SUB, bold = false)
         val shotsRow = hbox(context, 8f)
         val sendB = hbox(context, 8f, Gravity.CENTER)
         fun ready() = reason.isNotEmpty() && details.trim().length >= 10
@@ -2704,46 +2377,46 @@ class ChatRoom(
             reasons.removeAllViews()
             for ((k, label, sub) in REPORT_REASONS) {
                 val on = reason == k
-                val r = hbox(context, 12f).apply { background = rounded(if (on) pk.tint2 else Color.WHITE, 16f, if (on) 1.5f else 1f, if (on) pk.rose else pk.line2); setPadding(dpi(12f), dpi(11f), dpi(12f), dpi(11f)) }
-                val dot = FrameLayout(context).apply { background = oval(Color.TRANSPARENT, 2f, if (on) pk.rose else pc("#D9B3C5")) }
-                if (on) dot.addView(View(context).apply { background = oval(pk.rose) }, LayoutParams(dpi(11f), dpi(11f), Gravity.CENTER))
+                val r = hbox(context, 12f).apply { background = rounded(if (on) One.TINT else Color.WHITE, One.R_FIELD, 1.5f, if (on) One.PRI else One.EDGE); setPadding(dpi(14f), dpi(11f), dpi(14f), dpi(11f)) }
+                val dot = FrameLayout(context).apply { background = oval(Color.TRANSPARENT, 2f, if (on) One.PRI else One.TINT2) }
+                if (on) dot.addView(View(context).apply { background = oval(One.PRI) }, LayoutParams(dpi(11f), dpi(11f), Gravity.CENTER))
                 r.addView(dot, lp(dpi(22f), dpi(22f)))
-                val t = vbox(context); t.addView(sdText(context, label, 16f, pk.ink)); if (sub.isNotEmpty()) t.addView(sdText(context, sub, 13.5f, pk.sub, bold = false))
+                val t = vbox(context); t.addView(sdText(context, label, 15.5f, One.INK)); if (sub.isNotEmpty()) t.addView(sdText(context, sub, 13f, One.SUB, bold = false), lp(WRAP, WRAP, t = 2f))
                 r.addView(t, lp(0, WRAP, 1f))
                 r.contentDescription = label + if (on) ", selected" else ""
                 reasons.addView(r.press().onTap { reason = k; paint() }, lp(MATCH, WRAP))
             }
             val ok = details.trim().length >= 10
-            detailsIn.background = rounded(Color.WHITE, 16f, 1.5f, if (ok) pk.line else pc("#F8B4C2"))
+            detailsIn.background = One.field(bad = !ok && details.isNotBlank())
             hint.text = if (ok) "Thank you — this helps our team." else "Please write at least 10 letters."
-            hint.setTextColor(if (ok) pk.soft else CK.red)
+            hint.setTextColor(if (!ok && details.isNotBlank()) One.RED else One.SUB)
             shotsRow.removeAllViews()
             for ((i, sh) in shots.withIndex()) {
-                val f = FrameLayout(context).apply { background = rounded(pk.tint, 14f, 1f, pk.line); clipToOutline = true; outlineProvider = roundOutline(14f) }
+                val f = FrameLayout(context).apply { background = rounded(One.TINT, 14f); clipToOutline = true; outlineProvider = roundOutline(14f) }
                 f.addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageBitmap(sh.bmp) }, LayoutParams(-1, -1))
-                f.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 14f)); scaleType = ImageView.ScaleType.CENTER; background = oval(pa(153, 0, 0, 0)); contentDescription = "Remove screenshot ${i + 1}" }
+                f.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 14f)); scaleType = ImageView.ScaleType.CENTER; background = oval(Color.argb(153, 0, 0, 0)); contentDescription = "Remove screenshot ${i + 1}" }
                     .onTap { shots.removeAt(i); paint() }, LayoutParams(dpi(24f), dpi(24f), Gravity.END or Gravity.TOP).apply { setMargins(0, dpi(3f), dpi(3f), 0) })
                 shotsRow.addView(f, lp(dpi(74f), dpi(98f)))
             }
             if (shots.size < 3) {
                 val add = vbox(context, 4f, Gravity.CENTER).apply { background = DashedRect(); contentDescription = "Add screenshot" }
-                add.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Camera, pk.rose, 22f)) }, lp(dpi(22f), dpi(22f)))
-                add.addView(sdText(context, "Add", 13f, pk.rose), lp(WRAP, WRAP))
+                add.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Camera, One.PRI, 22f)) }, lp(dpi(22f), dpi(22f)))
+                add.addView(sdText(context, "Add", 13f, One.PRI), lp(WRAP, WRAP))
                 shotsRow.addView(add.press().onTap {
                     val pick = SdSheets.pickImage ?: return@onTap
                     pick { b, type -> if (b != null && type.startsWith("image/") && shots.size < 3) { shots.add(Shot(b, decodeSmall(b))); paint() } }
                 }, lp(dpi(74f), dpi(98f)))
             }
             sendB.removeAllViews()
-            sendB.background = if (ready()) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(pc("#F0506C"), pc("#C0153D"))).apply { cornerRadius = Ui.dp(27f) } else rounded(pc("#F3E3EA"), 27f)
+            sendB.background = One.btnBg("danger"); sendB.alpha = if (ready()) 1f else .45f
             if (busy) sendB.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, lp(dpi(19f), dpi(19f)))
-            else sendB.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Flag, if (ready()) Color.WHITE else pc("#B79AA8"), 18f)) }, lp(dpi(18f), dpi(18f)))
-            sendB.addView(sdText(context, "Report & block", 17f, if (ready()) Color.WHITE else pc("#B79AA8")))
+            else sendB.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Flag, Color.WHITE, 18f)) }, lp(dpi(18f), dpi(18f)))
+            sendB.addView(sdText(context, "Report & block", 16f, Color.WHITE))
         }
-        p.addView(sdText(context, "What did they do? ", 16f, pk.wine).apply { append(android.text.SpannableString("*").apply { setSpan(android.text.style.ForegroundColorSpan(CK.red), 0, 1, 0) }) }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 14f, b = 6f))
-        detailsIn.hint = "Describe their behaviour — what they said or sent"; detailsIn.setHintTextColor(pc("#A8909C")); detailsIn.setTextColor(pk.ink); detailsIn.typeface = Ui.regular
+        p.addView(sdText(context, "What did they do? ", 15f, One.INK).apply { append(android.text.SpannableString("*").apply { setSpan(android.text.style.ForegroundColorSpan(One.RED), 0, 1, 0) }) }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 14f, b = 6f))
+        detailsIn.hint = "Describe their behaviour — what they said or sent"; detailsIn.setHintTextColor(One.HINT); detailsIn.setTextColor(One.INK); detailsIn.typeface = Ui.regular
         detailsIn.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f)); detailsIn.minLines = 3; detailsIn.gravity = Gravity.TOP; detailsIn.filters = arrayOf(InputFilter.LengthFilter(1000))
-        detailsIn.setPadding(dpi(13f), dpi(11f), dpi(13f), dpi(11f)); detailsIn.contentDescription = "Details"
+        detailsIn.setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); detailsIn.contentDescription = "Details"
         detailsIn.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -2751,7 +2424,7 @@ class ChatRoom(
         })
         p.addView(detailsIn, lp(MATCH, WRAP))
         p.addView(hint, lp(MATCH, WRAP, l = 4f, r = 4f, t = 3f))
-        p.addView(sdText(context, "Screenshots ", 16f, pk.wine).apply { append(android.text.SpannableString("(up to 3, optional)").apply { setSpan(android.text.style.ForegroundColorSpan(pk.soft), 0, length, 0); setSpan(Compat.typefaceSpan(Ui.regular), 0, length, 0) }) }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 14f, b = 6f))
+        p.addView(sdText(context, "Screenshots ", 15f, One.INK).apply { append(android.text.SpannableString("(up to 3, optional)").apply { setSpan(android.text.style.ForegroundColorSpan(One.SUB), 0, length, 0); setSpan(Compat.typefaceSpan(Ui.regular), 0, length, 0) }) }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 14f, b = 6f))
         p.addView(shotsRow, lp(MATCH, WRAP))
         p.addView(sendB.press().onTap {
             if (!ready() || busy) return@onTap
@@ -2779,7 +2452,7 @@ class ChatRoom(
                 }
             }
             upload(0)
-        }, lp(MATCH, dpi(54f), t = 16f))
+        }, lp(MATCH, dpi(One.BTN), t = 18f))
         paint()
         p.contentDescription = "Report"
         close = layer.sheet(p, z = 82f, locked = { busy }, maxVh = 0.88f)
@@ -2796,38 +2469,19 @@ class ChatRoom(
         java.io.ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
     } catch (e: Exception) { b }
 
+    /** not enough coins for this gift: the same pop-up as everywhere */
     private fun giftSheet(g: Gif) {
         val p = sheetPanel()
         var close: () -> Unit = {}
-        val c = vbox(context, 10f, Gravity.CENTER_HORIZONTAL).apply { setPadding(0, dpi(4f), 0, dpi(6f)) }
-        c.addView(gifView(g, big = true, showPrice = false, onPink = false), lp(WRAP, WRAP))
-        c.addView(sdText(context, android.text.SpannableStringBuilder("Send ").append(android.text.SpannableString(g.label).apply { setSpan(android.text.style.ForegroundColorSpan(pk.deep), 0, length, 0); setSpan(Compat.typefaceSpan(Ui.bold), 0, length, 0) }).append(" to ${firstName.ifEmpty { "them" }}"), 16.5f, pk.sub, bold = false).apply { gravity = Gravity.CENTER })
-        c.addView(sdText(context, android.text.SpannableStringBuilder("Your balance: ").append(android.text.SpannableString("${balance ?: "–"}").apply { setSpan(android.text.style.ForegroundColorSpan(pk.deep), 0, length, 0); setSpan(Compat.typefaceSpan(Ui.bold), 0, length, 0) }), 15f, pk.sub, bold = false).icon(Icon(Lucide.CoinsIcon, pk.hot, 16f), 6f), lp(WRAP, WRAP))
-        p.addView(c, lp(MATCH, WRAP))
-        val bal = balance
-        if (bal != null && bal < g.price) {
-            p.addView(sdText(context, "Not enough coins · Top up", 18f, Color.WHITE).apply { gravity = Gravity.CENTER; background = ckBtn(28f) }.press().onTap { close(); go("/wallet?app=$chatApp", null) }, lp(MATCH, dpi(56f), t = 10f))
-        } else {
-            val label = sdText(context, android.text.SpannableStringBuilder("Send for ").append(coinSpan(18f, Color.WHITE)).append("${g.price} coin${if (g.price == 1) "" else "s"}"), 18f, Color.WHITE)
-            val b = FrameLayout(context).apply {
-                background = if (g.vip) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(pc("#F2B84B"), pc("#FF6FAF"), pc("#E3086C"))).apply { cornerRadius = Ui.dp(28f) } else ckBtn(28f)
-                elevation = Ui.dp(6f); outlineSpotShadowColorCompat(pa(217, 200, 9, 98))
-                addView(label, LayoutParams(-2, -2, Gravity.CENTER))
-            }
-            p.addView(b.press().onTap {
-                val bl = balance
-                if (bl != null && bl < g.price) return@onTap
-                close(); gifOpen = false; renderTray()
-                sendGifNow(g)
-            }, lp(MATCH, dpi(56f), t = 10f))
-        }
-        p.addView(sdText(context, "Cancel", 16f, pk.sub).apply { gravity = Gravity.CENTER }.onTap { close() }, lp(MATCH, dpi(46f), t = 8f))
+        p.addView(One.ask(context, ShineCoin(context).apply { layoutParams = LinearLayout.LayoutParams(dpi(72f), dpi(72f)) }, "Not enough coins",
+            "${g.e} ${g.label} costs ${g.price} coin${if (g.price == 1) "" else "s"}. You have ${balance ?: 0}.",
+            One.btn(context, "Add coins") { close(); go("/wallet?app=$chatApp", null) }, One.textBtn(context, "Not now") { close() }), lp(MATCH, WRAP))
         p.contentDescription = "Send ${g.label}"
         close = layer.sheet(p, z = 81f, maxVh = 0.88f)
     }
 
     private fun viewPhoto(b: Bitmap) {
-        val f = FrameLayout(context).apply { setBackgroundColor(pa(242, 0, 0, 0)) }
+        val f = FrameLayout(context).apply { setBackgroundColor(Color.argb(242, 0, 0, 0)) }
         // a chat photo opened big can't be screenshotted or recorded (SecureScreen, 15 Dec 2026)
         f.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) { SecureScreen.set(v, true) }
@@ -2835,7 +2489,7 @@ class ChatRoom(
         })
         f.addView(ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageBitmap(b); contentDescription = "Photo" }, LayoutParams(-1, -1))
         var close: () -> Unit = {}
-        f.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 22f)); scaleType = ImageView.ScaleType.CENTER; background = oval(pa(36, 255, 255, 255)); contentDescription = "Close photo" }
+        f.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, Color.WHITE, 22f)); scaleType = ImageView.ScaleType.CENTER; background = oval(Color.argb(36, 255, 255, 255)); contentDescription = "Close photo" }
             .onTap { close() }, LayoutParams(dpi(44f), dpi(44f), Gravity.END or Gravity.TOP).apply { setMargins(0, dpi(12f), dpi(14f), 0) })
         f.setOnClickListener { close() }
         close = layer.fade(f, z = 90f)
@@ -2843,23 +2497,7 @@ class ChatRoom(
 
 
     // ═════════════ toast ═════════════
-    private var toastView: View? = null
-    private val hideToast = Runnable { toastView?.let { v -> v.animate().alpha(0f).setDuration(200).withEndAction { (v.parent as? ViewGroup)?.removeView(v) }.start() }; toastView = null }
-    private fun say(msg: String, kind: String = "ok", ms: Long = 3600) {
-        toastView?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        val t = hbox(context, 10f).apply { background = rounded(Color.WHITE, 18f, 1f, if (kind == "err") pc("#F8B4C2") else pk.line); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)); elevation = Ui.dp(12f) }
-        val ic = when (kind) { "premium", "verify" -> Icon(Lucide.Lock, pk.rose, 18f); "err" -> Icon(Lucide.AlertTriangle, CK.red, 18f); "sent" -> Icon(Lucide.Send, VIOLET, 18f); else -> Icon(Lucide.ShieldCheck, pc("#17803A"), 18f) }
-        t.addView(ImageView(context).apply { setImageDrawable(ic) }, lp(dpi(18f), dpi(18f)))
-        t.addView(sdText(context, msg, 15f, pk.ink, bold = false).lineHeight(1.1f), lp(0, WRAP, 1f))
-        if (kind == "premium") t.addView(sdText(context, "Unlock", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(if (sdLook) Rs.M else CK.PILL_END, 16f); setPadding(dpi(12f), dpi(7f), dpi(12f), dpi(7f)) }.onTap { main.removeCallbacks(hideToast); hideToast.run(); go("/wallet?app=secret", null) })
-        if (kind == "verify") t.addView(sdText(context, "Verify Now", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; background = rounded(if (sdLook) Rs.M else CK.PILL_END, 16f); setPadding(dpi(12f), dpi(7f), dpi(12f), dpi(7f)) }.onTap { main.removeCallbacks(hideToast); hideToast.run(); go("/profile?open=creator", null) })
-        val wrap = FrameLayout(context).apply { elevation = Ui.dp(60f) + 96f }
-        wrap.addView(t, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
-        host.addView(wrap, LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dpi(16f), 0, dpi(16f), dpi(92f)) })
-        wrap.alpha = 0f; wrap.animate().alpha(1f).setDuration(200).start()
-        toastView = wrap
-        main.removeCallbacks(hideToast); main.postDelayed(hideToast, ms)
-    }
+    private fun say(msg: String, kind: String = "ok", ms: Long = 3600) = tfToast.show(msg, bad = kind == "err", bottomPx = dpi(92f), ms = ms)
 
     private fun roundOutline(r: Float) = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(r)) } }
 
@@ -2879,20 +2517,10 @@ class ChatRoom(
         @Volatile var noteOnOpen: Pair<String, String>? = null
         /** the row of quick emojis (Reconnect's chat) */
         val EMOJIS = listOf("😊", "😂", "❤️", "😍", "🙂", "🥰", "😉", "👍", "🙏", "😎", "🤗", "🔥", "👏", "✨", "🎉", "👋", "😇", "🤔", "😋", "😢")
-        /** Reconnect's chat (the owner's picture, 30 Nov; theme 36, 1 Dec 2026: the panel is the 36 ice blue): its buttons'
-         *  purple, the small words on the panel (the 36 blue-grey), the times under the bubbles, the light words on my purple bubble */
-        val VIOLET = Ui.c("#6C4BFF")
-        val LAV = T36.MUT
-        val TIME_LAV = Color.argb(217, 0x55, 0x65, 0x8A)
-        val ON_MINE = Color.argb(225, 255, 255, 255)
+        /** the light words on my purple bubble */
         val ON_MINE_SOFT = Ui.c("#E4DEFF")
-        /** the notch's video call button (owner, 30 Nov: black) and both buttons' corners (rounded squares) */
-        val VIDEO_BLACK = Ui.c("#111111")
-        const val CALL_RADIUS = 14f
         /** a round "!" (lucide circle-alert): a message that did not go */
         const val ALERT = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z M12 8v4 M12 16h.01"
-        /** the send button's solid paper plane (lucide send-horizontal, its outline only) */
-        const val SEND_SOLID = "M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"
         fun kindOf(m: JSONObject): String {
             val k = (listOf("kind", "type", "message_type").map { m.optString(it) }.firstOrNull { it.isNotEmpty() } ?: "").lowercase()
             // (plain look-ups: three patterns were compiled again for every message, owner 8 Dec 2026 — a chat took long to open)
@@ -2985,43 +2613,10 @@ class ChatRoom(
     }
 }
 
-/** the chat room's own colours (src/pages/ChatRoom.jsx K) */
-object CK {
-    val red = Ui.c("#C0153D")
-    val PILL_END = Rs.c("#D80F6E")
-    /** K.btn: linear-gradient(180deg,#FF4CA6 0%,#EC157C 55%,#CF0760 100%) */
-    fun btn(radiusDp: Float, ring: Int? = null) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#FF4CA6"), Rs.c("#EC157C"), Rs.c("#CF0760"))).apply { cornerRadius = Ui.dp(radiusDp); if (ring != null) setStroke(Ui.dpi(2f), ring) }
-    fun btnOval() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#FF4CA6"), Rs.c("#EC157C"), Rs.c("#CF0760"))).apply { shape = GradientDrawable.OVAL }
-    /** K.pill: linear-gradient(180deg,#F23D93 0%,#D80F6E 100%) */
-    fun pill(radiusDp: Float) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Rs.c("#F23D93"), Rs.c("#D80F6E"))).apply { cornerRadius = Ui.dp(radiusDp) }
-}
-
-/** a CSS linear-gradient at any angle, with corner radii and an optional outer hairline (box-shadow 0 0 0 Npx) */
-class CssGradient(private val angle: Float, private val colors: IntArray, private val stops: FloatArray?, private val radii: FloatArray, private val ringPx: Float = 0f, private val ringColor: Int = 0) : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val r = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path(); private val outer = Path()
-    override fun onBoundsChange(b: android.graphics.Rect) {
-        val rect = RectF(b); val inner = RectF(b).apply { inset(ringPx, ringPx) }
-        val a = Math.toRadians(angle.toDouble()); val dx = sin(a).toFloat(); val dy = -kotlin.math.cos(a).toFloat()
-        val half = (abs(inner.width() * dx) + abs(inner.height() * dy)) / 2
-        val cx = inner.centerX(); val cy = inner.centerY()
-        p.shader = LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, colors, stops, Shader.TileMode.CLAMP)
-        path.reset(); path.addRoundRect(inner, radii.map { max(0f, it - ringPx) }.toFloatArray(), Path.Direction.CW)
-        outer.reset(); outer.addRoundRect(rect, radii, Path.Direction.CW)
-        r.color = ringColor
-    }
-    override fun draw(c: Canvas) { if (ringPx > 0) c.drawPath(outer, r); c.drawPath(path, p) }
-    override fun getOutline(o: android.graphics.Outline) { @Suppress("DEPRECATION") o.setConvexPath(outer) }
-    override fun setAlpha(a: Int) {}
-    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-}
-
-/** the dashed pink "Add" box */
+/** the dashed "Add" box (a report's screenshots) */
 class DashedRect : Drawable() {
-    private val f = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = K.tint2 }
-    private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = K.line; strokeWidth = Ui.dp(1.5f); pathEffect = android.graphics.DashPathEffect(floatArrayOf(Ui.dp(5f), Ui.dp(4f)), 0f) }
+    private val f = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.SOFT }
+    private val s = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = One.TINT2; strokeWidth = Ui.dp(1.5f); pathEffect = android.graphics.DashPathEffect(floatArrayOf(Ui.dp(5f), Ui.dp(4f)), 0f) }
     override fun draw(c: Canvas) { val b = RectF(bounds); val r = Ui.dp(14f); c.drawRoundRect(b, r, r, f); b.inset(Ui.dp(.75f), Ui.dp(.75f)); c.drawRoundRect(b, r, r, s) }
     override fun setAlpha(a: Int) {}
     override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
@@ -3101,8 +2696,8 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
             val dur = 7 + rnd(i, 1) * 5
             Item(fxE[i % fxE.size], 3 + rnd(i, 2) * 88, 26 + rnd(i, 3) * 16, dur, -(dur * (i.toFloat() / n)) - rnd(i, 4), Math.round(10 + rnd(i, 5) * 34).toFloat().let { if (i % 2 == 1) -it else it })
         }
-        val tag = sdText(ctx, "${if (who == "You") "You sent" else "$who sent you"} ${GIFT_NAME[g.id] ?: g.label} ${g.e}", 14.5f, K.wine).oneLine().apply {
-            background = rounded(Color.argb(235, 255, 255, 255), 999f, 1f, Rs.c("#F6CFE1")); setPadding(dpi(14f), dpi(6f), dpi(14f), dpi(6f)); elevation = Ui.dp(4f)
+        val tag = sdText(ctx, "${if (who == "You") "You sent" else "$who sent you"} ${GIFT_NAME[g.id] ?: g.label} ${g.e}", 14.5f, One.DEEP).oneLine().apply {
+            background = rounded(Color.argb(235, 255, 255, 255), 999f, 1f, One.EDGE); setPadding(dpi(14f), dpi(6f), dpi(14f), dpi(6f)); elevation = Ui.dp(4f)
             maxWidth = (ctx.resources.displayMetrics.widthPixels * 0.86f).toInt()
         }
         addView(tag, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL).apply { topMargin = dpi(82f) })
@@ -3117,7 +2712,7 @@ class GiftFxView(ctx: Context, g: Gif, who: String) : FrameLayout(ctx) {
     private fun bmp(ch: String): Bitmap = bitmaps.getOrPut(ch) {
         val b = createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = glyph; textAlign = Paint.Align.CENTER; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(4f), Rs.argb(64, 150, 0, 60)) }
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = glyph; textAlign = Paint.Align.CENTER; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(4f), Color.argb(64, 40, 20, 110)) }
         val fm = tp.fontMetrics
         c.drawText(ch, side / 2f, side / 2f - (fm.ascent + fm.descent) / 2, tp)
         b
