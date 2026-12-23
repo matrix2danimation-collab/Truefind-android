@@ -1,0 +1,64 @@
+--------- beginning of main
+12-23 08:03:58.067 I/TFBACK  ( 3536): start
+12-23 08:04:02.124 I/TFBACK  ( 3536): case 1 Explore: start at /
+12-23 08:04:08.486 I/TFBACK  ( 3536): case 1 open /explore -> at /explore
+12-23 08:04:11.345 I/TFBACK  ( 3536): case 1 back 1: /explore -> /  ok
+12-23 08:04:21.253 I/TFBACK  ( 3536): case 2 Open Chat: start at /
+12-23 08:04:27.431 I/TFBACK  ( 3536): case 2 open /open-chat -> at /open-chat
+12-23 08:04:30.713 I/TFBACK  ( 3536): case 2 back 1: /open-chat -> /  ok
+12-23 08:04:40.431 I/TFBACK  ( 3536): case 3 Reconnect: start at /
+12-23 08:04:46.560 I/TFBACK  ( 3536): case 3 open /chats -> at /chats
+12-23 08:04:49.832 I/TFBACK  ( 3536): case 3 back 1: /chats -> /explore  ok (his fixed step)
+12-23 08:04:53.018 I/TFBACK  ( 3536): case 3 back 2: /explore -> /home  ok (his fixed step)
+12-23 08:04:59.709 I/TFBACK  ( 3536): case 4 Games: start at /
+12-23 08:05:05.846 I/TFBACK  ( 3536): case 4 open /games -> at /
+12-23 08:05:19.010 I/TFBACK  ( 3536): case 5 Wallet: start at /
+12-23 08:05:24.958 I/TFBACK  ( 3536): case 5 open /wallet -> at /wallet
+12-23 08:05:28.115 I/TFBACK  ( 3536): case 5 back 1: /wallet -> /  ok
+12-23 08:05:38.041 I/TFBACK  ( 3536): case 6 Profile: start at /
+12-23 08:05:44.189 I/TFBACK  ( 3536): case 6 open /profile -> at /profile
+12-23 08:05:47.248 I/TFBACK  ( 3536): case 6 back 1: /profile -> /  ok
+12-23 08:05:57.345 I/TFBACK  ( 3536): case 7 Profile > Edit profile: start at /
+12-23 08:06:03.234 I/TFBACK  ( 3536): case 7 open /profile -> at /profile
+12-23 08:06:06.396 I/TFBACK  ( 3536): case 7 open /profile?edit=1 -> at /profile?edit=1
+12-23 08:06:09.556 I/TFBACK  ( 3536): case 7 back 1: /profile?edit=1 -> /profile  ok (his fixed step)
+12-23 08:06:12.859 I/TFBACK  ( 3536): case 7 back 2: /profile -> /  ok
+12-23 08:06:19.687 I/TFBACK  ( 3536): case 8 Profile > Settings: start at /
+12-23 08:06:25.714 I/TFBACK  ( 3536): case 8 open /profile -> at /profile
+12-23 08:06:28.793 I/TFBACK  ( 3536): case 8 open /profile?settings=1 -> at /profile?settings=1
+12-23 08:06:31.954 I/TFBACK  ( 3536): case 8 back 1: /profile?settings=1 -> /profile  ok (his fixed step)
+12-23 08:06:35.254 I/TFBACK  ( 3536): case 8 back 2: /profile -> /  ok
+12-23 08:06:42.074 I/TFBACK  ( 3536): case 9 Profile > Followers: start at /
+12-23 08:06:48.046 I/TFBACK  ( 3536): case 9 open /profile -> at /profile
+12-23 08:06:51.164 I/TFBACK  ( 3536): case 9 open /profile?people=followers -> at /profile?people=followers
+12-23 08:06:54.361 I/TFBACK  ( 3536): case 9 back 1: /profile?people=followers -> /profile  ok (his fixed step)
+12-23 08:06:57.658 I/TFBACK  ( 3536): case 9 back 2: /profile -> /  ok
+12-23 08:07:04.464 I/TFBACK  ( 3536): case 10 Dashboard: start at /
+12-23 08:07:10.661 I/TFBACK  ( 3536): case 10 open /dashboard -> at /dashboard
+12-23 08:07:13.751 I/TFBACK  ( 3536): case 10 back 1: /dashboard -> /  ok
+12-23 08:07:23.718 I/TFBACK  ( 3536): case 11 Live Room: start at /
+12-23 08:07:29.733 I/TFBACK  ( 3536): case 11 open /live -> at /live
+12-23 08:07:32.862 I/TFBACK  ( 3536): case 11 back 1: /live -> /  ok
+12-23 08:07:42.921 I/TFBACK  ( 3536): case 12 Live Dance: start at /
+12-23 08:07:49.080 I/TFBACK  ( 3536): case 12 open /dance -> at /dance
+12-23 08:07:52.376 I/TFBACK  ( 3536): case 12 back 1: /dance -> /  ok
+12-23 08:08:02.052 I/TFBACK  ( 3536): case 13 Verification: start at /
+12-23 08:08:08.128 I/TFBACK  ( 3536): case 13 open /register/verification -> at /register/verification
+12-23 08:08:11.267 I/TFBACK  ( 3536): case 13 back 1: /register/verification -> /  ok
+12-23 08:08:21.260 I/TFBACK  ( 3536): case 14 Explore > Wallet: start at /
+12-23 08:08:27.362 I/TFBACK  ( 3536): case 14 open /explore -> at /explore
+12-23 08:08:30.428 I/TFBACK  ( 3536): case 14 open /wallet -> at /wallet
+12-23 08:08:33.642 I/TFBACK  ( 3536): case 14 back 1: /wallet -> /explore  ok
+12-23 08:08:37.047 I/TFBACK  ( 3536): case 14 back 2: /explore -> /  ok
+12-23 08:08:43.646 I/TFBACK  ( 3536): case 15 Reconnect > Wallet: start at /
+12-23 08:08:49.733 I/TFBACK  ( 3536): case 15 open /chats -> at /chats
+12-23 08:08:52.888 I/TFBACK  ( 3536): case 15 open /wallet -> at /wallet
+12-23 08:08:55.972 I/TFBACK  ( 3536): case 15 back 1: /wallet -> /chats  ok (his fixed step)
+12-23 08:08:59.507 I/TFBACK  ( 3536): case 15 back 2: /chats -> /explore  ok (his fixed step)
+12-23 08:09:02.623 I/TFBACK  ( 3536): case 15 back 3: /explore -> /home  ok (his fixed step)
+12-23 08:09:06.071 I/TFBACK  ( 3536): case 16 Open Chat > Wallet: start at /
+12-23 08:09:12.130 I/TFBACK  ( 3536): case 16 open /open-chat -> at /open-chat
+12-23 08:09:15.210 I/TFBACK  ( 3536): case 16 open /wallet -> at /wallet
+12-23 08:09:18.383 I/TFBACK  ( 3536): case 16 back 1: /wallet -> /open-chat  ok
+12-23 08:09:21.687 I/TFBACK  ( 3536): case 16 back 2: /open-chat -> /  ok
+12-23 08:09:29.529 I/TFBACK  ( 3536): end
