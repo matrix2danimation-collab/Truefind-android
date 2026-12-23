@@ -16,20 +16,15 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Random Match's full screen (the web's CallStageScreen in components/DateCallScreen.jsx):
- * white page with the violet / black doodles, the round photo with lilac pulses,
- * "Finding someone for you…" / "Calling Riya…", the purple panel with its own
- * doodles and the red Cancel while searching.
+ * Random Match's full screen: the same white page as the call that follows it ([CallView]'s ringing stage) — the
+ * kind of call and its price on top, the round photo with purple rings, "Finding someone for you…" / "Calling Riya…",
+ * and the white panel with the red Cancel while searching. (One look, 23 Dec 2026; it was the dark night page.)
  */
 @SuppressLint("ViewConstructor")
 class MatchStage(ctx: Context) : FrameLayout(ctx) {
-    // Night Highlights: the phone's button strip under this screen is dark while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD) }
+    // the strip over the phone's buttons is this page's white while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, One.PAGE) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
-    // Night Highlights (owner, 11 Dec 2026): white words on the dark night page, lavender brand, dark panel
-    private val INK = CallKit.N_INK; private val SUB = CallKit.N_SUB; private val PURPLE = CallKit.N_BRAND
-    private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
-    private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
     var stageName = ""
 
     private val kind: TextView
@@ -44,55 +39,47 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
     private var onCancel: (() -> Unit)? = null
 
     init {
-        background = CallKit.nightPage()
+        setBackgroundColor(One.PAGE)
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
-        val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
-        val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        mid.addView(Tf.t(ctx, "True Find", 23f, PURPLE), LinearLayout.LayoutParams(-2, -2))
-        kind = Tf.t(ctx, "", 11.5f, SUB).apply { setPadding(0, Ui.dpi(2f), 0, 0) }
-        mid.addView(kind, LinearLayout.LayoutParams(-2, -2))
-        top.addView(mid, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
-        val safe = CallKit.safeBadge(ctx)
-        top.addView(safe, LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL))
-        col.addView(top)
+        kind = CallKit.kindPill(ctx)
+        col.addView(kind, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { topMargin = Ui.dpi(24f); gravity = Gravity.CENTER_HORIZONTAL })
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
         // Reserve the full pulse extent without changing the avatar or the layout size.
         ph.addView(pulses, LayoutParams(Ui.dpi(248f), Ui.dpi(248f), Gravity.CENTER))
-        val circle = FrameLayout(ctx).apply { background = Tf.circle(LAV2, 4f, CallKit.N_CARD); setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f)); elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Ui.c("#112149")) }
+        val circle = FrameLayout(ctx).apply { background = Tf.circle(One.TINT); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
         circle.addView(photo, LayoutParams(-1, -1)); circle.addView(icon, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.CENTER))
         ph.addView(circle, LayoutParams(Ui.dpi(140f), Ui.dpi(140f)))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(140f)).apply { bottomMargin = Ui.dpi(18f) })
-        line = Tf.t(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        line = One.title(ctx, "", 26f).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
-        sub = Tf.t(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
+        sub = Tf.t(ctx, "", 15f, One.SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
         col.addView(center, LinearLayout.LayoutParams(-1, 0, 1f))
-        val panel = FrameLayout(ctx).apply { background = Tf.topRound(PANEL, 32f); clipToOutline = true }
-        // the doodles fill the panel; they never make it taller (its height comes from its content)
-        // Night Highlights: a flat panel (no snow)
-        val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f)) }
-        status = Tf.t(ctx, "", 12.5f, LILAC_TEXT, false).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(7f) }
+        col.addView(CallKit.safeLine(ctx), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
+        val panel = FrameLayout(ctx).apply { background = Tf.box(Color.WHITE, 28f, 1f, One.EDGE) }
+        val pc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(18f)) }
+        status = Tf.t(ctx, "", 13.5f, One.SUB, false).apply { gravity = Gravity.CENTER_VERTICAL; compoundDrawablePadding = Ui.dpi(7f) }
         val srow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        srow.addView(LiveBlinkDot(ctx, GREEN, 1200, .35f), LinearLayout.LayoutParams(Ui.dpi(7f), Ui.dpi(7f)).apply { rightMargin = Ui.dpi(7f) })
+        srow.addView(LiveBlinkDot(ctx, One.ONLINE, 1200, .35f), LinearLayout.LayoutParams(Ui.dpi(7f), Ui.dpi(7f)).apply { rightMargin = Ui.dpi(7f) })
         srow.addView(status)
         pc.addView(srow, LinearLayout.LayoutParams(-2, -2))   // centred in the panel (alignItems: center)
         cancelBox.orientation = LinearLayout.VERTICAL; cancelBox.gravity = Gravity.CENTER_HORIZONTAL
         val btn = ImageView(ctx).apply {
             setImageDrawable(PathIcon(PathIcon.PHONE, Color.WHITE, 30f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(RED); setStroke(Ui.dpi(3f), Color.argb(230, 255, 255, 255)) }
+            background = Tf.circle(One.RED)
             contentDescription = "Cancel"
             setOnClickListener { onCancel?.invoke() }
         }
         Ui.pressable(btn, .94f)
-        cancelBox.addView(btn, LinearLayout.LayoutParams(Ui.dpi(72f), Ui.dpi(72f)))
-        cancelBox.addView(Tf.t(ctx, "Cancel", 12.5f, Color.WHITE).apply { setPadding(0, Ui.dpi(5f), 0, 0) }, LinearLayout.LayoutParams(-2, -2))
+        cancelBox.addView(btn, LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)))
+        cancelBox.addView(Tf.t(ctx, "Cancel", 12.5f, One.INK).apply { setPadding(0, Ui.dpi(5f), 0, 0) }, LinearLayout.LayoutParams(-2, -2))
         pc.addView(cancelBox, LinearLayout.LayoutParams(-2, -2).apply { topMargin = Ui.dpi(14f) })
-        pc.addView(spacer, LinearLayout.LayoutParams(1, Ui.dpi(96f)).apply { topMargin = Ui.dpi(14f) })
+        pc.addView(spacer, LinearLayout.LayoutParams(1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(14f) })
         panel.addView(pc, LayoutParams(-1, -2))
-        col.addView(panel, LinearLayout.LayoutParams(-1, -2))
+        col.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(16f) })
         alpha = 0f; scaleX = .97f; scaleY = .97f
         animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(400).start()
         panel.translationY = Ui.dp(400f)
@@ -114,14 +101,14 @@ class MatchStage(ctx: Context) : FrameLayout(ctx) {
         if (photoRaws.isNotEmpty()) { photo.visibility = VISIBLE; icon.visibility = GONE; photo.setPhoto(photoRaws) }
         else {
             photo.visibility = GONE; icon.visibility = VISIBLE
-            icon.setImageDrawable(if (stage == "search") (if (video) Svg.lucide("<rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M16 10l6-3v10l-6-3z\"/>", 2f).let { SvgDrawable(it, 54f, 54f, PURPLE) }
-                else PathIcon(PathIcon.PHONE, PURPLE, 50f)) else SvgDrawable(Svg.of("<svg viewBox=\"0 0 124 124\"><circle cx=\"62\" cy=\"48\" r=\"21\" fill=\"#FFFFFF\"/></svg>"), 54f))
+            icon.setImageDrawable(if (stage == "search") (if (video) Svg.lucide("<rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M16 10l6-3v10l-6-3z\"/>", 2f).let { SvgDrawable(it, 54f, 54f, One.PRI) }
+                else PathIcon(PathIcon.PHONE, One.PRI, 50f)) else SvgDrawable(Svg.of("<svg viewBox=\"0 0 124 124\"><circle cx=\"62\" cy=\"48\" r=\"21\" fill=\"#6C4BFF\"/></svg>"), 54f))
         }
     }
 
     private class Pulses(ctx: Context) : LoopView(ctx, 1500) {
-        // Night Highlights: two thin lavender rings spreading out and fading
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.N_ACC; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
+        // two thin purple rings spreading out and fading
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.PRI; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
         override fun onDraw(c: Canvas) {
             val cx = width / 2f
             val cy = height / 2f

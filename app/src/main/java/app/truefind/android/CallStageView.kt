@@ -17,19 +17,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * "Finding someone…" / "Calling Riya…" — the native copy of the web's
- * CallStageScreen (white page, round photo with lilac pulses, purple panel
- * at the bottom with the red Cancel button while searching).
+ * "Finding someone…" / "Calling Riya…" from Explore: the same white page as Random Match's ([MatchStage]) and as the
+ * call that follows it. (One look, 23 Dec 2026; it was the dark night page.)
  */
 @SuppressLint("ViewConstructor")
 class CallStageView(ctx: Context) : FrameLayout(ctx) {
-    // Night Highlights: the phone's button strip under this screen is dark while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_CARD) }
+    // the strip over the phone's buttons is this page's white while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, One.PAGE) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
-    // Night Highlights (owner, 11 Dec 2026): white words on the dark night page, lavender brand, dark panel
-    private val INK = CallKit.N_INK; private val SUB = CallKit.N_SUB; private val PURPLE = CallKit.N_BRAND
-    private val LILAC = CallKit.N_ACC; private val LILAC_TEXT = CallKit.N_CHIP; private val GREEN = Ui.c("#22C55E")
-    private val RED = Ui.c("#FF3B30"); private val PANEL = CallKit.N_CARD; private val LAV2 = CallKit.N_CARD
 
     private val kind: TextView
     private val photo: ImageView
@@ -39,58 +34,47 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
     private val cancelBox: LinearLayout
     private val spacer: View
     private val pulses: PulseView
-    private val callWave = CallPortraitWave(ctx, CallKit.N_BRAND)
+    private val callWave = CallPortraitWave(ctx)
     var onCancel: (() -> Unit)? = null
 
     init {
-        background = CallKit.nightPage()
+        setBackgroundColor(One.PAGE)
         isClickable = true // nothing under it can be tapped
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        // top: title + kind, "100% Safe & Secure" on the right
-        val top = FrameLayout(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
-        val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        mid.addView(Ui.text(ctx, "True Find", 23f, PURPLE))
-        kind = Ui.text(ctx, "", 11.5f, SUB).apply { setPadding(0, Ui.dpi(2f), 0, 0) }
-        mid.addView(kind)
-        top.addView(mid, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        val safe = CallKit.safeBadge(ctx)
-        top.addView(safe, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
-        col.addView(top)
+        // top: the kind of call and its price
+        kind = CallKit.kindPill(ctx)
+        col.addView(kind, LinearLayout.LayoutParams(-2, Ui.dpi(34f)).apply { topMargin = Ui.dpi(24f); gravity = Gravity.CENTER_HORIZONTAL })
 
         // middle: photo with pulses, text
         val center = LinearLayout(ctx).apply { clipChildren = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         val ph = FrameLayout(ctx).apply { clipChildren = false }
-        pulses = PulseView(ctx, LILAC)
+        pulses = PulseView(ctx, One.PRI)
         ph.addView(pulses, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
         ph.addView(callWave, LayoutParams(-1, -1))
         photo = ImageView(ctx).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LAV2); setStroke(Ui.dpi(4f), CallKit.N_CARD) }
-            setPadding(Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f), Ui.dpi(4f))
-            elevation = Ui.dp(8f)
+            background = Tf.circle(One.TINT)
+            setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f))
         }
         ph.addView(photo, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
         center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(220f), Ui.dpi(179f)).apply { bottomMargin = Ui.dpi(18f) })
-        line = Ui.text(ctx, "", 24f, INK).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        line = One.title(ctx, "", 26f).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         center.addView(line)
-        sub = Ui.text(ctx, "", 14f, SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
+        sub = Ui.text(ctx, "", 15f, One.SUB, false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(6f), 0, 0) }
         center.addView(sub)
         col.addView(center, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         // bottom panel
         val panel = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            background = GradientDrawable().apply {
-                setColor(PANEL)
-                cornerRadii = floatArrayOf(Ui.dp(32f), Ui.dp(32f), Ui.dp(32f), Ui.dp(32f), 0f, 0f, 0f, 0f)
-            }
-            setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(26f))
+            background = Tf.box(Color.WHITE, 28f, 1f, One.EDGE)
+            setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(18f))
         }
-        status = Ui.text(ctx, "", 12.5f, LILAC_TEXT, false).apply {
+        status = Ui.text(ctx, "", 13.5f, One.SUB, false).apply {
             compoundDrawablePadding = Ui.dpi(7f)
-            setCompoundDrawablesWithIntrinsicBounds(GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(GREEN); setSize(Ui.dpi(7f), Ui.dpi(7f)) }, null, null, null)
+            setCompoundDrawablesWithIntrinsicBounds(GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(One.ONLINE); setSize(Ui.dpi(7f), Ui.dpi(7f)) }, null, null, null)
         }
         panel.addView(status)
         cancelBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
@@ -98,17 +82,18 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             setImageDrawable(PathIcon(PathIcon.PHONE, Color.WHITE, 30f))
             rotation = 135f
             scaleType = ImageView.ScaleType.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(RED); setStroke(Ui.dpi(3f), Color.WHITE) }
+            background = Tf.circle(One.RED)
             setOnClickListener { onCancel?.invoke() }
             contentDescription = "Cancel"
         }
         Ui.pressable(btn, 0.94f)
-        cancelBox.addView(btn, LinearLayout.LayoutParams(Ui.dpi(72f), Ui.dpi(72f)))
-        cancelBox.addView(Ui.text(ctx, "Cancel", 13f, Color.WHITE).apply { setPadding(0, Ui.dpi(8f), 0, 0) })
+        cancelBox.addView(btn, LinearLayout.LayoutParams(Ui.dpi(56f), Ui.dpi(56f)))
+        cancelBox.addView(Ui.text(ctx, "Cancel", 12.5f, One.INK).apply { setPadding(0, Ui.dpi(5f), 0, 0) })
         panel.addView(cancelBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(14f) })
         spacer = View(ctx)
-        panel.addView(spacer, LinearLayout.LayoutParams(1, Ui.dpi(96f)).apply { topMargin = Ui.dpi(14f) })
-        col.addView(panel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        panel.addView(spacer, LinearLayout.LayoutParams(1, Ui.dpi(76f)).apply { topMargin = Ui.dpi(14f) })
+        col.addView(CallKit.safeLine(ctx), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
+        col.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(16f); rightMargin = Ui.dpi(16f); bottomMargin = Ui.dpi(16f) })
     }
 
     /** stage: "search" or "calling" */
@@ -132,7 +117,7 @@ class CallStageView(ctx: Context) : FrameLayout(ctx) {
             photo.setImageBitmap(face)
         } else {
             photo.scaleType = ImageView.ScaleType.CENTER
-            photo.setImageDrawable(PathIcon(if (video) PathIcon.VIDEO else PathIcon.PHONE, PURPLE, 52f))
+            photo.setImageDrawable(PathIcon(if (video) PathIcon.VIDEO else PathIcon.PHONE, One.PRI, 52f))
         }
         val calling = stage == "calling"
         callWave.visibility = if (calling) View.VISIBLE else View.GONE

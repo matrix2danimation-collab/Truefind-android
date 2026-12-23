@@ -32,25 +32,26 @@ import org.json.JSONObject
 
 /**
  * The sheets over the call screen (the web's CallFeedback.jsx and CallScreen.jsx): the stars after a call
- * that was picked up, the in-call Report, and "Add coins". Flat white sheets, Calibri, black + purple.
+ * that was picked up, the in-call Report, and "Add coins" — in the app's one look ([One]).
  */
 object CallSheets {
-    private val INK = Ui.c("#12161F"); private val SUB = Ui.c("#545C6F"); private val FAINT = Ui.c("#7E88A0")
-    private val LINE = Ui.c("#E4E8F0"); private val PURPLE = Ui.c("#6C4BFF"); private val DEEP = Ui.c("#4A2FC5")
-    private val TINT = Ui.c("#EEEAFF"); private val RED = Ui.c("#B91C1C"); private val RED_BG = Ui.c("#FDECEC"); private val STAR = Ui.c("#F5A400")
-    private val DIM = Color.argb(140, 8, 17, 37)
+    private val INK = One.INK; private val SUB = One.SUB; private val FAINT = One.HINT
+    private val LINE = One.EDGE; private val PURPLE = One.PRI; private val DEEP = One.DEEP
+    private val TINT = One.TINT; private val RED = One.RED; private val RED_BG = One.RED_BG; private val STAR = Ui.c("#F5A400")
+    private val DIM = One.SCRIM
     val GOOD_TAGS = listOf("Friendly", "Good talk", "Clear voice", "Respectful")
     val BAD_TAGS = listOf("Rude", "Silent / didn't talk", "Asked for money", "Fake profile", "Bad network")
     val REPORT_REASONS = listOf("Abusive or rude", "Sexual / nudity", "Asking for money", "Fake profile", "Underage", "Other")
     private val STAR_WORDS = listOf("", "Very bad", "Not good", "Okay", "Good", "Loved it")
     private fun first(n: String) = CallKit.firstName(n)
 
-    /** the white sheet itself (padding 18, round top 22) */
+    /** the white sheet itself, with its grabber */
     private fun panel(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = Tf.topRound(Color.WHITE, 22f)
-        setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f))
+        background = One.sheetBg()
+        setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(18f))
         isClickable = true
+        addView(One.grabber(ctx), One.grabberLp())
     }
 
     /** a chip (Chip of CallFeedback.jsx): purple when picked, red for report reasons */
@@ -65,32 +66,29 @@ object CallSheets {
             paint()
         }
         private fun paint() {
-            background = Tf.box(if (on) (if (danger) RED_BG else TINT) else Color.WHITE, 17f, 1f, if (on) (if (danger) RED else PURPLE) else LINE)
+            background = Tf.box(if (on) (if (danger) RED_BG else TINT) else Color.WHITE, 999f, 1.5f, if (on) (if (danger) RED else PURPLE) else LINE)
             tv.setTextColor(if (on) (if (danger) RED else DEEP) else INK)
             contentDescription = label + if (on) ", selected" else ""
         }
-        override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(34f), MeasureSpec.EXACTLY))
+        override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(Ui.dpi(36f), MeasureSpec.EXACTLY))
     }
 
-    /** the big button (MainBtn): black, or red for a report; busy → the loader */
-    private fun mainBtn(ctx: Context, label: String, danger: Boolean): TfBtn = TfBtn(ctx, label, if (danger) "danger" else "dark", null, 48f, 14f, 15.5f)
-    private fun linkBtn(ctx: Context, label: String, onTap: () -> Unit): TextView = CallKit.t(ctx, label, 14f, SUB, 700).apply {
-        gravity = Gravity.CENTER
-        setOnClickListener { onTap() }
-    }
+    /** the big button: purple, or red for a report; busy → the loader */
+    private fun mainBtn(ctx: Context, label: String, danger: Boolean): TfBtn = TfBtn(ctx, label, if (danger) "danger" else "primary", null, One.BTN)
+    private fun linkBtn(ctx: Context, label: String, onTap: () -> Unit): TextView = One.textBtn(ctx, label, onTap)
 
     private fun wrap(ctx: Context, chips: List<View>, center: Boolean): CallFlow = CallFlow(ctx, Ui.dpi(7f), Ui.dpi(7f), center).apply { chips.forEach { addView(it) } }
 
     private fun area(ctx: Context, hint: String, max: Int): EditText = EditText(ctx).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(14f))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f))
         typeface = Ui.regular
         setTextColor(INK); setHintTextColor(FAINT)
         this.hint = hint
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         minLines = 2; maxLines = 4
         gravity = Gravity.TOP or Gravity.START
-        background = Tf.box(Color.WHITE, 12f, 1f, LINE)
-        setPadding(Ui.dpi(11f), Ui.dpi(9f), Ui.dpi(11f), Ui.dpi(9f))
+        background = One.field()
+        setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
         filters = arrayOf(InputFilter.LengthFilter(max))
         includeFontPadding = false
     }
@@ -124,22 +122,14 @@ object CallSheets {
         var closedBySend = false
 
         // header: title + private note, the skip ×
-        val head = Tf.row(ctx, Gravity.TOP)
-        val hc = Tf.col(ctx)
-        hc.addView(CallKit.t(ctx, "How was your call with $f?", 18f, INK, 700))
-        hc.addView(CallKit.t(ctx, "Your rating is private. It helps keep True Find friendly.", 13f, SUB, 400).apply { setLineSpacing(0f, 1.15f) }, Tf.ll(t = 2f))
-        head.addView(hc, Tf.ll(0, Tf.W, 1f, r = 10f))
-        val x = FrameLayout(ctx).apply { background = Tf.circle(Ui.c("#F1F3F8")); contentDescription = "Skip"; setOnClickListener { close() } }
-        x.addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(Lu.X, 17f, SUB)) }, FrameLayout.LayoutParams(Ui.dpi(17f), Ui.dpi(17f), Gravity.CENTER))
-        head.addView(x, Tf.ll(Ui.dpi(34f), Ui.dpi(34f)))
-        p.addView(head)
+        p.addView(One.sheetHead(ctx, "How was your call with $f?", "Your rating is private. It helps keep True Find friendly.") { close() })
 
         // the stars
         val starRow = Tf.row(ctx, Gravity.CENTER).apply { clipChildren = false; clipToPadding = false }
         val starViews = ArrayList<ImageView>()
         val word = CallKit.t(ctx, "Tap a star", 13.5f, FAINT, 700).apply { gravity = Gravity.CENTER; minHeight = Ui.dpi(18f) }
         val tagBox = FrameLayout(ctx)
-        val low = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.box(Color.WHITE, 14f, 1f, LINE); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
+        val low = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) }
         val comment = area(ctx, "Anything else? (optional)", 300)
         val err = CallKit.t(ctx, "", 13f, RED, 400)
         val send = mainBtn(ctx, "Send rating", false)
@@ -149,7 +139,7 @@ object CallSheets {
         fun refresh() {
             starViews.forEachIndexed { i, v ->
                 val on = i + 1 <= stars
-                v.setImageDrawable(SvgDrawable(Svg.lucide(Lu.Star, 1.6f, if (on) "#F5A400" else "none"), 36f, 36f, if (on) STAR else Ui.c("#C4CCDE")))
+                v.setImageDrawable(SvgDrawable(Svg.lucide(Lu.Star, 1.6f, if (on) "#F5A400" else "none"), 36f, 36f, if (on) STAR else One.TINT2))
             }
             word.text = if (stars > 0) STAR_WORDS[stars] else "Tap a star"
             word.setTextColor(if (stars > 0) INK else FAINT)
@@ -170,7 +160,7 @@ object CallSheets {
             comment.visibility = if (stars > 0) View.VISIBLE else View.GONE
             val danger = isLow && report.isNotEmpty()
             send.label(if (danger) "Send rating & report" else "Send rating")
-            send.background = Tf.box(if (danger) RED else INK, 14f)
+            send.background = One.btnBg(if (danger) "danger" else "main")
             send.off = stars == 0
             err.visibility = if (err.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
@@ -210,19 +200,17 @@ object CallSheets {
         p.addView(low, Tf.ll(Tf.M, Tf.W, b = 12f))
         p.addView(comment, Tf.ll(Tf.M, Tf.W, b = 12f))
         p.addView(err, Tf.ll(Tf.M, Tf.W, b = 10f))
-        p.addView(send, Tf.ll(Tf.M, Ui.dpi(48f)))
-        p.addView(linkBtn(ctx, "Skip") { close() }, Tf.ll(Tf.M, Ui.dpi(42f), t = 6f))
+        p.addView(send, Tf.ll(Tf.M, Ui.dpi(One.BTN)))
+        p.addView(linkBtn(ctx, "Skip") { close() }, Tf.ll(Tf.M, Ui.dpi(46f), t = 4f))
 
         fun thanks(reported: Boolean) {
             closedBySend = true
             close()
             val tp = panel(ctx)
             val c = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { setPadding(0, Ui.dpi(10f), 0, Ui.dpi(6f)) }
-            val ok = FrameLayout(ctx).apply { background = Tf.circle(TINT) }
-            ok.addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(Lu.Check, 24f, PURPLE)) }, FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
-            c.addView(ok, Tf.ll(Ui.dpi(46f), Ui.dpi(46f)))
-            c.addView(CallKit.t(ctx, "Thanks for your feedback", 17f, INK, 700), Tf.ll(t = 8f))
-            if (reported) c.addView(CallKit.t(ctx, "Our team will check it. $f can't call you any more.", 13.5f, SUB, 400).apply { gravity = Gravity.CENTER }, Tf.ll(t = 8f))
+            c.addView(One.dialogIcon(ctx, CallKit.lu(Lu.Check, 26f, PURPLE)))
+            c.addView(One.title(ctx, "Thanks for your feedback", 20f), Tf.ll(t = 12f))
+            if (reported) c.addView(CallKit.t(ctx, "Our team will check it. $f can't call you any more.", 14.5f, SUB, 400).apply { gravity = Gravity.CENTER }, Tf.ll(t = 8f))
             tp.addView(c, Tf.ll(Tf.M, Tf.W))
             var tclose: () -> Unit = {}
             var left = false
@@ -262,8 +250,7 @@ object CallSheets {
         var busy = false
         var close: () -> Unit = {}
         var reported = false
-        p.addView(CallKit.t(ctx, "Report $f", 18f, INK, 700))
-        p.addView(CallKit.t(ctx, "The call ends, $f is blocked for you and our team checks it. $f is not told who reported.", 13f, SUB, 400).apply { setLineSpacing(0f, 1.15f) }, Tf.ll(t = 2f, b = 12f))
+        p.addView(One.sheetHead(ctx, "Report $f", "The call ends, $f is blocked for you and our team checks it. $f is not told who reported.") { if (!busy) close() }, Tf.ll(Tf.M, Tf.W, b = 14f))
         val chips = ArrayList<Chip>()
         val send = mainBtn(ctx, "Report & end call", true)
         val err = CallKit.t(ctx, "", 13f, RED, 400).apply { visibility = View.GONE }
@@ -273,9 +260,9 @@ object CallSheets {
         val details = area(ctx, "What happened? (optional)", 500)
         p.addView(details, Tf.ll(Tf.M, Tf.W, b = 12f))
         p.addView(err, Tf.ll(Tf.M, Tf.W, b = 10f))
-        p.addView(send, Tf.ll(Tf.M, Ui.dpi(48f)))
+        p.addView(send, Tf.ll(Tf.M, Ui.dpi(One.BTN)))
         val cancel = linkBtn(ctx, "Cancel") { if (!busy) close() }
-        p.addView(cancel, Tf.ll(Tf.M, Ui.dpi(42f), t = 6f))
+        p.addView(cancel, Tf.ll(Tf.M, Ui.dpi(46f), t = 4f))
         send.setOnClickListener {
             if (reason.isEmpty() || busy) return@setOnClickListener
             if (s.practice) { reported = true; close(); onReported(); return@setOnClickListener }
@@ -316,29 +303,10 @@ object CallSheets {
                          rightLabel: String, rightDesc: String, onRight: () -> Unit,
                          onClose: () -> Unit): () -> Unit {
         val ctx = host.context
-        val p = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            background = Tf.box(Color.WHITE, 22f)
-            setPadding(Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(18f))
-            elevation = Ui.dp(12f)
-        }
-        p.addView(CallKit.t(ctx, title, 17f, CallKit.INK, 700).apply { gravity = Gravity.CENTER })
-        p.addView(CallKit.t(ctx, body, 13.5f, CallKit.SUB, 400).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, Tf.ll(t = 6f))
-        val row = Tf.row(ctx)
-        val left = CallKit.t(ctx, leftLabel, 14.5f, CallKit.INK, 600).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 14f, 1f, Ui.c("#E4E8F0")); contentDescription = leftDesc
-            setOnClickListener { onLeft() }
-        }
-        val right = CallKit.t(ctx, rightLabel, 14.5f, Color.WHITE, 600).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Ui.c("#E5484D"), 14f); contentDescription = rightDesc
-            setOnClickListener { onRight() }
-        }
-        Ui.pressable(left, .97f); Ui.pressable(right, .97f)
-        row.addView(left, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
-        row.addView(right, Tf.ll(0, Ui.dpi(44f), 1f))
-        p.addView(row, Tf.ll(Tf.M, Tf.W, t = 16f))
-        return host.layer.dialog(p, Color.argb(128, 0, 0, 0), widthDp = 300f, onClose = onClose)
+        val p = One.dialogCard(ctx, title, body, listOf(
+            One.btn(ctx, leftLabel, "second") { onLeft() }.apply { contentDescription = leftDesc },
+            One.btn(ctx, rightLabel, "danger") { onRight() }.apply { contentDescription = rightDesc }))
+        return host.layer.dialog(p, onClose = onClose)
     }
 
     /**
@@ -348,39 +316,16 @@ object CallSheets {
      */
     fun videoAsk(host: CallView, name: String, iPay: Boolean, rate: Int, onAccept: () -> Unit, onDecline: () -> Unit): () -> Unit {
         val ctx = host.context
-        val p = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = Tf.topRound(Color.WHITE, 24f)
-            setPadding(Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(20f))
-            isClickable = true
-        }
+        val p = panel(ctx)
         val who = first(name).ifEmpty { "They" }
-        val head = Tf.row(ctx)
-        head.addView(FrameLayout(ctx).apply {
-            background = Tf.circle(CallKit.PURPLE)
-            addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.CAMERA, 20f, Color.WHITE)) }, FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
-        }, Tf.ll(Ui.dpi(40f), Ui.dpi(40f), r = 12f))
-        head.addView(CallKit.t(ctx, "$who wants to switch to video", 17f, CallKit.INK, 700).apply { maxLines = 2 }, Tf.ll(0, Tf.W, 1f))
-        p.addView(head)
         val note = if (iPay) (if (rate > 0) "From now the call costs $rate coins/min. Your camera turns on when you accept." else "From now you pay the video call price. Your camera turns on when you accept.")
             else "Your camera turns on when you accept."
-        p.addView(CallKit.t(ctx, note, 14f, CallKit.SUB, 400).apply { setLineSpacing(0f, 1.2f) }, Tf.ll(t = 10f))
-        val row = Tf.row(ctx)
         var close: () -> Unit = {}
         var chose = false
-        val no = CallKit.t(ctx, "Not now", 15f, CallKit.INK, 600).apply {
-            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#E4E8F0")); contentDescription = "Not now, stay on voice"
-            setOnClickListener { if (!chose) { chose = true; close(); onDecline() } }
-        }
-        val yes = CallKit.t(ctx, "Accept", 15f, Color.WHITE, 700).apply {
-            gravity = Gravity.CENTER; background = Tf.box(CallKit.PURPLE, 16f); contentDescription = "Accept video call"
-            setOnClickListener { if (!chose) { chose = true; close(); onAccept() } }
-        }
-        Ui.pressable(no, .97f); Ui.pressable(yes, .97f)
-        row.addView(no, Tf.ll(0, Ui.dpi(46f), 1f, r = 12f))
-        row.addView(yes, Tf.ll(0, Ui.dpi(46f), 1f))
-        p.addView(row, Tf.ll(Tf.M, Tf.W, t = 16f))
-        close = host.layer.sheet(p, Color.argb(128, 0, 0, 0), onClose = { if (!chose) { chose = true; onDecline() } })
+        p.addView(One.ask(ctx, One.dialogIcon(ctx, CallKit.svg(CallKit.CAMERA, 26f, One.PRI)), "$who wants to switch to video", note,
+            One.btn(ctx, "Accept") { if (!chose) { chose = true; close(); onAccept() } }.apply { contentDescription = "Accept video call" },
+            One.textBtn(ctx, "Not now") { if (!chose) { chose = true; close(); onDecline() } }.apply { contentDescription = "Not now, stay on voice" }), Tf.ll(Tf.M, Tf.W))
+        close = host.layer.sheet(p, DIM, onClose = { if (!chose) { chose = true; onDecline() } })
         return { chose = true; close() }
     }
 
@@ -403,24 +348,13 @@ object CallSheets {
     /** "The Wallet opens on its own page, so this call will end." Returns close(). */
     fun addCoins(host: CallView, onKeep: () -> Unit, onEnd: () -> Unit): () -> Unit {
         val ctx = host.context
-        val p = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            background = Tf.topRound(Color.WHITE, 24f)
-            setPadding(Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(20f), Ui.dpi(20f))
-            isClickable = true
-        }
-        p.addView(CallKit.t(ctx, "Add coins", 18f, CallKit.INK, 700))
-        p.addView(CallKit.t(ctx, "The Wallet opens on its own page, so this call will end. Add coins now?", 14f, CallKit.SUB, 400).apply { setLineSpacing(0f, 1.2f) }, Tf.ll(t = 4f))
-        val row = Tf.row(ctx)
+        val p = panel(ctx)
         var close: () -> Unit = {}
         var ending = false
-        val keep = CallKit.t(ctx, "Keep talking", 15f, CallKit.INK, 600).apply { gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 16f, 1f, Ui.c("#E4E8F0")); setOnClickListener { close() } }
-        val end = CallKit.t(ctx, "End & add coins", 15f, Color.WHITE, 600).apply { gravity = Gravity.CENTER; background = Tf.box(Ui.c("#6644FD"), 16f); setOnClickListener { ending = true; close(); onEnd() } }
-        Ui.pressable(keep, .97f); Ui.pressable(end, .97f)
-        row.addView(keep, Tf.ll(0, Ui.dpi(44f), 1f, r = 12f))
-        row.addView(end, Tf.ll(0, Ui.dpi(44f), 1f))
-        p.addView(row, Tf.ll(Tf.M, Tf.W, t = 16f))
-        close = host.layer.sheet(p, Color.argb(128, 0, 0, 0), onClose = { if (!ending) onKeep() })
+        p.addView(One.ask(ctx, ShineCoin(ctx).apply { layoutParams = LinearLayout.LayoutParams(Ui.dpi(72f), Ui.dpi(72f)) }, "Add coins",
+            "The Wallet opens on its own page, so this call will end. Add coins now?",
+            One.btn(ctx, "End & add coins") { ending = true; close(); onEnd() }, One.textBtn(ctx, "Keep talking") { close() }), Tf.ll(Tf.M, Tf.W))
+        close = host.layer.sheet(p, DIM, onClose = { if (!ending) onKeep() })
         return { close() }
     }
 }
@@ -476,42 +410,39 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
     private val card = FrameLayout(ctx)
     private val cardPhoto = CoverImage(ctx)
     private val cardFace = CallFace(ctx, 120f, 0f, shadow = false)
-    private val cardName = CallKit.t(ctx, "", 24f, Color.WHITE, 800)
-    private val cardVerified = CallKit.t(ctx, "Verified", 11f, Color.WHITE, 700)
+    private val cardName = One.title(ctx, "", 24f, Color.WHITE)
     private val cardCity = CallKit.t(ctx, "", 13f, Color.argb(217, 255, 255, 255), 400)
-    private val errText = CallKit.t(ctx, "", 13f, Ui.c("#B91C1C"), 400)
+    private val errText = CallKit.t(ctx, "", 14f, One.RED, 400)
     private val loading = CallKit.t(ctx, "Loading…", 13f, CallKit.SUB, 400)
     // before the chat: "Chat with Riya" + Start Free Chat
     private val startBox = LinearLayout(ctx)
-    private val startTitle = CallKit.t(ctx, "", 21f, Color.WHITE, 800)
-    private val startFree = CallKit.t(ctx, "", 12f, CallKit.LILAC_TEXT, 600)
-    private val startBtnText = CallKit.t(ctx, "", 15.5f, CallKit.INK, 700)
+    private val startTitle = One.title(ctx, "", 20f)
+    private val startFree = CallKit.t(ctx, "", 12.5f, One.DEEP, 600)
+    private val startBtnText = CallKit.t(ctx, "", 16f, Color.WHITE, 700)
     // the chat
     private val chatBox = LinearLayout(ctx)
-    private val chatTitle = CallKit.t(ctx, "", 16f, Color.WHITE, 800)
-    private val chatFree = CallKit.t(ctx, "", 12f, CallKit.LILAC_TEXT, 400)
+    private val chatTitle = One.title(ctx, "", 18f)
+    private val chatFree = CallKit.t(ctx, "", 13f, One.SUB, 400)
     private val list = LinearLayout(ctx)
     private val scroll = ScrollView(ctx)
-    private val empty = CallKit.t(ctx, "", 13f, CallKit.LILAC_TEXT, 400)
-    private val sendErrText = CallKit.t(ctx, "", 12.5f, Ui.c("#FFB4BC"), 400)
+    private val empty = CallKit.t(ctx, "", 14f, One.SUB, 400)
+    private val sendErrText = CallKit.t(ctx, "", 13f, One.RED, 400)
     private val inputRow = Tf.row(ctx)
     private val input = EditText(ctx)
     private val sendBtn = FrameLayout(ctx)
     private val lockedBox = LinearLayout(ctx)
-    private val lockText = CallKit.t(ctx, "", 13f, Color.WHITE, 400)
+    private val lockText = CallKit.t(ctx, "", 14f, One.SUB, 400)
     private val spacer = View(ctx)
 
     init {
-        background = T36.page()
+        setBackgroundColor(One.PAGE)
         isClickable = true
-        addView(CallKit.doodles(ctx), LayoutParams(-1, -1))
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), Ui.dpi(14f)) }
         addView(col, LayoutParams(-1, -1))
         // back to the call
         val bar = Tf.row(ctx).apply {
-            background = Tf.box(CallKit.PURPLE, 18f)
+            background = Tf.box(One.PRI, One.R_CARD)
             setPadding(Ui.dpi(12f), Ui.dpi(9f), Ui.dpi(12f), Ui.dpi(9f))
-            elevation = Ui.dp(8f); outlineSpotShadowColorCompat(Color.argb(150, 102, 68, 253))
             contentDescription = "Back to the call"
             setOnClickListener { onBack() }
         }
@@ -525,17 +456,17 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         bar.addView(CallKit.t(ctx, "Return", 12.5f, CallKit.PURPLE, 700).apply { background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f)) })
         Ui.pressable(bar, .98f)
         col.addView(bar, Tf.ll(Tf.M, Tf.W))
-        // RECONNECT
+        // (one look, 23 Dec 2026: white page, white cards; the chat was a black box)
         val sd = Tf.row(ctx)
-        sd.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.LOCK, 14f, CallKit.PURPLE)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 7f))
-        sd.addView(CallKit.t(ctx, "RECONNECT", 13f, CallKit.PURPLE, 700).apply { letterSpacing = .6f / 13f })
-        col.addView(sd, Tf.ll(t = 14f))
+        sd.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.LOCK, 16f, One.PRI)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 7f))
+        sd.addView(One.section(ctx, "Reconnect"))
+        col.addView(sd, Tf.ll(t = 16f))
         // her card
-        card.background = Tf.box(CallKit.LAV2, 26f, 2.5f, CallKit.INK)
+        card.background = Tf.box(One.TINT, One.R_CARD)
         card.clipToOutline = true
         card.addView(cardFace, LayoutParams(Ui.dpi(120f), Ui.dpi(120f), Gravity.CENTER))
         card.addView(cardPhoto, LayoutParams(-1, -1))
-        val liked = Tf.row(ctx).apply { background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)); elevation = Ui.dp(4f) }
+        val liked = Tf.row(ctx).apply { background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(7f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
         liked.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(17f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 6f))
         liked.addView(CallKit.t(ctx, "Request sent", 12.5f, CallKit.PINK_TEXT, 700))
         card.addView(liked, LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = Ui.dpi(12f); rightMargin = Ui.dpi(12f) })
@@ -545,8 +476,6 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         val nb = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(34f), Ui.dpi(16f), Ui.dpi(12f)) }
         val nr = Tf.row(ctx)
         nr.addView(cardName, Tf.ll(r = 8f))
-        cardVerified.background = Tf.box(CallKit.GREEN, 999f); cardVerified.setPadding(Ui.dpi(8f), Ui.dpi(2f), Ui.dpi(8f), Ui.dpi(2f))
-        nr.addView(cardVerified)
         nb.addView(nr); nb.addView(cardCity, Tf.ll(t = 4f))
         nameBox.addView(nb, LayoutParams(-1, -2))
         card.addView(nameBox, LayoutParams(-1, -2, Gravity.BOTTOM))
@@ -556,24 +485,24 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         col.addView(spacer, LinearLayout.LayoutParams(-1, 0, 1f))
         // before the chat
         startBox.orientation = LinearLayout.VERTICAL
-        startBox.background = Tf.box(CallKit.INK, 24f)
+        startBox.background = One.card()
         startBox.setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f))
         val sh = Tf.row(ctx)
         sh.addView(startTitle, Tf.ll(0, Tf.W, 1f))
-        startFree.background = Tf.box(Color.argb(77, 128, 99, 255), 999f, 1f, CallKit.LILAC)
+        startFree.background = Tf.box(One.TINT, 999f)
         startFree.setPadding(Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f))
         sh.addView(startFree)
         startBox.addView(sh)
-        val sb = Tf.row(ctx, Gravity.CENTER).apply { background = Tf.box(Color.WHITE, 999f); setOnClickListener { startChat() } }
-        sb.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.CHAT, 18f, CallKit.PURPLE)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 8f))
+        val sb = Tf.row(ctx, Gravity.CENTER).apply { background = One.btnBg(); setOnClickListener { startChat() } }
+        sb.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.CHAT, 18f, Color.WHITE)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 8f))
         sb.addView(startBtnText)
         Ui.pressable(sb, .98f)
         startBox.addView(sb, Tf.ll(Tf.M, Ui.dpi(50f), t = 12f))
-        startBox.addView(CallKit.t(ctx, "Your call keeps going while you chat.", 12f, CallKit.LILAC_TEXT, 400).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
+        startBox.addView(CallKit.t(ctx, "Your call keeps going while you chat.", 13f, One.SUB, 400).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
         col.addView(startBox, Tf.ll(Tf.M, Tf.W, t = 14f))
         // the chat
         chatBox.orientation = LinearLayout.VERTICAL
-        chatBox.background = Tf.box(CallKit.INK, 24f)
+        chatBox.background = Tf.box(One.SOFT, One.R_CARD, 1f, One.EDGE)
         chatBox.setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
         val ch = Tf.row(ctx)
         ch.addView(chatTitle, Tf.ll(0, Tf.W, 1f)); ch.addView(chatFree)
@@ -588,8 +517,8 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         // the message box + send
         input.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f)); typeface = Ui.regular
-            setTextColor(CallKit.INK); setHintTextColor(Ui.c("#8D98B1")); hint = "Type a message…"
-            background = Tf.box(Color.WHITE, 999f)
+            setTextColor(One.INK); setHintTextColor(One.HINT); hint = "Type a message…"
+            background = Tf.box(Color.WHITE, 999f, 1f, One.EDGE)
             setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
             isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -603,22 +532,18 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
             })
         }
         inputRow.addView(input, Tf.ll(0, Ui.dpi(44f), 1f, r = 8f))
-        sendBtn.background = Tf.circle(CallKit.VIOLET)
-        sendBtn.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.SEND, 18f, Color.WHITE)) }, LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
+        sendBtn.background = Tf.circle(One.PRI)
+        sendBtn.addView(ImageView(ctx).apply { setImageDrawable(Icon(Lucide.Send, Color.WHITE, 20f, 2.2f)) }, LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER))
         sendBtn.contentDescription = "Send"
         sendBtn.setOnClickListener { send() }
         inputRow.addView(sendBtn, Tf.ll(Ui.dpi(44f), Ui.dpi(44f)))
         chatBox.addView(inputRow, Tf.ll(Tf.M, Tf.W, t = 10f))
         // free messages used up
         lockedBox.orientation = LinearLayout.VERTICAL
-        lockedBox.background = Tf.box(Color.argb(77, 128, 99, 255), 16f)
+        lockedBox.background = Tf.box(Color.WHITE, 16f, 1f, One.EDGE)
         lockedBox.setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f))
         lockedBox.addView(lockText.apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W))
-        val backToCall = CallKit.t(ctx, "Back to call", 16f, CallKit.PURPLE, 800).apply {
-            gravity = Gravity.CENTER
-            background = Tf.box(Color.WHITE, 16f)
-            setOnClickListener { onBack() }
-        }
+        val backToCall = One.btn(ctx, "Back to call") { onBack() }
         lockedBox.addView(backToCall, Tf.ll(Tf.M, Ui.dpi(48f), t = 8f))
         chatBox.addView(lockedBox, Tf.ll(Tf.M, Tf.W, t = 10f))
         col.addView(chatBox, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = Ui.dpi(14f) })
@@ -740,7 +665,7 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
         barName.showLabel(R.string.label_call_sheets_on_call_with, name)
         val age = Tf.s(p, "age")
         cardName.text = if (age.isNotEmpty()) "$name, $age" else name
-        cardVerified.visibility = if (p.optBoolean("verified")) View.VISIBLE else View.GONE
+        cardName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (p.optBoolean("verified")) Seal(20f, Color.WHITE, One.PRI) else null, null); cardName.compoundDrawablePadding = Ui.dpi(6f)
         val city = Tf.s(p, "city"); val st = Tf.s(p, "state")
         cardCity.text = if (city.isNotEmpty()) (if (st.isNotEmpty()) "$city, $st" else city) else ""
         cardCity.visibility = if (city.isNotEmpty()) View.VISIBLE else View.GONE
@@ -792,14 +717,14 @@ class PeerPage(ctx: Context, private val s: CallSession, private val onBack: () 
             val mine = meId.isNotEmpty() && Tf.s(m, "from_user_id") == meId
             val kind = Tf.s(m, "kind")
             val txt = if (kind == "text") Tf.s(m, "text") else if (kind == "gif") "GIF" else "Message"
-            val r = Ui.dp(16f); val small = Ui.dp(4f)
-            val bubble = CallKit.t(ctx, txt, 14.5f, if (mine) Color.WHITE else CallKit.INK, 400).apply {
+            val r = Ui.dp(18f); val small = Ui.dp(5f)
+            val bubble = CallKit.t(ctx, txt, 15f, if (mine) Color.WHITE else One.INK, 400).apply {
                 setLineSpacing(0f, 1.2f)
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(if (mine) CallKit.VIOLET else Color.WHITE)
+                    setColor(if (mine) One.PRI else Color.WHITE)
                     cornerRadii = if (mine) floatArrayOf(r, r, r, r, small, small, r, r) else floatArrayOf(r, r, r, r, r, r, small, small)
                 }
-                setPadding(Ui.dpi(11f), Ui.dpi(7f), Ui.dpi(11f), Ui.dpi(7f))
+                setPadding(Ui.dpi(13f), Ui.dpi(9f), Ui.dpi(13f), Ui.dpi(9f))
                 maxWidth = (resources.displayMetrics.widthPixels * .78f * .9f).toInt()
             }
             list.addView(bubble, Tf.ll(Tf.W, Tf.W, b = 6f, g = if (mine) Gravity.END else Gravity.START))

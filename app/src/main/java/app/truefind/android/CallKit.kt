@@ -36,12 +36,12 @@ import android.widget.TextView
  * (sizes in dp = the web's CSS px, Calibri / Carlito text).
  */
 object CallKit {
-    val INK = Ui.c("#091125"); val SUB = Ui.c("#41495B"); val PURPLE = Ui.c("#6644FD"); val VIOLET = Ui.c("#8063FF")
-    val LAV = Ui.c("#EDE9FF"); val LAV2 = Ui.c("#E8E3FF"); val LILAC = Ui.c("#B8A8FF"); val LILAC_TEXT = Ui.c("#DFD8FF")
+    val INK = One.INK; val SUB = One.SUB; val PURPLE = One.PRI; val VIOLET = One.PRI
+    val LAV = One.TINT; val LAV2 = One.TINT; val LILAC = Ui.c("#B8A8FF"); val LILAC_TEXT = Ui.c("#DFD8FF")
     // the Reconnect colours (were pink; owner, 30 Nov: Reconnect is purple — the names stay)
-    val PINK_A = Ui.c("#A996FF"); val PINK_B = Ui.c("#6C4BFF"); val PINK_TEXT = Ui.c("#6C4BFF"); val PINK_BG = Ui.c("#EEEAFF")
-    val GREEN = Ui.c("#1B9E4B"); val RED = Ui.c("#FF2D3D"); val PANEL = Ui.c("#472EB7")
-    val BLUE = Ui.c("#6C4BFF"); val BLUE_LIGHT = Ui.c("#8C73FF")
+    val PINK_A = Ui.c("#A996FF"); val PINK_B = One.PRI; val PINK_TEXT = One.PRI; val PINK_BG = One.TINT
+    val GREEN = One.GREEN; val RED = One.RED; val PANEL = One.DEEP
+    val BLUE = One.PRI; val BLUE_LIGHT = Ui.c("#8C73FF")
 
     // ── "Night Highlights" (owner, 11 Dec 2026: his pick 10 of the ten call themes) — every call screen: the dark
     // night page with three soft flat colour lights (violet, pink, sky), white words, lavender brand, dark panel.
@@ -159,6 +159,17 @@ object CallKit {
         addView(t(ctx, "Keep OTPs private", 11f, N_CHIP))
     }
 
+    /** the same words on the white pages (finding someone, calling): a small quiet line over the bottom panel */
+    fun safeLine(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+        addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 15f, One.SUB)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f) })
+        addView(t(ctx, "Keep OTPs private", 13f, One.SUB, 400))
+    }
+    /** the words at the top of a call page: "Voice call · 15 coins/min" on a light purple pill */
+    fun kindPill(ctx: Context): TextView = t(ctx, "", 14f, One.DEEP, 700).apply {
+        gravity = Gravity.CENTER; background = Tf.box(One.TINT, 999f); setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
+    }
+
     /** a round button with its word under it (RoundBtn of the web) */
     class RoundBtn(ctx: Context, label: String, sizeDp: Float, bg: Int, borderDp: Float, borderColor: Int, icon: Drawable?, iconRot: Float = 0f,
                    labelWeight: Int = 500, compact: Boolean = false, onClick: () -> Unit) : LinearLayout(ctx) {
@@ -219,7 +230,7 @@ object CallKit {
 
     /** the talk bars (dcsEq .8 s, each bar its own delay) */
     class Bars @JvmOverloads constructor(ctx: Context, private val white: Boolean = false, private val count: Int = 7) : LoopView(ctx, 800) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else N_ACC }   // Night Highlights: lavender bars
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (white) Color.WHITE else One.PRI }
         private val r = RectF()
         private val delays = floatArrayOf(0f, .12f, .28f, .05f, .4f, .18f, .33f, .08f, .24f)
         private val bw get() = Ui.dp(if (white) 3f else 4f)

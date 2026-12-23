@@ -11,17 +11,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 internal object CallSurface {
-    val PAPER = Ui.c("#FCFBF8")
-    val INK = Ui.c("#262128")
-    val SUB = Ui.c("#605762")
-    val LINE = Ui.c("#E7E1D9")
-    val SOFT = Ui.c("#F4F1EC")
-    val ACTIVE = Ui.c("#EFE8FD")
-    val OFF = Ui.c("#F9E9EA")
+    // (one look, 23 Dec 2026: the call page is white like every page; it was a cream page with its own greys)
+    val PAPER = One.PAGE
+    val INK = One.INK
+    val SUB = One.SUB
+    val LINE = One.EDGE
+    val SOFT = One.TINT
+    val ACTIVE = One.TINT2
+    val OFF = One.RED_BG
 }
 
 /** Only the ring animates: the photo, name and controls do not move with it. */
-internal class CallPortraitWave(ctx: Context, waveColor: Int = Ui.c("#6C3BEF")) : LoopView(ctx, 2000L) {
+internal class CallPortraitWave(ctx: Context, waveColor: Int = One.PRI) : LoopView(ctx, 2000L) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = waveColor; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.45f)
     }

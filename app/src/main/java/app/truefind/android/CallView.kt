@@ -75,7 +75,7 @@ class CallView(
     init {
         isClickable = true // nothing under the call can be tapped
         clipChildren = false
-        background = CallKit.nightPage()   // Night Highlights (owner, 11 Dec 2026)
+        setBackgroundColor(CallSurface.PAPER)
         addView(stage, LayoutParams(-1, -1))
         addView(conn, LayoutParams(-1, -1))
         conn.visibility = GONE
@@ -141,18 +141,11 @@ class CallView(
         if (errorPage != null) return
         stage.visibility = GONE; conn.visibility = GONE
         val ctx = context
-        val page = FrameLayout(ctx)
-        page.addView(GradientView(ctx, intArrayOf(Ui.c("#0B1733"), Ui.c("#081125")), null), LayoutParams(-1, -1))
+        val page = FrameLayout(ctx).apply { setBackgroundColor(One.PAGE); isClickable = true }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(32f), 0, Ui.dpi(32f), 0) }
-        col.addView(CallKit.t(ctx, msg, 18f, Color.WHITE, 600).apply { gravity = Gravity.CENTER })
-        val btn = CallKit.t(ctx, "Go back", 15f, Color.WHITE, 600).apply {
-            gravity = Gravity.CENTER
-            background = Tf.box(Color.argb(26, 255, 255, 255), 16f, 1f, Color.argb(38, 255, 255, 255))
-            setPadding(Ui.dpi(24f), Ui.dpi(12f), Ui.dpi(24f), Ui.dpi(12f))
-            setOnClickListener { leave(null) }
-        }
-        Ui.pressable(btn)
-        col.addView(btn, Tf.ll(t = 16f))
+        col.addView(One.dialogIcon(ctx, CallKit.svg(CallKit.PHONE, 28f, One.PRI), size = 64f))
+        col.addView(One.title(ctx, msg, 22f).apply { gravity = Gravity.CENTER; maxLines = 4 }, Tf.ll(Tf.M, Tf.W, t = 16f))
+        col.addView(One.btn(ctx, "Go back", "second") { leave(null) }, Tf.ll(Ui.dpi(200f), Ui.dpi(One.BTN), t = 22f))
         page.addView(col, LayoutParams(-1, -1))
         errorPage = page
         addView(page, LayoutParams(-1, -1))
@@ -202,12 +195,10 @@ class CallView(
         toastView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         val ctx = context
         val v = Tf.row(ctx).apply {
-            background = Tf.box(CallKit.N_CARD, 999f, 1f, CallKit.N_LINE)
-            setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(14f), Ui.dpi(8f))
-            elevation = Ui.dp(6f)
-            outlineSpotShadowColorCompat(Color.argb(64, 0, 0, 0))
+            background = One.toastBg()
+            setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f))
             addView(ImageView(ctx).apply { setImageDrawable(if (camera) CallKit.svg(CallKit.CAMERA, 16f, Color.WHITE) else CallKit.heart(16f)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
-            addView(CallKit.t(ctx, text, 13.5f, Color.WHITE).apply { maxLines = 2; maxWidth = Ui.dpi(300f) })
+            addView(CallKit.t(ctx, text, 14f, Color.WHITE).apply { maxLines = 2; maxWidth = Ui.dpi(300f) })
         }
         val lp = LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(74f) }
         conn.addView(v, lp)
@@ -231,20 +222,19 @@ class CallView(
         val ctx = context
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = Tf.box(CallKit.N_CARD, 18f, 1f, CallKit.N_LINE)
-            setPadding(Ui.dpi(14f), Ui.dpi(11f), Ui.dpi(14f), Ui.dpi(12f))
-            elevation = Ui.dp(6f)
+            background = One.card()
+            setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(14f))
             contentDescription = "Stay safe"
         }
         val head = Tf.row(ctx)
-        head.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.SHIELD, 16f, Color.WHITE)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
-        head.addView(CallKit.t(ctx, "Stay safe", 14.5f, Color.WHITE, 700), Tf.ll(0, Tf.W, 1f))
+        head.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.SHIELD, 18f, One.PRI)) }, Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 8f))
+        head.addView(One.title(ctx, "Stay safe", 17f), Tf.ll(0, Tf.W, 1f))
         head.addView(ImageView(ctx).apply {
-            setImageDrawable(CallKit.lu("<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", 16f, Color.WHITE)); scaleType = ImageView.ScaleType.CENTER
+            setImageDrawable(CallKit.lu("<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", 18f, One.SUB)); scaleType = ImageView.ScaleType.CENTER
             contentDescription = "Close"; setOnClickListener { main.removeCallbacks(hideToast); hideToast.run() }
         }, Tf.ll(Ui.dpi(28f), Ui.dpi(28f)))
         card.addView(head)
-        card.addView(CallKit.t(ctx, "Never share your number, address or bank details. Screenshots are blocked. If anything feels wrong, tap Report.", 13f, Color.argb(225, 255, 255, 255), 400).apply {
+        card.addView(CallKit.t(ctx, "Never share your number, address or bank details. Screenshots are blocked. If anything feels wrong, tap Report.", 13.5f, One.SUB, 400).apply {
             setLineSpacing(0f, 1.15f); maxWidth = Ui.dpi(320f)
         }, Tf.ll(t = 3f))
         val lp = LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(74f); leftMargin = Ui.dpi(14f); rightMargin = Ui.dpi(14f) }
@@ -324,11 +314,11 @@ class CallView(
     }
 
     private fun reconnectButton(ctx: Context, solid: Boolean, click: () -> Unit) = Tf.row(ctx, Gravity.CENTER).apply {
-        val fg = if (solid) Color.WHITE else CallKit.PURPLE
-        background = Tf.box(if (solid) CallKit.PURPLE else CallSurface.ACTIVE, 999f)
-        setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
-        addView(ReconnectGlyph(ctx, fg, if (solid) CallKit.PURPLE else CallSurface.ACTIVE), Tf.ll(Ui.dpi(25f), Ui.dpi(25f), r = 7f))
-        addView(CallKit.t(ctx, "Reconnect", 14f, fg, 700))
+        val fg = if (solid) Color.WHITE else One.PRI
+        background = One.btnBg(if (solid) "main" else "soft")
+        setPadding(Ui.dpi(16f), 0, Ui.dpi(18f), 0)
+        addView(ReconnectGlyph(ctx, fg, if (solid) One.PRI else One.TINT), Tf.ll(Ui.dpi(25f), Ui.dpi(25f), r = 7f))
+        addView(CallKit.t(ctx, "Reconnect", 15f, fg, 700))
         contentDescription = "Reconnect chat"
         setOnClickListener { click() }
         Ui.pressable(this, .96f)
@@ -382,7 +372,7 @@ class CallView(
             isClickable = true
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
             addView(col, LayoutParams(-1, -1))
-            kind = CallKit.t(ctx, "", 14f, CallSurface.INK, 700).apply {
+            kind = CallKit.t(ctx, "", 14f, One.DEEP, 700).apply {
                 gravity = Gravity.CENTER
                 background = Tf.box(CallSurface.SOFT, 999f)
                 setPadding(Ui.dpi(15f), 0, Ui.dpi(15f), 0)
@@ -394,7 +384,7 @@ class CallView(
             face.outlineSpotShadowColorCompat(Color.argb(110, 17, 33, 73))
             ph.addView(face, LayoutParams(Ui.dpi(140f), Ui.dpi(140f), Gravity.CENTER))
             center.addView(ph, LinearLayout.LayoutParams(Ui.dpi(240f), Ui.dpi(230f)).apply { bottomMargin = Ui.dpi(12f) })
-            line = CallKit.t(ctx, "", 34f, CallSurface.INK, 800).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+            line = One.title(ctx, "", 32f).apply { gravity = Gravity.CENTER; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
             center.addView(line)
             sub = CallKit.t(ctx, "", 15f, CallSurface.SUB, 500).apply { gravity = Gravity.CENTER }
             center.addView(sub, Tf.ll(t = 6f))
@@ -534,14 +524,14 @@ class CallView(
 
         // content
         private val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-        private val title = CallKit.t(ctx, "True Find", 23f, CallKit.PURPLE, 800)
-        private val statusText = CallKit.t(ctx, "", 11.5f, CallKit.INK, 600)
+        private val title = One.title(ctx, "True Find", 22f)
+        private val statusText = CallKit.t(ctx, "", 12.5f, One.SUB, 600)
 
         // voice: the two people
         val meFace = CallFace(ctx, 116f, 4f)
         val peerFace = CallFace(ctx, 116f, 4f)
         private val peerBars = CallKit.Bars(ctx)
-        private val peerLabel = CallKit.t(ctx, "…", 16.5f, CallKit.N_INK, 700).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; gravity = Gravity.CENTER }
+        private val peerLabel = One.title(ctx, "…", 32f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; gravity = Gravity.CENTER }
         private val peerHeart = HeartBadge(ctx, "You asked to Reconnect")
         private lateinit var meCol: View
         private lateinit var peerCol: View
@@ -601,7 +591,7 @@ class CallView(
         private val pills = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
         private val reportBtn = Tf.row(ctx)
         private val endedOverlay = FrameLayout(ctx)
-        private val endedLabel = CallKit.t(ctx, "", 14f, CallKit.LILAC_TEXT, 400).apply { gravity = Gravity.CENTER }
+        private val endedLabel = CallKit.t(ctx, "", 15f, One.SUB, 400).apply { gravity = Gravity.CENTER }
         private val endedNote = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         private var greyAnim: ValueAnimator? = null
         private var greyed = false
@@ -692,16 +682,16 @@ class CallView(
             // the Report button (a real call that is going on)
             reportBtn.removeAllViews()
             reportBtn.apply {
-                background = Tf.box(CallKit.N_CARD, 17f, 1f, CallKit.N_LINE)
-                setPadding(Ui.dpi(12f), 0, Ui.dpi(12f), 0)
-                addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(CallKit.FLAG, 14f, Color.WHITE)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
-                addView(CallKit.t(ctx, "Report", 13f, Color.WHITE, 700))
+                background = Tf.box(Color.WHITE, 999f, 1f, One.EDGE)
+                setPadding(Ui.dpi(12f), 0, Ui.dpi(14f), 0)
+                addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(CallKit.FLAG, 14f, One.INK)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
+                addView(CallKit.t(ctx, "Report", 13f, One.INK, 700))
                 elevation = Ui.dp(40f)
                 contentDescription = "Report this person"
                 setOnClickListener { openReport() }
             }
             Ui.pressable(reportBtn, .96f)
-            addView(reportBtn, LayoutParams(-2, Ui.dpi(34f), Gravity.TOP or Gravity.START).apply { leftMargin = Ui.dpi(14f); topMargin = Ui.dpi(14f) })
+            addView(reportBtn, LayoutParams(-2, Ui.dpi(One.BTN_SMALL), Gravity.TOP or Gravity.START).apply { leftMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(14f) })
 
             // the soft "Call ended" card
             buildEnded(ctx)
@@ -718,8 +708,6 @@ class CallView(
             peerCol = block
             meCol = View(ctx)
             block.addView(frame, Tf.ll(Ui.dpi(245f), Ui.dpi(211f)))
-            peerLabel.setTextColor(CallSurface.INK)
-            peerLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(34f))
             block.addView(peerLabel, Tf.ll(Tf.M, Tf.W, t = 9f))
             val bars = FrameLayout(ctx)
             bars.addView(peerBars, LayoutParams(-2, -2, Gravity.CENTER))
@@ -837,11 +825,12 @@ class CallView(
             pc.setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(11f))
             if (v) {
                 val handle = FrameLayout(ctx).apply { setOnClickListener { hideUi = true; bind() }; contentDescription = "Hide call buttons" }
-                handle.addView(View(ctx).apply { background = Tf.box(Color.argb(89, 255, 255, 255), 3f) }, LayoutParams(Ui.dpi(40f), Ui.dpi(5f), Gravity.CENTER))
+                handle.addView(View(ctx).apply { background = Tf.box(One.TINT2, 2f) }, LayoutParams(Ui.dpi(40f), Ui.dpi(4f), Gravity.CENTER))
                 pc.addView(handle, Tf.ll(Ui.dpi(56f), Ui.dpi(14f), g = Gravity.CENTER_HORIZONTAL))
             }
-            minsChip = CallKit.t(ctx, "", 12f, Color.WHITE, 400).apply {
-                background = Tf.box(Color.argb(36, 255, 255, 255), 999f, 1f, Color.argb(89, 255, 255, 255))
+            // (it was white words on a white panel: nobody could read the price)
+            minsChip = CallKit.t(ctx, "", 12.5f, One.SUB, 600).apply {
+                background = Tf.box(One.SOFT, 999f)
                 setPadding(Ui.dpi(11f), Ui.dpi(3f), Ui.dpi(11f), Ui.dpi(3f))
             }
             if (!v) pc.addView(minsChip, Tf.ll(g = Gravity.CENTER_HORIZONTAL, b = 9f))
@@ -859,12 +848,12 @@ class CallView(
             val right = Tf.col(ctx, Gravity.END)
             if (!v) right.addView(label(ctx, "Balance"), Tf.ll(b = 1f))
             val bal = Tf.row(ctx)
-            bal.addView(CallKit.CoinTF(ctx), Tf.ll(r = 8f))
+            bal.addView(HD.coin(ctx), Tf.ll(Ui.dpi(22f), Ui.dpi(22f), r = 7f))
             balance.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (v) 16f else 19f))
             bal.addView(balance.free(), Tf.ll(r = 8f))
             val plus = FrameLayout(ctx).apply { setPadding(Ui.dpi(9f), Ui.dpi(9f), Ui.dpi(9f), Ui.dpi(9f)); contentDescription = "Add coins"; setOnClickListener { openAddCoins() } }
             plus.addView(FrameLayout(ctx).apply {
-                background = Tf.circle(Color.WHITE)
+                background = Tf.circle(One.TINT)
                 addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.PLUS, 14f, CallKit.PURPLE)) }, LayoutParams(Ui.dpi(14f), Ui.dpi(14f), Gravity.CENTER))
             }, LayoutParams(Ui.dpi(26f), Ui.dpi(26f)))
             bal.addView(plus, Tf.ll().apply { setMargins(-Ui.dpi(9f), -Ui.dpi(9f), -Ui.dpi(9f), -Ui.dpi(9f)) })
@@ -908,30 +897,26 @@ class CallView(
             content.addView(panel, Tf.ll(Tf.M, Tf.W, l = 16f, r = 16f, b = 12f))
         }
 
-        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s.uppercase(), 10.5f, CallSurface.SUB, 600).apply { letterSpacing = 1f / 10.5f }
+        private fun label(ctx: Context, s: String) = CallKit.t(ctx, s, 12.5f, CallSurface.SUB, 400)
 
         private fun buildEnded(ctx: Context) {
             endedOverlay.removeAllViews()
-            endedOverlay.setBackgroundColor(Color.argb(184, 18, 15, 42))   // Night Highlights
+            endedOverlay.setBackgroundColor(One.SCRIM)
             endedOverlay.isClickable = true
+            // (one look, 23 Dec 2026: the white pop-up card of every page; it was a dark one)
             val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-                background = Tf.box(CallKit.N_CARD, 26f, 1f, CallKit.N_LINE)
-                setPadding(Ui.dpi(28f), Ui.dpi(24f), Ui.dpi(28f), Ui.dpi(24f))
-                minimumWidth = Ui.dpi(230f)
-                elevation = Ui.dp(18f)
-                outlineSpotShadowColorCompat(Color.argb(140, 8, 17, 37))
+                background = One.dialogBg()
+                setPadding(Ui.dpi(20f), Ui.dpi(24f), Ui.dpi(20f), Ui.dpi(14f))
+                minimumWidth = Ui.dpi(280f)
             }
-            val icon = ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.PHONE, 28f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER; background = Tf.circle(CallKit.RED) }
+            val icon = ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.PHONE, 28f, One.RED)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER; background = Tf.circle(One.RED_BG) }
             card.addView(icon, Tf.ll(Ui.dpi(60f), Ui.dpi(60f)))
-            card.addView(CallKit.t(ctx, "Call ended", 21f, Color.WHITE, 800), Tf.ll(t = 10f))
+            card.addView(One.title(ctx, "Call ended", 22f), Tf.ll(t = 12f))
             endedLabel.fontFeatureSettings = "tnum"
-            card.addView(endedLabel.free(), Tf.ll(t = 10f))
-            card.addView(endedNote.free(), Tf.ll(t = 10f))
-            card.addView(reconnectButton(ctx, true) { leave("/chats") }, Tf.ll(Tf.M, Ui.dpi(46f), t = 15f))
-            card.addView(CallKit.t(ctx, "Back", 14f, Color.WHITE, 700).apply {
-                gravity = Gravity.CENTER
-                setOnClickListener { session.onCallEnded() }
-            }, Tf.ll(Tf.M, Ui.dpi(44f), t = 3f))
+            card.addView(endedLabel.free(), Tf.ll(t = 6f))
+            card.addView(endedNote.free(), Tf.ll(t = 8f))
+            card.addView(reconnectButton(ctx, true) { leave("/chats") }, Tf.ll(Ui.dpi(240f), Ui.dpi(One.BTN), t = 18f))
+            card.addView(One.textBtn(ctx, "Back") { session.onCallEnded() }, Tf.ll(Tf.M, Ui.dpi(46f), t = 4f))
             endedOverlay.addView(card, LayoutParams(-2, -2, Gravity.CENTER))
             endedOverlay.setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f))
             endedOverlay.visibility = GONE
@@ -985,8 +970,8 @@ class CallView(
 
             if (!v) {
                 meFace.setPhoto(s.mePhoto); peerFace.setPhoto(s.otherPhoto)
-                meFace.border(if (s.meSpeaking) CallKit.N_ACC else Color.WHITE)
-                peerFace.border(if (s.peerSpeaking) CallKit.N_ACC else Color.WHITE)
+                meFace.border(if (s.meSpeaking) One.PRI else Color.WHITE)
+                peerFace.border(if (s.peerSpeaking) One.PRI else Color.WHITE)
                 peerLabel.text = first.ifEmpty { "…" }
                 show(peerBars, s.peerSpeaking && !ended, invisible = true)
                 badge(peerHeart, liked)
@@ -1070,7 +1055,7 @@ class CallView(
                 val rate = if (s.practice) (if (s.video) 45 else 15) else s.rate
                 minsChip.showLabel(R.string.label_call_view_coins_min, rate)
                 minsChip.visibility = if (s.showLeft && rate > 0 && !ended) VISIBLE else GONE
-                val want = if (countDown) "TIME LEFT" else "DURATION"
+                val want = if (countDown) "Time left" else "Duration"
                 if (durLabel.text.toString() != want) durLabel.text = want
             }
             duration.text = if (countDown) CallKit.fmtLeft(left!!) else CallKit.fmt(s.seconds)
@@ -1124,30 +1109,21 @@ class CallView(
             pills.removeAllViews()
             if (key.isEmpty()) return
             fun pill(): LinearLayout = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
-                background = Tf.box(CallKit.N_CARD, 16f, 1f, CallKit.N_LINE)
-                setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f))
-                elevation = Ui.dp(8f)
+                background = Tf.box(One.AMBER_BG, One.R_CARD)
+                setPadding(Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(12f))
             }
             val left = s.secsLeft
             if (s.isPayer && left != null && left <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)) {
                 val p = pill()
-                p.addView(CallKit.t(ctx, "Balance running low · call ends in ${left}s", 14f, Color.WHITE, 600).apply { gravity = Gravity.CENTER }, Tf.ll())
-                val b = Tf.row(ctx, Gravity.CENTER).apply {
-                    background = Tf.box(CallKit.VIOLET, 12f)
-                    setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)
-                    addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(Lu.Wallet, 16f, Color.WHITE)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
-                    addView(CallKit.t(ctx, "Add coins", 14f, Color.WHITE, 700))
-                    // the call goes on while coins are added (owner, 19 Nov)
-                    setOnClickListener { openAddCoins() }
-                }
-                Ui.pressable(b)
-                p.addView(b, Tf.ll(Tf.W, Ui.dpi(36f), t = 8f))
+                p.addView(CallKit.t(ctx, "Balance running low · call ends in ${left}s", 14.5f, One.AMBER, 700).apply { gravity = Gravity.CENTER }, Tf.ll())
+                // the call goes on while coins are added (owner, 19 Nov)
+                p.addView(One.btn(ctx, "Add coins", icon = CallKit.lu(Lu.Wallet, 16f, Color.WHITE), size = 14f) { openAddCoins() }, Tf.ll(Tf.W, Ui.dpi(One.BTN_SMALL), t = 9f))
                 pills.addView(p, Tf.ll(b = 8f))
             }
             // microphone off (owner, 25 Nov): a small note at the top on both phones, like WhatsApp — "Your mic is off"
             // on mine, "Priya's mic is off" on hers; it stays while the mic is off
             fun micNote(text: String) {
-                val p = Tf.row(ctx, Gravity.CENTER).apply { background = Tf.box(CallKit.N_CARD, 999f, 1f, CallKit.N_LINE); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f)); elevation = Ui.dp(8f) }
+                val p = Tf.row(ctx, Gravity.CENTER).apply { background = One.toastBg(); setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(8f)) }
                 p.addView(ImageView(ctx).apply { setImageDrawable(CallKit.svg(CallKit.MIC, 14f, Color.WHITE)) }, Tf.ll(Ui.dpi(14f), Ui.dpi(14f), r = 6f))
                 p.addView(CallKit.t(ctx, text, 13f, Color.WHITE, 600).apply { maxLines = 1 })
                 pills.addView(p, Tf.ll(Tf.W, Tf.W, b = 8f))
@@ -1155,7 +1131,7 @@ class CallView(
             if (talking && s.muted) micNote("Your mic is off")
             if (talking && s.peerMuted) micNote("${CallKit.firstName(s.otherName).ifEmpty { "Their" }}${if (CallKit.firstName(s.otherName).isEmpty()) " mic is off" else "'s mic is off"}")
             if (s.netState == "RECONNECTING") {
-                val p = Tf.row(ctx).apply { background = Tf.box(CallKit.N_CARD, 16f, 1f, CallKit.N_LINE); setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f)); elevation = Ui.dp(8f) }
+                val p = Tf.row(ctx).apply { background = One.toastBg(); setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f)) }
                 p.addView(TfLoader(ctx, 16f, Color.WHITE), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
                 p.addView(CallKit.t(ctx, "Weak network · reconnecting…", 14f, Color.WHITE, 600))
                 pills.addView(p, Tf.ll(b = 8f))
@@ -1163,10 +1139,9 @@ class CallView(
             if (s.error.isNotEmpty()) {
                 val p = CallKit.t(ctx, s.error, 14f, Color.WHITE, 600).apply {
                     gravity = Gravity.CENTER
-                    background = Tf.box(Ui.c("#B91C1C"), 16f)
-                    setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f))
+                    background = One.toastBg(bad = true)
+                    setPadding(Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f))
                     maxWidth = Ui.dpi(320f)
-                    elevation = Ui.dp(8f)
                 }
                 pills.addView(p, Tf.ll(b = 8f))
             }
@@ -1182,20 +1157,12 @@ class CallView(
             endedNote.removeAllViews()
             if (charged > 0) {
                 endedNote.addView(Tf.row(ctx).apply {
-                    addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(CallKit.COINS, 16f, Ui.c("#FFB800"))) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
-                    addView(CallKit.t(ctx, "${wRupees(charged)} coins charged", 14f, Color.argb(204, 255, 255, 255), 400))
+                    addView(HD.coin(ctx), Tf.ll(Ui.dpi(18f), Ui.dpi(18f), r = 6f))
+                    addView(CallKit.t(ctx, "${wRupees(charged)} coins charged", 14.5f, One.INK, 600))
                 }, Tf.ll())
             }
             if (addCoins) {
-                val b = Tf.row(ctx, Gravity.CENTER).apply {
-                    background = Tf.box(CallKit.VIOLET, 16f)
-                    setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0)
-                    addView(ImageView(ctx).apply { setImageDrawable(CallKit.lu(Lu.Wallet, 16f, Color.WHITE)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
-                    addView(CallKit.t(ctx, "Add coins", 14f, Color.WHITE, 700))
-                    setOnClickListener { leave("/wallet") }
-                }
-                Ui.pressable(b)
-                endedNote.addView(b, Tf.ll(Tf.W, Ui.dpi(40f), t = 4f))
+                endedNote.addView(One.btn(ctx, "Add coins", "second", CallKit.lu(Lu.Wallet, 16f, One.DEEP)) { leave("/wallet") }, Tf.ll(Ui.dpi(240f), Ui.dpi(One.BTN), t = 12f))
             }
             endedNote.visibility = if (charged > 0 || addCoins) VISIBLE else GONE
         }
