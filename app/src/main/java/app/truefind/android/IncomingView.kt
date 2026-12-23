@@ -23,25 +23,24 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * Incoming call: the full-screen True Find screen of the web's IncomingCallWatcher.jsx — premium purple,
- * a soft copy of the caller's photo behind, the photo with two rings, "Incoming voice call", the name,
- * the city, "is calling you...", red Decline and the blue animated Accept (CallPulseIcon).
+ * Incoming call, over the whole screen: the logo, "Incoming voice call", the caller's photo with its moving ring, the
+ * name, the city, "is calling you...", red Decline and the purple animated Accept. White like the calling and the talking
+ * page (one look, 23 Dec 2026; it was the dark night page).
  */
 @SuppressLint("ViewConstructor")
 class IncomingView(ctx: Context, private val call: JSONObject, private val onAccept: () -> Unit, private val onDecline: () -> Unit) : FrameLayout(ctx) {
-    // Night Highlights: the phone's button strip under this screen is dark while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, CallKit.N_BG) }
+    // the strip over the phone's own buttons has this page's colour while it shows
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, One.PAGE) }
     override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
     private val video = Tf.s(call, "type") == "video"
-    private val ringArt = CallPortraitWave(ctx, CallKit.N_BRAND)
-    private val blur = CoverImage(ctx).apply { webBlur = true; alpha = .18f }
+    private val ringArt = CallPortraitWave(ctx)
     private val face = CallFace(ctx, 156f, 4f)
-    private val noteText = CallKit.t(ctx, "", 13.5f, Ui.c("#FDE68A"), 700)
+    private val noteText = CallKit.t(ctx, "", 13.5f, One.AMBER, 700)
     private val declineBox: LinearLayout
     private val acceptBox: LinearLayout
     private val acceptPulse = CallPulse(ctx, video)
     private val acceptBusy = FrameLayout(ctx)
-    private val acceptLabel = CallKit.t(ctx, "Accept", 14f, Color.WHITE, 700)
+    private val acceptLabel = CallKit.t(ctx, "Accept", 14f, One.INK, 700)
     private val bottom: LinearLayout
     var busy = false
         set(v) { field = v; paintBusy() }
@@ -51,17 +50,13 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         clipChildren = false
         val name = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
         contentDescription = "Incoming ${if (video) "video" else "voice"} call from $name"
-        // Night Highlights (owner, 11 Dec 2026): the dark night page with its three soft colour lights, a faint copy of
-        // the caller's photo behind (no snow doodles)
-        addView(View(ctx).apply { background = CallKit.nightPage() }, LayoutParams(-1, -1))
-        addView(blur, LayoutParams(-1, -1))
-        addView(GradientView(ctx, intArrayOf(Color.argb(60, 18, 15, 42), Color.argb(0, 18, 15, 42), Color.argb(170, 18, 15, 42)), floatArrayOf(0f, .35f, 1f)), LayoutParams(-1, -1))
-
+        setBackgroundColor(One.PAGE)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         addView(col, LayoutParams(-1, -1))
-        // top: brand + safety
-        val top = Tf.row(ctx).apply { setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), 0) }
-        top.addView(CallKit.t(ctx, "True Find", 22f, CallKit.N_BRAND, 800).apply { letterSpacing = -.2f / 22f }, Tf.ll(0, Tf.W, 1f))
+        // top: the logo + safety
+        val top = Tf.row(ctx).apply { setPadding(Ui.dpi(One.SIDE), Ui.dpi(16f), Ui.dpi(One.SIDE), 0) }
+        top.addView(BrandLogo(ctx, 26f), Tf.ll())
+        top.addView(View(ctx), Tf.ll(0, 1, 1f))
         top.addView(CallKit.safeBadge(ctx))
         col.addView(top)
         // the caller
@@ -70,42 +65,35 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
         val incomingLabel = "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}"
         val chip = Tf.row(ctx).apply {
-            background = Tf.box(CallKit.N_CARD, 999f, 1f, CallKit.N_LINE)
-            setPadding(Ui.dpi(14f), Ui.dpi(6f), Ui.dpi(14f), Ui.dpi(6f))
-            addView(CallKit.blinkDot(ctx, Ui.c("#22C55E")), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
+            background = Tf.box(One.TINT, 999f)
+            setPadding(Ui.dpi(15f), Ui.dpi(8f), Ui.dpi(15f), Ui.dpi(8f))
+            addView(CallKit.blinkDot(ctx, One.ONLINE), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
-            addView(CallKit.t(ctx, incomingLabel, 13f, CallKit.N_CHIP, 700).apply { letterSpacing = .3f / 13f })
+            addView(CallKit.t(ctx, incomingLabel, 14f, One.DEEP, 700))
         }
         mid.addView(chip, Tf.ll())
         val ph = FrameLayout(ctx).apply { clipChildren = false }
         ph.addView(ringArt, LayoutParams(-1, -1))
-        face.elevation = Ui.dp(18f)
-        face.outlineSpotShadowColorCompat(Color.argb(160, 0, 0, 0))
         ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f), Gravity.CENTER))
         val badge = FrameLayout(ctx).apply {
-            background = Tf.circle(if (video) One.PRI else One.GREEN, 3f, Color.WHITE)
-            elevation = Ui.dp(20f)
-            outlineSpotShadowColorCompat(Color.argb(77, 0, 0, 0))
+            background = Tf.circle(if (video) One.BLACK else One.PRI, 3f, Color.WHITE)   // (Voice purple, Video black)
+            elevation = Ui.dp(9f); outlineProvider = null   // (over the photo; no shadow)
             addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.svg(CallKit.VIDEO_GLYPH, 19f) else CallKit.svg(CallKit.PHONE, 18f)) },
                 LayoutParams(Ui.dpi(if (video) 19f else 18f), Ui.dpi(if (video) 19f else 18f), Gravity.CENTER))
         }
         ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(43f); bottomMargin = Ui.dpi(21f) })
         mid.addView(ph, Tf.ll(Ui.dpi(234f), Ui.dpi(190f), t = 12f, b = 4f))
-        mid.addView(CallKit.t(ctx, name, 32f, Color.WHITE, 800).apply {
-            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-            setShadowLayer(Ui.dp(12f), 0f, Ui.dp(2f), Color.argb(77, 0, 0, 0))
-        }, Tf.ll(t = 14f))
+        mid.addView(One.title(ctx, name, 32f).apply { gravity = Gravity.CENTER }, Tf.ll(t = 14f))
         val city = Tf.s(call, "caller_city")
-        if (city.isNotEmpty()) mid.addView(CallKit.t(ctx, city, 14.5f, CallKit.LILAC_TEXT, 600), Tf.ll(t = 8f))
+        if (city.isNotEmpty()) mid.addView(CallKit.t(ctx, city, 15f, One.SUB, 400), Tf.ll(t = 6f))
         mid.addView(CallingDots(ctx), Tf.ll(t = 14f))
         col.addView(mid, LinearLayout.LayoutParams(-1, 0, 1f))
-
 
         // Accept / Decline
         bottom = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; setPadding(Ui.dpi(34f), 0, Ui.dpi(34f), Ui.dpi(38f)) }
         noteText.apply {
             gravity = Gravity.CENTER
-            background = Tf.box(Color.argb(36, 255, 255, 255), 14f, 1f, Color.argb(56, 255, 255, 255))
+            background = Tf.box(One.AMBER_BG, 14f)
             setPadding(Ui.dpi(14f), Ui.dpi(9f), Ui.dpi(14f), Ui.dpi(9f))
             maxWidth = Ui.dpi(320f)
             visibility = GONE
@@ -116,10 +104,9 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         val dec = ImageView(ctx).apply {
             setImageDrawable(CallKit.svg(CallKit.PHONE, 32f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER
             background = Tf.circle(CallKit.RED)
-            elevation = Ui.dp(10f); outlineSpotShadowColorCompat(Color.argb(178, 255, 45, 61))
         }
         declineBox.addView(dec, Tf.ll(Ui.dpi(74f), Ui.dpi(74f)))
-        declineBox.addView(CallKit.t(ctx, "Decline", 14f, Color.WHITE, 700), Tf.ll(t = 9f))
+        declineBox.addView(CallKit.t(ctx, "Decline", 14f, One.INK, 700), Tf.ll(t = 9f))
         declineBox.contentDescription = "Decline call"
         declineBox.setOnClickListener { if (!busy) onDecline() }
         press(declineBox)
@@ -159,13 +146,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         }
     }
 
-    fun setPhoto(raw: String) {
-        face.setPhoto(raw)
-        if (raw.isNotEmpty()) {
-            val dm = resources.displayMetrics
-            CallPics.blurred(context, raw, dm.widthPixels, dm.heightPixels) { b -> blur.bitmap = b }
-        }
-    }
+    fun setPhoto(raw: String) = face.setPhoto(raw)
 
     fun note(text: String) {
         noteText.text = text
@@ -184,7 +165,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
 
     /** "is calling you" and three dots fading in turn (tficDots 1.4 s, .2 s apart) */
     private class CallingDots(ctx: Context) : LoopView(ctx, 1400) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.regular; color = CallKit.LILAC_TEXT; textSize = Ui.dp(15f) }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.regular; color = One.SUB; textSize = Ui.dp(15f) }
         private val text = "is calling you"
         override fun onMeasure(w: Int, h: Int) {
             val fm = p.fontMetrics

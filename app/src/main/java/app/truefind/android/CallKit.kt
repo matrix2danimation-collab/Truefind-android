@@ -43,50 +43,17 @@ object CallKit {
     val GREEN = One.GREEN; val RED = One.RED; val PANEL = One.DEEP
     val BLUE = One.PRI; val BLUE_LIGHT = Ui.c("#8C73FF")
 
-    // ── "Night Highlights" (owner, 11 Dec 2026: his pick 10 of the ten call themes) — every call screen: the dark
-    // night page with three soft flat colour lights (violet, pink, sky), white words, lavender brand, dark panel.
-    // Only the screens' look; the sheets over a call (rating, report, end question…) keep their own white cards.
-    val N_BG = Ui.c("#120F2A"); val N_CARD = Ui.c("#231C4D"); val N_INK = Color.WHITE; val N_SUB = Ui.c("#A8A3C7")
-    val N_BRAND = Ui.c("#C9B8FF"); val N_ACC = Ui.c("#C9B8FF"); val N_CHIP = Ui.c("#E9E3FF")
-    val N_LINE = Color.argb(31, 255, 255, 255); val N_BTN = Color.argb(26, 255, 255, 255)
-    fun nightPage(): Drawable = NightGlow()
-
-    // which night screens are on the screen now (a call, the incoming call, a finding / calling stage): while one is up
-    // the strip over the phone's own buttons is painted dark too — no white strip under the dark panel
+    // which call screens are up now (a call, the incoming call, finding / calling someone): while one is, the strip over
+    // the phone's own buttons has its colour
     private val nightUp = LinkedHashMap<Int, Int>()
     var onNightChanged: (() -> Unit)? = null
-    /** the bottom colour of the newest night screen on the screen, or null when none is up */
+    /** the bottom colour of the newest call screen on the screen, or null when none is up */
     val nightBottom: Int? get() = nightUp.values.lastOrNull()
-    fun nightShown(v: View, on: Boolean, bottom: Int = N_CARD) {
+    fun nightShown(v: View, on: Boolean, bottom: Int = One.PAGE) {
         val k = System.identityHashCode(v)
         val was = nightUp[k]
         if (on) { if (was == bottom) return; nightUp.remove(k); nightUp[k] = bottom } else { if (was == null) return; nightUp.remove(k) }
         onNightChanged?.invoke()
-    }
-
-    /** the night page: flat dark colour and three big soft circles of light (no blur, no doodles) */
-    class NightGlow : Drawable() {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        override fun draw(c: Canvas) {
-            val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
-            c.drawColor(N_BG)
-            // the design's 360 × 800 page: (40, 170) r 120 violet · (330, 420) r 130 pink · (120, 640) r 110 sky
-            // each light is soft: full colour in the middle, fading out to nothing at its edge (no hard rim on a phone)
-            fun light(x: Float, y: Float, r: Float, col: String, a: Float) {
-                val cx = b.left + w * x / 360f; val cy = b.top + h * y / 800f; val rr = w * r / 360f * 1.25f
-                val base = Ui.c(col); val inner = Color.argb((a * 255).toInt(), Color.red(base), Color.green(base), Color.blue(base))
-                p.shader = android.graphics.RadialGradient(cx, cy, rr, intArrayOf(inner, Color.argb((a * 0.55f * 255).toInt(), Color.red(base), Color.green(base), Color.blue(base)), Color.TRANSPARENT),
-                    floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
-                c.drawCircle(cx, cy, rr, p)
-                p.shader = null
-            }
-            light(40f, 170f, 120f, "#7C4DFF", .22f)
-            light(330f, 420f, 130f, "#FF5FA2", .14f)
-            light(120f, 640f, 110f, "#38BDF8", .12f)
-        }
-        override fun setAlpha(a: Int) {}
-        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
-        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
     }
 
     const val HEART_PATH = "M12 21c-6.5-4.4-10-8-10-12a5 5 0 0 1 10-1.6A5 5 0 0 1 22 9c0 4-3.5 7.6-10 12z"
@@ -123,8 +90,6 @@ object CallKit {
     // CallPulseIcon.jsx
     val PULSE_PHONE = "<svg viewBox=\"0 0 24 24\"><path fill=\"#fff\" d=\"M6.6 3.2c.5-.4 1.3-.3 1.7.2l2 2.6c.4.5.3 1.2-.1 1.6l-1.3 1.2c-.3.3-.4.8-.2 1.2.9 1.8 2.4 3.3 4.2 4.2.4.2.9.1 1.2-.2l1.2-1.3c.4-.4 1.1-.5 1.6-.1l2.6 2c.5.4.6 1.2.2 1.7l-1 1.3c-.8 1-2.1 1.5-3.4 1.1C9.6 17.4 5.6 13.4 4 7.6c-.4-1.3.1-2.6 1.1-3.4z\"/></svg>"
     val PULSE_VIDEO = "<svg viewBox=\"0 0 24 24\"><rect x=\"2.5\" y=\"6\" width=\"13\" height=\"12\" rx=\"3\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M16.5 10.2l4.1-2.6c.6-.4 1.4.1 1.4.8v7.2c0 .7-.8 1.2-1.4.8l-4.1-2.6z\"/></svg>"
-    /** IncomingCallWatcher's own doodles (132 tile, white strokes at 8 %) */
-    const val INCOMING_DOODLE = "<svg viewBox=\"0 0 132 132\"><g fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.08\"><path d=\"M22 30c-5-8-17-3-9 8l9 9 9-9c8-11-4-16-9-8z\"/><path d=\"M92 40l3 8 9 1-7 5 3 9-8-5-8 5 3-9-7-5 9-1z\"/><path d=\"M58 14q7-9 14 0t14 0\"/><circle cx=\"28\" cy=\"84\" r=\"6\"/><path d=\"M48 108v-12l9-3v12\"/><circle cx=\"45\" cy=\"109\" r=\"3\"/><circle cx=\"54\" cy=\"106\" r=\"3\"/><path d=\"M92 96v12M86 102h12\"/><path d=\"M116 104l-5 9h7l-5 9\"/></g></svg>"
 
     val EASE_OUT_BACK = PathInterpolator(.22f, 1f, .36f, 1f)        // cubic-bezier(.22,1,.36,1)
     val EASE_IN_OUT = PathInterpolator(.42f, 0f, .58f, 1f)
@@ -153,10 +118,10 @@ object CallKit {
     /** "Keep OTPs private" badge (top right of every call page) — Night Highlights: a dark pill, lavender words */
     fun safeBadge(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        background = Tf.box(N_CARD, 999f, 1f, N_LINE)
-        setPadding(Ui.dpi(9f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f))
-        addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 15f, N_CHIP)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f) })
-        addView(t(ctx, "Keep OTPs private", 11f, N_CHIP))
+        background = Tf.box(One.TINT, 999f)
+        setPadding(Ui.dpi(10f), Ui.dpi(7f), Ui.dpi(12f), Ui.dpi(7f))
+        addView(ImageView(ctx).apply { setImageDrawable(svg(SHIELD, 15f, One.PRI)) }, LinearLayout.LayoutParams(Ui.dpi(15f), Ui.dpi(15f)).apply { rightMargin = Ui.dpi(6f) })
+        addView(t(ctx, "Keep OTPs private", 12f, One.DEEP))
     }
 
     /** the same words on the white pages (finding someone, calling): a small quiet line over the bottom panel */
@@ -366,25 +331,8 @@ class HeartBadge(ctx: Context, label: String) : FrameLayout(ctx) {
     }
 }
 
-/** Two lilac circles growing and fading behind the stage photo (dcsPulse 1.5 s, the second .75 s later). */
-class StagePulses(ctx: Context) : LoopView(ctx, 1500) {
-    // Night Highlights: two thin lavender rings spreading out and fading (not filled circles)
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CallKit.N_ACC; style = Paint.Style.STROKE; strokeWidth = Ui.dp(1.5f) }
-    var on = true
-        set(v) { field = v; invalidate() }
-    override fun onDraw(c: Canvas) {
-        if (!on) return
-        val r = width / 2f
-        for (d in floatArrayOf(0f, .5f)) {
-            val f = (t + d) % 1f; val e = CallKit.EASE_OUT.getInterpolation(f)
-            p.alpha = (.75f * (1f - e) * 255).toInt()
-            c.drawCircle(r, r, r * (1f + .75f * e), p)
-        }
-    }
-}
-
 /**
- * The incoming call's Accept button (CallPulseIcon.jsx): blue round button with a white phone (voice)
+ * The incoming call's Accept button (CallPulseIcon.jsx): the purple round button with a white phone (voice)
  * or camera (video). The icon shakes, a lighter circle grows inside, then a ring spreads out and fades.
  * Loops every 2 s. The ring is drawn outside the view (its parents don't clip).
  */
@@ -415,20 +363,6 @@ class CallPulse(ctx: Context, video: Boolean) : LoopView(ctx, 2000) {
         val ico = Math.round(s * .44f).toFloat()
         c.withSave { c.translate(cx, cy); c.rotate(rot); c.scale(sc, sc)
         icon.draw(c, -ico / 2f, -ico / 2f, ico, ico)
-        }
-    }
-}
-
-/** The incoming call's two border rings around the photo (tficWave 2.6 s, the second 1.3 s later). */
-class WaveRings(ctx: Context) : LoopView(ctx, 2600) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(191, 196, 181, 253) }
-    override fun onDraw(c: Canvas) {
-        val r = width / 2f
-        p.strokeWidth = Ui.dp(2f)
-        for (d in floatArrayOf(0f, .5f)) {
-            val f = (t + d) % 1f; val e = CallKit.EASE_OUT.getInterpolation(f)
-            p.alpha = (.42f * (1f - e) * 255).toInt()
-            c.drawCircle(r, r, (r - Ui.dp(1f)) * (1f + .62f * e), p)
         }
     }
 }

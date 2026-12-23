@@ -279,6 +279,7 @@ class GoOnlineScreen(
         // earns, calls, gifts, Super Chat, the Reconnect Bonus, waits here in ₹ until she taps Collect; then it goes into
         // her cash): the ₹ to collect, what comes here, ₹ a minute of a call, Collect ═════
         cash.background = One.hero()
+        cash.elevation = 1f; cash.outlineProvider = null   // (over the white panel tucked under it; no shadow)
         cash.clipChildren = false
         cash.setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f))
         val cardCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }

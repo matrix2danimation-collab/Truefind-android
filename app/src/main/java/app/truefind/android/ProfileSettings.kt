@@ -126,7 +126,7 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             Item("security", "Security & guidelines", "Stay safe on the app", Lu.Lock, PC.tSecurity))
         val g3 = listOfNotNull(
             // the app's own updates (test builds from GitHub): ask now instead of waiting for the box
-            if (BuildConfig.SELF_UPDATE) Item("update", "Check for update", "Version ${BuildConfig.VERSION_NAME} · tap to look for a new one", Lu.RefreshCw, PC.tHelp, action = { ps.pages.checkUpdate() }) else null,
+            if (BuildConfig.SELF_UPDATE) Item("update", "Check for update", "Version ${BuildConfig.VERSION_NAME} · tap to check", Lu.RefreshCw, PC.tHelp, action = { ps.pages.checkUpdate() }) else null,
             // test builds: how smoothly the pages really move on this phone (numbers to copy)
             // test builds (10 Dec 2026): Home scrolls by itself, part by part, and this phone's frame times are written down
             if (BuildConfig.SELF_UPDATE) Item("speedcheck", "Speed check", "Test build · Home scrolls by itself ~45 s — don't touch", Lu.Clock, PC.tHelp, action = { ps.pages.speedCheck() }) else null,

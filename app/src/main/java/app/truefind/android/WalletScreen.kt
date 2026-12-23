@@ -1194,7 +1194,7 @@ class WalletScreen(
             setPadding(Ui.dpi(12f), Ui.dpi(16f), Ui.dpi(12f), Ui.dpi(14f))
         }
         val head = WV.box(context, false, Gravity.CENTER_VERTICAL)
-        head.addView(WV.text(context, "New user offer", 18f, Color.WHITE, true, 27f).apply { maxLines = 1 },
+        head.addView(One.asTitle(WV.text(context, "New user offer", 18f, Color.WHITE, true, 27f), null).apply { maxLines = 1 },
             WV.lp(0, WV.WRAP, l = 6f, weight = 1f))
         main.removeCallbacks(offerTick)
         offerClock = null

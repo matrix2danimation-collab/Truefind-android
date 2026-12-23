@@ -398,7 +398,7 @@ class CallView(
             val srow = statusRow
             srow.addView(dotGreen, Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
             srow.addView(dotRed, Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
-            status = CallKit.t(ctx, "", 13f, CallKit.N_CHIP, 400)
+            status = CallKit.t(ctx, "", 13.5f, One.SUB, 400)
             srow.addView(status)
             panelContent.addView(srow, Tf.ll())
             btn = CallKit.RoundBtn(ctx, "Cancel", 54f, CallKit.RED, 3f, Color.WHITE, CallKit.svg(CallKit.PHONE, 30f), 135f, 700) { onButton() }
