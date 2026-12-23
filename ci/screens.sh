@@ -71,6 +71,7 @@ shot() {
   { echo "== $name"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|percentile|Number "; } >> "$OUT/frames.txt"
   case "$mode" in anim*) anims 0 ;; esac
 }
+if [ "$SET" = tray ]; then bash ci/tray-test.sh "$APK" "$OUT"; exit 0; fi
 # the status screens (their own list; the Control Center's sets went with it on 14 Dec 2026)
 if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures

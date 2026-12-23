@@ -450,6 +450,7 @@ class ChatRoom(
             "gif" -> { gifOpen = true; renderTray() }
             "emoji" -> { emojiOpen = true; renderEmoji() }
             "gifpremium" -> { gifOpen = true; gifTab = "premium"; renderTray() }
+            "gp-noticket", "gp-noshine", "gp-noemoji", "gp-noslide" -> { trayTest = what; gifOpen = true; gifTab = "premium"; renderTray() }
             "menu" -> menu()
             "report" -> report()
             "gift" -> { balance = 4; gifOf("bouquet")?.let { giftSheet(it) } }
@@ -1963,6 +1964,7 @@ class ChatRoom(
     }
     private var gifSentAt = 0L
     private var swipedAt = 0L
+    private var trayTest = ""
 
     private fun renderTray() {
         tray.removeAllViews()
@@ -1974,7 +1976,8 @@ class ChatRoom(
         val head = hbox(context, 8f).apply { clipChildren = false }
         head.addView(One.title(context, "Send a GIF", 20f), lp(0, WRAP, 1f))
         // (the wallet is the same ticket everywhere — owner, 7 Dec 2026)
-        head.addView(WalletTicket(context).apply {
+        if (trayTest != "gp-noticket") head.addView(WalletTicket(context).apply {
+            if (trayTest == "gp-noshine") words.removeViewAt(0)
             amount.text = balance?.let { LK.n(it.toLong()) } ?: "…"; contentDescription = "Balance ${balance ?: "–"} coins. Top up"
             setOnClickListener { go("/wallet?app=$chatApp", null) }; Ui.pressable(this, .95f)
         }, lp(WRAP, dpi(WalletTicket.H)))
@@ -2024,6 +2027,7 @@ class ChatRoom(
         box.addView(gridScroll, lp(MATCH, dpi(214f)))
         box.addView(sdText(context, "Swipe left or right for more · Text messages are free", 12.5f, One.SUB, bold = false).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, l = 4f, r = 4f, t = 8f))
         tray.addView(box, LayoutParams(-1, -2))
+        if (trayTest == "gp-noslide") tray.tag = "up"
         if (tray.tag != "up") { tray.tag = "up"; tray.translationY = Ui.dp(300f); tray.animate().translationY(0f).setStartDelay(70).setDuration(340).setInterpolator(SdLayer.EASE_UP).start() }
     }
     private fun gifTile(g: Gif): View {
@@ -2033,7 +2037,7 @@ class ChatRoom(
             setPadding(dpi(2f), dpi(6f), dpi(2f), dpi(6f))
             contentDescription = "${g.label} GIF, ${g.price} ${if (g.price == 1) "coin" else "coins"}"
         }
-        val e = sdText(context, g.e, 30f, Color.BLACK, bold = false); v.addView(e, lp(WRAP, WRAP)); Emoji.animate(e, g.cls)
+        val e = sdText(context, g.e, 30f, Color.BLACK, bold = false); v.addView(e, lp(WRAP, WRAP)); if (trayTest != "gp-noemoji") Emoji.animate(e, g.cls)
         v.addView(sdText(context, g.label, 12f, One.INK).oneLine().apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP))
         val price = sdText(context, g.price.toString(), 12f, One.AMBER).icon(CoinIcon(12f), 3f).apply { gravity = Gravity.CENTER_VERTICAL }
         v.addView(price, lp(WRAP, WRAP))
