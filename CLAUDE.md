@@ -97,3 +97,8 @@
   black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
   page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
   Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
+- **Explore's cards (owner, 24 Dec 2026: "प्रोफाइल होम पे दिखा रखा है ऐसे ही वहाँ पे दिखाओ"):** Home's own white card — thin grey edge, the
+  face on its soft coloured shape (`TK.homePortrait`), no ring, no ticket cuts, no dashed line; under it the name with its dot and
+  the city; the call mark at the face's foot stays (Voice purple, Video black). The zig-zag, the drift and the sizes are unchanged.
+- **Live Dance (owner, 24 Dec 2026): its inside pages are taken out for now** (`LiveDanceScreen.SOON = true`): Home's card and Live's
+  tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.

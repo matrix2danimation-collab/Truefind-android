@@ -239,19 +239,6 @@ object TK {
     )
     fun byNo(no: Int): Style = ALL.first { it.no == no }
 
-    /**
-     * Explore's ticket (owner, 7 Dec 2026): Home's everyday lavender ticket — soft lavender top with the thin doodles, the
-     * half-round cuts, the dashed line, the light-purple edge — but with no call button; drawn round each profile.
-     * Its top is the same 104 as Home's; the card is as wide and as tall as the caller lays it out ([bounds]).
-     */
-    fun exploreBg(tint: Int = 0): Drawable {
-        val st = byNo(2)
-        // owner, 16 Dec 2026: Home's ticket — no doodles, the top a very light colour of the ring ([tint])
-        return if (tint != 0) TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, homeColor = tint)
-        else TicketBg(Zm(1f), shown(st, VOICE_K, white = true), CLASSIC.dashW, doodleColor(st, onWhite = true))
-    }
-    /** where Explore's ticket top ends (its dashed line), in dp from the card's top */
-    const val EXPLORE_DASH_Y = EDGE + TOP + DASH_SLOT
     /** a bought premium template by its shop id (the server's card_style), or null */
     /**
      * the bought premium template of a card. Owner, 7 Dec 2026: the old 15 background templates are taken out of the app

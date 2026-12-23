@@ -68,8 +68,40 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         return null
     }
 
+    companion object {
+        /**
+         * Owner, 24 Dec 2026: Live Dance's inside pages (the list and the dance room) are taken out for now — he will give a
+         * new page. Home's card and Live's tab stay; inside, "coming soon". The old pages are kept in the code: false = back.
+         */
+        const val SOON = true
+    }
+    private var soonPage: View? = null
+    private fun makeSoon(): View = android.widget.LinearLayout(context).apply {
+        orientation = android.widget.LinearLayout.VERTICAL
+        setBackgroundColor(Color.WHITE)
+        addView(One.bar(context, "Live Dance") { nav.back() }, android.widget.LinearLayout.LayoutParams(-1, -2))
+        val mid = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+            setPadding(Ui.dpi(28f), 0, Ui.dpi(28f), Ui.dpi(90f))
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.tf_live_dance); adjustViewBounds = true
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, android.widget.LinearLayout.LayoutParams(-2, Ui.dpi(210f)))
+            addView(One.title(context, "Coming soon", 24f).apply { gravity = android.view.Gravity.CENTER },
+                android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
+            addView(Tf.t(context, "A new Live Dance is on its way.", 15f, One.SUB).apply { gravity = android.view.Gravity.CENTER },
+                android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
+        }
+        addView(mid, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
     /** the web address changed to a Live Dance page (full = path + ?query) */
     fun route(full: String) {
+        if (SOON) {
+            currentPath = full
+            show(soonPage ?: makeSoon().also { soonPage = it }, false)
+            return
+        }
         if (full == currentPath) return
         val t = parse(full) ?: return
         val prev = parse(currentPath)

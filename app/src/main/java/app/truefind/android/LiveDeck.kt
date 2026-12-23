@@ -233,7 +233,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             if (n == count) return
             count = n; describe(); dot.visibility = if ((n ?: 0) > 0) VISIBLE else INVISIBLE; invalidate()
         }
-        private fun tag(): String = when (val n = count ?: 0) { 0 -> "No one live yet"; 1 -> "LIVE · 1 room"; else -> "LIVE · $n rooms" }
+        private fun tag(): String = if (kind == LiveKind.DANCE && LiveDanceScreen.SOON) "Coming soon" else when (val n = count ?: 0) { 0 -> "No one live yet"; 1 -> "LIVE · 1 room"; else -> "LIVE · $n rooms" }
         private fun describe() { contentDescription = "${kind.title}. ${tag()}. ${kind.cta}" }
 
         override fun onMeasure(ws: Int, hs: Int) {

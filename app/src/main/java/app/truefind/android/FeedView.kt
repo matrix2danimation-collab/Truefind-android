@@ -6,13 +6,11 @@ import androidx.core.graphics.withSave
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Shader
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -44,6 +42,12 @@ import kotlin.math.roundToInt
 @SuppressLint("ViewConstructor")
 class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
+    // the twelve faces are read from the app's files once, away from the drawing
+    init {
+        val app = ctx.applicationContext
+        Thread({ (TrueFindArt.women + TrueFindArt.men).forEach { TK.homePortrait(app, TrueFindArt.path(it)) } }, "explore-faces").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }.start()
+    }
+
     // ── geometry (in dp) ── the pattern is the web's; the sizes are the native app's own since 20 Nov (bigger bubbles:
     // the owner wanted the "Moti · Dil" design in the native app only, the web's Explore keeps its older look)
     // 7 Dec 2026 (owner): every profile sits in Home's lavender ticket (no call button). A card is CARD_W × CARD_H; the
@@ -61,7 +65,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val AUTO = Ui.dp(32.5f)    // per second, upward (8 Dec 2026, owner: 30% faster than 25)
     private val BLOCK_W = CARD_W
     private val BLOCK_H = CARD_H
-    private val PHOTO_TOP = Ui.dp(10.5f)   // the photo's top, from the card's top (inside the lavender top)
+    private val PHOTO_TOP = Ui.dp(10.5f)   // where a member's own round photo starts, from the card's top
+    // 24 Dec 2026 (owner: "show the profile there as on Home"): Home's own card — white, a thin grey edge, the face standing
+    // out of its soft coloured shape, no ring, no ticket cuts, no dashed line
+    private val ART = Ui.dp(100f)          // the face with its coloured shape …
+    private val ART_TOP = Ui.dp(5f)        // … and its top, from the card's top
+    private val CARD_R = Ui.dp(12f)
+    private val NAME_BASE = Ui.dp(129f)
     private val MARK_R = Ui.dp(14f)        // the call mark at the photo's foot …
     private val MARK_IN = Ui.dp(5f)        // … its middle this far above the photo's lowest point (it stays above the dashed line)
     private val SIDE_IN = Ui.dp(10f)       // the name and the city keep this far from the card's sides
@@ -161,40 +171,6 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
     private val DOT_OFF = Ui.c("#B0BAD1")
-    /** the metal rings' colours (the same as Home's TierRing), going once round: gold, silver, bronze */
-    private val TIER_COLS = arrayOf(
-        intArrayOf(Ui.c("#F9D976"), Ui.c("#C68B12"), Ui.c("#FFF1B0"), Ui.c("#D9A22A"), Ui.c("#F9D976")),
-        intArrayOf(Ui.c("#F1F3F8"), Ui.c("#9AA3B5"), Ui.c("#FFFFFF"), Ui.c("#B8BFCC"), Ui.c("#F1F3F8")),
-        intArrayOf(Ui.c("#F2C29A"), Ui.c("#9A5A2B"), Ui.c("#FFE0C4"), Ui.c("#B8703A"), Ui.c("#F2C29A")),
-    )
-    /**
-     * each metal ring drawn once into a picture, as many thin slices of colour round the circle (the phone's own sweep
-     * gradient left a dark hairline where it starts and ends); null until made
-     */
-    private val tierPics = arrayOfNulls<Bitmap>(3)
-    private fun tierPic(t: Int): Bitmap? {
-        tierPics[t]?.let { return it }
-        return try {
-            val outer = AVA / 2f + Ui.dp(2f); val band = Ui.dp(3.5f)
-            val n = Math.ceil((outer * 2).toDouble()).toInt() + 2
-            val b = createBitmap(n, n, Bitmap.Config.ARGB_8888)
-            val c = Canvas(b)
-            val cols = TIER_COLS[t]
-            val ps = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = band }
-            val mid = n / 2f; val rr = outer - band / 2f
-            val box = RectF(mid - rr, mid - rr, mid + rr, mid + rr)
-            val steps = 240
-            for (i in 0 until steps) {
-                val f = i.toFloat() / steps * (cols.size - 1)
-                val k = f.toInt().coerceAtMost(cols.size - 2)
-                ps.color = androidx.core.graphics.ColorUtils.blendARGB(cols[k], cols[k + 1], f - k)
-                c.drawArc(box, i * 360f / steps - .5f, 360f / steps + 1f, false, ps)
-            }
-            tierPics[t] = b
-            b
-        } catch (e: Throwable) { null }
-    }
-
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
 
@@ -289,7 +265,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         return min(kTop, kBot)
     }
 
-    // ── the name and the city sit under the ticket's dashed line, each in the middle and cut with … if too long ──
+    // ── the name and the city sit under the face, each in the middle and cut with … if too long ──
     private val PIN_W = Ui.dp(10f); private val PIN_H = Ui.dp(12.5f); private val PIN_GAP = Ui.dp(3f)
     private val PIN_RED = Ui.c("#EF4444")
     /** a location pin in a 24 × 30 box: round head, pointed foot */
@@ -301,33 +277,30 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         cubicTo(23f, 18.5f, 12f, 30f, 12f, 30f)
         close()
     }
-    /** the ticket, drawn once into a picture (every card looks the same) and then only copied: smooth with many cards */
-    private val SHADOW_PAD = Ui.dp(26f)
-    private var ticket: Bitmap? = null
-    private val tickets = arrayOfNulls<Bitmap>(TrueFindArt.rings.size)
-    /** the ticket for a ring (owner, 16 Dec 2026): Home's ticket, no doodles, the top lightly in that ring's colour */
-    private fun ticketPic(tier: Int): Bitmap? {
-        tickets[tier]?.let { return it }
+    /** Home's white card with its soft shadow, drawn once into a picture (every card is the same) and then only copied */
+    private val SHADOW_PAD = Ui.dp(14f).roundToInt()
+    private var card: Bitmap? = null
+    private fun cardPic(): Bitmap? {
+        card?.let { return it }
         return try {
-            val pad = SHADOW_PAD.roundToInt()
-            val w = Math.round(CARD_W); val h = Math.round(CARD_H)
-            val b = createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
-            TK.exploreBg(TrueFindArt.ringTint(tier)).apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
-            tickets[tier] = b
+            val w = CARD_W.roundToInt(); val h = CARD_H.roundToInt()
+            val b = createBitmap(w + 2 * SHADOW_PAD, h + 2 * SHADOW_PAD, Bitmap.Config.ARGB_8888)
+            val c = Canvas(b)
+            val box = RectF(SHADOW_PAD.toFloat(), SHADOW_PAD.toFloat(), (SHADOW_PAD + w).toFloat(), (SHADOW_PAD + h).toFloat())
+            c.drawRoundRect(box, CARD_R, CARD_R, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(2f), Color.argb(26, 20, 16, 50)) })
+            val e = Ui.dp(1f)
+            box.inset(e / 2f, e / 2f)
+            c.drawRoundRect(box, CARD_R, CARD_R, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = e; color = Color.rgb(232, 232, 236) })
+            card = b
             b
         } catch (e: Throwable) { null }
     }
-    private fun ticketPic(): Bitmap? {
-        ticket?.let { return it }
-        return try {
-            // room all round for the ticket's soft purple shadow (as on Home), so it is not cut off square
-            val pad = SHADOW_PAD.roundToInt()
-            val w = Math.round(CARD_W); val h = Math.round(CARD_H)
-            val b = createBitmap(w + 2 * pad, h + 2 * pad, Bitmap.Config.ARGB_8888)
-            TK.exploreBg().apply { setBounds(pad, pad, pad + w, pad + h); draw(Canvas(b)) }
-            ticket = b
-            b
-        } catch (e: Throwable) { null }
+    /** Home's picture of a person (the face on its coloured shape); null for a member with an own photo */
+    private fun artOf(p: Person): Bitmap? {
+        if (p.photoUrls.any { it.startsWith("http") }) return null
+        val key = p.callId.ifEmpty { p.id }.ifEmpty { p.name }
+        val asset = if (MemberPortraits.bundled(p.photo)) MemberPortraits.artwork(p.photo) else TrueFindArt.face(p.gender != "male", key)
+        return TK.homePortrait(context, asset)
     }
     private fun cut(text: String, paint: Paint, max: Float): String {
         if (paint.measureText(text) <= max) return text
@@ -349,11 +322,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         c.translate(cx, top)
         if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
 
-        // ── the ticket round the profile (owner, 7 Dec 2026): Home's lavender ticket, no call button ──
-        // owner, 16 Dec 2026: her own template (the ring she bought) as on Home; no template → gold · silver · bronze by place
-        val own = p.cardStyle.takeIf { PRing.isRing(it) }?.let { PRing.tierOf(it) }
-        val tier = own ?: Math.floorMod(v + Math.floorDiv(v, 3), 3)
-        ticketPic(tier)?.let { val pad = SHADOW_PAD.roundToInt().toFloat(); c.drawBitmap(it, -Math.round(CARD_W) / 2f - pad, -pad, pBmp) }
+        cardPic()?.let { c.drawBitmap(it, -CARD_W.roundToInt() / 2f - SHADOW_PAD, -SHADOW_PAD.toFloat(), pBmp) }
 
         // ── avatar ──
         val cy = PHOTO_TOP + AVA / 2f
@@ -364,21 +333,18 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
             }
             val r = AVA / 2f
-            // 7 Dec 2026 (owner): Home's gold · silver · bronze metal rings round the photo (one of the three per card, mixed
-            // so neighbours differ); a thin white edge inside the metal, as on Home's tickets; grey when gone
-            if (own == null) tierPic(tier)?.let { c.drawBitmap(it, -it.width / 2f, -it.height / 2f, pBmp) }
-            pFill.color = if (gone) GREY else Color.WHITE
-            c.drawCircle(0f, 0f, r + Ui.dp(2f) - Ui.dp(3.5f), pFill)
-            // (no pulsing circle around the photo any more: owner, 20 Nov — the bubbles only move)
-            val fr = r - Ui.dp(4f)
-            val face = faceOf(p)
-            tmpRect.set(-fr, -fr, fr, fr)
-            c.drawBitmap(face, null, tmpRect, pBmp)
-            // her template's own ring picture over the photo (its clear middle is the photo's opening)
-            if (own != null) Tf.pic(context, TrueFindArt.ring(own))?.let {
-                val half = (r - Ui.dp(1.5f)) / PRing.PHOTO
-                tmpRect.set(-half, -half, half, half)
-                c.drawBitmap(it, null, tmpRect, pBmp)
+            val art = artOf(p)
+            if (art != null) {
+                val at = ART_TOP - cy
+                tmpRect.set(-ART / 2f, at, ART / 2f, at + ART)
+                c.drawBitmap(art, null, tmpRect, pBmp)
+            } else {
+                // a member's own photo: round, on a soft lavender edge
+                pFill.color = One.TINT
+                c.drawCircle(0f, 0f, r, pFill)
+                val fr = r - Ui.dp(4f)
+                tmpRect.set(-fr, -fr, fr, fr)
+                c.drawBitmap(faceOf(p), null, tmpRect, pBmp)
             }
 
             // call mark at the bottom of the photo: Voice purple, Video black, as every call button of the app (owner, 23 Dec 2026)
@@ -398,14 +364,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             // (no blue verified tick on the photo any more: owner, 30 Nov)
         }
 
-        // ── under the dashed line: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
-        val dashY = Ui.dp(TK.EXPLORE_DASH_Y)
+        // ── under the face: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
         val room = CARD_W - 2 * SIDE_IN
         val dot = DOT; val gap = DOT_GAP
         val shown = cut(p.firstName.ifBlank { "Someone" }, pText, room - dot - gap)
         val nw = pText.measureText(shown)
         val tw = nw + gap + dot
-        val nameBase = dashY + Ui.dp(22f)
+        val nameBase = NAME_BASE
         var x = -tw / 2f
         c.drawText(shown, x, nameBase, pText); x += nw + gap
         pFill.color = if (gone) DOT_OFF else GREEN

@@ -830,7 +830,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (loungesLoading) { done?.invoke(); return }
         loungesLoading = true
         // the dances live now, for the Live Dance card (owner, 22 Dec 2026); a miss keeps what was shown
-        DanceApi.call("home") { r -> if (r.ok && ::lounges.isInitialized) lounges.setDance(r.data) }
+        if (!LiveDanceScreen.SOON) DanceApi.call("home") { r -> if (r.ok && ::lounges.isInitialized) lounges.setDance(r.data) }
         LiveApi.call("home") { r ->
             loungesLoading = false
             loungesAt = android.os.SystemClock.elapsedRealtime()
