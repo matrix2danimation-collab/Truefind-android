@@ -92,11 +92,6 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val rv = RecyclerView(ctx)
     private val adapter = Adapter()
     private val goLive = liveGoLiveButton(ctx)
-    // owner, 7 Dec 2026: the same wallet as Home and every other page — the white ticket with the TF coin picture
-    // ([WalletTicket]; before: a lavender pill with a coin that was not the TF coin)
-    private val wallet = WalletTicket(ctx)
-    private val coinText = wallet.amount
-    private var coinsAsked = 0L
     /** the filter on top: "dance" (Live Dance), "live" (every live but the singing ones) or "sing" (singing rooms). Live Dance shows its
      *  lives here in the same boxes (owner, 16 Dec 2026: no separate page) */
     private var filter = "live"
@@ -137,19 +132,12 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         setBackgroundColor(One.PAGE)
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        // the app's one top (one look, 23 Dec 2026): the Live sign, "Live", Leaderboard, the wallet ticket
-        wallet.apply {
-            contentDescription = "Your coins"
-            setOnClickListener { screen.nav.go("/wallet") }
-            Ui.pressable(this, 0.95f)
-        }
-        val board = One.round(ctx, DIcon(DIcon.TROPHY, One.INK, 20f), "Leaderboard") { screen.nav.go("/live/leaderboard") }
-        col.addView(One.tabBar(ctx, One.Sign(ctx, DIcon(DIcon.RADIO, Color.WHITE, 22f, stroke = 2.4f)), "Live", listOf(board, wallet)), DK.llp(DK.MATCH, DK.WRAP))
+        // no top line here (owner, 24 Dec 2026: "इस पट्टी को हटा दे" — the name, the trophy, the coins): the three lists come first
         // Live Dance · Live · Singing (owner, 16 Dec 2026: big — the three share the whole row; each its own list, here): the
         // app's one switch
         chips = OneSeg(ctx, FILTERS.map { it.second }, 1, 15.5f) { i -> pick(FILTERS[i].first) }
         paintChips()
-        col.addView(chips, DK.llp(DK.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, t = 2f, r = One.SIDE))
+        col.addView(chips, DK.llp(DK.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, t = 10f, r = One.SIDE))
         // the grid: 2 columns, cards 1:2 (twice as tall as wide), 3 dp between them
         val glm = GridLayoutManager(ctx, 2)
         glm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -184,7 +172,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         }
         addView(goLive, DK.flp(DK.WRAP, Ui.dpi(One.BTN), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
         render()
-        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> loadCoins(true); if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
+        pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
     }
 
     private fun openRoom(r: JSONObject) = screen.nav.go(if (r.optBoolean("dance")) "/dance/${r.optString("id")}" else "/live/${r.optString("id")}")
@@ -196,27 +184,11 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (h.optBoolean("is_admin")) LiveSheets.demo(screen) { screen.loadHome() }
     }
 
-    /** the coins in the pill (asked again at most every 20 s, or after a pull) */
-    private fun loadCoins(force: Boolean = false) {
-        val now = System.currentTimeMillis()
-        if (!force && now - coinsAsked < 20_000) return
-        coinsAsked = now
-        LiveApi.other("getWallet", JSONObject().put("app", "truefind")) { r ->
-            if (r.ok) coinText.text = LK.n(r.data.optJSONObject("wallet")?.optLong("coins") ?: 0)
-        }
-    }
-
-    override fun onVisibilityChanged(changedView: View, visibility: Int) {
-        super.onVisibilityChanged(changedView, visibility)
-        if (visibility == View.VISIBLE && isAttachedToWindow && isShown) loadCoins()
-    }
-
     /** the Live Dance filter: the lives dancing now, in the same boxes */
     private fun renderDance() {
         if (LiveDanceScreen.SOON) {   // (owner, 24 Dec 2026: a new Live Dance is coming; nothing to open until then)
             goLive.visibility = View.GONE
             adapter.set(listOf(Item(T_SOON)))
-            loadCoins()
             return
         }
         val d = danceHome
@@ -237,7 +209,6 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         }
         adapter.set(items)
         loadDance()
-        loadCoins()
     }
 
     fun render() {
@@ -260,7 +231,6 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
             }
         }
         adapter.set(items)
-        if (h != null) loadCoins()
     }
 
     // ───────── the grid's items ─────────

@@ -151,8 +151,8 @@ class ChatRoom(
     var onStrip: (() -> Unit)? = null
 
     // ── views ──
-    private val headPhoto = RoundPhoto(ctx, 44f)
-    private val headDot = View(ctx)
+    /** only their character on the white top: no circle, no green dot (owner, 24 Dec 2026) */
+    private val headPhoto = PlainFace(ctx)
     private val headName = One.title(ctx, "", 19f)
     private val headStatus = LinearLayout(ctx)
     private lateinit var menuBtn: View
@@ -1233,15 +1233,13 @@ class ChatRoom(
         // on a phone 360 wide (most small ones) "Simran" must still fit whole: a little less room round everything
         val small = resources.displayMetrics.widthPixels / Ui.density < 390f
         val btn = if (small) 38f else One.ROUND
-        val face = if (small) 40f else 44f
+        val face = if (small) 44f else 48f
         val side = if (small) 10f else One.SIDE
         val gap = if (small) 6f else 8f
         val row = hbox(context).apply { setBackgroundColor(One.PAGE); minimumHeight = dpi(60f); setPadding(dpi(side), dpi(8f), dpi(side), dpi(8f)) }
         row.addView(One.back(context, "Back to chats") { goBack() }, lp(dpi(btn), dpi(btn), r = if (small) 8f else 12f))
         val ph = FrameLayout(context)
         ph.addView(headPhoto, LayoutParams(dpi(face), dpi(face)))
-        headDot.background = oval(One.ONLINE, 2.5f, Color.WHITE)
-        ph.addView(headDot, LayoutParams(dpi(14f), dpi(14f), Gravity.END or Gravity.BOTTOM))
         ph.press().onTap { openProfile() }
         row.addView(ph, lp(dpi(face), dpi(face), r = if (small) 8f else 10f))
         val t = vbox(context).apply { setPadding(0, dpi(2f), 0, dpi(2f)) }
@@ -1395,10 +1393,13 @@ class ChatRoom(
     private val firstName get() = SdRules.s(other, "name").trim().split(Regex("\\s+")).firstOrNull().orEmpty()
     private val isOnline get() = onlineOf(other)
     private val isVerified get() = other?.let { it.optBoolean("verified") || it.optBoolean("is_verified") } == true
+    private fun plainFace(f: PlainFace) {
+        val sex = SdRules.sexOf(other ?: JSONObject())
+        f.set(otherPhotoRaw, if (sex.isEmpty()) !GoOnlineMode.isGirl(context) else sex == "f", SdRules.s(other, "user_id", "profile_id", "id"))
+    }
     private fun renderHeader() {
         val o = other
-        headPhoto.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(o, "profile_id", "id")).put("gender", SdRules.s(o, "gender")), Ui.dpi(44f)))
-        headDot.visibility = if (isOnline && !loading) VISIBLE else GONE
+        plainFace(headPhoto)
         headName.text = firstName.ifEmpty { if (loading) "" else "Chat" }
         headName.setCompoundDrawablesWithIntrinsicBounds(null, null, if (!isVerified) null else Seal(17f, One.PRI, Color.WHITE), null); headName.compoundDrawablePadding = dpi(5f)
         headStatus.removeAllViews()
@@ -2283,7 +2284,7 @@ class ChatRoom(
         val p = sheetPanel()
         var close: () -> Unit = {}
         val head = hbox(context, 12f)
-        val ph = RoundPhoto(context, 44f); ph.set(listOf(otherPhotoRaw), Demo.round(JSONObject().put("id", SdRules.s(other, "profile_id")), Ui.dpi(44f)))
+        val ph = PlainFace(context); plainFace(ph)
         head.addView(ph, lp(dpi(44f), dpi(44f)))
         head.addView(One.title(context, SdRules.s(other, "name"), 20f), lp(0, WRAP, 1f))
         head.addView(One.x(context) { close() }, lp(dpi(One.ROUND), dpi(One.ROUND)))
