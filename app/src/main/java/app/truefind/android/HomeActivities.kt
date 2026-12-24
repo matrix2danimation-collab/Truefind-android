@@ -141,19 +141,23 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         }
         // owner, 22 Dec 2026: singing and dance are among the black Live cards on top now; Games (and Share) stay here
         card(0, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
-            "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { memoryMatch(ctx) }
+            "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { games(this) } // owner, 24 Dec 2026: opens the Games page (Heart Chase Boxes is back; Memory Match is there too)
         card(1, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
             "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
         setShare(0)
         updateDots(0)
     }
+}
 
-    private fun memoryMatch(ctx: Context) {
+/** Memory Match (a small game for one): from the Games page (owner, 24 Dec 2026) */
+object MemoryMatch {
+    fun show(ctx: Context) {
+        fun px(n: Int) = (ctx.resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
         val board = LinearLayout(ctx).apply {
-            orientation = VERTICAL
+            orientation = LinearLayout.VERTICAL
         }
         val score = Tf.t(ctx, "", 14.5f, One.SUB, false).apply { gravity = Gravity.CENTER }
-        board.addView(score,LayoutParams(-1,px(80)))
+        board.addView(score,LinearLayout.LayoutParams(-1,px(80)))
         val cells = mutableListOf<TextView>()
         val deck = (listOf("★","♥","♫","☀","◆","☂") + listOf("★","♥","♫","☀","◆","☂")).shuffled()
         var first = -1
@@ -172,7 +176,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         score.text = "Find all 6 pairs"
         repeat(3) {
             val row = LinearLayout(ctx)
-            board.addView(row,LayoutParams(-1,px(124)))
+            board.addView(row,LinearLayout.LayoutParams(-1,px(124)))
             repeat(4) {
                 val i = cells.size
                 val cell = TextView(ctx).apply {
@@ -181,7 +185,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                     isFocusable = true
                 }
                 cells.add(cell)
-                row.addView(cell,LayoutParams(0,-1,1f).apply { setMargins(px(6),px(6),px(6),px(6)) })
+                row.addView(cell,LinearLayout.LayoutParams(0,-1,1f).apply { setMargins(px(6),px(6),px(6),px(6)) })
                 flip(i,false)
                 cell.setOnClickListener {
                     if (waiting || first == i) return@setOnClickListener
@@ -198,6 +202,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
                 }
             }
         }
-        OneDialog(ctx, "Memory Match", body = board) { close -> listOf(One.btn(ctx, "Close", "second") { close() }, One.btn(ctx, "Play again") { close(); memoryMatch(ctx) }) }.show()
+        OneDialog(ctx, "Memory Match", body = board) { close -> listOf(One.btn(ctx, "Close", "second") { close() }, One.btn(ctx, "Play again") { close(); show(ctx) }) }.show()
     }
+
 }
