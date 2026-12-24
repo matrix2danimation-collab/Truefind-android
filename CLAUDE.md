@@ -104,3 +104,8 @@
   tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
 - **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
   (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.
+- **Singing room (owner, 24 Dec 2026, approved picture; `SingStage.kt`, `VideoRoomViews.sing`):** white page, the mic band on top,
+  **one host**, under it **4 people left and 4 right** (2 × 2 each), the mic band again, then the chat as in every live. No "Team A / B".
+  Video or audio only. The other live rooms stay dark and as they were.
+- **Live Dance room (owner, 24 Dec 2026, his pick A, locked; `DanceRoomPage.rebuildDuel`):** white page, one dancer in the upper half, one
+  in the lower, VS between, comments under them. Not side by side.

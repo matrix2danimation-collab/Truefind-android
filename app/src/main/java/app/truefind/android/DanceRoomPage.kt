@@ -236,6 +236,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     private fun battle(): JSONObject? = room()?.optJSONObject("battle")
     private fun running(): Boolean = battle()?.optString("status") == "running"
     private fun isHost() = me()?.optString("role") == "host"
+    /** two dancers against each other: one in the upper half, one in the lower (owner, 24 Dec 2026, his pick A), on a white page */
+    private fun duel() = mode() == "battle" || mode() == "duo"
     private fun amDancer() = me()?.optString("role") == "dancer"
     private fun onStage() = isHost() || amDancer()
     private fun dancers(): List<JSONObject> = DK.arr(st?.optJSONArray("dancers"))
@@ -691,6 +693,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
 
     // ════════════════════════ LIVE ════════════════════════
     private inner class LiveViews {
+        private val duel = duel()
+        private val ink = if (duel) One.INK else Color.WHITE
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         private val infoTitle: TextView
         private val infoSub: TextView
@@ -698,9 +702,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private val infoIcon = FrameLayout(context)
         private val coins: TextView
         val stage = StageView()
-        private val online = DK.t(context, "", 11.5f, Color.WHITE)
-        private val roomTitle = DK.t(context, "", 15f, Color.WHITE)
-        private val roomCode = DK.t(context, "", 11f, Ui.c("#F6CCFF"),false)
+        private val online = DK.t(context, "", 11.5f, ink)
+        private val roomTitle = if (duel) One.title(context, "", 17f).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END } else DK.t(context, "", 15f, Color.WHITE)
+        private val roomCode = DK.t(context, "", 11f, if (duel) One.SUB else Ui.c("#F6CCFF"),false)
         private val controls = LinearLayout(context)
         private val menu = LinearLayout(context)
         private val marquee = DanceMarquee(context)
@@ -756,7 +760,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             top.addView(pill, DK.llp(DK.WRAP, Ui.dpi(WalletTicket.H)))
             menu.orientation = LinearLayout.VERTICAL
             menu.addView(top, DK.llp(DK.MATCH, Ui.dpi(54f)))
-            root.background = DanceArena.background()
+            if (duel) root.setBackgroundColor(Color.WHITE) else root.background = DanceArena.background()
             buildHeader()
             root.addView(head, DK.llp(DK.MATCH, Ui.dpi(54f)))
             root.addView(marquee, DK.llp(DK.MATCH, Ui.dpi(70f)))
@@ -802,11 +806,11 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val inRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val field = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                background = DK.pill(Ui.ca("#FFFFFF",0.11f), Ui.ca("#FFFFFF",0.28f))
+                background = if (duel) DK.pill(Ui.c("#F4F1FE"), Ui.c("#E3DCF9")) else DK.pill(Ui.ca("#FFFFFF",0.11f), Ui.ca("#FFFFFF",0.28f))
                 setPadding(Ui.dpi(14f), 0, 0, 0)
             }
             input = EditText(context).apply {
-                hint = "Type a message…"; setHintTextColor(Ui.c("#E5C2EC")); setTextColor(Color.WHITE)
+                hint = "Type a message…"; setHintTextColor(if (duel) One.SUB else Ui.c("#E5C2EC")); setTextColor(ink)
                 typeface = Ui.regular; setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15f))
                 background = null; setPadding(0, 0, 0, 0); isSingleLine = true
                 imeOptions = EditorInfo.IME_ACTION_SEND
@@ -815,7 +819,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 setOnEditorActionListener { _, id, ev -> if (id == EditorInfo.IME_ACTION_SEND || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { send(); true } else false }
             }
             field.addView(input, DK.llp(0, DK.MATCH, 1f))
-            field.addView(DK.iconButton(context, DIcon(DIcon.SMILE, Color.WHITE, 19f), 40f, null, "Emojis").apply {
+            field.addView(DK.iconButton(context, DIcon(DIcon.SMILE, if (duel) One.SUB else Color.WHITE, 19f), 40f, null, "Emojis").apply {
                 setOnClickListener { emojiPanel.visibility = if (emojiPanel.isVisible) View.GONE else View.VISIBLE; root.post { sizeStage(root.height) } }
             })
             inRow.addView(field, DK.llp(0, Ui.dpi(46f), 1f))
@@ -876,10 +880,11 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             screen.sheets.open(actions)
         }
 
+        private fun round() = if (duel) DK.oval(Color.WHITE, Ui.c("#E3DCF9")) else DK.glassOval(.2f)
         private fun buildHeader() {
             head.gravity = Gravity.CENTER_VERTICAL
             head.setPadding(0,0,Ui.dpi(6f),0)
-            head.addView(DK.iconButton(context,DIcon(DIcon.CHEVRON_LEFT,Color.WHITE,24f),40f,null,"Back").apply {
+            head.addView(DK.iconButton(context,DIcon(DIcon.CHEVRON_LEFT,ink,24f),40f,null,"Back").apply {
                 setOnClickListener { goBack() }
             })
             val title = LinearLayout(context).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER_VERTICAL }
@@ -890,23 +895,23 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 setPadding(Ui.dpi(6f),0,Ui.dpi(6f),0)
             },DK.llp(DK.WRAP,Ui.dpi(19f),l=3f))
             title.addView(row,DK.llp())
-            roomCode.setCompoundDrawablesRelativeWithIntrinsicBounds(null,null,DIcon(DIcon.COPY,Color.WHITE,12f),null)
+            roomCode.setCompoundDrawablesRelativeWithIntrinsicBounds(null,null,DIcon(DIcon.COPY,if (duel) One.SUB else Color.WHITE,12f),null)
             roomCode.compoundDrawablePadding=Ui.dpi(5f)
             title.addView(roomCode,DK.llp(DK.WRAP,DK.WRAP,t=3f))
             title.setOnClickListener { copyId() }
             head.addView(title,DK.llp(0,DK.MATCH,1f,r=6f))
             online.apply {
-                gravity=Gravity.CENTER; background=DK.glass(20f,.22f)
-                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.USERS,Color.WHITE,14f),null,null,null)
+                gravity=Gravity.CENTER; background=if (duel) DK.pill(Color.WHITE, Ui.c("#E3DCF9")) else DK.glass(20f,.22f)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.USERS,ink,14f),null,null,null)
                 setPadding(Ui.dpi(7f),0,Ui.dpi(7f),0); compoundDrawablePadding=Ui.dpi(4f)
                 setOnClickListener { DanceSheets.people(screen,this@DanceRoomPage) }
             }
             head.addView(online,DK.llp(DK.WRAP,Ui.dpi(32f)))
-            head.addView(DK.iconButton(context,DIcon(DIcon.SHARE,Color.WHITE,17f),36f,DK.glassOval(.2f),"Share").apply {
+            head.addView(DK.iconButton(context,DIcon(DIcon.SHARE,ink,17f),36f,round(),"Share").apply {
                 setOnClickListener { shareLive() }
             },DK.llp(Ui.dpi(36f),Ui.dpi(36f),l=5f))
-            head.addView(DK.t(context,"•••",15f,Color.WHITE).apply {
-                gravity=Gravity.CENTER; background=DK.glassOval(.2f)
+            head.addView(DK.t(context,"•••",15f,ink).apply {
+                gravity=Gravity.CENTER; background=round()
                 contentDescription="Room options"; setOnClickListener { openActions() }
             },DK.llp(Ui.dpi(36f),Ui.dpi(36f),l=5f))
             if(team()) {
@@ -920,12 +925,12 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val h = heightPx / Ui.density
             val w = (if (root.width>0) root.width else resources.displayMetrics.widthPixels) / Ui.density
             val compact = h < 575f || emojiPanel.isVisible
-            marquee.visibility=if(compact) View.GONE else View.VISIBLE
-            tail.visibility=if(compact || running()) View.GONE else View.VISIBLE
-            val reserved = 54f + 60f + (if(compact) 0f else if(running()) 70f else 112f) +
-                (if(running() && !onStage()) 88f else if(voteBox.isVisible) 60f else 0f) +
+            marquee.visibility=if(compact || duel) View.GONE else View.VISIBLE
+            tail.visibility=if(compact || duel || running()) View.GONE else View.VISIBLE
+            val reserved = 54f + 60f + (if(compact || duel) 0f else if(running()) 70f else 112f) +
+                (if(running() && !onStage()) (if(duel) 0f else 88f) else if(voteBox.isVisible) 60f else 0f) +
                 (if(emojiPanel.isVisible) max(110f,emojiPanel.measuredHeight/Ui.density) else 0f)
-            val target = if(team()) min(w*.93f,h*.51f) else if(mode()=="solo") min(470f,h*.48f) else min(380f,h*.4f)
+            val target = if(team()) min(w*.93f,h*.51f) else if(duel) h*.61f else if(mode()=="solo") min(470f,h*.48f) else min(380f,h*.4f)
             val sh = min(target, (h-reserved-84f).coerceAtLeast(0f))
             val lp = stage.box.layoutParams as LinearLayout.LayoutParams
             if(lp.height != Ui.dpi(sh)) { lp.height=Ui.dpi(sh); stage.box.layoutParams=lp }
@@ -943,7 +948,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val size = if(resources.displayMetrics.widthPixels/Ui.density < 375f) 36f else 40f
             fun action(icon:String,desc:String,red:Boolean=false,click:()->Unit) {
                 val tint=if(red) Ui.c("#FA2774") else Ui.c("#7512B8")
-                controls.addView(DK.iconButton(context,DIcon(icon,tint,19f,if(icon==DIcon.HEART) tint else null),size,DK.oval(Color.WHITE),desc).apply {
+                controls.addView(DK.iconButton(context,DIcon(icon,tint,19f,if(icon==DIcon.HEART) tint else null),size,if (duel) DK.oval(Color.WHITE, Ui.c("#E3DCF9")) else DK.oval(Color.WHITE),desc).apply {
                     setOnClickListener { click() }; Ui.pressable(this,.94f)
                 },DK.llp(Ui.dpi(size),Ui.dpi(size),l=4f))
             }
@@ -1009,7 +1014,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private var voteSig = ""
         private fun updateVotes() {
             val mode = mode()
-            if (mode == "solo" || (team() && !running())) { voteBox.visibility = View.GONE; voteSig = ""; return }
+            // (one above, one below: a vote is a tap on the dancer's own ♥)
+            if (mode == "solo" || (team() && !running()) || (duel && running() && !onStage())) { voteBox.visibility = View.GONE; voteSig = ""; return }
             voteBox.visibility = View.VISIBLE
             val b = battle(); val m = me()
             val sig = listOf(b?.optString("id"), b?.optString("status"), b?.optInt("votes_a"), b?.optInt("votes_b"), b?.optString("winner"), m?.optString("vote"), m?.optString("role"), dancers().joinToString(",") { "${it.optString("user_id")}:${it.optInt("seat")}" }).joinToString("|")
@@ -1247,14 +1253,15 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         override fun getItemCount() = msgs.size
         override fun getItemViewType(p: Int): Int = when (msgs[p].optString("kind")) { "system" -> 0; "gift" -> 1; else -> 2 }
         override fun onCreateViewHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder {
-            val v: View = if (type == 0) DK.t(context, "", 12.5f, Ui.c("#EBC3FF"), true, 0).apply { setPadding(Ui.dpi(4f), Ui.dpi(3f), Ui.dpi(4f), Ui.dpi(3f)); setLineSpacing(0f, 1.15f) }
+            val v: View = if (type == 0) DK.t(context, "", 12.5f, if (duel()) One.SUB else Ui.c("#EBC3FF"), !duel(), 0).apply { setPadding(Ui.dpi(4f), Ui.dpi(3f), Ui.dpi(4f), Ui.dpi(3f)); setLineSpacing(0f, 1.15f) }
             else LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
                 setPadding(0, Ui.dpi(3f), 0, Ui.dpi(3f))
                 addView(AvatarView(context, 30f).apply { tag = "av" })
-                addView(DK.t(context, "", if (type == 1) 13f else 14f, Color.WHITE, type == 1, 0).apply {
+                addView(DK.t(context, "", if (type == 1) 13f else 14f, if (duel() && type != 1) One.INK else Color.WHITE, type == 1, 0).apply {
                     tag = "tx"; setLineSpacing(0f, 1.15f)
                     if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6d4cff"), Ui.c("#4C34B2"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
+                    else if (duel()) { background = GradientDrawable().apply { setColor(Ui.c("#F4F1FE")); cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
                     else setPadding(0, Ui.dpi(5f), 0, 0)
                 }, DK.llp(DK.WRAP, DK.WRAP, l = 7f))
             }
@@ -1280,9 +1287,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 if (m.optInt("count") > 1) { val c0 = sb.length; sb.append(" x${m.optInt("count")}"); sb.setSpan(ForegroundColorSpan(Ui.c("#ffe08a")), c0, sb.length, 0) }
                 if (m.optString("to_name").isNotBlank()) { val t0 = sb.length; sb.append(" → ${m.optString("to_name")}"); sb.setSpan(ForegroundColorSpan(Ui.ca("#ffffff", 0.9f)), t0, sb.length, 0) }
             } else {
-                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(Color.WHITE), 0, sb.length, 0)
+                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (duel()) One.PURPLE else Color.WHITE), 0, sb.length, 0)
                 sb.append(" ").append(DK.tagOf(m.optString("user_id"))).append(" ")
-                if (kind == "join") { val j0 = sb.length; sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(Ui.c("#EFD7FF")), j0, sb.length, 0) } else sb.append(m.optString("text"))
+                if (kind == "join") { val j0 = sb.length; sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (duel()) One.SUB else Ui.c("#EFD7FF")), j0, sb.length, 0) } else sb.append(m.optString("text"))
             }
             tx.text = sb
         }
@@ -1311,14 +1318,16 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private var timerBox: FrameLayout? = null
         private var bars: VoteBarsView? = null
         private var layoutSig = ""
+        private val duel = duel()
+        private val votes = ArrayList<TextView>()
         private val tiles = ArrayList<VideoTile>()
         private var vsAnim: android.animation.ValueAnimator? = null
 
         init {
-            box.background = if (team()) null else DK.stageBg()
-            box.elevation = Ui.dp(6f)
+            box.background = if (team() || duel) null else DK.stageBg()
+            if (!duel) box.elevation = Ui.dp(6f)
             box.outlineSpotShadowColorCompat(Ui.c("#412c9b"))
-            if (!team()) DK.roundClip(box, 24f)
+            if (!team() && !duel) DK.roundClip(box, 24f)
             people.clipChildren = false
             box.addView(people, DK.flp())
             // top line: LIVE · viewers … host tag · sound
@@ -1338,7 +1347,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 }
             }
             topRow.addView(speaker)
-            if (!team()) box.addView(topRow, DK.flp(DK.MATCH, DK.WRAP, Gravity.TOP, 10f, 10f, 10f))
+            if (!team() && !duel) box.addView(topRow, DK.flp(DK.MATCH, DK.WRAP, Gravity.TOP, 10f, 10f, 10f))
             soon = Ui.text(context, "Live video starts soon", 12f, Color.WHITE).apply {
                 background = DK.glass(); setPadding(Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f)); visibility = View.GONE
             }
@@ -1364,9 +1373,10 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val sig = listOf(dancers().joinToString { it.toString() }, running(), mode, h?.optString("user_id"), h?.optBoolean("cam_off"), h?.optBoolean("muted"), h?.optString("photo"),
                 sides.joinToString(",") { "${it?.optString("user_id")}:${it?.optBoolean("cam_off")}:${it?.optBoolean("muted")}" },
                 winnerId, myId(), me()?.optString("role"), req?.optString("status"), req?.optString("kind"), dancers().size, s.optInt("seats"),
-                if (isHost()) pendingOf("seat") else 0).joinToString("|")
+                if (isHost()) pendingOf("seat") else 0, if (duel) me()?.optString("vote") else "").joinToString("|")
             if (sig != layoutSig) { layoutSig = sig; rebuild(mode, sides, winnerId) }
             bars?.set(DK.pct(b?.optInt("votes_a"), b?.optInt("votes_b")), b != null && (running() || b.optString("status") == "ended"))
+            votes.forEachIndexed { i, tv -> tv.text = DK.c((b?.optInt(if (i == 0) "votes_a" else "votes_b") ?: 0).toLong()) }
             updateTimer()
             refreshVideo()
         }
@@ -1378,6 +1388,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             people.removeAllViews()
             timerText = null; timerSub = null; timerIcon = null; timerBox = null; bars = null
             val ctx = context
+            votes.clear()
+            if (duel) { rebuildDuel(sides, winnerId); return }
             if (mode == "team") {
                 people.addView(DanceArena.board(ctx, ::teamCell), DK.flp())
                 return
@@ -1511,6 +1523,62 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
         }
 
+        /** one dancer in the upper half, one in the lower, "VS" between them, the time left at the top (owner, 24 Dec 2026) */
+        private fun rebuildDuel(sides: List<JSONObject?>, winnerId: String) {
+            val ctx = context
+            val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+            sides.forEachIndexed { i, p ->
+                val half = FrameLayout(ctx).apply {
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        if (p == null) intArrayOf(Ui.c("#9C86FF"), One.PURPLE) else if (i == 0) intArrayOf(Ui.c("#FFE1D3"), Ui.c("#FFD0DC")) else intArrayOf(Ui.c("#E3DBFF"), Ui.c("#D5E6FF")))
+                }
+                DK.roundClip(half, 16f)
+                if (p == null) half.addView(emptySeat(i), DK.flp())
+                else {
+                    val t = VideoTile(p, p.optString("user_id") == myId(), p.optBoolean("cam_off"))
+                    tiles.add(t)
+                    half.addView(t.view, DK.flp())
+                    if (p.optString("user_id") != myId()) { half.isClickable = true; half.setOnClickListener { openPerson(p) } }
+                    val muted = p.optBoolean("muted") || p.optBoolean("host_muted")
+                    val crown = if (winnerId.isNotEmpty() && winnerId == p.optString("user_id")) "👑 " else ""
+                    half.addView(DK.t(ctx, crown + DK.first(p.optString("name")), 14f, Color.WHITE).apply {
+                        gravity = Gravity.CENTER_VERTICAL; background = DK.glass(99f, .5f); setPadding(Ui.dpi(11f), 0, Ui.dpi(9f), 0); maxWidth = Ui.dpi(170f)
+                        setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(if (muted) DIcon.MIC_OFF else DIcon.MIC, if (muted) Ui.c("#FF6B81") else Color.WHITE, 14f), null); compoundDrawablePadding = Ui.dpi(5f)
+                        contentDescription = p.optString("name") + if (muted) ", muted" else ", mic on"
+                    }, DK.flp(DK.WRAP, Ui.dpi(30f), Gravity.BOTTOM or Gravity.START, l = 9f, b = 9f))
+                    // votes: a tap gives the free vote
+                    val uid = p.optString("user_id")
+                    val mine = me()?.optString("vote") == uid && uid.isNotEmpty()
+                    val tv = DK.t(ctx, "0", 15f, if (mine) Color.WHITE else One.PURPLE).apply {
+                        gravity = Gravity.CENTER; background = DK.pill(if (mine) One.PURPLE else Color.WHITE); setPadding(Ui.dpi(13f), 0, Ui.dpi(14f), 0)
+                        val c = if (mine) Color.WHITE else One.PURPLE
+                        setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.HEART, c, 16f, c), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
+                        contentDescription = (if (mine) "Voted for " else "Vote for ") + p.optString("name")
+                        if (!onStage()) { setOnClickListener { if (running()) vote(uid) else screen.showToast("Voting opens when the battle starts") }; Ui.pressable(this, .95f) }
+                    }
+                    votes.add(tv)
+                    half.addView(tv, DK.flp(DK.WRAP, Ui.dpi(36f), Gravity.BOTTOM or Gravity.END, r = 9f, b = 9f))
+                }
+                if (p == null) votes.add(TextView(ctx))
+                col.addView(half, DK.llp(DK.MATCH, 0, 1f, t = if (i == 0) 0f else 6f))
+            }
+            people.addView(col, DK.flp())
+            people.addView(One.title(ctx, "VS", 17f).apply {
+                setTextColor(Color.WHITE); gravity = Gravity.CENTER; background = DK.oval(One.PURPLE, Color.WHITE, 3f)
+            }, DK.flp(Ui.dpi(46f), Ui.dpi(46f), Gravity.CENTER))
+            val tt = Ui.text(ctx, "", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; fontFeatureSettings = "tnum"; background = DK.pill(One.INK); setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0) }
+            timerText = tt
+            people.addView(tt, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.START, l = 9f, t = 9f))
+            // the host of a 2-dancer battle is not one of the two: small, at the top right
+            if (mode() == "duo") {
+                val host = hostTile()
+                people.addView(DK.t(ctx, "👑 " + DK.first(host.optString("name")), 13f, One.INK).apply {
+                    gravity = Gravity.CENTER; background = DK.pill(Color.WHITE); setPadding(Ui.dpi(11f), 0, Ui.dpi(12f), 0)
+                    contentDescription = "Host ${host.optString("name")}"; setOnClickListener { openPerson(host) }
+                }, DK.flp(DK.WRAP, Ui.dpi(28f), Gravity.TOP or Gravity.END, t = 9f, r = 9f))
+            }
+        }
+
         private fun teamCell(seat:Int): View {
             val p = if (seat == 0) hostTile() else dancers().firstOrNull { it.optInt("seat") == seat }
             val lead = seat < 2
@@ -1580,7 +1648,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val ctx = context
             val col = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                setPadding(if (side == 0) Ui.dpi(8f) else Ui.dpi(40f), 0, if (side == 0) Ui.dpi(40f) else Ui.dpi(8f), 0)
+                if (!duel) setPadding(if (side == 0) Ui.dpi(8f) else Ui.dpi(40f), 0, if (side == 0) Ui.dpi(40f) else Ui.dpi(8f), 0)
             }
             col.addView(Ui.text(ctx, "💃", 28f, Color.WHITE, false).apply {
                 gravity = Gravity.CENTER
@@ -1624,6 +1692,12 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
 
         fun updateTimerNow() {
             val tt = timerText ?: return
+            if (duel) {
+                val b = battle()
+                tt.visibility = if (running()) View.VISIBLE else View.GONE
+                if (b != null && running()) { tt.text = DK.mmss((DK.ms(b.optString("ends_at")) - (System.currentTimeMillis() + offsetMs)) / 1000.0); tt.contentDescription = "Time left ${tt.text}" }
+                return
+            }
             val tb = timerBox ?: return
             val b = battle()
             val run = running()
@@ -1649,7 +1723,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             tiles.forEach { it.refresh(v) }
             // "starts soon" only when the video itself is missing (not when the host simply turned the camera off)
             val hostCamOff = st?.optJSONObject("host")?.optBoolean("cam_off") == true
-            soon.visibility = if (videoOn == false && !team() && !onStage() && mode() != "duo" && !(mode() == "solo" && hostCamOff)) View.VISIBLE else View.GONE
+            soon.visibility = if (videoOn == false && !team() && !duel && !onStage() && mode() != "duo" && !(mode() == "solo" && hostCamOff)) View.VISIBLE else View.GONE
         }
 
         // ── gift pop-up, winner ──

@@ -147,6 +147,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun visibleMsgs(): List<JSONObject> = msgs.filter { !blocked.contains(it.optString("user_id")) }
     // ── Video Lounge ──
     fun isVideoRoom() = mode() == "video"
+    /** a singing room has its own white page: a host, 4 seats on each side (owner, 24 Dec 2026) */
+    fun isSinging(): Boolean = room()?.let { liveIsSinging(it) } == true
+    fun seatCount(): Int = st?.optInt("seats_max")?.takeIf { it > 0 } ?: if (isSinging()) LK.SING_SEATS else LK.VIDEO_SEATS
     /** the guest in the big box ("" = the host) */
     fun spotlightId(): String = st?.optString("spotlight").orEmpty()
     /** the Super Chats pinned above the chat, whose time is not over */

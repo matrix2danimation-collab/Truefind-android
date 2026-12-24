@@ -47,6 +47,8 @@ object LK {
     // ── Video Lounges: the host + 6 guest seats (owner, 8 Dec 2026: "होस्ट के अलावा 6" — 3 from 7 Dec); the server
     //    (liveRoom) sends the same numbers ──
     const val VIDEO_SEATS = 6
+    /** a singing room: one host + 4 on the left and 4 on the right (owner, 24 Dec 2026); the server's own "seats_max" comes first */
+    const val SING_SEATS = 8
     /** a seat costs this many coins a minute (paid one minute ahead) — the room's own "rates" from the server come first
      *  (LiveRoomPage.seatRate); these are only for before the room answered (owner, 8 Dec 2026, 20:11: video 6, audio
      *  only 4 — it was 5 / 3 that morning) */
