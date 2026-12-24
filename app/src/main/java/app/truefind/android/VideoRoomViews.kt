@@ -646,7 +646,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             LK.ellipsize(nameTx)
             namePill.addView(nameTx, DK.llp(DK.WRAP, DK.WRAP))
             namePill.addView(micIc, DK.llp(Ui.dpi(12f), Ui.dpi(12f), l = if (big) 5f else 4f))
-            if (sing && big) namePill.addView(Ui.text(ctx, "Host", 10f, Color.WHITE).apply { background = DK.pill(One.PURPLE); setPadding(Ui.dpi(7f), Ui.dpi(1f), Ui.dpi(7f), Ui.dpi(1f)) }, 1, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
+            if (sing && big) namePill.addView(Ui.text(ctx, "Host", 10f, Color.WHITE).apply { background = DK.pill(One.PRI); setPadding(Ui.dpi(7f), Ui.dpi(1f), Ui.dpi(7f), Ui.dpi(1f)) }, 1, DK.llp(DK.WRAP, DK.WRAP, l = 6f))
             // the big screen: the name only when a guest is in it (the top bar shows the host), at the top middle between the seats
             addView(namePill, if (big && !sing) DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = 122f)
                 else DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 5f, b = 5f))
@@ -661,9 +661,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             if (on && empty == null) empty = column().also { e ->
                 e.addView(FrameLayout(ctx).apply {
                     background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (sing) Color.WHITE else Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), if (sing) EDGE else Ui.ca("#ffffff", 0.22f)) }
-                    addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, if (sing) One.PURPLE else Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+                    addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, if (sing) One.PRI else Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(if (sing) 32f else 40f), Ui.dpi(if (sing) 32f else 40f)))
-                e.addView(Ui.text(ctx, if (sing) "Join" else "+ Join", if (sing) 12f else 11f, if (sing) One.PURPLE else Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = if (sing) 4f else 8f))
+                e.addView(Ui.text(ctx, if (sing) "Join" else "+ Join", if (sing) 12f else 11f, if (sing) One.PRI else Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = if (sing) 4f else 8f))
                 addView(e, DK.flp())
             }
             empty?.visibility = if (on) View.VISIBLE else View.GONE
@@ -671,7 +671,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         /** my request is waiting */
         private fun showPending(on: Boolean) {
             if (on && pending == null) pending = column().also { e ->
-                e.addView(DotsSpinner(ctx, if (sing) One.PURPLE else GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
+                e.addView(DotsSpinner(ctx, if (sing) One.PRI else GOLD), DK.llp(Ui.dpi(26f), Ui.dpi(26f)))
                 e.addView(Ui.text(ctx, "Request sent", if (big) 11f else 10f, ink), DK.llp(DK.WRAP, DK.WRAP, t = 7f))
                 e.addView(Ui.text(ctx, if (big) "Waiting for host…" else "Waiting…", 10f, if (sing) One.SUB else SUBTLE, false), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
                 addView(e, DK.flp())
@@ -751,7 +751,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             val on = person != null && !person.muted && page.speakingNow(person.uid)
             if (sing) {
                 if (person == null) frame.setStroke(Ui.dpi(1.5f), Ui.c("#B9A9F8"), Ui.dp(5f), Ui.dp(4f))
-                else frame.setStroke(Ui.dpi(if (on) 3f else 1.5f), if (on) One.PURPLE else EDGE)
+                else frame.setStroke(Ui.dpi(if (on) 3f else 1.5f), if (on) One.PRI else EDGE)
                 return
             }
             if (big) { frame.setStroke(0, Color.TRANSPARENT); return }
@@ -905,7 +905,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         val uid = m.optString("user_id")
         val user = JSONObject().put("user_id", uid).put("profile_id", m.optString("profile_id")).put("name", name).put("photo", m.optString("photo"))
         fun sys(s: CharSequence, color: Int = SUBTLE): TextView = Ui.text(ctx, s, 11f, if (sing) One.SUB else color, false).apply { setPadding(Ui.dpi(4f), Ui.dpi(2f), Ui.dpi(4f), Ui.dpi(2f)); setLineSpacing(0f, 1.15f) }
-        fun who(sb: SpannableStringBuilder, color: Int) { val a = sb.length; sb.append(name); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (sing) One.PURPLE else color), a, sb.length, 0) }
+        fun who(sb: SpannableStringBuilder, color: Int) { val a = sb.length; sb.append(name); sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (sing) One.PRI else color), a, sb.length, 0) }
         val v: View = when (kind) {
             "system" -> sys(m.optString("text"))
             "join" -> sys(SpannableStringBuilder().also { who(it, SUBTLE); it.append(" joined") })

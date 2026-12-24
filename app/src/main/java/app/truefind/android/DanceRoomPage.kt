@@ -1287,7 +1287,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 if (m.optInt("count") > 1) { val c0 = sb.length; sb.append(" x${m.optInt("count")}"); sb.setSpan(ForegroundColorSpan(Ui.c("#ffe08a")), c0, sb.length, 0) }
                 if (m.optString("to_name").isNotBlank()) { val t0 = sb.length; sb.append(" → ${m.optString("to_name")}"); sb.setSpan(ForegroundColorSpan(Ui.ca("#ffffff", 0.9f)), t0, sb.length, 0) }
             } else {
-                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (duel()) One.PURPLE else Color.WHITE), 0, sb.length, 0)
+                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (duel()) One.PRI else Color.WHITE), 0, sb.length, 0)
                 sb.append(" ").append(DK.tagOf(m.optString("user_id"))).append(" ")
                 if (kind == "join") { val j0 = sb.length; sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (duel()) One.SUB else Ui.c("#EFD7FF")), j0, sb.length, 0) } else sb.append(m.optString("text"))
             }
@@ -1530,7 +1530,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             sides.forEachIndexed { i, p ->
                 val half = FrameLayout(ctx).apply {
                     background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                        if (p == null) intArrayOf(Ui.c("#9C86FF"), One.PURPLE) else if (i == 0) intArrayOf(Ui.c("#FFE1D3"), Ui.c("#FFD0DC")) else intArrayOf(Ui.c("#E3DBFF"), Ui.c("#D5E6FF")))
+                        if (p == null) intArrayOf(Ui.c("#9C86FF"), One.PRI) else if (i == 0) intArrayOf(Ui.c("#FFE1D3"), Ui.c("#FFD0DC")) else intArrayOf(Ui.c("#E3DBFF"), Ui.c("#D5E6FF")))
                 }
                 DK.roundClip(half, 16f)
                 if (p == null) half.addView(emptySeat(i), DK.flp())
@@ -1549,9 +1549,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                     // votes: a tap gives the free vote
                     val uid = p.optString("user_id")
                     val mine = me()?.optString("vote") == uid && uid.isNotEmpty()
-                    val tv = DK.t(ctx, "0", 15f, if (mine) Color.WHITE else One.PURPLE).apply {
-                        gravity = Gravity.CENTER; background = DK.pill(if (mine) One.PURPLE else Color.WHITE); setPadding(Ui.dpi(13f), 0, Ui.dpi(14f), 0)
-                        val c = if (mine) Color.WHITE else One.PURPLE
+                    val tv = DK.t(ctx, "0", 15f, if (mine) Color.WHITE else One.PRI).apply {
+                        gravity = Gravity.CENTER; background = DK.pill(if (mine) One.PRI else Color.WHITE); setPadding(Ui.dpi(13f), 0, Ui.dpi(14f), 0)
+                        val c = if (mine) Color.WHITE else One.PRI
                         setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.HEART, c, 16f, c), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
                         contentDescription = (if (mine) "Voted for " else "Vote for ") + p.optString("name")
                         if (!onStage()) { setOnClickListener { if (running()) vote(uid) else screen.showToast("Voting opens when the battle starts") }; Ui.pressable(this, .95f) }
@@ -1564,7 +1564,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
             people.addView(col, DK.flp())
             people.addView(One.title(ctx, "VS", 17f).apply {
-                setTextColor(Color.WHITE); gravity = Gravity.CENTER; background = DK.oval(One.PURPLE, Color.WHITE, 3f)
+                setTextColor(Color.WHITE); gravity = Gravity.CENTER; background = DK.oval(One.PRI, Color.WHITE, 3f)
             }, DK.flp(Ui.dpi(46f), Ui.dpi(46f), Gravity.CENTER))
             val tt = Ui.text(ctx, "", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; fontFeatureSettings = "tnum"; background = DK.pill(One.INK); setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0) }
             timerText = tt
