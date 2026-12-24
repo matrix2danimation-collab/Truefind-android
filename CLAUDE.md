@@ -109,3 +109,8 @@
   Video or audio only. The other live rooms stay dark and as they were.
 - **Live Dance room (owner, 24 Dec 2026, his pick A, locked; `DanceRoomPage.rebuildDuel`):** white page, one dancer in the upper half, one
   in the lower, VS between, comments under them. Not side by side.
+- **Opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave" of twelve, with the moving logo):** the phone shows the logo's sign on
+  white the moment the app is tapped (`open_mark.xml`, `Theme.TrueFind.Open`); `OpeningView` carries on from the same place and size:
+  bars move, the tick pops in, the name slides out, a light purple voice wave rises from the bottom, then it fades into the page (about 1.4
+  seconds, the whole name standing about 0.6 of them: his ask; pages get ready under it). Only when opened by the icon: never over a call, a tapped notification or a link. A touch
+  ends it. Phone animations off = the same picture, still. Test: set `open` (Android 14), `open30` (Android 11).

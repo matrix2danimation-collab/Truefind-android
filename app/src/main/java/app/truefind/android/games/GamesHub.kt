@@ -45,7 +45,9 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
 
     private val live = listOf(
         Live("heart-chase", "Heart Chase Boxes", "4 secret boxes, dhoondo pehle", listOf("Users" to "1 vs 1", "Timer" to "15 sec turns"), HubArt.heart, HubArt.heartShadow, "#fff8fc", "#fbe9f6"),
-        Live("mood-changer", "Mood Changer", "Mood share karo, baat karo", listOf("Users" to "1 vs 1", "Mic" to "Voice call"), HubArt.mood, HubArt.moodShadow, "#f9f8ff", "#ebe6ff"),
+        // owner, 24 Dec 2026: Heart Chase Boxes is back; Mood Changer and the two adventures stay off (removed 16 Dec)
+        // Memory Match: the small game for one that Home's Games card opened (22 Dec)
+        Live("memory-match", "Memory Match", "Find all 6 pairs", listOf("Users" to "Just you", "Timer" to "Quick round"), MEMORY_ART, emptyList(), "#f9f8ff", "#ebe6ff"),
         // ClueMe is off the Games page (owner, 1 Dec: only the first two games); its screens stay in the app.
         // Dress Code was removed from the app completely (owner, 7 Dec 2026).
         // Live("clue-me", "ClueMe", "Clue do, naam bujhao", listOf("Users" to "1 vs 1", "Timer" to "${NameGuess.ROUND_SECONDS} sec rounds"), HubArt.clue, HubArt.clueShadow, "#f9f8ff", "#eeeaff"),
@@ -102,15 +104,10 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         // ── Play now ──
         col.addView(G.hbox(ctx).apply {
             addView(P8.t(ctx, "Play now", 20f, P8.ink, Ui.black), G.lpw(1f))
-            addView(P8.t(ctx, "${live.size + 2} games", 13f, P8.violet, Ui.black))
+            addView(P8.t(ctx, "${live.size} games", 13f, P8.violet, Ui.black))
         }, G.lp(G.MATCH, G.WRAP).m(16f, 24f, 16f, 0f))
         val cards = G.vbox(ctx, 14f)
         live.forEachIndexed { i, g -> cards.addView(gameCard(ctx, g, i).also { gameCards.add(it) }, G.lp(G.MATCH, G.WRAP)) }
-        listOf("rescue", "island").forEach { key ->
-            val card = adventureCard(ctx, key == "island") { openGame(key) }
-            gameCards.add(card)
-            cards.addView(card, G.lp(G.MATCH, G.WRAP))
-        }
         col.addView(cards, G.lp(G.MATCH, G.WRAP).m(16f, 12f, 16f, 0f))
         trustT = P8.t(ctx, "", 12f, P8.sub, Ui.bold)
         trust = G.hbox(ctx, 6f, Gravity.CENTER).apply {
@@ -336,7 +333,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         col.addView(P8.t(ctx, g.title, 19f, P8.ink, Ui.black))
         col.addView(P8.t(ctx, g.sub, 12.5f, P8.sub, Ui.medium), G.lp(G.WRAP, G.WRAP).m(t = 3f))
         val chips = G.hbox(ctx, 6f)
-        chips.addView(P8.lchip(ctx, "Users", "1 vs 1"), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f)))
+        g.tags.firstOrNull()?.let { (ic, t) -> chips.addView(P8.lchip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f))) }
         g.tags.lastOrNull()?.let { (ic, t) -> chips.addView(P8.lchip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f))) }
         col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 9f))
         val play = G.hbox(ctx, 6f, Gravity.CENTER).apply {
@@ -389,6 +386,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
     private fun openGame(key: String) {
         when (key) {
             "clue-me" -> openClueSheet()
+            "memory-match" -> app.truefind.android.MemoryMatch.show(context)
             else -> layer.open(key)
         }
     }
@@ -510,3 +508,6 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         return android.graphics.drawable.InsetDrawable(d, px, px, px, px)
     }
 }
+
+/** Memory Match's picture on its card: two cards face down, two turned over (a heart, a star) */
+private const val MEMORY_ART = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 130"><circle cx="76" cy="66" r="58" fill="#EFEAFF"/><rect x="30" y="22" width="40" height="50" rx="9" fill="#6C4BFF"/><text x="50" y="55" font-size="24" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="sans-serif">?</text><rect x="80" y="22" width="40" height="50" rx="9" fill="#ffffff" stroke="#D9CFFF" stroke-width="2"/><path d="M100 58c-7-5-11-8-11-13a6 6 0 0 1 11-3a6 6 0 0 1 11 3c0 5-4 8-11 13z" fill="#EC407A"/><rect x="30" y="80" width="40" height="34" rx="9" fill="#ffffff" stroke="#D9CFFF" stroke-width="2"/><path d="M50 87l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="#F7B500"/><rect x="80" y="80" width="40" height="34" rx="9" fill="#8B6CFF"/><text x="100" y="104" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="sans-serif">?</text></svg>"""

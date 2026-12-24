@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the first thing on the screen while the app starts (phones before Android 12; newer ones: values-v31/themes.xml) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/t36_bg" />
+    <item android:drawable="@drawable/open_mark" android:width="288dp" android:height="288dp" android:gravity="center" />
+</layer-list>
