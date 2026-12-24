@@ -102,3 +102,5 @@
   the city; the call mark at the face's foot stays (Voice purple, Video black). The zig-zag, the drift and the sizes are unchanged.
 - **Live Dance (owner, 24 Dec 2026): its inside pages are taken out for now** (`LiveDanceScreen.SOON = true`): Home's card and Live's
   tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
+- **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
+  (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.

@@ -1776,6 +1776,9 @@ class MainActivity : ComponentActivity() {
             step("8 the Join list", 9000) { live.previewOpen("wish") }
             step("9 the dance lives", 9000) { router.reset("/"); navigate("/dance") }
             step("10 a dance battle", 34_000) { navigate("/dance/" + LiveDemo.DANCE) }
+            step("11 no one live", 9000) { LiveDemo.empty = true; router.reset("/"); LiveHomePage.wanted = "live"; navigate("/live"); live.loadHome() }
+            step("12 no one singing", 9000) { router.reset("/"); LiveHomePage.wanted = "sing"; navigate("/live") }
+            step("13 the dance list", 9000) { router.reset("/"); LiveHomePage.wanted = "dance"; navigate("/live") }
             root.postDelayed({
                 Perf.report(this).lines().forEach { say("perf| $it") }
                 say("liveroom end: ${LiveDemo.sent} texts, gifts and Super Chats came in")

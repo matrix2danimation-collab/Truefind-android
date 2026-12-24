@@ -322,19 +322,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { if (dance) loadDance(true) else screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP, l = 16f, r = 16f))
             }
+            // owner, 24 Dec 2026: no one live in a kind of room → "Coming soon", the same for every kind (LiveSoon.kt)
             T_SOON, T_EMPTY -> {
-                val soon = it.type == T_SOON
-                val c = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-                    setBackgroundColor(Color.WHITE)
-                    setPadding(Ui.dpi(18f), Ui.dpi(30f), Ui.dpi(18f), Ui.dpi(36f))
-                }
-                c.addView(FrameLayout(ctx).apply {
-                    background = DK.oval(One.TINT)
-                    addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, DK.PURPLE, 34f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-                }, DK.llp(Ui.dpi(78f), Ui.dpi(78f)))
-                c.addView(DK.t(ctx, if (soon) "Live Dance is coming soon" else when (filter) { "sing" -> "No one is singing right now"; "dance" -> "No one is dancing right now"; else -> "No one is live right now" }, 18f, DK.INK, true, 0).apply { One.asTitle(this); gravity = Gravity.CENTER }, DK.llp(DK.WRAP, DK.WRAP, t = 14f, b = 4f))
-                c.addView(DK.t(ctx, if (soon) "A new Live Dance is on its way." else if (screen.home?.optBoolean("can_host") == true) "Go live and invite people to your seats." else "Check back soon. New lives start all the time.", 14.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+                val c = LiveSoon.view(ctx, when (filter) { "sing" -> LiveKind.SING; "dance" -> LiveKind.DANCE; else -> LiveKind.TALK })
+                c.setPadding(c.paddingLeft, Ui.dpi(70f), c.paddingRight, Ui.dpi(36f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP))
                 c.fadeUpIn()
             }
