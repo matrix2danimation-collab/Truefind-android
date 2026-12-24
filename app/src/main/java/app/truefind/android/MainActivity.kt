@@ -1434,6 +1434,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         opening = v
+        // Android 12 and up fades its own start picture out first: the logo went pale for a moment and came back. It is taken
+        // away in one go instead, with the same logo already standing under it.
+        if (android.os.Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { p -> p.remove(); opening?.uncovered() }
         @Suppress("DEPRECATION")
         window.navigationBarColor = Color.TRANSPARENT
         decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

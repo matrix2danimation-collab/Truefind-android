@@ -26,7 +26,10 @@ class OpeningView(ctx: Context) : View(ctx) {
 
     private val wave = arrayOf(Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#EDE7FF") }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.c("#E1D7FF") })
     private val still = android.os.Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()
-    private var t = -WAIT      // ms since the logo began to move
+    private var t = -40f       // ms since the logo began to move
+    /** Android 12 and up: the phone's own start picture still lies over this (MainActivity lets go of it), nothing moves yet */
+    private var covered = android.os.Build.VERSION.SDK_INT >= 31
+    private val uncover = Runnable { uncovered() }
     private var last = 0L
     private var gone = false
     private val giveUp = Runnable { finish() }
@@ -38,11 +41,20 @@ class OpeningView(ctx: Context) : View(ctx) {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    /** the phone's start picture is gone: the logo, in the same place, begins to move */
+    fun uncovered() {
+        if (!covered) return
+        covered = false
+        removeCallbacks(uncover)
+        last = SystemClock.uptimeMillis()
+        invalidate()
+    }
+
     /** ends it now (a call comes in, a touch, its time is over) */
     fun finish() {
         if (gone) return
         gone = true
-        removeCallbacks(giveUp)
+        removeCallbacks(giveUp); removeCallbacks(uncover)
         // (never while the window is drawing or handing out a touch)
         post { (parent as? ViewGroup)?.removeView(this); onGone?.invoke() }
     }
@@ -76,7 +88,11 @@ class OpeningView(ctx: Context) : View(ctx) {
         super.onDraw(canvas)
         if (gone) return
         val now = SystemClock.uptimeMillis()
-        if (last == 0L) { postDelayed(giveUp, 2600L); if (still) t = SETTLED }
+        if (last == 0L) {
+            postDelayed(giveUp, 3200L)
+            if (covered) postDelayed(uncover, 700L)   // (should the phone never say its picture is gone)
+            if (still) t = SETTLED
+        } else if (covered) { }
         // (a frame held up by a page getting ready doesn't make the movement jump)
         else t += min(now - last, 40L).toFloat()
         last = now
@@ -104,14 +120,12 @@ class OpeningView(ctx: Context) : View(ctx) {
         Brand.drawName(canvas, left - (1f - n) * 60f / 1476f * lw, top, lh, n)
 
         if (t >= FADE_AT) alpha = 1f - part(FADE_AT, FADE)
-        if (t >= FADE_AT + FADE) finish() else postInvalidateOnAnimation()
+        if (t >= FADE_AT + FADE) finish() else if (!covered) postInvalidateOnAnimation()
     }
 
     private companion object {
         /** the sign's height in open_mark.xml */
         const val MARK_DP = 92f
-        /** the phone's own start picture needs a moment to go away (Android 12 and up) */
-        val WAIT = if (android.os.Build.VERSION.SDK_INT >= 31) 200f else 40f
         const val SETTLED = 640f
         const val FADE_AT = 920f
         const val FADE = 180f

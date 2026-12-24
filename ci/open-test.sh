@@ -13,7 +13,7 @@ anim() { for s in window_animation_scale transition_animation_scale animator_dur
 film() { # name, command…
   local n="$1"; shift
   adb logcat -c
-  adb shell screenrecord --time-limit 16 --bit-rate 12000000 /sdcard/$n.mp4 & local p=$!
+  adb shell screenrecord --size 540x1200 --time-limit 16 --bit-rate 6000000 /sdcard/$n.mp4 & local p=$!
   sleep 1.5; adb shell "$*" > /dev/null 2>&1; wait $p; sleep 1
   adb pull /sdcard/$n.mp4 "$OUT/$n.mp4" > /dev/null 2>&1
   adb exec-out screencap -p > "$OUT/$n-end.png"
