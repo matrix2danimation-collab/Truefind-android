@@ -307,6 +307,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         bootAt = android.os.SystemClock.uptimeMillis()
+        setTheme(R.style.Theme_TrueFind)   // (the start picture's theme was only for the moment before this)
         super.onCreate(savedInstanceState)
         Ui.init(this)
         SecureScreen.attach(this)   // no screenshots of calls, lives, the face check, chat photos (15 Dec 2026)
@@ -359,6 +360,7 @@ class MainActivity : ComponentActivity() {
         // (App Health: 21 restarts in 11 days, none before the ask, none on a phone that ignores it). What made 90 heavy
         // then is gone: moving things draw in every other frame there (FrameGate), cards are drawn once.
         addNavyStrip()
+        if (savedInstanceState == null) showOpening()
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { sizeSecretPage() } }
@@ -450,7 +452,7 @@ class MainActivity : ComponentActivity() {
         calls = CallManager(this, root, object : CallManager.Host {
             override fun path() = this@MainActivity.path + this@MainActivity.search
             override fun go(path: String) { if (callPreview.isEmpty()) navigate(path) }
-            override fun changed() { if (overLock && !calls.busyWithCall) showOverLock(false); update(); goOnline.callsChanged() }
+            override fun changed() { if (calls.busyWithCall) opening?.finish(); if (overLock && !calls.busyWithCall) showOverLock(false); update(); goOnline.callsChanged() }
             override fun askPerms(video: Boolean, done: (Boolean) -> Unit) = askCallPerms(video, done)
             // a Reconnect call that could not reach her: Explore's Random Match puts him through to another girl
             override fun randomInstead(type: String, insteadOf: String) {
@@ -1413,6 +1415,30 @@ class MainActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
     }
 
+    private var opening: OpeningView? = null
+    /**
+     * The opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave"): only when the app is opened by its icon — never over
+     * a call, a tapped notification, a link or a test scene. The pages get ready under it, so it holds nothing up.
+     */
+    private fun showOpening() {
+        val i = intent ?: return
+        if (i.action != Intent.ACTION_MAIN || i.data != null || i.hasExtra(Push.EXTRA_CALL) || i.hasExtra(Push.EXTRA_URL)) return
+        if (BuildConfig.SELF_UPDATE && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
+        val decor = window.decorView as? ViewGroup ?: return
+        val v = OpeningView(this)
+        v.onGone = {
+            if (opening === v) {
+                opening = null
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = navNow ?: T36.BG
+            }
+        }
+        opening = v
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = Color.TRANSPARENT
+        decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
     /** the navy strip over the top of the whole window (above every page, layer and opening animation) */
     private fun addNavyStrip() {
         val decor = window.decorView as? ViewGroup ?: return
@@ -1462,6 +1488,7 @@ class MainActivity : ComponentActivity() {
     private fun navStrip(col: Int) {
         if (navNow == col) return
         navNow = col
+        if (opening != null) return   // (the opening screen runs on under the phone's buttons; it hands the colour over as it goes)
         @Suppress("DEPRECATION")
         window.navigationBarColor = col
         // dark buttons on a light strip, light buttons on a dark one (the night call screens, 11 Dec 2026)

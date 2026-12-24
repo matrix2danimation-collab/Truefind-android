@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and up always shows its own start picture: white with the logo's sign in its middle -->
+    <style name="Theme.TrueFind.Open" parent="Theme.TrueFind">
+        <item name="android:windowSplashScreenBackground">@color/t36_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/open_mark</item>
+    </style>
+</resources>
