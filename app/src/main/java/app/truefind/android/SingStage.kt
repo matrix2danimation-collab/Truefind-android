@@ -24,20 +24,29 @@ class SingStage(ctx: Context, private val host: View, private val hostChip: View
     /** a short page (the keyboard is open): no bands, so the chat keeps its room */
     private var bands = true
 
+    private companion object { val pool: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor() }
+
     init {
         clipChildren = false
         addView(bandTop); addView(host); addView(hostChip); addView(bandBottom)
     }
 
     private fun band(pic: Int) = ImageView(context).apply {
-        setImageResource(pic); scaleType = ImageView.ScaleType.FIT_CENTER
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        // (read away from the screen's thread: opening the room must not wait for them)
+        val img = this
+        val res = resources
+        pool.execute {
+            val b = try { android.graphics.BitmapFactory.decodeResource(res, pic, android.graphics.BitmapFactory.Options().apply { inScaled = false }) } catch (e: Throwable) { null }
+            if (b != null) img.post { img.setImageBitmap(b) }
+        }
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     fun addSeat(v: View) { seats.add(v); addView(v) }
 
     /** [pageH]: the whole room's height */
-    fun fit(pageH: Int): Int { bands = pageH >= Ui.dpi(560f); return (pageH * if (bands) 0.6f else 0.5f).toInt() }
+    fun fit(pageH: Int): Int { bands = pageH >= Ui.dpi(560f); return (pageH * if (!bands) 0.5f else if (pageH < Ui.dpi(690f)) 0.66f else 0.6f).toInt() }
 
     private fun exact(px: Int) = MeasureSpec.makeMeasureSpec(max(0, px), MeasureSpec.EXACTLY)
     private var hostH = 0

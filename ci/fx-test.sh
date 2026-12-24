@@ -150,15 +150,15 @@ elif [ "$LIVE" = audit ]; then
   waitlog "fx step audit end" 200
 elif [ "$LIVE" = liveroom ]; then
   waitlog "fx step liveroom 1 " 60 && { sleep 6; shot fx-lr-1-list; }
-  waitlog "fx step liveroom 2 " 60 && { sleep 6; shot fx-lr-2-room; sleep 14; shot fx-lr-2-room-busy; }
+  waitlog "fx step liveroom 2 " 60 && { sleep 6; shot fx-lr-2-room; sleep 14; shot fx-lr-2-room-busy; adb shell input tap 300 2245; sleep 2; shot fx-lr-2-keyboard; adb shell input keyevent 4; }
   waitlog "fx step liveroom 3 " 60 && { sleep 4; shot fx-lr-3-gifts; }
   if waitlog "fx step liveroom 5 " 60; then
     for k in 1 2 3 4; do adb shell input swipe 540 1500 540 500 180; sleep 5; done; shot fx-lr-5-next
   fi
-  waitlog "fx step liveroom 7 " 90 && { sleep 8; shot fx-lr-7-host; sleep 16; shot fx-lr-7-host-busy; }
+  waitlog "fx step liveroom 7 " 90 && { sleep 8; shot fx-lr-7-host; sleep 13; shot fx-lr-7-host-busy; adb shell wm size 1080x1700; sleep 4; shot fx-lr-7-short-phone; adb shell wm size reset; }
   waitlog "fx step liveroom 8 " 60 && { sleep 4; shot fx-lr-8-joinlist; }
   waitlog "fx step liveroom 9 " 60 && { sleep 5; shot fx-lr-9-dance; }
-  waitlog "fx step liveroom 10 " 60 && { sleep 7; shot fx-lr-10-battle; sleep 14; shot fx-lr-10-battle-busy; }
+  waitlog "fx step liveroom 10 " 60 && { sleep 7; shot fx-lr-10-battle; sleep 11; shot fx-lr-10-battle-busy; adb shell wm size 1080x1700; sleep 4; shot fx-lr-10-short-phone; adb shell wm size reset; }
   for k in 11 12 13; do waitlog "fx step liveroom $k " 60 && { sleep 5; shot fx-lr-$k-empty; }; done
   waitlog "fx step liveroom end" 60
   adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|Views:|Graphics:|Native Heap:" > "$OUT/mem.txt"

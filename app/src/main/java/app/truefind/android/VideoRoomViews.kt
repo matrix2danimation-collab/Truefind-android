@@ -684,10 +684,14 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
             // the name fits the box: its pill's padding, the mic and the gaps take about 34 dp
+            if (sing && !big) centerTx.visibility = if (lowBox()) View.GONE else View.VISIBLE
             if (!big) { val m = max(Ui.dpi(30f), w - Ui.dpi(36f)); if (m != nameMax) { nameMax = m; nameTx.maxWidth = m } }
         }
 
         fun personId(): String? = p?.id
+
+        /** a low box (a short phone, the keyboard open): only the photo and the name, so "Audio only" never touches the name */
+        private fun lowBox() = sing && !big && height in 1 until Ui.dpi(86f)
 
         /** a tap on the big screen: the keyboard goes away; a guest in it opens their sheet (the host is in the top bar) */
         private fun tappedBig() {
@@ -1247,6 +1251,7 @@ object LoungeSheets {
         val s = LiveSheets.sheet(screen, if (host) "You are live" else "Your seat")
         val rate = page.me()?.optInt("seat_rate") ?: 0
         s.note(when {
+            host && page.isSinging() -> "You are in the big box. Tap a singer to mute them or take them off the seat."
             host -> "You are in the big box. Tap a guest to mute them, put them in the big box or take them off the seat."
             rate > 0 -> "You are on ${if (audio) "audio only" else "video"}: $rate coins a minute, paid one minute at a time."
             else -> "You are on ${if (audio) "audio only" else "video"}."

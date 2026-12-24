@@ -149,7 +149,7 @@ object LiveRoomSheets {
             val hm = live.optBoolean("host_muted")
             add(if (hm) DIcon.MIC else DIcon.MIC_OFF, if (hm) "Allow to speak" else "Mute") { s.close(); page.act("mute", JSONObject().put("user_id", u.optString("user_id")).put("muted", !hm), if (hm) "They can speak again" else "Muted") }
             // a Video Lounge: the host puts a video guest in the big box (and back)
-            if (video && !audioGuest) {
+            if (video && !audioGuest && !page.isSinging()) {   // (in a singing room the host stays on top)
                 val star = page.spotlightId() == u.optString("user_id")
                 add(DIcon.VIDEO, if (star) "Back to the small box" else "Show in the big box") { s.close(); page.setSpotlight(if (star) "" else u.optString("user_id")) }
             }
@@ -599,7 +599,7 @@ object LiveRoomSheets {
                     col.removeAllViews()
                     col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(chips) }, DK.llp(b = 10f))
                     col.addView(rv, DK.llp(DK.MATCH, DK.WRAP))
-                    if (page.isHost()) col.addView(DK.t(ctx, if (page.isVideoRoom()) "Tap a person to mute a guest, show them in the big box, or remove them from the seat or the room." else "Tap a person to mute a Co-Host, remove them from the seat or from the room.", 12.5f, DK.SUB, false, 0), DK.llp(l = 2f, t = 10f))
+                    if (page.isHost()) col.addView(DK.t(ctx, if (page.isSinging()) "Tap a person to mute a singer, or remove them from the seat or the room." else if (page.isVideoRoom()) "Tap a person to mute a guest, show them in the big box, or remove them from the seat or the room." else "Tap a person to mute a Co-Host, remove them from the seat or from the room.", 12.5f, DK.SUB, false, 0), DK.llp(l = 2f, t = 10f))
                     s.scrollTarget = rv
                 }
                 chips.removeAllViews()

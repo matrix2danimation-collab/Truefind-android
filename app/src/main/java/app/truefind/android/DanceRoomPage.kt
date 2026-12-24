@@ -1328,6 +1328,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             if (!duel) box.elevation = Ui.dp(6f)
             box.outlineSpotShadowColorCompat(Ui.c("#412c9b"))
             if (!team() && !duel) DK.roundClip(box, 24f)
+            if (duel) box.clipChildren = false   // (hearts may drift past their own strip: they were cut at its left edge)
             people.clipChildren = false
             box.addView(people, DK.flp())
             // top line: LIVE · viewers … host tag · sound

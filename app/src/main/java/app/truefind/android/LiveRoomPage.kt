@@ -597,7 +597,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     /** the person in the big box: the guest the host put there, else the host */
     private fun bigUid(): Int {
         val s = st ?: return 0
-        val id = spotlightId()
+        val id = if (isSinging()) "" else spotlightId()
         if (id.isNotEmpty()) DK.arr(s.optJSONArray("cohosts")).firstOrNull { it.optString("user_id") == id }?.let { return it.optInt("agora_uid") }
         return s.optJSONObject("host")?.optInt("agora_uid") ?: 0
     }
