@@ -333,7 +333,7 @@ class GamesHub(ctx: Context, layer: GamesLayer) : GameScreen(ctx, layer) {
         col.addView(P8.t(ctx, g.title, 19f, P8.ink, Ui.black))
         col.addView(P8.t(ctx, g.sub, 12.5f, P8.sub, Ui.medium), G.lp(G.WRAP, G.WRAP).m(t = 3f))
         val chips = G.hbox(ctx, 6f)
-        chips.addView(P8.lchip(ctx, "Users", "1 vs 1"), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f)))
+        g.tags.firstOrNull()?.let { (ic, t) -> chips.addView(P8.lchip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f))) }
         g.tags.lastOrNull()?.let { (ic, t) -> chips.addView(P8.lchip(ctx, ic, t), LinearLayout.LayoutParams(G.WRAP, G.dpi(24f))) }
         col.addView(chips, G.lp(G.WRAP, G.WRAP).m(t = 9f))
         val play = G.hbox(ctx, 6f, Gravity.CENTER).apply {
