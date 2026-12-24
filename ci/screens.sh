@@ -202,6 +202,15 @@ if [ "$SET" = asks ]; then
   rshot a08-gift-low 5 --es tf_open giftlow
   R="--es tf_preview recent"
   TAPTO="Reconnect with Riya" rshot a09-tapped-chat 8
+  # "Reconnect with Riya" after a call, delivered the way Google Play services does it: over the open app, and with the app away
+  ask() { T 20 adb shell "am broadcast -n $PKG/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE -c $PKG --es from 923989420150 --es google.message_id m$RANDOM$RANDOM --es google.delivered_priority high --es google.original_priority high --es t ask --es title 'Reconnect with Riya' --es body 'You talked for 12 min. Tap to chat and call again.' --es tag ask-demo-u3 --es from_id demo-u3 --es url /chats --es name Riya" >> "$OUT/broadcasts.txt" 2>&1; }
+  R="--es tf_preview home"
+  rshot a10-home 6
+  T 15 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+  ask; sleep 1.5; T 60 adb exec-out screencap -p > "$OUT/a11-note-app-open.png"
+  sleep 8; T 10 adb shell input keyevent KEYCODE_HOME; sleep 2
+  ask; sleep 2; T 15 adb shell cmd statusbar expand-notifications; sleep 2; T 60 adb exec-out screencap -p > "$OUT/a12-note-app-away.png"
+  T 20 adb logcat -d -s TFDBG:I | grep "push" > "$OUT/push-log.txt"
   alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
   exit 0
 fi
