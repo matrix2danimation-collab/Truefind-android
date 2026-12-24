@@ -15,8 +15,11 @@ class RouterClosedPagesTest {
         }
     }
 
-    @Test fun oldGamesOpenHome() {
-        for (l in listOf("/games", "/games/heart-chase", "/games?x=1")) assertEquals(l, "/", opened(l))
+    /** owner, 24 Dec 2026: the Games page and Heart Chase Boxes are back; the other old games open the Games page */
+    @Test fun gamesBackWithHeartChase() {
+        for (l in listOf("/games", "/games?x=1")) assertEquals(l, "/games", opened(l))
+        assertEquals("/games/heart-chase", opened("/games/heart-chase"))
+        for (l in listOf("/games/mood-changer", "/games/clue-me")) assertEquals(l, "/games", opened(l))
     }
 
     /** the old photo editor asks for two photos nobody can add any more: its links open Edit profile (23 Dec 2026) */
