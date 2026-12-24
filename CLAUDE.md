@@ -113,3 +113,5 @@
   that chat; a boy has **2 free messages** (the Hi + one), then a token; 1 token = 1 person. After a call nobody reconnected in, both
   phones get "Reconnect with …"; when one of them reconnected, nobody does. Gifts in every chat are paid with **True Find coins**
   (one wallet; the old "secret" wallet is never read or charged for them).
+- **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
+  (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.

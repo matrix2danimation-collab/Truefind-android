@@ -32,6 +32,8 @@ internal object LiveDemo {
     /** how many texts the rooms have been given so far (the test writes it down) */
     var sent = 0; private set
 
+    /** test: nobody is live (the "Coming soon" lists, 24 Dec 2026) */
+    @Volatile var empty = false
     fun start() {
         LiveApi.fake = { name, body -> answer(name, body) }
         DanceApi.fake = { name, body -> danceAnswer(name, body) }
@@ -95,7 +97,7 @@ internal object LiveDemo {
         if (name != "liveRoom") return Demo.function(name, body)
         val id = body.optString("room_id").ifEmpty { ROOM }
         return when (body.optString("action")) {
-            "home" -> ok(JSONObject().put("rooms", JSONArray().apply { for (k in 1..6) put(room(k)) }).put("can_host", true).put("need_face", false).put("my_room", JSONObject.NULL).put("is_admin", false)
+            "home" -> ok(JSONObject().put("rooms", JSONArray().apply { if (!empty) for (k in 1..6) put(room(k)) }).put("can_host", true).put("need_face", false).put("my_room", JSONObject.NULL).put("is_admin", false)
                 .put("categories", JSONArray(listOf("Chat", "Music", "Friends", "Advice", "Fun"))).put("languages", JSONArray(listOf("Hindi", "English", "Hinglish", "Punjabi")))
                 .put("fee", JSONObject().put("video", 90).put("audio", 10)).put("me", JSONObject().put("user_id", "demo-me").put("name", "Aman").put("gender", "m"))
                 .put("seat_rates", JSONObject().put("video", 6).put("audio", 4)).put("viewer_cap", JSONObject().put("base", 0).put("video", 20).put("audio", 11))

@@ -80,18 +80,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         orientation = android.widget.LinearLayout.VERTICAL
         setBackgroundColor(Color.WHITE)
         addView(One.bar(context, "Live Dance") { nav.back() }, android.widget.LinearLayout.LayoutParams(-1, -2))
-        val mid = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
-            setPadding(Ui.dpi(28f), 0, Ui.dpi(28f), Ui.dpi(90f))
-            addView(android.widget.ImageView(context).apply {
-                setImageResource(R.drawable.tf_live_dance); adjustViewBounds = true
-                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, android.widget.LinearLayout.LayoutParams(-2, Ui.dpi(210f)))
-            addView(One.title(context, "Coming soon", 24f).apply { gravity = android.view.Gravity.CENTER },
-                android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
-            addView(Tf.t(context, "A new Live Dance is on its way.", 15f, One.SUB).apply { gravity = android.view.Gravity.CENTER },
-                android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-        }
+        val mid = LiveSoon.view(context, LiveKind.DANCE).apply { setPadding(paddingLeft, 0, paddingRight, Ui.dpi(90f)) }
         addView(mid, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
