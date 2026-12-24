@@ -324,6 +324,22 @@ class CallView(
         Ui.pressable(this, .96f)
     }
 
+    private var reconnecting = false
+    /** Reconnect on "Call ended" (owner, 24 Dec 2026): "Hi 👋" goes to this very person and our chat opens; if that can't be
+     *  done now, Reconnect opens, where their request waits on top */
+    private fun reconnectNow() {
+        val who = session.peerId
+        if (reconnecting) return
+        if (session.practice || who.isEmpty()) { leave("/chats"); return }
+        reconnecting = true
+        Api.invoke("reconnect", JSONObject().put("action", "start").put("other_user_id", who).put("stay", true)) { r ->
+            reconnecting = false
+            if (closing) return@invoke
+            val id = r.data.optString("match_id")
+            leave(if (r.ok && id.isNotEmpty()) "/chat/$id" else "/chats")
+        }
+    }
+
     private fun openPeer() {
         if (peerPage != null) return
         val p = PeerPage(context, session) { closePeer() }
@@ -915,7 +931,7 @@ class CallView(
             endedLabel.fontFeatureSettings = "tnum"
             card.addView(endedLabel.free(), Tf.ll(t = 6f))
             card.addView(endedNote.free(), Tf.ll(t = 8f))
-            card.addView(reconnectButton(ctx, true) { leave("/chats") }, Tf.ll(Ui.dpi(240f), Ui.dpi(One.BTN), t = 18f))
+            card.addView(reconnectButton(ctx, true) { reconnectNow() }, Tf.ll(Ui.dpi(240f), Ui.dpi(One.BTN), t = 18f))
             card.addView(One.textBtn(ctx, "Back") { session.onCallEnded() }, Tf.ll(Tf.M, Ui.dpi(46f), t = 4f))
             endedOverlay.addView(card, LayoutParams(-2, -2, Gravity.CENTER))
             endedOverlay.setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f))

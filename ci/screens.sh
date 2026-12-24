@@ -88,7 +88,7 @@ if [ "$SET" = rc7 ]; then bash ci/rc7-screens.sh "$APK" "$OUT"; exit 0; fi
 # Reconnect paid with True Find coins (owner, 7 Dec 2026): Wallet, plan card, Home #New Chat (ci/rcc-screens.sh)
 if [ "$SET" = rcc ]; then bash ci/rcc-screens.sh "$APK" "$OUT"; exit 0; fi
 # ── native Recent (/chats): the calls, a person's card and full profile, the messages ──
-if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = livedeck ] || [ "$SET" = scalelive ] || [ "$SET" = eight ] || [ "$SET" = webadmin ]; then
+if [ "$SET" = recent ] || [ "$SET" = homepol ] || [ "$SET" = showq ] || [ "$SET" = ticketq ] || [ "$SET" = stretchq ] || [ "$SET" = homeq ] || [ "$SET" = profq ] || [ "$SET" = followq ] || [ "$SET" = ringq ] || [ "$SET" = ringhome ] || [ "$SET" = myring ] || [ "$SET" = ringall ] || [ "$SET" = firering ] || [ "$SET" = rmtop ] || [ "$SET" = rmvid ] || [ "$SET" = gamesfab ] || [ "$SET" = topq ] || [ "$SET" = sizes ] || [ "$SET" = playq ] || [ "$SET" = pullq ] || [ "$SET" = loaderq ] || [ "$SET" = walletq ] || [ "$SET" = avbox ] || [ "$SET" = reelq ] || [ "$SET" = livedeck ] || [ "$SET" = scalelive ] || [ "$SET" = eight ] || [ "$SET" = webadmin ] || [ "$SET" = asks ]; then
 R="--es tf_preview recent"
 T() { timeout "$@"; }   # every phone command has a time limit: one stuck command can't hold up the rest
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -187,6 +187,24 @@ rshot() {
 # the list scrolled, and the same page for a girl
 # walletq (owner, 7 Dec 2026): the wallet "ticket" (design 7 of 8, the TF coin with its light) on every page that shows
 # a wallet — Home, Explore, Expert Talk, Reconnect ("5 token left"), and Home again for a girl
+# asks (owner, 24 Dec 2026): the requests on top of Reconnect ("Reconnect with Riya?", red Reject, green Reconnect) — a boy's
+# and a girl's list, one rejected, one reconnected; the chat it opens; a gift with enough and with too few coins
+if [ "$SET" = asks ]; then
+  R="--es tf_preview recent"
+  rshot a01-list 8
+  rshot a02-rejected 6 --es tf_open reject
+  rshot a03-reconnected 6 --es tf_open reconnect
+  rshot a04-girl 8 --ez tf_girl true
+  rshot a05-tokens 8 --ez tf_premium true
+  R="--es tf_preview chatroom --ez tf_premium true"
+  rshot a06-gifts 6 --es tf_open gif
+  rshot a07-gift-sent 5 --es tf_open giftsend
+  rshot a08-gift-low 5 --es tf_open giftlow
+  R="--es tf_preview recent"
+  TAPTO="Reconnect with Riya" rshot a09-tapped-chat 8
+  alive && T 30 adb logcat -d > "$OUT/logcat-last.txt"
+  exit 0
+fi
 if [ "$SET" = walletq ]; then
   R="--es tf_preview home"
   rshot w01-home 9

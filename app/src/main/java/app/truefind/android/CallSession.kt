@@ -609,6 +609,8 @@ class CallSession(
 
     // ═════════════════ actions ═════════════════
     private val isRealDirectCall: Boolean get() = mode == Mode.REAL && !isRandom
+    /** the other person's id ("" before the call is known) */
+    val peerId: String get() = Tf.s(call, "caller_id").let { c -> if (c.isNotEmpty() && c == myId) Tf.s(call, "callee_id") else c }
 
     fun hangUp() = hangUpInternal(true)
 

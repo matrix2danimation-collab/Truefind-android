@@ -76,6 +76,8 @@ object Push {
 
     /** true while the app is on screen (MainActivity onResume … onPause) */
     @Volatile var visible = false
+    /** true while Reconnect's list is the page on screen */
+    @Volatile var onReconnect = false
     /** the web page / app hears about a new token (MainActivity sets it) */
     @Volatile var onToken: ((String) -> Unit)? = null
     /** a message arrived while the app is on screen (its kind: msg, like, info …): the app shows it itself */
@@ -276,7 +278,9 @@ object Push {
             return
         }
         // the app is on screen: it rings / shows calls and messages itself (offers and tests still show)
-        if (visible && t != "test" && t != "offer" && t != "alert") {
+        // ("Reconnect with Riya" after a call shows also while the app is open — owner, 24 Dec 2026 — but not over the page
+        // where the request itself is)
+        if (visible && t != "test" && t != "offer" && t != "alert" && !(t == "ask" && !onReconnect)) {
             android.util.Log.i("TFDBG", "push in app t=$t")
             if (t == "call") onCall?.invoke(d["call_id"].orEmpty()) else onMessage?.invoke(t)
             return
@@ -285,6 +289,8 @@ object Push {
         if (!nm.areNotificationsEnabled()) { android.util.Log.i("TFDBG", "push blocked t=$t (notifications off)"); return }
         // a chat message with its details (name, words, the chat): Instagram's look, with Reply (MsgNotify, 1 Dec).
         // (an older server sends only title / body: shown as before, below)
+        // (they wrote: "Reconnect with …" of the same person has done its work)
+        if (t == "msg" && d["from"].orEmpty().isNotEmpty()) nm.cancel("ask-${d["from"]}", 2)
         if (t == "msg" && d["mid"].orEmpty().isNotEmpty() && MsgNotify.show(ctx, d)) return
         val title = d["title"].orEmpty().ifEmpty { "True Find" }
         val body = d["body"].orEmpty()
@@ -348,7 +354,7 @@ object Push {
             // "missed call": the ringing one goes first
             if (t == "missed" && callId.isNotEmpty()) nm.cancel(callTag(callId), 1)
             if (t == "alert") alertChannel(ctx)
-            val ch = if (t == "alert") CH_ALERT else if (t == "msg" || t == "missed") CH_MSG else CH_INFO
+            val ch = if (t == "alert") CH_ALERT else if (t == "msg" || t == "missed" || t == "ask") CH_MSG else CH_INFO
             val tag = d["tag"].orEmpty().ifEmpty { "tf-$t" }
             val id = if (d["tag"].isNullOrEmpty()) req else 2
             val n = NotificationCompat.Builder(ctx, ch)
@@ -403,6 +409,14 @@ object Push {
         } catch (e: Throwable) { }
     }
 
+    /** Reconnect is open: "Reconnect with …" notifications go, the requests are on the page */
+    fun clearAsks(ctx: Context) {
+        try {
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+            nm.activeNotifications.filter { it.tag?.startsWith("ask-") == true }.forEach { nm.cancel(it.tag, it.id) }
+            tidy(ctx)
+        } catch (e: Throwable) { android.util.Log.i("TFDBG", "push clear asks: ${e.message}") }
+    }
     /** the app came on screen: its own ringer takes over, the ringing notifications go */
     fun clearCalls(ctx: Context) {
         try {
