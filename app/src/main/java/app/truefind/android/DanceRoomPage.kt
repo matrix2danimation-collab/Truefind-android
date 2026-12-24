@@ -910,7 +910,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             head.addView(DK.iconButton(context,DIcon(DIcon.SHARE,ink,17f),36f,round(),"Share").apply {
                 setOnClickListener { shareLive() }
             },DK.llp(Ui.dpi(36f),Ui.dpi(36f),l=5f))
-            head.addView(DK.t(context,"•••",15f,ink).apply {
+            head.addView(DK.t(context,"•••",if (duel) 11f else 15f,ink).apply {
                 gravity=Gravity.CENTER; background=round()
                 contentDescription="Room options"; setOnClickListener { openActions() }
             },DK.llp(Ui.dpi(36f),Ui.dpi(36f),l=5f))
@@ -947,7 +947,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             controls.gravity=Gravity.CENTER_VERTICAL
             val size = if(resources.displayMetrics.widthPixels/Ui.density < 375f) 36f else 40f
             fun action(icon:String,desc:String,red:Boolean=false,click:()->Unit) {
-                val tint=if(red) Ui.c("#FA2774") else Ui.c("#7512B8")
+                val tint=if(red) Ui.c("#FA2774") else if (duel) One.PRI else Ui.c("#7512B8")
                 controls.addView(DK.iconButton(context,DIcon(icon,tint,19f,if(icon==DIcon.HEART) tint else null),size,if (duel) DK.oval(Color.WHITE, Ui.c("#E3DCF9")) else DK.oval(Color.WHITE),desc).apply {
                     setOnClickListener { click() }; Ui.pressable(this,.94f)
                 },DK.llp(Ui.dpi(size),Ui.dpi(size),l=4f))
@@ -1737,7 +1737,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             col.addView(DK.t(context, sb, 14f, Ui.c("#ffe1a1"), true, 2).apply {
                 gravity = Gravity.CENTER; background = DK.glass(99f, 0.75f); setPadding(Ui.dpi(14f), Ui.dpi(7f), Ui.dpi(14f), Ui.dpi(7f))
             }, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
-            giftLayer.addView(col, DK.flp(Ui.dpi(250f), DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = (box.height * 0.22f) / Ui.density))
+            giftLayer.addView(col, DK.flp(Ui.dpi(250f), DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = (box.height * (if (duel) 0.08f else 0.22f)) / Ui.density))
             col.scaleX = 0.3f; col.scaleY = 0.3f; col.alpha = 0f
             col.animate().scaleX(1.12f).scaleY(1.12f).alpha(1f).setDuration(500).withEndAction {
                 col.animate().scaleX(1f).scaleY(1f).setDuration(280).withEndAction {

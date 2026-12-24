@@ -513,7 +513,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         hostAv.set(h?.optString("photo"))
         hostName.text = DK.first(h?.optString("name")).ifEmpty { "Host" }
         val watching = page.watching()
-        onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
+        // (a singing room has it in the top row, beside the name and LIVE: the number alone fits there)
+        if (sing) onlineTv.text = LK.n(watching) else onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
         onlineTv.contentDescription = "$watching watching"
         bindSeats()
         val reqs = page.wishlist().size
@@ -615,7 +616,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         private val cover = CoverView(ctx).apply { fallbackFace = false }
         private val shade = ShadeView(ctx, intArrayOf(Ui.ca("#0F071E", 0f), Ui.ca("#0F071E", 0.65f)), floatArrayOf(0f, 1f))
         private val center = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        private val centerAv = AvatarView(ctx, if (big) 64f else 40f, Ui.ca("#ffffff", 0.3f), 1.5f)
+        private val centerAv = AvatarView(ctx, if (big) 64f else if (sing) 36f else 40f, Ui.ca("#ffffff", 0.3f), 1.5f)
         private val centerTx = Ui.text(ctx, "", if (big) 12f else 10f, if (sing) One.DEEP else SUBTLE, false)
         private val badge = Ui.text(ctx, "HOST", if (big) 10f else 9f, Ui.c("#1A0B2E"))
         private val namePill = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -636,8 +637,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             addView(cover, DK.flp())
             addView(video, DK.flp())
             addView(center, DK.flp(DK.MATCH, DK.MATCH))
+            if (sing && !big) center.setPadding(0, 0, 0, Ui.dpi(24f))   // ("Audio only" stays above the name)
             center.addView(centerAv)
-            center.addView(centerTx, DK.llp(DK.WRAP, DK.WRAP, t = 6f))
+            center.addView(centerTx, DK.llp(DK.WRAP, DK.WRAP, t = if (sing) 3f else 6f))
             addView(shade, DK.flp(DK.MATCH, Ui.dpi(if (big) 120f else 60f), Gravity.BOTTOM))
             badge.apply { gravity = Gravity.CENTER; background = DK.grad(GOLD_GRAD, 99f); letterSpacing = 0.08f; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0) }
             addView(badge, DK.flp(DK.WRAP, Ui.dpi(if (big) 20f else 17f), Gravity.TOP or Gravity.START, l = 8f, t = 8f))
@@ -942,7 +944,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                 val sb = SpannableStringBuilder(); who(sb, nameColor(uid))
                 sb.append(":  ")
                 val a = sb.length; sb.append(m.optString("text")); sb.setSpan(ForegroundColorSpan(if (sing) One.INK else Ui.c("#F3EEFF")), a, sb.length, 0)
-                Ui.text(ctx, sb, 12f, Color.WHITE, false).apply {
+                Ui.text(ctx, sb, 12f, ink, false).apply {
                     background = GradientDrawable().apply { setColor(if (sing) SOFT else Ui.ca("#0F071E", 0.55f)); cornerRadius = Ui.dp(12f) }
                     setPadding(Ui.dpi(10f), Ui.dpi(5f), Ui.dpi(10f), Ui.dpi(5f)); setLineSpacing(0f, 1.15f)
                 }
