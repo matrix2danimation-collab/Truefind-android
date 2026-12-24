@@ -104,6 +104,6 @@
   tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
 - **Opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave" of twelve, with the moving logo):** the phone shows the logo's sign on
   white the moment the app is tapped (`open_mark.xml`, `Theme.TrueFind.Open`); `OpeningView` carries on from the same place and size:
-  bars move, the tick pops in, the name slides out, a light purple voice wave rises from the bottom, then it fades into the page (about
-  a second; pages get ready under it). Only when opened by the icon: never over a call, a tapped notification or a link. A touch
+  bars move, the tick pops in, the name slides out, a light purple voice wave rises from the bottom, then it fades into the page (about 1.4
+  seconds, the whole name standing about 0.6 of them: his ask; pages get ready under it). Only when opened by the icon: never over a call, a tapped notification or a link. A touch
   ends it. Phone animations off = the same picture, still. Test: set `open` (Android 14), `open30` (Android 11).

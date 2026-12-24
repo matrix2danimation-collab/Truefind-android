@@ -17,7 +17,7 @@ import kotlin.math.sin
 /**
  * The opening screen (owner, 24 Dec 2026: his pick 2 "Voice wave" of twelve, with the moving logo). The phone itself shows the
  * logo's sign on white the moment the app is tapped (open_mark.xml); this carries on from the same place: the sound bars
- * move, the tick pops in, the name slides out and a light voice wave rises from the bottom. About a second, then it fades
+ * move, the tick pops in, the name slides out and a light voice wave rises from the bottom. A little over a second, then it fades
  * into the page that got ready under it. A touch ends it at once.
  */
 @SuppressLint("ViewConstructor")
@@ -89,7 +89,7 @@ class OpeningView(ctx: Context) : View(ctx) {
         if (gone) return
         val now = SystemClock.uptimeMillis()
         if (last == 0L) {
-            postDelayed(giveUp, 3200L)
+            postDelayed(giveUp, 3500L)
             if (covered) postDelayed(uncover, 700L)   // (should the phone never say its picture is gone)
             if (still) t = SETTLED
         } else if (covered) { }
@@ -127,7 +127,8 @@ class OpeningView(ctx: Context) : View(ctx) {
         /** the sign's height in open_mark.xml */
         const val MARK_DP = 92f
         const val SETTLED = 640f
-        const val FADE_AT = 920f
+        /** the whole name stands about 0.6 s, long enough to read it (owner, 24 Dec 2026: 0.3 s more) */
+        const val FADE_AT = 1220f
         const val FADE = 180f
         val WAVE = floatArrayOf(60f, 110f, 170f, 120f, 215f, 285f, 200f, 330f, 250f, 300f, 190f, 240f, 130f, 175f, 95f, 55f)
     }
