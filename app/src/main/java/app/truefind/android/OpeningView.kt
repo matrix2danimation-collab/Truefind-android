@@ -51,6 +51,18 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     /** the page shows under the surface: this view itself draws nothing any more */
     private var bare = false
     private var seen = false
+    /** test builds: how long the main thread stood still meanwhile (for the log line only) */
+    @Volatile private var mainWorst = 0L
+    private val mainWatch = object : Choreographer.FrameCallback {
+        var before = 0L
+        override fun doFrame(now: Long) {
+            if (gone) return
+            val at = System.nanoTime()
+            if (before != 0L) mainWorst = maxOf(mainWorst, (at - before) / 1_000_000L)
+            before = at
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
     private val uncover = Runnable { uncovered() }
     private val giveUp = Runnable { finish() }
 
@@ -72,6 +84,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         if (!seen) {
             seen = true
             postDelayed(giveUp, 6500L)
+            if (BuildConfig.SELF_UPDATE) Choreographer.getInstance().postFrameCallback(mainWatch)
             if (covered) postDelayed(uncover, 700L)   // (should the phone never say its picture is gone)
         }
         if (bare) return
@@ -147,8 +160,12 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         private var fade = -1f                           // ms since it began to fade
         private var told = false
         private var frames = 0
+        private var drawn = false
         private var stands = false                       // the finished picture is on the screen: nothing to draw until it fades
         private var worst = 0L
+        private var worstFade = 0L
+        private var moving = 0
+        private var late = 0
 
         // the logo's own place
         private val u = w / 390f
@@ -171,7 +188,8 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             val step = if (last == 0L) 0L else (now - last) / 1_000_000L
             last = now
             if (run) {
-                if (frames++ > 0 && t < SETTLED) worst = maxOf(worst, step)
+                if (frames++ > 0 && t < SETTLED) { worst = maxOf(worst, step); moving++; if (step > 34L) late++ }
+                if (fade >= 0f) worstFade = maxOf(worstFade, step)
                 t += min(step, 50L).toFloat()
             }
             if (fade >= 0f) fade += min(step, 50L)
@@ -179,7 +197,9 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             val done = fade >= FADE
             val ok = synchronized(lock) {
                 if (!alive) return
-                if (stands && fade < 0f) true else try {
+                // (nothing is drawn again while nothing changes: before it begins to move, and while the logo stands)
+                if (fade < 0f && (stands || (!run && drawn))) true else try {
+                    drawn = true
                     stands = t >= SETTLED
                     val c = holder.surface.lockHardwareCanvas()
                     try { picture(c, done) } finally { holder.surface.unlockCanvasAndPost(c) }
@@ -187,11 +207,11 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
                 } catch (e: Throwable) { false }
             }
             if (!ok || done) {
-                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: $frames pictures, longest wait while moving $worst ms, whole $t ms" + if (ok) "" else " (no surface)")
+                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: moving $moving late $late longest $worst ms, fade longest $worstFade ms, whole ${t.toInt()} ms, main thread longest $mainWorst ms" + if (ok) "" else " (no surface)")
                 this@OpeningView.post { finish() }
                 return
             }
-            if (!told && t >= SETTLED && stands) { told = true; this@OpeningView.post { letGo() } }
+            if (!told && run && (hurry || (t >= SETTLED && stands))) { told = true; this@OpeningView.post { letGo() } }
             Choreographer.getInstance().postFrameCallback(this)
         }
 

@@ -1423,7 +1423,7 @@ class MainActivity : ComponentActivity() {
     private fun showOpening() {
         val i = intent ?: return
         if (i.action != Intent.ACTION_MAIN || i.data != null || i.hasExtra(Push.EXTRA_CALL) || i.hasExtra(Push.EXTRA_URL)) return
-        if (BuildConfig.SELF_UPDATE && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
+        if (BuildConfig.SELF_UPDATE && !i.hasExtra("opening_show") && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
         val decor = window.decorView as? ViewGroup ?: return
         val v = OpeningView(this)
         v.strip = { navyStrip?.layoutParams?.height ?: 0 }

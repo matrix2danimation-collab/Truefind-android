@@ -676,6 +676,7 @@ if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 # one member signs out, another signs in while the app stays open (23 Dec 2026)
 if [ "$SET" = switchacc ]; then bash ci/switch-account.sh "$APK" "$OUT"; exit $?; fi
 # the opening screen, filmed (24 Dec 2026); open30: on Android 11, which has no start picture of its own
+case "$SET" in scaleopen|scaleopen30) bash ci/open-check.sh "$APK" "$OUT"; exit $? ;; esac
 case "$SET" in open|open30) bash ci/open-test.sh "$APK" "$OUT"; exit $? ;; esac
 # the app icon and the notification mark on a phone (final logo, 23 Dec 2026)
 if [ "$SET" = icon ]; then bash ci/icon-test.sh "$APK" "$OUT"; exit $?; fi
