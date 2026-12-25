@@ -2502,6 +2502,7 @@ class MainActivity : ComponentActivity() {
         AppHealth.unstick = null
         AppHealth.restart = null
         if (::work.isInitialized) work.stop(false)
+        if (::status.isInitialized) status.shutdown()
         calls.shutdown()
         games.shutdown()
         dance.leave()

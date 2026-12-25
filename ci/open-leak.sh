@@ -21,5 +21,5 @@ round() { # name, start command
   timeout 500 "$S" --hprof /tmp/h.hprof analyze > "$OUT/shark-$1.txt" 2>&1
 }
 round icon "am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity"
-round link "am start -a android.intent.action.VIEW -d https://truefindapp.com/ -n $PKG/.MainActivity"
+[ -n "$BOTH" ] && round link "am start -a android.intent.action.VIEW -d https://truefindapp.com/ -n $PKG/.MainActivity"
 exit 0

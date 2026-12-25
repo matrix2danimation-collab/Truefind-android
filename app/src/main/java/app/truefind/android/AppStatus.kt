@@ -275,10 +275,22 @@ class AppStatus(
         main.postDelayed(again, 15_000)
         try {
             val cm = act.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            val cb = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) { main.post { if (loadError.isNotEmpty()) retryLoad(false) } }
-            })
+            }
+            cm.registerDefaultNetworkCallback(cb)
+            netCb = cb
         } catch (e: Exception) { }
+    }
+    private var netCb: ConnectivityManager.NetworkCallback? = null
+    /**
+     * The app's window is closed for good (Back): nothing here may hold it any longer. Until 25 Dec 2026 the network watch
+     * was never taken back, and every closed window stayed in memory whole (about 35 MB each time the app was opened).
+     */
+    fun shutdown() {
+        main.removeCallbacksAndMessages(null)
+        netCb?.let { try { (act.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it) } catch (e: Exception) { } }
+        netCb = null
     }
 
     // ═════════════════ which screen shows ═════════════════
