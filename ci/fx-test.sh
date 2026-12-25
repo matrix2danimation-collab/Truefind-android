@@ -138,7 +138,7 @@ elif [ "$LIVE" = homeidle ]; then
   adb shell dumpsys gfxinfo $PKG reset > /dev/null
   for k in 1 2 3 4 5 6 7 8; do adb shell input swipe 860 1000 260 1000 160; sleep 1.1; adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/cards-frames.txt"; done
 elif [ "$LIVE" = scale ]; then
-  for k in 3 6 12 18 19 22; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
+  for k in 3 6 12 18 19 22 23 25 27 28 29 31; do waitlog "fx step scale $k " 150 && { sleep 2; shot fx-scale-$k; } || { alive || break; }; done
   waitlog "fx step scale end" 200
 elif [ "$LIVE" = auditwalk ]; then
   waitlog "fx step audit end" 400

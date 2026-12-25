@@ -204,6 +204,8 @@ if [ "$SET" = asks ]; then
   TAPTO="Reconnect with Riya" rshot a09-tapped-chat 8
   # "Reconnect with Riya" after a call, delivered the way Google Play services does it: over the open app, and with the app away
   ask() { T 20 adb shell "am broadcast -n $PKG/com.google.firebase.iid.FirebaseInstanceIdReceiver -a com.google.android.c2dm.intent.RECEIVE -c $PKG --es from 923989420150 --es google.message_id m$RANDOM$RANDOM --es google.delivered_priority high --es google.original_priority high --es t ask --es title 'Reconnect with Riya' --es body 'You talked for 12 min. Tap to chat and call again.' --es tag ask-demo-u3 --es from_id demo-u3 --es url /chats --es name Riya" >> "$OUT/broadcasts.txt" 2>&1; }
+  # (only a rooted phone may send what Play services sends)
+  adb root > /dev/null 2>&1; sleep 4; T 60 adb wait-for-device
   R="--es tf_preview home"
   rshot a10-home 6
   T 15 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS

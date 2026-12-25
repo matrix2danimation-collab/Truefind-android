@@ -557,7 +557,14 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val viewH = scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         val listTop = column.top + box.top
         // the last place seen on the screen now (+2): put before anything waits
-        val lastSeen = if (first) ((scroll.scrollY + viewH - listTop) / rowH).coerceAtLeast(0) + 2 else -1
+        // (a request's card is taller than a chat's row: counted as such, so no more of them than needed are made at once)
+        val askH = Ui.dpi(142f)
+        val lastSeen = if (first) {
+            val end = scroll.scrollY + viewH - listTop
+            var y = 0; var n = 0
+            while (n < list.size && y < end) { y += if ((list[n] as? Item)?.ask != null) askH else rowH; n++ }
+            n + if ((list.getOrNull(n) as? Item)?.ask != null) 0 else 2
+        } else -1
         // (while Reconnect is not open, the first screenful only: the rest when it opens — see setShown)
         val upTo = if (shown || first) list.size else 0
         val t0 = android.os.SystemClock.uptimeMillis()
