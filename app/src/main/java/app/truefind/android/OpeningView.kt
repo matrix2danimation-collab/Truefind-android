@@ -172,6 +172,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         private val lw = min(276f * u, Ui.dp(340f)); private val lh = lw / Brand.RATIO
         private val left = (w - lw) / 2f; private val top = 360f / 844f * h - lh / 2f
         private var name: Bitmap? = null
+        private var whole: Bitmap? = null
 
         fun begin() {
             thread.start()
@@ -201,9 +202,10 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
                 if (fade < 0f && (stands || (!run && drawn))) true else try {
                     drawn = true
                     stands = t >= SETTLED
-                    val c = holder.surface.lockHardwareCanvas()
-                    try { picture(c, done) } finally { holder.surface.unlockCanvasAndPost(c) }
-                    true
+                    // a plain canvas, not the phone's hardware one: that goes through the one drawing thread the pages use as
+                    // well, and their first picture kept the film waiting there (measured, 25 Dec 2026)
+                    val c = holder.lockCanvas()
+                    if (c == null) false else { try { picture(c, done) } finally { holder.unlockCanvasAndPost(c) }; true }
                 } catch (e: Throwable) { false }
             }
             if (!ok || done) {
@@ -219,9 +221,10 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
             if (empty) return
             if (fade < 0f) { all(c); return }
-            val n = c.saveLayerAlpha(0f, 0f, w, h, (255 * (1f - fade / FADE)).toInt().coerceIn(0, 255))
-            all(c)
-            c.restoreToCount(n)
+            // the finished picture is painted once and only gets paler
+            val p = whole ?: Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888).also { all(Canvas(it)); whole = it }
+            soft.alpha = (255 * (1f - fade / FADE)).toInt().coerceIn(0, 255)
+            c.drawBitmap(p, 0f, 0f, soft)
         }
 
         private fun all(canvas: Canvas) {
