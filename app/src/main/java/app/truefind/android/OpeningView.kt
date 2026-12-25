@@ -31,11 +31,14 @@ import kotlin.math.sin
  *
  * 25 Dec 2026 (owner's film: it stood still for up to 0.8 s, "हैंग ना हो एक सेकंड के लिए भी"): the pages get ready on the app's
  * main thread at the very same time, and the movement was drawn there too. It now has a surface and a thread of its own
- * ([Film]): whatever the pages do, it keeps moving. It also fades only once the page under it is drawn and runs calmly.
+ * ([Film]): whatever the pages do, it keeps moving. The page is first drawn when the logo stands (from then on the film draws
+ * nothing either), and the film fades only once the page is there and runs calmly.
  */
 @SuppressLint("ViewConstructor")
 class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     var onGone: (() -> Unit)? = null
+    /** the logo stands: the page may be drawn from here on (until then drawing it would only take from the movement) */
+    var onPage: (() -> Unit)? = null
     /** how tall the navy strip behind the clock is (the surface lies over it, so it paints the same strip) */
     var strip: () -> Int = { 0 }
     var stripColor = Color.TRANSPARENT
@@ -68,7 +71,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         super.onDraw(canvas)
         if (!seen) {
             seen = true
-            postDelayed(giveUp, 4800L)
+            postDelayed(giveUp, 6500L)
             if (covered) postDelayed(uncover, 700L)   // (should the phone never say its picture is gone)
         }
         if (bare) return
@@ -96,6 +99,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         if (gone || bare) return
         bare = true
         background = null
+        onPage?.invoke()
         invalidate()
         var before = 0L; var calm = 0
         Choreographer.getInstance().postFrameCallback(object : Choreographer.FrameCallback {
@@ -116,7 +120,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         film?.stop()
         removeCallbacks(giveUp); removeCallbacks(uncover)
         // (never while the window is drawing or handing out a touch)
-        post { (parent as? ViewGroup)?.removeView(this); onGone?.invoke() }
+        post { onPage?.invoke(); (parent as? ViewGroup)?.removeView(this); onGone?.invoke() }
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent) = true
@@ -143,6 +147,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         private var fade = -1f                           // ms since it began to fade
         private var told = false
         private var frames = 0
+        private var stands = false                       // the finished picture is on the screen: nothing to draw until it fades
         private var worst = 0L
 
         // the logo's own place
@@ -166,26 +171,27 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             val step = if (last == 0L) 0L else (now - last) / 1_000_000L
             last = now
             if (run) {
-                if (frames++ > 0) worst = maxOf(worst, step)
-                t += min(step, 40L).toFloat()
+                if (frames++ > 0 && t < SETTLED) worst = maxOf(worst, step)
+                t += min(step, 50L).toFloat()
             }
-            if (fade >= 0f) fade += min(step, 40L)
+            if (fade >= 0f) fade += min(step, 50L)
             else if (pageDrawn && (hurry || (t >= FADE_AT && (pageCalm || t >= FADE_AT + PATIENCE)))) fade = 0f
             val done = fade >= FADE
             val ok = synchronized(lock) {
                 if (!alive) return
-                try {
+                if (stands && fade < 0f) true else try {
+                    stands = t >= SETTLED
                     val c = holder.surface.lockHardwareCanvas()
                     try { picture(c, done) } finally { holder.surface.unlockCanvasAndPost(c) }
                     true
                 } catch (e: Throwable) { false }
             }
             if (!ok || done) {
-                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: $frames pictures, longest wait $worst ms, whole $t ms" + if (ok) "" else " (no surface)")
+                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: $frames pictures, longest wait while moving $worst ms, whole $t ms" + if (ok) "" else " (no surface)")
                 this@OpeningView.post { finish() }
                 return
             }
-            if (!told && t >= 60f) { told = true; this@OpeningView.post { letGo() } }
+            if (!told && t >= SETTLED && stands) { told = true; this@OpeningView.post { letGo() } }
             Choreographer.getInstance().postFrameCallback(this)
         }
 
@@ -205,7 +211,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             for (i in WAVE.indices) {
                 val up = if (still) 1f else out(part(40f + abs(i - 7.5f) * 26f, 440f))
                 if (up <= 0f) continue
-                val high = WAVE[i] / 844f * h * up * (if (still) 1f else 1f + .035f * sin(t / 130f + i * .9f))
+                val high = WAVE[i] / 844f * h * up * (if (still) 1f else 1f + .035f * (1f - part(420f, 200f)) * sin(t / 130f + i * .9f))
                 val x = (step - bw) / 2f + i * step
                 canvas.drawRoundRect(x, h - high, x + bw, h + bw, bw / 2f, bw / 2f, wave[i % 2])
             }

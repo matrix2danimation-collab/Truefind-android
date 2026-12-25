@@ -34,7 +34,7 @@ film open-jam "$START --ez opening_jam true"
 # opened again and again: closed with Back, and closed fully
 adb logcat -c
 for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  adb shell $START > /dev/null; sleep 7
+  adb shell $START > /dev/null; sleep 9
   if [ $((n % 3)) = 0 ]; then adb shell am force-stop $PKG; else adb shell input keyevent KEYCODE_BACK; sleep 0.6; adb shell input keyevent KEYCODE_BACK; fi
   sleep 1.5
 done

@@ -1428,6 +1428,8 @@ class MainActivity : ComponentActivity() {
         val v = OpeningView(this)
         v.strip = { navyStrip?.layoutParams?.height ?: 0 }
         v.stripColor = NAVY
+        root.alpha = 0f
+        v.onPage = { root.alpha = 1f }
         // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
         if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {
