@@ -1926,6 +1926,14 @@ class MainActivity : ComponentActivity() {
                 "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
                 "crowd 1 lakh: bar Reconnect" to { PageFx.barTap(); navigate("/chats") },
                 "crowd 1 lakh: bar Home" to { PageFx.barTap(); navigate("/") },
+                // (owner, 24 Dec 2026: a request's Reconnect opens that very person's chat, Reject takes only its own card)
+                "requests: Reconnect's list" to { DemoCrowd.crowd = 0; PageFx.barTap(); navigate("/chats") },
+                "requests: Reconnect with the first" to { pages.recent.previewOpen("reconnect") },
+                "requests: her chat is open" to { },
+                "requests: a tea gift" to { chatRoom?.preview("giftsend", -1) },
+                "requests: back to the list" to { goBack() },
+                "requests: Reject the next" to { pages.recent.previewOpen("reject") },
+                "requests: one card left" to { },
             )
             var t = 9000L
             steps.forEachIndexed { k, (name, act) ->

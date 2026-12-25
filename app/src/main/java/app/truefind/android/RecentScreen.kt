@@ -2,7 +2,6 @@ package app.truefind.android
 
 import androidx.core.graphics.drawable.toDrawable
 
-import androidx.core.content.edit
 import androidx.core.view.isVisible
 
 import android.annotation.SuppressLint
@@ -35,7 +34,9 @@ import java.util.Locale
  * one of the two reconnects (1 Reconnect from a plan, the same plans for boys and girls); a locked row shows
  * "Unlock". A tap opens the chat — locked or not; inside, text, voice and video calls ask for the plan
  * (ReconnectSheet). Press and hold a row: delete it from your list (only for you; a new call brings it back).
- * The plan card on top shows the running plan and its Reconnects left ("Get more"); All / Unread below it.
+ * Reconnect requests (owner, 24 Dec 2026): a call where nobody reconnected waits on top of the chats as "Reconnect with
+ * Riya?" — one card per person, red Reject and green Reconnect; the cards pile up and the chats move down; a card goes only
+ * when it is rejected or reconnected ("ask" in getChats). No All / Unread any more.
  * Data: getChats { app: "secret", with_calls: true }, getRequestCredits, reconnect { open | hide }.
  * Fresh every time the tab opens, every 45 s while it is on screen, when a message comes, and when you pull down.
  */
@@ -67,7 +68,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val call: JSONObject? = raw.optJSONObject("last_call")
         val activityAt: String = raw.optString("last_message_at")
         val pinned: Boolean = raw.optBoolean("pinned")
-        val key: String get() = matchId.ifEmpty { "u:$otherId" }
+        /** we talked and nobody reconnected: the call their request is about ({id, type, seconds, at, mine}); null: none waits */
+        val ask: JSONObject? = raw.optJSONObject("ask")
+        val key: String get() = if (ask != null) "ask:$otherId" else matchId.ifEmpty { "u:$otherId" }
         /** the row's whole content as text (a row is made again only when it changes) — worked out once, on the list's own
          *  thread when it loads (8 Dec 2026: it was written out again at every look, twice per row per load — with 200
          *  chats that alone held the screen up for a fifth of a second at each new message) */
@@ -92,12 +95,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private var dataAccount = ""
     private var shown = false
     private var appVisible = true
-    /** All / Unread */
-    private var filter = "all"
     /** the person whose chat is being opened (their row shows the loader) */
     private var opening = ""
-    /** "Reconnect with Riya?" after a call: the calls already answered with "Not now" (this phone) */
-    private val prefs = ctx.getSharedPreferences("reconnect", 0)
+    /** the requests rejected here (their call's id): gone at once, also while an older answer is still on its way */
+    private val rejected = HashSet<String>()
     /** the rows made last time ([place]; here, above init, so it exists before init draws) */
     private val rows = HashMap<String, Pair<String, View>>()
     // ── the list on the screen ([place]; also above init) ──
@@ -126,8 +127,6 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** "⚡ 2 left" at the top right (owner, 30 Nov: the big purple plan card is gone; a tap opens the plans in the Wallet) */
     // owner, 7 Dec 2026: the chip is drawn as the wallet's ticket, the same design as on every other page ([WalletTicket])
     private val leftChip = WalletTicket(ctx, coin = false)
-    private val promptBox = FrameLayout(ctx)
-    private val seg: OneSeg
     // owner, 24 Dec 2026: the chats on the white page, no box and no line between them
     private val listBox = RecentRowsBox(ctx)
     private val spinner = PullSpinner(ctx)
@@ -159,11 +158,6 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             LayoutParams(-1, Ui.dpi(BAR), Gravity.TOP))
         column.addView(Tf.t(ctx, "Chat and call again with people you talked to", 13.5f, One.SUB, false),
             LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(2f) })
-        // "Reconnect with Riya?" right after a call
-        column.addView(promptBox, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) })
-        // All / Unread: the app's one switch
-        seg = OneSeg(ctx, listOf("All", "Unread")) { i -> val k = if (i == 0) "all" else "unread"; if (filter != k) { filter = k; render() } }
-        column.addView(seg, LinearLayout.LayoutParams(-1, Ui.dpi(OneSeg.H)).apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE); topMargin = Ui.dpi(12f) })
         listBox.orientation = LinearLayout.VERTICAL
         listBox.clipChildren = false; listBox.clipToPadding = false
         listBox.setPadding(0, Ui.dpi(10f), 0, 0)   // the first chat as far down as before (its own 10 gap is gone)
@@ -186,8 +180,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun setShown(on: Boolean) {
         if (on == shown) return
         shown = on
+        Push.onReconnect = on
         if (on) {
             visibility = VISIBLE
+            Push.clearAsks(context)
             checkToken()
             placeRest()
             restoreSaved()
@@ -207,6 +203,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (!shown) return
         cancelRefreshes()
         if (v) {
+            Push.clearAsks(context)
             listen(true)
             // Keep cached rows visible and let the first frame draw before refreshing.
             main.postDelayed(resumeLoad, 350)
@@ -252,7 +249,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (dataToken.isEmpty() || dataToken == Api.token) return
         if (dataAccount.isNotEmpty() && dataAccount == ReadCache.account()) { dataToken = Api.token; return }
         dataToken = ""; dataAccount = ""; items = null; credits = null; loaded = false; sig = ""; failed = false; opening = ""
-        rows.clear()
+        rows.clear(); rejected.clear()
         loadSeq++
         closeAll()
         render()
@@ -335,7 +332,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         Perf.lap("<")
         // + the owner's showcase chats (only on his phone; Showcase)
         val shows = if (Showcase.on) Showcase.chats(GoOnlineMode.isGirl(context)).map { Item(it) } else emptyList()
-        val list = base + shows
+        val list = base.filter { it.ask == null || it.ask.optString("id") !in rejected } + shows
         ReadCache.put("reconnect.chats", data)
         credits?.let { ReadCache.put("reconnect.credits", it) }
         // the chats keep what the list knew, so a chat opens at once (ChatRoom reads it first)
@@ -422,6 +419,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             }
         }
 
+        /** a request's line: "You talked 12 min · 5 min ago" */
+        fun askLine(a: JSONObject): String {
+            val ago = agoText(a.optString("at"))
+            return "You talked ${lengthText(a.optInt("seconds"))}${if (a.optString("type") == "video") " on video" else ""}${if (ago.isEmpty()) "" else " · ${if (ago == "Just now" || ago == "Yesterday") ago.lowercase(IN) else ago}"}"
+        }
+
         /** the Reconnect card's line: "You talked 12 min ago · Voice · 12 min" (a call that was not picked up:
          *  "Voice call yesterday") */
         fun talkedLine(c: JSONObject): String {
@@ -437,22 +440,14 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     // ═════════════════ drawing ═════════════════
-    private fun drawSeg() {
-        val unread = items.orEmpty().count { it.unread > 0 }
-        seg.label(1, if (unread > 0) "Unread ($unread)" else "Unread")
-        seg.set(if (filter == "all") 0 else 1)
-    }
-
     private fun render() {
         Perf.lap("<")
-        drawSeg()
         drawPlan()
-        Perf.lap("reconnect render: All/Unread, the token chip")
-        drawPrompt()
-        Perf.lap("reconnect render: \"Reconnect with …?\"")
+        Perf.lap("reconnect render: the token chip")
         val ctx = context
         val all = items
-        val list = all?.filter { filter == "all" || it.unread > 0 }
+        // the requests first, the newest call on top; the chats under them
+        val list = all?.let { l -> l.filter { it.ask != null }.sortedByDescending { ms(it.ask!!.optString("at")) } + l.filter { it.ask == null } }
         val w = ArrayList<Any>()
         when {
             all == null -> w.addAll(shimmers ?: List(5) { i ->
@@ -462,14 +457,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f); leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) } })
             all.isEmpty() -> w.add(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}.apply {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f); leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) } })
-            list!!.isEmpty() -> w.add(Tf.t(ctx, "No unread chats. You're all caught up.", 14f, One.SUB, false).apply {
-                gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(30f) } })
             else -> {
                 // (one row per chat: the same chat twice would want the same row in two places — the first one counts)
                 val seen = HashSet<String>()
-                for (it in list) if (seen.add(it.key)) w.add(it)
-                // the rows of every chat stay made — also of those that All / Unread hides now: back on All they are put
-                // back, not made again (8 Dec 2026, scale)
+                for (it in list!!) if (seen.add(it.key)) w.add(it)
+                // the rows of every chat stay made (8 Dec 2026, scale)
                 val keep = all.map { it.key }.toHashSet()
                 rows.keys.retainAll(keep)
             }
@@ -485,7 +477,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
     // ═════════════════ the list on the screen ═════════════════
     /** what a chat's row is made from: its data, its loader, its "12 min ago" (a row is made again only when one changes) */
-    private fun fromOf(it: Item): String = it.sig + "|" + (opening == it.key) + "|" + agoText(it.activityAt)
+    private fun fromOf(it: Item): String = it.sig + "|" + (opening == it.key) + "|" + agoText(it.ask?.optString("at") ?: it.activityAt)
 
     /**
      * Shows [w] in the list, changing only what is different (owner, 8 Dec 2026: "nothing may hang, also with 1 lakh"):
@@ -565,7 +557,14 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val viewH = scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         val listTop = column.top + box.top
         // the last place seen on the screen now (+2): put before anything waits
-        val lastSeen = if (first) ((scroll.scrollY + viewH - listTop) / rowH).coerceAtLeast(0) + 2 else -1
+        // (a request's card is taller than a chat's row: counted as such, so no more of them than needed are made at once)
+        val askH = Ui.dpi(142f)
+        val lastSeen = if (first) {
+            val end = scroll.scrollY + viewH - listTop
+            var y = 0; var n = 0
+            while (n < list.size && y < end) { y += if ((list[n] as? Item)?.ask != null) askH else rowH; n++ }
+            n + if ((list.getOrNull(n) as? Item)?.ask != null) 0 else 2
+        } else -1
         // (while Reconnect is not open, the first screenful only: the rest when it opens — see setShown)
         val upTo = if (shown || first) list.size else 0
         val t0 = android.os.SystemClock.uptimeMillis()
@@ -582,7 +581,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             var v = ready[i]
             if (v == null) {
                 val it = list[i] as Item
-                v = rowView(it).apply { layoutParams = LinearLayout.LayoutParams(-1, -2) }
+                v = (if (it.ask != null) askCard(it, it.ask) else rowView(it)).apply { layoutParams = LinearLayout.LayoutParams(-1, -2) }
                 rows[it.key] = froms[i]!! to v
                 ready[i] = v
                 // its old row goes as the new one comes
@@ -622,16 +621,12 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 
-    /** "Reconnect with Riya?" — the person of a call that just ended (10 minutes), until "Not now" */
-    private fun drawPrompt() {
+    /**
+     * "Reconnect with Riya?" (owner, 24 Dec 2026): a call where nobody reconnected — Reject (red) and Reconnect (green). It
+     * waits here, one card per person, until one of the two is tapped.
+     */
+    private fun askCard(it: Item, a: JSONObject): View {
         val ctx = context
-        promptBox.removeAllViews()
-        val it = items?.firstOrNull() ?: run { promptBox.visibility = GONE; return }
-        val c = it.call
-        val fresh = c != null && !it.open && c.optInt("seconds") > 0 && c.optString("status") == "ended" &&
-            System.currentTimeMillis() - ms(c.optString("at")) < 10 * 60_000 && !prefs.getBoolean("no_${c.optString("id")}", false)
-        if (!fresh) { promptBox.visibility = GONE; return }
-        promptBox.visibility = VISIBLE
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = One.card()
@@ -641,20 +636,44 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         top.addView(faceOf(it), Tf.ll(Ui.dpi(50f), Ui.dpi(50f)))
         val t = Tf.col(ctx)
         t.addView(One.section(ctx, "Reconnect with ${it.first}?"))
-        t.addView(Tf.t(ctx, "You talked ${lengthText(c!!.optInt("seconds"))} · chat and call again anytime", 13f, SUB, false).apply { maxLines = 2 }, Tf.ll(t = 3f))
+        t.addView(Tf.t(ctx, askLine(a), 13f, SUB, false).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Tf.ll(t = 3f))
         top.addView(t, Tf.ll(0, Tf.W, 1f, l = 12f))
         card.addView(top)
+        val busy = opening == it.key
         val btns = Tf.row(ctx)
-        btns.addView(One.btn(ctx, "Not now", "second", size = 15f) { prefs.edit { putBoolean("no_${c.optString("id")}", true) }; drawPrompt() }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
+        btns.addView(One.btn(ctx, "Reject", "danger", size = 15f) { rejectTap(it) }.apply { contentDescription = "Reject ${it.first}" }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
         btns.addView(Tf.row(ctx, Gravity.CENTER).apply {
-            background = One.btnBg(); isClickable = true; contentDescription = "Reconnect with ${it.first}"
-            addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
-            addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
+            background = One.btnBg("pay"); isClickable = true; contentDescription = "Reconnect with ${it.first}"
+            if (busy) addView(TfLoader(ctx, 18f, Color.WHITE), Tf.ll(Ui.dpi(18f), Ui.dpi(18f)))
+            else {
+                addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
+                addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
+            }
             setOnClickListener { _ -> reconnectTap(it) }
             Ui.pressable(this, .96f)
-        }, Tf.ll(0, Ui.dpi(44f), 1.4f))
+        }, Tf.ll(0, Ui.dpi(44f), 1f))
         card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
-        promptBox.addView(card, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(12f) })
+        return FrameLayout(ctx).apply {
+            setPadding(Ui.dpi(One.SIDE), 0, Ui.dpi(One.SIDE), Ui.dpi(10f)); clipToPadding = false
+            addView(card, LayoutParams(-1, -2))
+        }
+    }
+
+    /** Reject: this person's card goes at once, only this one; a new call with them brings a new one */
+    private fun rejectTap(it: Item) {
+        if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
+        if (opening == it.key) return
+        val call = it.ask?.optString("id").orEmpty()
+        rejected.add(call)
+        items = items?.filter { x -> x.key != it.key }
+        sig = ""   // (the server's next answer is always looked at)
+        render()
+        Api.invoke("reconnect", JSONObject().put("action", "reject").put("other_user_id", it.otherId)) { r ->
+            if (r.ok) return@invoke
+            rejected.remove(call); sig = ""
+            pages.toast.show(r.data.optString("message").ifEmpty { "Could not reject. Please try again." }, bad = true)
+            load()
+        }
     }
 
     /**
@@ -765,7 +784,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun openItem(it: Item) {
         if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
         if (opening.isNotEmpty()) return
-        if (!it.open && it.call != null && !GoOnlineMode.isGirl(context)) { openUnlock(it); return }
+        // (a chat opens, locked or not: her messages, and his free message when one is left — owner, 24 Dec 2026; the plan
+        // card comes inside. Somebody he only rang, with no chat yet: the plan card)
+        if (!it.open && it.matchId.isEmpty() && it.call != null && !GoOnlineMode.isGirl(context)) { openUnlock(it); return }
         if (it.matchId.isNotEmpty()) { ChatCache.putChat(it.raw); pages.go("/chat/${it.matchId}"); return }
         opening = it.key; render()
         withChat(it) { id, err ->
@@ -795,36 +816,28 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * "Reconnect" on "Reconnect with Riya?" (owner, 2 Dec 2026). Free for girls: her chat just opens. A boy with
-     * Reconnects in his plan: the plan card (1 Reconnect → unlimited chat + voice / video calls). Without: "Hi 👋" goes
-     * to her by itself and the chat opens — he may send one more message, then it locks ("केवल 2 ही मैसेज").
+     * "Reconnect" on "Reconnect with Riya?" (owner, 24 Dec 2026): "Hi 👋" goes to this very person by itself and our chat opens
+     * — nobody else's request is touched, and no token is used yet. A boy may send one more message there; then the chat asks
+     * for a token (1 token = 1 person). No free message left (today's 3 people are used up): the plan card for her.
      */
     private fun reconnectTap(it: Item) {
-        if (!it.open && it.call != null && !GoOnlineMode.isGirl(context)) { openUnlock(it); return }
+        if (Showcase.isShowId(it.key)) { pages.toast.show(Showcase.SAY); return }
         if (opening.isNotEmpty()) return
         opening = it.key; render()
-        val body = JSONObject().put("action", "open")
-        if (it.matchId.isNotEmpty()) body.put("match_id", it.matchId) else body.put("other_user_id", it.otherId)
-        Api.invoke("reconnect", body) { r ->
+        Api.invoke("reconnect", JSONObject().put("action", "start").put("other_user_id", it.otherId).put("stay", true)) { r ->
             opening = ""; render()
             val d = r.data
             val id = d.optString("match_id")
-            if (!r.ok || id.isEmpty()) { dialog("Can't open the chat", d.optString("message").ifEmpty { d.optString("error") }.ifEmpty { "Please try again." }); return@invoke }
+            if (!r.ok || id.isEmpty()) { dialog("Can't open the chat", d.optString("message").ifEmpty { d.optString("error") }.ifEmpty { "Please check your internet and try again." }); return@invoke }
             val open = d.optBoolean("open")
-            val credits = d.optInt("credits", 0)
             val free = d.optInt("free_left", 0)
-            val chat = JSONObject(it.raw.toString()).put("match_id", id).put("open", open)
-            when {
-                open -> { ChatCache.putChat(chat); load(); pages.go("/chat/$id") }
-                credits >= 1 || free < 1 -> openUnlock(Item(JSONObject(it.raw.toString()).put("match_id", id)), d.optBoolean("free_limit"))
-                else -> {
-                    // the first of his 2 free messages, sent by itself (the second he types himself)
-                    if (free >= 2) ChatOutbox.add(id, "Hi 👋", null)
-                    ChatCache.putChat(chat.put("free_left", if (free >= 2) free - 1 else free))
-                    load()
-                    pages.go("/chat/$id")
-                }
-            }
+            val chat = JSONObject(it.raw.toString()).put("match_id", id).put("open", open).put("free_left", free).apply { remove("ask") }
+            if (!open && free < 1 && !d.optBoolean("hi")) { openUnlock(Item(chat), d.optBoolean("free_limit")); return@invoke }
+            ChatCache.putChat(chat)
+            // her card goes now; the server's list follows
+            items = items?.filter { x -> x.key != it.key }; sig = ""
+            render(); load()
+            pages.go("/chat/$id")
         }
     }
 
@@ -881,11 +894,11 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             "plans" -> openPlans()
             "unlock" -> list.firstOrNull { !it.open }?.let { openUnlock(it) }
             // "Reconnect" without a plan (owner, 2 Dec 2026): "Hi 👋" goes by itself, the chat opens with 1 free message
-            "reconnect" -> list.firstOrNull { !it.open && it.matchId.isNotEmpty() }?.let { reconnectTap(it) }
+            "reconnect" -> list.firstOrNull { it.ask != null }?.let { reconnectTap(it) }
+            "reject" -> list.firstOrNull { it.ask != null }?.let { rejectTap(it) }
             "delete" -> list.firstOrNull()?.let { askDelete(it) }
             "open" -> list.firstOrNull { it.open }?.let { openItem(it) }
             "openlocked" -> list.firstOrNull { !it.open && it.matchId.isNotEmpty() }?.let { openItem(it) }
-            "unread" -> { filter = "unread"; render() }
             "scroll" -> scroll.scrollTo(0, listBox.height)
         }
         android.util.Log.i("TFDBG", "preview open $what")

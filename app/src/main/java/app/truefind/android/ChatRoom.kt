@@ -101,7 +101,14 @@ class ChatRoom(
     private var loading = true
     private var error = ""
     private var sendFailed = false
+    /** True Find coins (one wallet for the whole app — owner, 24 Dec 2026; a Reconnect chat read another, always empty one) */
     private var balance: Int? = null
+    /** …the part of them that pays for gifts: bought coins (free coins work only on voice calls) */
+    private var paid: Int? = null
+    private fun setCoins(w: JSONObject?) {
+        balance = w?.optDouble("coins", 0.0)?.toInt() ?: 0
+        paid = ((w?.optDouble("coins", 0.0) ?: 0.0) - (w?.optDouble("free_coins", 0.0) ?: 0.0)).toInt().coerceAtLeast(0)
+    }
     private var lowCoins = false
     private var chatApp = "secret"
     private var otherTyping = false
@@ -321,7 +328,7 @@ class ChatRoom(
         gen++
         val g = gen
         other = null; otherPhotoRaw = ""; messages.clear(); pending.clear(); held = readHeld(id)
-        loading = true; error = ""; sendFailed = false; balance = null; lowCoins = false; chatApp = "secret"; otherTyping = false
+        loading = true; error = ""; sendFailed = false; balance = null; paid = null; lowCoins = false; chatApp = "secret"; otherTyping = false
         blockRow = null; gifOpen = false; gifTab = "sweet"; input.setText(""); shownKeys = emptyList(); trimmed = -1
         closeReactions(); actionsFor = ""; replyTo = null; editing = null; rowViews.clear(); renderReplyBar()
         listCol.removeAllViews(); tailCol.removeAllViews()
@@ -452,8 +459,9 @@ class ChatRoom(
             "gifpremium" -> { gifOpen = true; gifTab = "premium"; renderTray() }
             "menu" -> menu()
             "report" -> report()
-            "gift" -> { balance = 4; gifOf("bouquet")?.let { giftSheet(it) } }
-            "giftlow" -> { balance = 3; gifOf("crown")?.let { giftSheet(it) } }
+            "gift" -> { balance = 4; paid = 4; gifOf("bouquet")?.let { giftSheet(it) } }
+            "giftsend" -> { gifOf("tea")?.let { pickGif(it) } }
+            "giftlow" -> { balance = 3; paid = 3; gifOf("crown")?.let { giftSheet(it) } }
             "held" -> { input.setText(R.string.example_mera_number_98765_43210_hai); send() }
             "say" -> { input.setText(R.string.example_hello_kaise_ho); send() }
             // test shot only (owner, 16 Dec 2026): a not-sent message from last night, then a message sent now — the new
@@ -579,7 +587,7 @@ class ChatRoom(
                 if (chatApp == "truefind" && prefs.getString("chat_app_$matchId", "") != "truefind") prefs.edit { putString("chat_app_$matchId", "truefind") }
                 applyLook()
                 otherPhotoRaw = SdRules.s(other, "photo")
-                Api.invoke("getWallet", JSONObject().put("app", chatApp)) { w -> if (g == gen && w.ok) { balance = w.data.optJSONObject("wallet")?.optInt("coins") ?: 0; renderTray() } }
+                Api.invoke("getWallet", JSONObject().put("app", "truefind")) { w -> if (g == gen && w.ok) { setCoins(w.data.optJSONObject("wallet")); renderTray() } }
                 // did I block this person?
                 if (meId.isNotEmpty()) Api.filter("Block", JSONObject().put("blocker_id", meId), null, 200) { b -> if (g == gen && b.ok) { blockRow = findBlock(b.data.optJSONArray("items")); renderComposer() } }
                 renderAll()
@@ -832,7 +840,7 @@ class ChatRoom(
     private fun handleSendError(r: Api.Result, restore: Boolean) {
         val d = r.data
         when (d.optString("error")) {
-            "insufficient_coins" -> { error = "Not enough balance. This chat costs ₹${d.opt("rate")} per message and you have ₹${d.opt("balance")}."; lowCoins = true; renderError() }
+            "insufficient_coins" -> { error = d.optString("message").ifEmpty { "Not enough coins." }; lowCoins = true; renderError() }
             "user_blocked", "blocked_user" -> say("You can't message this person.", "err")
             "reconnect_required" -> { open = false; freeLeft = 0; freeLimit = d.optBoolean("free_limit", false); ChatCache.chat(matchId)?.put("open", false)?.put("free_left", 0)?.put("free_limit", freeLimit); renderAll(); openUnlock() }
             "verify_required" -> ask("Verification needed", d.optString("message").ifEmpty { "Verify your profile to chat." }, "Verify now") { go("/profile?open=creator", null) }
@@ -888,7 +896,8 @@ class ChatRoom(
             if (forMatch != matchId) { done(r); return@invokeSend }
             if (r.ok) {
                 val w = r.data.optJSONObject("wallet")
-                if (w != null) balance = w.optInt("coins") else if (price > 0) balance = balance?.let { max(0, it - price) }
+                if (w != null) setCoins(w) else if (price > 0) { balance = balance?.let { max(0, it - price) }; paid = paid?.let { max(0, it - price) } }
+                if (r.data.has("free_left") && !open) freeLeft = r.data.optInt("free_left")
                 sendFailed = false; failBtn.visibility = GONE
                 main.postDelayed({ scrollToEnd(true) }, 60)
                 // the message itself arrives live; show it now if it came back in the answer
@@ -997,6 +1006,13 @@ class ChatRoom(
         deliver(JSONObject().put("kind", "gif").put("text", "").put("gif_id", g.id).apply { if (answering.isNotEmpty()) put("reply_to_id", answering) }, g.price) { r ->
             if (!r.ok) {
                 val d = r.data; val st = r.status
+                // the server's own count of the coins: the same "Not enough coins" pop-up, never a line about ₹
+                if (d.optString("error") == "insufficient_coins") {
+                    pending.remove(p)
+                    d.optJSONObject("wallet")?.let { setCoins(it) }
+                    renderTail(); renderTray(); giftSheet(g)
+                    return@deliver
+                }
                 val known = d.optString("error") in listOf("insufficient_coins", "privacy_blocked", "blocked", "content_blocked", "user_blocked", "blocked_user")
                 if (!known && (st == 400 || (st == 422 && d.optString("reason").isEmpty()))) say("GIFs will work after the one-time server update.", "err") else handleSendError(r, false)
             }
@@ -1418,7 +1434,7 @@ class ChatRoom(
         if (error.isEmpty()) return
         errorBox.addView(sdText(context, error, 15f, One.RED, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP))
         if (other == null && !lowCoins) errorBox.addView(One.btn(context, "Open Reconnect") { replace("/chats") }, lp(MATCH, dpi(48f), t = 12f))
-        if (lowCoins) errorBox.addView(One.btn(context, "Top up in Wallet") { go("/wallet?app=$chatApp", null) }, lp(MATCH, dpi(48f), t = 12f))
+        if (lowCoins) errorBox.addView(One.btn(context, "Top up in Wallet") { go("/wallet", null) }, lp(MATCH, dpi(48f), t = 12f))
     }
 
     // ═════════════ the list ═════════════
@@ -1955,9 +1971,18 @@ class ChatRoom(
         val now = System.currentTimeMillis()
         if (now - swipedAt < 350 || now - gifSentAt < 700) return
         if (boxLocked) { openUnlock(); return }
-        val bal = balance
-        if (bal != null && bal < g.price) { giftSheet(g); return }
+        val have = paid
         gifSentAt = now
+        // (too few by what the phone knows: the server is asked once more before saying so — coins may have just been added)
+        if (have != null && have < g.price) {
+            val at = gen
+            Api.invoke("getWallet", JSONObject().put("app", "truefind")) { w ->
+                if (at != gen) return@invoke
+                if (w.ok) { setCoins(w.data.optJSONObject("wallet")); renderTray() }
+                if ((paid ?: 0) >= g.price) { gifOpen = false; renderTray(); sendGifNow(g) } else giftSheet(g)
+            }
+            return
+        }
         try { performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) } catch (e: Exception) { /* fine */ }
         gifOpen = false; renderTray()
         sendGifNow(g)
@@ -1977,7 +2002,7 @@ class ChatRoom(
         // (the wallet is the same ticket everywhere — owner, 7 Dec 2026)
         head.addView(WalletTicket(context).apply {
             amount.text = balance?.let { LK.n(it.toLong()) } ?: "…"; contentDescription = "Balance ${balance ?: "–"} coins. Top up"
-            setOnClickListener { go("/wallet?app=$chatApp", null) }; Ui.pressable(this, .95f)
+            setOnClickListener { go("/wallet", null) }; Ui.pressable(this, .95f)
         }, lp(WRAP, dpi(WalletTicket.H)))
         head.addView(One.x(context, "Close GIFs") { gifOpen = false; renderTray() }, lp(dpi(One.ROUND), dpi(One.ROUND)))
         box.addView(head, lp(MATCH, WRAP, b = 10f))
@@ -2475,8 +2500,9 @@ class ChatRoom(
         val p = sheetPanel()
         var close: () -> Unit = {}
         p.addView(One.ask(context, ShineCoin(context).apply { layoutParams = LinearLayout.LayoutParams(dpi(72f), dpi(72f)) }, "Not enough coins",
-            "${g.e} ${g.label} costs ${g.price} coin${if (g.price == 1) "" else "s"}. You have ${balance ?: 0}.",
-            One.btn(context, "Add coins") { close(); go("/wallet?app=$chatApp", null) }, One.textBtn(context, "Not now") { close() }), lp(MATCH, WRAP))
+            "${g.e} ${g.label} costs ${g.price} coin${if (g.price == 1) "" else "s"}. You have ${paid ?: balance ?: 0}." +
+                (if (((balance ?: 0) - (paid ?: balance ?: 0)) > 0) " Your ${(balance ?: 0) - (paid ?: 0)} free coins work only on voice calls." else ""),
+            One.btn(context, "Add coins") { close(); go("/wallet", null) }, One.textBtn(context, "Not now") { close() }), lp(MATCH, WRAP))
         p.contentDescription = "Send ${g.label}"
         close = layer.sheet(p, z = 81f, maxVh = 0.88f)
     }

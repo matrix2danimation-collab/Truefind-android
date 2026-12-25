@@ -87,7 +87,9 @@ object DemoCrowd {
                             .put("last_message_at", at).put("unread", if (mine) 0 else i % 4).put("open", i % 2 == 0).put("typing", false).put("pinned", false)
                             .put("last_call", JSONObject().put("id", "crowd-c$i").put("type", if (i % 2 == 0) "voice" else "video").put("status", "ended")
                                 .put("seconds", 60 + i % 600).put("at", iso(i * 9 * 60_000L)).put("mine", mine))
-                            .put("opened_by", if (i % 2 == 0) "me" else ""))
+                            .put("opened_by", if (i % 2 == 0) "me" else "")
+                            // (24 of them are requests nobody answered yet, on top of the chats — owner, 24 Dec 2026)
+                            .apply { if (i % 8 == 3 && n >= 100) put("ask", JSONObject().put("id", "crowd-c$i").put("type", "voice").put("seconds", 60 + i % 600).put("at", iso(i * 9 * 60_000L)).put("mine", mine)) })
                     }
                     JSONObject().put("chats", a)
                 }
