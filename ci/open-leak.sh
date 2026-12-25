@@ -7,7 +7,7 @@ adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
 timeout 240 "$ADB" install -r "$APK" > /dev/null || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell settings put system screen_off_timeout 1800000; adb shell settings put global hide_error_dialogs 1
-adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard > /dev/null 2>&1; adb shell wm size 432x960; adb shell wm density 168
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard > /dev/null 2>&1; 
 curl -sL -o /tmp/shark.zip https://github.com/square/leakcanary/releases/download/v2.14/shark-cli-2.14.zip; mkdir -p /tmp/shark; unzip -q -o /tmp/shark.zip -d /tmp/shark; S=$(find /tmp/shark -name shark-cli -path '*bin*' | head -1); chmod +x "$S"
 round() { # name, start command
   adb shell am force-stop $PKG; sleep 2

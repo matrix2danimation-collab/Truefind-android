@@ -165,6 +165,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         private var worst = 0L
         private var worstFade = 0L
         private var moving = 0
+        private var paints = 0; private var paintSum = 0L; private var paintWorst = 0L
         private var late = 0
 
         // the logo's own place
@@ -205,11 +206,11 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
                     // a plain canvas, not the phone's hardware one: that goes through the one drawing thread the pages use as
                     // well, and their first picture kept the film waiting there (measured, 25 Dec 2026)
                     val c = holder.lockCanvas()
-                    if (c == null) false else { try { picture(c, done) } finally { holder.unlockCanvasAndPost(c) }; true }
+                    if (c == null) false else { try { val from = System.nanoTime(); picture(c, done); val took = System.nanoTime() - from; paints++; paintSum += took; paintWorst = maxOf(paintWorst, took) } finally { holder.unlockCanvasAndPost(c) }; true }
                 } catch (e: Throwable) { false }
             }
             if (!ok || done) {
-                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: moving $moving late $late longest $worst ms, fade longest $worstFade ms, whole ${t.toInt()} ms, main thread longest $mainWorst ms" + if (ok) "" else " (no surface)")
+                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening film: moving $moving late $late longest $worst ms, fade longest $worstFade ms, whole ${t.toInt()} ms, main thread longest $mainWorst ms, painting ${w.toInt()}x${h.toInt()} usual ${paintSum / 1000 / maxOf(1, paints)} us longest ${paintWorst / 1000} us" + if (ok) "" else " (no surface)")
                 this@OpeningView.post { finish() }
                 return
             }
@@ -218,9 +219,9 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         }
 
         private fun picture(c: Canvas, empty: Boolean) {
+            if (!empty && fade < 0f) { all(c); return }
             c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
             if (empty) return
-            if (fade < 0f) { all(c); return }
             // the finished picture is painted once and only gets paler
             val p = whole ?: Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888).also { all(Canvas(it)); whole = it }
             soft.alpha = (255 * (1f - fade / FADE)).toInt().coerceIn(0, 255)
@@ -228,7 +229,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         }
 
         private fun all(canvas: Canvas) {
-            canvas.drawColor(Color.WHITE)
+            canvas.drawColor(Color.WHITE, PorterDuff.Mode.SRC)
             // the voice wave, from the bottom edge up: his design is 390 wide, 844 high
             val bw = 15f * u; val step = w / WAVE.size
             for (i in WAVE.indices) {
