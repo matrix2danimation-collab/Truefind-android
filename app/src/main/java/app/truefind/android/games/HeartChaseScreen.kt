@@ -45,11 +45,11 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
 
     private object C {
-        // style B "Pearl Light" (owner, 8 Dec 2026): light page, white cards, ink words, violet buttons
-        val purple = G.c("#6C4BFF"); val pink = G.c("#EC407A"); val blue = G.c("#38A8FF"); val gold = G.c("#B7740A")
-        val bg = G.c("#FBFAFF"); val panel = Color.WHITE; val line = G.c("#E7E1F5"); val muted = G.c("#6B6F8E")
-        val ok = G.c("#16A34A"); val miss = G.c("#E8364A")
-        val ink = G.c("#141B3D"); val body = G.c("#3A4663"); val lilac = G.c("#F3F0FF"); val lilacLine = G.c("#E4DCFF")
+        // the app's One look (owner, 25 Dec 2026): white page, the one purple, One's words and edges; pink / blue stay for the hearts
+        val purple = app.truefind.android.One.PRI; val pink = G.c("#EC407A"); val blue = G.c("#38A8FF"); val gold = app.truefind.android.One.AMBER
+        val bg = app.truefind.android.One.PAGE; val panel = Color.WHITE; val line = app.truefind.android.One.EDGE; val muted = app.truefind.android.One.SUB
+        val ok = app.truefind.android.One.GREEN; val miss = app.truefind.android.One.RED
+        val ink = app.truefind.android.One.INK; val body = app.truefind.android.One.SUB; val lilac = app.truefind.android.One.TINT; val lilacLine = app.truefind.android.One.TINT2
     }
     private val giftArt = linkedMapOf("rose" to ("🌹" to "Rose"), "choco" to ("🍫" to "Chocolate"), "teddy" to ("🧸" to "Teddy"), "bouquet" to ("💐" to "Bouquet"), "ring" to ("💍" to "Ring"))
     private val quickGifts = listOf("rose", "choco", "teddy")
@@ -118,12 +118,12 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     private var ticker: ValueAnimator? = null
 
     init {
-        background = MC.pearlPage()
+        background = android.graphics.drawable.ColorDrawable(app.truefind.android.One.PAGE)
         scroll.addView(page, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
         addView(scroll, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
         addView(overlay, FrameLayout.LayoutParams(G.MATCH, G.MATCH))
         overlay.isClickable = false
-        toast = Toast(this, G.round(G.ca("#0a142c", 0.96f), 18f, G.ca("#ffd477", 0.5f), 1f), Color.WHITE, 14f, true, 64f).padding(16f, 9f, 16f, 9f)
+        toast = Toast(this, app.truefind.android.One.toastBg(), Color.WHITE, 14f, true, 64f).padding(16f, 9f, 16f, 9f)
         voice = GameVoice(ctx, "heartChase") { bindVoice() }
         render()
         enter()
@@ -474,30 +474,23 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
     private fun header(title: String, sub: String?, onBack: () -> Unit): View {
         val ctx = context
-        val row = G.hbox(ctx, 10f)
-        row.pad(14f, 10f, 14f, 6f)
-        val back = FrameLayout(ctx).apply {
-            background = G.oval(Color.WHITE, C.line, 1f)
-            contentDescription = "Back"
-            addView(G.icon(ctx, "ChevronLeft", C.ink, 23f), FrameLayout.LayoutParams(G.dpi(23f), G.dpi(23f), Gravity.CENTER))
-        }
-        G.click(back) { onBack() }
-        row.addView(back, LinearLayout.LayoutParams(G.dpi(42f), G.dpi(42f)))
+        // One's page top: round white Back, Fredoka title, the second line under it
         val col = G.vbox(ctx)
-        col.addView(G.text(ctx, title, 21f, C.ink).lineH(1.15f))
-        if (!sub.isNullOrEmpty()) col.addView(G.text(ctx, sub, 12.5f, C.muted, bold = false))
-        row.addView(col, G.lpw(1f))
+        col.addView(app.truefind.android.One.title(ctx, title, 21f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        if (!sub.isNullOrEmpty()) col.addView(G.text(ctx, sub, 13f, C.muted, bold = false))
+        val right = ArrayList<View>()
         if (balance != null && me.str("role") == "host") {
             val pill = G.hbox(ctx, 5f).apply {
-                background = G.round(G.c("#FFF6E0"), 16f, G.c("#F2D48A"), 1f)
+                background = G.round(app.truefind.android.One.AMBER_BG, 16f)
                 pad(12f, 0f, 12f, 0f)
+                layoutParams = LinearLayout.LayoutParams(G.WRAP, G.dpi(32f))
             }
             pill.addView(G.icon(ctx, "Coins", C.gold, 15f))
             headerCoins = G.text(ctx, "${balance}", 14f, C.gold)
             pill.addView(headerCoins)
-            row.addView(pill, LinearLayout.LayoutParams(G.WRAP, G.dpi(32f)))
+            right.add(pill)
         } else headerCoins = null
-        return row
+        return app.truefind.android.One.bar(ctx, app.truefind.android.One.back(ctx, "Back") { onBack() }, col, right)
     }
     private fun bindHeaderCoins() { headerCoins?.text = "${balance ?: 0}" }
 
@@ -516,7 +509,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         page.addView(col, FrameLayout.LayoutParams(G.MATCH, G.WRAP))
     }
 
-    private fun btnLp() = LinearLayout.LayoutParams(G.MATCH, G.dpi(52f))
+    private fun btnLp() = LinearLayout.LayoutParams(G.MATCH, G.dpi(app.truefind.android.One.BTN))
     private fun entry(): Long = rules?.let { if (it.hasNum("entry")) it.long("entry") else 15L } ?: 15L
 
     private fun buildIntro() {
@@ -542,7 +535,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         G.rise(demo)
         body.addView(demo, G.lp(G.MATCH, G.WRAP).m(t = 6f, b = 2f))
         // how it works
-        val info = G.vbox(ctx, 10f).apply { background = G.round(Color.WHITE, 18f, C.line, 1f); pad(14f) }
+        val info = G.vbox(ctx, 10f).apply { background = app.truefind.android.One.card(); pad(14f) }
         val turnS = ((rules?.let { if (it.hasNum("turn_ms")) it.long("turn_ms") else 15000L } ?: 15000L) / 1000.0).roundToInt()
         listOf("Users2" to "You are matched with a ${if (host) "girl" else "boy"} who is on this game right now",
             "Lock" to "Both of you secretly pick 4 of the 16 boxes",
@@ -556,7 +549,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         }
         body.addView(info, G.lp(G.MATCH, G.WRAP))
         // coins
-        val coins = G.vbox(ctx).apply { background = G.round(C.lilac, 18f, C.lilacLine, 1f); pad(14f) }
+        val coins = G.vbox(ctx).apply { background = app.truefind.android.One.soft(app.truefind.android.One.R_CARD); pad(14f) }
         if (host) {
             coins.addView(G.text(ctx, "Entry ${entry()} coins", 15f, C.purple).lineH(1.45f))
             coins.addView(G.text(ctx, "The entry is the same whoever wins — the game is just for fun. Your partner earns her share for every game.", 15f, C.body, bold = false).lineH(1.45f))
@@ -618,7 +611,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         col.minimumHeight = scrollHeight()
 
         // players
-        val players = G.hbox(ctx, 8f).apply { background = G.round(Color.WHITE, 20f, C.line, 1f); pad(12f, 10f, 12f, 10f); G.shadow(this, 2f, G.ca("#6C4BFF", 0.25f)) }
+        val players = G.hbox(ctx, 8f).apply { background = app.truefind.android.One.card(); pad(12f, 10f, 12f, 10f) }
         val left = G.hbox(ctx, 8f)
         myAvatar = AvatarView(ctx, 44f, C.blue).also { it.setPhoto(me.str("photo")); left.addView(it, LinearLayout.LayoutParams(G.dpi(44f), G.dpi(44f))) }
         val lc = G.vbox(ctx)
@@ -656,7 +649,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
                 val b = G.text(ctx, if (v == "theirs") "$pn's board" else "My board", 13f, C.ink).apply { gravity = Gravity.CENTER; tag = v; pad(14f, 0f, 14f, 0f) }
                 G.click(b) { view = v; bindGame() }
                 toggles.add(b)
-                tg.addView(b, LinearLayout.LayoutParams(G.WRAP, G.dpi(30f)))
+                tg.addView(b, LinearLayout.LayoutParams(G.WRAP, G.dpi(34f)))
             }
             bcol.addView(tg, G.lp(G.MATCH, G.WRAP).m(t = 10f))
         }
@@ -669,7 +662,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         if (st == "play") {
             val row = G.hbox(ctx, 8f)
             micBtn = IconBtn(ctx, "Mic", 48f) { voice.toggleMute() }.also { row.addView(it, LinearLayout.LayoutParams(G.dpi(48f), G.dpi(48f))) }
-            revealBtn = Btn(ctx, "pink", "Reveal Box") { reveal() }.also { row.addView(it, G.lpw(1f, G.dpi(52f))) }
+            revealBtn = Btn(ctx, "pink", "Reveal Box") { reveal() }.also { row.addView(it, G.lpw(1f, G.dpi(app.truefind.android.One.BTN))) }
             row.addView(IconBtn(ctx, "Gift", 48f, iconColor = C.gold) { openSheet("gift") }, LinearLayout.LayoutParams(G.dpi(48f), G.dpi(48f)))
             col.addView(row, G.lp(G.MATCH, G.WRAP))
         }
@@ -694,7 +687,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
 
     /** Style B: "20 coins taken / All 20 come back if no one is found" while the boy looks */
     private fun coinsTakenCard(ctx: Context, coins: Long): View = G.hbox(ctx, 12f).apply {
-        background = G.round(Color.WHITE, 18f, C.line, 1f); G.shadow(this, 2f, G.ca("#6C4BFF", 0.25f)); pad(14f, 12f, 14f, 12f)
+        background = app.truefind.android.One.card(); pad(14f, 12f, 14f, 12f)
         addView(FrameLayout(ctx).apply { background = G.oval(C.lilac); addView(G.icon(ctx, "Coins", C.purple, 18f), FrameLayout.LayoutParams(G.dpi(18f), G.dpi(18f), Gravity.CENTER)) }, LinearLayout.LayoutParams(G.dpi(38f), G.dpi(38f)))
         addView(G.vbox(ctx).apply {
             addView(G.text(ctx, "$coins coins taken", 15f, C.ink))
@@ -756,8 +749,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
             b.setCells(cells, disabled = view == "mine" || !myTurn || st != "play" || busy)
             for (t in toggles) {
                 val on = t.tag == view
-                t.background = G.round(if (on) C.purple else Color.WHITE, 15f, if (on) C.purple else C.line, 1f)
-                t.setTextColor(if (on) Color.WHITE else C.ink)
+                app.truefind.android.One.paintChip(t, on)
             }
             revealBtn?.let {
                 val cell = sel
@@ -784,7 +776,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val pn = partnerName()
         val host = me.str("role") == "host"
         val iWon = res.str("winner") == "me"
-        box.addView(G.text(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 34f, if (iWon) C.purple else C.ink, bold = true, italic = true).apply { gravity = Gravity.CENTER })
+        box.addView(app.truefind.android.One.title(ctx, if (res != null) (if (iWon) "You Win!" else "$pn Wins") else "Game over", 32f, if (iWon) C.purple else C.ink).apply { gravity = Gravity.CENTER })
         if (res != null) {
             box.addView(G.text(ctx, if (iWon) "All 4 hearts found in ${res.int("tries")} tries" else "$pn found all 4 first", 15f, C.muted, bold = false).apply { gravity = Gravity.CENTER })
             val grid = G.hbox(ctx, 10f)
@@ -795,11 +787,11 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         }
         // gift moment
         if (host && st == "over") {
-            val gm = G.vbox(ctx).apply { background = G.round(Color.WHITE, 16f, C.line, 1f); pad(10f, 8f, 10f, 10f) }
+            val gm = G.vbox(ctx).apply { background = app.truefind.android.One.card(16f); pad(12f, 10f, 12f, 12f) }
             gm.addView(G.text(ctx, "Send $pn a gift", 13f, C.ink), G.lp(G.WRAP, G.WRAP).m(b = 7f))
             val row = G.hbox(ctx, 8f)
             for (id in quickGifts) {
-                val b = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = G.round(C.lilac, 13f, C.lilacLine, 1.5f) }
+                val b = G.hbox(ctx, 8f, Gravity.CENTER).apply { background = app.truefind.android.One.soft(14f) }
                 b.addView(G.text(ctx, giftArt[id]!!.first, 22f, Color.WHITE, bold = false))
                 val price = G.hbox(ctx, 3f)
                 price.addView(G.icon(ctx, "Coins", C.purple, 12f))
@@ -822,7 +814,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     }
 
     private fun statBox(ctx: Context, t: String, color: Int): View =
-        G.text(ctx, t, 15f, color).apply { gravity = Gravity.CENTER; background = G.round(Color.WHITE, 16f, C.line, 1f); pad(10f) }
+        G.text(ctx, t, 15f, color).apply { gravity = Gravity.CENTER; background = app.truefind.android.One.card(16f); pad(10f) }
 
     private fun bindClock() {
         val bar = clockBar ?: return
@@ -933,7 +925,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     }
 
     // ───────── sheets ─────────
-    private fun sheetBg() = CssBg(floatArrayOf(26f, 26f, 0f, 0f), emptyList(), fill = C.panel, border = C.line, borderDp = 1f)
+    private fun sheetBg() = app.truefind.android.One.sheetBg()
 
     private fun closeSheet() { sheet?.close(); sheet = null; sheetName = ""; sheetBtn = null }
     private fun refreshSheet() {
@@ -951,7 +943,7 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val ctx = context
         val pn = partnerName()
         var self: Sheet? = null
-        val s = Sheet(this, sheetBg(), G.ca("#141B3D", 0.45f), 16f, 16f, 16f, 18f, 12f, onClosed = {
+        val s = Sheet(this, sheetBg(), app.truefind.android.One.SCRIM, 16f, 16f, 16f, 18f, 12f, onClosed = {
             if (sheet != null && sheet === self) { sheet = null; sheetBtn = null } // closed by a tap outside it
             if (sheet == null) sheetName = ""
             if (sheet == null && direct && alive && boot == "ready" && screen == "intro" && session == null) layer.close(this)
@@ -961,15 +953,8 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         val p = s.panel
         fun head(t: String, closable: Boolean = true) {
             val row = G.hbox(ctx, 10f)
-            row.addView(G.text(ctx, t, 21f, C.ink), G.lpw(1f))
-            if (closable) {
-                val x = FrameLayout(ctx).apply {
-                    background = G.oval(Color.TRANSPARENT, C.line, 1f); contentDescription = "Close"
-                    addView(G.icon(ctx, "X", C.ink, 16f), FrameLayout.LayoutParams(G.dpi(16f), G.dpi(16f), Gravity.CENTER))
-                }
-                G.click(x) { closeSheet() }
-                row.addView(x, LinearLayout.LayoutParams(G.dpi(36f), G.dpi(36f)))
-            }
+            row.addView(app.truefind.android.One.title(ctx, t, 20f), G.lpw(1f))
+            if (closable) row.addView(app.truefind.android.One.x(ctx) { closeSheet() }, LinearLayout.LayoutParams(G.dpi(app.truefind.android.One.ROUND), G.dpi(app.truefind.android.One.ROUND)))
             p.addView(row, G.lp(G.MATCH, G.WRAP))
         }
         fun para(t: String) = p.addView(G.text(ctx, t, 15.5f, C.body, bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
@@ -1042,10 +1027,10 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
     private fun buildInvite() {
         val ctx = context
         val pn = partnerName()
-        val s = Sheet(this, sheetBg(), G.ca("#141B3D", 0.45f), 16f, 16f, 16f, 18f, 12f, dismissable = false)
+        val s = Sheet(this, sheetBg(), app.truefind.android.One.SCRIM, 16f, 16f, 16f, 18f, 12f, dismissable = false)
         inviteSheet = s
         val p = s.panel
-        p.addView(G.text(ctx, "$pn invites you", 21f, C.ink), G.lp(G.MATCH, G.WRAP))
+        p.addView(app.truefind.android.One.title(ctx, "$pn invites you", 20f), G.lp(G.MATCH, G.WRAP))
         p.addView(G.text(ctx, "“Will you Reconnect with me?” Reconnect is free for you — if you accept, your private chat opens right away.", 15.5f, C.body, bold = false).lineH(1.45f), G.lp(G.MATCH, G.WRAP))
         inviteAccept = Btn(ctx, "pink", "Accept") { answerSecret(true) }.also { p.addView(it, btnLp()) }
         val no = G.text(ctx, "Not now", 14f, C.muted, bold = false).apply { gravity = Gravity.CENTER; paintFlags = paintFlags or Paint.UNDERLINE_TEXT_FLAG; pad(6f) }
@@ -1285,22 +1270,18 @@ class HeartChaseScreen(ctx: Context, layer: GamesLayer, private val direct: Bool
         override fun onDetachedFromWindow() { hurry?.cancel(); hurry = null; super.onDetachedFromWindow() }
     }
 
-    /** Pill buttons of the game (pink / purple / ghost / quiet), 52 high. */
+    /** Pill buttons of the game, drawn as One's flat pills (pink / purple → the purple main button, quiet / ghost → the white one). */
     inner class Btn(ctx: Context, private val kind: String, text: String, icon: String? = null, iconFill: Boolean = false, iconColor: Int? = null, private val f: () -> Unit) : LinearLayout(ctx) {
-        private val tv = G.text(ctx, text, 18f, when (kind) { "ghost" -> C.gold; "pink", "purple" -> Color.WHITE; else -> C.ink })
+        private val oneKind = if (kind == "pink" || kind == "purple") "main" else "second"
+        private val tv = G.text(ctx, text, 16f, app.truefind.android.One.btnInk(oneKind))
         var label: String
             get() = tv.text.toString()
             set(v) { if (tv.text.toString() != v) tv.text = v }
         init {
             orientation = HORIZONTAL; gravity = Gravity.CENTER
             G.gap(this, 8f)
-            background = when (kind) {
-                "pink" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#7C5CFF"), G.c("#6C4BFF")))))
-                "purple" -> CssBg(26f, listOf(CssBg.Linear(180f, intArrayOf(G.c("#896FFF"), G.c("#6D4CFF")))))
-                "ghost" -> CssBg(26f, emptyList(), border = C.gold, borderDp = 1.5f)
-                else -> G.round(Color.WHITE, 26f, C.line, 1f)
-            }
-            if (icon != null) addView(G.icon(ctx, icon, iconColor ?: (if (kind == "pink" || kind == "purple") Color.WHITE else C.ink), 18f, 2f, if (iconFill) Color.WHITE else null))
+            background = app.truefind.android.One.btnBg(oneKind)
+            if (icon != null) addView(G.icon(ctx, icon, iconColor ?: app.truefind.android.One.btnInk(oneKind), 18f, 2f, if (iconFill) Color.WHITE else null))
             addView(tv)
             G.click(this) { f() }
         }
