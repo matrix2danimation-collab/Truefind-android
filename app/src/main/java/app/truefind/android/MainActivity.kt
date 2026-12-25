@@ -1426,6 +1426,10 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.SELF_UPDATE && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
         val decor = window.decorView as? ViewGroup ?: return
         val v = OpeningView(this)
+        v.strip = { navyStrip?.layoutParams?.height ?: 0 }
+        v.stripColor = NAVY
+        // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
+        if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {
             if (opening === v) {
                 opening = null

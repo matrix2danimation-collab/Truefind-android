@@ -17,7 +17,7 @@ film() { # name, command…
   sleep 1.5; adb shell "$*" > /dev/null 2>&1; wait $p; sleep 1
   adb pull /sdcard/$n.mp4 "$OUT/$n.mp4" > /dev/null 2>&1
   adb exec-out screencap -p > "$OUT/$n-end.png"
-  { echo "== $n"; adb logcat -d -s TFDBG:I | grep -E "boot|mode:"; adb logcat -d | grep -E "Displayed $PKG|Skipped [0-9]+ frames"; } >> "$OUT/open-log.txt"
+  { echo "== $n"; adb logcat -d -s TFDBG:I | grep -E "boot|mode:|opening film"; adb logcat -d | grep -E "Displayed $PKG|Skipped [0-9]+ frames"; } >> "$OUT/open-log.txt"
 }
 START="am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity"
 anim 1
@@ -28,6 +28,17 @@ adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE
 film open-warm "$START"
 adb shell am force-stop $PKG; sleep 2
 film open-link "am start -a android.intent.action.VIEW -d https://truefindapp.com/wallet -n $PKG/.MainActivity"
+# the pages holding the main thread up on purpose (25 Dec 2026): the opening must move on
+adb shell am force-stop $PKG; sleep 2
+film open-jam "$START --ez opening_jam true"
+# opened again and again: closed with Back, and closed fully
+adb logcat -c
+for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  adb shell $START > /dev/null; sleep 7
+  if [ $((n % 3)) = 0 ]; then adb shell am force-stop $PKG; else adb shell input keyevent KEYCODE_BACK; sleep 0.6; adb shell input keyevent KEYCODE_BACK; fi
+  sleep 1.5
+done
+{ echo "== again and again"; adb logcat -d -s TFDBG:I | grep "opening film"; adb shell pidof $PKG; } >> "$OUT/open-log.txt"
 adb shell am force-stop $PKG; anim 0; sleep 2
 film open-still "$START"
 anim 1; adb shell am force-stop $PKG; sleep 2
