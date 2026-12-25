@@ -1,0 +1,49 @@
+== 1 app fully closed
+opening film: moving 13 late 13 longest 516 ms, fade longest 433 ms, whole 2340 ms, main thread longest 447 ms
+opening film: moving 13 late 13 longest 483 ms, fade longest 266 ms, whole 2324 ms, main thread longest 237 ms
+opening film: moving 13 late 13 longest 333 ms, fade longest 299 ms, whole 2325 ms, main thread longest 309 ms
+opening film: moving 13 late 13 longest 316 ms, fade longest 333 ms, whole 2324 ms, main thread longest 301 ms
+opening film: moving 13 late 13 longest 366 ms, fade longest 250 ms, whole 2324 ms, main thread longest 242 ms
+opening film: moving 13 late 13 longest 283 ms, fade longest 283 ms, whole 2324 ms, main thread longest 407 ms
+== 2 closed with Back, opened again
+opening film: moving 13 late 13 longest 466 ms, fade longest 366 ms, whole 2327 ms, main thread longest 293 ms
+opening film: moving 14 late 13 longest 383 ms, fade longest 249 ms, whole 2325 ms, main thread longest 242 ms
+opening film: moving 13 late 13 longest 333 ms, fade longest 249 ms, whole 2325 ms, main thread longest 383 ms
+opening film: moving 13 late 13 longest 383 ms, fade longest 233 ms, whole 2307 ms, main thread longest 229 ms
+opening film: moving 13 late 13 longest 416 ms, fade longest 233 ms, whole 2324 ms, main thread longest 140 ms
+opening film: moving 13 late 13 longest 566 ms, fade longest 249 ms, whole 2324 ms, main thread longest 363 ms
+opening film: moving 14 late 13 longest 783 ms, fade longest 150 ms, whole 2325 ms, main thread longest 745 ms
+== 3 full Home (24 rooms of each kind)
+opening film: moving 14 late 13 longest 783 ms, fade longest 150 ms, whole 2325 ms, main thread longest 745 ms
+opening film: moving 14 late 13 longest 366 ms, fade longest 266 ms, whole 2329 ms, main thread longest 343 ms
+opening film: moving 13 late 13 longest 400 ms, fade longest 249 ms, whole 2325 ms, main thread longest 335 ms
+opening film: moving 14 late 13 longest 283 ms, fade longest 350 ms, whole 2312 ms, main thread longest 555 ms
+opening film: moving 13 late 13 longest 333 ms, fade longest 333 ms, whole 2326 ms, main thread longest 458 ms
+opening film: moving 13 late 13 longest 333 ms, fade longest 233 ms, whole 2324 ms, main thread longest 475 ms
+opening film: moving 13 late 13 longest 466 ms, fade longest 200 ms, whole 2325 ms, main thread longest 443 ms
+== 4 slow phone: other work takes the processor, full Home
+opening film: moving 13 late 13 longest 383 ms, fade longest 266 ms, whole 2326 ms, main thread longest 278 ms
+opening film: moving 13 late 13 longest 416 ms, fade longest 283 ms, whole 2324 ms, main thread longest 558 ms
+opening film: moving 13 late 13 longest 483 ms, fade longest 216 ms, whole 2324 ms, main thread longest 413 ms
+opening film: moving 13 late 13 longest 350 ms, fade longest 216 ms, whole 2324 ms, main thread longest 404 ms
+== 5 main thread held up on purpose
+opening film: moving 13 late 13 longest 250 ms, fade longest 249 ms, whole 2324 ms, main thread longest 550 ms
+opening film: moving 13 late 13 longest 233 ms, fade longest 249 ms, whole 2340 ms, main thread longest 937 ms
+opening film: moving 13 late 13 longest 183 ms, fade longest 216 ms, whole 2324 ms, main thread longest 477 ms
+opening film: moving 13 late 13 longest 233 ms, fade longest 249 ms, whole 2325 ms, main thread longest 487 ms
+opening film: moving 13 late 13 longest 249 ms, fade longest 150 ms, whole 2307 ms, main thread longest 936 ms
+== 6 touched while it moves
+opening film: moving 13 late 12 longest 283 ms, fade longest 283 ms, whole 633 ms, main thread longest 260 ms
+opening film: moving 10 late 10 longest 433 ms, fade longest 316 ms, whole 500 ms, main thread longest 282 ms
+opening film: moving 11 late 10 longest 366 ms, fade longest 183 ms, whole 533 ms, main thread longest 579 ms
+opening film: moving 11 late 11 longest 416 ms, fade longest 383 ms, whole 549 ms, main thread longest 252 ms
+opening film: moving 11 late 11 longest 400 ms, fade longest 133 ms, whole 550 ms, main thread longest 507 ms
+== 7 Home button in the middle, then back into the app
+== 8 opened and closed fast, 15 times
+opening film: moving 10 late 10 longest 383 ms, fade longest 0 ms, whole 500 ms, main thread longest 175 ms (no surface)
+opening film: moving 11 late 11 longest 499 ms, fade longest 0 ms, whole 550 ms, main thread longest 215 ms (no surface)
+opening film: moving 10 late 10 longest 566 ms, fade longest 0 ms, whole 500 ms, main thread longest 182 ms (no surface)
+opening film: moving 14 late 13 longest 516 ms, fade longest 216 ms, whole 2324 ms, main thread longest 228 ms
+opening threads left: 0
+           TOTAL PSS:   644640            TOTAL RSS:   743632       TOTAL SWAP PSS:      256
+         AppContexts:       37           Activities:       16
