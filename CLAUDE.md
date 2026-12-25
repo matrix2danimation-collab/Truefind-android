@@ -108,7 +108,9 @@
   seconds, the whole name standing about 0.6 of them: his ask; pages get ready under it). Only when opened by the icon: never over a call, a tapped notification or a link. A touch
   ends it. Phone animations off = the same picture, still. Test: set `open` (Android 14), `open30` (Android 11).
   25 Dec 2026 ("हैंग ना हो एक सेकंड के लिए भी"): it runs on a surface and thread of its own; the page is drawn only once the logo stands. Never
-  move it back to a normal view's `onDraw`: the pages getting ready hold the main thread for up to 0.8 s on his phone.
+  move it back to a normal view's `onDraw`: the pages getting ready hold the main thread for up to 0.8 s on his phone. It paints on a plain
+  (software) canvas: a hardware one shares its drawing thread with the pages. Checks: sets `scaleopen30` (eight ways), `scaleleak30`
+  (closed windows must not stay in memory: anything registered for the window is taken back in `onDestroy`), `scalehome30`.
 - **Reconnect requests (owner, 24 Dec 2026):** a call where nobody reconnected waits on top of Reconnect as "Reconnect with Riya?" —
   one card per person, **Reject red, Reconnect green**; the cards pile up (5, 7, 10 …) and the chats move down; a card goes only when
   it is rejected or reconnected, never by time. No All / Unread switch. Reconnect sends "Hi 👋" by itself to that very person and opens
