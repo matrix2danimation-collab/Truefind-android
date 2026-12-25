@@ -150,7 +150,7 @@ elif [ "$LIVE" = audit ]; then
   waitlog "fx step audit end" 200
 elif [ "$LIVE" = liveroom ]; then
   waitlog "fx step liveroom 1 " 60 && { sleep 6; shot fx-lr-1-list; }
-  waitlog "fx step liveroom 2 " 60 && { sleep 6; shot fx-lr-2-room; sleep 14; shot fx-lr-2-room-busy; adb shell input tap 300 2245; sleep 2; shot fx-lr-2-keyboard; adb shell input keyevent 4; }
+  waitlog "fx step liveroom 2 " 60 && { sleep 6; shot fx-lr-2-room; sleep 14; shot fx-lr-2-room-busy; adb shell settings put secure show_ime_with_hard_keyboard 1; adb shell input tap 300 2245; sleep 4; shot fx-lr-2-keyboard; adb shell input keyevent 4; }
   waitlog "fx step liveroom 3 " 60 && { sleep 4; shot fx-lr-3-gifts; }
   if waitlog "fx step liveroom 5 " 60; then
     for k in 1 2 3 4; do adb shell input swipe 540 1500 540 500 180; sleep 5; done; shot fx-lr-5-next

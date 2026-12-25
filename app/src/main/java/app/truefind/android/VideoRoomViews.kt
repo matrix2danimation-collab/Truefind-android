@@ -1121,7 +1121,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     override fun onBack(): Boolean {
         if (menuPop != null) { closeMenu(); return true }
         if (input.hasFocus()) {
+            val up = page.typing()
             input.clearFocus()
+            if (!up) return false
             try { (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0) } catch (e: Exception) { }
             return true
         }

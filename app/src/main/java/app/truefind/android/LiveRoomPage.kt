@@ -672,7 +672,12 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private var swVt: VelocityTracker? = null
 
     /** may this page be swiped away now: only someone watching (never the host or a guest on a seat), not while typing */
-    fun canSwipe(): Boolean = !closed && !leaving && !isHost() && !isCo() && findFocus() !is EditText &&
+    /** is someone typing: the keyboard is really up. (The box keeps its cursor after the phone's own Back has closed the
+     *  keyboard: that must not hold the next live back, nor swallow the next Back) */
+    fun typing(): Boolean = findFocus() is EditText &&
+        androidx.core.view.ViewCompat.getRootWindowInsets(this)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) != false
+
+    fun canSwipe(): Boolean = !closed && !leaving && !isHost() && !isCo() && !typing() &&
         liveMine(screen.home)?.optString("id") != roomId
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
