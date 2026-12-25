@@ -1,0 +1,144 @@
+====================================
+HEAP ANALYSIS RESULT
+====================================
+2 APPLICATION LEAKS
+
+References underlined with "~~~" are likely causes.
+Learn more at https://squ.re/leaks.
+
+120715 bytes retained by leaking objects
+Displaying only 1 leak trace out of 8 with the same signature
+Signature: 3a28c7752e6e70c29ecc3bab109cb3355034aaec
+┬───
+│ GC Root: System class
+│
+├─ android.net.ConnectivityManager class
+│    Leaking: NO (a class is never leaking)
+│    ↓ static ConnectivityManager.sCallbacks
+│                                 ~~~~~~~~~~
+├─ java.util.HashMap instance
+│    Leaking: UNKNOWN
+│    Retaining 2.1 kB in 92 objects
+│    ↓ HashMap[instance @341162288 of android.net.NetworkRequest]
+│             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+├─ app.truefind.android.AppStatus$watchNetwork$1 instance
+│    Leaking: UNKNOWN
+│    Retaining 16 B in 1 objects
+│    Anonymous subclass of android.net.ConnectivityManager$NetworkCallback
+│    ↓ AppStatus$watchNetwork$1.this$0
+│                               ~~~~~~
+├─ app.truefind.android.AppStatus instance
+│    Leaking: UNKNOWN
+│    Retaining 34.7 MB in 10340 objects
+│    act instance of app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ AppStatus.act
+│                ~~~
+╰→ app.truefind.android.MainActivity instance
+​     Leaking: YES (Activity#mDestroyed is true)
+​     Retaining 15.1 kB in 329 objects
+​     mApplication instance of android.app.Application
+​     mBase instance of android.app.ContextImpl
+
+18432 bytes retained by leaking objects
+Displaying only 1 leak trace out of 8 with the same signature
+Signature: 9d65b7a9426a097f6f1fe94482ddfeb0383fa454
+┬───
+│ GC Root: System class
+│
+├─ android.net.ConnectivityManager class
+│    Leaking: NO (a class is never leaking)
+│    ↓ static ConnectivityManager.sCallbacks
+│                                 ~~~~~~~~~~
+├─ java.util.HashMap instance
+│    Leaking: UNKNOWN
+│    Retaining 2.1 kB in 92 objects
+│    ↓ HashMap[instance @341162288 of android.net.NetworkRequest]
+│             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+├─ app.truefind.android.AppStatus$watchNetwork$1 instance
+│    Leaking: UNKNOWN
+│    Retaining 16 B in 1 objects
+│    Anonymous subclass of android.net.ConnectivityManager$NetworkCallback
+│    ↓ AppStatus$watchNetwork$1.this$0
+│                               ~~~~~~
+├─ app.truefind.android.AppStatus instance
+│    Leaking: UNKNOWN
+│    Retaining 34.7 MB in 10340 objects
+│    act instance of app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ AppStatus.root
+│                ~~~~
+├─ app.truefind.android.PageHost instance
+│    Leaking: YES (View.mContext references a destroyed activity)
+│    Retaining 2.3 kB in 59 objects
+│    View is part of a window view hierarchy
+│    View.mAttachInfo is null (view detached)
+│    View.mWindowAttachCount = 1
+│    mContext instance of app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ View.mParent
+├─ android.widget.FrameLayout instance
+│    Leaking: YES (PageHost↑ is leaking and View.mContext references a destroyed activity)
+│    Retaining 1.0 kB in 14 objects
+│    View is part of a window view hierarchy
+│    View.mAttachInfo is null (view detached)
+│    View.mWindowAttachCount = 1
+│    mContext instance of app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ View.mParent
+├─ android.widget.LinearLayout instance
+│    Leaking: YES (FrameLayout↑ is leaking and View.mContext references a destroyed activity)
+│    Retaining 1.7 kB in 21 objects
+│    View is part of a window view hierarchy
+│    View.mAttachInfo is null (view detached)
+│    View.mWindowAttachCount = 1
+│    mContext instance of app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ ViewGroup.mChildren
+├─ android.view.View[] array
+│    Leaking: YES (LinearLayout↑ is leaking)
+│    Retaining 847 B in 13 objects
+│    ↓ View[0]
+├─ android.view.ViewStub instance
+│    Leaking: YES (LinearLayout↑ is leaking and View.mContext references a destroyed activity)
+│    Retaining 799 B in 12 objects
+│    View is part of a window view hierarchy
+│    View.mAttachInfo is null (view detached)
+│    View.mWindowAttachCount = 1
+│    mContext instance of android.view.ContextThemeWrapper, wrapping activity app.truefind.android.MainActivity with mDestroyed = true
+│    ↓ View.mContext
+╰→ android.view.ContextThemeWrapper instance
+​     Leaking: YES (ContextThemeWrapper wraps an Activity with Activity.mDestroyed true)
+​     Retaining 124 B in 6 objects
+​     mBase instance of app.truefind.android.MainActivity with mDestroyed = true
+====================================
+0 LIBRARY LEAKS
+
+A Library Leak is a leak caused by a known bug in 3rd party code that you do not have control over.
+See https://square.github.io/leakcanary/fundamentals-how-leakcanary-works/#4-categorizing-leaks
+====================================
+0 UNREACHABLE OBJECTS
+
+An unreachable object is still in memory but LeakCanary could not find a strong reference path
+from GC roots.
+====================================
+METADATA
+
+Please include this in bug reports and Stack Overflow questions.
+
+Build.VERSION.SDK_INT: 30
+Build.MANUFACTURER: Google
+LeakCanary version: Unknown
+App process name: app.truefind.android
+Class count: 21607
+Instance count: 235439
+Primitive array count: 101068
+Object array count: 28003
+Thread count: 37
+Heap total bytes: 31352061
+Bitmap count: 135
+Bitmap total bytes: 312164467
+Large bitmap count: 27
+Large bitmap total bytes: 264840219
+Db 1: open /data/user/0/app.truefind.android/databases/com.google.android.datatransport.events
+Stats: LruCache[maxSize=3000,hits=86733,misses=212045,hitRate=29%] RandomAccess[bytes=19903360,reads=212045,travel=56817111773,range=35981630,size=42761873]
+Analysis duration: 3116 ms
+Heap dump file path: /tmp/h.hprof
+Heap dump timestamp: 1798170376806
+Heap dump duration: Unknown
+====================================
