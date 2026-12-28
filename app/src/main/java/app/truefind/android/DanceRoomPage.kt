@@ -44,7 +44,7 @@ import kotlin.math.min
  * nothing happens, back to 2 s on any news or tap.
  */
 @SuppressLint("ViewConstructor")
-class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomId: String) : FrameLayout(ctx), DanceVideo.Listener {
+class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomId: String) : FrameLayout(ctx), LoungeVideo.Listener {
     // no screenshots / screen recording while this shows (SecureScreen, 15 Dec 2026)
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); SecureScreen.set(this, isVisible) }
     override fun onDetachedFromWindow() { SecureScreen.set(this, false); super.onDetachedFromWindow() }
@@ -83,7 +83,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     private var started = false
     private var loopBusy = false
     private var loopSig = ""
-    private var video: DanceVideo? = null
+    private var video: LoungeVideo? = null
     private var videoOn: Boolean? = null
     private val giftQ = ArrayList<JSONObject>()
     private var giftShowing = false
@@ -102,6 +102,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         isClickable = true
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         showLoading()
+        CfLounge.warm(context)   // the video library loads beside, not when the room answers (as in Live)
     }
 
     // ───────────────────────── server ─────────────────────────
@@ -361,7 +362,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         DanceSheets.confirm(screen, "End your live?", "Everyone will leave the room. Gifts and entry fees you earned go to your Wallet.", "End live") {
             leaving = true
             // ended anyway if this fails (the server closes a live whose host is gone)
-            DanceApi.call("end", JSONObject().put("room_id", roomId)) { screen.nav.replace("/dance") }
+            DanceApi.call("end", JSONObject().put("room_id", roomId)) { screen.toList() }
         }
 
     fun personAct(action: String, u: JSONObject, ok: String) {
@@ -375,20 +376,33 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     // ───────────────────────── video ─────────────────────────
     private fun syncVideo() {
         if (phase != "live" || closed) return
-        val v = video ?: DanceVideo(context, roomId, this).also { video = it; it.start() }
+        // Cloudflare, as in Live (owner, 28 Dec 2026): who sends now comes with every state
+        val v = video ?: LoungeVideo(context, roomId, this, dance = true).also { video = it }
         val m = me()
-        v.setPublisher(onStage())
+        v.setRtc(st?.optJSONObject("rtc"), bigUid(), m?.optInt("agora_uid") ?: 0)
+        v.start()
+        v.setSeat(onStage(), onlyHeard())
         v.setMuted(m?.optBoolean("muted") == true)
         v.setCamOff(m?.optBoolean("cam_off") == true)
-        v.setSpeakerOff(speakerOff)
+        v.setSoundOff(speakerOff)
         v.setPaused(!active)
     }
     private fun stopVideo() { video?.stop(); video = null; videoOn = null }
+    /** the host of a 2-dancer battle is heard, not seen: both boxes are the dancers' */
+    private fun onlyHeard() = isHost() && mode() == "duo"
+    /** whose picture is sent big: mine when I have a big box (alone, or one of two), nobody in 5 v 5 (ten small boxes) */
+    private fun bigUid(): Int = when {
+        team() -> 0
+        onStage() -> me()?.optInt("agora_uid") ?: 0
+        else -> st?.optJSONObject("host")?.optInt("agora_uid") ?: 0
+    }
 
     override fun onVideoEnabled(on: Boolean) { videoOn = on; live?.stage?.refreshVideo() }
     override fun onRemoteVideo(uid: Int, on: Boolean) { live?.stage?.refreshVideo() }
     override fun onVideoError(msg: String) { screen.showToast(msg) }
     override fun askCameraMic(done: (Boolean) -> Unit) = screen.nav.askCameraMic(done)
+    override fun askMic(done: (Boolean) -> Unit) = screen.nav.askMic(done)
+    override fun onSpeaking(uids: Set<Int>) { }
 
     // ───────────────────────── life ─────────────────────────
     fun setActive(on: Boolean) {
@@ -473,7 +487,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private val followBtn: TextView?
         init {
             orientation = VERTICAL
-            val (top, _) = header { screen.nav.replace("/dance") }
+            val (top, _) = header { screen.toList() }
             addView(top, DK.llp(DK.MATCH, Ui.dpi(56f)))
             addView(View(context).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
             val box = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER; setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f)) }
@@ -484,7 +498,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             box.addView(DK.t(context, if (ended) "${r?.optJSONObject("host")?.optString("name")?.takeIf { it.isNotBlank() } ?: "The host"} has finished dancing. Follow to see the next live." else fatal, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; maxWidth = Ui.dpi(300f) })
             followBtn = if (ended && r != null && !isHost()) DK.button(context, "", null).apply { setOnClickListener { follow() } } else null
             followBtn?.let { box.addView(it, DK.llp(DK.WRAP, Ui.dpi(50f), t = 18f)) }
-            box.addView(DK.lineButton(context, "Back to Live Dance").apply { setOnClickListener { screen.nav.replace("/dance") } }, DK.llp(DK.WRAP, Ui.dpi(50f), t = 12f))
+            box.addView(DK.lineButton(context, "Back to Live Dance").apply { setOnClickListener { screen.toList() } }, DK.llp(DK.WRAP, Ui.dpi(50f), t = 12f))
             addView(box, DK.llp(DK.MATCH, 0, 1f))
             refresh()
         }
@@ -954,7 +968,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             }
             if(onStage()) {
                 action(if(muted) DIcon.MIC_OFF else DIcon.MIC,if(muted)"Unmute" else "Mute",muted) { act("mute",JSONObject().put("muted",!muted)) }
-                action(if(off) DIcon.VIDEO_OFF else DIcon.VIDEO,if(off)"Turn on camera" else "Turn off camera",off) { act("camera",JSONObject().put("off",!off)) }
+                if (!onlyHeard()) action(if(off) DIcon.VIDEO_OFF else DIcon.VIDEO,if(off)"Turn on camera" else "Turn off camera",off) { act("camera",JSONObject().put("off",!off)) }
                 if(isHost() && mode()!="solo") {
                     action(DIcon.HAND,"Dance requests",pendingOf("seat")>0) { DanceSheets.seats(screen,this@DanceRoomPage) }
                     action(if(running()) DIcon.SQUARE else DIcon.SWORDS,if(running())"Stop battle" else "Start battle") {
@@ -1342,7 +1356,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             speaker = DK.iconButton(context, DIcon(DIcon.VOLUME, Color.WHITE, 17f), 34f, DK.glassOval(), "Sound off").apply {
                 setOnClickListener {
                     speakerOff = !speakerOff
-                    video?.setSpeakerOff(speakerOff)
+                    video?.setSoundOff(speakerOff)
                     (getChildAt(0) as ImageView).setImageDrawable(DIcon(if (speakerOff) DIcon.VOLUME_X else DIcon.VOLUME, Color.WHITE, 17f))
                     contentDescription = if (speakerOff) "Sound on" else "Sound off"
                 }
@@ -1813,7 +1827,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             offBox?.let { view.addView(it, DK.flp()) }
         }
 
-        fun refresh(v: DanceVideo?) {
+        fun refresh(v: LoungeVideo?) {
             val tv: View? = when {
                 v == null || camOff -> null
                 isMe -> if (v.sendingVideo) v.localView() else null

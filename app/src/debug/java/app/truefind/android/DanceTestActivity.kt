@@ -39,6 +39,7 @@ class DanceTestActivity : ComponentActivity() {
             override fun replace(path: String) { if (history.isNotEmpty()) history[history.size - 1] = path else history.add(path); show(path) }
             override fun back() { if (history.size > 1) { history.removeAt(history.size - 1); show(history.last()) } }
             override fun askCameraMic(done: (Boolean) -> Unit) = done(false)
+            override fun askMic(done: (Boolean) -> Unit) = done(false)
             override fun share(title: String, text: String) { shared.add(text) }
         })
         root.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

@@ -12,7 +12,6 @@ import android.widget.LinearLayout
  */
 object LiveSoon {
     fun line(kind: LiveKind): String = when {
-        kind == LiveKind.DANCE && LiveDanceScreen.SOON -> "A new Live Dance is on its way."
         kind == LiveKind.DANCE -> "No one is dancing right now. The next dance will show here."
         kind == LiveKind.SING -> "No one is singing right now. The next singing room will show here."
         else -> "No one is live right now. The next live will show here."

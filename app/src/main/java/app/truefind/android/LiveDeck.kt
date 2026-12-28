@@ -29,7 +29,7 @@ import kotlin.math.sign
 /** the three kinds of live rooms on Home's Live cards, in the order they stand */
 enum class LiveKind(val title: String, val cta: String, val ctaColor: String, val top: String, val from: String, val to: String, val glow: String, val art: Int) {
     TALK("Live Talk", "Join Talk", "#1238CF", "#0B1E86", "#1238CF", "#3F86FF", "#8FC0FF", R.drawable.tf_live_talk),
-    DANCE("Live Dance", if (LiveDanceScreen.SOON) "Open" else "Watch Live", "#D10056", "#8D0038", "#D10056", "#FF1F74", "#FF9CC3", R.drawable.tf_live_dance),
+    DANCE("Live Dance", "Watch Live", "#D10056", "#8D0038", "#D10056", "#FF1F74", "#FF9CC3", R.drawable.tf_live_dance),
     SING("Live Singing", "Join Singing", "#04775A", "#00493A", "#04775A", "#17C48D", "#8FF0C4", R.drawable.tf_live_sing),
 }
 
@@ -234,7 +234,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             if (n == count) return
             count = n; describe(); dot.visibility = if ((n ?: 0) > 0) VISIBLE else INVISIBLE; invalidate()
         }
-        private fun tag(): String = if (kind == LiveKind.DANCE && LiveDanceScreen.SOON) "Coming soon" else when (val n = count ?: 0) { 0 -> "No one live yet"; 1 -> "LIVE · 1 room"; else -> "LIVE · $n rooms" }
+        private fun tag(): String = when (val n = count ?: 0) { 0 -> "No one live yet"; 1 -> "LIVE · 1 room"; else -> "LIVE · $n rooms" }
         private fun describe() { contentDescription = "${kind.title}. ${tag()}. ${kind.cta}" }
 
         override fun onMeasure(ws: Int, hs: Int) {
