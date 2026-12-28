@@ -13,6 +13,9 @@ import org.json.JSONObject
  * so every screen can be opened and photographed without logging in.
  */
 object Demo {
+    /** test pictures only: every answer comes very late, so the loading outlines can be seen */
+    @Volatile var slow = false
+
     @Volatile var on = false
     /** test walk "homeidle" (10 Dec 2026): Home's Live box with people live, as on the owner's phone */
     @Volatile var liveHome = false

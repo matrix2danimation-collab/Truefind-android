@@ -175,3 +175,12 @@
     Dashboard are not pages of their own. Withdraw has its own big keys (no phone keyboard); "Start earning" (`EarnSteps`) shows what is
     done and what is left before she can earn.
   - The faces are the app's twelve friends, big and cut out (`Friends.kt`, `assets/truefind/busts`), always in their own colour and shape.
+- **His points of 28 Dec 2026, 22:52:**
+  - **No games in the app at all** (code, pictures, page, bar button, call sign: gone; `/games…` links open Home) and **no Expert Talk** (its
+    pages are gone; its links open Open Chat). Home ends with **Share True Find only**. Don't bring either back unless he asks.
+    (`games/GameVoice.kt`, `games/GameApi.kt`, `games/Svg.kt`, `games/LucideData.kt` stay: the microphone question and the drawing of signs use them.)
+  - Login: a tap on the code boxes always does something (asks for the number, sends the code, or opens the keys); six digits are
+    checked by themselves; the WhatsApp sender is woken when the page opens (`wakeSender`).
+  - Transactions opens at once: 12 rows first, more as the finger comes near them (`addTxRows`). Never build the whole history before it shows.
+  - A page that loads shows **its own outline** (`TfShimmer`: `rows`, `packs`, `chat`, `faces`, `profilePage`), never a round loader or a blank page.
+  - The coins at the top of a call are whole coins, always the whole number.

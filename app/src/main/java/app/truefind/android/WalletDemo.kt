@@ -58,6 +58,7 @@ class WalletDemo(private val scene: String) : WalletSource {
         val key = "$name:$app"
         asked[key] = (asked[key] ?: 0) + 1
         android.util.Log.i("TFWALLET", "asked $key x${asked[key]}")
+        if (scene.contains("hangall")) return   // never answers (the loading outline)
         if (walletHang && name == "getWallet" && app == "secret") return   // never answers
         if (credHang && name == "getRequestCredits") return               // never answers
         if (fail && (name == "getRequestCredits" || (name == "getWallet" && app == "secret"))) {

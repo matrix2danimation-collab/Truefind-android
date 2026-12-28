@@ -843,9 +843,7 @@ class WalletScreen(
         detach(switchBox)
         body.addView(switchBox, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = 2f, r = 2f, b = 20f))
         if (loading && !secret) {
-            val f = FrameLayout(ctx)
-            f.addView(WSpinner(ctx, 30f, t.accent).apply { layoutParams = LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER) })
-            body.addView(f, WV.lp(WV.MATCH, Ui.dpi(150f)))
+            body.addView(TfShimmer.packs(ctx), WV.lp(WV.MATCH, WV.WRAP))
             return
         }
         // Coins / Earnings (creators and applicants only)
@@ -888,9 +886,7 @@ class WalletScreen(
         if (coinsView) {
             if (loading) {
                 // (Reconnect: only the coin history still waits for its answer)
-                val f = FrameLayout(ctx)
-                f.addView(WSpinner(ctx, 30f, t.accent).apply { layoutParams = LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER) })
-                section(f.also { it.minimumHeight = Ui.dpi(120f) })
+                section(TfShimmer.rows(ctx, 3))
             }
             // 28 Nov night (owner): "Payment help" no longer at the bottom of the Wallet
         }

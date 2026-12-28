@@ -142,7 +142,7 @@ class TopCreatorsPage(ctx: Context, private val home: HomeScreen, private val sh
         val ctx = context
         col.removeAllViews()
         if (data == null && !failed) {
-            col.addView(TfLoader(ctx, 28f, PURPLE), Tf.ll(Ui.dpi(28f), Ui.dpi(28f), t = 80f, g = Gravity.CENTER_HORIZONTAL))
+            col.addView(TfShimmer.rows(ctx, 8), Tf.ll(Tf.M, Tf.W, t = 16f, l = 16f, r = 16f))
             return
         }
         val res = TopRank.build(data, home.creators())

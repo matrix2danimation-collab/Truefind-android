@@ -203,8 +203,8 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         words(sendButton, if (sent) "Sent ✓" else if (busy) "Sending…" else "Send OTP")
         words(codeNote, if (sent) (if (page.alreadySent) "✓  Use the code already sent on WhatsApp" else "✓  Code sent on WhatsApp") else "A 6-digit code will be sent on WhatsApp")
         codeNote.setTextColor(if (sent) One.GREEN else One.SUB)
-        val look = (if (input.hasFocus()) 1 else 0) + (if (error.isNotEmpty()) 2 else 0)
-        if (look != numberLook) { numberLook = look; number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty()) }
+        val look = (if (input.hasFocus()) 1 else 0) + (if (error.isNotEmpty() && !sent) 2 else 0)
+        if (look != numberLook) { numberLook = look; number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty() && !sent) }   // (a wrong code reddens the code, not the number)
         input.isEnabled = !busy && !passed
         // (a switched-off field still takes the taps meant for the boxes under it: out of the way until the code has gone)
         hidden.visibility = if (sent && !passed) View.VISIBLE else View.INVISIBLE

@@ -651,6 +651,7 @@ class MainActivity : ComponentActivity() {
         })
 
         // test mode (emulator pictures on GitHub only): the native call screens with made-up data
+        if (BuildConfig.SELF_UPDATE) Demo.slow = intent?.getBooleanExtra("tf_slow", false) == true
         val callScene = intent?.getStringExtra("tf_call").orEmpty()
         if (callScene.isNotEmpty() && BuildConfig.SELF_UPDATE) { startCallPreview(callScene); return }
         // test mode (emulator pictures on GitHub only): the native Wallet with made-up data

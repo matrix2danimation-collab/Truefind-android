@@ -66,7 +66,7 @@ PY
   start $WA tf-many; sleep 14; has "Transaction history" && ok "wallet" || bad "wallet"
   adb logcat -c; tapat "Transaction history"; sleep 1; snap t05-history; has "Debits" && ok "history opens" || bad "history opens"
   adb logcat -d -s TFDBG:I | grep "transactions open" | tee -a "$OUT/result.txt"
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do adb shell input swipe $((W/2)) $((HH*85/100)) $((W/2)) $((HH*15/100)) 120; done; sleep 2; snap t06-history-down
+  for i in $(seq 1 26); do adb shell input swipe $((W/2)) $((HH*85/100)) $((W/2)) $((HH*15/100)) 120; done; sleep 2; snap t06-history-down
   has "November 2026" && ok "older rows come" || bad "older rows come"
   adb shell input keyevent BACK; sleep 2; has "Transaction history" && ok "back to the wallet" || bad "back to the wallet"
   # Home's end: only Share
@@ -89,6 +89,11 @@ shot w1-wallet-end 14 $WA tf --es tf_open bottom
 shot w2-wallet 14 $WA tf
 shot o1-openchat 17 --es tf_preview oc
 shot h1-home 17 $H
+shot s1-explore 10 --es tf_preview explore --ez tf_slow true
+shot s2-openchat 12 --es tf_preview oc --ez tf_slow true
+shot s3-wallet 9 $WA tf-hangall
+shot s4-money 12 --es tf_preview goonline --es tf_open money --ez tf_slow true
+shot s5-home 10 $H --ez tf_slow true
 adb shell wm density 480 < /dev/null; sleep 4
 shot c1-rich-360 15 $C voice-talkp-rich
 shot c2-rich-video-360 15 $C video-talkp-rich
