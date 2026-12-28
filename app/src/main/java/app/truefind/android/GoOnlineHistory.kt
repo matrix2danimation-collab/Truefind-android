@@ -221,7 +221,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         }
         sum.addView(row, LinearLayout.LayoutParams(-1, -2))
         val waiting = if (tot != null) tot.optDouble("to_collect", tot.optDouble("gems", 0.0)) else 0.0
-        if (waiting > 0) sum.addView(T36.t(context, "${rupees(waiting)} is new. Tap Collect on My money to move it to your cash", 12.5f, One.DEEP, 700, 1.4f).apply {
+        if (waiting > 0) sum.addView(T36.t(context, "${rupees(waiting)} is new. Collect it on My money", 12.5f, One.DEEP, 700, 1.4f).apply {
             gravity = Gravity.CENTER; background = CssBox(One.TINT, 12f); setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
         }, lp(t = 12f))
         list.addView(sum, lp(t = 4f, b = 6f))

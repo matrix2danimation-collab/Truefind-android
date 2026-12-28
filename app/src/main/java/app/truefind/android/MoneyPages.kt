@@ -164,6 +164,9 @@ internal object EarnRow {
         } else {
             val icon = when (kind) { "reconnect" -> Lu.MessagesSquare; "gift" -> Lu.Gift; "collect" -> Lu.Banknote; "game" -> Lu.Gamepad2; "expert" -> Lu.Headphones; else -> Lu.Wallet }
             sign = Money.square(ctx, Money.icon(ctx, Tf.lu(icon, One.DEEP, 21f, 2.1f)), One.TINT, 46f)
+            // short enough to stand beside the time on a small phone: "Rahul reconnected" · the live room's own name
+            if (kind == "reconnect") sub = sub.removeSuffix(" with you")
+            if (kind == "gift" && sub.startsWith("Gifts") && " · " in sub) { title += " gifts"; sub = sub.substringAfter(" · ") }
         }
         return Tf.row(ctx).apply {
             clipChildren = false
@@ -172,7 +175,6 @@ internal object EarnRow {
             addView(sign, Tf.ll(Ui.dpi(46f), Ui.dpi(46f), r = 12f))
             val mid = Tf.col(ctx)
             mid.addView(Tf.t(ctx, title, 15.5f, One.INK).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            // (a reconnect says who; the day and the time stand on History's own page)
             val line = listOf(sub, time(t)).filter { it.isNotEmpty() }.joinToString(" · ")
             if (line.isNotEmpty()) mid.addView(Tf.t(ctx, line, 13f, One.SUB, false).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, Tf.ll(t = 2f))
             addView(mid, Tf.ll(0, Tf.W, 1f, r = 10f))
@@ -569,7 +571,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
             if (r.ok && r.data.optBoolean("ok")) {
                 val net = WData.breakdown(a.toDouble(), m.optString("payout_fy"), m.optDouble("payout_fy_share_paid", 0.0)).net
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(net)} is on its way", "It goes to $upi, usually within 2 working days.")
+                note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(net)} is on its way", "It goes to $upi.\nUsually within 2 working days.")
                 onSent()
             } else {
                 paint()
@@ -579,7 +581,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
         }
     }
     /** test pictures: "done" · "more" */
-    fun preview(what: String) { when (what) { "done" -> note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(amt)} is on its way", "It goes to $upi, usually within 2 working days."); "typed" -> { press("5"); press("00") }; "more" -> { press("9"); press("00"); press("0") } } }
+    fun preview(what: String) { when (what) { "done" -> note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(amt)} is on its way", "It goes to $upi.\nUsually within 2 working days."); "typed" -> { press("5"); press("00") }; "more" -> { press("9"); press("00"); press("0") } } }
 }
 
 /**
@@ -605,10 +607,10 @@ class EarnSteps(ctx: Context, raw: String, voice: Boolean, state: String, reason
             box.addView(FrameLayout(ctx).apply {
                 background = Tf.circle(if (state == "pending") One.AMBER else if (state == "rejected") One.RED else One.GREEN, 5f, Color.WHITE); elevation = Ui.dp(4f)
                 addView(Money.icon(ctx, Tf.lu(if (state == "pending") Lu.Clock else Lu.ShieldCheck, Color.WHITE, 24f, 2.3f)), LayoutParams(-2, -2, Gravity.CENTER))
-            }, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(142f); leftMargin = Ui.dpi(140f) })
+            }, LayoutParams(Ui.dpi(54f), Ui.dpi(54f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(142f); leftMargin = Ui.dpi(70f) })
         }, Tf.ll(Tf.M, Tf.W))
         val (title, sub) = when {
-            !voice -> "Three small steps" to "Then go online and earn on every call"
+            !voice -> (if (sent) "One small step left" else "Three small steps") to "Then go online and earn on every call"
             state == "pending" -> "We are checking your video" to "You can earn as soon as our team has checked it"
             state == "rejected" -> "Please record a new video" to reason.ifEmpty { "Your last video was not approved" }
             ok -> "You are all set" to "Go online and earn on every call"

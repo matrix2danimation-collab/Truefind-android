@@ -186,7 +186,7 @@ class GiftSheet private constructor(ctx: Context, private val home: HomeScreen, 
 internal class ScratchCard(ctx: Context, side: Int, amount: Int, private val onOpen: () -> Unit) : FrameLayout(ctx) {
     private val u = side / 276f          // (before the card: it is drawn with it)
     private val face = Face(ctx, side, amount)
-    private val hand = ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(HAND), 60f, 64f)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private val hand = ImageView(ctx).apply { setImageDrawable(SvgDrawable(Svg.of(HAND), 60f, 64f)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; elevation = Ui.dp(16f) }   // (over the card, which has a shadow)
     private var walk: ValueAnimator? = null
 
     init {

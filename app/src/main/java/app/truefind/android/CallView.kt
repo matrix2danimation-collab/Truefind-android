@@ -77,6 +77,8 @@ class CallView(
         addView(conn, LayoutParams(-1, -1))
         conn.visibility = GONE
         stage.visibility = GONE
+        // (a pop-up dims the page: the bright strip behind the clock goes with it)
+        layer.onChange = { stage.covered = layer.open; conn.strip() }
     }
 
     fun start() { session.start(); changed() }
@@ -569,7 +571,7 @@ class CallView(
         init { clipChildren = false; ticket.setOnClickListener { openAddCoins() }; Ui.pressable(ticket, .95f) }
 
         // the purple goes up behind the phone's clock while the stage shows; over their camera and "Call ended" that strip is navy
-        private fun strip() = CallKit.stageShown(this, up && built && !session.ended && !filmOn)
+        fun strip() = CallKit.stageShown(this, up && built && !session.ended && !filmOn && !layer.open)
         override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; strip() }
         override fun onDetachedFromWindow() { CallKit.stageShown(this, false); super.onDetachedFromWindow() }
 
@@ -893,7 +895,7 @@ class CallView(
             put(infoA, if (priced) "$rate/min" else "")
             put(infoB, when {
                 s.practice && s.mode != CallSession.Mode.PREVIEW -> "Demo call · nothing billed"
-                priced && left != null && !ended -> " · ${Stage.left(left)}"
+                priced && left != null && !ended -> " · ${Stage.left(left, resources.displayMetrics.widthPixels < Ui.dpi(350f))}"
                 priced -> ""
                 else -> "Connected · HD Voice"
             })

@@ -2,7 +2,8 @@
 # Runs inside the Android emulator job (sets ui28 · ui28s · ui28t): the owner's picks of 28 Dec 2026, evening — the profile card
 # (6A), the new member's scratch card (9B), empty pages, "Call ended" and the call pages (11B, 12C), Go Online (13A + 13C) and
 # My money (14B). ui28: a usual phone; ui28s: the same on small ones (360 and 320 dp wide); ui28t: real fingers (slide, scratch,
-# stars) with checks. Made-up people and numbers, nobody is called or signed in.
+# stars) with checks; ui28m: the moving pages with the phone's animations on (still alive? how many pictures a second?).
+# Made-up people and numbers, nobody is called or signed in.
 APK="$1"; OUT="${2:?}"; SET="${3:-ui28}"
 PKG=app.truefind.android
 mkdir -p "$OUT"
@@ -30,10 +31,37 @@ snap() {
 shot() { local name="${1:?}"; local wait="$2"; shift 2; start "$@"; sleep "$wait"; snap "$name"; }
 H="--es tf_preview home"; G="--es tf_preview goonline --es tf_open"; C="--es tf_call"
 
-if [ "$SET" = ui28t ]; then
+if [ "$SET" = ui28m ]; then
   anims 1
+  frames() { adb logcat -d -s TFDBG:I | grep -o 'frames so far [0-9]*' | tail -1 | grep -o '[0-9]*$'; }
+  moving() {
+    local name="$1" wait="$2" a b; shift 2
+    start "$@"; sleep "$wait"; a=$(frames); sleep 10; b=$(frames); snap "$name"
+    if [ -n "$(timeout 20 adb shell pidof $PKG)" ]; then echo "PASS $name: ${a:-0} -> ${b:-0} pictures in 10 s; $(adb logcat -d -s TFDBG:I | grep -o 'frames so far.*' | tail -1)"; else echo "FAIL $name: the app is gone"; fi | tee -a "$OUT/result.txt"
+  }
+  moving n1-online 18 $G on
+  moving n2-ringing 14 $C ringing
+  moving n3-voice 14 $C voice-talkp
+  moving n4-ended 14 $C voice-ended-charged --es tf_open rating
+  moving n5-person 18 $H --es tf_open person
+  moving n6-gift 18 $H --es tf_open daily
+  moving n7-gift-open 16 $H --es tf_open gift-open
+  moving n8-money 16 $G money
+  adb logcat -d > "$OUT/logcat-last.txt"; cat "$OUT/result.txt"; grep -q FAIL "$OUT/result.txt" && exit 1; exit 0
+fi
+if [ "$SET" = ui28t ]; then
+  # (the phone's animations stay off: every step is seen at its end; the finger's path is the same)
   size=$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*'); W=${size%x*}; HH=${size#*x}
-  has() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb exec-out cat /sdcard/u.xml > "$OUT/u.xml"; grep -q "$1" "$OUT/u.xml"; }
+  dump() {
+    local i
+    for i in 1 2 3 4; do
+      timeout 20 adb shell rm -f /sdcard/u.xml; timeout 40 adb shell uiautomator dump /sdcard/u.xml > "$OUT/dump.txt" 2>&1
+      timeout 20 adb exec-out cat /sdcard/u.xml > "$OUT/u.xml" 2>/dev/null; grep -q "<hierarchy" "$OUT/u.xml" && return 0
+      sleep 2
+    done
+    echo "no page read: $(head -c 200 "$OUT/dump.txt")"; return 1
+  }
+  has() { dump; grep -q "$1" "$OUT/u.xml"; }
   at() { python3 - "$OUT/u.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as E
 for n in E.parse(sys.argv[1]).iter('node'):
@@ -117,7 +145,7 @@ shot b4-gift-done 21 $H --es tf_open gift-done
 shot b5-home 18 $H
 shot b6-wallet-bottom 18 --es tf_wallet tf --es tf_open bottom
 shot d1-reconnect-empty 18 --es tf_preview recent --ez tf_nochats true
-shot d2-explore-empty 18 --es tf_preview explore
+shot d2-explore-empty 18 --es tf_preview explore --ez tf_nochats true
 shot g3-pressed 17 $G pressed
 shot g4-bonus 17 $G bonus
 shot g5-auto 17 $G auto

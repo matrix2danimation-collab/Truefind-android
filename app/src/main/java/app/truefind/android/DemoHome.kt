@@ -191,10 +191,10 @@ object DemoHome {
                 }).put("suggestions", JSONArray().apply { for (i in 6 until 9) { val p = person(i, !girl); put(JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name").substringBefore(" ")).put("city", p.optString("city")).put("photo", "").put("gender", p.optString("gender")).put("i_follow", false).put("follows_me", false)) } })
                 else -> JSONObject().put("ok", true).put("followers", 128).put("following", 37)
             }
-            "referral" -> if (payload.optString("action") == "mine") JSONObject().put("enabled", true).put("code", "TF7K2QX").put("reward", 50).put("min_recharge", 49)
+            "referral" -> if (payload.optString("action") == "mine") JSONObject().put("enabled", true).put("code", "TF7K2QX").put("reward", 10).put("min_recharge", 49)
                 .put("stats", JSONObject().put("joined", 3).put("rewarded", 1).put("coins", 50)).put("can_enter_code", true).put("enter_days_left", 5)
                 .put("friends", JSONArray().apply { put(JSONObject().put("name", "Rohit").put("status", "rewarded").put("coins", 50)); put(JSONObject().put("name", "Simran").put("status", "pending")) })
-                else JSONObject().put("ok", true).put("inviter", "Rohit").put("reward", 50).put("min_recharge", 49)
+                else JSONObject().put("ok", true).put("inviter", "Rohit").put("reward", 10).put("min_recharge", 49)
             "support" -> if (payload.optString("action") == "mine") JSONObject().put("contact", JSONObject().put("email", "help@truefindapp.com").put("whatsapp", "")).put("tickets", JSONArray().apply {
                 put(JSONObject().put("id", "t1").put("category", "payment").put("subject", "Coins not added").put("status", "answered").put("user_unread", true).put("created_date", iso(300))
                     .put("messages", JSONArray().apply {

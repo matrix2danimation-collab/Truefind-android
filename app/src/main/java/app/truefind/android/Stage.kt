@@ -178,8 +178,11 @@ internal object Stage {
         setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f))
     }
 
-    /** short words for the time the coins still last: "1 h 21 min left" · "12 min left" · the last ten minutes as a clock */
-    fun left(s: Long): String = when {
+    /** short words for the time the coins still last: "1 h 21 min left" · "12 min left" · the last ten minutes as a clock; on a
+     *  [narrow] phone "81 min left" · "2 h left" (it stands beside the Reconnect button) */
+    fun left(s: Long, narrow: Boolean = false): String = when {
+        s >= 6000 && narrow -> "${s / 3600} h left"
+        s >= 3600 && narrow -> "${s / 60} min left"
         s >= 3600 -> "${s / 3600} h ${s / 60 % 60} min left"
         s >= 600 -> "${s / 60} min left"
         else -> "${CallKit.fmt(s)} left"
@@ -240,7 +243,11 @@ internal object Stage {
             sheet.animate().translationY(0f).setStartDelay(40).setDuration(460).setInterpolator(CallKit.EASE_OUT_BACK).start()
         }
         fun words(v: TextView, s: CharSequence) { if (v.text.toString() != s.toString()) v.text = s; val g = if (s.isEmpty()) GONE else VISIBLE; if (v.visibility != g) v.visibility = g }
-        override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, One.PAGE); CallKit.stageShown(this, isVisible) }
+        private var up = false
+        /** a pop-up dims this page: the strip behind the clock is navy again */
+        var covered = false
+            set(v) { if (field != v) { field = v; CallKit.stageShown(this, up && !v) } }
+        override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; CallKit.nightShown(this, isVisible, One.PAGE); CallKit.stageShown(this, isVisible && !covered) }
         override fun onDetachedFromWindow() { CallKit.nightShown(this, false); CallKit.stageShown(this, false); super.onDetachedFromWindow() }
     }
     /** the words on top take this much (dp); the stage goes this far behind the sheet's round corners */

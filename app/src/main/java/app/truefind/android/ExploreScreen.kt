@@ -443,7 +443,7 @@ class ExploreScreen(
 
     private fun myGender(): String = Person.genderOf(me?.optString("gender", "") ?: "")
 
-    private fun everyone(): List<Person> = if (Demo.on && Person.SHOW_DEMO) profiles + Person.demoPeople(myGender()) else profiles.filterNot { it.demo }
+    private fun everyone(): List<Person> = if (Demo.on && Person.SHOW_DEMO && !Demo.noChats) profiles + Person.demoPeople(myGender()) else profiles.filterNot { it.demo }
 
     private fun filtered(all: List<Person>): List<Person> {
         val myCity = me?.optString("city", "")?.trim()?.lowercase().orEmpty()
