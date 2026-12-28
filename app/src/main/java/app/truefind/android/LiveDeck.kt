@@ -27,15 +27,16 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /** the three kinds of live rooms on Home's Live cards, in the order they stand */
-enum class LiveKind(val title: String, val cta: String, val ctaColor: String, val from: String, val to: String, val art: Int) {
-    TALK("Live Talk", "Join Talk", "#5325CD", "#5325CD", "#8C73FF", R.drawable.tf_live_talk),
-    DANCE("Live Dance", if (LiveDanceScreen.SOON) "Open" else "Watch Live", "#D93A1A", "#FF5B52", "#FFA24D", R.drawable.tf_live_dance),
-    SING("Live Singing", "Join Singing", "#D3185F", "#E3216E", "#FF7DB0", R.drawable.tf_live_sing),
+enum class LiveKind(val title: String, val cta: String, val ctaColor: String, val top: String, val from: String, val to: String, val glow: String, val art: Int) {
+    TALK("Live Talk", "Join Talk", "#1238CF", "#0B1E86", "#1238CF", "#3F86FF", "#8FC0FF", R.drawable.tf_live_talk),
+    DANCE("Live Dance", if (LiveDanceScreen.SOON) "Open" else "Watch Live", "#D10056", "#8D0038", "#D10056", "#FF1F74", "#FF9CC3", R.drawable.tf_live_dance),
+    SING("Live Singing", "Join Singing", "#04775A", "#00493A", "#04775A", "#17C48D", "#8FF0C4", R.drawable.tf_live_sing),
 }
 
 /**
- * Home's Live cards (owner, 22 Dec 2026, his pick 3 "Purple stage" of six): one wide card at a time — Live Talk (the app's
- * purple) · Live Dance (coral) · Live Singing (pink) — with the 3D friend standing a little out of the card's top, white
+ * Home's Live cards (owner, 22 Dec 2026, his pick 3 "Purple stage" of six): one wide card at a time — Live Talk
+ * (blue) · Live Dance (pink) · Live Singing (green), since 28 Dec 2026 in the glitter look of his three pictures: deep colour to
+ * bright, slanting light bands with gold dust, a glass sheen, a glowing edge, small stars — with the 3D friend standing a little out of the card's top, white
  * words and a white button; the next card peeks in at the right. They go round by themselves every 4 s and by a finger
  * either way; after a finger they wait 4 s. A tap opens that kind's rooms. [onFront] tells which kind is in front (the
  * faces under it change). (Before, the same morning: three black cards from his video.)
@@ -219,7 +220,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
         private var count: Int? = null
         private val dst = RectF()
         private val dot = View(ctx).apply {
-            background = CssBox(if (kind == LiveKind.TALK) Color.WHITE else RED, 999f)
+            background = CssBox(if (kind != LiveKind.DANCE) Color.WHITE else RED, 999f)
             visibility = INVISIBLE; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -272,10 +273,10 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             c.withSave { c.scale(u, u); drawTag(c) }
         }
 
-        /** LIVE · N rooms while rooms of this kind are live (red on the purple card, white on the warm ones); else a quiet glass tag */
+        /** LIVE · N rooms while rooms of this kind are live (red on blue and green, white on the pink card); else a quiet glass tag */
         private fun drawTag(c: Canvas) {
             val live = (count ?: 0) > 0
-            val onRed = kind == LiveKind.TALK
+            val onRed = kind != LiveKind.DANCE
             val s = tag()
             val x0 = 20f; val y0 = 54f; val h = 22f
             val lead = if (live) 20f else 10f
@@ -300,17 +301,14 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             c.scale(u, u); c.translate(BLEED, 0f)
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             val from = kind.from.toColorInt(); val ink = kind.ctaColor.toColorInt()
+            val to = kind.to.toColorInt(); val glow = kind.glow.toColorInt()
             c.drawRoundRect(0f, 34f, 351f, 246f, 26f, 26f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = LinearGradient(20f, 34f, 331f, 246f, from, kind.to.toColorInt(), Shader.TileMode.CLAMP)
-                setShadowLayer(14f, 0f, 7f, androidx.core.graphics.ColorUtils.setAlphaComponent(from, 64))
+                shader = LinearGradient(0f, 34f, 0f, 246f, intArrayOf(kind.top.toColorInt(), from, to), floatArrayOf(0f, .42f, 1f), Shader.TileMode.CLAMP)
+                setShadowLayer(13f, 0f, 3f, androidx.core.graphics.ColorUtils.setAlphaComponent(to, 130))
             })
             val box = Path().apply { addRoundRect(0f, 34f, 351f, 246f, 26f, 26f, Path.Direction.CW) }
-            // two soft round lights behind the friend
-            c.withSave {
-                c.clipPath(box)
-                p.color = Color.argb(28, 255, 255, 255); c.drawCircle(256f, 134f, 125f, p)
-                p.color = Color.argb(32, 255, 255, 255); c.drawCircle(256f, 138f, 88f, p)
-            }
+            c.withSave { c.clipPath(box); glitter(c, kind, glow) }
+            c.drawRoundRect(.6f, 34.6f, 350.4f, 245.4f, 25.4f, 25.4f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.1f; color = Color.argb(190, 255, 255, 255) })
             BitmapFactory.decodeResource(ctx.resources, kind.art)?.let {
                 val h = if (kind == LiveKind.SING) 214f else 226f; val fw = h * it.width / it.height
                 // the card and the free air over it: she is cut only at the card's round foot
@@ -321,6 +319,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
                 }
                 it.recycle()
             }
+            star(c, 165f, 58f, 9f, 242); star(c, 330f, 62f, 5f, 230); star(c, 176f, 226f, 5.5f, 204); star(c, 333f, 196f, 4f, 178)
             val words = kind.title.split(" ")
             val titleP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = HD.fredoka(ctx); color = Color.WHITE; textSize = 31f }
             c.drawText(words[0], 20f, 117f, titleP)
@@ -339,6 +338,42 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             out.prepareToDraw()
             return out
         }
+        /** the light of his pictures (28 Dec 2026): slanting bands full of gold dust, glass over the top, a glow along the edge */
+        private fun glitter(c: Canvas, kind: LiveKind, glow: Int) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val dust = java.util.Random(91L * (kind.ordinal + 7))
+            val slant = 130f; val top = 34f; val h = 212f
+            p.shader = LinearGradient(0f, top, 0f, top + h, intArrayOf(Color.argb(76, 255, 255, 255), Color.argb(23, 255, 255, 255), Color.argb(56, 255, 255, 255)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            val at = floatArrayOf(-60f, 30f, 128f, 205f, 305f, 385f); val wide = floatArrayOf(34f, 46f, 30f, 52f, 34f, 40f)
+            for (i in at.indices) c.drawPath(Path().apply { moveTo(at[i] + slant, top); lineTo(at[i] + slant + wide[i], top); lineTo(at[i] + wide[i], top + h); lineTo(at[i], top + h); close() }, p)
+            p.shader = null
+            for (i in at.indices) for (n in 0 until 420) {
+                // most of the dust at the top, some at the foot
+                val r = dust.nextFloat()
+                val t = if (dust.nextFloat() < .62f) r * r * .62f else 1f - r * r * r * .34f
+                val x = at[i] + slant * (1f - t) + dust.nextFloat() * wide[i] + (dust.nextFloat() - .5f) * 8f
+                val size = .22f + dust.nextFloat() * dust.nextFloat() * .75f
+                p.color = if (dust.nextFloat() < .6f) GOLD_DUST else Color.WHITE
+                p.alpha = (255 * (.35f + dust.nextFloat() * .65f) * (if (t < .5f) 1f - t * 1.3f else t - .25f)).toInt().coerceIn(0, 255)
+                c.drawCircle(x, top + t * h, size, p)
+            }
+            p.alpha = 255
+            p.shader = LinearGradient(0f, top, 0f, top + 86f, Color.argb(51, 255, 255, 255), Color.argb(13, 255, 255, 255), Shader.TileMode.CLAMP)
+            c.drawPath(Path().apply { moveTo(0f, top); lineTo(351f, top); lineTo(351f, top + 52f); quadTo(170f, top + 88f, 0f, top + 84f); close() }, p)
+            p.shader = null
+            val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 9f; color = glow; alpha = 215; maskFilter = android.graphics.BlurMaskFilter(9f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+            c.drawRoundRect(-1f, top - 1f, 352f, top + h + 1f, 27f, 27f, edge)
+            // a light behind the friend
+            p.shader = android.graphics.RadialGradient(MID, 150f, 125f, Color.argb(87, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawRect(0f, top, 351f, top + h, p)
+        }
+        private fun star(c: Canvas, x: Float, y: Float, r: Float, a: Int) {
+            val path = Path().apply {
+                moveTo(x, y - r); quadTo(x, y, x + r * .8f, y); quadTo(x, y, x, y + r); quadTo(x, y, x - r * .8f, y); quadTo(x, y, x, y - r); close()
+            }
+            c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; alpha = a; setShadowLayer(r * .7f, 0f, 0f, Color.WHITE) })
+        }
+        private val GOLD_DUST = "#FFE9C4".toColorInt()
         private const val EVERY = 4000L
         private const val DOTS = 30f
         /** where the friend stands, across the card */

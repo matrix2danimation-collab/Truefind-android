@@ -64,11 +64,12 @@
 - Explore (owner, 16 Dec 2026, night): a person's own template (her bought ring, the feed's `card_style`) shows round her
   photo there as on Home (the ring picture), with its light colour on the ticket; no template → gold / silver / bronze by place.
 - Home's Live cards (owner, 22 Dec 2026, his pick **3 "Purple stage"** of six; `LiveDeck.kt`): one wide card at a time —
-  **Live Talk** (app purple) · **Live Dance** (coral) · **Live Singing** (pink) — the 3D friend a little out of the card's top,
+  **Live Talk** (blue) · **Live Dance** (pink) · **Live Singing** (green; colours and glitter look from his three pictures, his pick 1, 28 Dec 2026) — the 3D friend a little out of the card's top,
   Fredoka title, white pill button, next card peeking at the right; they go round by themselves (4 s) and by a finger. Under
   them the live faces of the **front card's** rooms (round, thin red ring, LIVE). "LIVE · N rooms" = the real count; never a
   made-up LIVE. A tap opens the Live page on that list. No black cards (they looked foreign to the app). **Games stays
-  below** (`HomeActivities`: Games and Share only).
+  below** (`HomeActivities`: Games and Share only). The faces say LIVE under all three (28 Dec 2026): while Dance is "Coming soon" the
+  admin's phone shows the server's test hosts there; other people see LIVE only on somebody really live.
 - Home's Live cards and live faces, smoothness (owner, 22 Dec 2026: "हैंग ना हो"): each card is painted **once** into a picture off
   the main thread (`LiveDeck.paintCard`); only the LIVE tag's dot blinks over it. A live face is **one view** (`HomeLounges.LiveFace`),
   made a few at a time; the row has 2 copies. Don't put per-frame redraws back on them. Speed test: set `scalelive` (24 rooms of each kind).
