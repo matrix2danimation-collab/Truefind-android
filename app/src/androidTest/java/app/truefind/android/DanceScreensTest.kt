@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -144,45 +143,7 @@ class DanceScreensTest {
     private fun called(action: String) = fake.log().contains(action)
 
     @Test fun everyScreen() {
-        // ── the 3 big boxes ──
-        act { it.open("/dance") }
-        pause(2500)
-        shot("01_boxes")
-        check(has("Solo Dance: ", true), "Solo box missing — on screen: ${onScreen()}")
-        check(has("1 vs 1 Battle: ", true), "1 vs 1 box missing")
-        check(has("2 Dancer Battle: ", true), "2 Dancer box missing")
-        main {
-            val l = ArrayList<View>(); find(a.window.decorView, "2 Dancer Battle: ", true, l)
-            var p = l.firstOrNull()?.parent
-            while (p != null && p !is RecyclerView) p = p.parent
-            (p as? RecyclerView)?.smoothScrollBy(0, 2000)
-        }
-        pause(900)
-        shot("02_boxes_scrolled")
-
-        // ── demo mode sheet (admins) ──
-        tap("Demo mode")
-        pause(700)
-        shot("03_demo_sheet")
-        tap("Add demo dance lives")
-        pause(900)
-        check(called("demo_seed"), "demo_seed not sent")
-        back(); pause(500)
-
-        // ── the lives of each mode ──
-        tap("Solo Dance: ", true)
-        pause(1500)
-        shot("04_solo_list")
-        check(has("Bollywood Night", true), "solo live card missing")
-        back(); pause(700)
-        tap("1 vs 1 Battle: ", true)
-        pause(1500)
-        shot("05_battle_list")
-        back(); pause(700)
-        tap("2 Dancer Battle: ", true)
-        pause(1500)
-        shot("06_duo_list")
-
+        // (the lives dancing now are a list of the Live page since 28 Dec 2026: test set "liveroom")
         // ── entry fee ──
         act { it.open("/dance/pay1") }
         pause(2000)
@@ -278,13 +239,8 @@ class DanceScreensTest {
         act { it.open("/dance/gone1") }; pause(2000); shot("33_cant_open")
 
         // ═══════ the host side ═══════
-        // ── Go Live: 1 vs 1 ──
-        act { it.open("/dance") }; pause(1800)
-        tap("Go Live Dance"); pause(900); shot("40_golive_sheet")
-        tap("1 vs 1 Battle"); pause(300); shot("40b_golive_battle")
-        tap("Start 1 vs 1 Battle"); pause(2600)
+        act { it.open("/dance/hb1") }; pause(2600)
         shot("41_host_battle_waiting")
-        check(called("go_live"), "go_live not sent")
         check(has("Dancers"), "host tools missing")
         check(has("Dance requests"), "empty seat has no Requests button for the host")
         // ── accept a dancer ──
@@ -308,9 +264,6 @@ class DanceScreensTest {
         check(called("mute"), "mute not sent")
         check(has("Mic off"), "mic tool did not turn to Mic off")
         shot("47_mic_off")
-        // ── the list shows "You are live" ──
-        act { it.open("/dance") }; pause(1800); shot("47b_list_you_are_live")
-        act { it.open("/dance/hb1") }; pause(1800)
         // ── phone back asks before ending; End live ends ──
         back(); pause(700); shot("48_back_asks_end")
         tap("End live"); pause(1800)
@@ -326,15 +279,6 @@ class DanceScreensTest {
         tap("Demo"); pause(800); shot("52_demo_in_room"); back(); pause(400)
         // ── 2 Dancer host ──
         act { it.open("/dance/hd1") }; pause(2400); shot("53_host_duo_waiting")
-
-        // ── back from a room goes back to that list ──
-        act { it.open("/dance?m=solo") }; pause(800)
-        act { it.open("/dance/solo1") }; pause(1500)
-        back(); pause(900)
-        shot("34_back_to_list")
-        var last = ""
-        main { last = a.history.lastOrNull().orEmpty() }
-        check(last == "/dance?m=solo", "back went to \"$last\" instead of /dance?m=solo")
 
         assertTrue("Problems:\n" + problems.joinToString("\n"), problems.isEmpty())
     }
