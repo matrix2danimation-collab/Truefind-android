@@ -84,7 +84,7 @@
   has closed Expert Talk, its page was empty).
 - **Logo (final, owner, 23 Dec 2026):** six sound bars with the verified badge in front, **TRUE** in dark ink, **FIND** in purple —
   drawn in `Brand.kt` (`BrandLogo`), the same on every page that shows a logo (first page, sign-up, Live Dance, the status pages,
-  Delete account). App icon: the bars and the badge in white on the logo's purple (`ic_launcher_bg/_fg.xml`); the notification mark
+  Delete account). App icon: the bars and the badge in the logo's purple on white (owner, 28 Dec 2026) (`ic_launcher_bg/_fg.xml`); the notification mark
   (`ic_stat_tf.xml`) has the same shapes. The heart with a "T", the slanted "True Find" with a heart and the round "True Find" with a
   red heart are the old logos: never bring them back, never draw another logo beside this one. Picture test: set `icon`.
 - **One look for the whole app (owner, 23 Dec 2026: "हर जगह का यूआई एकदम एक जैसा होना चाहिए"):** `One.kt` holds it — every page,
