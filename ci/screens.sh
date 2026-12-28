@@ -765,7 +765,6 @@ nshot h03-home-scroll1 10 $P home --es tf_open scroll1
 nshot h04-home-scroll2 10 $P home --es tf_open scroll2
 nshot h05-home-scroll3 10 $P home --es tf_open scroll3
 nshot h06-home-daily 11 $P home --es tf_open daily
-nshot h07-home-confirm 10 $P home --es tf_open confirm
 nshot h08-home-person 10 $P home --es tf_open person
 nshot h09-home-all 10 $P home --es tf_open all
 nshot h10-home-match 10 $P home --es tf_open match

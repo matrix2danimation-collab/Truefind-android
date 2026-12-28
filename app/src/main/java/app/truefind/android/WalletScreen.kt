@@ -1316,6 +1316,8 @@ class WalletScreen(
         private var wasTv: TextView? = null
         private var offTv: TextView? = null
         private val popular = p.tag == "Most popular"
+        /** the card's edge line, dp: the price strip stays inside it, so the line runs all round (an offer card has none) */
+        private val edge = if (offer) 0f else if (popular) 2f else 1f
         var on = false
             set(v) { if (field != v) { field = v; paint() } }
 
@@ -1329,7 +1331,7 @@ class WalletScreen(
                 (if (WData.offPct(p) > 0) ", ${WData.offPct(p)}% off" else "") + (p.tag?.let { ", $it" } ?: "")
             val col = WV.box(context, true, Gravity.CENTER_HORIZONTAL)
             // 28 Nov (owner): room at the top of an offer card for its % OFF band, so nothing covers the coins
-            col.setPadding(0, Ui.dpi(if (offer) 24f else 16f), 0, 0)
+            col.setPadding(Ui.dpi(edge), Ui.dpi(if (offer) 24f else 16f), Ui.dpi(edge), Ui.dpi(edge))
             col.addView(android.widget.ImageView(context).apply {
                 setImageResource(PILES[(p.art - 1).coerceIn(0, PILES.size - 1)])
                 scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -1384,7 +1386,7 @@ class WalletScreen(
         /** Selected (owner, 27 Nov — like his reference): white card, a bold green border, the price strip filled green. */
         private fun paint() {
             val green = T36.PRI
-            val r = Ui.dp(One.R_CARD)
+            val r = Ui.dp(One.R_CARD - edge)
             background = if (on) WV.round(One.TINT, One.R_CARD, green, 2f) else if (popular) WV.round(Color.WHITE, One.R_CARD, One.PRI, 2f) else One.card()
             strip.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (on) green else T36.SURF2)

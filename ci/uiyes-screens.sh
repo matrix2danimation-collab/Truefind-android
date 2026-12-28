@@ -24,36 +24,25 @@ shot() {
   [ -s "$OUT/$name.crash.txt" ] || rm -f "$OUT/$name.crash.txt"
   { echo "== $name"; adb logcat -d -s TFDBG:I | tail -4; } >> "$OUT/debug.txt"
 }
+# (after "pm clear" the first start is a cold one: the opening logo can still be up after 12 s on this slow phone)
 some() {
   local s="$1"
-  shot r01-asks$s 12 --es tf_preview recent
-  shot w01-wallet$s 9 --es tf_wallet tf
-  shot w02-offer$s 9 --es tf_wallet tf-new
-  shot w03-picked$s 10 --es tf_wallet tf --es tf_open pick
-  shot v01-video$s 13 --es tf_call video-talkp
-  shot o01-phone$s 7 --es tf_login welcome-phone
+  shot r01-asks$s 20 --es tf_preview recent
+  shot w01-wallet$s 18 --es tf_wallet tf
 }
 some ""
-shot r02-asks-girl 12 --es tf_preview recent --ez tf_girl true
-shot r03-rejected 10 --es tf_preview recent --es tf_open reject
-shot r04-busy 5 --es tf_preview recent --es tf_open reconnect
-shot w04-bottom 11 --es tf_wallet tf --es tf_open bottom
-shot w05-offer-picked 10 --es tf_wallet tf-new --es tf_open pick
-shot h01-host 11 --es tf_preview profile --es tf_open settings=apply
-shot v02-video-both 14 --es tf_call video-theyliked-talkp --es tf_open liketoast
-shot v03-video-liked 14 --es tf_call video-liked --es tf_open toast
-shot v04-voice 13 --es tf_call voice-talkp
-shot v05-ringing 12 --es tf_call ringing
-shot o02-phone-filled 7 --es tf_login welcome-phone-filled
-shot o03-verify 7 --es tf_login welcome-verify
-shot o04-verify-typing 7 --es tf_login welcome-verify-typing
-shot o05-verify-error 7 --es tf_login welcome-verify-error
+shot w02-offer 18 --es tf_wallet tf-new
+shot w03-picked 18 --es tf_wallet tf --es tf_open pick
+shot w04-bottom 19 --es tf_wallet tf --es tf_open bottom
+shot h01-host 20 --es tf_preview profile --es tf_open settings=apply
+shot v01-video 21 --es tf_call video-talkp
+shot v04-voice 21 --es tf_call voice-talkp
+shot o01-phone 16 --es tf_login welcome-phone
+shot o03-verify 16 --es tf_login welcome-verify
 adb shell wm density 480 < /dev/null; sleep 4
 some -360
 adb shell wm density 540 < /dev/null; sleep 4
-shot r01-asks-320 12 --es tf_preview recent
-shot w01-wallet-320 9 --es tf_wallet tf
-shot v01-video-320 13 --es tf_call video-talkp
+some -320
 adb shell wm density reset < /dev/null
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"

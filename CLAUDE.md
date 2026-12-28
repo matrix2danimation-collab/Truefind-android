@@ -124,9 +124,10 @@
   move it back to a normal view's `onDraw`: the pages getting ready hold the main thread for up to 0.8 s on his phone. It paints on a plain
   (software) canvas: a hardware one shares its drawing thread with the pages. Checks: sets `scaleopen30` (eight ways), `scaleleak30`
   (closed windows must not stay in memory: anything registered for the window is taken back in `onDestroy`), `scalehome30`.
-- **Reconnect requests (owner, 24 Dec 2026):** a call where nobody reconnected waits on top of Reconnect as "Reconnect with Riya?" —
-  one card per person, **Reject red, Reconnect green**; the cards pile up (5, 7, 10 …) and the chats move down; a card goes only when
-  it is rejected or reconnected, never by time. No All / Unread switch. Reconnect sends "Hi 👋" by itself to that very person and opens
+- **Reconnect requests (owner, 24 Dec 2026; since 28 Dec 2026, his approved picture, short rows):** a call where nobody reconnected
+  waits on top of Reconnect, **one short row per person**: face, name, "12 min · 1 min ago", a small light-red **✕ (Reject)** and the
+  **green Reconnect** (no "Reconnect with Riya?", no big two-button card: three of them pushed the chats off the screen). The rows pile
+  up (5, 7, 10 …) and the chats move down; a row goes only when it is rejected or reconnected, never by time. No All / Unread switch. Reconnect sends "Hi 👋" by itself to that very person and opens
   that chat; a boy has **2 free messages** (the Hi + one), then a token; 1 token = 1 person. After a call nobody reconnected in, both
   phones get "Reconnect with …"; when one of them reconnected, nobody does. Gifts in every chat are paid with **True Find coins**
   (one wallet; the old "secret" wallet is never read or charged for them).
@@ -144,3 +145,14 @@
   Requests · **Finish**; the **6 small seats are always there for the host too** (he said so himself; never hide the empty ones); at the
   foot chat, Mic, Flip, Share, ⋯ (camera off is in ⋯). A singing room (8 seats) and Live Dance (2 dancers) keep their own pages. After
   Finish: "Live ended" with real numbers from the server (`recapOf` in liveRoom), never made up. No YouTube logo or name anywhere.
+- **His five yeses of 28 Dec 2026 (from the UI UX review):**
+  - Wallet's coin packages stand **smallest first** (₹15, ₹60, ₹149 … ₹49,999): no ribbon, no struck-out price, a small green "20% OFF"
+    under the price (only the true discount), "Most popular" with a purple edge; "Transaction history" is only the round button at the
+    top right. The New user offer box is as it was.
+  - Become a Host / Creator, "What you need": a **green tick only on what is really done**, an empty circle on the rest.
+  - One Reconnect button in calls: the **light purple pill with the two chat bubbles**, in the voice and in the video call (no round
+    one with the word under it). A call without video is a "**Voice call**" everywhere, never "Voice chat".
+  - Login, under the OTP boxes: "A 6-digit code will be sent on WhatsApp" in grey, "✓ Code sent on WhatsApp" in green only once it has
+    gone; the empty boxes' lines a little darker.
+  - **A tap on Voice, Video or Random calls at once** — no "Find someone?" question before a call anywhere (only the phone's own
+    microphone / camera question the first time).

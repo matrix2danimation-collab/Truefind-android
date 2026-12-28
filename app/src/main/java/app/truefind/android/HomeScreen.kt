@@ -1260,7 +1260,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (sheets.matching && insteadOf.isEmpty()) return
         search?.cancel(); search = null // (never two searches at once)
         val run = ++matchRun
-        sheets.closeConfirm()
         sheets.showMatching(type, "search", "") { cancelRandom() }
         val s = RandomSearch(type, object : RandomSearch.Host {
             override fun stage(stage: String, name: String, photo: String) {
@@ -1293,7 +1292,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         val first = others().firstOrNull()
         when (what) {
-            "confirm" -> sheets.confirm("video")
             "person" -> first?.let { sheets.person(it) }
             "all" -> sheets.allCreators()
             "all2" -> sheets.allCreators().previewScroll()
