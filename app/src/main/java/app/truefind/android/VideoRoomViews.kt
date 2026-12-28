@@ -183,13 +183,24 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     private val sendBtn = FrameLayout(ctx)
     private val micBtn = roundIcon(DIcon.MIC, "Mic")
     private val camBtn = roundIcon(DIcon.VIDEO, "Camera")
+    private val flipBtn = roundIcon(GoLivePage.FLIP, "Flip camera")
     private val scBtn = LinearLayout(ctx)
     /** the round gift box of his picture (bottom right, over the video) */
     private val giftBtn = GiftBoxButton()
     private val heartBtn = roundIcon(DIcon.HEART, "Send hearts", Ui.c("#FF4D8D"))
     private val usersBtn = roundIcon(DIcon.USERS, "People in the room")
 
-    private val ticker = object : Runnable { override fun run() { tickPins(); main.postDelayed(this, 1000) } }
+    /** my own live (owner, 28 Dec 2026, his picture 5, like YouTube's): LIVE · how long · how many watch · Requests · Finish; the
+     *  6 seats stay under it, always there. Name, ID, members and gifts are in ⋯ */
+    private val hostBar = page.isHost() && !sing
+    private val timeTv = Ui.text(ctx, "00:00", 12.5f, Color.WHITE)
+    private val reqWord = Ui.text(ctx, "Requests", 12f, Color.WHITE)
+    /** seconds the live had run when this page opened, and the phone's own running clock then */
+    private val ranBefore = maxOf(0L, (DK.ms(page.st?.optString("now")) - DK.ms(page.room()?.optString("live_since"))) / 1000L).takeIf { DK.ms(page.room()?.optString("live_since")) > 0 } ?: 0L
+    private val openedAt = android.os.SystemClock.elapsedRealtime()
+    private fun tickTime() { if (hostBar) timeTv.text = LiveRecapView.span(ranBefore + (android.os.SystemClock.elapsedRealtime() - openedAt) / 1000L) }
+
+    private val ticker = object : Runnable { override fun run() { tickPins(); tickTime(); main.postDelayed(this, 1000) } }
 
     init {
         root.setBackgroundColor(if (sing) Color.WHITE else BG_TOP)
@@ -203,8 +214,9 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         }, DK.flp(DK.MATCH, Ui.dpi(380f), Gravity.BOTTOM))
 
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        headerBox.addView(headerTop(), DK.llp(DK.MATCH, Ui.dpi(50f)))
-        if (sing) requestsPill() else headerBox.addView(headerHost(), DK.llp(DK.MATCH, Ui.dpi(46f), t = 4f))
+        if (hostBar) headerBox.addView(headerMine(), DK.llp(DK.MATCH, Ui.dpi(44f)))
+        else headerBox.addView(headerTop(), DK.llp(DK.MATCH, Ui.dpi(50f)))
+        if (hostBar) Unit else if (sing) requestsPill() else headerBox.addView(headerHost(), DK.llp(DK.MATCH, Ui.dpi(46f), t = 4f))
         col.addView(headerBox, DK.llp(DK.MATCH, DK.WRAP, l = 6f, t = 6f, r = 10f))
         if (sing) col.addView(SingStage(ctx, mainBox, reqPill).also { singStage = it }, DK.llp(DK.MATCH, Ui.dpi(440f), t = 2f))
         else col.addView(seatsSpace, DK.llp(DK.MATCH, Ui.dpi(330f), t = 8f))
@@ -252,6 +264,28 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         isClickable = true; contentDescription = desc
         setOnClickListener { click() }
         Ui.pressable(this, 0.92f)
+    }
+
+    private fun headerMine(): View {
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(4f), 0, 0, 0) }
+        row.addView(Ui.text(ctx, "LIVE", 12.5f, Color.WHITE).apply {
+            gravity = Gravity.CENTER; background = GradientDrawable().apply { setColor(Ui.c("#FF0000")); cornerRadius = Ui.dp(5f) }; setPadding(Ui.dpi(8f), 0, Ui.dpi(8f), 0)
+        }, DK.llp(DK.WRAP, Ui.dpi(25f)))
+        row.addView(timeTv.apply { gravity = Gravity.CENTER; background = glassPill(0.45f); setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0); contentDescription = "Time live" }, DK.llp(DK.WRAP, Ui.dpi(28f), l = 6f))
+        row.addView(onlineTv.apply {
+            gravity = Gravity.CENTER; background = glassPill(0.45f); setPadding(Ui.dpi(9f), 0, Ui.dpi(9f), 0); textSize = 12.5f
+            setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.EYE, Color.WHITE, 14f, stroke = 2.2f), null, null, null); compoundDrawablePadding = Ui.dpi(4f)
+            isClickable = true; setOnClickListener { LiveRoomSheets.panel(page, "users") }
+        }, DK.llp(DK.WRAP, Ui.dpi(28f), l = 6f))
+        row.addView(View(ctx), DK.llp(0, 1, 1f))
+        requestsPill()
+        row.addView(reqPill, DK.llp(DK.WRAP, Ui.dpi(30f), r = 6f))
+        row.addView(Ui.text(ctx, "Finish", 13f, Ui.c("#0F0F0F")).apply {
+            gravity = Gravity.CENTER; background = DK.pill(Color.WHITE); setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); isClickable = true; contentDescription = "Finish"
+            setOnClickListener { page.leave() }; Ui.pressable(this, .96f)
+        }, DK.llp(DK.WRAP, Ui.dpi(32f)))
+        tickTime()
+        return row
     }
 
     private fun headerTop(): View {
@@ -323,7 +357,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
             background = glassPill(0.45f)
             setPadding(Ui.dpi(10f), 0, Ui.dpi(10f), 0)
             addView(ImageView(ctx).apply { setImageDrawable(DIcon(LK.USER_PLUS, Color.WHITE, 14f, stroke = 2.2f)) }, DK.llp(Ui.dpi(14f), Ui.dpi(14f), r = 5f))
-            addView(Ui.text(ctx, "Requests", 12f, Color.WHITE))
+            addView(reqWord)
             reqPillCount.apply { gravity = Gravity.CENTER; background = DK.pill(Ui.c("#FF1E42")); setPadding(Ui.dpi(4f), 0, Ui.dpi(4f), 0); minWidth = Ui.dpi(16f) }
             addView(reqPillCount, DK.llp(DK.WRAP, Ui.dpi(16f), l = 5f))
             isClickable = true; contentDescription = "Join requests"
@@ -369,12 +403,16 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                 setOnClickListener { closeMenu(); f() }
             }, DK.llp(DK.MATCH, Ui.dpi(50f)))
         }
+        if (hostBar) {
+            val off = page.me()?.optBoolean("cam_off") == true
+            item(if (off) DIcon.VIDEO else DIcon.VIDEO_OFF, if (off) "Turn camera on" else "Turn camera off") { page.toggleCam() }
+        }
         item(DIcon.INFO, "Room Info") { LiveRoomSheets.panel(page, "info") }
         item(DIcon.USERS, "Members (${LK.n(page.room()?.optLong("viewers") ?: page.watching())})") { LiveRoomSheets.panel(page, "users") }
         item(DIcon.GIFT, "Gift Ranking") { LiveRoomSheets.giftRanking(page) }
         item(LK.MORE, "More options") { LiveRoomSheets.menu(page) }
         item(DIcon.LOG_OUT, if (isHost) "End Live (Host)" else "Leave Room", true) { page.leave() }
-        pop.addView(card, DK.flp(Ui.dpi(236f), DK.WRAP, Gravity.TOP or Gravity.END, t = 58f, r = 10f))
+        pop.addView(card, if (hostBar) DK.flp(Ui.dpi(236f), DK.WRAP, Gravity.BOTTOM or Gravity.END, r = 10f, b = 62f) else DK.flp(Ui.dpi(236f), DK.WRAP, Gravity.TOP or Gravity.END, t = 58f, r = 10f))
         root.addView(pop, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         menuPop = pop
         card.pivotX = Ui.dp(226f); card.pivotY = 0f
@@ -437,6 +475,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         box.addView(sendBtn, DK.llp(Ui.dpi(30f), Ui.dpi(30f)))
         bar.addView(box, DK.llp(0, Ui.dpi(38f), 1f))
         micBtn.setOnClickListener { page.toggleMic() }
+        if (hostBar) bar.addView(flipBtn.apply { setOnClickListener { page.flipCam() } }, DK.llp(Ui.dpi(38f), Ui.dpi(38f), l = 6f))
         camBtn.setOnClickListener { page.toggleCam() }
         bar.addView(micBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
         bar.addView(camBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
@@ -453,6 +492,10 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         bar.addView(heartBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
         usersBtn.setOnClickListener { LiveRoomSheets.panel(page, "users") }
         bar.addView(usersBtn, DK.llp(Ui.dpi(36f), Ui.dpi(36f), l = 6f))
+        if (hostBar) {
+            bar.addView(roundIcon(DIcon.SHARE, "Share room").apply { setOnClickListener { page.share() } }, DK.llp(Ui.dpi(38f), Ui.dpi(38f), l = 6f))
+            bar.addView(roundIcon(LK.MORE, "Room menu").apply { setOnClickListener { showMenu() } }, DK.llp(Ui.dpi(38f), Ui.dpi(38f), l = 6f))
+        }
         return bar
     }
 
@@ -514,7 +557,11 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         hostName.text = DK.first(h?.optString("name")).ifEmpty { "Host" }
         val watching = page.watching()
         // (a singing room has it in the top row, beside the name and LIVE: the number alone fits there)
-        if (sing) onlineTv.text = LK.n(watching) else onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
+        if (hostBar) {
+            onlineTv.text = LK.n(watching)
+            // (a long time or many watchers on a narrow phone: the sign and the number say it)
+            reqWord.visibility = if (watching >= 1000 || timeTv.length() > 5) View.GONE else View.VISIBLE
+        } else if (sing) onlineTv.text = LK.n(watching) else onlineTv.showLabel(R.string.label_live_room_page_online, LK.n(watching))
         onlineTv.contentDescription = "$watching watching"
         bindSeats()
         val reqs = page.wishlist().size
@@ -537,7 +584,8 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
         scBtn.visibility = if (isHost) View.GONE else View.VISIBLE
         giftBtn.visibility = if (isHost) View.GONE else View.VISIBLE
         heartBtn.visibility = if (isHost) View.GONE else View.VISIBLE
-        usersBtn.visibility = if (isHost) View.VISIBLE else View.GONE
+        usersBtn.visibility = if (isHost && !hostBar) View.VISIBLE else View.GONE
+        if (hostBar) { camBtn.visibility = View.GONE; flipBtn.alpha = if (camOff) .45f else 1f }
         input.hint = "Say something…"   // chat is free for everyone (owner, 7 Dec 2026)
         syncPins()
     }

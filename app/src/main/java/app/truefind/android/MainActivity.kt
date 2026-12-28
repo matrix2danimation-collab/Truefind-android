@@ -1811,6 +1811,11 @@ class MainActivity : ComponentActivity() {
             step("6 back to the Live page", 7000) { onBackPressedDispatcher.onBackPressed() }
             step("7 my own room", 40_000) { navigate("/live/" + LiveDemo.MINE) }
             step("8 the Join list", 9000) { live.previewOpen("wish") }
+            step("14 the camera page", 9000) { router.reset("/"); navigate("/live"); root.postDelayed({ LiveSheets.goLive(live) }, 900) }
+            step("15 Edit details", 8000) { live.previewOpen("edit") }
+            step("16 the count", 12_000) { live.sheets.close(); root.postDelayed({ live.previewOpen("count") }, 1500) }
+            step("17 my live, just started", 9000) { }
+            step("18 after Finish", 9000) { live.previewOpen("finish") }
             step("9 a plain live (the dark room, as before)", 9000) { router.reset("/"); navigate("/live/demo-live-2") }
             step("10 a dance battle", 34_000) { LiveDanceScreen.testOpen = true; router.reset("/"); navigate("/dance/" + LiveDemo.DANCE) }
             step("11 no one live", 9000) { LiveDemo.empty = true; router.reset("/"); LiveHomePage.wanted = "live"; navigate("/live"); live.loadHome() }

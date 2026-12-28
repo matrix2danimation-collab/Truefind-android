@@ -92,6 +92,11 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private val rv = RecyclerView(ctx)
     private val adapter = Adapter()
     private val goLive = liveGoLiveButton(ctx)
+    private val plus = FrameLayout(ctx).apply {
+        background = DK.oval(Color.WHITE); elevation = Ui.dp(8f); isClickable = true; contentDescription = "Go Live"; visibility = View.GONE
+        addView(android.widget.ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, Ui.c("#0F0F0F"), 28f, stroke = 2.2f)); scaleType = android.widget.ImageView.ScaleType.CENTER }, DK.flp())
+        Ui.pressable(this, .94f)
+    }
     /** the filter on top: "dance" (Live Dance), "live" (every live but the singing ones) or "sing" (singing rooms). Live Dance shows its
      *  lives here in the same boxes (owner, 16 Dec 2026: no separate page) */
     private var filter = "live"
@@ -168,9 +173,12 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 screen.nav.go(if (my != null) "/dance/${my.optString("id")}" else "/dance")
                 return@setOnClickListener
             }
-            val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen)
+            val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen, sing = filter == "sing")
         }
         addView(goLive, DK.flp(DK.WRAP, Ui.dpi(One.BTN), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 18f))
+        // the white + (owner, 28 Dec 2026, like YouTube's): starts my live; "Open My Live" stays a pill
+        plus.setOnClickListener { goLive.performClick() }
+        addView(plus, DK.flp(Ui.dpi(58f), Ui.dpi(58f), Gravity.BOTTOM or Gravity.END, r = One.SIDE, b = 18f))
         render()
         pull = PagePull(this, topDp = 64f, canPull = { isShown && !rv.canScrollVertically(-1) }) { done -> if (filter == "dance") loadDance(true, done) else screen.refreshHome(done) }
     }
@@ -186,6 +194,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
 
     /** the Live Dance filter: the lives dancing now, in the same boxes */
     private fun renderDance() {
+        plus.visibility = View.GONE
         if (LiveDanceScreen.SOON) {   // (owner, 24 Dec 2026: a new Live Dance is coming; nothing to open until then)
             goLive.visibility = View.GONE
             adapter.set(listOf(Item(T_SOON)))
@@ -215,7 +224,8 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (filter == "dance") { renderDance(); return }
         val h = screen.home
         val mine = liveMine(h)
-        goLive.visibility = if (h != null) View.VISIBLE else View.GONE
+        goLive.visibility = if (h != null && mine != null) View.VISIBLE else View.GONE
+        plus.visibility = if (h != null && mine == null) View.VISIBLE else View.GONE
         goLive.text = if (mine != null) "Open My Live" else "Go Live"
         goLive.contentDescription = goLive.text
         val items = ArrayList<Item>()

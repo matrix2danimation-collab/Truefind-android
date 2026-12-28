@@ -66,6 +66,8 @@ class CfLounge(
         @Volatile private var ready: Boolean? = null
         private var eglBase: EglBase? = null
         private var factory: PeerConnectionFactory? = null
+        /** my live sends the back camera (Flip — owner, 28 Dec 2026); the front one again when the live is over */
+        @Volatile var backCam = false
         const val DEFAULT_STUN = "stun:stun.cloudflare.com:3478"
 
         /**
@@ -277,7 +279,7 @@ class CfLounge(
     override fun localView(): TextureView? {
         if (enabled != true) return null
         localViewV?.let { return it }
-        val v = RtcView(ctx, eglBase!!.eglBaseContext, true)
+        val v = RtcView(ctx, eglBase!!.eglBaseContext, !backCam)
         localViewV = v
         localProxy.target = v
         return v
@@ -639,7 +641,7 @@ class CfLounge(
 
     private fun makeCamera(f: PeerConnectionFactory) {
         val en: CameraEnumerator = if (Camera2Enumerator.isSupported(ctx)) Camera2Enumerator(ctx) else Camera1Enumerator(true)
-        val name = en.deviceNames.firstOrNull { en.isFrontFacing(it) } ?: en.deviceNames.firstOrNull() ?: return
+        val name = en.deviceNames.firstOrNull { if (backCam) en.isBackFacing(it) else en.isFrontFacing(it) } ?: en.deviceNames.firstOrNull() ?: return
         val cap = en.createCapturer(name, null) ?: return
         val h = SurfaceTextureHelper.create("tf-cap", eglBase!!.eglBaseContext)
         val src = f.createVideoSource(cap.isScreencast)
@@ -649,6 +651,23 @@ class CfLounge(
         videoSrc = src
         videoTrack = f.createVideoTrack("v", src).also { it.addSink(localProxy) }
         camera()
+    }
+
+    /** the front camera ⇄ the back one; my own picture is a mirror only from the front one */
+    override fun flip() {
+        w.post {
+            val cap = capturer
+            if (dead || cap == null || !capturing) return@post
+            val en: CameraEnumerator = if (Camera2Enumerator.isSupported(ctx)) Camera2Enumerator(ctx) else Camera1Enumerator(true)
+            val toBack = !backCam
+            val name = en.deviceNames.firstOrNull { if (toBack) en.isBackFacing(it) else en.isFrontFacing(it) } ?: return@post
+            try {
+                cap.switchCamera(object : CameraVideoCapturer.CameraSwitchHandler {
+                    override fun onCameraSwitchDone(front: Boolean) { backCam = !front; ui { localViewV?.setMirrored(front) } }
+                    override fun onCameraSwitchError(e: String?) { tlog("flip: $e") }
+                }, name)
+            } catch (t: Throwable) { tlog("flip: ${t.message}") }
+        }
     }
 
     /** the camera runs only while it is sent (not off, not away, not an audio seat) */

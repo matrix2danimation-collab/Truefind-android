@@ -23,6 +23,8 @@ class RtcView(ctx: Context, egl: EglBase.Context, mirror: Boolean) : TextureView
         surfaceTextureListener = this
     }
 
+    fun setMirrored(on: Boolean) { if (!released) renderer.setMirror(on) }
+
     override fun onFrame(frame: VideoFrame) { if (!released) renderer.onFrame(frame) }
 
     override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {

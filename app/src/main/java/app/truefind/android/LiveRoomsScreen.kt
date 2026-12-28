@@ -20,6 +20,7 @@ import org.json.JSONObject
  *   /live                → the Live page (every video live in the Shorts grid, Go Live)
  *   /live?m=…            → the same page (the old Audio list's address)
  *   /live/leaderboard    → the hosts' Leaderboard
+ *   /live/start          → starting my own live: the camera page (GoLive.kt, owner 28 Dec 2026)
  *   /live/:roomId        → inside a room (video, seats, Super Chat, gifts, join requests …); someone watching swipes
  *                          up / down to the next / previous live like Shorts (owner, 8 Dec 2026 — LiveSwipe.kt)
  *   /live?demo=1         → (admins) the demo tools, there is no Demo button on the page
@@ -57,6 +58,12 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     private var homePage: LiveHomePage? = null
     private var boardPage: LiveBoardPage? = null
     private var roomPage: LiveRoomPage? = null
+    private var startPage: GoLivePage? = null
+    /** what the camera page opens with (Home's lounge cards, the Singing list) */
+    var startWant = GoLivePage.Want()
+    /** chosen on the camera page: my live begins with the mic / the camera off */
+    var startMuted = false
+    var startCamOff = false
     private var current: View? = null
     private var currentPath = ""
     private val stack = ArrayList<String>()
@@ -91,6 +98,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
             return Target("home", demo = u.getQueryParameter("demo") == "1", goLive = u.getQueryParameter("golive").orEmpty())
         }
         if (p == "/live/leaderboard") return Target("board")
+        if (p == "/live/start") return Target("start")
         if (p.startsWith("/live/")) {
             val id = p.removePrefix("/live/").substringBefore('/')
             if (id.isNotEmpty()) return Target("room", id)
@@ -110,13 +118,27 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         // a live reached by a swipe takes the place of the one before it (Back goes to the Live page, like Shorts)
         val swiped = t.kind == "room" && swipeTo == t.roomId
         if (swiped && stack.lastOrNull()?.startsWith("room:") == true) stack.removeAt(stack.size - 1)
+        // my live takes the place of the camera page (Back goes to the Live page)
+        if (t.kind == "room" && stack.lastOrNull() == "start") stack.removeAt(stack.size - 1)
         val back = stack.size >= 2 && stack[stack.size - 2] == k
         // Go Live opens by itself only when the page is newly opened for it — never on the way back to the Live page
         // (owner, 7 Dec 2026: it kept popping up after the Leaderboard or a live)
         pendingGoLive = if (t.goLive.isNotEmpty() && !back) t.goLive else ""
         if (back) stack.removeAt(stack.size - 1) else if (stack.lastOrNull() != k) stack.add(k)
         if (stack.size > 30) stack.removeAt(0)
+        if (t.kind != "start") closeStart()
         when (t.kind) {
+            "start" -> {
+                val h = home
+                // opened by its address alone, or without the right to host: the Live page
+                if (h == null || !h.optBoolean("can_host")) { main.post { nav.replace("/live") }; return }
+                closeRoom(); closeStart()
+                val sp = GoLivePage(context, this, h, startWant)
+                startWant = GoLivePage.Want()
+                startPage = sp
+                show(sp, true)
+                sp.start()
+            }
             "home" -> {
                 val hp = homePage ?: LiveHomePage(context, this).also { homePage = it }
                 closeRoom()
@@ -281,7 +303,13 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         if (v === current) return
         v.animate().cancel()
         v.translationX = 0f
-        if (v === roomPage || v is LiveRoomPage) pages.removeView(v) else v.visibility = View.GONE
+        if (v === roomPage || v is LiveRoomPage || v is GoLivePage) pages.removeView(v) else v.visibility = View.GONE
+    }
+
+    /** the camera page is over (its camera is let go at once, the page itself slides away) */
+    private fun closeStart() {
+        startPage?.let { it.close(); if (it !== current) pages.removeView(it) }
+        startPage = null
     }
 
     private fun closeRoom() {
@@ -428,6 +456,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         sheets.close()
         dialog?.close()
         closeRoom()
+        closeStart()
         dropPeeks(); peekShown?.let { pages.removeView(it) }; peekShown = null
         swipeTo = null; swipeRoom = null; swMoving = false
         currentPath = ""
@@ -436,7 +465,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         // change smoothly) — coming back is only a slide; a list, the Leaderboard or a room start fresh as before
         val c = current
         if (c == null || c !== homePage) {
-            c?.let { if (it is LiveRoomPage) pages.removeView(it) else it.visibility = View.GONE }
+            c?.let { if (it is LiveRoomPage || it is GoLivePage) pages.removeView(it) else it.visibility = View.GONE }
             current = null
         }
         main.removeCallbacks(homePoll)
@@ -455,6 +484,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         dialog?.let { if (it.isOpen) { it.close(); return true } }
         if (sheets.close()) return true
         roomPage?.let { if (it === current && it.onBack()) return true }
+        startPage?.let { if (it === current && it.onBack()) return true }
         return false
     }
 
@@ -464,11 +494,13 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     val currentPage: View? get() = current
     /** test runs: opens a sheet of the room on screen */
     fun previewOpen(what: String) {
+        startPage?.let { it.preview(what); return }
         val p = roomPage ?: return
         when (what) {
             "gifts" -> LiveRoomSheets.panel(p, "gifts")
             "wish" -> LiveRoomSheets.wish(p)
             "menu" -> LiveRoomSheets.menu(p)
+            "finish" -> p.endLive()
         }
     }
 }

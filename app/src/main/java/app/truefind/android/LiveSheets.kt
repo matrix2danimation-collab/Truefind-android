@@ -95,11 +95,11 @@ object LiveSheets {
 
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
-    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {
+    fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList(), sing: Boolean = false) {
         val home = screen.home ?: return
         val ctx = screen.context
-        val s = sheet(screen, "Go Live")
         if (!home.optBoolean("can_host")) {
+            val s = sheet(screen, "Go Live")
             val female = home.optJSONObject("me")?.optString("gender") == "f"
             val who = if (female) "Creator" else "Host"
             val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(4f)) }
@@ -118,70 +118,9 @@ object LiveSheets {
             screen.sheets.open(s)
             return
         }
-        val mine = home.optJSONObject("my_room")
-        val cats = home.optJSONArray("categories")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.CATEGORIES
-        val langs = home.optJSONArray("languages")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.LANGUAGES
-        val preset = presetCats.firstOrNull { cats.contains(it) }
-        var category = preset ?: mine?.optString("category")?.takeIf { cats.contains(it) } ?: "Chat"
-        var language = mine?.optString("language")?.takeIf { langs.contains(it) } ?: "Hindi"
-        // the room kind: a Video Lounge
-        val kind = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(2f), DK.PURPLE) }
-            setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
-        }
-        kind.addView(FrameLayout(ctx).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, DK.GRAD).apply { shape = GradientDrawable.OVAL }
-            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.VIDEO, Color.WHITE, 23f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-        }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
-        val kt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
-        kt.addView(DK.t(ctx, "Video Lounge", 15.5f, DK.INK))
-        kt.addView(DK.t(ctx, "Live video · you + ${LK.VIDEO_SEATS} guest seats (${LK.SING_SEATS} in Music)", 12.5f, DK.SUB, false))
-        kind.addView(kt, DK.llp(0, DK.WRAP, 1f))
-        s.body.addView(kind, DK.llp(t = 4f))
-        label(s.body, "Room name")
-        val name = input(ctx, "e.g. Chill Talk Room", 40).apply { setText(presetName.ifEmpty { mine?.optString("name").orEmpty() }); contentDescription = "Room name" }
-        s.body.addView(name, DK.llp(DK.MATCH, Ui.dpi(48f)))
-        label(s.body, "Category")
-        chipRow(s.body, cats, category) { category = it }
-        label(s.body, "Language")
-        chipRow(s.body, langs, language) { language = it }
-        val about = SpannableStringBuilder("About your room ")
-        val a0 = about.length; about.append("(optional)")
-        about.setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a0, about.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        label(s.body, about)
-        val desc = input(ctx, "Fun talks, new friends, video chat.", 180, 2).apply { setText(mine?.optString("description").orEmpty()); contentDescription = "About your room" }
-        s.body.addView(desc, DK.llp(DK.MATCH, DK.WRAP))
-        val note = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(14f) }
-            setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f))
-        }
-        note.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.USERS, DK.PURPLE, 19f)) }, DK.llp(Ui.dpi(19f), Ui.dpi(19f), t = 1f))
-        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people (${LK.SING_SEATS} in a Music room, 4 on each side) can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.2f) },
-            DK.llp(0, DK.WRAP, 1f, l = 10f))
-        s.body.addView(note, DK.llp(t = 14f))
-        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }
-        s.body.addView(err, DK.llp(t = 12f))
-        val start = busyButton(ctx, if (mine?.optBoolean("live") == true) "Restart Live" else "Start Live", DIcon(DIcon.RADIO, Color.WHITE, 20f))
-        start.btn.contentDescription = "Start Live"
-        s.body.addView(start.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 16f))
-        s.body.addView(DK.t(ctx, "Keep it respectful. Numbers, links, IDs and adult content are not allowed.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
-        start.btn.setOnClickListener {
-            if (start.busy) return@setOnClickListener
-            val n = name.text.toString().trim()
-            if (n.length < 3) { err.setText(R.string.label_live_sheets_give_your_room_a_name_at); err.visibility = View.VISIBLE; return@setOnClickListener }
-            start.set(true); err.visibility = View.GONE
-            // rtc "cf": this app can carry the live's video through Cloudflare (owner, 8 Dec 2026)
-            val body = JSONObject().put("mode", "video").put("name", n).put("category", category).put("language", language).put("description", desc.text.toString().trim()).put("rtc", "cf")
-            LiveApi.call("go_live", body) { r ->
-                start.set(false)
-                val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
-                if (r.ok && id.isNotEmpty()) { s.hideKeyboard(); s.close(); screen.loadHome(); screen.nav.go("/live/$id") }
-                else { err.text = r.text("Could not start the live. Try again."); err.visibility = View.VISIBLE }
-            }
-        }
-        screen.sheets.open(s)
+        // (owner, 28 Dec 2026: no form — the camera page, like YouTube: GoLive.kt)
+        screen.startWant = GoLivePage.Want(presetName, presetCats, sing)
+        screen.nav.go("/live/start")
     }
 
     // ───────── Demo mode (admins only; opened from /live?demo=1) ─────────

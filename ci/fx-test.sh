@@ -157,6 +157,11 @@ elif [ "$LIVE" = liveroom ]; then
   fi
   waitlog "fx step liveroom 7 " 90 && { sleep 8; shot fx-lr-7-host; sleep 13; shot fx-lr-7-host-busy; adb shell wm size 1080x1700; sleep 4; shot fx-lr-7-short-phone; adb shell wm size reset; }
   waitlog "fx step liveroom 8 " 60 && { sleep 4; shot fx-lr-8-joinlist; }
+  waitlog "fx step liveroom 14 " 60 && { sleep 5; shot fx-lr-14-camera; }
+  waitlog "fx step liveroom 15 " 60 && { sleep 3; shot fx-lr-15-edit; }
+  waitlog "fx step liveroom 16 " 60 && { sleep 2.4; shot fx-lr-16-count; }
+  waitlog "fx step liveroom 17 " 60 && { sleep 3; shot fx-lr-17-started; }
+  waitlog "fx step liveroom 18 " 60 && { sleep 3; shot fx-lr-18-finish; }
   waitlog "fx step liveroom 9 " 60 && { sleep 5; shot fx-lr-9-dance; }
   waitlog "fx step liveroom 10 " 60 && { sleep 7; shot fx-lr-10-battle; sleep 11; shot fx-lr-10-battle-busy; adb shell wm size 1080x1700; sleep 4; shot fx-lr-10-short-phone; adb shell wm size reset; }
   for k in 11 12 13; do waitlog "fx step liveroom $k " 60 && { sleep 5; shot fx-lr-$k-empty; }; done

@@ -20,6 +20,7 @@ interface LoungeEngine {
     fun setMuted(m: Boolean)
     fun setCamOff(off: Boolean)
     fun setPaused(p: Boolean)
+    fun flip()
 }
 
 /**
@@ -100,4 +101,5 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
     fun setMuted(m: Boolean) { inner?.setMuted(m) }
     fun setCamOff(off: Boolean) { inner?.setCamOff(off) }
     fun setPaused(p: Boolean) { inner?.setPaused(p) }
+    fun flip() { inner?.flip() }
 }

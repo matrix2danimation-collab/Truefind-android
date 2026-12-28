@@ -85,6 +85,10 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private val seen = HashSet<String>()
     private var stSig = ""
     private var quiet = 0
+    /** the most people watching at one time in my live, as this phone saw it (after Finish) */
+    private var mostWatching = 0L
+    /** I pressed Finish: only the numbers come now */
+    private var finishing = false
     private var lastSig = ""
     private var likeCount = 0
     private var wasInvited = false
@@ -174,6 +178,12 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             d.optJSONArray("blocked")?.let { a -> for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotEmpty() }?.let { blocked.add(it) } }
             followed = d.optBoolean("followed")
             Perf.lap("<")
+            // the mic / the camera I turned off on the camera page stay off from the first moment
+            if (d.optJSONObject("me")?.optString("role") == "host") {
+                if (screen.startMuted) { d.optJSONObject("me")?.put("muted", true); LiveApi.call("mute", JSONObject().put("room_id", roomId).put("muted", true)) { } }
+                if (screen.startCamOff) { d.optJSONObject("me")?.put("cam_off", true); LiveApi.call("camera", JSONObject().put("room_id", roomId).put("off", true)) { } }
+            }
+            screen.startMuted = false; screen.startCamOff = false
             apply(d, true)
             Perf.lap("live room: made and filled")
             joined = !d.optBoolean("ended")
@@ -233,6 +243,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun refresh() { quiet = 0; poll() }
 
     private fun apply(d: JSONObject, first: Boolean) {
+        if (finishing) return
         // nothing changed in the room (only the clock): keep the screen as it is
         val sig = LK.sigOf(d, "now", "messages", "likes")
         var changed = false
@@ -252,6 +263,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         val likes = d.optInt("likes")
         val newLikes = likes - likeCount
         likeCount = likes
+        if (isHost()) mostWatching = maxOf(mostWatching, watching())
         if (live == null) showLive()
         if (newLikes > 0) live?.hearts?.add(newLikes)
         if (changed) { live?.update(); panel?.roomChanged(); wishRender?.invoke() }
@@ -305,6 +317,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     private fun setFatal(msg: String) {
+        if (finishing) return
         fatal = msg.ifBlank { "Could not open this room." }
         joined = false
         main.removeCallbacks(loop)
@@ -341,9 +354,23 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     }
 
     fun endLive() {
-        leaving = true
-        LiveApi.call("end", JSONObject().put("room_id", roomId)) { r -> if (!r.ok) screen.showToast(r.text()) }
-        goBack()
+        if (finishing) return
+        leaving = true; finishing = true; ended = true
+        main.removeCallbacks(loop)
+        stopVoice()
+        panel?.dismiss()
+        live = null
+        val r0 = room(); val photo = host()?.optString("photo").orEmpty()
+        swap(FrameLayout(context).apply { setBackgroundColor(One.PAGE); addView(DotsSpinner(context), DK.flp(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER)) })
+        // Finish → the live's own numbers (owner, 28 Dec 2026); an older server or a weak network: straight back, as before
+        LiveApi.call("end", JSONObject().put("room_id", roomId)) { r ->
+            if (closed) return@call
+            screen.loadHome()
+            if (!r.ok) screen.showToast(r.text())
+            val recap = r.data.optJSONObject("recap")
+            if (!r.ok || recap == null) goBack()
+            else swap(LiveRecapView(context, photo, r0?.optString("name").orEmpty(), DK.ms(r0?.optString("live_since")), recap, mostWatching) { goBack() })
+        }
     }
 
     fun like() {
@@ -473,6 +500,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         if (!off) video?.retryStage()
         act("camera", JSONObject().put("off", off))
     }
+
+    /** the front or the back camera (the host's Flip) */
+    fun flipCam() { if (onSeat() && me()?.optBoolean("cam_off") != true) video?.flip() }
 
     /** ask the host for a seat on video or audio only; [done] gets the failed answer (null = asked, or seated in a demo room) */
     fun requestSeat(media: String, done: (LiveApi.Res?) -> Unit) {
@@ -629,6 +659,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         closed = true
         main.removeCallbacksAndMessages(null)
         stopVoice()
+        if (isHost()) CfLounge.backCam = false
         panel?.dismiss()
         val s = st
         // a Co-Host who only opened the Wallet / Leaderboard keeps the paid seat (the server frees it after 75 s away);

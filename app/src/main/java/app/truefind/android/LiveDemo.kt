@@ -106,6 +106,8 @@ internal object LiveDemo {
             "join" -> ok(state(id, 20).put("blocked", JSONArray()).put("followed", false))
             // someone watching asks every 8 s, the host every 2 s: 300 texts a minute either way
             "state" -> { asked += 1; ok(state(id, if (id == MINE) 10 else 40)) }
+            "go_live" -> ok(JSONObject().put("room", room(0).put("id", MINE)))
+            "end" -> ok(JSONObject().put("recap", JSONObject().put("seconds", 2538).put("watched", 1684).put("followers", 9).put("coins", 340).put("earned", 89.0)))
             "message" -> { sent += 1; ok(JSONObject().put("id", "mine-$sent")) }
             else -> ok(JSONObject())
         }

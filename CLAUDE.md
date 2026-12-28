@@ -132,3 +132,10 @@
   shows its name**. **Explore reads the same for boys and girls** (search sign; a girl's still opens her Go Online page, and a small
   green dot sits on it while she is online). No purple, no dot under the name, no moving Live sign (its middle dot is red), and in the bar
   Open Chat is a plain globe (its purple square sign stays on the Open Chat page itself).
+- **Starting a live (owner, 28 Dec 2026, his approved pictures, after YouTube's way; `GoLive.kt`, /live/start):** the Live page's **white
+  round +** (right, over the bar) opens the camera page at once — no form: X, Flip / Mic / Camera with words, the live's name already
+  filled in with **Edit** (title, description, category, language), white **Go live**, and at the foot Live Dance (dim while "Coming
+  soon") · Live Talk · Live Singing. Go live counts **3, 2, 1**. The host's own live has one line on top: red LIVE · time · watchers ·
+  Requests · **Finish**; the **6 small seats are always there for the host too** (he said so himself; never hide the empty ones); at the
+  foot chat, Mic, Flip, Share, ⋯ (camera off is in ⋯). A singing room (8 seats) and Live Dance (2 dancers) keep their own pages. After
+  Finish: "Live ended" with real numbers from the server (`recapOf` in liveRoom), never made up. No YouTube logo or name anywhere.
