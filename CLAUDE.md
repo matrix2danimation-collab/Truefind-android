@@ -102,6 +102,13 @@
   the city; the call mark at the face's foot stays (Voice purple, Video black). The zig-zag, the drift and the sizes are unchanged.
 - **Live Dance (owner, 24 Dec 2026): its inside pages are taken out for now** (`LiveDanceScreen.SOON = true`): Home's card and Live's
   tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
+- **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
+  (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.
+- **Singing room (owner, 24 Dec 2026, approved picture; `SingStage.kt`, `VideoRoomViews.sing`):** white page, the mic band on top (his pick 2, "Sound Waves"),
+  **one host**, under it **4 people left and 4 right** (2 × 2 each), the mic band again, then the chat as in every live. No "Team A / B".
+  Video or audio only. The other live rooms stay dark and as they were.
+- **Live Dance room (owner, 24 Dec 2026, his pick A, locked; `DanceRoomPage.rebuildDuel`):** white page, one dancer in the upper half, one
+  in the lower, VS between, comments under them. Not side by side.
 - **Opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave" of twelve, with the moving logo):** the phone shows the logo's sign on
   white the moment the app is tapped (`open_mark.xml`, `Theme.TrueFind.Open`); `OpeningView` carries on from the same place and size:
   bars move, the tick pops in, the name slides out, a light purple voice wave rises from the bottom, then it fades into the page (about 1.4

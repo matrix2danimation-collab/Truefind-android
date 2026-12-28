@@ -147,6 +147,9 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     fun visibleMsgs(): List<JSONObject> = msgs.filter { !blocked.contains(it.optString("user_id")) }
     // ── Video Lounge ──
     fun isVideoRoom() = mode() == "video"
+    /** a singing room has its own white page: a host, 4 seats on each side (owner, 24 Dec 2026) */
+    fun isSinging(): Boolean = room()?.let { liveIsSinging(it) } == true
+    fun seatCount(): Int = st?.optInt("seats_max")?.takeIf { it > 0 } ?: if (isSinging()) LK.SING_SEATS else LK.VIDEO_SEATS
     /** the guest in the big box ("" = the host) */
     fun spotlightId(): String = st?.optString("spotlight").orEmpty()
     /** the Super Chats pinned above the chat, whose time is not over */
@@ -594,7 +597,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     /** the person in the big box: the guest the host put there, else the host */
     private fun bigUid(): Int {
         val s = st ?: return 0
-        val id = spotlightId()
+        val id = if (isSinging()) "" else spotlightId()
         if (id.isNotEmpty()) DK.arr(s.optJSONArray("cohosts")).firstOrNull { it.optString("user_id") == id }?.let { return it.optInt("agora_uid") }
         return s.optJSONObject("host")?.optInt("agora_uid") ?: 0
     }
@@ -669,7 +672,12 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
     private var swVt: VelocityTracker? = null
 
     /** may this page be swiped away now: only someone watching (never the host or a guest on a seat), not while typing */
-    fun canSwipe(): Boolean = !closed && !leaving && !isHost() && !isCo() && findFocus() !is EditText &&
+    /** is someone typing: the keyboard is really up. (The box keeps its cursor after the phone's own Back has closed the
+     *  keyboard: that must not hold the next live back, nor swallow the next Back) */
+    fun typing(): Boolean = findFocus() is EditText &&
+        androidx.core.view.ViewCompat.getRootWindowInsets(this)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) != false
+
+    fun canSwipe(): Boolean = !closed && !leaving && !isHost() && !isCo() && !typing() &&
         liveMine(screen.home)?.optString("id") != roomId
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {

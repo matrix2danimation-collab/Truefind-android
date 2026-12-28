@@ -66,7 +66,8 @@ internal object LiveDemo {
         val r = room(k).put("id", id)
         val host = person(k * 2).put("verified", true).put("muted", false).put("cam_off", false).put("agora_uid", uid(k * 2)).put("online", true)
         val co = JSONArray()
-        for (i in 1..5) co.put(person(k * 2 + i).put("muted", i == 4).put("host_muted", false).put("cam_off", i > 3).put("agora_uid", uid(k * 2 + i)).put("media", if (i > 3) "audio" else "video").put("paid", true))
+        // (a singing room has 8 seats: 7 taken, one free)
+        for (i in 1..(if (liveIsSinging(r)) 7 else 5)) co.put(person(k * 2 + i).put("muted", i == 4).put("host_muted", false).put("cam_off", i in 4..5).put("agora_uid", uid(k * 2 + i)).put("media", if (i in 4..5) "audio" else "video").put("paid", true))
         val ms = JSONArray()
         repeat(count) { ms.put(message(if (n % 9 == 4) "join" else "text", n, if (n % 9 == 4) "joined the room" else lines[n % lines.size])) }
         val now = System.currentTimeMillis()
