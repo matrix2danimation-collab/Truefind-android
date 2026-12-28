@@ -220,7 +220,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
         private var count: Int? = null
         private val dst = RectF()
         private val dot = View(ctx).apply {
-            background = CssBox(if (kind != LiveKind.DANCE) Color.WHITE else RED, 999f)
+            background = CssBox(Color.WHITE, 999f)
             visibility = INVISIBLE; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -273,16 +273,15 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             c.withSave { c.scale(u, u); drawTag(c) }
         }
 
-        /** LIVE · N rooms while rooms of this kind are live (red on blue and green, white on the pink card); else a quiet glass tag */
+        /** LIVE · N rooms while rooms of this kind are live (red with white words, as in his pick); else a quiet glass tag */
         private fun drawTag(c: Canvas) {
             val live = (count ?: 0) > 0
-            val onRed = kind != LiveKind.DANCE
             val s = tag()
             val x0 = 20f; val y0 = 54f; val h = 22f
             val lead = if (live) 20f else 10f
-            p.color = if (!live) Color.argb(60, 255, 255, 255) else if (onRed) RED else Color.WHITE
+            p.color = if (!live) Color.argb(60, 255, 255, 255) else RED
             c.drawRoundRect(x0, y0, x0 + lead + tagP.measureText(s) + 10f, y0 + h, h / 2f, h / 2f, p)
-            tagP.color = if (live && !onRed) "#D92318".toColorInt() else Color.WHITE
+            tagP.color = Color.WHITE
             c.drawText(s, x0 + lead, y0 + 15.2f, tagP)
         }
     }
