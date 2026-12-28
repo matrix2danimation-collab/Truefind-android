@@ -51,7 +51,7 @@ internal class PersonCard(ctx: Context, label: String, onClose: () -> Unit) : Fr
     fun fill(p: JSONObject, calling: String, coins: Long?, rateOf: (String) -> Int, onCall: (String) -> Unit) {
         val ctx = context
         val full = HomeRules.photoOf(p)
-        face.set(listOf(full, HomeRules.listPhoto(p, full)))
+        face.set(listOf(full, HomeRules.listPhoto(p, full), MemberPortraits.ofCall("", HomeRules.idOf(p), girl = !GoOnlineMode.isGirl(ctx))))
         col.removeAllViews()
 
         // never Busy (owner, 23 Nov evening): online is "Online", also on another call — a call then goes to someone else

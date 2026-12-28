@@ -1082,7 +1082,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         calling = type
         val run = ++callRun
         sheets.refreshPerson()
-        sheets.showMatching(type, "direct", HomeRules.firstName(p)) { cancelCall() }
+        sheets.showMatching(type, "direct", HomeRules.firstName(p), MemberPortraits.ofCall(HomeRules.listPhoto(p, HomeRules.photoOf(p)), HomeRules.idOf(p), girl = !GoOnlineMode.isGirl(context))) { cancelCall() }
         // one tap = one call: a lost / busy answer is asked again by itself (the server answers with the call this tap
         // already made), and a start that never got through is closed on the server (CallStart, 23 Nov)
         starting = CallStart.start(HomeRules.idOf(p), type) { r ->
@@ -1151,7 +1151,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 if (run != matchRun) return
                 // ("random": the calling screen with its Cancel — the search can be stopped while she rings too)
                 if (stage == "search") sheets.showMatching(type, "search", "") { cancelRandom() }
-                else sheets.showMatching(type, "random", name) { cancelRandom() }
+                else sheets.showMatching(type, "random", name, photo) { cancelRandom() }
             }
             override fun found(callId: String, peer: JSONObject) {
                 if (run != matchRun) return
@@ -1184,6 +1184,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "gift-scratch", "gift-open", "gift-done" -> { openGift(); main.postDelayed({ pages.gift?.preview(what.removePrefix("gift-")) }, 900) }
             "dialog" -> sheets.safety("verified")
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
+            "calling" -> first?.let { sheets.showMatching("voice", "direct", HomeRules.firstName(it), HomeRules.listPhoto(it, HomeRules.photoOf(it))) { cancelRandom() } }
             "toast" -> say("10 free coins added · day 2 streak")
             // (6 Dec 2026) the lounges row slid to the game box; "play": its Play button tapped (opens Games);
             // "board": the header's Leaderboard button tapped

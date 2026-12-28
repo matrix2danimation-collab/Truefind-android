@@ -653,7 +653,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         enabled = true
         if (scene == "call-check") { android.util.Log.i("TFCALL", CallMedia.selfCheck(act)); return }
         val her = if (girl) "Aman Verma" else "Riya Sharma"
-        val herFace = MemberPortraits.numbered(!girl, if (girl) 3 else 5)
+        // ("tf_own": someone with a photo of her own instead of one of the app's friends)
+        val herFace = if (act.intent.getBooleanExtra("tf_own", false)) "asset:login/female_portrait.webp" else MemberPortraits.numbered(!girl, if (girl) 3 else 5)
         val me = if (girl) "Neha Verma" else "Aman Verma"
         val meFace = MemberPortraits.chosen(MyRing.avatar) ?: MemberPortraits.numbered(girl, if (girl) 2 else 1)
         val video = scene.startsWith("video") || scene.endsWith("-video")

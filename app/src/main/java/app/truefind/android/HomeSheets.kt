@@ -94,7 +94,8 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     fun joinCard(app: String, onJoined: () -> Unit): View = JoinCard.build(ctx, app, onJoined)
 
     // ═════════════════ the full-screen "finding someone" while Random Match works ═════════════════
-    fun showMatching(type: String, stageName: String, name: String, onCancel: () -> Unit) {
+    /** [face]: the picture of the one who is being called (she stands on the stage); empty while it looks for someone: I do */
+    fun showMatching(type: String, stageName: String, name: String, face: String = "", onCancel: () -> Unit) {
         val s = stage ?: MatchStage(ctx).also { st ->
             stage = st
             st.elevation = Ui.dp(95f)
@@ -103,7 +104,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         // "direct": one person is being called from Home (Weekly Top Creators / a person's sheet) — it can be cancelled;
         // "random": Random Match is ringing one creator (it searches on after her) — it can be cancelled too
         val cancellable = stageName == "search" || stageName == "direct" || stageName == "random"
-        s.show(if (stageName == "search") "search" else "calling", type, home.rateOf(type), home.myPhotoRaws(), name,
+        s.show(if (stageName == "search") "search" else "calling", type, home.rateOf(type), if (face.isNotEmpty()) listOf(face) else home.myPhotoRaws(), name,
             if (stageName == "search") "Finding someone for you…" else null, if (cancellable) onCancel else null)
         s.stageName = stageName
     }

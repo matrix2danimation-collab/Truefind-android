@@ -131,6 +131,7 @@ calls() {
   shot c3-video$s 15 $C video-talkp
   shot c4-incoming$s 14 $C incoming-voice
   shot c5-ended$s 16 $C voice-ended-charged --es tf_open rating
+  shot c6-finding$s 16 $H --es tf_open match
 }
 if [ "$SET" = ui28s ]; then
   adb shell wm density 480 < /dev/null; sleep 4; pages -360; calls -360
@@ -143,6 +144,12 @@ shot b2-gift-scratch 21 $H --es tf_open gift-scratch
 shot b3-gift-open 21 $H --es tf_open gift-open
 shot b4-gift-done 21 $H --es tf_open gift-done
 shot b5-home 18 $H
+shot c6-finding 16 $H --es tf_open match
+shot c7-calling 16 $H --es tf_open calling
+shot c8-own-voice 15 $C voice-talkp --ez tf_own true
+shot c9-own-video 15 $C video-peeroff-talkp --ez tf_own true
+shot c9b-own-ended 16 $C voice-ended-charged --es tf_open rating --ez tf_own true
+shot c9c-own-incoming 14 $C incoming-video --ez tf_own true
 shot b6-wallet-bottom 18 --es tf_wallet tf --es tf_open bottom
 shot d1-reconnect-empty 18 --es tf_preview recent --ez tf_nochats true
 shot d2-explore-empty 18 --es tf_preview explore --ez tf_nochats true
