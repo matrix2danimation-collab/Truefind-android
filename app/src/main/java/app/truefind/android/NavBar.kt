@@ -208,7 +208,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         val contentW = minOf(w, Ui.dp(480f)); val x0 = (w - contentW) / 2f
         val cell = contentW / items.size
         val iconPx = Ui.dp(23f); val gap = Ui.dp(2f); val labelPx = Ui.dp(10.5f)
-        text.textSize = labelPx; text.textAlign = Paint.Align.CENTER
+        text.textSize = labelPx; text.textAlign = Paint.Align.CENTER; text.typeface = Ui.regular
         val on = lit()
         val exploreBox = seamless && on == "explore"
         if (exploreBox) drawExploreBox(c, x0 + cell * 1, cell, top, h)
