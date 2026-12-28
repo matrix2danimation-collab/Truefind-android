@@ -13,7 +13,7 @@ grants() { for p in RECORD_AUDIO CAMERA POST_NOTIFICATIONS; do adb shell pm gran
 shot() {
   local name="${1:?}"; local wait="$2"; shift 2
   timeout 30 adb shell am force-stop $PKG
-  timeout 30 adb shell pm clear $PKG > /dev/null; grants
+  timeout 30 adb shell pm clear $PKG > /dev/null; sleep 1; grants; sleep 1   # (the phone takes the permissions back a moment after "pm clear")
   adb logcat -c
   timeout 90 adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null
   sleep "$wait"
