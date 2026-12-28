@@ -18,6 +18,8 @@ import java.util.TimeZone
 internal object LiveDemo {
     const val ROOM = "demo-live-1"
     const val MINE = "demo-live-mine"
+    /** my own live from the camera page: a Live Talk with three guests, three seats free */
+    const val TALK = "demo-live-talk"
     const val DANCE = "demo-dance-1"
     private val people = listOf("Anvi" to true, "Rohan" to false, "Kavya" to true, "Kabir" to false, "Simran" to true, "Vivaan" to false,
         "Meher" to true, "Arjun" to false, "Zoya" to true, "Dev" to false, "Nisha" to true, "Imran" to false)
@@ -28,6 +30,7 @@ internal object LiveDemo {
     private var n = 0
     private var likes = 0
     private var asked = 0
+    private var talkFrom = 0L
     private val began = System.currentTimeMillis()
     /** how many texts the rooms have been given so far (the test writes it down) */
     var sent = 0; private set
@@ -61,13 +64,14 @@ internal object LiveDemo {
     }
 
     private fun state(id: String, count: Int): JSONObject {
-        val mine = id == MINE
-        val k = id.removePrefix("demo-live-").toIntOrNull() ?: 1
+        val mine = id == MINE || id == TALK
+        val k = if (id == TALK) 0 else id.removePrefix("demo-live-").toIntOrNull() ?: 1
         val r = room(k).put("id", id)
+        if (id == TALK) r.put("live_since", iso(talkFrom))
         val host = person(k * 2).put("verified", true).put("muted", false).put("cam_off", false).put("agora_uid", uid(k * 2)).put("online", true)
         val co = JSONArray()
         // (a singing room has 8 seats: 7 taken, one free)
-        for (i in 1..(if (liveIsSinging(r)) 7 else 5)) co.put(person(k * 2 + i).put("muted", i == 4).put("host_muted", false).put("cam_off", i in 4..5).put("agora_uid", uid(k * 2 + i)).put("media", if (i in 4..5) "audio" else "video").put("paid", true))
+        for (i in 1..(if (liveIsSinging(r)) 7 else if (id == TALK) 3 else 5)) co.put(person(k * 2 + i).put("muted", i == 4).put("host_muted", false).put("cam_off", i in 4..5).put("agora_uid", uid(k * 2 + i)).put("media", if (i in 4..5) "audio" else "video").put("paid", true))
         val ms = JSONArray()
         repeat(count) { ms.put(message(if (n % 9 == 4) "join" else "text", n, if (n % 9 == 4) "joined the room" else lines[n % lines.size])) }
         val now = System.currentTimeMillis()
@@ -87,7 +91,7 @@ internal object LiveDemo {
         if (mine) for (i in 0..2) wish.put(person(8 + i).put("media", if (i == 1) "audio" else "video").put("at", iso(now)))
         return JSONObject().put("ok", true).put("now", iso(now)).put("ended", false).put("likes", likes).put("room", r.put("viewers", 1500 + (now / 4000 % 40).toInt())).put("host", host)
             .put("cohosts", co).put("me", me).put("messages", ms).put("fee", 90).put("seats_left", 1).put("wishlist", wish).put("spotlight", "").put("pins", pins).put("cap", 2000)
-            .put("watching", 1490 + (now / 4000 % 40).toInt()).put("rates", JSONObject().put("video", 6).put("audio", 4)).put("free_seat", false)
+            .put("watching", if (id == TALK) 24 else 1490 + (now / 4000 % 40).toInt()).put("rates", JSONObject().put("video", 6).put("audio", 4)).put("free_seat", false)
             .put("super_chat", JSONObject().put("min", 10).put("max", 500))
             // (no "rtc": the test phone has no Cloudflare; the pictures of the seats stay the people's faces)
     }
@@ -100,13 +104,13 @@ internal object LiveDemo {
         return when (body.optString("action")) {
             "home" -> ok(JSONObject().put("rooms", JSONArray().apply { if (!empty) for (k in 1..6) put(room(k)) }).put("can_host", true).put("need_face", false).put("my_room", JSONObject.NULL).put("is_admin", false)
                 .put("categories", JSONArray(listOf("Chat", "Music", "Friends", "Advice", "Fun"))).put("languages", JSONArray(listOf("Hindi", "English", "Hinglish", "Punjabi")))
-                .put("fee", JSONObject().put("video", 90).put("audio", 10)).put("me", JSONObject().put("user_id", "demo-me").put("name", "Aman").put("gender", "m"))
+                .put("fee", JSONObject().put("video", 90).put("audio", 10)).put("me", JSONObject().put("user_id", "demo-me").put("name", "Aman").put("gender", "m").put("photo", "asset:" + TrueFindArt.face(false, "demo-me")))
                 .put("seat_rates", JSONObject().put("video", 6).put("audio", 4)).put("viewer_cap", JSONObject().put("base", 0).put("video", 20).put("audio", 11))
                 .put("super_chat", JSONObject().put("min", 10).put("max", 500)))
             "join" -> ok(state(id, 20).put("blocked", JSONArray()).put("followed", false))
             // someone watching asks every 8 s, the host every 2 s: 300 texts a minute either way
-            "state" -> { asked += 1; ok(state(id, if (id == MINE) 10 else 40)) }
-            "go_live" -> ok(JSONObject().put("room", room(0).put("id", MINE)))
+            "state" -> { asked += 1; ok(state(id, if (id == MINE || id == TALK) 10 else 40)) }
+            "go_live" -> ok(JSONObject().put("room", room(0).put("id", TALK)).also { talkFrom = System.currentTimeMillis() })
             "end" -> ok(JSONObject().put("recap", JSONObject().put("seconds", 2538).put("watched", 1684).put("followers", 9).put("coins", 340).put("earned", 89.0)))
             "message" -> { sent += 1; ok(JSONObject().put("id", "mine-$sent")) }
             else -> ok(JSONObject())

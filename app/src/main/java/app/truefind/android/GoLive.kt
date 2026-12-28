@@ -358,7 +358,7 @@ class LiveRecapView(ctx: Context, photo: String, room: String, startedMs: Long, 
         col.addView(card, DK.llp(t = 20f))
         col.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = One.soft(One.R_CARD); setPadding(0, Ui.dpi(14f), 0, Ui.dpi(15f))
-            addView(Ui.text(ctx, "You earned", 14f, One.SUB, false))
+            addView(Ui.text(ctx, "You earned", 14f, One.SUB, false), DK.llp(DK.WRAP, DK.WRAP))
             addView(One.title(ctx, "₹" + String.format(java.util.Locale.US, "%,.2f", recap.optDouble("earned", 0.0)), 32f), DK.llp(DK.WRAP, DK.WRAP, t = 2f))
         }, DK.llp(t = 14f))
         col.addView(One.btn(ctx, "Done", onClick = done), DK.llp(DK.MATCH, Ui.dpi(One.BTN), t = 18f))
