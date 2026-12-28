@@ -32,6 +32,8 @@ internal open class FindingPage(ctx: Context) : Stage.Page(ctx) {
         words(sub, if (rate > 0) "$rate coins/min" else ""); dot.visibility = GONE
         val n = Tf.firstName(who)
         words(name, if (search) first ?: if (video) "Finding a video partner…" else "Finding someone to talk…" else if (n.isNotEmpty()) "Calling $n…" else "Calling…")
+        // (one line on small phones too)
+        name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(29f)); One.fit(name, resources.displayMetrics.widthPixels - Ui.dpi(46f), 22f)
         // (no "free" / "busy" words anywhere — owner, 23 Nov evening)
         words(line, if (search) "Only people who are online right now" else "Please wait a moment")
         person.set(raws.firstOrNull { it.isNotBlank() } ?: "")
