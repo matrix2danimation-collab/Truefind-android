@@ -759,7 +759,7 @@ class WalletScreen(
         } else {
             col.addView(WV.text(context, "Your balance", 15f, Color.argb(235, 255, 255, 255), true, 20f))
             val row = WV.box(context, false, Gravity.BOTTOM)
-            row.addView(WV.text(context, wRupees(Math.floor(coins)), 32f, Color.WHITE, true, 41f).apply { includeFontPadding = false })
+            row.addView(WV.text(context, if (loading) "–" else wRupees(Math.floor(coins)), 32f, Color.WHITE, true, 41f).apply { includeFontPadding = false })
             row.addView(WV.text(context, "coins", 15f, Color.argb(235, 255, 255, 255), true, 20f).apply { includeFontPadding = false },
                 WV.lp(WV.WRAP, WV.WRAP, l = 8f, b = 5f))
             col.addView(row, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
@@ -801,6 +801,8 @@ class WalletScreen(
             val have = Math.max(0.0, Math.floor(coins))
             // video: bought coins only (free coins work only on voice calls — owner, 7 Dec 2026)
             val bought = Math.max(0.0, Math.floor(coins - Math.min(Math.max(0.0, wallet.num("free_coins")), Math.max(0.0, coins))))
+            // (28 Dec 2026: while the first answer is on its way nothing is known yet: never "0")
+            minuteChips.visibility = if (loading) View.INVISIBLE else View.VISIBLE
             minuteChips.addView(minuteChip(WFillIcon.PHONE, "≈ ${wRupees(Math.floor(have / voice))} min voice"))
             minuteChips.addView(minuteChip(WFillIcon.VIDEO, "≈ ${wRupees(Math.floor(bought / video))} min video"), WV.lp(WV.WRAP, WV.WRAP, l = 14f))
         }
