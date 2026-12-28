@@ -450,7 +450,7 @@ class CallView(
             val ss = s.screenState
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
-            kind.text = if (s.video) "Video call" else "Voice chat"
+            kind.text = if (s.video) "Video call" else "Voice call"
             val outgoing = stg != "ended" && !s.goingRandom &&
                 (s.isCaller || s.call == null || s.practice)
             for (control in listOf(mute, videoControl, speaker)) control.visibility = if (outgoing) VISIBLE else GONE
@@ -574,7 +574,7 @@ class CallView(
         private val tileHeart = HeartBadge(ctx, "wants to Reconnect with you")
         private lateinit var vDate: LinearLayout
         private lateinit var vHeartBtn: LinearLayout
-        private lateinit var vHeartCircle: FrameLayout
+        private lateinit var vHeartSign: View
         private lateinit var vGoChat: LinearLayout
         private val vDateErr = CallKit.t(ctx, "", 12f, Color.WHITE, 400)
         private var tileX = 0f; private var tileY = 0f
@@ -641,7 +641,7 @@ class CallView(
             val head = Tf.row(ctx).apply { setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(16f), 0); minimumHeight = Ui.dpi(48f) }
             head.addView(View(ctx), Tf.ll(Ui.dpi(86f), 1))
             val mid = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-            title.text = if (builtVideo) "Video call" else "Voice chat"
+            title.text = if (builtVideo) "Video call" else "Voice call"
             title.setTextColor(CallSurface.INK)
             (title.parent as? ViewGroup)?.removeView(title)
             mid.addView(title, Tf.ll())
@@ -817,13 +817,11 @@ class CallView(
 
         private fun buildVideoDate(ctx: Context) {
             vDate = Tf.col(ctx, Gravity.END).apply { clipChildren = false }
-            vHeartBtn = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-            vHeartCircle = FrameLayout(ctx).apply { background = Tf.circle(Color.argb(235, 255, 255, 255)); elevation = Ui.dp(6f); outlineSpotShadowColorCompat(Color.BLACK) }
-            vHeartCircle.addView(ImageView(ctx).apply { setImageDrawable(CallKit.heart(32f)) }, LayoutParams(Ui.dpi(32f), Ui.dpi(32f), Gravity.CENTER))
-            vHeartBtn.addView(vHeartCircle, Tf.ll(Ui.dpi(54f), Ui.dpi(54f)))
-            vHeartBtn.addView(CallKit.t(ctx, "Reconnect", 12.5f, Color.WHITE, 800).apply { setShadowLayer(Ui.dp(4f), 0f, Ui.dp(1f), Color.argb(178, 0, 0, 0)) }, Tf.ll(t = 3f))
-            vHeartBtn.setOnClickListener { like(vHeartBtn, vHeartCircle) }
-            vDate.addView(vHeartBtn, Tf.ll())
+            // owner, 28 Dec 2026: the voice call's own Reconnect button here too (it was a round one with the word under it)
+            vHeartBtn = reconnectButton(ctx, false) { like(vHeartBtn, vHeartSign) }
+            vHeartSign = vHeartBtn.getChildAt(0)
+            vHeartBtn.elevation = Ui.dp(6f); vHeartBtn.outlineSpotShadowColorCompat(Color.BLACK)
+            vDate.addView(vHeartBtn, Tf.ll(Tf.W, Ui.dpi(46f)))
             vGoChat = goChatPill(ctx, true)
             vDate.addView(vGoChat, Tf.ll(Tf.W, Ui.dpi(44f)))
             vDateErr.setShadowLayer(Ui.dp(3f), 0f, Ui.dp(1f), Color.BLACK)
@@ -1010,7 +1008,7 @@ class CallView(
                 badge(tileHeart, s.theyLiked)
                 vHeartBtn.visibility = if (liked) GONE else VISIBLE
                 vGoChat.visibility = if (liked) VISIBLE else GONE
-                vHeartCircle.alpha = if (flying) .35f else 1f
+                vHeartSign.alpha = if (flying) .35f else 1f
                 vDateErr.text = likeErr; vDateErr.visibility = if (likeErr.isEmpty()) GONE else VISIBLE
                 // her camera fills the screen; her photo under it (and when her camera is off: her photo, big and round)
                 val dm = resources.displayMetrics

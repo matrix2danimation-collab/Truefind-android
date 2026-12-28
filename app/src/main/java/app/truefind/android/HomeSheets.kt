@@ -18,11 +18,11 @@ import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.min
 
-/** The pop-ups of Home.jsx: Random Match confirm, a person's sheet, all creators, dialogs, the matching screen. */
+/** The pop-ups of Home: a person's sheet, all creators, dialogs, the matching screen. (A tap on Voice, Video or Random calls at
+ *  once — no "Find someone?" question first: owner, 28 Dec 2026.) */
 class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     private val ctx: Context get() = home.context
 
-    private var closeConfirmFn: (() -> Unit)? = null
     private var closePersonFn: (() -> Unit)? = null
     private var closeAllFn: (() -> Unit)? = null
     private var closeDialogFn: (() -> Unit)? = null
@@ -32,11 +32,10 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     val matching: Boolean get() = stage != null
 
     fun closeAll() {
-        closeDialogFn?.invoke(); closePersonFn?.invoke(); closeAllFn?.invoke(); closeConfirmFn?.invoke()
+        closeDialogFn?.invoke(); closePersonFn?.invoke(); closeAllFn?.invoke()
         if (stage?.stageName == "search" || stage?.stageName == "random") home.cancelRandom()
         else if (stage?.stageName == "direct") home.cancelCall()
     }
-    fun closeConfirm() { closeConfirmFn?.invoke() }
     fun closePersonAndAll() { closePersonFn?.invoke(); closeAllFn?.invoke() }
 
     /** Back: the matching screen (search: cancel; a direct call being made: cancel; connecting: wait), else the layer closes its top pop-up */
@@ -56,31 +55,6 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         panel.addView(One.grabber(ctx), One.grabberLp())
         panel.addView(content, Tf.ll(Tf.M, Tf.W))
         return pages.layer.sheet(panel, One.SCRIM, 0.88f, onClose = onClose)
-    }
-
-    // ═════════════════ Random Match: confirm the price first ═════════════════
-    fun confirm(type: String) {
-        closeConfirmFn?.invoke()
-        val video = type == "video"
-        val rate = home.rateOf(type)
-        val coins = home.coins
-        val name = "Random ${if (video) "Video" else "Voice"} Call"
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        c.addView(One.sheetHead(ctx, name, "We'll connect you with someone who is online and free right now.") { closeConfirmFn?.invoke() })
-        fun line(k: String, v: String, t: Float) = Tf.row(ctx).apply {
-            background = Tf.box(One.SOFT, One.R_FIELD); setPadding(Ui.dpi(14f), Ui.dpi(13f), Ui.dpi(14f), Ui.dpi(13f))
-            addView(Tf.t(ctx, k, 14.5f, One.SUB, false), Tf.ll(0, Tf.W, 1f))
-            addView(Tf.t(ctx, v, 16f, One.INK))
-        }.also { c.addView(it, Tf.ll(Tf.M, Tf.W, t = t)) }
-        line("Price", "$rate coins per minute", 16f)
-        line("Your balance", if (coins == null) "…" else "${Tf.inr(coins)} coins", 8f)
-        c.addView(Tf.t(ctx, "No charge if the call ends before 15 seconds. After that, coins are taken one minute at a time. You can end the call anytime.", 13f, One.SUB, false).lineH(18f),
-            Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
-        val btns = Tf.row(ctx)
-        if (coins != null && coins < rate) btns.addView(One.btn(ctx, "Add coins", "second") { closeConfirmFn?.invoke(); pages.go("/wallet") }, Tf.ll(0, Ui.dpi(One.BTN), 1f, r = 10f))
-        btns.addView(One.btn(ctx, "Find someone") { home.startRandom(type) }, Tf.ll(0, Ui.dpi(One.BTN), 1.4f))
-        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 18f))
-        closeConfirmFn = sheet(name, c) { closeConfirmFn = null }
     }
 
     // ═════════════════ Weekly Top Creators: everyone ═════════════════

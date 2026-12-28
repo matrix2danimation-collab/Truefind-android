@@ -72,11 +72,11 @@ shot c05-incoming-girl 11 $C incoming-voice --ez tf_girl true
 # before pick-up / not connected (the stage)
 shot c10-ringing 11 $C ringing
 if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
-  assert_outgoing c10-ringing "Voice chat" "Ringing…" || exit 1
+  assert_outgoing c10-ringing "Voice call" "Ringing…" || exit 1
 fi
 shot c10b-outgoing-dialing 11 $C dialing
 if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then
-  assert_outgoing c10b-outgoing-dialing "Voice chat" "Connecting…" || exit 1
+  assert_outgoing c10b-outgoing-dialing "Voice call" "Connecting…" || exit 1
 fi
 shot c10c-outgoing-ringing-video 11 $C ringing-video
 if [ -z "$ONLY" ] || [ "$ONLY" = c10 ]; then

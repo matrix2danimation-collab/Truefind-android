@@ -63,7 +63,7 @@ for type in voice video; do
     if [ "$type" = video ]; then
       query layout "Video call" "Mute" "Turn camera off" "End Call" "Speaker"
     else
-      query layout "Voice chat" "Mute" "Video available after answer" "End Call" "Speaker"
+      query layout "Voice call" "Mute" "Video available after answer" "End Call" "Speaker"
     fi
     tap "Mute"; query present "Unmute"
     tap "Speaker"; query present "Speaker on"

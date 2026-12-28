@@ -38,7 +38,6 @@ shot() {
 adb shell am start -W -n $PKG/.MainActivity --es tf_preview oc > /dev/null 2>&1; sleep 15; adb shell am force-stop $PKG
 
 shot cr01-home-cards 10 $P home --es tf_open cards1
-shot cr02-confirm 9 $P home --es tf_open confirm
 shot cr03-person 9 $P home --es tf_open person
 shot cr04-explore 12 $P explore
 shot cr05-wallet 10 $P wallet
