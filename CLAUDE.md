@@ -98,9 +98,12 @@
   black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
   page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
   Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
-- **Explore's cards (owner, 24 Dec 2026: "प्रोफाइल होम पे दिखा रखा है ऐसे ही वहाँ पे दिखाओ"):** Home's own white card — thin grey edge, the
-  face on its soft coloured shape (`TK.homePortrait`), no ring, no ticket cuts, no dashed line; under it the name with its dot and
-  the city; the call mark at the face's foot stays (Voice purple, Video black). The zig-zag, the drift and the sizes are unchanged.
+- **Explore (owner, 28 Dec 2026, his approved picture "Welcome Style + TF"; `FeedView.kt`, `FeedArt.kt`):** the first page's look on **white**, no cards:
+  open faces on their soft shapes in three sizes (146 / 124 / 98 of a 390 wide picture), light dotted lines and voice waves between them, name with its dot
+  and the city under each face. Top and bottom keep only a **light white haze, 40 %** of the first picture's (more looked blurred to him). Here and there a small
+  outlined **"TF"** in pink / orange / red / green: **3, at most 4, on the whole screen**, far apart, moving with the faces so none lies on a face or a name — never fill
+  the page with them. No glitter, no coloured background (he tried it and left it). The face goes in under the finger; its mark (Voice purple, Video black) or
+  the face calls at once by that mark. The faces are `assets/explore` (400 px). The drift is unchanged.
 - **Live Dance is open (owner, 28 Dec 2026): its video goes through Cloudflare** like Live's (`LoungeVideo(dance = true)` → `CfLounge` → the
   server's `liveRtc`; no Agora in Dance). The lives dancing are the "Live Dance" list of the Live page; the + there opens the same camera page
   (`LiveSheets.goLiveDance`); `/dance` alone goes there. An entry pays the host 10 coins = ₹2, like a gift, and a dance runs at most 90

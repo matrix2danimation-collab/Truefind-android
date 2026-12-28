@@ -870,6 +870,13 @@ tshot() {
 if [ "$SET" = explore ]; then
 # Explore alone (30 Nov, colour plate 28 "Night Sky"): the page with the bottom bar under it
 shot 01-explore home --es tf_preview explore
+# (28 Dec 2026) a face under the finger, after a swipe, and on a short narrow phone
+( adb shell input swipe 850 1010 850 1010 1500 & ) ; sleep 1; adb exec-out screencap -p > "$OUT/02-pressed.png"; sleep 2
+shot 03-explore home --es tf_preview explore
+adb shell input swipe 540 1700 540 700 300; sleep 3; adb exec-out screencap -p > "$OUT/03-scrolled.png"
+adb shell wm size 1080x1700; adb shell wm density 480 < /dev/null; sleep 4
+shot 04-explore-short home --es tf_preview explore
+adb shell wm size reset; adb shell wm density reset; sleep 3
 fi
 # the bottom bar (owner, 28 Dec 2026, his pick "D"): on Home, a boy's Explore, a girl's Explore (online: green dot), Open Chat,
 # Reconnect with a count — then on a narrow phone (360 wide)
