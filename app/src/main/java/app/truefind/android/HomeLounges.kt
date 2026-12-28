@@ -92,7 +92,11 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         val mine = (if (k == LiveKind.DANCE) dance?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") } else liveMine(lastHome))?.optString("id")
         val open = rooms.filter { !it.optBoolean("full") && it.optString("id") != mine }.take(MAX_STRIP)
         deck.setCount(k, rooms.size)
-        val key = if (open.isEmpty()) "none|" + faces.joinToString(",") else open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" }
+        // (owner, 28 Dec 2026: the faces under Dance and Singing say LIVE like Talk's. Talk's and Singing's test lives come from the
+        // server, for the admin's phone only; Live Dance has none while it is "Coming soon", so there his phone shows the same
+        // test hosts. Everybody else sees LIVE only on somebody who really is live)
+        val demos = if (open.isEmpty() && k != LiveKind.TALK) liveOrder(lastHome).filter { it.optBoolean("demo") && !liveIsSinging(it) }.reversed().take(8) else emptyList()
+        val key = if (demos.isNotEmpty()) "demo|" + demos.joinToString("|") { it.optString("id") } else if (open.isEmpty()) "none|" + faces.joinToString(",") else open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" }
         if (key == shownKeys[i]) return
         shownKeys[i] = key
         val strip = strips[i]
@@ -101,6 +105,9 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             val host = r.optJSONObject("host") ?: JSONObject()
             val to = (if (k == LiveKind.DANCE) "/dance/" else "/live/") + r.optString("id")
             strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { go(to) }
+        } else if (demos.isNotEmpty()) demos.forEach { r ->
+            val host = r.optJSONObject("host") ?: JSONObject()
+            strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { openKind(k) }
         } else {
             // no one live in this kind: the app's faces with no LIVE tag, as before (each kind starts at another face)
             val f = faces.take(8); val at = if (f.isEmpty()) 0 else (i * 3) % f.size

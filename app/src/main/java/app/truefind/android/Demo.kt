@@ -22,7 +22,7 @@ object Demo {
         val rooms = org.json.JSONArray()
         names.forEachIndexed { i, n ->
             rooms.put(JSONObject().put("id", "lv$i").put("name", "Late Night Talks").put("mode", "video").put("live", true).put("viewers", 40 - i)
-                .put("level", 1).put("language", "Hindi").put("category", "Chat")
+                .put("level", 1).put("language", "Hindi").put("category", "Chat").put("demo", true)
                 .put("host", JSONObject().put("name", n).put("user_id", "u$i").put("photo", "")))
         }
         // (speed test "homeidle": a full house — 24 rooms of each kind)
