@@ -61,9 +61,9 @@ for type in voice video; do
     sleep 5
     dump
     if [ "$type" = video ]; then
-      query layout "Video call" "Mute" "Turn camera off" "End Call" "Speaker"
+      query layout "Video call" "Mute" "Turn camera off" "Speaker" "End Call"
     else
-      query layout "Voice call" "Mute" "Video available after answer" "End Call" "Speaker"
+      query layout "Voice call" "Mute" "Video available after answer" "Speaker" "End Call"
     fi
     tap "Mute"; query present "Unmute"
     tap "Speaker"; query present "Speaker on"

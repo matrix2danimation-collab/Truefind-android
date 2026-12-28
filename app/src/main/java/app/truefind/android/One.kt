@@ -87,6 +87,12 @@ object One {
         typeface = HD.fredoka(ctx); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
     }
     fun section(ctx: Context, s: CharSequence, size: Float = 18f): TextView = title(ctx, s, size)
+    /** a long name is written a little smaller (down to [smallest] dp) before it is cut with "…" */
+    fun fit(t: TextView, roomPx: Int, smallest: Float): TextView {
+        val s = t.text.toString(); val low = Ui.dp(smallest)
+        while (t.textSize > low && t.paint.measureText(s) > roomPx) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.textSize - Ui.dp(1f))
+        return t
+    }
     /** turns any words into a title (same size, the app's title letters) */
     fun <T : TextView> asTitle(t: T, color: Int? = INK): T { t.typeface = HD.fredoka(t.context); if (color != null) t.setTextColor(color); return t }
 

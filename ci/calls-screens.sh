@@ -110,10 +110,11 @@ shot c29-voice-to-video 16 $C voice-talkp --es tf_open switch
 shot c29b-end-exit-or-end 13 $C voice-talkp --es tf_open exitask
 shot c29c-end-back 13 $C voice-talkp --es tf_open endask
 shot c29d-end-video 13 $C video-talkp --es tf_open exitask
-# after the call: the stars
-shot c30-rating 13 $C voice-ended --es tf_open rating
-shot c31-rating-report 13 $C voice-ended --es tf_open rating2
-shot c32-rating-thanks 13 $C voice-ended --es tf_open thanks
+# after the call: the stars are part of the "Call ended" ticket (owner, 28 Dec 2026, his pick 11 B)
+shot c30-rating 13 $C voice-ended-charged --es tf_open rating
+shot c31-rating-low 13 $C voice-ended-charged --es tf_open rating2
+shot c31b-rating-report 13 $C voice-ended-charged --es tf_open ratingreport
+shot c32-rating-thanks 13 $C voice-ended-charged --es tf_open thanks
 # during the call: Report, Add coins, Go to Chat
 shot c35-report 13 $C voice-talkp --es tf_open report
 shot c36-add-coins 13 $C voice-talkp --es tf_open addcoins

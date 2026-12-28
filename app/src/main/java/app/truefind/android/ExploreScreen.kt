@@ -92,6 +92,8 @@ class ExploreScreen(
     private val empty = LinearLayout(ctx)
     private val emptyText: TextView
     private val emptyBtn: TextView
+    /** nobody online: the app's friend and "Coming soon" (owner, 28 Dec 2026); made when it is first needed */
+    private var soon: View? = null
     private val toast: TextView
     private val stage = CallStageView(ctx).apply { visibility = View.GONE }
     private val spinner = PullSpinner(ctx)
@@ -167,7 +169,7 @@ class ExploreScreen(
         }
         empty.addView(emptyBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(10f) })
         empty.visibility = View.GONE
-        addView(empty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(24f); rightMargin = Ui.dpi(24f) })
+        addView(empty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(24f); rightMargin = Ui.dpi(24f); bottomMargin = Ui.dpi(100f) })
 
         toast = Ui.text(ctx, "", 14f, Color.WHITE).apply {
             background = One.toastBg()
@@ -441,7 +443,7 @@ class ExploreScreen(
 
     private fun myGender(): String = Person.genderOf(me?.optString("gender", "") ?: "")
 
-    private fun everyone(): List<Person> = if (Demo.on && Person.SHOW_DEMO) profiles + Person.demoPeople(myGender()) else profiles.filterNot { it.demo }
+    private fun everyone(): List<Person> = if (Demo.on && Person.SHOW_DEMO && !Demo.noChats) profiles + Person.demoPeople(myGender()) else profiles.filterNot { it.demo }
 
     private fun filtered(all: List<Person>): List<Person> {
         val myCity = me?.optString("city", "")?.trim()?.lowercase().orEmpty()
@@ -474,11 +476,15 @@ class ExploreScreen(
         val list = if (gotList) filtered(all) else emptyList()
         if (gotList && list.isNotEmpty()) { empty.visibility = View.GONE; return }
         empty.visibility = View.VISIBLE
+        val nobody = gotList && all.isEmpty() && error.isBlank()
+        if (nobody && soon == null) soon = ComingSoon.view(context, R.drawable.tf_live_sing, "No one is online right now.").also { empty.addView(it, 0) }
+        soon?.visibility = if (nobody) View.VISIBLE else View.GONE
+        emptyText.visibility = if (nobody) View.GONE else View.VISIBLE; emptyBtn.visibility = emptyText.visibility
+        if (nobody) return
         emptyText.text = when {
             !gotList -> error.ifBlank { "Could not load who is online." }
-            error.isNotBlank() && all.isEmpty() -> error
             all.isNotEmpty() -> "No one online matches this right now."
-            else -> "No one is online right now. People show up here within seconds of opening True Find."
+            else -> error
         }
         val showAll = gotList && all.isNotEmpty()
         emptyBtn.text = if (showAll) "Show everyone" else "Retry"
@@ -519,12 +525,15 @@ class ExploreScreen(
         return AvatarArt.forPerson(p, size)
     }
 
-    /** Call screens are native. Pass the drawn face directly without PNG encoding on the UI thread. */
-    private fun faceUrl(p: Person): String =
-        p.photoUrls.lastOrNull() ?: CallPics.drawnFace(AvatarArt.forPerson(p, Ui.dpi(96f)))
+    /** the picture of [p] on the call pages: an own photo, else the friend this app shows for her everywhere */
+    private fun rawFace(p: Person): String = p.photoUrls.lastOrNull()
+        ?: ("asset:" + TrueFindArt.face(p.gender != "male", p.callId.ifEmpty { p.id }.ifEmpty { p.name }))
+    /** my own picture: I stand on the stage while someone is looked for (MainActivity gives it) */
+    var myRaws: () -> List<String> = { emptyList() }
+    private fun myFace(): String = myRaws().lastOrNull { it.isNotBlank() } ?: ("asset:" + TrueFindArt.path(if (GoOnlineMode.isGirl(context)) "Sneha" else "Ankit"))
 
     private fun peerJson(p: Person) = JSONObject()
-        .put("name", p.firstName).put("photo", faceUrl(p)).put("age", p.age)
+        .put("name", p.firstName).put("photo", rawFace(p)).put("age", p.age)
         .put("city", p.city).put("state", p.state).put("verified", p.verified)
 
     // tap a bubble: green phone → voice call, purple camera → video call. Also when she is on another call (owner,
@@ -553,7 +562,7 @@ class ExploreScreen(
         calling = true
         searching = false
         stage.onCancel = null
-        stage.show("calling", type, rateOf(type), bigFace(p), p.firstName)
+        stage.show("calling", type, rateOf(type), rawFace(p), p.firstName)
         feed.blocked = true
         // one tap = one call: a lost / busy answer is asked again by itself, and a start that never got through is
         // closed on the server (CallStart, 23 Nov)
@@ -607,7 +616,7 @@ class ExploreScreen(
         val run = ++matchRun
         searching = true
         stage.onCancel = { cancelMatch() }
-        stage.show("search", type, rateOf(type), null, "")
+        stage.show("search", type, rateOf(type), myFace(), "")
         feed.blocked = true
         var emptyLooks = 0   // searches in a row with nobody called
         val s = RandomSearch(type, object : RandomSearch.Host {
@@ -617,15 +626,12 @@ class ExploreScreen(
                     // nobody real is free on the first look: while demo profiles are on, the demo call as before (nothing billed)
                     if (Demo.on && ++emptyLooks >= 2 && demoFallback(run, type)) return
                     searching = true
-                    this@ExploreScreen.stage.show("search", type, rateOf(type), null, "")
+                    this@ExploreScreen.stage.show("search", type, rateOf(type), myFace(), "")
                     return
                 }
                 emptyLooks = 0
                 searching = true // (Back / Cancel stop the search while she rings too)
-                this@ExploreScreen.stage.show("calling", type, rateOf(type), null, name)
-                if (photo.isNotEmpty()) Photos.loadRaw(listOf(photo), Ui.dpi(140f)) { b ->
-                    if (b != null && run == matchRun && search != null) this@ExploreScreen.stage.show("calling", type, rateOf(type), b, name)
-                }
+                this@ExploreScreen.stage.show("calling", type, rateOf(type), photo, name)
             }
             override fun found(callId: String, peer: JSONObject) {
                 if (run != matchRun) return
@@ -649,7 +655,7 @@ class ExploreScreen(
         search?.cancel(); search = null
         val d = demos.random()
         searching = false
-        stage.show("calling", type, rateOf(type), AvatarArt.forPerson(d, Ui.dpi(140f)), d.firstName)
+        stage.show("calling", type, rateOf(type), rawFace(d), d.firstName)
         main.postDelayed({
             if (run != matchRun) return@postDelayed
             go("/demo-call", JSONObject().put("type", type).put("skipRing", true).put("peer", peerJson(d)))

@@ -7,9 +7,25 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 
 /**
- * "Coming soon" in the live pages (owner, 24 Dec 2026): when a kind of room has no one live, its list shows this — the kind's own
- * 3D friend, "Coming soon" and one line under it. The same picture for Live, Singing and Live Dance, so every empty room looks alike.
+ * An empty page (owner, 24 Dec 2026 for the live lists; 28 Dec 2026: every empty room, list and chat): one of the app's 3D
+ * friends, "Coming soon" and one line of what will show here. The same picture everywhere, so every empty page looks alike.
  */
+object ComingSoon {
+    fun view(ctx: Context, art: Int, line: CharSequence, artDp: Float = 200f): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        setPadding(Ui.dpi(28f), 0, Ui.dpi(28f), 0)
+        addView(ImageView(ctx).apply {
+            setImageResource(art); adjustViewBounds = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(-2, Ui.dpi(artDp)))
+        addView(One.title(ctx, "Coming soon", 24f).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
+        addView(Tf.t(ctx, line, 15f, One.SUB).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
+    }
+}
+
+/** "Coming soon" in the live pages: the kind's own friend and its line ([ComingSoon]) */
 object LiveSoon {
     fun line(kind: LiveKind): String = when {
         kind == LiveKind.DANCE -> "No one is dancing right now. The next dance will show here."
@@ -17,16 +33,5 @@ object LiveSoon {
         else -> "No one is live right now. The next live will show here."
     }
 
-    fun view(ctx: Context, kind: LiveKind): LinearLayout = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-        setPadding(Ui.dpi(28f), 0, Ui.dpi(28f), 0)
-        addView(ImageView(ctx).apply {
-            setImageResource(kind.art); adjustViewBounds = true
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(-2, Ui.dpi(210f)))
-        addView(One.title(ctx, "Coming soon", 24f).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
-        addView(Tf.t(ctx, line(kind), 15f, One.SUB).apply { gravity = Gravity.CENTER },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
-    }
+    fun view(ctx: Context, kind: LiveKind): LinearLayout = ComingSoon.view(ctx, kind.art, line(kind), 210f)
 }

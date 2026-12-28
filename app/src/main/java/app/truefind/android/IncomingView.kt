@@ -19,78 +19,40 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * Incoming call, over the whole screen: the logo, "Incoming voice call", the caller's photo with its moving ring, the
- * name, the city, "is calling you...", red Decline and the purple animated Accept. White like the calling and the talking
- * page (one look, 23 Dec 2026; it was the dark night page).
+ * Incoming call, over the whole screen: the same purple stage as every call page ([Stage]; owner, 28 Dec 2026, his pick 12 C) —
+ * "Incoming voice call" on top, the caller standing on the stage with soft moving rings, and in the white sheet the name, the
+ * city, "is calling you...", the red Decline and the purple animated Accept.
  */
 @SuppressLint("ViewConstructor")
-class IncomingView(ctx: Context, private val call: JSONObject, private val onAccept: () -> Unit, private val onDecline: () -> Unit) : FrameLayout(ctx) {
-    // the strip over the phone's own buttons has this page's colour while it shows
-    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); CallKit.nightShown(this, isVisible, One.PAGE) }
-    override fun onDetachedFromWindow() { CallKit.nightShown(this, false); super.onDetachedFromWindow() }
+internal class IncomingView(ctx: Context, private val call: JSONObject, private val onAccept: () -> Unit, private val onDecline: () -> Unit) : Stage.Page(ctx) {
     private val video = Tf.s(call, "type") == "video"
-    private val ringArt = CallPortraitWave(ctx)
-    private val face = CallFace(ctx, 156f, 4f)
     private val noteText = CallKit.t(ctx, "", 13.5f, One.AMBER, 700)
     private val declineBox: LinearLayout
     private val acceptBox: LinearLayout
     private val acceptPulse = CallPulse(ctx, video)
     private val acceptBusy = FrameLayout(ctx)
     private val acceptLabel = CallKit.t(ctx, "Accept", 14f, One.INK, 700)
-    private val bottom: LinearLayout
     var busy = false
         set(v) { field = v; paintBusy() }
 
     init {
-        isClickable = true
-        clipChildren = false
-        val name = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
-        contentDescription = "Incoming ${if (video) "video" else "voice"} call from $name"
-        setBackgroundColor(One.PAGE)
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
-        addView(col, LayoutParams(-1, -1))
-        // top: the logo + safety
-        val top = Tf.row(ctx).apply { setPadding(Ui.dpi(One.SIDE), Ui.dpi(16f), Ui.dpi(One.SIDE), 0) }
-        top.addView(BrandLogo(ctx, 26f), Tf.ll())
-        top.addView(View(ctx), Tf.ll(0, 1, 1f))
-        top.addView(CallKit.safeBadge(ctx))
-        col.addView(top)
-        // the caller
-        val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; clipChildren = false; setPadding(Ui.dpi(24f), 0, Ui.dpi(24f), 0) }
+        val who = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
+        contentDescription = "Incoming ${if (video) "video" else "voice"} call from $who"
         val rate = Tf.n(call, "rate_coins").toInt()
         val iPay = rate > 0 && Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
-        val incomingLabel = "Incoming ${if (video) "video" else "voice"} call${if (iPay) " · $rate coins/min" else ""}"
-        val chip = Tf.row(ctx).apply {
-            background = Tf.box(One.TINT, 999f)
-            setPadding(Ui.dpi(15f), Ui.dpi(8f), Ui.dpi(15f), Ui.dpi(8f))
-            addView(CallKit.blinkDot(ctx, One.ONLINE), Tf.ll(Ui.dpi(7f), Ui.dpi(7f), r = 7f))
-            // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
-            addView(CallKit.t(ctx, incomingLabel, 14f, One.DEEP, 700))
-        }
-        mid.addView(chip, Tf.ll())
-        val ph = FrameLayout(ctx).apply { clipChildren = false }
-        ph.addView(ringArt, LayoutParams(-1, -1))
-        ph.addView(face, LayoutParams(Ui.dpi(156f), Ui.dpi(156f), Gravity.CENTER))
-        val badge = FrameLayout(ctx).apply {
-            background = Tf.circle(if (video) One.BLACK else One.PRI, 3f, Color.WHITE)   // (Voice purple, Video black)
-            elevation = Ui.dp(9f); outlineProvider = null   // (over the photo; no shadow)
-            addView(ImageView(ctx).apply { setImageDrawable(if (video) CallKit.svg(CallKit.VIDEO_GLYPH, 19f) else CallKit.svg(CallKit.PHONE, 18f)) },
-                LayoutParams(Ui.dpi(if (video) 19f else 18f), Ui.dpi(if (video) 19f else 18f), Gravity.CENTER))
-        }
-        ph.addView(badge, LayoutParams(Ui.dpi(40f), Ui.dpi(40f), Gravity.END or Gravity.BOTTOM).apply { rightMargin = Ui.dpi(43f); bottomMargin = Ui.dpi(21f) })
-        mid.addView(ph, Tf.ll(Ui.dpi(234f), Ui.dpi(190f), t = 12f, b = 4f))
-        mid.addView(One.title(ctx, name, 32f).apply { gravity = Gravity.CENTER }, Tf.ll(t = 14f))
-        val city = Tf.s(call, "caller_city")
-        if (city.isNotEmpty()) mid.addView(CallKit.t(ctx, city, 15f, One.SUB, 400), Tf.ll(t = 6f))
-        mid.addView(CallingDots(ctx), Tf.ll(t = 14f))
-        col.addView(mid, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        // Accept / Decline
-        bottom = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; setPadding(Ui.dpi(34f), 0, Ui.dpi(34f), Ui.dpi(38f)) }
+        words(title, "Incoming ${if (video) "video" else "voice"} call")
+        (title.parent as? View)?.let { t -> (t.layoutParams as? LayoutParams)?.apply { leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) } }
+        // a girl's call to a boy is paid by him (owner, 2 Dec 2026): he sees the price before he answers
+        words(sub, if (iPay) "$rate coins/min" else "True Find")
+        waveL.visibility = GONE; waveR.visibility = GONE
+        words(name, who)
+        words(line, Tf.s(call, "caller_city"))
+        sheet.setPadding(Ui.dpi(34f), Ui.dpi(20f), Ui.dpi(34f), Ui.dpi(20f))
+        val at = sheet.indexOfChild(buttons)
+        sheet.addView(CallingDots(ctx), at, Tf.ll(t = 5f))
         noteText.apply {
             gravity = Gravity.CENTER
             background = Tf.box(One.AMBER_BG, 14f)
@@ -98,14 +60,16 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
             maxWidth = Ui.dpi(320f)
             visibility = GONE
         }
-        bottom.addView(noteText, Tf.ll(g = Gravity.CENTER_HORIZONTAL, b = 16f))
+        sheet.addView(noteText, at + 1, Tf.ll(g = Gravity.CENTER_HORIZONTAL, t = 12f))
+
+        // Accept / Decline
         val row = Tf.row(ctx, Gravity.TOP).apply { clipChildren = false }
         declineBox = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
         val dec = ImageView(ctx).apply {
             setImageDrawable(CallKit.svg(CallKit.PHONE, 32f)); rotation = 135f; scaleType = ImageView.ScaleType.CENTER
             background = Tf.circle(CallKit.RED)
         }
-        declineBox.addView(dec, Tf.ll(Ui.dpi(74f), Ui.dpi(74f)))
+        declineBox.addView(dec, Tf.ll(Ui.dpi(72f), Ui.dpi(72f)))
         declineBox.addView(CallKit.t(ctx, "Decline", 14f, One.INK, 700), Tf.ll(t = 9f))
         declineBox.contentDescription = "Decline call"
         declineBox.setOnClickListener { if (!busy) onDecline() }
@@ -114,25 +78,21 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         row.addView(View(ctx), Tf.ll(0, 1, 1f))
         acceptBox = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false }
         val ab = FrameLayout(ctx).apply { clipChildren = false }
-        ab.addView(acceptPulse, LayoutParams(Ui.dpi(74f), Ui.dpi(74f)))
+        ab.addView(acceptPulse, LayoutParams(Ui.dpi(72f), Ui.dpi(72f)))
         acceptBusy.background = Tf.circle(CallKit.BLUE)
         acceptBusy.addView(TfLoader(ctx, 30f, Color.WHITE), LayoutParams(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER))
         acceptBusy.visibility = GONE
-        ab.addView(acceptBusy, LayoutParams(Ui.dpi(74f), Ui.dpi(74f)))
-        acceptBox.addView(ab, Tf.ll(Ui.dpi(74f), Ui.dpi(74f)))
+        ab.addView(acceptBusy, LayoutParams(Ui.dpi(72f), Ui.dpi(72f)))
+        acceptBox.addView(ab, Tf.ll(Ui.dpi(72f), Ui.dpi(72f)))
         acceptBox.addView(acceptLabel, Tf.ll(t = 9f))
         acceptBox.contentDescription = "Accept call"
         acceptBox.setOnClickListener { if (!busy) onAccept() }
         press(acceptBox)
         row.addView(acceptBox)
-        bottom.addView(row, Tf.ll(Tf.M, Tf.W))
-        col.addView(bottom)
-
-        // tficIn: fade in from 1.03; tficUp: the buttons rise 26 px
-        alpha = 0f; scaleX = if (video) 1.03f else 1f; scaleY = scaleX
-        animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(350).setInterpolator(CallKit.EASE_OUT).start()
-        bottom.alpha = 0f; bottom.translationY = Ui.dp(26f)
-        bottom.animate().alpha(1f).translationY(0f).setStartDelay(80).setDuration(500).setInterpolator(CallKit.EASE_OUT_BACK).start()
+        buttons.addView(row, LayoutParams(-1, -2))
+        (buttons.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dpi(22f)
+        sheet.addView(CallKit.safeLine(ctx), Tf.ll(Tf.M, Tf.W, t = 16f))
+        enter()
     }
 
     private fun press(v: View) {
@@ -146,7 +106,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
         }
     }
 
-    fun setPhoto(raw: String) = face.setPhoto(raw)
+    fun setPhoto(raw: String) = person.set(raw)
 
     fun note(text: String) {
         noteText.text = text
@@ -154,8 +114,7 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
     }
 
     private fun paintBusy() {
-        ringArt.on = !busy
-        ringArt.visibility = if (busy) View.INVISIBLE else View.VISIBLE
+        rings.on = !busy
         declineBox.alpha = if (busy) .55f else 1f
         acceptBox.alpha = if (busy) .75f else 1f
         acceptPulse.visibility = if (busy) GONE else VISIBLE
@@ -185,8 +144,6 @@ class IncomingView(ctx: Context, private val call: JSONObject, private val onAcc
             }
         }
     }
-
-    @Suppress("unused") private val keepTv: Class<*> = TextView::class.java
 }
 
 /**

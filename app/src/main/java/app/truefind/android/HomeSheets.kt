@@ -4,14 +4,9 @@ import androidx.core.view.isGone
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
@@ -26,7 +21,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     private var closePersonFn: (() -> Unit)? = null
     private var closeAllFn: (() -> Unit)? = null
     private var closeDialogFn: (() -> Unit)? = null
-    private var personView: LinearLayout? = null
+    private var personView: PersonCard? = null
     private var personP: JSONObject? = null
     private var stage: MatchStage? = null
     val matching: Boolean get() = stage != null
@@ -46,17 +41,6 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         return true
     }
 
-    /** A pop-up from below (one look, 23 Dec 2026): grabber, then [content] with its own head ([One.sheetHead]). */
-    private fun sheet(label: String, content: View, onClose: () -> Unit = {}): () -> Unit {
-        val panel = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; background = One.sheetBg(); contentDescription = label; isClickable = true
-            setPadding(Ui.dpi(One.SIDE), Ui.dpi(10f), Ui.dpi(One.SIDE), Ui.dpi(20f))
-        }
-        panel.addView(One.grabber(ctx), One.grabberLp())
-        panel.addView(content, Tf.ll(Tf.M, Tf.W))
-        return pages.layer.sheet(panel, One.SCRIM, 0.88f, onClose = onClose)
-    }
-
     // ═════════════════ Weekly Top Creators: everyone ═════════════════
     /**
      * Weekly Top Creators → See all: a page of its own (owner, 19 Nov evening) — the first three on top (1 in the
@@ -71,81 +55,18 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         return page
     }
 
-    // ═════════════════ a person: Voice or Video (price shown first) ═════════════════
+    // ═════════════════ a person: Voice or Video with their price ([PersonCard]) ═════════════════
     fun person(p: JSONObject) {
         closePersonFn?.invoke()
         personP = p
-        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val c = PersonCard(ctx, HomeRules.fullName(p).ifEmpty { "Creator" }) { closePersonFn?.invoke() }
         personView = c
-        fillPerson(c, p)
-        closePersonFn = sheet(HomeRules.fullName(p).ifEmpty { "Creator" }, c) { closePersonFn = null; personView = null; personP = null }
+        refreshPerson()
+        closePersonFn = pages.layer.sheet(c, One.SCRIM, 0.96f) { closePersonFn = null; personView = null; personP = null }
     }
-    fun refreshPerson() { val c = personView ?: return; val p = personP ?: return; c.removeAllViews(); fillPerson(c, p) }
-
-    private fun fillPerson(c: LinearLayout, p: JSONObject) {
-        // never Busy (owner, 23 Nov evening): online is "Online", also on another call — a call then goes to someone else
-        val online = HomeRules.isOnline(p); val age = HomeRules.ageOf(p); val city = HomeRules.cityOf(p)
-        val calling = home.callingType
-        val top = Tf.row(ctx).apply { gravity = Gravity.TOP }
-        val ring = FrameLayout(ctx).apply { background = Tf.circle(if (online) One.ONLINE else One.TINT2); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
-        val inner = FrameLayout(ctx).apply { background = Tf.circle(Color.WHITE); setPadding(Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f), Ui.dpi(3f)) }
-        val full = HomeRules.photoOf(p)
-        inner.addView(FacePic(ctx).apply { setPhoto(listOf(HomeRules.listPhoto(p, full), full)) }, FrameLayout.LayoutParams(-1, -1))
-        ring.addView(inner, FrameLayout.LayoutParams(-1, -1))
-        top.addView(ring, Tf.ll(Ui.dpi(78f), Ui.dpi(78f), r = 14f))
-        val info = Tf.col(ctx)
-        val nameRow = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(4f))
-        nameRow.addView(One.title(ctx, "${HomeRules.fullName(p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 20f).apply {
-            if (HomeRules.isVerified(p)) { setCompoundDrawablesWithIntrinsicBounds(null, null, Seal(18f, One.PRI, Color.WHITE), null); compoundDrawablePadding = Ui.dpi(5f); contentDescription = "$text, verified" }
-        })
-        // her Reconnect star this month (Go Online, 2 Dec 2026: Silver 15 · Gold 45 · Diamond 90 Reconnects)
-        val star = p.optString("star")
-        if (star == "silver" || star == "gold" || star == "diamond") nameRow.addView(Tf.row(ctx).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = GradientBox(when (star) { "gold" -> intArrayOf(Ui.c("#FFE38A"), Ui.c("#F5B400")); "diamond" -> intArrayOf(Ui.c("#E0F2FE"), Ui.c("#DDD6FE")); else -> intArrayOf(Ui.c("#F3F4F6"), Ui.c("#D1D5DB")) }, 99f, vertical = true)
-            setPadding(Ui.dpi(3f), Ui.dpi(2f), Ui.dpi(8f), Ui.dpi(2f))
-            addView(ImageView(ctx).apply { setImageDrawable(SvgDrawable(GoOnlineScreen.medal(star), 16f, 16f)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 4f))
-            addView(Tf.t(ctx, GoOnlineScreen.levelLabel(star), 11.5f, when (star) { "gold" -> Ui.c("#5A4300"); "diamond" -> Ui.c("#3B1F8E"); else -> Ui.c("#374151") }))
-        })
-        info.addView(nameRow)
-        val st = FlowRow(ctx, Ui.dpi(6f), Ui.dpi(2f))
-        st.addView(View(ctx).apply { background = Tf.circle(if (online) One.ONLINE else One.TINT2) }, ViewGroupLp(Ui.dpi(8f), Ui.dpi(8f)))
-        st.addView(Tf.t(ctx, if (online) "Online" else "Offline", 13.5f, if (online) One.GREEN else One.SUB))
-        if (city.isNotEmpty()) st.addView(Tf.t(ctx, "· ", 13.5f, One.SUB, false).apply {
-            text = "· "; compoundDrawablePadding = Ui.dpi(3f)
-        }.let { dot -> Tf.row(ctx).apply { addView(dot); addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MapPin, One.SUB, 13f)) }, Tf.ll(Ui.dpi(13f), Ui.dpi(13f), r = 3f)); addView(Tf.t(ctx, city, 13.5f, One.SUB, false)) } })
-        info.addView(st, Tf.ll(t = 4f))
-        val wm = HomeRules.weekMins(p)
-        if (wm > 0) info.addView(Tf.t(ctx, "📞 ${HomeRules.hoursText(wm)} talked this week", 13f, One.PRI), Tf.ll(t = 3f))
-        top.addView(info, Tf.ll(0, Tf.W, 1f, t = 6f, r = 8f))
-        top.addView(One.x(ctx) { closePersonFn?.invoke() }, Tf.ll(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)))
-        c.addView(top)
-        // (Go Online, 2 Dec: a girl who is offline gets no ring — the call goes to someone who is online)
-        if (!online) c.addView(Tf.t(ctx, if (HomeRules.genderOf(p) == "f") "Offline now. A call goes to someone who is online." else "Offline now. You can still try to call — they may not pick up.", 13.5f, One.SUB, false).lineH(18f).apply {
-            background = Tf.box(One.SOFT, 14f); setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f))
-        }, Tf.ll(Tf.M, Tf.W, t = 14f))
-        val btns = Tf.row(ctx)
-        for ((t, label) in listOf("voice" to "Voice Call", "video" to "Video Call")) {
-            val voice = t == "voice"
-            val b = Tf.col(ctx, Gravity.CENTER).apply {
-                // (his rule for Home's cards: Voice purple, Video black)
-                background = One.btnBg(if (voice) "main" else "black")
-                isEnabled = calling.isEmpty()
-                setOnClickListener { home.callPerson(p, t) }
-            }
-            val fg = Color.WHITE
-            val r1 = Tf.row(ctx, Gravity.CENTER)
-            if (calling == t) r1.addView(TfLoader(ctx, 17f, Color.WHITE), Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
-            else r1.addView(ImageView(ctx).apply { setImageDrawable(if (voice) PathIcon(PathIcon.PHONE, fg, 15f) else Tf.lu(Lu.Video, fg, 17f, 1.6f, "#FFFFFF")) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
-            r1.addView(Tf.t(ctx, label, 15.5f, fg))
-            b.addView(r1)
-            b.addView(Tf.t(ctx, "${home.rateOf(t)} coins/min", 12f, fg, false).apply { alpha = 0.85f }, Tf.ll(t = 2f))
-            Ui.pressable(b, 0.97f)
-            btns.addView(b, Tf.ll(0, Ui.dpi(58f), 1f).apply { if (!voice) leftMargin = Ui.dpi(10f) })
-        }
-        c.addView(btns, Tf.ll(Tf.M, Tf.W, t = 18f))
-        c.addView(Tf.t(ctx, "Your balance: ${home.coins?.let { "${Tf.inr(it)} coins" } ?: "…"} · No charge if the call ends before 15 seconds", 12.5f, One.SUB, false).apply { gravity = Gravity.CENTER },
-            Tf.ll(Tf.M, Tf.W, l = 2f, t = 10f, r = 2f))
+    fun refreshPerson() {
+        val p = personP ?: return
+        personView?.fill(p, home.callingType, home.coins, { home.rateOf(it) }) { t -> home.callPerson(p, t) }
     }
 
     // ═════════════════ dialogs ═════════════════
@@ -173,7 +94,8 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
     fun joinCard(app: String, onJoined: () -> Unit): View = JoinCard.build(ctx, app, onJoined)
 
     // ═════════════════ the full-screen "finding someone" while Random Match works ═════════════════
-    fun showMatching(type: String, stageName: String, name: String, onCancel: () -> Unit) {
+    /** [face]: the picture of the one who is being called (she stands on the stage); empty while it looks for someone: I do */
+    fun showMatching(type: String, stageName: String, name: String, face: String = "", onCancel: () -> Unit) {
         val s = stage ?: MatchStage(ctx).also { st ->
             stage = st
             st.elevation = Ui.dp(95f)
@@ -182,7 +104,7 @@ class HomeSheets(private val home: HomeScreen, private val pages: NativePages) {
         // "direct": one person is being called from Home (Weekly Top Creators / a person's sheet) — it can be cancelled;
         // "random": Random Match is ringing one creator (it searches on after her) — it can be cancelled too
         val cancellable = stageName == "search" || stageName == "direct" || stageName == "random"
-        s.show(if (stageName == "search") "search" else "calling", type, home.rateOf(type), home.myPhotoRaws(), name,
+        s.show(if (stageName == "search") "search" else "calling", type, home.rateOf(type), if (face.isNotEmpty()) listOf(face) else home.myPhotoRaws(), name,
             if (stageName == "search") "Finding someone for you…" else null, if (cancellable) onCancel else null)
         s.stageName = stageName
     }

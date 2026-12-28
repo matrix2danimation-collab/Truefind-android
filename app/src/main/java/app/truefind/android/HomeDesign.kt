@@ -4,7 +4,6 @@ import androidx.core.graphics.toColorInt
 import androidx.core.graphics.withSave
 
 import android.annotation.SuppressLint
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -22,9 +21,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.PathInterpolator
@@ -33,7 +30,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.truefind.android.login.CssBox
 import app.truefind.android.login.Sh
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -119,165 +115,6 @@ object HD {
             c.drawPath(path, line)
             }
         }
-    }
-
-    // ═════════════════ the sliding boxes ═════════════════
-
-    /**
-     * Three boxes side by side (176 high, 26 round, soft shadow): one moves on every 3.5 s, a swipe moves it on or back,
-     * a dot under it opens that box. The box itself still takes taps.
-     */
-    @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-    class Slider(ctx: Context, private val m: Zm) : FrameLayout(ctx) {
-        val dots = LinearLayout(ctx)
-        private val pages = ArrayList<View>()
-        private var pos = 0f
-        private var slide = 0
-        private var anim: ValueAnimator? = null
-        private var downX = 0f; private var downY = 0f
-        private var dragging = false
-        private var startPos = 0f
-        private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
-        // (only when some of it is in sight — 3 Dec 2026: scrolled out of sight it slid on by itself every 3.5 s, and each
-        // slide laid out the whole Home again for its dots; it simply waits for its next turn then)
-        private val seenRect = android.graphics.Rect()
-        private val auto = Runnable { if (getGlobalVisibleRect(seenRect)) go(slide + 1) else restart() }
-        private var running = false
-        init {
-            clipToOutline = true
-            outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, m.px(26f)) }
-            }
-            dots.orientation = LinearLayout.HORIZONTAL
-            dots.gravity = Gravity.CENTER
-        }
-        fun setPages(list: List<View>) {
-            pages.forEach { removeView(it) }
-            pages.clear(); pages.addAll(list)
-            list.forEach { addView(it, LayoutParams(-1, -1)) }
-            dots.removeAllViews()
-            for (i in list.indices) dots.addView(View(context).apply {
-                contentDescription = "Slide ${i + 1}"
-                setOnClickListener { go(i) }
-            }, LinearLayout.LayoutParams(m.pi(7f), m.pi(7f)).apply { if (i > 0) leftMargin = m.pi(6f) })
-            slide = slide.coerceIn(0, max(0, list.size - 1)); pos = slide.toFloat()
-            place(); paintDots(false)
-        }
-        /** swap one box for a fresh one (its data changed) */
-        fun replace(i: Int, v: View) {
-            if (i !in pages.indices) return
-            removeView(pages[i]); pages[i] = v; addView(v, i, LayoutParams(-1, -1)); place()
-        }
-        private fun place() { val w = width.toFloat(); pages.forEachIndexed { i, v -> v.translationX = (i - pos) * w } }
-        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); place() }
-        private fun paintDots(animate: Boolean) {
-            for (i in 0 until dots.childCount) {
-                val d = dots.getChildAt(i); val on = i == slide
-                d.background = CssBox(if (on) PUR else "#D9CCF7".toColorInt(), 4f * m.z)
-                val lp = d.layoutParams as LinearLayout.LayoutParams
-                val target = m.pi(if (on) 20f else 7f)
-                if (!animate) { lp.width = target; d.layoutParams = lp; continue }
-                val from = lp.width
-                ValueAnimator.ofInt(from, target).apply {
-                    duration = 300; addUpdateListener { lp.width = it.animatedValue as Int; d.layoutParams = lp }; start()
-                }
-            }
-        }
-        fun go(n: Int) {
-            if (pages.isEmpty()) return
-            slide = ((n % pages.size) + pages.size) % pages.size
-            anim?.cancel()
-            anim = ValueAnimator.ofFloat(pos, slide.toFloat()).apply {
-                duration = 550; interpolator = PathInterpolator(.4f, .8f, .3f, 1f)
-                addUpdateListener { pos = it.animatedValue as Float; place() }
-                start()
-            }
-            paintDots(true)
-            restart()
-        }
-        private fun restart() { removeCallbacks(auto); if (running) postDelayed(auto, 3500) }
-        override fun onAttachedToWindow() { super.onAttachedToWindow(); running = true; restart() }
-        override fun onDetachedFromWindow() { running = false; removeCallbacks(auto); super.onDetachedFromWindow() }
-        override fun onVisibilityChanged(changedView: View, visibility: Int) {
-            super.onVisibilityChanged(changedView, visibility)
-            running = isAttachedToWindow && isShown; restart()
-        }
-        override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; dragging = false; startPos = pos; anim?.cancel(); removeCallbacks(auto) }
-                MotionEvent.ACTION_MOVE -> if (!dragging && abs(e.x - downX) > slop && abs(e.x - downX) > abs(e.y - downY)) {
-                    dragging = true; parent?.requestDisallowInterceptTouchEvent(true); return true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (!dragging) { if (abs(pos - slide) > .001f) go(slide) else restart() }
-            }
-            return dragging
-        }
-        override fun onTouchEvent(e: MotionEvent): Boolean {
-            val w = max(1, width).toFloat()
-            when (e.actionMasked) {
-                MotionEvent.ACTION_MOVE -> { pos = (startPos - (e.x - downX) / w).coerceIn(-0.3f, pages.size - 0.7f); place() }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    val dx = e.x - downX
-                    dragging = false
-                    go(if (dx < -m.px(40f)) slide + 1 else if (dx > m.px(40f)) slide - 1 else slide)
-                }
-            }
-            return true
-        }
-    }
-
-    /** one box's soft colour run (160°) with the light circle in its top-right corner */
-    /**
-     * A Home box's colour: the 160deg gradient + the soft circle at the top right.
-     * 3 Dec 2026 (owner: "the boxes turn white after a while"): it used ONE paint for both, and setting the circle's
-     * colour also set the paint's see-through level — so from the 2nd drawing on, the gradient was drawn as see-through
-     * as the circle (Invite & Earn 11 %, Reconnect 0 % = all white). Now the gradient has its own paint, always fully
-     * solid, and the circle its own; nothing carries over from one drawing to the next.
-     */
-    class BoxBg(private val cols: IntArray, private val blob: Int) : Drawable() {
-        private val grad = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var shaderFor = android.graphics.Rect()
-        override fun draw(c: Canvas) {
-            val b = bounds; val w = b.width().toFloat(); val h = b.height().toFloat()
-            if (w <= 0f || h <= 0f) return
-            if (grad.shader == null || shaderFor != b) {
-                // CSS 160deg: from the top (a little left) to the bottom (a little right)
-                val dx = 0.342f; val dy = 0.94f
-                val half = (abs(w * dx) + abs(h * dy)) / 2f
-                val cx = b.left + w / 2f; val cy = b.top + h / 2f
-                grad.shader = LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, cols, floatArrayOf(0f, .6f, 1f), Shader.TileMode.CLAMP)
-                shaderFor = android.graphics.Rect(b)
-            }
-            grad.alpha = 255; grad.colorFilter = null
-            c.drawRect(b, grad)
-            if (Color.alpha(blob) > 0) {
-                dot.color = blob
-                val r = Ui.dp(75f) * (w / Ui.dp(356f)).coerceIn(.8f, 1.3f)
-                c.drawCircle(b.right + Ui.dp(30f) - r, b.top - Ui.dp(40f) + r, r, dot)
-            }
-        }
-        override fun setAlpha(alpha: Int) {}
-        override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
-        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
-    }
-
-    /** Reconnect's own mark (the two chat bubbles of the bottom bar's Reconnect tab) */
-    const val RECONNECT_MARK = """<svg viewBox="0 0 24 24"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
-
-    /** a box's small top line: ✦ WORDS (or [icon] WORDS) */
-    fun boxLabel(ctx: Context, m: Zm, words: String, col: String, icon: String? = null): View =
-        iconWords(ctx, m, if (icon != null) svg(ctx, icon, col.toColorInt()) else svg(ctx, sparkle(col)), 15f, tx(ctx, m, words, 12.5f, col.toColorInt(), 700, 2.4f), 7f).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
-
-    /** the wide button at a box's foot: words →, 18 round */
-    fun boxButton(ctx: Context, m: Zm, words: String, bg: Int, fg: Int, onTap: () -> Unit): View {
-        val b = iconWords(ctx, m, View(ctx), 0f, tx(ctx, m, words, 14.5f, fg, 900), 0f)
-        b.removeViewAt(0)
-        b.addView(svg(ctx, ARROW, fg), LinearLayout.LayoutParams(m.pi(15f), m.pi(15f)).apply { leftMargin = m.pi(6f) })
-        b.background = CssBox(bg, 18f * m.z)
-        b.setOnClickListener { onTap() }
-        Ui.pressable(b, 0.96f)
-        return b
     }
 
     // ═════════════════ the people cards ═════════════════

@@ -96,8 +96,8 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     private val screens: List<View> get() = listOfNotNull(home, profile, builderMade, verify, expert, openChat, dash, earn, recent)
     /** the full pages this part shows (for the move between pages) */
     val pageViews: List<View> get() = screens
-    /** the Daily Free Coins pop-up while it is open */
-    var dailySheet: DailyClaimSheet? = null
+    /** the new member's scratch card while it is open */
+    var gift: GiftSheet? = null
     fun rootView(): FrameLayout = root
     /** the activity (the camera needs it) */
     val activity: ComponentActivity get() = act
@@ -283,10 +283,11 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     // ═════════════════ phone Back / app on screen ═════════════════
     /** Back: a native pop-up closes first. */
     fun onBack(): Boolean {
-        dailySheet?.let { if (it.back()) return true }
+        gift?.let { if (it.back()) return true }
         if (layer.back()) return true
         // (Home's "Finding someone…" screen also covers Call Back when a call there goes to someone else)
         if ((home.isVisible || home.sheets.matching) && home.onBack()) return true
+        if (dash.isVisible && dash.onBack()) return true
         if (profile.isVisible && profile.onBack()) return true
         if (verify.isVisible && verify.onBack()) return true
         if (builderMade?.visibility == View.VISIBLE && builder.onBack()) return true

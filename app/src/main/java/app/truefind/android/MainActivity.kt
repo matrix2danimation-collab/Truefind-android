@@ -414,6 +414,7 @@ class MainActivity : ComponentActivity() {
         // native Home, Profile, Recent … and the bottom bar
         boot("secret")
         pages = NativePages(this, root) { update() }
+        explore.myRaws = { pages.home.myPhotoRaws() }   // (I stand on the stage while Explore looks for someone)
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
         pages.nav.onGames = { x, y -> openGamesIntro(x, y) }
@@ -466,7 +467,8 @@ class MainActivity : ComponentActivity() {
         })
         pages.calls = calls
         // Night Highlights (owner, 11 Dec 2026): while a call screen is up, the strip over the phone's buttons is dark too
-        CallKit.onNightChanged = { root.post { if (!isDestroyed && !nightStrips()) update() } }
+        CallKit.onStageChanged = stageChanged
+        CallKit.onNightChanged = nightChanged
         // Random Match asks for the microphone (+ camera) before it starts searching
         RandomSearch.perms = { v, done -> askCallPerms(v, done) }
         var lastH = 0
@@ -533,8 +535,8 @@ class MainActivity : ComponentActivity() {
         // (the card sits above the round Games button too, owner 1 Dec)
         notify.navPx = { if (pages.nav.isVisible) pages.nav.barPx else 0 }
         notify.onShown = { pages.nav.holdAway = it }
-        notify.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking || rules.open }
-        rules.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking }
+        notify.busyElsewhere = { fxTest || pages.layer.open || pages.gift != null || (cover && !native) || status.blocking || rules.open }
+        rules.busyElsewhere = { fxTest || pages.layer.open || pages.gift != null || (cover && !native) || status.blocking }
         CrashNote.install(this)
         // App Health (25 Nov): app use, pages and problems for the Control Center (AppHealth.kt)
         AppHealth.init(this)
@@ -1473,6 +1475,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // (taken back in onDestroy: a closed window must not stay in memory)
+    private val stageChanged: () -> Unit = { paintStrip() }
+    private val nightChanged: () -> Unit = { root.post { if (!isDestroyed && !nightStrips()) update() } }
+    /** the strip behind the phone's clock: navy; over a call page the top of its own purple stage (his pick 12 C, 28 Dec 2026) */
+    private fun paintStrip() { navyStrip?.background = if (CallKit.stageOn) Stage.Strip(this) else android.graphics.drawable.ColorDrawable(NAVY) }
+
     /** the strip is exactly as tall as the phone's status bar */
     private fun navyStripHeight(h: Int) {
         val v = navyStrip ?: return
@@ -2228,13 +2236,14 @@ class MainActivity : ComponentActivity() {
             if (open.isNotEmpty()) root.postDelayed({ r.preview(open) }, 1500)
             return
         }
-        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on ("Finding match…") · off · new · party ·
-        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · gold · withdraw · battery (the tip) ·
-        // history (her earnings) · history-tx (her withdrawals) — owner, 7 Dec 2026
+        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on (the online page) · off · empty ·
+        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · pressed · bonus · money(-help / -bottom) ·
+        // withdraw(-typed / -more / -done) · history · history-tx · voice-ask · voice · face-ask / -pending / -rejected
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            val pageScene = scene == "pressed" || scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx" || scene.startsWith("voice") || scene.startsWith("face")
+            val pageScene = scene == "pressed" || scene == "collect" || scene == "bonus" || listOf("money", "withdraw", "history", "voice", "face").any { scene.startsWith(it) }
+            GoOnlineDemo.active = true
             GoOnlineDemo.voiceScene = scene.startsWith("voice")
             // face-ask · face-pending · face-rejected: a Creator by voice whose face check is not approved yet (15 Dec 2026)
             GoOnlineDemo.faceScene = if (scene.startsWith("face")) scene.removePrefix("face-") else ""
@@ -2522,6 +2531,8 @@ class MainActivity : ComponentActivity() {
     } catch (e: Exception) { false }
 
     override fun onDestroy() {
+        if (CallKit.onStageChanged === stageChanged) CallKit.onStageChanged = null
+        if (CallKit.onNightChanged === nightChanged) CallKit.onNightChanged = null
         AppHealth.unstick = null
         AppHealth.restart = null
         if (::work.isInitialized) work.stop(false)

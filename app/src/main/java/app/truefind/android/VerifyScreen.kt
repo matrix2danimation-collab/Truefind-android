@@ -36,9 +36,9 @@ internal fun riseIn(v: View, delay: Long = 0) {
 }
 
 /**
- * True Find · Verification (/register/verification, pages/GenderVerification.jsx), native:
- * women record a 6-second live video (a pose and 4 numbers to say) and add their UPI;
- * men confirm the age check. Same flat purple + white look, back button always at the top.
+ * True Find · Verification (/register/verification, pages/GenderVerification.jsx), native. Women: "Start earning"
+ * ([EarnSteps]; owner, 28 Dec 2026, his pick 14 B) says what is done and what is left, then the 6-second live video (a pose
+ * and 4 numbers to say) and the UPI; men confirm the age check. The back button is always at the top.
  */
 @SuppressLint("ViewConstructor")
 class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(ctx) {
@@ -56,12 +56,22 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
     private val scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
     private val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(8f), Ui.dpi(16f), Ui.dpi(28f)) }
     private var form: VideoUpiForm? = null
+    /** women: what is done and what is left, over the page until she starts her video */
+    private var steps: EarnSteps? = null
+    private var started = false
+    private var viaSteps = false
+    private val top = stickyTop(ctx, "Verification") { if (!onBack()) goBack() }
+
+    companion object {
+        /** the video is wanted at once ("Record my video" was tapped on "Start earning" of another page) */
+        var straight = false
+    }
 
     init {
         background = T36.page()
         isClickable = true
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(stickyTop(ctx, "Verification") { goBack() }, LinearLayout.LayoutParams(-1, -2))
+        col.addView(top, LinearLayout.LayoutParams(-1, -2))
         scroll.addView(body, LayoutParams(-1, -2))
         col.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         addView(col, LayoutParams(-1, -1))
@@ -72,10 +82,35 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         shown = on
         visibility = if (on) VISIBLE else GONE
         if (!on) { if (was && !pages.onVerify) reset(); return }
+        if (straight) { straight = false; started = true; viaSteps = false }
         if (!was && profile == null && !loading) load()
     }
-    private fun reset() { seq++; form?.release(); form = null; profile = null; loading = false; loadFailed = false; submitting = false; error = ""; resubmit = false; body.removeAllViews() }
-    fun onBack(): Boolean = false
+    private fun reset() {
+        seq++; form?.release(); form = null; profile = null; loading = false; loadFailed = false; submitting = false; error = ""; resubmit = false
+        started = false; viaSteps = false; steps?.let { removeView(it) }; steps = null; body.removeAllViews()
+    }
+    /** Back from the video to "Start earning", when it was opened from there */
+    fun onBack(): Boolean {
+        if (form == null || !viaSteps) return false
+        started = false; resubmit = false; viaSteps = false
+        render()
+        return true
+    }
+
+    /** women: her steps over the whole page; the video opens from its button */
+    private fun showSteps(p: JSONObject, status: String) {
+        form?.release(); form = null
+        val raw = MemberPortraits.chosen(MyRing.avatar) ?: MemberPortraits.ofCall(HomeRules.photoOf(p), PR.s(p, "id"), girl = true)
+        val v = EarnSteps(context, raw, HomeRules.creatorOk(p), status, PR.faceReason(p), { goBack() }) { what ->
+            when (what) {
+                "voice" -> { GoOnlineMode.wantVoice = true; pages.go("/explore") }
+                "video" -> { viaSteps = true; if (status == "none") started = true else resubmit = true; render() }
+                else -> goNext()
+            }
+        }
+        steps = v
+        addView(v, LayoutParams(-1, -1))
+    }
     fun onAppVisible(v: Boolean) {}
 
     private fun load() {
@@ -107,11 +142,8 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
 
     private val alreadyRegistered get() = profile != null
 
-    private fun goNext() {
-        Api.invoke("updateMyProfile", JSONObject().put("updates", JSONObject().put("registration_step", "complete").put("profile_complete", true))) {
-            pages.go(if (alreadyRegistered) "/home" else "/register/complete-profile", null, alreadyRegistered)
-        }
-    }
+    private fun markDone(then: () -> Unit) = Api.invoke("updateMyProfile", JSONObject().put("updates", JSONObject().put("registration_step", "complete").put("profile_complete", true))) { then() }
+    private fun goNext() = markDone { pages.go(if (alreadyRegistered) "/home" else "/register/complete-profile", null, alreadyRegistered) }
     private fun goBack() {
         if (pages.preview.isNotEmpty()) { pages.activity.finish(); return }
         if (pages.canGoBack) pages.backBy(1) else pages.go(if (alreadyRegistered) "/home" else "/register/basic-profile", null, true)
@@ -138,6 +170,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
     private fun render() {
         val ctx = context
         val keepForm = form
+        steps?.let { removeView(it) }; steps = null
         body.removeAllViews()
         if (loading) {
             val f = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(60f), 0, Ui.dpi(60f)) }
@@ -158,15 +191,17 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         // girls: the face check (a Creator by voice sends it here before she goes online and earns — 15 Dec 2026;
         // before, only before her first withdrawal)
         val status = if (isFemale) PR.faceStatus(p) else PR.creatorStatus(p)
-        val showForm = isFemale && (status == "none" || resubmit)
+        val showForm = isFemale && (status == "none" && started || resubmit)
+        top.findViewWithTag<TextView>("title")?.text = if (isFemale) "Start earning" else "Verification"
+        if (isFemale && !showForm) { showSteps(p, status); return }
         // title
         val hd = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(4f)) }
         val t = FrameLayout(ctx).apply { background = One.soft(15f) }
         t.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ShieldCheck, One.PRI, 25f, 2.1f)) }, LayoutParams(-2, -2, Gravity.CENTER))
         hd.addView(t, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val tc = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        tc.addView(One.section(ctx, if (isFemale) "Live video verification" else "Age verification"))
-        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI details. Needed once before you go online and earn." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
+        tc.addView(One.section(ctx, if (isFemale) "Face video and UPI" else "Age verification"))
+        tc.addView(PUi.para(ctx, if (isFemale) "Record a short live video and add your UPI. Needed once, before you go online and earn." else "Male accounts complete an age verification check.", 13f, VC.sub, 18f),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(3f) })
         hd.addView(tc, LinearLayout.LayoutParams(0, -2, 1f))
         body.addView(hd, LinearLayout.LayoutParams(-1, -2))
@@ -174,34 +209,16 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         if (error.isNotEmpty()) body.addView(vNote(ctx, error), gap())
         if (isFemale) {
             if (showForm) {
-                val art = app.truefind.android.login.OnboardingArt.image(ctx, "female_phone")
-                body.addView(art, LinearLayout.LayoutParams(-1, Ui.dpi(174f)).apply { topMargin = Ui.dpi(8f) })
                 val f = keepForm ?: VideoUpiForm(ctx, pages) { fields ->
                     val np = JSONObject(p.toString()); fields.keys().forEach { np.put(it, fields.get(it)) }
-                    profile = np; resubmit = false; form?.release(); form = null
-                    goNext()
+                    profile = np; resubmit = false; started = false; form?.release(); form = null
+                    markDone { }
+                    // ("We are checking your video": the steps, with what was sent)
+                    render()
                 }.also { form = it }
                 for (v in f.views) { (v.parent as? LinearLayout)?.removeView(v); body.addView(v, gap()) }
                 return
             }
-            form?.release(); form = null
-            if (status == "rejected") {
-                val c = card()
-                c.addView(cardHead(Lu.XCircle, "Verification not approved", "Please record a new, clear live video.", badge(ctx, "rejected")))
-                val reason = PR.faceReason(p)
-                if (reason.isNotEmpty()) c.addView(PUi.para(ctx, "Reason: $reason", 13f, One.RED, 18f).apply { background = Tf.box(VC.redBg, 12f); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f)) },
-                    LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(14f) })
-                c.addView(vBtn(ctx, "Try again", "primary", Lu.RefreshCw, 16f) { resubmit = true; render() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-                body.addView(c, gap()); riseIn(c)
-            } else {
-                val c = card()
-                val ok = status == "approved"
-                c.addView(cardHead(if (ok) Lu.CheckCircle2 else Lu.Clock, if (ok) "You are verified" else "Submitted for review",
-                    if (ok) "Withdrawals are unlocked for you." else "Our team will check your video soon. You can go online as soon as it is approved.", badge(ctx, status)))
-                c.addView(vBtn(ctx, "Continue") { goNext() }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)))
-                body.addView(c, gap()); riseIn(c)
-            }
-            return
         }
         // men: the age check
         val c = card()
@@ -241,7 +258,8 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         when (what) {
             "male" -> { profile = JSONObject(profile.toString()).put("gender", "male"); render() }
             "pending" -> { profile = JSONObject(profile.toString()).put("creator_submitted_at", "2026-11-17T10:00:00.000Z"); render() }
-            "error" -> { error = "Could not submit. Please try again."; render() }
+            "error" -> { error = "Could not submit. Please try again."; started = true; render() }
+            "form" -> { started = true; viaSteps = true; render() }
         }
     }
 }
@@ -359,7 +377,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
         }
         // step 2
         val c2 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f), Ui.dpi(16f)) }
-        c2.addView(vCardHead(ctx, Lu.Wallet, "Step 2 · UPI details", "Your earnings will be paid to this UPI.", null))
+        c2.addView(vCardHead(ctx, Lu.Wallet, "Your UPI", "Your money comes here.", null))
         c2.addView(label("Full name (exactly as on your UPI / bank account)"))
         val nameIn = TfInput(ctx, "e.g. Priya Sharma").apply { maxLen(60); contentDescription = "Full name on your UPI" }
         nameIn.onText = { upiName = it; paintSubmit() }
@@ -399,7 +417,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
         note.visibility = if (error.isNotEmpty()) View.VISIBLE else View.GONE
         // step 1 head (✓ when there is a clip)
         head1.removeAllViews()
-        head1.addView(vCardHead(ctx, Lu.Video, "Step 1 · Live video ($REC_SECONDS sec)", "Camera only. Gallery videos are not allowed.",
+        head1.addView(vCardHead(ctx, Lu.Video, "Face video · $REC_SECONDS seconds", "Camera only. Gallery videos are not allowed.",
             if (clip != null) PUi.icon(ctx, PUi.lu(Lu.CheckCircle2, VC.green, 24f), 24f).apply { layoutParams = LinearLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f)) } else null))
         // the picture
         val live = cam == "ready" || cam == "recording"

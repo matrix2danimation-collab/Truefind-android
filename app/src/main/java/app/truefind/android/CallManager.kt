@@ -653,7 +653,8 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         enabled = true
         if (scene == "call-check") { android.util.Log.i("TFCALL", CallMedia.selfCheck(act)); return }
         val her = if (girl) "Aman Verma" else "Riya Sharma"
-        val herFace = MemberPortraits.numbered(!girl, if (girl) 3 else 5)
+        // ("tf_own": someone with a photo of her own instead of one of the app's friends)
+        val herFace = if (act.intent.getBooleanExtra("tf_own", false)) "asset:login/female_portrait.webp" else MemberPortraits.numbered(!girl, if (girl) 3 else 5)
         val me = if (girl) "Neha Verma" else "Aman Verma"
         val meFace = MemberPortraits.chosen(MyRing.avatar) ?: MemberPortraits.numbered(girl, if (girl) 2 else 1)
         val video = scene.startsWith("video") || scene.endsWith("-video")
@@ -673,7 +674,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
             return
         }
         if (scene == "pill") { pillCall = JSONObject().put("id", "c1").put("status", "active").put("last_tick_at", ""); return }
-        val hint = JSONObject().put("type", if (video) "video" else "voice").put("skipRing", true).put("peer", JSONObject().put("name", her).put("photo", herFace))
+        val hint = JSONObject().put("type", if (video) "video" else "voice").put("skipRing", true).put("peer", JSONObject().put("name", her).put("photo", herFace).put("city", "Lucknow"))
         val v = CallView(act, this, "c1", CallSession.Mode.PREVIEW, hint, "", "me")
         view = v
         v.elevation = Ui.dp(100f); v.outlineProvider = null

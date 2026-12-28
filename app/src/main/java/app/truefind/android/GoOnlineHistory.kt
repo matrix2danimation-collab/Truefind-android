@@ -2,7 +2,6 @@ package app.truefind.android
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -12,13 +11,11 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.truefind.android.login.CssBox
-import app.truefind.android.login.Sh
 import org.json.JSONObject
 import java.util.Locale
 
 /**
- * HISTORY (owner, 7 Dec 2026 — the History button at the top of a girl's Go Online page): a whole page that pops in,
- * like the Wallet's Transactions, with two tabs:
+ * HISTORY (owner, 7 Dec 2026; since 28 Dec 2026 "See all" of [MoneyPage]): a whole page over it, with two tabs:
  *  - Earnings: what she earned, newest first, by day — each call (who called, how long, its whole rupees), the
  *    Reconnect Bonus (₹2 for each new person), gifts, Super Chat and the rest, and each Collect (her earnings card
  *    moved to her cash). All in ₹ (owner, 7 Dec 2026, 16:14: no TF Gems any more).
@@ -38,18 +35,9 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val AMBER = One.AMBER
         val RED = One.RED
         private fun ic(inner: String) = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">$inner</svg>"""
-        val I_PHONE = ic("""<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>""")
-        val I_VIDEO = ic("""<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>""")
-        val I_CASH = ic("""<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>""")
-        val I_GIFT = ic("""<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>""")
-        val I_GAME = ic("""<path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 0 1 1.4-.6h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3a4 4 0 0 0-4-3.7z"/>""")
-        val I_EXPERT = ic("""<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>""")
-        val I_INFO = ic("""<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>""")
         val I_CHECK = ic("""<path d="M20 6 9 17l-5-5"/>""")
         val I_CLOCK = ic("""<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>""")
         val I_X = ic("""<path d="M18 6 6 18"/><path d="m6 6 12 12"/>""")
-        /** Reconnect's own mark, the two chat bubbles (owner, 7 Dec 2026: no green bolt anywhere) */
-        val I_RECONNECT = ic("""<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>""")
 
         /** "14", "2.5", "0.4" — a plain number as she reads it */
         fun num(v: Double): String {
@@ -93,7 +81,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         // top: the app's one top — Back, "History" — and the app's one switch, Earnings | Transactions
         col.addView(One.bar(ctx, "History") { onClose() }, LinearLayout.LayoutParams(-1, -2))
-        seg = OneSeg(ctx, listOf("Earnings", "Transactions"), if (tab == "earnings") 0 else 1) { i ->
+        seg = OneSeg(ctx, listOf("Earnings", "Withdrawals"), if (tab == "earnings") 0 else 1) { i ->
             val k = if (i == 0) "earnings" else "payouts"
             if (tab != k) { tab = k; paintSeg(); scroll.scrollTo(0, 0); show() }
         }
@@ -125,16 +113,6 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         show()
     }
 
-    /** pops in (fades up), as the Wallet's Transactions */
-    fun popIn() {
-        alpha = 0f; translationY = Ui.dp(28f); scaleX = 0.985f; scaleY = 0.985f
-        post { animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).withLayer().start() }
-    }
-    fun popOut(done: () -> Unit) {
-        animate().cancel()
-        animate().alpha(0f).translationY(Ui.dp(20f)).setDuration(200).setInterpolator(android.view.animation.AccelerateInterpolator(1.4f)).withLayer().withEndAction { done() }.start()
-    }
-
     private fun paintSeg() = seg.set(if (tab == "earnings") 0 else 1)
 
     /** the chosen tab: drawn from what is known, loaded the first time */
@@ -163,6 +141,8 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
             r.data.optJSONObject("totals")?.let { eTotals = it }
             eLoaded = true
             if (tab == "earnings") renderEarnings()
+            // (who called: their faces come beside the calls)
+            CallFaces.load(eItems) { if (isAttachedToWindow && tab == "earnings") renderEarnings() }
         }
     }
 
@@ -224,7 +204,6 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         if (day == today - 1) return "Yesterday"
         return IsoTime.format("d MMMM yyyy", Locale.US, t)
     }
-    private fun clock(t: Long): String = if (t <= 0) "" else IsoTime.format("h:mm a", Locale.US, t).replace("AM", "am").replace("PM", "pm")
 
     private fun renderEarnings() {
         list.removeAllViews()
@@ -242,7 +221,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
         }
         sum.addView(row, LinearLayout.LayoutParams(-1, -2))
         val waiting = if (tot != null) tot.optDouble("to_collect", tot.optDouble("gems", 0.0)) else 0.0
-        if (waiting > 0) sum.addView(T36.t(context, "${rupees(waiting)} waiting in your earnings card · tap Collect to move it to your cash", 12.5f, One.DEEP, 700, 1.4f).apply {
+        if (waiting > 0) sum.addView(T36.t(context, "${rupees(waiting)} is new. Collect it on My money", 12.5f, One.DEEP, 700, 1.4f).apply {
             gravity = Gravity.CENTER; background = CssBox(One.TINT, 12f); setPadding(Ui.dpi(10f), Ui.dpi(6f), Ui.dpi(10f), Ui.dpi(6f))
         }, lp(t = 12f))
         list.addView(sum, lp(t = 4f, b = 6f))
@@ -255,55 +234,24 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
             }
             return
         }
+        // one card a day, the same lines as on My money
         var lastDay = ""
+        var day1: LinearLayout? = null
         for (x in eItems) {
-            val t = Tf.ms(x.optString("at"))
-            val day = dayLabel(t)
-            if (day != lastDay) {
+            val day = dayLabel(Tf.ms(x.optString("at")))
+            if (day != lastDay || day1 == null) {
                 lastDay = day
-                list.addView(T36.t(context, day, 13.5f, SUB, 900, 1.3f), lp(t = 14f, b = 8f))
+                list.addView(One.section(context, day, 18f), lp(t = 18f, b = 8f).apply { leftMargin = Ui.dpi(4f) })
+                day1 = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = One.card(20f); clipChildren = false; setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
+                list.addView(day1, lp())
             }
-            list.addView(earnRow(x, t), lp(b = 10f))
+            day1.addView(EarnRow.view(context, x, day1.childCount == 0), LinearLayout.LayoutParams(-1, -2))
         }
         when {
             eLoading -> list.addView(loader(8f), lp())
             eFailed -> list.addView(centerNote("Couldn't load more", "") { loadEarnings(more = true) }, lp())
             !eMore -> list.addView(T36.t(context, "That's everything", 12f, MUTED, 700, 1.3f).apply { gravity = Gravity.CENTER }, lp(t = 10f))
         }
-    }
-
-    private fun earnRow(x: JSONObject, t: Long): View {
-        val kind = x.optString("kind")
-        val title = x.optString("title").ifEmpty { "Earning" }
-        val amount = x.optDouble("amount", x.optDouble("gems", 0.0))
-        val r = card(12f).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val b = when (kind) {
-            "call" -> if (title.startsWith("Video") || title.startsWith("Voice + video")) badge(I_VIDEO, One.GREEN, "#E7F7ED") else badge(I_PHONE, One.GREEN, "#E7F7ED")
-            "reconnect" -> badge(I_RECONNECT, One.GREEN, "#E7F7ED")
-            "collect" -> badge(I_CASH, PURPLE, "#F1EDFF")
-            "gift" -> badge(I_GIFT, Ui.c("#DB2777"), "#FCE7F3")
-            "game" -> badge(I_GAME, One.PRI, "#F1EDFF")
-            "expert" -> badge(I_EXPERT, One.PRI, "#F1EDFF")
-            else -> badge(I_INFO, SUB, "#F1EDFF")
-        }
-        r.addView(b, LinearLayout.LayoutParams(Ui.dpi(36f), Ui.dpi(36f)))
-        val mid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        mid.addView(T36.t(context, title, 14.5f, INK, 900, 1.3f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
-        val sub = x.optString("sub")
-        val line = listOf(sub, clock(t)).filter { it.isNotEmpty() }.joinToString(" · ")
-        if (line.isNotEmpty()) mid.addView(T36.t(context, line, 12.5f, MUTED, 400, 1.35f).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
-        r.addView(mid, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
-        val right: View = when {
-            kind == "collect" -> LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.END
-                addView(T36.t(context, rupees(amount), 15f, PURPLE, 900, 1.2f).apply { gravity = Gravity.END })
-                addView(T36.t(context, "to cash", 11.5f, MUTED, 700, 1.2f).apply { gravity = Gravity.END })
-            }
-            amount < 0 -> moneyText("−${rupees(amount)}", RED, 15f)
-            else -> moneyText("+${rupees(amount)}", GREEN, 15f)
-        }
-        r.addView(right, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(10f) })
-        return r
     }
 
     private fun renderPayouts() {

@@ -42,7 +42,7 @@ object CallSheets {
     val GOOD_TAGS = listOf("Friendly", "Good talk", "Clear voice", "Respectful")
     val BAD_TAGS = listOf("Rude", "Silent / didn't talk", "Asked for money", "Fake profile", "Bad network")
     val REPORT_REASONS = listOf("Abusive or rude", "Sexual / nudity", "Asking for money", "Fake profile", "Underage", "Other")
-    private val STAR_WORDS = listOf("", "Very bad", "Not good", "Okay", "Good", "Loved it")
+    val STAR_WORDS = listOf("", "Very bad", "Not good", "Okay", "Good", "Loved it")
     private fun first(n: String) = CallKit.firstName(n)
 
     /** the white sheet itself, with its grabber */
@@ -93,28 +93,18 @@ object CallSheets {
         includeFontPadding = false
     }
 
-    // ═════════════════ after the call: the stars ═════════════════
+    // ═════════════════ after the call: one or two stars, and something was wrong ═════════════════
     /**
-     * Asks the server first (only calls that were picked up, once per call); if there is nothing to rate,
-     * onDone() runs at once. preview (test pictures): 0 = ask, 2 = two stars + report, -1 = thanks.
+     * Opened from the "Call ended" ticket ([EndedTicket]) under one or two stars: the reasons, a few words and Report. It sends
+     * the stars itself. [onSkip]: closed without sending (the stars alone are then sent by the call page).
      */
-    fun rating(host: CallView, s: CallSession, name: String, preview: Int? = null, onDone: () -> Unit) {
-        val ctx = host.context
-        var done = false
-        val finish = { if (!done) { done = true; onDone() } }
-        if (preview != null) { show(host, s, name, preview, finish); return }
-        if (s.practice) { finish(); return }
-        Api.invoke("callFeedback", JSONObject().put("action", "status").put("call_id", s.callId)) { r ->
-            if (r.ok && r.data.optBoolean("can_rate")) show(host, s, name, null, finish) else finish()
-        }
-        @Suppress("UNUSED_EXPRESSION") ctx
-    }
+    fun lowStars(host: CallView, s: CallSession, name: String, stars: Int, onDone: () -> Unit, onSkip: () -> Unit) = show(host, s, name, stars, onDone, onSkip)
 
-    private fun show(host: CallView, s: CallSession, name: String, preview: Int?, onDone: () -> Unit) {
+    private fun show(host: CallView, s: CallSession, name: String, picked: Int, onDone: () -> Unit, onSkip: () -> Unit) {
         val ctx = host.context
         val f = first(name).ifEmpty { "them" }
         val p = panel(ctx)
-        var stars = 0
+        var stars = picked
         val tags = ArrayList<String>()
         var report = ""
         var busy = false
@@ -216,13 +206,14 @@ object CallSheets {
             var left = false
             val leave = { if (!left) { left = true; tclose(); onDone() } }
             tclose = host.layer.sheet(tp, DIM, onClose = { leave() })
-            if (preview == null) Handler(Looper.getMainLooper()).postDelayed({ leave() }, 1200)
+            Handler(Looper.getMainLooper()).postDelayed({ leave() }, 1200)
         }
 
         send.setOnClickListener {
             if (stars == 0 || busy) return@setOnClickListener
             val isLow = stars in 1..2
             val list = if (stars >= 4) GOOD_TAGS else BAD_TAGS
+            if (s.practice) { thanks(false); return@setOnClickListener }
             busy = true; send.busy = true; err.text = ""; refresh()
             val body = JSONObject().put("action", "rate").put("call_id", s.callId).put("stars", stars)
                 .put("tags", org.json.JSONArray(tags.filter { list.contains(it) })).put("comment", comment.text.toString().trim())
@@ -235,9 +226,7 @@ object CallSheets {
         }
 
         refresh()
-        if (preview == -1) { thanks(false); return }
-        if (preview == 2) { stars = 2; report = "Abusive or rude"; tags.add("Rude"); refresh() }
-        close = host.layer.sheet(p, DIM, maxFrac = .92f, locked = { busy }, onClose = { if (!closedBySend) onDone() })
+        close = host.layer.sheet(p, DIM, maxFrac = .92f, locked = { busy }, onClose = { if (!closedBySend) onSkip() })
     }
 
     // ═════════════════ during the call: Report ═════════════════

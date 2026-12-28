@@ -127,7 +127,7 @@ class WalletScreen(
 
     private val main = Handler(Looper.getMainLooper())
     private val PAY_GREEN = WC.payGreen
-    private val earnMade = lazy { WalletEarn(context) { load(quiet = true) } }
+    private val earnMade = lazy { WalletEarn(context) }
     private val earn by earnMade
 
     // ── state (the same as the web page's) ──

@@ -27,15 +27,15 @@
   by itself, a finger stops it and pushes it either way, it moves again ~2 s after. With nobody live: the app's faces,
   opening the Live page. The voice wave 74 × 34 dp; soft VIBGYOR lights breathe in the box's glow. The game line under it.
 - Earn Coins (owner, 9 Dec 2026): the Live box's voice wave is replaced by a round glass **"Earn Coins"** pill (TF coin)
-  that opens the Wallet; Home's Free Coins / Share strip is gone (the daily pop-up still opens by itself). The Wallet's
-  very bottom has **Earn Coins**: Daily Free Coins (Collect) and Share & Earn — a friend who joins with my link and buys
-  anything (coin pack or Reconnect plan) gives me 10 coins; only the sharer is paid (backend: Truefind repo referral.ts).
+  that opens the Wallet. The Wallet's very bottom has **Earn Coins**: since 28 Dec 2026 only Share & Earn (nothing to
+  collect any more) — a friend who joins with my link and buys anything (coin pack or Reconnect plan) gives me 10 coins;
+  only the sharer is paid (backend: Truefind repo referral.ts).
 - Home, 11 Dec 2026 (owner): the game line, the Live box's "Earn Coins" and its voice wave are off Home (nothing at its top right);
   Random match is off Home — in its place two square tiles (`HomeSquares.kt`): **Games** (violet, white pad, glow ring,
   sparkles, "Play • Compete • Win", no arrow) and **Share True Find** (the Share strip's cream box, TF coin, brown title,
   "Get N coins" deep gold + green, green Share — only the button shares). The round Games button is gone (12 Dec 2026; it was black and opened into a line). Online / #New tickets don't press in; only their Voice / Video / Chat button does. The Games tile's pad rocks left ↔ right (1.2 s a swing), its four buttons light in turn,
   and the light/reflection under it steps through VIBGYOR with each swing (11 Dec 23:18).
-- (Until 23 Dec 2026; since then the call screens are white like every other page — see "One look" below.)
+- (Until 23 Dec 2026; white until 28 Dec; since then the purple stage — see "His picks of 28 Dec 2026, evening" below.)
   Call screens (owner, 11 Dec 2026: his pick 10 "Night Highlights" of ten call themes): every call screen — Random
   Match's finding screen (`MatchStage`), Explore's calling screen (`CallStageView`), the call's stage, the voice and
   video call (`CallView`), the incoming call (`IncomingView`) — is the dark night page `CallKit.nightPage()` (#120F2A with
@@ -96,7 +96,7 @@
   white with a small grabber, title left, X right · the phone's own grey boxes are not used.
   Kept as they were on purpose: Home's Live cards, tickets and rings, the wallet ticket, Open Chat, the bar, the gold share strip, the
   black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
-  page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
+  page (until 28 Dec 2026). The call pages are the purple stage since 28 Dec 2026 (below).
   Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
 - **Explore (owner, 28 Dec 2026, his approved picture "Welcome Style + TF"; `FeedView.kt`, `FeedArt.kt`):** the first page's look on **white**, no cards:
   open faces on their soft shapes in three sizes (146 / 124 / 98 of a 390 wide picture), light dotted lines and voice waves between them, name with its dot
@@ -156,3 +156,22 @@
     gone; the empty boxes' lines a little darker.
   - **A tap on Voice, Video or Random calls at once** — no "Find someone?" question before a call anywhere (only the phone's own
     microphone / camera question the first time).
+- **His picks of 28 Dec 2026, evening (all put into the app that day):**
+  - **Profile card, 6 A** (`PersonCard.kt`): the open face comes out of the top of the white pop-up; name, Online · city, talk time,
+    Voice purple, Video black with their price. No grabber, the part over it is see-through.
+  - **A new member's free coins, 9 B** (`GiftSheet.kt`): a **scratch card**, once, only for a new member; the number is always the
+    server's setting (`daily_coins`), never a written one. **Nothing to collect every day**: no Collect on Home or in the Wallet; Home's
+    gold strip has only Share and "10 coins when a friend buys" (the server's reward); only its button shares.
+  - **Every empty page says "Coming soon"** with one of the 3D friends (`ComingSoon`): Reconnect, Explore, the live lists.
+  - **All call pages, 12 C "purple stage"** (`Stage.kt`): finding, calling, ringing, incoming, voice, video with a camera off — Home's
+    Live card as big as the page, the 3D friend (or the member's own photo in a soft shape) standing on it, the white sheet with name,
+    price and buttons under it; the purple goes up behind the phone's clock. In a video call the other camera fills the stage. Order of
+    the buttons: Mute · Video · Speaker · End.
+  - **Call ended, 11 B** (`CallEnded.kt`): a ticket with the face, talk time and coins (she: ₹ earned), and **the stars in it**: no second
+    pop-up after a call. One or two stars show "Something wrong? Report …".
+  - **Go Online: first page 13 A, online page 13 C, and 13 C's slide button on both** (`GoOnlineScreen.kt`, `FindingScreen.kt`,
+    `SlideButton.kt`): "Slide to go online" / "Slide to go offline"; a tap only shows how it slides.
+  - **My money, 14 B** (`MoneyPages.kt`): one page for cash, new earnings, the last 7 days and history; History and a creator girl's My
+    Dashboard are not pages of their own. Withdraw has its own big keys (no phone keyboard); "Start earning" (`EarnSteps`) shows what is
+    done and what is left before she can earn.
+  - The faces are the app's twelve friends, big and cut out (`Friends.kt`, `assets/truefind/busts`), always in their own colour and shape.
