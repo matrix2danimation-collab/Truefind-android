@@ -467,8 +467,8 @@ class MainActivity : ComponentActivity() {
         })
         pages.calls = calls
         // Night Highlights (owner, 11 Dec 2026): while a call screen is up, the strip over the phone's buttons is dark too
-        CallKit.onStageChanged = { paintStrip() }
-        CallKit.onNightChanged = { root.post { if (!isDestroyed && !nightStrips()) update() } }
+        CallKit.onStageChanged = stageChanged
+        CallKit.onNightChanged = nightChanged
         // Random Match asks for the microphone (+ camera) before it starts searching
         RandomSearch.perms = { v, done -> askCallPerms(v, done) }
         var lastH = 0
@@ -1475,6 +1475,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // (taken back in onDestroy: a closed window must not stay in memory)
+    private val stageChanged: () -> Unit = { paintStrip() }
+    private val nightChanged: () -> Unit = { root.post { if (!isDestroyed && !nightStrips()) update() } }
     /** the strip behind the phone's clock: navy; over a call page the top of its own purple stage (his pick 12 C, 28 Dec 2026) */
     private fun paintStrip() { navyStrip?.background = if (CallKit.stageOn) Stage.Strip(this) else android.graphics.drawable.ColorDrawable(NAVY) }
 
@@ -2528,6 +2531,8 @@ class MainActivity : ComponentActivity() {
     } catch (e: Exception) { false }
 
     override fun onDestroy() {
+        if (CallKit.onStageChanged === stageChanged) CallKit.onStageChanged = null
+        if (CallKit.onNightChanged === nightChanged) CallKit.onNightChanged = null
         AppHealth.unstick = null
         AppHealth.restart = null
         if (::work.isInitialized) work.stop(false)
