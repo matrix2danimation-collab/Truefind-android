@@ -232,7 +232,6 @@ class FakeDance {
         }
         Thread.sleep(120) // a little network time
         val now = System.currentTimeMillis()
-        if (name == "liveDanceToken") return Api.Result(200, JSONObject().put("ok", true).put("enabled", false), null)
         val id = p.optString("room_id")
         val ok = JSONObject().put("ok", true)
         if (action == "go_live") {

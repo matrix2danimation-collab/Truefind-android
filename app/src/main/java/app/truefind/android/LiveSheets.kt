@@ -93,31 +93,34 @@ object LiveSheets {
         return BusyButton(box, btn, spin)
     }
 
+    /** someone who may not go live yet: what to do first (Live's and Live Dance's Go Live) */
+    private fun notYetHost(screen: LiveRoomsScreen, s: DanceSheet, home: JSONObject) {
+        val ctx = s.context
+        val female = home.optJSONObject("me")?.optString("gender") == "f"
+        val who = if (female) "Creator" else "Host"
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(4f)) }
+        box.addView(FrameLayout(ctx).apply {
+            background = DK.oval(DK.SOFT)
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+        }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
+        // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
+        val needFace = female && home.optBoolean("need_face")
+        box.addView(One.title(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
+        box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+        box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
+            setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
+        }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
+        s.body.addView(box)
+        screen.sheets.open(s)
+    }
+
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
     fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList()) {
         val home = screen.home ?: return
         val ctx = screen.context
         val s = sheet(screen, "Go Live")
-        if (!home.optBoolean("can_host")) {
-            val female = home.optJSONObject("me")?.optString("gender") == "f"
-            val who = if (female) "Creator" else "Host"
-            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(4f)) }
-            box.addView(FrameLayout(ctx).apply {
-                background = DK.oval(DK.SOFT)
-                addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-            }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
-            // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
-            val needFace = female && home.optBoolean("need_face")
-            box.addView(One.title(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-            box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
-            box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
-                setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
-            }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
-            s.body.addView(box)
-            screen.sheets.open(s)
-            return
-        }
+        if (!home.optBoolean("can_host")) { notYetHost(screen, s, home); return }
         val mine = home.optJSONObject("my_room")
         val cats = home.optJSONArray("categories")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.CATEGORIES
         val langs = home.optJSONArray("languages")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.LANGUAGES
@@ -181,6 +184,85 @@ object LiveSheets {
                 else { err.text = r.text("Could not start the live. Try again."); err.visibility = View.VISIBLE }
             }
         }
+        screen.sheets.open(s)
+    }
+
+    // ───────── Go Live Dance ─────────
+    /** the same sheet for a dance (owner, 28 Dec 2026: Live Dance opens on Cloudflare). [home]: liveDance "home" */
+    fun goLiveDance(screen: LiveRoomsScreen, home: JSONObject) {
+        val ctx = screen.context
+        val s = sheet(screen, "Go Live Dance")
+        if (!home.optBoolean("can_host")) { notYetHost(screen, s, home); return }
+        val mine = home.optJSONObject("my_room")
+        val langs = home.optJSONArray("languages")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotBlank() } }?.ifEmpty { null } ?: LK.LANGUAGES
+        var mode = "solo"
+        var language = mine?.optString("language")?.takeIf { langs.contains(it) } ?: langs.first()
+        val rows = ArrayList<LinearLayout>()
+        lateinit var paint: () -> Unit
+        listOf("solo", "battle", "duo", "team").forEach { m ->
+            val info = DK.mode(m)
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f))
+                isClickable = true; contentDescription = info.label; tag = m
+                setOnClickListener { mode = m; paint() }
+            }
+            row.addView(FrameLayout(ctx), DK.llp(Ui.dpi(42f), Ui.dpi(42f)))
+            val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
+            tx.addView(DK.t(ctx, info.label, 15.5f, DK.INK))
+            tx.addView(DK.t(ctx, info.line, 12.5f, DK.SUB, false, 2))
+            row.addView(tx, DK.llp(0, DK.WRAP, 1f))
+            row.addView(Ui.text(ctx, "${info.fee}", 13f, One.AMBER).apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
+            })
+            rows.add(row)
+            s.body.addView(row, DK.llp(b = 8f))
+        }
+        label(s.body, SpannableStringBuilder("Title ").apply {
+            val a = length; append("(optional)"); setSpan(android.text.style.ForegroundColorSpan(DK.SUB), a, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        })
+        val title = input(ctx, "e.g. Bollywood Night", 40).apply { contentDescription = "Live title" }
+        s.body.addView(title, DK.llp(DK.MATCH, Ui.dpi(48f)))
+        label(s.body, "Language")
+        chipRow(s.body, langs, language) { language = it }
+        val note = DK.t(ctx, "", 13.5f, One.DEEP, false, 0).apply {
+            background = GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(14f) }
+            setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f)); setLineSpacing(0f, 1.2f)
+        }
+        s.body.addView(note, DK.llp(t = 14f))
+        val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }
+        s.body.addView(err, DK.llp(t = 12f))
+        val start = busyButton(ctx, "Start Live Dance", DIcon(DIcon.RADIO, Color.WHITE, 20f))
+        start.btn.contentDescription = "Start Live Dance"
+        s.body.addView(start.box, DK.llp(DK.MATCH, Ui.dpi(50f), t = 16f))
+        s.body.addView(DK.t(ctx, "Dress and dance decently. Numbers, links, IDs and adult content are not allowed.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
+        paint = {
+            rows.forEach { row ->
+                val on = row.tag == mode
+                row.background = GradientDrawable().apply { setColor(if (on) One.TINT else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
+                val ic = row.getChildAt(0) as FrameLayout
+                ic.removeAllViews()
+                ic.background = GradientDrawable().apply { setColor(if (on) One.PRI else DK.SOFT); cornerRadius = Ui.dp(13f) }
+                ic.addView(DK.modeIcon(ctx, row.tag as String, 20f, if (on) Color.WHITE else DK.PURPLE), DK.flp())
+                row.isSelected = on
+            }
+            val fee = DK.mode(mode).fee
+            // 10 coins = ₹2, for an entry as for a gift (the server's own share: functions/liveDance)
+            note.text = ctx.getString(R.string.label_dance_go_live_money, fee, fee / 5)
+        }
+        start.btn.setOnClickListener {
+            if (start.busy) return@setOnClickListener
+            val t = title.text.toString().trim()
+            if (t.isNotEmpty() && t.length < 3) { err.setText(R.string.label_dance_sheets_title_needs_at_least_3_letters); err.visibility = View.VISIBLE; return@setOnClickListener }
+            start.set(true); err.visibility = View.GONE
+            DanceApi.call("go_live", JSONObject().put("mode", mode).put("title", t).put("language", language)) { r ->
+                start.set(false)
+                val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
+                if (r.ok && id.isNotEmpty()) { s.hideKeyboard(); s.close(); screen.nav.go("/dance/$id") }
+                else { err.text = r.text("Could not start the live. Try again."); err.visibility = View.VISIBLE }
+            }
+        }
+        paint()
         screen.sheets.open(s)
     }
 

@@ -112,11 +112,13 @@ internal object LiveDemo {
     }
 
     // ───────── Live Dance: a battle between two dancers ─────────
+    /** 1 and 5 = a battle, 2 = solo, 3 = two dancers and a host, 4 = 5 v 5; 9 = not paid yet */
+    private fun danceMode(k: Int) = when (k) { 2 -> "solo"; 3 -> "duo"; 4 -> "team"; else -> "battle" }
     private fun danceRoom(k: Int): JSONObject {
         fun side(i: Int) = person(i).let { p -> JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name")).put("photo", p.optString("photo")) }
         val battle = JSONObject().put("id", "battle-$k").put("no", 1).put("status", "running").put("minutes", 15).put("started_at", iso(began)).put("ends_at", iso(began + 900_000L)).put("ended_at", JSONObject.NULL)
             .put("a", side(k * 2)).put("b", side(k * 2 + 2)).put("votes_a", 120 + asked * 3).put("votes_b", 110 + asked * 4).put("gifts_a", asked * 2).put("gifts_b", asked).put("winner", "")
-        return JSONObject().put("id", "demo-dance-$k").put("code", "TD-36684$k").put("title", "Dance Battle Night").put("language", "Hindi").put("mode", "battle").put("live", true).put("live_since", iso(began - 900_000L))
+        return JSONObject().put("id", "demo-dance-$k").put("code", "TD-36684$k").put("title", "Dance Battle Night").put("language", "Hindi").put("mode", danceMode(k)).put("live", true).put("live_since", iso(began - 900_000L))
             .put("viewers", 800 - k * 41).put("fee", 50).put("host", person(k * 2).put("verified", true)).put("battle", battle).put("top", JSONArray().put(person(5).put("coins", 900)).put(person(7).put("coins", 640)))
             .put("demo", false).put("demo_fill", false)
     }
@@ -129,18 +131,18 @@ internal object LiveDemo {
         val now = System.currentTimeMillis()
         fun seated(i: Int) = person(i).put("muted", false).put("host_muted", false).put("cam_off", false).put("agora_uid", uid(i))
         return JSONObject().put("ok", true).put("now", iso(now)).put("ended", false).put("fee", 50).put("room", r).put("host", seated(k * 2).put("verified", true).put("online", true))
-            .put("dancers", JSONArray().put(seated(k * 2 + 2).put("seat", 1).put("demo", false))).put("seats", 1).put("likes", count).put("pending", JSONObject.NULL).put("balance", 1250).put("messages", ms)
+            .put("dancers", JSONArray().apply { repeat(when (danceMode(k)) { "solo" -> 0; "duo" -> 2; "team" -> 7; else -> 1 }) { i -> put(seated(k * 2 + 2 + i).put("seat", i + 1).put("demo", false)) } })
+            .put("seats", when (danceMode(k)) { "solo" -> 0; "duo" -> 2; "team" -> 9; else -> 1 }).put("need_pay", k == 9).put("likes", count).put("pending", JSONObject.NULL).put("balance", 1250).put("messages", ms)
             .put("me", JSONObject().put("user_id", "demo-me").put("role", "viewer").put("seat", 0).put("paid", true).put("in_room", true).put("muted", true).put("host_muted", false).put("cam_off", true)
                 .put("agora_uid", 99).put("name", "Aman").put("vote", "").put("request", JSONObject.NULL))
     }
     private fun danceAnswer(name: String, body: JSONObject): Api.Result {
         fun ok(d: JSONObject) = Api.Result(200, d.put("ok", true), null)
-        if (name == "liveDanceToken") return Api.Result(503, JSONObject().put("error", "off"), "off")
         val id = body.optString("room_id").ifEmpty { DANCE }
         val songs = JSONArray(listOf("Bhojpuri", "Haryanvi", "Punjabi", "Hindi", "Bollywood"))
         val styles = JSONArray(listOf("Freestyle", "Bollywood Thumka", "Hip-Hop", "Bhangra"))
         return when (body.optString("action")) {
-            "home" -> ok(JSONObject().put("rooms", JSONArray().apply { for (k in 1..5) put(danceRoom(k)) }).put("can_host", true).put("need_face", false).put("my_room", JSONObject.NULL).put("is_admin", false)
+            "home" -> ok(JSONObject().put("rooms", JSONArray().apply { if (!empty) for (k in 1..5) put(danceRoom(k)) }).put("can_host", true).put("need_face", false).put("my_room", JSONObject.NULL).put("is_admin", false)
                 .put("balance", 1250).put("fees", JSONObject().put("solo", 50).put("battle", 50).put("duo", 25).put("team", 50)).put("languages", JSONArray(listOf("Hindi", "English", "Punjabi")))
                 .put("genres", songs).put("styles", styles).put("me", JSONObject().put("user_id", "demo-me").put("name", "Aman").put("gender", "m")))
             "join" -> ok(danceState(id, 20).put("blocked", JSONArray()).put("followed", false).put("genres", songs).put("styles", styles).put("minutes", JSONArray(listOf(3, 5, 10, 15))))

@@ -10,14 +10,9 @@ import android.view.View
 import android.widget.FrameLayout
 
 /**
- * LIVE DANCE — native screens of src/pages/LiveDance.jsx.
- *   /dance          → the 3 big mode boxes
- *   /dance?m=solo   → the lives of one mode
- *   /dance/:roomId  → inside a live (entry fee → watch, chat, gifts, votes …)
- * The web page's address stays the single list of where the person is (so the
- * phone's back button and the web app agree); this screen draws it natively.
- * Everything is native: watching and dancing, and the host side (Go Live, host tools).
- * A "?web=1" address would leave the page to the web (not used by these screens).
+ * LIVE DANCE — one dance room (/dance/:roomId): the entry fee, then watch, chat, gifts, votes; the host's tools. Its video goes
+ * through Cloudflare like Live's (owner, 28 Dec 2026). The lives dancing now are the "Live Dance" list of the Live page
+ * (LiveHomePage), so /dance alone goes there.
  */
 @SuppressLint("ViewConstructor")
 class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
@@ -29,6 +24,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         /** one step back in the web history */
         fun back()
         fun askCameraMic(done: (Boolean) -> Unit)
+        fun askMic(done: (Boolean) -> Unit)
         fun share(title: String, text: String)
     }
 
@@ -36,7 +32,6 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
     /** sheets, toasts and overlays go here (above the pages) */
     val layer = FrameLayout(ctx)
     val toast = DanceToast(ctx)
-    private var listPage: DanceListPage? = null
     private var roomPage: DanceRoomPage? = null
     private var current: View? = null
     private var currentPath = ""
@@ -68,44 +63,18 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         return null
     }
 
-    companion object {
-        /**
-         * Owner, 24 Dec 2026: Live Dance's inside pages (the list and the dance room) are taken out for now — he will give a
-         * new page. Home's card and Live's tab stay; inside, "coming soon". The old pages are kept in the code: false = back.
-         */
-        const val SOON = true
-        /** test phone only: the new dance room (one dancer above, one below) opens although SOON is on */
-        @Volatile var testOpen = false
-    }
-    private var soonPage: View? = null
-    private fun makeSoon(): View = android.widget.LinearLayout(context).apply {
-        orientation = android.widget.LinearLayout.VERTICAL
-        setBackgroundColor(Color.WHITE)
-        addView(One.bar(context, "Live Dance") { nav.back() }, android.widget.LinearLayout.LayoutParams(-1, -2))
-        val mid = LiveSoon.view(context, LiveKind.DANCE).apply { setPadding(paddingLeft, 0, paddingRight, Ui.dpi(90f)) }
-        addView(mid, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
-    }
+    /** the lives dancing now are a list of the Live page (owner, 16 Dec 2026: no separate page) */
+    fun toList() { LiveHomePage.wanted = "dance"; nav.replace("/live") }
 
     /** the web address changed to a Live Dance page (full = path + ?query) */
     fun route(full: String) {
-        if (SOON && !testOpen) {
-            currentPath = full
-            show(soonPage ?: makeSoon().also { soonPage = it }, false)
-            return
-        }
         if (full == currentPath) return
         val t = parse(full) ?: return
         val prev = parse(currentPath)
         currentPath = full
         val deeper = prev == null || depth(t) >= depth(prev)
         when (t.kind) {
-            "list" -> {
-                val lp = listPage ?: DanceListPage(context, this).also { listPage = it }
-                closeRoom()
-                lp.setMode(t.mode, animate = current === lp && prev != null)
-                show(lp, deeper && current !== lp)
-                lp.onShown()
-            }
+            "list" -> { currentPath = ""; closeRoom(); post { toList() } }
             "room" -> {
                 val rp = roomPage
                 if (rp != null && rp.roomId == t.roomId) { show(rp, false); return }
@@ -121,7 +90,6 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
 
     /** only the page on top asks the server */
     private fun syncActive() {
-        listPage?.setActive(shown && appVisible && current === listPage)
         roomPage?.setActive(shown && appVisible && current === roomPage)
     }
 
@@ -157,7 +125,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         if (v === current) return
         v.animate().cancel()
         v.translationX = 0f
-        if (v === listPage) v.visibility = View.GONE else pages.removeView(v)
+        pages.removeView(v)
     }
 
     private fun closeRoom() {
@@ -178,9 +146,8 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
         sheets.close()
         closeRoom()
         currentPath = ""
-        current?.let { if (it !== listPage) pages.removeView(it) }
+        current?.let { pages.removeView(it) }
         current = null
-        listPage?.let { it.visibility = View.GONE; it.setActive(false) }
         setShown(false)
     }
 

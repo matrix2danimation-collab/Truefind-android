@@ -208,8 +208,7 @@ class CallMedia(private val ctx: Context, private val callId: String, video0: Bo
     }
 
     private fun join(appId: String, channel: String, token: String?, uid: Int) {
-        // Live Dance and the games' voice let go of Agora's one engine (they make it again when needed)
-        try { DanceVideo.destroyAll() } catch (t: Throwable) { }
+        // the games' voice lets go of Agora's one engine (it makes it again when needed)
         try { GameVoice.releaseEngine() } catch (t: Throwable) { }
         val e = try {
             RtcEngine.create(RtcEngineConfig().apply {

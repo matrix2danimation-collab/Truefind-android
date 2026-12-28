@@ -27,9 +27,10 @@ interface LoungeEngine {
  * video or on audio only. It goes through Cloudflare Realtime only (CfLounge — owner, 8 Dec 2026: Agora was taken out of
  * Live, "लाइव वाले अगोरा को हटा दे"). When Cloudflare doesn't work for a person sending, the server is told (it writes it
  * down for the owner) and the phone tries again by itself, a little later each time — the live stays on Cloudflare.
- * LiveRoomPage / VideoRoomViews make the same calls as before.
+ * LiveRoomPage / VideoRoomViews make the same calls as before. [dance]: a Live Dance room (DanceRoomPage), on Cloudflare since
+ * 28 Dec 2026.
  */
-class LoungeVideo(private val ctx: Context, private val roomId: String, private val listener: Listener) {
+class LoungeVideo(private val ctx: Context, private val roomId: String, private val listener: Listener, private val dance: Boolean = false) {
     interface Listener {
         fun onVideoEnabled(on: Boolean)
         /** a person's picture started (true) or stopped (false); uid 0 = my own camera */
@@ -65,8 +66,9 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
     fun start() {
         if (started || dead) return
         started = true
-        val n = CfLounge(ctx, roomId, listener) { publisher, stage, why -> cfFailed(publisher, stage, why) }
+        val n = CfLounge(ctx, roomId, listener, dance = dance) { publisher, stage, why -> cfFailed(publisher, stage, why) }
         inner = n
+        n.setSoundOff(soundOff)
         n.setRtc(rtc, bigUid, myUid)
         n.start()
         listener.onRemoteVideo(0, n.sendingVideo)
@@ -85,7 +87,7 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
      * itself (3 s, 6 s, 9 s … at most every 30 s); a watcher already tries again on its own (CfLounge).
      */
     private fun cfFailed(publisher: Boolean, stage: String, why: String) {
-        LiveApi.rtc("fail", JSONObject().put("room_id", roomId).put("stage", stage).put("reason", why)) { }
+        LiveApi.rtc("fail", JSONObject().put("room_id", roomId).put("stage", stage).put("reason", why).put("dance", dance)) { }
         if (!publisher || dead) return
         retries += 1
         main.postDelayed({ if (!dead) inner?.retryStage() }, minOf(30_000L, 3_000L * retries))
@@ -100,4 +102,7 @@ class LoungeVideo(private val ctx: Context, private val roomId: String, private 
     fun setMuted(m: Boolean) { inner?.setMuted(m) }
     fun setCamOff(off: Boolean) { inner?.setCamOff(off) }
     fun setPaused(p: Boolean) { inner?.setPaused(p) }
+    private var soundOff = false
+    /** the watcher's speaker button (Live Dance) */
+    fun setSoundOff(off: Boolean) { soundOff = off; inner?.setSoundOff(off) }
 }

@@ -68,8 +68,8 @@
   Fredoka title, white pill button, next card peeking at the right; they go round by themselves (4 s) and by a finger. Under
   them the live faces of the **front card's** rooms (round, thin red ring, LIVE). "LIVE · N rooms" = the real count; never a
   made-up LIVE. A tap opens the Live page on that list. No black cards (they looked foreign to the app). **Games stays
-  below** (`HomeActivities`: Games and Share only). The faces say LIVE under all three (28 Dec 2026): while Dance is "Coming soon" the
-  admin's phone shows the server's test hosts there; other people see LIVE only on somebody really live.
+  below** (`HomeActivities`: Games and Share only). The faces say LIVE under all three (28 Dec 2026): only on somebody
+  really live (an admin also sees the server's test hosts).
 - Home's Live cards and live faces, smoothness (owner, 22 Dec 2026: "हैंग ना हो"): each card is painted **once** into a picture off
   the main thread (`LiveDeck.paintCard`); only the LIVE tag's dot blinks over it. A live face is **one view** (`HomeLounges.LiveFace`),
   made a few at a time; the row has 2 copies. Don't put per-frame redraws back on them. Speed test: set `scalelive` (24 rooms of each kind).
@@ -104,8 +104,10 @@
   outlined **"TF"** in pink / orange / red / green: **3, at most 4, on the whole screen**, far apart, moving with the faces so none lies on a face or a name — never fill
   the page with them. No glitter, no coloured background (he tried it and left it). The face goes in under the finger; its mark (Voice purple, Video black) or
   the face calls at once by that mark. The faces are `assets/explore` (400 px). The drift is unchanged.
-- **Live Dance (owner, 24 Dec 2026): its inside pages are taken out for now** (`LiveDanceScreen.SOON = true`): Home's card and Live's
-  tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
+- **Live Dance is open (owner, 28 Dec 2026): its video goes through Cloudflare** like Live's (`LoungeVideo(dance = true)` → `CfLounge` → the
+  server's `liveRtc`; no Agora in Dance). The lives dancing are the "Live Dance" list of the Live page; "Go Live Dance" is that page's button
+  (`LiveSheets.goLiveDance`); `/dance` alone goes there. An entry pays the host 10 coins = ₹2, like a gift, and a dance runs at most 90
+  minutes, so it never costs more than it brings (server: `shared/danceCost.ts`; change a fee, a size or the length only with that test).
 - **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
   (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.
 - **Singing room (owner, 24 Dec 2026, approved picture; `SingStage.kt`, `VideoRoomViews.sing`):** white page, the mic band on top (his pick 2, "Sound Waves"),
@@ -130,8 +132,8 @@
   (one wallet; the old "secret" wallet is never read or charged for them).
 - **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
   (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.
-- **Bottom bar (owner, 28 Dec 2026, after YouTube's bar; `NavBar.kt`):** 52 dp high, white, five plain black
-  line icons of one thickness — Home · Explore · Live · Open Chat · Reconnect; **every tab always shows
-  its small name** (owner, 28 Dec 15:02); the open tab's icon is filled and its name bold. **Explore reads the same for boys and girls** (search sign; a girl's still opens her Go Online page, and a small
+- **Bottom bar (owner, 28 Dec 2026, after YouTube's bar; `NavBar.kt`):** 48 dp high, white, five plain black
+  line icons of one thickness — Home · Explore · Live · Open Chat · Reconnect; **no names under
+  the icons** (owner, 28 Dec 15:24); only the open tab sits in a soft grey box, its icon filled. **Explore reads the same for boys and girls** (search sign; a girl's still opens her Go Online page, and a small
   green dot sits on it while she is online). No purple, no dot under the name, no moving Live sign (its middle dot is red), and in the bar
   Open Chat is a plain globe (its purple square sign stays on the Open Chat page itself).
