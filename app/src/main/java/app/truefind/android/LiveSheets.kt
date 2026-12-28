@@ -136,7 +136,7 @@ object LiveSheets {
         }, DK.llp(Ui.dpi(46f), Ui.dpi(46f)))
         val kt = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, 0, 0) }
         kt.addView(DK.t(ctx, "Video Lounge", 15.5f, DK.INK))
-        kt.addView(DK.t(ctx, "Live video · you + ${LK.VIDEO_SEATS} guest seats", 12.5f, DK.SUB, false))
+        kt.addView(DK.t(ctx, "Live video · you + ${LK.VIDEO_SEATS} guest seats (${LK.SING_SEATS} in Music)", 12.5f, DK.SUB, false))
         kind.addView(kt, DK.llp(0, DK.WRAP, 1f))
         s.body.addView(kind, DK.llp(t = 4f))
         label(s.body, "Room name")
@@ -158,7 +158,7 @@ object LiveSheets {
             setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f))
         }
         note.addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.USERS, DK.PURPLE, 19f)) }, DK.llp(Ui.dpi(19f), Ui.dpi(19f), t = 1f))
-        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.2f) },
+        note.addView(DK.t(ctx, "Up to ${LK.VIDEO_SEATS} people (${LK.SING_SEATS} in a Music room, 4 on each side) can join you on video, or on audio only with their face hidden. You choose who joins. Watching is free. Gifts and Super Chats you get turn into money for you.", 13.5f, One.DEEP, false, 0).apply { setLineSpacing(0f, 1.2f) },
             DK.llp(0, DK.WRAP, 1f, l = 10f))
         s.body.addView(note, DK.llp(t = 14f))
         val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }

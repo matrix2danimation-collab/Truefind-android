@@ -74,6 +74,8 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
          * new page. Home's card and Live's tab stay; inside, "coming soon". The old pages are kept in the code: false = back.
          */
         const val SOON = true
+        /** test phone only: the new dance room (one dancer above, one below) opens although SOON is on */
+        @Volatile var testOpen = false
     }
     private var soonPage: View? = null
     private fun makeSoon(): View = android.widget.LinearLayout(context).apply {
@@ -86,7 +88,7 @@ class LiveDanceScreen(ctx: Context, val nav: Nav) : FrameLayout(ctx) {
 
     /** the web address changed to a Live Dance page (full = path + ?query) */
     fun route(full: String) {
-        if (SOON) {
+        if (SOON && !testOpen) {
             currentPath = full
             show(soonPage ?: makeSoon().also { soonPage = it }, false)
             return
