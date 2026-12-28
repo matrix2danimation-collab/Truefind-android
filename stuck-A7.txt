@@ -1,0 +1,197 @@
+pid: 
+-- activities
+  * Task{ca82b0e #14 type=standard A=10192:app.truefind.android U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Hist  #0: ActivityRecord{9b53e10 u0 app.truefind.android/.MainActivity t14}
+      packageName=app.truefind.android processName=app.truefind.android
+      Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity (has extras) }
+      rootOfTask=true task=Task{ca82b0e #14 type=standard A=10192:app.truefind.android}
+      taskAffinity=10192:app.truefind.android
+      mActivityComponent=app.truefind.android/.MainActivity
+      baseDir=/data/app/~~gPLfY5cZlea7rg1t_dWiaw==/app.truefind.android-hFCJg1DJLvJimDi2c2E2bQ==/base.apk
+      dataDir=/data/user/0/app.truefind.android
+      mHaveState=true mIcicle=null
+      state=INITIALIZING delayedResume=false finishing=false
+      windows=[Window{1468b0f u0 Splash Screen app.truefind.android}]
+      startingWindow=Window{1468b0f u0 Splash Screen app.truefind.android} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@1a3e965 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false
+      mCameraCompatControlState=hidden
+        mHaveState=false mIcicle=null
+        state=PAUSED delayedResume=false finishing=false
+        mCameraCompatControlState=hidden
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{9b53e10 u0 app.truefind.android/.MainActivity t14}
+  ResumedActivity: ActivityRecord{9b53e10 u0 app.truefind.android/.MainActivity t14}
+  topDisplayFocusedRootTask=Task{ca82b0e #14 type=standard A=10192:app.truefind.android}
+  deepestLastOrientationSource=ActivityRecord{9b53e10 u0 app.truefind.android/.MainActivity t14}
+      mPreferredTopFocusableRootTask=Task{ca82b0e #14 type=standard A=10192:app.truefind.android}
+      mLastFocusedRootTask=Task{7fc59e #13 type=standard A=10192:app.truefind.android}
+      * Task{ca82b0e #14 type=standard A=10192:app.truefind.android U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * ActivityRecord{9b53e10 u0 app.truefind.android/.MainActivity t14}
+    mDockMode=EXTRA_DOCK_STATE_UNDOCKED mLidState=LID_OPEN
+    mTopFullscreenOpaqueWindowState=Window{1468b0f u0 Splash Screen app.truefind.android}
+    mNavBarBackgroundWindow=Window{1468b0f u0 Splash Screen app.truefind.android}
+      Window{1468b0f u0 Splash Screen app.truefind.android}
+    mLockTaskModeState=NONE
+      mTargetComponent=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity}
+          launchState=0
+        (fullscreen) Task{ca82b0e #14 type=standard A=10192:app.truefind.android}
+-- what the phone says
+12-28 11:48:46.271  1100  1100 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 11:48:46.271  1100  1100 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 11:48:46.273   911   990 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-28 11:48:46.273   911   990 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-28 11:48:46.274   911   990 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-28 11:48:46.274   911   990 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-28 11:48:46.274   911   990 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-28 11:48:46.274   911   990 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-28 11:48:46.275   911   911 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-28 11:48:46.275   911   990 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-28 11:48:46.275   911   990 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-28 11:48:46.275  1124  1124 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 11:48:46.276   911   990 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-28 11:48:46.276   911   990 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-28 11:48:46.276   911   990 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-28 11:48:46.278   912  4872 I PermissionControllerServiceImpl: Updating user sensitive for uid 10154
+12-28 11:48:46.281   524   630 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-28 11:48:46.281   524   630 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-28 11:48:46.283  1124  1403 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-28 11:48:46.284  1737  1737 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-28 11:48:46.284  1737  2537 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-28 11:48:46.284  1737  2537 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-28 11:48:46.354   911   911 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 11:48:46.615   524   689 D ActivityManager: freezing 2530 com.google.android.apps.wallpaper
+12-28 11:48:46.616   524   689 I am_freeze: [2530,com.google.android.apps.wallpaper]
+12-28 11:48:46.721   524   631 I am_uid_idle: 10117
+12-28 11:48:46.762  4575  4724 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@380943e
+12-28 11:48:46.768  5676  6718 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 11:48:46.771  5676  6971 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 11:48:46.775  5730  5968 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-28 11:48:46.775  5676  5755 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-28 11:48:46.778  5676  5755 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-28 11:48:46.779  5730  5840 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 11:48:46.780  5730  5840 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 11:48:46.786  5730  5846 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-28 11:48:46.786   524   631 I am_uid_idle: 10176
+12-28 11:48:46.787  5730  5840 I Icing   : Indexing done com.google.android.gms-apps
+12-28 11:48:46.788   524   631 I am_uid_idle: 10099
+12-28 11:48:46.789  5730  5840 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 11:48:46.791   524   631 I am_uid_idle: 10089
+12-28 11:48:47.611   524   631 I am_uid_idle: 10159
+12-28 11:48:47.737   524   630 I am_pss  : [3341,10131,com.google.android.gms.unstable,47349760,2871296,32193536,150052864,0,19,2]
+12-28 11:48:47.836   524   631 I am_uid_idle: 2000
+12-28 11:48:47.969   524   631 I am_uid_idle: 10156
+12-28 11:48:48.078   524   631 I am_uid_idle: 10175
+12-28 11:48:49.262   524   630 D OomAdjuster: Not killing cached processes
+12-28 11:48:49.356   911   911 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 11:48:49.791   524   631 I am_uid_idle: 10123
+12-28 11:48:49.945  1737  1783 I IPCThreadState: oneway function results for code 2 on binder at 0x7c8c7bbe0490 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 11:48:49.948  5730  5730 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 11:48:49.962  5730  5730 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 11:48:50.149   524   631 I am_uid_idle: 10139
+12-28 11:48:50.180   524   631 I am_uid_idle: 10124
+12-28 11:48:50.465  5676  5676 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 11:48:52.272   524   630 W ProcessStats: Tracking association SourceState{2bc4a6e com.google.android.gms/10131 BTop #12982} whose proc state 2 is better than process ProcessState{55db2b3 com.google.android.gms.persistent/10131 pkg=com.google.android.gms} proc state 4 (1630 skipped)
+12-28 11:48:52.360   911   911 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 11:48:53.367   524   631 I am_uid_idle: 10094
+12-28 11:48:53.641   474   488 D AT      : AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,28,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-28 11:48:53.642  1124  1160 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-28 11:48:53.643   911   911 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 11:48:54.157     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-28 11:48:55.259   524   631 I am_uid_idle: 10150
+12-28 11:48:55.272   524   652 I commit_sys_config_file: [package-user-0,3]
+12-28 11:48:55.364   911   911 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 11:48:56.283   524   898 D OomAdjuster: Not killing cached processes
+12-28 11:48:57.456   524  2456 D ConnectivityService: requestNetwork for uid/pid:10128/3140 activeRequest: null callbackRequest: 163 [NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 11:48:57.457   524   840 D ConnectivityService: NetReassign [164 : null → 100] [c 0] [a 0] [i 0]
+12-28 11:48:57.457   524   833 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 11:48:57.457   524   833 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 11:48:57.457   524   833 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 11:48:57.457   524   833 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=164, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 11:48:57.458  3140  3140 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-28 11:48:57.459  3140  3297 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-28 11:48:57.459  3140  3297 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-28 11:48:57.465  5730  5730 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 11:48:57.465  5730  5730 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 11:48:57.466  5730  5730 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 11:48:57.466  5730  5840 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-28 11:48:57.466  5730  5840 E constellation: acwp: Stored private key deleted
+12-28 11:48:57.466  5730  5840 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 11:48:57.466  5730  5840 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 11:48:57.466  5730  5840 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-28 11:48:57.466  5730  5840 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-28 11:48:57.466  5730  5840 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 11:48:57.466  5730  5840 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-28 11:48:57.466  5730  5840 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 11:48:57.466  5730  5840 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 11:48:57.466  5730  5840 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-28 11:48:57.466  5730  5840 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 11:48:57.466  5730  5840 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 11:48:57.466  5730  5840 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 11:48:57.466  5730  5840 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-28 11:48:57.467  3140  3278 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 11:48:57.469  3140  3297 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-28 11:48:57.469  3140  3276 I WM-WorkerWrapper: Worker result RETRY for Work [ id=ad05a3f7-3c88-41a6-8b4d-9914ffad55ec, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-28 11:48:58.274  5676  5676 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 11:48:59.993   524   689 D ActivityManager: freezing 2226 com.google.android.as.oss
+12-28 11:48:59.993   524   689 I am_freeze: [2226,com.google.android.as.oss]
+12-28 11:49:00.001   524   689 I am_compact: [2226,com.google.android.as.oss,ANON,83860,55164,27840,22600,-3724,0,-3724,3724,7,SOME,0,905,19,146980,-1368]
+12-28 11:49:00.002  1737  2035 I AiAiEcho: Predicting[0]: 
+12-28 11:49:00.002  1737  2035 I AiAiEcho: EchoTargets: 
+12-28 11:49:00.002  1737  2035 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 11:49:00.002  1737  2035 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 11:49:00.002  1737  2035 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 11:49:00.010   911   911 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 11:49:00.014   911   991 D EGL_emulation: app_time_stats: avg=26253.51ms min=26253.51ms max=26253.51ms count=1
+12-28 11:49:00.027  1737  2035 I AiAiEcho: Predicting[0]: 
+12-28 11:49:00.027  1737  2035 I AiAiEcho: EchoTargets: 
+12-28 11:49:00.027  1737  2035 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 11:49:00.027  1737  2035 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 11:49:00.027  1737  2035 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 11:49:00.028   911   911 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 11:49:01.668   524   631 I am_uid_idle: 10130
+12-28 11:49:01.782   524  2456 D OomAdjuster: Not killing cached processes
+12-28 11:49:01.952  5676  6427 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.953  5676  6427 V NFC     : this device does not have NFC support
+12-28 11:49:01.953  5676  6427 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-28 11:49:01.953  5676  6427 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 11:49:01.953  5676  6427 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 11:49:01.955  5676  6427 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.962  5676  6978 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.966  5676  6978 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.967  5676  6427 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.970  5676  6427 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 136 [CONTEXT service_id=218 ]
+12-28 11:49:01.976   524   840 D ConnectivityService: releasing NetworkRequest [ REQUEST id=112, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-28 11:49:01.977   524   840 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-28 11:49:01.981   337   337 I netd    : networkSetPermissionForNetwork(101, 1) <2.90ms>
+12-28 11:49:01.984  1124  1124 D TelephonyNetworkFactory[0]: onReleaseNetworkFor [NetworkRequest [ REQUEST id=112, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ], mPriority=20, state=UNSATISFIED, mAttachedDataNetwork=null, isMetered=true, created time=11:49:01.984, evaluation result=null] applied true
+12-28 11:49:01.984  1124  1124 D DNC-0   : onRemoveNetworkRequest: Removed [NetworkRequest [ REQUEST id=112, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ], mPriority=20, state=SATISFIED, mAttachedDataNetwork=DN-101-C, isMetered=true, created time=11:47:35.623, evaluation result=null]
+12-28 11:49:02.779   524   689 D ActivityManager: freezing 2296 com.google.android.contacts
+12-28 11:49:02.779   524   689 I am_freeze: [2296,com.google.android.contacts]
+12-28 11:49:02.792   524   689 I am_compact: [2296,com.google.android.contacts,ANON,103980,72708,30316,23688,-7780,0,-7780,7780,12,SOME,0,1001,19,148348,-2524]
+12-28 11:49:03.449   524   970 W ProcessStats: Tracking association SourceState{4330ce2 com.google.android.gms/10131 BTop #13037} whose proc state 2 is better than process ProcessState{55db2b3 com.google.android.gms.persistent/10131 pkg=com.google.android.gms} proc state 4 (521 skipped)
+12-28 11:49:03.641   474   488 D AT      : AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,26,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-28 11:49:03.642  1124  1160 E CellSignalStrengthLte: convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-28 11:49:03.643   911   911 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 11:49:03.644  3140  3140 W JobService: onNetworkChanged() not implemented in com.android.voicemail.impl.scheduling.TaskSchedulerJobService. Must override in a subclass.
+12-28 11:49:03.644  1808  1808 W JobService: onNetworkChanged() not implemented in com.google.android.apps.gsa.tasks.BackgroundTasksJobService. Must override in a subclass.
+12-28 11:49:04.450     0     0 I binder  : release 6935:6935 transaction 654245 out, still active
+12-28 11:49:04.452     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+12-28 11:49:04.587     0     0 I logd    : logdr: UID=0 GID=0 PID=6988 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
