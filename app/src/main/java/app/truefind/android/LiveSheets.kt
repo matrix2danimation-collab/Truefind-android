@@ -93,33 +93,42 @@ object LiveSheets {
         return BusyButton(box, btn, spin)
     }
 
+    /** someone who may not go live yet: what to do first (Live's and Live Dance's Go Live) */
+    private fun notYetHost(screen: LiveRoomsScreen, s: DanceSheet, home: JSONObject) {
+        val ctx = s.context
+        val female = home.optJSONObject("me")?.optString("gender") == "f"
+        val who = if (female) "Creator" else "Host"
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(4f)) }
+        box.addView(FrameLayout(ctx).apply {
+            background = DK.oval(DK.SOFT)
+            addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
+        }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
+        // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
+        val needFace = female && home.optBoolean("need_face")
+        box.addView(One.title(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
+        box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
+        box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
+            setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
+        }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
+        s.body.addView(box)
+        screen.sheets.open(s)
+    }
+
     // ───────── Go Live (GoLiveSheet) — a Video Lounge (owner, 7 Dec 2026: the audio rooms are gone from the Live page) ─────────
     /** [presetName] / [presetCats]: Home's lounge cards fill in the room's name and the first of these categories the server has */
     fun goLive(screen: LiveRoomsScreen, presetName: String = "", presetCats: List<String> = emptyList(), sing: Boolean = false) {
         val home = screen.home ?: return
-        val ctx = screen.context
-        if (!home.optBoolean("can_host")) {
-            val s = sheet(screen, "Go Live")
-            val female = home.optJSONObject("me")?.optString("gender") == "f"
-            val who = if (female) "Creator" else "Host"
-            val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(4f)) }
-            box.addView(FrameLayout(ctx).apply {
-                background = DK.oval(DK.SOFT)
-                addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.RADIO, DK.PURPLE, 36f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
-            }, DK.llp(Ui.dpi(74f), Ui.dpi(74f)))
-            // a Creator by voice whose face check is not approved yet (launch safety, 15 Dec 2026): verify once, then go live
-            val needFace = female && home.optBoolean("need_face")
-            box.addView(One.title(ctx, if (needFace) "Verify your face once" else "Only approved ${who}s can go live", 20f).apply { gravity = Gravity.CENTER; maxLines = 2 }, DK.llp(DK.WRAP, DK.WRAP, t = 12f, b = 6f))
-            box.addView(DK.t(ctx, if (needFace) "Record a short live video and add your UPI once. When our team approves it, you can go live and earn." else "Become a verified $who to go live on video, invite up to ${LK.VIDEO_SEATS} guests to your seats and earn from gifts.", 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) })
-            box.addView(DK.button(ctx, if (needFace) "Verify now" else "Become a $who").apply {
-                setOnClickListener { s.close(); screen.nav.go(if (female) "/register/verification" else "/profile?open=host") }
-            }, DK.llp(DK.MATCH, Ui.dpi(50f), t = 18f))
-            s.body.addView(box)
-            screen.sheets.open(s)
-            return
-        }
+        if (!home.optBoolean("can_host")) { notYetHost(screen, sheet(screen, "Go Live"), home); return }
         // (owner, 28 Dec 2026: no form — the camera page, like YouTube: GoLive.kt)
-        screen.startWant = GoLivePage.Want(presetName, presetCats, sing)
+        screen.startWant = GoLivePage.Want(presetName, presetCats, if (sing) "sing" else "talk")
+        screen.nav.go("/live/start")
+    }
+
+    // ───────── Go Live Dance ─────────
+    /** the same camera page for a dance (owner, 28 Dec 2026: Live Dance opens on Cloudflare). [home]: liveDance "home" */
+    fun goLiveDance(screen: LiveRoomsScreen, home: JSONObject) {
+        if (!home.optBoolean("can_host")) { notYetHost(screen, sheet(screen, "Go Live Dance"), home); return }
+        screen.startWant = GoLivePage.Want(kind = "dance")
         screen.nav.go("/live/start")
     }
 

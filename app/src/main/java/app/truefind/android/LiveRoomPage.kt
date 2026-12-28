@@ -179,11 +179,11 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
             followed = d.optBoolean("followed")
             Perf.lap("<")
             // the mic / the camera I turned off on the camera page stay off from the first moment
+            val (startMuted, startCamOff) = GoLivePage.takeStart()
             if (d.optJSONObject("me")?.optString("role") == "host") {
-                if (screen.startMuted) { d.optJSONObject("me")?.put("muted", true); LiveApi.call("mute", JSONObject().put("room_id", roomId).put("muted", true)) { } }
-                if (screen.startCamOff) { d.optJSONObject("me")?.put("cam_off", true); LiveApi.call("camera", JSONObject().put("room_id", roomId).put("off", true)) { } }
+                if (startMuted) { d.optJSONObject("me")?.put("muted", true); LiveApi.call("mute", JSONObject().put("room_id", roomId).put("muted", true)) { } }
+                if (startCamOff) { d.optJSONObject("me")?.put("cam_off", true); LiveApi.call("camera", JSONObject().put("room_id", roomId).put("off", true)) { } }
             }
-            screen.startMuted = false; screen.startCamOff = false
             apply(d, true)
             Perf.lap("live room: made and filled")
             joined = !d.optBoolean("ended")

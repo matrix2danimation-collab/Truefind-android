@@ -28,7 +28,7 @@ import org.json.JSONObject
 @SuppressLint("ViewConstructor")
 class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val home: JSONObject, private val want: Want) : FrameLayout(ctx) {
     /** what opens it: Home's lounge cards fill in a name and a category, the Singing list its own kind */
-    class Want(val name: String = "", val cats: List<String> = emptyList(), val sing: Boolean = false)
+    class Want(val name: String = "", val cats: List<String> = emptyList(), val kind: String = "talk")
 
     companion object {
         const val FLIP = "M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5 M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z M18 22l-3-3 3-3 M6 2l3 3-3 3"
@@ -36,6 +36,10 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
         const val TAG = "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7.5 7.5L7.51 7.5"
         const val GLOBE = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20"
         const val SING_CAT = "Music"
+        /** chosen on the camera page: my live (or dance) begins with the mic / the camera off; read once by its page */
+        private var startMuted = false
+        private var startCamOff = false
+        fun takeStart(): Pair<Boolean, Boolean> { val p = Pair(startMuted, startCamOff); startMuted = false; startCamOff = false; return p }
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -47,13 +51,18 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
     private val first = DK.first(my?.optString("name")).ifEmpty { "My" }
 
     // ── what will go live ──
-    private var sing = want.sing
+    private var kind = want.kind        // talk · sing · dance
+    private val sing get() = kind == "sing"
+    private val dance get() = kind == "dance"
+    /** how a dance goes: solo, two dancers … (two by themselves unless Edit says otherwise) */
+    private var mode = "battle"
+    private var danceName = if (first == "My") "My dance" else "$first’s dance"
     /** a name for each kind: a talk named after singing would become a singing room */
     private var talkName = want.name.ifEmpty { mine?.optString("name").orEmpty().takeIf { it.length >= 3 && !liveIsSinging(JSONObject().put("name", it)) } ?: if (first == "My") "My live" else "$first’s live" }
     private var singName = mine?.optString("name").orEmpty().takeIf { it.length >= 3 && mine?.let { m -> liveIsSinging(m) } == true } ?: if (first == "My") "My singing room" else "$first’s singing room"
     private var name: String
-        get() = if (sing) singName else talkName
-        set(v) { if (sing) singName = v else talkName = v }
+        get() = if (dance) danceName else if (sing) singName else talkName
+        set(v) { if (dance) danceName = v else if (sing) singName = v else talkName = v }
     private var about = mine?.optString("description").orEmpty()
     private var category = want.cats.firstOrNull { cats.contains(it) } ?: mine?.optString("category")?.takeIf { cats.contains(it) } ?: cats.firstOrNull() ?: "Chat"
     private var language = mine?.optString("language")?.takeIf { langs.contains(it) } ?: langs.firstOrNull() ?: "Hindi"
@@ -68,7 +77,7 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
     private val allow = One.btn(ctx, "Allow camera", "second") { openCamera(true) }
     private val title = DK.t(ctx, "", 17f, Color.WHITE)
     private val sub = DK.t(ctx, "", 13f, Ui.ca("#ffffff", 0.9f), false)
-    private val tabTalk: TextView; private val tabSing: TextView
+    private val tabs = LinkedHashMap<String, TextView>()
     private val micTool: Tool; private val camTool: Tool; private val flipTool: Tool
     private val chrome = FrameLayout(ctx)          // everything but the camera, away during the count
     private val count = CountDown(ctx)
@@ -123,14 +132,10 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
         fun tab(s: String, on: () -> Unit) = Ui.text(ctx, s, 14.5f, Color.WHITE).apply {
             gravity = Gravity.CENTER; setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); isClickable = true; contentDescription = s; setOnClickListener { on() }
         }
-        val tabDance = tab("Live Dance") {
-            if (LiveDanceScreen.SOON) screen.showToast("Live Dance is coming soon") else screen.nav.replace("/dance")
-        }.apply { if (LiveDanceScreen.SOON) alpha = .55f }
-        tabTalk = tab("Live Talk") { sing = false; paint() }
-        tabSing = tab("Live Singing") { sing = true; paint() }
+        for ((k, s) in listOf("dance" to "Live Dance", "talk" to "Live Talk", "sing" to "Live Singing")) tabs[k] = tab(s) { kind = k; paint() }
         foot.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            listOf(tabDance, tabTalk, tabSing).forEach { addView(it, DK.llp(DK.WRAP, Ui.dpi(40f), l = 2f, r = 2f)) }
+            tabs.values.forEach { addView(it, DK.llp(DK.WRAP, Ui.dpi(40f), l = 2f, r = 2f)) }
         }, DK.llp(t = 12f))
         chrome.addView(foot, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, l = 16f, r = 16f, b = 14f))
         addView(chrome, DK.flp())
@@ -161,10 +166,8 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
 
     private fun paint() {
         title.text = name
-        sub.text = if (sing) "Singing · $language · ${LK.SING_SEATS} seats" else "$category · $language · ${LK.VIDEO_SEATS} seats"
-        tabTalk.background = if (!sing) DK.pill(Ui.ca("#ffffff", .26f)) else null
-        tabSing.background = if (sing) DK.pill(Ui.ca("#ffffff", .26f)) else null
-        tabTalk.isSelected = !sing; tabSing.isSelected = sing
+        sub.text = if (dance) DK.mode(mode).let { "${it.label} · $language · entry ${it.fee} coins" } else if (sing) "Singing · $language · ${LK.SING_SEATS} seats" else "$category · $language · ${LK.VIDEO_SEATS} seats"
+        tabs.forEach { (k, t) -> t.background = if (k == kind) DK.pill(Ui.ca("#ffffff", .26f)) else null; t.isSelected = k == kind }
         micTool.show(if (micOff) DIcon.MIC_OFF else DIcon.MIC, if (micOff) "Mic off" else "Mic on")
         camTool.show(if (camOff) DIcon.VIDEO_OFF else DIcon.VIDEO, if (camOff) "Camera off" else "Camera on")
         flipTool.alpha = if (camOff) .45f else 1f
@@ -207,10 +210,13 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
         LiveSheets.label(s.body, "Title", 2f)
         val nameIn = LiveSheets.input(ctx, "Name your live", 40).apply { setText(name); contentDescription = "Title" }
         s.body.addView(nameIn, DK.llp(DK.MATCH, Ui.dpi(48f)))
-        LiveSheets.label(s.body, "Description (optional)")
+        if (!dance) LiveSheets.label(s.body, "Description (optional)")
         val aboutIn = LiveSheets.input(ctx, "Tell people what this live is about", 180, 2).apply { setText(about); contentDescription = "Description" }
-        s.body.addView(aboutIn, DK.llp(DK.MATCH, DK.WRAP))
-        var cat = category; var lang = language
+        if (!dance) s.body.addView(aboutIn, DK.llp(DK.MATCH, DK.WRAP))
+        var cat = category; var lang = language; var how = mode
+        val money = DK.t(ctx, "", 13.5f, One.DEEP, false, 0).apply { background = One.soft(14f); setPadding(Ui.dpi(13f), Ui.dpi(11f), Ui.dpi(13f), Ui.dpi(11f)); setLineSpacing(0f, 1.2f) }
+        // 10 coins = ₹2, for an entry as for a gift (the server's own share: functions/liveDance)
+        fun price() { val fee = DK.mode(how).fee; money.text = ctx.getString(R.string.label_dance_go_live_money, fee, fee / 5) }
         /** a line with its sign; a tap opens its choices under it */
         fun line(icon: String, label: String, value: String, options: List<String>, picked: (String) -> Unit) {
             val v = Ui.text(ctx, value, 16f, One.INK, false)
@@ -226,18 +232,22 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
             row.isClickable = true; row.contentDescription = "$label: $value"
             row.setOnClickListener { val on = chips.visibility != View.VISIBLE; chips.visibility = if (on) View.VISIBLE else View.GONE; open.rotation = if (on) 90f else 0f }
         }
-        if (!sing) line(TAG, "Category", cat, cats) { cat = it }
+        if (dance) {
+            val modes = listOf("solo", "battle", "duo", "team")
+            line(DIcon.USERS, "Dance", DK.mode(how).label, modes.map { DK.mode(it).label }) { l -> how = modes.first { DK.mode(it).label == l }; price() }
+        } else if (!sing) line(TAG, "Category", cat, cats) { cat = it }
         line(GLOBE, "Language", lang, langs) { lang = it }
-        line(DIcon.USERS, "Who can join you", "Up to ${if (sing) LK.SING_SEATS else LK.VIDEO_SEATS} people, you choose", emptyList()) {}
+        if (dance) { price(); s.body.addView(money, DK.llp(t = 8f)) }
+        else line(DIcon.USERS, "Who can join you", "Up to ${if (sing) LK.SING_SEATS else LK.VIDEO_SEATS} people, you choose", emptyList()) {}
         val err = DK.t(ctx, "", 14f, One.RED, true, 0).apply { visibility = View.GONE }
         s.body.addView(err, DK.llp(t = 8f))
         s.body.addView(One.btn(ctx, "Save") {
             val n = nameIn.text.toString().trim()
             if (n.length < 3) { err.text = "Write at least 3 letters for the title."; err.visibility = View.VISIBLE; return@btn }
-            name = n; about = aboutIn.text.toString().trim(); category = cat; language = lang
+            name = n; about = aboutIn.text.toString().trim(); category = cat; language = lang; mode = how
             paint(); s.hideKeyboard(); s.close()
         }, DK.llp(DK.MATCH, Ui.dpi(One.BTN), t = 14f))
-        s.body.addView(DK.t(ctx, "Keep it respectful. Numbers, links, IDs and adult content are not allowed.", 12.5f, One.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
+        s.body.addView(DK.t(ctx, if (dance) "Dress and dance decently. Numbers, links, IDs and adult content are not allowed." else "Keep it respectful. Numbers, links, IDs and adult content are not allowed.", 12.5f, One.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 10f))
         screen.sheets.open(s)
     }
 
@@ -259,27 +269,33 @@ class GoLivePage(ctx: Context, private val screen: LiveRoomsScreen, private val 
         if (closed || starting) return
         starting = true
         count.waiting()
+        if (dance) {
+            DanceApi.call("go_live", JSONObject().put("mode", mode).put("title", name).put("language", language)) { r -> answered(r.ok, r.data, "/dance/", { r.text("Could not start the live. Try again.") }) { id, f -> DanceApi.call("end", JSONObject().put("room_id", id)) { f() } } }
+            return
+        }
         // rtc "cf": this app carries the live's video through Cloudflare (owner, 8 Dec 2026)
         val body = JSONObject().put("mode", "video").put("name", name).put("category", if (sing) SING_CAT else category).put("language", language).put("description", about).put("rtc", "cf")
-        LiveApi.call("go_live", body) { r ->
-            starting = false
-            val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
-            if (closed) {
-                // left the page while the server was answering: a live nobody is in ends at once
-                if (r.ok && id.isNotEmpty()) LiveApi.call("end", JSONObject().put("room_id", id)) { screen.loadHome() }
-                return@call
-            }
-            if (!r.ok || id.isEmpty()) { cancel(); screen.showToast(r.text("Could not start the live. Try again.")); return@call }
-            closeCamera()   // (the live opens the same camera itself)
-            CfLounge.backCam = back && !camOff
-            screen.startMuted = micOff; screen.startCamOff = camOff
-            screen.loadHome()
-            screen.nav.replace("/live/$id")
+        LiveApi.call("go_live", body) { r -> answered(r.ok, r.data, "/live/", { r.text("Could not start the live. Try again.") }) { id, f -> LiveApi.call("end", JSONObject().put("room_id", id)) { f() } } }
+    }
+    /** the server answered: into my live at [path], or back to the camera with the reason */
+    private fun answered(ok: Boolean, d: JSONObject, path: String, why: () -> String, end: (String, () -> Unit) -> Unit) {
+        starting = false
+        val id = d.optJSONObject("room")?.optString("id").orEmpty()
+        if (closed) {
+            // left the page while the server was answering: a live nobody is in ends at once
+            if (ok && id.isNotEmpty()) end(id) { screen.loadHome() }
+            return
         }
+        if (!ok || id.isEmpty()) { cancel(); screen.showToast(why()); return }
+        closeCamera()   // (the live opens the same camera itself)
+        CfLounge.backCam = back && !camOff
+        startMuted = micOff; startCamOff = camOff
+        screen.loadHome()
+        screen.nav.replace(path + id)
     }
 
     /** test phone: Edit open / the count standing at 3 */
-    fun preview(what: String) { when (what) { "edit" -> edit(); "count" -> begin() } }
+    fun preview(what: String) { when (what) { "edit" -> edit(); "count" -> begin(); "dance" -> { kind = "dance"; paint() } } }
 
     /** the ring running round the number, "Going live…", Cancel */
     @SuppressLint("ViewConstructor")

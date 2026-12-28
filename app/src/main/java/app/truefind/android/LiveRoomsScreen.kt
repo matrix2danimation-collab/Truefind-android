@@ -61,9 +61,6 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     private var startPage: GoLivePage? = null
     /** what the camera page opens with (Home's lounge cards, the Singing list) */
     var startWant = GoLivePage.Want()
-    /** chosen on the camera page: my live begins with the mic / the camera off */
-    var startMuted = false
-    var startCamOff = false
     private var current: View? = null
     private var currentPath = ""
     private val stack = ArrayList<String>()
@@ -494,6 +491,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     val currentPage: View? get() = current
     /** test runs: opens a sheet of the room on screen */
     fun previewOpen(what: String) {
+        if (what == "goLiveDance") { homePage?.goLiveNow(); return }
         startPage?.let { it.preview(what); return }
         val p = roomPage ?: return
         when (what) {

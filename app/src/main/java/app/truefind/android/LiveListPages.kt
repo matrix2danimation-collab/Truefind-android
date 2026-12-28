@@ -105,7 +105,6 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     private var danceAsked = 0L
     private var danceBusy = false
     private fun loadDance(force: Boolean = false, done: (() -> Unit)? = null) {
-        if (LiveDanceScreen.SOON) { done?.invoke(); return }
         val now = System.currentTimeMillis()
         if (danceBusy || (!force && danceHome != null && now - danceAsked < 10_000)) { done?.invoke(); return }
         danceBusy = true; danceAsked = now
@@ -130,6 +129,8 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         if (filter != key) { filter = key; paintChips(); render(); rv.scrollToPosition(0); if (key == "dance") loadDance() }
     }
     /** Home's Live cards ask for a filter ([wanted]) before they open this page (owner, 22 Dec 2026) */
+    /** (test) the page's own Go Live button */
+    fun goLiveNow() { goLive.performClick() }
     fun takeWanted() { val k = wanted ?: return; wanted = null; pick(k) }
     override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible && wanted != null) post { takeWanted() } }
 
@@ -169,8 +170,9 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
         addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         goLive.setOnClickListener {
             if (filter == "dance") {
-                val my = danceHome?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
-                screen.nav.go(if (my != null) "/dance/${my.optString("id")}" else "/dance")
+                val d = danceHome ?: return@setOnClickListener
+                val my = d.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
+                if (my != null) screen.nav.go("/dance/${my.optString("id")}") else LiveSheets.goLiveDance(screen, d)
                 return@setOnClickListener
             }
             val m = liveMine(screen.home); if (m != null) openRoom(m) else LiveSheets.goLive(screen, sing = filter == "sing")
@@ -194,15 +196,10 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
 
     /** the Live Dance filter: the lives dancing now, in the same boxes */
     private fun renderDance() {
-        plus.visibility = View.GONE
-        if (LiveDanceScreen.SOON) {   // (owner, 24 Dec 2026: a new Live Dance is coming; nothing to open until then)
-            goLive.visibility = View.GONE
-            adapter.set(listOf(Item(T_SOON)))
-            return
-        }
         val d = danceHome
         val my = d?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
-        goLive.visibility = if (d?.optBoolean("can_host") == true || my != null) View.VISIBLE else View.GONE
+        goLive.visibility = if (my != null) View.VISIBLE else View.GONE
+        plus.visibility = if (d != null && my == null) View.VISIBLE else View.GONE
         goLive.text = if (my != null) "Open My Live" else "Go Live Dance"
         goLive.contentDescription = goLive.text
         val items = ArrayList<Item>()
@@ -303,7 +300,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP, l = 16f, r = 16f))
             }
             // owner, 24 Dec 2026: no one live in a kind of room → "Coming soon", the same for every kind (LiveSoon.kt)
-            T_SOON, T_EMPTY -> {
+            T_EMPTY -> {
                 val c = LiveSoon.view(ctx, when (filter) { "sing" -> LiveKind.SING; "dance" -> LiveKind.DANCE; else -> LiveKind.TALK })
                 c.setPadding(c.paddingLeft, Ui.dpi(70f), c.paddingRight, Ui.dpi(36f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP))
@@ -315,7 +312,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
     companion object {
         /** the filter Home asked for ("live" · "dance" · "sing"), taken when the page is next seen */
         var wanted: String? = null
-        const val T_TITLE = 1; const val T_MINE = 2; const val T_SKELETON = 3; const val T_ERROR = 4; const val T_EMPTY = 5; const val T_ROOM = 6; const val T_SOON = 7
+        const val T_TITLE = 1; const val T_MINE = 2; const val T_SKELETON = 3; const val T_ERROR = 4; const val T_EMPTY = 5; const val T_ROOM = 6
         /** the card's background when the host has no photo (the design's gradients) */
         private val GRADS = listOf(
             intArrayOf(Ui.c("#1E1B6E"), Ui.c("#2A1450"), Ui.c("#0D0A26")), intArrayOf(Ui.c("#7A1FA2"), Ui.c("#B0247A"), Ui.c("#2A0A33")),

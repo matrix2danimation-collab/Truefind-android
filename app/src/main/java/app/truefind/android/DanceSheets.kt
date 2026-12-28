@@ -145,7 +145,7 @@ object DanceSheets {
     fun rules(screen: LiveDanceScreen, mode: String, fee: Int) {
         val s = sheet(screen, "Rules")
         val list = ArrayList<Triple<String, String, String>>()
-        list.add(Triple("🎟️", "Entry fee", "Viewers pay $fee coins once per live. Chat is free."))
+        list.add(Triple("🎟️", "Entry fee", "Viewers pay $fee coins once per live. Chat is free. A live runs up to 90 minutes."))
         if (mode == "team") list.add(Triple("👑", "Team Dance", "The host leads Team A. Seat 1 leads Team B. Tap a free seat to ask to join. The host approves requests. When voting opens, vote for a team through its captain."))
         if (mode == "solo") list.add(Triple("🎵", "Song requests", "Ask for a song type and dance style. The host sees how many people want each one."))
         else {
@@ -153,7 +153,7 @@ object DanceSheets {
             list.add(Triple("⏱️", "Battle timer", "The host chooses 3, 5, 10 or 15 minutes. Votes close when the time ends."))
             list.add(Triple("💃", "Join as a dancer", "Tap “Request to dance” on an empty seat. The host can accept or say no. No fee for dancers."))
         }
-        list.add(Triple("🎁", "Gifts", "Gifts go to the person you choose. They get 70% of the gift value, the app keeps 30%."))
+        list.add(Triple("🎁", "Gifts", "Gifts go to the person you choose. They get ₹2 for every 10 coins."))
         list.add(Triple("💜", "Be respectful", "No bad language, no phone numbers or links. Dress and dance decently."))
         list.add(Triple("🚫", "Host control", "The host can mute, remove or block anyone who breaks the rules. Removed people don't get the entry back."))
         list.add(Triple("🔞", "18+ only", "Only adults can join Live Dance. Report anything wrong — our team checks every report."))
@@ -445,107 +445,6 @@ object DanceSheets {
         row.addView(DK.lineButton(ctx, "Cancel").apply { contentDescription = "Cancel"; setOnClickListener { s.close() } }, DK.llp(0, Ui.dpi(50f), 1f, r = 5f))
         row.addView(DK.button(ctx, yes, colors = intArrayOf(One.RED, One.RED)).apply { contentDescription = yes; setOnClickListener { s.close(); onYes() } }, DK.llp(0, Ui.dpi(50f), 1f, l = 5f))
         s.body.addView(row)
-        screen.sheets.open(s)
-    }
-
-    // ───────── Go Live Dance (hosts) ─────────
-    fun goLive(screen: LiveDanceScreen, languages: List<String>, initialMode: String, onLive: (String) -> Unit) {
-        val s = sheet(screen, "Go Live Dance")
-        val ctx = s.context
-        var mode = if (DK.MODES.contains(initialMode)) initialMode else "solo"
-        var lang = "Hindi"
-        var busy = false
-        val langs = languages.ifEmpty { listOf("Hindi", "English", "Hinglish", "Punjabi", "Bhojpuri", "Haryanvi") }
-        s.note("Choose how you want to dance today")
-        val modeRows = ArrayList<LinearLayout>()
-        lateinit var paint: () -> Unit
-        DK.MODES.forEach { m ->
-            val info = DK.mode(m)
-            val row = LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(12f))
-                isClickable = true; contentDescription = info.label; tag = m
-                setOnClickListener { mode = m; paint() }
-                Ui.pressable(this, 0.98f)
-            }
-            row.addView(FrameLayout(ctx), DK.llp(Ui.dpi(42f), Ui.dpi(42f)))
-            val tx = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), 0, Ui.dpi(8f), 0) }
-            tx.addView(DK.t(ctx, info.label, 15.5f, DK.INK))
-            tx.addView(DK.t(ctx, info.line, 12.5f, DK.SUB, false, 2))
-            row.addView(tx, DK.llp(0, DK.WRAP, 1f))
-            row.addView(Ui.text(ctx, "${info.fee}", 12f, One.AMBER).apply {
-                setCompoundDrawablesRelativeWithIntrinsicBounds(CoinIcon(14f), null, null, null); compoundDrawablePadding = Ui.dpi(3f)
-            })
-            modeRows.add(row)
-            s.body.addView(row, DK.llp(b = 8f))
-        }
-        s.body.addView(DK.t(ctx, "Live title (optional)", 13.5f, DK.INK), DK.llp(t = 6f, b = 6f))
-        val title = EditText(ctx).apply {
-            hint = "e.g. Bollywood Night 💃"; setHintTextColor(One.HINT); setTextColor(DK.INK); typeface = Ui.regular
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(15.5f)); isSingleLine = true; filters = arrayOf(InputFilter.LengthFilter(40))
-            background = One.field()
-            setOnFocusChangeListener { _, f -> background = One.field(f) }
-            setPadding(Ui.dpi(14f), 0, Ui.dpi(14f), 0)
-            contentDescription = "Live title"
-        }
-        s.body.addView(title, DK.llp(DK.MATCH, Ui.dpi(46f)))
-        s.body.addView(DK.t(ctx, "Language", 13.5f, DK.INK), DK.llp(t = 12f))
-        val langRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, Ui.dpi(6f), 0, Ui.dpi(2f)) }
-        val langChips = ArrayList<TextView>()
-        langs.forEach { l ->
-            val c = DK.chip(ctx, l, l == lang, 34f, 13.5f)
-            c.tag = l
-            c.setOnClickListener { lang = l; langChips.forEach { x -> DK.paintChip(x, x.tag == l) } }
-            langChips.add(c)
-            langRow.addView(c, DK.llp(DK.WRAP, Ui.dpi(34f), r = 6f))
-        }
-        s.body.addView(android.widget.HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(langRow) }, DK.llp())
-        val note = DK.t(ctx, "", 13f, One.AMBER, false, 0).apply {
-            background = GradientDrawable().apply { setColor(One.AMBER_BG); cornerRadius = Ui.dp(14f) }
-            setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f)); setLineSpacing(0f, 1.25f)
-        }
-        s.body.addView(note, DK.llp(t = 12f))
-        val err = DK.t(ctx, "", 14f, DK.ERR, true, 0).apply { visibility = View.GONE }
-        s.body.addView(err, DK.llp(t = 10f))
-        val startBox = FrameLayout(ctx)
-        val start = DK.button(ctx, "", DIcon(DIcon.PLAY, Color.WHITE, 19f, Color.WHITE), 54f)
-        val spin = DotsSpinner(ctx, Color.WHITE).apply { visibility = View.GONE; elevation = Ui.dp(8f) }
-        startBox.addView(start, DK.flp(DK.MATCH, Ui.dpi(54f)))
-        startBox.addView(spin, DK.flp(Ui.dpi(22f), Ui.dpi(22f), Gravity.CENTER))
-        s.body.addView(startBox, DK.llp(DK.MATCH, Ui.dpi(54f), t = 14f))
-        paint = {
-            modeRows.forEach { row ->
-                val on = row.tag == mode
-                row.background = GradientDrawable().apply { setColor(if (on) One.TINT else Color.WHITE); cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(if (on) 2f else 1f), if (on) DK.PURPLE else DK.LINE) }
-                val ic = row.getChildAt(0) as FrameLayout
-                ic.removeAllViews()
-                ic.background = if (on) DK.grad(DK.GRAD, 13f) else GradientDrawable().apply { setColor(DK.SOFT); cornerRadius = Ui.dp(13f) }
-                ic.addView(DK.modeIcon(ctx, row.tag as String, 20f, if (on) Color.WHITE else DK.PURPLE), DK.flp())
-                row.isSelected = on
-            }
-            val info = DK.mode(mode)
-            val sb = SpannableStringBuilder("Viewers pay ")
-            var a = sb.length; sb.append("${info.fee} coins"); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
-            sb.append(" entry once per live. You earn "); a = sb.length; sb.append("50%"); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
-            sb.append(" of the entry fees and "); a = sb.length; sb.append("70%"); sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), a, sb.length, 0)
-            sb.append(" of the gifts you receive${if (mode != "solo") " (dancers earn 70% of their own gifts)" else ""}.")
-            note.text = sb
-            if (!busy) start.showLabel(R.string.label_dance_sheets_start, info.label)
-            start.contentDescription = "Start ${info.label}"
-        }
-        start.setOnClickListener {
-            if (busy) return@setOnClickListener
-            val t = title.text.toString().trim()
-            if (t.isNotEmpty() && t.length < 3) { err.setText(R.string.label_dance_sheets_title_needs_at_least_3_letters); err.visibility = View.VISIBLE; return@setOnClickListener }
-            busy = true; err.visibility = View.GONE; start.text = ""; spin.visibility = View.VISIBLE
-            DanceApi.call("go_live", JSONObject().put("mode", mode).put("title", t).put("language", lang)) { r ->
-                busy = false; spin.visibility = View.GONE; paint()
-                val id = r.data.optJSONObject("room")?.optString("id").orEmpty()
-                if (r.ok && id.isNotEmpty()) { s.hideKeyboard(); s.close(); onLive(id) }
-                else { err.text = r.text("Could not start the live."); err.visibility = View.VISIBLE }
-            }
-        }
-        paint()
         screen.sheets.open(s)
     }
 

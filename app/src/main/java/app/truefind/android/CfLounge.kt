@@ -42,7 +42,8 @@ import org.webrtc.audio.JavaAudioDeviceModule
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * A Video Lounge's video through Cloudflare Realtime (owner, 8 Dec 2026 — server: functions/liveRtc).
+ * A Video Lounge's video through Cloudflare Realtime (owner, 8 Dec 2026 — server: functions/liveRtc). Live Dance uses it too
+ * since 28 Dec 2026 ([dance]: the same server function with dance = true; a dance sends 24 pictures a second, not 15).
  *  - watching: ONE Cloudflare session per phone; Cloudflare offers the tracks of the people sending (host + guests on
  *    seats, "a" voice / "v" camera), the phone answers. Who sends comes with every room state ("rtc.pubs").
  *  - sending (host / guest on a seat): a second session; the phone offers its microphone (and camera unless the seat
@@ -59,6 +60,7 @@ class CfLounge(
     private val listener: LoungeVideo.Listener,
     /** the server (liveRtc); the real-Cloudflare test passes its own, signed in as its test people */
     private val rtcApi: (String, JSONObject, (LiveApi.Res) -> Unit) -> Unit = { a, b, d -> LiveApi.rtc(a, b, d) },
+    private val dance: Boolean = false,
     private val onFail: (publisher: Boolean, stage: String, why: String) -> Unit,
 ) : LoungeEngine {
 
@@ -185,6 +187,9 @@ class CfLounge(
     @Volatile private var muted = false
     @Volatile private var camOff = false
     @Volatile private var paused = false
+    /** the watcher turned the sound off (Live Dance's speaker button); the pictures go on */
+    @Volatile private var soundOff = false
+    private val fps = if (dance) 24 else 15
 
     // ── who is talking ──
     private var speaking: Set<Int> = emptySet()
@@ -318,6 +323,14 @@ class CfLounge(
         listener.onRemoteVideo(0, sendingVideo)
     }
 
+    /** the voices I hear: off while the app is away or the watcher turned the sound off */
+    private fun voices() = pulled.values.forEach { pl -> if (!pl.video) try { pl.track?.setEnabled(!paused && !soundOff) } catch (t: Throwable) { } }
+    fun setSoundOff(off: Boolean) {
+        if (soundOff == off) return
+        soundOff = off
+        w.post { if (!dead) voices() }
+    }
+
     override fun setPaused(p: Boolean) {
         if (paused == p) return
         paused = p
@@ -325,7 +338,7 @@ class CfLounge(
             if (dead) return@post
             try { audioTrack?.setEnabled(!(muted || paused)) } catch (t: Throwable) { }
             camera()
-            pulled.values.forEach { pl -> if (!pl.video) try { pl.track?.setEnabled(!paused) } catch (t: Throwable) { } }
+            voices()
             w.removeCallbacks(pauseClose)
             // away for a while: stop watching (Cloudflare charges for what it sends); back: watch again
             if (paused) w.postDelayed(pauseClose, 8000)
@@ -337,6 +350,7 @@ class CfLounge(
     // ───────────────────────── the server (main thread for the call, worker for the answer) ─────────────────────────
     private fun api(action: String, body: JSONObject, done: (LiveApi.Res) -> Unit) {
         body.put("room_id", roomId)
+        if (dance) body.put("dance", true)
         main.post { rtcApi(action, body) { r -> w.post { if (!dead) done(r) } } }
     }
 
@@ -512,7 +526,7 @@ class CfLounge(
                     val pr = proxyFor(uid)
                     pr.frames = 0
                     (track as? VideoTrack)?.addSink(pr)
-                } else (track as? AudioTrack)?.setEnabled(!paused)
+                } else (track as? AudioTrack)?.setEnabled(!paused && !soundOff)
             } catch (e: Throwable) { }
         }
     }
@@ -678,7 +692,7 @@ class CfLounge(
         try {
             if (on && !capturing) {
                 capBig = bigUid != 0 && bigUid == myUid
-                if (capBig) cap.startCapture(640, 360, 15) else cap.startCapture(320, 180, 15)
+                if (capBig) cap.startCapture(640, 360, fps) else cap.startCapture(320, 180, fps)
                 capturing = true
             } else if (!on && capturing) {
                 cap.stopCapture()
@@ -692,13 +706,13 @@ class CfLounge(
         val big = bigUid != 0 && bigUid == myUid
         val cap = capturer
         if (cap != null && capturing && big != capBig) {
-            try { if (big) cap.changeCaptureFormat(640, 360, 15) else cap.changeCaptureFormat(320, 180, 15) } catch (t: Throwable) { }
+            try { if (big) cap.changeCaptureFormat(640, 360, fps) else cap.changeCaptureFormat(320, 180, fps) } catch (t: Throwable) { }
             capBig = big
         }
         try {
             videoSender?.let { s ->
                 val p = s.parameters
-                p.encodings.firstOrNull()?.let { e -> e.maxBitrateBps = if (big) 450_000 else 150_000; e.maxFramerate = 15 }
+                p.encodings.firstOrNull()?.let { e -> e.maxBitrateBps = if (big) 450_000 else 150_000; e.maxFramerate = fps }
                 s.setParameters(p)
             }
             audioSender?.let { s ->
