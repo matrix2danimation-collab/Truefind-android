@@ -723,10 +723,15 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         needs.add("A ${if (kind == "creator") VideoUpiForm.REC_SECONDS else PR.VIDEO_SECONDS}-second live selfie video (camera only)")
         needs.add("Your UPI name and UPI ID for payments")
         needs.add("Your UPI name must match your profile name, otherwise it will be rejected")
-        for (t in needs) {
+        // owner, 28 Dec 2026: a green tick only on what is really done, an empty circle on the rest (every line had a tick,
+        // also "200 minutes … you have 150"). The video and the UPI are done once the application is with the team.
+        val sent = status == "pending" || status == "approved"
+        needs.forEachIndexed { i, t ->
+            val done = sent || (i == 0 && kind == "host" && m != null && m >= needMinutes)
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(Ui.dpi(2f), Ui.dpi(9f), Ui.dpi(2f), Ui.dpi(9f)) }
-            val tick = FrameLayout(ctx).apply { background = Tf.box(PC.wineSoft, 7f) }
-            tick.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, PC.wine, 13f, 3f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            row.contentDescription = (if (done) "Done. " else "Not done yet. ") + t
+            val tick = FrameLayout(ctx).apply { background = if (done) Tf.circle(One.GREEN) else Tf.circle(Color.WHITE, 2f, One.TINT2) }
+            if (done) tick.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Color.WHITE, 13f, 3.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             row.addView(tick, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
             row.addView(PUi.para(ctx, t, 13.5f, PC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f))
             view.addView(row, lp())

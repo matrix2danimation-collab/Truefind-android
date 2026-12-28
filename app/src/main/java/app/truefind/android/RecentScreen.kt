@@ -419,10 +419,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             }
         }
 
-        /** a request's line: "You talked 12 min · 5 min ago" */
+        /** a request's line: "12 min · 5 min ago" (owner, 28 Dec 2026: without "You talked") */
         fun askLine(a: JSONObject): String {
             val ago = agoText(a.optString("at"))
-            return "You talked ${lengthText(a.optInt("seconds"))}${if (a.optString("type") == "video") " on video" else ""}${if (ago.isEmpty()) "" else " · ${if (ago == "Just now" || ago == "Yesterday") ago.lowercase(IN) else ago}"}"
+            return "${lengthText(a.optInt("seconds"))}${if (a.optString("type") == "video") " on video" else ""}${if (ago.isEmpty()) "" else " · ${if (ago == "Just now" || ago == "Yesterday") ago.lowercase(IN) else ago}"}"
         }
 
         /** the Reconnect card's line: "You talked 12 min ago · Voice · 12 min" (a call that was not picked up:
@@ -557,8 +557,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val viewH = scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         val listTop = column.top + box.top
         // the last place seen on the screen now (+2): put before anything waits
-        // (a request's card is taller than a chat's row: counted as such, so no more of them than needed are made at once)
-        val askH = Ui.dpi(142f)
+        // (a request's card is a little lower than a chat's row: counted as such, so all that show are made at once)
+        val askH = Ui.dpi(72f)
         val lastSeen = if (first) {
             val end = scroll.scrollY + viewH - listTop
             var y = 0; var n = 0
@@ -622,39 +622,54 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     /**
-     * "Reconnect with Riya?" (owner, 24 Dec 2026): a call where nobody reconnected — Reject (red) and Reconnect (green). It
-     * waits here, one card per person, until one of the two is tapped.
+     * A call where nobody reconnected (owner, 24 Dec 2026; since 28 Dec 2026, his approved picture, one short row a person:
+     * three requests filled the whole screen and pushed the chats down): her face, her name, "12 min · 1 min ago", a small
+     * red ✕ (Reject) and the green Reconnect. It waits here, one row per person, until one of the two is tapped.
      */
     private fun askCard(it: Item, a: JSONObject): View {
         val ctx = context
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
+        // a small phone: smaller buttons, and the line on two lines when it does not fit (never cut)
+        val wide = resources.displayMetrics.widthPixels / Ui.density
+        val small = wide < 390f
+        val pad = if (small) 8f else 10f; val face = if (small) 46f else 52f; val gap = if (small) 6f else 8f
+        val no = if (small) 38f else 44f; val yes = if (small) 92f else 102f
+        val room = Ui.dp(wide - 2 * One.SIDE - 2 * pad - face - (gap + 2f) - gap - no - gap - yes)
+        val card = Tf.row(ctx).apply {
             background = One.card()
-            setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(12f))
+            setPadding(Ui.dpi(pad), Ui.dpi(5f), Ui.dpi(pad), Ui.dpi(5f))
         }
-        val top = Tf.row(ctx)
-        top.addView(faceOf(it), Tf.ll(Ui.dpi(50f), Ui.dpi(50f)))
+        card.addView(faceOf(it), Tf.ll(Ui.dpi(face), Ui.dpi(54f)))
         val t = Tf.col(ctx)
-        t.addView(One.section(ctx, "Reconnect with ${it.first}?"))
-        t.addView(Tf.t(ctx, askLine(a), 13f, SUB, false).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Tf.ll(t = 3f))
-        top.addView(t, Tf.ll(0, Tf.W, 1f, l = 12f))
-        card.addView(top)
+        t.addView(One.title(ctx, it.first, 17.5f))
+        t.addView(Tf.t(ctx, "", 12.5f, SUB, false).apply {
+            val line = askLine(a)
+            text = if (paint.measureText(line) > room) line.replaceFirst(" · ", "\n") else line
+            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+        }, Tf.ll(t = 3f))
+        card.addView(t, Tf.ll(0, Tf.W, 1f, l = gap + 2f, r = gap))
+        // (a little bigger than they look: 44 high under the finger)
+        card.addView(FrameLayout(ctx).apply {
+            contentDescription = "Reject ${it.first}"
+            addView(ImageView(ctx).apply {
+                background = Tf.box(One.RED_BG, 999f); scaleType = ImageView.ScaleType.CENTER
+                setImageDrawable(Tf.lu(Lu.X, One.RED, 18f, 2.8f))
+            }, LayoutParams(Ui.dpi(no), Ui.dpi(36f), Gravity.CENTER))
+            setOnClickListener { _ -> rejectTap(it) }
+            Ui.pressable(this, .94f)
+        }, Tf.ll(Ui.dpi(no), Ui.dpi(44f)))
         val busy = opening == it.key
-        val btns = Tf.row(ctx)
-        btns.addView(One.btn(ctx, "Reject", "danger", size = 15f) { rejectTap(it) }.apply { contentDescription = "Reject ${it.first}" }, Tf.ll(0, Ui.dpi(44f), 1f, r = 10f))
-        btns.addView(Tf.row(ctx, Gravity.CENTER).apply {
-            background = One.btnBg("pay"); isClickable = true; contentDescription = "Reconnect with ${it.first}"
-            if (busy) addView(TfLoader(ctx, 18f, Color.WHITE), Tf.ll(Ui.dpi(18f), Ui.dpi(18f)))
-            else {
-                addView(ImageView(ctx).apply { setImageDrawable(Tf.lu(Lu.MessagesSquare, Color.WHITE, 17f, 2.2f)) }, Tf.ll(Ui.dpi(17f), Ui.dpi(17f), r = 7f))
-                addView(Tf.t(ctx, "Reconnect", 15f, Color.WHITE))
-            }
+        card.addView(FrameLayout(ctx).apply {
+            isClickable = true; contentDescription = "Reconnect with ${it.first}"
+            addView(FrameLayout(ctx).apply {
+                background = One.btnBg("pay")
+                if (busy) addView(TfLoader(ctx, 18f, Color.WHITE), LayoutParams(Ui.dpi(18f), Ui.dpi(18f), Gravity.CENTER))
+                else addView(Tf.t(ctx, "Reconnect", if (small) 13.5f else 14.5f, Color.WHITE), LayoutParams(-2, -2, Gravity.CENTER))
+            }, LayoutParams(-1, Ui.dpi(36f), Gravity.CENTER))
             setOnClickListener { _ -> reconnectTap(it) }
             Ui.pressable(this, .96f)
-        }, Tf.ll(0, Ui.dpi(44f), 1f))
-        card.addView(btns, Tf.ll(Tf.M, Tf.W, t = 12f))
+        }, Tf.ll(Ui.dpi(yes), Ui.dpi(44f), l = gap))
         return FrameLayout(ctx).apply {
-            setPadding(Ui.dpi(One.SIDE), 0, Ui.dpi(One.SIDE), Ui.dpi(10f)); clipToPadding = false
+            setPadding(Ui.dpi(One.SIDE), 0, Ui.dpi(One.SIDE), Ui.dpi(8f)); clipToPadding = false
             addView(card, LayoutParams(-1, -2))
         }
     }

@@ -73,6 +73,8 @@ shot() {
 }
 # the status screens (their own list; the Control Center's sets went with it on 14 Dec 2026)
 if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
+# the owner's five approved UI changes of 28 Dec 2026, on a usual and on small phones (ci/uiyes-screens.sh)
+if [ "$SET" = uiyes ]; then bash ci/uiyes-screens.sh "$APK" "$OUT"; exit 0; fi
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
 if [ "$SET" = msgx ]; then bash ci/msg-screens.sh "$APK" "$OUT"; exit 0; fi
 # the new Reconnect (owner, 30 Nov): its tab, the purple chat, the plan card (ci/rc-screens.sh)

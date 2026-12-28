@@ -868,10 +868,10 @@ class WalletScreen(
         if (showEarnings && tab == "earnings") section(earningsPanel())
 
         if (coinsView && !secret) {
-            body.addView(WV.box(ctx, false, Gravity.END).apply { addView(historyLink()) }, WV.lp(WV.MATCH, WV.WRAP, r = 2f))
-            if (offerOn) body.addView(offerCard(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, r = 2f, t = 12f))
-            body.addView(packagesHead(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, t = if (offerOn) 20f else 8f))
-            body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 22f))
+            // (owner, 28 Dec 2026: no "Transaction history" link here — the round button at the top right opens it)
+            if (offerOn) body.addView(offerCard(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, r = 2f, t = 2f))
+            body.addView(packagesHead(), WV.lp(WV.MATCH, WV.WRAP, l = 2f, t = if (offerOn) 18f else 0f))
+            body.addView(packsSection(), WV.lp(WV.MATCH, WV.WRAP, t = 6f))
             body.addView(trustGrid(), WV.lp(WV.MATCH, WV.WRAP, t = 36f))
             body.addView(termsLine(), WV.lp(WV.MATCH, WV.WRAP, t = 18f))
             noteBox()?.let { section(it) }
@@ -954,7 +954,7 @@ class WalletScreen(
         return box
     }
 
-    /** "Coin packages" (big, black) on the left, "Transaction history ▤" on the right (design 1). */
+    /** "Coin packages" (big, black) on the left, "Earn coins" on the right (it goes down to the Earn coins cards). */
     private fun packagesHead(): View {
         val r = WV.box(context, false, Gravity.CENTER_VERTICAL)
         r.addView(One.section(context, "Coin packages", 20f), WV.lp(0, WV.WRAP, weight = 1f))
@@ -966,19 +966,6 @@ class WalletScreen(
                 scroll.smoothScrollTo(0, scroll.scrollY + target[1] - from[1] - Ui.dpi(14f))
             }
         }, WV.lp(Ui.dpi(88f), Ui.dpi(44f)))
-        return r
-    }
-
-    /** "Transaction history ▤": opens the history page. */
-    private fun historyLink(): View {
-        val r = WV.box(context, false, Gravity.CENTER_VERTICAL or Gravity.END).apply {
-            isClickable = true
-            contentDescription = "Transaction history"
-            setOnClickListener { openHistory() }
-        }
-        r.setPadding(0, Ui.dpi(6f), Ui.dpi(6f), Ui.dpi(6f))
-        r.addView(WV.text(context, "Transaction history", 14f, T36.PRI, true))
-        r.addView(WIcons.view(context, WIcons.RECEIPT_LINES, T36.PRI, 20f), WV.lp(Ui.dpi(21f), Ui.dpi(21f), l = 8f))
         return r
     }
 
@@ -1224,10 +1211,10 @@ class WalletScreen(
         return "⏱ ${d}d ${h}h ${m}m ${sec}s left"
     }
 
-    /** All packs, biggest on top (owner, 27 Nov), with a little more room under the offer box. */
+    /** All packs, smallest first (owner, 28 Dec 2026). */
     private fun packsSection(): View {
         val s = WV.box(context, true)
-        s.addView(packGrid(WData.PACKS, false, 24f), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
+        s.addView(packGrid(WData.PACKS, false, 16f), WV.lp(WV.MATCH, WV.WRAP, t = 10f))
         return s
     }
 
@@ -1294,8 +1281,8 @@ class WalletScreen(
             if (centre) r.addView(Space(context), WV.lp(0, 1, weight = side))
             for (j in 0 until (if (offer) chunk.size else 3)) {
                 val p = chunk.getOrNull(j)
-                val v: View = if (p != null) PackTile(p, offer).also { it.on = picked?.id == p.id; packTiles[p.id] = it } else Space(context)
-                r.addView(v, WV.lp(0, Ui.dpi(if (offer) 155f else 160f), l = if (j > 0) if (offer) 8f else 10f else 0f, weight = 1f))
+                val v: View = if (p != null) PackTile(p, offer, chunk.any { WData.offPct(it) > 0 }).also { it.on = picked?.id == p.id; packTiles[p.id] = it } else Space(context)
+                r.addView(v, WV.lp(0, Ui.dpi(if (offer) 155f else 147f), l = if (j > 0) if (offer) 8f else 10f else 0f, weight = 1f))
             }
             if (centre) r.addView(Space(context), WV.lp(0, 1, weight = side))
             grid.addView(r, WV.lp(WV.MATCH, WV.WRAP, t = if (i > 0) rowGap else 0f))
@@ -1314,18 +1301,21 @@ class WalletScreen(
     /**
      * One coin-pack tile (owner, 27 Nov): white card, coins in the middle with "coins" under them, the price in a
      * lavender strip at the bottom (the regular-rate price struck out under it for offers and premium packs).
-     * Design 1 (owner, 27 Nov): offer cards wear a gold "% OFF" band; a chosen regular pack a purple one;
-     * "Most popular" / "Best deal" sit on the top edge. Selected = green border, light green card, green strip, green tick.
+     * Offer cards wear a gold "% OFF" band. A regular pack (owner, 28 Dec 2026, his approved picture) has no band and no
+     * struck-out price: a small green "20% OFF" under its price; "Most popular" has a purple edge. "Most popular" /
+     * "Best deal" sit on the top edge. Selected = purple border, light purple card, purple strip, a tick.
+     * [offRow]: somebody in this row has a discount, so every price of the row stands on the same line.
      */
     private val PILES = intArrayOf(R.drawable.wallet_pile1, R.drawable.wallet_pile2, R.drawable.wallet_pile3, R.drawable.wallet_pile4,
         R.drawable.wallet_pile5, R.drawable.wallet_pile6, R.drawable.wallet_pile7, R.drawable.wallet_pile8)
 
-    private inner class PackTile(val p: WPack, val offer: Boolean) : FrameLayout(context) {
+    private inner class PackTile(val p: WPack, val offer: Boolean, offRow: Boolean) : FrameLayout(context) {
         private val strip: LinearLayout
         private val tick: View
         private var priceTv: TextView? = null
         private var wasTv: TextView? = null
-        private var offBand: View? = null
+        private var offTv: TextView? = null
+        private val popular = p.tag == "Most popular"
         var on = false
             set(v) { if (field != v) { field = v; paint() } }
 
@@ -1338,8 +1328,8 @@ class WalletScreen(
             contentDescription = "${wRupees(p.coins)} coins for ₹${wRupees(p.price)}" +
                 (if (WData.offPct(p) > 0) ", ${WData.offPct(p)}% off" else "") + (p.tag?.let { ", $it" } ?: "")
             val col = WV.box(context, true, Gravity.CENTER_HORIZONTAL)
-            // 28 Nov (owner): room at the top for the % OFF band (and the tag pill above it) so nothing covers the coins
-            col.setPadding(0, Ui.dpi(if (offer) 24f else 29f), 0, 0)
+            // 28 Nov (owner): room at the top of an offer card for its % OFF band, so nothing covers the coins
+            col.setPadding(0, Ui.dpi(if (offer) 24f else 16f), 0, 0)
             col.addView(android.widget.ImageView(context).apply {
                 setImageResource(PILES[(p.art - 1).coerceIn(0, PILES.size - 1)])
                 scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -1352,12 +1342,16 @@ class WalletScreen(
             strip = WV.box(context, true, Gravity.CENTER).apply { setPadding(0, Ui.dpi(7f), 0, Ui.dpi(7f)) }
             strip.addView(WV.text(context, "₹${wRupees(p.price)}", 15.5f, One.SUB, true, 19f).apply { gravity = Gravity.CENTER })
             priceTv = strip.getChildAt(0) as TextView
-            if (was > 0) strip.addView(WV.text(context, "₹${wRupees(was)}", 11f, One.HINT, true, 14f).apply {
+            if (offer && was > 0) strip.addView(WV.text(context, "₹${wRupees(was)}", 11f, One.HINT, true, 14f).apply {
                 gravity = Gravity.CENTER
                 paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
                 wasTv = this
             })
-            col.addView(strip, WV.lp(WV.MATCH, Ui.dpi(if (was > 0) 48f else 40f)))
+            if (!offer && offRow) strip.addView(WV.text(context, if (WData.offPct(p) > 0) "${WData.offPct(p)}% OFF" else " ", 11f, One.GREEN, true, 14f).apply {
+                gravity = Gravity.CENTER
+                offTv = this
+            })
+            col.addView(strip, WV.lp(WV.MATCH, Ui.dpi(if (!offer || was > 0) 48f else 40f)))
             addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             // design 1: a gold "18% / OFF" band hangs from the top edge of each offer card (the true discount from
             // the struck-out price, never more)
@@ -1367,13 +1361,6 @@ class WalletScreen(
             if (offer && off > 0) addView(MoreBandView(context, off, "OFF"), LayoutParams(Ui.dpi(30f), Ui.dpi(34f), Gravity.TOP or Gravity.START).apply {
                 leftMargin = Ui.dpi(6f); topMargin = Ui.dpi(bandTop)
             })
-            // a regular pack: a purple "20% / OFF" band in the same place — shown from the start, not only when tapped (owner, 28 Nov)
-            if (!offer && off > 0) {
-                offBand = MoreBandView(context, off, "OFF", Ui.c("#9178FF"), Ui.c("#7354FF"), Ui.c("#4929D7"))
-                addView(offBand, LayoutParams(Ui.dpi(30f), Ui.dpi(34f), Gravity.TOP or Gravity.START).apply {
-                    leftMargin = Ui.dpi(6f); topMargin = Ui.dpi(bandTop)
-                })
-            }
             // the tag sits on the top edge, in the middle: a purple pill, white words, a gold star on "Best deal"
             p.tag?.let { tag ->
                 val words: CharSequence = if (tag == "Best deal") android.text.SpannableStringBuilder("★ Best deal").apply {
@@ -1398,13 +1385,14 @@ class WalletScreen(
         private fun paint() {
             val green = T36.PRI
             val r = Ui.dp(One.R_CARD)
-            background = if (on) WV.round(One.TINT, One.R_CARD, green, 2f) else One.card()
+            background = if (on) WV.round(One.TINT, One.R_CARD, green, 2f) else if (popular) WV.round(Color.WHITE, One.R_CARD, One.PRI, 2f) else One.card()
             strip.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(if (on) green else T36.SURF2)
                 cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r)
             }
             priceTv?.setTextColor(if (on) Color.WHITE else T36.PRI_D)
             wasTv?.setTextColor(if (on) Color.argb(210, 255, 255, 255) else One.HINT)
+            offTv?.setTextColor(if (on) Color.WHITE else One.GREEN)
             tick.visibility = if (on) View.VISIBLE else View.GONE
             isSelected = on
         }

@@ -33,21 +33,21 @@ data class WPayout(val paidTotal: Double, val amount: Double, val at: String, va
 
 object WData {
     // Coin packs (price in ₹ → coins), owner's price list (27 Nov): 15 coins = 1 minute of calling,
-    // regular ≈ ₹10 a minute, premium ≈ ₹8 a minute. Shown biggest first (owner: big packs on top, small ones
-    // further down). Keep in sync with the server's shared/playProducts.ts and Play Console (coins_<id>).
+    // regular ≈ ₹10 a minute, premium ≈ ₹8 a minute. Shown smallest first (owner, 28 Dec 2026, his approved
+    // picture: ₹15 is the first thing a new member sees; it was biggest first, ₹49,999 on top, since 27 Nov). Keep in sync with the server's shared/playProducts.ts and Play Console (coins_<id>).
     val PACKS = listOf(
-        WPack("c49999", 49999, 93750, 8),
-        WPack("c25999", 25999, 48750, 7),
-        WPack("c12999", 12999, 24375, 7),
-        WPack("c4999", 4999, 9375, 6, "Best deal"),
-        WPack("c2599", 2599, 4875, 5),
-        WPack("c1499", 1499, 2820, 5),
-        WPack("c799", 799, 1500, 4),
-        WPack("c399", 399, 750, 4, "Most popular"),
-        WPack("c199", 199, 375, 3),
-        WPack("r149", 149, 225, 3),
-        WPack("r60", 60, 90, 2),
         WPack("r15", 15, 22, 1),
+        WPack("r60", 60, 90, 2),
+        WPack("r149", 149, 225, 3),
+        WPack("c199", 199, 375, 3),
+        WPack("c399", 399, 750, 4, "Most popular"),
+        WPack("c799", 799, 1500, 4),
+        WPack("c1499", 1499, 2820, 5),
+        WPack("c2599", 2599, 4875, 5),
+        WPack("c4999", 4999, 9375, 6, "Best deal"),
+        WPack("c12999", 12999, 24375, 7),
+        WPack("c25999", 25999, 48750, 7),
+        WPack("c49999", 49999, 93750, 8),
     )
 
     // First time offer (once only; the server checks it too): more coins than the regular rate.

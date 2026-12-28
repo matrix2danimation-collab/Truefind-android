@@ -35,6 +35,7 @@ import android.widget.TextView
 import app.truefind.android.Compat
 import app.truefind.android.TfLoader
 import app.truefind.android.T36
+import androidx.core.graphics.toColorInt
 import app.truefind.android.Ui
 import org.json.JSONObject
 import kotlin.math.sqrt
@@ -105,6 +106,9 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         background = One.btnBg()
         setOnClickListener { if (!busy && !passed && !sent) send(false) }
     }
+    /** under the boxes: what will happen, and once the code has gone what happened (owner, 28 Dec 2026: it said "will be
+     *  sent", with a green tick, before and after) */
+    private val codeNote = T36.t(ctx, "", 13f, One.SUB, 400)
     private val errV = WK.err(ctx)
     private val cta = Cta(ctx, "Verify & Continue")
     private val tick = object : Runnable {
@@ -134,7 +138,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val otp = FrameLayout(ctx)
         otp.addView(boxes, LayoutParams(-1, -1)); otp.addView(hidden, LayoutParams(-1, -1))
         sheet.addView(otp, LK.lp(-1, Ui.dpi(48f), t = 8f))
-        sheet.addView(T36.t(ctx, "✓  A 6-digit code will be sent on WhatsApp", 13f, One.GREEN, 400), LK.lp(-1, -2, t = 8f))
+        sheet.addView(codeNote, LK.lp(-1, -2, t = 8f))
         sheet.addView(errV, WK.errLp())
         sheet.addView(cta, LK.lp(-1, -2, t = 18f))
         sheet.addView(T36.t(ctx, "Private & secure login", 13f, One.SUB, 400).apply {
@@ -180,6 +184,8 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         if (!alive) return
         sendButton.isEnabled = !busy && !sent && !passed
         sendButton.text = if (sent) "Sent ✓" else "Send OTP"
+        codeNote.text = if (sent) "✓  Code sent on WhatsApp" else "A 6-digit code will be sent on WhatsApp"
+        codeNote.setTextColor(if (sent) One.GREEN else One.SUB)
         number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty())
         input.isEnabled = !busy && !passed
         hidden.isEnabled = sent && !busy && !passed
@@ -419,13 +425,15 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
     private fun box(kind: String): CssBox = fills.getOrPut(kind) {
         when (kind) {
             "active" -> CssBox(Color.WHITE, rDp, 2f, if (bad) LK.bad else T36.PRI)
-            "filled" -> CssBox(Color.WHITE, rDp, 1.5f, T36.LINE)
+            "filled" -> CssBox(Color.WHITE, rDp, 1.5f, LINE)
             "activeBad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
             "filledBad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
             "bad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
-            else -> CssBox(Color.WHITE, rDp, 1.5f, T36.LINE)
+            else -> CssBox(Color.WHITE, rDp, 1.5f, LINE)
         }
     }
+    /** a little darker than a card's edge: the empty boxes could hardly be seen (owner, 28 Dec 2026) */
+    private val LINE = "#C4B9EC".toColorInt()
     private val layerPaint = Paint()
     override fun onDraw(c: Canvas) {
         val gap = Ui.dp(gapDp)
