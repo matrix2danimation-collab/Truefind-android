@@ -138,8 +138,8 @@ class SvgDrawable(private var src: String, private val sizeDp: Float = 24f, priv
     private var shadows: List<Svg.Shadow> = emptyList()
     fun withShadows(list: List<Svg.Shadow>): SvgDrawable { shadows = list; return this }
     fun set(newSrc: String) { if (newSrc != src) { src = newSrc; invalidateSelf() } }
-    override fun getIntrinsicWidth() = G.dpi(sizeDp)
-    override fun getIntrinsicHeight() = G.dpi(sizeDp)
+    override fun getIntrinsicWidth() = app.truefind.android.Ui.dpi(sizeDp)
+    override fun getIntrinsicHeight() = app.truefind.android.Ui.dpi(sizeDp)
     override fun draw(c: Canvas) {
         val b = bounds
         val w = b.width(); val h = b.height()

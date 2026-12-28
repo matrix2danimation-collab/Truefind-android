@@ -903,7 +903,7 @@ class CallView(
             val money = when {
                 s.practice && !s.previewStore && s.mode != CallSession.Mode.PREVIEW -> "Demo"
                 s.billingDelayed -> "Syncing…"
-                else -> s.coins?.let { wRupees(it) } ?: "…"   // (1,250 — as on every other page)
+                else -> s.coins?.let { wRupees(Math.floor(it.toDouble()).toLong()) } ?: "…"   // (whole coins, like 1,64,088: with the paise the number had no room, owner 28 Dec 2026)
             }
             put(ticket.amount, money)
             ticket.contentDescription = "Your coins: $money. Add coins"

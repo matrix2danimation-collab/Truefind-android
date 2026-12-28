@@ -87,6 +87,13 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
             return "We could not sign you in right now. Please try again in a minute. (Code: $c)"
         }
 
+        private fun codeOf(r: app.truefind.android.Api.Result) = r.data.optString("error_code").ifBlank { r.data.optString("code") }
+        /** the WhatsApp sender did not answer in time (it was waking up) */
+        fun hookSlow(r: app.truefind.android.Api.Result): Boolean = !r.ok && codeOf(r).startsWith("hook_timeout")
+        /** "you can only ask again after N seconds": N, else 0 */
+        fun waitSeconds(r: app.truefind.android.Api.Result): Int =
+            Regex("after (\\d+) seconds?").find(app.truefind.android.Supa.authMessage(r.data))?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
         /** Supabase Auth's answer to "send the OTP", in the words the person reads */
         fun sendError(r: app.truefind.android.Api.Result): String {
             if (r.status == 0) return "Could not send the OTP. Please check your internet and try again."
@@ -282,17 +289,42 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
                 main.post { done(ok.data.optString("error")) }
                 return@execute
             }
-            val r = app.truefind.android.Supa.auth("POST", "otp", JSONObject().put("phone", "+91$p"))
+            var r = app.truefind.android.Supa.auth("POST", "otp", JSONObject().put("phone", "+91$p"))
+            // the WhatsApp sender was still waking up (28 Dec 2026: he got "Could not send" although it needed only a moment):
+            // asked once more by itself, nothing shown
+            if (hookSlow(r)) { android.util.Log.i("TFDBG", "login: otp once more"); r = app.truefind.android.Supa.auth("POST", "otp", JSONObject().put("phone", "+91$p")) }
             main.post {
                 android.util.Log.i("TFDBG", "login: otp sent ${r.status}")
-                if (!r.ok) { done(sendError(r)); return@post }
+                // a code went to this number less than a minute ago (the app was closed meanwhile …): that one still works
+                val wait = if (r.ok) 0 else waitSeconds(r)
+                if (!r.ok && wait == 0) { done(sendError(r)); return@post }
+                alreadySent = !r.ok
                 otpSent = true
                 demoOtp = ""
                 otpPhone = p
-                sentAt = SystemClock.elapsedRealtime()
+                sentAt = SystemClock.elapsedRealtime() - (if (wait > 0) (RESEND_SECONDS - wait).coerceAtLeast(0) * 1000L else 0L)
                 done("")
             }
         }
+    }
+    /** the code in use went out a moment before this visit (its own words under the boxes) */
+    var alreadySent = false; private set
+
+    private var wokenAt = 0L
+    /** the number page is open: the WhatsApp sender is woken up, so the code goes out at once when it is asked for */
+    fun wakeSender() {
+        if (LoginApi.demo != null) return
+        val now = SystemClock.elapsedRealtime()
+        if (wokenAt != 0L && now - wokenAt < 60_000L) return
+        wokenAt = now
+        Thread {
+            var c: java.net.HttpURLConnection? = null
+            try {
+                c = java.net.URL("${app.truefind.android.Supa.API}/send-sms").openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 12000; c.requestMethod = "GET"
+                android.util.Log.i("TFDBG", "login: sender awake ${c.responseCode}")
+            } catch (e: Throwable) { /* only a head start */ } finally { try { c?.disconnect() } catch (e: Throwable) { } }
+        }.start()
     }
 
     /** the Login screen's button: a code sent less than a minute ago to the same number is reused */

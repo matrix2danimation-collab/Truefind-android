@@ -41,10 +41,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import app.truefind.android.games.GameApi
 import app.truefind.android.games.GameVoice
-import app.truefind.android.games.GamesDemo
-import app.truefind.android.games.GamesLayer
 import app.truefind.android.login.LoginLayer
 import org.json.JSONObject
 
@@ -101,7 +98,6 @@ class MainActivity : ComponentActivity() {
     private var chatRoom: ChatRoom? = null
     private lateinit var wallet: WalletScreen
     private var walletPreviewing = false
-    private lateinit var games: GamesLayer
     /** calls drawn by the phone: the incoming screen, the call screen, the Return pill (CallManager) */
     private lateinit var calls: CallManager
     private var callPreview = ""
@@ -329,8 +325,6 @@ class MainActivity : ComponentActivity() {
         // a message, like or note arrived while the app is open: the red number on Find is asked again
         Push.onMessage = { t -> runOnUiThread {
             if (::work.isInitialized && (t == "msg" || t == "like" || t == "info")) work.unreadSoon(300)
-            // a member is calling this expert for a booked session (owner, 7 Dec 2026): Expert Talk looks at once
-            if (t == "et" && ::pages.isInitialized) pages.expert.watchNow()
         } }
         Push.onCall = { id -> runOnUiThread { if (::calls.isInitialized) calls.pushWhileOpen(id) } }
         Push.init(this)
@@ -417,7 +411,6 @@ class MainActivity : ComponentActivity() {
         explore.myRaws = { pages.home.myPhotoRaws() }   // (I stand on the stage while Explore looks for someone)
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
-        pages.nav.onGames = { x, y -> openGamesIntro(x, y) }
         pages.nav.exploreLift = { explore.panelPx.toFloat() }
         pages.host = object : NativePages.Host {
             override fun go(path: String, state: JSONObject?, replace: Boolean) = navigate(path, state, replace)
@@ -480,8 +473,6 @@ class MainActivity : ComponentActivity() {
         root.addView(wallet, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         boot("wallet")
-        games = GamesLayer(this, { p, state -> navigate(p, state) }, { fallback -> if (!goBack()) navigate(fallback) })
-        root.addView(games, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         GameVoice.micAsker = { done ->
             if (has(Manifest.permission.RECORD_AUDIO)) done(true)
             else {
@@ -491,7 +482,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        boot("games")
         dance = LiveDanceScreen(this, object : LiveDanceScreen.Nav {
             override fun go(path: String) = navigate(path)
             override fun replace(path: String) = navigate(path, null, true)
@@ -611,23 +601,12 @@ class MainActivity : ComponentActivity() {
             override fun unread(n: Int) { pages.nav.unread = n }
             override fun rejected() { sessionRejected() }
             override fun offline(on: Boolean) { note(if (on) "the sign-in could not be checked (no answer from the server)" else "the server answers again"); status.setSessionOffline(on) }
-            // an Expert Talk expert uses the whole app (owner, 7 Dec 2026): no page is closed to her any more; her phone
-            // only watches for a member calling her for a booked session (ExpertTalkScreen.watch)
-            override fun expert(on: Boolean) { pages.expertAccount = on; pages.expert.watch(on) }
+            // (Expert Talk is gone from the app: owner, 28 Dec 2026)
+            override fun expert(on: Boolean) { }
             override fun barShown(): Boolean = pages.navShown
         })
-        // an expert away from Expert Talk (owner, 7 Dec 2026): a member calling her for a session brings Expert Talk up —
-        // never in the middle of another call, a game, a live or Live Dance (there: a buzz and a note)
-        pages.expert.canJump = {
-            val p = pathOnly(path)
-            !calls.busyWithCall && !(p.startsWith("/games/") || p.startsWith("/live/") || p == "/dance" || p.startsWith("/dance/") ||
-                p.startsWith("/call/") || p == "/demo-call")
-        }
-
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // the Games button's opening: Back ends it at once (Games open, everything in place)
-                gamesIntro?.let { if (it.running) { it.skip(); return } }
                 backAt = uptime()
                 if (::login.isInitialized && login.shown && login.onBack()) return
                 if (status.onBack()) return
@@ -644,7 +623,6 @@ class MainActivity : ComponentActivity() {
                 chatRoom?.let { r -> if (r.isVisible) { if (!r.back()) chatBack(); return } }
                 if (wallet.isVisible && wallet.onBack()) return
                 if (pages.onBack()) return
-                if (games.isVisible && games.onBack()) return
                 if (explore.isVisible && explore.onBack()) return
                 if (goOnline.isVisible && goOnline.onBack()) return
                 if (secret.isVisible && secret.back()) return
@@ -673,11 +651,9 @@ class MainActivity : ComponentActivity() {
         })
 
         // test mode (emulator pictures on GitHub only): the native call screens with made-up data
+        if (BuildConfig.SELF_UPDATE) Demo.slow = intent?.getBooleanExtra("tf_slow", false) == true
         val callScene = intent?.getStringExtra("tf_call").orEmpty()
         if (callScene.isNotEmpty() && BuildConfig.SELF_UPDATE) { startCallPreview(callScene); return }
-        // test mode (emulator pictures on GitHub only): a native games screen with made-up data
-        val gamesPreview = intent?.getStringExtra("tf_games").orEmpty()
-        if (gamesPreview.isNotEmpty() && BuildConfig.SELF_UPDATE) { startGamesPreview(gamesPreview); return }
         // test mode (emulator pictures on GitHub only): the native Wallet with made-up data
         val walletScene = intent?.getStringExtra("tf_wallet").orEmpty()
         if (walletScene.isNotEmpty() && BuildConfig.SELF_UPDATE) { startWalletPreview(walletScene); return }
@@ -701,8 +677,6 @@ class MainActivity : ComponentActivity() {
             row("TfLoader (Expert Talk, Profile…)", TfLoader(this, 30f), 30f)
             row("WSpinner (Wallet)", WSpinner(this, 26f, Ui.c("#6C4BFF")), 26f)
             row("DotsSpinner (Live Dance)", DotsSpinner(this), 28f)
-            row("Games loader", app.truefind.android.games.TfSpinner(this, 28f), 28f)
-            row("Games loader on purple", app.truefind.android.games.TfSpinner(this, 22f, true), 22f, dark = true)
             setContentView(col)
             return
         }
@@ -996,8 +970,8 @@ class MainActivity : ComponentActivity() {
     private fun known(p: String): Boolean =
         p == "/" || p == "/home" || p == "/explore" || p == "/chats" || p == "/wallet" || p == "/profile" || p == "/profile/edit" ||
             p == "/register/verification" || p == "/secret-app" || p == "/reconnect-map" || Regex("^/chat/[^/]+$").matches(p) ||
-            p == "/games" || p.startsWith("/games/") || p == "/dance" || p.startsWith("/dance/") || p == "/live" || p.startsWith("/live/") ||
-            p == "/open-chat" || p == "/expert-talk" || p == "/dashboard" || p == "/secret-earnings"
+            p == "/dance" || p.startsWith("/dance/") || p == "/live" || p.startsWith("/live/") ||
+            p == "/open-chat" || p == "/dashboard" || p == "/secret-earnings"
     /** where [target] really leads: an unknown address is Home */
     private fun guard(target: String): String {
         var p = pathOnly(target)
@@ -1048,71 +1022,6 @@ class MainActivity : ComponentActivity() {
         nativeNavAt = uptime()
         router.go(t, if (t == full) state else null, replace)
     }
-    // ═════════════════ the round Games button's opening (owner, 1 Dec) ═════════════════
-    private var gamesIntro: GamesIntro? = null
-    /**
-     * The round Games button: the owner's approved opening ("D Premium" with the weighted landing "C", GamesIntro) — the
-     * white comes out of the button like the Claude app's light / dark switch, over the whole screen with the clock's strip;
-     * the white pad stands still in the middle with "Games" under it (owner, 1 Dec, later: no wiggle), flies into the Games
-     * page's Top Games card and sticks there, then the game cards come up. [x] / [y]: the button's centre in [root].
-     * Phones with animations off open Games straight away.
-     */
-    private fun openGamesIntro(x: Float, y: Float) {
-        if (gamesIntro != null) return
-        val decor = window.decorView as? ViewGroup
-        if (decor == null || GamesIntro.animationsOff() || PageFx.off(this)) { pages.go("/games"); return }
-        val gi = gamesIntroOver(decor,
-            open = { PageFx.instantNext(); pages.go("/games") },
-            ended = { v -> decor.removeView(v); if (gamesIntro === v) gamesIntro = null })
-        gamesIntro = gi
-        val at = IntArray(2); root.getLocationInWindow(at)
-        gi.start(at[0] + x, at[1] + y)
-    }
-
-    /** the opening laid over the whole window (the white covers the clock's strip too); the clock turns dark when the white reaches it */
-    private fun gamesIntroOver(decor: ViewGroup, open: () -> Unit, ended: (GamesIntro) -> Unit): GamesIntro {
-        val gi = GamesIntro(this, open, hub = { if (::games.isInitialized) games.introHub() else null }, ended = ended)
-        val at = IntArray(2); root.getLocationInWindow(at)
-        // the page's own part of the window (under the clock's strip): the pad stands in its middle, as before
-        gi.area((at[0] + root.paddingLeft).toFloat(), (at[1] + root.paddingTop).toFloat(),
-            (root.width - root.paddingLeft - root.paddingRight).toFloat(), (root.height - root.paddingTop - root.paddingBottom).toFloat())
-        gi.strip(decor.width / 2f, (at[1] + root.paddingTop) / 2f)
-        gi.onStrip = { navyStatusBar() }   // the clock stays white on the navy strip (owner, 3 Dec 2026)
-        gi.elevation = Ui.dp(400f)
-        decor.addView(gi, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        return gi
-    }
-
-    /**
-     * Test film of the Games button's opening: one frame at a time — each frame is drawn, "film frame <n> ready" goes to the
-     * test log, and the next frame comes when the test computer has taken its picture (broadcast …FILM_NEXT). 60 frames a
-     * second for the white and the pad's way to the middle, 30 a second after that, up to 3 s.
-     */
-    private fun filmGamesIntro(gi: GamesIntro) {
-        val times = ArrayList<Float>()
-        times.add(-1f)                                                     // Home, just before the tap
-        var tt = 0f
-        while (tt < 699.9f) { times.add(tt); tt += 1000f / 60f }
-        tt = 700f
-        while (tt <= 3000.1f) { times.add(tt); tt += 1000f / 30f }
-        var n = 0
-        val ready = Runnable { android.util.Log.i("TFDBG", "film frame $n ready ${times[n].toInt()}") }
-        gi.filmTo(times[0])
-        root.postDelayed(ready, 800)
-        ContextCompat.registerReceiver(this, object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, i: Intent) {
-                root.post {
-                    if (n + 1 >= times.size) { android.util.Log.i("TFDBG", "film end"); return@post }
-                    n++
-                    gi.filmTo(times[n])
-                    // the frame Games opens in (under the white) gets a little longer to lay the page out
-                    root.postDelayed(ready, if (times[n] in 470f..520f) 1200L else 350L)
-                }
-            }
-        }, IntentFilter("app.truefind.android.FILM_NEXT"), ContextCompat.RECEIVER_EXPORTED)
-        android.util.Log.i("TFDBG", "preview open games intro film ${times.size}")
-    }
-
     /** [n] pages back; false when there is no page behind */
     private var exitAskAt = 0L
     private fun exitTip() {
@@ -1194,7 +1103,7 @@ class MainActivity : ComponentActivity() {
     private var moveHint: Router.Move? = null   // what the app's own history just did (read once by the next move check)
     private var lastMove: Router.Move? = null   // the same, kept: a page opened afresh starts at its top, a page gone back to stays where it was
     private fun pageViews(): List<View> = buildList {
-        add(explore); add(goOnline); add(secret); add(wallet); add(games); add(dance); add(live)
+        add(explore); add(goOnline); add(secret); add(wallet); add(dance); add(live)
         if (::login.isInitialized) add(login)
         chatRoom?.let { add(it) }
         addAll(pages.pageViews)
@@ -1218,7 +1127,7 @@ class MainActivity : ComponentActivity() {
     /** Shows the native screens that fit the page now, and moves to it the way FRND does when the page changes. */
     private fun update() {
         // while the screens are still being made (onCreate), just show what fits
-        if (!::dance.isInitialized || !::live.isInitialized || !::wallet.isInitialized || !::games.isInitialized || !::login.isInitialized || !::work.isInitialized) { updateNow(); return }
+        if (!::dance.isInitialized || !::live.isInitialized || !::wallet.isInitialized || !::login.isInitialized || !::work.isInitialized) { updateNow(); return }
         Perf.lap("<")
         val hint = moveHint; moveHint = null
         val before = shownPage()
@@ -1242,7 +1151,6 @@ class MainActivity : ComponentActivity() {
         readyTabs()
         fxPath = toPath; fxIdx = routeIdx
         if (fromPath.isEmpty()) return                       // the app just opened: no move
-        if (PageFx.takeInstant()) { PageFx.finish(); return } // the Games button's white opening covers this change (GamesIntro)
         val now = uptime()
         val webToWeb = before == null && after == null
         if (webToWeb) return                                 // the sign-in web page moves its own pages
@@ -1251,17 +1159,13 @@ class MainActivity : ComponentActivity() {
         val tA = tabIndex(fromPath); val tB = tabIndex(toPath)
         // the app's own history says which way it went; on the sign-in pages: a Back a moment ago, or an earlier place in the history
         val goingBack = if (native && hint != null) hint == Router.Move.POP else (now - backAt < 1500 || (routeIdx >= 0 && fromIdx >= 0 && routeIdx < fromIdx))
-        // the round Games button (owner, 1 Dec): Games opens inside a circle growing out of the button
         val bA = barIndex(fromPath); val bB = barIndex(toPath)
         val barTab = PageFx.takeBarTap() && bA >= 0 && bB >= 0 && bA != bB && !goingBack
-        val toGames = pathOnly(toPath).let { it == "/games" || it.startsWith("/games/") }
-        val reveal = if (toGames && !goingBack && after != null) PageFx.takeReveal() else null
         // two pages of the bottom bar, both with the bar (owner, 7 Dec 2026: "exactly FRND"): FRND's bar pages are one row
         // side by side — a tap, the phone's Back or any other way from one to the other slides that row, and the pages
         // in between pass by
         val barRow = bA >= 0 && bB >= 0 && bA != bB && before != null && after != null && navBefore && navAfter
         val kind = when {
-            reveal != null -> PageFx.Kind.REVEAL
             barRow -> PageFx.Kind.TAB
             native && hint == Router.Move.POP -> PageFx.Kind.POP
             tA >= 0 && tB >= 0 && tA != tB -> PageFx.Kind.TAB
@@ -1297,10 +1201,7 @@ class MainActivity : ComponentActivity() {
                 withFrom = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 withTo = if (navAfter && !navBefore) listOf(pages.nav) else emptyList(),
                 onEnd = { settle() })
-            PageFx.Kind.REVEAL -> PageFx.run(root, kind, fromV, toV,
-                // the bar (with the button) stays under the circle until Games covers it
-                lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
-                origin = reveal, onEnd = { settle() })
+            PageFx.Kind.REVEAL -> Unit   // (was the Games button's circle; no games any more)
             PageFx.Kind.PUSH -> PageFx.run(root, kind, fromV, toV,
                 lowerExtras = if (navBefore && !navAfter) listOf(pages.nav) else emptyList(),
                 // Reconnect's pink bar comes in with its page
@@ -1373,8 +1274,7 @@ class MainActivity : ComponentActivity() {
     /** the pages that stay ready while hidden (KeepPage) */
     private fun keptPages(): List<KeepPage> = buildList {
         addAll(listOf(pages.home, explore, goOnline, pages.recent, wallet, secret, pages.profile))
-        // the bar's Live Room page and Expert Talk stay ready while hidden too (owner, 3 Dec 2026)
-        add(pages.expert)
+        // the bar's Live page stays ready while hidden too (owner, 3 Dec 2026)
         add(pages.openChat)
         if (::live.isInitialized) add(live)
     }
@@ -1579,7 +1479,6 @@ class MainActivity : ComponentActivity() {
         val girl = GoOnlineMode.isGirl(this)
         pages.nav.girlExplore = girl
         pages.nav.girlOnline = girl && GoOnlineMode.online(this)
-        pages.expertAccount = ::work.isInitialized && work.isExpert
         Perf.lap("updateNow: dance, live")
         val navTop = pages.update(inApp)
         Perf.lap("updateNow: pages.update")
@@ -1631,8 +1530,6 @@ class MainActivity : ComponentActivity() {
         // opened afresh (a tap, not Back): the Wallet starts at its top on the tab its address asks for (owner, 19 Nov)
         wallet.setShown(showWallet, search.removePrefix("?"), fresh = lastMove != Router.Move.POP)
         Perf.lap("updateNow: wallet")
-        if (!previewing) games.setRoute(path, inApp, false)
-        Perf.lap("updateNow: games")
         // maintenance / announcement / blocked / error screens, "Never miss a call"
         if (::status.isInitialized && ::notify.isInitialized && ::rules.isInitialized) {
             status.update(path + search, Api.token.isNotEmpty(), covered)
@@ -1716,14 +1613,12 @@ class MainActivity : ComponentActivity() {
         preview = ""
         native = true
         calls.enabled = true
-        app.truefind.android.games.GameApi.demo = true
         fun say(s: String) = android.util.Log.i("TFBACK", s)
         fun here() = router.path + router.search
         val cases: List<Pair<String, List<String>>> = listOf(
             "Explore" to listOf("/explore"),
             "Open Chat" to listOf("/open-chat"),
             "Reconnect" to listOf("/chats"),
-            "Games" to listOf("/games"),
             "Wallet" to listOf("/wallet"),
             "Profile" to listOf("/profile"),
             "Profile > Edit profile" to listOf("/profile", "/profile?edit=1"),
@@ -1857,8 +1752,6 @@ class MainActivity : ComponentActivity() {
         // after ~4 minutes, so each half is short. Every step starts from Home.
         val from = intent.getIntExtra("tf_fx_from", 1)
         val to = intent.getIntExtra("tf_fx_to", 11)
-        // (the games list with made-up answers, for the Games button's steps)
-        if (to >= 12) app.truefind.android.games.GameApi.demo = true
         fun frozenStep(k: Int, what: String, act: () -> Unit) {
             say("$k $what")
             PageFx.freezeAt = 0.45f
@@ -1879,10 +1772,10 @@ class MainActivity : ComponentActivity() {
             "Reconnect Home -> Map (its own tab)" to { navigate("/reconnect-map") },
             "Reconnect -> Recent (back, two pages)" to { goBack(2) },
             // test set "gamesfab" (12–15): the round Games button above the bar — its tap, the circle, Back, and on Explore
-            "Home -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
-            "Games -> Home (back)" to { goBack() },
+            "Home -> Wallet" to { navigate("/wallet") },
+            "Wallet -> Home (back)" to { goBack() },
             "Home -> Explore (tab: the button rises above Voice / Video / Random)" to { navigate("/explore") },
-            "Explore -> Games (round Games button: the circle)" to { pages.nav.tapGames() },
+            "Explore -> Home (tab)" to { navigate("/") },
             // test set "barfx" (16–19, owner 3 Dec 2026): all five bar pages keep the bar and slide side by side; Back as on Go Online
             "Home -> Live (bar tap: the row slides, Explore passes by, the bar stays)" to { PageFx.barTap(); navigate("/live") },
             "Live -> Open Chat (bar tap: side by side, the bar stays)" to { PageFx.barTap(); navigate("/open-chat") },
@@ -2018,9 +1911,6 @@ class MainActivity : ComponentActivity() {
                 // (as a tapped notification opens it, with the member's profile still open: the profile must go, 23 Dec 2026)
                 "Dashboard" to { router.reset("/"); pushOpen(Intent().putExtra(Push.EXTRA_URL, "/dashboard"), false) },
                 "Verification" to { navigate("/register/verification") },
-                "Games" to { router.reset("/"); navigate("/games") },
-                "Heart Chase" to { navigate("/games/heart-chase") },
-                "Mood Changer" to { router.reset("/games"); navigate("/games/mood-changer") },
                 "Live Dance" to { router.reset("/"); navigate("/dance") },
                 "Home again" to { router.reset("/") },
                 // logging out ends on the sign-in pages; the test shows them with made-up answers (no real server)
@@ -2178,35 +2068,6 @@ class MainActivity : ComponentActivity() {
             DemoHome.myRing = intent.getStringExtra("tf_myring").orEmpty()   // (test: my own bought ring on Home's photo, 8 Dec 2026)
             demoCoins()
             watchFrames()
-            // test pictures / test film of the round Games button's opening (owner, 1 Dec): "games-intro-<ms>" = Home, then the
-            // opening stopped at that time; "games-intro-film" = the opening one frame at a time (filmGamesIntro)
-            val intro = intent.getStringExtra("tf_open").orEmpty().takeIf { preview.startsWith("home") && it.startsWith("games-intro-") }
-            if (intro != null) {
-                root.post { pages.startPreview(preview, ""); pageStrip(One.PAGE) }
-                root.postDelayed({
-                    GameApi.demo = true
-                    val gi = gamesIntroOver(window.decorView as ViewGroup, open = {
-                        games.setRoute("/games", true, false); games.visibility = View.VISIBLE
-                        pages.home.visibility = View.GONE; pages.nav.visibility = View.GONE
-                        pageStrip(T36.BG)
-                    }, ended = { })
-                    val c = pages.nav.gamesCentre()
-                    val at = IntArray(2); root.getLocationInWindow(at)
-                    gi.film(at[0] + c.x, at[1] + c.y)
-                    if (intro == "games-intro-film") { filmGamesIntro(gi); return@postDelayed }
-                    val ms = intro.removePrefix("games-intro-").toFloatOrNull() ?: 900f
-                    // the page needs a moment to lay out after it opens: the steps before 480 ms first, the rest a little later
-                    gi.filmTo(minOf(ms, 470f))
-                    root.postDelayed({
-                        if (ms > 470f) gi.filmTo(minOf(ms, 1440f))
-                        root.postDelayed({
-                            if (ms > 1440f) gi.filmTo(ms)
-                            android.util.Log.i("TFDBG", "preview open games intro $ms")
-                        }, 1500)
-                    }, 2500)
-                }, 4000)
-                return
-            }
             root.post {
                 val open = intent.getStringExtra("tf_open").orEmpty()
                 pages.startPreview(preview, open)
@@ -2323,25 +2184,6 @@ class MainActivity : ComponentActivity() {
 
     private var previewing = false
 
-    /** Test mode: the games with made-up answers (GamesDemo), no web page, no login. */
-    private fun startGamesPreview(scene: String) {
-        previewing = true
-        GameApi.demo = true
-        GamesDemo.scene = scene
-        GamesDemo.girl = intent.getBooleanExtra("tf_girl", false)
-        val path = when {
-            scene.startsWith("hc") -> "/games/heart-chase"
-            scene.startsWith("mc") -> "/games/mood-changer"
-            scene.startsWith("cm") -> "/games/clue-me"
-            else -> "/games"
-        }
-        games.setRoute(path, true, false)
-        val open = intent.getStringExtra("tf_open").orEmpty()
-        if (open.isNotEmpty()) root.postDelayed({ games.open(open) }, 2500)
-        // the test phone loads the games' voice engine once (no call), see GameVoice.selfCheck
-        if (scene == "voice-check") root.postDelayed({ android.util.Log.i("TFVOICE", app.truefind.android.games.GameVoice.selfCheck(this)) }, 1500)
-    }
-
     /**
      * Test builds, Settings → "Page move speed": every page move takes 1 / 1.25 / 1.5 / 2 times as long, kept on
      * this phone. For the owner to find, beside FRND and Claude on his own phone, the speed that looks right to
@@ -2409,7 +2251,6 @@ class MainActivity : ComponentActivity() {
             AppWalk.Step("Settings > Memberships", { navigate("/profile?settings=memberships") }),
             AppWalk.Step("Followers", { navigate("/profile?people=followers") }),
             AppWalk.Step("Dashboard", { router.reset("/"); navigate("/dashboard") }),
-            AppWalk.Step("Games", { router.reset("/"); navigate("/games") }),
             AppWalk.Step("Live Dance", { router.reset("/"); navigate("/dance") }),
             AppWalk.Step("Home again", { router.reset("/") }),
         )
@@ -2538,7 +2379,6 @@ class MainActivity : ComponentActivity() {
         if (::work.isInitialized) work.stop(false)
         if (::status.isInitialized) status.shutdown()
         calls.shutdown()
-        games.shutdown()
         dance.leave()
         live.leave()
         main.removeCallbacksAndMessages(null)

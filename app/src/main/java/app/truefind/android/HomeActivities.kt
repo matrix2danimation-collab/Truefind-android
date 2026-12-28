@@ -12,13 +12,13 @@ import android.widget.*
 import kotlin.math.roundToInt
 
 /** Measurements follow the 720px reference. Keep labels native and rewards server-driven. */
-class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Unit) : LinearLayout(ctx) {
+class HomeActivities(ctx: Context, m: Zm, share: () -> Unit) : LinearLayout(ctx) {
     private fun px(n: Int) = (resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
     private val stride = px(668) + px(16)
     private val markers = LinearLayout(ctx)
     private val reward = TextView(ctx)
     private var selected = -1
-    private val LAST = 1
+    private val LAST = 0   // owner, 28 Dec 2026: no games in the app; only Share True Find stays here
     private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
         setColor(rgb.toColorInt())
         cornerRadius = px(radius).toFloat()
@@ -92,6 +92,7 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
         pager.addView(strip)
         addView(pager, LayoutParams(-1,px(835)))
         markers.gravity = Gravity.CENTER
+        markers.visibility = GONE   // (one card: no dots)
         addView(markers, LayoutParams(-1,px(76)))
         fun card(i:Int, poster:Poster, click:()->Unit) {
             val title = poster.title
@@ -139,70 +140,9 @@ class HomeActivities(ctx: Context, m: Zm, games: (View) -> Unit, share: () -> Un
             hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
             markers.addView(hit,LayoutParams(px(74),-1))
         }
-        // owner, 22 Dec 2026: singing and dance are among the black Live cards on top now; Games (and Share) stay here
-        card(0, Poster(R.drawable.tf_feature_1, "Top Games", "GAMES", "Pick a game and play together.", "Play Now →",
-            "#232642", "#515D83", "#FFFFFF", "#99D6F8", 650, 1765, "#FFFFFF", "#10151D", 45)) { games(this) } // owner, 24 Dec 2026: opens the Games page (Heart Chase Boxes is back; Memory Match is there too)
-        card(1, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
+        card(0, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
             "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
         setShare(0)
         updateDots(0)
     }
-}
-
-/** Memory Match (a small game for one): from the Games page (owner, 24 Dec 2026) */
-object MemoryMatch {
-    fun show(ctx: Context) {
-        fun px(n: Int) = (ctx.resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
-        val board = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        val score = Tf.t(ctx, "", 14.5f, One.SUB, false).apply { gravity = Gravity.CENTER }
-        board.addView(score,LinearLayout.LayoutParams(-1,px(80)))
-        val cells = mutableListOf<TextView>()
-        val deck = (listOf("★","♥","♫","☀","◆","☂") + listOf("★","♥","♫","☀","◆","☂")).shuffled()
-        var first = -1
-        var pairs = 0
-        var moves = 0
-        var waiting = false
-        fun flip(i:Int, open:Boolean) {
-            cells[i].apply {
-                text = if (open) deck[i] else "?"
-                contentDescription = if (open) deck[i] else "Hidden tile ${i+1}"
-                background = Tf.box(if (open) One.TINT else One.PRI, 14f)
-                setTextColor(if (open) One.DEEP else Color.WHITE)
-                isClickable = !open
-            }
-        }
-        score.text = "Find all 6 pairs"
-        repeat(3) {
-            val row = LinearLayout(ctx)
-            board.addView(row,LinearLayout.LayoutParams(-1,px(124)))
-            repeat(4) {
-                val i = cells.size
-                val cell = TextView(ctx).apply {
-                    gravity = Gravity.CENTER
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(46).toFloat())
-                    isFocusable = true
-                }
-                cells.add(cell)
-                row.addView(cell,LinearLayout.LayoutParams(0,-1,1f).apply { setMargins(px(6),px(6),px(6),px(6)) })
-                flip(i,false)
-                cell.setOnClickListener {
-                    if (waiting || first == i) return@setOnClickListener
-                    flip(i,true)
-                    val prev = first
-                    if (prev < 0) { first = i; return@setOnClickListener }
-                    first = -1
-                    moves++
-                    if (deck[prev] == deck[i]) pairs++ else {
-                        waiting = true
-                        board.postDelayed({ flip(prev,false); flip(i,false); waiting=false },750L)
-                    }
-                    score.text = if (pairs == 6) "You won in $moves moves!" else "$pairs / 6 pairs   ·   $moves moves"
-                }
-            }
-        }
-        OneDialog(ctx, "Memory Match", body = board) { close -> listOf(One.btn(ctx, "Close", "second") { close() }, One.btn(ctx, "Play again") { close(); show(ctx) }) }.show()
-    }
-
 }

@@ -91,6 +91,92 @@ object TfShimmer {
         return card
     }
 
+    /** a row of a list on its way (a round picture, two lines, a number at the right), on the app's white card */
+    fun listRow(ctx: Context, end: Boolean = true): View {
+        val r = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = One.card(); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+            contentDescription = "Loading"
+        }
+        r.addView(Block(ctx, 0f, round = true), LinearLayout.LayoutParams(Ui.dpi(36f), Ui.dpi(36f)))
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(13f)))
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(11f)).apply { topMargin = Ui.dpi(8f) })
+        r.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
+        if (end) r.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(14f)))
+        return r
+    }
+
+    // Owner, 28 Dec 2026: "ये लोडिंग वाला पेज हर एक जगह पर" — every page that loads shows its own outline, not a round loader.
+    private fun v(ctx: Context, pad: Float = 0f) = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(pad), 0, Ui.dpi(pad), 0); contentDescription = "Loading" }
+
+    /** [n] rows of a list (people, history), each on the app's white card, or bare when they sit in one card already */
+    fun rows(ctx: Context, n: Int, bare: Boolean = false): View {
+        val c = v(ctx)
+        repeat(n) { i ->
+            val r = listRow(ctx)
+            if (bare) { r.background = null; r.setPadding(0, Ui.dpi(11f), 0, Ui.dpi(11f)) }
+            c.addView(r, LinearLayout.LayoutParams(-1, -2).apply { if (!bare && i > 0) topMargin = Ui.dpi(10f) })
+        }
+        return c
+    }
+
+    /** the Wallet: a title and two lines of three coin packages */
+    fun packs(ctx: Context): View {
+        val c = v(ctx)
+        c.addView(Block(ctx, 8f), LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(20f)).apply { bottomMargin = Ui.dpi(14f) })
+        repeat(3) { i ->
+            val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            repeat(3) { k ->
+                val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; background = One.card(); setPadding(0, Ui.dpi(16f), 0, 0) }
+                card.addView(Block(ctx, 12f), LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(36f)))
+                card.addView(Block(ctx, 7f), LinearLayout.LayoutParams(Ui.dpi(50f), Ui.dpi(15f)).apply { topMargin = Ui.dpi(12f) })
+                card.addView(Block(ctx, 7f), LinearLayout.LayoutParams(Ui.dpi(64f), Ui.dpi(14f)).apply { topMargin = Ui.dpi(12f) })
+                line.addView(card, LinearLayout.LayoutParams(0, Ui.dpi(132f), 1f).apply { if (k > 0) leftMargin = Ui.dpi(10f) })
+            }
+            c.addView(line, LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = Ui.dpi(10f) })
+        }
+        return c
+    }
+
+    /** Open Chat: faces and their words, left and right */
+    fun chat(ctx: Context): View {
+        val c = v(ctx)
+        val w = floatArrayOf(190f, 150f, 220f, 130f, 176f, 160f)
+        w.forEachIndexed { i, wide ->
+            val mine = i % 2 == 1
+            val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = (if (mine) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL }
+            val face = Block(ctx, 0f, round = true); val words = Block(ctx, 19f)
+            val fl = LinearLayout.LayoutParams(Ui.dpi(44f), Ui.dpi(44f)); val wl = LinearLayout.LayoutParams(Ui.dpi(wide), Ui.dpi(if (i % 3 == 2) 72f else 52f))
+            if (mine) { wl.rightMargin = Ui.dpi(10f); r.addView(words, wl); r.addView(face, fl) } else { wl.leftMargin = Ui.dpi(10f); r.addView(face, fl); r.addView(words, wl) }
+            c.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
+        }
+        return c
+    }
+
+    /** Explore: the round faces with their names, where the people will float */
+    fun faces(ctx: Context): View = object : FrameLayout(ctx) {
+        // x, y (of the page) and size (of its width)
+        val at = floatArrayOf(.24f, .16f, .37f, .75f, .20f, .30f, .50f, .40f, .39f, .17f, .57f, .31f, .84f, .55f, .28f, .33f, .77f, .34f, .73f, .77f, .31f)
+        init { contentDescription = "Loading"; repeat(at.size / 3) { addView(Block(ctx, 0f, round = true)); addView(Block(ctx, 7f)) } }
+        override fun onMeasure(w: Int, h: Int) {
+            setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getSize(h))
+            for (i in 0 until at.size / 3) {
+                val d = (measuredWidth * at[i * 3 + 2]).toInt()
+                getChildAt(i * 2).measure(MeasureSpec.makeMeasureSpec(d, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(d, MeasureSpec.EXACTLY))
+                getChildAt(i * 2 + 1).measure(MeasureSpec.makeMeasureSpec(d / 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Ui.dpi(13f), MeasureSpec.EXACTLY))
+            }
+        }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            for (i in 0 until at.size / 3) {
+                val f = getChildAt(i * 2); val n = getChildAt(i * 2 + 1)
+                val x = (width * at[i * 3]).toInt(); val y = (height * at[i * 3 + 1]).toInt()
+                f.layout(x - f.measuredWidth / 2, y - f.measuredHeight / 2, x + f.measuredWidth / 2, y + f.measuredHeight / 2)
+                n.layout(x - n.measuredWidth / 2, f.bottom + Ui.dpi(9f), x + n.measuredWidth / 2, f.bottom + Ui.dpi(9f) + n.measuredHeight)
+            }
+        }
+    }
+
     /** one premium template card's place on Profile (card + its name + its price line), while the shop loads */
     fun templateTile(ctx: Context, cardW: Int, cardH: Int): View {
         val tile = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }

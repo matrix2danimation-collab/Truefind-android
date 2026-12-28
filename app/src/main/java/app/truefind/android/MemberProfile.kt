@@ -101,10 +101,10 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         col.addView(bar(), LinearLayout.LayoutParams(-1, -2))
         col.addView(top, LinearLayout.LayoutParams(-1, -2))
         val d = p
+        if (d == null && error.isEmpty()) { col.addView(TfShimmer.profilePage(ctx).apply { setPadding(0, Ui.dpi(12f), 0, 0) }, LinearLayout.LayoutParams(-1, -2)); return }
         if (d == null) {
             val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(Ui.dpi(24f), Ui.dpi(80f), Ui.dpi(24f), 0) }
-            if (error.isEmpty()) c.addView(TfLoader(ctx, 30f, PC.head), LinearLayout.LayoutParams(Ui.dpi(30f), Ui.dpi(30f)))
-            else {
+            run {
                 c.addView(Tf.t(ctx, error, 14.5f, PC.sub, false).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
                 c.addView(PUi.btn(ctx, "Try again", "primary", Lu.RefreshCw, 17f) { error = ""; render(); load() }, LinearLayout.LayoutParams(Ui.dpi(200f), Ui.dpi(46f)).apply { topMargin = Ui.dpi(16f) })
             }
@@ -367,7 +367,7 @@ class MemberPeoplePage(ctx: Context, private val host: MemberProfile.Host, priva
         body.removeAllViews()
         val rows = lists[kind]
         when {
-            rows == null && error.isEmpty() -> body.addView(TfLoader(ctx, 28f, PC.head), LinearLayout.LayoutParams(Ui.dpi(28f), Ui.dpi(28f)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = Ui.dpi(40f) })
+            rows == null && error.isEmpty() -> body.addView(TfShimmer.rows(ctx, 8), LinearLayout.LayoutParams(-1, -2))
             rows == null -> {
                 body.addView(Tf.t(ctx, error, 14f, PC.sub, false).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(30f) })
                 body.addView(PUi.btn(ctx, "Try again", "primary", Lu.RefreshCw, 17f) { error = ""; render(); load(kind) }, LinearLayout.LayoutParams(Ui.dpi(200f), Ui.dpi(46f)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = Ui.dpi(14f) })

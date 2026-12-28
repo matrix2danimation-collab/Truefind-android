@@ -14,7 +14,7 @@ import java.util.concurrent.Executors
 /**
  * The games call the SAME Base44 backend functions as the web games (heartChase, moodChanger,
  * nameGuess, dressCodeAction, sendInvitation …) with the same payloads, so every rule and every
- * coin stays on the server. Test mode (emulator pictures on GitHub) answers from [GamesDemo].
+ * coin stays on the server. (Owner, 28 Dec 2026: the games are gone; the call's voice (GameVoice) still uses this.)
  */
 object GameApi {
     @Volatile var demo = false
@@ -22,7 +22,7 @@ object GameApi {
     private val pool = Executors.newFixedThreadPool(2)
 
     fun call(fn: String, body: JSONObject, done: (Api.Result) -> Unit) {
-        if (demo) { main.postDelayed({ done(GamesDemo.answer(fn, body)) }, 120); return }
+        if (demo) { main.postDelayed({ done(Api.Result(0, JSONObject(), null)) }, 120); return }
         Api.invoke(fn, body, 30000, done)
     }
 

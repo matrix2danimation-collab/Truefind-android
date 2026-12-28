@@ -90,6 +90,7 @@ class ExploreScreen(
     private val voiceRate: TextView
     private val videoRate: TextView
     private val empty = LinearLayout(ctx)
+    private var outline: View? = null
     private val emptyText: TextView
     private val emptyBtn: TextView
     /** nobody online: the app's friend and "Coming soon" (owner, 28 Dec 2026); made when it is first needed */
@@ -393,6 +394,7 @@ class ExploreScreen(
         if (loading) { done?.invoke(); return }
         if (!Api.ready) { main.postDelayed({ if (shown) load() }, 700); done?.invoke(); return }
         loading = true
+        if (!gotList) refreshEmpty()
         lastLoadAt = System.currentTimeMillis()
         val fn = if (oldFeed) "getDiscoverProfiles" else "getOnlineNow"
         Api.invoke(fn) { r ->
@@ -471,7 +473,13 @@ class ExploreScreen(
     }
 
     private fun refreshEmpty() {
-        if (loading && !gotList) { empty.visibility = View.GONE; return }
+        // (owner, 28 Dec 2026: the page was plain white while the people were on their way — now their outlines)
+        if (loading && !gotList) {
+            empty.visibility = View.GONE
+            if (outline == null) outline = TfShimmer.faces(context).also { addView(it, indexOfChild(empty), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
+            return
+        }
+        outline?.let { removeView(it); outline = null }
         val all = if (gotList) everyone() else emptyList()
         val list = if (gotList) filtered(all) else emptyList()
         if (gotList && list.isNotEmpty()) { empty.visibility = View.GONE; return }

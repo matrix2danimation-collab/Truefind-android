@@ -165,31 +165,51 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         }
         input.setOnEditorActionListener { _, _, _ -> submit(); true }
         number.setOnClickListener { if (!busy && !passed) LK.showKeyboard(input) }
-        hidden.onText = { v -> val d = WelcomePage.onlyDigits(v).take(WelcomePage.OTP_LENGTH); if (d != v) hidden.put(d); error = ""; draw() }
+        hidden.onText = { v ->
+            val d = WelcomePage.onlyDigits(v).take(WelcomePage.OTP_LENGTH)
+            if (d != v) hidden.put(d)
+            error = ""; page.verifyNote = ""; draw()
+            // all six are in: checked at once, no button needed (owner, 28 Dec 2026: the code page must feel smooth)
+            if (d.length == WelcomePage.OTP_LENGTH && sent && !busy) main.postDelayed({ if (alive && sent && !busy && !passed && hidden.value.length == WelcomePage.OTP_LENGTH) submit() }, 160L)
+        }
         hidden.setOnFocusChangeListener { _, _ -> draw() }
         input.setOnFocusChangeListener { _, _ -> draw() }
         hidden.setOnEditorActionListener { _, _, _ -> submit(); true }
-        boxes.setOnClickListener { if (sent && !busy && !passed) LK.showKeyboard(hidden) else if (!sent) submit() }
+        // (owner, 28 Dec 2026: "OTP पर क्लिक नहीं हो रहा" — the empty field lay over the boxes, switched off until the code had
+        // gone, and swallowed every tap without a word. Before the code: a good number sends it, else the number is asked for)
+        boxes.setOnClickListener {
+            when {
+                busy || passed -> {}
+                sent -> LK.showKeyboard(hidden)
+                WelcomePage.validPhone(page.phone) -> send(false)
+                else -> { error = if (page.phone.isEmpty()) "Enter your mobile number first." else "Please enter a valid 10-digit mobile number."; draw(); LK.showKeyboard(input) }
+            }
+        }
         resend.setOnClickListener { if (sent && !busy && !passed && left() == 0) send(true) }
         cta.setOnClickListener { submit() }
         draw()
     }
+    private var numberLook = -1
     private fun left() = maxOf(0, WelcomePage.RESEND_SECONDS - ((SystemClock.elapsedRealtime() - page.sentAt) / 1000L).toInt())
+    private fun words(v: TextView, t: String) { if (v.text.toString() != t) v.text = t }
     private fun drawResend() {
         val l = left()
-        resend.text = if (!sent) "Resend OTP" else if (l > 0) "Resend OTP in ${WelcomePage.pad2(l / 60)}:${WelcomePage.pad2(l % 60)}" else "Resend OTP"
+        words(resend, if (!sent) "Resend OTP" else if (l > 0) "Resend OTP in ${WelcomePage.pad2(l / 60)}:${WelcomePage.pad2(l % 60)}" else "Resend OTP")
         resend.isEnabled = sent && l == 0 && !busy && !passed
     }
     private fun draw() {
         if (!alive) return
         sendButton.isEnabled = !busy && !sent && !passed
-        sendButton.text = if (sent) "Sent ✓" else "Send OTP"
-        codeNote.text = if (sent) "✓  Code sent on WhatsApp" else "A 6-digit code will be sent on WhatsApp"
+        words(sendButton, if (sent) "Sent ✓" else if (busy) "Sending…" else "Send OTP")
+        words(codeNote, if (sent) (if (page.alreadySent) "✓  Use the code already sent on WhatsApp" else "✓  Code sent on WhatsApp") else "A 6-digit code will be sent on WhatsApp")
         codeNote.setTextColor(if (sent) One.GREEN else One.SUB)
-        number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty())
+        val look = (if (input.hasFocus()) 1 else 0) + (if (error.isNotEmpty() && !sent) 2 else 0)
+        if (look != numberLook) { numberLook = look; number.background = One.field(focused = input.hasFocus(), bad = error.isNotEmpty() && !sent) }   // (a wrong code reddens the code, not the number)
         input.isEnabled = !busy && !passed
+        // (a switched-off field still takes the taps meant for the boxes under it: out of the way until the code has gone)
+        hidden.visibility = if (sent && !passed) View.VISIBLE else View.INVISIBLE
         hidden.isEnabled = sent && !busy && !passed
-        boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent)
+        boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent, passed)
         val msg = error.ifEmpty { page.verifyNote.ifEmpty { page.loginNote } }
         errV.text = msg; errV.visibility = if (msg.isEmpty()) View.GONE else View.VISIBLE
         cta.setLabel("Verify & Continue")
@@ -201,7 +221,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val done: (String) -> Unit = { err ->
             if (alive) {
                 busy = false
-                if (err.isEmpty()) { sent = true; page.inlineSent(); hidden.put(""); draw(); LK.showKeyboard(hidden) }
+                if (err.isEmpty()) { sent = true; page.inlineSent(); hidden.put(""); draw(); hidden.post { if (alive && sent) LK.showKeyboard(hidden) } }
                 else { error = err; draw() }
             }
         }
@@ -216,10 +236,13 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val next = { passed = true; page.afterVerify { busy = false; draw() } }
         if (passed) next() else page.checkOtp(hidden.value) { err ->
             if (!alive) return@checkOtp
-            if (err == "") next() else if (err != null) { busy = false; error = err; draw() }
+            if (err == "") next() else if (err != null) {
+                // a wrong code: the boxes shake, empty themselves and are ready for the right one
+                busy = false; error = err; hidden.put(""); draw(); boxes.shake(); LK.showKeyboard(hidden)
+            }
         }
     }
-    override fun setLive(v: Boolean) { art.play(v); live = v; main.removeCallbacks(tick); if (v) main.post(tick) else { LK.hideKeyboard(hidden); boxes.stop() } }
+    override fun setLive(v: Boolean) { if (v) page.wakeSender(); art.play(v); live = v; main.removeCallbacks(tick); if (v) main.post(tick) else { LK.hideKeyboard(hidden); boxes.stop() } }
     override fun appVisible(v: Boolean) { art.play(v && live); if (v && live) { main.removeCallbacks(tick); main.post(tick) } else main.removeCallbacks(tick) }
     override fun onBack(): Boolean {
         if (busy || passed) return true
@@ -414,11 +437,21 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
     private val tp = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.black; textSize = Ui.dp(sizeDp / T36.SCALE); color = T36.INK; textAlign = Paint.Align.CENTER }
     private val fills = HashMap<String, CssBox>()
     init { isClickable = true }
-    fun set(code: String, focused: Boolean, bad: Boolean) {
-        this.code = code; this.focused = focused; this.bad = bad
+    /** when each digit came in: it pops up softly in its box (owner, 28 Dec 2026: the code page must feel smooth) */
+    private val cameAt = LongArray(n)
+    private var good = false
+    fun set(code: String, focused: Boolean, bad: Boolean, good: Boolean = false) {
+        val now = SystemClock.uptimeMillis()
+        for (i in 0 until n) { val c = code.getOrNull(i); if (c != null && c != this.code.getOrNull(i)) cameAt[i] = now }
+        this.code = code; this.focused = focused; this.bad = bad; this.good = good
         main.removeCallbacks(blink)
         if (focused) { caretOn = true; main.postDelayed(blink, 500) }
         invalidate()
+    }
+    /** a wrong code: the row shakes once */
+    fun shake() {
+        if (app.truefind.android.Lite.reducedMotion) return
+        android.animation.ObjectAnimator.ofFloat(this, "translationX", 0f, Ui.dp(9f), -Ui.dp(8f), Ui.dp(6f), -Ui.dp(4f), Ui.dp(2f), 0f).setDuration(360L).start()
     }
     fun stop() { main.removeCallbacks(blink) }
     override fun onDetachedFromWindow() { stop(); super.onDetachedFromWindow() }
@@ -427,6 +460,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
             "active" -> CssBox(Color.WHITE, rDp, 2f, if (bad) LK.bad else T36.PRI)
             "filled" -> CssBox(Color.WHITE, rDp, 1.5f, LINE)
             "activeBad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
+            "good" -> CssBox(Color.WHITE, rDp, 2f, app.truefind.android.One.GREEN)
             "filledBad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
             "bad" -> CssBox(T36.SURF2, rDp, 2f, LK.bad)
             else -> CssBox(Color.WHITE, rDp, 1.5f, LINE)
@@ -435,6 +469,8 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
     /** a little darker than a card's edge: the empty boxes could hardly be seen (owner, 28 Dec 2026) */
     private val LINE = "#C4B9EC".toColorInt()
     private val layerPaint = Paint()
+    /** .55 → a little over 1 → 1 */
+    private fun pop(t: Float): Float { val u = t - 1f; return .55f + .45f * (1f + 2.7f * u * u * u + 1.7f * u * u) }
     override fun onDraw(c: Canvas) {
         val gap = Ui.dp(gapDp)
         val w = (width - gap * (n - 1)) / n
@@ -444,6 +480,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
             val ch = code.getOrNull(i)?.toString() ?: ""
             val active = focused && (i == code.length || (i == n - 1 && code.length == n))
             val kind = when {
+                good -> "good"
                 active -> if (bad) "activeBad" else "active"
                 ch.isNotEmpty() -> if (bad) "filledBad" else "filled"
                 bad -> "bad"
@@ -454,7 +491,12 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
             d.draw(c)
             if (ch.isNotEmpty()) {
                 val fm = tp.fontMetrics
+                val t = ((SystemClock.uptimeMillis() - cameAt[i]) / 170f).coerceIn(0f, 1f)
+                val k = if (app.truefind.android.Lite.reducedMotion) 1f else pop(t)
+                c.save(); c.scale(k, k, l + w / 2f, h / 2f)
                 c.drawText(ch, l + w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, tp)
+                c.restore()
+                if (t < 1f) postInvalidateOnAnimation()
             } else if (active && caretOn) {
                 val p = layerPaint.apply { color = T36.PRI; isAntiAlias = true }
                 c.drawRoundRect(l + w / 2f - Ui.dp(1f), h / 2f - Ui.dp(11f), l + w / 2f + Ui.dp(1f), h / 2f + Ui.dp(11f), Ui.dp(2f), Ui.dp(2f), p)

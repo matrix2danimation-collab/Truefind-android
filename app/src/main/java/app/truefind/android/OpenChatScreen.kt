@@ -29,7 +29,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.view.isVisible
@@ -404,7 +403,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 line(failText)
                 centre.addView(sdText(context, "Try again", 15f, Color.WHITE).apply { background = rounded(PURPLE, 22f); gravity = Gravity.CENTER; setPadding(dpi(24f), 0, dpi(24f), 0) }.press().onTap { failText = ""; paintCentre(); ask(true) }, lp(WRAP, dpi(44f)))
             }
-            !loaded -> centre.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(PURPLE) }, lp(dpi(30f), dpi(30f)))
+            !loaded -> centre.addView(TfShimmer.chat(context), lp(LayoutParams.MATCH_PARENT, WRAP))
             else -> line("It's quiet here.\nBe the first to say something 👋")
         }
     }

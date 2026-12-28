@@ -349,7 +349,7 @@ class MoneyPage(ctx: Context, private val pages: EarnPages, known: JSONObject?, 
         all.visibility = if (items.isNullOrEmpty()) INVISIBLE else VISIBLE
         val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(20f); clipChildren = false; setPadding(Ui.dpi(14f), Ui.dpi(4f), Ui.dpi(14f), Ui.dpi(4f)) }
         when {
-            items == null -> { card.gravity = Gravity.CENTER; card.addView(TfLoader(ctx, 26f, One.PRI), LinearLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f)).apply { topMargin = Ui.dpi(28f); bottomMargin = Ui.dpi(28f); gravity = Gravity.CENTER_HORIZONTAL }) }
+            items == null -> card.addView(TfShimmer.rows(ctx, 5, bare = true), Tf.ll(Tf.M, Tf.W))
             top.isEmpty() -> card.addView(Tf.t(ctx, if (failed) "Couldn't load your history. Pull down to try again." else "Go online and talk. What you earn shows up here.", 14.5f, One.SUB, false).lineH(20f).apply { gravity = Gravity.CENTER; setPadding(Ui.dpi(6f), Ui.dpi(22f), Ui.dpi(6f), Ui.dpi(22f)) }, Tf.ll(Tf.M, Tf.W))
             else -> top.forEachIndexed { i, x -> card.addView(EarnRow.view(ctx, x, i == 0), Tf.ll(Tf.M, Tf.W)) }
         }

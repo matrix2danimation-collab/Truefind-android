@@ -159,12 +159,6 @@ object Et {
     fun call(action: String, payload: JSONObject = JSONObject(), done: (R) -> Unit) {
         val body = JSONObject().put("action", action)
         val it = payload.keys(); while (it.hasNext()) { val k = it.next(); body.put(k, payload.opt(k)) }
-        // the owner's demo (EtShow, admin phones only): made-up answers, nothing goes to the server
-        if (EtShow.active) {
-            val d = EtDemo.function("expertTalk", body)?.data ?: JSONObject().put("ok", true)
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ done(R(true, d, "", "", 200)) }, 220)
-            return
-        }
         Api.invoke("expertTalk", body, 30000) { r ->
             if (r.ok) { done(R(true, r.data, "", "", r.status)); return@invoke }
             val m = r.data.optString("error").takeIf { it.isNotBlank() && it != "null" } ?: r.error ?: "Something went wrong. Please try again."
@@ -557,3 +551,49 @@ fun etLine(ctx: Context, color: Int = Et.SOFT_LINE): View = View(ctx).apply { se
 val etSerif: Typeface by lazy { Typeface.create(Typeface.SERIF, Typeface.NORMAL) }
 
 @Suppress("unused") private fun keepEt(a: StyleSpan) = a
+
+/** a grid of equal cells: every cell as tall as its row's tallest (My Dashboard) */
+class EtGrid(ctx: Context, private val cols: Int, private val gap: Int) : ViewGroup(ctx) {
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val w = MeasureSpec.getSize(wSpec)
+        val cw = ((w - paddingLeft - paddingRight - gap * (cols - 1)) / cols).coerceAtLeast(0)
+        var h = 0; var rowH = 0
+        val vis = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != GONE }
+        vis.forEachIndexed { i, c ->
+            val lp = c.layoutParams
+            c.measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), if (lp.height > 0) MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            rowH = maxOf(rowH, c.measuredHeight)
+            if (i % cols == cols - 1 || i == vis.size - 1) { h += rowH + (if (h > 0) gap else 0); rowH = 0 }
+        }
+        // rows of the same height: stretch every cell to its row's tallest
+        var start = 0
+        while (start < vis.size) {
+            val end = minOf(start + cols, vis.size)
+            val tall = (start until end).maxOf { vis[it].measuredHeight }
+            for (k in start until end) if (vis[k].measuredHeight != tall) vis[k].measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(tall, MeasureSpec.EXACTLY))
+            start = end
+        }
+        setMeasuredDimension(w, h + paddingTop + paddingBottom)
+    }
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val cw = ((r - l - paddingLeft - paddingRight - gap * (cols - 1)) / cols).coerceAtLeast(0)
+        var y = paddingTop; var rowH = 0
+        val vis = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != GONE }
+        vis.forEachIndexed { i, c ->
+            val col = i % cols
+            val x = paddingLeft + col * (cw + gap)
+            c.layout(x, y, x + c.measuredWidth, y + c.measuredHeight)
+            rowH = maxOf(rowH, c.measuredHeight)
+            if (col == cols - 1) { y += rowH + gap; rowH = 0 }
+        }
+    }
+    override fun generateDefaultLayoutParams(): LayoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+}
+
+class LeftLine(val color: Int) : android.graphics.drawable.Drawable() {
+    val p = android.graphics.Paint().apply { this.color = this@LeftLine.color }
+    override fun draw(c: Canvas) { val b = bounds; c.drawRect(b.left.toFloat(), b.top.toFloat(), (b.left + Ui.dpi(1f).coerceAtLeast(1)).toFloat(), b.bottom.toFloat(), p) }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+}
