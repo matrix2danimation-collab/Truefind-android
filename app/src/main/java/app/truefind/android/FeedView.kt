@@ -1,6 +1,5 @@
 package app.truefind.android
 
-import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
 
 import android.annotation.SuppressLint
@@ -23,73 +22,56 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Explore's moving feed, drawn natively (no web page): round profile bubbles
- * in the same fixed pattern as the web — one left + one right, then one in the
- * centre, again and again — over the plain white page.
+ * Explore's moving feed, drawn natively (no web page). Since 28 Dec 2026 (owner, his pick "I · Welcome + Chamak"): the first
+ * page's look — open faces on their soft coloured shapes in three sizes, dotted lines and small voice waves between them —
+ * on the first page's colours (lavender, mint, lavender) with slanting light, fine glitter and a few twinkling stars.
+ * Nothing fades or shrinks at the top and the bottom ("धुंधला नहीं लगना चाहिए"): the faces go cleanly under the header.
  *  - Moves up on its own (32.5 per second; 25 until 8 Dec 2026) each time Explore is opened; once you
  *    touch it, it stops drifting until Explore is opened again.
  *  - Drag up or down; it glides on after you let go (the phone's own fling).
  *  - Its own clock ([clock]) moves it: one tick per screen frame while Explore shows.
- *  - A bubble shrinks and fades as it reaches the top, fades in at the bottom.
- *  - Tap a bubble → [onTap].
- * Every frame is drawn by the phone's graphics chip; photos are decoded once,
- * already round and at the size they are shown.
+ *  - A face (or its call mark) goes in under the finger and comes back; a tap → [onTap]: the call of its mark.
+ * Every frame is drawn by the phone's graphics chip; the faces are ready pictures and the background is painted once.
  */
 @SuppressLint("ViewConstructor")
 class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // the twelve faces are read from the app's files once, away from the drawing
-    init {
-        val app = ctx.applicationContext
-        Thread({ (TrueFindArt.women + TrueFindArt.men).forEach { TK.homePortrait(app, TrueFindArt.path(it)) } }, "explore-faces").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }.start()
-    }
+    init { ExploreArt.warm(ctx.applicationContext) { postInvalidate() } }
 
-    // ── geometry (in dp) ── the pattern is the web's; the sizes are the native app's own since 20 Nov (bigger bubbles:
-    // the owner wanted the "Moti · Dil" design in the native app only, the web's Explore keeps its older look)
-    // 7 Dec 2026 (owner): every profile sits in Home's lavender ticket (no call button). A card is CARD_W × CARD_H; the
-    // rows are a card's height + ROW_GAP apart, so a centre card and the side cards above / below it never touch
-    // (they are diagonal to each other with open space between), and the left / right pair is far apart sideways.
-    private val CARD_W = Ui.dp(118f)
-    private val CARD_H = Ui.dp(160f)
-    private val ROW_GAP = Ui.dp(20f)
-    private val ROW = CARD_H + ROW_GAP
-    private val TOPPAD = Ui.dp(14f)
-    private val SLOT_X = floatArrayOf(0.24f, 0.76f, 0.50f)
-    private val AVA = Ui.dp(84f)       // bubble size (20 Nov: 66 → 84)
-    private val AHEAD = Ui.dp(600f)
-    private val BEHIND = Ui.dp(220f)
+    // ── geometry ── in his picture's own units (it is 390 wide); one unit = [u] on this phone
+    private var u = Ui.dp(1f)
+    private var left0 = 0f                 // (a very wide screen: the faces stay in the middle)
+    /** a block of six faces, 600 high, again and again: left, top, size */
+    private val SLOT_X = floatArrayOf(12f, 240f, 140f, 232f, 26f, 152f)
+    private val SLOT_Y = floatArrayOf(0f, 64f, 208f, 300f, 364f, 508f)
+    private val SLOT_S = floatArrayOf(146f, 124f, 98f, 146f, 124f, 98f)
+    private val BLOCK = 600f
+    private val TOPPAD = 20f
+    private val TALL = 196f                // the tallest face with its name and city
+    private val AHEAD = Ui.dp(500f)
+    private val BEHIND = Ui.dp(120f)
     private val AUTO = Ui.dp(32.5f)    // per second, upward (8 Dec 2026, owner: 30% faster than 25)
-    private val BLOCK_W = CARD_W
-    private val BLOCK_H = CARD_H
-    private val PHOTO_TOP = Ui.dp(10.5f)   // where a member's own round photo starts, from the card's top
-    // 24 Dec 2026 (owner: "show the profile there as on Home"): Home's own card — white, a thin grey edge, the face standing
-    // out of its soft coloured shape, no ring, no ticket cuts, no dashed line
-    private val ART = Ui.dp(100f)          // the face with its coloured shape …
-    private val ART_TOP = Ui.dp(5f)        // … and its top, from the card's top
-    private val CARD_R = Ui.dp(12f)
-    private val NAME_BASE = Ui.dp(129f)
-    private val MARK_R = Ui.dp(14f)        // the call mark at the photo's foot …
-    private val MARK_IN = Ui.dp(5f)        // … its middle this far above the photo's lowest point (it stays above the dashed line)
-    private val SIDE_IN = Ui.dp(10f)       // the name and the city keep this far from the card's sides
-    private val DOT = Ui.dp(7f)        // the blinking dot after the name…
-    private val DOT_GAP = Ui.dp(6f)    // …and its gap
     private val WARM_AHEAD = 14
-    val faceSize = Ui.dpi(76f)
+    val faceSize = Ui.dpi(120f)
 
     // ── state ──
     private var pool: List<Person> = emptyList()
     private var byId: Map<String, Person> = emptyMap()
     private var inPool: Set<String> = emptySet()
     private val assigned = LinkedHashMap<Int, String>()
-    private val born = HashMap<Int, Long>()       // slot → when it was first shown (pulse phase)
-    private val tapAt = HashMap<Int, Long>()
     private var cursor = 0
     private var y = 0f
     private var auto = true
+    private var pressed: Int? = null       // the face under the finger …
+    private var pressedMark = false        // … or only its call mark
+    private var pressAt = 0L
+    private val letGo = HashMap<Int, Long>()     // face → when the finger left it (it comes back out)
     private var dragging = false
     private var downY = 0f
     private var lastY = 0f
@@ -158,40 +140,84 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         pool = list
         byId = all.associateBy { it.id }
         inPool = list.map { it.id }.toHashSet()
-        if (reset) { assigned.clear(); born.clear(); cursor = 0; y = 0f; scroller.forceFinished(true) }
+        if (reset) { assigned.clear(); cursor = 0; y = 0f; scroller.forceFinished(true) }
         invalidate()
     }
 
     // ── paints ──
-    private val INK = Ui.c("#122450")
-    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(14f); color = Ui.c("#24164F") }
-    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; textSize = Ui.dp(12.5f); color = Ui.c("#5B4A8C") }
+    private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.bold; color = One.INK }
+    private val pLoc = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Ui.text(ctx, "", 12f, Color.BLACK, false).typeface; color = Ui.c("#4F4A68") }
     private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val pBmp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val GREEN = Ui.c("#22c55e"); private val GREY = Ui.c("#8C9ABB")
-    private val DOT_OFF = Ui.c("#B0BAD1")
+    private val GREEN = Ui.c("#22B45A"); private val GREY = Ui.c("#8C9ABB")
+    private val DOT_OFF = Ui.c("#8F97B0")
     private val phonePath: Path = PathParser.createPathFromPathData("M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z")
     private val camPath: Path = PathParser.createPathFromPathData("M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10l6-4v12l-6-4z")
 
     // ── slots ──
-    private fun slotX(v: Int) = SLOT_X[Math.floorMod(v, 3)] * width
-    private fun slotY(v: Int): Float {
-        val g = Math.floorDiv(v, 3); val s = Math.floorMod(v, 3)
-        return TOPPAD + (2 * g + (if (s == 2) 1 else 0)) * ROW
-    }
+    private fun sOf(v: Int) = Math.floorMod(v, 6)
+    private fun size(v: Int) = SLOT_S[sOf(v)] * u
+    private fun slotX(v: Int) = left0 + (SLOT_X[sOf(v)] + SLOT_S[sOf(v)] / 2f) * u        // the face's middle
+    private fun slotY(v: Int): Float = (TOPPAD + Math.floorDiv(v, 6) * BLOCK + SLOT_Y[sOf(v)]) * u   // its top
 
+    private val slotList = ArrayList<Int>(24)
     private fun visibleSlots(): List<Int> {
         val lo = y - BEHIND; val hi = y + height + AHEAD
-        val r0 = floor((lo - TOPPAD) / ROW).toInt() - 1
-        val r1 = ceil((hi - TOPPAD) / ROW).toInt() + 1
-        val out = ArrayList<Int>(24)
-        for (r in r0..r1) {
-            val g = Math.floorDiv(r, 2)
-            if (Math.floorMod(r, 2) == 0) { out.add(3 * g); out.add(3 * g + 1) } else out.add(3 * g + 2)
+        val g0 = floor((lo / u - TOPPAD - TALL) / BLOCK).toInt() - 1
+        val g1 = ceil((hi / u - TOPPAD) / BLOCK).toInt()
+        slotList.clear()
+        for (g in g0..g1) for (s in 0 until 6) {
+            val v = 6 * g + s; val t = slotY(v)
+            if (t + TALL * u >= lo && t <= hi) slotList.add(v)
         }
-        return out
+        return slotList
     }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        if (w <= 0 || h <= 0) return
+        val old = u
+        u = min(w / 390f, Ui.dp(1.4f))
+        left0 = (w - 390f * u) / 2f
+        if (ow > 0 && old != u) y = y / old * u
+        makeLines()
+        ExploreArt.back(w, h) { postInvalidate() }
+        corners.reset()
+        val r = Ui.dp(26f); val e = Ui.dp(1f)
+        corners.moveTo(-e, -e); corners.lineTo(r, -e); corners.lineTo(r, 0f); corners.arcTo(RectF(0f, 0f, 2 * r, 2 * r), 270f, -90f, false); corners.lineTo(-e, r); corners.close()
+        corners.moveTo(w + e, -e); corners.lineTo(w + e, r); corners.lineTo(w.toFloat(), r); corners.arcTo(RectF(w - 2 * r, 0f, w.toFloat(), 2 * r), 0f, -90f, false); corners.lineTo(w - r, -e); corners.close()
+    }
+
+    // ── the dotted lines and the voice waves of a block, worked out once (points and strokes, no path is measured in a frame) ──
+    private val COL = intArrayOf(Ui.c("#6F82E8"), Ui.c("#3BAA80"), Ui.c("#E07F45"), Ui.c("#8E6BF0"))
+    private var lines: Array<FloatArray> = emptyArray()
+    private var waves: Array<FloatArray> = emptyArray()
+    private fun makeLines() {
+        lines = Array(6) { s ->
+            val e = (s + 1) % 6; val down = if (s == 5) BLOCK else 0f
+            val ax = SLOT_X[s] + SLOT_S[s] / 2; val ay = SLOT_Y[s] + SLOT_S[s] / 2
+            val bx = SLOT_X[e] + SLOT_S[e] / 2; val by = SLOT_Y[e] + SLOT_S[e] / 2 + down
+            val mx = (ax + bx) / 2 + if (s % 2 == 1) 46f else -46f; val my = (ay + by) / 2
+            val pts = ArrayList<Float>(); var px = ax; var py = ay; var gone = 0f
+            for (k in 1..400) {
+                val t = k / 400f; val q = 1 - t
+                val x = q * q * ax + 2 * q * t * mx + t * t * bx; val yy = q * q * ay + 2 * q * t * my + t * t * by
+                gone += kotlin.math.hypot(x - px, yy - py); px = x; py = yy
+                if (gone >= 8f) { gone -= 8f; pts.add(left0 + x * u); pts.add((yy + TOPPAD) * u) }
+            }
+            pts.toFloatArray()
+        }
+        val high = floatArrayOf(4f, 9f, 16f, 24f, 14f, 20f, 10f, 5f)
+        waves = arrayOf(330f to 262f, 52f to 262f, 60f to 566f, 330f to 560f).map { (x, yy) ->
+            FloatArray(high.size * 4) { n ->
+                val i = n / 4
+                when (n % 4) { 0, 2 -> left0 + (x + (i - 3.5f) * 5f) * u; 1 -> (yy + TOPPAD - high[i] / 2) * u; else -> (yy + TOPPAD + high[i] / 2) * u }
+            }
+        }.toTypedArray()
+    }
+    private val WAVE_COL = intArrayOf(1, 3, 2, 0)
+    private val corners = Path()
 
     private fun pickFor(v: Int, onScreen: MutableSet<String>): Person? {
         if (pool.isEmpty()) return null
@@ -233,74 +259,69 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     // ── frame ──
     private val visibleIds = HashSet<String>()
     override fun onDraw(canvas: Canvas) {
+        if (width == 0 || height == 0) return
         val now = SystemClock.uptimeMillis()
-        // (the bubbles are moved by the clock and by the finger; drawing only draws where they are)
-
-        // (one look, 23 Dec 2026: the page's own white is behind the moving cards; it was lavender with "TF" doodles. No
-        // drawColor here: Explore does not clip its children, and a hidden Explore is still drawn — it would paint every page white)
+        // (the faces are moved by the clock and by the finger; drawing only draws where they are)
+        // The background: only ever inside this view (never drawColor — Explore does not clip its children, and a hidden
+        // Explore is still drawn: it would paint every other page)
+        ExploreArt.draw(canvas, width, height, now, u, left0)
 
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }
-        for (v in slots) assigned[v]?.let { onScreen.add(it) }
-        // nearest to the middle of the screen first (same order as the web)
-        val mid = y + height / 2f
-        val order = slots.sortedBy { abs(slotY(it) - mid) }
-        for (v in order) {
-            if (!assigned.containsKey(v) && pool.isNotEmpty()) pickFor(v, onScreen)?.let { onScreen.add(it.id) }
+        var missing = false
+        for (v in slots) { val id = assigned[v]; if (id != null) onScreen.add(id) else missing = true }
+        if (missing && pool.isNotEmpty()) {
+            // nearest to the middle of the screen first
+            val mid = y + height / 2f
+            for (v in slots.sortedBy { abs(slotY(it) - mid) }) if (!assigned.containsKey(v)) pickFor(v, onScreen)?.let { onScreen.add(it.id) }
         }
+
+        // the lines and the waves run under the faces
+        if (pool.isNotEmpty()) {
+            val g0 = floor((y / u - TOPPAD) / BLOCK).toInt() - 1
+            val g1 = floor(((y + height) / u - TOPPAD) / BLOCK).toInt()
+            pLine.alpha = 255
+            for (g in g0..g1) {
+                val dy = g * BLOCK * u - y
+                canvas.withSave {
+                    canvas.translate(0f, dy)
+                    for (s in lines.indices) {
+                        val from = (TOPPAD + SLOT_Y[s]) * u + dy; val to = (TOPPAD + SLOT_Y[(s + 1) % 6] + SLOT_S[s] + (if (s == 5) BLOCK else 0f)) * u + dy
+                        if (to < 0f || from > height) continue
+                        pLine.color = COL[s % 4]; pLine.alpha = 217; pLine.strokeWidth = 2.6f * u
+                        canvas.drawPoints(lines[s], pLine)
+                    }
+                    pLine.strokeWidth = 2.4f * u
+                    for (i in waves.indices) {
+                        val at = waves[i][1] + dy
+                        if (at < -30f * u || at > height + 30f * u) continue
+                        pLine.color = COL[WAVE_COL[i]]; pLine.alpha = 217
+                        canvas.drawLines(waves[i], pLine)
+                    }
+                }
+            }
+        }
+
         for (v in slots) {
             val id = assigned[v] ?: continue
             val p = byId[id] ?: continue
             val top = slotY(v) - y
-            if (top > height + Ui.dp(10f) || top < -BLOCK_H) continue
-            if (!born.containsKey(v)) born[v] = now
-            drawBubble(canvas, v, p, slotX(v), top, now)
+            if (top > height || top < -TALL * u) continue
+            drawFace(canvas, v, p, slotX(v), top, now)
         }
+        // the panel's round top corners, in the page's white, over the faces going under them
+        pFill.color = One.PAGE
+        canvas.drawPath(corners, pFill)
     }
 
-    /** 1 = fully shown; a bubble shrinks and fades as it reaches the top, and fades in at the bottom */
-    private fun fade(top: Float): Float {
-        val kTop = ((top + Ui.dp(40f)) / Ui.dp(120f)).coerceIn(0f, 1f)
-        val kBot = ((height - top) / Ui.dp(70f)).coerceIn(0f, 1f)
-        return min(kTop, kBot)
-    }
-
-    // ── the name and the city sit under the face, each in the middle and cut with … if too long ──
-    private val PIN_W = Ui.dp(10f); private val PIN_H = Ui.dp(12.5f); private val PIN_GAP = Ui.dp(3f)
-    private val PIN_RED = Ui.c("#EF4444")
-    /** a location pin in a 24 × 30 box: round head, pointed foot */
-    private val pinPath = Path().apply {
-        moveTo(12f, 30f)
-        cubicTo(12f, 30f, 1f, 18.5f, 1f, 11.5f)
-        cubicTo(1f, 5.2f, 5.9f, 0.5f, 12f, 0.5f)
-        cubicTo(18.1f, 0.5f, 23f, 5.2f, 23f, 11.5f)
-        cubicTo(23f, 18.5f, 12f, 30f, 12f, 30f)
-        close()
-    }
-    /** Home's white card with its soft shadow, drawn once into a picture (every card is the same) and then only copied */
-    private val SHADOW_PAD = Ui.dp(14f).roundToInt()
-    private var card: Bitmap? = null
-    private fun cardPic(): Bitmap? {
-        card?.let { return it }
-        return try {
-            val w = CARD_W.roundToInt(); val h = CARD_H.roundToInt()
-            val b = createBitmap(w + 2 * SHADOW_PAD, h + 2 * SHADOW_PAD, Bitmap.Config.ARGB_8888)
-            val c = Canvas(b)
-            val box = RectF(SHADOW_PAD.toFloat(), SHADOW_PAD.toFloat(), (SHADOW_PAD + w).toFloat(), (SHADOW_PAD + h).toFloat())
-            c.drawRoundRect(box, CARD_R, CARD_R, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; setShadowLayer(Ui.dp(6f), 0f, Ui.dp(2f), Color.argb(26, 20, 16, 50)) })
-            val e = Ui.dp(1f)
-            box.inset(e / 2f, e / 2f)
-            c.drawRoundRect(box, CARD_R, CARD_R, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = e; color = Color.rgb(232, 232, 236) })
-            card = b
-            b
-        } catch (e: Throwable) { null }
-    }
-    /** Home's picture of a person (the face on its coloured shape); null for a member with an own photo */
-    private fun artOf(p: Person): Bitmap? {
-        if (p.photoUrls.any { it.startsWith("http") }) return null
-        val key = p.callId.ifEmpty { p.id }.ifEmpty { p.name }
-        val asset = if (MemberPortraits.bundled(p.photo)) MemberPortraits.artwork(p.photo) else TrueFindArt.face(p.gender != "male", key)
-        return TK.homePortrait(context, asset)
+    /** a member's face among the twelve (its place in [ExploreArt]); -1 for a member with an own photo */
+    private val artFor = HashMap<String, Int>()
+    private fun artOf(p: Person): Int = artFor.getOrPut(p.id + "|" + p.photo) {
+        if (p.photoUrls.any { it.startsWith("http") }) -1
+        else {
+            val key = p.callId.ifEmpty { p.id }.ifEmpty { p.name }
+            ExploreArt.indexOf(if (MemberPortraits.bundled(p.photo)) MemberPortraits.artwork(p.photo) else TrueFindArt.face(p.gender != "male", key))
+        }
     }
     private fun cut(text: String, paint: Paint, max: Float): String {
         if (paint.measureText(text) <= max) return text
@@ -309,88 +330,79 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         return "$t…"
     }
 
-    private fun drawBubble(c: Canvas, v: Int, p: Person, cx: Float, top: Float, now: Long) {
+    /** how far in a face is: 0 = out, 1 = fully in under the finger (in over 90 ms, back over 180 ms) */
+    private fun pressOf(v: Int, now: Long): Float {
+        if (pressed == v) return ((now - pressAt) / 90f).coerceIn(0f, 1f)
+        val t = letGo[v] ?: return 0f
+        val f = (now - t) / 180f
+        if (f >= 1f) { letGo.remove(v); return 0f }
+        return 1f - f * f * (3f - 2f * f)
+    }
+    private fun release() { pressed?.let { letGo[it] = SystemClock.uptimeMillis() }; pressed = null; invalidate() }
+
+    // the call mark: at the face's right foot
+    private fun markR(v: Int) = (when (SLOT_S[sOf(v)]) { 146f -> 18f; 124f -> 16.5f; else -> 14.5f }) * u
+    private fun markX(v: Int) = size(v) / 2f - 0.04f * size(v) - markR(v)
+    private fun markY(v: Int) = size(v) + 2f * u - markR(v)
+
+    private fun drawFace(c: Canvas, v: Int, p: Person, cx: Float, top: Float, now: Long) {
         // never "Busy" (owner, 23 Nov evening): someone online is shown as online even while on a call — a tap still
         // calls, and if she is on another call the call goes to someone else by itself
         val gone = !inPool.contains(p.id)
-        // fade + shrink at the top, fade in at the bottom
-        val k = fade(top)
-        if (k <= 0f) return
-        val save = if (k < 1f) c.saveLayerAlpha(cx - BLOCK_W, top - Ui.dp(30f), cx + BLOCK_W, top + BLOCK_H + Ui.dp(30f), (k * 255).roundToInt())
-        else c.save()
-        val sc = 0.72f + 0.28f * k
-        c.translate(cx, top)
-        if (sc < 1f) c.scale(sc, sc, 0f, BLOCK_H * 0.4f)
+        val s = size(v)
+        val press = pressOf(v, now)
+        c.withSave {
+            c.translate(cx, top)
+            if (press > 0f && !pressedMark) { val k = 1f - 0.09f * press; c.scale(k, k, 0f, s / 2f) }
 
-        cardPic()?.let { c.drawBitmap(it, -CARD_W.roundToInt() / 2f - SHADOW_PAD, -SHADOW_PAD.toFloat(), pBmp) }
-
-        // ── avatar ──
-        val cy = PHOTO_TOP + AVA / 2f
-        c.withSavedCanvas {
-            c.translate(0f, cy)
-            tapAt[v]?.let { t ->
-                val f = (now - t) / 350f
-                if (f >= 1f) tapAt.remove(v) else { val s = 1f - 0.12f * (1f - abs(1f - 2f * f)); c.scale(s, s) }
-            }
-            val r = AVA / 2f
             val art = artOf(p)
-            if (art != null) {
-                val at = ART_TOP - cy
-                tmpRect.set(-ART / 2f, at, ART / 2f, at + ART)
-                c.drawBitmap(art, null, tmpRect, pBmp)
+            if (art >= 0) ExploreArt.face(art)?.let {
+                val pad = s * ExploreArt.PAD
+                tmpRect.set(-s / 2f - pad, -pad, s / 2f + pad, s + pad)
+                c.drawBitmap(it, null, tmpRect, pBmp)
             } else {
-                // a member's own photo: round, on a soft lavender edge
-                pFill.color = One.TINT
-                c.drawCircle(0f, 0f, r, pFill)
-                val fr = r - Ui.dp(4f)
-                tmpRect.set(-fr, -fr, fr, fr)
+                // a member's own photo: round, on a white edge
+                pFill.color = Color.WHITE
+                c.drawCircle(0f, s / 2f, s / 2f, pFill)
+                val fr = s / 2f - 4f * u
+                tmpRect.set(-fr, s / 2f - fr, fr, s / 2f + fr)
                 c.drawBitmap(faceOf(p), null, tmpRect, pBmp)
             }
 
-            // call mark at the bottom of the photo: Voice purple, Video black, as every call button of the app (owner, 23 Dec 2026)
-            val video = p.callType == "video"
-            val br = MARK_R; val by = r - MARK_IN
-            pFill.color = Color.WHITE; c.drawCircle(0f, by, br, pFill)
-            pFill.color = if (gone) GREY else if (video) One.BLACK else One.PRI
-            c.drawCircle(0f, by, br - Ui.dp(2.5f), pFill)
+            // call mark: Voice purple, Video black, as every call button of the app (owner, 23 Dec 2026)
             c.withSave {
-            val icon = if (video) Ui.dp(14f) else Ui.dp(13f)
-            c.translate(-icon / 2f, by - icon / 2f)
-            c.scale(icon / 24f, icon / 24f)
-            pFill.color = Color.WHITE
-            c.drawPath(if (video) camPath else phonePath, pFill)
+                c.translate(markX(v), markY(v))
+                if (press > 0f && pressedMark) { val k = 1f - 0.2f * press; c.scale(k, k) }
+                val video = p.callType == "video"
+                val r = markR(v)
+                pFill.color = Color.WHITE; c.drawCircle(0f, 0f, r, pFill)
+                pFill.color = if (gone) GREY else if (video) One.BLACK else One.PRI
+                c.drawCircle(0f, 0f, r - 2.5f * u, pFill)
+                val icon = r * (if (video) 1.02f else 0.94f)
+                c.translate(-icon / 2f, -icon / 2f)
+                c.scale(icon / 24f, icon / 24f)
+                pFill.color = Color.WHITE
+                c.drawPath(if (video) camPath else phonePath, pFill)
             }
 
-            // (no blue verified tick on the photo any more: owner, 30 Nov)
+            // the name with its blinking dot, under it the city
+            val big = SLOT_S[sOf(v)]
+            pText.textSize = (if (big == 146f) 16f else if (big == 124f) 15f else 14f) * u
+            pLoc.textSize = 12.5f * u
+            val room = max(s, 130f * u)
+            val dot = 7f * u; val gap = 5f * u
+            val shown = cut(p.firstName.ifBlank { "Someone" }, pText, room - dot - gap)
+            val nw = pText.measureText(shown)
+            val x = -(nw + gap + dot) / 2f
+            val base = s + 20f * u
+            c.drawText(shown, x, base, pText)
+            pFill.color = if (gone) DOT_OFF else GREEN
+            if (!gone) pFill.alpha = (255 * blink(now)).roundToInt()
+            c.drawCircle(x + nw + gap + dot / 2f, base - 5f * u, dot / 2f, pFill)
+            pFill.alpha = 255
+            val place = cut(p.place.ifBlank { "India" }, pLoc, room)
+            c.drawText(place, -pLoc.measureText(place) / 2f, base + 17f * u, pLoc)
         }
-
-        // ── under the face: the name with its blinking dot, then the red pin and the city (owner, 7 Dec 2026) ──
-        val room = CARD_W - 2 * SIDE_IN
-        val dot = DOT; val gap = DOT_GAP
-        val shown = cut(p.firstName.ifBlank { "Someone" }, pText, room - dot - gap)
-        val nw = pText.measureText(shown)
-        val tw = nw + gap + dot
-        val nameBase = NAME_BASE
-        var x = -tw / 2f
-        c.drawText(shown, x, nameBase, pText); x += nw + gap
-        pFill.color = if (gone) DOT_OFF else GREEN
-        if (!gone) pFill.alpha = (255 * blink(now)).roundToInt()
-        c.drawCircle(x + dot / 2f, nameBase - Ui.dp(5f), dot / 2f, pFill)
-        pFill.alpha = 255
-
-        val place = cut(p.place.ifBlank { "India" }, pLoc, room - PIN_W - PIN_GAP)
-        val cw = PIN_W + PIN_GAP + pLoc.measureText(place)
-        val cityBase = nameBase + Ui.dp(20f)
-        val cx0 = -cw / 2f
-        c.withSave {
-        c.translate(cx0, cityBase - PIN_H + Ui.dp(1f))
-        c.scale(PIN_W / 24f, PIN_H / 30f)
-        pFill.color = PIN_RED; c.drawPath(pinPath, pFill)
-        pFill.color = Color.WHITE; c.drawCircle(12f, 11.5f, 4.2f, pFill)
-        }
-        c.drawText(place, cx0 + PIN_W + PIN_GAP, cityBase, pLoc)
-
-        c.restoreToCount(save)
     }
 
     private val tmpRect = RectF()
@@ -413,18 +425,23 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 // a finger on the feed means it is on screen: its clock must run (it can never be left stopped)
                 if (isShown && windowVisibility == VISIBLE) keepRunning()
                 downY = e.y; lastY = e.y; moved = 0f; dragging = false
+                pressed = under(e.x, e.y)?.also { pressAt = SystemClock.uptimeMillis(); letGo.remove(it); invalidate() }
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_MOVE -> {
                 val dy = e.y - lastY
                 lastY = e.y
                 moved += abs(dy)
-                if (!dragging && abs(e.y - downY) > slop) dragging = true
+                if (!dragging && abs(e.y - downY) > slop) { dragging = true; release() }
                 if (dragging) { y -= dy; invalidate() }
             }
             MotionEvent.ACTION_UP -> {
                 if (!dragging) {
-                    hit(e.x, e.y)
+                    val v = pressed
+                    // (the finger must leave on the same face it came down on)
+                    val same = v != null && under(e.x, e.y) == v
+                    release()
+                    if (same) assigned[v]?.let { byId[it] }?.let { onTap(it) }
                 } else {
                     tracker?.computeCurrentVelocity(1000, maxFling)
                     val vy = tracker?.yVelocity ?: 0f
@@ -436,36 +453,26 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             }
             MotionEvent.ACTION_CANCEL -> {
                 dragging = false
+                release()
                 tracker?.recycle(); tracker = null
             }
         }
         return true
     }
 
-    // Only the round photo calls (owner, 30 Nov): a tap on the name, the city or the space around them does nothing.
-    // The circle is the photo with its white ring and the call mark at its foot, as drawn (smaller near the top).
-    private fun hit(px: Float, py: Float) {
+    // Only the face and its call mark call (owner, 30 Nov): the name, the city and the space around them do nothing.
+    private fun under(px: Float, py: Float): Int? {
         for (v in visibleSlots()) {
             val id = assigned[v] ?: continue
-            val p = byId[id] ?: continue
-            val cx = slotX(v); val top = slotY(v) - y
-            val k = fade(top)
-            if (k <= 0f) continue
-            val sc = 0.72f + 0.28f * k
-            val pivot = top + BLOCK_H * 0.4f
-            val cy = pivot + (PHOTO_TOP + AVA / 2f - BLOCK_H * 0.4f) * sc
-            val r = AVA / 2f * sc
-            val dx = px - cx; val dyC = py - cy
-            val inPhoto = dx * dx + dyC * dyC <= r * r
-            // the call mark (radius 15) sits on the photo's foot, its middle r - 2 below the photo's middle
-            val bR = MARK_R * sc; val bY = cy + (AVA / 2f - MARK_IN) * sc
-            val inMark = dx * dx + (py - bY) * (py - bY) <= bR * bR
-            if (inPhoto || inMark) {
-                tapAt[v] = SystemClock.uptimeMillis()
-                invalidate()
-                onTap(p)
-                return
-            }
+            if (!byId.containsKey(id)) continue
+            val dx = px - slotX(v); val dy = py - (slotY(v) - y)
+            val s = size(v)
+            // (the mark is small: a finger may be a little beside it)
+            val r = markR(v) + 5f * u; val mx = dx - markX(v); val my = dy - markY(v)
+            if (mx * mx + my * my <= r * r) { pressedMark = true; return v }
+            val fy = dy - s / 2f
+            if (dx * dx + fy * fy <= s * s / 4f) { pressedMark = false; return v }
         }
+        return null
     }
 }
