@@ -302,7 +302,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                     for (s in lines.indices) {
                         val from = (TOPPAD + SLOT_Y[s]) * u + dy; val to = (TOPPAD + SLOT_Y[(s + 1) % 6] + SLOT_S[s] + (if (s == 5) BLOCK else 0f)) * u + dy
                         if (to < 0f || from > height) continue
-                        pLine.color = COL[s % 4]; pLine.strokeWidth = 2f * u
+                        pLine.color = COL[s % 4]; pLine.strokeWidth = 2.4f * u
                         canvas.drawPoints(lines[s], pLine)
                     }
                     for (i in TF_X.indices) {
