@@ -98,12 +98,12 @@
   black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
   page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
   Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
-- **Explore (owner, 28 Dec 2026, his pick "I · Welcome + Chamak" of nine; `FeedView.kt`, `FeedArt.kt`):** the first page's look — no cards:
-  open faces on their soft shapes in three sizes (146 / 124 / 98 of a 390 wide picture), dotted lines and voice waves between them, name with its dot and the city
-  under each face — on the first page's lavender → mint → lavender with slanting light, fine glitter and ten twinkling stars, in a panel with round
-  top corners. **Nothing fades, shrinks or blurs at the top or bottom** ("धुंधला नहीं लगना चाहिए"), and it is not white. The face goes in under the finger; its
-  mark (Voice purple, Video black) or the face calls at once by that mark. The faces are `assets/explore` (sharp, 400 px, shadow in them); the background is
-  painted once, off the main thread. The drift is unchanged.
+- **Explore (owner, 28 Dec 2026, his approved picture "Welcome Style + TF"; `FeedView.kt`, `FeedArt.kt`):** the first page's look on **white**, no cards:
+  open faces on their soft shapes in three sizes (146 / 124 / 98 of a 390 wide picture), light dotted lines and voice waves between them, name with its dot
+  and the city under each face. Top and bottom keep only a **light white haze, 40 %** of the first picture's (more looked blurred to him). Here and there a small
+  outlined **"TF"** in pink / orange / red / green: **3, at most 4, on the whole screen**, far apart, moving with the faces so none lies on a face or a name — never fill
+  the page with them. No glitter, no coloured background (he tried it and left it). The face goes in under the finger; its mark (Voice purple, Video black) or
+  the face calls at once by that mark. The faces are `assets/explore` (400 px). The drift is unchanged.
 - **Live Dance (owner, 24 Dec 2026): its inside pages are taken out for now** (`LiveDanceScreen.SOON = true`): Home's card and Live's
   tab stay and say "Coming soon". He will give a new page for it; the old pages stay in the code, unused.
 - **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"

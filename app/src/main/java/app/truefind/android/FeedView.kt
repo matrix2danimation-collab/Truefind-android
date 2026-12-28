@@ -7,9 +7,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -27,16 +29,16 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Explore's moving feed, drawn natively (no web page). Since 28 Dec 2026 (owner, his pick "I · Welcome + Chamak"): the first
- * page's look — open faces on their soft coloured shapes in three sizes, dotted lines and small voice waves between them —
- * on the first page's colours (lavender, mint, lavender) with slanting light, fine glitter and a few twinkling stars.
- * Nothing fades or shrinks at the top and the bottom ("धुंधला नहीं लगना चाहिए"): the faces go cleanly under the header.
+ * Explore's moving feed, drawn natively (no web page). Since 28 Dec 2026 (owner, "Welcome Style"): the first
+ * page's look on white — open faces on their soft coloured shapes in three sizes, dotted lines and small voice waves between
+ * them, and only here and there a small coloured "TF" (3, at times 4, on the screen, far from each other; they move with the
+ * faces, so none ever lies on a face or a name). At the top and the bottom only a light white haze (40 % of the first picture's).
  *  - Moves up on its own (32.5 per second; 25 until 8 Dec 2026) each time Explore is opened; once you
  *    touch it, it stops drifting until Explore is opened again.
  *  - Drag up or down; it glides on after you let go (the phone's own fling).
  *  - Its own clock ([clock]) moves it: one tick per screen frame while Explore shows.
  *  - A face (or its call mark) goes in under the finger and comes back; a tap → [onTap]: the call of its mark.
- * Every frame is drawn by the phone's graphics chip; the faces are ready pictures and the background is painted once.
+ * Every frame is drawn by the phone's graphics chip; the faces are ready pictures.
  */
 @SuppressLint("ViewConstructor")
 class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
@@ -182,15 +184,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         left0 = (w - 390f * u) / 2f
         if (ow > 0 && old != u) y = y / old * u
         makeLines()
-        FeedArt.back(w, h) { postInvalidate() }
-        corners.reset()
-        val r = Ui.dp(26f); val e = Ui.dp(1f)
-        corners.moveTo(-e, -e); corners.lineTo(r, -e); corners.lineTo(r, 0f); corners.arcTo(RectF(0f, 0f, 2 * r, 2 * r), 270f, -90f, false); corners.lineTo(-e, r); corners.close()
-        corners.moveTo(w + e, -e); corners.lineTo(w + e, r); corners.lineTo(w.toFloat(), r); corners.arcTo(RectF(w - 2 * r, 0f, w.toFloat(), 2 * r), 0f, -90f, false); corners.lineTo(w - r, -e); corners.close()
+        val haze = 60f * u; val foot = h - Ui.dp(20f)      // (the buttons' panel covers the last 20)
+        pTop.shader = LinearGradient(0f, 0f, 0f, haze, Ui.ca("#ffffff", HAZE), Ui.ca("#ffffff", 0f), Shader.TileMode.CLAMP)
+        pFoot.shader = LinearGradient(0f, foot - haze, 0f, foot, Ui.ca("#ffffff", 0f), Ui.ca("#ffffff", HAZE), Shader.TileMode.CLAMP)
     }
 
     // ── the dotted lines and the voice waves of a block, worked out once (points and strokes, no path is measured in a frame) ──
-    private val COL = intArrayOf(Ui.c("#6F82E8"), Ui.c("#3BAA80"), Ui.c("#E07F45"), Ui.c("#8E6BF0"))
+    private val COL = intArrayOf(Ui.c("#A9B8F5"), Ui.c("#A6DDC4"), Ui.c("#F2BE9B"), Ui.c("#C9B8FA"))
     private var lines: Array<FloatArray> = emptyArray()
     private var waves: Array<FloatArray> = emptyArray()
     private fun makeLines() {
@@ -204,7 +204,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 val t = k / 400f; val q = 1 - t
                 val x = q * q * ax + 2 * q * t * mx + t * t * bx; val yy = q * q * ay + 2 * q * t * my + t * t * by
                 gone += kotlin.math.hypot(x - px, yy - py); px = x; py = yy
-                if (gone >= 8f) { gone -= 8f; pts.add(left0 + x * u); pts.add((yy + TOPPAD) * u) }
+                if (gone >= 7f) { gone -= 7f; pts.add(left0 + x * u); pts.add((yy + TOPPAD) * u) }
             }
             pts.toFloatArray()
         }
@@ -217,7 +217,20 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         }.toTypedArray()
     }
     private val WAVE_COL = intArrayOf(1, 3, 2, 0)
-    private val corners = Path()
+
+    // ── the haze at the top and the bottom (owner, 28 Dec 2026: 60 % of the white taken away, 40 % kept) ──
+    private val HAZE = 0.4f
+    private val pTop = Paint(); private val pFoot = Paint()
+
+    // ── the "TF" marks (owner, 28 Dec 2026: "पूरी स्क्रीन में 3 से 4 टीएफ मैक्सिमम"): three in a block of 600, 200 apart, in the
+    // empty places; pink, orange, red and green take turns ── left (middle), base line, tilt
+    private val TF_X = floatArrayOf(284f, 104f, 194f)
+    private val TF_Y = floatArrayOf(29f, 230f, 443f)
+    private val TF_TILT = floatArrayOf(-12f, 8f, -10f)
+    private val TF_COL = intArrayOf(Ui.c("#F472A8"), Ui.c("#F59A3E"), Ui.c("#EF5A5A"), Ui.c("#3DBE7B"))
+    private val pTf = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Ui.bold; textAlign = Paint.Align.CENTER; style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; letterSpacing = 0.015f; textSkewX = -0.176f
+    }
 
     private fun pickFor(v: Int, onScreen: MutableSet<String>): Person? {
         if (pool.isEmpty()) return null
@@ -264,7 +277,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (the faces are moved by the clock and by the finger; drawing only draws where they are)
         // The background: only ever inside this view (never drawColor — Explore does not clip its children, and a hidden
         // Explore is still drawn: it would paint every other page)
-        FeedArt.draw(canvas, width, height, now, u, left0)
+        pFill.color = One.PAGE
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), pFill)
 
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }
@@ -280,7 +294,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         if (pool.isNotEmpty()) {
             val g0 = floor((y / u - TOPPAD) / BLOCK).toInt() - 1
             val g1 = floor(((y + height) / u - TOPPAD) / BLOCK).toInt()
-            pLine.alpha = 255
+            pTf.textSize = 21f * u; pTf.strokeWidth = 1.5f * u
             for (g in g0..g1) {
                 val dy = g * BLOCK * u - y
                 canvas.withSave {
@@ -288,14 +302,20 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                     for (s in lines.indices) {
                         val from = (TOPPAD + SLOT_Y[s]) * u + dy; val to = (TOPPAD + SLOT_Y[(s + 1) % 6] + SLOT_S[s] + (if (s == 5) BLOCK else 0f)) * u + dy
                         if (to < 0f || from > height) continue
-                        pLine.color = COL[s % 4]; pLine.alpha = 217; pLine.strokeWidth = 2.6f * u
+                        pLine.color = COL[s % 4]; pLine.strokeWidth = 2f * u
                         canvas.drawPoints(lines[s], pLine)
+                    }
+                    for (i in TF_X.indices) {
+                        val ty = (TOPPAD + TF_Y[i]) * u
+                        if (ty + dy < -10f * u || ty + dy > height + 30f * u) continue
+                        pTf.color = TF_COL[Math.floorMod(g * 3 + i + 3, 4)]; pTf.alpha = 204
+                        canvas.withSave { canvas.rotate(TF_TILT[i], left0 + TF_X[i] * u, ty); canvas.drawText("TF", left0 + TF_X[i] * u, ty, pTf) }
                     }
                     pLine.strokeWidth = 2.4f * u
                     for (i in waves.indices) {
                         val at = waves[i][1] + dy
                         if (at < -30f * u || at > height + 30f * u) continue
-                        pLine.color = COL[WAVE_COL[i]]; pLine.alpha = 217
+                        pLine.color = COL[WAVE_COL[i]]
                         canvas.drawLines(waves[i], pLine)
                     }
                 }
@@ -309,9 +329,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             if (top > height || top < -TALL * u) continue
             drawFace(canvas, v, p, slotX(v), top, now)
         }
-        // the panel's round top corners, in the page's white, over the faces going under them
-        pFill.color = One.PAGE
-        canvas.drawPath(corners, pFill)
+        // the light haze over the faces coming in and going out
+        canvas.drawRect(0f, 0f, width.toFloat(), 60f * u, pTop)
+        canvas.drawRect(0f, height - Ui.dp(20f) - 60f * u, width.toFloat(), height.toFloat(), pFoot)
     }
 
     /** a member's face among the twelve (its place in [FeedArt]); -1 for a member with an own photo */
