@@ -1,0 +1,57 @@
+== scale-1
+Total frames rendered: 245
+Janky frames: 244 (99.59%)
+Janky frames (legacy): 245 (100.00%)
+50th percentile: 250ms
+90th percentile: 350ms
+95th percentile: 350ms
+99th percentile: 1200ms
+Number Missed Vsync: 238
+Number High input latency: 1
+Number Slow UI thread: 215
+Number Slow bitmap uploads: 99
+Number Slow issue draw commands: 244
+Number Frame deadline missed: 244
+Number Frame deadline missed (legacy): 245
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+== scale-2
+Total frames rendered: 128
+Janky frames: 128 (100.00%)
+Janky frames (legacy): 128 (100.00%)
+50th percentile: 250ms
+90th percentile: 350ms
+95th percentile: 350ms
+99th percentile: 1600ms
+Number Missed Vsync: 122
+Number High input latency: 0
+Number Slow UI thread: 111
+Number Slow bitmap uploads: 30
+Number Slow issue draw commands: 128
+Number Frame deadline missed: 128
+Number Frame deadline missed (legacy): 128
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+== scale-3
+Total frames rendered: 177
+Janky frames: 176 (99.44%)
+Janky frames (legacy): 177 (100.00%)
+50th percentile: 250ms
+90th percentile: 300ms
+95th percentile: 300ms
+99th percentile: 1600ms
+Number Missed Vsync: 176
+Number High input latency: 1
+Number Slow UI thread: 154
+Number Slow bitmap uploads: 46
+Number Slow issue draw commands: 176
+Number Frame deadline missed: 176
+Number Frame deadline missed (legacy): 177
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
