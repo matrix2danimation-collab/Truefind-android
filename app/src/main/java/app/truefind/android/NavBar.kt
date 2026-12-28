@@ -27,8 +27,8 @@ import android.view.View
  * It shows on Home, Explore and Reconnect only (NativePages decides).
  * The view is [fabRoomPx] + [shadowPx] taller than the bar: the strip right above the bar only draws the
  * bar's soft shadow, the room above it holds the round Games button; both let every other touch through.
- * Owner, 28 Dec 2026 (his pick "D" of four, after YouTube's bar): 48 dp high, five plain black line icons of one
- * thickness; the open tab's icon is filled and only it has its name under it. Explore reads "Explore" with the same
+ * Owner, 28 Dec 2026 (after YouTube's bar): 52 dp high, five plain black line icons of one thickness, each with its small
+ * name under it (15:02: "नाम लगा दे" — for an hour only the open tab had its name); the open tab's icon is filled, its name bold. Explore reads "Explore" with the same
  * search sign for boys and girls (it was "Go Online" with a mic for girls; the page it opens is unchanged). No purple,
  * no dot under the name, no box round Open Chat's globe; the Live sign stands still (only its middle dot is red).
  * Owner's rules (19 Nov): a tap on the bar never vibrates the phone; the count is only the
@@ -55,7 +55,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     /** f(n, min): max(min px, min(100vw, 480px) / 853 * n) */
     private fun f(n: Float, min: Float) = maxOf(min, wDp / 853f * n)
     private fun u(n: Float) = wDp / 853f * n
-    val barDp: Float get() = 48f
+    val barDp: Float get() = 52f
     val barPx: Int get() = Ui.dpi(barDp)
     val shadowPx = Ui.dpi(16f)
 
@@ -168,27 +168,6 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         layoutFab()
     }
 
-    // ── the open tab's name: its icon goes up a little and the name comes in under it (0 = icon alone, 1 = with its name) ──
-    private val named = FloatArray(items.size) { -1f }
-    private var namedAt = 0L
-    /** moves every tab's [named] towards where it belongs (160 ms); true while something still moves */
-    private fun stepNames(on: String): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        val d = ((now - namedAt).coerceIn(0L, 32L)) / 160f
-        namedAt = now
-        var moving = false
-        for ((i, it) in items.withIndex()) {
-            val to = if (it.key == on) 1f else 0f
-            named[i] = when {
-                named[i] < 0f || Lite.reducedMotion -> to
-                named[i] < to -> minOf(to, named[i] + d)
-                else -> maxOf(to, named[i] - d)
-            }
-            if (named[i] != to) moving = true
-        }
-        return moving
-    }
-
     private fun liftTo(to: Float) {
         liftAnim?.cancel(); liftAnim = null
         if (!isShown || !isAttachedToWindow) { liftFrac = to; return }
@@ -228,21 +207,17 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         if (!seamless) { p.color = Ui.c("#ece8ff"); c.drawRect(0f, top, w, top + maxOf(1f, Ui.dp(u(1.5f))), p) }
         val contentW = minOf(w, Ui.dp(480f)); val x0 = (w - contentW) / 2f
         val cell = contentW / items.size
-        val iconPx = Ui.dp(24f); val gap = Ui.dp(2f); val labelPx = Ui.dp(10.5f)
-        text.textSize = labelPx; text.textAlign = Paint.Align.CENTER; text.typeface = Ui.bold
+        val iconPx = Ui.dp(23f); val gap = Ui.dp(2f); val labelPx = Ui.dp(10.5f)
+        text.textSize = labelPx; text.textAlign = Paint.Align.CENTER; text.typeface = Ui.regular
         val on = lit()
-        val moving = stepNames(on)
         val exploreBox = seamless && on == "explore"
         if (exploreBox) drawExploreBox(c, x0 + cell * 1, cell, top, h)
         val fm = text.fontMetrics
         val lineH = Ui.dp(13f)
-        val alone = (h - iconPx) / 2f                      // the icon by itself: in the bar's middle
-        val withName = (h - iconPx - gap - lineH) / 2f     // … and with its name under it
+        val iy = top + (h - iconPx - gap - lineH) / 2f
         for ((i, it) in items.withIndex()) {
             val cx = x0 + cell * i + cell / 2f
             val isOn = it.key == on
-            val k = named[i].let { v -> 1f - (1f - v) * (1f - v) }
-            val iy = top + alone + (withName - alone) * k
             val col = if (exploreBox && it.key == "explore") Color.WHITE else INK
             // (owner, 3 Dec 2026: only the icon pops on a tap — the name under it doesn't)
             c.save(); if (sx[i] != 1f || sy[i] != 1f) c.scale(sx[i], sy[i], cx, iy + iconPx / 2f)
@@ -255,16 +230,13 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             }
             if (it.key == "recent" && unread > 0) drawBadge(c, cx + iconPx / 2f, iy)
             c.restore()
-            if (k > 0f) {
-                text.color = col; text.alpha = (255 * k).toInt()
-                val fit = cell * 0.94f
-                val tw = text.measureText(it.label)
-                if (tw > fit) text.textSize = labelPx * fit / tw
-                c.drawText(it.label, cx, top + withName + iconPx + gap + (lineH - (fm.descent - fm.ascent)) / 2f - fm.ascent, text)
-                text.textSize = labelPx
-            }
+            text.color = col; text.typeface = if (isOn) Ui.bold else Ui.regular
+            val fit = cell * 0.94f
+            val tw = text.measureText(it.label)
+            if (tw > fit) text.textSize = labelPx * fit / tw
+            c.drawText(it.label, cx, iy + iconPx + gap + (lineH - (fm.descent - fm.ascent)) / 2f - fm.ascent, text)
+            text.textSize = labelPx
         }
-        if (moving) postInvalidateOnAnimation()
         // (owner, 11 Dec 2026: the round Games button is its own small view now — [fabView] — black, opening into the line)
         fabView.invalidate()
     }
