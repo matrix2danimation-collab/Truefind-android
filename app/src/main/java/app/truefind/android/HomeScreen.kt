@@ -504,7 +504,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         }
     }
 
-    private fun parseDaily(d: JSONObject, ready: Boolean, amountDef: Int = 10): Daily {
+    private fun parseDaily(d: JSONObject, ready: Boolean, amountDef: Int = 0): Daily {
         val s = d.optJSONObject("streak")
         val streak = s?.let { Streak(HomeRules.num(it.opt("day")).toInt().takeIf { v -> v > 0 } ?: 1, HomeRules.num(it.opt("done")).toInt(), HomeRules.num(it.opt("bonus_amount")).toInt()) }
         val amt = HomeRules.num(d.opt("amount")).toInt().takeIf { it > 0 } ?: amountDef
@@ -1019,7 +1019,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** The gift opens by itself, at most once a day (per user, Indian date), until it is collected. */
     private fun maybePop() {
         val d = daily ?: return
-        if (!dailyFresh || !d.ready || needsApp.isNotEmpty() || claimOpen || !shown) return
+        if (!dailyFresh || !d.ready || d.amount <= 0 || needsApp.isNotEmpty() || claimOpen || !shown) return   // (never a number of our own)
         if (pages.preview.isNotEmpty()) return   // test screens: the pop-up opens only when asked ("daily")
         val key = "tf_daily_pop:${me?.optString("_uid")?.ifEmpty { null } ?: "me"}"
         val today = Tf.todayIst()

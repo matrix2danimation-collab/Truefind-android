@@ -336,6 +336,7 @@ class CallView(
     // ── the stars on the ticket ──
     private var starN = 0
     private var starsSent = false
+    private var cantRate = false
     private val sendStars = Runnable { flushStars() }
 
     /** Back on the ticket: to Reconnect, where the request of this call waits */
@@ -344,7 +345,8 @@ class CallView(
     /** can this call be rated? (only calls that were picked up, once per call) — if not, the ticket shows no stars */
     private fun askStars() {
         val s = session
-        val none = { conn.over.noStars(); ratingOpen = false; s.afterRating() }
+        // (the ticket is seen for a moment even then: a Random call goes on to Reconnect by itself after it)
+        val none = { cantRate = true; conn.over.noStars(); main.postDelayed({ if (!closing) { ratingOpen = false; s.afterRating() } }, if (s.practice) 0L else 4000L); Unit }
         if (s.practice) { none(); return }
         if (starN > 0 || starsSent) return
         Api.invoke("callFeedback", JSONObject().put("action", "status").put("call_id", s.callId)) { r ->
@@ -999,7 +1001,7 @@ class CallView(
             val shown = s.mode == CallSession.Mode.PREVIEW
             val charged = if (shown) s.previewCharge else if (s.practice) -1L else if (s.isPayer) s.settled?.charged ?: 0L else -1L
             val earned = if (s.practice || s.isPayer) -1.0 else s.call?.optDouble("creator_earned", 0.0) ?: 0.0
-            over.bind(s.otherPhoto, s.otherName, s.settled?.seconds?.takeIf { it > 0 } ?: s.seconds, charged, earned, s.ranOut && s.isPayer, s.starsWait || (shown && ratingOpen))
+            over.bind(s.otherPhoto, s.otherName, s.settled?.seconds?.takeIf { it > 0 } ?: s.seconds, charged, earned, s.ranOut && s.isPayer, s.starsWait && !cantRate || (shown && ratingOpen))
         }
 
         /** grayscale(.6) over the page when the call is over (and a 3 px blur under the card, where the phone can) */
