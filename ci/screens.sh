@@ -676,9 +676,14 @@ if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 # one member signs out, another signs in while the app stays open (23 Dec 2026)
 if [ "$SET" = switchacc ]; then bash ci/switch-account.sh "$APK" "$OUT"; exit $?; fi
 # the opening screen, filmed (24 Dec 2026); open30: on Android 11, which has no start picture of its own
+case "$SET" in scalehome30) bash ci/open-home.sh "$APK" "$OUT"; exit $? ;; esac
+case "$SET" in scaleleak30) bash ci/open-leak.sh "$APK" "$OUT"; exit $? ;; esac
+case "$SET" in scaleopen|scaleopen30) bash ci/open-check.sh "$APK" "$OUT"; exit $? ;; esac
 case "$SET" in open|open30) bash ci/open-test.sh "$APK" "$OUT"; exit $? ;; esac
 # the app icon and the notification mark on a phone (final logo, 23 Dec 2026)
 if [ "$SET" = icon ]; then bash ci/icon-test.sh "$APK" "$OUT"; exit $?; fi
+# Home on a severely hot phone (28 Dec 2026)
+if [ "$SET" = heat ]; then bash ci/heat-test.sh "$APK" "$OUT"; exit $?; fi
 if [ "$SET" = audit-recent-resume ]; then
   bash ci/fx-test.sh "$APK" "$OUT" 1 1 awayrecent
   exit $?

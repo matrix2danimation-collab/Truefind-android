@@ -23,7 +23,7 @@ import org.json.JSONObject
 /** the lives of the Live page: Video Lounges only (owner, 7 Dec 2026: the audio rooms are gone from the Live page) */
 internal fun liveVideoRooms(home: JSONObject?): List<JSONObject> = DK.arr(home?.optJSONArray("rooms")).filter { it.optString("mode", "audio") == "video" }
 internal fun liveMine(home: JSONObject?): JSONObject? = home?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") }
-private val SINGING = Regex("sing|song|gaana|gana|music|गाना|गीत", RegexOption.IGNORE_CASE)
+private val SINGING = Regex("(?<![a-z])(sing|sings|singing|singer|singers|song|songs|gaana|gaane|gana|gane|music|musical)(?![a-z])|गाना|गाने|गीत", RegexOption.IGNORE_CASE)
 /** a singing room: its category is Music, or its name speaks of singing (the Live page's filter and Home's Live Singing card) */
 internal fun liveIsSinging(r: JSONObject): Boolean = r.optString("category") == "Music" || SINGING.containsMatchIn(r.optString("name"))
 /** the Live page's order: the ones you follow first, then by level, then by how many watch (the swipe follows it too) */

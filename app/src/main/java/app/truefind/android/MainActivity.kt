@@ -317,6 +317,7 @@ class MainActivity : ComponentActivity() {
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
         Photos.assets = applicationContext.assets
         Lite.init(this)
+        Heat.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
         ReadCache.init(this)
         // failed server answers are kept on the phone for the page speed report (20 Nov)
@@ -1423,9 +1424,15 @@ class MainActivity : ComponentActivity() {
     private fun showOpening() {
         val i = intent ?: return
         if (i.action != Intent.ACTION_MAIN || i.data != null || i.hasExtra(Push.EXTRA_CALL) || i.hasExtra(Push.EXTRA_URL)) return
-        if (BuildConfig.SELF_UPDATE && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
+        if (BuildConfig.SELF_UPDATE && !i.hasExtra("opening_show") && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
         val decor = window.decorView as? ViewGroup ?: return
         val v = OpeningView(this)
+        v.strip = { navyStrip?.layoutParams?.height ?: 0 }
+        v.stripColor = NAVY
+        root.alpha = 0f
+        v.onPage = { root.alpha = 1f }
+        // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
+        if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {
             if (opening === v) {
                 opening = null
@@ -2399,6 +2406,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Heat.shown()
         resumedNow = true
         // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
         if (intent?.getBooleanExtra("tf_fx_away", false) == true) {
@@ -2496,6 +2504,7 @@ class MainActivity : ComponentActivity() {
         AppHealth.unstick = null
         AppHealth.restart = null
         if (::work.isInitialized) work.stop(false)
+        if (::status.isInitialized) status.shutdown()
         calls.shutdown()
         games.shutdown()
         dance.leave()

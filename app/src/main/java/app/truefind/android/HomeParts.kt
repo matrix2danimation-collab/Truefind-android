@@ -124,7 +124,8 @@ object Blink {
             val now = android.os.SystemClock.uptimeMillis()
             var any = false
             val gate = list.firstOrNull()?.let { FrameGate.on(it.v) } ?: true
-            if (!SpeedCheck.still) for (e in list) {
+            val rest = Heat.rest   // (a hot phone nobody touches: Heat)
+            if (!SpeedCheck.still && !rest) for (e in list) {
                 val v = e.v
                 // (10 Dec 2026, evening: the screen froze after Recents) the app away (Recents, another app): no frame is asked for
                 if (!v.isShown || v.windowVisibility != View.VISIBLE || !v.getGlobalVisibleRect(seen)) continue
@@ -173,7 +174,7 @@ abstract class LoopView(ctx: Context, private val periodMs: Long) : View(ctx) {
         duration = periodMs; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
         addUpdateListener {
             t = it.animatedValue as Float
-            if (ScrollCalm.busy || SpeedCheck.still) return@addUpdateListener
+            if (ScrollCalm.busy || SpeedCheck.still || Heat.rest) return@addUpdateListener
             if (onScreen()) {
                 val now = android.os.SystemClock.uptimeMillis()
                 // (10 Dec 2026, the owner's phone report: every moving thing drew on frames of its own, so Home almost never

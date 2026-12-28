@@ -147,7 +147,7 @@ class LiveDeck(ctx: Context, private val m: Zm, private val onFront: (LiveKind) 
             if (!isAttachedToWindow) return
             val now = android.os.SystemClock.uptimeMillis()
             if (!isShown || windowVisibility != VISIBLE || !hasWindowFocus() || !getGlobalVisibleRect(seen) || seen.height() < cardH / 2) rest()
-            else if (now >= nextAt && !down && !SpeedCheck.still) goTo((pos + 1f).roundToInt().toFloat())
+            else if (now >= nextAt && !down && !SpeedCheck.still && !Heat.rest) goTo((pos + 1f).roundToInt().toFloat())
             postDelayed(this, 250L)
         }
     }
