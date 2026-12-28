@@ -171,8 +171,11 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; isClickable = false; isFocusable = false }
         override fun onDraw(c: Canvas) {
             if (size > 0f) drawLive(c, width / 2f, height / 2f, size)
-            if (isShown) postInvalidateDelayed(33)
+            if (isShown) { removeCallbacks(look); postDelayed(look, 33L) }
         }
+        /** the next picture; on a hot phone nobody touches it only looks 4 times a second if it may move again (Heat) */
+        private val look = object : Runnable { override fun run() { if (isShown) { if (Heat.rest) postDelayed(this, 250L) else invalidate() } } }
+        override fun onDetachedFromWindow() { removeCallbacks(look); super.onDetachedFromWindow() }
         // (shown again: the next picture is asked for, so it moves on at once)
         override fun onVisibilityChanged(changedView: View, visibility: Int) { super.onVisibilityChanged(changedView, visibility); if (isShown) invalidate() }
         override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); if (visibility == VISIBLE) invalidate() }
@@ -529,7 +532,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
             c.restore()
             // next picture: every frame while the line moves; at rest, wake up when the next opening starts
             if (!reduced && isShown) {
-                if (ph < 3600f) postInvalidateOnAnimation() else postInvalidateDelayed((CYCLE - ph).toLong().coerceAtLeast(16L))
+                if (Heat.rest) postInvalidateDelayed(500L) else if (ph < 3600f) postInvalidateOnAnimation() else postInvalidateDelayed((CYCLE - ph).toLong().coerceAtLeast(16L))
             }
         }
 

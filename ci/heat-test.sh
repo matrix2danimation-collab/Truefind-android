@@ -7,6 +7,7 @@ adb root > /dev/null 2>&1; sleep 4; timeout 60 "$ADB" wait-for-device
 timeout 240 "$ADB" install -r "$APK" > /dev/null || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 1; done
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put system screen_off_timeout 600000
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard > /dev/null 2>&1
 adb shell cmd thermalservice override-status 0
