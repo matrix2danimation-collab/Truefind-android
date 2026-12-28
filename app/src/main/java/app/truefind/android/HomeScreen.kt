@@ -6,7 +6,6 @@ import androidx.core.view.isVisible
 import android.annotation.SuppressLint
 import android.content.Context
 import app.truefind.android.login.CssBox
-import app.truefind.android.login.Sh
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -21,7 +20,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
-import java.util.Calendar
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -102,12 +100,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     }
     private var cornerPortrait: android.graphics.Bitmap? = null
     private val coinText: TextView
+    /** the wallet ticket at the top (a new member's coins fly into it) */
+    val walletView: View
     private val hiText: TextView
-    private val slider: HD.Slider
-    private lateinit var dailySlide: DailySlide
     private var refer: JSONObject? = null     // Refer & Earn ("referral" mine): my code, the reward, coins earned
     private var referAt = 0L
-    private var shareKey = "-"
     private val body = ArrayList<View>()      // everything under the header (hidden behind the join card)
     private var joinCard: View? = null
     private val onlineGrid = LinearLayout(ctx)
@@ -121,8 +118,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     /** what Online and #New were last made from (render(); here, above init, so they are set before init draws) */
     private var drawnPeople: Any? = NOT_YET
     private lateinit var lounges: HomeLounges
-    private lateinit var dailyStrip: DailyStrip
-    private lateinit var goldDailyCaption: TextView
+    private lateinit var shareCaption: TextView
     private lateinit var squares: HomeActivities
     /** when the Audio Lounges were last asked for (they are asked again at most every 2 minutes by the minute poll) */
     private var loungesAt = 0L
@@ -228,26 +224,16 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             setOnClickListener { pages.go("/wallet") }
         }
         coinText = wallet.amount
+        walletView = wallet
         Ui.pressable(wallet, 0.95f)
         val right = FrameLayout(ctx).apply { clipChildren = false }
         right.addView(wallet, LayoutParams(-2, m.pi(WalletTicket.H), Gravity.CENTER_VERTICAL or Gravity.END))
         header.addView(right, LinearLayout.LayoutParams(-2, m.pi(FACE)).apply { leftMargin = m.pi(10f) })
         column.addView(header, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(15f); leftMargin = m.pi(20f); rightMargin = m.pi(20f) })
 
-        // ── the three sliding boxes: Earn · Daily Free Coins · Reconnect ──
-        val sl = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
-        val holder = FrameLayout(ctx).apply {
-            background = CssBox(Color.WHITE, 26f * m.z, shadows = listOf(Sh(0f, 6f * m.z, 18f * m.z, 0f, Color.argb(26, 80, 50, 160))))
-            clipChildren = false
-        }
-        slider = HD.Slider(ctx, m)
-        holder.addView(slider, LayoutParams(-1, -1))
-        sl.addView(holder, LinearLayout.LayoutParams(-1, m.pi(176f)))
-        sl.addView(slider.dots, LinearLayout.LayoutParams(-1, m.pi(7f)).apply { topMargin = m.pi(9f) })
-        // owner, 4 Dec 2026: the sliding boxes (Daily · Share · Reconnect) are off Home — Audio Lounges takes their place,
-        // with Daily Free Coins as a small strip under it (the boxes are still made, only not shown)
-
         // ── Audio Lounges (owner, 4 Dec 2026): right under the header — the Audio Rooms live now, Late Night Talks / Truth & Dare ──
+        // the gold Share strip (owner, 28 Dec 2026: only Share is on it — the coins to collect are gone; a new member's gift
+        // comes as a scratch card by itself, [GiftSheet])
         column.addView(goldenShareStrip(), LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = m.pi(16f)
         })
@@ -258,15 +244,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
         body.add(lounges)
-        // ── Daily Free Coins, small (owner, 4 Dec 2026) ──
-        dailyStrip = DailyStrip(ctx, m, { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }, { shareApp() })
-        // owner, 9 Dec 2026: the Free Coins / Share strip is off Home — both are at the bottom of the Wallet now (the Live
-        // box's "Earn Coins" opens it); the daily pop-up still opens by itself once a day
-        // owner, 3 Dec 2026: the Earn box is gone, Daily Free Coins is now "Share with your friends"; Reconnect stays
-        // owner, 4 Dec 2026: Daily Free Coins is back as the first box (his design, as it is): Daily · Share · Reconnect
-        dailySlide = DailySlide(ctx, m) { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } }
-        slider.setPages(listOf(dailySlide, sharePage(), reconnectPage()))
-
         // ── Online: three cards; the button calls her (Voice or Video, as picked under Random match) ──
         val onlineBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         // owner, 4 Dec 2026: "See all" off; the "Random ⤨" pill in the corner starts Random match (Voice / Video as picked below)
@@ -332,25 +309,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         render()
     }
 
-    private fun earnApproved(): Boolean {
-        val me = me ?: return false
-        return (if (myGender() == "f") HomeRules.creatorStatus(me) else HomeRules.hostStatus(me)) == "approved"
-    }
-
-    // ═════════════════ the three boxes ═════════════════
-    private fun box(cols: Array<String>, blob: Int): FrameLayout = FrameLayout(context).apply {
-        background = HD.BoxBg(cols.map { Ui.c(it) }.toIntArray(), blob)
-        setPadding(m.pi(16f), m.pi(16f), m.pi(16f), m.pi(14f))
-        clipChildren = false
-    }
-    private fun footButton(b: FrameLayout, v: View) = b.addView(v, LayoutParams(-1, m.pi(40f), Gravity.BOTTOM))
-
-    /** Preserve the existing daily claim and native Share actions under the supplied Home artwork. */
+    // ═════════════════ the gold Share strip ═════════════════
     private fun goldenShareStrip(): View {
-        goldDailyCaption = TextView(context).apply {
-            text = "Daily reward"
+        shareCaption = TextView(context).apply {
+            text = shareWords()
             setTextColor(Ui.c("#216B37"))
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            typeface = Ui.bold
             includeFontPadding = false
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -358,61 +322,14 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             textDirection = View.TEXT_DIRECTION_LTR
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        return HomeShareArtwork(context, goldDailyCaption,
-            onClaim = { if (daily?.ready == true) openClaim() else loadDaily { openClaim() } },
-            onShare = { shareApp() })
+        return HomeShareArtwork(context, shareCaption) { shareApp() }
+    }
+    /** what a share brings: the server's Refer & Earn reward (kept for the next start, so the line never jumps) */
+    private fun shareWords(): String {
+        val n = (refer?.optInt("reward") ?: 0).takeIf { it > 0 } ?: prefs.getInt("tf_share_reward", 0)
+        return if (n > 0) "${GiftSheet.coins(n)} when a friend buys" else "Coins when a friend buys"
     }
 
-    private fun paintGoldenDaily() {
-        if (!::goldDailyCaption.isInitialized) return
-        val d = daily
-        goldDailyCaption.text = when {
-            claiming -> "Claiming…"
-            d == null -> "Daily reward"
-            d.ready -> "Claim ${Tf.inr((if (d.base > 0) d.base else d.amount).toLong())} Coins"
-            else -> "Claimed today"
-        }
-    }
-
-    /**
-     * Share with your friends (owner, 3 Dec 2026; replaces Daily Free Coins): the app's link with my invite code;
-     * a friend who joins with it and makes a first recharge brings us both the Refer & Earn coins (the existing,
-     * guarded Refer & Earn — the owner picked it over coins for the tap itself). At the side: the coins earned so far.
-     */
-    private fun sharePage(): View {
-        val ctx = context
-        val r = refer
-        val reward = r?.optInt("reward") ?: 0
-        val earned = r?.optJSONObject("stats")?.optInt("coins") ?: 0
-        val b = box(arrayOf("#7C3AED", "#8B5CF6", "#A855F7"), Color.argb(28, 255, 255, 255))
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "INVITE & EARN", "#EDE9FE"))
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(HD.tx(ctx, m, "Share with your friends", 21f, Color.WHITE, 900))
-        val sub = if (reward > 0) "Your friend buys anything: you get $reward coins" else "Invite your friends to True Find"
-        words.addView(HD.tx(ctx, m, sub, 12.5f, Ui.c("#EDE9FE"), 700).apply { maxLines = 2 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
-        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        // the coins earned so far (they go straight into the wallet when a friend recharges)
-        val got = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            background = CssBox(Color.argb(46, 255, 255, 255), 14f * m.z)
-            setPadding(m.pi(10f), m.pi(6f), m.pi(10f), m.pi(6f))
-            contentDescription = "$earned coins earned"
-        }
-        val gl = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        gl.addView(HD.coin(ctx), LinearLayout.LayoutParams(m.pi(18f), m.pi(18f)))
-        gl.addView(HD.tx(ctx, m, Tf.inr(earned.toLong()), 17f, Color.WHITE, 900), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(5f) })
-        got.addView(gl)
-        got.addView(HD.tx(ctx, m, "earned", 11f, Ui.c("#EDE9FE"), 700))
-        row.addView(got, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = m.pi(10f) })
-        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
-        b.addView(col, LayoutParams(-1, -2))
-        footButton(b, HD.boxButton(ctx, m, "Share", Color.WHITE, Ui.c("#6D28D9")) { shareApp() })
-        return b
-    }
-
-    /** the phone's share sheet with the app's link and my invite code (as Refer & Earn's own Share) */
     /** the Games tile: opens Games the way the round Games button does, its circle starting at the tile's middle */
     private fun openGamesFrom(v: View) {
         val a = IntArray(2); v.getLocationInWindow(a)
@@ -420,6 +337,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         pages.nav.onGames(a[0] - b[0] + v.width / 2f, a[1] - b[1] + v.height / 2f)
     }
 
+    /** the phone's share sheet with the app's link and my invite code (as Refer & Earn's own Share) */
     fun shareApp() {
         val r = refer
         val code = r?.optString("code").orEmpty()
@@ -444,33 +362,12 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         Api.invoke("referral", JSONObject().put("action", "mine")) { r -> PageFx.whenStill("Home Share box") { if (r.ok) { refer = r.data; refreshBoxes() } } }
     }
 
-    /** Reconnect: the dark purple box — Missed someone? · the green bolt · Plans from 36 coins → */
-    private fun reconnectPage(): View {
-        val ctx = context
-        // owner, 3 Dec 2026: no light circle behind the bolt; Reconnect's own chat mark (small) before RECONNECT
-        val b = box(arrayOf("#1F1147", "#2E1065", "#3B1478"), Color.TRANSPARENT)
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(HD.boxLabel(ctx, m, "RECONNECT", "#b9f7cf", HD.RECONNECT_MARK))
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val words = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(HD.tx(ctx, m, "Missed someone?", 22f, Color.WHITE, 900))
-        words.addView(HD.tx(ctx, m, "Chat & call back anyone you talked to", 13f, Ui.c("#C4B5FD"), 700), LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(3f) })
-        row.addView(words, LinearLayout.LayoutParams(0, -2, 1f))
-        // (owner, 7 Dec 2026: the green bolt picture is gone from everywhere)
-        col.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(10f) })
-        b.addView(col, LayoutParams(-1, -2))
-        // (owner, 7 Dec 2026: Reconnect is paid with True Find coins — "पैसे की जगह कॉइन")
-        footButton(b, HD.boxButton(ctx, m, "Plans from ${WData.fromCoins} coins", Ui.c("#39FF78"), Ui.c("#052E16")) { pages.go("/chats") })
-        return b
-    }
-
-    /** the Share box follows my invite code, the reward and the coins earned */
+    /** the Share strip and the Share tile follow the reward */
     private fun refreshBoxes() {
-        val r = refer
-        if (::dailyStrip.isInitialized) dailyStrip.setShare(r?.optInt("reward") ?: 0)   // (the Share strip after Collect)
-        if (::squares.isInitialized) squares.setShare(r?.optInt("reward") ?: 0)
-        val k = if (r == null) "" else "${r.optString("code")}|${r.optInt("reward")}|${r.optJSONObject("stats")?.optInt("coins")}"
-        if (k != shareKey) { shareKey = k; slider.replace(1, sharePage()) }
+        val n = refer?.optInt("reward") ?: 0
+        if (n > 0 && prefs.getInt("tf_share_reward", 0) != n) prefs.edit { putInt("tf_share_reward", n) }
+        if (::shareCaption.isInitialized) shareWords().let { if (shareCaption.text.toString() != it) shareCaption.text = it }
+        if (::squares.isInitialized) squares.setShare(n)
     }
 
     private fun gapLp(h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply { topMargin = m.pi(14f) }
@@ -770,9 +667,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun render() {
         Perf.lap("<")
         refreshBoxes()
-        if (::dailySlide.isInitialized) dailySlide.set(daily, claiming)
-        if (::dailyStrip.isInitialized) dailyStrip.set(daily, claiming)
-        paintGoldenDaily()
         refreshMyPortrait()
         // (only when the words change: setting the same words again lays the page out again)
         setIfNew(hiText, HomeRules.firstName(me).let { if (it.isEmpty()) "Hi there" else "Hi, $it" })
@@ -1119,11 +1013,10 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         if (st == "approved") pages.go("/wallet?tab=earnings") else pages.go("/profile?open=${if (female) "creator" else "host"}")
     }
 
-    // ── Daily Free Coins ──
-    private fun openClaim() { if (daily != null) { claimOpen = true; DailyClaimSheet.open(this, pages, daily!!, HomeRules.firstName(me), firstTime()) { claimOpen = false } } }
-    private fun firstTime(): Boolean = !prefs.getBoolean("tf_daily_ever", false) && (daily?.streak?.done ?: 0) == 0
+    // ── the new member's free coins (once: owner, 7 Dec 2026; a scratch card: 28 Dec 2026) ──
+    private fun openGift() { val d = daily ?: return; claimOpen = true; GiftSheet.open(this, pages, d.amount, HomeRules.firstName(me)) { claimOpen = false } }
 
-    /** The pop-up opens by itself once a day (per user, Indian date) when today's coins are ready. */
+    /** The gift opens by itself, at most once a day (per user, Indian date), until it is collected. */
     private fun maybePop() {
         val d = daily ?: return
         if (!dailyFresh || !d.ready || needsApp.isNotEmpty() || claimOpen || !shown) return
@@ -1134,39 +1027,31 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         main.postDelayed({
             if (!shown || claimOpen || prefs.getString(key, "") == today) return@postDelayed
             prefs.edit { putString(key, today) }
-            openClaim()
+            openGift()
         }, 700)
     }
 
-    /** Claims today's coins. quiet: the pop-up shows the result itself. → ok / already / error */
-    fun claimDaily(quiet: Boolean, done: (ok: Boolean, already: Boolean, amount: Int, day: Int, error: String) -> Unit) {
-        if (claiming) { done(false, false, 0, 0, ""); return }
-        claiming = true; render()
+    /** Collects the gift ([GiftSheet] shows the result). → ok / already / the coins / error */
+    fun claimGift(done: (ok: Boolean, already: Boolean, amount: Int, error: String) -> Unit) {
+        if (claiming) { done(false, false, 0, ""); return }
+        claiming = true
         Api.invoke("claimDailyCoins", JSONObject()) { r ->
             claiming = false
             val d = r.data
             if (r.ok) {
-                val amount = HomeRules.num(d.opt("claimed")).toInt().takeIf { it > 0 } ?: HomeRules.num(d.opt("amount")).toInt().takeIf { it > 0 } ?: 10
+                val amount = HomeRules.num(d.opt("claimed")).toInt().takeIf { it > 0 } ?: HomeRules.num(d.opt("amount")).toInt()
                 daily = parseDaily(d, false, amount)
                 val v = d.optJSONObject("wallet")?.opt("coins")
                 if (v != null && v != JSONObject.NULL) coins = HomeRules.num(v).toLong() else loadWallet()
-                val day = HomeRules.num(d.optJSONObject("streak")?.opt("done")).toInt()
-                prefs.edit { putBoolean("tf_daily_ever", true) }
                 render()
                 Sounds.play(Sounds.COINS)
-                if (!quiet) say("$amount free coins added")
-                done(true, false, amount, if (day > 0) day else 1, "")
-            } else if (d.has("next_at") && !d.isNull("next_at")) {
+                done(true, false, amount, "")
+            } else if (d.has("next_at")) {
+                // (collected before, or not a new member any more: the server says so in its own words)
                 daily = parseDaily(d, false)
-                render()
-                say("You already claimed today's coins")
-                done(false, true, 0, 0, "")
-            } else {
-                render()
-                val msg = Tf.err(r, "Could not claim the coins. Please try again.")
-                if (!quiet) say(msg)
-                done(false, false, 0, 0, msg)
-            }
+                say(d.optString("message").ifEmpty { "Your free coins are in your wallet already." })
+                done(false, true, 0, "")
+            } else done(false, false, 0, Tf.err(r, "Could not collect the coins. Please try again."))
         }
     }
 
@@ -1295,7 +1180,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "person" -> first?.let { sheets.person(it) }
             "all" -> sheets.allCreators()
             "all2" -> sheets.allCreators().previewScroll()
-            "daily" -> openClaim()
+            "daily" -> openGift()
+            "gift-scratch", "gift-open", "gift-done" -> { openGift(); main.postDelayed({ pages.gift?.preview(what.removePrefix("gift-")) }, 900) }
             "dialog" -> sheets.safety("verified")
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
             "toast" -> say("10 free coins added · day 2 streak")
@@ -1523,11 +1409,10 @@ class PullGesture(ctx: Context) {
 
 @Suppress("unused") private val keepVG: Class<*> = ViewGroup::class.java
 
-/** Original 720x138 Home artwork with the live reward caption and the black-gold Share button. */
+/** Original 720x138 Home artwork with the reward's words and the black-gold Share button (only the button shares). */
 private class HomeShareArtwork(
     context: Context,
     private val caption: TextView,
-    onClaim: () -> Unit,
     onShare: () -> Unit
 ) : FrameLayout(context) {
     private val art = android.graphics.BitmapFactory.decodeResource(resources, R.drawable.tf_home_share_reference)
@@ -1551,17 +1436,6 @@ private class HomeShareArtwork(
         typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
     }
     private val shareLabelBaseline = 68f - (shareLabel.ascent() + shareLabel.descent()) / 2f
-    private val claim = View(context).apply {
-        isFocusable = true
-        setOnClickListener { onClaim() }
-        androidx.core.view.ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                info.className = "android.widget.Button"
-                info.contentDescription = "Share True Find. ${caption.text}"
-            }
-        })
-    }
     private val share = View(context).apply {
         isFocusable = true
         contentDescription = "Share App"
@@ -1577,7 +1451,6 @@ private class HomeShareArtwork(
     init {
         setWillNotDraw(false)
         layoutDirection = View.LAYOUT_DIRECTION_LTR
-        addView(claim)
         addView(share)
         addView(caption)
     }
@@ -1590,15 +1463,13 @@ private class HomeShareArtwork(
         fun exact(v: Int) = MeasureSpec.makeMeasureSpec(v, MeasureSpec.EXACTLY)
         caption.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 22f * w / 720f)
         caption.measure(exact(scaled(504, w) - scaled(141, w)), exact(scaled(87, w) - scaled(60, w)))
-        claim.measure(exact(scaled(515, w)), exact(h))
         share.measure(exact(w - scaled(515, w)), exact(h))
         setMeasuredDimension(w, h)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val w = right - left
-        claim.layout(0, 0, claim.measuredWidth, height)
-        share.layout(claim.measuredWidth, 0, w, height)
+        share.layout(w - share.measuredWidth, 0, w, height)
         val x = scaled(141, w)
         val y = scaled(60, w)
         caption.layout(x, y, x + caption.measuredWidth, y + caption.measuredHeight)

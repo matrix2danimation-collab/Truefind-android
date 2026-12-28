@@ -10,43 +10,29 @@ import app.truefind.android.login.CssBox
 import org.json.JSONObject
 
 /**
- * "Earn Coins" at the bottom of the Wallet (owner, 9 Dec 2026): Home's Free Coins / Share strip moved here, opened by the
- * Live box's "Earn Coins" button.
- *  - Daily free coins: today's coins, Collect (the same server step as Home's daily pop-up).
- *  - Share & Earn: share True Find; when a friend joins with my link and buys anything — a coin pack or a Reconnect plan
- *    — I get the Refer & Earn reward (10 coins; only the sharer is paid). The share message tells the friend the same.
- * It loads its own answers and draws itself; [onCoins] tells the Wallet to fetch the new balance after a Collect.
+ * "Earn Coins" at the bottom of the Wallet (owner, 9 Dec 2026). Since 28 Dec 2026 only Share & Earn (his ask: the coins to
+ * collect are gone — free coins come once, to a new member, as a scratch card on Home): share True Find; when a friend joins
+ * with my link and buys anything — a coin pack or a Reconnect plan — I get the Refer & Earn reward (10 coins; only the
+ * sharer is paid). The share message tells the friend the same. It loads its own answers and draws itself.
  */
-class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(ctx) {
+class WalletEarn(ctx: Context) : LinearLayout(ctx) {
     private val m = Zm(1f)
-    private var ready: Boolean? = null       // today's coins ready to collect (null: not known yet)
-    private var amount = 0
-    private var claiming = false
     private var code = ""
     private var reward = 10
-    private val daily = LinearLayout(ctx)
     private val share = LinearLayout(ctx)
 
     init {
         orientation = VERTICAL
         addView(One.section(ctx, "Earn Coins", 20f), LayoutParams(-2, -2))
-        addView(daily, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         addView(share, LayoutParams(-1, -2).apply { topMargin = m.pi(12f) })
         draw()
     }
 
     private var asked = false
-    /** the Wallet is on screen: today's coins and my share code are asked for, once (never while the page is only kept ready) */
+    /** the Wallet is on screen: my share code is asked for, once (never while the page is only kept ready) */
     fun opened() { if (asked) return; asked = true; load() }
 
     private fun load() {
-        Api.invoke("claimDailyCoins", JSONObject().put("peek", true)) { r ->
-            if (r.ok) {
-                ready = r.data.optBoolean("ready")
-                amount = HomeRules.num(r.data.opt("amount")).toInt().takeIf { it > 0 } ?: HomeRules.num(r.data.opt("daily")).toInt()
-            }
-            draw()
-        }
         Api.invoke("referral", JSONObject().put("action", "mine")) { r ->
             if (r.ok) {
                 code = r.data.optString("code")
@@ -72,26 +58,7 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         Ui.pressShort(this)
     }
 
-    private fun words(box: LinearLayout, title: String, sub: CharSequence) {
-        val w = LinearLayout(context).apply { orientation = VERTICAL }
-        w.addView(HD.tx(context, m, title, 16f, One.INK, 900))
-        w.addView(HD.tx(context, m, sub, 13f, One.SUB, 600).apply { maxLines = 3; ellipsize = null }, LayoutParams(-1, -2).apply { topMargin = m.pi(3f) })
-        box.addView(w, LayoutParams(0, -2, 1f).apply { leftMargin = m.pi(12f); rightMargin = m.pi(10f) })
-    }
-
     private fun draw() {
-        daily.removeAllViews()
-        val d = card()
-        d.addView(HD.coin(context, big = true), LayoutParams(m.pi(48f), m.pi(48f)))
-        val sub = when (ready) {
-            true -> "${if (amount > 0) amount else 10} coins ready for you today"
-            false -> "Collected today. Come back tomorrow"
-            null -> "Free coins every day"
-        }
-        words(d, "Daily Free Coins", sub)
-        if (ready == true) d.addView(pill(if (claiming) "…" else "Collect", One.GREEN) { collect() }, LayoutParams(-2, m.pi(40f)))
-        daily.addView(d, LayoutParams(-1, -2))
-
         share.removeAllViews()
         val col = LinearLayout(context).apply { orientation = VERTICAL }
         val s = card()
@@ -106,24 +73,6 @@ class WalletEarn(ctx: Context, private val onCoins: () -> Unit) : LinearLayout(c
         col.addView(HD.tx(context, m, "Your friend sees this in the message too. The coins come once, after your friend's first purchase.",
             12f, One.HINT, 600).apply { maxLines = 3; ellipsize = null; gravity = Gravity.CENTER }, LayoutParams(-1, -2).apply { topMargin = m.pi(8f) })
         share.addView(col, LayoutParams(-1, -2))
-    }
-
-    private fun collect() {
-        if (claiming) return
-        claiming = true; draw()
-        Api.invoke("claimDailyCoins", JSONObject()) { r ->
-            claiming = false
-            if (r.ok) {
-                val got = HomeRules.num(r.data.opt("claimed")).toInt().takeIf { it > 0 } ?: HomeRules.num(r.data.opt("amount")).toInt().takeIf { it > 0 } ?: amount
-                ready = false
-                say("$got free coins added")
-                onCoins()
-            } else if (r.data.has("next_at") && !r.data.isNull("next_at")) {
-                ready = false
-                say("You already collected today's coins")
-            } else say(Tf.err(r, "Could not collect the coins. Please try again."))
-            draw()
-        }
     }
 
     private fun doShare() {

@@ -535,8 +535,8 @@ class MainActivity : ComponentActivity() {
         // (the card sits above the round Games button too, owner 1 Dec)
         notify.navPx = { if (pages.nav.isVisible) pages.nav.barPx else 0 }
         notify.onShown = { pages.nav.holdAway = it }
-        notify.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking || rules.open }
-        rules.busyElsewhere = { fxTest || pages.layer.open || pages.dailySheet != null || (cover && !native) || status.blocking }
+        notify.busyElsewhere = { fxTest || pages.layer.open || pages.gift != null || (cover && !native) || status.blocking || rules.open }
+        rules.busyElsewhere = { fxTest || pages.layer.open || pages.gift != null || (cover && !native) || status.blocking }
         CrashNote.install(this)
         // App Health (25 Nov): app use, pages and problems for the Control Center (AppHealth.kt)
         AppHealth.init(this)

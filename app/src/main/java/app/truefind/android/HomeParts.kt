@@ -6,19 +6,15 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -29,7 +25,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -516,125 +511,6 @@ class StepRing(ctx: Context) : View(ctx) {
 object HomeGlyph {
     fun shield(c: String, filled: Boolean): Svg = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M12 2.7l7.4 2.8v5.6c0 4.6-3.1 8.5-7.4 9.8-4.3-1.3-7.4-5.2-7.4-9.8V5.5z\" fill=\"${if (filled) c else "none"}\" stroke=\"$c\" stroke-width=\"${if (filled) "0" else "2"}\" stroke-linejoin=\"round\"/><path d=\"M8.6 12l2.4 2.4 4.5-4.7\" fill=\"none\" stroke=\"${if (filled) "#FFFFFF" else c}\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
     fun tick(c: String = "#16A34A"): Svg = Svg.of("<svg viewBox=\"0 0 24 24\"><path d=\"M4.5 12.5l4.8 4.8L19.5 7\" fill=\"none\" stroke=\"$c\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>")
-}
-
-/**
- * Daily Free Coins: the slim gold box (claim once every 24 hours): amount, day of the
- * 7-day streak with its bars, Claim / "Next reward in …" countdown / Claimed.
- */
-@SuppressLint("ViewConstructor")
-class DailyBox(ctx: Context, private val m: Zm, private val onClaim: () -> Unit) : FrameLayout(ctx) {
-    private val coinsBox = AbsBox(ctx)
-    private val doneBadge = FrameLayout(ctx)
-    private val amount: TextView
-    private val dayText: TextView
-    private val bars = LinearLayout(ctx)
-    private val bonus: TextView
-    private val claimBtn: TextView
-    private val waitBox = LinearLayout(ctx)
-    private val waitText: TextView
-    private val claimedText: TextView
-    private var d: HomeScreen.Daily? = null
-    private val tick = Runnable { refreshTimer() }
-
-    init {
-        clipChildren = true
-        background = GradientDrawable().apply { setColor(Ui.c("#FFF6DE")); cornerRadius = m.px(18f); setStroke(max(1, m.pi(1f)), Ui.c("#F2D58A")) }
-        clipToOutline = true
-        // background circles (120 × 64, right -26)
-        addView(SvgView(ctx, Svg.of(HomeArt.DAILY_BG)), LayoutParams(m.pi(120f), m.pi(64f), Gravity.END).apply { rightMargin = -m.pi(26f) })
-        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(m.pi(11f), 0, m.pi(12f), 0) }
-        addView(row, LayoutParams(-1, -1))
-        // two coins + the green tick when today's are taken
-        coinsBox.put(CoverPicFit(ctx, "home/tf_coin_sm.png"), m.px(15f), 0f, m.pi(26f), m.pi(26f))
-        coinsBox.put(CoverPicFit(ctx, "home/tf_coin_sm.png"), 0f, m.px(11f), m.pi(31f), m.pi(31f))
-        doneBadge.background = Tf.circle(Ui.c("#16A34A")).apply { setStroke(m.pi(2f), Ui.c("#FFF6DE")) }
-        doneBadge.addView(SvgView(ctx, Svg.of(HomeArt.CHECK_WHITE8)), LayoutParams(m.pi(8f), m.pi(8f), Gravity.CENTER))
-        coinsBox.put(doneBadge, m.px(22f), m.px(27f), m.pi(16f), m.pi(16f))
-        doneBadge.visibility = GONE
-        row.addView(coinsBox, LinearLayout.LayoutParams(m.pi(42f), m.pi(42f)).apply { rightMargin = m.pi(11f) })
-        // middle
-        val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        val cap = Tf.tpx(ctx, "DAILY FREE COINS", m.px(10.5f), Ui.c("#8A5A00")).apply {
-            letterSpacing = 0.9f / 10.5f
-            compoundDrawablePadding = m.pi(4f)
-            setCompoundDrawablesWithIntrinsicBounds(SvgDrawable(Svg.of(HomeArt.STAR_GOLD10), 10f * m.z), null, null, null)
-        }
-        mid.addView(cap)
-        val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
-        amount = Tf.tpx(ctx, "Checking…", m.px(17f), Ui.c("#3D2A00"))
-        dayText = Tf.tpx(ctx, "", m.px(12f), Ui.c("#8A5A00")).apply { setPadding(m.pi(6f), 0, 0, m.pi(1f)) }
-        line.addView(amount); line.addView(dayText)
-        mid.addView(line, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(2f) })
-        bars.orientation = LinearLayout.HORIZONTAL; bars.gravity = Gravity.CENTER_VERTICAL
-        for (i in 1..7) bars.addView(View(ctx), LinearLayout.LayoutParams(m.pi(if (i == 7) 22f else 14f), m.pi(5f)).apply { if (i > 1) leftMargin = m.pi(3f) })
-        bonus = Tf.tpx(ctx, "", m.px(10.5f), Ui.c("#8A5A00")).apply { setPadding(m.pi(6f), 0, 0, 0) }
-        bars.addView(bonus)
-        bars.visibility = GONE
-        mid.addView(bars, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(4f) })
-        row.addView(mid, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = m.pi(11f) })
-        // right
-        claimBtn = Tf.tpx(ctx, "Claim", m.px(14.5f), Color.WHITE).apply {
-            gravity = Gravity.CENTER; background = Tf.boxPx(Ui.c("#0E1B3D"), m.px(18f)); setPadding(m.pi(18f), 0, m.pi(18f), 0)
-            setOnClickListener { onClaim() }
-        }
-        Ui.pressable(claimBtn, 0.97f)
-        row.addView(claimBtn, LinearLayout.LayoutParams(-2, m.pi(36f)))
-        waitBox.orientation = LinearLayout.VERTICAL; waitBox.gravity = Gravity.END
-        waitBox.addView(Tf.tpx(ctx, "Next reward in", m.px(10.5f), Ui.c("#8A6A1F")))
-        waitText = Tf.tpx(ctx, "", m.px(14f), Ui.c("#3D2A00")).apply { fontFeatureSettings = "tnum" }
-        waitBox.addView(waitText, LinearLayout.LayoutParams(-2, -2).apply { topMargin = m.pi(1f) })
-        row.addView(waitBox)
-        claimedText = Tf.tpx(ctx, "Claimed", m.px(12.5f), Ui.c("#15803D"))
-        row.addView(claimedText)
-        set(null)
-    }
-
-    fun set(daily: HomeScreen.Daily?) {
-        d = daily
-        refreshTimer()
-    }
-
-    private fun refreshTimer() {
-        removeCallbacks(tick)
-        val d = d
-        val nextAt = d?.nextAt ?: 0L
-        val waiting = d != null && !d.ready && nextAt > 0L
-        val left = if (waiting) nextAt - System.currentTimeMillis() else 0L
-        val ready = d != null && (d.ready || (waiting && left <= 0))
-        val s = d?.streak
-        val done = if (s != null) s.done.coerceIn(0, 7) else 0
-        val next = s?.day ?: 1
-        val shown = if (s != null) (if (done == 7 && next == 1 && !ready) 7 else if (next == 1) 0 else done) else 0
-        amount.text = if (d != null) "${d.amount} coins" else "Checking…"
-        val dt = if (d == null) "" else if (s != null) (if (done == 7 && !ready) "Streak done!" else "Day $next of 7") else if (ready) "Ready" else "Claimed today"
-        dayText.text = dt
-        dayText.visibility = if (dt.isEmpty()) GONE else VISIBLE
-        dayText.setTextColor(if (s == null && !ready) Ui.c("#15803D") else Ui.c("#8A5A00"))
-        doneBadge.visibility = if (!ready && d != null) VISIBLE else GONE
-        if (s != null) {
-            bars.visibility = VISIBLE
-            for (i in 1..7) {
-                val filled = i <= shown; val isNext = !filled && i == next
-                bars.getChildAt(i - 1).background = Tf.boxPx(when { filled -> if (i == 7) Ui.c("#0E1B3D") else Ui.c("#D99A06"); isNext -> Ui.c("#F5C84C"); else -> Ui.c("#F2E3B6") }, m.px(3f))
-            }
-            bonus.showLabel(R.string.label_home_parts_value, s.bonus)
-        } else bars.visibility = GONE
-        claimBtn.visibility = if (ready) VISIBLE else GONE
-        claimBtn.text = if (d?.busy == true) "Claiming…" else "Claim"
-        claimBtn.alpha = if (d?.busy == true) 0.6f else 1f
-        claimBtn.isEnabled = d?.busy != true
-        waitBox.visibility = if (!ready && waiting && left > 0) VISIBLE else GONE
-        claimedText.visibility = if (!ready && !(waiting && left > 0) && d != null) VISIBLE else GONE
-        if (waiting && left > 0) {
-            val t = (left / 1000).coerceAtLeast(0)
-            waitText.showLabel(R.string.label_home_parts_h_m_s, t / 3600, two(t % 3600 / 60), two(t % 60))
-            postDelayed(tick, 1000 - (System.currentTimeMillis() % 1000))
-        }
-    }
-    private fun two(n: Long) = n.toString().padStart(2, '0')
-    override fun onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow() }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); refreshTimer() }
 }
 
 /** An asset picture fitted (object-fit: contain), e.g. the TF coin. */
