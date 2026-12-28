@@ -147,12 +147,11 @@ if [ "$SET" = ui28s ]; then
   adb shell wm density reset < /dev/null
   adb logcat -d > "$OUT/logcat-last.txt"; ls -la "$OUT"; exit 0
 fi
-pages ""
+pages ""; calls ""
 shot b2-gift-scratch 21 $H --es tf_open gift-scratch
 shot b3-gift-open 21 $H --es tf_open gift-open
 shot b4-gift-done 21 $H --es tf_open gift-done
 shot b5-home 18 $H
-shot c6-finding 16 $H --es tf_open match
 shot c7-calling 16 $H --es tf_open calling
 shot c8-own-voice 15 $C voice-talkp --ez tf_own true
 shot c9-own-video 15 $C video-peeroff-talkp --ez tf_own true

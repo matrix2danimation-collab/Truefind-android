@@ -49,7 +49,7 @@ internal object Stage {
         }
         private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
         private val beamA = beam(-.10f, .55f, .487f, -.03f, .641f, -.03f, -.10f, .75f)
-        private val beamB = beam(.154f, 1.03f, 1.077f, .20f, 1.077f, .48f, .385f, 1.03f)
+        private val beamB = beam(-.313f, 1.45f, 1.077f, .20f, 1.077f, .48f, -.143f, 1.45f)   // (down to the page's foot: the sheet is not always there)
         private fun beam(vararg v: Float) = Path().apply { moveTo(v[0] * w, v[1] * h); for (i in 2 until v.size step 2) lineTo(v[i] * w, v[i + 1] * h); close() }
         private val dots: FloatArray
         private val sparks = Path()
