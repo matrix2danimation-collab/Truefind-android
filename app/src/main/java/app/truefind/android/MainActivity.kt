@@ -317,6 +317,7 @@ class MainActivity : ComponentActivity() {
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
         Photos.assets = applicationContext.assets
         Lite.init(this)
+        Heat.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)
         ReadCache.init(this)
         // failed server answers are kept on the phone for the page speed report (20 Nov)
@@ -2405,6 +2406,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Heat.shown()
         resumedNow = true
         // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
         if (intent?.getBooleanExtra("tf_fx_away", false) == true) {

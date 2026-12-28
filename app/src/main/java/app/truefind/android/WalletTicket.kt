@@ -177,7 +177,7 @@ class ShineCoin @JvmOverloads constructor(ctx: Context, private val asset: Strin
             override fun onAnimationEnd(animation: Animator) { t = -1f; invalidate(); next(REST_MS) }
         })
     }
-    private val go = Runnable { if (canRun()) { if (getGlobalVisibleRect(seen)) anim.start() else next(REST_MS) } }
+    private val go = Runnable { if (canRun()) { if (!Heat.rest && getGlobalVisibleRect(seen)) anim.start() else next(REST_MS) } }
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
 

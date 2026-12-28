@@ -294,7 +294,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val dt = if (lastFrame == 0L) 16L else (now - lastFrame).coerceAtMost(48L)
                 lastFrame = now
                 // (9 Dec 2026: holds still while Home scrolls — ScrollCalm)
-                if (!held && now >= resumeAt && isShown && !ScrollCalm.busy && !SpeedCheck.still) {
+                if (!held && now >= resumeAt && isShown && !ScrollCalm.busy && !SpeedCheck.still && !Heat.rest) {
                     carry += speed * dt / 1000f
                     val step = carry.toInt()
                     // (10 Dec 2026: moves on the app's beat, together with everything else — Tempo)
@@ -303,7 +303,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 wrap()
                 // (9 Dec 2026: out of sight — another page, or scrolled away — it only looks again 5 times a second)
                 // (10 Dec 2026, evening: the screen froze after Recents — with the app away it still asked for every frame)
-                if (isShown && windowVisibility == VISIBLE && getGlobalVisibleRect(seenRect)) postOnAnimation(this) else { lastFrame = 0L; postDelayed(this, 200L) }
+                if (isShown && windowVisibility == VISIBLE && !Heat.rest && getGlobalVisibleRect(seenRect)) postOnAnimation(this) else { lastFrame = 0L; postDelayed(this, 200L) }
             }
         }
         private val seenRect = android.graphics.Rect()
