@@ -25,14 +25,14 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * The native call screen (the web's /call/:id page, components/DateCallScreen.jsx and CallFeedback.jsx):
- *  - before pick-up and for calls that never connected: the white + purple stage (Calling / Ringing /
- *    Connecting… / Call declined / No answer) with the red Cancel / End / Close button
- *  - the call itself, voice or video: two round photos with talk bars (voice) or the other person's camera
- *    with mine in a small tile you can drag (video), "Reconnect" with the pink heart that flies onto her
- *    photo, duration, coin balance with "+", Mute / Camera / End / Speaker, the Report button, the
- *    low-balance / reconnecting / error notes
- *  - after the call: the soft "Call ended" card (coins charged, "Add coins" when they ran out) and the stars sheet
+ * The native call screen (owner, 28 Dec 2026: his pick 12 C, the purple stage — [Stage] — for every call page, and 11 B, the
+ * "Call ended" ticket with the stars in it — [EndedTicket]):
+ *  - before pick-up and for calls that never connected: [StagePage] (Connecting… / Ringing… / Call declined / No answer), with
+ *    Mute, Video, Speaker and the red End Call / Cancel / Close in the white sheet
+ *  - the call itself, voice or video: [ConnPage] — the other person on the stage (video: their camera, mine in a small tile you
+ *    can drag), Report, length and wallet on top; name, price, time left, Reconnect and the buttons in the sheet; the
+ *    low-balance / reconnecting / error notes under the top line
+ *  - after the call: the ticket (length, coins, "Add coins" when they ran out, the stars, Reconnect)
  *  - "Go to Chat": her Reconnect card with a small chat over the call (the call keeps going)
  */
 @SuppressLint("ViewConstructor")

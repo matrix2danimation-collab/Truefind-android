@@ -104,12 +104,18 @@ internal object Friend {
         val name = nameOf(raw)
         if (name != null) Api.async({ bust(app, name)?.let { compose(w, kind, color, it, null) }?.also { done.put(key, it) } }, then)
         else CallPics.round(app, raw, w) { sq ->
-            if (sq == null) then(null) else Api.async({ compose(w, kind, color, null, sq).also { done.put(key, it) } }, then)
+            // (a photo that can't be loaded: the app's default avatar in the same shape, not kept, so the photo is asked for again)
+            Api.async({
+                val pic = sq ?: createBitmap(w, w).also { DefaultAvatar.draw(Canvas(it), w.toFloat()) }
+                compose(w, kind, color, null, pic).also { if (sq != null) done.put(key, it) }
+            }, then)
         }
     }
 
     /** the friend standing alone, at most [px] high, with a soft shadow; the room round it is [STAND_PAD] of its height */
     const val STAND_PAD = .07f
+    /** the picture [stand] made before, if it is still kept */
+    fun standing(name: String, px: Int): Bitmap? = done.get("stand|$name|$px")
     fun stand(ctx: Context, name: String, px: Int, then: (Bitmap?) -> Unit) {
         val key = "stand|$name|$px"
         done.get(key)?.let { then(it); return }

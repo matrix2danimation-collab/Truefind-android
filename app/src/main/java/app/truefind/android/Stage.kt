@@ -79,7 +79,7 @@ internal object Stage {
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         private fun top(): Float = (ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.top ?: 0).toFloat()
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { above = top(); val h = height(context); if (r > l && (art == null || art!!.w != (r - l).toFloat() || art!!.h != h)) art = Art((r - l).toFloat(), h) }
-        override fun onDraw(c: Canvas) { val a = art ?: return; c.translate(0f, -above); a.draw(c, height + above) }
+        override fun onDraw(c: Canvas) { val a = art ?: return; c.save(); c.clipRect(0, 0, width, height); c.translate(0f, -above); a.draw(c, height + above); c.restore() }
     }
 
     /** the same picture's top, behind the phone's clock */
@@ -118,13 +118,16 @@ internal object Stage {
             if (r.isEmpty()) return
             val name = Friend.nameOf(r)
             friend = name != null
-            val got = { b: Bitmap? -> if (raw == r && b != null) { bmp = b; ratio = b.width / b.height.toFloat(); rise() } }
-            if (name != null) Friend.stand(context, name, Ui.dpi(400f), got)
-            else Friend.open(context, r, Ui.dpi(290f), Friend.kind(null, r), 0, got)
+            val px = Ui.dpi(if (name != null) 400f else 290f); val shape = Friend.kind(null, r)
+            // the same person on the next page of the call stands there at once; a new one comes up
+            val kept = if (name != null) Friend.standing(name, px) else Friend.ready(r, px, shape, 0)
+            if (kept != null) { put(kept); animate().cancel(); alpha = 1f; translationY = 0f; return }
+            val got = { b: Bitmap? -> if (raw == r && b != null) { put(b); rise() } }
+            if (name != null) Friend.stand(context, name, px, got) else Friend.open(context, r, px, shape, 0, got)
         }
+        private fun put(b: Bitmap) { bmp = b; ratio = b.width / b.height.toFloat(); invalidate() }
         /** comes up from behind the sheet */
         private fun rise() {
-            invalidate()
             animate().cancel()
             alpha = 0f; translationY = Ui.dp(26f)
             animate().alpha(1f).translationY(0f).setDuration(360).setInterpolator(CallKit.EASE_OUT_BACK).start()
