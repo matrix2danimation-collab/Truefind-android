@@ -414,6 +414,7 @@ class MainActivity : ComponentActivity() {
         // native Home, Profile, Recent … and the bottom bar
         boot("secret")
         pages = NativePages(this, root) { update() }
+        explore.myRaws = { pages.home.myPhotoRaws() }   // (I stand on the stage while Explore looks for someone)
         // the round Games button above the bar (owner, 1 Dec): Games opens in a circle out of the button; on Explore
         // the button sits above the Voice / Video / Random panel
         pages.nav.onGames = { x, y -> openGamesIntro(x, y) }
@@ -466,6 +467,7 @@ class MainActivity : ComponentActivity() {
         })
         pages.calls = calls
         // Night Highlights (owner, 11 Dec 2026): while a call screen is up, the strip over the phone's buttons is dark too
+        CallKit.onStageChanged = { paintStrip() }
         CallKit.onNightChanged = { root.post { if (!isDestroyed && !nightStrips()) update() } }
         // Random Match asks for the microphone (+ camera) before it starts searching
         RandomSearch.perms = { v, done -> askCallPerms(v, done) }
@@ -1472,6 +1474,9 @@ class MainActivity : ComponentActivity() {
             navyStripHeight(it.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top)
         }
     }
+
+    /** the strip behind the phone's clock: navy; over a call page the top of its own purple stage (his pick 12 C, 28 Dec 2026) */
+    private fun paintStrip() { navyStrip?.background = if (CallKit.stageOn) Stage.Strip(this) else android.graphics.drawable.ColorDrawable(NAVY) }
 
     /** the strip is exactly as tall as the phone's status bar */
     private fun navyStripHeight(h: Int) {

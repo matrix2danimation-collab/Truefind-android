@@ -519,12 +519,15 @@ class ExploreScreen(
         return AvatarArt.forPerson(p, size)
     }
 
-    /** Call screens are native. Pass the drawn face directly without PNG encoding on the UI thread. */
-    private fun faceUrl(p: Person): String =
-        p.photoUrls.lastOrNull() ?: CallPics.drawnFace(AvatarArt.forPerson(p, Ui.dpi(96f)))
+    /** the picture of [p] on the call pages: an own photo, else the friend this app shows for her everywhere */
+    private fun rawFace(p: Person): String = p.photoUrls.lastOrNull()
+        ?: ("asset:" + TrueFindArt.face(p.gender != "male", p.callId.ifEmpty { p.id }.ifEmpty { p.name }))
+    /** my own picture: I stand on the stage while someone is looked for (MainActivity gives it) */
+    var myRaws: () -> List<String> = { emptyList() }
+    private fun myFace(): String = myRaws().lastOrNull { it.isNotBlank() } ?: ("asset:" + TrueFindArt.path(if (GoOnlineMode.isGirl(context)) "Sneha" else "Ankit"))
 
     private fun peerJson(p: Person) = JSONObject()
-        .put("name", p.firstName).put("photo", faceUrl(p)).put("age", p.age)
+        .put("name", p.firstName).put("photo", rawFace(p)).put("age", p.age)
         .put("city", p.city).put("state", p.state).put("verified", p.verified)
 
     // tap a bubble: green phone → voice call, purple camera → video call. Also when she is on another call (owner,
@@ -553,7 +556,7 @@ class ExploreScreen(
         calling = true
         searching = false
         stage.onCancel = null
-        stage.show("calling", type, rateOf(type), bigFace(p), p.firstName)
+        stage.show("calling", type, rateOf(type), rawFace(p), p.firstName)
         feed.blocked = true
         // one tap = one call: a lost / busy answer is asked again by itself, and a start that never got through is
         // closed on the server (CallStart, 23 Nov)
@@ -607,7 +610,7 @@ class ExploreScreen(
         val run = ++matchRun
         searching = true
         stage.onCancel = { cancelMatch() }
-        stage.show("search", type, rateOf(type), null, "")
+        stage.show("search", type, rateOf(type), myFace(), "")
         feed.blocked = true
         var emptyLooks = 0   // searches in a row with nobody called
         val s = RandomSearch(type, object : RandomSearch.Host {
@@ -617,15 +620,12 @@ class ExploreScreen(
                     // nobody real is free on the first look: while demo profiles are on, the demo call as before (nothing billed)
                     if (Demo.on && ++emptyLooks >= 2 && demoFallback(run, type)) return
                     searching = true
-                    this@ExploreScreen.stage.show("search", type, rateOf(type), null, "")
+                    this@ExploreScreen.stage.show("search", type, rateOf(type), myFace(), "")
                     return
                 }
                 emptyLooks = 0
                 searching = true // (Back / Cancel stop the search while she rings too)
-                this@ExploreScreen.stage.show("calling", type, rateOf(type), null, name)
-                if (photo.isNotEmpty()) Photos.loadRaw(listOf(photo), Ui.dpi(140f)) { b ->
-                    if (b != null && run == matchRun && search != null) this@ExploreScreen.stage.show("calling", type, rateOf(type), b, name)
-                }
+                this@ExploreScreen.stage.show("calling", type, rateOf(type), photo, name)
             }
             override fun found(callId: String, peer: JSONObject) {
                 if (run != matchRun) return
@@ -649,7 +649,7 @@ class ExploreScreen(
         search?.cancel(); search = null
         val d = demos.random()
         searching = false
-        stage.show("calling", type, rateOf(type), AvatarArt.forPerson(d, Ui.dpi(140f)), d.firstName)
+        stage.show("calling", type, rateOf(type), rawFace(d), d.firstName)
         main.postDelayed({
             if (run != matchRun) return@postDelayed
             go("/demo-call", JSONObject().put("type", type).put("skipRing", true).put("peer", peerJson(d)))

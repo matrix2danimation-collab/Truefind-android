@@ -673,7 +673,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
             return
         }
         if (scene == "pill") { pillCall = JSONObject().put("id", "c1").put("status", "active").put("last_tick_at", ""); return }
-        val hint = JSONObject().put("type", if (video) "video" else "voice").put("skipRing", true).put("peer", JSONObject().put("name", her).put("photo", herFace))
+        val hint = JSONObject().put("type", if (video) "video" else "voice").put("skipRing", true).put("peer", JSONObject().put("name", her).put("photo", herFace).put("city", "Lucknow"))
         val v = CallView(act, this, "c1", CallSession.Mode.PREVIEW, hint, "", "me")
         view = v
         v.elevation = Ui.dp(100f); v.outlineProvider = null

@@ -56,6 +56,16 @@ object CallKit {
         onNightChanged?.invoke()
     }
 
+    // which pages with the purple stage are up now ([Stage]; his pick 12 C, 28 Dec 2026): while one is, the strip behind the
+    // phone's clock shows the stage's own purple
+    private val stageUp = LinkedHashSet<Int>()
+    var onStageChanged: (() -> Unit)? = null
+    val stageOn: Boolean get() = stageUp.isNotEmpty()
+    fun stageShown(v: View, on: Boolean) {
+        val k = System.identityHashCode(v)
+        if (if (on) stageUp.add(k) else stageUp.remove(k)) onStageChanged?.invoke()
+    }
+
     const val HEART_PATH = "M12 21c-6.5-4.4-10-8-10-12a5 5 0 0 1 10-1.6A5 5 0 0 1 22 9c0 4-3.5 7.6-10 12z"
     const val PHONE_PATH = "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
 

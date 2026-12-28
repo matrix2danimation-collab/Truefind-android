@@ -144,6 +144,10 @@ class CallSession(
     /** the connected screen (DateCallScreen) — before that, and for calls that never connected: the stage screen */
     val showConnected: Boolean get() = if (practice) !practiceRinging else profilesReady && ((screenState == "connected" && settled == null) || endedAfterTalk)
     val ended: Boolean get() = endedAfterTalk
+    /** a call that was picked up and is not rated yet: its ticket has the stars */
+    val starsWait: Boolean get() = rateAskRef || rateAsk
+    /** where the other person lives, when the page this call was started from knew it */
+    val otherCity: String get() = hint?.optJSONObject("peer")?.let { it.optString("city").ifEmpty { it.optString("state") } }.orEmpty()
     val seconds: Long get() = if (practice) (if (practiceEndedAt >= 0) practiceEndedAt else practiceSec) else elapsed
     val secsLeft: Long?
         get() {
