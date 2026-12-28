@@ -76,6 +76,7 @@ if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0;
 # the owner's five approved UI changes of 28 Dec 2026, on a usual and on small phones (ci/uiyes-screens.sh)
 if [ "$SET" = uiyes ]; then bash ci/uiyes-screens.sh "$APK" "$OUT"; exit 0; fi
 # his picks of that evening: profile card, scratch card, call pages, Go Online, My money (ci/ui28-screens.sh); ui28t: real fingers
+case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 case "$SET" in ui28|ui28s) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; ui28t|scaleui28) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
 if [ "$SET" = msgx ]; then bash ci/msg-screens.sh "$APK" "$OUT"; exit 0; fi
@@ -225,8 +226,6 @@ if [ "$SET" = walletq ]; then
   rshot w01-home 9
   R="--es tf_preview explore"
   rshot w02-explore 9
-  R="--es tf_preview et"
-  rshot w03-expert 9
   R="--es tf_preview recent"
   rshot w04-reconnect 8 --ez tf_premium true
   R="--es tf_preview home"
@@ -307,7 +306,6 @@ if [ "$SET" = sizes ]; then
     R="--es tf_preview home"; rshot s-$nm-2-home-down 10 --es tf_open scroll2
     R="--es tf_preview explore"; rshot s-$nm-3-explore 12
     R="--es tf_preview recent"; rshot s-$nm-4-reconnect 8
-    R="--es tf_preview et"; rshot s-$nm-5-expert 10
     R="--es tf_preview profile"; rshot s-$nm-6-profile 9
     R="--es tf_preview profile"; rshot s-$nm-7-settings 9 --es tf_open settings=1
   done
@@ -672,9 +670,6 @@ if [ "$SET" = callmute ]; then ONLY=c22 bash ci/calls-screens.sh "$APK" "$OUT"; 
 # the native Expert Talk, My Dashboard and Secret Dating Earning (their own list, from the expert-dash work)
 if [ "$SET" = rules ]; then bash ci/rules-screens.sh "$APK" "$OUT"; exit 0; fi
 if [ "$SET" = oc ]; then bash ci/oc-screens.sh "$APK" "$OUT"; exit 0; fi
-if [ "$SET" = et ] || [ "$SET" = etx ] || [ "$SET" = etshort ]; then bash ci/expert-screens.sh "$APK" "$OUT" "$SET"; exit 0; fi
-# the native games (their own list of screens, from the Games work)
-if [ "$SET" = games ]; then bash ci/games-screens.sh "$APK" "$OUT"; exit 0; fi
 # Exercise these suites with the same ANGLE renderer as the large-list audit.
 # Require evidence of completion: adb can disconnect while a shell script still exits 0.
 # one member signs out, another signs in while the app stays open (23 Dec 2026)

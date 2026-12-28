@@ -44,10 +44,8 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         /** the bar's own pages that show the bar too (owner, 3 Dec 2026: all five bar pages keep the bar, like Home · Go Online ·
          *  Reconnect) — the Live Room page (not a room) and Expert Talk (an expert's own panel too since 7 Dec 2026: she
          *  uses the whole app) */
-        val NAV_ALSO = setOf("/live", "/open-chat", "/expert-talk")
+        val NAV_ALSO = setOf("/live", "/open-chat")
     }
-    /** this account is an Expert Talk expert (MainActivity sets it): Expert Talk shows her panel; she uses the whole app */
-    var expertAccount = false
 
     private val main = Handler(Looper.getMainLooper())
     lateinit var host: Host
@@ -84,7 +82,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
             root.addView(b, at, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
     val verify = made("verify") { VerifyScreen(act, this) }
-    val expert = made("expert") { ExpertTalkScreen(act, this) }
     /** Open Chat (owner, 22 Dec 2026): the bar's fourth page, in Expert Talk's place */
     val openChat = made("open chat") { OpenChatScreen(act, this) }
     val dash = made("dash") { DashboardScreen(act, this) }
@@ -93,7 +90,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     /** the native calls */
     var calls: CallManager? = null
     private val callPill = CallPill(act) { calls?.returnToCall() }
-    private val screens: List<View> get() = listOfNotNull(home, profile, builderMade, verify, expert, openChat, dash, earn, recent)
+    private val screens: List<View> get() = listOfNotNull(home, profile, builderMade, verify, openChat, dash, earn, recent)
     /** the full pages this part shows (for the move between pages) */
     val pageViews: List<View> get() = screens
     /** the new member's scratch card while it is open */
@@ -146,7 +143,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
     val onProfile: Boolean get() = p() == "/profile"
     val onBuilder: Boolean get() = p() == "/profile/edit"
     val onVerify: Boolean get() = p() == "/register/verification"
-    val onExpert: Boolean get() = p() == "/expert-talk"
     val onOpenChat: Boolean get() = p() == "/open-chat"
     val onDash: Boolean get() = p() == "/dashboard"
     val onEarn: Boolean get() = p() == "/secret-earnings"
@@ -170,7 +166,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         val showProfile = live && onProfile
         val showBuilder = live && onBuilder
         val showVerify = live && onVerify
-        val showExpert = live && onExpert
         val showOpen = live && onOpenChat
         val showDash = live && onDash
         val showEarn = live && onEarn
@@ -183,7 +178,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         val innerH = root.height - root.paddingTop - root.paddingBottom
         val pageH = if (showNav && innerH > 0) innerH - nav.barPx else ViewGroup.LayoutParams.MATCH_PARENT
         sizeTo(home, pageH)
-        sizeTo(expert, pageH)   // Expert Talk ends where the bar starts (owner, 3 Dec 2026)
         openShown = showOpen
         if (showOpen) fitOpenChat() else sizeTo(openChat, pageH)
         home.setShown(showHome)
@@ -193,14 +187,13 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         profile.setShown(showProfile, search, usr, fresh = freshOpen)
         if (showBuilder || builderMade != null) builder.setShown(showBuilder)
         verify.setShown(showVerify)
-        expert.setShown(showExpert)
         openChat.setShown(showOpen)
         dash.setShown(showDash)
         earn.setShown(showEarn, search)
         recent.setShown(showRecent)
         // the Recent list is loaded once in the background after sign-in (the first visit shows it at once)
         if (live) recent.warm()
-        if (!(showHome || showProfile || showBuilder || showVerify || showExpert || showOpen || showDash || showEarn || showRecent)) layer.closeAll()
+        if (!(showHome || showProfile || showBuilder || showVerify || showOpen || showDash || showEarn || showRecent)) layer.closeAll()
         // "Call in progress · Return": on every page but games, rooms and calls
         val cm = calls
         val pillOn = live && cm != null && cm.enabled && cm.pillVisible(path + search)
@@ -291,7 +284,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if (profile.isVisible && profile.onBack()) return true
         if (verify.isVisible && verify.onBack()) return true
         if (builderMade?.visibility == View.VISIBLE && builder.onBack()) return true
-        if (expert.isVisible && expert.onBack()) return true
         if (openChat.isVisible && openChat.onBack()) return true
         if (recent.isVisible && recent.onBack()) return true
         return false
@@ -302,7 +294,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         home.onAppVisible(v)
         profile.onAppVisible(v)
         verify.onAppVisible(v)
-        expert.onAppVisible(v)
         openChat.onAppVisible(v)
         dash.onAppVisible(v)
         recent.onAppVisible(v)
@@ -341,16 +332,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
             }
             what.startsWith("builder") -> { path = "/profile/edit"; builder.setShown(true) }
             what.startsWith("verify") -> { path = "/register/verification"; verify.setShown(true) }
-            what.startsWith("et") -> {
-                path = "/expert-talk"; signedIn = true
-                app.truefind.android.games.GameApi.demo = true
-                EtDemo.on = true; EtDemo.expert = what == "et-expert"
-                // the bottom bar as in the app (Expert Talk keeps it since 3 Dec; an expert's panel too since 7 Dec 2026)
-                nav.visibility = View.VISIBLE; nav.current = ""
-                sizeTo(expert, navTop)
-                root.post { val inner = root.height - root.paddingTop - root.paddingBottom; if (inner > 0) sizeTo(expert, inner - nav.barPx) }
-                expert.setShown(true)
-            }
             what.startsWith("oc") -> {
                 path = "/open-chat"; signedIn = true
                 OpenChatDemo.scene = act.intent?.getStringExtra("tf_scene").orEmpty()
@@ -377,7 +358,6 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
                 what.startsWith("profile") -> profile.previewOpen(action)
                 what.startsWith("verify") -> verify.previewOpen(action)
                 what.startsWith("builder") -> builder.previewOpen(action)
-                what.startsWith("et") -> expert.previewOpen(action)
                 what.startsWith("oc") -> openChat.previewOpen(action)
                 what.startsWith("dash") -> dash.previewOpen(action)
                 what.startsWith("earn") -> earn.previewOpen(action)

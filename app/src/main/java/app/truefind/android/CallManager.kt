@@ -53,9 +53,9 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         private const val STALE_ACTIVE_MS = 3 * 60 * 1000L
         private const val RECHECK_MS = 20000L
         /** pages where the pill never shows (ActiveCallBanner's HIDE_ON) */
-        private val HIDE_ON = listOf(Regex("^/call/"), Regex("^/demo-call"), Regex("^/games/."), Regex("^/live/."), Regex("^/dance/."), Regex("^/expert-talk"))
+        private val HIDE_ON = listOf(Regex("^/call/"), Regex("^/demo-call"), Regex("^/live/."), Regex("^/dance/."))
         /** pages with their own sound / camera: an answered call leaves them (the web's call page replaced them) */
-        private val MEDIA = listOf(Regex("^/games/."), Regex("^/live/."), Regex("^/dance(/|$)"), Regex("^/expert-talk"))
+        private val MEDIA = listOf(Regex("^/live/."), Regex("^/dance(/|$)"))
 
         /**
          * Runs in the page as early as possible (after the app's other scripts): the web's call pages are

@@ -239,7 +239,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
         lounges.setFaces(loungeFaces(emptyList()))
-        pages.nav.setGameFaces(loungeFaces(emptyList()))   // the round Games button's line (owner, 11 Dec 2026)
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
         // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
         column.addView(lounges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(6f) })
@@ -288,7 +287,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm = HD.RandomMatch(ctx, m) { v -> startRandom(if (v) "video" else "voice") }
         rm.setRates(rates)
         rm.onPick = { renderOnline(onlineOf(others(), myGender())) }
-        squares = HomeActivities(ctx, m, { v -> openGamesFrom(v) }, { shareApp() })
+        squares = HomeActivities(ctx, m) { shareApp() }
         column.addView(squares, LinearLayout.LayoutParams(-1, -2).apply { topMargin = m.pi(22f); bottomMargin = m.pi(10f) })
         body.add(squares)
 
@@ -328,13 +327,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private fun shareWords(): String {
         val n = (refer?.optInt("reward") ?: 0).takeIf { it > 0 } ?: prefs.getInt("tf_share_reward", 0)
         return if (n > 0) "${GiftSheet.coins(n)} when a friend buys" else "Coins when a friend buys"
-    }
-
-    /** the Games tile: opens Games the way the round Games button does, its circle starting at the tile's middle */
-    private fun openGamesFrom(v: View) {
-        val a = IntArray(2); v.getLocationInWindow(a)
-        val b = IntArray(2); (pages.nav.parent as? View)?.getLocationInWindow(b)
-        pages.nav.onGames(a[0] - b[0] + v.width / 2f, a[1] - b[1] + v.height / 2f)
     }
 
     /** the phone's share sheet with the app's link and my invite code (as Refer & Earn's own Share) */
@@ -757,7 +749,6 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
         rm.setFaces(list.take(20).mapIndexed { i, p -> ringFaceOf(p, i, myG) })
         val faces = loungeFaces(list)
         if (::lounges.isInitialized) lounges.setFaces(faces)
-        pages.nav.setGameFaces(faces)
         val top = list.take(20)
         onlineEmpty.visibility = if (top.isEmpty()) VISIBLE else GONE
         onlineGrid.visibility = if (top.isEmpty()) GONE else VISIBLE

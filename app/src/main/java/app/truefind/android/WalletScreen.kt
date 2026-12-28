@@ -978,6 +978,7 @@ class WalletScreen(
      *  reference — back arrow, "Transactions", All / Credits / Debits, rows grouped by day. */
     private fun openHistory() {
         if (txPage != null) return
+        val t0 = android.os.SystemClock.uptimeMillis()
         historyOpen = true
         txFilter = "all"
         txNewestFirst = true // (owner, 1 Dec) always opens newest on top, whatever was chosen the last time
@@ -995,7 +996,9 @@ class WalletScreen(
         val seg = OneSeg(ctx, listOf("All", "Credits", "Debits"), 0) { i -> txFilter = TX_KINDS[i]; fillTxPage() }
         col.addView(seg, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = One.SIDE, r = One.SIDE, t = 4f))
         val list = WV.box(ctx, true).apply { setPadding(Ui.dpi(One.SIDE), Ui.dpi(6f), Ui.dpi(One.SIDE), Ui.dpi(30f)) }
-        val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; addView(list) }
+        val sc = object : ScrollView(ctx) {
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) { super.onScrollChanged(l, t, oldl, oldt); txMore() }
+        }.apply { isVerticalScrollBarEnabled = false; isFillViewport = true; addView(list) }
         // (owner, 1 Dec) scrolling down, the rows slid up over the back arrow, "Transactions" and All / Credits /
         // Debits, which then showed through between them: the column lets its children draw outside themselves
         // (WV.box), so the list was never cut at its own top edge. The list now sits in a holder that cuts it there.
@@ -1010,6 +1013,7 @@ class WalletScreen(
         loadPlansForHistory()
         addView(pg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         txPage = pg
+        android.util.Log.i("TFDBG", "wallet: transactions open in ${android.os.SystemClock.uptimeMillis() - t0} ms ($txMade of ${txRows.size} rows made)")
         pg.alpha = 0f; pg.translationY = Ui.dp(28f); pg.scaleX = 0.985f; pg.scaleY = 0.985f
         pg.post {
             pg.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(320)
@@ -1020,6 +1024,8 @@ class WalletScreen(
     private var txSeg: OneSeg? = null
     private val TX_KINDS = listOf("all", "credit", "debit")
     private var txScroll: ScrollView? = null
+    private val TX_FIRST = 12   // rows made before the page shows (a little more than one screen)
+    private val TX_NEXT = 10
     private var txList: LinearLayout? = null
 
     private var txFilters: WSheet? = null
@@ -1069,32 +1075,61 @@ class WalletScreen(
         filters.show()
     }
 
+    // Owner, 28 Dec 2026: the page opened 2–3 s late — every row of the whole history was made before it showed, and all of
+    // them once more when the plans arrived. Now the page opens with the first rows, the others are made a few at a time as
+    // the finger comes near them, and nothing is made again unless the rows really changed.
+    private var txRows: List<Pair<Long, JSONObject>> = emptyList()
+    private var txMade = 0
+    private var txLastDay = ""
+    private var txKey = ""
+
     private fun fillTxPage() {
         val ctx = context
         val seg = txSeg ?: return
         val list = txList ?: return
         seg.set(TX_KINDS.indexOf(txFilter).coerceAtLeast(0))
-        list.removeAllViews()
         // newest on top (owner, 1 Dec): by date and time; rows with the same time keep the server's order
-        val items = filteredTx.withIndex().sortedWith(compareBy<IndexedValue<JSONObject>>(
-            { (wParseDate(it.value.str("created_date")) ?: 0L).let { t -> if (txNewestFirst) -t else t } }, { it.index }))
-            .map { it.value }
-        if (items.isEmpty()) {
+        val dated = filteredTx.map { (wParseDate(it.str("created_date")) ?: 0L) to it }
+        val rows = if (txNewestFirst) dated.sortedByDescending { it.first } else dated.sortedBy { it.first }
+        val waiting = rows.isEmpty() && txFilter == "all" && drawnFrom[app] == null && !loadFailedNote   // (no answer of the server yet)
+        val key = "$txFilter|$txNewestFirst|$waiting|" + rows.joinToString(",") { "${it.second.str("id")}:${it.second.str("amount")}" }
+        if (key == txKey && list.isNotEmpty()) return
+        txKey = key
+        // (a refresh while reading further down: as many rows as were there, so the page does not jump)
+        val want = maxOf(TX_FIRST, if ((txScroll?.scrollY ?: 0) > 0) minOf(txMade, 60) else 0)
+        txRows = rows; txMade = 0; txLastDay = ""
+        list.removeAllViews()
+        if (rows.isEmpty()) {
+            if (waiting) { repeat(8) { i -> list.addView(TfShimmer.listRow(ctx), WV.lp(WV.MATCH, WV.WRAP, t = if (i == 0) 10f else 0f, b = 10f)) }; return }
             list.addView(WV.text(ctx, if (txFilter == "all") "No transactions yet" else "Nothing here yet", 15f, One.SUB).apply { gravity = Gravity.CENTER },
                 WV.lp(WV.MATCH, WV.WRAP, t = 60f))
             return
         }
+        addTxRows(want)
+    }
+
+    /** near the end of the rows made so far: the next ones */
+    private fun txMore() {
+        val sc = txScroll ?: return; val list = txList ?: return
+        if (txMade >= txRows.size || txMade == 0) return
+        if (list.height - (sc.scrollY + sc.height) < sc.height * 3 / 2) addTxRows(TX_NEXT)
+    }
+
+    private fun addTxRows(n: Int) {
+        val ctx = context
+        val list = txList ?: return
         val dayKey = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
         val today = dayKey.format(java.util.Date())
         val yest = dayKey.format(java.util.Date(System.currentTimeMillis() - 86_400_000L))
         val rowDate = java.text.SimpleDateFormat("EEE MMM d, yyyy · h:mma", java.util.Locale.US)
-        var lastDay = ""
-        for (tx in items) {
-            val t = wParseDate(tx.str("created_date")) ?: 0L
+        val dayName = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.US)
+        val end = minOf(txRows.size, txMade + n)
+        for (i in txMade until end) {
+            val (t, tx) = txRows[i]
             val k = if (t > 0) dayKey.format(java.util.Date(t)) else ""
-            if (k != lastDay) {
-                lastDay = k
-                val label = when (k) { today -> "Today"; yest -> "Yesterday"; "" -> "Earlier"; else -> java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.US).format(java.util.Date(t)) }
+            if (k != txLastDay || i == 0) {
+                txLastDay = k
+                val label = when (k) { today -> "Today"; yest -> "Yesterday"; "" -> "Earlier"; else -> dayName.format(java.util.Date(t)) }
                 list.addView(WV.text(ctx, label, 13.5f, One.SUB, true, 18f), WV.lp(WV.MATCH, WV.WRAP, t = if (list.isNotEmpty()) 16f else 10f, b = 8f))
             }
             val plus = tx.num("amount") >= 0
@@ -1116,6 +1151,7 @@ class WalletScreen(
             r.addView(WV.text(ctx, money, 15f, if (plus) One.GREEN else One.RED, true), WV.lp(WV.WRAP, WV.WRAP, l = 10f))
             list.addView(r, WV.lp(WV.MATCH, WV.WRAP, b = 10f))
         }
+        txMade = end
     }
 
     /**

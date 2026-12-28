@@ -855,7 +855,7 @@ class CallSession(
      */
     fun preview(scene: String, me: String, meFace: String, peer: String, peerFace: String) {
         meName = me; mePhoto = meFace; otherName = peer; otherPhoto = peerFace
-        coins = 1250
+        coins = if (scene.contains("rich")) 164088 else 1250
         main.removeCallbacks(practiceTick)
         practiceRinging = false
         val base = call ?: JSONObject()

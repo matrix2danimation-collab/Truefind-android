@@ -25,6 +25,7 @@ class WalletDemo(private val scene: String) : WalletSource {
     private val isNew = scene.contains("new")
     private val creator = scene.contains("earn")
     private val pending = scene.contains("pending")
+    private val many = scene.contains("many")   // (test: a long history)
     private val girl = scene.contains("girl")
     private val plan = scene.contains("plan")
     private val admin = scene.contains("admin")
@@ -140,6 +141,9 @@ class WalletDemo(private val scene: String) : WalletSource {
             a.put(JSONObject().put("id", "wtx_demo_${1000 + i}abcdef").put("description", d).put("amount", amt).put("created_date", iso(h))
                 .put("type", if (amt >= 0) "topup" else "spend"))
         }
+        // (test: a long history, as on the owner's own account)
+        if (many && app != "secret") repeat(110) { i -> a.put(JSONObject().put("id", "wtx_many_$i").put("description", if (i % 3 == 0) "Voice call with Riya" else "Gift sent · Rose")
+            .put("amount", if (i % 5 == 0) 60 else -15).put("created_date", iso(100.0 + i * 9)).put("type", "spend")) }
         return a
     }
 }

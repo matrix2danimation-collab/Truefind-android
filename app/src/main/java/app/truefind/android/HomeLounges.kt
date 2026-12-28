@@ -445,86 +445,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         }
     }
 
-    /** one of the two lounges of the preview, when few rooms are live */
-    private fun lounge(game: Boolean, canHost: Boolean): View {
-        val ctx = context
-        val card = shell(game)
-        val col = LinearLayout(ctx).apply { orientation = VERTICAL }
-        col.addView(topLine(game, false))
-        // owner, 5 Dec 2026: the game room shows the app's two games by name (not Truth & Dare)
-        val name = if (game) "Heart Chase & Mood Changer" else "Late Night Talks"
-        col.addView(title(name).apply { if (game) (this as android.widget.TextView).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, m.px(17f)) } },
-            LayoutParams(-1, -2).apply { topMargin = m.pi(TITLE_GAP) })
-        col.addView(subLine(if (game) "Play together with someone online" else "Slow, easy talks for night owls", game), LayoutParams(-1, -2).apply { topMargin = m.pi(2f) })
-        col.addView(View(ctx), LayoutParams(-1, 0, 1f))
-        val bottom = LinearLayout(ctx).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        // the two lounges show different faces (talk: the first four, game: the next three)
-        val mine = if (game) faces.drop(4).take(3) else faces.take(4)
-        bottom.addView(faceStack(mine.map { "asset:$it" }, mine.size.coerceAtLeast(1), game), LayoutParams(-2, -2))
-        // no room is live here yet, so there is no listener number to show (no made-up count): the pill invites instead
-        bottom.addView(proofPill("Open now", false), LayoutParams(-2, m.pi(24f)).apply { leftMargin = m.pi(8f) })
-        bottom.addView(View(ctx), LayoutParams(0, 1, 1f))
-        // owner, 6 Dec 2026: the game box opens the Games page (not a live room) and its button reads "Play" — white words
-        // on a neon-red pill whose glow stays inside the pill (nothing spills out of it)
-        // owner, 7 Dec 2026: Join opens the Live page with every live on it (never Go Live)
-        val open = if (game) ({ go("/games") }) else ({ go("/live") })
-        // (the Play pill has its own fixed width: its drawn light must not stretch it across the card)
-        bottom.addView(if (game) playButton(open) else View(ctx), LayoutParams(if (game) m.pi(76f) else 1, m.pi(if (game) 32f else 42f)))
-        col.addView(bottom, LayoutParams(-1, -2))
-        card.addView(col, FrameLayout.LayoutParams(-1, -1))
-        if (!game) card.addView(cornerTab(open), cornerLp())
-        card.contentDescription = "$name. ${if (game) "Play" else "Join"}"
-        card.setOnClickListener { open() }
-        Ui.noPress(card)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
-        return card
-    }
 
-    /**
-     * The game line (owner, 8 Dec 2026, from his own drawing: game → wire → faces → wire → PLAY): no box and no border —
-     * only the things themselves, in the Aurora Glass colours. A glossy violet game pad that sways while its two buttons
-     * light up in turn (someone is playing), a glowing wire to five faces (a green "online" light blinking by the first),
-     * another wire to a square PLAY with a red live light blinking at its corner. A light runs down the wires: pad → the
-     * faces (each one lights up as it passes) → PLAY. No game name. The whole line opens the Games page.
-     */
-    private fun gameLine(): View {
-        val photos = (faces.drop(4) + faces.take(4)).take(5).map { "asset:$it" }
-        val v = GameLine(context, photos)
-        v.contentDescription = "Games: play with someone now. Play"
-        v.setOnClickListener { android.util.Log.i("TFDBG", "lounge game line tapped: opening /games"); go("/games") }
-        // owner, 8 Dec 2026: a tap on the line presses PLAY in (only PLAY moves; the line itself stays still)
-        v.setOnTouchListener { _, e ->
-            when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> v.pressPlay(true)
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.pressPlay(false)
-            }
-            false
-        }
-        Ui.noPress(v)   // owner, 7 Dec 2026: no smooth press motion on the lounge boxes
-        return v
-    }
 
-    /** the game line: the drawn parts underneath, the five faces (photos) laid on top at their places */
-    private inner class GameLine(ctx: Context, photos: List<String>) : FrameLayout(ctx) {
-        private val art = GameArt(ctx, photos.size)
-        fun pressPlay(down: Boolean) = art.press(down)
-        private val heads = photos.map { p ->
-            PImg(ctx, round = true).apply { shimmer = true; empty = "avatar"; set(listOf(p)); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
-        }
-        init {
-            clipChildren = false; clipToPadding = false
-            addView(art, LayoutParams(-1, -1))
-            heads.forEach { addView(it, LayoutParams(m.pi(FACE), m.pi(FACE))) }
-        }
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            val w = r - l; val h = b - t
-            art.layout(0, 0, w, h)
-            art.geo(w, h)
-            heads.forEachIndexed { i, v ->
-                val x = art.faceLeft(i).toInt(); val y = art.faceTop().toInt()
-                v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight)
-            }
-        }
-    }
 
     /**
      * The drawn parts of the game line. One 2.6 s round: the light runs along the first wire (0 – 36 %), the faces light
@@ -1025,24 +947,6 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         return f
     }
 
-    /** "Play" on the game box (owner, 6 Dec 2026): white words on a neon-red pill; its light is drawn inside the pill only */
-    private fun playButton(onTap: () -> Unit): View {
-        val ctx = context
-        val f = FrameLayout(ctx).apply {
-            contentDescription = "Play"
-            setOnClickListener { android.util.Log.i("TFDBG", "lounge Play tapped: opening /games"); onTap() }
-            minimumHeight = m.pi(32f)
-        }
-        // owner, 7 Dec 2026: Play is white (not red), its word in the game box's deep pink
-        f.background = CssBox(Color.WHITE, 999f)
-        f.addView(HD.tx(ctx, m, "Play", 13.5f, "#D10F72".toColorInt(), 900).apply {
-            gravity = Gravity.CENTER
-            setPadding(m.pi(20f), 0, m.pi(20f), 0)
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        Ui.noPress(f)
-        return f
-    }
 
     /**
      * The neon-red pill: a hot red fill, a bright neon line just inside its edge and a soft light in the middle that

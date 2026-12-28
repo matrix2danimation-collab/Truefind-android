@@ -91,6 +91,22 @@ object TfShimmer {
         return card
     }
 
+    /** a row of a list on its way (a round picture, two lines, a number at the right), on the app's white card */
+    fun listRow(ctx: Context, end: Boolean = true): View {
+        val r = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = One.card(); setPadding(Ui.dpi(12f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
+            contentDescription = "Loading"
+        }
+        r.addView(Block(ctx, 0f, round = true), LinearLayout.LayoutParams(Ui.dpi(36f), Ui.dpi(36f)))
+        val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(13f)))
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(11f)).apply { topMargin = Ui.dpi(8f) })
+        r.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = Ui.dpi(12f) })
+        if (end) r.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(14f)))
+        return r
+    }
+
     /** one premium template card's place on Profile (card + its name + its price line), while the shop loads */
     fun templateTile(ctx: Context, cardW: Int, cardH: Int): View {
         val tile = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
