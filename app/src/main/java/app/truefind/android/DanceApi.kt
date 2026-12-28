@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 
 /**
  * Live Dance talks to the SAME backend function as the web page: "liveDance"
- * (and "liveDanceToken" for the video pass). Login is the web page's (Api).
+ * (its video: LiveApi.rtc, "liveRtc" with dance = true; "rtc" = "cf" tells the server this app has Cloudflare video). Login is the web page's (Api).
  * Tests can put a fake server in [fake].
  */
 object DanceApi {
@@ -48,11 +48,9 @@ object DanceApi {
     }
 
     fun call(action: String, body: JSONObject = JSONObject(), done: (Res) -> Unit) {
-        val payload = JSONObject(body.toString()).put("action", action).put("team_stage", true)
+        val payload = JSONObject(body.toString()).put("action", action).put("team_stage", true).put("rtc", "cf")
         fn("liveDance", payload) { done(Res(it)) }
     }
-
-    fun token(roomId: String, done: (Res) -> Unit) = fn("liveDanceToken", JSONObject().put("room_id", roomId)) { done(Res(it)) }
 
     private fun fn(name: String, payload: JSONObject, done: (Api.Result) -> Unit) {
         val f = fake

@@ -495,14 +495,16 @@ class MainActivity : ComponentActivity() {
             override fun replace(path: String) = navigate(path, null, true)
             override fun back() {
                 if (goBack()) return
-                replace(if (pathOnly(this@MainActivity.path) != "/dance") "/dance" else "/")
+                dance.toList()
             }
             override fun askCameraMic(done: (Boolean) -> Unit) {
                 if (has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO)) { done(true); return }
                 avCb?.invoke(false)
                 avCb = done
-                askAv.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+                try { askAv.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) } catch (e: Exception) { avCb = null; done(false) }
             }
+            // the host of a 2-dancer battle is only heard
+            override fun askMic(done: (Boolean) -> Unit) = askMicOnly(done)
             override fun share(title: String, text: String) {
                 try {
                     val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, title); putExtra(Intent.EXTRA_TEXT, text) }
@@ -547,12 +549,7 @@ class MainActivity : ComponentActivity() {
                 val atTop = pathOnly(this@MainActivity.path) == "/live"
                 replace(if (atTop) "/" else "/live")
             }
-            override fun askMic(done: (Boolean) -> Unit) {
-                if (has(Manifest.permission.RECORD_AUDIO)) { done(true); return }
-                micDone?.invoke(false)
-                micDone = done
-                try { askMic.launch(Manifest.permission.RECORD_AUDIO) } catch (e: Exception) { micDone = null; done(false) }
-            }
+            override fun askMic(done: (Boolean) -> Unit) = askMicOnly(done)
             // a Video Lounge's seat: camera + mic (the same ask as Live Dance)
             override fun askCameraMic(done: (Boolean) -> Unit) {
                 if (has(Manifest.permission.CAMERA) && has(Manifest.permission.RECORD_AUDIO)) { done(true); return }
@@ -1004,6 +1001,8 @@ class MainActivity : ComponentActivity() {
         var p = pathOnly(target)
         // Reconnect's own pages (home, map, chat list) are gone (owner, 30 Nov): Reconnect is the bar's tab (/chats)
         if (p == "/secret-app" || p == "/reconnect-map") p = "/chats"
+        // the lives dancing now are a list of the Live page (28 Dec 2026)
+        if (p == "/dance") { LiveHomePage.wanted = "dance"; p = "/live" }
         return if (p != pathOnly(target)) p else if (known(p)) target else "/"
     }
     /** /call/<id> and /demo-call are the call screen (never a page of the history) */
@@ -1173,6 +1172,14 @@ class MainActivity : ComponentActivity() {
         search = if (q >= 0) full.substring(q) else ""
     }
     private fun pathOnly(p: String) = p.substringBefore('?').trimEnd('/').ifEmpty { "/" }
+    /** the microphone alone (a live's audio seat, the host of a 2-dancer battle) */
+    private fun askMicOnly(done: (Boolean) -> Unit) {
+        if (has(Manifest.permission.RECORD_AUDIO)) { done(true); return }
+        micDone?.invoke(false)
+        micDone = done
+        try { askMic.launch(Manifest.permission.RECORD_AUDIO) } catch (e: Exception) { micDone = null; done(false) }
+    }
+
     private fun isDance(p: String): Boolean { val o = pathOnly(p); return o == "/dance" || o.startsWith("/dance/") }
     private fun isLive(p: String): Boolean { val o = pathOnly(p); return o == "/live" || o.startsWith("/live/") }
 
@@ -1812,7 +1819,13 @@ class MainActivity : ComponentActivity() {
             step("7 my own room", 40_000) { navigate("/live/" + LiveDemo.MINE) }
             step("8 the Join list", 9000) { live.previewOpen("wish") }
             step("9 a plain live (the dark room, as before)", 9000) { router.reset("/"); navigate("/live/demo-live-2") }
-            step("10 a dance battle", 34_000) { LiveDanceScreen.testOpen = true; router.reset("/"); navigate("/dance/" + LiveDemo.DANCE) }
+            step("10 a dance battle", 34_000) { router.reset("/"); navigate("/dance/" + LiveDemo.DANCE) }
+            step("10b the dance list", 9000) { router.reset("/"); navigate("/dance") }
+            step("10c Go Live Dance", 9000) { live.previewOpen("goLiveDance") }
+            step("10d a dance to pay for", 9000) { live.sheets.close(); router.reset("/"); navigate("/dance/demo-dance-9") }
+            step("10e a solo dance", 9000) { router.reset("/"); navigate("/dance/demo-dance-2") }
+            step("10f two dancers and a host", 9000) { router.reset("/"); navigate("/dance/demo-dance-3") }
+            step("10g five against five", 9000) { router.reset("/"); navigate("/dance/demo-dance-4") }
             step("11 no one live", 9000) { LiveDemo.empty = true; router.reset("/"); LiveHomePage.wanted = "live"; navigate("/live"); live.loadHome() }
             step("12 no one singing", 9000) { router.reset("/"); LiveHomePage.wanted = "sing"; navigate("/live") }
             step("13 the dance list", 9000) { router.reset("/"); LiveHomePage.wanted = "dance"; navigate("/live") }
@@ -2509,7 +2522,6 @@ class MainActivity : ComponentActivity() {
         games.shutdown()
         dance.leave()
         live.leave()
-        DanceVideo.destroyAll()
         main.removeCallbacksAndMessages(null)
         web?.let { w -> web = null; root.removeView(w); try { w.destroy() } catch (e: Throwable) { } }
         super.onDestroy()

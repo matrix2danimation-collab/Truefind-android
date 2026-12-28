@@ -464,6 +464,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     val currentPage: View? get() = current
     /** test runs: opens a sheet of the room on screen */
     fun previewOpen(what: String) {
+        if (what == "goLiveDance") { homePage?.goLiveNow(); return }
         val p = roomPage ?: return
         when (what) {
             "gifts" -> LiveRoomSheets.panel(p, "gifts")

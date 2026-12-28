@@ -159,6 +159,7 @@ elif [ "$LIVE" = liveroom ]; then
   waitlog "fx step liveroom 8 " 60 && { sleep 4; shot fx-lr-8-joinlist; }
   waitlog "fx step liveroom 9 " 60 && { sleep 5; shot fx-lr-9-dance; }
   waitlog "fx step liveroom 10 " 60 && { sleep 7; shot fx-lr-10-battle; sleep 11; shot fx-lr-10-battle-busy; adb shell wm size 1080x1700; sleep 4; shot fx-lr-10-short-phone; adb shell wm size reset; }
+  for k in 10b 10c 10d 10e 10f 10g; do waitlog "fx step liveroom $k " 60 && { sleep 5; shot fx-lr-$k; }; done
   for k in 11 12 13; do waitlog "fx step liveroom $k " 60 && { sleep 5; shot fx-lr-$k-empty; }; done
   waitlog "fx step liveroom end" 60
   adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|Views:|Graphics:|Native Heap:" > "$OUT/mem.txt"
