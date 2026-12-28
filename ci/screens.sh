@@ -871,6 +871,20 @@ if [ "$SET" = explore ]; then
 # Explore alone (30 Nov, colour plate 28 "Night Sky"): the page with the bottom bar under it
 shot 01-explore home --es tf_preview explore
 fi
+# the bottom bar (owner, 28 Dec 2026, his pick "D"): on Home, a boy's Explore, a girl's Explore (online: green dot), Open Chat,
+# Reconnect with a count — then on a narrow phone (360 wide)
+if [ "$SET" = barlook ]; then
+shot b01-home home --es tf_preview home
+shot b02-explore home --es tf_preview explore
+shot b03-girl-online home --es tf_preview goonline --es tf_open on
+shot b04-openchat home --es tf_preview oc
+shot b05-reconnect home --es tf_preview nav-recent
+shot b06-live home --es tf_preview nav-live
+adb shell wm density 480 < /dev/null; sleep 4
+shot b07-home-360 home --es tf_preview home
+shot b08-openchat-360 home --es tf_preview oc
+adb shell wm density reset < /dev/null; sleep 3
+fi
 # a girl's Explore: the Go Online page (owner, 2 Dec 2026) — online, offline, the 1st of the month's celebration, a new month,
 # put offline after 3 missed calls, the Withdraw sheet, Gold Star; then the same page on a narrow phone (360 wide)
 if [ "$SET" = goonline ]; then

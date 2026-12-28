@@ -2218,7 +2218,7 @@ class MainActivity : ComponentActivity() {
             // face-ask · face-pending · face-rejected: a Creator by voice whose face check is not approved yet (15 Dec 2026)
             GoOnlineDemo.faceScene = if (scene.startsWith("face")) scene.removePrefix("face-") else ""
             GoOnlineDemo.scene = if (pageScene) "off" else scene
-            pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.current = "explore"; pages.nav.seamless = false
+            pages.nav.visibility = View.VISIBLE; pages.nav.girlExplore = true; pages.nav.girlOnline = scene == "on"; pages.nav.current = "explore"; pages.nav.seamless = false
             // (the strips follow "Finding match…" here without a page move)
             goOnline.onFinding = { root.post { if (!isDestroyed) { pageStrip(goOnline.topColor); navStrip(goOnline.bottomColor ?: Color.WHITE) } } }
             goOnline.startPreview(if (pageScene) scene else "")
