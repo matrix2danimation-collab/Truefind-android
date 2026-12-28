@@ -2,7 +2,7 @@
 # Runs inside the Android emulator job (sets ui28 · ui28s · ui28t): the owner's picks of 28 Dec 2026, evening — the profile card
 # (6A), the new member's scratch card (9B), empty pages, "Call ended" and the call pages (11B, 12C), Go Online (13A + 13C) and
 # My money (14B). ui28: a usual phone; ui28s: the same on small ones (360 and 320 dp wide); ui28t: real fingers (slide, scratch,
-# stars) with checks; ui28m: the moving pages with the phone's animations on (still alive? how many pictures a second?).
+# stars) with checks; scaleui28: the moving pages with the phone's animations on (still alive? how much work is a picture?).
 # Made-up people and numbers, nobody is called or signed in.
 APK="$1"; OUT="${2:?}"; SET="${3:-ui28}"
 PKG=app.truefind.android
@@ -31,22 +31,29 @@ snap() {
 shot() { local name="${1:?}"; local wait="$2"; shift 2; start "$@"; sleep "$wait"; snap "$name"; }
 H="--es tf_preview home"; G="--es tf_preview goonline --es tf_open"; C="--es tf_call"
 
-if [ "$SET" = ui28m ]; then
+if [ "$SET" = scaleui28 ]; then
+  # the moving pages with the phone's animations on: still there afterwards? the app's own work in each picture (framestats)
+  # (the name starts with "scale": that emulator draws through ANGLE — the plain one stops by itself while pages move)
+  HERE="$(cd "$(dirname "$0")" && pwd)"
   anims 1
-  frames() { adb logcat -d -s TFDBG:I | grep -o 'frames so far [0-9]*' | tail -1 | grep -o '[0-9]*$'; }
-  moving() {
-    local name="$1" wait="$2" a b; shift 2
-    start "$@"; sleep "$wait"; a=$(frames); sleep 10; b=$(frames); snap "$name"
-    if [ -n "$(timeout 20 adb shell pidof $PKG)" ]; then echo "PASS $name: ${a:-0} -> ${b:-0} pictures in 10 s; $(adb logcat -d -s TFDBG:I | grep -o 'frames so far.*' | tail -1)"; else echo "FAIL $name: the app is gone"; fi | tee -a "$OUT/result.txt"
+  stats() { timeout 20 adb shell dumpsys gfxinfo $PKG framestats >> "$OUT/$1.txt"; }
+  told() {
+    snap "$1"
+    if [ -n "$(timeout 20 adb shell pidof $PKG)" ]; then ok="PASS"; else ok="FAIL (the app is gone)"; fi
+    echo "$ok $(python3 "$HERE/fstats.py" "$1" "$OUT/$1.txt" | tr '\n' ' ')" | tee -a "$OUT/result.txt"
   }
+  moving() { local name="$1" wait="$2" i; shift 2; start "$@"; sleep "$wait"; timeout 20 adb shell dumpsys gfxinfo $PKG reset > /dev/null; for i in 1 2 3 4 5 6; do sleep 1.5; stats "$name"; done; told "$name"; }
   moving n1-online 18 $G on
   moving n2-ringing 14 $C ringing
   moving n3-voice 14 $C voice-talkp
-  moving n4-ended 14 $C voice-ended-charged --es tf_open rating
-  moving n5-person 18 $H --es tf_open person
-  moving n6-gift 18 $H --es tf_open daily
-  moving n7-gift-open 16 $H --es tf_open gift-open
-  moving n8-money 16 $G money
+  moving n4-video 14 $C video-talkp
+  moving n5-finding 16 $H --es tf_open match
+  moving n6-person 18 $H --es tf_open person
+  moving n7-gift 18 $H --es tf_open daily
+  # the finger scratches
+  for i in 1 2 3; do timeout 10 adb shell input swipe 330 $((1250+i*70)) 760 $((1230+i*70)) 500; stats n8-scratch; done; told n8-scratch
+  start $H --es tf_open gift-open; sleep 13; for i in 1 2 3; do sleep 1; stats n9-confetti; done; told n9-confetti
+  start $G off; sleep 18; for i in 1 2 3 4; do timeout 10 adb shell input swipe 120 2060 420 2060 500; sleep .4; stats n10-slide; done; told n10-slide
   adb logcat -d > "$OUT/logcat-last.txt"; cat "$OUT/result.txt"; grep -q FAIL "$OUT/result.txt" && exit 1; exit 0
 fi
 if [ "$SET" = ui28t ]; then
@@ -54,6 +61,7 @@ if [ "$SET" = ui28t ]; then
   size=$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*'); W=${size%x*}; HH=${size#*x}
   dump() {
     local i
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true   # (a system pop-up right after the start would be read instead)
     for i in 1 2 3 4; do
       timeout 20 adb shell rm -f /sdcard/u.xml; timeout 40 adb shell uiautomator dump /sdcard/u.xml > "$OUT/dump.txt" 2>&1
       timeout 20 adb exec-out cat /sdcard/u.xml > "$OUT/u.xml" 2>/dev/null; grep -q "<hierarchy" "$OUT/u.xml" && return 0
@@ -69,9 +77,9 @@ for n in E.parse(sys.argv[1]).iter('node'):
         print(*re.findall(r'\d+',n.get('bounds'))); break
 PY
   }
-  ok() { echo "PASS $1" | tee -a "$OUT/result.txt"; }; bad() { echo "FAIL $1" | tee -a "$OUT/result.txt"; }
+  ok() { echo "PASS $1" | tee -a "$OUT/result.txt"; }; bad() { echo "FAIL $1" | tee -a "$OUT/result.txt"; cp "$OUT/u.xml" "$OUT/fail-$(echo "$1" | tr ' ' '-').xml"; }
   # slide to go online: half way it goes back; pulled across, the online page comes; slide back, offline
-  start $G off; sleep 18; has "Slide to go online" && ok "first page" || bad "first page"
+  start $G off; sleep 18; for i in 1 2 3 4 5; do has "Slide to go online" && break; sleep 2; done; has "Slide to go online" && ok "first page" || bad "first page"
   read -r x1 y1 x2 y2 <<< "$(at 'Slide to go online')"; my=$(((y1+y2)/2))
   adb shell input swipe $((x1+70)) $my $((x1+260)) $my 400; sleep 2; has "Slide to go online" && ok "half a slide goes back" || bad "half a slide goes back"
   snap t01-half

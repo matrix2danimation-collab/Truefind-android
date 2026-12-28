@@ -61,6 +61,7 @@ class CallView(
     private var flying = false
     private var likeErr = ""
     private var peerPage: PeerPage? = null
+        set(v) { field = v; conn.strip() }   // (its page is white: the strip behind the clock is navy again)
     private var everVideo = false
     private var seenTheirs = false
     private var reportClose: (() -> Unit)? = null
@@ -571,7 +572,7 @@ class CallView(
         init { clipChildren = false; ticket.setOnClickListener { openAddCoins() }; Ui.pressable(ticket, .95f) }
 
         // the purple goes up behind the phone's clock while the stage shows; over their camera and "Call ended" that strip is navy
-        fun strip() = CallKit.stageShown(this, up && built && !session.ended && !filmOn && !layer.open)
+        fun strip() = CallKit.stageShown(this, up && built && !session.ended && !filmOn && !layer.open && peerPage == null)
         override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; strip() }
         override fun onDetachedFromWindow() { CallKit.stageShown(this, false); super.onDetachedFromWindow() }
 
@@ -663,7 +664,7 @@ class CallView(
                 val handle = FrameLayout(ctx).apply { setOnClickListener { hideUi = true; bind() }; contentDescription = "Hide call buttons" }
                 handle.addView(View(ctx).apply { background = Tf.box(One.TINT2, 2f) }, LayoutParams(Ui.dpi(40f), Ui.dpi(4f), Gravity.CENTER))
                 sheet.addView(handle, Tf.ll(Ui.dpi(72f), Ui.dpi(18f), g = Gravity.CENTER_HORIZONTAL))
-            }
+            } else if (resources.displayMetrics.widthPixels < Ui.dpi(350f)) sheet.setPadding(Ui.dpi(16f), Ui.dpi(22f), Ui.dpi(16f), Ui.dpi(22f))   // (a small phone: room for "81 min left")
             val row = Tf.row(ctx)
             val who = Tf.col(ctx)
             val nr = Tf.row(ctx)
