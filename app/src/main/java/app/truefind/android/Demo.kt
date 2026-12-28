@@ -300,7 +300,7 @@ object Demo {
     private val myProfile get() = JSONObject().put("id", "demo-myprofile").put("full_name", if (girl) "Neha Verma" else "Aman Verma").put("gender", if (girl) "female" else "male")
         .put("date_of_birth", "1999-04-12").put("state", "Haryana").put("city", "Rohtak").put("bio", "Simple person, family first.")
 
-    fun filter(entity: String, q: JSONObject): Api.Result = DemoHome.filter(entity, q) ?: when (entity) {
+    fun filter(entity: String, q: JSONObject): Api.Result = DemoHome.filter(entity, q) ?: q.optJSONObject("id")?.optJSONArray("\$in")?.takeIf { entity == "Call" }?.let { Api.Result(200, GoOnlineDemo.calls(it), null) } ?: when (entity) {
         "UserProfile" -> Api.Result(200, JSONObject().put("items", JSONArray().put(if (q.has("id")) byId(q.optString("id")) ?: myProfile else myProfile)), null)
         // newest first, the way the chat asks ("-created_date")
         "Message" -> Api.Result(200, JSONObject().put("items", messages(q.optString("match_id")).let { a -> JSONArray().also { r -> for (i in a.length() - 1 downTo 0) r.put(a.get(i)) } }), null)

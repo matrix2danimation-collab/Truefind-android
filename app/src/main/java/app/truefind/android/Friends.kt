@@ -220,14 +220,14 @@ internal class OpenFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
     }
 }
 
-/** A light dotted line, as on the first page and Explore. [d]: its path in dp. */
+/** A light dotted line, as on the first page and Explore. [d]: its path in dp ([sx]: made wider or narrower with the phone). */
 @SuppressLint("ViewConstructor")
-internal class DotLine(ctx: Context, d: String, color: Int, thick: Float = 2.6f, gap: Float = 8f) : View(ctx) {
+internal class DotLine(ctx: Context, d: String, color: Int, thick: Float = 2.6f, gap: Float = 8f, sx: Float = 1f) : View(ctx) {
     private val pts: FloatArray
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; strokeCap = Paint.Cap.ROUND; strokeWidth = Ui.dp(thick) }
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        val m = PathMeasure(PathParser.createPathFromPathData(d), false)
+        val m = PathMeasure(PathParser.createPathFromPathData(d).apply { if (sx != 1f) transform(android.graphics.Matrix().apply { setScale(sx, 1f) }) }, false)
         val n = (m.length / gap).toInt() + 1
         val at = FloatArray(2)
         pts = FloatArray(n * 2)

@@ -92,6 +92,8 @@ class ExploreScreen(
     private val empty = LinearLayout(ctx)
     private val emptyText: TextView
     private val emptyBtn: TextView
+    /** nobody online: the app's friend and "Coming soon" (owner, 28 Dec 2026) */
+    private val soon = ComingSoon.view(ctx, R.drawable.tf_live_sing, "No one is online right now.").apply { visibility = View.GONE }
     private val toast: TextView
     private val stage = CallStageView(ctx).apply { visibility = View.GONE }
     private val spinner = PullSpinner(ctx)
@@ -160,6 +162,7 @@ class ExploreScreen(
         empty.gravity = Gravity.CENTER_HORIZONTAL
         empty.setPadding(Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f), Ui.dpi(18f))
         emptyText = Ui.text(ctx, "", 14.5f, One.SUB, false).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.15f) }
+        empty.addView(soon)
         empty.addView(emptyText)
         emptyBtn = Ui.text(ctx, "Retry", 14.5f, One.DEEP).apply {
             gravity = Gravity.CENTER; background = One.btnBg("second")
@@ -167,7 +170,7 @@ class ExploreScreen(
         }
         empty.addView(emptyBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dpi(10f) })
         empty.visibility = View.GONE
-        addView(empty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(24f); rightMargin = Ui.dpi(24f) })
+        addView(empty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(24f); rightMargin = Ui.dpi(24f); bottomMargin = Ui.dpi(100f) })
 
         toast = Ui.text(ctx, "", 14f, Color.WHITE).apply {
             background = One.toastBg()
@@ -474,11 +477,14 @@ class ExploreScreen(
         val list = if (gotList) filtered(all) else emptyList()
         if (gotList && list.isNotEmpty()) { empty.visibility = View.GONE; return }
         empty.visibility = View.VISIBLE
+        val nobody = gotList && all.isEmpty() && error.isBlank()
+        soon.visibility = if (nobody) View.VISIBLE else View.GONE
+        emptyText.visibility = if (nobody) View.GONE else View.VISIBLE; emptyBtn.visibility = emptyText.visibility
+        if (nobody) return
         emptyText.text = when {
             !gotList -> error.ifBlank { "Could not load who is online." }
-            error.isNotBlank() && all.isEmpty() -> error
             all.isNotEmpty() -> "No one online matches this right now."
-            else -> "No one is online right now. People show up here within seconds of opening True Find."
+            else -> error
         }
         val showAll = gotList && all.isNotEmpty()
         emptyBtn.text = if (showAll) "Show everyone" else "Retry"

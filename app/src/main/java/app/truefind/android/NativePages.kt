@@ -287,6 +287,7 @@ class NativePages(private val act: ComponentActivity, private val root: FrameLay
         if (layer.back()) return true
         // (Home's "Finding someone…" screen also covers Call Back when a call there goes to someone else)
         if ((home.isVisible || home.sheets.matching) && home.onBack()) return true
+        if (dash.isVisible && dash.onBack()) return true
         if (profile.isVisible && profile.onBack()) return true
         if (verify.isVisible && verify.onBack()) return true
         if (builderMade?.visibility == View.VISIBLE && builder.onBack()) return true

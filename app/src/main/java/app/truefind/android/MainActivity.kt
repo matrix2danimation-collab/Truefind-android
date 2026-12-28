@@ -2233,13 +2233,14 @@ class MainActivity : ComponentActivity() {
             if (open.isNotEmpty()) root.postDelayed({ r.preview(open) }, 1500)
             return
         }
-        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on ("Finding match…") · off · new · party ·
-        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · gold · withdraw · battery (the tip) ·
-        // history (her earnings) · history-tx (her withdrawals) — owner, 7 Dec 2026
+        // a girl's Explore, the Go Online page (owner, 2 Dec 2026): tf_open = on (the online page) · off · empty ·
+        // auto (2 calls not connected) · short (2 calls she ended within 10 s) · pressed · bonus · money(-help / -bottom) ·
+        // withdraw(-typed / -more / -done) · history · history-tx · voice-ask · voice · face-ask / -pending / -rejected
         if (preview == "goonline") {
             Demo.girl = true
             val scene = open.ifEmpty { "on" }
-            val pageScene = scene == "pressed" || scene == "withdraw" || scene == "battery" || scene == "collect" || scene == "history" || scene == "history-tx" || scene.startsWith("voice") || scene.startsWith("face")
+            val pageScene = scene == "pressed" || scene == "collect" || scene == "bonus" || listOf("money", "withdraw", "history", "voice", "face").any { scene.startsWith(it) }
+            GoOnlineDemo.active = true
             GoOnlineDemo.voiceScene = scene.startsWith("voice")
             // face-ask · face-pending · face-rejected: a Creator by voice whose face check is not approved yet (15 Dec 2026)
             GoOnlineDemo.faceScene = if (scene.startsWith("face")) scene.removePrefix("face-") else ""

@@ -119,6 +119,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     /** the five grey loading cards, and "Numbers, links and IDs are never shared in chat." under the list (made once) */
     private var shimmers: List<View>? = null
     private var lockNote: View? = null
+    private var emptyView: View? = null
 
     // ── views ──
     private val pull = PullHost(ctx)
@@ -455,8 +456,10 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
             }.also { shimmers = it })
             failed && all.isEmpty() -> w.add(messageCard("Couldn't load Reconnect", "Check your internet and try again.", "Try again") { items = null; render(); load() }.apply {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f); leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) } })
-            all.isEmpty() -> w.add(messageCard("No one here yet", "People you talk to on a call show here. Reconnect with them to chat and call again.", null) {}.apply {
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(-2f); leftMargin = Ui.dpi(One.SIDE); rightMargin = Ui.dpi(One.SIDE) } })
+            // (owner, 28 Dec 2026: an empty page has the app's friend and "Coming soon")
+            all.isEmpty() -> w.add(emptyView ?: ComingSoon.view(ctx, R.drawable.tf_live_dance, "People you talk to on a call will show here.").apply {
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(70f); bottomMargin = Ui.dpi(30f) }
+            }.also { emptyView = it })
             else -> {
                 // (one row per chat: the same chat twice would want the same row in two places — the first one counts)
                 val seen = HashSet<String>()

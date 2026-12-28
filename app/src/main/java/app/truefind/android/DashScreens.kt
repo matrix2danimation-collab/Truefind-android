@@ -146,16 +146,35 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         page.addView(One.bar(ctx, "My Dashboard") { pages.historyBack() }, Tf.ll(Tf.M, Tf.W))
         page.addView(scroll, Tf.ll(Tf.M, 0, 1f))
         addView(page, LayoutParams(-1, -1))
-        pull = PagePull(this, topDp = 62f, canPull = { shown && isShown && !scroll.canScrollVertically(-1) }) { done -> pullDone.add(done); main.removeCallbacks(retryRun); refresh(); if (!inFlight) told() }
+        pull = PagePull(this, topDp = 62f, canPull = { shown && isShown && mine == null && !scroll.canScrollVertically(-1) }) { done -> pullDone.add(done); main.removeCallbacks(retryRun); refresh(); if (!inFlight) told() }
     }
     /** pulled down to refresh: told when the numbers are back */
     private val pullDone = ArrayList<() -> Unit>()
     private fun told() { val w = ArrayList(pullDone); pullDone.clear(); w.forEach { it() } }
 
+    // ── a girl who earns: her dashboard is "My money" (owner, 28 Dec 2026, his pick 14 B: History and Dashboard are not pages
+    // of their own any more) ──
+    private var over: OverPages? = null
+    private var mine: MoneyPage? = null
+    private fun showMoney() {
+        if (mine != null) return
+        val o = OverPages(this) { if (over?.open == false) mine?.returned() }
+        val p = MoneyPage(context, EarnPages(context, o, { pages.go(it) }, { GoOnlineMode.wantVoice = true; pages.go("/explore") }) { }, null) { pages.historyBack() }
+        over = o; mine = p
+        p.elevation = Ui.dp(20f)
+        addView(p, LayoutParams(-1, -1))
+        stopListening()
+    }
+    private fun hideMoney() { over?.clear(); over = null; mine?.let { removeView(it) }; mine = null }
+    /** the phone's Back: Withdraw, History … over My money close first */
+    fun onBack(): Boolean = over?.back() ?: false
+
     fun setShown(on: Boolean) {
         val was = shown
         shown = on
         visibility = if (on) VISIBLE else GONE
+        if (!on && was) hideMoney()
+        if (on && !was && pages.signedIn && GoOnlineMode.earns(context)) { showMoney(); return }
         if (on && !was) {
             render()
             if (!pages.signedIn) return
@@ -198,7 +217,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
     }
 
     private fun refresh() {
-        if (!shown || !appVisible) return
+        if (!shown || !appVisible || mine != null) return
         if (inFlight) { again = true; return }
         load()
     }
@@ -235,6 +254,8 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val n = if (r.ok) normalize(r.data) else null
         if (n != null) {
             d = n; err = ""; errorAction = ""; retrying = false; retryN = 0
+            GoOnlineMode.setEarns(context, n.optString("role") == "creator" && GoOnlineMode.isGirl(context))
+            if (shown && GoOnlineMode.earns(context)) { ReadCache.put("money.dash", r.data); inFlight = false; told(); showMoney(); return }
         } else {
             val code = r.data.optString("code")
             val action = if (r.status == 401) "/login?returnTo=%2Fdashboard" else if (code == "profile_required") "/welcome" else ""
