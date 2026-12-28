@@ -1,0 +1,986 @@
+--------- beginning of system
+12-28 15:32:35.669   522   825 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-28 15:32:35.669   522   825 W ActivityTaskManager: callingPackage for (uid=2000, pid=7285) has no WPC
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-28 15:32:35.670   522   825 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-28 15:32:35.672   522   825 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-28 15:32:35.672   522   825 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-28 15:32:35.673   522   825 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+--------- beginning of main
+12-28 15:32:35.675   838   893 D SplashScreenView: Build android.window.SplashScreenView{b132b93 V.E...... ......ID 0,0-0,0}
+12-28 15:32:35.675   838   893 D SplashScreenView: Icon: view: android.widget.ImageView{52287d0 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@ff563c9 size: 504
+12-28 15:32:35.675   838   893 D SplashScreenView: Branding: view: android.view.View{658eace G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 15:32:35.681   522   825 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.truefind.android/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 15:32:35.682   522   544 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-28 15:32:35.683   522   552 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-28 15:32:35.683   838   871 V WindowManagerShell: Transition requested: android.os.BinderProxy@4baedef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=256498 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@df050fc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{6e77385 app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 15:32:35.688   336   336 D Zygote  : Forked child process 7288
+12-28 15:32:35.689   522   552 I ActivityManager: Start proc 7288:app.truefind.android/u0a192 for next-top-activity {app.truefind.android/app.truefind.android.MainActivity}
+12-28 15:32:35.693   522  2283 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-28 15:32:35.693   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-28 15:32:35.695   522  2283 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-28 15:32:35.699   522  2283 D CoreBackPreview: Window{a870f11 u0 Splash Screen app.truefind.android}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f137e77, mPriority=0, mIsAnimationCallback=false}
+12-28 15:32:35.703   522   606 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-28 15:32:35.777  7288  7288 I ruefind.android: Late-enabling -Xcheck:jni
+12-28 15:32:35.786   522   541 V WindowManager: Sent Transition #14 createdAt=12-28 15:32:35.670 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=256498 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6b83150 Task{ef17e4c #11 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f538f49 app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-28 15:32:35.787   522   541 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-28 15:32:35.787   522   541 V WindowManager:     info={id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6b83150 Task{ef17e4c #11 type=standard A=10192:app.truefind.android}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x2df4ae4 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{1c395f8 Task{51c9bf4 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x837655 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 15:32:35.788  4988  5011 D EGL_emulation: app_time_stats: avg=915.34ms min=52.08ms max=2409.57ms count=3
+12-28 15:32:35.790   838   871 V WindowManagerShell: onTransitionReady android.os.BinderProxy@4baedef: {id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@60f8500} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x3658e3d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d21d139} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3c25632 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 15:32:35.790   838   871 V WindowManagerShell: Playing animation for (#14)android.os.BinderProxy@4baedef@0
+12-28 15:32:35.802  7288  7288 I ruefind.android: Using CollectorTypeCC GC.
+12-28 15:32:35.803  7288  7288 W ruefind.android: Unexpected CPU variant for x86: x86_64.
+12-28 15:32:35.803  7288  7288 W ruefind.android: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@8f0d631
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@ab45116
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@c7f6a97
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@c849484
+12-28 15:32:35.813   838   871 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@bcba46d
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@b1c68a2
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@2461933
+12-28 15:32:35.813   838   871 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@60f8500} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x3658e3d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d21d139} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3c25632 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 15:32:35.813   838   871 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@74621df, appThread = android.app.IApplicationThread$Stub$Proxy@8a88e2c, debugName = LauncherToDream }}
+12-28 15:32:35.813   838   871 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d1e20f5, appThread = android.app.IApplicationThread$Stub$Proxy@65cde8a, debugName = QuickstepLaunchHome }}
+12-28 15:32:35.813   838   871 V WindowManagerShell:  Delegate animation for #14 to null
+12-28 15:32:35.813   838   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@987f01c
+12-28 15:32:35.813   838   871 V WindowManagerShell: start default transition animation, info = {id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@60f8500} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x3658e3d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d21d139} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3c25632 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-28 15:32:35.813   838   871 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@6a930df animAttr=0x13 type=OPEN isEntrance=false
+12-28 15:32:35.813   838   871 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@e19fbfb animAttr=0x12 type=OPEN isEntrance=true
+12-28 15:32:35.817   838   871 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@987f01c
+12-28 15:32:35.896   838   886 W Looper  : Slow delivery took 78ms wmshell.anim h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda1@abb80ad m=0
+12-28 15:32:35.914  1645  1645 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-28 15:32:35.914  1645  2494 E HwDetectorWithState: a: 3
+12-28 15:32:35.915   838   886 W Looper  : Drained
+12-28 15:32:35.916   838   871 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#14)android.os.BinderProxy@4baedef@0
+12-28 15:32:35.924   838   901 D EGL_emulation: app_time_stats: avg=8828.61ms min=8828.61ms max=8828.61ms count=1
+12-28 15:32:36.004   415   428 I adbd    : jdwp connection from 7288
+12-28 15:32:36.019   838   871 V WindowManagerShell: Track 0 became idle
+12-28 15:32:36.019   838   871 V WindowManagerShell: All active transition animations finished
+12-28 15:32:36.022   838   871 W Looper  : Slow dispatch took 103ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@48e2e30 m=0
+12-28 15:32:36.022   522   541 V WindowManager: Finish Transition #14: created at 12-28 15:32:35.670 collect-started=0.029ms request-sent=9.721ms started=18.149ms ready=105.182ms sent=114.538ms finished=347.15ms
+12-28 15:32:36.040  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-28 15:32:36.067  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-28 15:32:36.102   522   593 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-28 15:32:36.106  7288  7288 W ziparchive: Unable to open '/data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/base.dm': No such file or directory
+12-28 15:32:36.107  7288  7288 W ziparchive: Unable to open '/data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/base.dm': No such file or directory
+12-28 15:32:36.111   838   901 D EGL_emulation: app_time_stats: avg=2671.36ms min=2671.36ms max=2671.36ms count=1
+12-28 15:32:36.354  7288  7288 D nativeloader: Configuring clns-6 for other apk /data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/lib/x86_64:/data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.truefind.android
+12-28 15:32:36.361  7288  7288 V GraphicsEnvironment: Currently set values for:
+12-28 15:32:36.361  7288  7288 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 15:32:36.361  7288  7288 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 15:32:36.361  7288  7288 V GraphicsEnvironment: ANGLE GameManagerService for app.truefind.android: false
+12-28 15:32:36.362  7288  7288 V GraphicsEnvironment: app.truefind.android is not listed in per-application setting
+12-28 15:32:36.362  7288  7288 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 15:32:36.371  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+12-28 15:32:36.381  7288  7288 D SessionsDependencies: Dependency to CRASHLYTICS added.
+12-28 15:32:36.387  7288  7288 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-28 15:32:36.400  7288  7288 D FirebaseSessions: Initializing Firebase Sessions SDK.
+12-28 15:32:36.413  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10192; state: ENABLED
+12-28 15:32:36.415  7288  7288 I FirebaseCrashlytics: Initializing Firebase Crashlytics 19.4.4 for app.truefind.android
+12-28 15:32:36.421  7288  7288 D SessionsDependencies: Subscriber CRASHLYTICS registered.
+12-28 15:32:36.445  7288  7288 I FirebaseInitProvider: FirebaseApp initialization successful
+12-28 15:32:36.447  7288  7318 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-28 15:32:36.453   522  2731 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 7288
+12-28 15:32:36.461  7288  7324 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 15:32:36.466  7288  7324 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 15:32:36.468  7288  7324 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 15:32:36.504   335  7327 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-28 15:32:36.505   335  7330 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 15:32:36.505   335  7330 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e693d83b2f0
+12-28 15:32:36.505   335  7330 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+12-28 15:32:36.507  7288  7306 I FirebaseCrashlytics: No version control information found
+12-28 15:32:36.508   335  7329 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 15:32:36.508   335  7329 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e69ed83fe10
+12-28 15:32:36.508   335  7329 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+12-28 15:32:36.509  7288  7319 D TrafficStats: tagSocket(76) with statsTag=0x8001, statsUid=-1
+12-28 15:32:36.515   335  7332 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-28 15:32:36.518   335  7334 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 15:32:36.518   335  7334 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e692d83c190
+12-28 15:32:36.518   335  7334 I resolv  : doQuery: rcode=0, ancount=1, return value=67
+12-28 15:32:36.520   335  7333 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 15:32:36.520   335  7333 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e694d8490d0
+12-28 15:32:36.521   335  7333 I resolv  : doQuery: rcode=0, ancount=1, return value=79
+12-28 15:32:36.521  7288  7318 D TrafficStats: tagSocket(86) with statsTag=0xffffffff, statsUid=-1
+12-28 15:32:36.540  7288  7336 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+12-28 15:32:36.568  7288  7288 I TFDBG   : boot start 54 ms
+12-28 15:32:36.570  7288  7288 I TFDBG   : boot content 3 ms
+12-28 15:32:36.581  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-28 15:32:36.612  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-28 15:32:36.630  7288  7288 I TFDBG   : boot explore 60 ms
+12-28 15:32:36.732  7288  7288 I TFDBG   : boot secret 101 ms
+12-28 15:32:36.758  7288  7288 I TFDBG   : boot page nav 22 ms
+12-28 15:32:36.838  7288  7316 D SessionConfigFetcher: Fetching settings from server.
+12-28 15:32:36.845  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeInternal(ConscryptEngineSocket.java:704)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.write(ConscryptEngineSocket.java:699)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$1.write(Okio.java:78)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$1.write(AsyncTimeout.java:157)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSink.flush(RealBufferedSink.java:222)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.finishRequest(Http1xStream.java:163)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:748)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.845  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.848  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at java.net.SocketOutputStream.socketWrite(SocketOutputStream.java:115)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at java.net.SocketOutputStream.write(SocketOutputStream.java:156)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeToSocket(ConscryptEngineSocket.java:762)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.writeInternal(ConscryptEngineSocket.java:736)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLOutputStream.write(ConscryptEngineSocket.java:699)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$1.write(Okio.java:78)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$1.write(AsyncTimeout.java:157)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSink.flush(RealBufferedSink.java:222)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.finishRequest(Http1xStream.java:163)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:748)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.848  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.851  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:307)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:301)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readUtf8LineStrict(RealBufferedSource.java:197)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponse(Http1xStream.java:188)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponseHeaders(Http1xStream.java:129)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:750)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.851  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.854  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at java.net.SocketInputStream.read(SocketInputStream.java:172)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at java.net.SocketInputStream.read(SocketInputStream.java:143)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readFromSocket(ConscryptEngineSocket.java:983)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:947)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:307)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.indexOf(RealBufferedSource.java:301)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readUtf8LineStrict(RealBufferedSource.java:197)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponse(Http1xStream.java:188)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream.readResponseHeaders(Http1xStream.java:129)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readNetworkResponse(HttpEngine.java:750)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.HttpEngine.readResponse(HttpEngine.java:622)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:475)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.DelegatingHttpsURLConnection.getResponseCode(DelegatingHttpsURLConnection.java:106)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.android.okhttp.internal.huc.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:30)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:60)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.854  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.869  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.request(RealBufferedSource.java:72)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.require(RealBufferedSource.java:65)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readHexadecimalUnsignedLong(RealBufferedSource.java:271)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.readChunkSize(Http1xStream.java:456)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.read(Http1xStream.java:437)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.read(RealBufferedSource.java:51)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.exhausted(RealBufferedSource.java:61)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.InflaterSource.refill(InflaterSource.java:103)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.InflaterSource.read(InflaterSource.java:64)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.GzipSource.read(GzipSource.java:82)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource$1.read(RealBufferedSource.java:372)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:291)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:355)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.read(StreamDecoder.java:181)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.io.InputStreamReader.read(InputStreamReader.java:180)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.io.BufferedReader.fill(BufferedReader.java:172)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:337)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:403)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:66)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.869  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.871  7288  7316 D StrictMode: StrictMode policy violation: android.os.strictmode.NetworkViolation
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onNetwork(StrictMode.java:1680)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.org.conscrypt.Platform.blockGuardOnNetwork(Platform.java:436)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.processDataFromSocket(ConscryptEngineSocket.java:874)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.readUntilDataAvailable(ConscryptEngineSocket.java:862)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.org.conscrypt.ConscryptEngineSocket$SSLInputStream.read(ConscryptEngineSocket.java:835)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.Okio$2.read(Okio.java:138)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.AsyncTimeout$2.read(AsyncTimeout.java:213)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.request(RealBufferedSource.java:72)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.require(RealBufferedSource.java:65)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.readHexadecimalUnsignedLong(RealBufferedSource.java:271)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.readChunkSize(Http1xStream.java:456)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.internal.http.Http1xStream$ChunkedSource.read(Http1xStream.java:437)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.read(RealBufferedSource.java:51)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource.exhausted(RealBufferedSource.java:61)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.GzipSource.read(GzipSource.java:101)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.android.okhttp.okio.RealBufferedSource$1.read(RealBufferedSource.java:372)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:291)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:355)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at sun.nio.cs.StreamDecoder.read(StreamDecoder.java:181)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.io.InputStreamReader.read(InputStreamReader.java:180)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.io.BufferedReader.fill(BufferedReader.java:172)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:337)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.io.BufferedReader.readLine(BufferedReader.java:403)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invokeSuspend(RemoteSettingsFetcher.kt:66)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:8)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher$doConfigFetch$2.invoke(Unknown Source:4)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:78)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:167)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source:1)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettingsFetcher.doConfigFetch(RemoteSettingsFetcher.kt:53)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings.updateSettings(RemoteSettings.kt:101)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.sessions.settings.RemoteSettings$updateSettings$1.invokeSuspend(Unknown Source:14)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory.lambda$newThread$0$com-google-firebase-concurrent-CustomThreadFactory(CustomThreadFactory.java:47)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at com.google.firebase.concurrent.CustomThreadFactory$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-28 15:32:36.871  7288  7316 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:36.878  7288  7316 D SessionConfigFetcher: Fetched settings: {"settings_version":3,"cache_duration":190901,"features":{"collect_logged_exceptions":true,"collect_reports":true,"collect_anrs":true,"collect_metric_kit":false,"collect_build_ids":true},"app":{"status":"activated","update_required":false,"report_upload_variant":2,"native_report_upload_variant":2},"fabric":{"org_id":"6b06b0baab2fea99f4a5189a","bundle_id":"app.truefind.android"},"on_demand_upload_rate_per_minute":10,"on_demand_backoff_base":1.2,"on_demand_backoff_step_duration_seconds":60,"app_quality":{"sessions_enabled":true,"sampling_rate":1,"session_timeout_seconds":1800},"on_demand_thread_recording_suspension_enabled":true}
+12-28 15:32:36.882  7288  7288 I TFDBG   : boot page home 124 ms
+12-28 15:32:36.892  7288  7288 I TFDBG   : boot page profile 9 ms
+12-28 15:32:36.896  7288  7288 I TFDBG   : boot page verify 4 ms
+12-28 15:32:36.905  7288  7288 I TFDBG   : boot page expert 8 ms
+12-28 15:32:36.922  7288  7315 D LifecycleServiceBinder: Binding service to application.
+12-28 15:32:36.970  7288  7288 I TFDBG   : boot page open chat 64 ms
+12-28 15:32:36.975  7288  7288 I TFDBG   : boot page dash 5 ms
+12-28 15:32:36.979  7288  7288 I TFDBG   : boot page earn 3 ms
+12-28 15:32:36.988  7288  7288 I TFDBG   : boot page recent 9 ms
+12-28 15:32:36.997  7288  7288 I TFDBG   : boot pages 265 ms
+12-28 15:32:37.000  7288  7288 I TFDBG   : boot calls 3 ms
+12-28 15:32:37.031  7288  7288 I TFDBG   : boot wallet 32 ms
+12-28 15:32:37.033  7288  7288 I TFDBG   : boot games 2 ms
+12-28 15:32:37.036  7288  7288 I TFDBG   : boot dance 2 ms
+12-28 15:32:37.052  7288  7288 I TFDBG   : boot status 16 ms
+12-28 15:32:37.054  7288  7288 I TFDBG   : boot status 3 ms
+12-28 15:32:37.057  7288  7288 I TFDBG   : boot live 3 ms
+12-28 15:32:37.060  7288  7288 I TFDBG   : boot login 2 ms
+12-28 15:32:37.071  7288  7288 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 15:32:37.071  7288  7288 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 15:32:37.072  7288  7317 D SessionLifecycleClient: Queued message 1. Queue size 1
+12-28 15:32:37.075  7288  7288 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-28 15:32:37.078  7288  7288 W OpenGLRenderer: Unknown dataspace 0
+12-28 15:32:37.078   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 15:32:37.083  7288  7288 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-28 15:32:37.139   522  2731 D CoreBackPreview: Window{73697b0 u0 app.truefind.android/app.truefind.android.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8f2a74f, mPriority=0, mIsAnimationCallback=false}
+12-28 15:32:37.184  7288  7322 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 15:32:37.202   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 15:32:37.203  7288  7322 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-28 15:32:37.398     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 15:32:37.345  7288  7288 D SessionLifecycleService: Service created on process 7288
+12-28 15:32:37.345  7288  7288 D SessionLifecycleService: Service bound to new client on process 7288
+12-28 15:32:37.349   522   541 W ziparchive: Unable to open '/data/app/~~MTfTLqfcnZCa0uFfygjz1Q==/app.truefind.android-SKg037JO9GzfYGw7LWPUkQ==/base.dm': No such file or directory
+12-28 15:32:37.350   522   541 I ActivityTaskManager: Displayed app.truefind.android/.MainActivity for user 0: +1s679ms
+12-28 15:32:37.352   522  2066 D ConnectivityService: requestNetwork for uid/pid:10192/7288 activeRequest: null callbackRequest: 151 [NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 15:32:37.353   522   766 D ConnectivityService: NetReassign [152 : null → 100] [c 0] [a 0] [i 1]
+12-28 15:32:37.353   522   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-28 15:32:37.353   522   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-28 15:32:37.353   522   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-28 15:32:37.353   522   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+12-28 15:32:37.354   335  7366 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-28 15:32:37.355   335  7367 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 15:32:37.355   335  7367 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e693d838430
+12-28 15:32:37.355   335  7367 I resolv  : doQuery: rcode=0, ancount=5, return value=177
+12-28 15:32:37.355  7288  7364 D SessionLifecycleService: App has not yet foregrounded. Using previously stored session.
+12-28 15:32:37.355  7288  7364 D SessionLifecycleService: Client android.os.Messenger@1f7ac12 bound at 258163. Clients: 1
+12-28 15:32:37.360   838   892 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@96f80e8
+12-28 15:32:37.360   522   825 D CoreBackPreview: Window{a870f11 u0 Splash Screen app.truefind.android EXITING}: Setting back callback null
+12-28 15:32:37.361   522   825 W InputManager-JNI: Input channel object 'a870f11 Splash Screen app.truefind.android (client)' was disposed without first being removed with the input manager!
+12-28 15:32:37.377  4988  5022 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 15:32:37.378  4988  5005 I ImeTracker: com.google.android.apps.nexuslauncher:77e4ec6d: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 15:32:37.379  7288  7359 I OpenGLRenderer: Davey! duration=900ms; Flags=1, FrameTimelineVsyncId=13268, IntendedVsync=257274871039, Vsync=257891537681, InputEventId=0, HandleInputStart=257901345151, AnimationStart=257901348297, PerformTraversalsStart=257901422996, DrawStart=258036274663, FrameDeadline=257291537705, FrameInterval=257901174533, FrameStartTime=16666666, SyncQueued=258040172576, SyncStart=258040396722, IssueDrawCommandsStart=258040945508, SwapBuffers=258049994707, FrameCompleted=258175103334, DequeueBufferDuration=3757, QueueBufferDuration=379909, GpuCompleted=258175103334, SwapBuffersCompleted=258156430774, DisplayPresentTime=2609478422393434696, CommandSubmissionCompleted=258049994707, 
+12-28 15:32:37.384   522  1697 I ImeTracker: com.google.android.apps.nexuslauncher:77e4ec6d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 15:32:37.389   335  7368 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 15:32:37.389  4988  5014 I IPCThreadState: oneway function results for code 2 on binder at 0x7727c4d04520 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 15:32:37.389   335  7368 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7e69ed844950
+12-28 15:32:37.389   335  7368 I resolv  : doQuery: rcode=0, ancount=7, return value=273
+12-28 15:32:37.390  5548  5899 D TrafficStats: tagSocket(173) with statsTag=0x407, statsUid=-1
+12-28 15:32:37.398  7288  7354 I TFDBG   : slow frame #1 total=900ms anim=0 layout=134 draw=3 sync=0 issue=9 swap=106 gpu=125
+12-28 15:32:37.427  7288  7288 I TFDBG   : secret render premium=false access=null map=null profile=false missing=[] deck=0 act=false
+12-28 15:32:37.439   838   901 D EGL_emulation: app_time_stats: avg=734.61ms min=34.25ms max=1434.97ms count=2
+12-28 15:32:37.602  7288  7288 D SessionLifecycleClient: Connected to SessionLifecycleService. Queue size 1
+12-28 15:32:37.609  7288  7315 D SessionLifecycleClient: Sending lifecycle 1 to service
+12-28 15:32:37.615   522  2066 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-28 15:32:37.615   522  2066 I ImeTracker: app.truefind.android:82a8d147: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 15:32:37.615   522  2066 I ImeTracker: app.truefind.android:82a8d147: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 15:32:37.617  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-28 15:32:37.619  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 15:32:37.619  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.truefind.android fieldId=0 fieldName=null extras=null}, false)
+12-28 15:32:37.619  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 15:32:37.619  1541  1541 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 15:32:37.624  7288  7364 D SessionLifecycleService: Activity foregrounding at 258427.
+12-28 15:32:37.624  7288  7364 D SessionLifecycleService: Cold start detected.
+12-28 15:32:37.628  7288  7364 D SessionLifecycleService: Generated new session.
+12-28 15:32:37.628  7288  7364 D SessionLifecycleService: Broadcasting new session
+12-28 15:32:37.634  7288  7306 D SessionFirelogPublisher: Data Collection is enabled for at least one Subscriber
+12-28 15:32:37.742  1541  1550 I putmethod.latin: JIT allocated 106KB for compiled code of boolean drz.a(ikb, java.lang.Object[])
+12-28 15:32:37.742  1541  1550 I putmethod.latin: Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
+12-28 15:32:37.788  7288  7316 D EventGDTLogger: Session Event Type: SESSION_START
+12-28 15:32:37.802  7288  7316 D SessionFirelogPublisher: Successfully logged Session Start event.
+12-28 15:32:37.807  7288  7321 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+12-28 15:32:37.807  7288  7321 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+12-28 15:32:37.808   522  2066 D CompatibilityChangeReporter: Compat change id reported: 271850009; UID 10192; state: ENABLED
+12-28 15:32:37.808   522  2066 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+12-28 15:32:37.808   522  2066 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+12-28 15:32:38.129     0     0 I binder  : 522:613 ioctl 400c620e 7725d57fc700 returned -11
+12-28 15:32:37.929   522   613 D ActivityManager: freezing 2875 com.google.android.gms.unstable
+12-28 15:32:37.932   522   613 D ActivityManager: Reschedule freeze for process 2875 com.google.android.gms.unstable (outstanding txns), timeout=2106
+12-28 15:32:37.967  7288  7375 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 15:32:38.497   522  2066 D OomAdjuster: Not killing cached processes
+12-28 15:32:38.683   522  3429 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-28 15:32:39.348  7288  7288 D SessionLifecycleClient: Session update received.
+12-28 15:32:39.356  7288  7306 D SessionLifecycleClient: Notified CRASHLYTICS of new session 12d8a5c0c2054382af646af3f0dd87bc
+12-28 15:32:39.373  1024  1322 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-28 15:32:39.373  1024  1322 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-28 15:32:39.375  7288  7288 I Choreographer: Skipped 97 frames!  The application may be doing too much work on its main thread.
+12-28 15:32:39.381  7288  7359 I OpenGLRenderer: Davey! duration=2204ms; Flags=0, FrameTimelineVsyncId=13320, IntendedVsync=257958204345, Vsync=258258204333, InputEventId=0, HandleInputStart=258271157218, AnimationStart=258271160524, PerformTraversalsStart=258271290918, DrawStart=258330883168, FrameDeadline=258208204335, FrameInterval=258271024341, FrameStartTime=16666666, SyncQueued=258349795853, SyncStart=258349851788, IssueDrawCommandsStart=258352194307, SwapBuffers=260081568685, FrameCompleted=260162992205, DequeueBufferDuration=3938, QueueBufferDuration=13631107, GpuCompleted=260162926001, SwapBuffersCompleted=260162992205, DisplayPresentTime=7924010872336759221, CommandSubmissionCompleted=260081568685, 
+12-28 15:32:39.383  7288  7354 I TFDBG   : slow frame #2 total=2204ms anim=0 layout=59 draw=18 sync=2 issue=1729 swap=81 gpu=81
+12-28 15:32:39.394  7288  7354 I TFDBG   : slow frame #3 total=1783ms anim=0 layout=10 draw=3 sync=0 issue=5 swap=32 gpu=39
+12-28 15:32:39.450  7288  7288 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 2204ms)
+12-28 15:32:39.455  7288  7288 I TFCUT   : looked at | home/person | 14 texts
+12-28 15:32:39.471  7288  7302 I OpenGLRenderer: Davey! duration=1702ms; Flags=0, FrameTimelineVsyncId=13496, IntendedVsync=258574870987, Vsync=260191537589, InputEventId=0, HandleInputStart=260193776063, AnimationStart=260193779981, PerformTraversalsStart=260193925843, DrawStart=260213238717, FrameDeadline=260241537587, FrameInterval=260193321316, FrameStartTime=16666666, SyncQueued=260223550932, SyncStart=260223730557, IssueDrawCommandsStart=260223945719, SwapBuffers=260232763567, FrameCompleted=260277761685, DequeueBufferDuration=2615, QueueBufferDuration=195053, GpuCompleted=260277761685, SwapBuffersCompleted=260274050783, DisplayPresentTime=2193126992895404157, CommandSubmissionCompleted=260232763567, 
+12-28 15:32:39.472  7288  7354 I TFDBG   : slow frame #4 total=1702ms anim=0 layout=19 draw=10 sync=0 issue=8 swap=41 gpu=44
+12-28 15:32:39.518  2909  4081 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.519  2909  2909 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.520  2909  2909 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.520  2909  2909 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-28 15:32:39.520  2909  2909 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.521  2909  2909 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.521  2909  2909 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.521  2909  2909 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #3 for com.android.voicemail.impl.ActivationTask@6776631 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.523  2909  2909 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@6776631 added [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.523  2909  2909 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4998 [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.524  2909  2909 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4998 millis [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:39.910  7288  7354 I TFDBG   : slow frame #5 total=466ms anim=21 layout=14 draw=4 sync=0 issue=259 swap=78 gpu=95
+12-28 15:32:39.910  7288  7354 I TFDBG   : slow frame #6 total=426ms anim=9 layout=4 draw=4 sync=2 issue=7 swap=48 gpu=45
+12-28 15:32:40.023  7288  7354 I TFDBG   : slow frame #7 total=466ms anim=36 layout=15 draw=4 sync=10 issue=5 swap=39 gpu=57
+12-28 15:32:40.043  7288  7354 I TFDBG   : slow frame #8 total=166ms anim=6 layout=6 draw=3 sync=2 issue=4 swap=61 gpu=59
+12-28 15:32:40.051   522   613 D ActivityManager: freezing 2875 com.google.android.gms.unstable
+12-28 15:32:40.097  7288  7354 I TFDBG   : slow frame #9 total=183ms anim=16 layout=7 draw=4 sync=15 issue=3 swap=35 gpu=47
+12-28 15:32:40.205  7288  7354 I TFDBG   : slow frame #10 total=183ms anim=10 layout=40 draw=5 sync=21 issue=3 swap=40 gpu=49
+12-28 15:32:40.216  7288  7354 I TFDBG   : slow frame #11 total=167ms anim=11 layout=5 draw=3 sync=5 issue=3 swap=49 gpu=50
+12-28 15:32:40.287  7288  7354 I TFDBG   : slow frame #12 total=183ms anim=55 layout=9 draw=3 sync=0 issue=4 swap=39 gpu=48
+12-28 15:32:40.329  7288  7354 I TFDBG   : slow frame #13 total=166ms anim=0 layout=0 draw=0 sync=0 issue=16 swap=32 gpu=42
+12-28 15:32:40.384  7288  7322 D EGL_emulation: app_time_stats: avg=231.52ms min=38.48ms max=2006.55ms count=13
+12-28 15:32:40.507  7288  7354 I TFDBG   : slow frame #16 total=119ms anim=1 layout=3 draw=0 sync=0 issue=5 swap=51 gpu=56
+12-28 15:32:40.618  5604  5618 W gle.android.gms: Cleared Reference was only reachable from finalizer (only reported once)
+12-28 15:32:40.765  3111  3111 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-28 15:32:40.903  7288  7354 I TFDBG   : slow frame #19 total=105ms anim=1 layout=4 draw=0 sync=1 issue=4 swap=35 gpu=35
+12-28 15:32:40.925  7288  7288 I TFDBG   : preview open person
+12-28 15:32:41.256  7288  7354 I TFDBG   : slow frame #21 total=233ms anim=0 layout=0 draw=0 sync=1 issue=118 swap=69 gpu=81
+12-28 15:32:41.370  7288  7354 I TFDBG   : slow frame #22 total=250ms anim=0 layout=0 draw=0 sync=6 issue=53 swap=91 gpu=102
+12-28 15:32:41.455  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:42.533  7288  7390 D ProfileInstaller: Installing profile for app.truefind.android
+12-28 15:32:42.840   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 15:32:43.471  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:43.569   522   613 D ActivityManager: freezing 3111 com.google.android.documentsui
+12-28 15:32:43.570   522   613 D ActivityManager: freezing 2529 com.android.chrome
+12-28 15:32:43.580   522   613 D ActivityManager: freezing 852 com.google.android.permissioncontroller
+12-28 15:32:44.035   158  7242 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-28 15:32:44.396   522  2066 D OomAdjuster: Not killing cached processes
+12-28 15:32:44.437  1773  2617 I WorkerManager: dispose()
+12-28 15:32:44.437  1773  2617 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 15:32:44.527  2909  4081 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@6776631 [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.528  2909  2909 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-28 15:32:44.530  2909  4081 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.533  2909  4081 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-28 15:32:44.533  2909  4081 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 15:32:44.534  2909  4081 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 15:32:44.538  2909  7391 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-28 15:32:44.538  2909  7391 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-28 15:32:44.550  2909  7391 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 15:32:44.550  2909  7391 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 15:32:44.551  2909  4081 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.551  2909  4081 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.552  2909  4081 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.552  2909  4081 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 15:32:44.553  2909  4081 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 15:32:44.564  2909  7391 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 15:32:44.564  2909  7391 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 15:32:44.567  2909  4081 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:44.570  1052  1527 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 15:32:44.570  1052  1527 D SmsNumberUtils: destAddr is not formatted.
+12-28 15:32:44.570  1052  1527 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 15:32:44.573  2909  4081 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-28 15:32:44.807     0     0 I logd    : start watching /data/system/packages.list ...
+12-28 15:32:44.809     0     0 I logd    : ReadPackageList, total packages: 200
+12-28 15:32:45.076  2909  2909 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-28 15:32:45.488  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:46.990  5548  5548 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 15:32:47.078   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 15:32:47.502  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:48.145   522   551 D ActivityManager: sync unfroze 5766 com.google.android.gms.ui for 3
+12-28 15:32:48.174  5766  7393 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-28 15:32:49.517  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:51.068   522  2066 D ConnectivityService: requestNetwork for uid/pid:10128/2909 activeRequest: null callbackRequest: 153 [NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 15:32:51.070   522   766 D ConnectivityService: NetReassign [154 : null → 100] [c 0] [a 1] [i 1]
+12-28 15:32:51.070   522   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 15:32:51.070   522   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 15:32:51.070   522   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 15:32:51.070   522   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-28 15:32:51.071  2909  2909 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-28 15:32:51.071  2909  2998 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-28 15:32:51.072  2909  2998 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-28 15:32:51.073   522   825 D OomAdjuster: Not killing cached processes
+12-28 15:32:51.073   522   825 W ProcessStats: Tracking association SourceState{bcf9959 com.google.android.dialer/10128 ImpBg #13510} whose proc state 6 is better than process ProcessState{bdd5e3e com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (301 skipped)
+12-28 15:32:51.079  5604  5604 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 15:32:51.079  5604  5604 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 15:32:51.080  5604  5604 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 15:32:51.080  5604  5679 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-28 15:32:51.080  5604  5679 E constellation: acwp: Stored private key deleted
+12-28 15:32:51.080  5604  5679 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 15:32:51.080  5604  5679 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 15:32:51.080  5604  5679 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-28 15:32:51.080  5604  5679 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-28 15:32:51.080  5604  5679 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 15:32:51.080  5604  5679 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-28 15:32:51.080  5604  5679 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 15:32:51.080  5604  5679 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 15:32:51.080  5604  5679 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-28 15:32:51.080  5604  5679 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:51.080  5604  5679 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:51.080  5604  5679 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 15:32:51.080  5604  5679 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-28 15:32:51.081  2909  2998 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 15:32:51.082  2909  2998 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-28 15:32:51.083  2909  2992 I WM-WorkerWrapper: Worker result RETRY for Work [ id=eabc9e9e-b8e7-4dc8-b39e-fdec8f1d1f9e, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-28 15:32:51.532  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:53.034  5604  7402 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+12-28 15:32:53.547  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:55.123  7239  7241 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-28 15:32:55.123  7239  7241 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-28 15:32:55.321     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-28 15:32:55.323     0     0 I servicemanager: Unregistering artd
+12-28 15:32:55.324     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 15:32:55.125  7239  7241 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-28 15:32:55.327     0     0 I init    : Service 'artd' (pid 7239) exited with status 0 oneshot service took 21.636999 seconds in background
+12-28 15:32:55.329     0     0 I init    : Sending signal 9 to service 'artd' (pid 7239) process group...
+12-28 15:32:55.330     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 7239 in 0ms
+12-28 15:32:55.561  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:57.078   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 15:32:57.381   522  1539 I ActivityManager: Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+12-28 15:32:57.382   522  1539 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+12-28 15:32:57.383   522   541 D AutofillManagerService: Close system dialogs
+12-28 15:32:57.384   838   838 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-28 15:32:57.385   522   541 I ActivityManager: Broadcast completed: result=0
+12-28 15:32:57.407  1618  5107 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+12-28 15:32:57.422   522  2283 D OomAdjuster: Not killing cached processes
+12-28 15:32:57.428  5548  6718 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 278 [CONTEXT service_id=218 ]
+12-28 15:32:57.432  5548  7413 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 13 uptime_millis: 13 exec_start_elapsed_seconds: 278 [CONTEXT service_id=218 ]
+12-28 15:32:57.491  7411  7411 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 15:32:57.494  7411  7411 I AndroidRuntime: Using default boot image
+12-28 15:32:57.494  7411  7411 I AndroidRuntime: Leaving lock profiling enabled
+12-28 15:32:57.496  7411  7411 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 15:32:57.497  7411  7411 I app_process: Using CollectorTypeCC GC.
+12-28 15:32:57.548  7411  7411 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 15:32:57.556  7411  7411 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 15:32:57.556  7411  7411 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-28 15:32:57.561  7411  7411 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 15:32:57.561  7411  7411 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 15:32:57.562  7411  7411 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-28 15:32:57.563  7411  7411 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-28 15:32:57.575  7411  7411 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-28 15:32:57.573  7411  7411 W main    : type=1400 audit(0.0:106): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:32:57.575  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:57.581  7411  7411 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-28 15:32:57.581  7411  7411 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-28 15:32:57.583  7411  7411 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 15:32:57.577  7411  7411 W main    : type=1400 audit(0.0:107): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:32:57.581  7411  7411 W main    : type=1400 audit(0.0:108): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:32:57.588  7411  7411 D UiAutomationConnection: Created on user UserHandle{0}
+12-28 15:32:57.588  7411  7411 I UiAutomation: Initialized for user 0 on display 0
+12-28 15:32:57.588  7411  7411 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-28 15:32:57.590   522  1539 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-28 15:32:57.590   522  1539 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-28 15:32:57.591   522  1539 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:32:57.592   522   522 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 15:32:57.592  1613  1699 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:57.593  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:32:57.593  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:32:57.594  1773  2130 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-28 15:32:57.594  1773  2130 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-28 15:32:57.595  7411  7426 V UiAutomation: Init UiAutomation@d6d24e8[id=17, displayId=0, flags=0]
+12-28 15:32:57.597  1645  3362 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-28 15:32:57.597  1645  3362 I A       : [Memory] eligibility: StashEligibility{4}
+12-28 15:32:57.599  1645  2523 I A       : Unsubscribed to apa or classic variant change.
+12-28 15:32:57.604   522  2731 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:32:57.606  1613  1699 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:32:57.606  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:57.606  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:57.606  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:57.606  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:57.607  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:57.607  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:57.607  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:57.607  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:57.614  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:32:57.619  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:32:57.621   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:32:57.621   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:32:58.188   522   613 D ActivityManager: freezing 5766 com.google.android.gms.ui
+12-28 15:32:58.609  1618  2353 W MediaProvider: isAppCloneUserPair for user 0: false
+12-28 15:32:58.630  5548  6809 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 279 [CONTEXT service_id=218 ]
+12-28 15:32:58.639  5548  7413 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 279 [CONTEXT service_id=218 ]
+12-28 15:32:58.678  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@34985; boundsInParent: Rect(0, 0 - 922, 646); boundsInScreen: Rect(0, 660 - 0, 1306); boundsInWindow: Rect(0, 660 - 0, 1306); packageName: app.truefind.android; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live Singing. No one live yet. Join Singing; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.695  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8dfc2; boundsInParent: Rect(0, 0 - 233, 299); boundsInScreen: Rect(1165, 1406 - 1080, 1705); boundsInWindow: Rect(1165, 1406 - 1080, 1705); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live rooms; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.696  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@95ba3; boundsInParent: Rect(0, 0 - 233, 299); boundsInScreen: Rect(1398, 1406 - 1080, 1705); boundsInWindow: Rect(1398, 1406 - 1080, 1705); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live rooms; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.712  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@984ee; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(47, 2239 - 331, 2211); boundsInWindow: Rect(47, 2239 - 331, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Anvi; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.714  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@988af; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(43, 2292 - 335, 2211); boundsInWindow: Rect(43, 2292 - 335, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Voice call Anvi; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.722  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9b1fa; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(398, 2239 - 682, 2211); boundsInWindow: Rect(398, 2239 - 682, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Simran; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.724  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9b5bb; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(394, 2292 - 686, 2211); boundsInWindow: Rect(394, 2292 - 686, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Video call Simran; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.732  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9df06; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(749, 2239 - 1033, 2211); boundsInWindow: Rect(749, 2239 - 1033, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Kavya; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.733  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9e2c7; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(745, 2292 - 1037, 2211); boundsInWindow: Rect(745, 2292 - 1037, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Voice call Kavya; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.735  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9ee0a; boundsInParent: Rect(0, 0 - 336, 489); boundsInScreen: Rect(1074, 1893 - 1059, 2211); boundsInWindow: Rect(1074, 1893 - 1059, 2211); packageName: app.truefind.android; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Meher, 45 coins per minute; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.737  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@91450; boundsInParent: Rect(0, 0 - 336, 489); boundsInScreen: Rect(4935, 1893 - 1059, 2211); boundsInWindow: Rect(4935, 1893 - 1059, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: See more; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.737  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4143b; boundsInParent: Rect(0, 0 - 1080, 660); boundsInScreen: Rect(0, 2454 - 1080, 2211); boundsInWindow: Rect(0, 2454 - 1080, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.737  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@475d5; boundsInParent: Rect(0, 0 - 1080, 1367); boundsInScreen: Rect(0, 3175 - 1080, 2211); boundsInWindow: Rect(0, 3175 - 1080, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.737  7411  7411 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4c0e9; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(485, 128 - 595, 123); boundsInWindow: Rect(485, 128 - 595, 123); packageName: app.truefind.android; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:32:58.740  7411  7411 W AccessibilityNodeInfoDumper: Fetch time: 133ms
+12-28 15:32:58.741   522  2283 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:32:58.741   522  2283 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-28 15:32:58.741  1613  3365 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:32:58.742   522   522 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 15:32:58.742  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:58.742  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:58.742  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:58.743  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:58.743  1773  2130 I A       : NGA enabled in interactor.
+12-28 15:32:58.743  1773  2130 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-28 15:32:58.743  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:32:58.743  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:32:58.743  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:32:58.743  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:32:58.745  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:32:58.746  1645  3362 I A       : Initializing all components
+12-28 15:32:58.746  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:32:58.746  1645  3362 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-28 15:32:58.746  1645  3362 I A       : [Memory] eligibility: StashEligibility{6}
+12-28 15:32:58.746  1645  2553 I A       : onIsEnabledChanged, isEnabled: false
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 I A       : onOpaVisibilityChanged: false
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.746  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 I A       : Setting session to type: NO_SESSION
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:32:58.747  1645  2553 I A       : onDisabled. Registered: false
+12-28 15:32:58.748  1645  2523 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-28 15:32:58.748  1645  2523 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-28 15:32:58.748  1645  2523 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-28 15:32:58.748  1645  2523 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-28 15:32:58.749   522  2066 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10192; state: ENABLED
+12-28 15:32:58.756  1645  2523 I NgaEntryPointEventSendr: setupConnection
+12-28 15:32:58.757   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:32:58.760  1645  2553 I A       : Initialize
+12-28 15:32:58.760  1645  2553 I A       : on opa visibility changed false
+12-28 15:32:58.760  1645  2553 I A       : on opa visibility changed false
+12-28 15:32:58.761  1645  2553 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-28 15:32:58.765  7411  7411 D AndroidRuntime: Shutting down VM
+12-28 15:32:58.785  1773  1773 I A       : Creating pss binder().
+12-28 15:32:58.787  1645  2523 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-28 15:32:58.787  1645  2523 I NgaEntryPointEventSendr: onServiceConnected
+12-28 15:32:58.787  1773  5542 I A       : Calling beginBinderSession().
+12-28 15:32:58.796  1773  5542 I A       : beginBinderSession(): calling binder
+12-28 15:32:58.796  1645  2523 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-28 15:32:58.796  1645  2553 I A       : Successfully initialized all components
+12-28 15:32:58.802  1645  1645 V ClearcutMetricXmitter: Transmission is done.
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 15:32:58.810  1773  2233 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 15:32:58.813  1773  2222 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 15:32:58.814  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.814  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.814  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.814  1773  2617 I A       : Merging legacy hotword config map with new proto.
+12-28 15:32:58.815  1773  2617 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-28 15:32:58.815  1773  2617 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-28 15:32:58.815  1773  2617 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-28 15:32:58.815  1773  2617 I A       : Skipping. Expected model: 2 Found: 1
+12-28 15:32:58.815  1773  2617 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-28 15:32:58.816  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.816  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.816  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.821   522   825 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-28 15:32:58.821  1645  2523 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 111] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 105] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.822  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.825  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.825  1773  2617 I MicroDetectionState: Should stop hotword detection immediately - true
+12-28 15:32:58.826  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.826  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.827  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-28 15:32:58.830  1773  2748 I PBSessionCacheImpl: Deleted sessionId[7799534935929990] from persistence.
+12-28 15:32:58.830  1773  2617 W SearchServiceCore: Abort, client detached.
+12-28 15:32:58.831  1773  2617 I MicroDetectionState: Should stop hotword detection immediately - true
+12-28 15:32:58.831  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:58.831  1773  2617 I A       : Using proto config with mendel
+12-28 15:32:59.598  7288  7288 I TFDBG   : frames so far 22 (slow >100ms: 17, worst 2204ms)
+12-28 15:32:59.647  4988  4988 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=90.0, y[0]=1080.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=280464, downTime=280464, deviceId=-1, source=0x1002, displayId=0, eventId=-977115942 }
+12-28 15:32:59.650  4988  4988 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=90.0, y[0]=1080.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=280464, downTime=280464, deviceId=-1, source=0x1002, displayId=0, eventId=-716344375 }
+12-28 15:32:59.652   397  1259 D audioserver: FGS Logger Transaction failed
+12-28 15:32:59.652   397  1259 D audioserver: -129
+12-28 15:32:59.655  7288  7288 I ImeTracker: app.truefind.android:14e45398: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 15:32:59.656   522  2283 I ImeTracker: app.truefind.android:14e45398: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 15:32:59.658  7288  7288 I ImeTracker: app.truefind.android:46f6f836: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 15:32:59.658   522   825 I ImeTracker: app.truefind.android:46f6f836: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 15:32:59.687  7288  7322 D EGL_emulation: app_time_stats: avg=2143.43ms min=40.87ms max=18340.08ms count=9
+12-28 15:32:59.813   397   502 D audioserver: FGS Logger Transaction failed
+12-28 15:32:59.813   397   502 D audioserver: -129
+12-28 15:33:00.029  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:00.029  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:00.029  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:00.029  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:00.029  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:33:00.031   838   901 D EGL_emulation: app_time_stats: avg=7530.53ms min=19.13ms max=22325.90ms count=3
+12-28 15:33:00.040   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:33:01.615  7288  7288 I TFDBG   : frames so far 23 (slow >100ms: 17, worst 2204ms)
+12-28 15:33:01.676   522   825 I ActivityManager: Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+12-28 15:33:01.677   522   825 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+12-28 15:33:01.677   522   541 D AutofillManagerService: Close system dialogs
+12-28 15:33:01.679   838   838 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+12-28 15:33:01.679   522   541 I ActivityManager: Broadcast completed: result=0
+12-28 15:33:01.700  1618  5107 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.android.shell
+12-28 15:33:01.717   522  2283 W ProcessStats: Tracking association SourceState{e2153b5 com.google.android.gms.persistent/10131 ImpBg #13545} whose proc state 6 is better than process ProcessState{bdd5e3e com.google.android.gms/10131 pkg=com.google.android.gms} proc state 14 (66 skipped)
+12-28 15:33:01.719  5548  6809 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 282 [CONTEXT service_id=218 ]
+12-28 15:33:01.723  5548  7413 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 282 [CONTEXT service_id=218 ]
+12-28 15:33:01.784  7445  7445 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 15:33:01.788  7445  7445 I AndroidRuntime: Using default boot image
+12-28 15:33:01.788  7445  7445 I AndroidRuntime: Leaving lock profiling enabled
+12-28 15:33:01.790  7445  7445 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 15:33:01.791  7445  7445 I app_process: Using CollectorTypeCC GC.
+12-28 15:33:01.843  7445  7445 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-28 15:33:01.851  7445  7445 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 15:33:01.851  7445  7445 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-28 15:33:01.856  7445  7445 W app_process: Unexpected CPU variant for x86: x86_64.
+12-28 15:33:01.856  7445  7445 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 15:33:01.857  7445  7445 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-28 15:33:01.858  7445  7445 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-28 15:33:01.873  7445  7445 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-28 15:33:01.873  7445  7445 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-28 15:33:01.869  7445  7445 W main    : type=1400 audit(0.0:109): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:33:01.873  7445  7445 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-28 15:33:01.875  7445  7445 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 15:33:01.878  7445  7445 D UiAutomationConnection: Created on user UserHandle{0}
+12-28 15:33:01.878  7445  7445 I UiAutomation: Initialized for user 0 on display 0
+12-28 15:33:01.878  7445  7445 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-28 15:33:01.869  7445  7445 W main    : type=1400 audit(0.0:110): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:33:01.880   522  2283 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-28 15:33:01.880   522  2283 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-28 15:33:01.881   522  2283 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:33:01.882   522   522 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-28 15:33:01.883   522  2283 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:33:01.884  7445  7459 V UiAutomation: Init UiAutomation@e1e89d5[id=18, displayId=0, flags=0]
+12-28 15:33:01.886  1613  3365 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:33:01.886  1613  3365 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:01.887  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:01.888  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:01.888  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:01.888  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:01.888  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:01.889  1773  2139 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-28 15:33:01.889  1773  2139 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-28 15:33:01.873  7445  7445 W main    : type=1400 audit(0.0:111): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-28 15:33:01.892  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:33:01.892  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:33:01.892  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:33:01.892  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:33:01.897  1645  1665 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-28 15:33:01.897  1645  1665 I A       : [Memory] eligibility: StashEligibility{4}
+12-28 15:33:01.897  1645  2553 I A       : Unsubscribed to apa or classic variant change.
+12-28 15:33:01.902   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:33:01.902   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:33:02.691   341  6154 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 998784
+12-28 15:33:02.891  1618  2068 W MediaProvider: isAppCloneUserPair for user 0: false
+12-28 15:33:02.910   522  2283 D OomAdjuster: Not killing cached processes
+12-28 15:33:02.912  5548  6809 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 283 [CONTEXT service_id=218 ]
+12-28 15:33:02.915  5548  7413 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 283 [CONTEXT service_id=218 ]
+12-28 15:33:02.923  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3498d; boundsInParent: Rect(0, 0 - 922, 646); boundsInScreen: Rect(0, 660 - 0, 1306); boundsInWindow: Rect(0, 660 - 0, 1306); packageName: app.truefind.android; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live Singing. No one live yet. Join Singing; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.941  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8dfca; boundsInParent: Rect(0, 0 - 233, 299); boundsInScreen: Rect(1165, 1406 - 1080, 1705); boundsInWindow: Rect(1165, 1406 - 1080, 1705); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live rooms; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.942  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@95bab; boundsInParent: Rect(0, 0 - 233, 299); boundsInScreen: Rect(1398, 1406 - 1080, 1705); boundsInWindow: Rect(1398, 1406 - 1080, 1705); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Live rooms; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.955  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@984f6; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(47, 2239 - 331, 2211); boundsInWindow: Rect(47, 2239 - 331, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Anvi; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.956  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@988b7; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(43, 2292 - 335, 2211); boundsInWindow: Rect(43, 2292 - 335, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Voice call Anvi; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.964  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9b202; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(398, 2239 - 682, 2211); boundsInWindow: Rect(398, 2239 - 682, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Simran; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.965  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9b5c3; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(394, 2292 - 686, 2211); boundsInWindow: Rect(394, 2292 - 686, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Video call Simran; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.972  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9df0e; boundsInParent: Rect(524146, 0 - 524430, 36); boundsInScreen: Rect(749, 2239 - 1033, 2211); boundsInWindow: Rect(749, 2239 - 1033, 2211); packageName: app.truefind.android; className: android.widget.TextView; text: Kavya; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.973  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9e2cf; boundsInParent: Rect(0, 0 - 292, 78); boundsInScreen: Rect(745, 2292 - 1037, 2211); boundsInWindow: Rect(745, 2292 - 1037, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Voice call Kavya; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.974  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9ee12; boundsInParent: Rect(0, 0 - 336, 489); boundsInScreen: Rect(1074, 1893 - 1059, 2211); boundsInWindow: Rect(1074, 1893 - 1059, 2211); packageName: app.truefind.android; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: Meher, 45 coins per minute; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.975  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@91458; boundsInParent: Rect(0, 0 - 336, 489); boundsInScreen: Rect(4935, 1893 - 1059, 2211); boundsInWindow: Rect(4935, 1893 - 1059, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: See more; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.975  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@41443; boundsInParent: Rect(0, 0 - 1080, 660); boundsInScreen: Rect(0, 2454 - 1080, 2211); boundsInWindow: Rect(0, 2454 - 1080, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.975  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@475dd; boundsInParent: Rect(0, 0 - 1080, 1367); boundsInScreen: Rect(0, 3175 - 1080, 2211); boundsInWindow: Rect(0, 3175 - 1080, 2211); packageName: app.truefind.android; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.976  7445  7445 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4c0f1; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(485, 128 - 595, 123); boundsInWindow: Rect(485, 128 - 595, 123); packageName: app.truefind.android; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-28 15:33:02.978  7445  7445 W AccessibilityNodeInfoDumper: Fetch time: 88ms
+12-28 15:33:02.979  1613  3365 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-28 15:33:02.979   522   825 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-28 15:33:02.979   522   825 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Predicting[0]: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: EchoTargets: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Filtered by AiAi flag check: 
+12-28 15:33:02.980  1613  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-28 15:33:02.981  7445  7445 D AndroidRuntime: Shutting down VM
+12-28 15:33:02.981  1773  2170 I A       : NGA enabled in interactor.
+12-28 15:33:02.981  1773  2170 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-28 15:33:02.983  1645  1655 I A       : Initializing all components
+12-28 15:33:02.984  1645  1655 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-28 15:33:02.984  1645  1655 I A       : [Memory] eligibility: StashEligibility{6}
+12-28 15:33:02.984  1645  2523 I A       : onIsEnabledChanged, isEnabled: false
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 I A       : onOpaVisibilityChanged: false
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 I A       : Setting session to type: NO_SESSION
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-28 15:33:02.984  1645  2523 I A       : onDisabled. Registered: false
+12-28 15:33:02.987  1645  2553 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-28 15:33:02.988  1645  2553 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-28 15:33:02.988  1645  2553 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-28 15:33:02.988  1645  2553 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-28 15:33:02.990  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 15:33:02.990  1613  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 15:33:02.992   522   522 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-28 15:33:02.996   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 15:33:02.997  1645  2523 I A       : on opa visibility changed false
+12-28 15:33:02.997  1645  2523 I A       : on opa visibility changed false
+12-28 15:33:02.998  1645  2523 I NgaEntryPointEventSendr: setupConnection
+12-28 15:33:03.000  1645  2553 I A       : Initialize
+12-28 15:33:03.001  1645  2553 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-28 15:33:03.010  1645  2523 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-28 15:33:03.013  1645  2553 I A       : Successfully initialized all components
+12-28 15:33:03.017  1773  1773 I A       : Creating pss binder().
+12-28 15:33:03.018  1645  2553 I NgaEntryPointEventSendr: onServiceConnected
+12-28 15:33:03.020  1773  2685 I A       : Calling beginBinderSession().
+12-28 15:33:03.021  1773  2685 I A       : beginBinderSession(): calling binder
+12-28 15:33:03.021  1645  2553 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-28 15:33:03.025   522  2066 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-28 15:33:03.038  1645  2523 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+12-28 15:33:03.038  1773  2617 I PBSessionCacheImpl: Deleted sessionId[7799534935929993] from persistence.
+12-28 15:33:03.038  1773  2617 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-28 15:33:03.041  1773  2617 W SearchServiceCore: Abort, client detached.
+12-28 15:33:03.627  7288  7288 I TFDBG   : frames so far 23 (slow >100ms: 17, worst 2204ms)
+12-28 15:33:04.049     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7465 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
