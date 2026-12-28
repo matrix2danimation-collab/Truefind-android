@@ -75,7 +75,7 @@ class FindingView(ctx: Context, private val onOffline: () -> Unit) : FrameLayout
         val cells = Tf.row(ctx)
         fun cell(v: TextView, label: String) = cells.addView(Tf.col(ctx, Gravity.CENTER).apply {
             background = One.card(18f); setPadding(Ui.dpi(4f), Ui.dpi(12f), Ui.dpi(4f), Ui.dpi(12f))
-            addView(v); addView(Tf.t(ctx, label, 12.5f, One.SUB, false), Tf.ll(t = 2f))
+            addView(v, Tf.ll()); addView(Tf.t(ctx, label, 12.5f, One.SUB, false), Tf.ll(t = 2f))
         }, Tf.ll(0, Tf.W, 1f, l = if (cells.childCount > 0) 10f else 0f))
         cell(today, "Today"); cell(due, "To collect")
         col.addView(cells, Tf.ll(Tf.M, Tf.W, l = One.SIDE, t = 28f, r = One.SIDE))

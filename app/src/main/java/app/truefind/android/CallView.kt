@@ -3,13 +3,10 @@ package app.truefind.android
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -196,9 +193,9 @@ class CallView(
             background = One.toastBg()
             setPadding(Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(18f), Ui.dpi(10f))
             addView(ImageView(ctx).apply { setImageDrawable(if (camera) CallKit.svg(CallKit.CAMERA, 16f, Color.WHITE) else CallKit.heart(16f)) }, Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 8f))
-            addView(CallKit.t(ctx, text, 14f, Color.WHITE).apply { maxLines = 2; maxWidth = Ui.dpi(300f) })
+            addView(CallKit.t(ctx, text, 14f, Color.WHITE).apply { maxLines = 2; maxWidth = if (session.video) resources.displayMetrics.widthPixels - Ui.dpi(TILE_ROOM + 14f + 58f) else Ui.dpi(300f) })
         }
-        val lp = LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(74f) }
+        val lp = LayoutParams(-2, -2, Gravity.TOP or if (session.video) Gravity.START else Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dpi(74f); leftMargin = if (session.video) Ui.dpi(14f) else 0 }
         conn.addView(v, lp)
         v.alpha = 0f; v.translationY = -Ui.dp(14f)
         v.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(CallKit.EASE_OUT).start()
@@ -235,7 +232,7 @@ class CallView(
         card.addView(CallKit.t(ctx, "Never share your number, address or bank details. Screenshots are blocked. If anything feels wrong, tap Report.", 13.5f, One.SUB, 400).apply {
             setLineSpacing(0f, 1.15f); maxWidth = Ui.dpi(320f)
         }, Tf.ll(t = 3f))
-        val lp = LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(74f); leftMargin = Ui.dpi(14f); rightMargin = Ui.dpi(14f) }
+        val lp = LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(if (session.video) 198f else 74f); leftMargin = Ui.dpi(14f); rightMargin = Ui.dpi(14f) }   // (under my own small camera)
         conn.addView(card, lp)
         card.alpha = 0f; card.translationY = -Ui.dp(14f)
         card.animate().alpha(1f).translationY(0f).setDuration(300).setInterpolator(CallKit.EASE_OUT).start()
@@ -623,9 +620,9 @@ class CallView(
             head = top
             scene.addView(top, LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(9f) })
             if (v) buildTile(ctx, scene)
-            col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = -Ui.dpi(Stage.OVER) })
+            col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
             buildSheet(ctx)
-            col.addView(sheet, LinearLayout.LayoutParams(-1, -2))
+            col.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(Stage.OVER) })
             addView(col, LayoutParams(-1, -1))
 
             // the "Show buttons" pill (video, buttons hidden)
@@ -643,6 +640,7 @@ class CallView(
             addView(showBtns, LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dpi(18f) })
 
             // notes under the top line: low balance, weak network, an error
+            pills.setPadding(Ui.dpi(if (v) 14f else 24f), 0, Ui.dpi(if (v) TILE_ROOM else 24f), 0)   // (a video call: beside my own small camera)
             addView(pills.free(), LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(66f) })
             pills.elevation = Ui.dp(30f)
 
@@ -1077,5 +1075,8 @@ class CallView(
         }
     }
 
-    @Suppress("unused") private val keepGd = GradientDrawable()
+    private companion object {
+        /** the room my own small camera takes at the right of a video call (dp) */
+        const val TILE_ROOM = 108f
+    }
 }

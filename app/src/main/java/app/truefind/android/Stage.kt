@@ -57,7 +57,7 @@ internal object Stage {
             val r = java.util.Random(4)
             dots = FloatArray(26 * 4) { i -> when (i % 4) { 0 -> r.nextFloat() * w; 1 -> r.nextFloat() * h * .92f; 2 -> Ui.dp(.7f + r.nextFloat() * 1.3f); else -> .25f + r.nextFloat() * .5f } }
             val m = Matrix()
-            for (s in arrayOf(floatArrayOf(.12f, .27f, 1f), floatArrayOf(.88f, .245f, .8f), floatArrayOf(.92f, .60f, 1.1f), floatArrayOf(.085f, .66f, .75f))) {
+            for (s in arrayOf(floatArrayOf(.12f, .27f, 1f), floatArrayOf(.88f, .245f, .8f), floatArrayOf(.93f, .50f, 1.1f), floatArrayOf(.075f, .47f, .75f))) {
                 val p = androidx.core.graphics.PathParser.createPathFromPathData("M0-10C1.2-3 3-1.2 10 0C3 1.2 1.2 3 0 10C-1.2 3-3 1.2-10 0C-3-1.2-1.2-3 0-10Z")
                 m.setScale(Ui.dp(s[2]), Ui.dp(s[2])); m.postTranslate(s[0] * w, s[1] * h); p.transform(m); sparks.addPath(p)
             }
@@ -139,7 +139,7 @@ internal object Stage {
                 // the picture has [Friend.STAND_PAD] of its height round it for the shadow
                 val k = 1f + Friend.STAND_PAD * 2f
                 val bw = b.width / (b.height / k) - Friend.STAND_PAD * 2f   // the friend's own width ÷ height
-                val h = minOf((height + Ui.dp(UNDER)) * .97f, Ui.dp(430f), width * .94f / bw)
+                val h = minOf((height + Ui.dp(UNDER)) * .95f, Ui.dp(400f), width * .82f / bw)
                 val full = h * k; val fw = full * ratio
                 val bottom = height + Ui.dp(UNDER) + h * Friend.STAND_PAD
                 dst.set((width - fw) / 2f, bottom - full, (width + fw) / 2f, bottom)
@@ -225,12 +225,13 @@ internal object Stage {
             r.addView(dot, Tf.ll(Ui.dpi(8f), Ui.dpi(8f), r = 6f)); r.addView(sub)
             top.addView(r, Tf.ll(t = 3f))
             scene.addView(top, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); leftMargin = Ui.dpi(64f); rightMargin = Ui.dpi(64f) })
-            col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = -Ui.dpi(OVER) })
+            col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
             sheet.gravity = Gravity.CENTER_HORIZONTAL
             sheet.addView(name, Tf.ll(Tf.M, Tf.W))
             sheet.addView(line, Tf.ll(Tf.M, Tf.W, t = 3f))
             sheet.addView(buttons, Tf.ll(Tf.M, Tf.W, t = 18f))
-            col.addView(sheet, LinearLayout.LayoutParams(-1, -2))
+            // (the stage goes a little behind the sheet's round corners)
+            col.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(OVER) })
         }
         /** fades in; the sheet comes up from below */
         fun enter() {

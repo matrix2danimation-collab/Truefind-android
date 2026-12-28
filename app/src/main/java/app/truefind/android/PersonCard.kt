@@ -60,7 +60,7 @@ internal class PersonCard(ctx: Context, label: String, onClose: () -> Unit) : Fr
         val who = One.title(ctx, "${HomeRules.fullName(p).ifEmpty { "Creator" }}${if (age != null) ", $age" else ""}", 28f)
         One.fit(who, resources.displayMetrics.widthPixels - Ui.dpi(One.SIDE * 2 + if (verified) 30f else 0f), 20f)
         if (verified) { who.setCompoundDrawablesWithIntrinsicBounds(null, null, Seal(21f, One.PRI, Color.WHITE), null); who.compoundDrawablePadding = Ui.dpi(7f); who.contentDescription = "${who.text}, verified" }
-        col.addView(who)
+        col.addView(who, Tf.ll())
 
         val st = Tf.row(ctx, Gravity.CENTER)
         st.addView(View(ctx).apply { background = Tf.circle(if (online) One.ONLINE else One.TINT2) }, Tf.ll(Ui.dpi(9f), Ui.dpi(9f), r = 6f))

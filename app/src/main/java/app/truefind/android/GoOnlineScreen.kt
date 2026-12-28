@@ -227,7 +227,7 @@ class GoOnlineScreen(
         val tiles = Tf.row(ctx)
         fun tile(v: TextView, label: String, onTap: () -> Unit) = tiles.addView(Tf.col(ctx, Gravity.CENTER).apply {
             background = Tf.box(One.SOFT, 16f); setPadding(Ui.dpi(4f), Ui.dpi(11f), Ui.dpi(4f), Ui.dpi(11f))
-            addView(v); addView(Tf.t(ctx, label, 12.5f, SUB, false).apply { maxLines = 1 }, Tf.ll(t = 1f))
+            addView(v, Tf.ll()); addView(Tf.t(ctx, label, 12.5f, SUB, false).apply { maxLines = 1 }, Tf.ll(t = 1f))
             setOnClickListener { onTap() }; Ui.pressable(this, .97f)
         }, Tf.ll(0, Tf.W, 1f, l = if (tiles.childCount > 0) 9f else 0f))
         tile(today, "Today") { money.money(data) }
@@ -480,7 +480,7 @@ class GoOnlineScreen(
         val row = Tf.row(ctx)
         fun cell(v: String, label: String, green: Boolean) = row.addView(Tf.col(ctx, Gravity.CENTER).apply {
             background = Tf.box(if (green) One.GREEN_BG else One.SOFT, 16f); setPadding(Ui.dpi(6f), Ui.dpi(12f), Ui.dpi(6f), Ui.dpi(12f))
-            addView(Money.amount(ctx, v, 21f, if (green) One.GREEN else INK)); addView(Tf.t(ctx, label, 12.5f, SUB, false), Tf.ll(t = 1f))
+            addView(Money.amount(ctx, v, 21f, if (green) One.GREEN else INK), Tf.ll()); addView(Tf.t(ctx, label, 12.5f, SUB, false), Tf.ll(t = 1f))
         }, Tf.ll(0, Tf.W, 1f, l = if (row.childCount > 0) 10f else 0f))
         cell("$n", if (n == 1) "person this month" else "people this month", false)
         cell(GoHistoryPage.rupees(b.optDouble("rupees", b.optDouble("gems", 0.0))), "earned this month", true)

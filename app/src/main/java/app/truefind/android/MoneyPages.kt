@@ -360,7 +360,7 @@ class MoneyPage(ctx: Context, private val pages: EarnPages, known: JSONObject?, 
             calls.addView(Tf.col(ctx, Gravity.CENTER).apply {
                 background = One.soft(16f).apply { setColor(One.SOFT) }
                 setPadding(Ui.dpi(4f), Ui.dpi(11f), Ui.dpi(4f), Ui.dpi(11f))
-                addView(Money.amount(ctx, v, 16f)); addView(Tf.t(ctx, l, 12.5f, One.SUB, false).apply { maxLines = 1 }, Tf.ll(t = 1f))
+                addView(Money.amount(ctx, v, 16f), Tf.ll()); addView(Tf.t(ctx, l, 12.5f, One.SUB, false).apply { maxLines = 1 }, Tf.ll(t = 1f))
             }, Tf.ll(0, Tf.W, 1f, l = if (i > 0) 9f else 0f))
         }
     }
