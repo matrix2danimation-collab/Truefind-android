@@ -98,7 +98,7 @@
   black New user offer, the purple balance / earnings cards, the dark live rooms and Live Dance rooms, the girl's navy "Finding match"
   page (he asked for that colour himself). All call pages (finding, calling, incoming, voice, video, ended) are white.
   Never `canvas.drawColor` in a page's `onDraw`: a hidden page is still drawn, and Explore's painted every other page white.
-- **Explore (owner, 28 Dec 2026, his pick "I · Welcome + Chamak" of nine; `FeedView.kt`, `ExploreArt.kt`):** the first page's look — no cards:
+- **Explore (owner, 28 Dec 2026, his pick "I · Welcome + Chamak" of nine; `FeedView.kt`, `FeedArt.kt`):** the first page's look — no cards:
   open faces on their soft shapes in three sizes (146 / 124 / 98 of a 390 wide picture), dotted lines and voice waves between them, name with its dot and the city
   under each face — on the first page's lavender → mint → lavender with slanting light, fine glitter and ten twinkling stars, in a panel with round
   top corners. **Nothing fades, shrinks or blurs at the top or bottom** ("धुंधला नहीं लगना चाहिए"), and it is not white. The face goes in under the finger; its

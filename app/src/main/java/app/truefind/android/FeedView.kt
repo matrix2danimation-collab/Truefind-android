@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
 class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     // the twelve faces are read from the app's files once, away from the drawing
-    init { ExploreArt.warm(ctx.applicationContext) { postInvalidate() } }
+    init { FeedArt.warm(ctx.applicationContext) { postInvalidate() } }
 
     // ── geometry ── in his picture's own units (it is 390 wide); one unit = [u] on this phone
     private var u = Ui.dp(1f)
@@ -182,7 +182,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         left0 = (w - 390f * u) / 2f
         if (ow > 0 && old != u) y = y / old * u
         makeLines()
-        ExploreArt.back(w, h) { postInvalidate() }
+        FeedArt.back(w, h) { postInvalidate() }
         corners.reset()
         val r = Ui.dp(26f); val e = Ui.dp(1f)
         corners.moveTo(-e, -e); corners.lineTo(r, -e); corners.lineTo(r, 0f); corners.arcTo(RectF(0f, 0f, 2 * r, 2 * r), 270f, -90f, false); corners.lineTo(-e, r); corners.close()
@@ -264,7 +264,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         // (the faces are moved by the clock and by the finger; drawing only draws where they are)
         // The background: only ever inside this view (never drawColor — Explore does not clip its children, and a hidden
         // Explore is still drawn: it would paint every other page)
-        ExploreArt.draw(canvas, width, height, now, u, left0)
+        FeedArt.draw(canvas, width, height, now, u, left0)
 
         val slots = visibleSlots()
         val onScreen = visibleIds.apply { clear() }
@@ -314,13 +314,13 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         canvas.drawPath(corners, pFill)
     }
 
-    /** a member's face among the twelve (its place in [ExploreArt]); -1 for a member with an own photo */
+    /** a member's face among the twelve (its place in [FeedArt]); -1 for a member with an own photo */
     private val artFor = HashMap<String, Int>()
     private fun artOf(p: Person): Int = artFor.getOrPut(p.id + "|" + p.photo) {
         if (p.photoUrls.any { it.startsWith("http") }) -1
         else {
             val key = p.callId.ifEmpty { p.id }.ifEmpty { p.name }
-            ExploreArt.indexOf(if (MemberPortraits.bundled(p.photo)) MemberPortraits.artwork(p.photo) else TrueFindArt.face(p.gender != "male", key))
+            FeedArt.indexOf(if (MemberPortraits.bundled(p.photo)) MemberPortraits.artwork(p.photo) else TrueFindArt.face(p.gender != "male", key))
         }
     }
     private fun cut(text: String, paint: Paint, max: Float): String {
@@ -356,8 +356,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             if (press > 0f && !pressedMark) { val k = 1f - 0.09f * press; c.scale(k, k, 0f, s / 2f) }
 
             val art = artOf(p)
-            if (art >= 0) ExploreArt.face(art)?.let {
-                val pad = s * ExploreArt.PAD
+            if (art >= 0) FeedArt.face(art)?.let {
+                val pad = s * FeedArt.PAD
                 tmpRect.set(-s / 2f - pad, -pad, s / 2f + pad, s + pad)
                 c.drawBitmap(it, null, tmpRect, pBmp)
             } else {
