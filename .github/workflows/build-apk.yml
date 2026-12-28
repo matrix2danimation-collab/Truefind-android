@@ -207,9 +207,21 @@ jobs:
         with:
           name: TrueFind-play-aab
           path: TrueFind-play.aab
+      # two builds of main at the same time: the older one may finish last — it must not take the newer one's place on the
+      # phones' Update button and in the Play file (28 Dec 2026: 1407 came after 1408)
+      - name: Is this still the newest build?
+        id: newest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/pub; gh release download test-build -R "${{ github.repository }}" -p version.json -D /tmp/pub || true
+          OUT=$(python3 -c "import json;print(int(json.load(open('/tmp/pub/version.json'))['versionCode']))" 2>/dev/null || echo 0)
+          echo "published: $OUT, this build: ${{ github.run_number }}"
+          if [ "$OUT" -gt "${{ github.run_number }}" ]; then echo "older=true" >> "$GITHUB_OUTPUT"; fi
       # the same file on the Releases page (one tap to download it on the phone, then upload it in Play Console)
       - name: Put the Play Store bundle on the Releases page
-        if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && hashFiles('TrueFind-play.aab') != ''
+        if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && steps.newest.outputs.older != 'true' && hashFiles('TrueFind-play.aab') != ''
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: play-build
@@ -267,7 +279,7 @@ jobs:
 
       # only main reaches the phone's Update button; work branches are tested first
       - name: Put the APK on the Releases page
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.newest.outputs.older != 'true'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: test-build
