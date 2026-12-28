@@ -126,3 +126,8 @@
   (one wallet; the old "secret" wallet is never read or charged for them).
 - **Rooms with no one live (owner, 24 Dec 2026):** the Live page's Live, Singing and Live Dance lists show the same "Coming soon"
   (`LiveSoon.kt`: the kind's 3D friend, "Coming soon", one line) when nobody is live; the Go Live button stays.
+- **Bottom bar (owner, 28 Dec 2026, his pick "D" of four, after YouTube's bar; `NavBar.kt`):** 48 dp high, white, five plain black
+  line icons of one thickness — Home · Explore · Live · Open Chat · Reconnect; the open tab's icon is filled and **only the open tab
+  shows its name**. **Explore reads the same for boys and girls** (search sign; a girl's still opens her Go Online page, and a small
+  green dot sits on it while she is online). No purple, no dot under the name, no moving Live sign (its middle dot is red), and in the bar
+  Open Chat is a plain globe (its purple square sign stays on the Open Chat page itself).

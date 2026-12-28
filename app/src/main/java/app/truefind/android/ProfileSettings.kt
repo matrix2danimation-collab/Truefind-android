@@ -609,7 +609,7 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
                 "How do I add coins?" to "Tap the coins at the top of Home and choose a pack.",
                 "How do I report someone?" to "Open their profile or chat, tap the menu and choose Report.",
                 "How do I change my avatar?" to "Open Profile, tap Avatar and choose one.",
-                (if (f) "How do I become a Creator?" else "How do I become a Host?") to (if (f) "Open Go Online from the bottom bar and tap Verify now: a short live video and your UPI." else "Open Profile → Settings → Verification and follow the steps."),
+                (if (f) "How do I become a Creator?" else "How do I become a Host?") to (if (f) "Open Explore from the bottom bar and tap Verify now: a short live video and your UPI." else "Open Profile → Settings → Verification and follow the steps."),
                 "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever."))
             val s = PSupport(ctx, ps)
             support = s
