@@ -1,0 +1,43 @@
+====================================
+HEAP ANALYSIS RESULT
+====================================
+0 APPLICATION LEAKS
+
+References underlined with "~~~" are likely causes.
+Learn more at https://squ.re/leaks.
+====================================
+0 LIBRARY LEAKS
+
+A Library Leak is a leak caused by a known bug in 3rd party code that you do not have control over.
+See https://square.github.io/leakcanary/fundamentals-how-leakcanary-works/#4-categorizing-leaks
+====================================
+0 UNREACHABLE OBJECTS
+
+An unreachable object is still in memory but LeakCanary could not find a strong reference path
+from GC roots.
+====================================
+METADATA
+
+Please include this in bug reports and Stack Overflow questions.
+
+Build.VERSION.SDK_INT: 30
+Build.MANUFACTURER: Google
+LeakCanary version: Unknown
+App process name: app.truefind.android
+Class count: 21467
+Instance count: 129103
+Primitive array count: 95355
+Object array count: 20398
+Thread count: 38
+Heap total bytes: 22490154
+Bitmap count: 44
+Bitmap total bytes: 48468164
+Large bitmap count: 0
+Large bitmap total bytes: 0
+Db 1: open /data/user/0/app.truefind.android/databases/com.google.android.datatransport.events
+Stats: LruCache[maxSize=3000,hits=44362,misses=98511,hitRate=31%] RandomAccess[bytes=5751399,reads=98511,travel=35369210168,range=25171856,size=31930630]
+Analysis duration: 1785 ms
+Heap dump file path: /tmp/h.hprof
+Heap dump timestamp: 1798542908038
+Heap dump duration: Unknown
+====================================
