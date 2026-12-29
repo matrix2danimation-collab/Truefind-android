@@ -6,7 +6,7 @@ APK="$1"; OUT="${2:?}"; SET="${3:-picks}"; PKG=app.truefind.android; mkdir -p "$
 adb install -r "$APK" || exit 1
 adb shell settings put system screen_off_timeout 1800000; adb shell settings put global hide_error_dialogs 1
 anims() { for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k "$1"; done; }
-A=0; [ "$SET" = picksfilm ] && A=1; anims $A
+A=0; case "$SET" in picksfilm|talkfilm) A=1 ;; esac; anims $A
 start() { adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null; adb logcat -c; timeout 90 adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null; }
 snap() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1; sleep 1; timeout 60 adb exec-out screencap -p > "$OUT/$1.png"; adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/$1.crash.txt"; [ -s "$OUT/$1.crash.txt" ] || rm -f "$OUT/$1.crash.txt"; }
 shot() { local n="$1" w="$2"; shift 2; start "$@"; sleep "$w"; snap "$n"; }

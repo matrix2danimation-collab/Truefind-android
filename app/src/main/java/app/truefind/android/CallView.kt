@@ -658,7 +658,7 @@ class CallView(
             // notes under the top line: low balance, weak network, an error
             pills.setPadding(Ui.dpi(if (v) 14f else 24f), 0, Ui.dpi(if (v) TILE_ROOM else 24f), 0)   // (a video call: beside my own small camera)
             // (the voice call: over the buttons, so neither the length nor her face is covered)
-            addView(pills.free(), if (v) LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(66f) } else LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = Ui.dpi(142f) })
+            addView(pills.free(), if (v) LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(66f) } else LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = Ui.dpi(134f) })
             pills.elevation = Ui.dp(30f)
 
             // "Call ended", as a ticket over the page
@@ -1017,11 +1017,19 @@ class CallView(
             }
             val left = s.secsLeft
             if (s.isPayer && left != null && left <= 30 && (s.mode != CallSession.Mode.PRACTICE || s.previewLow)) {
+                // the voice call: one low line, so our faces and Reconnect stay in sight
+                if (!builtVideo) {
+                    val r = Tf.row(ctx).apply { background = Tf.box(One.AMBER_BG, 999f); setPadding(Ui.dpi(18f), Ui.dpi(5f), Ui.dpi(5f), Ui.dpi(5f)) }
+                    r.addView(CallKit.t(ctx, "Coins low · ends in ${left}s", 14.5f, One.AMBER, 700).apply { maxLines = 1 }, Tf.ll(r = 12f))
+                    r.addView(One.btn(ctx, "Add coins", size = 14f) { openAddCoins() }, Tf.ll(Tf.W, Ui.dpi(One.BTN_SMALL)))
+                    pills.addView(r, Tf.ll(b = 6f))
+                } else {
                 val p = pill()
                 p.addView(CallKit.t(ctx, "Balance running low · call ends in ${left}s", 14.5f, One.AMBER, 700).apply { gravity = Gravity.CENTER }, Tf.ll())
                 // the call goes on while coins are added (owner, 19 Nov)
                 p.addView(One.btn(ctx, "Add coins", icon = CallKit.lu(Lu.Wallet, 16f, Color.WHITE), size = 14f) { openAddCoins() }, Tf.ll(Tf.W, Ui.dpi(One.BTN_SMALL), t = 9f))
                 pills.addView(p, Tf.ll(b = 8f))
+                }
             }
             // microphone off (owner, 25 Nov): a small note at the top on both phones, like WhatsApp — "Your mic is off"
             // on mine, "Priya's mic is off" on hers; it stays while the mic is off
