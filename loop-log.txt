@@ -1,0 +1,1447 @@
+== 1 after 0.35 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 2 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+-- 3: waiting, pid 6101
+"ruefind.android" sysTid=6101
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=6135
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:14:49.434  6101  6101 I TFDBG   : opening: surface
+12-29 11:14:50.652  6101  6101 I TFDBG   : opening: leaving
+12-29 11:14:50.845  6101  6101 I TFDBG   : opening: wiped
+12-29 11:14:50.866  6101  6101 I TFDBG   : opening: stopped or back
+12-29 11:14:50.870  6101  6101 I TFDBG   : opening: surface gone
+12-29 11:14:50.871  6101  6101 I TFDBG   : opening: taken away
+Tue Dec 29 11:14:54 UTC 2026
+== 3 after 0.5 s, round 3: STUCK
+   after another 10 s: the page is there
+12-29 11:14:46.778   493  1159 W ActivityTaskManager: Force removing ActivityRecord{f325d07 u0 app.truefind.android/.MainActivity t11 f}}: app died, no saved state
+12-29 11:14:47.974   493  2411 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:14:48.381  6101  6101 I TFDBG   : boot start 76 ms
+12-29 11:14:48.384  6101  6101 I TFDBG   : boot content 3 ms
+12-29 11:14:48.439  6101  6101 I TFDBG   : boot explore 56 ms
+12-29 11:14:48.552  6101  6101 I TFDBG   : boot secret 112 ms
+12-29 11:14:48.762  6101  6101 I TFDBG   : boot calls 0 ms
+12-29 11:14:48.780  6101  6101 I TFDBG   : boot wallet 18 ms
+12-29 11:14:48.781  6101  6101 I TFDBG   : boot dance 1 ms
+12-29 11:14:48.789  6101  6101 I TFDBG   : boot status 8 ms
+12-29 11:14:48.792  6101  6101 I TFDBG   : boot status 3 ms
+12-29 11:14:48.793  6101  6101 I TFDBG   : boot live 1 ms
+12-29 11:14:48.794  6101  6101 I TFDBG   : boot login 1 ms
+12-29 11:14:48.794  6101  6101 I TFDBG   : boot work and the rest 0 ms
+12-29 11:14:48.794  6101  6101 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:14:48.835  6101  6101 I TFDBG   : mode: sign-in page shown
+12-29 11:14:48.836   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:14:48.839  6101  6101 I TFDBG   : boot session 45 ms
+12-29 11:14:49.345   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{ed59db5 u0 app.truefind.android/.MainActivity t12}
+12-29 11:14:49.434  6101  6101 I TFDBG   : opening: surface
+12-29 11:14:49.471  6175  6175 D ActivityThread: Loading provider contacts;com.android.contacts: com.android.providers.contacts.ContactsProvider2
+12-29 11:14:49.950   493  2407 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:14:50.025   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:14:50.652  6101  6101 I TFDBG   : opening: leaving
+12-29 11:14:50.652  6175  6202 W d.process.acor: Long monitor contention with owner Worker-1 (6201) at android.content.IContentProvider android.app.ActivityThread.acquireProvider(android.content.Context, java.lang.String, int, boolean)(ActivityThread.java:6815) waiters=0 in android.content.IContentProvider android.app.ActivityThread.acquireProvider(android.content.Context, java.lang.String, int, boolean) for 710ms
+12-29 11:14:50.845  6101  6101 I TFDBG   : opening: wiped
+12-29 11:14:50.851  6101  6101 I TFDBG   : boot first frame 2013 ms
+12-29 11:14:50.866  6101  6101 I TFDBG   : opening: stopped or back
+12-29 11:14:50.870  6101  6101 I TFDBG   : opening: surface gone
+12-29 11:14:50.871  6101  6101 I TFDBG   : opening: taken away
+12-29 11:14:51.026   363   376 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b0000001c,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:14:59.360  6101  6101 I TFDBG   : opening: window made anew
+12-29 11:15:00.176   493   493 W Looper  : Slow dispatch took 309ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@e7f0eb6 m=0
+12-29 11:15:00.176   493   493 W Looper  : Slow delivery took 413ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@958e7b7 m=0
+12-29 11:15:07.478  6101  6101 I TFDBG   : boot start 11 ms
+12-29 11:15:07.479  6101  6101 I TFDBG   : boot content 0 ms
+12-29 11:15:07.533  6101  6101 I TFDBG   : boot explore 55 ms
+12-29 11:15:07.553  6101  6101 I TFDBG   : boot secret 19 ms
+12-29 11:15:07.616  6101  6101 I TFDBG   : boot calls 0 ms
+12-29 11:15:07.627  6101  6101 I TFDBG   : boot wallet 11 ms
+12-29 11:15:07.628  6101  6101 I TFDBG   : boot dance 1 ms
+12-29 11:15:07.632  6101  6101 I TFDBG   : boot status 4 ms
+12-29 11:15:07.632  6101  6101 I TFDBG   : boot status 0 ms
+12-29 11:15:07.632  6101  6101 I TFDBG   : boot live 1 ms
+12-29 11:15:07.632  6101  6101 I TFDBG   : boot login 0 ms
+12-29 11:15:07.633  6101  6101 I TFDBG   : boot work and the rest 0 ms
+12-29 11:15:07.633  6101  6101 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:15:07.662  6101  6101 I TFDBG   : mode: sign-in page shown
+12-29 11:15:07.666  6101  6101 I TFDBG   : boot session 33 ms
+12-29 11:15:07.784  6101  6101 I TFDBG   : boot first frame 109 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@d1de413[MainActivity]
+ActivityRecord{ed59db5 u0 app.truefind.android/.MainActivity#0
+16fe251 app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+-- 4: waiting, pid 6418
+"ruefind.android" sysTid=6418
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=6454
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:15:21.951  6418  6418 I TFDBG   : opening: surface
+12-29 11:15:23.738  6418  6418 I TFDBG   : opening: leaving
+12-29 11:15:23.841  6418  6418 I TFDBG   : opening: wiped
+12-29 11:15:24.048  6418  6418 I TFDBG   : opening: surface gone
+12-29 11:15:24.051  6418  6418 I TFDBG   : opening: stopped or back
+12-29 11:15:24.070  6418  6418 I TFDBG   : opening: taken away
+Tue Dec 29 11:15:27 UTC 2026
+== 4 after 0.55 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 5 after 0.65 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 6: waiting, pid 6694
+"ruefind.android" sysTid=6694
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=6725
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:15:55.813  6694  6694 I TFDBG   : opening: surface
+12-29 11:15:57.229  6694  6694 I TFDBG   : opening: leaving
+12-29 11:15:57.722  6694  6694 I TFDBG   : opening: wiped
+12-29 11:15:57.736  6694  6694 I TFDBG   : opening: stopped or back
+12-29 11:15:57.762  6694  6694 I TFDBG   : opening: surface gone
+12-29 11:15:57.764  6694  6694 I TFDBG   : opening: taken away
+Tue Dec 29 11:16:00 UTC 2026
+== 6 after 0.45 s, round 1: STUCK
+   after another 10 s: the page is there
+12-29 11:15:53.354   493  1553 W ActivityTaskManager: Force removing ActivityRecord{d54bd7 u0 app.truefind.android/.MainActivity t14 f}}: app died, no saved state
+12-29 11:15:54.426   493  1566 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:15:54.826  6694  6694 I TFDBG   : boot start 59 ms
+12-29 11:15:54.835  6694  6694 I TFDBG   : boot content 9 ms
+12-29 11:15:54.922  6694  6694 I TFDBG   : boot explore 87 ms
+12-29 11:15:54.960  6694  6694 I TFDBG   : boot secret 38 ms
+12-29 11:15:55.129  6694  6694 I TFDBG   : boot calls 2 ms
+12-29 11:15:55.156  6694  6694 I TFDBG   : boot wallet 28 ms
+12-29 11:15:55.157  6694  6694 I TFDBG   : boot dance 0 ms
+12-29 11:15:55.168  6694  6694 I TFDBG   : boot status 12 ms
+12-29 11:15:55.175  6694  6694 I TFDBG   : boot status 6 ms
+12-29 11:15:55.179  6694  6694 I TFDBG   : boot live 5 ms
+12-29 11:15:55.180  6694  6694 I TFDBG   : boot login 0 ms
+12-29 11:15:55.180  6694  6694 I TFDBG   : boot work and the rest 1 ms
+12-29 11:15:55.192  6694  6694 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:15:55.257  6694  6694 I TFDBG   : mode: sign-in page shown
+12-29 11:15:55.261  6694  6694 I TFDBG   : boot session 80 ms
+12-29 11:15:55.287   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:15:55.792   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{f6be960 u0 app.truefind.android/.MainActivity t15}
+12-29 11:15:55.813  6694  6694 I TFDBG   : opening: surface
+12-29 11:15:56.391   493  1003 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:15:56.523   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:15:57.190  6694  6694 I TFDBG   : boot first frame 1929 ms
+12-29 11:15:57.229  6694  6694 I TFDBG   : opening: leaving
+12-29 11:15:57.722  6694  6694 I TFDBG   : opening: wiped
+12-29 11:15:57.736  6694  6694 I TFDBG   : opening: stopped or back
+12-29 11:15:57.762  6694  6694 I TFDBG   : opening: surface gone
+12-29 11:15:57.764  6694  6694 I TFDBG   : opening: taken away
+12-29 11:15:57.863   363   372 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b00000030,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:16:06.387  6694  6694 I TFDBG   : opening: window made anew
+12-29 11:16:14.518  6694  6694 I TFDBG   : boot start 14 ms
+12-29 11:16:14.518  6694  6694 I TFDBG   : boot content 1 ms
+12-29 11:16:14.538  6694  6694 I TFDBG   : boot explore 19 ms
+12-29 11:16:14.562  6694  6694 I TFDBG   : boot secret 24 ms
+12-29 11:16:14.626  6694  6694 I TFDBG   : boot calls 0 ms
+12-29 11:16:14.636  6694  6694 I TFDBG   : boot wallet 9 ms
+12-29 11:16:14.637  6694  6694 I TFDBG   : boot dance 1 ms
+12-29 11:16:14.641  6694  6694 I TFDBG   : boot status 4 ms
+12-29 11:16:14.641  6694  6694 I TFDBG   : boot status 0 ms
+12-29 11:16:14.641  6694  6694 I TFDBG   : boot live 1 ms
+12-29 11:16:14.641  6694  6694 I TFDBG   : boot login 0 ms
+12-29 11:16:14.642  6694  6694 I TFDBG   : boot work and the rest 0 ms
+12-29 11:16:14.642  6694  6694 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:16:14.671  6694  6694 I TFDBG   : mode: sign-in page shown
+12-29 11:16:14.675  6694  6694 I TFDBG   : boot session 33 ms
+12-29 11:16:14.787  6694  6694 I TFDBG   : boot first frame 113 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@fc42292[MainActivity]
+ActivityRecord{f6be960 u0 app.truefind.android/.MainActivity#0
+6c90730 app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+-- 7: waiting, pid 6857
+"ruefind.android" sysTid=6857
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=6893
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:16:26.927  6857  6857 I TFDBG   : opening: surface
+12-29 11:16:28.049  6857  6857 I TFDBG   : opening: leaving
+12-29 11:16:28.187  6857  6857 I TFDBG   : opening: wiped
+12-29 11:16:28.388  6857  6857 I TFDBG   : opening: surface gone
+12-29 11:16:28.409  6857  6857 I TFDBG   : opening: stopped or back
+12-29 11:16:28.450  6857  6857 I TFDBG   : opening: taken away
+Tue Dec 29 11:16:32 UTC 2026
+== 7 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 8 after 0.8 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 9 after 1.3 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 10 after 2.2 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 11 after 0.25 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+-- 12: waiting, pid 7520
+"ruefind.android" sysTid=7520
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=7556
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:17:42.673  7520  7520 I TFDBG   : opening: surface
+12-29 11:17:43.856  7520  7520 I TFDBG   : opening: leaving
+12-29 11:17:44.172  7520  7520 I TFDBG   : opening: wiped
+12-29 11:17:44.350  7520  7520 I TFDBG   : opening: stopped or back
+12-29 11:17:44.373  7520  7520 I TFDBG   : opening: surface gone
+12-29 11:17:44.374  7520  7520 I TFDBG   : opening: taken away
+Tue Dec 29 11:17:47 UTC 2026
+== 12 after 0.35 s, round 2: STUCK
+   after another 10 s: the page is there
+12-29 11:17:42.448   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{110934d u0 app.truefind.android/.MainActivity t21}
+12-29 11:17:42.673  7520  7520 I TFDBG   : opening: surface
+12-29 11:17:43.057   493   995 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:17:43.216   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:17:43.856  7520  7520 I TFDBG   : opening: leaving
+12-29 11:17:44.172  7520  7520 I TFDBG   : opening: wiped
+12-29 11:17:44.318  7520  7520 I TFDBG   : boot first frame 2250 ms
+12-29 11:17:44.350  7520  7520 I TFDBG   : opening: stopped or back
+12-29 11:17:44.373  7520  7520 I TFDBG   : opening: surface gone
+12-29 11:17:44.374  7520  7520 I TFDBG   : opening: taken away
+12-29 11:17:44.391   363   547 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b0000005d,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:17:52.724  7520  7520 I TFDBG   : opening: window made anew
+12-29 11:18:00.811  7520  7520 I TFDBG   : boot start 8 ms
+12-29 11:18:00.812  7520  7520 I TFDBG   : boot content 0 ms
+12-29 11:18:00.831  7520  7520 I TFDBG   : boot explore 19 ms
+12-29 11:18:00.883  7520  7520 I TFDBG   : boot secret 53 ms
+12-29 11:18:00.949  7520  7520 I TFDBG   : boot calls 0 ms
+12-29 11:18:00.960  7520  7520 I TFDBG   : boot wallet 11 ms
+12-29 11:18:00.960  7520  7520 I TFDBG   : boot dance 1 ms
+12-29 11:18:00.965  7520  7520 I TFDBG   : boot status 4 ms
+12-29 11:18:00.965  7520  7520 I TFDBG   : boot status 0 ms
+12-29 11:18:00.965  7520  7520 I TFDBG   : boot live 1 ms
+12-29 11:18:00.966  7520  7520 I TFDBG   : boot login 0 ms
+12-29 11:18:00.966  7520  7520 I TFDBG   : boot work and the rest 0 ms
+12-29 11:18:00.966  7520  7520 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:18:00.997  7520  7520 I TFDBG   : mode: sign-in page shown
+12-29 11:18:01.001  7520  7520 I TFDBG   : boot session 35 ms
+12-29 11:18:01.124  7520  7520 I TFDBG   : boot first frame 124 ms
+12-29 11:18:03.044  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.044  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.044  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.044  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.044  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.045  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.050  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.050  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.050  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.050  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.275  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.275  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.275  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.275  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.275  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.276  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.276  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.276  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.276  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.276  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.456  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.457  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.457  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:03.457  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:08.534  7750  7750 W BugleDataModel: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:08.576  7750  7750 W BugleDataModel: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.175  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.175  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.176  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.176  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.176  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.176  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.177  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.177  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.177  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 11:18:09.177  7750  7750 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@7f76463[MainActivity]
+ActivityRecord{110934d u0 app.truefind.android/.MainActivity#0
+8cb5fab app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+== 13 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 14 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 15 after 0.55 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 16: waiting, pid 8324
+"ruefind.android" sysTid=8324
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=8359
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:18:56.019  8324  8324 I TFDBG   : opening: surface
+12-29 11:18:57.156  8324  8324 I TFDBG   : opening: leaving
+12-29 11:18:57.451  8324  8324 I TFDBG   : opening: wiped
+12-29 11:18:57.488  8324  8324 I TFDBG   : opening: stopped or back
+12-29 11:18:57.512  8324  8324 I TFDBG   : opening: surface gone
+12-29 11:18:57.545  8324  8324 I TFDBG   : opening: taken away
+Tue Dec 29 11:19:00 UTC 2026
+== 16 after 0.65 s, round 1: STUCK
+   after another 10 s: the page is there
+12-29 11:18:53.249   493   633 W ActivityTaskManager: Force removing ActivityRecord{2bc22f6 u0 app.truefind.android/.MainActivity t24 f}}: app died, no saved state
+12-29 11:18:54.337   493   521 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:18:54.733  8324  8324 I TFDBG   : boot start 62 ms
+12-29 11:18:54.740  8324  8324 I TFDBG   : boot content 8 ms
+12-29 11:18:54.825  8324  8324 I TFDBG   : boot explore 85 ms
+12-29 11:18:54.904  8324  8324 I TFDBG   : boot secret 79 ms
+12-29 11:18:55.129  8324  8324 I TFDBG   : boot calls 2 ms
+12-29 11:18:55.154  8324  8324 I TFDBG   : boot wallet 25 ms
+12-29 11:18:55.155  8324  8324 I TFDBG   : boot dance 1 ms
+12-29 11:18:55.163  8324  8324 I TFDBG   : boot status 8 ms
+12-29 11:18:55.166  8324  8324 I TFDBG   : boot status 4 ms
+12-29 11:18:55.167  8324  8324 I TFDBG   : boot live 0 ms
+12-29 11:18:55.168  8324  8324 I TFDBG   : boot login 1 ms
+12-29 11:18:55.168  8324  8324 I TFDBG   : boot work and the rest 0 ms
+12-29 11:18:55.170  8324  8324 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:18:55.177   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:18:55.235  8324  8324 I TFDBG   : mode: sign-in page shown
+12-29 11:18:55.238  8324  8324 I TFDBG   : boot session 70 ms
+12-29 11:18:55.525   493   521 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=1 in void com.android.server.wm.WindowManagerService.reportSystemGestureExclusionChanged(com.android.server.wm.Session, android.view.IWindow, java.util.List) for 129ms
+12-29 11:18:55.679   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{d12edf6 u0 app.truefind.android/.MainActivity t25}
+12-29 11:18:56.019  8324  8324 I TFDBG   : opening: surface
+12-29 11:18:56.154   493   995 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:18:56.344   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:18:57.156  8324  8324 I TFDBG   : opening: leaving
+12-29 11:18:57.451  8324  8324 I TFDBG   : opening: wiped
+12-29 11:18:57.457  8324  8324 I TFDBG   : boot first frame 2219 ms
+12-29 11:18:57.488  8324  8324 I TFDBG   : opening: stopped or back
+12-29 11:18:57.512  8324  8324 I TFDBG   : opening: surface gone
+12-29 11:18:57.545  8324  8324 I TFDBG   : opening: taken away
+12-29 11:18:57.564   363   372 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b00000075,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:19:05.908  8324  8324 I TFDBG   : opening: window made anew
+12-29 11:19:14.005  8324  8324 I TFDBG   : boot start 7 ms
+12-29 11:19:14.006  8324  8324 I TFDBG   : boot content 0 ms
+12-29 11:19:14.024  8324  8324 I TFDBG   : boot explore 18 ms
+12-29 11:19:14.042  8324  8324 I TFDBG   : boot secret 18 ms
+12-29 11:19:14.107  8324  8324 I TFDBG   : boot calls 1 ms
+12-29 11:19:14.117  8324  8324 I TFDBG   : boot wallet 9 ms
+12-29 11:19:14.118  8324  8324 I TFDBG   : boot dance 1 ms
+12-29 11:19:14.122  8324  8324 I TFDBG   : boot status 4 ms
+12-29 11:19:14.122  8324  8324 I TFDBG   : boot status 1 ms
+12-29 11:19:14.122  8324  8324 I TFDBG   : boot live 0 ms
+12-29 11:19:14.123  8324  8324 I TFDBG   : boot login 0 ms
+12-29 11:19:14.123  8324  8324 I TFDBG   : boot work and the rest 0 ms
+12-29 11:19:14.123  8324  8324 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:19:14.152  8324  8324 I TFDBG   : mode: sign-in page shown
+12-29 11:19:14.156  8324  8324 I TFDBG   : boot session 33 ms
+12-29 11:19:14.270  8324  8324 I TFDBG   : boot first frame 114 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@817501d[MainActivity]
+ActivityRecord{d12edf6 u0 app.truefind.android/.MainActivity#0
+62c18ae app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+-- 17: waiting, pid 8496
+"ruefind.android" sysTid=8496
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=8534
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:19:26.852  8496  8496 I TFDBG   : opening: surface
+12-29 11:19:27.730  8496  8496 I TFDBG   : opening: leaving
+12-29 11:19:28.322  8496  8496 I TFDBG   : opening: wiped
+12-29 11:19:28.414  8496  8496 I TFDBG   : opening: stopped or back
+12-29 11:19:28.421  8496  8496 I TFDBG   : opening: surface gone
+12-29 11:19:28.425  8496  8496 I TFDBG   : opening: taken away
+Tue Dec 29 11:19:31 UTC 2026
+== 17 after 0.45 s, round 2: STUCK
+   after another 10 s: the page is there
+12-29 11:19:24.053   493  1159 W ActivityTaskManager: Force removing ActivityRecord{d12edf6 u0 app.truefind.android/.MainActivity t25 f}}: app died, no saved state
+12-29 11:19:25.124   493  2410 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:19:25.632  8496  8496 I TFDBG   : boot start 89 ms
+12-29 11:19:25.636  8496  8496 I TFDBG   : boot content 4 ms
+12-29 11:19:25.671  8496  8496 I TFDBG   : boot explore 35 ms
+12-29 11:19:25.708  8496  8496 I TFDBG   : boot secret 38 ms
+12-29 11:19:25.940  8496  8496 I TFDBG   : boot calls 0 ms
+12-29 11:19:25.954  8496  8496 I TFDBG   : boot wallet 14 ms
+12-29 11:19:25.955  8496  8496 I TFDBG   : boot dance 1 ms
+12-29 11:19:25.963  8496  8496 I TFDBG   : boot status 8 ms
+12-29 11:19:25.971  8496  8496 I TFDBG   : boot status 8 ms
+12-29 11:19:25.971  8496  8496 I TFDBG   : boot live 1 ms
+12-29 11:19:25.972  8496  8496 I TFDBG   : boot login 0 ms
+12-29 11:19:25.972  8496  8496 I TFDBG   : boot work and the rest 1 ms
+12-29 11:19:25.973  8496  8496 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:19:25.977   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:19:26.200  8496  8496 I TFDBG   : mode: sign-in page shown
+12-29 11:19:26.237  8496  8496 I TFDBG   : boot session 265 ms
+12-29 11:19:26.480   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{362a715 u0 app.truefind.android/.MainActivity t26}
+12-29 11:19:26.852  8496  8496 I TFDBG   : opening: surface
+12-29 11:19:26.888   493  2409 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:19:27.113   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:19:27.730  8496  8496 I TFDBG   : opening: leaving
+12-29 11:19:28.322  8496  8496 I TFDBG   : opening: wiped
+12-29 11:19:28.385  8496  8496 I TFDBG   : boot first frame 2147 ms
+12-29 11:19:28.414  8496  8496 I TFDBG   : opening: stopped or back
+12-29 11:19:28.421  8496  8496 I TFDBG   : opening: surface gone
+12-29 11:19:28.425  8496  8496 I TFDBG   : opening: taken away
+12-29 11:19:28.438   363   547 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b0000007b,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:19:36.775  8496  8496 I TFDBG   : opening: window made anew
+12-29 11:19:44.886  8496  8496 I TFDBG   : boot start 8 ms
+12-29 11:19:44.886  8496  8496 I TFDBG   : boot content 0 ms
+12-29 11:19:44.905  8496  8496 I TFDBG   : boot explore 19 ms
+12-29 11:19:44.930  8496  8496 I TFDBG   : boot secret 25 ms
+12-29 11:19:44.994  8496  8496 I TFDBG   : boot calls 1 ms
+12-29 11:19:45.004  8496  8496 I TFDBG   : boot wallet 9 ms
+12-29 11:19:45.005  8496  8496 I TFDBG   : boot dance 1 ms
+12-29 11:19:45.008  8496  8496 I TFDBG   : boot status 4 ms
+12-29 11:19:45.008  8496  8496 I TFDBG   : boot status 0 ms
+12-29 11:19:45.009  8496  8496 I TFDBG   : boot live 0 ms
+12-29 11:19:45.009  8496  8496 I TFDBG   : boot login 1 ms
+12-29 11:19:45.010  8496  8496 I TFDBG   : boot work and the rest 0 ms
+12-29 11:19:45.010  8496  8496 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:19:45.041  8496  8496 I TFDBG   : mode: sign-in page shown
+12-29 11:19:45.045  8496  8496 I TFDBG   : boot session 35 ms
+12-29 11:19:45.169  8496  8496 I TFDBG   : boot first frame 125 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@fc42292[MainActivity]
+ActivityRecord{362a715 u0 app.truefind.android/.MainActivity#0
+782858b app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+== 18 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 19 after 0.8 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 20 after 1.3 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 21 after 2.2 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+-- 22: waiting, pid 9198
+"ruefind.android" sysTid=9198
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=9231
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:20:54.285  9198  9198 I TFDBG   : opening: surface
+12-29 11:20:55.009  9198  9198 I TFDBG   : opening: leaving
+12-29 11:20:55.393  9198  9198 I TFDBG   : opening: wiped
+12-29 11:20:55.471  9198  9198 I TFDBG   : opening: stopped or back
+12-29 11:20:55.493  9198  9198 I TFDBG   : opening: surface gone
+12-29 11:20:55.504  9198  9198 I TFDBG   : opening: taken away
+Tue Dec 29 11:20:58 UTC 2026
+== 22 after 0.25 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 23 after 0.35 s: fine | opening: window made anew;opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 24: waiting, pid 9451
+"ruefind.android" sysTid=9451
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=9486
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:21:25.875  9451  9451 I TFDBG   : opening: surface
+12-29 11:21:27.534  9451  9451 I TFDBG   : opening: leaving
+12-29 11:21:27.887  9451  9451 I TFDBG   : opening: wiped
+12-29 11:21:27.998  9451  9451 I TFDBG   : opening: surface gone
+12-29 11:21:28.000  9451  9451 I TFDBG   : opening: stopped or back
+12-29 11:21:28.016  9451  9451 I TFDBG   : opening: taken away
+Tue Dec 29 11:21:31 UTC 2026
+== 24 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 25: waiting, pid 9589
+"ruefind.android" sysTid=9589
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=9620
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:21:45.569  9589  9589 I TFDBG   : opening: surface
+12-29 11:21:46.790  9589  9589 I TFDBG   : opening: leaving
+12-29 11:21:47.006  9589  9589 I TFDBG   : opening: wiped
+12-29 11:21:47.422  9589  9589 I TFDBG   : opening: surface gone
+12-29 11:21:47.432  9589  9589 I TFDBG   : opening: stopped or back
+12-29 11:21:47.477  9589  9589 I TFDBG   : opening: taken away
+Tue Dec 29 11:21:51 UTC 2026
+== 25 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 26: waiting, pid 9729
+"ruefind.android" sysTid=9729
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=9763
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:22:05.958  9729  9729 I TFDBG   : opening: surface
+12-29 11:22:06.719  9729  9729 I TFDBG   : opening: leaving
+12-29 11:22:07.197  9729  9729 I TFDBG   : opening: wiped
+12-29 11:22:07.250  9729  9729 I TFDBG   : opening: stopped or back
+12-29 11:22:07.281  9729  9729 I TFDBG   : opening: surface gone
+12-29 11:22:07.286  9729  9729 I TFDBG   : opening: taken away
+Tue Dec 29 11:22:10 UTC 2026
+== 26 after 0.55 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 27 after 0.65 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 28 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+== 29 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 30 after 0.8 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 31 after 1.3 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 32 after 2.2 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: taken away;opening: stopped or back;opening: window made anew;
+== 33 after 0.25 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 34: waiting, pid 10722
+"ruefind.android" sysTid=10722
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=10757
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:23:56.201 10722 10722 I TFDBG   : opening: surface
+12-29 11:23:57.606 10722 10722 I TFDBG   : opening: leaving
+12-29 11:23:57.792 10722 10722 I TFDBG   : opening: wiped
+12-29 11:23:57.945 10722 10722 I TFDBG   : opening: surface gone
+12-29 11:23:57.947 10722 10722 I TFDBG   : opening: stopped or back
+12-29 11:23:57.970 10722 10722 I TFDBG   : opening: taken away
+Tue Dec 29 11:24:01 UTC 2026
+== 34 after 0.35 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 35 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+== 36 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: stopped or back;opening: surface gone;opening: taken away;opening: window made anew;
+-- 37: waiting, pid 11226
+"ruefind.android" sysTid=11226
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=11261
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:24:43.577 11226 11226 I TFDBG   : opening: surface
+12-29 11:24:44.781 11226 11226 I TFDBG   : opening: leaving
+12-29 11:24:45.111 11226 11226 I TFDBG   : opening: wiped
+12-29 11:24:45.302 11226 11226 I TFDBG   : opening: stopped or back
+12-29 11:24:45.317 11226 11226 I TFDBG   : opening: surface gone
+12-29 11:24:45.318 11226 11226 I TFDBG   : opening: taken away
+Tue Dec 29 11:24:48 UTC 2026
+== 37 after 0.55 s, round 2: STUCK
+   after another 10 s: the page is there
+12-29 11:24:40.708   493   995 W ActivityTaskManager: Force removing ActivityRecord{f1d1f72 u0 app.truefind.android/.MainActivity t45 f}}: app died, no saved state
+12-29 11:24:41.895   493  1527 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:24:42.330 11226 11226 I TFDBG   : boot start 61 ms
+12-29 11:24:42.332 11226 11226 I TFDBG   : boot content 2 ms
+12-29 11:24:42.361 11226 11226 I TFDBG   : boot explore 30 ms
+12-29 11:24:42.398 11226 11226 I TFDBG   : boot secret 37 ms
+12-29 11:24:42.672 11226 11226 I TFDBG   : boot calls 0 ms
+12-29 11:24:42.698 11226 11226 I TFDBG   : boot wallet 27 ms
+12-29 11:24:42.699 11226 11226 I TFDBG   : boot dance 1 ms
+12-29 11:24:42.706 11226 11226 I TFDBG   : boot status 6 ms
+12-29 11:24:42.709 11226 11226 I TFDBG   : boot status 3 ms
+12-29 11:24:42.710 11226 11226 I TFDBG   : boot live 1 ms
+12-29 11:24:42.710 11226 11226 I TFDBG   : boot login 1 ms
+12-29 11:24:42.711 11226 11226 I TFDBG   : boot work and the rest 0 ms
+12-29 11:24:42.715 11226 11226 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:24:42.724   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:24:42.787 11226 11226 I TFDBG   : mode: sign-in page shown
+12-29 11:24:42.844 11226 11226 I TFDBG   : boot session 133 ms
+12-29 11:24:43.021   493  1523 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=2 in void com.android.server.wm.ActivityTaskManagerService.activityResumed(android.os.IBinder) for 136ms
+12-29 11:24:43.027   493   995 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=0 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, int, int, long, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl[], android.graphics.Point, android.view.SurfaceControl) for 145ms
+12-29 11:24:43.028   493   526 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=1 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 144ms
+12-29 11:24:43.235   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{39a06dc u0 app.truefind.android/.MainActivity t46}
+12-29 11:24:43.577 11226 11226 I TFDBG   : opening: surface
+12-29 11:24:43.920   493  1523 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:24:44.026   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:24:44.781 11226 11226 I TFDBG   : opening: leaving
+12-29 11:24:45.111 11226 11226 I TFDBG   : opening: wiped
+12-29 11:24:45.272 11226 11226 I TFDBG   : boot first frame 2428 ms
+12-29 11:24:45.302 11226 11226 I TFDBG   : opening: stopped or back
+12-29 11:24:45.317 11226 11226 I TFDBG   : opening: surface gone
+12-29 11:24:45.318 11226 11226 I TFDBG   : opening: taken away
+12-29 11:24:45.339   363  1252 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b00000105,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:24:53.626 11226 11226 I TFDBG   : opening: window made anew
+12-29 11:25:01.749 11226 11226 I TFDBG   : boot start 18 ms
+12-29 11:25:01.749 11226 11226 I TFDBG   : boot content 0 ms
+12-29 11:25:01.768 11226 11226 I TFDBG   : boot explore 19 ms
+12-29 11:25:01.785 11226 11226 I TFDBG   : boot secret 18 ms
+12-29 11:25:01.854 11226 11226 I TFDBG   : boot calls 0 ms
+12-29 11:25:01.864 11226 11226 I TFDBG   : boot wallet 10 ms
+12-29 11:25:01.865 11226 11226 I TFDBG   : boot dance 1 ms
+12-29 11:25:01.868 11226 11226 I TFDBG   : boot status 4 ms
+12-29 11:25:01.868 11226 11226 I TFDBG   : boot status 0 ms
+12-29 11:25:01.869 11226 11226 I TFDBG   : boot live 0 ms
+12-29 11:25:01.869 11226 11226 I TFDBG   : boot login 1 ms
+12-29 11:25:01.870 11226 11226 I TFDBG   : boot work and the rest 0 ms
+12-29 11:25:01.870 11226 11226 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:25:01.898 11226 11226 I TFDBG   : mode: sign-in page shown
+12-29 11:25:01.901 11226 11226 I TFDBG   : boot session 32 ms
+12-29 11:25:02.005 11226 11226 I TFDBG   : boot first frame 103 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@fc42292[MainActivity]
+ActivityRecord{39a06dc u0 app.truefind.android/.MainActivity#0
+793ce1d app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+-- 38: waiting, pid 11381
+"ruefind.android" sysTid=11381
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=11413
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:25:15.095 11381 11381 I TFDBG   : opening: surface
+12-29 11:25:15.874 11381 11381 I TFDBG   : opening: leaving
+12-29 11:25:16.219 11381 11381 I TFDBG   : opening: wiped
+12-29 11:25:16.272 11381 11381 I TFDBG   : opening: stopped or back
+12-29 11:25:16.284 11381 11381 I TFDBG   : opening: surface gone
+12-29 11:25:16.285 11381 11381 I TFDBG   : opening: taken away
+Tue Dec 29 11:25:19 UTC 2026
+== 38 after 0.65 s, round 3: STUCK
+   after another 10 s: the page is there
+12-29 11:25:11.857   493  2410 W ActivityTaskManager: Force removing ActivityRecord{39a06dc u0 app.truefind.android/.MainActivity t46 f}}: app died, no saved state
+12-29 11:25:13.038   493  2410 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:25:13.421 11381 11381 I TFDBG   : boot start 52 ms
+12-29 11:25:13.431 11381 11381 I TFDBG   : boot content 9 ms
+12-29 11:25:13.534 11381 11381 I TFDBG   : boot explore 104 ms
+12-29 11:25:13.617 11381 11381 I TFDBG   : boot secret 82 ms
+12-29 11:25:13.842 11381 11381 I TFDBG   : boot calls 7 ms
+12-29 11:25:13.880 11381 11381 I TFDBG   : boot wallet 39 ms
+12-29 11:25:13.881 11381 11381 I TFDBG   : boot dance 1 ms
+12-29 11:25:13.893 11381 11381 I TFDBG   : boot status 11 ms
+12-29 11:25:13.897 11381 11381 I TFDBG   : boot status 4 ms
+12-29 11:25:13.898 11381 11381 I TFDBG   : boot live 1 ms
+12-29 11:25:13.899 11381 11381 I TFDBG   : boot login 1 ms
+12-29 11:25:13.899 11381 11381 I TFDBG   : boot work and the rest 1 ms
+12-29 11:25:13.906 11381 11381 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:25:13.930   493   524 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-29 11:25:14.004 11381 11381 I TFDBG   : mode: sign-in page shown
+12-29 11:25:14.007 11381 11381 I TFDBG   : boot session 107 ms
+12-29 11:25:14.287   493  1003 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long)(WindowAnimator.java:111) waiters=3 in void com.android.server.wm.ActivityTaskManagerService.activityIdle(android.os.IBinder, android.content.res.Configuration, boolean) for 175ms
+12-29 11:25:14.288   493  2410 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long)(WindowAnimator.java:111) waiters=5 in int com.android.server.wm.ActivityTaskManagerService.getLastResumedActivityUserId() for 171ms
+12-29 11:25:14.288   493   805 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long)(WindowAnimator.java:111) waiters=6 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction) for 162ms
+12-29 11:25:14.288   493  1523 W system_server: Long monitor contention with owner android.anim (527) at void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long)(WindowAnimator.java:111) waiters=1 in void com.android.server.wm.ActivityTaskManagerService.activityResumed(android.os.IBinder) for 178ms
+12-29 11:25:14.506   493   526 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{726d27b u0 app.truefind.android/.MainActivity t47}
+12-29 11:25:14.933   493   993 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.truefind.android/.MainActivity} from uid 0
+12-29 11:25:15.095 11381 11381 I TFDBG   : opening: surface
+12-29 11:25:15.269   493   527 W WindowManager: Failed looking up window session=Session{b17a593 493:1000} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowManagerService.removeWindow:1892 com.android.server.wm.Session.remove:193 
+12-29 11:25:15.874 11381 11381 I TFDBG   : opening: leaving
+12-29 11:25:16.219 11381 11381 I TFDBG   : opening: wiped
+12-29 11:25:16.234 11381 11381 I TFDBG   : boot first frame 2227 ms
+12-29 11:25:16.272 11381 11381 I TFDBG   : opening: stopped or back
+12-29 11:25:16.284 11381 11381 I TFDBG   : opening: surface gone
+12-29 11:25:16.285 11381 11381 I TFDBG   : opening: taken away
+12-29 11:25:16.347   363   547 E BufferQueueProducer: [SurfaceView - app.truefind.android/app.truefind.android.MainActivity#0](id:16b0000010b,api:0,p:-1,c:363) disconnect: not connected (req=2)
+12-29 11:25:24.694 11381 11381 I TFDBG   : opening: window made anew
+12-29 11:25:32.843 11381 11381 I TFDBG   : boot start 31 ms
+12-29 11:25:32.843 11381 11381 I TFDBG   : boot content 1 ms
+12-29 11:25:32.858 11381 11381 I TFDBG   : boot explore 14 ms
+12-29 11:25:32.875 11381 11381 I TFDBG   : boot secret 17 ms
+12-29 11:25:32.938 11381 11381 I TFDBG   : boot calls 0 ms
+12-29 11:25:32.950 11381 11381 I TFDBG   : boot wallet 13 ms
+12-29 11:25:32.951 11381 11381 I TFDBG   : boot dance 1 ms
+12-29 11:25:32.955 11381 11381 I TFDBG   : boot status 4 ms
+12-29 11:25:32.956 11381 11381 I TFDBG   : boot status 0 ms
+12-29 11:25:32.956 11381 11381 I TFDBG   : boot live 0 ms
+12-29 11:25:32.956 11381 11381 I TFDBG   : boot login 1 ms
+12-29 11:25:32.957 11381 11381 I TFDBG   : boot work and the rest 0 ms
+12-29 11:25:32.957 11381 11381 I TFDBG   : mode: start: no sign-in on this phone, the sign-in pages open
+12-29 11:25:32.986 11381 11381 I TFDBG   : mode: sign-in page shown
+12-29 11:25:32.989 11381 11381 I TFDBG   : boot session 32 ms
+12-29 11:25:33.105 11381 11381 I TFDBG   : boot first frame 117 ms
+      mResumed=false mStopped=true mFinished=false
+      DecorView@5d80cd5[NexusLauncherActivity]
+      mResumed=true mStopped=false mFinished=false
+      DecorView@fc42292[MainActivity]
+ActivityRecord{726d27b u0 app.truefind.android/.MainActivity#0
+c3eadf5 app.truefind.android/app.truefind.android.MainActivity#0
+app.truefind.android/app.truefind.android.MainActivity#0
+-- 39: waiting, pid 11536
+"ruefind.android" sysTid=11536
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=11566
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:25:45.132 11536 11536 I TFDBG   : opening: surface
+12-29 11:25:47.257 11536 11536 I TFDBG   : opening: leaving
+12-29 11:25:47.477 11536 11536 I TFDBG   : opening: wiped
+12-29 11:25:47.582 11536 11536 I TFDBG   : opening: surface gone
+12-29 11:25:47.585 11536 11536 I TFDBG   : opening: stopped or back
+12-29 11:25:47.613 11536 11536 I TFDBG   : opening: taken away
+Tue Dec 29 11:25:50 UTC 2026
+== 39 after 0.45 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+-- 40: waiting, pid 11676
+"ruefind.android" sysTid=11676
+    #00 pc 000000000005a296  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 000000000005def2  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+146) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 00000000000c70dd  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+45) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #03 pc 000000000028258b  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::postAndWait()+251) (BuildId: f15fcf98a44a4211aff54fd7d767ccd2)
+    #04 pc 0000000000264f47  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame(_JNIEnv*, _jobject*, long, _jlongArray*, int)+87) (BuildId: f15fcf98a44a4211aff54fd7d767c
+    #05 pc 00000000002049d7  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+247) (BuildId: 9ae0dca73129fa9275af95cba6a7cdde25868e76)
+    #06 pc 0000000000179016  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #07 pc 000000000020baa1  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+257) (BuildId: 7fbaf2a1a3317bd634b00eb9
+    #08 pc 00000000003a7ad5  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)
+    #09 pc 000000000039c414  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned shor
+    #10 pc 000000000078e0e2  /apex/com.android.art/lib64/libart.so (MterpInvokeStatic+674) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #11 pc 0000000000163119  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #12 pc 00000000003ce642  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame+14)
+    #13 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #14 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #15 pc 0000000000226b82  /system/framework/framework.jar (offset 0x125d000) (android.view.ThreadedRenderer.draw+98)
+    #16 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #17 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #18 pc 000000000024050a  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.draw+770)
+    #19 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #20 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #21 pc 0000000000245530  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performDraw+280)
+    #22 pc 000000000079173c  /apex/com.android.art/lib64/libart.so (MterpInvokeDirectRange+1292) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #23 pc 0000000000163399  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct_range+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #24 pc 0000000000246de4  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.performTraversals+5480)
+    #25 pc 000000000078d980  /apex/com.android.art/lib64/libart.so (MterpInvokeDirect+1664) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #26 pc 0000000000163099  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #27 pc 00000000002437c6  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl.doTraversal+62)
+    #28 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #29 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #30 pc 000000000023dbc0  /system/framework/framework.jar (offset 0x125d000) (android.view.ViewRootImpl$TraversalRunnable.run+4)
+    #31 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #32 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #33 pc 00000000001eab20  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$CallbackRecord.run+40)
+    #34 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #35 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #36 pc 00000000001eb186  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doCallbacks+158)
+    #37 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #38 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #39 pc 00000000001eb3aa  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer.doFrame+334)
+    #40 pc 000000000078ac40  /apex/com.android.art/lib64/libart.so (MterpInvokeVirtual+1984) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #41 pc 0000000000162f99  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #42 pc 00000000001eac2a  /system/framework/framework.jar (offset 0x125d000) (android.view.Choreographer$FrameDisplayEventReceiver.run+18)
+    #43 pc 000000000078cb15  /apex/com.android.art/lib64/libart.so (MterpInvokeInterface+2341) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+    #44 pc 0000000000163199  /apex/com.android.art/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 7fbaf2a1a3317bd634b00eb90e32291e)
+"RenderThread" sysTid=11710
+    #00 pc 00000000000b2137  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #01 pc 00000000000670a8  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+216) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+    #02 pc 0000000000059e0f  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+319) (BuildId: f55f2948551e7a9225c565
+    #03 pc 000000000005afec  /system/lib64/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+108) (BuildId: f55
+    #04 pc 000000000005acf2  /system/lib64/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, androi
+    #05 pc 0000000000052eef  /system/lib64/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*,
+    #06 pc 00000000000a712e  /system/lib64/libgui.so (android::BpGraphicBufferProducer::dequeueBuffer(int*, android::sp<android::Fence>*, un
+12-29 11:26:04.990 11676 11676 I TFDBG   : opening: surface
+12-29 11:26:06.444 11676 11676 I TFDBG   : opening: leaving
+12-29 11:26:06.782 11676 11676 I TFDBG   : opening: wiped
+12-29 11:26:07.036 11676 11676 I TFDBG   : opening: surface gone
+12-29 11:26:07.038 11676 11676 I TFDBG   : opening: stopped or back
+12-29 11:26:07.057 11676 11676 I TFDBG   : opening: taken away
+Tue Dec 29 11:26:11 UTC 2026
+== 40 after 0.5 s: fine | opening: surface;opening: leaving;opening: wiped;opening: surface gone;opening: stopped or back;opening: taken away;opening: window made anew;
+stuck: 7 of 40
