@@ -14,6 +14,29 @@ film() { local n="$1" w="$2" s="$3"; shift 3; start "$@"; sleep "$w"; adb shell 
 H="--es tf_preview home --ez tf_live_home true --ez tf_live_crowd true --ez tf_showcase true"; P="--es tf_preview profile"; O="--es tf_preview oc"
 adb shell am start -W -n $PKG/.MainActivity --es tf_preview home > /dev/null 2>&1; sleep 18
 case "$SET" in
+talkfilm)
+  adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
+  adb shell screenrecord --size 540x1200 --time-limit 34 --bit-rate 6000000 /sdcard/f.mp4 & p=$!; sleep 1; adb shell am start -n $PKG/.MainActivity $O --es tf_scene empty --es tf_open talk > /dev/null; wait $p; adb pull /sdcard/f.mp4 "$OUT/f1-talk.mp4" > /dev/null 2>&1; snap f1-talk
+  film f2-call 9 10 --es tf_call voice-talkpm ;;
+talk|talk30)
+  shot k01-empty 12 $O --es tf_scene empty
+  shot k02-talk 28 $O --es tf_scene empty --es tf_open talk
+  shot k03-chat 12 $O
+  shot c01-voice-her 12 --es tf_call voice-talkp
+  shot c02-voice-me 12 --es tf_call voice-talkm-rich-long
+  shot c03-voice-quiet 12 --es tf_call voice
+  shot c04-voice-muted 12 --es tf_call voice-muted
+  shot c05-voice-low 12 --es tf_call voice-low
+  shot c06-voice-girl 12 --es tf_call voice-talkpm --ez tf_girl true
+  shot c07-ended 12 --es tf_call voice-ended
+  shot c08-video 12 --es tf_call video
+  shot c09-video-off 12 --es tf_call video-peeroff
+  shot c10-switch 14 --es tf_call voice --es tf_open switch
+  adb shell wm density 540; sleep 3
+  shot s1-talk-small 28 $O --es tf_scene empty --es tf_open talk; shot s2-voice-small 12 --es tf_call voice-talkp; shot s3-voice-low-small 12 --es tf_call voice-low
+  adb shell wm density reset; adb shell wm size 720x1280; adb shell wm density 320; sleep 3
+  shot s4-voice-short 12 --es tf_call voice-talkp
+  adb shell wm size reset; adb shell wm density reset ;;
 picksfilm)
   film f1-home 14 12 $H
   # Open Chat from its very start

@@ -202,11 +202,19 @@
     **"Open Chat"** (not LIVE); a tap opens Open Chat. The row slides slowly by itself, always: it never stops, jumps or changes when the
     Live cards change.
   - **The bar's Live tab, 3** (`NavBar.NavLiveFace`): a face in a turning red ring with a small LIVE under it; the real live hosts' faces one
-    after another, the app's friends when nobody is live. The other four stay plain black line icons.
+    after another, the app's friends when nobody is live (he was asked and wants exactly this, LIVE word too: 29 Dec 2026, 19:17). The other four stay plain black line icons.
   - **Open Chat, C "floating talk"** (`OpenChatFloat.kt`): white page, open faces left and right, bubbles with a tail in the person's
     colour, mine purple at the right; a new one pops up out of the face, all float softly. They stand still while a finger scrolls.
+    **The dotted lines come with the talk** (owner, 29 Dec 2026, 19:17; `ChatLinks`): none on an empty page, none for one person alone; when
+    another person writes, one line runs from the last face down to the new one, then that face pops up; the lines move up with the
+    texts. Only the few "TF" marks (and the two small waves) are there from the start.
   - **My avatar, C** (`AvatarPage.kt`, `AvatarMake.kt`): a member puts an own avatar together on the purple stage (hair, beard / jewellery,
     glasses, clothes, colours). Kept as letters `me-` + parts, never a picture; the same rule stands in the Truefind repo
     (`shared/shopCatalog.ts`) and in the database's check on `card_avatar`: a new part needs all three.
   - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
+- **The connected voice call, 12 B "both together"** (owner, picked 28 Dec 2026 night, put in 29 Dec; `CallPair.kt`): **white, no purple once the
+  call is connected** — the other person big at the top right, me at the lower left, the wave of voice bars between us moving with whoever
+  talks, a soft halo behind the one who talks; length at the left, Reconnect and the price beside me, the four buttons in a white card. Before it
+  is picked up (calling, ringing, incoming) and in a video call with a camera off the purple stage stays.
+- **Home's gold Share strip on top stays** (owner, 29 Dec 2026, 19:17), also with the golden box at Home's end.

@@ -485,7 +485,8 @@ class CallView(
     // The call itself: voice and video
     // ═════════════════════════════════════════════════════════════════════════
     /**
-     * (owner, 28 Dec 2026, his pick 12 C) The purple stage with the other person standing on it and voice bars that move while
+     * Voice: the white page with the two of us and the wave between us ([CallPair], his pick 12 B, 29 Dec 2026).
+     * Video (28 Dec 2026, his pick 12 C): the purple stage with the other person standing on it and voice bars that move while
      * they talk; on top Report, the kind of call with its length, and the wallet ticket; in the white sheet their name, the price
      * and the time the coins last, Reconnect, and the four buttons. On a video call their camera fills the stage.
      */
@@ -513,9 +514,9 @@ class CallView(
 
         // on top
         private lateinit var head: View
-        private val title = One.title(ctx, "", 19f, Color.WHITE)
-        private val clock = CallKit.t(ctx, "00:00", 14f, Stage.SOFT, 700).apply { fontFeatureSettings = "tnum" }
-        private val ticket = WalletTicket(ctx, dark = true)
+        private lateinit var title: TextView
+        private lateinit var clock: TextView
+        private lateinit var ticket: WalletTicket
         private lateinit var reportBtn: View
 
         // the sheet
@@ -569,10 +570,14 @@ class CallView(
         private var greyAnim: ValueAnimator? = null
         private var greyed = false
 
-        init { clipChildren = false; ticket.setOnClickListener { openAddCoins() }; Ui.pressable(ticket, .95f) }
+        /** the voice call's page: both of us and the wave between us (his pick 12 B) */
+        private var pair: CallPair? = null
 
-        // the purple goes up behind the phone's clock while the stage shows; over their camera and "Call ended" that strip is navy
-        fun strip() = CallKit.stageShown(this, up && built && !session.ended && !filmOn && !layer.open && peerPage == null)
+        init { clipChildren = false }
+
+        // (a video call) the purple goes up behind the phone's clock while the stage shows; over their camera, "Call ended" and the
+        // white voice call that strip is navy
+        fun strip() = CallKit.stageShown(this, up && built && builtVideo && !session.ended && !filmOn && !layer.open && peerPage == null)
         override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; strip() }
         override fun onDetachedFromWindow() { CallKit.stageShown(this, false); super.onDetachedFromWindow() }
 
@@ -585,16 +590,22 @@ class CallView(
             // the buttons are made new below: their look is set again by bind() (muted, speaker on … stay right)
             lastMuted = null; lastSpeaker = null; lastCamOff = null; lastVideoAsk = null; lastHidden = null; flipBtn = null; lastFlipOk = null
             setBackgroundColor(One.PAGE)
+            title = if (v) One.title(ctx, "Video call", 19f, Color.WHITE) else CallKit.t(ctx, "Voice call", 15f, One.SUB, 700)
+            clock = if (v) CallKit.t(ctx, "00:00", 14f, Stage.SOFT, 700) else One.title(ctx, "00:00", 46f)
+            clock.fontFeatureSettings = "tnum"; clock.maxLines = 1
+            ticket = WalletTicket(ctx, dark = v).apply { setOnClickListener { openAddCoins() }; Ui.pressable(this, .95f) }
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
             page = col
             val scene = FrameLayout(ctx).apply { clipChildren = false }
+            if (!v) buildPair(ctx, col, scene) else {
+            pair = null
             scene.addView(Stage.Back(ctx), LayoutParams(-1, -1))
             val room = FrameLayout(ctx).apply { clipChildren = false }
             room.addView(person.free(), LayoutParams(-1, -1))
             scene.addView(room, LayoutParams(-1, -1).apply { topMargin = Ui.dpi(Stage.TOP); bottomMargin = Ui.dpi(Stage.OVER) })
             scene.addView(waveL.free(), LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(40f) })
             scene.addView(waveR.free(), LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(16f); topMargin = Ui.dpi(84f) })
-            if (v) {
+            run {
                 videoLayer.free().removeAllViews()
                 videoLayer.addView(poster, LayoutParams(-1, -1))
                 videoLayer.addView(remoteBox, LayoutParams(-1, -1))
@@ -615,19 +626,19 @@ class CallView(
             reportBtn = Stage.round(ctx, CallKit.lu(CallKit.FLAG, 18f, Color.WHITE, 2.2f), "Report this person") { openReport() }
             top.addView(reportBtn, Tf.ll(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)))
             val mid = Tf.col(ctx, Gravity.CENTER_HORIZONTAL)
-            title.text = if (v) "Video call" else "Voice call"
-            mid.addView(title.free(), Tf.ll())
+            mid.addView(title, Tf.ll())
             val tr = Tf.row(ctx, Gravity.CENTER)
-            tr.addView(CallKit.blinkDot(ctx, Stage.DOT), Tf.ll(Ui.dpi(8f), Ui.dpi(8f), r = 6f)); tr.addView(clock.free())
+            tr.addView(CallKit.blinkDot(ctx, Stage.DOT), Tf.ll(Ui.dpi(8f), Ui.dpi(8f), r = 6f)); tr.addView(clock)
             mid.addView(tr, Tf.ll(t = 2f))
             top.addView(mid, Tf.ll(0, Tf.W, 1f, l = 6f, r = 6f))
-            top.addView(ticket.free(), Tf.ll(Tf.W, Ui.dpi(WalletTicket.H)))
+            top.addView(ticket, Tf.ll(Tf.W, Ui.dpi(WalletTicket.H)))
             head = top
             scene.addView(top, LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(9f) })
-            if (v) buildTile(ctx, scene)
+            buildTile(ctx, scene)
             col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
             buildSheet(ctx)
             col.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(Stage.OVER) })
+            }
             addView(col, LayoutParams(-1, -1))
 
             // the "Show buttons" pill (video, buttons hidden)
@@ -654,23 +665,77 @@ class CallView(
             over.elevation = Ui.dp(25f)
         }
 
-        /** the white sheet: name, price and time left, Reconnect, the buttons */
+        /** Reconnect, and "Go to Chat" once it was asked for */
+        private fun recButtons(ctx: Context) = FrameLayout(ctx).apply {
+            clipChildren = false
+            // owner, 28 Dec 2026: the same Reconnect button in the voice and in the video call
+            vHeartBtn = reconnectButton(ctx, false) { if (builtVideo) like(vHeartBtn, vHeartSign) else openPeer() }
+            vHeartSign = vHeartBtn.getChildAt(0)
+            addView(vHeartBtn, LayoutParams(-2, Ui.dpi(46f)))
+            vGoChat = goChatPill(ctx)
+            vGoChat.visibility = GONE
+            addView(vGoChat, LayoutParams(-2, Ui.dpi(46f)))
+        }
+        private fun muteAndSpeaker(ctx: Context, sz: Float) {
+            muteBtn = Stage.ctl(ctx, "Mute", CallKit.MIC_ON, sz) { session.toggleMute() }
+            speakerBtn = Stage.ctl(ctx, "Speaker", CallKit.SPEAKER, sz) { session.toggleSpeaker() }
+        }
+
+        /** the voice call (his pick 12 B): the white page with the two of us, and under it the four buttons in a white card */
+        private fun buildPair(ctx: Context, col: LinearLayout, scene: FrameLayout) {
+            val s = session
+            val time = Tf.col(ctx)
+            time.addView(title, Tf.ll()); time.addView(clock, Tf.ll())
+            time.addView(infoB.free().apply { maxLines = 1; setTextColor(One.SUB) }, Tf.ll(t = 2f))
+            val rec = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false }
+            rec.addView(recButtons(ctx), Tf.ll())
+            val price = Tf.row(ctx, Gravity.CENTER)
+            price.addView(infoCoin.free(), Tf.ll(Ui.dpi(16f), Ui.dpi(16f), r = 5f)); price.addView(infoA.free())
+            rec.addView(price, Tf.ll(t = 9f))
+            val p = CallPair(ctx, time, rec)
+            name.maxWidth = Ui.dpi(120f); name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(16f))
+            p.tags(name.free(), heart.free())
+            heart.layoutParams = heart.layoutParams.apply { width = Ui.dpi(26f); height = Ui.dpi(26f) }
+            pair = p
+            scene.addView(p, LayoutParams(-1, -1))
+            val top = Tf.row(ctx).apply { setPadding(Ui.dpi(One.SIDE), 0, Ui.dpi(One.SIDE), 0); clipChildren = false; clipToPadding = false }
+            reportBtn = One.round(ctx, CallKit.lu(CallKit.FLAG, 18f, One.INK, 2.2f), "Report this person") { openReport() }
+            top.addView(reportBtn, Tf.ll(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)))
+            top.addView(View(ctx), Tf.ll(0, 1, 1f))
+            top.addView(ticket, Tf.ll(Tf.W, Ui.dpi(WalletTicket.H)))
+            head = top
+            scene.addView(top, LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(9f) })
+            col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
+            sheet = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; isClickable = true; clipChildren = false; clipToPadding = false
+                background = Tf.box(Color.WHITE, 28f, 1f, One.EDGE); elevation = Ui.dp(3f)
+                setPadding(Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(14f))
+            }
+            muteAndSpeaker(ctx, 56f)
+            val end = Stage.end(ctx, "End", 56f) { askExitOrEnd() }
+            // voice → video (owner, 20 Nov): asks the other person; the call then costs the video price
+            videoBtn = Stage.ctl(ctx, "Video", CallKit.CAMERA, 56f) { if (s.videoAskMine) s.cancelVideoAsk() else s.askVideo() }
+            videoBtn.contentDescription = "Switch to video call"
+            sheet.addView(Stage.row(ctx, muteBtn, videoBtn, speakerBtn, end), Tf.ll(Tf.M, Tf.W))
+            col.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { leftMargin = Ui.dpi(12f); rightMargin = Ui.dpi(12f); bottomMargin = Ui.dpi(20f) })
+        }
+
+        /** the video call's white sheet: name, price and time left, Reconnect, the buttons */
         private fun buildSheet(ctx: Context) {
-            val v = builtVideo
             val s = session
             sheet = Stage.sheet(ctx)
-            if (v) {
+            run {
                 sheet.setPadding(Ui.dpi(18f), Ui.dpi(6f), Ui.dpi(18f), Ui.dpi(16f))
                 val handle = FrameLayout(ctx).apply { setOnClickListener { hideUi = true; bind() }; contentDescription = "Hide call buttons" }
                 handle.addView(View(ctx).apply { background = Tf.box(One.TINT2, 2f) }, LayoutParams(Ui.dpi(40f), Ui.dpi(4f), Gravity.CENTER))
                 sheet.addView(handle, Tf.ll(Ui.dpi(72f), Ui.dpi(18f), g = Gravity.CENTER_HORIZONTAL))
-            } else if (resources.displayMetrics.widthPixels < Ui.dpi(350f)) sheet.setPadding(Ui.dpi(16f), Ui.dpi(22f), Ui.dpi(16f), Ui.dpi(22f))   // (a small phone: room for "81 min left")
+            }
             val row = Tf.row(ctx)
             val who = Tf.col(ctx)
             val nr = Tf.row(ctx)
             // (a long name ends in "…": the Reconnect button and its mark keep their room)
             name.maxWidth = maxOf(Ui.dpi(96f), resources.displayMetrics.widthPixels - Ui.dpi(44f + 158f + 38f))
-            name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (v) 24f else 29f))
+            name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(24f))
             nr.addView(name.free(), Tf.ll())
             nr.addView(heart.free(), Tf.ll(Ui.dpi(28f), Ui.dpi(28f), l = 8f))
             who.addView(nr, Tf.ll())
@@ -679,34 +744,18 @@ class CallView(
             ir.addView(infoA.free()); ir.addView(infoB.free().apply { maxLines = 1 })
             who.addView(ir, Tf.ll(t = 3f))
             row.addView(who, Tf.ll(0, Tf.W, 1f))
-            val rec = FrameLayout(ctx).apply { clipChildren = false }
-            // owner, 28 Dec 2026: the same Reconnect button in the voice and in the video call
-            vHeartBtn = reconnectButton(ctx, false) { if (builtVideo) like(vHeartBtn, vHeartSign) else openPeer() }
-            vHeartSign = vHeartBtn.getChildAt(0)
-            rec.addView(vHeartBtn, LayoutParams(-2, Ui.dpi(46f)))
-            vGoChat = goChatPill(ctx)
-            vGoChat.visibility = GONE
-            rec.addView(vGoChat, LayoutParams(-2, Ui.dpi(46f)))
-            row.addView(rec, Tf.ll(Tf.W, Tf.W, l = 8f))
-            sheet.addView(row, Tf.ll(Tf.M, Tf.W, b = if (v) 14f else 24f))
+            row.addView(recButtons(ctx), Tf.ll(Tf.W, Tf.W, l = 8f))
+            sheet.addView(row, Tf.ll(Tf.M, Tf.W, b = 14f))
 
-            val sz = if (v) 50f else 58f
-            muteBtn = Stage.ctl(ctx, "Mute", CallKit.MIC_ON, sz) { s.toggleMute() }
-            speakerBtn = Stage.ctl(ctx, "Speaker", CallKit.SPEAKER, sz) { s.toggleSpeaker() }
-            val end = Stage.end(ctx, "End", if (v) 56f else 64f) { askExitOrEnd() }
-            if (v) {
-                camBtn = Stage.ctl(ctx, "Camera", CallKit.CAMERA, sz) { s.toggleCam() }
-                // Flip: front ↔ back camera (owner, 23 Nov: only the front camera worked on a video call)
-                val fb = Stage.ctl(ctx, "Flip", CallKit.SWITCH_CAM, sz) { flipCamera() }
-                fb.contentDescription = "Switch between front and back camera"
-                flipBtn = fb
-                sheet.addView(Stage.row(ctx, muteBtn, camBtn, fb, speakerBtn, end), Tf.ll(Tf.M, Tf.W))
-            } else {
-                // voice → video (owner, 20 Nov): asks the other person; the call then costs the video price
-                videoBtn = Stage.ctl(ctx, "Video", CallKit.CAMERA, sz) { if (s.videoAskMine) s.cancelVideoAsk() else s.askVideo() }
-                videoBtn.contentDescription = "Switch to video call"
-                sheet.addView(Stage.row(ctx, muteBtn, videoBtn, speakerBtn, end), Tf.ll(Tf.M, Tf.W))
-            }
+            val sz = 50f
+            muteAndSpeaker(ctx, sz)
+            val end = Stage.end(ctx, "End", 56f) { askExitOrEnd() }
+            camBtn = Stage.ctl(ctx, "Camera", CallKit.CAMERA, sz) { s.toggleCam() }
+            // Flip: front ↔ back camera (owner, 23 Nov: only the front camera worked on a video call)
+            val fb = Stage.ctl(ctx, "Flip", CallKit.SWITCH_CAM, sz) { flipCamera() }
+            fb.contentDescription = "Switch between front and back camera"
+            flipBtn = fb
+            sheet.addView(Stage.row(ctx, muteBtn, camBtn, fb, speakerBtn, end), Tf.ll(Tf.M, Tf.W))
         }
 
         private fun goChatPill(ctx: Context): LinearLayout = Tf.row(ctx, Gravity.CENTER).apply {
@@ -804,7 +853,8 @@ class CallView(
             badge(heart, liked)
             person.set(s.otherPhoto)
             val talks = s.peerSpeaking && !ended
-            waveL.on = talks; waveR.on = talks
+            waveL.on = talks && v; waveR.on = talks && v
+            pair?.let { it.people(s.otherPhoto, s.mePhoto); it.talk(talks, s.meSpeaking && !ended) }
 
             if (!v) {
                 filmOn = false
@@ -893,10 +943,10 @@ class CallView(
             val rate = if (s.practice) (if (s.video) 45 else 15) else s.rate
             val priced = s.showLeft && rate > 0 && (!s.practice || s.mode == CallSession.Mode.PREVIEW)
             infoCoin.visibility = if (priced) VISIBLE else GONE
-            put(infoA, if (priced) "$rate/min" else "")
+            put(infoA, if (!priced) "" else if (v) "$rate/min" else "$rate coins/min")
             put(infoB, when {
                 s.practice && s.mode != CallSession.Mode.PREVIEW -> "Demo call · nothing billed"
-                priced && left != null && !ended -> " · ${Stage.left(left, resources.displayMetrics.widthPixels < Ui.dpi(350f))}"
+                priced && left != null && !ended -> "${if (v) " · " else ""}${Stage.left(left, resources.displayMetrics.widthPixels < Ui.dpi(350f))}"
                 priced -> ""
                 else -> "Connected · HD Voice"
             })

@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -25,7 +24,8 @@ import kotlin.math.sin
 /**
  * Open Chat's floating look (owner, 29 Dec 2026, his pick C "तैरती बातें" and its film): open faces at both sides, each text in a
  * bubble with a tail and its person's colour, everything hanging in the air and moving a little; a new text pops in (first
- * the face, then the bubble). Behind it light dotted lines, small voice bars and a few outlined "TF".
+ * the face, then the bubble). Behind it small voice bars and a few outlined "TF"; a dotted line runs from one person's face to
+ * the next one's ([ChatLinks]).
  *
  * Smooth: one clock moves only the places of what is on the screen (nothing is painted again), and it rests while the
  * list is scrolled, the page is away or the phone's animations are off.
@@ -119,7 +119,68 @@ class TalkBubble(private val left: Boolean) : Drawable() {
     companion object { const val TAIL = 13f }
 }
 
-/** what hangs behind the texts: three light dotted lines, three outlined "TF", and two small voice bars that move */
+/**
+ * The dotted lines of the talk (owner, 29 Dec 2026, 19:17): none on an empty page and none for the first person alone. When
+ * somebody else answers, a line runs from the last face down to the new one, and then that face pops up; so the line grows on
+ * with the talk, and it moves up together with the texts. The same person twice: no line between.
+ *
+ * It belongs to the list's own drawing (under the rows): a scroll costs a few dots, a quiet page nothing.
+ */
+class ChatLinks : RecyclerView.ItemDecoration() {
+    /** a row of the talk, as the line sees it */
+    interface Knot {
+        /** the face's middle from the list's left edge, its top and the foot of its name from the row's top */
+        val faceX: Float; val faceTop: Float; val faceFoot: Float
+        val tint: Int
+        /** does a line come to this row from the one before / go on to the next one? where that other face hangs (x), or −1 */
+        fun before(): Float; fun after(): Float
+        /** 0 … 1: how far the line to this row has run */
+        fun run(now: Long): Float
+        fun nextTint(): Int; fun nextRun(now: Long): Float
+    }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = Ui.dp(2.8f) }
+    private val pts = FloatArray(2 * 120)
+    override fun onDraw(c: Canvas, rv: RecyclerView, state: RecyclerView.State) {
+        val now = android.os.SystemClock.uptimeMillis(); var moving = false
+        for (i in 0 until rv.childCount) {
+            val v = rv.getChildAt(i); val k = rv.getChildViewHolder(v) as? Knot ?: continue
+            val from = k.before()
+            if (from >= 0f) {
+                val run = k.run(now); if (run < 1f) moving = true
+                // the face before: the row over this one, or (when it is off the screen) a little over this row
+                val up = if (i > 0) rv.getChildAt(i - 1) else null
+                val foot = (up?.let { rv.getChildViewHolder(it) } as? Knot)?.let { up.top + it.faceFoot } ?: (v.top - Ui.dp(6f))
+                line(c, from, foot, k.faceX, v.top + k.faceTop, run, k.tint)
+            }
+            // the last row on the screen: its line goes on to the one under the edge
+            if (i == rv.childCount - 1) { val to = k.after(); if (to >= 0f) line(c, k.faceX, v.top + k.faceFoot, to, v.bottom + Ui.dp(12f), k.nextRun(now), k.nextTint()) }
+        }
+        if (moving) rv.postInvalidateOnAnimation()
+    }
+    /** small dots, evenly set, along a soft S from one face to the next, as far as it has [run] */
+    private fun line(c: Canvas, x0: Float, y0: Float, x3: Float, y3: Float, run: Float, tint: Int) {
+        if (run <= 0f) return
+        val dx = x3 - x0; val sag = Ui.dp(30f)
+        val x1 = x0 + dx * .22f; val y1 = y0 + sag; val x2 = x3 - dx * .30f; val y2 = y3 - sag
+        val gap = Ui.dp(8f); var t = 0f; var n = 0
+        while (t <= run && n < pts.size - 1) {
+            val u = 1f - t
+            pts[n++] = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3
+            pts[n++] = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3
+            val sx = 3 * u * u * (x1 - x0) + 6 * u * t * (x2 - x1) + 3 * t * t * (x3 - x2)
+            val sy = 3 * u * u * (y1 - y0) + 6 * u * t * (y2 - y1) + 3 * t * t * (y3 - y2)
+            t += gap / maxOf(Ui.dp(20f), kotlin.math.hypot(sx, sy))
+        }
+        p.color = tint
+        c.drawPoints(pts, 0, n, p)
+    }
+    companion object {
+        const val MS = 460f
+        fun ease(x: Float): Float = (1f - x).let { 1f - it * it * it }
+    }
+}
+
+/** what hangs behind the texts from the start: three outlined "TF" and two small voice bars that move (the dotted lines come only with the talk: [ChatLinks]) */
 @SuppressLint("ViewConstructor")
 class ChatSky(ctx: Context) : FrameLayout(ctx) {
     private var pic: Bitmap? = null
@@ -146,12 +207,6 @@ class ChatSky(ctx: Context) : FrameLayout(ctx) {
     private fun paint(w: Int, h: Int): Bitmap {
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(out)
         val k = w / 410f; val v = h / 700f
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f * k; strokeCap = Paint.Cap.ROUND; pathEffect = DashPathEffect(floatArrayOf(.1f, 7.5f * k), 0f) }
-        for ((d, col, y) in listOf(Triple("M-10 120C70 60 150 160 220 110S340 30 410 90", "#CFC2FF", 4f), Triple("M-10 40C90 120 170 10 260 70S360 150 420 100", "#FFD2AE", 230f), Triple("M-10 70C70 10 170 110 250 60S360 20 420 70", "#A9E8D3", 460f))) {
-            line.color = Ui.c(col)
-            c.save(); c.translate(0f, y * v); c.scale(k, k); line.strokeWidth = 2.4f; line.pathEffect = DashPathEffect(floatArrayOf(.1f, 7.5f), 0f)
-            c.drawPath(PathParser.createPathFromPathData(d), line); c.restore()
-        }
         val tf = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * k; typeface = HD.fredoka(context); textSkewX = -.2f }
         for ((x, y, s, col) in listOf(Mark(300f, 330f, 22f, "#FB7185"), Mark(26f, 215f, 20f, "#22C55E"), Mark(186f, 628f, 20f, "#F59E0B"))) { tf.textSize = s * k; tf.color = Ui.c(col); c.drawText("TF", x * k, y * v, tf) }
         return out

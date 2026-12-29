@@ -76,12 +76,15 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         var left = true
         /** it pops in when it is first shown: how long it waits (ms), −1 when it has been shown */
         var popIn = -1L
+        /** when the dotted line to this text starts to run (uptime); 0: it is there */
+        var lineAt = 0L
         var fresh = true
         val id: String get() = j.optString("id")
         val key: String get() = j.optString("client_key")
     }
     private companion object {
         const val OK = 0; const val SENDING = 1; const val FAILED = 2
+        val LINE_MINE = Ui.c("#C9BEFF")
         const val WORDS = 200
         const val KEEP = 200               // texts kept on the page
         const val EDIT_MS = 15 * 60_000L
@@ -145,6 +148,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val mid = FrameLayout(ctx)
         rv.layoutManager = lm; rv.adapter = adapter; rv.itemAnimator = null
         rv.clipToPadding = false; rv.setPadding(dpi(10f), dpi(4f), dpi(10f), dpi(16f)); rv.clipChildren = false; rv.overScrollMode = OVER_SCROLL_NEVER
+        rv.addItemDecoration(ChatLinks())
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(r: RecyclerView, dx: Int, dy: Int) { if (unseen > 0 && atEnd()) { unseen = 0; paintNew() } }
         })
@@ -718,6 +722,18 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (end) rv.post { toEnd() }
     }
 
+    // ── the dotted lines of the talk (ChatLinks): only between two different people ──
+    private fun linked(i: Int) = i > 0 && i < list.size && list[i].j.optString("user_id") != list[i - 1].j.optString("user_id") && !(mine(list[i]) && mine(list[i - 1]))
+    /** the middle of the face, from the list's left edge */
+    private fun hangs(x: Msg): Float = if (!mine(x) && x.left) dpi(10f) + Ui.dp(50f) else rv.width - dpi(10f) - Ui.dp(if (mine(x)) 29f else 41f)
+    private fun runOf(x: Msg, now: Long): Float {
+        if (x.lineAt == 0L) return 1f
+        val k = (now - x.lineAt) / ChatLinks.MS
+        if (k >= 1f) { x.lineAt = 0L; return 1f }
+        return if (k <= 0f) 0f else ChatLinks.ease(k)
+    }
+    private fun tintOf(x: Msg): Int = if (mine(x)) LINE_MINE else { val f = faceOf(x.j); androidx.core.graphics.ColorUtils.blendARGB(Friend.color(Friend.nameOf(f), f), Color.BLACK, .04f) }
+
     // ═════════════════ one text ═════════════════
     private inner class Adapter : RecyclerView.Adapter<Row>() {
         override fun getItemCount() = list.size
@@ -727,7 +743,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
 
     /** one text: the open face with the name under it, and beside it the bubble in the person's colour; mine is purple, at the right */
-    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatFloat.Floats {
+    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatFloat.Floats, ChatLinks.Knot {
         private var m: Msg = Msg(JSONObject())
         private val size = if (my) 58f else if (left) 88f else 70f
         private val maxW = minOf(dpi(252f), resources.displayMetrics.widthPixels - dpi(20f + size + 6f + 26f))
@@ -794,6 +810,18 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             if (!my) { who.setOnClickListener { person(m) }; Ui.pressable(open, .95f); open.setOnClickListener { person(m) } }
             fail.setOnClickListener { m.state = SENDING; m.tries = 0; indexOfMsg()?.let { adapter.notifyItemChanged(it) }; pump() }
         }
+        // ── the dotted line to the face before (ChatLinks) ──
+        private fun at() = bindingAdapterPosition.takeIf { it in list.indices && list[it] === m } ?: list.indexOf(m)
+        override val faceX: Float get() = hangs(m)
+        override val faceTop: Float get() = Ui.dp(9f + size * .5f)
+        override val faceFoot: Float get() = Ui.dp(9f) + if (my) Ui.dp(size * .5f) else who.height.toFloat()
+        override val tint: Int get() = tintOf(m)
+        override fun before(): Float { val i = at(); return if (linked(i)) hangs(list[i - 1]) else -1f }
+        override fun after(): Float { val i = at(); return if (i >= 0 && linked(i + 1)) hangs(list[i + 1]) else -1f }
+        override fun run(now: Long) = runOf(m, now)
+        override fun nextTint(): Int = tintOf(list[at() + 1])
+        override fun nextRun(now: Long): Float = runOf(list[at() + 1], now)
+
         /** wrote something in the last five minutes */
         fun paintDot() { if (!my) dot.isVisible = System.currentTimeMillis() - SdRules.ms(m.j.optString("created_date")) < 5 * 60_000L }
         private fun indexOfMsg() = list.indexOf(m).takeIf { it >= 0 }
@@ -811,7 +839,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 name.text = j.optString("name"); paintDot()
                 shape.colors(Color.WHITE, androidx.core.graphics.ColorUtils.blendARGB(Friend.color(Friend.nameOf(f), f), Color.BLACK, .06f))
             }
-            if (x.popIn >= 0L) { ChatFloat.enter(who, bubble, left, x.popIn); x.popIn = -1L } else if (indexOfMsg() != null && was !== x) ChatFloat.rest(who, bubble)
+            if (x.popIn >= 0L) {
+                // first the line runs here from the one who wrote before, then the face pops up at its end
+                val linked = !Lite.reducedMotion && linked(list.indexOf(x))
+                x.lineAt = if (linked) SystemClock.uptimeMillis() + x.popIn else 0L
+                ChatFloat.enter(who, bubble, left, x.popIn + if (linked) 300L else 0L); x.popIn = -1L
+            } else if (indexOfMsg() != null && was !== x) ChatFloat.rest(who, bubble)
             val again = was === x
             was = x
             val q = j.optJSONObject("reply_to")
@@ -875,6 +908,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             "number" -> { setInput("Call me 98765 43210"); send() }
             "abuse" -> { told(); setInput("tu blockedword hai"); send() }
             "sent" -> { told(); setInput("Good night everyone"); send(); main.postDelayed({ list.lastOrNull()?.let { react(it, "❤️") } }, 1200) }
+            // (the page starts empty and the texts come one after another: the dotted lines grow with them)
+            "talk" -> OpenChatDemo.talk().forEachIndexed { i, j -> main.postDelayed({ add(j) }, 1200L + i * 1500L) }
             "long" -> { setInput(List(170) { "chai" }.joinToString(" ")) }
             "keyboard" -> { input.requestFocus(); (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }
         }
@@ -895,6 +930,11 @@ object OpenChatDemo {
             .apply { if (reply != null) put("reply_to", JSONObject().put("id", reply.optString("id")).put("user_id", reply.optString("user_id")).put("name", reply.optString("name")).put("text", reply.optString("text"))) }
     }
     private fun me() = JSONObject().put("girl", Demo.girl).put("free_left", if (Demo.girl) 27 else 0).put("price", if (Demo.girl) 0 else 1).put("coins", if (scene == "nocoins") 0 else 1250)
+    fun talk(): List<JSONObject> {
+        val s = msg("Sneha", true, "Hi! Kaun kaun jaag raha hai?", 0)
+        return listOf(s, msg("Kabir", false, "Main, aur chai bhi khatam 😅", 0, reply = s), msg("Priya", true, "Koi acchi movie batao", 0), msg("Rohan", false, "Comedy dekho, mood accha rahega", 0),
+            msg("Kavya", true, "Haan! Thriller ke baad neend nahi aati", 0), msg("Kavya", true, "😂😂", 0), msg("Arjun", false, "Kal match kaun dekhega?", 0), msg("Meera", true, "Main bhi, popcorn ke saath", 0))
+    }
     fun function(name: String, p: JSONObject): Api.Result? {
         if (name != "openChat") return null
         fun ok(d: JSONObject) = Api.Result(200, d.put("ok", true), null)
