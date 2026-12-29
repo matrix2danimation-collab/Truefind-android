@@ -259,6 +259,10 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     private fun label(k: String) = CATS.firstOrNull { it.first == k }?.second
 
     val view = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    /** the ways to write to us, side by side: New message, Email us (WhatsApp under them) */
+    val ways = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    /** a message or a conversation is open: the page shows it */
+    var onForm: () -> Unit = {}
     private val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(14f)) }
     private var tickets: List<JSONObject>? = null
     private var email = ""; private var whatsapp = ""
@@ -272,8 +276,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     private var reply = ""; private var replyBusy = false
 
     init {
-        view.addView(One.section(ctx, "Contact support"), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dpi(10f) })
-        view.addView(box, LinearLayout.LayoutParams(-1, -2))
+        view.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
         render()
         load()
     }
@@ -296,6 +299,9 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
 
     private fun render() {
         box.removeAllViews()
+        paintWays()
+        // (nothing written yet: no empty box under the questions)
+        box.visibility = if (openId.isEmpty() && !writing && !failed && tickets?.isEmpty() == true) View.GONE else View.VISIBLE
         val open = tickets?.firstOrNull { PR.s(it, "id") == openId }
         when {
             open != null -> thread(open)
@@ -304,28 +310,24 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
         }
     }
 
+    private fun paintWays() {
+        ways.removeAllViews()
+        val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(One.btn(ctx, "New message", size = 15f) { openId = ""; writing = true; render(); onForm() }, LinearLayout.LayoutParams(0, Ui.dpi(50f), 1f))
+        fun more(t: String, i: () -> Intent) = One.btn(ctx, t, "soft", size = 15f) { open(i()) }
+        if (email.isNotEmpty()) row.addView(more("Email us") { Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()) }, LinearLayout.LayoutParams(0, Ui.dpi(50f), 1f).apply { leftMargin = Ui.dpi(10f) })
+        ways.addView(row, LinearLayout.LayoutParams(-1, -2))
+        if (whatsapp.isNotEmpty()) ways.addView(more("WhatsApp") { Intent(Intent.ACTION_VIEW, ("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")).toUri()) }, LinearLayout.LayoutParams(-1, Ui.dpi(50f)).apply { topMargin = Ui.dpi(10f) })
+    }
+
     private fun home() {
-        box.addView(PUi.para(ctx, "Didn't find your answer? Write to us — our team replies here and you get a notification.", 13.5f, HC.sub, 19f))
-        box.addView(PUi.iconText(ctx, "New message", Lu.Plus, 16f, Color.WHITE, 18f, 8f, One.btnBg()).apply {
-            setOnClickListener { writing = true; render() }; Ui.pressable(this, .97f)
-        }, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(12f) })
-        if (email.isNotEmpty() || whatsapp.isNotEmpty()) {
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            fun link(t: String, inner: String, go: () -> Unit) = PUi.iconText(ctx, t, inner, 14f, One.DEEP, 16f, 6f, One.btnBg("second")).apply {
-                setOnClickListener { go() }; Ui.pressable(this, .97f)
-            }
-            if (email.isNotEmpty()) row.addView(link("Email us", Lu.Mail) { open(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())) }, LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f))
-            if (whatsapp.isNotEmpty()) row.addView(link("WhatsApp", Lu.MessageCircle) { open(Intent(Intent.ACTION_VIEW, ("https://wa.me/" + whatsapp.replace(Regex("\\D"), "")).toUri())) },
-                LinearLayout.LayoutParams(0, Ui.dpi(44f), 1f).apply { if (row.isNotEmpty()) leftMargin = Ui.dpi(8f) })
-            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
-        }
         val t = tickets
         if (t == null) {
             box.addView(TfShimmer.rows(ctx, 2, bare = true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         } else if (t.isNotEmpty()) {
-            box.addView(One.section(ctx, "Your conversations", 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(4f) })
-            for (tk in t) {
-                box.addView(View(ctx).apply { setBackgroundColor(HC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
+            box.addView(One.section(ctx, "Your conversations", 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f); bottomMargin = Ui.dpi(4f) })
+            t.forEachIndexed { n, tk ->
+                if (n > 0) box.addView(View(ctx).apply { setBackgroundColor(HC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
                 val msgs = Tf.arr(tk.optJSONArray("messages"))
                 val last = msgs.lastOrNull()
                 val r = LinearLayout(ctx).apply {
@@ -538,5 +540,5 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
         }
     }
 
-    fun previewOpen(what: String) { when (what) { "new" -> { writing = true; render() }; "thread" -> tickets?.firstOrNull()?.let { openId = PR.s(it, "id"); render() } } }
+    fun previewOpen(what: String) { when (what) { "write" -> { writing = true; render(); onForm() }; "thread" -> tickets?.firstOrNull()?.let { openId = PR.s(it, "id"); render(); onForm() } } }
 }

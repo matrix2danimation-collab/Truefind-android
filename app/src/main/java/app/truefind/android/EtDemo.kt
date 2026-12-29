@@ -166,6 +166,7 @@ object EtDemo {
         return JSONObject().put("role", if (creator) "creator" else "user")
             .put("profile", JSONObject().put("name", if (creator) "Neha Verma" else "Aman Verma").put("photo", "").put("verified", creator).put("label", if (creator) "Creator" else "Member").put("joined", Et.addDays(today, -(n + 12)) + "T10:15:00"))
             .put("stats", JSONObject().put("voice_calls", 42).put("video_calls", 7).put("talk_seconds", 3 * 3600 + 25 * 60).put("gifts", 18))
+            .put("talk_week", JSONArray().apply { listOf(34, 58, 22, 0, 46, 12, 33).forEachIndexed { i, v -> put(JSONObject().put("l", Et.WDN[Et.wdOf(Et.addDays(today, i - 6))]).put("v", v * 60)) } }).put("coins", 1250)
             .put("money", money)
             .put("series", JSONObject().put("week", week).put("month", month).put("all", all))
             .put("secret", if (creator) JSONObject().put("active", false).put("until", "") else JSONObject().put("active", true).put("until", iso(-3 * 24 * 60)))

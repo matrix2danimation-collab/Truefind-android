@@ -245,6 +245,10 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     private fun isHost() = me()?.optString("role") == "host"
     /** two dancers against each other: one in the upper half, one in the lower (owner, 24 Dec 2026, his pick A), on a white page */
     private fun duel() = mode() == "battle" || mode() == "duo"
+    /** one dancer, the one who made the room (every dance since 30 Dec 2026: nobody can be added) */
+    private fun solo() = mode() == "solo"
+    /** the white room (the locked look of 24 Dec 2026; the solo room too since 30 Dec, his pick 4) */
+    private fun light() = duel() || solo()
     private fun amDancer() = me()?.optString("role") == "dancer"
     private fun onStage() = isHost() || amDancer()
     private fun dancers(): List<JSONObject> = DK.arr(st?.optJSONArray("dancers"))
@@ -528,144 +532,65 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private val spin = DotsSpinner(context, Color.WHITE)
         private var busy = false
         private var cid = DK.newId()
-        private val cover: FrameLayout
 
+        // (owner, 30 Dec 2026, his pick 3 B with only the one who dances: Home's pink Live Dance card, the avatar dancing in it,
+        // who it is, three small facts, one purple button)
         init {
             val s = st!!
             val r = s.optJSONObject("room") ?: JSONObject()
-            val mode = r.optString("mode").takeIf { DK.MODES.contains(it) } ?: "solo"
+            val hostO = r.optJSONObject("host") ?: s.optJSONObject("host") ?: JSONObject()
             val fee = s.optInt("fee")
+            setBackgroundColor(One.PAGE)
             val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            val (top, c) = header { goBack() }
+            val (pill, c) = DK.coinPill(context)
             coins = c
-            col.addView(top, DK.llp(DK.MATCH, Ui.dpi(56f)))
-            col.addView(View(context).apply { setBackgroundColor(DK.LINE) }, DK.llp(DK.MATCH, Ui.dpi(1f)))
-            val sv = ScrollView(context).apply { isVerticalScrollBarEnabled = false; clipToPadding = false }
-            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(112f)) }
+            pill.contentDescription = "Coins. Add coins"; pill.setOnClickListener { openWallet() }
+            col.addView(One.bar(context, "Live Dance", listOf(pill)) { goBack() }, DK.llp())
+            val sv = ScrollView(context).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
+            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), Ui.dpi(6f), Ui.dpi(16f), Ui.dpi(16f)) }
             sv.addView(body)
             col.addView(sv, DK.llp(DK.MATCH, 0, 1f))
-            addView(col)
 
-            // the preview card
-            cover = FrameLayout(context).apply { background = DK.stageBg(); elevation = Ui.dp(6f) }
-            DK.roundClip(cover, 26f)
-            val vh = resources.displayMetrics.heightPixels / Ui.density
-            val ch = (vh * 0.52f).coerceIn(300f, 460f)
-            body.addView(cover, DK.llp(DK.MATCH, Ui.dpi(ch)))
-            val dancers = DK.arr(s.optJSONArray("dancers"))
-            val hostO = s.optJSONObject("host") ?: r.optJSONObject("host") ?: JSONObject()
-            if (mode == "solo") {
-                cover.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; zoom = 1.06f; set(r.optJSONObject("host")?.optString("photo")) }, DK.flp())
-            } else {
-                val pair = if (mode == "battle" || mode == "team") listOf(hostO, dancers.firstOrNull { it.optInt("seat") == 1 }) else listOf(dancers.firstOrNull { it.optInt("seat") == 1 }, dancers.firstOrNull { it.optInt("seat") == 2 })
-                val lf = SlantFrame(context, true).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#5b3be8"), Ui.c("#12234e"))) }
-                val rf = SlantFrame(context, false).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#9d174d"), Ui.c("#132656"))) }
-                lf.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; set(pair[0]?.optString("photo")) }, DK.flp())
-                rf.addView(CoverView(context).apply { blur = 3f; dim = 0.85f; set(pair[1]?.optString("photo")) }, DK.flp())
-                cover.addView(object : FrameLayout(context) {
-                    override fun onLayout(changed: Boolean, l: Int, t: Int, rr: Int, b: Int) {
-                        val w = rr - l; val h = b - t
-                        val half = (w * 0.53f).toInt()
-                        lf.layout(0, 0, half, h); rf.layout(w - half, 0, w, h)
-                    }
-                    override fun onMeasure(ws: Int, hs: Int) {
-                        val w = MeasureSpec.getSize(ws); val h = MeasureSpec.getSize(hs); val half = (w * 0.53f).toInt()
-                        lf.measure(MeasureSpec.makeMeasureSpec(half, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
-                        rf.measure(MeasureSpec.makeMeasureSpec(half, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
-                        setMeasuredDimension(w, h)
-                    }
-                }.apply { addView(lf); addView(rf) }, DK.flp())
-                val vs = Ui.text(context, "VS", 48f, DK.GOLD_TEXT).apply { typeface = DK.italic(); setShadowLayer(Ui.dp(9f), 0f, Ui.dp(3f), Ui.c("#b45309")) }
-                cover.addView(vs, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER_HORIZONTAL or Gravity.TOP, t = ch * 0.34f))
-                vs.vsWobble()
-            }
-            cover.addView(ShadeView(context, intArrayOf(Ui.ca("#081125", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.9f)), floatArrayOf(0f, 0.25f, 0.45f, 1f)), DK.flp())
-            val topRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val card = FrameLayout(context).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#C80F63"), Ui.c("#F0257F"), Ui.c("#FF5FA2"))) }
+            DK.roundClip(card, 26f)
+            val ch = (resources.displayMetrics.heightPixels / Ui.density * .42f).coerceIn(230f, 356f)
+            card.addView(PartyLight(context), DK.flp())
+            card.addView(PoseView(context, if (hostO.optString("gender").lowercase().startsWith("m")) Poses.BOY_DANCE else Poses.GIRL_DANCE, ch * .9f), DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, b = 8f))
             val (lp, v) = DK.livePill(context); v.text = DK.c(r.optLong("viewers"))
-            topRow.addView(lp); topRow.addView(View(context), DK.llp(0, 1, 1f))
-            if (r.optBoolean("demo")) topRow.addView(DK.demoTag(context), DK.llp(DK.WRAP, Ui.dpi(20f), r = 6f))
-            topRow.addView(DK.tag(context, "👑 Host", true))
-            cover.addView(topRow, DK.flp(DK.MATCH, DK.WRAP, Gravity.TOP, 12f, 12f, 12f))
-            val b = r.optJSONObject("battle")
-            if (b?.optString("status") == "running") cover.addView(Ui.text(context, "Battle ${b.optInt("no")} is on now", 12.5f, Color.WHITE).apply {
-                gravity = Gravity.CENTER_VERTICAL; background = DK.pill(Ui.ca("#ff3b5c", 0.92f)); setPadding(Ui.dpi(11f), Ui.dpi(4f), Ui.dpi(11f), Ui.dpi(4f))
-                setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.SWORDS, Color.WHITE, 14f), null, null, null); compoundDrawablePadding = Ui.dpi(5f)
-            }, DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = 56f))
-            val hostRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            val avBox = FrameLayout(context).apply { clipChildren = false }
-            avBox.addView(AvatarView(context, 54f, DK.GOLD_TEXT).apply { set(r.optJSONObject("host")?.optString("photo")) }, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER, t = 8f))
-            avBox.addView(Ui.text(context, "👑", 17f, Color.WHITE, false), DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = -6f))
-            hostRow.addView(avBox)
-            val names = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(10f), 0, 0, 0) }
-            names.addView(nameWithBadge(r.optJSONObject("host")?.optString("name").orEmpty(), 18f, 16f), DK.llp(DK.WRAP, DK.WRAP))
-            names.addView(DK.t(context, r.optString("title"), 13.5f, Ui.ca("#ffffff", 0.88f), false))
-            hostRow.addView(names, DK.llp(DK.WRAP, DK.WRAP))
-            cover.addView(hostRow, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 14f, b = 82f))
-            val banner = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.ca("#36267c", 0.92f), Ui.ca("#522ff1", 0.92f))).apply { cornerRadius = Ui.dp(18f); setStroke(Ui.dpi(1.5f), Ui.ca("#ffce66", 0.85f)) }
-                setPadding(Ui.dpi(12f), Ui.dpi(9f), Ui.dpi(12f), Ui.dpi(9f))
-            }
-            banner.addView(Ui.text(context, DK.mode(mode).banner, 21f, Ui.c("#ffd98a")).apply { typeface = DK.italic(); gravity = Gravity.CENTER })
-            banner.addView(Ui.text(context, DK.mode(mode).line, 12.5f, Ui.ca("#ffffff", 0.95f), false).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(2f), 0, 0) })
-            cover.addView(banner, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, 12f, 0f, 12f, 14f))
+            card.addView(lp, DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.START, l = 14f, t = 14f))
+            if (r.optBoolean("demo")) card.addView(DK.demoTag(context), DK.flp(DK.WRAP, Ui.dpi(20f), Gravity.TOP or Gravity.END, t = 16f, r = 14f))
+            body.addView(card, DK.llp(DK.MATCH, Ui.dpi(ch)))
 
-            // 4 small cards
-            val feats = if (mode == "solo") listOf(Triple(DIcon.TICKET, "Entry fee", "$fee coins"), Triple(DIcon.GIFT, "Send gifts", "Support the host"), Triple(DIcon.MUSIC, "Song Request", "Pick the vibe"), Triple(DIcon.SHIELD_CHECK, "Safe Room", "Host can block"))
-            else listOf(Triple(DIcon.TICKET, "Entry fee", "$fee coins"), Triple(DIcon.CHECK, "Free vote", "1 vote per battle"), Triple(DIcon.GIFT, "Send gifts", "Support dancers"), Triple(DIcon.TROPHY, "Winner", "By votes only"))
-            val grid = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            feats.forEachIndexed { i, (ic, t, sub) ->
-                val gold = i == 0
-                val cell = LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-                    background = if (gold) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.c("#fffaf0"), Color.WHITE)).apply { cornerRadius = Ui.dp(16f); setStroke(Ui.dpi(1f), Ui.c("#f7d58a")) } else DK.card(16f)
-                    elevation = Ui.dp(2f)
-                    setPadding(Ui.dpi(4f), Ui.dpi(10f), Ui.dpi(4f), Ui.dpi(10f))
-                }
-                cell.addView(ImageView(context).apply { setImageDrawable(DIcon(ic, if (gold) Ui.c("#d97706") else DK.PURPLE, 22f)) })
-                cell.addView(Ui.text(context, t, 12.5f, DK.INK).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(4f), 0, 0) })
-                cell.addView(Ui.text(context, sub, 11f, if (gold) Ui.c("#92400e") else DK.SUB, gold).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dpi(2f), 0, 0) })
-                grid.addView(cell, DK.llp(0, DK.WRAP, 1f, l = if (i == 0) 0f else 3.5f, r = if (i == 3) 0f else 3.5f))
+            val who = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; clipChildren = false }
+            who.addView(AvatarView(context, 40f, One.TINT2).apply { set(hostO.optString("photo")) }, DK.llp(DK.WRAP, DK.WRAP, r = 10f))
+            who.addView(One.title(context, "${DK.first(hostO.optString("name")).ifEmpty { "Your host" }} is dancing", 26f))
+            body.addView(who, DK.llp(t = 18f))
+            body.addView(DK.t(context, listOf(r.optString("title"), r.optString("language")).filter { it.isNotBlank() }.joinToString(" · "), 15f, One.SUB, false).apply { gravity = Gravity.CENTER }, DK.llp(t = 4f))
+            val facts = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            listOf(Triple(DIcon.TICKET, "$fee coins", "one entry"), Triple(DIcon.MUSIC, "Your song", "ask for one"), Triple(DIcon.TIMER, "90 min", "at most")).forEachIndexed { n, (ic, t, sub) ->
+                facts.addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; background = Tf.box(One.SOFT, 18f); setPadding(Ui.dpi(4f), Ui.dpi(13f), Ui.dpi(4f), Ui.dpi(12f))
+                    addView(ImageView(context).apply { setImageDrawable(DIcon(ic, One.PRI, 21f)) }, DK.llp(DK.WRAP, DK.WRAP))
+                    addView(Ui.text(context, t, 14.5f, One.INK), DK.llp(DK.WRAP, DK.WRAP, t = 6f)); addView(Ui.text(context, sub, 12.5f, One.SUB, false), DK.llp(DK.WRAP, DK.WRAP, t = 1f))
+                }, DK.llp(0, DK.WRAP, 1f, l = if (n == 0) 0f else 10f))
             }
-            body.addView(grid, DK.llp(t = 12f))
-            // how it works
-            val how = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; danceCard(); setPadding(Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(10f)) }
-            how.addView(Ui.text(context, "How it works", 14f, DK.PURPLE).apply { gravity = Gravity.CENTER }, DK.llp(b = 8f))
-            val steps = if (mode == "solo") listOf("🎟️" to "Pay the entry", "👀" to "Join and watch", "🎁" to "Send gifts", "💬" to "Chat with the host", "👑" to "Host Earns")
-            else listOf("🎟️" to "Pay the entry", "⚔️" to "Watch the battle", "✅" to "Vote free", "🎁" to "Gift the dancers", "🏆" to "Winner")
-            how.addView(DK.steps(context, steps, 11f, 20f))
-            body.addView(how, DK.llp(t = 12f))
-            body.addView(DK.t(context, "One-time entry for this live. Chat and voting are free. No other charges.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(l = 4f, t = 10f, r = 4f))
+            body.addView(facts, DK.llp(t = 18f))
+            body.addView(View(context), DK.llp(1, 0, 1f))
 
-            // the pay button (fixed at the bottom)
-            val bottom = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Ui.ca("#fcfbff", 0f), Ui.c("#fcfbff"), Ui.c("#fcfbff")))
-                setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(12f))
-            }
-            errText = DK.t(context, "", 14f, DK.ERR, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
-            bottom.addView(errText, DK.llp(b = 8f))
+            errText = DK.t(context, "", 14f, One.RED, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
+            body.addView(errText, DK.llp(t = 14f))
             val btnBox = FrameLayout(context)
-            payBtn = DK.button(context, payLabel(fee), DIcon(DIcon.PLAY, Color.WHITE, 20f, Color.WHITE), One.BTN, 16f).apply {
-                background = One.btnBg("pay")
-                contentDescription = "Join the live for $fee coins"
-                setOnClickListener { pay(fee) }
-            }
+            payBtn = One.btn(context, payLabel(fee)) { pay(fee) }.apply { contentDescription = "Watch the dance for $fee coins" }
             btnBox.addView(payBtn, DK.flp(DK.MATCH, Ui.dpi(One.BTN)))
             spin.visibility = View.GONE; spin.elevation = Ui.dp(8f)
             btnBox.addView(spin, DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
-            bottom.addView(btnBox)
-            addView(bottom, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM))
+            body.addView(btnBox, DK.llp(t = 18f))
+            body.addView(DK.t(context, "One payment for this live. Gifts are your choice.", 13.5f, One.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(t = 14f))
+            addView(col)
             update()
         }
 
-        private fun payLabel(fee: Int): CharSequence {
-            val sb = SpannableStringBuilder("Join the live ·  ")
-            val at = sb.length
-            sb.append(" ").append(fee.toString())
-            sb.setSpan(CoinSpan(), at - 1, at, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            return sb
-        }
+        private fun payLabel(fee: Int): CharSequence = "Watch the dance · $fee coins"
 
         fun update() { coins.text = balance?.let { DK.n(it) } ?: "…" }
 
@@ -674,11 +599,11 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val b = balance
             if (b != null && b < fee) { showErr("You need $fee coins. You have ${DK.n(b)}.", true); return }
             busy = true; errText.visibility = View.GONE
-            payBtn.text = ""; payBtn.setCompoundDrawables(null, null, null, null); spin.visibility = View.VISIBLE
+            payBtn.text = ""; spin.visibility = View.VISIBLE
             DanceApi.call("pay", JSONObject().put("room_id", roomId).put("client_id", cid)) { r ->
                 if (closed) return@call
                 busy = false; spin.visibility = View.GONE
-                payBtn.text = payLabel(fee); payBtn.setCompoundDrawablesRelativeWithIntrinsicBounds(DIcon(DIcon.PLAY, Color.WHITE, 20f, Color.WHITE), null, null, null)
+                payBtn.text = payLabel(fee)
                 if (r.ok) {
                     screen.showToast("Welcome! Enjoy the dance 💃")
                     if (r.data.has("balance")) balance = r.data.optLong("balance")
@@ -711,7 +636,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
 
     // ════════════════════════ LIVE ════════════════════════
     private inner class LiveViews {
-        private val duel = duel()
+        private val duel = light()
         private val ink = if (duel) One.INK else Color.WHITE
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         private val infoTitle: TextView
@@ -948,7 +873,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val reserved = 54f + 60f + (if(compact || duel) 0f else if(running()) 70f else 112f) +
                 (if(running() && !onStage()) (if(duel) 0f else 88f) else if(voteBox.isVisible) 60f else 0f) +
                 (if(emojiPanel.isVisible) max(110f,emojiPanel.measuredHeight/Ui.density) else 0f)
-            val target = if(team()) min(w*.93f,h*.51f) else if(duel) h*.61f else if(mode()=="solo") min(470f,h*.48f) else min(380f,h*.4f)
+            val target = if(team()) min(w*.93f,h*.51f) else if(solo()) h*.58f else if(duel) h*.61f else min(380f,h*.4f)
             val sh = min(target, (h-reserved-84f).coerceAtLeast(0f))
             val lp = stage.box.layoutParams as LinearLayout.LayoutParams
             if(lp.height != Ui.dpi(sh)) { lp.height=Ui.dpi(sh); stage.box.layoutParams=lp }
@@ -1271,15 +1196,15 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         override fun getItemCount() = msgs.size
         override fun getItemViewType(p: Int): Int = when (msgs[p].optString("kind")) { "system" -> 0; "gift" -> 1; else -> 2 }
         override fun onCreateViewHolder(parent: ViewGroup, type: Int): RecyclerView.ViewHolder {
-            val v: View = if (type == 0) DK.t(context, "", 12.5f, if (duel()) One.SUB else Ui.c("#EBC3FF"), !duel(), 0).apply { setPadding(Ui.dpi(4f), Ui.dpi(3f), Ui.dpi(4f), Ui.dpi(3f)); setLineSpacing(0f, 1.15f) }
+            val v: View = if (type == 0) DK.t(context, "", 12.5f, if (light()) One.SUB else Ui.c("#EBC3FF"), !light(), 0).apply { setPadding(Ui.dpi(4f), Ui.dpi(3f), Ui.dpi(4f), Ui.dpi(3f)); setLineSpacing(0f, 1.15f) }
             else LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP
                 setPadding(0, Ui.dpi(3f), 0, Ui.dpi(3f))
                 addView(AvatarView(context, 30f).apply { tag = "av" })
-                addView(DK.t(context, "", if (type == 1) 13f else 14f, if (duel() && type != 1) One.INK else Color.WHITE, type == 1, 0).apply {
+                addView(DK.t(context, "", if (type == 1) 13f else 14f, if (light() && type != 1) One.INK else Color.WHITE, type == 1, 0).apply {
                     tag = "tx"; setLineSpacing(0f, 1.15f)
                     if (type == 1) { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Ui.c("#6d4cff"), Ui.c("#4C34B2"))).apply { cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
-                    else if (duel()) { background = GradientDrawable().apply { setColor(Ui.c("#F4F1FE")); cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
+                    else if (light()) { background = GradientDrawable().apply { setColor(Ui.c("#F4F1FE")); cornerRadius = Ui.dp(14f) }; setPadding(Ui.dpi(11f), Ui.dpi(5f), Ui.dpi(11f), Ui.dpi(5f)) }
                     else setPadding(0, Ui.dpi(5f), 0, 0)
                 }, DK.llp(DK.WRAP, DK.WRAP, l = 7f))
             }
@@ -1305,9 +1230,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 if (m.optInt("count") > 1) { val c0 = sb.length; sb.append(" x${m.optInt("count")}"); sb.setSpan(ForegroundColorSpan(Ui.c("#ffe08a")), c0, sb.length, 0) }
                 if (m.optString("to_name").isNotBlank()) { val t0 = sb.length; sb.append(" → ${m.optString("to_name")}"); sb.setSpan(ForegroundColorSpan(Ui.ca("#ffffff", 0.9f)), t0, sb.length, 0) }
             } else {
-                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (duel()) One.PRI else Color.WHITE), 0, sb.length, 0)
+                sb.append(m.optString("name")); sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length, 0); sb.setSpan(ForegroundColorSpan(if (light()) One.PRI else Color.WHITE), 0, sb.length, 0)
                 sb.append(" ").append(DK.tagOf(m.optString("user_id"))).append(" ")
-                if (kind == "join") { val j0 = sb.length; sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (duel()) One.SUB else Ui.c("#EFD7FF")), j0, sb.length, 0) } else sb.append(m.optString("text"))
+                if (kind == "join") { val j0 = sb.length; sb.append("joined the room"); sb.setSpan(ForegroundColorSpan(if (light()) One.SUB else Ui.c("#EFD7FF")), j0, sb.length, 0) } else sb.append(m.optString("text"))
             }
             tx.text = sb
         }
@@ -1336,7 +1261,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         private var timerBox: FrameLayout? = null
         private var bars: VoteBarsView? = null
         private var layoutSig = ""
-        private val duel = duel()
+        private val duel = light()
         private val votes = ArrayList<TextView>()
         private val tiles = ArrayList<VideoTile>()
         private var vsAnim: android.animation.ValueAnimator? = null
@@ -1408,6 +1333,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             timerText = null; timerSub = null; timerIcon = null; timerBox = null; bars = null
             val ctx = context
             votes.clear()
+            if (mode == "solo") { rebuildSolo(); return }
             if (duel) { rebuildDuel(sides, winnerId); return }
             if (mode == "team") {
                 people.addView(DanceArena.board(ctx, ::teamCell), DK.flp())
@@ -1416,43 +1342,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             val H = (box.layoutParams?.height ?: Ui.dpi(300f)).toFloat().let { if (it > 0) it else Ui.dp(300f) }
             // the stage width (before the first layout: the screen width minus the page margins)
             val W = (if (box.width > 0) box.width else resources.displayMetrics.widthPixels - Ui.dpi(16f)).toFloat()
-            if (mode == "solo") {
-                val host = hostTile()
-                val t = VideoTile(host, host.optString("user_id") == myId(), host.optBoolean("cam_off"))
-                tiles.add(t)
-                people.addView(t.view, DK.flp())
-                people.addView(ShadeView(ctx, intArrayOf(Ui.ca("#081125", 0.35f), Color.TRANSPARENT, Color.TRANSPARENT, Ui.ca("#081125", 0.7f)), floatArrayOf(0f, 0.22f, 0.62f, 1f)), DK.flp())
-                // host chip (bottom-left)
-                val chip = LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; clipChildren = false
-                    contentDescription = "Host ${host.optString("name")}"
-                    isClickable = !isHost()
-                    setOnClickListener { if (!isHost()) DanceSheets.info(screen, this@DanceRoomPage) }
-                }
-                val avBox = FrameLayout(ctx).apply { clipChildren = false }
-                avBox.addView(AvatarView(ctx, 50f, DK.GOLD_TEXT).apply { set(host.optString("photo")) }, DK.flp(DK.WRAP, DK.WRAP, Gravity.CENTER, t = 8f))
-                avBox.addView(Ui.text(ctx, "👑", 16f, Color.WHITE, false), DK.flp(DK.WRAP, DK.WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL, t = -6f))
-                chip.addView(avBox)
-                val names = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(8f), 0, 0, 0) }
-                // WRAP: in a column that is only as wide as its content, a full-width child gets squeezed to the "Host" tag's width
-                names.addView(nameWithBadge(room()?.optJSONObject("host")?.optString("name").orEmpty(), 16f, 15f).apply {
-                    maxWidth = (W * 0.62f - Ui.dp(63f)).toInt().coerceAtLeast(Ui.dpi(80f)) // web: the host chip is at most 62 % wide
-                }, DK.llp(DK.WRAP, DK.WRAP))
-                names.addView(Ui.text(ctx, if (host.optBoolean("muted")) "🔇 Host" else "Host", 11.5f, Color.WHITE).apply { background = DK.glass(); setPadding(Ui.dpi(8f), Ui.dpi(1f), Ui.dpi(8f), Ui.dpi(1f)) }, DK.llp(DK.WRAP, DK.WRAP, t = 2f))
-                chip.addView(names)
-                people.addView(chip, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.START, l = 12f, b = 14f))
-                // side buttons (bottom-right)
-                val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-                fun sb(v: View) = col.addView(v, DK.llp(Ui.dpi(46f), Ui.dpi(46f), t = if (col.isEmpty()) 0f else 9f))
-                if (!isHost()) sb(DK.emojiButton(ctx, "🎁", 46f, 22f, DK.glassOval(), "Send a gift").apply { setOnClickListener { DanceSheets.gifts(screen, this@DanceRoomPage) } })
-                val heart = DK.iconButton(ctx, DIcon(DIcon.HEART, Color.WHITE, 22f, Color.WHITE), 46f, DK.glassOval(), "Send hearts")
-                heart.setOnClickListener { burstFx.burst(heart); like() }
-                sb(heart)
-                if (!isHost()) sb(DK.iconButton(ctx, DIcon(DIcon.MUSIC, Color.WHITE, 21f), 46f, DK.glassOval(), "Request a song").apply { setOnClickListener { DanceSheets.song(screen, this@DanceRoomPage) } })
-                sb(DK.iconButton(ctx, DIcon(DIcon.SHARE, Color.WHITE, 20f), 46f, DK.glassOval(), "Share").apply { setOnClickListener { shareLive() } })
-                people.addView(col, DK.flp(DK.WRAP, DK.WRAP, Gravity.BOTTOM or Gravity.END, r = 10f, b = 14f))
-                (soon.layoutParams as FrameLayout.LayoutParams).topMargin = (H * 0.46f).toInt()
-            } else {
+            run {
                 // two slanted halves: 53 % wide each, overlapping in the middle
                 val halves = object : FrameLayout(ctx) {
                     override fun onMeasure(ws: Int, hs: Int) {
@@ -1540,6 +1430,26 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
                 people.addView(vb, DK.flp(DK.MATCH, Ui.dpi(26f), Gravity.BOTTOM, 8f, 0f, 8f, 8f))
                 (soon.layoutParams as FrameLayout.LayoutParams).topMargin = (H * 0.18f).toInt()
             }
+        }
+
+        /** the one dancer, in one big picture (owner, 30 Dec 2026): her name at its foot; hearts, songs and gifts are under it */
+        private fun rebuildSolo() {
+            val ctx = context
+            val host = hostTile()
+            val f = FrameLayout(ctx).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Ui.c("#FFE1D3"), Ui.c("#FFD0DC"))) }
+            DK.roundClip(f, 22f)
+            val t = VideoTile(host, host.optString("user_id") == myId(), host.optBoolean("cam_off"))
+            tiles.add(t)
+            f.addView(t.view, DK.flp())
+            if (!isHost()) { f.isClickable = true; f.setOnClickListener { DanceSheets.info(screen, this@DanceRoomPage) } }
+            val muted = host.optBoolean("muted") || host.optBoolean("host_muted")
+            f.addView(DK.t(ctx, DK.first(host.optString("name")) + " · Host", 14f, Color.WHITE).apply {
+                gravity = Gravity.CENTER_VERTICAL; background = DK.glass(99f, .5f); setPadding(Ui.dpi(12f), 0, Ui.dpi(10f), 0); maxWidth = Ui.dpi(220f)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, DIcon(if (muted) DIcon.MIC_OFF else DIcon.MIC, if (muted) Ui.c("#FF6B81") else Color.WHITE, 14f), null); compoundDrawablePadding = Ui.dpi(5f)
+                contentDescription = host.optString("name") + ", host" + if (muted) ", muted" else ", mic on"
+            }, DK.flp(DK.WRAP, Ui.dpi(32f), Gravity.BOTTOM or Gravity.START, l = 11f, b = 11f))
+            people.addView(f, DK.flp())
+            (soon.layoutParams as FrameLayout.LayoutParams).topMargin = Ui.dpi(16f)
         }
 
         /** one dancer in the upper half, one in the lower, "VS" between them, the time left at the top (owner, 24 Dec 2026) */
@@ -1742,7 +1652,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             tiles.forEach { it.refresh(v) }
             // "starts soon" only when the video itself is missing (not when the host simply turned the camera off)
             val hostCamOff = st?.optJSONObject("host")?.optBoolean("cam_off") == true
-            soon.visibility = if (videoOn == false && !team() && !duel && !onStage() && mode() != "duo" && !(mode() == "solo" && hostCamOff)) View.VISIBLE else View.GONE
+            soon.visibility = if (videoOn == false && !team() && (!duel || solo()) && !onStage() && mode() != "duo" && !(mode() == "solo" && hostCamOff)) View.VISIBLE else View.GONE
         }
 
         // ── gift pop-up, winner ──

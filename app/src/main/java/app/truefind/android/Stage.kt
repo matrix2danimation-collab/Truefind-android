@@ -73,7 +73,8 @@ internal object Stage {
     }
 
     /** the stage behind a page (the page starts under the phone's status bar; the picture starts at the top of the screen) */
-    class Back(ctx: Context) : View(ctx) {
+    class Back(ctx: Context) : View(ctx), UnderClock {
+        override fun clockStrip(): Drawable = Strip(context)
         private var art: Art? = null
         private var above = 0f
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }

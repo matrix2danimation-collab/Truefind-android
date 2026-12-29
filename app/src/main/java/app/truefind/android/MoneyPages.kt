@@ -74,7 +74,7 @@ internal object Money {
 
 /** the last seven days as seven bars, today's in purple; a tap on a bar shows its ₹ over it */
 @SuppressLint("ViewConstructor")
-internal class WeekBars(ctx: Context) : View(ctx) {
+internal class WeekBars(ctx: Context, private val word: (Double) -> String = GoHistoryPage::rupees) : View(ctx) {
     private var names: List<String> = List(7) { "" }
     private var values: List<Double> = List(7) { 0.0 }
     private var pick = -1
@@ -88,7 +88,7 @@ internal class WeekBars(ctx: Context) : View(ctx) {
     fun set(labels: List<String>, amounts: List<Double>) {
         if (labels == names && amounts == values) return
         names = labels; values = amounts; pick = -1
-        contentDescription = labels.zip(amounts).joinToString(", ") { (l, v) -> "$l ${GoHistoryPage.rupees(v)}" }
+        contentDescription = labels.zip(amounts).joinToString(", ") { (l, v) -> "$l ${word(v)}" }
         if (!seen && isAttachedToWindow) { seen = true; ValueAnimator.ofFloat(0f, 1f).apply { duration = 420; interpolator = CallKit.EASE_OUT; addUpdateListener { grow = it.animatedValue as Float; invalidate() }; start() } }
         invalidate()
     }
@@ -105,7 +105,7 @@ internal class WeekBars(ctx: Context) : View(ctx) {
             r.set(x - w / 2f, base - h, x + w / 2f, base)
             val round = minOf(Ui.dp(8f), h / 2f)
             c.drawRoundRect(r, round, round, bar)
-            if (i == pick) c.drawText(GoHistoryPage.rupees(values[i]), x.coerceIn(sum.measureText(GoHistoryPage.rupees(values[i])) / 2f, width - sum.measureText(GoHistoryPage.rupees(values[i])) / 2f), base - h - Ui.dp(6f), sum)
+            if (i == pick) c.drawText(word(values[i]), x.coerceIn(sum.measureText(word(values[i])) / 2f, width - sum.measureText(word(values[i])) / 2f), base - h - Ui.dp(6f), sum)
             day.typeface = if (i == n - 1) Ui.bold else Ui.regular; day.color = if (i == n - 1) One.INK else One.SUB
             c.drawText(names.getOrElse(i) { "" }, x, base + Ui.dp(17f), day)
         }

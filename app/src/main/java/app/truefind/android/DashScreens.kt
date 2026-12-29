@@ -143,7 +143,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         wrap.addView(column, FrameLayout.LayoutParams(m.pi(390f), -2, Gravity.CENTER_HORIZONTAL))
         scroll.addView(wrap, FrameLayout.LayoutParams(-1, -2))
         val page = Tf.col(ctx)
-        page.addView(One.bar(ctx, "My Dashboard") { pages.historyBack() }, Tf.ll(Tf.M, Tf.W))
+        page.addView(One.bar(ctx, "My dashboard") { pages.historyBack() }, Tf.ll(Tf.M, Tf.W))
         page.addView(scroll, Tf.ll(Tf.M, 0, 1f))
         addView(page, LayoutParams(-1, -1))
         pull = PagePull(this, topDp = 62f, canPull = { shown && isShown && mine == null && !scroll.canScrollVertically(-1) }) { done -> pullDone.add(done); main.removeCallbacks(retryRun); refresh(); if (!inFlight) told() }
@@ -178,11 +178,12 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         if (on && !was) {
             render()
             if (!pages.signedIn) return
+            loadFollow()
             load()
             listen()
             main.removeCallbacks(tick); main.postDelayed(tick, 30_000)
         } else if (!on && was) stopListening()
-        if (!pages.signedIn && d != null) { d = null; render() }
+        if (!pages.signedIn && d != null) { d = null; follow = null; render() }
     }
 
     fun onAppVisible(v: Boolean) { appVisible = v; if (v && shown) refresh() }
@@ -300,9 +301,9 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             addView(TfLoader(ctx, 14f * m.z), LinearLayout.LayoutParams(m.pi(14f), m.pi(14f)))
             addView(DashK.t(ctx, m, if (data != null) "Updating your numbers…" else "Loading your numbers…", 12.5f, DashK.SUB))
         }, DashK.lp(m, -1f, -2f))
+        if (!loading && !creator) { member(data!!); if (y > 0) scroll.post { scroll.scrollTo(0, y) }; return }
         column.addView(meCard(data, loading, creator), DashK.lp(m, -1f, -2f))
         column.addView(stats(data, loading, creator), DashK.lp(m, -1f, -2f))
-        if (!loading && !creator) column.addView(planCard(data!!), DashK.lp(m, -1f, -2f))
         if (loading || creator) {
             column.addView(moneyCard(data, loading, creator), DashK.lp(m, -1f, -2f))
             if (creator) column.addView(sdRow(), DashK.lp(m, -1f, -2f))
@@ -312,6 +313,81 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         if (!loading && data!!.optBoolean("partial") && err.isEmpty()) column.addView(DashK.t(ctx, m, "Some numbers could not load right now. Open again in a moment to refresh.", 12f, DashK.SUB).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
         if (err.isNotEmpty() && data != null) column.addView(DashK.t(ctx, m, "Could not refresh just now. Showing the last numbers.", 12f, One.RED).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
         if (y > 0) scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    /**
+     * A member's own page (owner, 30 Dec 2026, his pick 6 A, like My money): the purple card with his talk time and his avatar, the
+     * last seven days, the Reconnect plan, and Followers · Following · Coins.
+     */
+    private fun member(data: JSONObject) {
+        val ctx = context
+        val st = data.optJSONObject("stats"); val p = data.optJSONObject("profile")
+        val sec = DashK.num(st?.opt("talk_seconds"))
+        val hero = FrameLayout(ctx).apply { background = One.hero(24f); clipToOutline = true }
+        val words = Tf.col(ctx).apply { setPadding(Ui.dpi(20f), Ui.dpi(20f), 0, Ui.dpi(20f)) }
+        words.addView(Tf.t(ctx, "You have talked for", 14f, Ui.c("#E4DCFF"), false))
+        words.addView(One.title(ctx, Money.talk(sec), 32f, Color.WHITE), Tf.ll(t = 2f))
+        words.addView(Tf.t(ctx, "${DashK.plain(st?.opt("voice_calls"))} voice · ${DashK.plain(st?.opt("video_calls"))} video calls", 14f, Ui.c("#E4DCFF"), false), Tf.ll(t = 6f))
+        words.addView(Tf.t(ctx, "Talk now", 14f, One.DEEP).apply {
+            gravity = Gravity.CENTER; background = Tf.box(Color.WHITE, 999f); setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), 0)
+            setOnClickListener { go("/explore") }; Ui.pressable(this, .97f)
+        }, Tf.ll(Tf.W, Ui.dpi(40f), t = 16f))
+        val raw = TrueFindArt.selected(MyRing.avatar)?.let { "asset:$it" } ?: Et.s(p, "photo")
+        hero.addView(HeroFace(ctx, raw), FrameLayout.LayoutParams(Ui.dpi(168f), -1, Gravity.END or Gravity.BOTTOM))
+        hero.addView(words, FrameLayout.LayoutParams(-1, -2))
+        column.addView(hero, LinearLayout.LayoutParams(-1, -2))
+
+        val week = Et.objs(data.optJSONArray("talk_week"))
+        if (week.isNotEmpty()) {
+            val c = Tf.col(ctx)
+            c.addView(Tf.row(ctx).apply {
+                addView(One.section(ctx, "Talk time, last 7 days"), Tf.ll(0, Tf.W, 1f))
+                addView(Tf.t(ctx, Money.talk(week.sumOf { DashK.num(it.opt("v")) }), 14f, One.DEEP))
+            }, Tf.ll(Tf.M, Tf.W))
+            c.addView(WeekBars(ctx) { Money.talk(it) }.apply { set(week.map { it.optString("l").take(1) }, week.map { DashK.num(it.opt("v")) }) }, Tf.ll(Tf.M, Tf.W, t = 4f))
+            column.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
+        }
+        column.addView(planCard(data), DashK.lp(m, -1f, -2f))
+        val three = Tf.row(ctx)
+        fun box(v: String, l: String, i: Int, tap: (() -> Unit)?) = three.addView(Tf.col(ctx, Gravity.CENTER).apply {
+            background = Tf.box(One.SOFT, 18f)
+            addView(One.title(ctx, v, 20f)); addView(Tf.t(ctx, l, 13f, One.SUB, false), Tf.ll(t = 2f))
+            if (tap != null) { setOnClickListener { tap() }; Ui.pressable(this, .97f) }
+        }, Tf.ll(0, Ui.dpi(74f), 1f, l = if (i > 0) 10f else 0f))
+        val f = follow
+        box(if (f == null) "–" else ProfileHead.short(f[0]), "Followers", 0) { go("/profile?people=followers") }
+        box(if (f == null) "–" else ProfileHead.short(f[1]), "Following", 1) { go("/profile?people=following") }
+        box(if (data.has("coins")) DashK.plain(data.opt("coins")) else "–", "Coins", 2) { go("/wallet") }
+        column.addView(three, LinearLayout.LayoutParams(-1, -2))
+        if (data.optBoolean("partial")) column.addView(DashK.t(ctx, m, "Some numbers could not load right now. Open again in a moment to refresh.", 12f, DashK.SUB).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
+    }
+    /** my avatar at the right of the purple card, standing on its lower edge; an own photo in its soft shape */
+    private class HeroFace(ctx: Context, raw: String) : View(ctx) {
+        private var b: android.graphics.Bitmap? = null
+        private val own = Friend.nameOf(raw) == null
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val r = android.graphics.RectF()
+        init {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            val got = { x: android.graphics.Bitmap? -> b = x; invalidate() }
+            if (own) { if (raw.isNotEmpty()) Friend.open(ctx, raw, Ui.dpi(120f), Friend.kind(null, raw), 0, got) } else Friend.stand(ctx, Friend.nameOf(raw)!!, Ui.dpi(230f), got)
+        }
+        override fun onDraw(c: Canvas) {
+            val x = b ?: return; val w = width.toFloat(); val h = height.toFloat()
+            if (own) { val s = Ui.dp(120f); val pad = s * Friend.PAD; val l = w - s - Ui.dp(20f); val t = (h - s) / 2f; r.set(l - pad, t - pad, l + s + pad, t + s + pad) }
+            else {
+                // (the picture has [Friend.STAND_PAD] of its height round it)
+                val hh = h * .93f; val full = hh * (1 + Friend.STAND_PAD * 2); val fw = full * x.width / x.height
+                val cx = w - Ui.dp(82f); val low = h + hh * (Friend.STAND_PAD + .02f)
+                r.set(cx - fw / 2f, low - full, cx + fw / 2f, low)
+            }
+            c.drawBitmap(x, null, r, p)
+        }
+    }
+    /** followers · following (null: not asked yet) */
+    private var follow: LongArray? = null
+    private fun loadFollow() = Api.invoke("follow", JSONObject().put("action", "counts")) { r ->
+        if (!r.ok || !r.data.has("followers")) return@invoke
+        follow = longArrayOf(r.data.optLong("followers"), r.data.optLong("following")); shownJson = ""; render()
     }
 
     private fun monthYear(iso: String): String { val t = Tf.ms(iso, plainUtc = true); return if (t <= 0) "" else java.text.SimpleDateFormat("MMM yyyy", Locale("en", "IN")).format(java.util.Date(t)) }

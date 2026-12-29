@@ -215,6 +215,8 @@ internal class OpenFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
     }
     fun set(raw0: String?, shape: Int = -1, tone: Int = 0) = set(listOf(raw0.orEmpty()), shape, tone)
 
+    /** the picture that shows now */
+    val picture: Bitmap? get() = bmp
     override fun onMeasure(w: Int, h: Int) = Ui.dpi(sizeDp).let { setMeasuredDimension(it, it) }
     override fun onDraw(c: Canvas) {
         val b = bmp

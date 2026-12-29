@@ -117,14 +117,14 @@ internal object LiveDemo {
         }
     }
 
-    // ───────── Live Dance: a battle between two dancers ─────────
-    /** 1 and 5 = a battle, 2 = solo, 3 = two dancers and a host, 4 = 5 v 5; 9 = not paid yet */
-    private fun danceMode(k: Int) = when (k) { 2 -> "solo"; 3 -> "duo"; 4 -> "team"; else -> "battle" }
+    // ───────── Live Dance ─────────
+    /** every dance is the host's alone (30 Dec 2026); 9 = not paid yet */
+    private fun danceMode(@Suppress("UNUSED_PARAMETER") k: Int) = "solo"
     private fun danceRoom(k: Int): JSONObject {
         fun side(i: Int) = person(i).let { p -> JSONObject().put("user_id", p.optString("user_id")).put("name", p.optString("name")).put("photo", p.optString("photo")) }
         val battle = JSONObject().put("id", "battle-$k").put("no", 1).put("status", "running").put("minutes", 15).put("started_at", iso(began)).put("ends_at", iso(began + 900_000L)).put("ended_at", JSONObject.NULL)
             .put("a", side(k * 2)).put("b", side(k * 2 + 2)).put("votes_a", 120 + asked * 3).put("votes_b", 110 + asked * 4).put("gifts_a", asked * 2).put("gifts_b", asked).put("winner", "")
-        return JSONObject().put("id", "demo-dance-$k").put("code", "TD-36684$k").put("title", "Dance Battle Night").put("language", "Hindi").put("mode", danceMode(k)).put("live", true).put("live_since", iso(began - 900_000L))
+        return JSONObject().put("id", "demo-dance-$k").put("code", "TD-36684$k").put("title", "Late Night Dance").put("language", "Hindi").put("mode", danceMode(k)).put("live", true).put("live_since", iso(began - 900_000L))
             .put("viewers", 800 - k * 41).put("fee", 50).put("host", person(k * 2).put("verified", true)).put("battle", battle).put("top", JSONArray().put(person(5).put("coins", 900)).put(person(7).put("coins", 640)))
             .put("demo", false).put("demo_fill", false)
     }

@@ -172,7 +172,8 @@ brand7)
   shot set-security $P $X settings=security
   shot set-refer $P $X settings=refer
   shot set-help $P $X settings=help
-  shot set-help-new $P $X settings=help,new
+  shot set-help-end $P $X settings=help,end
+  shot set-help-new $P $X settings=help,write
   shot set-help-thread $P $X settings=help,thread
   ;;
 esac

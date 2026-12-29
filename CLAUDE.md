@@ -227,3 +227,27 @@
   "Stop and check" opens after 4 seconds, else it stops at 8. He threw out four quite different login designs (C–F): never change these
   avatars for others. The pictures are read beside the page and let go when sign-up is over (`StageArt`). Checks: sets `login`, `login30`,
   `loginsmall`, `loginwalk`, `loginwalk30`, `scalelogin`.
+- **One brand everywhere (owner, 30 Dec 2026: "एक जैसा फ़ॉन्ट साइज, एक जैसा कलर … ब्रांडेड यूआई"):**
+  - **Word sizes stand on two ladders** (`One.step`, `One.titleStep`): Lato 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 22, Fredoka 16 · 18 · 20 · 22 · 24 · 28 · 32.
+    `Tf.t`, `T36.t`, `Ui.text`, `LK.t` and `One.title` put any size on them by themselves; nothing under 11. Main buttons are `One.BTN` = 54 high.
+    Labels in sentence case ("Edit profile", "End call"). The foot of Profile and Settings is the final logo, never grey words.
+  - **The strip behind the phone's clock takes the page's own colour (his pick 10 A; `ClockStrip.kt`)**: white over white (dark clock), purple
+    over the purple stage, dark over a camera, dimmed under a pop-up. It looks at the big views itself; a page that paints itself in `onDraw`
+    says what goes on behind the clock (`UnderClock`). The navy of 3 Dec is gone: don't bring it back.
+  - **Avatars that mean something** (`Poses.kt`, `assets/truefind/poses`): unplugged cable, wrench, shrug, phone with an arrow, coins, hourglass,
+    shield, headset, two dancers. Use these, in this look; no other drawing beside them.
+  - **Message pages, 1 C** (`AppStatus.statusPage`): No internet, We'll be back soon, Something went wrong, New update are alike: very light page,
+    logo, the avatar rising out of a white card.
+  - **After a payment, 2 B** (`WalletScreen.showResult`): done, on its way and failed are alike: white page, avatar between two voice waves, words,
+    the receipt's lines; "Start talking" (Home) and "Back to wallet" (the coins fly there).
+  - **Reconnect plans, 5 B** (`ReconnectSheet.kt`): a white pop-up from below, three upright cards, the picked one bigger and purple, a yellow "Popular".
+  - **A member's My dashboard, 6 A** (`DashScreens.member`): purple card "You have talked for …" with his avatar, last 7 days, plan, three numbers.
+    The days come from the server (`talk_week` of getDashboard), never made up. A girl who earns keeps My money.
+  - **Profile, 7 C** (`ProfileScreen.renderNow`): white card with the avatar out of its top, three numbers, the bio; Edit / Share profile; four coloured
+    boxes (Weekly top creators, My dashboard / My money, My avatar, Bring a friend). **Log out is in Settings only.**
+  - **Become a Host / Creator, 8 A** (`PApply`): avatar with the shield, "Three small steps", the steps in one card.
+  - **Help & support, 9 A** (`PInfo`): purple stage with the girl at the headset; New message · Email us; the questions open with a tap.
+- **Live Dance: only the one who makes the room dances (owner, 30 Dec 2026: "वही डांस कर पाएगा, ना किसी को ऐड कर सकता है"):** no battles, no teams, no
+  votes, nobody can be added; everyone else watches (one entry, songs, hearts, gifts, chat). The server makes every dance "solo", also for an older app.
+  The room is white with one big picture (`rebuildSolo`); the page before it is **3 B**, Home's pink card with one dancer (girl or boy as the host).
+  This takes the place of "two dancers unless Edit picks another kind" and of the 1-vs-1 room above (its code stays, no room uses it).

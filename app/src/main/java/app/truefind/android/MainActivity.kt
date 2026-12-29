@@ -339,7 +339,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightNavigationBars = true
         }
-        navyStatusBar()
+        phoneBar()
 
         // (PageHost: pages that were shown once stay ready while hidden, so coming back to them is only a move)
         root = PageHost(this).apply { clipChildren = false }
@@ -354,7 +354,7 @@ class MainActivity : ComponentActivity() {
         // mode, and some of those switches lost the frame the app was waiting for: Home stood still and had to start again
         // (App Health: 21 restarts in 11 days, none before the ask, none on a phone that ignores it). What made 90 heavy
         // then is gone: moving things draw in every other frame there (FrameGate), cards are drawn once.
-        addNavyStrip()
+        addClockStrip()
         if (savedInstanceState == null) showOpening()
         // the Reconnect page ends exactly where its bar starts — checked again whenever the screen's edges change
         // (the phone's insets can arrive after the page was sized: a white band showed between the page and the bar)
@@ -364,7 +364,7 @@ class MainActivity : ComponentActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            navyStripHeight(bars.top)
+            clockHeight(bars.top)
             // Reconnect's bar (the page's blush) runs on down over the phone's own button strip
             if (::sdNav.isInitialized && sdNav.below != bars.bottom) {
                 sdNav.below = bars.bottom
@@ -1315,19 +1315,28 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var appBg: AppBackground
 
-    // ═════════════════ the phone's status bar: dark navy blue on every page (owner, 3 Dec 2026) ═════════════════
-    // Welcome, login / logout, Home, Explore, chats, Profile, Wallet, calls, games — every page, at all times,
-    // with a white clock, network and battery. The phone paints its own bar navy (older phones), and a navy strip
-    // laid over the very top of the window covers it on every phone (Android 15 and up no longer paint it), so no
-    // page's own colour or opening animation (the Games button's white) can show under the clock.
-    private val NAVY = Color.rgb(11, 26, 69)   // #0B1A45, dark navy blue
-    private var navyStrip: View? = null
+    // ═════════════════ the phone's status bar: the page's own colour (owner, 30 Dec 2026, his pick 10 A) ═════════════════
+    // White over a white page with a dark clock, purple over the purple stage, dark over a camera ([ClockStrip] looks at
+    // what stands under it). From 3 Dec until then it was navy on every page. The phone paints its own bar in the same
+    // colour (older phones), and a strip laid over the very top of the window covers it on every phone (Android 15 and
+    // up no longer paint it), so nothing that opens or slides can show under the clock.
+    private var clockView: View? = null
+    private lateinit var clock: ClockStrip
+    private var clockColor = Color.WHITE
 
-    /** the phone's own status bar in navy, white clock and icons */
-    private fun navyStatusBar() {
+    /** the strip and the phone's own bar: [own] a page's drawing, else the plain colour [c] */
+    private fun paintClock(own: android.graphics.drawable.Drawable?, c: Int) {
+        clockColor = c
+        clockView?.background = own ?: android.graphics.drawable.ColorDrawable(c)
+        if (opening != null) return   // (the opening film has the whole screen; it hands over as it goes)
+        phoneBar()
+    }
+    private fun phoneBar() {
         @Suppress("DEPRECATION")
-        window.statusBarColor = NAVY
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+        window.statusBarColor = clockColor
+        val w = WindowCompat.getInsetsController(window, window.decorView)
+        val light = ClockStrip.light(clockColor)
+        if (w.isAppearanceLightStatusBars != light) w.isAppearanceLightStatusBars = light
     }
 
     private var opening: OpeningView? = null
@@ -1359,14 +1368,14 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.SELF_UPDATE && !i.hasExtra("opening_show") && i.extras?.keySet()?.any { it.startsWith("tf_") } == true) return
         val decor = window.decorView as? ViewGroup ?: return
         val v = OpeningView(this)
-        v.strip = { navyStrip?.layoutParams?.height ?: 0 }
-        v.stripColor = NAVY
+        v.strip = { clockView?.layoutParams?.height ?: 0 }
+        v.stripColor = Color.WHITE
         root.alpha = 0f
-        // (the purple page goes up behind the clock; the film shows the navy strip itself as the curtain closes)
-        navyStrip?.alpha = 0f
+        // (the purple page goes up behind the clock, white as the curtain closes)
+        clockView?.alpha = 0f
         @Suppress("DEPRECATION")
         window.statusBarColor = Color.TRANSPARENT
-        v.onPage = { root.alpha = 1f; navyStrip?.alpha = 1f; navyStatusBar() }
+        v.onPage = { root.alpha = 1f; clockView?.alpha = 1f; clock.look(); phoneBar() }
         // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
         if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {
@@ -1385,32 +1394,32 @@ class MainActivity : ComponentActivity() {
         decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
-    /** the navy strip over the top of the whole window (above every page, layer and opening animation) */
-    private fun addNavyStrip() {
+    /** the strip over the top of the whole window (above every page, layer and opening animation) */
+    private fun addClockStrip() {
         val decor = window.decorView as? ViewGroup ?: return
         val v = View(this).apply {
-            setBackgroundColor(NAVY)
+            setBackgroundColor(Color.WHITE)
             outlineProvider = null                 // no shadow under it
             translationZ = Ui.dp(5000f)            // above everything else laid over the window
             isClickable = false; isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         decor.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP))
-        navyStrip = v
+        clockView = v
+        clock = ClockStrip(root) { own, c -> paintClock(own, c) }
+        root.viewTreeObserver.addOnPreDrawListener { if (!isDestroyed) clock.frame(); true }
         ViewCompat.getRootWindowInsets(decor)?.let {
-            navyStripHeight(it.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top)
+            clockHeight(it.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top)
         }
     }
 
     // (taken back in onDestroy: a closed window must not stay in memory)
-    private val stageChanged: () -> Unit = { paintStrip() }
+    private val stageChanged: () -> Unit = { if (::clock.isInitialized) clock.look() }
     private val nightChanged: () -> Unit = { root.post { if (!isDestroyed && !nightStrips()) update() } }
-    /** the strip behind the phone's clock: navy; over a call page the top of its own purple stage (his pick 12 C, 28 Dec 2026) */
-    private fun paintStrip() { navyStrip?.background = if (CallKit.stageOn) Stage.Strip(this) else android.graphics.drawable.ColorDrawable(NAVY) }
 
     /** the strip is exactly as tall as the phone's status bar */
-    private fun navyStripHeight(h: Int) {
-        val v = navyStrip ?: return
+    private fun clockHeight(h: Int) {
+        val v = clockView ?: return
         val lp = v.layoutParams ?: return
         if (lp.height == h) return
         lp.height = h
@@ -1453,8 +1462,6 @@ class MainActivity : ComponentActivity() {
         if (stripNow == col) return
         stripNow = col
         appBg.top = col
-        // (3 Dec 2026: whatever the page's own top colour, the phone's status bar stays navy with a white clock)
-        navyStatusBar()
     }
     private fun sdBottom(on: Boolean) {
         root.clipToPadding = !on
@@ -2401,6 +2408,7 @@ class MainActivity : ComponentActivity() {
     } catch (e: Exception) { false }
 
     override fun onDestroy() {
+        if (::clock.isInitialized) clock.stop()
         if (CallKit.onStageChanged === stageChanged) CallKit.onStageChanged = null
         if (CallKit.onNightChanged === nightChanged) CallKit.onNightChanged = null
         AppHealth.unstick = null

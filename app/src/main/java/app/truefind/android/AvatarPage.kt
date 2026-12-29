@@ -181,7 +181,8 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
     }
 
     /** the stage: the Live cards' purple, a light behind the avatar, a few stars, the soft shadow it stands in */
-    private class StageView(ctx: Context) : View(ctx) {
+    private class StageView(ctx: Context) : View(ctx), UnderClock {
+        override fun clockStrip(): android.graphics.drawable.Drawable = android.graphics.drawable.ColorDrawable(Ui.c("#3A1BB8"))
         private var foot = 0
         private var cur: Bitmap? = null
         private var key = ""

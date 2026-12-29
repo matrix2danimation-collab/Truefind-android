@@ -2485,11 +2485,13 @@ class WalletScreen(
             alpha = 0f
         }
         val col = WMax(ctx, 400f).apply { gravity = Gravity.CENTER_HORIZONTAL }
-        fun sign(icon: String, color: Int, bg: Int, size: Float): FrameLayout = FrameLayout(ctx).apply {
-            background = WV.oval(bg)
-            addView(WIcons.view(ctx, icon, color, size).apply { layoutParams = LayoutParams(Ui.dpi(size), Ui.dpi(size), Gravity.CENTER) })
-        }
-        fun head(words: String): TextView = One.title(ctx, words, 24f).apply { gravity = Gravity.CENTER; maxLines = 2 }
+        // (owner, 30 Dec 2026, his pick 2 B: the three answers alike — a white page, the avatar who shows it between two voice
+        // waves, the words, the receipt's lines, the button at the foot)
+        val low = WV.box(ctx, true)
+        fun pose(name: String) = col.addView(PoseHead.view(ctx, name, 216f), LinearLayout.LayoutParams(resources.displayMetrics.widthPixels, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        fun foot(b: View) = low.addView(b, WV.lp(WV.MATCH, Ui.dpi(One.BTN), t = 18f))
+        fun quiet(s: String, go: () -> Unit) = low.addView(One.textBtn(ctx, s, go), WV.lp(WV.MATCH, Ui.dpi(48f), t = 6f))
+        fun head(words: String): TextView = One.title(ctx, words, 28f).apply { gravity = Gravity.CENTER; maxLines = 2 }
         when (f.step) {
             "processing" -> {
                 col.addView(WSpinner(ctx, 80f, One.PRI).apply { contentDescription = "Processing" }, WV.lp(Ui.dpi(80f), Ui.dpi(80f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
@@ -2498,15 +2500,11 @@ class WalletScreen(
                 col.addView(WV.text(ctx, "Please do not close the app", 13.5f, One.HINT).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 4f))
             }
             "done" -> {
-                val circle = FrameLayout(ctx).apply { background = WV.oval(One.ONLINE) }
-                val check = WCheckView(ctx)
-                circle.addView(check, LayoutParams(Ui.dpi(46f), Ui.dpi(46f), Gravity.CENTER))
-                col.addView(circle, WV.lp(Ui.dpi(92f), Ui.dpi(92f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                popIn(circle); check.start()
-                col.addView(head("Payment successful"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
+                pose(Poses.COINS)
+                col.addView(head("Payment done!"), WV.lp(WV.MATCH, WV.WRAP, t = 12f))
                 val r = WV.box(ctx, false, Gravity.CENTER)
-                r.addView(WCoins.flat(ctx, 34f))
-                r.addView(WV.text(ctx, wRupees(coinsAdded), 40f, WC.ink, true), WV.lp(WV.WRAP, WV.WRAP, l = 8f))
+                r.addView(WCoins.flat(ctx, 30f))
+                r.addView(One.title(ctx, wRupees(coinsAdded), 36f), WV.lp(WV.WRAP, WV.WRAP, l = 8f))
                 col.addView(r, WV.lp(WV.MATCH, WV.WRAP, t = 6f))
                 col.addView(WV.text(ctx, "coins added to your ${if (secret) "Reconnect" else "True Find"} wallet", 14f, WC.sub).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 2f))
                 val card = WV.card(ctx, 16f, 4f)
@@ -2517,38 +2515,35 @@ class WalletScreen(
                 if (f.ref.isNotEmpty()) card.addView(WV.row(ctx, "Reference", if (f.ref.startsWith("GPA.")) f.ref else f.ref.takeLast(12).uppercase()))
                 card.addView(WV.row(ctx, "New balance", "${wRupees(coins)} coins", last = true, valueColor = WC.green))
                 col.addView(card, WV.lp(WV.MATCH, WV.WRAP, t = 18f))
-                col.addView(WV.primary(ctx, "Done").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 18f))
+                foot(WV.primary(ctx, "Start talking").apply { setOnClickListener { closeFlow(); go("/", null) } })
+                quiet("Back to wallet") { closeFlow() }
             }
             "pending" -> {
                 // paid at Google, not confirmed yet (a UPI payment can take a few minutes): the coins come by themselves
-                val circle = sign(WIcons.CLOCK, One.AMBER, One.AMBER_BG, 46f)
-                col.addView(circle, WV.lp(Ui.dpi(88f), Ui.dpi(88f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                popIn(circle)
-                col.addView(head("Payment pending"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
-                col.addView(WV.text(ctx, "Your ${wRupees(f.pack.coins)} coins will be added as soon as Google confirms the payment. UPI can take a few minutes — you can close this screen.",
-                    14.5f, One.SUB, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
-                col.addView(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
+                pose(Poses.WAIT)
+                col.addView(head("Payment is on its way"), WV.lp(WV.MATCH, WV.WRAP, t = 14f))
+                col.addView(WV.text(ctx, "Your ${wRupees(f.pack.coins)} coins come as soon as Google confirms the payment. UPI can take a few minutes. You can close this page.",
+                    15.5f, One.SUB, false, 22f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+                foot(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } })
             }
             else -> {
-                val circle = sign(WIcons.X, One.RED, One.RED_BG, 44f)
-                col.addView(circle, WV.lp(Ui.dpi(88f), Ui.dpi(88f)).apply { gravity = Gravity.CENTER_HORIZONTAL })
-                popIn(circle)
-                col.addView(head("Payment failed"), WV.lp(WV.MATCH, WV.WRAP, t = 20f))
-                col.addView(WV.text(ctx, f.error, 14.5f, One.SUB, false, 21f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
+                pose(Poses.OOPS)
+                col.addView(head("Payment failed"), WV.lp(WV.MATCH, WV.WRAP, t = 14f))
+                col.addView(WV.text(ctx, f.error, 15.5f, One.SUB, false, 22f).apply { gravity = Gravity.CENTER }, WV.lp(WV.MATCH, WV.WRAP, t = 8f))
                 col.addView(WV.text(ctx, if (f.method == "gplay") "If money was taken, your coins are added by themselves — open the Wallet again in a little while."
                     else "If money was debited, your bank returns it in 3–5 working days.", 13f, One.HINT, false, 18f).apply { gravity = Gravity.CENTER },
                     WV.lp(WV.MATCH, WV.WRAP, t = 6f))
-                col.addView(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } }, WV.lp(WV.MATCH, Ui.dpi(50f), t = 22f))
-                col.addView(WV.text(ctx, "Get help", 14.5f, One.PRI, true).apply {
-                    gravity = Gravity.CENTER
-                    isClickable = true
-                    setOnClickListener { closeFlow(); goToHelp() }
-                }, WV.lp(WV.MATCH, Ui.dpi(44f), t = 10f))
+                foot(WV.primary(ctx, "Back to wallet").apply { setOnClickListener { closeFlow() } })
+                quiet("Get help") { closeFlow(); goToHelp() }
             }
         }
         val sc = ScrollView(ctx).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }
-        val center = FrameLayout(ctx).apply { setPadding(Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f), Ui.dpi(24f)) }
-        center.addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        val side = if (f.step == "processing") 24f else 20f
+        val center = WV.box(ctx, true, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dpi(side), Ui.dpi(24f), Ui.dpi(side), Ui.dpi(20f)) }
+        center.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
+        center.addView(col, LinearLayout.LayoutParams(-1, -2))
+        center.addView(View(ctx), LinearLayout.LayoutParams(1, 0, if (f.step == "processing") 1f else 2f))
+        center.addView(low, LinearLayout.LayoutParams(-1, -2))
         sc.addView(center, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         layer.addView(sc, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(layer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

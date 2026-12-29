@@ -33,8 +33,10 @@ import app.truefind.android.Brand
 import app.truefind.android.Lite
 import app.truefind.android.One
 import app.truefind.android.T36
+import app.truefind.android.StageTop
 import app.truefind.android.Tf
 import app.truefind.android.Ui
+import app.truefind.android.UnderClock
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -104,7 +106,8 @@ internal object StageArt {
 }
 
 /** the purple of the app's stage, two soft beams, a few stars at the right (never behind the words) */
-private class StageGround : Drawable() {
+private class StageGround : Drawable(), UnderClock {
+    override fun clockStrip(): Drawable = StageTop()
     private val fill = Paint()
     private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val a = Path(); private val b = Path(); private val star = Path()

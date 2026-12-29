@@ -67,10 +67,6 @@ class AppStatus(
     }
     companion object {
         const val NAME = "TFStatus"
-        /** Lucide circle-arrow-up (the "Update True Find" screen) */
-        private const val UPDATE_ICON = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 12-4-4-4 4\"/><path d=\"M12 16V8\"/>"
-        /** Lucide wifi-off ("No internet connection") */
-        private const val WIFI_OFF = "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>"
         private val QUIET = Regex("^/(call|admin|welcome|login|register|delete-account|games/(mood-changer|heart-chase|clue-me)|live/|dance/)")
 
         /** Runs in the page as early as possible (and again after each load, harmless). */
@@ -355,33 +351,35 @@ class AppStatus(
         if (on && !now) fadeIn(v) else if (!on && now) fadeOut(v)
     }
 
-    /** the centred column of the maintenance and error pages (max 340 wide) */
-    private fun column(ctx: Context): Pair<FrameLayout, LinearLayout> {
-        val page = FrameLayout(ctx).apply { setBackgroundColor(One.PAGE); isClickable = true }
+    /**
+     * A message page (owner, 30 Dec 2026, his pick 1 C; the four of them alike): the logo on a very light page, the avatar who
+     * shows what happened ([Poses]) rising out of a white card with the title, the words and the buttons.
+     */
+    private fun statusPage(pose: String, title: String, text: String, vararg buttons: View): Pair<FrameLayout, TextView> {
+        val ctx = act
+        val page = FrameLayout(ctx).apply { setBackgroundColor(One.SOFT); isClickable = true }
         val sc = ScrollView(ctx).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
-        val holder = FrameLayout(ctx)
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        holder.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { val m = Ui.dpi(24f); setMargins(m, m, m, m) })
-        sc.addView(holder, FrameLayout.LayoutParams(-1, -1))
-        page.addView(sc, FrameLayout.LayoutParams(-1, -1))
-        // at most 340 wide, in the middle
-        holder.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
-            val max = Ui.dpi(340f); val w = r - l - Ui.dpi(48f)
-            val lp = col.layoutParams as FrameLayout.LayoutParams
-            val want = if (w > max) max else -1
-            if (lp.width != want) { lp.width = want; col.layoutParams = lp }
+        val col = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dpi(20f), Ui.dpi(28f), Ui.dpi(20f), Ui.dpi(28f)); clipChildren = false; clipToPadding = false }
+        col.addView(BrandLogo(ctx, 28f), Tf.ll())
+        col.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
+        val art = FrameLayout(ctx).apply { clipChildren = false }
+        art.addView(View(ctx).apply { background = SoftPatch(Poses.tone(pose), if (pose == Poses.FIX || pose == Poses.OOPS) 2 else 1) }, FrameLayout.LayoutParams(Ui.dpi(200f), Ui.dpi(200f), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = -Ui.dpi(30f) })
+        art.addView(PoseView(ctx, pose, 214f), FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        col.addView(art, Tf.ll(Tf.M, Ui.dpi(222f), t = 18f))
+        val card = Tf.col(ctx, Gravity.CENTER_HORIZONTAL).apply {
+            background = One.card(28f); elevation = Ui.dp(10f); setPadding(Ui.dpi(20f), Ui.dpi(26f), Ui.dpi(20f), Ui.dpi(20f)); isClickable = true
+            if (Build.VERSION.SDK_INT >= 28) { outlineSpotShadowColor = Ui.c("#6A55C8"); outlineAmbientShadowColor = Ui.c("#6A55C8") }
         }
-        return page to col
-    }
-    /** a status page in the one look (23 Dec 2026): the logo, a round icon, the title, the words, then the buttons */
-    private fun statusPage(icon: String, title: String, text: String, vararg buttons: View): Pair<FrameLayout, TextView> {
-        val (page, col) = column(act)
-        col.addView(BrandLogo(act, 34f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(28f) })
-        col.addView(One.dialogIcon(act, Tf.lu(icon, One.PRI, 28f), size = 64f).apply { (layoutParams as LinearLayout.LayoutParams).bottomMargin = Ui.dpi(16f) })
-        col.addView(One.title(act, title, 22f).apply { gravity = Gravity.CENTER; maxLines = 2 }, LinearLayout.LayoutParams(-1, -2))
-        val words = Tf.t(act, text, 15f, One.SUB, false).lineH(21.5f).apply { gravity = Gravity.CENTER }
-        col.addView(words, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(14f) })
-        for (b in buttons) col.addView(b, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(10f) })
+        card.addView(One.title(ctx, title, 27f).apply { gravity = Gravity.CENTER; maxLines = 2 }, Tf.ll(Tf.M, Tf.W))
+        val words = Tf.t(ctx, text, 15.5f, One.SUB, false).lineH(22f).apply { gravity = Gravity.CENTER }
+        card.addView(words, Tf.ll(Tf.M, Tf.W, t = 8f, b = 12f))
+        for (b in buttons) card.addView(b, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 10f))
+        // (the card stands in front of the avatar and covers its lower edge)
+        val w = minOf(Ui.dpi(400f), act.resources.displayMetrics.widthPixels - Ui.dpi(40f))
+        col.addView(card, LinearLayout.LayoutParams(w, -2).apply { topMargin = -Ui.dpi(12f) })
+        col.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1.35f))
+        sc.addView(col, FrameLayout.LayoutParams(-1, -1))
+        page.addView(sc, FrameLayout.LayoutParams(-1, -1))
         return page to words
     }
 
@@ -389,7 +387,7 @@ class AppStatus(
     private fun showUpdate(on: Boolean) {
         if (!on) { updView?.let { setVisible(it, false) }; return }
         val v = updView ?: run {
-            val page = statusPage(UPDATE_ICON, "Update True Find", "A new version of True Find is ready. Please update to keep using the app.",
+            val page = statusPage(Poses.UP, "New update is here", "Update once to keep using True Find.",
                 One.btn(act, "Update now") { openUpdate() }).first
             page.contentDescription = "Update True Find"
             layer(page, 505f)
@@ -443,7 +441,7 @@ class AppStatus(
                 }
             }
             maintBtn = b
-            val (page, msg) = statusPage(AdIc.MaintWrench, "We'll be back soon", "", b)
+            val (page, msg) = statusPage(Poses.FIX, "We’ll be back soon", "", b)
             maintMsg = msg
             page.contentDescription = "True Find is updating"
             layer(page, 500f)
@@ -564,8 +562,8 @@ class AppStatus(
 
     private fun buildError(kind: String): FrameLayout {
         if (kind == "crash" || kind == "load-server") {
-            return statusPage(AdIc.ErrorMark, "Something went wrong",
-                if (kind == "crash") "Sorry, this screen ran into a problem. Our team has been told. Please try again." else "True Find could not open right now. Please try again.",
+            return statusPage(Poses.OOPS, "Something went wrong",
+                if (kind == "crash") "Sorry! Our team has been told. Please try again." else "True Find could not open right now. Please try again.",
                 One.btn(act, "Try again") {
                     if (kind == "crash") host.webJs("window.__tfStatusAct && window.__tfStatusAct('crash')")
                     else retryLoad(true)
@@ -577,7 +575,7 @@ class AppStatus(
                 }).first
         }
         // "No internet connection" (the web's OfflineScreen, or True Find could not load)
-        return statusPage(WIFI_OFF, "No internet connection",
+        return statusPage(Poses.OFF, "No internet",
             if (kind == "offline") "You are still logged in. Check your internet and try again." else "Check your internet and try again.",
             One.btn(act, "Try again") {
                 if (kind == "offline") { if (sessionOffline) host.retrySession() else host.webJs("window.__tfStatusAct && window.__tfStatusAct('offline')") } else retryLoad(true)

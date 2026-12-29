@@ -148,7 +148,8 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             Item("notifications", "Notification preferences", null, Lu.Bell, PC.tNotifications),
             Item("help", "Help & support", null, Lu.HelpCircle, PC.tHelp),
             Item("terms", "Terms & policies", null, Lu.FileText, PC.tHelp, action = { ps.openLegal() }))
-        val g4 = listOf(Item("delete", "Delete account", "Permanently remove your account", Lu.Trash2, PC.tDelete, action = { ps.doDelete() }, danger = true))
+        val g4 = listOf(Item("logout", "Log out", null, Lu.LogOut, PC.tDelete, action = { ps.doLogout() }, danger = true),
+            Item("delete", "Delete account", "Permanently remove your account", Lu.Trash2, PC.tDelete, action = { ps.doDelete() }, danger = true))
         return listOf(g1, gInfo, gOther, g2, g3, g4).filter { it.isNotEmpty() }
     }
     /** the box titles, in the order of [items] (the test-build box has its own) */
@@ -356,9 +357,11 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
         listScroll.animate().translationX(-aside.width * 0.25f).alpha(0f).setDuration(260).setInterpolator(ease).start()
         val ctx = context
         val page = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = T36.page(); isClickable = true }
-        page.addView(topBar(titleOf(id), One.back(ctx) { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
+        // (Help & support brings its own top: the purple stage)
+        val stage = id == "help"
+        if (!stage) page.addView(topBar(titleOf(id), One.back(ctx) { ps.panelBack() }, "ptitle"), LinearLayout.LayoutParams(-1, -2))
         val sc = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; isFillViewport = true }
-        val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(24f)) }
+        val content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; if (!stage) setPadding(0, Ui.dpi(12f), 0, Ui.dpi(24f)) }
         sc.addView(content, LayoutParams(-1, -2))
         page.addView(sc, LinearLayout.LayoutParams(-1, 0, 1f))
         val body: PPanel? = when (id) {
@@ -605,19 +608,51 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
           }, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(16f) })
         } else {
             val f = ps.isFemale
-            infoList(view, listOf(
+            val s = PSupport(ctx, ps); support = s
+            // (owner, 30 Dec 2026, his pick 9 A: the purple stage with the girl at the headset; on the white sheet the two ways to
+            // write to us, the questions — a tap opens the answer — and my conversations)
+            view.setPadding(0, 0, 0, 0)
+            val stage = FrameLayout(ctx).apply { clipChildren = false }
+            stage.addView(Stage.Back(ctx), FrameLayout.LayoutParams(-1, -1))
+            stage.addView(Stage.round(ctx, Tf.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", Color.WHITE, 20f, 2.2f), "Back") { ps.panelBack() },
+                FrameLayout.LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(12f) })
+            stage.addView(PoseView(ctx, Poses.HELP, 246f), FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { rightMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(20f) })
+            val words = Tf.col(ctx)
+            words.addView(One.title(ctx, "", 32f, Color.WHITE).apply {
+                maxLines = 2; ellipsize = null; setLineSpacing(0f, 1.06f)
+                text = android.text.SpannableStringBuilder("How can\nwe help?").apply { setSpan(android.text.style.ForegroundColorSpan(Ui.c("#FFD84D")), 11, length, 0) }
+            })
+            words.addView(Tf.t(ctx, "We reply inside the app", 15f, Stage.SOFT, false).lineH(20f), Tf.ll(Ui.dpi(140f), Tf.W, t = 8f))
+            stage.addView(words, FrameLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(20f); topMargin = Ui.dpi(76f) })
+            view.addView(stage, LinearLayout.LayoutParams(-1, Ui.dpi(306f)))
+            val sheet = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = Tf.topRound(Color.WHITE, 30f); setPadding(Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(24f)) }
+            sheet.addView(s.ways, lp())
+            val c = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(); setPadding(Ui.dpi(16f), Ui.dpi(2f), Ui.dpi(16f), Ui.dpi(2f)) }
+            listOf(
                 "How do I add coins?" to "Tap the coins at the top of Home and choose a pack.",
                 "How do I report someone?" to "Open their profile or chat, tap the menu and choose Report.",
-                "How do I change my avatar?" to "Open Profile, tap Avatar and choose one.",
+                "How do I change my avatar?" to "Open Profile, tap My avatar and choose one.",
                 (if (f) "How do I become a Creator?" else "How do I become a Host?") to (if (f) "Open Explore from the bottom bar and tap Verify now: a short live video and your UPI." else "Open Profile → Settings → Verification and follow the steps."),
-                "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever."))
-            val s = PSupport(ctx, ps)
-            support = s
-            view.addView(s.view, lp(18f))
+                "How do I delete my account?" to "Open Profile → Settings → Delete account. This removes your data forever.").forEach { (q, a) -> addRow(c, question(q, a)) }
+            sheet.addView(c, lp(16f))
+            sheet.addView(s.view, lp())
+            s.onForm = { sheet.post { scroll?.smoothScrollTo(0, (sheet.top + s.view.top - Ui.dpi(10f)).coerceAtLeast(0)) } }
+            view.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(26f) })
         }
     }
+    /** one question; a tap opens (and closes) its answer */
+    private fun question(q: String, a: String): View {
+        val r = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = Ui.dpi(54f); setPadding(0, Ui.dpi(8f), 0, Ui.dpi(8f)) }
+        val turn = ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.ChevronDown, One.HINT, 20f, 2.1f)) }
+        r.addView(Tf.row(ctx).apply { addView(Tf.t(ctx, q, 15f, PC.ink), Tf.ll(0, Tf.W, 1f, r = 10f)); addView(turn, Tf.ll(Ui.dpi(20f), Ui.dpi(20f))) }, lp())
+        val ans = PUi.para(ctx, a, 14f, PC.sub, 20f).apply { visibility = View.GONE }
+        r.addView(ans, lp(6f))
+        r.contentDescription = q
+        r.setOnClickListener { val on = ans.visibility != View.VISIBLE; ans.visibility = if (on) View.VISIBLE else View.GONE; turn.animate().rotation(if (on) 180f else 0f).setDuration(160).start() }
+        return r
+    }
     override fun release() { support?.release() }
-    override fun previewOpen(what: String) { support?.previewOpen(what) }
+    override fun previewOpen(what: String) { if (what == "end") scroll?.fullScroll(View.FOCUS_DOWN) else support?.previewOpen(what) }
 }
 
 /**
@@ -700,57 +735,60 @@ class PApply(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val p = ps.profile
         val status = if (kind == "host") PR.hostStatus(p) else PR.creatorStatus(p)
         val reason = PR.s(p, if (kind == "host") "host_reject_reason" else "creator_reject_reason")
-        val c = card()
-        val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        r.addView(Tf.t(ctx, "Your status", 15f, PC.ink), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(10f) })
-        r.addView(PUi.statusPill(ctx, status))
-        c.addView(r)
-        val text = when (status) {
-            "approved" -> if (kind == "host") "You are an approved Host. You can go live and earn." else "You are an approved Creator. You can earn on True Find."
-            "pending" -> "Our team is checking your video. This usually takes up to 24 hours."
-            "rejected" -> "Your application was not approved. You can apply again."
-            else -> "Earn money on True Find. Complete the steps below and apply."
-        }
-        c.addView(PUi.para(ctx, text, 13.5f, PC.sub, 19f), lp(10f))
-        if (status == "rejected" && reason.isNotEmpty()) c.addView(Tf.t(ctx, "Reason: $reason", 13f, One.RED, false).apply { background = Tf.box(One.RED_BG, 12f); setPadding(Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f), Ui.dpi(10f)) }, lp(10f))
-        view.addView(c, lp())
-        view.addView(One.section(ctx, "What you need"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(8f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
+        // (owner, 30 Dec 2026, his pick 8 A, like "Start earning": the avatar with the shield, what is left in a title, the
+        // steps in one card — a green tick only on what is really done — and the button)
         val m = minutes
-        val needs = ArrayList<String>()
-        if (kind == "host") needs.add(if (femaleHost) "At least 5 hours of video calls on True Find${if (m != null) " (you have ${m / 60} h ${m % 60} min)" else ""}"
-            else "At least ${PR.HOST_MIN_MINUTES} minutes of calls on True Find${if (m != null) " (you have $m)" else ""}")
-        // (a creator's video is the Verification page's, 6 seconds; a host's is this page's own)
-        needs.add("A ${if (kind == "creator") VideoUpiForm.REC_SECONDS else PR.VIDEO_SECONDS}-second live selfie video (camera only)")
-        needs.add("Your UPI name and UPI ID for payments")
-        needs.add("Your UPI name must match your profile name, otherwise it will be rejected")
-        // owner, 28 Dec 2026: a green tick only on what is really done, an empty circle on the rest (every line had a tick,
-        // also "200 minutes … you have 150"). The video and the UPI are done once the application is with the team.
+        val host = kind == "host"
         val sent = status == "pending" || status == "approved"
-        needs.forEachIndexed { i, t ->
-            val done = sent || (i == 0 && kind == "host" && m != null && m >= needMinutes)
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(Ui.dpi(2f), Ui.dpi(9f), Ui.dpi(2f), Ui.dpi(9f)) }
-            row.contentDescription = (if (done) "Done. " else "Not done yet. ") + t
-            val tick = FrameLayout(ctx).apply { background = if (done) Tf.circle(One.GREEN) else Tf.circle(Color.WHITE, 2f, One.TINT2) }
-            if (done) tick.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Color.WHITE, 13f, 3.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            row.addView(tick, LinearLayout.LayoutParams(Ui.dpi(22f), Ui.dpi(22f)).apply { rightMargin = Ui.dpi(10f) })
-            row.addView(PUi.para(ctx, t, 13.5f, PC.ink, 19f), LinearLayout.LayoutParams(0, -2, 1f))
-            view.addView(row, lp())
+        val talked = !host || sent || (m != null && m >= needMinutes)
+        view.addView(PoseHead.view(ctx, Poses.SHIELD, 186f), LinearLayout.LayoutParams(-1, -2))
+        (view as? LinearLayout)?.let { it.clipChildren = false; it.clipToPadding = false }
+        val left = if (talked) 2 else 3
+        val (big, small) = when (status) {
+            "approved" -> (if (host) "You are a Host" else "You are a Creator") to (if (host) "You can go live and earn" else "You can earn on True Find")
+            "pending" -> "We are checking your video" to "This usually takes up to 24 hours"
+            "rejected" -> "Please apply again" to reason.ifEmpty { "Your last application was not approved" }
+            else -> (if (left == 3) "Three small steps" else "Two small steps left") to (if (host) "Then you can host and earn" else "Then you can earn on every call")
         }
-        if (kind == "host" && m != null && !minutesOk) {
-            val bar = FrameLayout(ctx).apply { background = Tf.box(One.TINT, 999f); clipToOutline = true }
-            val fill = View(ctx).apply { background = Tf.box(PC.wine, 0f) }
-            bar.addView(fill, FrameLayout.LayoutParams(0, -1))
-            bar.post { (fill.layoutParams as FrameLayout.LayoutParams).width = (bar.width * minOf(1.0, m.toDouble() / needMinutes)).toInt(); fill.requestLayout() }
-            view.addView(bar, LinearLayout.LayoutParams(-1, Ui.dpi(8f)).apply { topMargin = Ui.dpi(8f) })
-            view.addView(Tf.t(ctx, "${needMinutes - m} more minutes of ${if (femaleHost) "video calls" else "calls"} needed.", 12.5f, PC.sub, false),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f); leftMargin = Ui.dpi(2f); rightMargin = Ui.dpi(2f) })
+        view.addView(One.title(ctx, big, 28f).apply { gravity = Gravity.CENTER; maxLines = 2 }, lp(12f))
+        view.addView(Tf.t(ctx, small, 15.5f, if (status == "rejected" && reason.isNotEmpty()) One.RED else One.SUB, false).lineH(21f).apply { gravity = Gravity.CENTER }, lp(5f))
+        val card = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = One.card(24f); setPadding(Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f), Ui.dpi(18f)) }
+        var no = 0
+        fun step(name: String, text: String, done: Boolean, now: Boolean, share: Double? = null) {
+            no++
+            val row = Tf.row(ctx, Gravity.TOP).apply { contentDescription = (if (done) "Done. " else "Not done yet. ") + name + ". " + text }
+            row.addView(FrameLayout(ctx).apply {
+                background = Tf.circle(if (done) One.GREEN else if (now) One.PRI else One.TINT)
+                if (done) addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Check, Color.WHITE, 18f, 3.2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                else addView(Tf.t(ctx, "$no", 16f, if (now) Color.WHITE else One.DEEP).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-1, -1))
+            }, Tf.ll(Ui.dpi(34f), Ui.dpi(34f), r = 13f))
+            val c = Tf.col(ctx)
+            c.addView(Tf.t(ctx, name, 16f, One.INK).apply { maxLines = 2 }, Tf.ll(Tf.M, Tf.W))
+            c.addView(Tf.t(ctx, text, 13.5f, One.SUB, false).lineH(18f), Tf.ll(Tf.M, Tf.W, t = 1f))
+            if (share != null) {
+                val bar = FrameLayout(ctx).apply { background = Tf.box(One.TINT, 999f); clipToOutline = true }
+                val fill = View(ctx).apply { background = Tf.box(One.PRI, 999f) }
+                bar.addView(fill, FrameLayout.LayoutParams(0, -1))
+                bar.post { fill.layoutParams = (fill.layoutParams as FrameLayout.LayoutParams).apply { width = (bar.width * share.coerceIn(0.0, 1.0)).toInt() } }
+                c.addView(bar, Tf.ll(Tf.M, Ui.dpi(8f), t = 9f))
+            }
+            row.addView(c, Tf.ll(0, Tf.W, 1f))
+            card.addView(row, Tf.ll(Tf.M, Tf.W, t = if (no > 1) 20f else 0f))
         }
+        if (host) step(if (femaleHost) "5 hours of video calls" else "${PR.HOST_MIN_MINUTES} minutes of calls",
+            if (m == null) (if (callChecked) "Our team checks your calls" else "Counting your calls…") else if (femaleHost) "You have ${m / 60} h ${m % 60} min" else "You have $m",
+            talked, !talked, if (m != null && !talked) m.toDouble() / needMinutes else null)
+        // (a creator's video is the Verification page's, 6 seconds; a host's is this page's own)
+        step("Live selfie video", "${if (host) PR.VIDEO_SECONDS else VideoUpiForm.REC_SECONDS} seconds, camera only", sent, talked && !sent)
+        step("Your UPI", if (sent) "Added" else "Same name as your profile, or it will be rejected", sent, false)
+        view.addView(card, lp(22f))
         if (status == "none" || status == "rejected") {
-            val b = PUi.btn(ctx, if (status == "rejected") "Apply again" else "Apply to ${title.replace("Become a ", "become a ")}") {
-                if (kind == "creator") ps.go("/register/verification") else { step = "form"; render(); scroll?.scrollTo(0, 0) }
+            val wait = host && m != null && !minutesOk
+            val b = PUi.btn(ctx, if (wait) "${needMinutes - (m ?: 0)} more minutes to go" else if (status == "rejected") "Apply again" else "Apply now") {
+                if (kind == "creator") ps.go("/register/verification") else { this.step = "form"; render(); scroll?.scrollTo(0, 0) }
             }
             b.off = !minutesOk
-            view.addView(b, LinearLayout.LayoutParams(-1, Ui.dpi(48f)).apply { topMargin = Ui.dpi(16f) })
+            view.addView(b, LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(24f) })
         }
     }
 
