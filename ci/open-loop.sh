@@ -20,11 +20,11 @@ bad=0
 for n in $(seq 1 55); do
   W=$(python3 -c "print([.25,.35,.45,.5,.55,.65,.8,1.0,1.3,1.7,2.2][$n%11])")
   adb shell am force-stop $PKG; sleep 1; adb logcat -c
-  adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep $(python3 -c "print([1.5,.2,5][$n%3])"); adb shell "$START" > /dev/null; sleep 9
+  adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep $(python3 -c "print([1.5,.2,5,.2,.5][$n%5])"); adb shell "$START" > /dev/null; sleep 9
   adb exec-out screencap > /tmp/s.raw
   if purple /tmp/s.raw; then sleep 5; adb exec-out screencap > /tmp/s.raw; fi
-  if purple /tmp/s.raw; then bad=$((bad+1)); echo "== $n after $W s: STUCK" >> "$L"; adb exec-out screencap -p > "$OUT/stuck-$n.png"
-    adb logcat -d | grep -E "TFDBG|SurfaceView|ViewRoot" | tail -60 >> "$L"; adb shell dumpsys activity top | grep -E "OpeningView|SurfaceView|mResumed|DecorView" >> "$L"; adb shell dumpsys SurfaceFlinger --list | grep -i -E "truefind|surfaceview" >> "$L"
+  if purple /tmp/s.raw; then bad=$((bad+1)); echo "== $n after $W s, round $((n%5)): STUCK" >> "$L"; adb exec-out screencap -p > "$OUT/stuck-$n.png"
+    adb logcat -d | grep -E "TFDBG|SurfaceView|ViewRoot|ActivityThread|ActivityTaskManager|WindowManager" | grep -v "boot page" | tail -70 >> "$L"; adb shell dumpsys activity top | grep -E "OpeningView|SurfaceView|mResumed|DecorView" >> "$L"; adb shell dumpsys SurfaceFlinger --list | grep -i -E "truefind|surfaceview" >> "$L"
   else echo "== $n after $W s: fine | $(adb logcat -d -s TFDBG:I | grep -oE "opening[: ].*" | cut -c1-60 | tr '\n' ';')" >> "$L"; fi
 done
 echo "stuck: $bad of 55" | tee -a "$L"; adb logcat -d -b crash > "$OUT/crash-log.txt" 2>&1

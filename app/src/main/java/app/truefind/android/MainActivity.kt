@@ -1295,10 +1295,7 @@ class MainActivity : ComponentActivity() {
         // Go Online (क): True Find closed / put away while she is online → offline at once (not during a call)
         if (::goOnline.isInitialized) goOnline.appAway()
         super.onStop()
-        if (leftOpening) {
-            leftOpening = false
-            main.postDelayed({ if (!isDestroyed && !isFinishing && !calls.busyWithCall) { if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening: window made anew"); recreate() } }, 300L)
-        }
+        freshWindow()
     }
     override fun onStart() {
         super.onStart()
@@ -1340,6 +1337,17 @@ class MainActivity : ComponentActivity() {
      * is made anew behind the scenes (a restored start: no opening, the same page).
      */
     private var leftOpening = false
+    /** (asked when the app has stopped, and when it comes back: back within a moment, the phone never stops it) */
+    private fun freshWindow() {
+        if (!leftOpening) return
+        leftOpening = false
+        main.postDelayed({
+            if (!isDestroyed && !isFinishing && !calls.busyWithCall) {
+                if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening: window made anew")
+                recreate()
+            }
+        }, 300L)
+    }
     /**
      * The opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave"): only when the app is opened by its icon — never over
      * a call, a tapped notification, a link or a test scene. The pages get ready under it, so it holds nothing up.
@@ -2295,6 +2303,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        freshWindow()
         Heat.shown()
         resumedNow = true
         // (test walk "awayhome": back from the home screen — do messages and frames flow again?)
