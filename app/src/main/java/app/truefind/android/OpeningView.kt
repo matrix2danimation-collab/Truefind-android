@@ -192,7 +192,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             if (run) {
                 if (frames++ > 0 && t < SETTLED) { worst = maxOf(worst, step); moving++; if (step > 34L) late++ }
                 if (fade >= 0f) worstFade = maxOf(worstFade, step)
-                t += min(step, 50L).toFloat()
+                t += min(step, 66L).toFloat()
             }
             if (fade >= 0f) fade += min(step, 50L)
             else if (pageDrawn && (hurry || (t >= FADE_AT && (pageCalm || t >= FADE_AT + PATIENCE)))) fade = 0f
@@ -205,7 +205,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
                     stands = t >= SETTLED
                     // a plain canvas, not the phone's hardware one: that goes through the one drawing thread the pages use as
                     // well, and their first picture kept the film waiting there (measured, 25 Dec 2026)
-                    val c = holder.lockCanvas()
+                    val c = changed().let { if (it == null) holder.lockCanvas() else holder.lockCanvas(it) }
                     if (c == null) false else { try { val from = System.nanoTime(); picture(c, done); val took = System.nanoTime() - from; paints++; paintSum += took; paintWorst = maxOf(paintWorst, took) } finally { holder.unlockCanvasAndPost(c) }; true }
                 } catch (e: Throwable) { false }
             }
@@ -239,6 +239,33 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             Canvas(b).drawPaint(Paint().apply { shader = android.graphics.LinearGradient(0f, 0f, w, h, intArrayOf(Ui.c("#5231D9"), PURPLE, Ui.c("#814CFF")), floatArrayOf(0f, .55f, 1f), android.graphics.Shader.TileMode.CLAMP) })
             curtain = b
             curtainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.BitmapShader(b, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP) }
+        }
+
+        // only what changes is painted: at first the bars, then the closing curtain with the logo (a whole screen of purple for
+        // every picture was four times the work of the old opening; measured, 29 Dec 2026). The surface keeps the rest.
+        private val part = android.graphics.Rect()
+        private var full = 0                              // whole pictures so far with the purple in its final run
+        private var lastEdge: android.graphics.RectF? = null
+        private fun changed(): android.graphics.Rect? {
+            if (still || fade >= 0f) return null
+            val q = inOut(part(CLOSE_AT, CLOSE))
+            if (q <= 0f) {
+                if (t < 180f || full++ < 1) return null
+                val m = Ui.dp(MARK_DP) * .62f
+                part.set((w / 2f - m).toInt(), (h / 2f - m).toInt(), (w / 2f + m).toInt(), (h / 2f + m).toInt())
+                return part
+            }
+            val was = lastEdge
+            val bx = left + 271.1f / 322.3f * lh; val by = top + 246.5f / 322.3f * lh
+            val cx = mix(w / 2f, bx, q); val cy = mix(h / 2f, by, q); val r = w.let { kotlin.math.hypot(it, h) * (1f - q) } + 4f
+            lastEdge = android.graphics.RectF(cx - r, cy - r, cx + r, cy + r)
+            if (was == null) return null
+            // the curtain as it was a moment ago, and the logo's place with the sign on its way there
+            val m = Ui.dp(MARK_DP) * .62f; val far = lh * .15f + 4f
+            was.union(left - far, top - far, left + lw + far, top + lh + far)
+            was.union(w / 2f - m, h / 2f - m, w / 2f + m, h / 2f + m)
+            part.set(maxOf(0f, was.left).toInt(), maxOf(0f, was.top).toInt(), min(w, was.right + 1f).toInt(), min(h, was.bottom + 1f).toInt())
+            return part
         }
 
         private fun all(canvas: Canvas) {
