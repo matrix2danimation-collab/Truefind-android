@@ -144,7 +144,11 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
      * measured 29 Dec 2026; taking the view away later made it 37). So there the opening ends right here, while the app still is
      * on the screen, and its surface is wiped clear first ([Film.stop]): a picture that stays behind has nothing in it.
      */
-    fun leaving() { if (OLD && !gone) { say("leaving"); finish() } }
+    fun leaving(): Boolean {
+        if (!OLD || gone) return false
+        say("leaving"); finish()
+        return true
+    }
 
     // (Android 12 and up: over, but the app is not on the screen: it goes when the app is back in front)
     private var waiting = false

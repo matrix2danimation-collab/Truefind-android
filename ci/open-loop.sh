@@ -20,7 +20,7 @@ bad=0
 for n in $(seq 1 55); do
   W=$(python3 -c "print([.25,.35,.45,.5,.55,.65,.8,1.0,1.3,1.7,2.2][$n%11])")
   adb shell am force-stop $PKG; sleep 1; adb logcat -c
-  adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep 1.5; adb shell "$START" > /dev/null; sleep 9
+  adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep $(python3 -c "print([1.5,.2,5][$n%3])"); adb shell "$START" > /dev/null; sleep 9
   adb exec-out screencap > /tmp/s.raw
   if purple /tmp/s.raw; then sleep 5; adb exec-out screencap > /tmp/s.raw; fi
   if purple /tmp/s.raw; then bad=$((bad+1)); echo "== $n after $W s: STUCK" >> "$L"; adb exec-out screencap -p > "$OUT/stuck-$n.png"

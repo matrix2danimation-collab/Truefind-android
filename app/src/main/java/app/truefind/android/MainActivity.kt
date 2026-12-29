@@ -1295,6 +1295,10 @@ class MainActivity : ComponentActivity() {
         // Go Online (क): True Find closed / put away while she is online → offline at once (not during a call)
         if (::goOnline.isInitialized) goOnline.appAway()
         super.onStop()
+        if (leftOpening) {
+            leftOpening = false
+            main.postDelayed({ if (!isDestroyed && !isFinishing && !calls.busyWithCall) { if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening: window made anew"); recreate() } }, 300L)
+        }
     }
     override fun onStart() {
         super.onStart()
@@ -1330,6 +1334,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private var opening: OpeningView? = null
+    /**
+     * Android 11 and older: the app was left while its opening ran. The phone then sometimes shows nothing but purple or black
+     * when one comes back (20 of 55 times in the check of 29 Dec 2026), because the window itself was put away half made. So it
+     * is made anew behind the scenes (a restored start: no opening, the same page).
+     */
+    private var leftOpening = false
     /**
      * The opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave"): only when the app is opened by its icon — never over
      * a call, a tapped notification, a link or a test scene. The pages get ready under it, so it holds nothing up.
@@ -2319,7 +2329,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        opening?.leaving()
+        if (opening?.leaving() == true) leftOpening = true
         resumedNow = false
         resumedRun++
         Push.visible = false
