@@ -133,8 +133,26 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         gone = true
         film?.stop()
         removeCallbacks(giveUp); removeCallbacks(uncover)
+        bare = true; background = null
         // (never while the window is drawing or handing out a touch)
-        post { onPage?.invoke(); (parent as? ViewGroup)?.removeView(this); onGone?.invoke(); say("taken away, window visibility $windowVisibility") }
+        post { onPage?.invoke(); if (windowVisibility == VISIBLE) takeAway() else waiting = true }
+    }
+
+    /**
+     * It is over, but the app is not on the screen (the Home button pressed while it opened): Android 11 leaves the surface's last
+     * picture standing over the app for good when the view is taken away now — the purple page stayed, 20 times of 55 (found and
+     * measured 29 Dec 2026). So it goes only when the app is back in front, after its surface has come back as well.
+     */
+    private var waiting = false
+    private var away = false
+    private fun takeAway() {
+        if (away) return
+        away = true; waiting = false
+        (parent as? ViewGroup)?.removeView(this); onGone?.invoke(); say("taken away, window visibility $windowVisibility")
+    }
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE && waiting) postDelayed({ if (waiting && windowVisibility == VISIBLE) takeAway() }, 120L)
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent) = true
