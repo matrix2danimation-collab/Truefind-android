@@ -164,7 +164,7 @@ object EtDemo {
         val money = JSONObject().put("unit", if (creator) "inr" else "coins").put("total", sum(0, n - 1)).put("week", weekSum).put("month", sum(n - 30, n - 1)).put("prev_week", prevWeek)
             .put("change_pct", if (prevWeek > 0) Math.round((weekSum - prevWeek) / prevWeek * 1000) / 10.0 else JSONObject.NULL)
         return JSONObject().put("role", if (creator) "creator" else "user")
-            .put("profile", JSONObject().put("name", if (creator) "Neha Verma" else "Aman Verma").put("photo", "").put("verified", creator).put("label", if (creator) "Creator" else "Member").put("joined", Et.addDays(today, -(n + 12)) + "T10:15:00"))
+            .put("profile", JSONObject().put("name", if (creator) "Neha Verma" else "Aman Verma").put("photo", if (creator) "" else "asset:truefind/avatars/Aman.png").put("verified", creator).put("label", if (creator) "Creator" else "Member").put("joined", Et.addDays(today, -(n + 12)) + "T10:15:00"))
             .put("stats", JSONObject().put("voice_calls", 42).put("video_calls", 7).put("talk_seconds", 3 * 3600 + 25 * 60).put("gifts", 18))
             .put("talk_week", JSONArray().apply { listOf(34, 58, 22, 0, 46, 12, 33).forEachIndexed { i, v -> put(JSONObject().put("l", Et.WDN[Et.wdOf(Et.addDays(today, i - 6))]).put("v", v * 60)) } }).put("coins", 1250)
             .put("money", money)

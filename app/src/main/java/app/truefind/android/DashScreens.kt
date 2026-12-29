@@ -333,7 +333,8 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             setOnClickListener { go("/explore") }; Ui.pressable(this, .97f)
         }, Tf.ll(Tf.W, Ui.dpi(40f), t = 16f))
         val raw = TrueFindArt.selected(MyRing.avatar)?.let { "asset:$it" } ?: Et.s(p, "photo")
-        hero.addView(HeroFace(ctx, raw), FrameLayout.LayoutParams(Ui.dpi(168f), -1, Gravity.END or Gravity.BOTTOM))
+        if (Friend.nameOf(raw) != null) hero.addView(HeroFace(ctx, raw), FrameLayout.LayoutParams(Ui.dpi(168f), -1, Gravity.END or Gravity.BOTTOM))
+        else hero.addView(OpenFace(ctx, 120f).apply { set(listOf(raw).filter { it.isNotEmpty() }) }, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { rightMargin = Ui.dpi(18f) })
         hero.addView(words, FrameLayout.LayoutParams(-1, -2))
         column.addView(hero, LinearLayout.LayoutParams(-1, -2))
 
@@ -361,25 +362,23 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         column.addView(three, LinearLayout.LayoutParams(-1, -2))
         if (data.optBoolean("partial")) column.addView(DashK.t(ctx, m, "Some numbers could not load right now. Open again in a moment to refresh.", 12f, DashK.SUB).apply { gravity = Gravity.CENTER }, DashK.lp(m, -1f, -2f))
     }
-    /** my avatar at the right of the purple card, standing on its lower edge; an own photo in its soft shape */
+    /** my avatar at the right of the purple card, standing on its lower edge */
     private class HeroFace(ctx: Context, raw: String) : View(ctx) {
         private var b: android.graphics.Bitmap? = null
-        private val own = Friend.nameOf(raw) == null
         private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val r = android.graphics.RectF()
         init {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             val got = { x: android.graphics.Bitmap? -> b = x; invalidate() }
-            if (own) { if (raw.isNotEmpty()) Friend.open(ctx, raw, Ui.dpi(120f), Friend.kind(null, raw), 0, got) } else Friend.stand(ctx, Friend.nameOf(raw)!!, Ui.dpi(230f), got)
+            Friend.nameOf(raw)?.let { Friend.stand(ctx, it, Ui.dpi(230f), got) }
         }
+        /** as tall as the words beside it: by itself it asks for nothing (it had stretched the card over the whole page) */
+        override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else 0)
         override fun onDraw(c: Canvas) {
             val x = b ?: return; val w = width.toFloat(); val h = height.toFloat()
-            if (own) { val s = Ui.dp(120f); val pad = s * Friend.PAD; val l = w - s - Ui.dp(20f); val t = (h - s) / 2f; r.set(l - pad, t - pad, l + s + pad, t + s + pad) }
-            else {
-                // (the picture has [Friend.STAND_PAD] of its height round it)
-                val hh = h * .93f; val full = hh * (1 + Friend.STAND_PAD * 2); val fw = full * x.width / x.height
-                val cx = w - Ui.dp(82f); val low = h + hh * (Friend.STAND_PAD + .02f)
-                r.set(cx - fw / 2f, low - full, cx + fw / 2f, low)
-            }
+            // (the picture has [Friend.STAND_PAD] of its height round it)
+            val hh = h * .93f; val full = hh * (1 + Friend.STAND_PAD * 2); val fw = full * x.width / x.height
+            val cx = w - Ui.dp(82f); val low = h + hh * (Friend.STAND_PAD + .02f)
+            r.set(cx - fw / 2f, low - full, cx + fw / 2f, low)
             c.drawBitmap(x, null, r, p)
         }
     }
