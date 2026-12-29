@@ -25,13 +25,9 @@ for n in $(seq 1 40); do
   adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep $(python3 -c "print([1.5,.2,.2,.2,.5][$n%5])"); adb shell "$START" > /dev/null; sleep 4
   # not over it yet: what does the app wait for?
   if ! adb logcat -d -s TFDBG:I | grep -q "made anew"; then P=$(adb shell pidof $PKG | tr -d '\r'); echo "-- $n: waiting, pid $P" >> "$L"; adb shell "debuggerd -b $P" > /tmp/bt.txt 2>&1
-    python3 - /tmp/bt.txt >> "$L" <<'P'
-import sys,re
-t=open(sys.argv[1],errors='replace').read()
-for b in re.split(r'\n(?=")',t):
-    h=b.split('\n')[0]
-    if re.match(r'"(d\.android|app\.truefind|\.truefind|RenderThread|tf-opening|hwuiTask|main)',h) or 'sysTid=' in h and 'truefind' in h: print('\n'.join(l[:170] for l in b.split('\n')[:34]))
-P
+    grep -A45 -m1 "sysTid=$P" /tmp/bt.txt | cut -c1-200 >> "$L"
+    grep -A30 -m1 '"RenderThread"' /tmp/bt.txt | cut -c1-140 | head -8 >> "$L"
+    adb logcat -d -s TFDBG:I | grep "opening" | tail -6 >> "$L"; adb shell date >> "$L"
   fi; sleep 5
   adb exec-out screencap > /tmp/s.raw
   if purple /tmp/s.raw; then sleep 5; adb exec-out screencap > /tmp/s.raw; fi
