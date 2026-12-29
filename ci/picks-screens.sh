@@ -37,7 +37,7 @@ PY
   tap Save; sleep 4; dump; chk "avatar page gone" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"; snap t2-profile-after
   tap Avatar; sleep 4; snap t3-again; tap Close; sleep 2; dump; chk "close works" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"
   # the app's own pages behind the taps (made-up answers, no sign-in)
-  start --es tf_preview fx --ez tf_fx_bar true; sleep 26; snap t4-0-home; tap "Open Chat"; sleep 6; chk "home face opens Open Chat" has "Say something to everyone"; snap t4-openchat
+  start --es tf_preview fx --ei tf_fx_from 99 --ei tf_fx_to 99; sleep 26; snap t4-0-home; tap "Open Chat"; sleep 6; chk "home face opens Open Chat" has "Say something to everyone"; snap t4-openchat
   adb shell input keyevent BACK; sleep 3; adb shell input tap 540 2272; sleep 5; snap t4-live
   adb shell input keyevent BACK; sleep 3; adb shell input tap 972 244; sleep 6; snap t4-wallet
   for i in 1 2 3 4 5; do adb shell input swipe 540 1900 540 500 250; sleep 1; done; snap t4-wallet-foot; tap "Help & support"; sleep 6; dump; snap t4-help
