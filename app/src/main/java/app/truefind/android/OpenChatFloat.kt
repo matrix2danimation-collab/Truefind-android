@@ -149,18 +149,18 @@ class ChatLinks : RecyclerView.ItemDecoration() {
                 val run = k.run(now); if (run < 1f) moving = true
                 // the face before: the row over this one, or (when it is off the screen) a little over this row
                 val up = if (i > 0) rv.getChildAt(i - 1) else null
-                val foot = (up?.let { rv.getChildViewHolder(it) } as? Knot)?.let { up.top + it.faceFoot } ?: (v.top - Ui.dp(6f))
+                val foot = (up?.let { rv.getChildViewHolder(it) } as? Knot)?.let { up.top + it.faceFoot } ?: (v.top - Ui.dp(3f))
                 line(c, from, foot, k.faceX, v.top + k.faceTop, run, k.tint)
             }
             // the last row on the screen: its line goes on to the one under the edge
-            if (i == rv.childCount - 1) { val to = k.after(); if (to >= 0f) line(c, k.faceX, v.top + k.faceFoot, to, v.bottom + Ui.dp(12f), k.nextRun(now), k.nextTint()) }
+            if (i == rv.childCount - 1) { val to = k.after(); if (to >= 0f) line(c, k.faceX, v.top + k.faceFoot, to, v.bottom + Ui.dp(27f), k.nextRun(now), k.nextTint()) }
         }
         if (moving) rv.postInvalidateOnAnimation()
     }
     /** small dots, evenly set, along a soft S from one face to the next, as far as it has [run] */
     private fun line(c: Canvas, x0: Float, y0: Float, x3: Float, y3: Float, run: Float, tint: Int) {
         if (run <= 0f) return
-        val dx = x3 - x0; val sag = Ui.dp(30f)
+        val dx = x3 - x0; val sag = Ui.dp(15f)
         val x1 = x0 + dx * .22f; val y1 = y0 + sag; val x2 = x3 - dx * .30f; val y2 = y3 - sag
         val gap = Ui.dp(8f); var t = 0f; var n = 0
         while (t <= run && n < pts.size - 1) {

@@ -17,7 +17,9 @@ case "$SET" in
 talkfilm)
   adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
   adb shell screenrecord --size 540x1200 --time-limit 34 --bit-rate 6000000 /sdcard/f.mp4 & p=$!; sleep 1; adb shell am start -n $PKG/.MainActivity $O --es tf_scene empty --es tf_open talk > /dev/null; wait $p; adb pull /sdcard/f.mp4 "$OUT/f1-talk.mp4" > /dev/null 2>&1; snap f1-talk
-  film f2-call 9 10 --es tf_call voice-talkpm ;;
+  adb shell am force-stop $PKG; sleep 1; adb shell pm grant $PKG android.permission.RECORD_AUDIO 2>/dev/null
+  adb shell screenrecord --size 540x1200 --time-limit 20 --bit-rate 6000000 /sdcard/g.mp4 & p=$!; sleep 1; adb shell am start -n $PKG/.MainActivity --es tf_call voice-talkpm > /dev/null; wait $p; adb pull /sdcard/g.mp4 "$OUT/f2-call.mp4" > /dev/null 2>&1; snap f2-call
+  adb shell dumpsys gfxinfo $PKG reset > /dev/null; sleep 6; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|percentile" > "$OUT/frames.txt" ;;
 talk|talk30)
   shot k01-empty 12 $O --es tf_scene empty
   shot k02-talk 28 $O --es tf_scene empty --es tf_open talk

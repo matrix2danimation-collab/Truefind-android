@@ -657,7 +657,8 @@ class CallView(
 
             // notes under the top line: low balance, weak network, an error
             pills.setPadding(Ui.dpi(if (v) 14f else 24f), 0, Ui.dpi(if (v) TILE_ROOM else 24f), 0)   // (a video call: beside my own small camera)
-            addView(pills.free(), LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(66f) })
+            // (the voice call: over the buttons, so neither the length nor her face is covered)
+            addView(pills.free(), if (v) LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = Ui.dpi(66f) } else LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = Ui.dpi(142f) })
             pills.elevation = Ui.dp(30f)
 
             // "Call ended", as a ticket over the page

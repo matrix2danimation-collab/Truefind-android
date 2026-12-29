@@ -84,6 +84,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
     private companion object {
         const val OK = 0; const val SENDING = 1; const val FAILED = 2
+        /** the room over a text (dp) */
+        const val ROOM = 22f
         val LINE_MINE = Ui.c("#C9BEFF")
         const val WORDS = 200
         const val KEEP = 200               // texts kept on the page
@@ -770,7 +772,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             box.layoutParams = RecyclerView.LayoutParams(-1, -2)
             // (the faces and bubbles float a little out of their places: nothing on the way may cut them, a padding neither)
             box.clipChildren = false; box.clipToPadding = false
-            box.setPadding(0, dpi(9f), 0, dpi(3f))
+            box.setPadding(0, dpi(ROOM), 0, dpi(3f))   // (above each text there is room for the dotted line)
             quote.background = rounded(if (my) Ui.c("#8468FF") else SOFT, 10f); quote.setPadding(dpi(10f), dpi(6f), dpi(10f), dpi(6f))
             qText.maxLines = 2; qText.ellipsize = TextUtils.TruncateAt.END; qWho.oneLine()
             for (t in listOf(qWho, qText)) t.maxWidth = maxW - dpi(48f)
@@ -813,8 +815,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         // ── the dotted line to the face before (ChatLinks) ──
         private fun at() = bindingAdapterPosition.takeIf { it in list.indices && list[it] === m } ?: list.indexOf(m)
         override val faceX: Float get() = hangs(m)
-        override val faceTop: Float get() = Ui.dp(9f + size * .5f)
-        override val faceFoot: Float get() = Ui.dp(9f) + if (my) Ui.dp(size * .5f) else who.height.toFloat()
+        override val faceTop: Float get() = Ui.dp(ROOM + 5f)
+        override val faceFoot: Float get() = Ui.dp(ROOM) + if (my) Ui.dp(size * .9f) else who.height.toFloat()
         override val tint: Int get() = tintOf(m)
         override fun before(): Float { val i = at(); return if (linked(i)) hangs(list[i - 1]) else -1f }
         override fun after(): Float { val i = at(); return if (i >= 0 && linked(i + 1)) hangs(list[i + 1]) else -1f }
