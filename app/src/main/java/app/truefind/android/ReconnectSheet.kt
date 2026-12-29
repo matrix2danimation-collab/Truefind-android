@@ -12,7 +12,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
@@ -217,7 +216,7 @@ object ReconnectSheet {
                 isClickable = true; contentDescription = label.toString().replace("\uFFFC", "coins").replace("\u2060", "")
                 setOnClickListener { onTap() }
             }
-            if (busy) b.addView(ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
+            if (busy) b.addView(TfLoader(ctx, 24f, Color.WHITE), FrameLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f), Gravity.CENTER))
             else b.addView(Tf.t(ctx, label, 16f, Color.WHITE).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { leftMargin = Ui.dpi(12f); rightMargin = Ui.dpi(12f) })
             Ui.pressable(b, .97f)
             return b
@@ -263,7 +262,7 @@ object ReconnectSheet {
             later.visibility = if (busy) View.INVISIBLE else View.VISIBLE
             val d = data
             if (d == null) {
-                body.addView(ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(PURPLE) },
+                body.addView(TfLoader(ctx, 24f, PURPLE),
                     Tf.ll(Ui.dpi(30f), Ui.dpi(30f), t = 26f, b = 22f, g = Gravity.CENTER_HORIZONTAL))
                 return@render
             }

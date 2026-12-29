@@ -30,7 +30,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** The True Find loader: the Claude-style spinning arc (owner, 8 Dec 2026; was the five-dot "long train"). */
+/** The True Find loader: the logo's bars filling with colour ([LoadArc]). */
 class TfLoader @JvmOverloads constructor(ctx: Context, private val sizeDp: Float = 24f, var color: Int = Tf.BLUE) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
@@ -53,7 +53,7 @@ class TfLoader @JvmOverloads constructor(ctx: Context, private val sizeDp: Float
         if (v == VISIBLE && isShown) { if (!anim.isStarted) anim.start() } else anim.cancel()
     }
     override fun onDraw(c: Canvas) {
-        LoadArc.draw(c, width / 2f, height / 2f, minOf(width, height).toFloat(), color, p)
+        LoadArc.draw(c, width / 2f, height / 2f, minOf(width - paddingLeft - paddingRight, height - paddingTop - paddingBottom).toFloat(), color)
     }
 }
 

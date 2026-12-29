@@ -535,7 +535,7 @@ class DotsSpinner @JvmOverloads constructor(ctx: Context, private val color: Int
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start = SystemClock.uptimeMillis(); postInvalidateOnAnimation() }
     override fun onDraw(c: Canvas) {
         if (!isShown) return
-        LoadArc.draw(c, width / 2f, height / 2f, min(width, height).toFloat(), color, p)
+        LoadArc.draw(c, width / 2f, height / 2f, min(width, height).toFloat(), color)
         postInvalidateOnAnimation()
     }
 }

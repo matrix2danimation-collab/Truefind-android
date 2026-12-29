@@ -9,9 +9,11 @@
              it turned white grey and the purple Home boxes almost white, so their white words disappeared -->
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
-    <!-- while the app starts: the logo's sign on white from the first moment (owner, 24 Dec 2026: "logo नहीं आ रहा").
+    <!-- while the app starts: the logo's white bars on purple from the first moment (owner, 29 Dec 2026; the logo at once: 24 Dec).
          MainActivity goes back to Theme.TrueFind as it opens; OpeningView carries on from there. -->
     <style name="Theme.TrueFind.Open" parent="Theme.TrueFind">
         <item name="android:windowBackground">@drawable/open_start</item>
+        <item name="android:statusBarColor">@color/open_bg</item>
+        <item name="android:navigationBarColor">@color/open_bg</item>
     </style>
 </resources>

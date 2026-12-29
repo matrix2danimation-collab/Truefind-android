@@ -115,11 +115,12 @@
   Video or audio only. The other live rooms stay dark and as they were.
 - **Live Dance room (owner, 24 Dec 2026, his pick A, locked; `DanceRoomPage.rebuildDuel`):** white page, one dancer in the upper half, one
   in the lower, VS between, comments under them. Not side by side.
-- **Opening screen (owner, 24 Dec 2026, his pick 2 "Voice wave" of twelve, with the moving logo):** the phone shows the logo's sign on
-  white the moment the app is tapped (`open_mark.xml`, `Theme.TrueFind.Open`); `OpeningView` carries on from the same place and size:
-  bars move, the tick pops in, the name slides out, a light purple voice wave rises from the bottom, then it fades into the page (about 1.4
-  seconds, the whole name standing about 0.6 of them: his ask; pages get ready under it). Only when opened by the icon: never over a call, a tapped notification or a link. A touch
-  ends it. Phone animations off = the same picture, still. Test: set `open` (Android 14), `open30` (Android 11).
+- **Opening screen (owner, 29 Dec 2026, his pick 2 "बैंगनी पर्दा" of five; the bottom wave of 24 Dec is gone, he disliked it):** the phone
+  shows the logo's six bars in white on purple the moment the app is tapped (`open_mark.xml`, `open_bg`, `Theme.TrueFind.Open`); `OpeningView`
+  carries on from the same place and size: the bars move, the purple page closes like a round curtain into the logo's badge, the bars take
+  their own colour, the name comes, then it fades into the page (about 1.7 seconds in all; pages get ready under it). Only when opened by
+  the icon: never over a call, a tapped notification or a link. A touch ends it. Phone animations off = the finished logo, still. Test: set
+  `open` (Android 14), `open30` (Android 11).
   25 Dec 2026 ("हैंग ना हो एक सेकंड के लिए भी"): it runs on a surface and thread of its own; the page is drawn only once the logo stands. Never
   move it back to a normal view's `onDraw`: the pages getting ready hold the main thread for up to 0.8 s on his phone. It paints on a plain
   (software) canvas: a hardware one shares its drawing thread with the pages. Checks: sets `scaleopen30` (eight ways), `scaleleak30`
@@ -184,3 +185,6 @@
   - Transactions opens at once: 12 rows first, more as the finger comes near them (`addTxRows`). Never build the whole history before it shows.
   - A page that loads shows **its own outline** (`TfShimmer`: `rows`, `packs`, `chat`, `faces`, `profilePage`), never a round loader or a blank page.
   - The coins at the top of a call are whole coins, always the whole number.
+- **Loading sign (owner, 29 Dec 2026, his pick 5 "भरता रंग" of seven):** the logo's six sound bars, pale, with the colour rising in them
+  and sinking again — **without the verified badge** (he took it out himself). One place: `Brand.drawLoading` / `LoadArc`; `TfLoader`, `WSpinner`,
+  `DotsSpinner` all draw it; never a round ring of the phone's own (`ProgressBar`). Pull-to-refresh keeps its own round arrow. Set `scaleloader`.

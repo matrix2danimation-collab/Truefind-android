@@ -677,6 +677,10 @@ class MainActivity : ComponentActivity() {
             row("TfLoader (Expert Talk, Profile…)", TfLoader(this, 30f), 30f)
             row("WSpinner (Wallet)", WSpinner(this, 26f, Ui.c("#6C4BFF")), 26f)
             row("DotsSpinner (Live Dance)", DotsSpinner(this), 28f)
+            row("White, on a button", TfLoader(this, 26f, android.graphics.Color.WHITE), 26f, dark = true)
+            row("White, small", TfLoader(this, 16f, android.graphics.Color.WHITE), 16f, dark = true)
+            row("Small", TfLoader(this, 16f), 16f)
+            row("Large", TfLoader(this, 110f), 110f)
             setContentView(col)
             return
         }
@@ -1339,7 +1343,11 @@ class MainActivity : ComponentActivity() {
         v.strip = { navyStrip?.layoutParams?.height ?: 0 }
         v.stripColor = NAVY
         root.alpha = 0f
-        v.onPage = { root.alpha = 1f }
+        // (the purple page goes up behind the clock; the film shows the navy strip itself as the curtain closes)
+        navyStrip?.alpha = 0f
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        v.onPage = { root.alpha = 1f; navyStrip?.alpha = 1f; navyStatusBar() }
         // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
         if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {

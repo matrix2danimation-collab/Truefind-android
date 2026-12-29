@@ -463,7 +463,7 @@ class WSpinner(ctx: Context, private val sizeDp: Float, private val color: Int) 
         if (visibility == VISIBLE && isAttachedToWindow) { if (!anim.isStarted) anim.start() } else anim.cancel()
     }
     override fun onDraw(c: Canvas) {
-        LoadArc.draw(c, width / 2f, height / 2f, minOf(width, height).toFloat(), color, p)
+        LoadArc.draw(c, width / 2f, height / 2f, minOf(width, height).toFloat(), color)
     }
 }
 
