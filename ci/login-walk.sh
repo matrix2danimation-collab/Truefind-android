@@ -34,8 +34,8 @@ if [ "$SET" = scalelogin ]; then
   adb shell dumpsys meminfo $PKG | grep -E "TOTAL|Graphics|Native Heap|Views" > "$OUT/mem.txt"
 else
   for who in girl boy; do
-    start --es tf_login welcome-intro-walk; sleep 9; [ $who = girl ] && { chk "get started" has "Get Started"; snap $who-0; }
-    tap "Get Started"; sleep 4; chk "$who number page" has "Mobile number"
+    start --es tf_login welcome-intro-walk; sleep 9; [ $who = girl ] && { chk "get started" has "Get started"; snap $who-0; }
+    tap "Get started"; sleep 4; chk "$who number page" has "Mobile number"
     adb shell input tap 540 1500; tap "10-digit number"; sleep 3; chk "$who keyboard up" kb; snap $who-1-keys
     tap "Send code"; sleep 2; chk "$who empty number is refused" has "valid 10-digit"
     adb shell input text 98765; sleep 1; tap "Send code"; sleep 2; chk "$who short number is refused" has "valid 10-digit"

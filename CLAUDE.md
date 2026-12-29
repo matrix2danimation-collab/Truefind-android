@@ -218,3 +218,12 @@
   talks, a soft halo behind the one who talks; length at the left, Reconnect and the price beside me, the four buttons in a white card. Before it
   is picked up (calling, ringing, incoming) and in a video call with a camera off the purple stage stays.
 - **Home's gold Share strip on top stays** (owner, 29 Dec 2026, 19:17), also with the golden box at Home's end.
+- **Sign-up on the purple stage (owner, 29 Dec 2026, 20:59: his pick B "बैंगनी स्टेज", all five pages; `LoginStage.kt`, `WelcomeSteps.kt`,
+  `VoiceStep.kt`):** each page is the purple stage (white logo, step dots, title with its second part in yellow) with the app's **own avatars
+  showing what to do**, and a white sheet under it: the girl in the armchair holds up a phone with the code (number) · the girl's finger
+  points at the six boxes (code; "Edit" = the number again) · the two point at Male (green) and Female (pink) · the girl speaks into a
+  microphone, the line to read in her bubble (girls only) · the girl / boy holds a card on which the typed name and the age appear (profile).
+  Number and code are one step with two looks, so the keyboard stays up. **Boys have no voice page** (the "not required" page is gone).
+  "Stop and check" opens after 4 seconds, else it stops at 8. He threw out four quite different login designs (C–F): never change these
+  avatars for others. The pictures are read beside the page and let go when sign-up is over (`StageArt`). Checks: sets `login`, `login30`,
+  `loginsmall`, `loginwalk`, `loginwalk30`, `scalelogin`.
