@@ -41,18 +41,25 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
      * Faces for the two lounges that show while no room is live (owner, 5 Dec 2026: "प्रोफाइल की छोटी छोटी फोटो आनी चाहिए,
      * कलर सा नहीं"): the app's own profile pictures (assets, the same faces as the Online cards), never plain colours.
      */
-    private var faces: List<String> = emptyList()
-    fun setFaces(list: List<String>) {
+    private var faces: List<Pair<String, String>> = emptyList()
+    /** picture and first name of each */
+    fun setFaces(list: List<Pair<String, String>>) {
         if (list == faces) return
         faces = list
-        fillAll()
+        strip.clear()
+        list.forEach { (pic, name) -> strip.add(if (pic.startsWith("truefind/") || pic.startsWith("home/")) "asset:$pic" else pic, name, true) { go("/open-chat") } }
+        strip.done()
     }
 
-    private val shownKeys = arrayOfNulls<String>(3)
+    /** the pictures of the hosts live now, for the bar's Live tab (owner, 29 Dec 2026) */
+    var onHosts: ((List<String>) -> Unit)? = null
     private var dance: JSONObject? = null
-    private val strips: List<LiveStrip> = LiveKind.entries.mapIndexed { i, _ -> LiveStrip(ctx).apply { visibility = if (i == 0) VISIBLE else INVISIBLE } }
-    private val stage = FrameLayout(ctx).apply { clipChildren = false; clipToPadding = false }
-    private val deck: LiveDeck = LiveDeck(ctx, m, { showFaces(it) }, { openKind(it) })
+    /**
+     * The faces under the cards are Open Chat's door (owner, 29 Dec 2026): the red ring as before, "Open Chat" where LIVE was
+     * written, a tap opens Open Chat. One row of its own that slides on slowly whatever card is in front above it.
+     */
+    private val strip = LiveStrip(ctx)
+    private val deck: LiveDeck = LiveDeck(ctx, m, { }, { openKind(it) })
 
     init {
         orientation = VERTICAL
@@ -70,8 +77,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // owner, 22 Dec 2026: the cards Live Talk · Live Dance · Live Singing (LiveDeck) in place of the one
         // Live box, and under them the faces live in the front card's rooms
         row.addView(deck, LayoutParams(-1, -2))
-        for (f in strips) stage.addView(f, FrameLayout.LayoutParams(-1, -1))
-        row.addView(stage, LayoutParams(-1, m.pi(STRIP_H)).apply { topMargin = m.pi(6f) })
+        row.addView(strip, LayoutParams(-1, m.pi(STRIP_H)).apply { topMargin = m.pi(6f) })
         fillAll()
     }
 
@@ -85,48 +91,10 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         LiveKind.SING -> liveOrder(lastHome).filter { liveIsSinging(it) }
         LiveKind.DANCE -> DK.arr(dance?.optJSONArray("rooms")).filter { it.optBoolean("live", true) }
     }
-    private fun fillAll() = LiveKind.entries.forEach { fill(it) }
-    private fun fill(k: LiveKind) {
-        val i = k.ordinal
-        val rooms = roomsOf(k)
-        val mine = (if (k == LiveKind.DANCE) dance?.optJSONObject("my_room")?.takeIf { it.optBoolean("live") } else liveMine(lastHome))?.optString("id")
-        val open = rooms.filter { !it.optBoolean("full") && it.optString("id") != mine }.take(MAX_STRIP)
-        deck.setCount(k, rooms.size)
-        // (owner, 28 Dec 2026: the faces under Dance and Singing say LIVE like Talk's. Talk's and Singing's test lives come from the
-        // server, for the admin's phone only; Live Dance has none while it is "Coming soon", so there his phone shows the same
-        // test hosts. Everybody else sees LIVE only on somebody who really is live)
-        val demos = if (open.isEmpty() && k != LiveKind.TALK) liveOrder(lastHome).filter { it.optBoolean("demo") && !liveIsSinging(it) }.reversed().take(8) else emptyList()
-        val key = if (demos.isNotEmpty()) "demo|" + demos.joinToString("|") { it.optString("id") } else if (open.isEmpty()) "none|" + faces.joinToString(",") else open.joinToString("|") { "${it.optString("id")}:${it.optJSONObject("host")?.optString("photo")}:${it.optJSONObject("host")?.optString("name")}" }
-        if (key == shownKeys[i]) return
-        shownKeys[i] = key
-        val strip = strips[i]
-        strip.clear()
-        if (open.isNotEmpty()) open.forEach { r ->
-            val host = r.optJSONObject("host") ?: JSONObject()
-            val to = (if (k == LiveKind.DANCE) "/dance/" else "/live/") + r.optString("id")
-            strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { go(to) }
-        } else if (demos.isNotEmpty()) demos.forEach { r ->
-            val host = r.optJSONObject("host") ?: JSONObject()
-            strip.add(host.optString("photo"), host.optString("name").ifBlank { "Live" }, true) { openKind(k) }
-        } else {
-            // no one live in this kind: the app's faces with no LIVE tag, as before (each kind starts at another face)
-            val f = faces.take(8); val at = if (f.isEmpty()) 0 else (i * 3) % f.size
-            (f.drop(at) + f.take(at)).forEach { strip.add("asset:$it", null, false) { openKind(k) } }
-        }
-        strip.done(if (strip.visibility == VISIBLE) 0L else 500L + 400L * i)
-    }
-    /** the front card changed: its faces fade in, the others go */
-    private fun showFaces(k: LiveKind) {
-        strips.forEachIndexed { i, v ->
-            v.animate().cancel()
-            if (i == k.ordinal) {
-                v.hurry()
-                if (v.visibility != VISIBLE) { v.alpha = 0f; v.translationX = m.px(24f); v.visibility = VISIBLE }
-                if (Lite.reducedMotion) { v.alpha = 1f; v.translationX = 0f } else v.animate().alpha(1f).translationX(0f).setDuration(260L).start()
-            } else if (v.visibility == VISIBLE) {
-                if (Lite.reducedMotion) v.visibility = INVISIBLE else v.animate().alpha(0f).setDuration(140L).withEndAction { v.visibility = INVISIBLE }.start()
-            }
-        }
+    private fun fillAll() {
+        for (k in LiveKind.entries) deck.setCount(k, roomsOf(k).size)
+        // the hosts of all three, for the bar's Live tab
+        onHosts?.invoke(LiveKind.entries.flatMap { roomsOf(it) }.mapNotNull { r -> r.optJSONObject("host")?.optString("photo")?.takeIf { it.isNotBlank() } }.distinct().take(6))
     }
     /** a card's button: the Live page with that kind's filter on */
     private fun openKind(k: LiveKind) {
@@ -210,7 +178,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private var resumeAt = 0L
         private var lastFrame = 0L
         private var carry = 0f
-        private val speed = m.px(26f)   // dp a second
+        private val speed = m.px(22f)   // dp a second
         init {
             isHorizontalScrollBarEnabled = false
             overScrollMode = OVER_SCROLL_NEVER
@@ -228,8 +196,6 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
             removeCallbacks(grow); line.removeAllViews(); copies = 1
             if (later <= 0L) { repeat(minOf(items.size, 6)) { addNext() }; postOnAnimation(grow) } else postDelayed(grow, later)
         }
-        /** this row is coming into view: make its faces now if they are still waiting */
-        fun hurry() { if (line.childCount < minOf(items.size, 6)) { removeCallbacks(grow); while (line.childCount < minOf(items.size, 6)) addNext(); postOnAnimation(grow) } }
         private fun addNext() { line.addView(chip(items[line.childCount % items.size]), LinearLayout.LayoutParams(m.pi(CHIP_W), -1)) }
         override fun hasOverlappingRendering() = false   // (its fade needs no extra layer)
         override fun draw(c: android.graphics.Canvas) {
@@ -253,7 +219,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         private fun chip(it: Item): View {
             val ctx = context
             if (it.live) return LiveFace(ctx, it).apply {
-                contentDescription = "${it.name} is live"
+                contentDescription = "Open Chat"
                 setOnClickListener { _ -> it.tap() }
                 Ui.pressShort(this)
             }
@@ -326,14 +292,14 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> { held = true; deck.rest() }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { held = false; deck.rest(); resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
+                android.view.MotionEvent.ACTION_DOWN -> held = true
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { held = false; resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
             }
             return super.onTouchEvent(e)
         }
         override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
-            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) { held = true; deck.rest() }
-            if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { held = false; deck.rest(); resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
+            if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) held = true
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { held = false; resumeAt = android.os.SystemClock.uptimeMillis() + 1800L }
             return super.onInterceptTouchEvent(e)
         }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); if (setW > 0) tick() }
@@ -341,17 +307,17 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /**
-     * One live face: photo in a thin red ring, LIVE tag, name — drawn by ONE view (it was ten views a face, 22 Dec 2026).
+     * One face: photo in a thin red ring, "Open Chat" tag (LIVE until 29 Dec 2026), name — drawn by ONE view (it was ten views a face, 22 Dec 2026).
      * Inside it only the photo (it loads by itself) and the tag's white dot (it blinks on the one clock of all dots).
      */
     private inner class LiveFace(ctx: Context, private val it: Item) : FrameLayout(ctx) {
         private val art = TK.homePortrait(ctx, MemberPortraits.artwork(it.pic))
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val nameP = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = m.px(12.5f); color = "#1E1B4B".toColorInt() }
-        private val tagP = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = m.px(8.5f); color = Color.WHITE; letterSpacing = .08f }
+        private val tagP = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = Ui.bold; textSize = m.px(8.5f); color = Color.WHITE; letterSpacing = .02f }
         private val artP = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private var shown: CharSequence = ""
-        private val tagW = tagP.measureText("LIVE")
+        private val tagW = tagP.measureText(TAG)
         private val red = "#FF3B30".toColorInt()
         private val dot = View(ctx).apply { background = CssBox(Color.WHITE, 999f); importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         init {
@@ -390,7 +356,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
                 val hw = (tagW + m.px(5f + 3.5f + 13f)) / 2f; val cx = width / 2f; val y = m.px(TAG_Y); val hh = m.px(6.5f); val e = m.px(1.5f)
                 p.color = Color.WHITE; c.drawRoundRect(cx - hw - e, y - hh - e, cx + hw + e, y + hh + e, hh + e, hh + e, p)
                 p.color = red; c.drawRoundRect(cx - hw, y - hh, cx + hw, y + hh, hh, hh, p)
-                c.drawText("LIVE", cx - tagW / 2f + m.px(4.5f), y + m.px(3.05f), tagP)
+                c.drawText(TAG, cx - tagW / 2f + m.px(4.5f), y + m.px(3.05f), tagP)
             }
             return super.drawChild(c, child, time)
         }
@@ -1105,6 +1071,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
         // and closer together, the names bigger — the box 262
         private const val CARD_H = 262f
         private const val STRIP_H = 108f
+        private const val TAG = "Open Chat"
         private const val CHIP_W = 84f
         private const val PHOTO = 70f
         private const val TOP = 4f          // a live face's ring starts here

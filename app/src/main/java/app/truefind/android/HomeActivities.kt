@@ -1,148 +1,81 @@
 package app.truefind.android
 
-import androidx.core.graphics.toColorInt
-
+import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BlurMaskFilter
+import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
-import android.view.MotionEvent
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.view.View
-import android.widget.*
-import kotlin.math.roundToInt
+import android.widget.FrameLayout
+import android.widget.TextView
 
-/** Measurements follow the 720px reference. Keep labels native and rewards server-driven. */
-class HomeActivities(ctx: Context, m: Zm, share: () -> Unit) : LinearLayout(ctx) {
-    private fun px(n: Int) = (resources.displayMetrics.widthPixels * (n / 720f)).roundToInt()
-    private val stride = px(668) + px(16)
-    private val markers = LinearLayout(ctx)
-    private val reward = TextView(ctx)
-    private var selected = -1
-    private val LAST = 0   // owner, 28 Dec 2026: no games in the app; only Share True Find stays here
-    private fun rounded(rgb: String, radius: Int) = GradientDrawable().apply {
-        setColor(rgb.toColorInt())
-        cornerRadius = px(radius).toFloat()
-    }
-    private fun updateDots(index: Int) {
-        if (selected == index) return
-        selected = index
-        for (i in 0 until markers.childCount) {
-            val dot = (markers.getChildAt(i) as FrameLayout).getChildAt(0)
-            dot.background = Tf.box(if (i==index) One.PRI else One.TINT2, 999f)
-            dot.layoutParams = FrameLayout.LayoutParams(px(if(i==index) 36 else 14),px(14),Gravity.CENTER)
-        }
-    }
-    private val pager = object : HorizontalScrollView(ctx) {
-        private var start = 0
-        private var released = false
-        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-            if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-                start = (scrollX.toFloat()/stride).roundToInt()
-                released = false
-            }
-            val result = super.dispatchTouchEvent(ev)
-            if (!released && (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL)) {
-                val dx = scrollX - start*stride
-                snap(if (kotlin.math.abs(dx) > stride/6) dx.compareTo(0) else 0)
-            }
-            return result
-        }
-        override fun fling(velocityX: Int) { snap(velocityX.compareTo(0)) }
-        private fun snap(dir: Int) {
-            released = true
-            smoothScrollTo((start+dir).coerceIn(0,LAST)*stride,0)
-        }
-        override fun onScrollChanged(x:Int,y:Int,oldX:Int,oldY:Int) {
-            super.onScrollChanged(x,y,oldX,oldY)
-            updateDots((x.toFloat()/stride).roundToInt().coerceIn(0,LAST))
-        }
-    }
-    /** Keep artwork at its original proportions; the 4:5 card and its swipe geometry stay unchanged. */
-    private data class Poster(
-        val image: Int, val title: String, val kicker: String, val subtitle: String, val cta: String,
-        val topColor: String, val baseColor: String, val ink: String, val accent: String,
-        val sourceTop: Int, val sourceBottom: Int, val buttonColor: String, val buttonInk: String,
-        val sideInset: Int = 0
-    )
-    private fun posterLabel(text: String, size: Int, color: String, bold: Boolean) = TextView(context).apply {
-        this.text = text
-        setTextColor(color.toColorInt())
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(size).toFloat())
-        typeface = if (bold) Ui.black else Ui.regular
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        maxLines = 1
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-    private fun posterText(tile: FrameLayout, label: TextView, top: Int, height: Int) {
-        tile.addView(label, FrameLayout.LayoutParams(-1, px(height)).apply {
-            topMargin = px(top)
-            leftMargin = px(20)
-            rightMargin = px(20)
-        })
-    }
-    fun setShare(coins: Int) {
-        reward.text = if (coins > 0) "Earn $coins coins when a friend buys" else "Invite friends and earn coins"
-    }
+/**
+ * Home's last box, Share True Find (owner, 29 Dec 2026, his pick A "सुनहरा डिब्बा" of four; before it a green poster): a golden
+ * box with his 3D coins big at the right, the reward (the server's number) and a black Share. Only the button shares.
+ */
+@SuppressLint("ViewConstructor")
+class HomeActivities(ctx: Context, private val m: Zm, share: () -> Unit) : FrameLayout(ctx) {
+    private val reward: TextView = HD.tx(ctx, m, "", 14f, BROWN2, 900).apply { maxLines = 2; ellipsize = null }
+
     init {
-        orientation = VERTICAL
-        val strip = LinearLayout(ctx)
-        strip.setPadding(px(26),0,px(26),0)
-        pager.isHorizontalScrollBarEnabled = false
-        pager.addView(strip)
-        addView(pager, LayoutParams(-1,px(835)))
-        markers.gravity = Gravity.CENTER
-        markers.visibility = GONE   // (one card: no dots)
-        addView(markers, LayoutParams(-1,px(76)))
-        fun card(i:Int, poster:Poster, click:()->Unit) {
-            val title = poster.title
-            val tile = FrameLayout(ctx)
-            tile.background = rounded("#FFFFFF",34)
-            tile.clipToOutline = true
-            tile.addView(HomeActivityArtwork(ctx, poster.image, poster.sourceTop, poster.sourceBottom,
-                poster.topColor.toColorInt(), poster.baseColor.toColorInt(), poster.sideInset), FrameLayout.LayoutParams(-1,-1))
-            // Native headings and CTAs replace the printed ones which would otherwise be cropped
-            // or squeezed into the shorter card. The original WebP bytes stay untouched.
-            if (poster.kicker.isNotEmpty()) {
-                tile.addView(View(ctx).apply { background = rounded(poster.accent, 4) },
-                    FrameLayout.LayoutParams(px(138),px(5),Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin=px(14) })
-                posterText(tile, posterLabel(poster.kicker, 20, poster.accent, true).apply { letterSpacing=.09f }, 22, 30)
-                posterText(tile, One.asTitle(posterLabel(title, 54, poster.ink, true), null), 52, 64)
-                posterText(tile, posterLabel(poster.subtitle, 24, poster.ink, false), 115, 34)
-            } else {
-                posterText(tile, One.asTitle(posterLabel(title, 50, poster.ink, true), null), 34, 63)
-                // Always use the current offer, never a stretched or covered printed label.
-                reward.apply {
-                    gravity=Gravity.CENTER
-                    setTextColor(poster.ink.toColorInt())
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,px(24).toFloat())
-                    typeface=Ui.bold
-                    includeFontPadding=false
-                    maxLines=1
-                }
-                posterText(tile, reward, 100, 37)
-            }
-            if (poster.cta.isNotEmpty()) {
-                tile.addView(posterLabel(poster.cta, 31, poster.buttonInk, true).apply {
-                    typeface = Ui.bold
-                    background = rounded(poster.buttonColor, 33)
-                }, FrameLayout.LayoutParams(px(452),px(66),Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                    bottomMargin = px(33)
-                })
-            }
-            tile.contentDescription=title
-            tile.isFocusable=true
-            tile.setOnClickListener { click() }
-            strip.addView(tile,LayoutParams(px(668),px(835)).apply { if(i>0) leftMargin=px(16) })
-            val hit=FrameLayout(ctx)
-            hit.contentDescription=title
-            hit.addView(View(ctx))
-            hit.setOnClickListener { pager.smoothScrollTo(i*stride,0) }
-            markers.addView(hit,LayoutParams(px(74),-1))
-        }
-        card(0, Poster(R.drawable.tf_feature_3, "Share True Find", "", "", "Share →",
-            "#E2FAE4", "#D5F6D9", "#10233B", "#10233B", 420, 1760, "#08602F", "#FFFFFF")) { share() }
+        clipChildren = false
+        val box = FrameLayout(ctx)
+        box.addView(Gold(ctx), LayoutParams(-1, -1))
+        box.addView(One.title(ctx, "Share\nTrue Find", 28f * m.z, BROWN).apply { maxLines = 2; ellipsize = null; includeFontPadding = false; setLineSpacing(0f, .92f) },
+            LayoutParams(-2, -2).apply { leftMargin = m.pi(20f); topMargin = m.pi(24f) })
+        box.addView(reward, LayoutParams(m.pi(176f), -2).apply { leftMargin = m.pi(20f); topMargin = m.pi(94f) })
+        val b = One.btn(ctx, "Share", "black", size = 15.5f * m.z) { share() }
+        b.contentDescription = "Share True Find"
+        box.addView(b, LayoutParams(m.pi(124f), m.pi(42f)).apply { leftMargin = m.pi(20f); topMargin = m.pi(132f) })
+        addView(box, LayoutParams(-1, m.pi(H)).apply { leftMargin = m.pi(16f); rightMargin = m.pi(16f) })
         setShare(0)
-        updateDots(0)
+    }
+    fun setShare(coins: Int) { reward.text = if (coins > 0) "${GiftSheet.coins(coins)} when a friend buys" else "Coins when a friend buys" }
+
+    /** the golden box with the coins, painted once a size (nothing in it moves) */
+    private inner class Gold(ctx: Context) : View(ctx) {
+        private var pic: Bitmap? = null
+        private val p = Paint(Paint.FILTER_BITMAP_FLAG)
+        init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            if (w <= 0 || h <= 0) return
+            val app = context.applicationContext
+            Api.async({ try { paint(app, w, h) } catch (e: Throwable) { null } }) { b -> if (b != null && b.width == width) { pic = b; invalidate() } }
+        }
+        private fun paint(ctx: Context, w: Int, h: Int): Bitmap {
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val c = Canvas(out)
+            val r = m.px(28f)
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), Ui.c("#FFE7B0"), Ui.c("#FFC85A"), Shader.TileMode.CLAMP) }
+            c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, fill)
+            BitmapFactory.decodeResource(ctx.resources, R.drawable.tf_share_coins, BitmapFactory.Options().apply { inScaled = false })?.let { b ->
+                val cw = minOf(m.px(170f), w - m.px(180f)); val ch = cw * b.height / b.width
+                val x = w - cw + m.px(6f); val y = m.px(24f) + (m.px(126f) - ch) / 2f
+                // (cut at the box's round edge)
+                c.clipPath(android.graphics.Path().apply { addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), r, r, android.graphics.Path.Direction.CW) })
+                val at = IntArray(2)
+                val sm = Bitmap.createScaledBitmap(b, cw.toInt().coerceAtLeast(1), ch.toInt().coerceAtLeast(1), true)
+                val a = sm.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(m.px(7f), BlurMaskFilter.Blur.NORMAL) }, at)
+                c.drawBitmap(a, x + at[0], y + at[1] + m.px(9f), Paint().apply { color = Color.argb(77, 120, 70, 0) })
+                c.drawBitmap(sm, x, y, p)
+            }
+            return out
+        }
+        override fun onDraw(c: Canvas) {
+            pic?.let { c.drawBitmap(it, 0f, 0f, p); return }
+            p.color = Ui.c("#FFDA8C"); c.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), m.px(28f), m.px(28f), p)
+        }
+    }
+
+    private companion object {
+        const val H = 188f
+        val BROWN = Ui.c("#4A2A00")
+        val BROWN2 = Ui.c("#7A4B00")
     }
 }

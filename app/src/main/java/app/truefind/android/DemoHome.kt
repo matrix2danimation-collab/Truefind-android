@@ -138,7 +138,7 @@ object DemoHome {
         val id = payload.optString("item_id")
         return when (payload.optString("action")) {
             "avatar" -> {
-                demoAvatar = payload.optString("name").takeIf { it in TrueFindArt.people }.orEmpty()
+                demoAvatar = payload.optString("name").takeIf { it in TrueFindArt.people || AvatarMake.ok(it) }.orEmpty()
                 JSONObject().put("ok", true).put("card_avatar", demoAvatar)
             }
             "buy" -> { if (shopOwned.add(id)) shopCoins -= demoPrice(id); shopActive = id; JSONObject().put("ok", true).put("coins", shopCoins).put("active", shopActive) }

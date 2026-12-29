@@ -238,6 +238,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             topMargin = m.pi(16f)
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
+        lounges.onHosts = { pages.nav.setLive(it) }
         lounges.setFaces(loungeFaces(emptyList()))
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
         // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
@@ -980,11 +981,11 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
      * pictures, not colours): the people online now, each in the face the Online cards give them, then the app's own
      * faces so there are always seven, all different.
      */
-    private fun loungeFaces(people: List<JSONObject>): List<String> {
+    private fun loungeFaces(people: List<JSONObject>): List<Pair<String, String>> {
         val myG = myGender()
-        val real = people.take(7).mapIndexed { i, p -> faceOf(p, i, myG) }
-        val pad = boys.indices.flatMap { i -> listOf(boys[(i * 3) % boys.size], girlAv[i % girlAv.size]) }
-        return (real + pad).distinct().take(7)
+        val real = people.take(8).mapIndexed { i, p -> faceOf(p, i, myG) to HomeRules.firstName(p) }
+        val pad = TrueFindArt.women.zip(TrueFindArt.men).flatMap { (a, b) -> listOf(a, b) }.map { TrueFindArt.path(it) to it }
+        return (real + pad).distinctBy { it.first }.take(10)
     }
 
     /** the same person's face, closer, for Random match's ring */
@@ -1187,6 +1188,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 if (what != "lounge2") main.postDelayed({ found.firstOrNull { it.contentDescription == label }?.performClick() }, 600)
             }, 2500)
             // (a moment later: the cards come with the people, and the page grows)
+            "bottom" -> main.postDelayed({ scroll.scrollTo(0, column.height) }, 3500)
             "scroll1" -> main.postDelayed({ scroll.scrollTo(0, (column.height * 0.33f).toInt()) }, 2500)
             // (owner, 7 Dec 2026) #New's row in view — its Chat pill "36/day"; "newchat": its first card's Chat tapped (the
             // chat opens with the Hi sent, or the plan card when today's free chats are used up)

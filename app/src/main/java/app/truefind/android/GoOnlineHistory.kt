@@ -185,7 +185,7 @@ class GoHistoryPage(ctx: Context, startTab: String, private val onClose: () -> U
     }
 
     private fun loader(top: Float): View = FrameLayout(context).apply {
-        addView(TfLoader(context, 26f, PURPLE), LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
+        addView(TfShimmer.rows(context, 5), LayoutParams(-1, -2))
         setPadding(0, Ui.dpi(top), 0, Ui.dpi(12f))
     }
 

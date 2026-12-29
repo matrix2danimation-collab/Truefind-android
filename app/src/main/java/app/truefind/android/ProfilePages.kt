@@ -233,8 +233,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         body.removeAllViews()
         val rows = lists[kind]
         if (rows == null && error.isEmpty()) {
-            val f = FrameLayout(ctx); f.addView(TfLoader(ctx, 26f, PC.fBadge), FrameLayout.LayoutParams(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
-            body.addView(f, LinearLayout.LayoutParams(-1, Ui.dpi(98f)))
+            body.addView(TfShimmer.rows(ctx, 8), LinearLayout.LayoutParams(-1, -2))
         }
         if (rows == null && error.isNotEmpty()) {
             val b = box().apply { setPadding(Ui.dpi(16f), Ui.dpi(22f), Ui.dpi(16f), Ui.dpi(22f)) }

@@ -17,11 +17,27 @@ internal object FeedArt {
     private val pool = Executors.newSingleThreadExecutor { r -> Thread(r, "explore-art").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
     private var asked = false
 
-    fun indexOf(face: String): Int =
-        names.indexOf(TrueFindArt.canonical(face.substringAfterLast('/').substringBeforeLast('.')) ?: "")
-    fun face(i: Int): Bitmap? = faces.getOrNull(i)
+    // members' own avatars ([AvatarMake]): the places after the twelve, each drawn once when it is first asked for
+    private val made = ArrayList<String>()
+    private val madePics = android.util.LruCache<Int, Bitmap>(16)
+    private val asking = HashSet<Int>()
+    private var redraw: (() -> Unit)? = null
+
+    fun indexOf(face: String): Int {
+        val name = TrueFindArt.canonical(face.substringAfterLast('/').substringBeforeLast('.')) ?: return -1
+        if (AvatarMake.ok(name)) return 12 + (made.indexOf(name).takeIf { it >= 0 } ?: made.size.also { made.add(name) })
+        return names.indexOf(name)
+    }
+    fun face(i: Int): Bitmap? {
+        if (i < 12) return faces.getOrNull(i)
+        madePics.get(i)?.let { return it }
+        val code = made.getOrNull(i - 12) ?: return null
+        if (asking.add(i)) Api.async({ try { Friend.made(code, 400, 26) } catch (e: Throwable) { null } }) { b -> asking.remove(i); if (b != null) { madePics.put(i, b); redraw?.invoke() } }
+        return null
+    }
 
     @Synchronized fun warm(app: Context, ready: () -> Unit) {
+        redraw = ready
         if (asked) return
         asked = true
         pool.execute {

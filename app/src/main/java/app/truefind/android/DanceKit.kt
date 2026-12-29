@@ -325,8 +325,8 @@ object DK {
     }
 
     /** the coins in the top bar, opens the Wallet: the same white ticket with the TF coin as on every page (owner, 7 Dec 2026) */
-    fun coinPill(ctx: Context): Pair<LinearLayout, TextView> {
-        val t = WalletTicket(ctx).apply { Ui.pressable(this, 0.95f) }
+    fun coinPill(ctx: Context, dark: Boolean = false): Pair<LinearLayout, TextView> {
+        val t = WalletTicket(ctx, dark = dark).apply { Ui.pressable(this, 0.95f) }
         return t to t.amount
     }
 

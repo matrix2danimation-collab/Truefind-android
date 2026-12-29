@@ -72,6 +72,11 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private class Msg(var j: JSONObject, var state: Int = OK) {
         var tries = 0
         val at = SystemClock.elapsedRealtime()
+        /** where the person's face hangs: at the left (the bigger ones) or at the right; the same person keeps the side in a run */
+        var left = true
+        /** it pops in when it is first shown: how long it waits (ms), −1 when it has been shown */
+        var popIn = -1L
+        var fresh = true
         val id: String get() = j.optString("id")
         val key: String get() = j.optString("client_key")
     }
@@ -81,8 +86,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         const val KEEP = 200               // texts kept on the page
         const val EDIT_MS = 15 * 60_000L
         val PURPLE = One.PRI; val DEEP = One.DEEP; val INK = One.INK; val SUB = One.SUB
-        val PAGE = One.SOFT; val SOFT = One.TINT; val EDGE = One.EDGE; val RED = One.RED
-        val GIRL = Ui.c("#B8175E"); val BOY = Ui.c("#33457A")
+        val PAGE = Color.WHITE; val SOFT = One.TINT; val EDGE = One.EDGE; val RED = One.RED
         val DIGITS = Regex("[0-9०-९](?:[\\s.,_/-]*[0-9०-९]){4,}")
     }
 
@@ -111,6 +115,9 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     // ── the page ──
     private val wallet = WalletTicket(ctx)
     private val rv = RecyclerView(ctx)
+    private val sky = ChatSky(ctx)
+    private val floating = ChatFloat(rv, sky)
+    private val myFace = OpenFace(ctx, 40f)
     private val lm = LinearLayoutManager(ctx).apply { stackFromEnd = true }
     private val adapter = Adapter()
     private val centre = vbox(ctx, 14f, Gravity.CENTER)
@@ -137,10 +144,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         col.addView(header(), lp(MATCH, WRAP))
         val mid = FrameLayout(ctx)
         rv.layoutManager = lm; rv.adapter = adapter; rv.itemAnimator = null
-        rv.clipToPadding = false; rv.setPadding(dpi(14f), dpi(1f), dpi(14f), dpi(14f)); rv.overScrollMode = OVER_SCROLL_NEVER
+        rv.clipToPadding = false; rv.setPadding(dpi(10f), dpi(4f), dpi(10f), dpi(16f)); rv.clipChildren = false; rv.overScrollMode = OVER_SCROLL_NEVER
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(r: RecyclerView, dx: Int, dy: Int) { if (unseen > 0 && atEnd()) { unseen = 0; paintNew() } }
         })
+        // (what hangs behind the texts is a little taller than the page: it drifts up and down)
+        mid.addView(sky, LayoutParams(-1, -1).apply { topMargin = -dpi(6f); bottomMargin = -dpi(6f) })
         mid.addView(rv, LayoutParams(-1, -1))
         centre.visibility = GONE
         mid.addView(centre, LayoutParams(-1, -2, Gravity.CENTER).apply { leftMargin = dpi(30f); rightMargin = dpi(30f) })
@@ -163,6 +172,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
 
     private fun composer(): View {
         val box = vbox(context).apply {
+            clipChildren = false
             background = GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(20f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
             setPadding(dpi(14f), dpi(10f), dpi(14f), dpi(8f))
             isClickable = true
@@ -173,19 +183,20 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         hint.addView(sdText(context, "OK", 14f, PURPLE).apply { gravity = Gravity.CENTER; contentDescription = "OK, understood" }.press().onTap { told() }, lp(dpi(48f), dpi(36f)))
         box.addView(hint, lp(MATCH, WRAP, b = 4f))
         // "Replying to Sneha" / "Edit message", over the box
-        bar.apply { background = rounded(PAGE, 14f); setPadding(dpi(14f), dpi(8f), dpi(4f), dpi(8f)); visibility = GONE }
+        bar.apply { background = rounded(One.SOFT, 14f); setPadding(dpi(14f), dpi(8f), dpi(4f), dpi(8f)); visibility = GONE }
         val words = vbox(context, 1f)
         words.addView(barTitle.oneLine(), lp(MATCH, WRAP)); words.addView(barText.oneLine(), lp(MATCH, WRAP))
         bar.addView(words, lp(0, WRAP, 1f))
         bar.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.X, SUB, 19f, 2.3f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Cancel" }.onTap { dropBar() }, lp(dpi(44f), dpi(40f)))
         box.addView(bar, lp(MATCH, WRAP, b = 9f))
         // a row of quick emojis (the smiley in the box)
-        emojiRow.apply { isHorizontalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; background = rounded(PAGE, 23f); visibility = GONE }
+        emojiRow.apply { isHorizontalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; background = rounded(One.SOFT, 23f); visibility = GONE }
         val er = hbox(context).apply { setPadding(dpi(6f), 0, dpi(6f), 0) }
         for (e in ChatRoom.EMOJIS) er.addView(sdText(context, e, 23f, Color.BLACK, bold = false).apply { gravity = Gravity.CENTER; contentDescription = "Add $e" }.onTap { addEmoji(e) }, lp(dpi(42f), dpi(46f)))
         emojiRow.addView(er)
         box.addView(emojiRow, lp(MATCH, WRAP, b = 9f))
-        val row = hbox(context, 0f, Gravity.BOTTOM)
+        val row = hbox(context, 0f, Gravity.BOTTOM).apply { clipChildren = false }
+        row.addView(myFace, lp(dpi(40f), dpi(40f), r = 9f, b = 4f))
         val field = hbox(context).apply { background = rounded(SOFT, 24f); setPadding(dpi(4f), 0, dpi(12f), 0); minimumHeight = dpi(48f) }
         emojiBtn.apply { setImageDrawable(Icon(Lucide.Smile, SUB, 23f, 2f)); scaleType = ImageView.ScaleType.CENTER; contentDescription = "Emojis" }.press().onTap {
             emojiRow.isVisible = !emojiRow.isVisible
@@ -225,12 +236,15 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (on == shown) return
         shown = on
         visibility = if (on) VISIBLE else GONE
+        floating.run(on && appVisible); sky.move(on)
+        if (on) paintMyFace()
         if (on) { checkAccount(); if (appVisible) start() } else { stop(15_000L); hideKeyboard(); closeSheet?.invoke(); closeSheet = null; toolsFor = "" }
     }
     fun onAppVisible(v: Boolean) {
         if (v == appVisible) return
         appVisible = v
         if (!shown) return
+        floating.run(v)
         if (v) { checkAccount(); start() } else stop(0L)
     }
     fun onBack(): Boolean {
@@ -249,6 +263,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         quiet = true; input.setText(""); quiet = false
         all(); paintBar(); paintNew(); paintCentre(); paintFoot()
     }
+    private fun paintMyFace() = myFace.set(pages.home.myPhotoRaws())
     private fun myId() = if (Demo.on) "demo-me" else Auth.userId
 
     private val leave = Runnable { if (!Demo.on && Api.token.isNotEmpty()) Api.invoke("openChat", JSONObject().put("action", "leave")) { } }
@@ -288,6 +303,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 r.data.optJSONArray("messages")?.let { takeAll(it, from, moved) }
                 loaded = true
                 listen(r.data.optString("topic"))
+                online()
             } else if (!loaded || r.status == 503) {
                 failText = r.data.optString("message").takeIf { it.isNotEmpty() && it.length < 160 } ?: "Couldn't open the chat. Check your internet and try again."
             }
@@ -353,7 +369,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         var at = list.size
         while (at > 0 && list[at - 1].state != OK) at--
         val end = atEnd()
-        list.add(at, Msg(j)); adapter.notifyItemInserted(at)
+        list.add(at, Msg(j).apply { popIn = 0L }); sides(); adapter.notifyItemInserted(at)
         trim()
         paintCentre()
         if (end) toEnd() else { unseen++; paintNew() }
@@ -368,11 +384,29 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val keep = list.filter { if (it.state != OK) it.key !in keys else !moved && it.at >= from && it.id !in ids }
         val same = keep.size + got.size == list.size && got.indices.all { k -> list[k].j.toString() == got[k].toString() }
         if (same) return
-        list.clear(); got.mapTo(list) { Msg(it) }; list.addAll(keep)
+        // the first look: the texts on the screen pop in one after another, as in his film
+        val first = !loaded || moved
+        val was = list.associateBy({ it.id }, { it.left })
+        list.clear(); got.mapTo(list) { Msg(it).apply { left = was[id] ?: true } }; list.addAll(keep)
+        sides(was.keys)
+        if (first) { val n = minOf(7, list.size); for (k in 0 until n) list[list.size - n + k].popIn = 120L + k * 170L }
         all()
         if (end) toEnd()
     }
     @SuppressLint("NotifyDataSetChanged") private fun all() = adapter.notifyDataSetChanged()
+    /** left and right take turns; a person who writes twice stays on the side; [kept]: texts that already hang somewhere */
+    private fun sides(kept: Set<String> = emptySet()) {
+        var side = false; var who = ""
+        for ((i, m) in list.withIndex()) {
+            val u = m.j.optString("user_id")
+            if (mine(m)) { side = false; who = u; continue }   // (mine always hang at the right: the next one comes from the left)
+            if ((m.id in kept && m.id.isNotEmpty()) || (kept.isEmpty() && i < list.size - 1 && !m.fresh)) { side = m.left; who = u; m.fresh = false; continue }
+            m.left = if (u == who) side else !side
+            m.fresh = false; side = m.left; who = u
+        }
+    }
+    /** the green dots: who wrote in the last minutes (looked at again with every answer) */
+    private fun online() { for (i in 0 until rv.childCount) (rv.getChildViewHolder(rv.getChildAt(i)) as? Row)?.paintDot() }
     private fun atEnd(): Boolean = list.isEmpty() || lm.findLastVisibleItemPosition() >= list.size - 2
     private fun toEnd() { unseen = 0; paintNew(); if (list.isNotEmpty()) rv.scrollToPosition(list.size - 1) }
 
@@ -459,7 +493,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val j = JSONObject().put("id", "").put("user_id", myId()).put("text", t).put("girl", girl).put("reactions", JSONObject())
             .put("client_key", "oc" + java.util.UUID.randomUUID().toString().replace("-", ""))
         if (r != null) j.put("reply_to", JSONObject().put("id", r.id).put("user_id", r.j.optString("user_id")).put("name", r.j.optString("name")).put("text", flat(r.j).take(140)))
-        list.add(Msg(j, SENDING)); adapter.notifyItemInserted(list.size - 1)
+        list.add(Msg(j, SENDING).apply { popIn = 0L }); adapter.notifyItemInserted(list.size - 1)
         replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); toEnd()
         pump()
     }
@@ -588,7 +622,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             for ((i, e) in ChatExtras.REACTIONS.withIndex()) {
                 if (i > 0) row.addView(View(context), lp(0, 1, 1f))
                 row.addView(sdText(context, e, 25f, Color.BLACK, bold = false).apply {
-                    gravity = Gravity.CENTER; background = if (e == picked) oval(One.TINT2) else oval(PAGE); contentDescription = "React $e"
+                    gravity = Gravity.CENTER; background = if (e == picked) oval(One.TINT2) else oval(One.SOFT); contentDescription = "React $e"
                 }.press().onTap { close(); react(m, if (e == picked) "" else e) }, lp(dpi(48f), dpi(48f)))
             }
             p.addView(row, lp(MATCH, WRAP, b = 8f))
@@ -687,75 +721,97 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     // ═════════════════ one text ═════════════════
     private inner class Adapter : RecyclerView.Adapter<Row>() {
         override fun getItemCount() = list.size
-        override fun getItemViewType(position: Int) = if (mine(list[position])) 1 else 0
-        override fun onCreateViewHolder(parent: ViewGroup, type: Int) = Row(FrameLayout(context), type == 1)
+        override fun getItemViewType(position: Int) = list[position].let { if (mine(it)) 2 else if (it.left) 0 else 1 }
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int) = Row(FrameLayout(context), type == 2, type == 0)
         override fun onBindViewHolder(h: Row, position: Int) = h.bind(list[position])
     }
 
-    private inner class Row(box: FrameLayout, private val my: Boolean) : RecyclerView.ViewHolder(box) {
+    /** one text: the open face with the name under it, and beside it the bubble in the person's colour; mine is purple, at the right */
+    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatFloat.Floats {
         private var m: Msg = Msg(JSONObject())
-        private val maxW = minOf(dpi(262f), resources.displayMetrics.widthPixels - dpi(28f + 53f + 8f))
-        private val face = RoundPhoto(context, 44f)
-        private val name = sdText(context, "", 13f, GIRL)
+        private val size = if (my) 58f else if (left) 88f else 70f
+        private val maxW = minOf(dpi(252f), resources.displayMetrics.widthPixels - dpi(20f + size + 6f + 26f))
+        private val open = OpenFace(context, size)
+        private val name = sdText(context, "", 13f, INK)
+        private val dot = View(context).apply { background = oval(One.ONLINE) }
+        private val who = vbox(context, 0f, Gravity.CENTER_HORIZONTAL).apply { clipChildren = false }
         private val qWho = sdText(context, "", 13f, if (my) Color.WHITE else INK)
         private val qText = sdText(context, "", 13f, if (my) Color.WHITE else INK, bold = false)
         private val quote = vbox(context, 1f)
-        private val words = sdText(context, "", 16f, if (my) Color.WHITE else INK, bold = false)
+        private val words = sdText(context, "", 16f, if (my) Color.WHITE else INK, bold = my)
         private val edited = sdText(context, "Edited", 11.5f, if (my) Ui.c("#E4DDFF") else SUB, bold = false)
-        private val bubble = vbox(context)
+        private val body = vbox(context)
         private val pill = sdText(context, "", 13f, INK, bold = false)
         private val tools = hbox(context, 8f)
         private val fail = sdText(context, "Not sent · tap to try again", 13f, RED)
-        private val shape = GradientDrawable().apply {
-            setColor(if (my) PURPLE else Color.WHITE)
-            val a = Ui.dp(18f); val s = Ui.dp(5f)
-            cornerRadii = if (my) floatArrayOf(a, a, a, a, s, s, a, a) else floatArrayOf(a, a, a, a, a, a, s, s)
-        }
+        private val shape = TalkBubble(left)
         private val swipe: SwipeRow
+        override val face: View get() = who
+        override val bubble: View = FrameLayout(context).apply { clipChildren = false }
+        override var seed = 0
 
         init {
             box.layoutParams = RecyclerView.LayoutParams(-1, -2)
             box.clipChildren = false
-            box.setPadding(0, dpi(13f), 0, 0)
+            box.setPadding(0, dpi(9f), 0, dpi(3f))
             quote.background = rounded(if (my) Ui.c("#8468FF") else SOFT, 10f); quote.setPadding(dpi(10f), dpi(6f), dpi(10f), dpi(6f))
             qText.maxLines = 2; qText.ellipsize = TextUtils.TruncateAt.END; qWho.oneLine()
             for (t in listOf(qWho, qText)) t.maxWidth = maxW - dpi(48f)
-            words.maxWidth = maxW - dpi(28f); words.lineHeight(1.1f); name.maxWidth = maxW - dpi(28f); name.oneLine()
+            words.maxWidth = maxW - dpi(28f); words.lineHeight(1.1f)
             quote.addView(qWho, lp(WRAP, WRAP)); quote.addView(qText, lp(WRAP, WRAP))
-            if (!my) bubble.addView(name, lp(WRAP, WRAP, b = 2f))
-            bubble.addView(quote, lp(WRAP, WRAP, t = 2f, b = 6f))
-            bubble.addView(words, lp(WRAP, WRAP))
-            bubble.addView(edited, lp(WRAP, WRAP, t = 2f, gravity = Gravity.END))
+            body.addView(quote, lp(WRAP, WRAP, t = 2f, b = 6f))
+            body.addView(words, lp(WRAP, WRAP))
+            body.addView(edited, lp(WRAP, WRAP, t = 2f, gravity = Gravity.END))
             pill.apply { background = rounded(Color.WHITE, 12f, 1f, EDGE); setPadding(dpi(7f), dpi(1f), dpi(7f), dpi(1f)); includeFontPadding = true }
-            val wrap = FrameLayout(context).apply { clipChildren = false }
-            wrap.addView(bubble, LayoutParams(-2, -2))
-            wrap.addView(pill, LayoutParams(-2, -2, Gravity.BOTTOM or (if (my) Gravity.START else Gravity.END)).apply { leftMargin = dpi(10f); rightMargin = dpi(10f) })
-            val col = vbox(context, 0f, if (my) Gravity.END else Gravity.START).apply { clipChildren = false }
+            val wrap = bubble as FrameLayout
+            wrap.addView(body, LayoutParams(-2, -2))
+            wrap.addView(pill, LayoutParams(-2, -2, Gravity.BOTTOM or (if (left) Gravity.END else Gravity.START)).apply { leftMargin = dpi(12f); rightMargin = dpi(12f) })
+            val side = if (left) Gravity.START else Gravity.END
+            val col = vbox(context, 0f, side).apply { clipChildren = false }
             col.addView(wrap, lp(WRAP, WRAP))
             col.addView(tools, lp(WRAP, WRAP, t = 6f))
-            if (my) col.addView(fail, lp(WRAP, WRAP, t = 5f, r = 4f))
-            val line = hbox(context, 0f, if (my) Gravity.END else Gravity.BOTTOM or Gravity.START).apply { clipChildren = false }
-            if (!my) line.addView(face, lp(dpi(44f), dpi(44f), r = 9f))
-            line.addView(col, lp(WRAP, WRAP))
-            fun arrow() = ImageView(context).apply { setImageDrawable(Icon(ChatExtras.REPLY_ICON, PURPLE, 17f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; background = oval(Color.WHITE) }
+            if (my) col.addView(fail, lp(WRAP, WRAP, t = 5f, r = 14f))
+            // the face, and under it its dot and name
+            who.addView(open, lp(dpi(size), dpi(size)))
+            if (!my) {
+                val under = hbox(context, 5f, Gravity.CENTER)
+                under.addView(dot, lp(dpi(7f), dpi(7f)))
+                name.oneLine(); name.maxWidth = dpi(size + 6f)
+                under.addView(name, lp(WRAP, WRAP))
+                who.addView(under, lp(WRAP, WRAP, t = 1f))
+            }
+            val line = hbox(context, 0f, side or Gravity.TOP).apply { clipChildren = false }
+            val w = if (my) size else size + 12f
+            if (left) { line.addView(who, lp(dpi(w), WRAP)); line.addView(col, lp(WRAP, WRAP, t = 8f)) }
+            else { line.addView(col, lp(WRAP, WRAP, t = if (my) 2f else 4f)); line.addView(who, lp(dpi(w), WRAP)) }
+            fun arrow() = ImageView(context).apply { setImageDrawable(Icon(ChatExtras.REPLY_ICON, PURPLE, 17f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; background = oval(SOFT) }
             swipe = SwipeRow(context, line, arrow() to arrow(), true, { startReply(m) }, { holdMenu(m) }, { openTools("") },
-                key = "oc" + System.identityHashCode(this), target = bubble, onDouble = { react(m, "❤️") })
+                key = "oc" + System.identityHashCode(this), target = body, onDouble = { react(m, "❤️") })
             box.addView(swipe, FrameLayout.LayoutParams(-1, -2))
-            bubble.setOnClickListener { swipe.tapLater { if (m.state == OK) openTools(if (toolsFor == m.id) "" else m.id) } }
-            face.setOnClickListener { person(m) }; Ui.pressable(face, .95f)
-            name.setOnClickListener { person(m) }
+            body.setOnClickListener { swipe.tapLater { if (m.state == OK) openTools(if (toolsFor == m.id) "" else m.id) } }
+            if (!my) { who.setOnClickListener { person(m) }; Ui.pressable(open, .95f); open.setOnClickListener { person(m) } }
             fail.setOnClickListener { m.state = SENDING; m.tries = 0; indexOfMsg()?.let { adapter.notifyItemChanged(it) }; pump() }
         }
+        /** wrote something in the last five minutes */
+        fun paintDot() { if (!my) dot.isVisible = System.currentTimeMillis() - SdRules.ms(m.j.optString("created_date")) < 5 * 60_000L }
         private fun indexOfMsg() = list.indexOf(m).takeIf { it >= 0 }
 
+        private var was: Msg? = null
         fun bind(x: Msg) {
             m = x
+            seed = (x.key.ifEmpty { x.id }).hashCode() and 1023
             val j = x.j
             val text = j.optString("text")
-            if (!my) {
-                face.set(listOf(faceOf(j))); face.contentDescription = "Open ${j.optString("name")}"
-                name.text = j.optString("name"); name.setTextColor(if (j.optBoolean("girl")) GIRL else BOY)
+            if (my) { open.set(pages.home.myPhotoRaws()); shape.colors(PURPLE, 0) }
+            else {
+                val f = faceOf(j)
+                open.set(f); open.contentDescription = "Open ${j.optString("name")}"
+                name.text = j.optString("name"); paintDot()
+                shape.colors(Color.WHITE, androidx.core.graphics.ColorUtils.blendARGB(Friend.color(Friend.nameOf(f), f), Color.BLACK, .06f))
             }
+            if (x.popIn >= 0L) { ChatFloat.enter(who, bubble, left, x.popIn); x.popIn = -1L } else if (indexOfMsg() != null && was !== x) ChatFloat.rest(who, bubble)
+            val again = was === x
+            was = x
             val q = j.optJSONObject("reply_to")
             quote.isVisible = q != null
             if (q != null) { qWho.text = if (q.optString("user_id") == myId()) "You" else q.optString("name"); qText.text = q.optString("text").replace(Regex("\\s+"), " ") }
@@ -764,19 +820,22 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             val bigOne = n in 1..ChatExtras.BIG_MAX
             words.text = text
             words.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (bigOne) ChatExtras.bigSize(n) else 16f))
-            bubble.background = if (bigOne) null else shape
-            if (bigOne) bubble.setPadding(dpi(4f), 0, dpi(4f), 0) else bubble.setPadding(dpi(14f), dpi(if (my) 10f else 8f), dpi(14f), dpi(10f))
+            body.background = if (bigOne) null else shape
+            val tail = dpi(TalkBubble.TAIL)
+            if (bigOne) body.setPadding(tail, 0, tail, 0) else body.setPadding(dpi(14f) + (if (left) tail else 0), dpi(11f), dpi(14f) + (if (left) 0 else tail), dpi(14f))
             edited.isVisible = j.optBoolean("edited") && !bigOne
-            bubble.alpha = if (x.state == SENDING) .6f else 1f
-            bubble.contentDescription = if (my) "You: $text" else "${j.optString("name")}: $text"
+            body.alpha = if (x.state == SENDING) .6f else 1f
+            body.contentDescription = if (my) "You: $text" else "${j.optString("name")}: $text"
             val re = reactionsText(j.optJSONObject("reactions"))
+            // (a new ❤️ jumps up)
+            if (re.isNotEmpty() && pill.text.toString() != re && pill.isVisible.not() && !Lite.reducedMotion && again && x.state == OK) { pill.scaleX = .3f; pill.scaleY = .3f; pill.animate().scaleX(1f).scaleY(1f).setDuration(300).setInterpolator(android.view.animation.OvershootInterpolator(3f)).start() }
             pill.isVisible = re.isNotEmpty(); pill.text = re
-            (bubble.layoutParams as LayoutParams).let { val b = if (re.isNotEmpty()) dpi(12f) else 0; if (it.bottomMargin != b) { it.bottomMargin = b; bubble.layoutParams = it } }
+            (body.layoutParams as LayoutParams).let { val b = if (re.isNotEmpty()) dpi(10f) else 0; if (it.bottomMargin != b) { it.bottomMargin = b; body.layoutParams = it } }
             fail.isVisible = x.state == FAILED
             tools.removeAllViews()
-            val open = toolsFor.isNotEmpty() && toolsFor == x.id
-            tools.isVisible = open
-            if (open) {
+            val opened = toolsFor.isNotEmpty() && toolsFor == x.id
+            tools.isVisible = opened
+            if (opened) {
                 fun tool(t: String, f: () -> Unit) = tools.addView(sdText(context, t, 14f, DEEP).apply { background = rounded(Color.WHITE, 20f, 1f, EDGE); gravity = Gravity.CENTER; setPadding(dpi(16f), 0, dpi(16f), 0) }.press().onTap(f), lp(WRAP, dpi(40f)))
                 if (canEdit(x)) tool("Edit") { startEdit(x) }
                 if (!my) tool("Reply") { startReply(x) }

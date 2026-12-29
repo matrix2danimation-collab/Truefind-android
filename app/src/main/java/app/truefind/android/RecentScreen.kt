@@ -616,10 +616,9 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         if (d == null || GoOnlineMode.isGirl(ctx)) { leftChip.visibility = View.INVISIBLE; return }
         leftChip.visibility = View.VISIBLE
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
-        leftChip.words.addView(Tf.t(ctx, "$left", 15f, WalletTicket.INK))
-        // (owner, 7 Dec 2026: "token", small, in place of the green bolt — "2 token left")
-        leftChip.words.addView(Tf.t(ctx, RcBolt.TOKEN, 12.5f, WalletTicket.INK), Tf.ll(l = 4f))
-        leftChip.words.addView(Tf.t(ctx, "left", 14f, WalletTicket.INK), Tf.ll(l = 4f))
+        leftChip.words.addView(Tf.t(ctx, "$left", 17f, WalletTicket.INK))
+        // (owner, 7 Dec 2026: "token", small, in place of the green bolt — "2 token left"; under the number since 29 Dec)
+        leftChip.under.text = "${RcBolt.TOKEN} left"
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 

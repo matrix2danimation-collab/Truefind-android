@@ -361,7 +361,7 @@ class LiveRoomPage(ctx: Context, val screen: LiveRoomsScreen, val roomId: String
         panel?.dismiss()
         live = null
         val r0 = room(); val photo = host()?.optString("photo").orEmpty()
-        swap(FrameLayout(context).apply { setBackgroundColor(One.PAGE); addView(DotsSpinner(context), DK.flp(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER)) })
+        swap(FrameLayout(context).apply { setBackgroundColor(One.PAGE); addView(TfShimmer.form(context, 2), DK.flp(DK.MATCH, DK.WRAP, l = 20f, t = 90f, r = 20f)) })
         // Finish → the live's own numbers (owner, 28 Dec 2026); an older server or a weak network: straight back, as before
         LiveApi.call("end", JSONObject().put("room_id", roomId)) { r ->
             if (closed) return@call

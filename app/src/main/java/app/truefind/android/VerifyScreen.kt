@@ -173,9 +173,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         steps?.let { removeView(it) }; steps = null
         body.removeAllViews()
         if (loading) {
-            val f = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(60f), 0, Ui.dpi(60f)) }
-            f.addView(TfLoader(ctx, 28f, VC.head), FrameLayout.LayoutParams(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
-            body.addView(f, LinearLayout.LayoutParams(-1, -2))
+            body.addView(TfShimmer.form(ctx, 3), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
             return
         }
         val p = profile

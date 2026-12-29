@@ -515,7 +515,7 @@ class CallView(
         private lateinit var head: View
         private val title = One.title(ctx, "", 19f, Color.WHITE)
         private val clock = CallKit.t(ctx, "00:00", 14f, Stage.SOFT, 700).apply { fontFeatureSettings = "tnum" }
-        private val ticket = WalletTicket(ctx)
+        private val ticket = WalletTicket(ctx, dark = true)
         private lateinit var reportBtn: View
 
         // the sheet

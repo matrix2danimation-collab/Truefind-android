@@ -455,9 +455,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
     }
 
     private fun showLoading() {
-        val f = FrameLayout(context)
-        f.addView(DotsSpinner(context), DK.flp(Ui.dpi(34f), Ui.dpi(34f), Gravity.CENTER))
-        swap(f)
+        swap(TfShimmer.room(context))
     }
 
     private fun showEnd() { live = null; swap(EndView()) }
@@ -772,7 +770,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             infoDemo = DK.demoTag(context)
             info.addView(infoDemo)
             top.addView(info, DK.llp(0, Ui.dpi(42f), 1f, r = 6f))
-            val (pill, c) = DK.coinPill(context)
+            val (pill, c) = DK.coinPill(context, dark = !duel)
             coins = c
             pill.contentDescription = "Coins. Add coins"
             pill.setOnClickListener { openWallet() }

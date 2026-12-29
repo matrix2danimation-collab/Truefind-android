@@ -35,6 +35,7 @@ object Photos {
     fun stored(raw: String) = raw.startsWith("private/") || raw.startsWith("public/") || raw.startsWith("sb://")
     /** the picture's bytes: downloaded, or read from the app for "asset:" */
     private fun bytesOf(u: String): ByteArray? {
+        if (local(u)) AvatarMake.codeOf(u)?.let { c -> return AvatarMake.square(c)?.let { b -> java.io.ByteArrayOutputStream().also { o -> b.compress(Bitmap.CompressFormat.PNG, 100, o); b.recycle() }.toByteArray() } }
         if (local(u)) return assets?.open(TrueFindArt.sourcePath(MemberPortraits.artwork(u).removePrefix("asset:")))?.use { it.readBytes() }
         val c = URL(u).openConnection() as HttpURLConnection
         try {

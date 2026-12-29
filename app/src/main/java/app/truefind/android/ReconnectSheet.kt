@@ -262,8 +262,7 @@ object ReconnectSheet {
             later.visibility = if (busy) View.INVISIBLE else View.VISIBLE
             val d = data
             if (d == null) {
-                body.addView(TfLoader(ctx, 24f, PURPLE),
-                    Tf.ll(Ui.dpi(30f), Ui.dpi(30f), t = 26f, b = 22f, g = Gravity.CENTER_HORIZONTAL))
+                body.addView(TfShimmer.inSheet(ctx, 2), Tf.ll(Tf.M, Tf.W, t = 10f, b = 10f))
                 return@render
             }
             val credits = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0

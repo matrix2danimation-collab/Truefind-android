@@ -169,7 +169,7 @@ class ChatRoom(
     private val emptyBox = vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
     private val listCol = vbox(ctx, 6f)
     private val tailCol = vbox(ctx, 6f)
-    private val spinner = TfLoader(ctx, 24f, One.PRI)
+    private val spinner = TfShimmer.chat(ctx)   // (the outline of a chat while it loads the first time)
     private val failBtn = sdText(ctx, "Message didn't send. Check your internet and tap to try again.", 14.5f, One.RED)
     private val tray = FrameLayout(ctx)
     private val composer = FrameLayout(ctx)
@@ -239,7 +239,7 @@ class ChatRoom(
         scroll.isVerticalScrollBarEnabled = false; scroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS; scroll.isFillViewport = true
         listWrap.setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(8f))
         listWrap.addView(infoBox, lp(MATCH, WRAP))
-        listWrap.addView(spinner, lp(dpi(30f), dpi(30f), t = 64f, b = 64f, gravity = Gravity.CENTER_HORIZONTAL))
+        listWrap.addView(spinner, lp(MATCH, WRAP, t = 10f, b = 24f))
         listWrap.addView(listCol, lp(MATCH, WRAP))
         listWrap.addView(emptyBox, lp(MATCH, WRAP))
         listWrap.addView(tailCol, lp(MATCH, WRAP))

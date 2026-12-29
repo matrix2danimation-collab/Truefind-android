@@ -78,18 +78,21 @@ internal object Friend {
         if (!path.startsWith("truefind/avatars/")) return null
         return TrueFindArt.canonical(path.removePrefix("truefind/avatars/").substringBeforeLast('.'))
     }
-    fun color(name: String?, key: String = ""): Int = (looks[name] ?: looks.values.elementAt(Math.floorMod(key.hashCode(), looks.size))).color
+    fun color(name: String?, key: String = ""): Int = if (AvatarMake.ok(name)) AvatarMake.back(name!!) else (looks[name] ?: looks.values.elementAt(Math.floorMod(key.hashCode(), looks.size))).color
     fun kind(name: String?, key: String = ""): Int = looks[name]?.kind ?: Math.floorMod(key.hashCode(), SoftShape.count)
 
     private val busts = object : LruCache<String, Bitmap>(9 * 1024 * 1024) { override fun sizeOf(key: String, value: Bitmap) = value.byteCount }
     private val done = object : LruCache<String, Bitmap>(12 * 1024 * 1024) { override fun sizeOf(key: String, value: Bitmap) = value.byteCount }
 
     /** the friend alone, nothing behind it (worker thread) */
-    private fun bust(ctx: Context, name: String): Bitmap? = busts.get(name) ?: try {
+    private fun bust(ctx: Context, name: String): Bitmap? = if (AvatarMake.ok(name)) AvatarMake.bust(name, 720) else busts.get(name) ?: try {
         val l = looks.getValue(name)
         (if (l.big != 0) BitmapFactory.decodeResource(ctx.resources, l.big, BitmapFactory.Options().apply { inScaled = false })
         else ctx.assets.open("truefind/busts/$name.webp").use { BitmapFactory.decodeStream(it) })?.also { busts.put(name, it) }
     } catch (e: Throwable) { null }
+
+    /** the same for the avatar page (worker thread; not to be recycled) */
+    fun alone(ctx: Context, name: String): Bitmap? = bust(ctx, name)
 
     /** the picture [open] made before, if it is still kept */
     fun ready(raw: String, px: Int, kind: Int, color: Int): Bitmap? = done.get("$raw|${minOf(px, 640)}|$kind|$color")
@@ -128,6 +131,13 @@ internal object Friend {
                 shaded(one, h * .035f, h * .02f, Color.argb(88, 20, 5, 80))
             }?.also { done.put(key, it) }
         }, then)
+    }
+
+    /** a member's own avatar ([AvatarMake]) on its soft shape, [w] wide with [room] left round it (any thread) */
+    fun made(code: String, w: Int, room: Int): Bitmap? = AvatarMake.bust(code)?.let { b ->
+        val all = compose(w, Math.floorMod(code.hashCode(), SoftShape.count), AvatarMake.back(code), b, null)
+        val cut = Math.round(w * PAD) - room
+        Bitmap.createBitmap(all, cut, cut, w + room * 2, w + room * 2).also { if (it !== all) all.recycle() }
     }
 
     private fun compose(w: Int, kind: Int, color: Int, bust: Bitmap?, photo: Bitmap?): Bitmap {

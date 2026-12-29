@@ -154,6 +154,51 @@ object TfShimmer {
         return c
     }
 
+    /** a page to fill in or read (Verification, a profile's form): a title, two lines, boxes under it, the button */
+    fun form(ctx: Context, boxes: Int = 4): View {
+        val c = v(ctx)
+        c.addView(Block(ctx, 8f), LinearLayout.LayoutParams(Ui.dpi(190f), Ui.dpi(22f)))
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(-1, Ui.dpi(13f)).apply { topMargin = Ui.dpi(12f) })
+        c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(210f), Ui.dpi(13f)).apply { topMargin = Ui.dpi(8f) })
+        repeat(boxes) { i ->
+            c.addView(Block(ctx, 6f), LinearLayout.LayoutParams(Ui.dpi(96f), Ui.dpi(13f)).apply { topMargin = Ui.dpi(if (i == 0) 26f else 18f) })
+            c.addView(Block(ctx, One.R_FIELD), LinearLayout.LayoutParams(-1, Ui.dpi(50f)).apply { topMargin = Ui.dpi(9f) })
+        }
+        c.addView(Block(ctx, 999f), LinearLayout.LayoutParams(-1, Ui.dpi(One.BTN)).apply { topMargin = Ui.dpi(26f) })
+        return c
+    }
+
+    /** a list of the best: the three on the podium, then rows */
+    fun board(ctx: Context): View {
+        val c = v(ctx, 16f)
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM }
+        for (d in floatArrayOf(72f, 92f, 72f)) {
+            val one = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+            one.addView(Block(ctx, 0f, round = true), LinearLayout.LayoutParams(Ui.dpi(d), Ui.dpi(d)))
+            one.addView(Block(ctx, 7f), LinearLayout.LayoutParams(Ui.dpi(58f), Ui.dpi(13f)).apply { topMargin = Ui.dpi(10f) })
+            top.addView(one, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        c.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(24f) })
+        c.addView(rows(ctx, 5), LinearLayout.LayoutParams(-1, -2))
+        return c
+    }
+
+    /** a white room (Live Dance): its top, the two stages, the words under them */
+    fun room(ctx: Context): View {
+        val c = v(ctx, 14f)
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(Block(ctx, 0f, round = true), LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)))
+        top.addView(Block(ctx, 7f), LinearLayout.LayoutParams(Ui.dpi(140f), Ui.dpi(16f)).apply { leftMargin = Ui.dpi(12f) })
+        c.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
+        repeat(2) { c.addView(Block(ctx, 22f), LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = Ui.dpi(12f) }) }
+        repeat(3) { i -> c.addView(Block(ctx, 7f), LinearLayout.LayoutParams(Ui.dpi(210f - i * 34f), Ui.dpi(14f)).apply { topMargin = Ui.dpi(if (i == 0) 18f else 10f) }) }
+        c.addView(Block(ctx, 999f), LinearLayout.LayoutParams(-1, Ui.dpi(46f)).apply { topMargin = Ui.dpi(18f); bottomMargin = Ui.dpi(14f) })
+        return c
+    }
+
+    /** a small list inside a pop-up from below: in a box of its own, so the page can tell it from the answer */
+    fun inSheet(ctx: Context, n: Int = 4): FrameLayout = FrameLayout(ctx).apply { addView(rows(ctx, n, bare = true), FrameLayout.LayoutParams(-1, -2)) }
+
     /** Explore: the round faces with their names, where the people will float */
     fun faces(ctx: Context): View = object : FrameLayout(ctx) {
         // x, y (of the page) and size (of its width)

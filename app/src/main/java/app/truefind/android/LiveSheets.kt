@@ -26,7 +26,7 @@ object LiveSheets {
     fun loading(parent: LinearLayout): Pair<FrameLayout, (String) -> Unit> {
         val ctx = parent.context
         val f = FrameLayout(ctx)
-        f.addView(DotsSpinner(ctx), DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER, t = 40f, b = 40f))
+        f.addView(TfShimmer.inSheet(ctx), DK.flp(DK.MATCH, DK.WRAP, t = 8f, b = 8f))
         parent.addView(f, DK.llp())
         return f to { err: String ->
             f.removeAllViews()

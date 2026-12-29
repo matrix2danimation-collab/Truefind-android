@@ -466,7 +466,7 @@ class LiveBoardPage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLa
         body.removeAllViews()
         val ctx = context
         val d = data
-        if (d == null && err.isEmpty()) { body.addView(FrameLayout(ctx).apply { addView(DotsSpinner(ctx), DK.flp(Ui.dpi(30f), Ui.dpi(30f), Gravity.CENTER)) }, DK.llp(DK.MATCH, Ui.dpi(150f))); return }
+        if (d == null && err.isEmpty()) { body.addView(TfShimmer.board(ctx), DK.llp()); return }
         if (d == null) { body.addView(DK.t(ctx, err, 15f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER }, DK.llp(l = 20f, t = 40f, r = 20f)); return }
         val top = DK.arr(d.optJSONArray("top"))
         if (top.isEmpty()) {

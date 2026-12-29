@@ -68,10 +68,12 @@ object TK {
     private val homeIds = listOf("Sneha","Nisha","Arjun","Kavya","Ankit","Priya",
         "Ishita","Meera","Aarav","Kabir","Rohan","Aman")
     private val homeImages = android.util.LruCache<Int, Bitmap>(12)
+    private val madeImages = android.util.LruCache<String, Bitmap>(24)
     internal fun homePortrait(ctx: Context, face: String): Bitmap? {
         val path = face.removePrefix("asset:")
         if (!path.startsWith("truefind/avatars/")) return null
         val key = TrueFindArt.canonical(path.substringAfterLast('/').substringBeforeLast('.')) ?: return null
+        if (AvatarMake.ok(key)) return madeImages.get(key) ?: Friend.made(key, 240, 20)?.also { madeImages.put(key, it) }
         val index = homeIds.indexOf(key)
         if (index < 0) return null
         homeImages.get(index)?.let { return it }

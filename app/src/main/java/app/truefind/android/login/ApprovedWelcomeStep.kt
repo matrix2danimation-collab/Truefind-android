@@ -252,7 +252,7 @@ private class WelcomeScreenView(ctx: Context) : View(ctx) {
 
     private fun drawButton(c: Canvas) {
         val r = buttonRect(width, height)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.PRI }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = One.BLACK }   // (black: owner, 29 Dec 2026)
         c.save()
         if (buttonDown) c.scale(.97f, .97f, r.centerX(), r.centerY())
         c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, p)

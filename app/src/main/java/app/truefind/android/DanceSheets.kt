@@ -24,7 +24,7 @@ object DanceSheets {
 
     private fun loadingRow(s: DanceSheet): Pair<FrameLayout, (String) -> Unit> {
         val f = FrameLayout(s.context)
-        f.addView(DotsSpinner(s.context), DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER, t = 30f, b = 30f))
+        f.addView(TfShimmer.inSheet(s.context, 3), DK.flp(DK.MATCH, DK.WRAP, t = 8f, b = 8f))
         s.body.addView(f, DK.llp())
         return f to { err: String ->
             f.removeAllViews()
@@ -512,7 +512,7 @@ object DanceSheets {
                 } else screen.showToast(r.text())
             }
         }
-        list.addView(FrameLayout(ctx).apply { addView(DotsSpinner(ctx), DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER, t = 30f, b = 30f)) }, DK.llp())
+        list.addView(TfShimmer.inSheet(ctx), DK.llp())
         reload()
         screen.sheets.open(s)
     }
@@ -523,7 +523,7 @@ object DanceSheets {
         val ctx = s.context
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         s.body.addView(box, DK.llp())
-        box.addView(FrameLayout(ctx).apply { addView(DotsSpinner(ctx), DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER, t = 30f, b = 30f)) }, DK.llp())
+        box.addView(TfShimmer.inSheet(ctx), DK.llp())
         var busy = ""
         var loaded = false
         lateinit var reload: () -> Unit

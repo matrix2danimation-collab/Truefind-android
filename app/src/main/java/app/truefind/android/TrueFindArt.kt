@@ -12,7 +12,7 @@ object TrueFindArt {
     val people = men + women
     // Legacy saved IDs resolve to the approved artwork of the same gender, without changing a member's data.
     private val aliases = mapOf("Vivek" to "Ankit", "Gurpreet" to "Aarav", "Sahil" to "Kabir", "Dev" to "Rohan", "Neha" to "Sneha", "Aditi" to "Priya", "Simran" to "Nisha", "Riya" to "Ishita")
-    fun canonical(name: String?): String? = name?.let { aliases[it] ?: it }?.takeIf { it in people }
+    fun canonical(name: String?): String? = if (AvatarMake.ok(name)) name else name?.let { aliases[it] ?: it }?.takeIf { it in people }
     fun forGender(gender: String): List<String> = when (gender.trim().lowercase()) {
         "male", "m", "boy" -> men
         "female", "f", "girl" -> women
@@ -93,6 +93,11 @@ object TrueFindArt {
     fun originalDetail(path: String): Bitmap? {
         val source = sourcePath(path)
         if (!source.startsWith("truefind/avatars/") || !::assets.isInitialized) return null
+        // a member's own avatar made of parts: drawn here, kept like the friends' pictures
+        AvatarMake.codeOf(source)?.let { code ->
+            sources.get(source)?.let { return it }
+            return runCatching { AvatarMake.square(code) }.getOrNull()?.also { sources.put(source, it) }
+        }
         if (people.none { source == sourcePath(this.path(it)) }) return null
         sources.get(source)?.let { return it }
         return runCatching {

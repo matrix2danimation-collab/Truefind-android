@@ -107,7 +107,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
                     gravity = Gravity.CENTER; background = One.btnBg("soft"); setPadding(Ui.dpi(18f), 0, Ui.dpi(18f), 0)
                     setOnClickListener { err = ""; render(); load() }; Ui.pressable(this, .97f)
                 }, LinearLayout.LayoutParams(-2, Ui.dpi(40f)).apply { topMargin = Ui.dpi(10f) })
-            } else c.addView(TfLoader(ctx, 24f, HC.purple), LinearLayout.LayoutParams(Ui.dpi(24f), Ui.dpi(24f)))
+            } else c.addView(TfShimmer.rows(ctx, 3), LinearLayout.LayoutParams(-1, -2))
             view.addView(c, lp())
             return
         }
@@ -321,9 +321,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
         }
         val t = tickets
         if (t == null) {
-            val f = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(18f), 0, Ui.dpi(4f)) }
-            f.addView(TfLoader(ctx, 20f, HC.purple), FrameLayout.LayoutParams(Ui.dpi(20f), Ui.dpi(20f), Gravity.CENTER_HORIZONTAL))
-            box.addView(f, LinearLayout.LayoutParams(-1, -2))
+            box.addView(TfShimmer.rows(ctx, 2, bare = true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(8f) })
         } else if (t.isNotEmpty()) {
             box.addView(One.section(ctx, "Your conversations", 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); bottomMargin = Ui.dpi(4f) })
             for (tk in t) {

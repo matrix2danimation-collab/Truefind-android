@@ -415,7 +415,14 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun addPhoto() = changeAvatar()
-    fun changeAvatar() { openShopAll("avatar") }
+    /** My avatar (owner, 29 Dec 2026): the one page to pick a ready face or put an own one together */
+    fun changeAvatar() {
+        if (avatarPage != null) return
+        var close: () -> Unit = {}
+        val page = AvatarPage(context, MyRing.avatar, HomeRules.genderOf(profile ?: me) == "f" || isFemale, { close() }) { name, done -> choosePortrait(name, done) }
+        avatarPage = page
+        close = pages.layer.page(page, z = 12f) { avatarPage = null }
+    }
 
     private fun makeMain(ph: Ph) {
         if (!ph.own || ph.index < 0 || ph.ref == PR.s(profile, "profile_picture")) return
@@ -1189,37 +1196,37 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
     }
     private var pendingPortrait: String? = null
-    private fun choosePortrait(name: String) {
-        if (pendingPortrait != null || name == MyRing.avatar.orEmpty()) return
-        if (name.isNotEmpty() && name !in TrueFindArt.forGender(gender)) return
+    /** keeps [name] (one of the app's friends, or an own avatar's letters) with the server; [done] gets null or what went wrong */
+    private fun choosePortrait(name: String, done: (String?) -> Unit) {
+        if (pendingPortrait != null) { done("One moment, your last choice is still being saved."); return }
+        if (name.isNotEmpty() && !AvatarMake.ok(name) && name !in TrueFindArt.forGender(gender)) { done("Complete your profile before choosing an avatar."); return }
         val account = ReadCache.account()
         ++shopSeq
         pendingPortrait = name
-        shopPage?.savingAvatar(name)
-        // One tap is sufficient. Only mark the choice active when the server confirms the stored value.
+        // it counts only when the server confirms the stored value
         Api.invokeFront("shop", JSONObject().put("action", "avatar").put("name", name)) { res ->
             pendingPortrait = null
             if (account != ReadCache.account()) return@invokeFront
             ++shopSeq
             if (!res.ok || !res.data.optBoolean("ok") || res.data.opt("card_avatar") != name) {
-                shopPage?.savingAvatar(null)
-                say(when {
-                    res.status == 0 -> "Check your connection and tap Apply again."
+                done(when {
+                    res.status == 0 -> "Check your connection and tap Save again."
                     res.data.optString("error") == "Complete your profile first." -> "Complete your profile before choosing an avatar."
-                    else -> "Could not save your avatar. Tap Apply to retry."
-                }, true)
+                    else -> "Could not save your avatar. Tap Save to try again."
+                })
                 loadShop()
                 return@invokeFront
             }
             profile?.put("card_avatar", name)
             MyRing.set(myRingNow(), name = name)
-            shopPage?.savingAvatar(null)
             renderPage()
             refreshShop()
             if (!shopLoaded) loadShop()
-            say(if (name.isEmpty()) "The default avatar is back." else "Avatar applied.")
+            done(null)
+            say("Your new avatar is on.")
         }
     }
+    private var avatarPage: AvatarPage? = null
 
     private fun openShopAll(kind: String) {
         if (kind != "avatar") return  // Premium Templates are retired; the Avatar shop remains.
@@ -1227,7 +1234,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // the shop's list not here yet (first visit, slow net): the page shows the loader and fills when it comes
         if (!shopLoaded) loadShop()
         val page = ShopAllPage(context, kind, { shopItems }, { shopCoins }, { openShopBuy(it) }, { shopPageClose?.invoke() }, { myCardName() }, { myCardFace() }, { shopLoaded },
-            { choosePortrait(it) }, { openShopAll("avatar") }, { pages.go("/wallet") }, { gender })
+            { }, { changeAvatar() }, { pages.go("/wallet") }, { gender })
         shopPage = page
         pendingPortrait?.let { page.savingAvatar(it) }
         shopPageClose = pages.layer.page(page, z = 12f) { shopPage = null; shopPageClose = null }
@@ -1286,6 +1293,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         when (what) {
             "avatar" -> avatarSheet()
+            "avatar-beard", "avatar-colour", "avatar-top" -> { avatarSheet(); avatarPage?.previewPick(when (what) { "avatar-beard" -> "beard:1"; "avatar-top" -> "top:2"; else -> "colour:2" }) }
             "bio" -> bioSheet()
             "interests" -> interestSheet()
             "viewer" -> photos.firstOrNull()?.let { viewPhoto(it) }

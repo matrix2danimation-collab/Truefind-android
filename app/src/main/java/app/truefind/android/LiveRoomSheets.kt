@@ -588,7 +588,7 @@ object LiveRoomSheets {
         private fun usersTab() {
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             content.addView(col)
-            col.addView(FrameLayout(ctx).apply { addView(DotsSpinner(ctx), DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER)) }, DK.llp(DK.MATCH, Ui.dpi(120f)))
+            col.addView(TfShimmer.inSheet(ctx), DK.llp())
             val rv = MaxRecycler(ctx, (screenH(ctx) * 0.52f).toInt()).apply { layoutManager = LinearLayoutManager(ctx); itemAnimator = null; overScrollMode = View.OVER_SCROLL_NEVER }
             val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             val adapter = UsersAdapter(page)

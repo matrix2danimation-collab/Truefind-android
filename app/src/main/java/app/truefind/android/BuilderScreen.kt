@@ -180,9 +180,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         (topBar.findViewWithTag<TextView>("title"))?.text = if (profile != null) "Edit your profile" else "Create your profile"
         if (loading) {
             body.removeAllViews(); built = false
-            val f = FrameLayout(ctx).apply { setPadding(0, Ui.dpi(60f), 0, Ui.dpi(60f)) }
-            f.addView(TfLoader(ctx, 28f, head), LayoutParams(Ui.dpi(28f), Ui.dpi(28f), Gravity.CENTER))
-            body.addView(f, LinearLayout.LayoutParams(-1, -2))
+            body.addView(TfShimmer.form(ctx, 5), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(16f) })
             return
         }
         if (!built) {

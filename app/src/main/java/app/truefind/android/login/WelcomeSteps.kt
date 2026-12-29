@@ -734,13 +734,14 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         draw()
     }
 
+    /** the same avatar page as in the app (owner, 29 Dec 2026): a ready face or an own one; it is kept with the profile */
     private fun chooseAvatar() {
         if (page.profileBusy) return
-        val avatars = app.truefind.android.TrueFindArt.forGender(page.gender)
-        val choices = listOf("Default avatar") + avatars
-        PickerSheet.open(page.layer, "Choose your avatar", "Select a profile portrait", "Search avatar", choices, page.fAvatar.ifEmpty { "Default avatar" }) { name ->
-            page.fAvatar = if (name in avatars) name else ""; draw()
-        }
+        LK.hideKeyboard(this)
+        var close: () -> Unit = {}
+        val maker = app.truefind.android.AvatarPage(context, page.fAvatar.ifEmpty { null }, page.gender == "female", { close() }) { name, done -> page.fAvatar = name; draw(); done(null) }
+        val panel = FrameLayout(context).apply { addView(maker, FrameLayout.LayoutParams(-1, page.layer.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels)) }
+        close = page.layer.sheet(panel, maxFrac = 1f)
     }
 
     private val cities: List<String> get() = Places.WELCOME[page.fState] ?: emptyList()

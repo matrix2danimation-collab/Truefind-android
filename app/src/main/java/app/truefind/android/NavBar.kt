@@ -30,7 +30,8 @@ import android.view.View
  * Owner, 28 Dec 2026 (after YouTube's bar): 48 dp high, five plain black line icons of one thickness, no names at
  * all (15:24: "नामों को हटा दें"; they were tried for half an hour); only the open tab sits in a soft grey box, its icon filled. Explore reads "Explore" with the same
  * search sign for boys and girls (it was "Go Online" with a mic for girls; the page it opens is unchanged). No purple,
- * no dot under the name, no box round Open Chat's globe; the Live sign stands still (only its middle dot is red).
+ * no dot under the name, no box round Open Chat's globe. Owner, 29 Dec 2026 (his pick 3 of five): the Live tab is the face of
+ * somebody live in a turning red ring, a small LIVE tag under it; the faces change every 2 s ([NavLiveFace]).
  * Owner's rules (19 Nov): a tap on the bar never vibrates the phone; the count is only the
  * number in its red badge (no growing "live" ring, no blinking); on Explore the bar has no top line or
  * shadow, so Explore's Voice / Video / Random panel and the bar read as one piece ([seamless]).
@@ -138,11 +139,11 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
     private val signs = mapOf(
         "home" to Sign(line("<path d=\"$HOME\"/>"), line("<path d=\"$HOME\" fill=\"currentColor\" stroke=\"none\"/>")),
         "explore" to Sign(line(FIND), line(FIND, 2.9f)),
-        "live" to Sign(line(WAVES + dot(2.4f)), line(WAVES + dot(2.9f), 2.5f)),
         "open" to Sign(line("<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"$GLOBE\"/>"),
             line("<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"currentColor\"/><path d=\"$GLOBE\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>")),
         "recent" to Sign(line(BUBBLE + BUBBLE2), line(BUBBLE.replace("/>", " fill=\"currentColor\"/>") + BUBBLE2)))
 
+    private val live = NavLiveFace(ctx)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     // tap animation (owner, 3 Dec 2026, style 7 "पॉप"): only the icon moves, its name stays still
@@ -157,13 +158,23 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         isHapticFeedbackEnabled = false
         setWillNotDraw(false)
         clipChildren = false
+        addView(live)
     }
 
     override fun onMeasure(w: Int, h: Int) {
+        val s = MeasureSpec.makeMeasureSpec(Ui.dpi(NavLiveFace.BOX), MeasureSpec.EXACTLY)
+        live.measure(s, s)
         setMeasuredDimension(MeasureSpec.getSize(w), barPx + shadowPx + fabRoomPx)
     }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        // over the Live tab, its circle a little above the bar's middle (the LIVE tag hangs under it)
+        val w = (r - l).toFloat(); val contentW = minOf(w, Ui.dp(480f)); val cell = contentW / items.size
+        val cx = (w - contentW) / 2f + cell * (items.indexOfFirst { it.key == "live" } + .5f); val cy = barTop + barPx / 2f - Ui.dp(2f)
+        val h = live.measuredWidth / 2f
+        live.layout((cx - h).toInt(), (cy - h).toInt(), (cx - h).toInt() + live.measuredWidth, (cy - h).toInt() + live.measuredHeight)
     }
+    /** who is live now (their pictures); nobody: the app's friends (owner, 29 Dec 2026: a face always shows) */
+    fun setLive(faces: List<String>) = live.set(faces)
 
     private fun liftTo(to: Float) {
         liftAnim?.cancel(); liftAnim = null
@@ -220,6 +231,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
                 p.color = TAB_BOX; c.drawRoundRect(rect, Ui.dp(12f), Ui.dp(12f), p)
             }
             // (owner, 3 Dec 2026: only the icon pops on a tap — its box stays still)
+            if (it.key == "live") { if (live.scaleX != sx[i]) { live.scaleX = sx[i]; live.scaleY = sy[i] }; continue }   // (drawn by its own view, over the box)
             c.save(); if (sx[i] != 1f || sy[i] != 1f) c.scale(sx[i], sy[i], cx, iy + iconPx / 2f)
             signs[it.key]?.let { s -> (if (isOn) s.on else s.off).draw(c, cx - iconPx / 2f, iy, iconPx, iconPx, col) }
             if (it.key == "explore" && girlExplore && girlOnline) {
@@ -377,12 +389,91 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
 
     companion object {
         private fun line(inner: String, w: Float = 1.9f) = Svg.lucide(inner, w)
-        private fun dot(r: Float) = "<circle cx=\"12\" cy=\"12\" r=\"$r\" fill=\"#FF2D55\" stroke=\"none\"/>"
         private const val HOME = "M4 10.4a1.6 1.6 0 0 1 .6-1.25l6.4-5.2a1.6 1.6 0 0 1 2 0l6.4 5.2a1.6 1.6 0 0 1 .6 1.25V19a1.8 1.8 0 0 1-1.8 1.8h-3.4v-5.3a1 1 0 0 0-1-1h-3.6a1 1 0 0 0-1 1v5.3H5.8A1.8 1.8 0 0 1 4 19z"
         private const val FIND = "<circle cx=\"10.8\" cy=\"10.8\" r=\"7\"/><path d=\"M16 16l5 5\"/>"
-        private const val WAVES = "<path d=\"M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14\"/>"
         private const val GLOBE = "M3.2 12h17.6M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9s1.3-6.5 3.9-9z"
         private const val BUBBLE = "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\"/>"
         private const val BUBBLE2 = "<path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\"/>"
+    }
+}
+
+/**
+ * The bar's Live tab (owner, 29 Dec 2026, his pick 3 "जो live है उसका चेहरा"): a round face, a red-orange-pink ring turning round
+ * it, a soft ring going out, and the LIVE tag. A view of its own, so only this small square is drawn again, never the bar.
+ */
+@SuppressLint("ViewConstructor")
+internal class NavLiveFace(ctx: Context) : LoopView(ctx, 6000L) {
+    private var raws: List<String> = emptyList()
+    private val pics = arrayOfNulls<android.graphics.Bitmap>(MAX)
+    private var n = 0
+    private var turn = 0          // whole loops so far (three faces a loop; with more, the next loop goes on)
+    private var lastT = 0f
+    private var ver = 0
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = Ui.dp(2.6f)
+        shader = android.graphics.SweepGradient(0f, 0f, intArrayOf(RED, Ui.c("#FF7A3D"), Ui.c("#EC4899"), RED), floatArrayOf(0f, .35f, .6f, 1f))
+    }
+    private val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = Ui.dp(8f); typeface = HD.fredoka(ctx) }
+    private val r = RectF()
+    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; set(emptyList()) }
+
+    fun set(list: List<String>) {
+        val want = list.filter { it.isNotBlank() }.distinct().take(MAX).ifEmpty { listOf("Priya", "Kavya", "Sneha", "Kabir", "Nisha", "Aarav").mapNotNull { MemberPortraits.chosen(it) } }
+        if (want == raws) return
+        raws = want
+        val my = ++ver
+        val px = Ui.dpi(31f)
+        // the new faces come in together, once they are all here (until then the old ones stay)
+        val got = arrayOfNulls<android.graphics.Bitmap>(MAX); var left = want.size
+        fun one(i: Int, b: android.graphics.Bitmap?) {
+            if (my != ver) return
+            got[i] = b
+            if (--left > 0) return
+            val ok = got.filterNotNull()
+            if (ok.isEmpty()) return
+            pics.fill(null); ok.forEachIndexed { k, x -> pics[k] = x }; n = ok.size; invalidate()
+        }
+        val app = context.applicationContext
+        want.forEachIndexed { i, raw ->
+            if (MemberPortraits.bundled(raw)) Api.async({ TrueFindArt.portrait("", false, px, true, MemberPortraits.artwork(raw).removePrefix("asset:")) }) { one(i, it) }
+            else CallPics.round(app, raw, px) { b -> one(i, b?.let { Photos.circle(it.copy(android.graphics.Bitmap.Config.ARGB_8888, false)) }) }
+        }
+    }
+
+    override fun onDraw(c: Canvas) {
+        if (t < lastT) turn++
+        lastT = t
+        val cx = width / 2f; val cy = height / 2f
+        val rad = Ui.dp(15.5f)
+        val step = t * 3f; val part = step - step.toInt()
+        val still = Lite.reducedMotion
+        if (n > 0) {
+            val k = (turn * 3 + step.toInt()) % n
+            // the one before stays under it while the next comes in
+            val q = if (still || n == 1) 1f else (part * 2000f / 300f).coerceAtMost(1f)
+            if (q < 1f) pics[(k + n - 1) % n]?.let { face.alpha = 255; r.set(cx - rad, cy - rad, cx + rad, cy + rad); c.drawBitmap(it, null, r, face) }
+            pics[k]?.let { val w = rad * (.86f + .14f * q); face.alpha = (255 * q).toInt(); r.set(cx - w, cy - w, cx + w, cy + w); c.drawBitmap(it, null, r, face) }
+        } else { p.style = Paint.Style.FILL; p.color = One.TINT2; c.drawCircle(cx, cy, rad, p) }
+        c.withSave { translate(cx, cy); if (!still) rotate(t * 3f * 360f); drawCircle(0f, 0f, Ui.dp(18.3f), ring) }
+        if (!still) {
+            val g = (t * 5f) % 1f
+            p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.5f); p.color = RED; p.alpha = (100 * (1f - g)).toInt()
+            c.drawCircle(cx, cy, Ui.dp(19.8f + 5f * g), p)
+        }
+        // the tag: a white edge, red, LIVE
+        p.style = Paint.Style.FILL; p.color = Color.WHITE
+        val ty = cy + Ui.dp(16.4f)
+        r.set(cx - Ui.dp(13.5f), ty - Ui.dp(6.4f), cx + Ui.dp(13.5f), ty + Ui.dp(6.4f)); c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, p)
+        r.inset(Ui.dp(1.4f), Ui.dp(1.4f)); p.color = RED; c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, p)
+        c.drawText("LIVE", cx, ty + Ui.dp(2.9f), word)
+    }
+
+    companion object {
+        /** its square (dp): the ring going out included */
+        const val BOX = 54f
+        private const val MAX = 6
+        private val RED = Ui.c("#FF1F3D")
     }
 }
