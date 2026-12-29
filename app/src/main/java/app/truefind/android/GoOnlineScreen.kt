@@ -554,7 +554,7 @@ class GoOnlineScreen(
     }
 
     private fun closeLayer() {
-        voiceStep?.dispose(); voiceStep = null
+        voiceStep?.let { it.dispose(); app.truefind.android.login.VoiceStep.free() }; voiceStep = null
         layer?.let { v -> hideKeyboard(v); host.removeView(v) }
         layer = null
     }

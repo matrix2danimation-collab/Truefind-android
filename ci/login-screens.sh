@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the Android emulator job: installs the test APK and photographs the native sign-in pages in
 # test mode (made-up answers, no real number / email, nobody is signed in). Output: $2/*.png (+ crash logs)
-APK="$1"; OUT="$2"
+APK="$1"; OUT="$2"; SET="${3:-login}"
 PKG=app.truefind.android
 mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
@@ -33,6 +33,17 @@ shot() {
   { echo "== $name"; adb logcat -d -s TFDBG:I TFLogin:W | grep -E "TFDBG|TFLogin"; } >> "$OUT/debug.txt"
   { echo "== $name"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|percentile"; } >> "$OUT/frames.txt"
 }
+if [ "$SET" != login ]; then
+  # the small phones (360 wide, big letters, 720 × 1280) and Android 11: the pages of the purple stage only
+  few() { for v in phone phone-filled phone-error verify verify-typing verify-error gender gender-female voice voice-rec voice-pass voice-fail profile-female-filled profile-filled profile-errors; do shot "$1-$v" 4 "welcome-$v"; done; shot "$1-kb" 5 welcome-phone-filled kb; }
+  if [ "$SET" = login30 ]; then few a11; else
+    adb shell wm density 540; sleep 3; few small
+    adb shell wm size 720x1280; adb shell wm density 320; sleep 3; few short
+    adb shell settings put system font_scale 1.3; sleep 2; shot short-big-phone 4 welcome-phone-filled; shot short-big-profile 4 welcome-profile-female-filled; adb shell settings put system font_scale 1.0
+    adb shell wm size reset; adb shell wm density reset
+  fi
+  adb logcat -d -b crash > "$OUT/crash-log.txt"; ls "$OUT"; exit 0
+fi
 # ── Get Started → mobile number → WhatsApp OTP → gender → profile (/welcome) ──
 shot w01-intro 4 welcome-intro-still
 shot w02-intro-2 4 welcome-intro-2-still
@@ -46,7 +57,6 @@ shot w08-phone-note 4 welcome-phone-note
 shot w09-verify 4 welcome-verify
 shot w10-verify-typing 4 welcome-verify-typing
 shot w11-verify-error 4 welcome-verify-error
-shot w13-verify-demo 4 welcome-verify-demo
 shot w14-verify-resend 4 welcome-verify-resend
 shot w15-gender 4 welcome-gender
 shot w16-gender-female 4 welcome-gender-female
@@ -59,6 +69,7 @@ shot w16e-voice-silent 4 welcome-voice-silent
 shot w16f-voice-fail 4 welcome-voice-fail
 shot w17-profile 4 welcome-profile
 shot w18-profile-filled 4 welcome-profile-filled
+shot w18b-profile-girl 4 welcome-profile-female-filled
 shot w19-profile-errors 4 welcome-profile-errors
 shot w20-profile-state 4 welcome-profile state
 shot w21-profile-city 4 welcome-profile city

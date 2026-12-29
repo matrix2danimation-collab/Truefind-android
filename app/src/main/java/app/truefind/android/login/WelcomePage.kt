@@ -154,7 +154,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
     override fun voiceNext() = go("profile")
     override fun voiceBack() = goBack("voice")
     /** after Gender: girls read a line aloud first (owner, 7 Dec 2026), boys go straight to the profile */
-    fun afterGender() { go("voice") }
+    fun afterGender() { go(if (gender == "male") "profile" else "voice") }
 
     private var otpSent = false
     private var seq = 0
@@ -267,7 +267,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
     }
 
     /** the app's own pages take over, on Home */
-    private fun openHome() { layer.signedIn("/") }
+    private fun openHome() { LK.hideKeyboard(this); layer.signedIn("/") }
 
     /** The number and the signed-in account do not belong together: sign out, back to the number screen with the reason. */
     private fun rejectLogin(message: String) {
@@ -378,7 +378,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
                 if (fAvatar.isEmpty()) { LoginStore.clearPending(); openHome() }
                 else app.truefind.android.Api.invokeFront("shop", JSONObject().put("action", "avatar").put("name", fAvatar)) { res ->
                     if (res.ok && res.data.optBoolean("ok") && res.data.optString("card_avatar") == fAvatar) { LoginStore.clearPending(); openHome() }
-                    else { profileBusy = false; profileMsgType = "error"; profileMsg = "Profile saved. Could not apply your avatar. Tap Create Profile to retry, or select the default avatar."; refreshTop() }
+                    else { profileBusy = false; profileMsgType = "error"; profileMsg = "Profile saved. Could not apply your avatar. Tap Create profile to try again, or select the default avatar."; refreshTop() }
                 }
             }
             else { profileBusy = false; profileMsgType = "error"; profileMsg = err; refreshTop() }
@@ -409,7 +409,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         "login" -> PhoneStep(context, this)
         "verify" -> PhoneStep(context, this, true)
         "gender" -> GenderStep(context, this)
-        "voice" -> if (gender == "male") MaleVerificationStep(context, this) else VoiceStep(context, this)
+        "voice" -> VoiceStep(context, this)
         else -> ProfileStep(context, this)
     }
 
@@ -472,7 +472,7 @@ internal class WelcomePage(ctx: Context, layer: LoginLayer) : LPage(ctx, layer),
         return true
     }
 
-    override fun leave() { seq++; top?.dispose(); main.removeCallbacksAndMessages(null); net.shutdown() }
+    override fun leave() { seq++; top?.dispose(); main.removeCallbacksAndMessages(null); net.shutdown(); StageArt.clear() }
     override fun visible(v: Boolean) { top?.appVisible(v) }
 
     // ═════════════════ test mode ═════════════════

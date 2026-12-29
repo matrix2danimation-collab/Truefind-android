@@ -63,7 +63,7 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
         addView(start)
     }
 
-    override fun setLive(v: Boolean) { start.isEnabled = v; screen.active(v) }
+    override fun setLive(v: Boolean) { start.isEnabled = v; screen.active(v); if (v) StageArt.warm(context, "seat") }
     override fun appVisible(v: Boolean) { screen.active(v && start.isEnabled) }
     override fun dispose() { setLive(false) }
 
@@ -344,13 +344,3 @@ private fun motionAsset(ctx: Context, name: String): Bitmap =
     ctx.assets.open("login/motion/$name.webp").use { stream ->
         checkNotNull(BitmapFactory.decodeStream(stream)).apply { density = Bitmap.DENSITY_NONE }
     }
-
-internal class SeatedLoginArt(ctx: Context) : ImageView(ctx) {
-    init {
-        adjustViewBounds = true
-        scaleType = ScaleType.FIT_CENTER
-        setImageBitmap(motionAsset(ctx, "chair"))
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-    fun play(@Suppress("UNUSED_PARAMETER") enabled: Boolean) = Unit
-}

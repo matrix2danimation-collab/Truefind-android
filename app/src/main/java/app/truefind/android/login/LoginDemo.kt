@@ -26,7 +26,7 @@ internal object LoginDemo {
             "updateMe" -> ok()
             "fn" -> when (name) {
                 "sendPhoneOtp" -> ok(JSONObject().put("success", true).apply { if (scene.contains("demo")) put("demo", true).put("demo_code", "482913") })
-                "verifyPhoneOtp" -> ok(JSONObject().put("success", false).put("error", "Invalid or expired OTP."))
+                "verifyPhoneOtp" -> if (scene.contains("walk") && body?.optString("otp") == "123456") ok(JSONObject().put("success", true)) else ok(JSONObject().put("success", false).put("error", "Invalid or expired OTP."))
                 "checkPhoneLogin" -> ok(JSONObject().put("status", "ok"))
                 "createMyProfile" -> ok(JSONObject().put("success", true))
                 "voiceCheck" -> ok(JSONObject().put("result", if (scene.contains("fail")) "fail" else "pass").put("pitch_hz", 214).put("voiced_seconds", 6.4).put("tries_left", 6))

@@ -1,8 +1,7 @@
 package app.truefind.android.login
 
 import app.truefind.android.One
-import app.truefind.android.showLabel
-import app.truefind.android.R
+import android.widget.FrameLayout
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -62,7 +61,11 @@ internal interface VoiceHost {
 internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeStep(ctx) {
     companion object {
         const val SECONDS = 8
+        /** she may stop by herself after this many seconds (the server needs 2.5 seconds of clear voice) */
+        const val LEAST = 4
         const val RATE = 16000
+        /** the check was opened outside sign-up and is closed: its picture goes too */
+        fun free() = StageArt.clear()
         /** short, easy English lines (the app speaks English); one is picked for each try */
         val LINES = listOf(
             "Hi! I am happy to join True Find and make new friends.",
@@ -72,18 +75,25 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
             "Hello! I enjoy simple talks, good songs and sweet tea.",
             "Hi! My favourite time to talk is after a long day.",
         )
-        /** the purple microphone with sound waves and the green tick (theme 36 art, like the shield of Verify OTP) */
-        const val ART_MIC = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="f36mc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9881FF"/><stop offset="1" stop-color="#5D40DB"/></linearGradient><linearGradient id="f36mc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8070C6"/><stop offset="1" stop-color="#3F2C95"/></linearGradient><linearGradient id="f36mc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1C6FF"/><stop offset="1" stop-color="#A396DB"/></linearGradient><linearGradient id="f36mc4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64D68E"/><stop offset="1" stop-color="#1DA951"/></linearGradient><linearGradient id="f36mc5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient></defs><ellipse cx="100" cy="190" rx="50" ry="7" fill="rgba(0,0,0,0.1)"/><path d="M40 70 C30 84 30 108 40 122" fill="none" stroke="#C4B5FD" stroke-width="7" stroke-linecap="round"/><path d="M22 58 C6 82 6 110 22 134" fill="none" stroke="#D6CDFF" stroke-width="6" stroke-linecap="round"/><path d="M160 70 C170 84 170 108 160 122" fill="none" stroke="#C4B5FD" stroke-width="7" stroke-linecap="round"/><path d="M178 58 C194 82 194 110 178 134" fill="none" stroke="#D6CDFF" stroke-width="6" stroke-linecap="round"/><path d="M58 96 C58 124 78 142 100 142 C122 142 142 124 142 96" fill="none" stroke="url(#f36mc2)" stroke-width="9" stroke-linecap="round"/><rect x="94" y="142" width="12" height="26" rx="4" fill="url(#f36mc2)"/><rect x="70" y="164" width="60" height="12" rx="6" fill="url(#f36mc2)"/><rect x="70" y="22" width="60" height="104" rx="30" fill="url(#f36mc1)"/><path d="M100 22 A30 30 0 0 1 130 52 V96 A30 30 0 0 1 100 126 Z" fill="url(#f36mc2)" opacity=".55"/><rect x="82" y="50" width="36" height="6" rx="3" fill="url(#f36mc3)"/><rect x="82" y="64" width="36" height="6" rx="3" fill="url(#f36mc3)"/><rect x="82" y="78" width="36" height="6" rx="3" fill="url(#f36mc3)"/><ellipse cx="84" cy="44" rx="7" ry="16" fill="#FFFFFF" opacity=".32" transform="rotate(-12 84 44)"/><circle cx="152" cy="152" r="22" fill="url(#f36mc4)"/><path d="M141 152l8 8 13-15" fill="none" stroke="url(#f36mc5)" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val sheet = WK.sheet(ctx)
-    private val lineText = T36.t(ctx, "", 14f, T36.INK, 400, 1.35f)
+    private val lineText = One.asTitle(LK.t(ctx, "", 17.5f, One.INK, true, 1.32f))
     private val bars = VoiceBars(ctx)
-    private val timer = T36.t(ctx, "0:0$SECONDS", 15f, T36.MUT, 700)
+    private val redDot = View(ctx).apply { background = app.truefind.android.Tf.circle(Ui.c("#EF2B3D")) }
+    private val timer = T36.t(ctx, "", 15.5f, One.INK, 700)
+    private val whole = T36.t(ctx, "of 0:0$SECONDS", 15f, One.SUB, 400)
+    private val status = LK.row(ctx)
     private val note = LK.col(ctx)
-    private val cta = Cta(ctx, "Start recording")
-    private val skip = WK.link(ctx, "Continue — our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }
+    private val cta = Cta(ctx, "Start recording", 56f)
+    private val mic = LK.lu(app.truefind.android.Lu.Mic, Color.WHITE, 20f, 2.4f)
+    private val square = app.truefind.android.Tf.box(Color.WHITE, 4f).apply { setSize(Ui.dpi(15f), Ui.dpi(15f)) }
+    private val skip = WK.link(ctx, "Continue: our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }
+    private val stage = StagePage(ctx, StageLook.MIC, if (page.voiceStandalone) 0 else 4, 5,
+        StagePage.words(ctx, "Say it", "like her", StagePage.line(ctx, "A quick voice check, only $SECONDS seconds."), 33f, false), wide = true,
+        close = if (page.voiceStandalone) ({ if (page.voiceState != "checking") { stop(); page.voiceBack() } }) else null)
+    /** she has read enough and tapped "Stop and check" */
+    @Volatile private var enough = false
     private var rec: Thread? = null
     @Volatile private var stopRec = false
     private var alive = true
@@ -91,77 +101,72 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private val tick = object : Runnable {
         override fun run() {
             if (page.voiceState != "recording") return
-            val left = max(0, SECONDS - ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt())
-            timer.showLabel(R.string.label_voice_step_0_0, left)
+            drawTime()
             main.postDelayed(this, 200)
         }
     }
 
     init {
         if (page.voiceLine.isEmpty()) page.voiceLine = LINES.random()
-        // the line to read: a white card with a soft purple edge
-        val card = LK.col(ctx).apply {
-            background = One.card()
-            setPadding(Ui.dpi(18f), Ui.dpi(16f), Ui.dpi(18f), Ui.dpi(16f))
-        }
-        val lab = LK.row(ctx)
-        lab.addView(WK.icoView(ctx, Art36.icon("mic", 2.2f), T36.PRI, 16f), LK.lp(Ui.dpi(16f), Ui.dpi(16f), r = 6f))
-        lab.addView(T36.t(ctx, "Voice Verification", 15f, T36.INK, 700))
-        card.addView(lab)
-        card.addView(lineText, LK.lp(-1, -2, t = 10f))
-        // the moving bars and the seconds left
-        val meter = LK.row(ctx).apply { background = CssBox(T36.TINT, 14f); setPadding(Ui.dpi(14f), Ui.dpi(10f), Ui.dpi(14f), Ui.dpi(10f)) }
-        meter.addView(bars, LK.lp(0, Ui.dpi(40f), weight = 1f, r = 12f))
-        meter.addView(timer)
-        card.addView(meter, LK.lp(-1, -2, t = 14f))
-        sheet.addView(card, LK.lp(-1, -2))
+        // the line to read: she says it in a bubble
+        stage.extra(FrameLayout(ctx).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); val r = Ui.dp(24f); val q = Ui.dp(6f); cornerRadii = floatArrayOf(r, r, r, r, r, r, q, q) }
+            setPadding(Ui.dpi(16f), Ui.dpi(14f), Ui.dpi(14f), Ui.dpi(15f)); elevation = Ui.dp(4f)
+            addView(lineText, FrameLayout.LayoutParams(Ui.dpi(138f), -2))
+        })
+        val sheet = stage.sheet
+        // the moving bars, and under them how long
+        val meter = FrameLayout(ctx).apply { background = app.truefind.android.Tf.box(One.TINT, 26f); setPadding(Ui.dpi(20f), Ui.dpi(16f), Ui.dpi(20f), Ui.dpi(16f)); addView(bars, FrameLayout.LayoutParams(-1, -1)) }
+        sheet.addView(meter, LK.lp(-1, Ui.dpi(96f), t = 2f))
+        status.addView(redDot, LK.lp(Ui.dpi(10f), Ui.dpi(10f), r = 8f)); status.addView(timer, LK.lp(0, -2, weight = 1f)); status.addView(whole)
+        sheet.addView(status, LK.lp(-1, -2, t = 13f))
         sheet.addView(note, LK.lp(-1, -2, t = 12f))
-        if (!page.voiceStandalone) {
-            val next = LK.col(ctx).apply {
-                background = One.card()
-                setPadding(Ui.dpi(14f), Ui.dpi(12f), Ui.dpi(14f), Ui.dpi(12f))
-                addView(T36.t(ctx, "Video Verification", 15f, T36.INK, 700))
-                addView(T36.t(ctx, "Complete your profile first. A live video check is required before going online and earning.", 13f, T36.MUT, 400, 1.35f), LK.lp(t = 4f))
-            }
-            sheet.addView(next, LK.lp(-1, -2, t = 10f))
-        }
-        cta.setOnClickListener { onCta() }
-        sheet.addView(cta, LK.lp(-1, -2, t = 16f))
-        sheet.addView(skip, LK.lp(-1, -2, t = 12f))
+        val lock = LK.row(ctx, Gravity.TOP)
+        lock.addView(WK.icoView(ctx, Art36.icon("lock", 2.1f), One.SUB, 18f), LK.lp(Ui.dpi(18f), Ui.dpi(18f), r = 10f, t = 1f))
+        lock.addView(T36.t(ctx, "Private. Only our team hears it, and it is deleted within 30 days.", 14f, One.SUB, 400, 1.4f), LK.lp(0, -2, weight = 1f))
+        sheet.addView(lock, LK.lp(-1, -2, t = 14f))
         sheet.addView(LK.grow(ctx, 16f))
-        sheet.addView(WK.iconLine(ctx, Art36.icon("lock", 2f), "Your recording is private. Only the True Find team can hear it, and it is deleted within 30 days.", 13f, true), LK.lp(-1, -2))
-        addView(WK.page(ctx, OnboardingArt.header(ctx, if (page.voiceStandalone) 0 else 4,
-            "Verify Your Profile", "Voice & video verification keeps TrueFind safe and authentic",
-            OnboardingArt.image(ctx, "female_phone"), 205f) {
-            if (page.voiceState != "checking") { stop(); page.voiceBack() }
-        }, sheet), LayoutParams(-1, -1))
+        cta.setOnClickListener { onCta() }
+        sheet.addView(cta, LK.lp(-1, -2))
+        sheet.addView(skip, LK.lp(-1, -2, t = 10f))
+        addView(stage, LayoutParams(-1, -1))
         draw()
+    }
+    private fun gone() = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt().coerceIn(0, SECONDS)
+    /** the seconds, and the button that opens once there is enough to check */
+    private fun drawTime() {
+        val s = gone(); val t = "Recording  0:0$s"
+        if (timer.text.toString() != t) timer.text = t
+        val ready = s >= LEAST
+        cta.off = !ready || enough; cta.setLabel(if (ready) "Stop and check" else "Keep reading…"); cta.sign(if (ready) square else null)
     }
 
     /** the screen for the current state: ready · recording · checking · pass · again (silent / not sure / failed) · error */
     private fun draw() {
-        lineText.showLabel(R.string.label_voice_step_value, page.voiceLine)
+        val said = "“${page.voiceLine}”"; if (lineText.text.toString() != said) lineText.text = said
         note.removeAllViews()
         val st = page.voiceState
-        cta.busy = st == "checking"
+        cta.busy = st == "checking"; cta.off = false; cta.sign(null)
+        redDot.visibility = if (st == "recording") View.VISIBLE else View.GONE
+        status.visibility = if (st == "recording" || st == "ready") View.VISIBLE else View.GONE
+        note.visibility = if (st == "recording" || st == "ready") View.GONE else View.VISIBLE
         when (st) {
-            "recording" -> { setCta("Recording… speak now"); bars.live = true }
+            "recording" -> { bars.done = false; bars.live = true; drawTime() }
             "checking" -> { bars.live = false; note.addView(box("Checking your voice…", "This takes a few seconds.", T36.PRI, T36.TINT, "clock")) }
             "pass" -> {
                 bars.live = false; bars.done = true
                 note.addView(box("Voice verified", if (page.voiceStandalone) "You are a True Find Creator. One more step: verify your face with a short live video, then go online and earn." else "You are a True Find Creator. Finish your profile, then verify your face once to take calls, go live and earn.", One.GREEN, One.GREEN_BG, "check"))
-                setCta("Verify & Continue")
+                setCta("Continue")
             }
             "again", "error" -> {
                 bars.live = false
                 note.addView(box(page.voiceTitle, page.voiceMsg, if (st == "error") LK.err else One.AMBER, if (st == "error") One.RED_BG else One.AMBER_BG, "info"))
                 setCta(if (page.voiceTriesLeft == 0) (if (page.voiceStandalone) "Close" else "Continue") else "Try again")
             }
-            else -> { bars.live = false; bars.done = false; setCta("Start recording") }
+            else -> { bars.live = false; bars.done = false; timer.text = "Tap, then read the line aloud"; setCta("Start recording"); cta.sign(mic) }
         }
         // after two tries that did not pass (or no tries left) she may go on: the team listens to her recording
         skip.visibility = if (!page.voiceStandalone && (st == "again" || st == "error") && page.voiceTriesLeft != 0 && page.voiceFails >= 2) View.VISIBLE else View.GONE
-        timer.text = if (st == "recording") timer.text else "0:0$SECONDS"
     }
     private fun setCta(label: String) { cta.setLabel(label) }
 
@@ -177,7 +182,8 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private fun onCta() {
         when (page.voiceState) {
             "pass" -> page.voiceNext()
-            "recording", "checking" -> {}
+            "recording" -> if (gone() >= LEAST) { enough = true; drawTime(); if (LoginApi.demo != null) { page.voiceState = "pass"; page.voicePassed = true; draw() } }
+            "checking" -> {}
             else -> {
                 if (page.voiceTriesLeft == 0) { if (page.voiceStandalone) { page.voiceBack(); return }; page.voiceSkip(); page.voiceNext(); return }
                 if (page.voiceState == "again" || page.voiceState == "error") page.voiceLine = LINES.filter { it != page.voiceLine }.random()
@@ -200,7 +206,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     @SuppressLint("MissingPermission")
     private fun record() {
         if (LoginApi.demo != null) { page.voiceState = "recording"; startedAt = SystemClock.elapsedRealtime(); main.post(tick); draw(); return }
-        page.voiceState = "recording"; stopRec = false
+        page.voiceState = "recording"; stopRec = false; enough = false
         startedAt = SystemClock.elapsedRealtime(); main.post(tick)
         draw()
         rec = Thread {
@@ -221,7 +227,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
                     val bb = ByteBuffer.allocate(buf.size * 2).order(ByteOrder.LITTLE_ENDIAN)
                     val want = RATE * SECONDS
                     var got = 0
-                    while (!stopRec && got < want) {
+                    while (!stopRec && !enough && got < want) {
                         val n = ar.read(buf, 0, min(buf.size, want - got))
                         if (n <= 0) break
                         bb.clear()
@@ -289,7 +295,8 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private fun stop() { stopRec = true; main.removeCallbacks(tick); if (page.voiceState == "recording") page.voiceState = "ready" }
 
     override fun refresh() { draw() }
-    override fun dispose() { alive = false; stop(); bars.live = false; main.removeCallbacksAndMessages(null) }
+    override fun setLive(v: Boolean) { stage.live(v); if (v && !page.voiceStandalone) StageArt.warm(context, "girlcard") }
+    override fun dispose() { alive = false; stage.live(false); stop(); bars.live = false; main.removeCallbacksAndMessages(null) }
     override fun onBack(): Boolean = page.voiceState == "checking"
     override fun appVisible(v: Boolean) { if (!v && page.voiceState == "recording") { stop(); draw() } }
 
@@ -358,34 +365,5 @@ internal class VoiceBars(ctx: Context) : View(ctx) {
             p.color = when { done -> One.GREEN; live -> T36.PRI; else -> T36.TINT2 }
             c.drawRoundRect(r, bw / 2f, bw / 2f, p)
         }
-    }
-}
-
-
-/** Male account verification presentation follows the approved reference.
- * Existing backend validates male age rather than female voice classification.
- * Never present an unrecorded voice/video as verified. */
-internal class MaleVerificationStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
-    init {
-        val sheet = WK.sheet(ctx, 18f)
-        fun card(title: String, description: String, icon: String) = LK.row(ctx, Gravity.TOP).apply {
-            background = One.card()
-            setPadding(Ui.dpi(13f), Ui.dpi(14f), Ui.dpi(13f), Ui.dpi(14f))
-            val image = WK.icoView(ctx, Art36.icon(icon, 2f), T36.PRI, 22f).apply { background = CssBox(T36.TINT, 8f) }
-            addView(image, LK.lp(Ui.dpi(36f), Ui.dpi(36f), r = 12f))
-            val text = LK.col(ctx)
-            text.addView(T36.t(ctx, title, 15f, T36.INK, 700))
-            text.addView(T36.t(ctx, description, 13f, T36.MUT, 400, 1.35f), LK.lp(t = 4f))
-            addView(text, LK.lp(0, -2, weight = 1f))
-        }
-        sheet.addView(card("Voice Verification", "Not required for male accounts.", "mic"), LK.lp(-1, -2))
-        sheet.addView(card("Video Verification", "Not required for male accounts. Your age will be checked when you enter your date of birth.", "camera"), LK.lp(-1, -2, t = 12f))
-        sheet.addView(LK.grow(ctx, 16f))
-        val cta = Cta(ctx, "Verify & Continue")
-        cta.setOnClickListener { page.voiceNext() }
-        sheet.addView(cta, LK.lp(-1, -2, t = 18f))
-        addView(WK.page(ctx, OnboardingArt.header(ctx, 4, "Verify Your Profile",
-            "Verification keeps TrueFind safe and authentic", OnboardingArt.image(ctx, "male_phone"), 205f) { page.voiceBack() }, sheet),
-            LayoutParams(-1, -1))
     }
 }

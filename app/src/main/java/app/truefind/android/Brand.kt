@@ -47,6 +47,13 @@ object Brand {
         drawPath(nameTrue, ink); drawPath(nameFind, purple)
     }
 
+    private val snow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE }
+    /** the whole logo in white, for the purple stage (sign-up) */
+    fun drawWhite(c: Canvas, left: Float, top: Float, h: Float) = c.withSave {
+        translate(left, top); scale(h / H, h / H)
+        drawPath(bars, snow); drawPath(badge, snow); drawPath(nameTrue, snow); drawPath(nameFind, snow)
+    }
+
     /** the sign alone (bars and badge) is this wide for a height of 1 */
     const val MARK_RATIO = 346.9f / H
     val barCount get() = eachBar.size
