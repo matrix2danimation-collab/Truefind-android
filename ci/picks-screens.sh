@@ -26,7 +26,7 @@ pickst)
   dump() { for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb exec-out cat /sdcard/u.xml > "$OUT/u.xml"; grep -q "<hierarchy" "$OUT/u.xml" && return; sleep 2; done; }
   tap() { dump; python3 - "$OUT/u.xml" "$1" "${2:-0}" > /tmp/at <<'PY'
 import re,sys,xml.etree.ElementTree as E
-hit=[n for n in E.parse(sys.argv[1]).iter('node') if sys.argv[2] in (n.get('content-desc'),n.get('text'))]
+hit=[n for n in E.parse(sys.argv[1]).iter('node') if sys.argv[2] in (n.get('content-desc'),(n.get('text') or '').lstrip('\ufffc '))]
 if hit:
     a,b,c,d=map(int,re.findall(r'\d+',hit[int(sys.argv[3])].get('bounds'))); print((a+c)//2,(b+d)//2)
 PY
@@ -40,7 +40,7 @@ PY
   start --es tf_preview fx --ei tf_fx_from 99 --ei tf_fx_to 99; sleep 26; snap t4-0-home; tap "Open Chat"; sleep 6; chk "home face opens Open Chat" has "Say something to everyone"; snap t4-openchat
   adb shell input keyevent BACK; sleep 3; adb shell input tap 540 2272; sleep 5; snap t4-live
   adb shell input keyevent BACK; sleep 3; adb shell input tap 972 244; sleep 6; snap t4-wallet
-  for i in 1 2 3 4 5; do adb shell input swipe 540 1900 540 500 250; sleep 1; done; snap t4-wallet-foot; tap "Help & support"; sleep 6; dump; snap t4-help
+  for i in 1 2 3 4 5; do adb shell input swipe 540 1900 540 500 250; sleep 1; done; snap t4-wallet-foot; tap "Help & support"; sleep 6; dump; chk "help is there" sh -c "! grep -q 'Bring a friend' '$OUT/u.xml'"; snap t4-help
   start $O; sleep 12; adb shell input tap 540 1290; sleep 3; snap t5-tools
   start --es tf_wallet tf --es tf_open bottom; sleep 18; chk "wallet foot" has "Bring a friend"; tap "Help & support"; sleep 6; dump; snap t6-help
   adb logcat -d -b crash > "$OUT/crash-log.txt" ;;
