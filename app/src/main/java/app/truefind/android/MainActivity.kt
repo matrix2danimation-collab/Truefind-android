@@ -1340,6 +1340,7 @@ class MainActivity : ComponentActivity() {
     /** (asked when the app has stopped, and when it comes back: back within a moment, the phone never stops it) */
     private fun freshWindow() {
         if (!leftOpening) return
+        if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening: ${if (resumedNow) "stopped" else "stopped or back"}")
         leftOpening = false
         main.postDelayed({
             if (!isDestroyed && !isFinishing && !calls.busyWithCall) {
