@@ -168,6 +168,7 @@ object DemoHome {
             "getDiscoverProfiles", "getOnlineNow" -> JSONObject().put("profiles", people())
             "getAppConfig" -> JSONObject().put("config", JSONObject().put("rates", JSONObject().put("voice", 15).put("video", 45)))
             "shop" -> shop(payload)
+            "getDashboard" -> JSONObject().put("stats", JSONObject().put("talk_seconds", 15300))
             "getSecretActivity" -> JSONObject().put("counts", JSONObject().put("total", 3))
             "follow" -> when (payload.optString("action")) {
                 "counts" -> JSONObject().put("followers", 128).put("following", 36)

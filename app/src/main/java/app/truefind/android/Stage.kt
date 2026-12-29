@@ -43,7 +43,7 @@ internal object Stage {
     fun height(ctx: Context): Float = ctx.resources.displayMetrics.heightPixels * .72f
 
     /** the stage's own picture, [w] × [h], painted from the top of the screen */
-    class Art(val w: Float, val h: Float) {
+    class Art(val w: Float, val h: Float, stars: Boolean = true) {
         private val fill = Paint().apply {
             shader = LinearGradient(0f, 0f, 1f, 1f, COLORS, floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(w, h) }) }
         }
@@ -57,7 +57,7 @@ internal object Stage {
             val r = java.util.Random(4)
             dots = FloatArray(26 * 4) { i -> when (i % 4) { 0 -> r.nextFloat() * w; 1 -> r.nextFloat() * h * .92f; 2 -> Ui.dp(.7f + r.nextFloat() * 1.3f); else -> .25f + r.nextFloat() * .5f } }
             val m = Matrix()
-            for (s in arrayOf(floatArrayOf(.12f, .27f, 1f), floatArrayOf(.88f, .245f, .8f), floatArrayOf(.93f, .50f, 1.1f), floatArrayOf(.075f, .47f, .75f))) {
+            if (stars) for (s in arrayOf(floatArrayOf(.12f, .27f, 1f), floatArrayOf(.88f, .245f, .8f), floatArrayOf(.93f, .50f, 1.1f), floatArrayOf(.075f, .47f, .75f))) {
                 val p = androidx.core.graphics.PathParser.createPathFromPathData("M0-10C1.2-3 3-1.2 10 0C3 1.2 1.2 3 0 10C-1.2 3-3 1.2-10 0C-3-1.2-1.2-3 0-10Z")
                 m.setScale(Ui.dp(s[2]), Ui.dp(s[2])); m.postTranslate(s[0] * w, s[1] * h); p.transform(m); sparks.addPath(p)
             }
@@ -73,13 +73,13 @@ internal object Stage {
     }
 
     /** the stage behind a page (the page starts under the phone's status bar; the picture starts at the top of the screen) */
-    class Back(ctx: Context) : View(ctx), UnderClock {
+    class Back(ctx: Context, private val stars: Boolean = true) : View(ctx), UnderClock {
         override fun clockStrip(): Drawable = Strip(context)
         private var art: Art? = null
         private var above = 0f
         init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
         private fun top(): Float = (ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.top ?: 0).toFloat()
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { above = top(); val h = height(context); if (r > l && (art == null || art!!.w != (r - l).toFloat() || art!!.h != h)) art = Art((r - l).toFloat(), h) }
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) { above = top(); val h = height(context); if (r > l && (art == null || art!!.w != (r - l).toFloat() || art!!.h != h)) art = Art((r - l).toFloat(), h, stars) }
         override fun onDraw(c: Canvas) { val a = art ?: return; c.save(); c.clipRect(0, 0, width, height); c.translate(0f, -above); a.draw(c, height + above); c.restore() }
     }
 

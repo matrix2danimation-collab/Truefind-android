@@ -351,7 +351,7 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
         val three = Tf.row(ctx)
         fun box(v: String, l: String, i: Int, tap: (() -> Unit)?) = three.addView(Tf.col(ctx, Gravity.CENTER).apply {
             background = Tf.box(One.SOFT, 18f)
-            addView(One.title(ctx, v, 20f)); addView(Tf.t(ctx, l, 13f, One.SUB, false), Tf.ll(t = 2f))
+            addView(One.title(ctx, v, 20f), Tf.ll()); addView(Tf.t(ctx, l, 13f, One.SUB, false), Tf.ll(t = 2f))
             if (tap != null) { setOnClickListener { tap() }; Ui.pressable(this, .97f) }
         }, Tf.ll(0, Ui.dpi(74f), 1f, l = if (i > 0) 10f else 0f))
         val f = follow

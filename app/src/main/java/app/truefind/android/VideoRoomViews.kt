@@ -110,7 +110,10 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
     /** the space the seats take in the column (the chat starts under them) */
     private val seatsSpace = View(ctx)
     private var singStage: SingStage? = null
-    override val root: FrameLayout = object : FrameLayout(ctx) {
+    override val root: FrameLayout = object : FrameLayout(ctx), UnderClock {
+        // (the dark room: one dark strip, whoever is on the camera; the white singing room is looked at like any page)
+        override val clockTone = Ui.c("#1D1428")
+        override fun clockStrip() = if (sing) null else android.graphics.drawable.ColorDrawable(clockTone)
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             super.onSizeChanged(w, h, ow, oh)
             // a seat keeps the size it had (8 Dec 2026): the boxes took 46% of the height, 3 rows; the host's box half the width, 2 seats beside it

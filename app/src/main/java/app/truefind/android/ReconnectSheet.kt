@@ -201,7 +201,7 @@ object ReconnectSheet {
                 isClickable = true; isSelected = on; contentDescription = "${p.name} plan, ${p.coins} coins, ${p.days}, ${p.credits} Reconnects" + if (on) ", picked" else ""
                 setOnClickListener { if (!busy && planKey != p.key) { planKey = p.key; render() } }
             }
-            c.addView(Tf.t(ctx, p.name, 16f, if (on) Color.WHITE else INK).apply { maxLines = 1 })
+            c.addView(Tf.t(ctx, p.name, 16f, if (on) Color.WHITE else INK).apply { maxLines = 1 }, Tf.ll())
             c.addView(Tf.t(ctx, p.days, 13f, if (on) Ui.c("#E4DCFF") else SUB, false).apply { maxLines = 1 }, Tf.ll(t = 2f))
             c.addView(One.title(ctx, "", 28f, if (on) Color.WHITE else INK).apply { text = RcCoins.after(ctx, "${p.coins}", 19f, 4f); ellipsize = null }, Tf.ll(t = 14f))
             c.addView(Tf.t(ctx, "${p.credits} tokens", 14f, if (on) Ui.c("#FFD84D") else One.DEEP).apply { maxLines = 1 }, Tf.ll(t = 8f))

@@ -84,7 +84,11 @@ internal class ApprovedWelcomeStep(ctx: Context, private val page: WelcomePage) 
     }
 }
 
-private class WelcomeScreenView(ctx: Context) : View(ctx) {
+private class WelcomeScreenView(ctx: Context) : View(ctx), app.truefind.android.UnderClock {
+    /** the page's own soft run of colour, going on behind the clock */
+    override val clockTone get() = BASE
+    override fun clockStrip(): android.graphics.drawable.Drawable = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(0xffeae7fb.toInt(), 0xffeaedf8.toInt(), 0xffe9eff3.toInt(), 0xffe8f2f1.toInt(), 0xffe4f3ec.toInt()))
     companion object {
         const val BASE = 0xfff5f3fc.toInt()
         // the picture's measures (941 × 1672; its phone page runs from y 95 under the clock to y 1630 above the home bar)

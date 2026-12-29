@@ -1375,6 +1375,10 @@ class MainActivity : ComponentActivity() {
         clockView?.alpha = 0f
         @Suppress("DEPRECATION")
         window.statusBarColor = Color.TRANSPARENT
+        // the phone's clock: white on the purple page, dark once it is white
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.isAppearanceLightStatusBars = false
+        v.onWhite = { bars.isAppearanceLightStatusBars = true }
         v.onPage = { root.alpha = 1f; clockView?.alpha = 1f; clock.look(); phoneBar() }
         // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
         if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)

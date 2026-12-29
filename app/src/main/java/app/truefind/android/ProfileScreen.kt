@@ -803,7 +803,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         pageCol.setBackgroundColor(Color.WHITE)
 
         // ── the top: the app's top bar with the Wallet and Settings (owner, 30 Nov: Settings in the top-right corner) ──
-        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(18f)); clipChildren = false }
+        val top = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), Ui.dpi(18f)); clipChildren = false; clipToPadding = false }
         pageCol.addView(One.bar(ctx, "Profile", listOf(
             One.round(ctx, PUi.lu(Lu.Wallet, INK, 20f, 2f), "Wallet") { pages.go("/wallet") },
             One.round(ctx, PUi.lu(Lu.Settings, INK, 21f, 1.9f), "Settings") { openDrawer(null) })) { pages.historyBack() }, LinearLayout.LayoutParams(-1, -2))
@@ -835,7 +835,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val nums = Tf.row(ctx)
         fun num(v: String, l: String, tap: (() -> Unit)?) = nums.addView(Tf.col(ctx, Gravity.CENTER).apply {
             setPadding(0, Ui.dpi(6f), 0, Ui.dpi(6f)); contentDescription = "$l: $v"
-            addView(One.title(ctx, v, 20f)); addView(Tf.t(ctx, l, 13f, GREY, false), Tf.ll(t = 1f))
+            addView(One.title(ctx, v, 20f), Tf.ll()); addView(Tf.t(ctx, l, 13f, GREY, false), Tf.ll(t = 1f))
             if (tap != null) { setOnClickListener { tap() }; Ui.pressable(this, .95f) }
         }, Tf.ll(0, Tf.W, 1f))
         num(ProfileHead.short(fol.toLong()), "Followers") { openPeople("followers") }

@@ -613,7 +613,7 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
             // write to us, the questions — a tap opens the answer — and my conversations)
             view.setPadding(0, 0, 0, 0)
             val stage = FrameLayout(ctx).apply { clipChildren = false }
-            stage.addView(Stage.Back(ctx), FrameLayout.LayoutParams(-1, -1))
+            stage.addView(Stage.Back(ctx, stars = false), FrameLayout.LayoutParams(-1, -1))
             stage.addView(Stage.round(ctx, Tf.lu("<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>", Color.WHITE, 20f, 2.2f), "Back") { ps.panelBack() },
                 FrameLayout.LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND)).apply { leftMargin = Ui.dpi(16f); topMargin = Ui.dpi(12f) })
             stage.addView(PoseView(ctx, Poses.HELP, 246f), FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { rightMargin = Ui.dpi(8f); bottomMargin = Ui.dpi(20f) })

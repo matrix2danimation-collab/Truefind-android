@@ -38,6 +38,8 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     var onGone: (() -> Unit)? = null
     /** the logo stands: the page may be drawn from here on (until then drawing it would only take from the movement) */
     var onPage: (() -> Unit)? = null
+    /** the curtain has left the top of the screen: the clock over it is dark from here on */
+    var onWhite: (() -> Unit)? = null
     /** how tall the navy strip behind the clock is (the surface lies over it, so it paints the same strip) */
     var strip: () -> Int = { 0 }
     var stripColor = Color.TRANSPARENT
@@ -178,6 +180,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         @Volatile var pageCalm = false
         private val lock = Any()
         private var alive = true
+        private var whiteTold = false
         private val thread = HandlerThread("tf-opening", Process.THREAD_PRIORITY_DISPLAY)
         private val navy = Paint().apply { color = stripColor }
         private val soft = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -252,6 +255,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
                 this@OpeningView.post { finish() }
                 return
             }
+            if (!whiteTold && run && (still || t >= CLOSE_AT + CLOSE * .5f)) { whiteTold = true; this@OpeningView.post { if (!gone) onWhite?.invoke() } }
             if (!told && run && (hurry || (t >= SETTLED && stands))) { told = true; this@OpeningView.post { letGo() } }
             Choreographer.getInstance().postFrameCallback(this)
         }

@@ -217,6 +217,7 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
                 fill = LinearGradient(0f, 0f, 0f, end, Ui.c("#3A1BB8"), Ui.c("#7B56FF"), Shader.TileMode.CLAMP)
                 glow = RadialGradient(w / 2f, f * .55f, w * .56f, Color.argb(89, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
             }
+            p.color = Color.BLACK   // (full strength: the shadow below leaves its half-clear colour in it, the stage came out pale)
             p.shader = fill; c.drawRect(0f, 0f, w, end, p)
             p.shader = glow; c.drawRect(0f, 0f, w, end, p); p.shader = null
             p.color = Color.WHITE

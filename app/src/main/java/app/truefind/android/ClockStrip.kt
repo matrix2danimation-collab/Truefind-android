@@ -20,7 +20,12 @@ import androidx.core.graphics.createBitmap
 import java.util.WeakHashMap
 
 /** a page or a drawing that knows itself what goes on behind the phone's clock over it */
-internal interface UnderClock { fun clockStrip(): Drawable }
+internal interface UnderClock {
+    /** (null: look at what lies on it as on any other page) */
+    fun clockStrip(): Drawable?
+    /** its colour in one word: a light one takes a dark clock */
+    val clockTone: Int get() = ClockStrip.PURPLE
+}
 
 /**
  * What stands right under the phone's clock (owner, 30 Dec 2026, his pick 10 A): the strip behind the clock is the page's own —
@@ -53,7 +58,7 @@ internal class ClockStrip(private val root: ViewGroup, private val show: (Drawab
         r = 0f; g = 0f; b = 0f; left = 1f; own = null; ownBy = null
         inside(root, Ui.dp(3f), root.paddingTop + Ui.dp(3f), 1f)
         val by = ownBy
-        if (by != null) { if (by !== lastBy) { lastBy = by; last = Int.MIN_VALUE; show(own, PURPLE) }; return }
+        if (by != null) { if (by !== lastBy) { lastBy = by; last = Int.MIN_VALUE; show(own, by.clockTone) }; return }
         if (left > 0f) put(Color.WHITE, 1f)
         val c = Color.rgb((r + .5f).toInt().coerceIn(0, 255), (g + .5f).toInt().coerceIn(0, 255), (b + .5f).toInt().coerceIn(0, 255))
         if (c == last && lastBy == null) return
@@ -86,20 +91,24 @@ internal class ClockStrip(private val root: ViewGroup, private val show: (Drawab
 
     private fun over(v: View, x: Float, y: Float, alpha: Float) {
         val a = alpha * v.alpha
+        if (v is ViewGroup && v is UnderClock && known(v, a)) return
         if (v is ViewGroup) { inside(v, x, y, a); if (left <= 0f || ownBy != null) return }
         val bg = v.background
         val mine = v as? UnderClock ?: bg as? UnderClock
-        if (mine != null) {
-            // alone on top: its own drawing; seen through a shade: a purple under that shade
-            if (left > .98f && a > .98f) { ownBy = mine; own = mine.clockStrip() } else put(PURPLE, a)
-            return
-        }
+        if (mine != null && known(mine, a)) return
         if (v is TextureView || v is SurfaceView) { put(DARK, a); return }
         when (bg) {
             null, is RippleDrawable -> {}
             is ColorDrawable -> put(bg.color, a * bg.alpha / 255f)
             else -> put(top(bg, v), a)
         }
+    }
+
+    /** alone on top: its own drawing; seen through a shade: its colour under that shade */
+    private fun known(by: UnderClock, a: Float): Boolean {
+        val d = by.clockStrip() ?: return false
+        if (left > .98f && a > .98f) { ownBy = by; own = d } else put(by.clockTone, a)
+        return true
     }
 
     /** the colour at the top left of a drawn background, taken once */
