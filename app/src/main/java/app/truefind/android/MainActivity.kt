@@ -1345,7 +1345,9 @@ class MainActivity : ComponentActivity() {
         root.alpha = 0f
         // (the purple page goes up behind the clock; the film shows the navy strip itself as the curtain closes)
         navyStrip?.alpha = 0f
-        v.onPage = { root.alpha = 1f; navyStrip?.alpha = 1f }
+        @Suppress("DEPRECATION")
+        window.statusBarColor = Color.TRANSPARENT
+        v.onPage = { root.alpha = 1f; navyStrip?.alpha = 1f; navyStatusBar() }
         // test film: the main thread held up on purpose, again and again, while the opening runs (set "open")
         if (BuildConfig.SELF_UPDATE && i.hasExtra("opening_jam")) for (n in 0..5) root.postDelayed({ android.os.SystemClock.sleep(450) }, 60L + n * 500L)
         v.onGone = {

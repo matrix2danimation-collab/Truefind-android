@@ -76,6 +76,15 @@ if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0;
 # the owner's five approved UI changes of 28 Dec 2026, on a usual and on small phones (ci/uiyes-screens.sh)
 if [ "$SET" = uiyes ]; then bash ci/uiyes-screens.sh "$APK" "$OUT"; exit 0; fi
 # his picks of that evening: profile card, scratch card, call pages, Go Online, My money (ci/ui28-screens.sh); ui28t: real fingers
+# the loading sign, filmed (29 Dec 2026)
+if [ "$SET" = scaleloader ]; then
+  adb install -r "$APK" > /dev/null; for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
+  adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; mkdir -p "$OUT"
+  adb shell am start -n app.truefind.android/.MainActivity --es tf_loaders 1 > /dev/null; sleep 6
+  adb shell screenrecord --size 540x1200 --time-limit 7 --bit-rate 6000000 /sdcard/l.mp4; adb pull /sdcard/l.mp4 "$OUT/loaders.mp4" > /dev/null
+  for n in 1 2 3; do adb exec-out screencap -p > "$OUT/l$n.png"; done
+  adb logcat -d -b crash > "$OUT/crash-log.txt"; exit 0
+fi
 case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 case "$SET" in ui28|ui28s) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; ui28t|scaleui28) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
@@ -554,14 +563,6 @@ if [ "$SET" = homepol ]; then
 fi
 # pullq (owner, 7 Dec 2026): the refresh copied from the Claude app — Home pulled a little (faint arrow), pulled far
 # enough (full arrow), let go (the turning arc); Call Back and Profile pulled far enough
-# the loading sign, filmed (29 Dec 2026)
-if [ "$SET" = scaleloader ]; then
-  adb install -r "$APK" > /dev/null; for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
-  adb shell am start -n app.truefind.android/.MainActivity --es tf_loaders 1 > /dev/null; sleep 6
-  adb shell screenrecord --size 540x1200 --time-limit 7 --bit-rate 6000000 /sdcard/l.mp4; adb pull /sdcard/l.mp4 "$OUT/loaders.mp4" > /dev/null
-  for n in 1 2 3; do adb exec-out screencap -p > "$OUT/l$n.png"; done
-  adb logcat -d -b crash > "$OUT/crash-log.txt"; exit 0
-fi
 if [ "$SET" = loaderq ]; then
   R="--es tf_loaders 1"
   rshot l01-loaders 1
