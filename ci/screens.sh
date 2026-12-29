@@ -14,7 +14,10 @@ adb shell settings put global hide_error_dialogs 1
 # words the app itself finds cut, shortened or on top of each other, on every page photographed (CutWords, 23 Dec 2026)
 ( while true; do timeout 900 adb logcat -v brief -s TFCUT:I 2>/dev/null; sleep 2; done >> "$OUT/cuts.txt" ) &
 CUTS=$!
-trap 'kill $CUTS 2>/dev/null; sort -u "$OUT/cuts.txt" 2>/dev/null | grep -v "^-----" | sed -E "s/^I\/TFCUT *\( *[0-9]+\): //" | sort | uniq > "$OUT/cuts.tmp"; mv "$OUT/cuts.tmp" "$OUT/cuts.txt"' EXIT
+# how every page looks: sizes, letters, colours, buttons (LookScan, 30 Dec 2026)
+( while true; do timeout 900 adb logcat -v raw -s TFLOOK:I 2>/dev/null; sleep 2; done >> "$OUT/look.txt" ) &
+LOOK=$!
+trap 'kill $CUTS $LOOK 2>/dev/null; sort -u "$OUT/cuts.txt" 2>/dev/null | grep -v "^-----" | sed -E "s/^I\/TFCUT *\( *[0-9]+\): //" | sort | uniq > "$OUT/cuts.tmp"; mv "$OUT/cuts.tmp" "$OUT/cuts.txt"' EXIT
 
 # wait until a line with $1 is in the app's test log (max $2 s)
 waitlog() {
@@ -102,6 +105,7 @@ if [ "$SET" = scaleloader ]; then
   adb logcat -d -b crash > "$OUT/crash-log.txt"; adb logcat -d | grep -E "ANR in|FATAL|Exception" | grep -i truefind > "$OUT/errors.txt"; cat "$R" "$OUT/gfx.txt"; exit 0
 fi
 case "$SET" in login30|loginsmall) bash ci/login-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; loginwalk|loginwalk30|scalelogin) bash ci/login-walk.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
+case "$SET" in brand[1-9]) bash ci/brand-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in picks|picksfilm|pickst|picks30|talk|talk30|talkfilm) bash ci/picks-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in scaleloopc30) bash ci/open-loop.sh "$APK" "$OUT" control; exit 0 ;; scaleloop|scaleloop30) bash ci/open-loop.sh "$APK" "$OUT"; exit 0 ;; esac
 case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac

@@ -1736,7 +1736,7 @@ class MainActivity : ComponentActivity() {
             fun step(what: String, stay: Long, act: () -> Unit) {
                 root.postDelayed({ say("liveroom $what"); act() }, t)
                 // (words cut or on top of each other: looked at twice while the page stays)
-                for (k in listOf(3500L, 5500L)) root.postDelayed({ CutWords.scan(window.decorView, "live $what") }, t + k)
+                for (k in listOf(3500L, 5500L)) root.postDelayed({ CutWords.scan(window.decorView, "live $what"); LookScan.scan(window.decorView, "live $what") }, t + k)
                 t += stay
             }
             step("0 Home", 7000) { say("start"); router.reset("/") }
@@ -2203,7 +2203,7 @@ class MainActivity : ComponentActivity() {
         val scene = listOf("tf_preview", "tf_login", "tf_misc", "tf_call", "tf_wallet", "tf_open", "tf_chat").mapNotNull { intent.getStringExtra(it)?.ifEmpty { null } }.joinToString("/")
         val tick = object : Runnable { override fun run() {
             android.util.Log.i("TFDBG", "frames so far $frames (slow >100ms: $slow, worst ${worst}ms)")
-            if (scene.isNotEmpty() && !fxTest) CutWords.scan(window.decorView, scene)
+            if (scene.isNotEmpty() && !fxTest) { CutWords.scan(window.decorView, scene); LookScan.scan(window.decorView, scene) }
             root.postDelayed(this, 2000)
         } }
         root.postDelayed(tick, 2000)
