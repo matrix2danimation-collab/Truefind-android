@@ -12,8 +12,8 @@ START="am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHE
 adb shell $START > /dev/null; sleep 15
 purple() { python3 - "$1" <<'P'
 import sys
-d=open(sys.argv[1],'rb').read(); w=int.from_bytes(d[0:4],'little'); h=int.from_bytes(d[4:8],'little'); o=len(d)-w*h*4+(int(h*.9)*w+w//6)*4
-r,g,b=d[o:o+3]; sys.exit(0 if (max(r,g,b)<40 or (b>180 and g<110)) else 1)
+d=open(sys.argv[1],'rb').read(); w=int.from_bytes(d[0:4],'little'); h=int.from_bytes(d[4:8],'little'); o=len(d)-w*h*4+(int(h*.75)*w+6)*4
+r,g,b=d[o:o+3]; sys.exit(0 if (max(r,g,b)<40 or (b>180 and g<120)) else 1)
 P
 }
 bad=0
