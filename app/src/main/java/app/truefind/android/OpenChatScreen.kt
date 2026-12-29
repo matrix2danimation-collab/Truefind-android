@@ -31,6 +31,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.edit
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -84,6 +85,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
     private companion object {
         const val OK = 0; const val SENDING = 1; const val FAILED = 2
+        /** how long the talk takes to move up for a new text (ms) */
+        const val GLIDE = 420L
         /** the room over a text (dp) */
         const val ROOM = 22f
         val LINE_MINE = Ui.c("#C9BEFF")
@@ -374,11 +377,11 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         // (texts still on their way stay last)
         var at = list.size
         while (at > 0 && list[at - 1].state != OK) at--
-        val end = atEnd()
+        val end = atEnd() || lm.isSmoothScrolling
         list.add(at, Msg(j).apply { popIn = 0L }); sides(); adapter.notifyItemInserted(at)
         trim()
         paintCentre()
-        if (end) toEnd() else { unseen++; paintNew() }
+        if (end) glide() else { unseen++; paintNew() }
     }
     private fun trim() { if (list.size > KEEP) { val n = list.size - KEEP; repeat(n) { list.removeAt(0) }; adapter.notifyItemRangeRemoved(0, n) } }
     private fun takeAll(a: JSONArray, from: Long, moved: Boolean) {
@@ -414,6 +417,24 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     /** the green dots: who wrote in the last minutes (looked at again with every answer) */
     private fun online() { for (i in 0 until rv.childCount) (rv.getChildViewHolder(rv.getChildAt(i)) as? Row)?.paintDot() }
     private fun atEnd(): Boolean = list.isEmpty() || lm.findLastVisibleItemPosition() >= list.size - 2
+    /** a new text at the foot: the talk moves up softly and makes room for it (the lines go up with it) */
+    private fun glide() {
+        val low = if (rv.childCount > 0) rv.getChildAt(rv.childCount - 1) else null
+        if (Lite.reducedMotion || low == null || !shown) { toEnd(); return }
+        unseen = 0; paintNew()
+        if (rv.computeVerticalScrollRange() <= rv.height) {
+            // few texts, nothing above the edge: the whole talk starts where it stood
+            val was = low.top + rv.translationY
+            rv.scrollToPosition(list.size - 1)
+            rv.doOnPreDraw {
+                val d = was - low.top
+                if (low.parent === rv && d > 0f) { rv.animate().cancel(); rv.translationY = d; rv.animate().translationY(0f).setDuration(GLIDE).setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start() }
+            }
+        } else lm.startSmoothScroll(object : androidx.recyclerview.widget.LinearSmoothScroller(context) {
+            override fun getVerticalSnapPreference() = SNAP_TO_END
+            override fun calculateSpeedPerPixel(m: android.util.DisplayMetrics) = GLIDE / (150f * m.density)
+        }.apply { targetPosition = list.size - 1 })
+    }
     private fun toEnd() { unseen = 0; paintNew(); if (list.isNotEmpty()) rv.scrollToPosition(list.size - 1) }
 
     private fun paintNew() { newPill.isVisible = unseen > 0; newPill.text = if (unseen == 1) "1 new message" else "$unseen new messages" }
@@ -500,7 +521,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             .put("client_key", "oc" + java.util.UUID.randomUUID().toString().replace("-", ""))
         if (r != null) j.put("reply_to", JSONObject().put("id", r.id).put("user_id", r.j.optString("user_id")).put("name", r.j.optString("name")).put("text", flat(r.j).take(140)))
         list.add(Msg(j, SENDING).apply { popIn = 0L }); adapter.notifyItemInserted(list.size - 1)
-        replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); toEnd()
+        replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); glide()
         pump()
     }
 
