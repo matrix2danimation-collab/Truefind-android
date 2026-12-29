@@ -62,14 +62,13 @@ object Brand {
     private const val PLAIN_H = 303f
     /** wide ÷ high of the bars alone */
     const val BARS_RATIO = 315.7f / PLAIN_H
-    private val barBox = android.graphics.RectF()
     /** the bars alone in one paint; [h] is the height of the whole SIGN (so they stand exactly on the sign's own bars) */
     fun drawBars(c: Canvas, left: Float, top: Float, h: Float, p: Paint, bar: (Int) -> Float) {
         val k = h / H
         for (i in 0 until 6) {
             val x = left + plain[i * 2] * k; val half = (PLAIN_H / 2f - plain[i * 2 + 1]) * bar(i) * k; val mid = top + PLAIN_H / 2f * k
-            barBox.set(x, mid - half, x + PLAIN_W * k, mid + half)
-            c.drawRoundRect(barBox, PLAIN_W * k / 2f, PLAIN_W * k / 2f, p)
+            // (nothing shared here: the opening film draws on a thread of its own while a page may draw a loading sign)
+            c.drawRoundRect(x, mid - half, x + PLAIN_W * k, mid + half, PLAIN_W * k / 2f, PLAIN_W * k / 2f, p)
         }
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -89,7 +88,8 @@ object Brand {
         fill.shader = null; fill.color = color; fill.alpha = a * (if (own) 48 else 82) / 255
         drawBars(c, left, top, sign, fill) { 1f }
         val t = (ms % 2200L).toFloat()
-        val level = if (t < 1700f) io(t / 1700f) else 1f - io((t - 1700f) / 500f)
+        // (the phone's animations are off, e.g. by its battery saver: the sign stands full, never pale and stuck)
+        val level = if (Lite.reducedMotion) 1f else if (t < 1700f) io(t / 1700f) else 1f - io((t - 1700f) / 500f)
         if (own) { shade.setScale(1f, h); shade.postTranslate(0f, top); run.setLocalMatrix(shade); fill.shader = run }
         fill.alpha = a
         val water = top + h - level * h * 1.06f

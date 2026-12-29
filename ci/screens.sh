@@ -76,14 +76,30 @@ if [ "$SET" = misc ]; then bash ci/misc-screens.sh "$APK" "$OUT" "$SET"; exit 0;
 # the owner's five approved UI changes of 28 Dec 2026, on a usual and on small phones (ci/uiyes-screens.sh)
 if [ "$SET" = uiyes ]; then bash ci/uiyes-screens.sh "$APK" "$OUT"; exit 0; fi
 # his picks of that evening: profile card, scratch card, call pages, Go Online, My money (ci/ui28-screens.sh); ui28t: real fingers
-# the loading sign, filmed (29 Dec 2026)
+# the loading sign (29 Dec 2026): filmed, its cost for the phone, on real pages while they wait, and with animations off
 if [ "$SET" = scaleloader ]; then
-  adb install -r "$APK" > /dev/null; for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
-  adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; mkdir -p "$OUT"
-  adb shell am start -n app.truefind.android/.MainActivity --es tf_loaders 1 > /dev/null; sleep 6
+  P=app.truefind.android; M="$P/.MainActivity"; R="$OUT/result.txt"; mkdir -p "$OUT"
+  an() { for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s $1; done; }
+  adb shell pm grant $P android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+  an 1; adb logcat -c
+  adb shell am start -n $M --es tf_loaders 1 > /dev/null; sleep 14
+  adb shell dumpsys gfxinfo $P reset > /dev/null
   adb shell screenrecord --size 540x1200 --time-limit 7 --bit-rate 6000000 /sdcard/l.mp4; adb pull /sdcard/l.mp4 "$OUT/loaders.mp4" > /dev/null
-  for n in 1 2 3; do adb exec-out screencap -p > "$OUT/l$n.png"; done
-  adb logcat -d -b crash > "$OUT/crash-log.txt"; exit 0
+  adb shell dumpsys gfxinfo $P | grep -E "Total frames|Janky frames:|50th|90th|95th" > "$OUT/gfx.txt"
+  two() { # name, extras…: two pictures a moment apart must differ (the sign moves) and the app must be alive
+    local n="$1"; shift; adb shell am force-stop $P; sleep 1; adb shell am start -n $M "$@" > /dev/null; sleep 13
+    adb exec-out screencap -p > "$OUT/$n-a.png"; sleep 0.7; adb exec-out screencap -p > "$OUT/$n-b.png"
+    [ -n "$(adb shell pidof $P)" ] && echo "ALIVE $n" >> "$R" || echo "FAIL $n: the app is gone" >> "$R"
+    cmp -s "$OUT/$n-a.png" "$OUT/$n-b.png" && echo "STILL $n" >> "$R" || echo "MOVES $n" >> "$R"
+  }
+  two chat --es tf_preview chatroom --es tf_chat m5 --ez tf_slow true
+  two verify --es tf_preview verify --ez tf_slow true
+  two builder --es tf_preview builder --ez tf_slow true
+  two login --es tf_login welcome-boot
+  # opening and closing pages with it, fast
+  for k in 1 2 3 4 5 6 7 8; do adb shell am start -S -n $M --es tf_loaders 1 > /dev/null; sleep 2; done; [ -n "$(adb shell pidof $P)" ] && echo "ALIVE open-close" >> "$R"
+  an 0; two off --es tf_loaders 1
+  adb logcat -d -b crash > "$OUT/crash-log.txt"; adb logcat -d | grep -E "ANR in|FATAL|Exception" | grep -i truefind > "$OUT/errors.txt"; cat "$R" "$OUT/gfx.txt"; exit 0
 fi
 case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 case "$SET" in ui28|ui28s) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; ui28t|scaleui28) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
