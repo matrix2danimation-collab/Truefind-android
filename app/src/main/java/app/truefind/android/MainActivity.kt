@@ -2319,6 +2319,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        opening?.leaving()
         resumedNow = false
         resumedRun++
         Push.visible = false

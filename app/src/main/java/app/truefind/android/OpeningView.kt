@@ -98,7 +98,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         if (gone || film != null || width <= 0 || height <= 0) return
         film = Film(holder, width.toFloat(), height.toFloat()).also { it.run = !covered; it.begin() }
     }
-    override fun surfaceDestroyed(holder: SurfaceHolder) { say("surface gone"); film?.stop(); finish() }
+    override fun surfaceDestroyed(holder: SurfaceHolder) { say("surface gone"); film?.stop(wipe = OLD); finish() }
 
     /** the phone's start picture is gone: the logo, in the same place, begins to move */
     fun uncovered() {
@@ -131,24 +131,28 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     fun finish() {
         if (gone) return
         gone = true
-        film?.stop()
+        film?.stop(wipe = OLD)
         removeCallbacks(giveUp); removeCallbacks(uncover)
         bare = true; background = null
         // (never while the window is drawing or handing out a touch)
-        post { onPage?.invoke(); if (windowVisibility == VISIBLE) takeAway() else waiting = true }
+        post { onPage?.invoke(); if (OLD || windowVisibility == VISIBLE) takeAway() else waiting = true }
     }
 
     /**
-     * It is over, but the app is not on the screen (the Home button pressed while it opened): Android 11 leaves the surface's last
-     * picture standing over the app for good when the view is taken away now — the purple page stayed, 20 times of 55 (found and
-     * measured 29 Dec 2026). So it goes only when the app is back in front, after its surface has come back as well.
+     * The app is leaving the screen (the Home button pressed while it opens). Up to Android 11 the phone may keep the surface's
+     * last picture standing over the app for good, though the view is long gone: the purple page stayed, 20 times of 55 (found and
+     * measured 29 Dec 2026; taking the view away later made it 37). So there the opening ends right here, while the app still is
+     * on the screen, and its surface is wiped clear first ([Film.stop]): a picture that stays behind has nothing in it.
      */
+    fun leaving() { if (OLD && !gone) { say("leaving"); finish() } }
+
+    // (Android 12 and up: over, but the app is not on the screen: it goes when the app is back in front)
     private var waiting = false
     private var away = false
     private fun takeAway() {
         if (away) return
         away = true; waiting = false
-        (parent as? ViewGroup)?.removeView(this); onGone?.invoke(); say("taken away, window visibility $windowVisibility")
+        (parent as? ViewGroup)?.removeView(this); onGone?.invoke(); say("taken away")
     }
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
@@ -203,7 +207,18 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
             }
         }
         /** nothing touches the surface after this */
-        fun stop() { synchronized(lock) { if (!alive) return; alive = false }; thread.quitSafely() }
+        fun stop(wipe: Boolean = false) {
+            synchronized(lock) {
+                if (!alive) return
+                alive = false
+                // (straight on the surface: the holder gives no canvas any more once the surface is on its way out)
+                if (wipe) try {
+                    val s = holder.surface
+                    if (s.isValid) { val c = s.lockCanvas(null); try { c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR) } finally { s.unlockCanvasAndPost(c) }; say("wiped") }
+                } catch (e: Throwable) { say("not wiped: $e") }
+            }
+            thread.quitSafely()
+        }
 
         override fun doFrame(now: Long) {
             val step = if (last == 0L) 0L else (now - last) / 1_000_000L
@@ -333,6 +348,8 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     }
 
     private companion object {
+        /** Android 11 and older: see [leaving] */
+        val OLD = android.os.Build.VERSION.SDK_INT <= 30
         /** the sign's height in open_mark.xml */
         const val MARK_DP = 92f
         /** the purple page the phone shows first (res: open_bg) */
