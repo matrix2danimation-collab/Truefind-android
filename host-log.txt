@@ -1,0 +1,12 @@
+== dmesg
+[Tue Dec 29 11:11:46 2026] audit: type=1400 audit(1798542706.914:70): apparmor="STATUS" operation="profile_load" profile="unconfined" name="mmdebstrap" pid=501 comm="apparmor_parser"
+== memory
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1184        5352          47        9838       14798
+Swap:           3071           0        3071
+== emulator crash data
+total 16
+drwxr--r--  4 runner runner 4096 Dec 29 11:13 .
+drwxrwxrwt 14 root   root   4096 Dec 29 11:16 ..
+drwx------  6 runner runner 4096 Dec 29 11:13 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Dec 29 11:16 netsimd
