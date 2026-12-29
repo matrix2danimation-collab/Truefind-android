@@ -19,7 +19,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
@@ -50,7 +49,7 @@ class SdMapPage(private val h: SecretHome) : FrameLayout(h.context) {
     private var fullOn = false
     private val globe = GlobeMap(context, onOpen = { h.openProfile(it) },
         onGroup = { list, title -> allSheet(list, title) }, onFull = { setFull(!fullOn) }, say = { h.say(it) })
-    private val spin = ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Rs.c("#FF9BCB")) }
+    private val spin = TfLoader(context, 24f, Rs.c("#FF9BCB"))
     private val empty = sdText(context, "", 14.5f, K.wine).apply { gravity = Gravity.CENTER; background = rounded(Rs.argb(240, 255, 255, 255), 16f); setPadding(dpi(14f), dpi(12f), dpi(14f), dpi(12f)) }
     private val filters = hbox(context, 8f)
     private val nearBtn = sdText(context, "Near You", 14.5f, K.wine)

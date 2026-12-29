@@ -50,12 +50,61 @@ object Brand {
     /** the sign alone (bars and badge) is this wide for a height of 1 */
     const val MARK_RATIO = 346.9f / H
     val barCount get() = eachBar.size
-    /** the sign alone, [h] high, from its top left corner: every bar as tall as [bar] says (1 = its own height), the badge at [tick] */
-    fun drawMark(c: Canvas, left: Float, top: Float, h: Float, tick: Float, bar: (Int) -> Float) = c.withSave {
+    /** the sign alone, [h] high, from its top left corner: every bar as tall as [bar] says (1 = its own height), the badge at [tick]; [level]: all bars grow from one line */
+    fun drawMark(c: Canvas, left: Float, top: Float, h: Float, tick: Float, level: Boolean = false, bar: (Int) -> Float) = c.withSave {
         translate(left, top); scale(h / H, h / H)
-        eachBar.forEachIndexed { i, (p, mid) -> withSave { scale(1f, bar(i), 0f, mid); drawPath(p, sound) } }
+        eachBar.forEachIndexed { i, (p, mid) -> withSave { scale(1f, bar(i), 0f, if (level) PLAIN_H / 2f else mid); drawPath(p, sound) } }
         if (tick > 0.01f) { scale(tick, tick, 271.1f, 246.5f); drawPath(badge, purple) }
     }
+    /** the six bars whole, without the badge and without the bite it takes out of them: left edge, top (the bottom mirrors it) */
+    private val plain = floatArrayOf(0f, 110.4f, 56.8f, 61.6f, 113.6f, 0f, 170.4f, 82.3f, 227.2f, 43.6f, 284f, 109.6f)
+    private const val PLAIN_W = 31.7f
+    private const val PLAIN_H = 303f
+    /** wide ÷ high of the bars alone */
+    const val BARS_RATIO = 315.7f / PLAIN_H
+    private val barBox = android.graphics.RectF()
+    /** the bars alone in one paint; [h] is the height of the whole SIGN (so they stand exactly on the sign's own bars) */
+    fun drawBars(c: Canvas, left: Float, top: Float, h: Float, p: Paint, bar: (Int) -> Float) {
+        val k = h / H
+        for (i in 0 until 6) {
+            val x = left + plain[i * 2] * k; val half = (PLAIN_H / 2f - plain[i * 2 + 1]) * bar(i) * k; val mid = top + PLAIN_H / 2f * k
+            barBox.set(x, mid - half, x + PLAIN_W * k, mid + half)
+            c.drawRoundRect(barBox, PLAIN_W * k / 2f, PLAIN_W * k / 2f, p)
+        }
+    }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shade = android.graphics.Matrix()
+    private val run by lazy { LinearGradient(0f, 0f, 0f, 1f, intArrayOf(Ui.c("#4F1487"), Ui.c("#8338EE"), Ui.c("#4F1487")), null, Shader.TileMode.CLAMP) }
+    /**
+     * The loading sign (owner, 29 Dec 2026, his pick 5 "भरता रंग", without the badge): the logo's bars pale, the colour rises
+     * in them like water and sinks again. Purple loaders are in the logo's own run of purple, others (white on a button) in theirs.
+     */
+    fun drawLoading(c: Canvas, cx: Float, cy: Float, size: Float, color: Int, ms: Long) {
+        if (size <= 0f) return
+        val h = size * .92f; val k = h / PLAIN_H; val left = cx - h * BARS_RATIO / 2f; val top = cy - h / 2f
+        val sign = h * H / PLAIN_H
+        val r = android.graphics.Color.red(color); val g = android.graphics.Color.green(color); val b = android.graphics.Color.blue(color)
+        val own = b > r && r > g && b - g > 60 && g < 150      // one of the app's purples
+        val a = android.graphics.Color.alpha(color)
+        fill.shader = null; fill.color = color; fill.alpha = a * (if (own) 48 else 82) / 255
+        drawBars(c, left, top, sign, fill) { 1f }
+        val t = (ms % 2200L).toFloat()
+        val level = if (t < 1700f) io(t / 1700f) else 1f - io((t - 1700f) / 500f)
+        if (own) { shade.setScale(1f, h); shade.postTranslate(0f, top); run.setLocalMatrix(shade); fill.shader = run }
+        fill.alpha = a
+        val water = top + h - level * h * 1.06f
+        for (i in 0 until 6) {
+            val x = left + plain[i * 2] * k; val w = PLAIN_W * k; val half = (PLAIN_H / 2f - plain[i * 2 + 1]) * k
+            val y = water + kotlin.math.sin(i * 1.15f + ms % 100000L / 111f) * h * .03f
+            if (y >= cy + half) continue
+            c.save(); c.clipRect(x - 1f, y, x + w + 1f, cy + half + 1f)
+            c.drawRoundRect(x, cy - half, x + w, cy + half, w / 2f, w / 2f, fill)
+            c.restore()
+        }
+        fill.shader = null
+    }
+    private fun io(x: Float) = if (x < .5f) 4f * x * x * x else 1f - (2f - 2f * x).let { it * it * it } / 2f
+
     /** the name alone (TRUE FIND) of a logo [h] high whose top left corner is [left], [top]; [seen] 0..1 */
     fun drawName(c: Canvas, left: Float, top: Float, h: Float, seen: Float) {
         if (seen <= 0f) return

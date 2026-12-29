@@ -554,6 +554,14 @@ if [ "$SET" = homepol ]; then
 fi
 # pullq (owner, 7 Dec 2026): the refresh copied from the Claude app — Home pulled a little (faint arrow), pulled far
 # enough (full arrow), let go (the turning arc); Call Back and Profile pulled far enough
+# the loading sign, filmed (29 Dec 2026)
+if [ "$SET" = scaleloader ]; then
+  adb install -r "$APK" > /dev/null; for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
+  adb shell am start -n app.truefind.android/.MainActivity --es tf_loaders 1 > /dev/null; sleep 6
+  adb shell screenrecord --size 540x1200 --time-limit 7 --bit-rate 6000000 /sdcard/l.mp4; adb pull /sdcard/l.mp4 "$OUT/loaders.mp4" > /dev/null
+  for n in 1 2 3; do adb exec-out screencap -p > "$OUT/l$n.png"; done
+  adb logcat -d -b crash > "$OUT/crash-log.txt"; exit 0
+fi
 if [ "$SET" = loaderq ]; then
   R="--es tf_loaders 1"
   rshot l01-loaders 1

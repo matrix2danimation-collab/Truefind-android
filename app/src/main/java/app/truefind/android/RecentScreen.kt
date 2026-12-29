@@ -20,7 +20,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
@@ -717,8 +716,8 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         }
         val face = FrameLayout(ctx)
         face.addView(faceOf(it), LayoutParams(Ui.dpi(FACE), Ui.dpi(FACE)))
-        if (opening == it.key) face.addView(ProgressBar(ctx).apply {
-            indeterminateTintList = android.content.res.ColorStateList.valueOf(PURPLE); background = Tf.circle(Color.argb(200, 255, 255, 255))
+        if (opening == it.key) face.addView(TfLoader(ctx, FACE.toFloat(), PURPLE).apply {
+            val pad = Ui.dpi(FACE * .24f); setPadding(pad, pad, pad, pad); background = Tf.circle(Color.argb(200, 255, 255, 255))
         }, LayoutParams(Ui.dpi(FACE), Ui.dpi(FACE)))
         r.addView(face, Tf.ll(Ui.dpi(FACE), Ui.dpi(FACE)))
 

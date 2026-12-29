@@ -40,7 +40,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
@@ -170,7 +169,7 @@ class ChatRoom(
     private val emptyBox = vbox(ctx, 0f, Gravity.CENTER_HORIZONTAL)
     private val listCol = vbox(ctx, 6f)
     private val tailCol = vbox(ctx, 6f)
-    private val spinner = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.PRI) }
+    private val spinner = TfLoader(ctx, 24f, One.PRI)
     private val failBtn = sdText(ctx, "Message didn't send. Check your internet and tap to try again.", 14.5f, One.RED)
     private val tray = FrameLayout(ctx)
     private val composer = FrameLayout(ctx)
@@ -185,7 +184,7 @@ class ChatRoom(
     private val unblockBtn = One.btn(ctx, "Unblock", "second", size = 14f)
     private val sendBtn = FrameLayout(ctx)
     private val sendIcon = ImageView(ctx)
-    private val sendSpin = ProgressBar(ctx).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }
+    private val sendSpin = TfLoader(ctx, 24f, Color.WHITE)
     private val inputBox = LinearLayout(ctx)
     private val blockedBar = LinearLayout(ctx)
     /** "Replying to Priya" / "Edit message" with the words, over the message box (✕ takes it away) */
@@ -1286,7 +1285,7 @@ class ChatRoom(
         for ((b, type) in callOrder) {
             b.removeAllViews()
             val ink = if (type == "video") Color.WHITE else One.PRI
-            if (callBusy == type) b.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(ink) }, LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
+            if (callBusy == type) b.addView(TfLoader(context, 24f, ink), LayoutParams(dpi(20f), dpi(20f), Gravity.CENTER))
             else {
                 val size = if (type == "video") 20f else 18f
                 b.addView(ImageView(context).apply { setImageDrawable(Tf.lu(if (type == "video") Lu.Video else RC.PHONE, ink, size, 2f)) }, LayoutParams(dpi(size), dpi(size), Gravity.CENTER))
@@ -1601,7 +1600,7 @@ class ChatRoom(
             val f = FrameLayout(context).apply { alpha = 0.85f; setPadding(dpi(6f), dpi(4f), dpi(6f), dpi(22f)) }
             f.addView(FrameLayout(context).apply { background = bubbleBg(true, false); setPadding(dpi(12f), dpi(10f), dpi(16f), dpi(10f)); addView(giftCard(p.gif, true)) }, LayoutParams(-2, -2))
             val tag = hbox(context, 4f).apply { background = rounded(Color.WHITE, 99f, 1f, One.EDGE); setPadding(dpi(8f), dpi(2f), dpi(8f), dpi(2f)) }
-            tag.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.SUB) }, lp(dpi(12f), dpi(12f)))
+            tag.addView(TfLoader(context, 24f, One.SUB), lp(dpi(12f), dpi(12f)))
             tag.addView(sdText(context, "Sending", 11.5f, One.SUB, bold = false))
             f.addView(tag, LayoutParams(-2, -2, Gravity.END or Gravity.BOTTOM).apply { rightMargin = dpi(4f) })
             tailCol.addView(f, lp(WRAP, WRAP, gravity = Gravity.END))
@@ -1916,7 +1915,7 @@ class ChatRoom(
     private fun photoBubble(uri: String): View {
         val f = FrameLayout(context).apply { background = rounded(One.TINT, 14f); clipToOutline = true; outlineProvider = roundOutline(14f); contentDescription = "Open photo" }
         val img = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        val sp = ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(One.PRI) }
+        val sp = TfLoader(context, 24f, One.PRI)
         f.addView(img, LayoutParams(-1, -1)); f.addView(sp, LayoutParams(dpi(22f), dpi(22f), Gravity.CENTER))
         var loaded: Bitmap? = null
         Photos.loadFull(uri, 1200) { b -> if (b != null) { loaded = b; img.setImageBitmap(b); sp.visibility = GONE } }
@@ -2435,7 +2434,7 @@ class ChatRoom(
             }
             sendB.removeAllViews()
             sendB.background = One.btnBg("danger"); sendB.alpha = if (ready()) 1f else .45f
-            if (busy) sendB.addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, lp(dpi(19f), dpi(19f)))
+            if (busy) sendB.addView(TfLoader(context, 24f, Color.WHITE), lp(dpi(19f), dpi(19f)))
             else sendB.addView(ImageView(context).apply { setImageDrawable(Icon(Lucide.Flag, Color.WHITE, 18f)) }, lp(dpi(18f), dpi(18f)))
             sendB.addView(sdText(context, "Report & block", 16f, Color.WHITE))
         }
