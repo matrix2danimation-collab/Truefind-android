@@ -85,6 +85,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private val whole = T36.t(ctx, "of 0:0$SECONDS", 15f, One.SUB, 400)
     private val status = LK.row(ctx)
     private val note = LK.col(ctx)
+    private val lock = LK.row(ctx, Gravity.TOP)
     private val cta = Cta(ctx, "Start recording", 56f)
     private val mic = LK.lu(app.truefind.android.Lu.Mic, Color.WHITE, 20f, 2.4f)
     private val square = app.truefind.android.Tf.box(Color.WHITE, 4f).apply { setSize(Ui.dpi(15f), Ui.dpi(15f)) }
@@ -121,7 +122,6 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         status.addView(redDot, LK.lp(Ui.dpi(10f), Ui.dpi(10f), r = 8f)); status.addView(timer, LK.lp(0, -2, weight = 1f)); status.addView(whole)
         sheet.addView(status, LK.lp(-1, -2, t = 13f))
         sheet.addView(note, LK.lp(-1, -2, t = 12f))
-        val lock = LK.row(ctx, Gravity.TOP)
         lock.addView(WK.icoView(ctx, Art36.icon("lock", 2.1f), One.SUB, 18f), LK.lp(Ui.dpi(18f), Ui.dpi(18f), r = 10f, t = 1f))
         lock.addView(T36.t(ctx, "Private. Only our team hears it, and it is deleted within 30 days.", 14f, One.SUB, 400, 1.4f), LK.lp(0, -2, weight = 1f))
         sheet.addView(lock, LK.lp(-1, -2, t = 14f))
@@ -149,6 +149,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
         cta.busy = st == "checking"; cta.off = false; cta.sign(null)
         redDot.visibility = if (st == "recording") View.VISIBLE else View.GONE
         status.visibility = if (st == "recording" || st == "ready") View.VISIBLE else View.GONE
+        lock.visibility = status.visibility
         note.visibility = if (st == "recording" || st == "ready") View.GONE else View.VISIBLE
         when (st) {
             "recording" -> { bars.done = false; bars.live = true; drawTime() }

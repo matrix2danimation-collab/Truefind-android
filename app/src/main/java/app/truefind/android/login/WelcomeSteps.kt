@@ -142,7 +142,9 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         line.addView(codeNote, LK.lp(0, -2, weight = 1f)); line.addView(resend, LK.lp(l = 8f))
         second.addView(line, LK.lp(-1, -2, t = 13f))
         val sheet = stage.sheet
-        sheet.addView(first, LK.lp(-1, -2)); sheet.addView(second, LK.lp(-1, -2))
+        // (one over the other: while the keys go from the number to the code nothing is seen twice)
+        val halves = FrameLayout(ctx).apply { LK.noClip(this); addView(first, LayoutParams(-1, -2)); addView(second, LayoutParams(-1, -2)) }
+        sheet.addView(halves, LK.lp(-1, -2))
         sheet.addView(errV, WK.errLp())
         sheet.addView(cta, LK.lp(-1, -2, t = 18f))
         sheet.addView(LK.grow(ctx, 12f))
@@ -177,6 +179,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     /** "Edit" and the phone's Back on the code: the number again, ready to be changed */
     private fun toNumber() {
         sent = false; page.inlineReset(); hidden.put(""); error = ""; draw()
+        first.visibility = View.VISIBLE; LK.showKeyboard(input)
         input.post { if (alive && live && !sent) LK.showKeyboard(input) }
     }
     private var numberLook = -1
@@ -196,13 +199,15 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         }
         // (the half that comes is there before the other one goes: the keyboard never loses its field in between)
         if (sent) { second.visibility = View.VISIBLE; if (!input.hasFocus()) first.visibility = View.GONE } else { first.visibility = View.VISIBLE; if (!hidden.hasFocus()) second.visibility = View.GONE }
+        first.alpha = if (sent) 0f else 1f; second.alpha = if (sent) 1f else 0f
         words(codeNote, if (page.alreadySent) "✓ Use the code already sent" else "✓ Code sent on WhatsApp")
         val bad = error.isNotEmpty() && !sent
         val look = if (bad) 2 else if (input.hasFocus()) 1 else 0
         if (look != numberLook) { numberLook = look; number.background = StageBox(look, 20f) }
-        good.visibility = if (WelcomePage.validPhone(page.phone)) View.VISIBLE else View.INVISIBLE
+        good.visibility = if (WelcomePage.validPhone(page.phone)) View.VISIBLE else View.GONE
         // (a field switched off while the server answers takes the keyboard down with it: they stay on and only refuse the keys)
-        hidden.isEnabled = sent
+        // (and only once the number has taken the keys over: switched off while it still has them, it closes them)
+        if (sent || !hidden.hasFocus()) hidden.isEnabled = sent
         boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent, passed)
         val msg = error.ifEmpty { page.verifyNote.ifEmpty { page.loginNote } }
         words(errV, msg); errV.visibility = if (msg.isEmpty()) View.GONE else View.VISIBLE
@@ -353,7 +358,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
 internal class GenderStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
     private val cards = LinkedHashMap<String, GenderCard>()
     private val cta = Cta(ctx, "Continue", 56f).sign(LK.lu("""<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>""", Color.WHITE, 20f, 2.6f))
-    private val stage = StagePage(ctx, StageLook.PAIR, 3, 5, StagePage.words(ctx, "You", "are…", StagePage.line(ctx, "Tap one. It cannot be changed later.").apply { gravity = Gravity.CENTER_HORIZONTAL }, 33f, false, center = true), wide = true)
+    private val stage = StagePage(ctx, StageLook.PAIR, 3, 5, StagePage.words(ctx, "You", "are…", StagePage.line(ctx, "Tap one. It cannot be changed later.").apply { gravity = Gravity.CENTER_HORIZONTAL }, 33f, false, center = true), wide = true, centred = true)
     init {
         val row = LK.row(ctx)
         for (v in listOf("male", "female")) {
@@ -440,7 +445,9 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         dobIn.onText = { v -> val m = WelcomePage.maskDob(v); if (m != v) dobIn.put(m); page.fDob = m; draw() }
         dobIn.setOnFocusChangeListener { _, f -> if (!f && page.fDob.isNotEmpty()) touched.add("dob"); draw() }
         dobIn.setOnEditorActionListener { _, _, _ -> LK.hideKeyboard(dobIn); false }
-        for ((b, i) in listOf(nameBox to nameIn, dobBox to dobIn, bioBox to bioIn)) b.setOnClickListener { LK.showKeyboard(i) }
+        // (a tappable box would take the focus itself when the keyboard's "next" is pressed: only the field in it may)
+        for ((b, i) in listOf(nameBox to nameIn, dobBox to dobIn, bioBox to bioIn)) { b.setOnClickListener { LK.showKeyboard(i) }; b.isFocusable = false }
+        nameIn.setOnEditorActionListener { _, _, _ -> LK.showKeyboard(dobIn); true }
         cta.setOnClickListener { save() }
         draw()
     }

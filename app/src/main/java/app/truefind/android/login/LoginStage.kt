@@ -72,8 +72,8 @@ internal class StageLook(
     companion object {
         val SEAT = StageLook("seat", 392f, 204f, 152f, 252f, 1150f / 912f, .918f, 50f, 1f, front = true, most = 1.1f)
         val POINT = StageLook("girlpoint", 346f, 246f, 152f, 232f, 1000f / 757f, .93f, 61f, 1f, front = true, taps = true)
-        val PAIR = StageLook("pair", 400f, 244f, 26f, 338f, 929f / 1150f, 1f, 118f, .5f, taps = true, lift = 22f)
-        val MIC = StageLook("mic", 400f, 284f, 2f, 236f, 1000f / 911f, 1f, 126f, 0f)
+        val PAIR = StageLook("pair", 400f, 244f, 26f, 338f, 929f / 1150f, 1f, 122f, .5f, taps = true, lift = 22f)
+        val MIC = StageLook("mic", 400f, 270f, 2f, 236f, 1000f / 911f, 1f, 126f, 0f)
         val GIRL_CARD = StageLook("girlcard", 374f, 268f, 146f, 236f, 1000f / 767f, .948f, 70f, 1f)
         val BOY_CARD = StageLook("boycard", 374f, 268f, 142f, 244f, 1000f / 789f, .948f, 70f, 1f)
         /** the empty card in the avatar's hands, between the fingers (parts of the picture) */
@@ -117,7 +117,7 @@ private class StageGround : Drawable() {
         beam(a, -.10f, .55f, .487f, -.05f, .641f, -.05f, -.10f, .75f)
         beam(b, .154f, 1.05f, 1.077f, .20f, 1.077f, .48f, .385f, 1.05f)
         star.reset(); val m = Matrix()
-        for (s in arrayOf(floatArrayOf(.905f, .135f, .85f), floatArrayOf(.955f, .47f, 1.05f))) {
+        for (s in arrayOf(floatArrayOf(.905f, .135f, .85f), floatArrayOf(.955f, .68f, 1.05f))) {
             m.setScale(Ui.dp(s[2]), Ui.dp(s[2])); m.postTranslate(s[0] * w, s[1] * h)
             star.addPath(Path(SPARK).apply { transform(m) })
         }
@@ -194,7 +194,7 @@ private class StageAvatar(ctx: Context) : ImageView(ctx) {
  * [LK.grow] in it pushes what follows to the page's foot).
  */
 @SuppressLint("ViewConstructor")
-internal class StagePage(ctx: Context, private var look: StageLook, step: Int, of: Int, words: View, wide: Boolean = false, close: (() -> Unit)? = null) : ScrollView(ctx) {
+internal class StagePage(ctx: Context, private var look: StageLook, step: Int, of: Int, words: View, private val wide: Boolean = false, private val centred: Boolean = false, close: (() -> Unit)? = null) : ScrollView(ctx) {
     val sheet: LinearLayout = LK.col(ctx).apply { setPadding(Ui.dpi(20f), Ui.dpi(22f), Ui.dpi(20f), Ui.dpi(20f)); isClickable = true }
     /** something of its own in the stage, at the right (the line to read aloud) */
     private var extra: View? = null
@@ -212,9 +212,12 @@ internal class StagePage(ctx: Context, private var look: StageLook, step: Int, o
     init {
         isVerticalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER; isFillViewport = true
         setBackgroundColor(Color.WHITE)
+        // (Android lays a grey film over a page that takes the focus while keys, not fingers, are in use)
+        if (Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
         val white = Tf.topRound(Color.WHITE, 32f)
         sheet.background = if (look.lift > 0f) android.graphics.drawable.InsetDrawable(white, 0, Ui.dpi(look.lift), 0, 0) else white
-        if (look.lift > 0f) sheet.setPadding(sheet.paddingLeft, 0, sheet.paddingRight, sheet.paddingBottom)
+        // (such a background brings its own inner space with it: said again)
+        if (look.lift > 0f) sheet.setPadding(Ui.dpi(20f), 0, Ui.dpi(20f), Ui.dpi(20f))
         scene.addView(WhiteLogo(ctx), LK.flp(-2, -2, Gravity.TOP or Gravity.START, l = 20f, t = 14f))
         if (close != null) scene.addView(FrameLayout(ctx).apply {
             background = Tf.circle(Color.argb(48, 255, 255, 255)); contentDescription = "Close"
@@ -270,7 +273,7 @@ internal class StagePage(ctx: Context, private var look: StageLook, step: Int, o
         override fun onMeasure(ws: Int, hs: Int) {
             val w = MeasureSpec.getSize(ws)
             // (a page wider than a phone keeps a phone's measures)
-            val z = min(w / Ui.dp(390f), 1.15f); val lift = Ui.dpi(look.lift)
+            val z = min(w / Ui.dp(390f), 1.15f); val small = min(1f, z); val lift = Ui.dpi(look.lift)
             sheet.measure(exact(w), free)
             val need = sheet.measuredHeight - lift
             val low = Ui.dpi(look.low)
@@ -279,7 +282,7 @@ internal class StagePage(ctx: Context, private var look: StageLook, step: Int, o
             sheet.measure(exact(w), exact(all - stage + lift))
             // the avatar: its place on a 390 wide phone, smaller when the stage is lower
             val full = look.w * z
-            val k = ((stage / Ui.density - look.top * min(1f, z)) / (full * look.ratio * look.base)).coerceIn(.3f, look.most)
+            val k = ((stage / Ui.density - (if (look.top > 58f) 58f + (look.top - 58f) * small else look.top * small)) / (full * look.ratio * look.base)).coerceIn(.3f, look.most)
             val aw = Ui.dp(full * k); val ah = aw * look.ratio
             val left = (w - Ui.dp(390f * z)) / 2f + Ui.dp(look.x * z) + (Ui.dp(full) - aw) * look.pull
             val top = stage - ah * look.base
@@ -289,6 +292,9 @@ internal class StagePage(ctx: Context, private var look: StageLook, step: Int, o
             extra?.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), free)
             // (it reaches as far as it did: the sheet moves over it)
             scene.measure(exact(w), exact(max(stage, was) + Ui.dpi(UNDER)))
+            // on a narrower phone the words and the bubble are as much smaller as the avatar beside them
+            words.pivotX = if (wide) words.measuredWidth / 2f - (if (centred) 0f else words.measuredWidth / 2f) else 0f; words.pivotY = 0f; words.scaleX = small; words.scaleY = small
+            extra?.let { it.pivotX = it.measuredWidth.toFloat(); it.pivotY = 0f; it.scaleX = small; it.scaleY = small }
             setMeasuredDimension(w, all)
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -298,7 +304,7 @@ internal class StagePage(ctx: Context, private var look: StageLook, step: Int, o
             fun put(v: View, x: Float, y: Float) { val a = Math.round(x); val c = Math.round(y); v.layout(a, c, a + v.measuredWidth, c + v.measuredHeight) }
             put(avatar, at.left, at.top)
             onArt?.let { put(it, at.left + at.width() * part.left, at.top + at.height() * part.top) }
-            extra?.let { put(it, (w - Ui.dpi(16f) - it.measuredWidth).toFloat(), Ui.dp(124f)) }
+            extra?.let { put(it, (w - Ui.dpi(16f) - it.measuredWidth).toFloat(), Ui.dp(58f + 66f * min(1f, w / Ui.dp(390f)))) }
             // the keyboard comes or goes: the sheet and the avatar glide to their new place instead of jumping
             if (was != 0 && was != stage && isShown && !Lite.reducedMotion) {
                 glide(sheet, 0f, (was - stage).toFloat(), 1f)
@@ -388,18 +394,18 @@ internal class StageCard(ctx: Context) : View(ctx) {
     private var name = ""; private var under = ""
     fun set(n: String, u: String) { if (n == name && u == under) return; name = n; under = u; contentDescription = listOf(n, u).filter { it.isNotEmpty() }.joinToString(", "); invalidate() }
     override fun onDraw(c: Canvas) {
-        val w = width.toFloat(); val h = height.toFloat()
+        val w = width * .95f; val h = height.toFloat(); val mid = width / 2f
         val s = name.ifEmpty { "Your name" }
         big.color = if (name.isEmpty()) Ui.c("#B4AFC6") else One.INK
         big.textSize = min(Ui.dp(21f), h * .34f)
         val wide = big.measureText(s)
-        if (wide > w) big.textSize = max(Ui.dp(11f), big.textSize * w / wide)
+        if (wide > w) big.textSize = max(Ui.dp(11f), big.textSize * w / wide * .98f)
         val t = android.text.TextUtils.ellipsize(s, big, w, android.text.TextUtils.TruncateAt.END).toString()
         small.textSize = min(Ui.dp(13f), h * .2f)
         val gap = Ui.dp(4f); val bh = big.descent() - big.ascent(); val sh = if (under.isEmpty()) 0f else small.descent() - small.ascent() + gap
         val top = (h - bh - sh) / 2f
-        c.drawText(t, w / 2f, top - big.ascent(), big)
-        if (under.isNotEmpty()) c.drawText(under, w / 2f, top + bh + gap - small.ascent(), small)
+        c.drawText(t, mid, top - big.ascent(), big)
+        if (under.isNotEmpty()) c.drawText(under, mid, top + bh + gap - small.ascent(), small)
     }
 }
 

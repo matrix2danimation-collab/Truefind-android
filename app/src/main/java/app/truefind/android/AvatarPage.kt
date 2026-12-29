@@ -31,7 +31,8 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
     private var look = AvatarMake.look(now)?.copy(girl = girl) ?: AvatarMake.first(girl)
     /** one of the app's friends is picked instead of an own one */
     private var friend: String? = if (AvatarMake.ok(now)) null else TrueFindArt.canonical(now)
-    private val was = pick()
+    // (nobody yet: the one shown at the start is a choice too, Save keeps it)
+    private val was = if (now.isNullOrEmpty()) null else pick()
     private fun pick() = friend ?: look.code
 
     private class Tab(val key: String, val title: String, val icon: String)
