@@ -125,6 +125,10 @@
   move it back to a normal view's `onDraw`: the pages getting ready hold the main thread for up to 0.8 s on his phone. It paints on a plain
   (software) canvas: a hardware one shares its drawing thread with the pages. Checks: sets `scaleopen30` (eight ways), `scaleleak30`
   (closed windows must not stay in memory: anything registered for the window is taken back in `onDestroy`), `scalehome30`.
+  29 Dec 2026: Home pressed while the opening runs, on Android 11 and older, left the purple page standing for good (20 of 55). There the opening
+  ends in `onPause` (`OpeningView.leaving`: the surface is wiped first) and the window is made anew (`MainActivity.freshWindow`). Don't take either
+  out. Left over: back within a moment, the phone itself may hold the window's drawing for some seconds, then it heals. Checks: `scaleloop30`,
+  `scaleloop`, `scaleloopc30` (the same without the opening).
 - **Reconnect requests (owner, 24 Dec 2026; since 28 Dec 2026, his approved picture, short rows):** a call where nobody reconnected
   waits on top of Reconnect, **one short row per person**: face, name, "12 min · 1 min ago", a small light-red **✕ (Reject)** and the
   **green Reconnect** (no "Reconnect with Riya?", no big two-button card: three of them pushed the chats off the screen). The rows pile
