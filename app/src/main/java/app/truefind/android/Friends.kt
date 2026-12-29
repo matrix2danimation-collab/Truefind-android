@@ -225,7 +225,16 @@ internal class OpenFace(ctx: Context, private val sizeDp: Float) : View(ctx) {
         } else {
             // its colour stands there at once, the face follows
             p.color = color
-            c.drawPath(wait ?: SoftShape.path(kind, width.toFloat()).also { wait = it }, p)
+            val path = wait ?: SoftShape.path(kind, width.toFloat()).also { wait = it }
+            c.drawPath(path, p)
+            // no picture at all (not only "still coming"): a white head and shoulders, never a bare patch of colour
+            if (raw.isEmpty()) {
+                val w = width.toFloat(); val at = c.save()
+                c.clipPath(path); p.color = Color.WHITE
+                c.drawCircle(w * .5f, w * .42f, w * .155f, p)
+                dst.set(w * .2f, w * .63f, w * .8f, w * 1.2f); c.drawOval(dst, p)
+                c.restoreToCount(at)
+            }
         }
     }
 }

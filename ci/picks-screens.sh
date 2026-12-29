@@ -34,9 +34,13 @@ PY
   has() { dump; grep -q "$1" "$OUT/u.xml"; }
   chk() { if "${@:2}"; then echo "PASS $1"; else echo "FAIL $1"; cp "$OUT/u.xml" "$OUT/fail-$(echo $1 | tr ' ' '-').xml"; snap "fail-$(echo $1 | tr ' ' '-')"; fi | tee -a "$OUT/result.txt"; }
   start $P; sleep 16; tap Avatar; sleep 4; chk "avatar page opens" has "My avatar"; tap Curly; sleep 2; tap Glasses; sleep 2; tap Round; sleep 2; tap Colours; sleep 2; tap "Colour 3"; sleep 2; snap t1-made
-  tap Save; sleep 4; chk "avatar page closes after Save" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"; dump; chk "avatar page gone" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"; snap t2-profile-after
+  tap Save; sleep 4; dump; chk "avatar page gone" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"; snap t2-profile-after
   tap Avatar; sleep 4; snap t3-again; tap Close; sleep 2; dump; chk "close works" sh -c "! grep -q 'My avatar' '$OUT/u.xml'"
-  start $H; sleep 18; tap "Open Chat"; sleep 6; chk "home face opens Open Chat" has "Say something to everyone"; snap t4-openchat
+  # the app's own pages behind the taps (made-up answers, no sign-in)
+  start --es tf_preview fx --ez tf_fx_bar true; sleep 26; snap t4-0-home; tap "Open Chat"; sleep 6; chk "home face opens Open Chat" has "Say something to everyone"; snap t4-openchat
+  adb shell input keyevent BACK; sleep 3; adb shell input tap 540 2272; sleep 5; snap t4-live
+  adb shell input keyevent BACK; sleep 3; adb shell input tap 972 244; sleep 6; snap t4-wallet
+  for i in 1 2 3 4 5; do adb shell input swipe 540 1900 540 500 250; sleep 1; done; snap t4-wallet-foot; tap "Help & support"; sleep 6; dump; snap t4-help
   start $O; sleep 12; adb shell input tap 540 1290; sleep 3; snap t5-tools
   start --es tf_wallet tf --es tf_open bottom; sleep 18; chk "wallet foot" has "Bring a friend"; tap "Help & support"; sleep 6; dump; snap t6-help
   adb logcat -d -b crash > "$OUT/crash-log.txt" ;;

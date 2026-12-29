@@ -192,3 +192,21 @@
 - **Loading sign (owner, 29 Dec 2026, his pick 5 "भरता रंग" of seven):** the logo's six sound bars, pale, with the colour rising in them
   and sinking again — **without the verified badge** (he took it out himself). One place: `Brand.drawLoading` / `LoadArc`; `TfLoader`, `WSpinner`,
   `DotsSpinner` all draw it; never a round ring of the phone's own (`ProgressBar`). Pull-to-refresh keeps its own round arrow. Set `scaleloader`.
+- **His picks of 29 Dec 2026, 17:26 (they take the place of what is said above about the same things):**
+  - **Wallet sign, F** (`WalletTicket.kt`), the same on every page: TF coin and the number, "coins" small under it, a purple round + beside
+    it. No white ticket, no tear line. White words and a glass + on dark pages. Reconnect's "N / token left" is the same sign.
+  - **Wallet's foot, B** (`WalletEarn.kt`): purple stage "Bring a friend, get N coins" (the server's number), two friends, white Share; under
+    it Secure · Instant · Private, Help & support, the terms line.
+  - **Home's end: the golden "Share True Find" box, A** (`HomeActivities.kt`): cream-gold, the 3D coins at the right, black Share.
+  - **Home, the row of faces under the Live cards leads to Open Chat** (`HomeLounges.LiveStrip`): red ring as before, the red tag says
+    **"Open Chat"** (not LIVE); a tap opens Open Chat. The row slides slowly by itself, always: it never stops, jumps or changes when the
+    Live cards change.
+  - **The bar's Live tab, 3** (`NavBar.NavLiveFace`): a face in a turning red ring with a small LIVE under it; the real live hosts' faces one
+    after another, the app's friends when nobody is live. The other four stay plain black line icons.
+  - **Open Chat, C "floating talk"** (`OpenChatFloat.kt`): white page, open faces left and right, bubbles with a tail in the person's
+    colour, mine purple at the right; a new one pops up out of the face, all float softly. They stand still while a finger scrolls.
+  - **My avatar, C** (`AvatarPage.kt`, `AvatarMake.kt`): a member puts an own avatar together on the purple stage (hair, beard / jewellery,
+    glasses, clothes, colours). Kept as letters `me-` + parts, never a picture; the same rule stands in the Truefind repo
+    (`shared/shopCatalog.ts`) and in the database's check on `card_avatar`: a new part needs all three.
+  - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
+  - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
