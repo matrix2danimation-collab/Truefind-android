@@ -64,7 +64,8 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
     }
     private val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val uncover = Runnable { uncovered() }
-    private val giveUp = Runnable { finish() }
+    private val giveUp = Runnable { say("time is up"); finish() }
+    private fun say(w: String) { if (BuildConfig.SELF_UPDATE) android.util.Log.i("TFDBG", "opening: $w") }
 
     init {
         setBackgroundColor(if (still) Color.WHITE else PURPLE)
@@ -92,12 +93,12 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         if (!still) Brand.drawBars(canvas, (width - mh * Brand.MARK_RATIO) / 2f, (height - mh) / 2f, mh, white) { 1f }
     }
 
-    override fun surfaceCreated(holder: SurfaceHolder) {}
+    override fun surfaceCreated(holder: SurfaceHolder) { say("surface") }
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (gone || film != null || width <= 0 || height <= 0) return
         film = Film(holder, width.toFloat(), height.toFloat()).also { it.run = !covered; it.begin() }
     }
-    override fun surfaceDestroyed(holder: SurfaceHolder) { film?.stop(); finish() }
+    override fun surfaceDestroyed(holder: SurfaceHolder) { say("surface gone"); film?.stop(); finish() }
 
     /** the phone's start picture is gone: the logo, in the same place, begins to move */
     fun uncovered() {
@@ -133,7 +134,7 @@ class OpeningView(ctx: Context) : FrameLayout(ctx), SurfaceHolder.Callback {
         film?.stop()
         removeCallbacks(giveUp); removeCallbacks(uncover)
         // (never while the window is drawing or handing out a touch)
-        post { onPage?.invoke(); (parent as? ViewGroup)?.removeView(this); onGone?.invoke() }
+        post { onPage?.invoke(); (parent as? ViewGroup)?.removeView(this); onGone?.invoke(); say("taken away, window visibility $windowVisibility") }
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent) = true

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# The Home button pressed while the opening moves, then back into the app — again and again (29 Dec 2026: once the purple page
+# stayed). After each return the screen is looked at; where it is still purple, everything about its windows is written down.
+APK="$1"; OUT="$2"; PKG=app.truefind.android; mkdir -p "$OUT"; L="$OUT/loop-log.txt"
+ADB="$(command -v adb)"; adb() { timeout 120 "$ADB" "$@"; }
+timeout 240 "$ADB" install -r "$APK" > /dev/null
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
+adb shell settings put system screen_off_timeout 1800000; adb shell settings put global hide_error_dialogs 1
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard > /dev/null 2>&1
+for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 1; done
+START="am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/.MainActivity"
+adb shell $START > /dev/null; sleep 15
+purple() { python3 - "$1" <<'P'
+import sys
+d=open(sys.argv[1],'rb').read(); w=int.from_bytes(d[0:4],'little'); h=int.from_bytes(d[4:8],'little'); o=len(d)-w*h*4+(int(h*.9)*w+w//6)*4
+r,g,b=d[o:o+3]; sys.exit(0 if (max(r,g,b)<40 or (b>180 and g<110)) else 1)
+P
+}
+bad=0
+for n in $(seq 1 55); do
+  W=$(python3 -c "print([.25,.35,.45,.5,.55,.65,.8,1.0,1.3,1.7,2.2][$n%11])")
+  adb shell am force-stop $PKG; sleep 1; adb logcat -c
+  adb shell "$START; sleep $W; input keyevent KEYCODE_HOME" > /dev/null; sleep 1.5; adb shell "$START" > /dev/null; sleep 9
+  adb exec-out screencap > /tmp/s.raw
+  if purple /tmp/s.raw; then sleep 5; adb exec-out screencap > /tmp/s.raw; fi
+  if purple /tmp/s.raw; then bad=$((bad+1)); echo "== $n after $W s: STUCK" >> "$L"; adb exec-out screencap -p > "$OUT/stuck-$n.png"
+    adb logcat -d | grep -E "TFDBG|SurfaceView|ViewRoot" | tail -60 >> "$L"; adb shell dumpsys activity top | grep -E "OpeningView|SurfaceView|mResumed|DecorView" >> "$L"; adb shell dumpsys SurfaceFlinger --list | grep -i -E "truefind|surfaceview" >> "$L"
+  else echo "== $n after $W s: fine | $(adb logcat -d -s TFDBG:I | grep -oE "opening[: ].*" | cut -c1-60 | tr '\n' ';')" >> "$L"; fi
+done
+echo "stuck: $bad of 55" | tee -a "$L"; adb logcat -d -b crash > "$OUT/crash-log.txt" 2>&1
