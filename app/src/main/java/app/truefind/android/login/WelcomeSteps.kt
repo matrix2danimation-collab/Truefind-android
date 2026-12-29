@@ -205,9 +205,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         val look = if (bad) 2 else if (input.hasFocus()) 1 else 0
         if (look != numberLook) { numberLook = look; number.background = StageBox(look, 20f) }
         good.visibility = if (WelcomePage.validPhone(page.phone)) View.VISIBLE else View.GONE
-        // (a field switched off while the server answers takes the keyboard down with it: they stay on and only refuse the keys)
-        // (and only once the number has taken the keys over: switched off while it still has them, it closes them)
-        if (sent || !hidden.hasFocus()) hidden.isEnabled = sent
+        // (neither field is ever switched off: Android closes the keyboard with it, also while the other one takes the keys over)
         boxes.set(hidden.value, hidden.hasFocus() && sent, error.isNotEmpty() && sent, passed)
         val msg = error.ifEmpty { page.verifyNote.ifEmpty { page.loginNote } }
         words(errV, msg); errV.visibility = if (msg.isEmpty()) View.GONE else View.VISIBLE
@@ -228,7 +226,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
         if (!force && page.otpPhone == page.phone && page.sentAt > 0 && left() > 0) done("") else page.sendOtp(done)
     }
     /** the code half takes the keys over, then the number half goes */
-    private fun toCode() { second.post { if (alive && sent) { hidden.isEnabled = true; LK.showKeyboard(hidden); first.visibility = View.GONE } } }
+    private fun toCode() { second.post { if (alive && sent) { LK.showKeyboard(hidden); first.visibility = View.GONE } } }
     private fun submit() {
         if (busy || !alive) return
         if (!sent) { send(false); return }
@@ -447,7 +445,6 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         dobIn.setOnEditorActionListener { _, _, _ -> LK.hideKeyboard(dobIn); false }
         // (a tappable box would take the focus itself when the keyboard's "next" is pressed: only the field in it may)
         for ((b, i) in listOf(nameBox to nameIn, dobBox to dobIn, bioBox to bioIn)) { b.setOnClickListener { LK.showKeyboard(i) }; b.isFocusable = false }
-        nameIn.setOnEditorActionListener { _, _, _ -> LK.showKeyboard(dobIn); true }
         cta.setOnClickListener { save() }
         draw()
     }
