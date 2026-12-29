@@ -78,5 +78,7 @@ shot w23-boot 3 welcome-boot
 # ── /delete-account (e-mail sign-in, MFA, Google and the old profile pages were removed: WhatsApp OTP only, Supabase) ──
 shot d01-delete 4 delete
 shot d02-delete-sent 4 delete-sent
+# the same voice check opened from her Go Online page (a white X, no step dots)
+for o in voice voice-pass; do adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity --es tf_preview goonline --es tf_open $o > /dev/null; sleep 14; adb exec-out screencap -p > "$OUT/g-$o.png"; done
 adb logcat -d > "$OUT/logcat-last.txt"
 ls -la "$OUT"
