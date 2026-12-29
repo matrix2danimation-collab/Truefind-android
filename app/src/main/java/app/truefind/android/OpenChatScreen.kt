@@ -752,7 +752,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
 
         init {
             box.layoutParams = RecyclerView.LayoutParams(-1, -2)
-            box.clipChildren = false
+            // (the faces and bubbles float a little out of their places: nothing on the way may cut them, a padding neither)
+            box.clipChildren = false; box.clipToPadding = false
             box.setPadding(0, dpi(9f), 0, dpi(3f))
             quote.background = rounded(if (my) Ui.c("#8468FF") else SOFT, 10f); quote.setPadding(dpi(10f), dpi(6f), dpi(10f), dpi(6f))
             qText.maxLines = 2; qText.ellipsize = TextUtils.TruncateAt.END; qWho.oneLine()
@@ -787,6 +788,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             fun arrow() = ImageView(context).apply { setImageDrawable(Icon(ChatExtras.REPLY_ICON, PURPLE, 17f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; background = oval(SOFT) }
             swipe = SwipeRow(context, line, arrow() to arrow(), true, { startReply(m) }, { holdMenu(m) }, { openTools("") },
                 key = "oc" + System.identityHashCode(this), target = body, onDouble = { react(m, "❤️") })
+            swipe.clipChildren = false; swipe.clipToPadding = false
             box.addView(swipe, FrameLayout.LayoutParams(-1, -2))
             body.setOnClickListener { swipe.tapLater { if (m.state == OK) openTools(if (toolsFor == m.id) "" else m.id) } }
             if (!my) { who.setOnClickListener { person(m) }; Ui.pressable(open, .95f); open.setOnClickListener { person(m) } }
