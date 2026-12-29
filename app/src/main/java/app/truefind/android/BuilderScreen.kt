@@ -75,7 +75,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
         // intro
         val intro = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(2f), Ui.dpi(4f)) }
         val ht = FrameLayout(ctx).apply { background = Tf.box(One.TINT, 14f) }
-        ht.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Heart, One.PRI, 23f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
+        ht.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Pencil, One.PRI, 23f, 2f)) }, LayoutParams(-2, -2, Gravity.CENTER))
         intro.addView(ht, LinearLayout.LayoutParams(Ui.dpi(48f), Ui.dpi(48f)).apply { rightMargin = Ui.dpi(12f) })
         val ic = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         titleView = One.asTitle(Tf.t(ctx, "", 19f, ink).lineH(24f))

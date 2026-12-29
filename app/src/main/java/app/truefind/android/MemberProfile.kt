@@ -24,7 +24,7 @@ import org.json.JSONObject
 object MemberProfile {
     /**
      * Where the page lives: its pop-up layer, the short messages, moving to another page, and (opened from a chat)
-     * "Back to Chat" in place of Message and the chat's own ⋮ (Block / Unblock, Report).
+     * "Back to chat" in place of Message and the chat's own ⋮ (Block / Unblock, Report).
      */
     class Host(val layer: TfLayer, val toast: TfToast, val go: (String) -> Unit, val root: FrameLayout,
                val fromChat: Boolean = false, val chatMenu: ((View, () -> Unit) -> Unit)? = null)
@@ -133,7 +133,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
             val fb = if (busy) TfBtn(ctx, label).apply { busy = true }
                 else ProfileHead.button(ctx, label, if (iFollow) Lu.Check else USER_PLUS, !iFollow) { tapFollow() }
             btns.addView(fb, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f))
-            btns.addView(if (pages.fromChat) ProfileHead.button(ctx, "Back to Chat", Lu.MessageCircle, false) { close() }
+            btns.addView(if (pages.fromChat) ProfileHead.button(ctx, "Back to chat", Lu.MessageCircle, false) { close() }
                 else ProfileHead.button(ctx, "Message", Lu.MessageCircle, false) { message() }, LinearLayout.LayoutParams(0, Ui.dpi(48f), 1f).apply { leftMargin = Ui.dpi(10f) })
             body.addView(btns, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         }

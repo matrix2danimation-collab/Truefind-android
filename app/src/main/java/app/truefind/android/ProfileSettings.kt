@@ -199,9 +199,9 @@ class PSettings(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx) 
             body.addView(groups, LinearLayout.LayoutParams(-1, -2))
             // owner, 3 Dec: the same "True Find" + version as the bottom of Profile (big, grey), in place of the small wordmark
             val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-            foot.addView(Tf.t(ctx, "True Find", 30f, Ui.c("#B1B8C9")).lineH(36f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+            foot.addView(BrandLogo(ctx, 26f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(6f) })
             val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
-            if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 14f, Ui.c("#B1B8C9")).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+            if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 13f, One.HINT).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
             body.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f); bottomMargin = Ui.dpi(20f) })
             listCol.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
@@ -515,7 +515,7 @@ class PMemberships(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         val joined = Tf.strs(p?.optJSONArray("apps")).contains("secret")
         val c1 = card()
         val r1 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        r1.addView(PUi.tile(ctx, PC.tHost, Lu.Heart), LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(12f) })
+        r1.addView(PUi.tile(ctx, PC.tHost, Lu.User), LinearLayout.LayoutParams(Ui.dpi(42f), Ui.dpi(42f)).apply { rightMargin = Ui.dpi(12f) })
         val t1 = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         t1.addView(Tf.t(ctx, "True Find", 15f, PC.ink))
         t1.addView(Tf.t(ctx, "Member since ${PR.fmtDate(ps.joinedAt).ifEmpty { "—" }}", 12.5f, PC.sub, false), lp(2f))

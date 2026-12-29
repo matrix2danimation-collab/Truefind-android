@@ -470,7 +470,7 @@ class CallView(
             person.pale = stg == "ended"
             rings.on = stg != "ended"
             action = if (stg == "ended") "close" else "end"
-            val label = if (stg == "ended") "Close" else if (outgoing) "End Call" else if (s.status == "active" && !s.practice) "End" else "Cancel"
+            val label = if (stg == "ended") "Close" else if (outgoing) "End" else if (s.status == "active" && !s.practice) "End" else "Cancel"
             btn.set(label, One.RED, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.PHONE, 31f))
         }
 

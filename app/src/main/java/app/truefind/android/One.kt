@@ -75,15 +75,42 @@ object One {
     const val R_SHEET = 26f
     const val R_DIALOG = 24f
     const val R_FIELD = 16f
-    const val BTN = 50f
+    const val BTN = 54f
     const val BTN_SMALL = 36f
     /** the round buttons of a page's top and a pop-up's X */
     const val ROUND = 40f
     const val SIDE = 16f
 
+    // ── one ladder of sizes (owner, 30 Dec 2026: "एक जैसा फ़ॉन्ट साइज") ──
+    // The pages had grown 36 sizes of Lato and 24 of Fredoka, half a step apart. Whatever size a page asks for, its words now
+    // stand on the next step of these two ladders; a new size is not made anywhere.
+    /** words (Lato): 11 a tag · 12 the smallest line · 13 second lines · 14 small buttons, names on cards · 15 text · 16 rows, buttons · 18 numbers */
+    fun step(dp: Float): Float = when {
+        dp < 9.5f -> dp   // (inside a drawn picture)
+        dp <= 11f -> 11f
+        dp <= 16f -> Math.round(dp + .01f).toFloat()
+        dp < 17f -> 16f
+        dp <= 19f -> 18f
+        dp <= 21f -> 20f
+        dp <= 23f -> 22f
+        else -> dp        // (a big number has its own place)
+    }
+    /** titles (Fredoka): 16 · 18 a section · 20 a pop-up · 22 a page · 24 the bar's pages · 28 · 32 a big first word */
+    fun titleStep(dp: Float): Float = when {
+        dp < 16.6f -> dp
+        dp <= 18.4f -> 18f
+        dp <= 20.4f -> 20f
+        dp <= 22.6f -> 22f
+        dp <= 25f -> 24f
+        dp <= 29.5f -> 28f
+        dp <= 33f -> 32f
+        else -> dp
+    }
+
     // ── words ──
     /** a title: a page 22, a section 18, a pop-up 20 */
-    fun title(ctx: Context, s: CharSequence, size: Float = 22f, color: Int = INK): TextView = Tf.t(ctx, s, size, color).apply {
+    fun title(ctx: Context, s: CharSequence, size: Float = 22f, color: Int = INK): TextView = Tf.t(ctx, s, 16f, color).apply {
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.dp(titleStep(size)))
         typeface = HD.fredoka(ctx); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
     }
     fun section(ctx: Context, s: CharSequence, size: Float = 18f): TextView = title(ctx, s, size)

@@ -753,7 +753,7 @@ class WalletScreen(
             val row = WV.box(context, false, Gravity.BOTTOM)
             val c = credits
             row.addView(WV.text(context, if (c != null) wRupees(c.num("available_request_credits")) else "–", 32f, Color.WHITE, true, 41f).apply { includeFontPadding = false })
-            row.addView(WV.text(context, RcBolt.TOKEN, 15f, Color.argb(235, 255, 255, 255), true, 20f).apply { includeFontPadding = false },
+            row.addView(WV.text(context, RcBolt.unit(if (c != null) c.num("available_request_credits").toInt() else 2), 15f, Color.argb(235, 255, 255, 255), true, 20f).apply { includeFontPadding = false },
                 WV.lp(WV.WRAP, WV.WRAP, l = 8f, b = 5f))
             col.addView(row, WV.lp(WV.WRAP, WV.WRAP, t = 3f))
         } else {

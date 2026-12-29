@@ -640,7 +640,7 @@ class GoOnlineScreen(
             chips.addView(chip("Online for $dur", One.DEEP, One.TINT), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = Ui.dpi(8f) })
         }
         val c = One.ask(ctx, One.dialogIcon(ctx, SvgDrawable(Svg.of(ICON_MISSED), 34f, 34f, One.RED), One.RED_BG, 72f), "You're offline now", text,
-            One.btn(ctx, "Go Online again", "pay") { closeLayer(); if (!online) toggle() }, One.textBtn(ctx, "Stay offline") { closeLayer() }, chips)
+            One.btn(ctx, "Go online again", "pay") { closeLayer(); if (!online) toggle() }, One.textBtn(ctx, "Stay offline") { closeLayer() }, chips)
         sheet("auto", c)
     }
 
@@ -791,17 +791,17 @@ object GoOnlineDemo {
             JSONObject().put("id", id).put("at", iso(minAgo)).put("kind", kind).put("title", title).put("sub", sub).put("amount", amount).put("gems", amount).put("to", to)
         val all = listOf(
             line("call-earn-1", 12, "call", "Voice call with Rahul", "6 min", 7.8, "card"),
-            line("e2", 31, "reconnect", "Reconnect Bonus", "Rahul reconnected with you", 2.0, "card"),
+            line("e2", 31, "reconnect", "Reconnect bonus", "Rahul reconnected with you", 2.0, "card"),
             line("call-earn-3", 48, "call", "Video call with Aman", "4 min", 20.0, "card"),
             line("e4", 95, "gift", "Live Room", "Gifts and Super Chat · Masti Night", 12.4, "card"),
             line("e4b", 120, "gift", "Chat gift", "From a chat", 0.4, "card"),
             line("e5", 140, "collect", "Moved to your cash", "From your earnings card", 86.0, "moved"),
             line("call-earn-6", 1500, "call", "Voice call with Sahil", "12 min", 15.6, "card"),
-            line("e7", 1530, "reconnect", "Reconnect Bonus", "Sahil reconnected with you", 2.0, "card"),
+            line("e7", 1530, "reconnect", "Reconnect bonus", "Sahil reconnected with you", 2.0, "card"),
             line("call-earn-8", 1610, "call", "Voice call with Deepak", "2 min", 2.6, "card"),
             line("e9", 1700, "game", "Game", "Heart Chase Boxes: your share", 4.0, "card"),
             line("call-earn-10", 3000, "call", "Video call with Karan", "8 min", 40.0, "card"),
-            line("e11", 3050, "reconnect", "Reconnect Bonus", "Karan reconnected with you", 2.0, "card"),
+            line("e11", 3050, "reconnect", "Reconnect bonus", "Karan reconnected with you", 2.0, "card"),
         )
         val arr = JSONArray(); all.forEach { arr.put(it) }
         val r = JSONObject().put("kind", "earnings").put("items", if (before.isEmpty()) arr else JSONArray()).put("more", false).put("next", "")

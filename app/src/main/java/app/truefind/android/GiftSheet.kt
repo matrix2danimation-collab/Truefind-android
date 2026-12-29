@@ -86,7 +86,7 @@ class GiftSheet private constructor(ctx: Context, private val home: HomeScreen, 
         col.addView(note, Tf.ll(Tf.M, Tf.W, t = 28f))
         // green, like every button that collects or pays ([One])
         btn = One.btn(ctx, "Collect", "pay", size = 17f) { if (phase == "done") close() else collect() }
-        col.addView(btn, Tf.ll(Tf.M, Ui.dpi(54f), t = 26f))
+        col.addView(btn, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 26f))
         sheet.addView(col, LayoutParams(-1, -2))
         x = One.x(ctx) { close() }
         sheet.addView(x, LayoutParams(Ui.dpi(One.ROUND), Ui.dpi(One.ROUND), Gravity.END).apply { topMargin = Ui.dpi(18f); rightMargin = Ui.dpi(One.SIDE) })

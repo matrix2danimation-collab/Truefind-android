@@ -850,7 +850,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
         // ── three tiles: Edit Profile, Share Profile, Dashboard ──
         val tiles = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
-        listOf(Triple(Lu.Pencil, "Edit Profile") { openEdit() }, Triple(Lu.Share2, "Share Profile") { share() }, Triple(Lu.LayoutDashboard, "Dashboard") { pages.go("/dashboard") }).forEachIndexed { i, (ic, t, go) ->
+        listOf(Triple(Lu.Pencil, "Edit profile") { openEdit() }, Triple(Lu.Share2, "Share profile") { share() }, Triple(Lu.LayoutDashboard, "Dashboard") { pages.go("/dashboard") }).forEachIndexed { i, (ic, t, go) ->
             val color = if (i == 0) Color.WHITE else One.DEEP
             val tile = Tf.row(ctx, Gravity.CENTER).apply {
                 background = One.btnBg(if (i == 0) "main" else "soft")
@@ -882,9 +882,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         // "बंदा कब ज्वाइन करा था, और ऑल रिजर्व 2026 फ्रॉम ट्रू फाइंड") ──
         val foot = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         PostGrid.joinedLine(ctx, joinedAt)?.let { foot.addView(it, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(14f) }) }
-        foot.addView(Tf.t(ctx, "True Find", 30f, Ui.c("#B1B8C9")).lineH(36f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+        foot.addView(BrandLogo(ctx, 26f), LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = Ui.dpi(6f) })
         val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
-        if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 14f, Ui.c("#B1B8C9")).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
+        if (ver.isNotEmpty()) foot.addView(Tf.t(ctx, "v$ver", 13f, One.HINT).lineH(18f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2))
         foot.addView(PostGrid.rightsLine(ctx), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(10f) })
         body.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(40f); bottomMargin = Ui.dpi(20f) })
 

@@ -665,7 +665,7 @@ object LiveRoomSheets {
                 setPadding(Ui.dpi(14f), Ui.dpi(8f), Ui.dpi(8f), Ui.dpi(8f))
             }
             coinRow.addView(ImageView(ctx).apply { setImageDrawable(CoinIcon(30f)) }, DK.llp(Ui.dpi(30f), Ui.dpi(30f)))
-            val coinTv = DK.t(ctx, "My Coins: …", 16f, DK.INK)
+            val coinTv = DK.t(ctx, "My coins: …", 16f, DK.INK)
             coinRow.addView(coinTv, DK.llp(0, DK.WRAP, 1f, l = 10f, r = 8f))
             coinRow.addView(DK.button(ctx, "Top up", null, 38f, 14f).apply {
                 setPadding(Ui.dpi(13f), 0, Ui.dpi(13f), 0); elevation = 0f
@@ -722,7 +722,7 @@ object LiveRoomSheets {
             err.addView(Ui.text(ctx, "Recharge", 14f, DK.PURPLE).apply { isClickable = true; setPadding(Ui.dpi(8f), Ui.dpi(4f), 0, Ui.dpi(4f)); setOnClickListener { s.close(); screen.nav.go("/wallet") } })
             col.addView(err, DK.llp(t = 10f))
             val send = LiveSheets.busyButton(ctx, "Choose a gift", DIcon(DIcon.GIFT, Color.WHITE, 21f), 54f, sizeDp = 17.5f)
-            col.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(54f), t = 12f))
+            col.addView(send.box, DK.llp(DK.MATCH, Ui.dpi(One.BTN), t = 12f))
 
             lateinit var paint: () -> Unit
             val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

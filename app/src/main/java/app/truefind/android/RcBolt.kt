@@ -44,13 +44,15 @@ object RcBolt {
     fun after(ctx: Context, text: CharSequence, hDp: Float, gapDp: Float = 4f): CharSequence {
         val s = SpannableStringBuilder(text).append(" ")
         val a = s.length
-        s.append(TOKEN)
+        // (its number, right before it, says "token" or "tokens")
+        s.append(unit(Regex("(\\d+)\\D*$").find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 1))
         s.setSpan(android.text.style.RelativeSizeSpan(0.8f), a, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return s
     }
 
     /** the word after a Reconnect count (owner, 7 Dec 2026) */
     const val TOKEN = "token"
+    fun unit(n: Int): String = if (n == 1) TOKEN else "${TOKEN}s"
 }
 
 /**

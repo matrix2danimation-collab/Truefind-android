@@ -116,7 +116,7 @@ object T36 {
      */
     fun t(ctx: Context, s: CharSequence, size: Float, color: Int, w: Int = 400, lh: Float = 1.2f, ls: Float = 0f): LText = LText(ctx).apply {
         text = s
-        val px = Ui.dp(size / SCALE)
+        val px = Ui.dp(One.step(size / SCALE))
         setTextSize(TypedValue.COMPLEX_UNIT_PX, px)
         setTextColor(color)
         typeface = when { w >= 900 -> Ui.black; w >= 600 -> Ui.bold; else -> Ui.regular }

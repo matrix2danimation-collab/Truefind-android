@@ -107,7 +107,7 @@ internal class PhoneStep(ctx: Context, private val page: WelcomePage, initialVer
     private val good = ImageView(ctx).apply { setImageDrawable(WK.ico(WK.CHECK, One.GREEN, 24f)) }
     private val codeNote = T36.t(ctx, "", 14.5f, One.GREEN, 700)
     private val errV = WK.err(ctx)
-    private val cta = Cta(ctx, "Send code", 56f)
+    private val cta = Cta(ctx, "Send code")
     private val arrow = LK.lu(ARROW, Color.WHITE, 20f, 2.6f)
     private val tick = object : Runnable {
         override fun run() { if (!alive || !live) return; drawResend(); main.postDelayed(this, 1000L) }
@@ -355,7 +355,7 @@ internal class OtpBoxes(ctx: Context, private val n: Int, private val hDp: Float
 @SuppressLint("ViewConstructor")
 internal class GenderStep(ctx: Context, private val page: WelcomePage) : WelcomeStep(ctx) {
     private val cards = LinkedHashMap<String, GenderCard>()
-    private val cta = Cta(ctx, "Continue", 56f).sign(LK.lu("""<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>""", Color.WHITE, 20f, 2.6f))
+    private val cta = Cta(ctx, "Continue").sign(LK.lu("""<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>""", Color.WHITE, 20f, 2.6f))
     private val stage = StagePage(ctx, StageLook.PAIR, 3, 5, StagePage.words(ctx, "You", "are…", StagePage.line(ctx, "Tap one. It cannot be changed later.").apply { gravity = Gravity.CENTER_HORIZONTAL }, 33f, false, center = true), wide = true, centred = true)
     init {
         val row = LK.row(ctx)
@@ -410,7 +410,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
     private val bioBox = StageField(ctx, "About you", bioIn)
     private val nameErr = WK.err(ctx); private val dobErr = WK.err(ctx)
     private val alert = LK.row(ctx, Gravity.TOP)
-    private val cta = Cta(ctx, "Create profile", 56f).sign(LK.lu("""<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>""", Color.WHITE, 20f, 2.6f))
+    private val cta = Cta(ctx, "Create profile").sign(LK.lu("""<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>""", Color.WHITE, 20f, 2.6f))
     private val card = StageCard(ctx)
     /** on the "My avatar" button: a small face sign, then the face that was picked */
     private val face = ImageView(ctx).apply {

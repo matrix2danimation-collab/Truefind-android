@@ -93,7 +93,7 @@ internal class EndedTicket(ctx: Context, onBack: () -> Unit, onReconnect: () -> 
             contentDescription = "Reconnect"
             setOnClickListener { onReconnect() }
             Ui.pressable(this, .97f)
-        }, Tf.ll(Tf.M, Ui.dpi(52f)))
+        }, Tf.ll(Tf.M, Ui.dpi(One.BTN)))
         col.addView(CallKit.t(ctx, "Back", 16.5f, Color.WHITE, 700).apply { gravity = Gravity.CENTER; setOnClickListener { onBack() }; Ui.pressable(this, .97f) },
             Tf.ll(Ui.dpi(160f), Ui.dpi(48f), t = 12f))
         paint()

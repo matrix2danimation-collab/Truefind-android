@@ -618,7 +618,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val left = d.optJSONObject("credits")?.optInt("available_request_credits") ?: 0
         leftChip.words.addView(Tf.t(ctx, "$left", 17f, WalletTicket.INK))
         // (owner, 7 Dec 2026: "token", small, in place of the green bolt — "2 token left"; under the number since 29 Dec)
-        leftChip.under.text = "${RcBolt.TOKEN} left"
+        leftChip.under.text = "${RcBolt.unit(left)} left"
         leftChip.contentDescription = "$left Reconnect${if (left == 1) "" else "s"} left. Open Reconnect plans"
     }
 

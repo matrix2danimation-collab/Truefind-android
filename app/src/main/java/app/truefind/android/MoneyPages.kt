@@ -471,7 +471,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
         body.addView(One.title(ctx, title, 26f).apply { gravity = Gravity.CENTER; maxLines = 3 }, Tf.ll(Tf.M, Tf.W, t = 18f))
         body.addView(Tf.t(ctx, text, 15.5f, One.SUB, false).lineH(22f).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, l = 18f, t = 8f, r = 18f))
         body.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1.4f))
-        body.addView(One.btn(ctx, "OK", size = 17f) { onClose() }, Tf.ll(Tf.M, Ui.dpi(56f)))
+        body.addView(One.btn(ctx, "OK") { onClose() }, Tf.ll(Tf.M, Ui.dpi(One.BTN)))
     }
 
     private fun keys(warn: String) {
@@ -504,7 +504,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
             body.addView(line, Tf.ll(Tf.M, Tf.W, t = if (r[0] == "1") 14f else 9f))
         }
         body.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
-        body.addView(send, Tf.ll(Tf.M, Ui.dpi(58f), t = 18f))
+        body.addView(send, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 18f))
         body.addView(Tf.t(ctx, "TDS is cut only by government rules, above ₹${wRupees(WData.TDS_YEAR_LIMIT.toLong())} a year", 12.5f, One.SUB, false).lineH(17f).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 12f))
         blink()
         paint()
@@ -637,12 +637,12 @@ class EarnSteps(ctx: Context, raw: String, voice: Boolean, state: String, reason
         body.addView(card, Tf.ll(Tf.M, Tf.W, t = 22f))
         body.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
         val btn = when {
-            !voice -> One.btn(ctx, "Start voice check", "main", Tf.lu(Lu.Mic, Color.WHITE, 21f, 2.3f), 17.5f) { act("voice") }
-            state == "pending" -> One.btn(ctx, "OK", "main", null, 17.5f) { act("ok") }
-            ok -> One.btn(ctx, "Continue", "main", null, 17.5f) { act("ok") }
-            else -> One.btn(ctx, if (state == "rejected") "Record again" else "Record my video", "main", Tf.lu(Lu.Camera, Color.WHITE, 21f, 2.3f), 17.5f) { act("video") }
+            !voice -> One.btn(ctx, "Start voice check", "main", Tf.lu(Lu.Mic, Color.WHITE, 21f, 2.3f)) { act("voice") }
+            state == "pending" -> One.btn(ctx, "OK", "main", null) { act("ok") }
+            ok -> One.btn(ctx, "Continue", "main", null) { act("ok") }
+            else -> One.btn(ctx, if (state == "rejected") "Record again" else "Record my video", "main", Tf.lu(Lu.Camera, Color.WHITE, 21f, 2.3f)) { act("video") }
         }
-        body.addView(btn, Tf.ll(Tf.M, Ui.dpi(58f), t = 24f))
+        body.addView(btn, Tf.ll(Tf.M, Ui.dpi(One.BTN), t = 24f))
         if (!sent) body.addView(Tf.t(ctx, "You can earn as soon as our team has checked it", 13.5f, One.SUB, false).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 14f))
     }
 }

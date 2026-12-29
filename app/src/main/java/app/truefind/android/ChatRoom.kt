@@ -2192,7 +2192,7 @@ class ChatRoom(
 
     /**
      * Their profile (owner, 4 Dec 2026): the same Instagram-style page as everywhere — photo on the left, name, Online,
-     * place, Followers · Following, Follow and "Back to Chat", bio, interests and every photo; ⋮ keeps the chat's
+     * place, Followers · Following, Follow and "Back to chat", bio, interests and every photo; ⋮ keeps the chat's
      * Block / Unblock and Report. (The old pink profile is kept only for a chat without the person's id.)
      */
     private fun profilePage() {
@@ -2241,7 +2241,7 @@ class ChatRoom(
             col.addView(sdText(context, if (online) "Online" else lastSeenOf(o), 14.5f, if (online) One.GREEN else One.SUB, bold = online).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP, t = 5f))
             if (where.isNotEmpty()) col.addView(sdText(context, where, 14.5f, One.SUB, bold = false).oneLine().icon(Icon(Lucide.MapPin, One.PRI, 16f, 2f), 5f), lp(WRAP, WRAP, t = 6f, gravity = Gravity.CENTER_HORIZONTAL))
             // main button: back to the chat
-            col.addView(One.btn(context, "Back to Chat", icon = Icon(Lucide.MessageCircleMore, Color.WHITE, 20f, 2f)) { close() }, lp(MATCH, dpi(One.BTN), l = 16f, r = 16f, t = 18f))
+            col.addView(One.btn(context, "Back to chat", icon = Icon(Lucide.MessageCircleMore, Color.WHITE, 20f, 2f)) { close() }, lp(MATCH, dpi(One.BTN), l = 16f, r = 16f, t = 18f))
             col.addView(sdText(context, "Your private chat with ${first.ifEmpty { "them" }}. Numbers, links and IDs stay hidden.", 13.5f, One.SUB, bold = false).apply { gravity = Gravity.CENTER; lineHeight(1.2f) }, lp(MATCH, WRAP, l = 24f, r = 24f, t = 8f))
             // about
             val sec = vbox(context).apply { setPadding(dpi(16f), 0, dpi(16f), 0) }

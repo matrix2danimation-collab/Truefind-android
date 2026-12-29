@@ -86,7 +86,7 @@ internal class VoiceStep(ctx: Context, private val page: VoiceHost) : WelcomeSte
     private val status = LK.row(ctx)
     private val note = LK.col(ctx)
     private val lock = LK.row(ctx, Gravity.TOP)
-    private val cta = Cta(ctx, "Start recording", 56f)
+    private val cta = Cta(ctx, "Start recording")
     private val mic = LK.lu(app.truefind.android.Lu.Mic, Color.WHITE, 20f, 2.4f)
     private val square = app.truefind.android.Tf.box(Color.WHITE, 4f).apply { setSize(Ui.dpi(15f), Ui.dpi(15f)) }
     private val skip = WK.link(ctx, "Continue: our team will listen to my recording", 14f) { page.voiceSkip(); page.voiceNext() }.apply { gravity = Gravity.CENTER_HORIZONTAL }

@@ -611,8 +611,8 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             cover.addView(banner, DK.flp(DK.MATCH, DK.WRAP, Gravity.BOTTOM, 12f, 0f, 12f, 14f))
 
             // 4 small cards
-            val feats = if (mode == "solo") listOf(Triple(DIcon.TICKET, "Entry Fee", "$fee Coins"), Triple(DIcon.GIFT, "Send Gifts", "Support Host"), Triple(DIcon.MUSIC, "Song Request", "Pick the vibe"), Triple(DIcon.SHIELD_CHECK, "Safe Room", "Host can block"))
-            else listOf(Triple(DIcon.TICKET, "Entry Fee", "$fee Coins"), Triple(DIcon.CHECK, "Free Vote", "1 vote per battle"), Triple(DIcon.GIFT, "Send Gifts", "Support dancers"), Triple(DIcon.TROPHY, "Winner", "By votes only"))
+            val feats = if (mode == "solo") listOf(Triple(DIcon.TICKET, "Entry fee", "$fee coins"), Triple(DIcon.GIFT, "Send gifts", "Support the host"), Triple(DIcon.MUSIC, "Song Request", "Pick the vibe"), Triple(DIcon.SHIELD_CHECK, "Safe Room", "Host can block"))
+            else listOf(Triple(DIcon.TICKET, "Entry fee", "$fee coins"), Triple(DIcon.CHECK, "Free vote", "1 vote per battle"), Triple(DIcon.GIFT, "Send gifts", "Support dancers"), Triple(DIcon.TROPHY, "Winner", "By votes only"))
             val grid = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             feats.forEachIndexed { i, (ic, t, sub) ->
                 val gold = i == 0
@@ -630,9 +630,9 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             body.addView(grid, DK.llp(t = 12f))
             // how it works
             val how = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; danceCard(); setPadding(Ui.dpi(8f), Ui.dpi(12f), Ui.dpi(8f), Ui.dpi(10f)) }
-            how.addView(Ui.text(context, "How it works?", 14f, DK.PURPLE).apply { gravity = Gravity.CENTER }, DK.llp(b = 8f))
-            val steps = if (mode == "solo") listOf("🎟️" to "Pay Entry Fee", "👀" to "Join & Watch", "🎁" to "Send Gifts", "💬" to "Chat with Host", "👑" to "Host Earns")
-            else listOf("🎟️" to "Pay Entry", "⚔️" to "Watch Battle", "✅" to "Vote Free", "🎁" to "Gift Dancers", "🏆" to "Winner")
+            how.addView(Ui.text(context, "How it works", 14f, DK.PURPLE).apply { gravity = Gravity.CENTER }, DK.llp(b = 8f))
+            val steps = if (mode == "solo") listOf("🎟️" to "Pay the entry", "👀" to "Join and watch", "🎁" to "Send gifts", "💬" to "Chat with the host", "👑" to "Host Earns")
+            else listOf("🎟️" to "Pay the entry", "⚔️" to "Watch the battle", "✅" to "Vote free", "🎁" to "Gift the dancers", "🏆" to "Winner")
             how.addView(DK.steps(context, steps, 11f, 20f))
             body.addView(how, DK.llp(t = 12f))
             body.addView(DK.t(context, "One-time entry for this live. Chat and voting are free. No other charges.", 12.5f, DK.SUB, false, 0).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.2f) }, DK.llp(l = 4f, t = 10f, r = 4f))
@@ -646,12 +646,12 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
             errText = DK.t(context, "", 14f, DK.ERR, true, 0).apply { gravity = Gravity.CENTER; visibility = View.GONE }
             bottom.addView(errText, DK.llp(b = 8f))
             val btnBox = FrameLayout(context)
-            payBtn = DK.button(context, payLabel(fee), DIcon(DIcon.PLAY, Color.WHITE, 20f, Color.WHITE), 58f, 18f).apply {
+            payBtn = DK.button(context, payLabel(fee), DIcon(DIcon.PLAY, Color.WHITE, 20f, Color.WHITE), One.BTN, 16f).apply {
                 background = One.btnBg("pay")
-                contentDescription = "Join Live Room for $fee coins"
+                contentDescription = "Join the live for $fee coins"
                 setOnClickListener { pay(fee) }
             }
-            btnBox.addView(payBtn, DK.flp(DK.MATCH, Ui.dpi(58f)))
+            btnBox.addView(payBtn, DK.flp(DK.MATCH, Ui.dpi(One.BTN)))
             spin.visibility = View.GONE; spin.elevation = Ui.dp(8f)
             btnBox.addView(spin, DK.flp(Ui.dpi(26f), Ui.dpi(26f), Gravity.CENTER))
             bottom.addView(btnBox)
@@ -660,7 +660,7 @@ class DanceRoomPage(ctx: Context, private val screen: LiveDanceScreen, val roomI
         }
 
         private fun payLabel(fee: Int): CharSequence {
-            val sb = SpannableStringBuilder("Join Live Room ·  ")
+            val sb = SpannableStringBuilder("Join the live ·  ")
             val at = sb.length
             sb.append(" ").append(fee.toString())
             sb.setSpan(CoinSpan(), at - 1, at, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

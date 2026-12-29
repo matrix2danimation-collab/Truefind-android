@@ -713,7 +713,7 @@ class VideoRoomViews(private val page: LiveRoomPage) : LiveRoomViews {
                     background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (sing) Color.WHITE else Ui.ca("#ffffff", 0.10f)); setStroke(Ui.dpi(1f), if (sing) EDGE else Ui.ca("#ffffff", 0.22f)) }
                     addView(ImageView(ctx).apply { setImageDrawable(DIcon(DIcon.PLUS, if (sing) One.PRI else Ui.ca("#ffffff", 0.85f), 18f, stroke = 2.4f)); scaleType = ImageView.ScaleType.CENTER }, DK.flp())
                 }, DK.llp(Ui.dpi(if (sing) 32f else 40f), Ui.dpi(if (sing) 32f else 40f)))
-                e.addView(Ui.text(ctx, if (sing) "Join" else "+ Join", if (sing) 12f else 11f, if (sing) One.PRI else Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = if (sing) 4f else 8f))
+                e.addView(Ui.text(ctx, "Join", if (sing) 12f else 11f, if (sing) One.PRI else Color.WHITE), DK.llp(DK.WRAP, DK.WRAP, t = if (sing) 4f else 8f))
                 addView(e, DK.flp())
             }
             empty?.visibility = if (on) View.VISIBLE else View.GONE

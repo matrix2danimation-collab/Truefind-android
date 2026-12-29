@@ -106,7 +106,7 @@ internal object LK {
     fun t(ctx: Context, s: CharSequence, size: Float, color: Int, bold: Boolean = false, lh: Float = 0f, ls: Float = 0f): LText =
         LText(ctx).apply {
             text = s
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(size))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(app.truefind.android.One.step(size)))
             setTextColor(color)
             typeface = if (bold) Ui.bold else Ui.regular
             includeFontPadding = false

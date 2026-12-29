@@ -294,7 +294,8 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
         val place = listOf(PR.s(p, "city"), PR.s(p, "state")).filter { it.isNotEmpty() }.joinToString(", ")
         val iFollow = PR.truthy(p.opt("i_follow")); val followsMe = PR.truthy(p.opt("follows_me"))
         val tie = if (iFollow && followsMe) "You follow each other" else if (followsMe) "Follows you" else ""
-        val sub = listOf(tie, place).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "True Find member" }
+        // (beside "Follows you" the city alone: with the state too the line was cut)
+        val sub = listOf(if (iFollow && followsMe) "Friends" else tie, if (tie.isNotEmpty()) PR.s(p, "city").ifEmpty { place } else place).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "True Find member" }
         mid.addView(Tf.t(ctx, sub, 12.5f, PC.fSub, false).lineH(16f).ell())
         r.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
         val label = if (iFollow) "Following" else if (followsMe) "Follow back" else "Follow"

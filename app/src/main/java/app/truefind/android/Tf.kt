@@ -34,7 +34,7 @@ object Tf {
     // ───────── text ─────────
     fun t(ctx: Context, s: CharSequence, sizeDp: Float, color: Int, bold: Boolean = true): TextView = TextView(ctx).apply {
         text = s
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(sizeDp))
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(One.step(sizeDp)))
         setTextColor(color)
         typeface = if (bold) Ui.bold else Ui.regular
         includeFontPadding = false

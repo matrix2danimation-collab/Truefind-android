@@ -441,7 +441,7 @@ object TK {
             if (lang.isNotEmpty()) {
                 val pill = TextView(ctx).apply {
                     text = lang; isSingleLine = true; gravity = Gravity.CENTER
-                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(if (cleanHome) 8f else 10.5f)); setTextColor("#5D5578".toColorInt())
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, m.px(if (cleanHome) 9.5f else 10.5f)); setTextColor("#5D5578".toColorInt())
                     typeface = Typeface.create(jakarta(ctx, false), Typeface.BOLD)
                     includeFontPadding = false
                     setPadding(m.pi(9f), 0, m.pi(9f), 0)
@@ -449,7 +449,7 @@ object TK {
                         shadows = listOf(Sh(0f, 2f * m.z, 5f * m.z, 0f, Color.argb(20, 60, 30, 140))))
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 12f else 16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 92.5f else pTop + pS - 9f) })
+                addView(pill, LayoutParams(-2, m.pi(if (cleanHome) 14f else 16f), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = m.pi(if (cleanHome) 91.5f else pTop + pS - 9f) })
             }
 
             // NEW: only the words, shining (owner, 4 Dec 2026), 8 / 7 in from the card's inside

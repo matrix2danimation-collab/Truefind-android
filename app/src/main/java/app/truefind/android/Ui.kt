@@ -57,7 +57,7 @@ object Ui {
     fun text(ctx: Context, s: CharSequence, sizeDp: Float, color: Int, isBold: Boolean = true): TextView =
         TextView(ctx).apply {
             text = s
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, dp(sizeDp))
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, dp(One.step(sizeDp)))
             setTextColor(color)
             typeface = if (isBold) bold else regular
             includeFontPadding = false
