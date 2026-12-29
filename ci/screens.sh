@@ -101,7 +101,7 @@ if [ "$SET" = scaleloader ]; then
   an 0; two off --es tf_loaders 1
   adb logcat -d -b crash > "$OUT/crash-log.txt"; adb logcat -d | grep -E "ANR in|FATAL|Exception" | grep -i truefind > "$OUT/errors.txt"; cat "$R" "$OUT/gfx.txt"; exit 0
 fi
-case "$SET" in scaleloop|scaleloop30) bash ci/open-loop.sh "$APK" "$OUT"; exit 0 ;; esac
+case "$SET" in scaleloopc30) bash ci/open-loop.sh "$APK" "$OUT" control; exit 0 ;; scaleloop|scaleloop30) bash ci/open-loop.sh "$APK" "$OUT"; exit 0 ;; esac
 case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 case "$SET" in ui28|ui28s) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; ui28t|scaleui28) bash ci/ui28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac
 # the chat like Instagram (owner, 1 Dec): big emojis, reactions, reply, Edit · Copy — and real finger gestures
