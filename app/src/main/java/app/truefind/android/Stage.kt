@@ -208,12 +208,37 @@ internal object Stage {
         val buttons = FrameLayout(ctx).apply { clipChildren = false }
         /** the part over the sheet */
         val scene = FrameLayout(ctx).apply { clipChildren = false }
+        private val back = Back(ctx)
+        private val stand = ArrayList<View>()
+        private val texts = Tf.col(ctx)
+        /** a voice call: the white page with both of us ([CallWait]) in the purple stage's place; null: the stage */
+        protected var wait: CallWait? = null
+            private set
+
+        /** a voice call's look on or off (video keeps the purple stage) */
+        protected fun voice(on: Boolean) {
+            if (on == (wait != null)) return
+            val g = if (on) GONE else VISIBLE
+            back.visibility = g; texts.visibility = g; for (v in stand) v.visibility = g
+            wait?.let { scene.removeView(it) }
+            wait = if (on) CallWait(context).also { scene.addView(it, LayoutParams(-1, -1)) } else null
+            sheet.background = if (on) Tf.box(Color.WHITE, 28f, 1f, One.EDGE) else Tf.topRound(Color.WHITE, 30f)
+            sheet.elevation = if (on) Ui.dp(3f) else 0f
+            if (on) sheet.setPadding(Ui.dpi(10f), Ui.dpi(16f), Ui.dpi(10f), Ui.dpi(14f)) else sheet.setPadding(Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f), Ui.dpi(22f))
+            sheet.layoutParams = (sheet.layoutParams as LinearLayout.LayoutParams).apply {
+                val m = if (on) Ui.dpi(12f) else 0
+                setMargins(m, if (on) 0 else -Ui.dpi(OVER), m, if (on) Ui.dpi(20f) else 0)
+            }
+            buttons.layoutParams = (buttons.layoutParams as LinearLayout.LayoutParams).apply { topMargin = if (on) 0 else Ui.dpi(18f) }
+            told()
+        }
+        private fun told() = CallKit.stageShown(this, up && !covered && wait == null)
 
         init {
             isClickable = true   // nothing under a call page can be tapped
             clipChildren = false
             setBackgroundColor(One.PAGE)
-            addView(Back(ctx), LayoutParams(-1, -1))
+            addView(back, LayoutParams(-1, -1))
             val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
             addView(col, LayoutParams(-1, -1))
             // the friend and the rings stand between the words on top and the sheet
@@ -229,10 +254,12 @@ internal object Stage {
             r.addView(dot, Tf.ll(Ui.dpi(8f), Ui.dpi(8f), r = 6f)); r.addView(sub)
             top.addView(r, Tf.ll(t = 3f))
             scene.addView(top, LayoutParams(-1, -2).apply { topMargin = Ui.dpi(14f); leftMargin = Ui.dpi(64f); rightMargin = Ui.dpi(64f) })
+            stand.addAll(listOf(room, top))
             col.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
             sheet.gravity = Gravity.CENTER_HORIZONTAL
-            sheet.addView(name, Tf.ll(Tf.M, Tf.W))
-            sheet.addView(line, Tf.ll(Tf.M, Tf.W, t = 3f))
+            texts.addView(name, Tf.ll(Tf.M, Tf.W))
+            texts.addView(line, Tf.ll(Tf.M, Tf.W, t = 3f))
+            sheet.addView(texts, Tf.ll(Tf.M, Tf.W))
             sheet.addView(buttons, Tf.ll(Tf.M, Tf.W, t = 18f))
             // (the stage goes a little behind the sheet's round corners)
             col.addView(sheet, LinearLayout.LayoutParams(-1, -2).apply { topMargin = -Ui.dpi(OVER) })
@@ -247,8 +274,8 @@ internal object Stage {
         private var up = false
         /** a pop-up dims this page: the strip behind the clock is navy again */
         var covered = false
-            set(v) { if (field != v) { field = v; CallKit.stageShown(this, up && !v) } }
-        override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; CallKit.nightShown(this, isVisible, One.PAGE); CallKit.stageShown(this, isVisible && !covered) }
+            set(v) { if (field != v) { field = v; told() } }
+        override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); up = isVisible; CallKit.nightShown(this, isVisible, One.PAGE); told() }
         override fun onDetachedFromWindow() { CallKit.nightShown(this, false); CallKit.stageShown(this, false); super.onDetachedFromWindow() }
     }
     /** the words on top take this much (dp); the stage goes this far behind the sheet's round corners */

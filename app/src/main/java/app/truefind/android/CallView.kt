@@ -409,14 +409,25 @@ class CallView(
     // The stage: before pick-up and calls that never connected (CallStageScreen)
     // ═════════════════════════════════════════════════════════════════════════
     private inner class StagePage(ctx: Context) : Stage.Page(ctx) {
-        private val mute = Stage.ctl(ctx, "Mute", CallKit.MIC_ON) { session.toggleMute() }
-        private val videoControl = Stage.ctl(ctx, "Video", CallKit.CAMERA) { if (session.video) session.toggleCam() }
-        private val speaker = Stage.ctl(ctx, "Speaker", CallKit.SPEAKER) { session.toggleSpeaker() }
-        private val btn = Stage.end(ctx, "Cancel") { onButton() }
+        private lateinit var mute: CallKit.RoundBtn
+        private lateinit var videoControl: CallKit.RoundBtn
+        private lateinit var speaker: CallKit.RoundBtn
+        private lateinit var btn: CallKit.RoundBtn
         private var action = ""
 
-        init {
+        /** the four buttons; a voice call's are as big as on the call itself, so nothing jumps when it is picked up */
+        private fun controls(voice: Boolean) {
+            val ctx = context; val sz = if (voice) 56f else 58f
+            mute = Stage.ctl(ctx, "Mute", CallKit.MIC_ON, sz) { session.toggleMute() }
+            videoControl = Stage.ctl(ctx, "Video", CallKit.CAMERA, sz) { if (session.video) session.toggleCam() }
+            speaker = Stage.ctl(ctx, "Speaker", CallKit.SPEAKER, sz) { session.toggleSpeaker() }
+            btn = Stage.end(ctx, "Cancel", if (voice) 56f else 64f) { onButton() }
+            buttons.removeAllViews()
             buttons.addView(Stage.row(ctx, mute, videoControl, speaker, btn), LayoutParams(-1, -2))
+        }
+
+        init {
+            controls(false)
             waveL.visibility = GONE; waveR.visibility = GONE   // (nobody talks yet: the rings show that it rings)
         }
 
@@ -425,6 +436,8 @@ class CallView(
             val ss = s.screenState
             val stg = if (ss == "ended") "ended" else if (ss == "ringing") "ringing" else "calling"
             val who = CallKit.firstName(s.otherName)
+            // a voice call is the white page with both of us from the first moment (owner, 30 Dec 2026); video keeps the stage
+            if (s.video == (wait != null)) { voice(!s.video); controls(!s.video) }
             title.text = if (s.video) "Video call" else "Voice call"
             val outgoing = stg != "ended" && !s.goingRandom &&
                 (s.isCaller || s.call == null || s.practice)
@@ -454,6 +467,7 @@ class CallView(
                 rings.on = true
                 action = "close"
                 btn.set("Cancel", One.RED, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.PHONE, 31f))
+                both(name.text, line.text, who, 1, false)
                 return
             }
             val st = s.settled
@@ -472,6 +486,13 @@ class CallView(
             action = if (stg == "ended") "close" else "end"
             val label = if (stg == "ended") "Close" else if (outgoing) "End" else if (s.status == "active" && !s.practice) "End" else "Cancel"
             btn.set(label, One.RED, 0f, Color.TRANSPARENT, CallKit.svg(CallKit.PHONE, 31f))
+            both(if (stg == "ended") s.settledText else if (s.error.isNotEmpty()) "Not connected" else if (stg == "ringing") "Ringing…" else "Connecting…",
+                if (stg == "ended" && (st == null || st.seconds <= 0)) "" else line.text, who, if (stg == "ended" || s.error.isNotEmpty()) 0 else if (s.isCaller || s.call == null) 1 else -1, stg == "ended")
+        }
+        private fun both(state: CharSequence, note: CharSequence, who: String, way: Int, over: Boolean) {
+            val s = session
+            wait?.bind("Voice call", state.toString(), note.toString(), who.ifEmpty { "…" }, if (s.showLeft && !s.practice && !over) s.rate else 0,
+                s.otherPhoto, s.mePhoto.ifEmpty { CallPair.mine(context) }, way, over)
         }
 
         private fun bindSwitch(button: CallKit.RoundBtn, label: String, icon: String, selected: Boolean) =
@@ -855,7 +876,7 @@ class CallView(
             person.set(s.otherPhoto)
             val talks = s.peerSpeaking && !ended
             waveL.on = talks && v; waveR.on = talks && v
-            pair?.let { it.people(s.otherPhoto, s.mePhoto); it.talk(talks, s.meSpeaking && !ended) }
+            pair?.let { it.people(s.otherPhoto, s.mePhoto.ifEmpty { CallPair.mine(context) }); it.talk(talks, s.meSpeaking && !ended) }
 
             if (!v) {
                 filmOn = false

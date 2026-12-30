@@ -52,7 +52,7 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
         words(line, Tf.s(call, "caller_city"))
         sheet.setPadding(Ui.dpi(34f), Ui.dpi(20f), Ui.dpi(34f), Ui.dpi(20f))
         val at = sheet.indexOfChild(buttons)
-        sheet.addView(CallingDots(ctx), at, Tf.ll(t = 5f))
+        if (video) sheet.addView(CallingDots(ctx), at, Tf.ll(t = 5f)) else sheet.addView(View(ctx), at, Tf.ll(1, 0))
         noteText.apply {
             gravity = Gravity.CENTER
             background = Tf.box(One.AMBER_BG, 14f)
@@ -92,6 +92,12 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
         buttons.addView(row, LayoutParams(-1, -2))
         (buttons.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dpi(22f)
         sheet.addView(CallKit.safeLine(ctx), Tf.ll(Tf.M, Tf.W, t = 16f))
+        if (!video) {
+            voice(true)
+            sheet.setPadding(Ui.dpi(34f), Ui.dpi(16f), Ui.dpi(34f), Ui.dpi(14f))
+            (buttons.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dpi(4f)
+            bindVoice()
+        }
         enter()
     }
 
@@ -106,7 +112,15 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
         }
     }
 
-    fun setPhoto(raw: String) = person.set(raw)
+    private var raw = ""
+    fun setPhoto(raw0: String) { raw = raw0; if (video) person.set(raw0) else bindVoice() }
+    /** an incoming voice call: the white page with both of us, like the call itself (owner, 30 Dec 2026) */
+    private fun bindVoice() {
+        val who = CallKit.firstName(Tf.s(call, "caller_name")).ifEmpty { "Someone" }
+        val pay = Tf.s(call, "payer_id").let { it.isNotEmpty() && it == Tf.s(call, "callee_id") }
+        wait?.bind("Incoming voice call", who, listOf(Tf.s(call, "caller_city"), if (busy) "Connecting…" else "is calling you…").filter { it.isNotEmpty() }.joinToString("\n"),
+            who, if (pay) Tf.n(call, "rate_coins").toInt() else 0, raw, CallPair.mine(context), if (busy) 0 else -1)
+    }
 
     fun note(text: String) {
         noteText.text = text
@@ -114,6 +128,7 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
     }
 
     private fun paintBusy() {
+        if (!video) bindVoice()
         rings.on = !busy
         declineBox.alpha = if (busy) .55f else 1f
         acceptBox.alpha = if (busy) .75f else 1f

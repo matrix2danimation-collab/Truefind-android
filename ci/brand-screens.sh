@@ -176,6 +176,29 @@ brand7)
   shot set-help-new $P $X settings=help,write
   shot set-help-thread $P $X settings=help,thread
   ;;
+voicewait)
+  shot vw-ringing $C ringing
+  shot vw-connecting $C connecting
+  shot vw-connected $C voice-talkp
+  shot vw-declined $C declined
+  shot vw-noanswer $C missed
+  shot vw-away $C away
+  shot vw-error $C stage-error
+  shot vw-incoming $C incoming-voice
+  shot vw-incoming-pay $C incoming-voice-pay
+  shot vw-incoming-busy $C incoming-voice-busy
+  shot vw-incoming-girl $C incoming-voice --ez tf_girl true
+  shot vw-own $C ringing --ez tf_own true
+  shot vw-find $H $X match
+  shot vw-calling $H $X calling
+  shot vw-video-ringing $C ringing-video
+  shot vw-video-incoming $C incoming-video
+  adb shell wm size 720x1280; adb shell wm density 320; sleep 3
+  shot vw-small-ringing $C ringing
+  shot vw-small-incoming $C incoming-voice
+  shot vw-small-error $C stage-error
+  adb shell wm size reset; adb shell wm density reset
+  ;;
 avatars)
   shot av-first $P $X avatar
   shot av-pick $P $X avatar-pick

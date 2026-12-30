@@ -215,8 +215,9 @@
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
 - **The connected voice call, 12 B "both together"** (owner, picked 28 Dec 2026 night, put in 29 Dec; `CallPair.kt`): **white, no purple once the
   call is connected** — the other person big at the top right, me at the lower left, the wave of voice bars between us moving with whoever
-  talks, a soft halo behind the one who talks; length at the left, Reconnect and the price beside me, the four buttons in a white card. Before it
-  is picked up (calling, ringing, incoming) and in a video call with a camera off the purple stage stays.
+  talks, a soft halo behind the one who talks; length at the left, Reconnect and the price beside me, the four buttons in a white card. **Since 30 Dec 2026
+  (he sent the film again: "ऑडियो कॉलिंग पर ये लगानी है") every page of a voice call is this one, from the first moment**: finding, calling, ringing,
+  incoming, declined, no answer (`CallWait`, in `Stage.Page.voice`). The purple stage is only for video calls now. Set `voicewait`.
 - **Home's gold Share strip on top stays** (owner, 29 Dec 2026, 19:17), also with the golden box at Home's end.
 - **Sign-up on the purple stage (owner, 29 Dec 2026, 20:59: his pick B "बैंगनी स्टेज", all five pages; `LoginStage.kt`, `WelcomeSteps.kt`,
   `VoiceStep.kt`):** each page is the purple stage (white logo, step dots, title with its second part in yellow) with the app's **own avatars

@@ -647,7 +647,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     fun myPhotoRaws(): List<String> {
         TrueFindArt.selected(MyRing.avatar)?.let { return listOf("asset:$it") }
         val full = HomeRules.originalPhoto(me)
-        return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() }
+        return listOf(HomeRules.thumbOf(me, full), full).filter { it.isNotEmpty() }.also { CallPair.remember(it) }
     }
 
     // ═════════════════ drawing the data ═════════════════

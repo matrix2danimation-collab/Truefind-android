@@ -37,6 +37,13 @@ internal open class FindingPage(ctx: Context) : Stage.Page(ctx) {
         // (no "free" / "busy" words anywhere — owner, 23 Nov evening)
         words(line, if (search) "Only people who are online right now" else "Please wait a moment")
         person.set(raws.firstOrNull { it.isNotBlank() } ?: "")
+        // a voice call: the white page with both of us, from the first moment (owner, 30 Dec 2026)
+        voice(!video)
+        wait?.let {
+            val me = CallPair.mine(context); val her = raws.firstOrNull { r -> r.isNotBlank() }.orEmpty()
+            it.bind("Voice call", if (search) "Finding someone…" else "Calling…", if (search) "Only people who are online right now" else "", n.ifEmpty { "Someone" },
+                rate, if (search || CallPair.isMine(context, her)) "" else her, me, 1)
+        }
         onCancel = stop
         cancel.visibility = if (stop != null) VISIBLE else INVISIBLE
         contentDescription = name.text
