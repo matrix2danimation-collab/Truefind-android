@@ -1584,7 +1584,7 @@ class MainActivity : ComponentActivity() {
         val open = intent.getStringExtra("tf_open").orEmpty()
         val ready = Runnable { android.util.Log.i("TFDBG", "preview open $open") }
         // the status screens and the card over the native Home (made-up data), as members see them
-        Demo.girl = intent.getBooleanExtra("tf_girl", false)
+        Demo.girl = intent.getBooleanExtra("tf_girl", false); AvatarMake.demo = intent.getBooleanExtra("tf_mixed", false)
         root.post { pages.startPreview("home", "") }
         root.postDelayed({
             if (scene.startsWith("notify")) notify.startPreview(scene) else if (scene == "rules") rules.startPreview() else status.startPreview(scene)
@@ -2093,7 +2093,7 @@ class MainActivity : ComponentActivity() {
             preview.startsWith("et") || preview.startsWith("oc") || preview.startsWith("dash") || preview.startsWith("earn") || preview.startsWith("recent")) {
             Demo.liveCrowd = intent.getBooleanExtra("tf_live_crowd", false)   // (speed test: 24 rooms of each kind)
             Demo.liveHome = intent.getBooleanExtra("tf_live_home", false)   // (test: people live now on Home, 22 Dec 2026)
-            Demo.girl = intent.getBooleanExtra("tf_girl", false)
+            Demo.girl = intent.getBooleanExtra("tf_girl", false); AvatarMake.demo = intent.getBooleanExtra("tf_mixed", false)
             Demo.admin = intent.getBooleanExtra("tf_admin_role", false)
             Showcase.test = intent.getBooleanExtra("tf_showcase", false)
             if (intent.getBooleanExtra("tf_daily_taken", false)) DemoHome.dailyTaken = true   // (test: today's coins collected → the Share strip)
@@ -2115,7 +2115,7 @@ class MainActivity : ComponentActivity() {
         }
         Demo.on = true
         Demo.premium = intent.getBooleanExtra("tf_premium", false)
-        Demo.girl = intent.getBooleanExtra("tf_girl", false)
+        Demo.girl = intent.getBooleanExtra("tf_girl", false); AvatarMake.demo = intent.getBooleanExtra("tf_mixed", false)
         Demo.noBlur = intent.getBooleanExtra("tf_noblur", false)
         Demo.noChats = intent.getBooleanExtra("tf_nochats", false)
         demoCoins()
@@ -2182,7 +2182,7 @@ class MainActivity : ComponentActivity() {
     private fun startCallPreview(scene: String) {
         callPreview = scene
         Demo.on = true
-        Demo.girl = intent.getBooleanExtra("tf_girl", false)
+        Demo.girl = intent.getBooleanExtra("tf_girl", false); AvatarMake.demo = intent.getBooleanExtra("tf_mixed", false)
         watchFrames()
         val open = intent.getStringExtra("tf_open").orEmpty()
         root.post {

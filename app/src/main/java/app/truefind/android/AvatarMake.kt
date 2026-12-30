@@ -35,15 +35,15 @@ object AvatarMake {
     val HAIRS_G = listOf("Long", "Bun", "Bob", "Braid", "Curls", "Short")
     val BEARDS = listOf("None", "Stubble", "Goatee", "Full")
     val MOUS = listOf("None", "Classic", "Thick", "Curled")
-    val GLASSES = listOf("None", "Round", "Big", "Wine", "Black", "Gold")
+    val GLASSES = listOf("None", "Round", "Big", "Purple", "Black", "Gold")
     val TOPS_B = listOf("Hoodie", "Jacket", "Polo", "Kurta", "Striped", "Sweater")
     val TOPS_G = listOf("T-shirt", "Hoodie", "Polo", "Kurta", "Dungarees", "High neck")
     val PHONES = listOf("None", "Classic", "Black", "Purple", "Red", "Yellow")
-    val EARS = listOf("None", "Hoops", "Jhumka", "Drops", "Pearls")
+    val EARS = listOf("None", "Hoops", "Studs", "Flowers", "Pearls")
     val BINDIS = listOf("None", "Red", "Maroon", "Black", "Pink", "Green")
     private val HAIR_TONES = intArrayOf(0, Ui.c("#1D1B22"), Ui.c("#8C5530"), Ui.c("#B98550"), Ui.c("#7A2E3B"), Ui.c("#8F8C96"), Ui.c("#3E58C4"), Ui.c("#6B3FA8"))
     private val TOP_TONES = intArrayOf(0, Ui.c("#2F78BE"), Ui.c("#D64854"), Ui.c("#2FB0AC"), Ui.c("#F5BE3C"), Ui.c("#3C966E"), Ui.c("#B06AD0"), Ui.c("#4A4760"))
-    private val GLASS_TONES = intArrayOf(0, 0, 0, Ui.c("#8E2F55"), Ui.c("#2C2A34"), Ui.c("#C9963A"))
+    private val GLASS_TONES = intArrayOf(0, 0, 0, Ui.c("#6C4BFF"), Ui.c("#2C2A34"), Ui.c("#C9963A"))
     private val PHONE_TONES = intArrayOf(0, 0, Ui.c("#3E3B4A"), Ui.c("#7C5CF5"), Ui.c("#D64854"), Ui.c("#F2B93A"))
     private val BINDI_TONES = intArrayOf(0, 0, Ui.c("#6E1428"), Ui.c("#231C22"), Ui.c("#E0408C"), Ui.c("#1F8A5B"))
     /** the friends' own colours, boys then girls */
@@ -76,6 +76,13 @@ object AvatarMake {
     }
     /** the letters in "truefind/avatars/av-….jpg"; null for anything else */
     fun codeOf(path: String): String? { val i = path.lastIndexOf('/'); return path.substring(i + 1).substringBeforeLast('.').takeIf { ok(it) } }
+    /** test pictures only: everybody on every page wears an own avatar */
+    @Volatile var demo = false
+    fun demoFor(name: String): String {
+        val l = of(name) ?: return name; val i = l.face
+        return if (l.girl) l.copy(hair = (i + 2) % 6, hairTone = (i * 3) % 8, glass = if (i % 3 == 1) 5 else 0, top = (i + 1) % 6, topTone = (i + 2) % 8, wear = 1 + i % 4, bindi = i % 3).code
+        else l.copy(hair = (i + 1) % 6, hairTone = (i * 2) % 8, beard = (i + 1) % 4, mous = i % 4, glass = if (i % 3 == 0) 1 else 0, top = (i + 2) % 6, topTone = (i + 1) % 8, wear = if (i % 2 == 0) 3 else 0).code
+    }
     fun back(code: String): Int = BACKS[look(code)?.back ?: 0]
 
     /** the frame everybody is put together in; the clothes end at [FOOT] of its height */
@@ -107,16 +114,17 @@ object AvatarMake {
             val own = pieces.get("$name|$half|0") ?: Photos.assets!!.open("truefind/parts/$name.webp").use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = if (half) 2 else 1 })
             }?.also { pieces.put("$name|$half|0", it) } ?: return null
-            if (tone == 0) own else tinted(own, tone).also { pieces.put(key, it) }
+            if (tone == 0) own else tinted(own, tone, if ("hairback" in name) part(name.replace("hairback", "hair"), half)?.bmp ?: own else own).also { pieces.put(key, it) }
         }
         return Part(b, at[0] * k, (at[1] + dy) * k)
     }
-    /** the piece in another colour: its own light and shade stay */
-    private fun tinted(b: Bitmap, tone: Int): Bitmap {
+    /** the piece in another colour: its own light and shade stay ([like]: how light this kind is as a whole, the same for hair in front and behind) */
+    private fun tinted(b: Bitmap, tone: Int, like: Bitmap): Bitmap {
         val w = b.width; val h = b.height; val px = IntArray(w * h)
         b.getPixels(px, 0, w, 0, 0, w, h)
         var sum = 0.0; var all = 0.0
-        for (p in px) { val a = p ushr 24; if (a != 0) { sum += grey(p).toDouble() * a; all += a } }
+        val all0 = if (like === b) px else IntArray(like.width * like.height).also { like.getPixels(it, 0, like.width, 0, 0, like.width, like.height) }
+        for (p in all0) { val a = p ushr 24; if (a != 0) { sum += grey(p).toDouble() * a; all += a } }
         val mid = if (all > 0) maxOf(1.0, sum / all) else 128.0
         val rgb = doubleArrayOf(Color.red(tone) / 255.0, Color.green(tone) / 255.0, Color.blue(tone) / 255.0)
         val table = IntArray(256) { g ->

@@ -39,7 +39,7 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
         add(Kind("Avatar", friends, { it.face }, { _, i -> AvatarMake.of(friends[i])!! }))
         add(Kind("Hair", if (girl) AvatarMake.HAIRS_G else AvatarMake.HAIRS_B, { it.hair }, { l, i -> l.copy(hair = i) }, if (girl) LONG else HEAD, 1))
         if (girl) {
-            add(Kind("Earrings", AvatarMake.EARS, { it.wear }, { l, i -> l.copy(wear = i) }))
+            add(Kind("Earrings", AvatarMake.EARS, { it.wear }, { l, i -> l.copy(wear = i) }, FACE))
             add(Kind("Bindi", AvatarMake.BINDIS, { it.bindi }, { l, i -> l.copy(bindi = i) }, FACE))
         } else {
             add(Kind("Moustache", AvatarMake.MOUS, { it.mous }, { l, i -> l.copy(mous = i) }, FACE, 1))
@@ -291,7 +291,7 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
         // what a tab's pictures show of the frame
         val HEAD = RectF(.10f, .02f, .90f, .72f)
         val LONG = RectF(.02f, .0f, .98f, .955f)
-        val FACE = RectF(.21f, .24f, .79f, .69f)
+        val FACE = RectF(.17f, .22f, .83f, .69f)
         val BODY = RectF(.06f, .30f, .94f, .955f)
     }
 }

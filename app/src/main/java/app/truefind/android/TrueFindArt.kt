@@ -19,7 +19,7 @@ object TrueFindArt {
         else -> emptyList()
     }
     fun selected(name: String?) = canonical(name)?.let { path(it) }
-    fun path(name: String) = "truefind/avatars/${canonical(name) ?: name}.jpg"
+    fun path(name: String) = "truefind/avatars/${canonical(name)?.let { if (AvatarMake.demo) AvatarMake.demoFor(it) else it } ?: name}.jpg"
     fun face(girl: Boolean, id: String): String {
         val group = if (girl) women else men
         return path(group[(HomeRules.hash(id) % group.size).toInt()])

@@ -216,6 +216,10 @@ avatars)
   sleep 5; adb exec-out screencap -p > "$OUT/av-keep-after.png"
   shot av-g-keep $P --ez tf_girl true $X avatar-mix-keep
   sleep 5; adb exec-out screencap -p > "$OUT/av-g-keep-after.png"
+  T="--ez tf_mixed true"
+  shot av-x-home $H $T; shot av-x-homeend $H $T $X bottom; shot av-x-person $H $T $X person
+  shot av-x-explore --es tf_preview explore $T; shot av-x-oc $O $T; shot av-x-chats --es tf_preview recent $T
+  shot av-x-call $C voice-talkp $T; shot av-x-ring $C ringing $T; shot av-x-in $C incoming-voice $T
   shot av-signup $L welcome-profile-female-filled
   adb shell wm size 720x1280; adb shell wm density 320; sleep 3
   shot av-small $P $X avatar-mix
