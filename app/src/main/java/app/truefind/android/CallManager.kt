@@ -685,6 +685,7 @@ class CallManager(private val act: ComponentActivity, private val root: FrameLay
         val s = scene.removePrefix("voice-").removePrefix("video-").removePrefix("voice").removePrefix("video")
         val stageScene = scene.removeSuffix("-video").removeSuffix("-voice")
         v.session.preview(if (stageScene in stageScenes) (if (stageScene == "stage-error") "error" else stageScene) else s.ifEmpty { "talkp" }, me, meFace, her, herFace)
-        if (open.isNotEmpty()) main.postDelayed({ v.previewOpen(open) }, 1200)
+        if (open == "pickup") main.postDelayed({ v.session.preview("talkp", me, meFace, her, herFace) }, 5000)
+        else if (open.isNotEmpty()) main.postDelayed({ v.previewOpen(open) }, 1200)
     }
 }

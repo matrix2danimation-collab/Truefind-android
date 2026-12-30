@@ -189,7 +189,8 @@ voicewait)
   shot vw-incoming-busy $C incoming-voice-busy
   shot vw-incoming-girl $C incoming-voice --ez tf_girl true
   shot vw-own $C ringing --ez tf_own true
-  shot vw-find $H $X match
+  shot vw-find $H $X match-voice
+  shot vw-pickup $C ringing $X pickup
   shot vw-calling $H $X calling
   shot vw-video-ringing $C ringing-video
   shot vw-video-incoming $C incoming-video

@@ -1175,6 +1175,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             "daily" -> openGift()
             "gift-scratch", "gift-open", "gift-done" -> { openGift(); main.postDelayed({ pages.gift?.preview(what.removePrefix("gift-")) }, 900) }
             "dialog" -> sheets.safety("verified")
+            "match-voice" -> sheets.showMatching("voice", "search", "") { cancelRandom() }
             "match" -> sheets.showMatching("video", "search", "") { cancelRandom() }
             "calling" -> first?.let { sheets.showMatching("voice", "direct", HomeRules.firstName(it), HomeRules.listPhoto(it, HomeRules.photoOf(it))) { cancelRandom() } }
             "toast" -> say("10 free coins added · day 2 streak")

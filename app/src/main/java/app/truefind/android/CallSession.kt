@@ -879,6 +879,7 @@ class CallSession(
                 error = "Could not connect the call. Check your internet and try again."; errorDetail = "JOIN_TIMEOUT"
             }
             else -> {
+                previewAsReal = false   // (test "pickup": it rang before)
                 practiceSec = if (scene.contains("long")) 754 else 83
                 previewStore = scene.contains("store")
                 val talk = Regex("talk([mp]+)").find(scene)?.groupValues?.get(1).orEmpty()

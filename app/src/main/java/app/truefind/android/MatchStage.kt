@@ -14,13 +14,14 @@ import android.view.View
 @SuppressLint("ViewConstructor")
 internal open class FindingPage(ctx: Context) : Stage.Page(ctx) {
     private var onCancel: (() -> Unit)? = null
+    private val safe = CallKit.safeLine(ctx)
     private val cancel = Stage.end(ctx, "Cancel") { onCancel?.invoke() }
 
     init {
         buttons.addView(cancel, LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
         // (the sheet keeps its height when there is nothing to cancel)
         buttons.minimumHeight = Ui.dpi(86f)
-        sheet.addView(CallKit.safeLine(ctx), Tf.ll(Tf.M, Tf.W, t = 14f))
+        sheet.addView(safe, Tf.ll(Tf.M, Tf.W, t = 14f))
         waveL.visibility = GONE; waveR.visibility = GONE
     }
 
@@ -39,6 +40,9 @@ internal open class FindingPage(ctx: Context) : Stage.Page(ctx) {
         person.set(raws.firstOrNull { it.isNotBlank() } ?: "")
         // a voice call: the white page with both of us, from the first moment (owner, 30 Dec 2026)
         voice(!video)
+        // (as high as the ringing page's card, so nothing jumps between the two)
+        safe.visibility = if (video) VISIBLE else GONE
+        if (!video) sheet.setPadding(Ui.dpi(10f), Ui.dpi(12f), Ui.dpi(10f), Ui.dpi(10f))
         wait?.let {
             val me = CallPair.mine(context); val her = raws.firstOrNull { r -> r.isNotBlank() }.orEmpty()
             it.bind("Voice call", if (search) "Finding someone…" else "Calling…", if (search) "Only people who are online right now" else "", n.ifEmpty { "Someone" },

@@ -35,6 +35,7 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
     private val acceptPulse = CallPulse(ctx, video)
     private val acceptBusy = FrameLayout(ctx)
     private val acceptLabel = CallKit.t(ctx, "Accept", 14f, One.INK, 700)
+    private var raw = ""   // (before init: the voice page is bound there)
     var busy = false
         set(v) { field = v; paintBusy() }
 
@@ -112,7 +113,6 @@ internal class IncomingView(ctx: Context, private val call: JSONObject, private 
         }
     }
 
-    private var raw = ""
     fun setPhoto(raw0: String) { raw = raw0; if (video) person.set(raw0) else bindVoice() }
     /** an incoming voice call: the white page with both of us, like the call itself (owner, 30 Dec 2026) */
     private fun bindVoice() {
