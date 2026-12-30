@@ -16,7 +16,8 @@ import kotlin.math.pow
 /**
  * A member's own avatar, put together from the app's own 3D friends (owner, 30 Dec 2026: "हर एक अवतार को कस्टमाइज होना चाहिए … हेयर, बाल,
  * मूछ, दाढ़ी, सभी कुछ"; the page is [AvatarPage]). The pieces (assets/truefind/parts) are cut out of the twelve friends' own pictures, so
- * a face stays the friend's face; only the beards and two moustaches are new, in the same clay look. Never draw a face by code here.
+ * a face stays the friend's face. Only what the twelve wear already: no beard and no other new piece (owner, 30 Dec 2026, 15:52:
+ * "किसी पर नया बियर्ड का डिजाइन नहीं लेके आना, जो भी फिलहाल है उसी के ऊपर करना है"). Never draw a face by code here.
  *
  * It is not a picture that is uploaded: "av-" + eleven letters + b / g, kept by the server where a friend's name stands
  * (card_avatar, shop "avatar"; the rule is also in the Truefind repo, shopCatalog.ts). Every phone puts it together itself,
@@ -24,17 +25,16 @@ import kotlin.math.pow
  */
 object AvatarMake {
     /** the numbers of the parts; their order never changes and nothing is taken out: the letters are kept by the server */
-    data class Look(val girl: Boolean = false, val face: Int = 0, val hair: Int = 0, val hairTone: Int = 0, val beard: Int = 0, val mous: Int = 0, val glass: Int = 0,
+    data class Look(val girl: Boolean = false, val face: Int = 0, val hair: Int = 0, val hairTone: Int = 0, val mous: Int = 0, val glass: Int = 0,
                     val top: Int = 0, val topTone: Int = 0, val wear: Int = 0, val bindi: Int = 0, val back: Int = 0) {
-        val code: String get() = "av-" + intArrayOf(face, hair, hairTone, beard, mous, glass, top, topTone, wear, bindi, back).joinToString("") { ('a' + it).toString() } + if (girl) "g" else "b"
+        val code: String get() = "av-" + intArrayOf(face, hair, hairTone, 0, mous, glass, top, topTone, wear, bindi, back).joinToString("") { ('a' + it).toString() } + if (girl) "g" else "b"
         /** what is kept: an untouched friend is that friend, with the own picture */
         val name: String get() = (if (girl) TrueFindArt.women else TrueFindArt.men)[face].let { n -> if (of(n) == this) n else code }
     }
 
     val HAIRS_B = listOf("Wavy", "Side", "Short", "Parted", "Curly", "Swept")
     val HAIRS_G = listOf("Long", "Bun", "Bob", "Braid", "Curls", "Short")
-    val BEARDS = listOf("None", "Stubble", "Goatee", "Full")
-    val MOUS = listOf("None", "Classic", "Thick", "Curled")
+    val MOUS = listOf("None", "Moustache")
     val GLASSES = listOf("None", "Round", "Big", "Purple", "Black", "Gold")
     val TOPS_B = listOf("Hoodie", "Jacket", "Polo", "Kurta", "Striped", "Sweater")
     val TOPS_G = listOf("T-shirt", "Hoodie", "Polo", "Kurta", "Dungarees", "High neck")
@@ -71,7 +71,7 @@ object AvatarMake {
     fun look(code: String?): Look? = if (code == null || !ok(code)) null else code.removePrefix("av-").let { c ->
         val g = c[11] == 'g'
         fun n(i: Int, size: Int) = (c[i] - 'a').let { if (it < size) it else 0 }
-        Look(g, n(0, 6), n(1, 6), n(2, HAIR_TONES.size), if (g) 0 else n(3, BEARDS.size), if (g) 0 else n(4, MOUS.size), n(5, GLASSES.size), n(6, 6), n(7, TOP_TONES.size),
+        Look(g, n(0, 6), n(1, 6), n(2, HAIR_TONES.size), if (g) 0 else n(4, MOUS.size), n(5, GLASSES.size), n(6, 6), n(7, TOP_TONES.size),
             n(8, if (g) EARS.size else PHONES.size), if (g) n(9, BINDIS.size) else 0, n(10, BACKS.size))
     }
     /** the letters in "truefind/avatars/av-….jpg"; null for anything else */
@@ -81,10 +81,11 @@ object AvatarMake {
     fun demoFor(name: String): String {
         val l = of(name) ?: return name; val i = l.face
         return if (l.girl) l.copy(hair = (i + 2) % 6, hairTone = (i * 3) % 8, glass = if (i % 3 == 1) 5 else 0, top = (i + 1) % 6, topTone = (i + 2) % 8, wear = 1 + i % 4, bindi = i % 3).code
-        else l.copy(hair = (i + 1) % 6, hairTone = (i * 2) % 8, beard = (i + 1) % 4, mous = i % 4, glass = if (i % 3 == 0) 1 else 0, top = (i + 2) % 6, topTone = (i + 1) % 8, wear = if (i % 2 == 0) 3 else 0).code
+        else l.copy(hair = (i + 1) % 6, hairTone = (i * 2) % 8, mous = i % 2, glass = if (i % 3 == 0) 1 else 0, top = (i + 2) % 6, topTone = (i + 1) % 8, wear = if (i % 2 == 0) 3 else 0).code
     }
     fun back(code: String): Int = BACKS[look(code)?.back ?: 0]
 
+    // (the fourth letter is free: always 'a')
     /** the frame everybody is put together in; the clothes end at [FOOT] of its height */
     private const val W = 784
     private const val H = 864
@@ -179,7 +180,6 @@ object AvatarMake {
         put(face)
         if (l.bindi > 0) put(part("bindi", half, BINDI_TONES[l.bindi]))
         if (!l.girl) {
-            if (l.beard > 0) part("beard_${n(l.face)}${n(l.beard)}", half, hairTone).let { if (l.beard > 1) shade(it, 4f, 5f, .3f); put(it) }
             if (l.mous > 0) part("mous_${n(l.mous)}", half, hairTone, LIP[l.face]).let { shade(it, 3f, 3f, .25f); put(it) }
         }
         shade(hair, 7f, 7f, .38f)

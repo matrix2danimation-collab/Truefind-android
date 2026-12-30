@@ -11,8 +11,7 @@ class AvatarMakeTest {
         val listed = File(dir, "parts.txt").readLines().filter { it.isNotBlank() }.map { it.split(' ')[0] }.toSet()
         val need = buildList {
             for (s in listOf("b", "g")) for (c in 'a'..'f') for (k in listOf("face", "neck", "hair", "body", "bodyback", "bodyfix")) add("${s}_${k}_$c")
-            for (c in 'a'..'f') for (k in 'b'..'d') add("beard_$c$k")
-            for (k in 'b'..'d') add("mous_$k")
+            add("mous_b")
             for (k in 'b'..'e') add("ear_$k")
             addAll(listOf("glass_round", "glass_big", "phones", "bindi", "g_hairfix_b"))
         }

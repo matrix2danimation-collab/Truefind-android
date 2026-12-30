@@ -431,7 +431,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun addPhoto() = changeAvatar()
-    /** My avatar (owner, 30 Dec 2026): the one page to pick one of the app's 3D friends and change hair, beard, clothes … */
+    /** My avatar (owner, 30 Dec 2026): the one page to pick one of the app's 3D friends and change hair, moustache, clothes … */
     fun changeAvatar() {
         if (avatarPage != null) return
         var close: () -> Unit = {}
@@ -1288,7 +1288,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         when (what) {
             "avatar" -> avatarSheet()
-            in listOf("Hair", "Moustache", "Beard", "Glasses", "Clothes", "Headphones", "Earrings", "Bindi", "Background").map { "avatar-tab-$it" } -> { avatarSheet(); avatarPage?.previewPick(if (what.endsWith("Background")) 3 else 2, what.removePrefix("avatar-tab-")) }
+            in listOf("Hair", "Moustache", "Glasses", "Clothes", "Headphones", "Earrings", "Bindi", "Background").map { "avatar-tab-$it" } -> { avatarSheet(); avatarPage?.previewPick(if (what.endsWith("Background")) 3 else if (what.endsWith("Moustache")) 1 else 2, what.removePrefix("avatar-tab-")) }
             "avatar-pick", "avatar-pick5" -> { avatarSheet(); avatarPage?.previewPick(if (what == "avatar-pick") 2 else 5) }
             // a mixed avatar ("avatar-mix": the page as it is then, "avatar-mix-keep": saved), or one tab ("avatar-tab-Hair")
             "avatar-mix", "avatar-mix-keep" -> {
@@ -1296,7 +1296,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 avatarPage?.let { a ->
                     val girl = HomeRules.genderOf(profile ?: me) == "f" || isFemale
                     val steps = if (girl) listOf(Triple(3, "Hair", 4), Triple(2, "Earrings", -1), Triple(1, "Bindi", -1), Triple(5, "Glasses", -1), Triple(1, "Clothes", 3), Triple(9, "Background", -1))
-                        else listOf(Triple(4, "Hair", 2), Triple(3, "Moustache", -1), Triple(3, "Beard", -1), Triple(1, "Glasses", -1), Triple(3, "Clothes", 1), Triple(3, "Headphones", -1), Triple(5, "Background", -1))
+                        else listOf(Triple(4, "Hair", 2), Triple(1, "Moustache", -1), Triple(1, "Glasses", -1), Triple(3, "Clothes", 1), Triple(3, "Headphones", -1), Triple(5, "Background", -1))
                     for ((i, w, t) in steps) a.previewPick(i, w, t)
                     if (what == "avatar-mix-keep") a.previewSave() else a.previewPick(steps[0].first, "Hair")
                 }

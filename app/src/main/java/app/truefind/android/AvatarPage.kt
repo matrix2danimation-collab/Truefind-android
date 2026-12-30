@@ -22,7 +22,7 @@ import android.widget.TextView
  * MY AVATAR (owner, 30 Dec 2026: "हर एक अवतार को कस्टमाइज होना चाहिए … हेयर, बाल, मूछ, दाढ़ी, सभी कुछ"): the app's own 3D friends, and every one
  * of them can be changed part by part with the pieces of the others ([AvatarMake]); the face stays the friend's own picture, no face
  * is ever drawn by code. On top the purple stage with the avatar big on its own colour, under it a white sheet: the parts as tabs
- * (Avatar · Hair · Moustache · Beard · Glasses · Clothes · Headphones · Background; girls: Avatar · Hair · Earrings · Bindi · Glasses ·
+ * (Avatar · Hair · Moustache · Glasses · Clothes · Headphones · Background; girls: Avatar · Hair · Earrings · Bindi · Glasses ·
  * Clothes · Background), six pictures of MY avatar with that part changed, and the colours. A tap changes the one on the stage at
  * once; another friend starts from that friend's own look; Save keeps it. An untouched friend is kept as the friend.
  *
@@ -43,7 +43,6 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
             add(Kind("Bindi", AvatarMake.BINDIS, { it.bindi }, { l, i -> l.copy(bindi = i) }, FACE))
         } else {
             add(Kind("Moustache", AvatarMake.MOUS, { it.mous }, { l, i -> l.copy(mous = i) }, FACE, 1))
-            add(Kind("Beard", AvatarMake.BEARDS, { it.beard }, { l, i -> l.copy(beard = i) }, FACE, 1))
         }
         add(Kind("Glasses", AvatarMake.GLASSES, { it.glass }, { l, i -> l.copy(glass = i) }, FACE))
         add(Kind("Clothes", if (girl) AvatarMake.TOPS_G else AvatarMake.TOPS_B, { it.top }, { l, i -> if (i == l.top) l else l.copy(top = i, topTone = 0) }, BODY, 2))

@@ -208,7 +208,7 @@ ocstill)
   ;;
 avatars)
   shot av-first $P $X avatar
-  for t in Hair Moustache Beard Glasses Clothes Headphones Background; do shot av-b-$t $P $X avatar-tab-$t; done
+  for t in Hair Moustache Glasses Clothes Headphones Background; do shot av-b-$t $P $X avatar-tab-$t; done
   for t in Hair Earrings Bindi Glasses Clothes; do shot av-g-$t $P --ez tf_girl true $X avatar-tab-$t; done
   shot av-mix $P $X avatar-mix
   shot av-g-mix $P --ez tf_girl true $X avatar-mix

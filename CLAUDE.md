@@ -211,9 +211,9 @@
     texts. Only the few "TF" marks (and the two small waves) are there from the start.
   - **My avatar: the app's own 3D friends, each changed part by part** (`AvatarPage.kt`, `AvatarMake.kt`, `assets/truefind/parts`; owner, 30 Dec 2026:
     "हर एक अवतार को कस्टमाइज होना चाहिए … हेयर, बाल, मूछ, दाढ़ी, सभी कुछ", "अवतार का फोटो ही सेम रहना चाहिए"): the avatar big on the purple stage on its own colour; tabs
-    Avatar · Hair · Moustache · Beard · Glasses · Clothes · Headphones · Background (girls: Earrings, Bindi, no beard), six pictures of my own avatar with
-    that part, the colours under them. The pieces are cut out of the twelve friends' pictures: the face stays the friend's. Beards and two moustaches
-    are new in the same clay look. **Never faces drawn by code** (he threw that maker of 29 Dec out). Kept as "av-" + 11 letters + b / g (server: `shopCatalog.ts`,
+    Avatar · Hair · Moustache · Glasses · Clothes · Headphones · Background (girls: Earrings, Bindi), six pictures of my own avatar with
+    that part, the colours under them. The pieces are cut out of the twelve friends' pictures: the face stays the friend's. **Only what the twelve wear
+    already** (owner, 15:52: "किसी पर नया बियर्ड का डिजाइन नहीं लेके आना, जो भी फिलहाल है उसी के ऊपर करना है"): no beard, no new moustache, no other new piece. **Never faces drawn by code** (he threw that maker of 29 Dec out). Kept as "av-" + 11 letters + b / g (server: `shopCatalog.ts`,
     a check on `UserProfile`): the order of the parts never changes, new ones go at the end. An untouched friend stays the friend. Profile's box says "Customise avatar".
   - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
