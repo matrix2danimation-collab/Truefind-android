@@ -124,7 +124,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private val wallet = WalletTicket(ctx)
     private val rv = RecyclerView(ctx)
     private val sky = ChatSky(ctx)
-    private val floating = ChatFloat(rv, sky)
     private val myFace = OpenFace(ctx, 40f)
     private val lm = LinearLayoutManager(ctx).apply { stackFromEnd = true }
     private val adapter = Adapter()
@@ -157,7 +156,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(r: RecyclerView, dx: Int, dy: Int) { if (unseen > 0 && atEnd()) { unseen = 0; paintNew() } }
         })
-        // (what hangs behind the texts is a little taller than the page: it drifts up and down)
+        // (what hangs behind the texts is a little taller than the page)
         mid.addView(sky, LayoutParams(-1, -1).apply { topMargin = -dpi(6f); bottomMargin = -dpi(6f) })
         mid.addView(rv, LayoutParams(-1, -1))
         centre.visibility = GONE
@@ -245,7 +244,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (on == shown) return
         shown = on
         visibility = if (on) VISIBLE else GONE
-        floating.run(on && appVisible); sky.move(on)
+        sky.move(on)
         if (on) paintMyFace()
         if (on) { checkAccount(); if (appVisible) start() } else { stop(15_000L); hideKeyboard(); closeSheet?.invoke(); closeSheet = null; toolsFor = "" }
     }
@@ -253,7 +252,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (v == appVisible) return
         appVisible = v
         if (!shown) return
-        floating.run(v)
         if (v) { checkAccount(); start() } else stop(0L)
     }
     fun onBack(): Boolean {
@@ -766,7 +764,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
 
     /** one text: the open face with the name under it, and beside it the bubble in the person's colour; mine is purple, at the right */
-    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatFloat.Floats, ChatLinks.Knot {
+    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatLinks.Knot {
         private var m: Msg = Msg(JSONObject())
         private val size = if (my) 58f else if (left) 88f else 70f
         private val maxW = minOf(dpi(252f), resources.displayMetrics.widthPixels - dpi(20f + size + 6f + 26f))
@@ -785,13 +783,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         private val fail = sdText(context, "Not sent · tap to try again", 13f, RED)
         private val shape = TalkBubble(left)
         private val swipe: SwipeRow
-        override val face: View get() = who
-        override val bubble: View = FrameLayout(context).apply { clipChildren = false }
-        override var seed = 0
+        val face: View get() = who
+        val bubble: View = FrameLayout(context).apply { clipChildren = false }
 
         init {
             box.layoutParams = RecyclerView.LayoutParams(-1, -2)
-            // (the faces and bubbles float a little out of their places: nothing on the way may cut them, a padding neither)
+            // (a new face or bubble pops a little over its size: nothing on the way may cut it, a padding neither)
             box.clipChildren = false; box.clipToPadding = false
             box.setPadding(0, dpi(ROOM), 0, dpi(3f))   // (above each text there is room for the dotted line)
             quote.background = rounded(if (my) Ui.c("#8468FF") else SOFT, 10f); quote.setPadding(dpi(10f), dpi(6f), dpi(10f), dpi(6f))
@@ -852,7 +849,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         private var was: Msg? = null
         fun bind(x: Msg) {
             m = x
-            seed = (x.key.ifEmpty { x.id }).hashCode() and 1023
             val j = x.j
             val text = j.optString("text")
             if (my) { open.set(pages.home.myPhotoRaws()); shape.colors(PURPLE, 0) }

@@ -204,7 +204,8 @@
   - **The bar's Live tab, 3** (`NavBar.NavLiveFace`): a face in a turning red ring with a small LIVE under it; the real live hosts' faces one
     after another, the app's friends when nobody is live (he was asked and wants exactly this, LIVE word too: 29 Dec 2026, 19:17). The other four stay plain black line icons.
   - **Open Chat, C "floating talk"** (`OpenChatFloat.kt`): white page, open faces left and right, bubbles with a tail in the person's
-    colour, mine purple at the right; a new one pops up out of the face, all float softly. They stand still while a finger scrolls.
+    colour, mine purple at the right; a new one pops up out of the face. **Then faces and bubbles stand quite still**
+    (owner, 30 Dec 2026: "ये avatar move नहीं होने चाहिए, हिल रहे हैं"; the soft floating is gone, don't bring it back).
     **The dotted lines come with the talk** (owner, 29 Dec 2026, 19:17; `ChatLinks`): none on an empty page, none for one person alone; when
     another person writes, one line runs from the last face down to the new one, then that face pops up; the lines move up with the
     texts. Only the few "TF" marks (and the two small waves) are there from the start.

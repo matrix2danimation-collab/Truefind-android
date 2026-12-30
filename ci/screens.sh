@@ -105,7 +105,7 @@ if [ "$SET" = scaleloader ]; then
   adb logcat -d -b crash > "$OUT/crash-log.txt"; adb logcat -d | grep -E "ANR in|FATAL|Exception" | grep -i truefind > "$OUT/errors.txt"; cat "$R" "$OUT/gfx.txt"; exit 0
 fi
 case "$SET" in login30|loginsmall) bash ci/login-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; loginwalk|loginwalk30|scalelogin) bash ci/login-walk.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
-case "$SET" in brand[1-9]|avatars|voicewait) bash ci/brand-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
+case "$SET" in brand[1-9]|avatars|voicewait|ocstill) bash ci/brand-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in picks|picksfilm|pickst|picks30|talk|talk30|talkfilm) bash ci/picks-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in scaleloopc30) bash ci/open-loop.sh "$APK" "$OUT" control; exit 0 ;; scaleloop|scaleloop30) bash ci/open-loop.sh "$APK" "$OUT"; exit 0 ;; esac
 case "$SET" in n28) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; n28t) bash ci/night28-screens.sh "$APK" "$OUT" "$SET"; exit $? ;; esac

@@ -200,6 +200,12 @@ voicewait)
   shot vw-small-error $C stage-error
   adb shell wm size reset; adb shell wm density reset
   ;;
+ocstill)
+  shot oc-a $O
+  for i in 1 2 3 4 5; do sleep 1; adb exec-out screencap -p > "$OUT/oc-still-$i.png"; done
+  shot oc-sent $O $X sent
+  sleep 3; adb exec-out screencap -p > "$OUT/oc-sent-after.png"
+  ;;
 avatars)
   shot av-first $P $X avatar
   shot av-pick $P $X avatar-pick

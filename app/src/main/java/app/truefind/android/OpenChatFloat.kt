@@ -1,6 +1,5 @@
 package app.truefind.android
 
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -13,75 +12,37 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
-import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.core.graphics.PathParser
 import androidx.recyclerview.widget.RecyclerView
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * Open Chat's floating look (owner, 29 Dec 2026, his pick C "तैरती बातें" and its film): open faces at both sides, each text in a
- * bubble with a tail and its person's colour, everything hanging in the air and moving a little; a new text pops in (first
- * the face, then the bubble). Behind it small voice bars and a few outlined "TF"; a dotted line runs from one person's face to
- * the next one's ([ChatLinks]).
+ * Open Chat's look (owner, 29 Dec 2026, his pick C "तैरती बातें"): open faces at both sides, each text in a bubble with a tail and
+ * its person's colour; a new text pops in (first the face, then the bubble). Behind it small voice bars and a few outlined
+ * "TF"; a dotted line runs from one person's face to the next one's ([ChatLinks]).
  *
- * Smooth: one clock moves only the places of what is on the screen (nothing is painted again), and it rests while the
- * list is scrolled, the page is away or the phone's animations are off.
+ * Once they are there, faces and bubbles stand quite still (owner, 30 Dec 2026: "ये avatar move नहीं होने चाहिए, हिल रहे हैं"): the soft
+ * floating of 29 Dec is gone, nothing here runs on a clock.
  */
-class ChatFloat(private val rv: RecyclerView, private val back: View) {
-    /** a row that floats: [face] and [bubble] drift apart from each other */
-    interface Floats { val face: View; val bubble: View; val seed: Int }
-    private var on = false
-    private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 60_000L; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { if (FrameGate.on(rv)) step((it.animatedValue as Float) * 60f) }
-    }
-    init {
-        rv.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = sync()
-            override fun onViewDetachedFromWindow(v: View) { anim.cancel() }
-        })
-    }
-    fun run(v: Boolean) { on = v; sync() }
-    private fun sync() { if (on && rv.isAttachedToWindow && !Lite.reducedMotion) { if (!anim.isStarted) anim.start() } else anim.cancel() }
-
-    // (every wave ends where it began after the 60 s, so the start over is not seen)
-    private fun step(t: Float) {
-        if (!rv.isShown || rv.windowVisibility != View.VISIBLE || ScrollCalm.busy || SpeedCheck.still || Heat.rest || rv.scrollState != RecyclerView.SCROLL_STATE_IDLE) return
-        val a = (t * W1).toDouble(); val b = (t * W2).toDouble()
-        for (i in 0 until rv.childCount) {
-            val h = rv.getChildViewHolder(rv.getChildAt(i)) as? Floats ?: continue
-            val s = h.seed
-            h.face.translationX = Ui.dp((sin(a + s * 1.7) * 2.6).toFloat()); h.face.translationY = Ui.dp((cos(b + s * 2.1) * 3.4).toFloat())
-            h.bubble.translationX = Ui.dp((sin(a + s * 1.7) * 1.7).toFloat()); h.bubble.translationY = Ui.dp((cos(b + s * 2.1) * 2.5).toFloat())
+object ChatFloat {
+    /** the face pops up, then its bubble grows out of the tail; [wait] ms first */
+    fun enter(face: View, bubble: View, left: Boolean, wait: Long) {
+        if (Lite.reducedMotion) return
+        fun pop(v: View, at: Long, ms: Long) {
+            v.animate().cancel()
+            v.scaleX = 0f; v.scaleY = 0f; v.alpha = 0f
+            v.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(at).setDuration(ms).setInterpolator(OvershootInterpolator(1.5f)).start()
         }
-        back.translationY = Ui.dp((sin(t * W3.toDouble()) * 5).toFloat())
+        pop(face, wait, 420)
+        bubble.pivotX = if (left) 0f else bubble.width.toFloat(); bubble.pivotY = Ui.dp(26f)
+        // (not laid out yet: its width is known a moment later)
+        if (bubble.width == 0) bubble.post { bubble.pivotX = if (left) 0f else bubble.width.toFloat() }
+        pop(bubble, wait + 220, 380)
     }
-
-    companion object {
-        private const val W1 = (2 * Math.PI * 8 / 60).toFloat()
-        private const val W2 = (2 * Math.PI * 9 / 60).toFloat()
-        private const val W3 = (2 * Math.PI * 6 / 60).toFloat()
-        /** the face pops up, then its bubble grows out of the tail; [wait] ms first */
-        fun enter(face: View, bubble: View, left: Boolean, wait: Long) {
-            if (Lite.reducedMotion) return
-            fun pop(v: View, at: Long, ms: Long) {
-                v.animate().cancel()
-                v.scaleX = 0f; v.scaleY = 0f; v.alpha = 0f
-                v.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(at).setDuration(ms).setInterpolator(OvershootInterpolator(1.5f)).start()
-            }
-            pop(face, wait, 420)
-            bubble.pivotX = if (left) 0f else bubble.width.toFloat(); bubble.pivotY = Ui.dp(26f)
-            // (not laid out yet: its width is known a moment later)
-            if (bubble.width == 0) bubble.post { bubble.pivotX = if (left) 0f else bubble.width.toFloat() }
-            pop(bubble, wait + 220, 380)
-        }
-        /** a row used again for another text stands still and whole */
-        fun rest(face: View, bubble: View) {
-            for (v in arrayOf(face, bubble)) { v.animate().cancel(); v.scaleX = 1f; v.scaleY = 1f; v.alpha = 1f }
-        }
+    /** a row used again for another text stands still and whole */
+    fun rest(face: View, bubble: View) {
+        for (v in arrayOf(face, bubble)) { v.animate().cancel(); v.scaleX = 1f; v.scaleY = 1f; v.alpha = 1f }
     }
 }
 
