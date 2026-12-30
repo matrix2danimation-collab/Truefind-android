@@ -209,9 +209,12 @@
     **The dotted lines come with the talk** (owner, 29 Dec 2026, 19:17; `ChatLinks`): none on an empty page, none for one person alone; when
     another person writes, one line runs from the last face down to the new one, then that face pops up; the lines move up with the
     texts. Only the few "TF" marks (and the two small waves) are there from the start.
-  - **My avatar shows only the app's own 3D friends** (`AvatarPage.kt`; owner, 30 Dec 2026, in place of the maker "C" of 29 Dec: its faces drawn by
-    code looked poor): the picked friend big on the purple stage, all six boys or girls under it on their soft shapes. Never put faces drawn by code
-    there again. An old own avatar (`me-` + parts, `AvatarMake.kt`) is still shown for whoever has one; the server still knows the letters.
+  - **My avatar: the app's own 3D friends, each changed part by part** (`AvatarPage.kt`, `AvatarMake.kt`, `assets/truefind/parts`; owner, 30 Dec 2026:
+    "हर एक अवतार को कस्टमाइज होना चाहिए … हेयर, बाल, मूछ, दाढ़ी, सभी कुछ", "अवतार का फोटो ही सेम रहना चाहिए"): the avatar big on the purple stage on its own colour; tabs
+    Avatar · Hair · Moustache · Beard · Glasses · Clothes · Headphones · Background (girls: Earrings, Bindi, no beard), six pictures of my own avatar with
+    that part, the colours under them. The pieces are cut out of the twelve friends' pictures: the face stays the friend's. Beards and two moustaches
+    are new in the same clay look. **Never faces drawn by code** (he threw that maker of 29 Dec out). Kept as "av-" + 11 letters + b / g (server: `shopCatalog.ts`,
+    a check on `UserProfile`): the order of the parts never changes, new ones go at the end. An untouched friend stays the friend. Profile's box says "Customise avatar".
   - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
 - **The connected voice call, 12 B "both together"** (owner, picked 28 Dec 2026 night, put in 29 Dec; `CallPair.kt`): **white, no purple once the

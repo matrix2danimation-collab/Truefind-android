@@ -208,11 +208,18 @@ ocstill)
   ;;
 avatars)
   shot av-first $P $X avatar
-  shot av-pick $P $X avatar-pick
-  shot av-girl $P --ez tf_girl true $X avatar-pick5
+  for t in Hair Moustache Beard Glasses Clothes Headphones Background; do shot av-b-$t $P $X avatar-tab-$t; done
+  for t in Hair Earrings Bindi Glasses Clothes; do shot av-g-$t $P --ez tf_girl true $X avatar-tab-$t; done
+  shot av-mix $P $X avatar-mix
+  shot av-g-mix $P --ez tf_girl true $X avatar-mix
+  shot av-keep $P $X avatar-mix-keep
+  sleep 5; adb exec-out screencap -p > "$OUT/av-keep-after.png"
+  shot av-g-keep $P --ez tf_girl true $X avatar-mix-keep
+  sleep 5; adb exec-out screencap -p > "$OUT/av-g-keep-after.png"
   shot av-signup $L welcome-profile-female-filled
   adb shell wm size 720x1280; adb shell wm density 320; sleep 3
-  shot av-small $P $X avatar-pick
+  shot av-small $P $X avatar-mix
+  shot av-small-back $P $X avatar-tab-Background
   adb shell wm size reset; adb shell wm density reset
   ;;
 esac

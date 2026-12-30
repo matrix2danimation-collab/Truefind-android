@@ -32,7 +32,7 @@ class PlainFace(ctx: Context) : View(ctx) {
         }
 
         private fun cut(ctx: Context, name: String): Bitmap? = made[name] ?: runCatching {
-            if (AvatarMake.ok(name)) return AvatarMake.trimmed(name)?.also { made[name] = it }
+            if (AvatarMake.ok(name)) return AvatarMake.bust(name)?.also { made[name] = it }
             val b = ctx.assets.open(TrueFindArt.sourcePath(TrueFindArt.path(name))).use { BitmapFactory.decodeStream(it) }
             val w = b.width; val h = b.height
             val px = IntArray(w * h)

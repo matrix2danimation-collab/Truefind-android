@@ -431,7 +431,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun addPhoto() = changeAvatar()
-    /** My avatar (owner, 29 Dec 2026): the one page to pick one of the app's 3D friends */
+    /** My avatar (owner, 30 Dec 2026): the one page to pick one of the app's 3D friends and change hair, beard, clothes … */
     fun changeAvatar() {
         if (avatarPage != null) return
         var close: () -> Unit = {}
@@ -872,7 +872,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         fun pair(a: View, b: View) = Tf.row(ctx).apply { addView(a, Tf.ll(0, Ui.dpi(96f), 1f)); addView(b, Tf.ll(0, Ui.dpi(96f), 1f, l = 10f)) }
         body.addView(pair(tile(Lu.Crown, "Weekly top creators", "#FFF4DC", "#B7791F") { pages.home.sheets.allCreators() },
             tile(Lu.LayoutDashboard, if (GoOnlineMode.earns(ctx)) "My money" else "My dashboard", "#F1EDFF", "#6C4BFF") { pages.go("/dashboard") }), gap(14f))
-        body.addView(pair(tile("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/>", "My avatar", "#FFE6F1", "#DB2777") { if (shopPage == null) changeAvatar() },
+        body.addView(pair(tile("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/>", "Customise avatar", "#FFE6F1", "#DB2777") { if (shopPage == null) changeAvatar() },
             tile(Lu.Share2, "Bring a friend", "#E2F6EA", "#15803D") { openDrawer("refer") }), gap(10f))
 
         // ── at the very bottom: when I joined, True Find + the version, grey, and the rights line (owner, 8 Dec 2026:
@@ -1288,7 +1288,19 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         when (what) {
             "avatar" -> avatarSheet()
+            in listOf("Hair", "Moustache", "Beard", "Glasses", "Clothes", "Headphones", "Earrings", "Bindi", "Background").map { "avatar-tab-$it" } -> { avatarSheet(); avatarPage?.previewPick(if (what.endsWith("Background")) 3 else 2, what.removePrefix("avatar-tab-")) }
             "avatar-pick", "avatar-pick5" -> { avatarSheet(); avatarPage?.previewPick(if (what == "avatar-pick") 2 else 5) }
+            // a mixed avatar ("avatar-mix": the page as it is then, "avatar-mix-keep": saved), or one tab ("avatar-tab-Hair")
+            "avatar-mix", "avatar-mix-keep" -> {
+                avatarSheet()
+                avatarPage?.let { a ->
+                    val girl = HomeRules.genderOf(profile ?: me) == "f" || isFemale
+                    val steps = if (girl) listOf(Triple(3, "Hair", 4), Triple(2, "Earrings", -1), Triple(1, "Bindi", -1), Triple(5, "Glasses", -1), Triple(1, "Clothes", 3), Triple(9, "Background", -1))
+                        else listOf(Triple(4, "Hair", 2), Triple(3, "Moustache", -1), Triple(3, "Beard", -1), Triple(1, "Glasses", -1), Triple(3, "Clothes", 1), Triple(3, "Headphones", -1), Triple(5, "Background", -1))
+                    for ((i, w, t) in steps) a.previewPick(i, w, t)
+                    if (what == "avatar-mix-keep") a.previewSave() else a.previewPick(steps[0].first, "Hair")
+                }
+            }
             "bio" -> bioSheet()
             "interests" -> interestSheet()
             "viewer" -> photos.firstOrNull()?.let { viewPhoto(it) }

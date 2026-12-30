@@ -85,7 +85,7 @@ internal object Friend {
     private val done = object : LruCache<String, Bitmap>(12 * 1024 * 1024) { override fun sizeOf(key: String, value: Bitmap) = value.byteCount }
 
     /** the friend alone, nothing behind it (worker thread) */
-    private fun bust(ctx: Context, name: String): Bitmap? = if (AvatarMake.ok(name)) AvatarMake.bust(name, 720) else busts.get(name) ?: try {
+    private fun bust(ctx: Context, name: String): Bitmap? = if (AvatarMake.ok(name)) AvatarMake.bust(name) else busts.get(name) ?: try {
         val l = looks.getValue(name)
         (if (l.big != 0) BitmapFactory.decodeResource(ctx.resources, l.big, BitmapFactory.Options().apply { inScaled = false })
         else ctx.assets.open("truefind/busts/$name.webp").use { BitmapFactory.decodeStream(it) })?.also { busts.put(name, it) }
