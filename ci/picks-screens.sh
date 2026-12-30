@@ -45,7 +45,7 @@ picksfilm)
   adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null; sleep 1
   adb shell screenrecord --size 540x1200 --time-limit 22 --bit-rate 6000000 /sdcard/f.mp4 & p=$!; sleep 1; adb shell am start -n $PKG/.MainActivity $O > /dev/null; wait $p; adb pull /sdcard/f.mp4 "$OUT/f2-openchat.mp4" > /dev/null 2>&1; snap f2-openchat
   film f3-openchat-send 9 9 $O --es tf_open sent
-  film f4-avatar 12 6 $P --es tf_open avatar-beard
+  film f4-avatar 12 6 $P --es tf_open avatar-pick
   for n in home oc; do start --es tf_preview $n; sleep 14; adb shell dumpsys gfxinfo $PKG reset > /dev/null; sleep 8; echo "== $n"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky frames:|percentile"; adb shell pidof $PKG > /dev/null && echo alive; done > "$OUT/frames.txt" 2>&1 ;;
 pickst)
   dump() { for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb exec-out cat /sdcard/u.xml > "$OUT/u.xml"; grep -q "<hierarchy" "$OUT/u.xml" && return; sleep 2; done; }
@@ -82,17 +82,17 @@ PY
   shot p10-wallet 16 --es tf_wallet tf
   shot p11-wallet-foot 18 --es tf_wallet tf --es tf_open bottom
   shot p12-avatar 14 $P --es tf_open avatar
-  shot p13-avatar-beard 14 $P --es tf_open avatar-beard
-  shot p14-avatar-colour 14 $P --es tf_open avatar-colour
-  shot p15-avatar-clothes 14 $P --es tf_open avatar-top
-  shot p16-avatar-girl 14 $P --ez tf_girl true --es tf_open avatar-beard
+  shot p13-avatar-pick 14 $P --es tf_open avatar-pick
+  shot p14-avatar-colour 14 $P --es tf_open avatar-pick5
+  shot p15-avatar-clothes 14 $P --es tf_open avatar
+  shot p16-avatar-girl 14 $P --ez tf_girl true --es tf_open avatar-pick
   shot p17-call-voice 14 --es tf_call voice-talkp
   shot p18-reconnect 14 --es tf_preview recent
   shot p19-welcome 14 --es tf_login welcome-intro
   shot p20-live 14 --es tf_preview live
   shot p21-loading-oc 5 $O --es tf_scene slow
   adb shell wm density 540; sleep 3
-  shot q01-home-small 14 $H; shot q02-oc-small 12 $O; shot q03-wallet-foot-small 18 --es tf_wallet tf --es tf_open bottom; shot q04-avatar-small 14 $P --es tf_open avatar-beard; shot q05-home-end-small 16 $H --es tf_open bottom; shot q06-call-small 14 --es tf_call voice-talkp
+  shot q01-home-small 14 $H; shot q02-oc-small 12 $O; shot q03-wallet-foot-small 18 --es tf_wallet tf --es tf_open bottom; shot q04-avatar-small 14 $P --es tf_open avatar-pick; shot q05-home-end-small 16 $H --es tf_open bottom; shot q06-call-small 14 --es tf_call voice-talkp
   adb shell wm density reset ;;
 esac
 adb logcat -d -b crash > "$OUT/crash-log.txt"; exit 0

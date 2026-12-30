@@ -449,7 +449,7 @@ internal class ProfileStep(ctx: Context, private val page: WelcomePage) : Welcom
         draw()
     }
 
-    /** the same avatar page as in the app (owner, 29 Dec 2026): a ready face or an own one; it is kept with the profile */
+    /** the same avatar page as in the app (owner, 29 Dec 2026): one of the app's 3D friends; it is kept with the profile */
     private fun chooseAvatar() {
         if (page.profileBusy) return
         LK.hideKeyboard(this)

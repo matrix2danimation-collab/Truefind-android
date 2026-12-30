@@ -431,7 +431,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     private fun addPhoto() = changeAvatar()
-    /** My avatar (owner, 29 Dec 2026): the one page to pick a ready face or put an own one together */
+    /** My avatar (owner, 29 Dec 2026): the one page to pick one of the app's 3D friends */
     fun changeAvatar() {
         if (avatarPage != null) return
         var close: () -> Unit = {}
@@ -1288,7 +1288,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         when (what) {
             "avatar" -> avatarSheet()
-            "avatar-beard", "avatar-colour", "avatar-top" -> { avatarSheet(); avatarPage?.previewPick(when (what) { "avatar-beard" -> "beard:1"; "avatar-top" -> "top:2"; else -> "colour:2" }) }
+            "avatar-pick", "avatar-pick5" -> { avatarSheet(); avatarPage?.previewPick(if (what == "avatar-pick") 2 else 5) }
             "bio" -> bioSheet()
             "interests" -> interestSheet()
             "viewer" -> photos.firstOrNull()?.let { viewPhoto(it) }

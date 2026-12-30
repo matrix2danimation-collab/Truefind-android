@@ -176,5 +176,14 @@ brand7)
   shot set-help-new $P $X settings=help,write
   shot set-help-thread $P $X settings=help,thread
   ;;
+avatars)
+  shot av-first $P $X avatar
+  shot av-pick $P $X avatar-pick
+  shot av-girl $P --ez tf_girl true $X avatar-pick5
+  shot av-signup $L welcome-profile-female-filled
+  adb shell wm size 720x1280; adb shell wm density 320; sleep 3
+  shot av-small $P $X avatar-pick
+  adb shell wm size reset; adb shell wm density reset
+  ;;
 esac
 ls "$OUT"
