@@ -73,8 +73,8 @@ internal class StageLook(
 ) {
     companion object {
         val SEAT = StageLook("seat", 392f, 204f, 152f, 252f, 1150f / 912f, .918f, 50f, 1f, front = true, most = 1.1f)
-        val POINT = StageLook("girlpoint", 346f, 246f, 152f, 232f, 1000f / 757f, .93f, 61f, 1f, front = true, taps = true)
-        val PAIR = StageLook("pair", 400f, 244f, 26f, 338f, 929f / 1150f, 1f, 122f, .5f, taps = true, lift = 22f)
+        val POINT = StageLook("girlpoint", 346f, 246f, 152f, 232f, 1000f / 757f, .93f, 61f, 1f, front = true)
+        val PAIR = StageLook("pair", 400f, 244f, 26f, 338f, 929f / 1150f, 1f, 122f, .5f, lift = 22f)
         val MIC = StageLook("mic", 400f, 270f, 2f, 236f, 1000f / 911f, 1f, 126f, 0f)
         val GIRL_CARD = StageLook("girlcard", 374f, 268f, 146f, 236f, 1000f / 767f, .948f, 70f, 1f)
         val BOY_CARD = StageLook("boycard", 374f, 268f, 142f, 244f, 1000f / 789f, .948f, 70f, 1f)
