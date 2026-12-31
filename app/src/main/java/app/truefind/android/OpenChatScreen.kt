@@ -549,7 +549,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                             adapter.notifyItemChanged(list.indexOf(m))
                         }
                     }
-                    if (needsHint()) told()   // (he wrote it with the line in sight)
+                    if (m.pay && needsHint()) told()   // (written with the line in sight)
                     takeMe(r.data.optJSONObject("me")); sending = false; pump()
                 }
                 // the short pause between two texts: it goes by itself when the pause is over
