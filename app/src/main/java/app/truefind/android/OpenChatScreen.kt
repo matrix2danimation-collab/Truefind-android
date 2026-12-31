@@ -33,6 +33,7 @@ import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONArray
@@ -92,6 +93,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         /** the room over a text (dp) */
         const val ROOM = 22f
         val LINE_MINE = Ui.c("#C9BEFF")
+        /** my sign stays this long after the last letter; the others are told this often; theirs stays this long after the last word of it */
+        const val TYPE_MS = 4000L; const val TELL_MS = 4000L; const val SOME_MS = 6500L
         const val WORDS = 200
         const val KEEP = 200               // texts kept on the page
         const val EDIT_MS = 15 * 60_000L
@@ -129,6 +132,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private val myFace = OpenFace(ctx, 40f)
     private val lm = LinearLayoutManager(ctx).apply { stackFromEnd = true }
     private val adapter = Adapter()
+    private val typing = TypingAdapter()
     private val centre = vbox(ctx, 14f, Gravity.CENTER)
     private val newPill = sdText(ctx, "", 14f, Color.WHITE)
     private val warnBox = sdText(ctx, "", 14f, One.RED, bold = false)
@@ -152,9 +156,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val col = vbox(ctx)
         col.addView(header(), lp(MATCH, WRAP))
         val mid = FrameLayout(ctx)
-        rv.layoutManager = lm; rv.adapter = adapter; rv.itemAnimator = null
+        rv.layoutManager = lm; rv.adapter = ConcatAdapter(adapter, typing); rv.itemAnimator = null
         rv.clipToPadding = false; rv.setPadding(dpi(10f), dpi(4f), dpi(10f), dpi(16f)); rv.clipChildren = false; rv.overScrollMode = OVER_SCROLL_NEVER
-        rv.addItemDecoration(ChatLinks())
         rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(r: RecyclerView, dx: Int, dy: Int) { if (unseen > 0 && atEnd()) { unseen = 0; paintNew() } }
         })
@@ -226,7 +229,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) { if (!quiet) warn(""); paintCounter() }
+                override fun afterTextChanged(s: Editable?) { if (!quiet) { warn(""); typed() }; paintCounter() }
             })
         }
         field.addView(input, lp(0, WRAP, 1f))
@@ -285,6 +288,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun stop(seatMs: Long) {
         gen++; asking = false
         main.removeCallbacks(poll)
+        myTyping(false); someTyping(false)
         dropLive()
         main.removeCallbacks(leave)
         if (room > 0) { if (seatMs <= 0) leave.run() else main.postDelayed(leave, seatMs) }
@@ -351,6 +355,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             "edit" -> change(id) { it.put("text", d.optString("text")).put("edited", true) }
             "react" -> change(id) { it.put("reactions", d.optJSONObject("reactions") ?: JSONObject()) }
             "del" -> gone(id)
+            // (nobody is told who it is; my own comes back too: that one is not "somebody")
+            "typing" -> if (d.optString("k") !in myKeys) someTyping(true)
         }
     }
 
@@ -378,6 +384,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         var at = list.size
         while (at > 0 && list[at - 1].state != OK) at--
         val end = atEnd() || lm.isSmoothScrolling
+        if (who != myId()) someTyping(false, soft = false)   // (the text is here; if another one still types, the sign is back in a moment)
         list.add(at, Msg(j).apply { popIn = 0L }); sides(); adapter.notifyItemInserted(at)
         trim()
         paintCentre()
@@ -425,7 +432,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (rv.computeVerticalScrollRange() <= rv.height) {
             // few texts, nothing above the edge: the whole talk starts where it stood
             val was = low.top + rv.translationY
-            rv.scrollToPosition(list.size - 1)
+            rv.scrollToPosition(last)
             rv.doOnPreDraw {
                 val d = was - low.top
                 if (low.parent === rv && d > 0f) { rv.animate().cancel(); rv.translationY = d; rv.animate().translationY(0f).setDuration(GLIDE).setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start() }
@@ -433,9 +440,63 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         } else lm.startSmoothScroll(object : androidx.recyclerview.widget.LinearSmoothScroller(context) {
             override fun getVerticalSnapPreference() = SNAP_TO_END
             override fun calculateSpeedPerPixel(m: android.util.DisplayMetrics) = GLIDE / (150f * m.density)
-        }.apply { targetPosition = list.size - 1 })
+        }.apply { targetPosition = last })
     }
-    private fun toEnd() { unseen = 0; paintNew(); if (list.isNotEmpty()) rv.scrollToPosition(list.size - 1) }
+    private fun toEnd() { unseen = 0; paintNew(); if (last >= 0) rv.scrollToPosition(last) }
+    /** the last row of the page: a text, or the typing sign under the texts */
+    private val last: Int get() = list.size + typing.itemCount - 1
+
+    // ── typing (owner, 31 Dec 2026): I see my own face with the dots; the others see one sign for all, without a face or a name ──
+    private var iType = false
+    private var someType = false
+    /** made-up words that go with my typing and come back with it, so that I know my own; new ones for every text, they say nothing about me */
+    private val myKeys = ArrayList<String>().apply { add(newKey()) }
+    private fun newKey() = java.util.UUID.randomUUID().toString().take(8)
+    private var toldAt = 0L
+    private var aloneTill = 0L
+    private val iStopped = Runnable { myTyping(false) }
+    private val someStopped = Runnable { someTyping(false) }
+
+    private fun typed() {
+        if (editing != null || input.text.isBlank()) { myTyping(false); return }
+        myTyping(true)
+        main.removeCallbacks(iStopped)
+        if (Demo.on) return
+        main.postDelayed(iStopped, TYPE_MS)
+        val now = SystemClock.elapsedRealtime()
+        if (!live || room <= 0 || now - toldAt < TELL_MS || now < aloneTill) return
+        toldAt = now
+        val g = gen
+        Api.invoke("openChat", JSONObject().put("action", "typing").put("k", myKeys.last())) { r ->
+            if (g != gen || !r.ok) return@invoke
+            if (r.data.optBoolean("alone")) aloneTill = SystemClock.elapsedRealtime() + 15_000L   // (nobody here to see it)
+            if (r.data.optBoolean("others")) someTyping(true)
+        }
+    }
+    private fun myTyping(on: Boolean, soft: Boolean = true) {
+        if (!on) main.removeCallbacks(iStopped)
+        if (on == iType) return
+        typeRow(on, if (someType) 1 else 0, soft) { iType = on }
+    }
+    private fun someTyping(on: Boolean, soft: Boolean = true) {
+        main.removeCallbacks(someStopped)
+        if (on && !Demo.on) main.postDelayed(someStopped, SOME_MS)
+        if (on == someType) return
+        typeRow(on, 0, soft) { someType = on }
+    }
+    /** the sign comes: the talk moves up for it; it goes: the talk comes softly down again ([soft]) */
+    private fun typeRow(on: Boolean, at: Int, soft: Boolean, set: () -> Unit) {
+        val end = atEnd()
+        val h = if (on) 0 else rv.findViewHolderForAdapterPosition(list.size + at)?.itemView?.height ?: 0
+        set()
+        if (on) typing.notifyItemInserted(at) else typing.notifyItemRemoved(at)
+        if (!end || !shown) return
+        if (on) glide()
+        else if (soft && h > 0 && !Lite.reducedMotion) rv.doOnPreDraw {
+            rv.animate().cancel(); rv.translationY = -h.toFloat()
+            rv.animate().translationY(0f).setDuration(240L).setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        }
+    }
 
     private fun paintNew() { newPill.isVisible = unseen > 0; newPill.text = if (unseen == 1) "1 new message" else "$unseen new messages" }
     private val price: Double get() = me?.optDouble("price", 1.0) ?: 1.0
@@ -519,6 +580,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val j = JSONObject().put("id", "").put("user_id", myId()).put("text", t).put("girl", girl).put("reactions", JSONObject())
             .put("client_key", "oc" + java.util.UUID.randomUUID().toString().replace("-", ""))
         if (r != null) j.put("reply_to", JSONObject().put("id", r.id).put("user_id", r.j.optString("user_id")).put("name", r.j.optString("name")).put("text", flat(r.j).take(140)))
+        myTyping(false, soft = false); myKeys.add(newKey()); if (myKeys.size > 3) myKeys.removeAt(0)
         // (coins are taken from a girl only for a text written when she knew it: the line over the box, or OK before)
         list.add(Msg(j, SENDING).apply { popIn = 0L; pay = !girl || freeOver || wasTold() }); adapter.notifyItemInserted(list.size - 1); trim()
         replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); glide()
@@ -747,15 +809,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (end) rv.post { toEnd() }
     }
 
-    // ── the dotted lines of the talk (ChatLinks): only between two different people ──
-    private fun linked(i: Int) = i > 0 && i < list.size && list[i].j.optString("user_id") != list[i - 1].j.optString("user_id") && !(mine(list[i]) && mine(list[i - 1]))
-    /** the middle of the face, from the list's left edge */
-    private fun hangs(x: Msg): Float = if (!mine(x) && x.left) dpi(10f) + Ui.dp(50f) else rv.width - dpi(10f) - Ui.dp(if (mine(x)) 29f else 41f)
-    private fun runOf(x: Msg, now: Long): Float {
+    // ── a text's dotted line (OwnLine): from the face to that person's own bubble ──
+    private fun runOf(x: Msg): Float {
         if (x.lineAt == 0L) return 1f
-        val k = (now - x.lineAt) / ChatLinks.MS
+        val k = (SystemClock.uptimeMillis() - x.lineAt) / OwnLine.MS
         if (k >= 1f) { x.lineAt = 0L; return 1f }
-        return if (k <= 0f) 0f else ChatLinks.ease(k)
+        return if (k <= 0f) 0f else OwnLine.ease(k)
     }
     private fun tintOf(x: Msg): Int = if (mine(x)) LINE_MINE else { val f = faceOf(x.j); androidx.core.graphics.ColorUtils.blendARGB(Friend.color(Friend.nameOf(f), f), Color.BLACK, .04f) }
 
@@ -768,7 +827,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     }
 
     /** one text: the open face with the name under it, and beside it the bubble in the person's colour; mine is purple, at the right */
-    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box), ChatLinks.Knot {
+    private inner class Row(box: FrameLayout, private val my: Boolean, private val left: Boolean) : RecyclerView.ViewHolder(box) {
         private var m: Msg = Msg(JSONObject())
         private val size = if (my) 58f else if (left) 88f else 70f
         private val maxW = minOf(dpi(252f), resources.displayMetrics.widthPixels - dpi(20f + size + 6f + 26f))
@@ -787,6 +846,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         private val fail = sdText(context, "Not sent · tap to try again", 13f, RED)
         private val shape = TalkBubble(left)
         private val swipe: SwipeRow
+        private val col = vbox(context, 0f, if (left) Gravity.START else Gravity.END).apply { clipChildren = false }
+        private val own = OwnLine({ ends(it) }, { runOf(m) })
         val face: View get() = who
         val bubble: View = FrameLayout(context).apply { clipChildren = false }
 
@@ -808,7 +869,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             wrap.addView(body, LayoutParams(-2, -2))
             wrap.addView(pill, LayoutParams(-2, -2, Gravity.BOTTOM or (if (left) Gravity.END else Gravity.START)).apply { leftMargin = dpi(12f); rightMargin = dpi(12f) })
             val side = if (left) Gravity.START else Gravity.END
-            val col = vbox(context, 0f, side).apply { clipChildren = false }
             col.addView(wrap, lp(WRAP, WRAP))
             col.addView(tools, lp(WRAP, WRAP, t = 6f))
             if (my) col.addView(fail, lp(WRAP, WRAP, t = 5f, r = 14f))
@@ -825,6 +885,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             val w = if (my) size else size + 12f
             if (left) { line.addView(who, lp(dpi(w), WRAP)); line.addView(col, lp(WRAP, WRAP, t = 8f)) }
             else { line.addView(col, lp(WRAP, WRAP, t = if (my) 2f else 4f)); line.addView(who, lp(dpi(w), WRAP)) }
+            line.background = own
+            line.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> own.invalidateSelf() }
             fun arrow() = ImageView(context).apply { setImageDrawable(Icon(ChatExtras.REPLY_ICON, PURPLE, 17f, 2.2f)); scaleType = ImageView.ScaleType.CENTER; background = oval(SOFT) }
             swipe = SwipeRow(context, line, arrow() to arrow(), true, { startReply(m) }, { holdMenu(m) }, { openTools("") },
                 key = "oc" + System.identityHashCode(this), target = body, onDouble = { react(m, "❤️") })
@@ -834,17 +896,19 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             if (!my) { who.setOnClickListener { person(m) }; Ui.pressable(open, .95f); open.setOnClickListener { person(m) } }
             fail.setOnClickListener { m.state = SENDING; m.tries = 0; indexOfMsg()?.let { adapter.notifyItemChanged(it) }; pump() }
         }
-        // ── the dotted line to the face before (ChatLinks) ──
-        private fun at() = bindingAdapterPosition.takeIf { it in list.indices && list[it] === m } ?: list.indexOf(m)
-        override val faceX: Float get() = hangs(m)
-        override val faceTop: Float get() = Ui.dp(ROOM + 5f)
-        override val faceFoot: Float get() = Ui.dp(ROOM) + if (my) Ui.dp(size * .9f) else who.height.toFloat()
-        override val tint: Int get() = tintOf(m)
-        override fun before(): Float { val i = at(); return if (linked(i)) hangs(list[i - 1]) else -1f }
-        override fun after(): Float { val i = at(); return if (i >= 0 && linked(i + 1)) hangs(list[i + 1]) else -1f }
-        override fun run(now: Long) = runOf(m, now)
-        override fun nextTint(): Int = tintOf(list[at() + 1])
-        override fun nextRun(now: Long): Float = runOf(list[at() + 1], now)
+        /** where my dotted line starts (at the face) and ends (under the bubble) */
+        private fun ends(e: FloatArray): Boolean {
+            if (body.width == 0 || tools.isVisible || fail.isVisible) return false
+            val tail = Ui.dp(TalkBubble.TAIL); val x = (col.left + bubble.left + body.left).toFloat()
+            val l = x + if (left) tail else 0f; val r = x + body.width - if (left) 0f else tail
+            val inside = minOf((r - l) * .5f, Ui.dp(104f))
+            e[2] = if (left) l + inside else r - inside
+            e[3] = col.top + bubble.top + body.bottom + Ui.dp(3f)
+            val face = Ui.dp(size); val mid = who.left + open.left + face / 2f
+            if (e[3] < who.top + face * .86f) { e[0] = mid + (if (left) 1f else -1f) * face * .40f; e[1] = who.top + face * .84f }
+            else { e[0] = mid; e[1] = who.bottom + Ui.dp(4f) }   // (a tall bubble: from under the name)
+            return true
+        }
 
         /** wrote something in the last five minutes */
         fun paintDot() { if (!my) dot.isVisible = System.currentTimeMillis() - SdRules.ms(m.j.optString("created_date")) < 5 * 60_000L }
@@ -863,11 +927,11 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 shape.colors(Color.WHITE, androidx.core.graphics.ColorUtils.blendARGB(Friend.color(Friend.nameOf(f), f), Color.BLACK, .06f))
             }
             if (x.popIn >= 0L) {
-                // first the line runs here from the one who wrote before, then the face pops up at its end
-                val linked = !Lite.reducedMotion && linked(list.indexOf(x))
-                x.lineAt = if (linked) SystemClock.uptimeMillis() + x.popIn else 0L
-                ChatFloat.enter(who, bubble, left, x.popIn + if (linked) 300L else 0L); x.popIn = -1L
+                // first the face, then its bubble, then the line from the one to the other
+                x.lineAt = if (Lite.reducedMotion) 0L else SystemClock.uptimeMillis() + x.popIn + 520L
+                ChatFloat.enter(who, bubble, left, x.popIn); x.popIn = -1L
             } else if (indexOfMsg() != null && was !== x) ChatFloat.rest(who, bubble)
+            own.tint = tintOf(x)
             val again = was === x
             was = x
             val q = j.optJSONObject("reply_to")
@@ -909,6 +973,34 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         }
     }
 
+    // ═════════════════ the typing sign ═════════════════
+    private inner class TypingAdapter : RecyclerView.Adapter<TypingRow>() {
+        override fun getItemCount() = (if (someType) 1 else 0) + (if (iType) 1 else 0)
+        override fun getItemViewType(position: Int) = if (someType && position == 0) 0 else 1
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int) = TypingRow(hbox(context, 0f, (if (type == 1) Gravity.END else Gravity.START) or Gravity.TOP), type == 1)
+        override fun onBindViewHolder(h: TypingRow, position: Int) = h.bind()
+    }
+    /** mine: my face and the dots in a bubble, at the right; somebody else's: only the dots, never who */
+    private inner class TypingRow(row: LinearLayout, private val my: Boolean) : RecyclerView.ViewHolder(row) {
+        private val face = OpenFace(context, 58f)
+        private val bubble = FrameLayout(context)
+        init {
+            row.layoutParams = RecyclerView.LayoutParams(-1, -2)
+            row.clipChildren = false; row.clipToPadding = false; row.setPadding(0, dpi(14f), 0, dpi(3f))
+            bubble.addView(TypingDots(context, if (my) PURPLE else Ui.c("#8F88AD")), LayoutParams(-2, -2))
+            if (my) {
+                bubble.background = TalkBubble(false).apply { colors(Color.WHITE, LINE_MINE) }
+                bubble.setPadding(dpi(15f), dpi(11f), dpi(15f + TalkBubble.TAIL), dpi(14f))
+                row.addView(bubble, lp(WRAP, WRAP, t = 2f)); row.addView(face, lp(dpi(58f), dpi(58f)))
+            } else {
+                bubble.background = rounded(Color.WHITE, 21f, 1.5f, EDGE); bubble.setPadding(dpi(16f), dpi(11f), dpi(16f), dpi(11f))
+                row.addView(bubble, lp(WRAP, WRAP, l = 6f))
+            }
+            row.contentDescription = if (my) "You are typing" else "Someone is typing"
+        }
+        fun bind() { if (my) face.set(pages.home.myPhotoRaws()); ChatFloat.enter(face, bubble, !my, 0L) }
+    }
+
     // ═════════════════ test pictures ═════════════════
     fun previewOpen(action: String) {
         val my = list.lastOrNull { mine(it) }
@@ -924,6 +1016,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             "reply" -> her?.let { startReply(it) }
             "edit" -> my?.let { startEdit(it) }
             "emoji" -> emojiBtn.performClick()
+            "typing" -> { told(); input.setText("Haan sahi baat"); input.setSelection(input.text.length) }
+            "someone" -> { told(); repeat(3) { onLive(JSONObject().put("t", "typing").put("k", "p$it")) } }
+            "bothtype" -> { previewOpen("typing"); previewOpen("someone") }
+            "mykey" -> { told(); onLive(JSONObject().put("t", "typing").put("k", myKeys.last())) }
+            "typesend" -> { previewOpen("bothtype"); main.postDelayed({ send() }, 1200) }
+            "typestop" -> { previewOpen("bothtype"); main.postDelayed({ input.setText(""); someTyping(false) }, 1200) }
             "low" -> lowCoins("")
             "first" -> { prefs.edit { clear() }; paintFoot() }
             "firstsent" -> { prefs.edit { clear() }; paintFoot(); setInput("Hello sabko"); send() }

@@ -207,9 +207,10 @@
   - **Open Chat, C "floating talk"** (`OpenChatFloat.kt`): white page, open faces left and right, bubbles with a tail in the person's
     colour, mine purple at the right; a new one pops up out of the face. **Then faces and bubbles stand quite still**
     (owner, 30 Dec 2026: "ये avatar move नहीं होने चाहिए, हिल रहे हैं"; the soft floating is gone, don't bring it back).
-    **The dotted lines come with the talk** (owner, 29 Dec 2026, 19:17; `ChatLinks`): none on an empty page, none for one person alone; when
-    another person writes, one line runs from the last face down to the new one, then that face pops up; the lines move up with the
-    texts. Only the few "TF" marks (and the two small waves) are there from the start.
+    **A dotted line joins a face only to its own bubble** (owner, 31 Dec 2026, 14:08; `OwnLine`), never one person's face to another's.
+    Only the few "TF" marks (and the two small waves) are there from the start.
+    **Typing** (same day, his picture; `TypingDots`): while I type I see my own face with three moving dots at the right; the others see
+    **one** sign for all who type (one or ten), only the dots: no face, no name. Nobody types = no sign. The server never says who (`typing` of openChat).
   - **My avatar: the app's own 3D friends, each changed part by part** (`AvatarPage.kt`, `AvatarMake.kt`, `assets/truefind/parts`; owner, 30 Dec 2026:
     "हर एक अवतार को कस्टमाइज होना चाहिए … हेयर, बाल, मूछ, दाढ़ी, सभी कुछ", "अवतार का फोटो ही सेम रहना चाहिए"): the avatar big on the purple stage on its own colour; tabs
     Avatar · Hair · Moustache · Glasses · Clothes · Headphones · Background (girls: Earrings, Bindi), six pictures of my own avatar with

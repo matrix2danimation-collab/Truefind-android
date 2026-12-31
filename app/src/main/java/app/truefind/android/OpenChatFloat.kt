@@ -15,15 +15,14 @@ import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import androidx.core.graphics.PathParser
-import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Open Chat's look (owner, 29 Dec 2026, his pick C "तैरती बातें"): open faces at both sides, each text in a bubble with a tail and
  * its person's colour; a new text pops in (first the face, then the bubble). Behind it small voice bars and a few outlined
- * "TF"; a dotted line runs from one person's face to the next one's ([ChatLinks]).
+ * "TF"; a dotted line runs from a face to its own bubble ([OwnLine]).
  *
  * Once they are there, faces and bubbles stand quite still (owner, 30 Dec 2026: "ये avatar move नहीं होने चाहिए, हिल रहे हैं"): the soft
- * floating of 29 Dec is gone, nothing here runs on a clock.
+ * floating of 29 Dec is gone. Only the typing dots move ([TypingDots]).
  */
 object ChatFloat {
     /** the face pops up, then its bubble grows out of the tail; [wait] ms first */
@@ -81,67 +80,66 @@ class TalkBubble(private val left: Boolean) : Drawable() {
 }
 
 /**
- * The dotted lines of the talk (owner, 29 Dec 2026, 19:17): none on an empty page and none for the first person alone. When
- * somebody else answers, a line runs from the last face down to the new one, and then that face pops up; so the line grows on
- * with the talk, and it moves up together with the texts. The same person twice: no line between.
+ * The dotted line of one text (owner, 31 Dec 2026: "प्रोफाइल को उसको कनेक्ट करने की बजाय वो लाइन खुद के मैसेज को कनेक्ट करे"): from a
+ * person's face, in a small bow, to the foot of that person's own bubble. Never from one face to another one's.
  *
- * It belongs to the list's own drawing (under the rows): a scroll costs a few dots, a quiet page nothing.
+ * It is the row's own background, so it moves with its text (a swipe, a scroll) and a quiet page draws nothing.
  */
-class ChatLinks : RecyclerView.ItemDecoration() {
-    /** a row of the talk, as the line sees it */
-    interface Knot {
-        /** the face's middle from the list's left edge, its top and the foot of its name from the row's top */
-        val faceX: Float; val faceTop: Float; val faceFoot: Float
-        val tint: Int
-        /** does a line come to this row from the one before / go on to the next one? where that other face hangs (x), or −1 */
-        fun before(): Float; fun after(): Float
-        /** 0 … 1: how far the line to this row has run */
-        fun run(now: Long): Float
-        fun nextTint(): Int; fun nextRun(now: Long): Float
-    }
+class OwnLine(
+    /** the line's start (x, y) and end (x, y) in the row; false: no line now */
+    private val ends: (FloatArray) -> Boolean,
+    /** 0 … 1: how far it has run */
+    private val run: () -> Float,
+) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = Ui.dp(2.8f) }
     private val pts = FloatArray(2 * 120)
-    override fun onDraw(c: Canvas, rv: RecyclerView, state: RecyclerView.State) {
-        val now = android.os.SystemClock.uptimeMillis(); var moving = false
-        for (i in 0 until rv.childCount) {
-            val v = rv.getChildAt(i); val k = rv.getChildViewHolder(v) as? Knot ?: continue
-            val from = k.before()
-            if (from >= 0f) {
-                val run = k.run(now); if (run < 1f) moving = true
-                // the face before: the row over this one, or (when it is off the screen) a little over this row
-                val up = if (i > 0) rv.getChildAt(i - 1) else null
-                val foot = (up?.let { rv.getChildViewHolder(it) } as? Knot)?.let { up.top + it.faceFoot } ?: (v.top - Ui.dp(3f))
-                line(c, from, foot, k.faceX, v.top + k.faceTop, run, k.tint)
-            }
-            // the last row on the screen: its line goes on to the one under the edge
-            if (i == rv.childCount - 1) { val to = k.after(); if (to >= 0f) line(c, k.faceX, v.top + k.faceFoot, to, v.bottom + Ui.dp(27f), k.nextRun(now), k.nextTint()) }
-        }
-        if (moving) rv.postInvalidateOnAnimation()
-    }
-    /** small dots, evenly set, along a soft S from one face to the next, as far as it has [run] */
-    private fun line(c: Canvas, x0: Float, y0: Float, x3: Float, y3: Float, run: Float, tint: Int) {
-        if (run <= 0f) return
-        val dx = x3 - x0; val sag = Ui.dp(15f)
-        val x1 = x0 + dx * .22f; val y1 = y0 + sag; val x2 = x3 - dx * .30f; val y2 = y3 - sag
+    private val e = FloatArray(4)
+    var tint: Int get() = p.color; set(v) { p.color = v; invalidateSelf() }
+    override fun draw(c: Canvas) {
+        val far = run()
+        if (far < 1f) invalidateSelf()
+        if (far <= 0f || !ends(e)) return
+        val dx = e[2] - e[0]; val low = maxOf(e[1], e[3]) + Ui.dp(17f)
+        val x1 = e[0] + dx * .12f; val x2 = e[2] - dx * .06f
         val gap = Ui.dp(8f); var t = 0f; var n = 0
-        while (t <= run && n < pts.size - 1) {
+        while (t <= far && n < pts.size - 1) {
             val u = 1f - t
-            pts[n++] = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3
-            pts[n++] = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3
-            val sx = 3 * u * u * (x1 - x0) + 6 * u * t * (x2 - x1) + 3 * t * t * (x3 - x2)
-            val sy = 3 * u * u * (y1 - y0) + 6 * u * t * (y2 - y1) + 3 * t * t * (y3 - y2)
+            pts[n++] = u * u * u * e[0] + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * e[2]
+            pts[n++] = u * u * u * e[1] + 3 * u * u * t * low + 3 * u * t * t * low + t * t * t * e[3]
+            val sx = 3 * u * u * (x1 - e[0]) + 6 * u * t * (x2 - x1) + 3 * t * t * (e[2] - x2)
+            val sy = 3 * u * u * (low - e[1]) + 3 * t * t * (e[3] - low)
             t += gap / maxOf(Ui.dp(20f), kotlin.math.hypot(sx, sy))
         }
-        p.color = tint
         c.drawPoints(pts, 0, n, p)
     }
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(cf: ColorFilter?) {}
+    @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
     companion object {
-        const val MS = 460f
+        const val MS = 420f
         fun ease(x: Float): Float = (1f - x).let { 1f - it * it * it }
     }
 }
 
-/** what hangs behind the texts from the start: three outlined "TF" and two small voice bars that move (the dotted lines come only with the talk: [ChatLinks]) */
+/** three dots that rise one after another: somebody is typing (they move only while they are on the screen) */
+@SuppressLint("ViewConstructor")
+class TypingDots(ctx: Context, tint: Int) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tint }
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(Ui.dpi(38f), Ui.dpi(20f))
+    override fun onDraw(c: Canvas) {
+        val still = Lite.reducedMotion; val at = (android.os.SystemClock.uptimeMillis() % 1200L) / 1200f
+        for (i in 0 until 3) {
+            val k = ((at - i * .15f + 1f) % 1f) / .45f
+            val up = if (still || k >= 1f) 0f else kotlin.math.sin(k * Math.PI).toFloat()
+            p.alpha = 150 + (105 * up).toInt()
+            c.drawCircle(Ui.dp(5f + i * 14f), height / 2f + Ui.dp(1.5f) - Ui.dp(4.5f) * up, Ui.dp(4.2f), p)
+        }
+        if (!still && isShown) postInvalidateOnAnimation()
+    }
+    override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible) invalidate() }
+}
+
+/** what hangs behind the texts from the start: three outlined "TF" and two small voice bars that move (the dotted lines come only with the texts: [OwnLine]) */
 @SuppressLint("ViewConstructor")
 class ChatSky(ctx: Context) : FrameLayout(ctx) {
     private var pic: Bitmap? = null

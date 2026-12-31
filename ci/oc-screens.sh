@@ -51,6 +51,14 @@ shot oc09c-first-girl 5 $P oc --ez tf_girl true --es tf_open first
 shot oc09d-girl-free-over 5 $P oc --ez tf_girl true --es tf_scene freeover
 shot oc09e-girl-pays 5 $P oc --ez tf_girl true --es tf_scene freeover --es tf_open sent
 shot oc09f-girl-low 3 $P oc --ez tf_girl true --es tf_scene freeover --es tf_open low
+shot oc24-typing-me 4 $P oc --es tf_open typing
+shot oc25-typing-someone 4 $P oc --es tf_open someone
+shot oc26-typing-both 4 $P oc --es tf_open bothtype
+shot oc27-my-own-echo 4 $P oc --es tf_open mykey
+shot oc28-typing-sent 5 $P oc --es tf_open typesend
+shot oc29-typing-stop 5 $P oc --es tf_open typestop
+shot oc30-typing-empty 4 $P oc --es tf_scene empty --es tf_open typing
+shot oc31-talk 16 $P oc --es tf_scene empty --es tf_open talk
 shot oc10-low 3 $P oc --es tf_open low
 shot oc11-number 3 $P oc --es tf_open number
 shot oc12-abuse 4 $P oc --es tf_open abuse
