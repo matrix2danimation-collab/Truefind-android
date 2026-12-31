@@ -57,7 +57,7 @@ object OpenChatArt {
 
 /**
  * OPEN CHAT (owner, 22 Dec 2026: "ओपन चैट … एक्सपर्ट टॉक की जगह") — one chat for everyone in the app, the bar's fourth page.
- * A boy's text is 1 bought coin, a girl has 30 free texts a day. The page is WhatsApp-like: swipe = reply, one tap =
+ * A boy's text is 1 bought coin, a girl has 30 free texts a day and then goes on with coins right here (31 Dec 2026). The page is WhatsApp-like: swipe = reply, one tap =
  * Edit · Copy, two taps = ❤️, a long press = the emojis and Reply / Copy / Delete message (or Report / Block).
  * A tap on a person shows only Reconnect (no voice or video call here).
  *
@@ -72,6 +72,8 @@ object OpenChatArt {
 class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
     private class Msg(var j: JSONObject, var state: Int = OK) {
         var tries = 0
+        /** the writer knows that this text may use coins */
+        var pay = false
         val at = SystemClock.elapsedRealtime()
         /** where the person's face hangs: at the left (the bigger ones) or at the right; the same person keeps the side in a run */
         var left = true
@@ -384,7 +386,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun trim() { if (list.size > KEEP) { val n = list.size - KEEP; repeat(n) { list.removeAt(0) }; adapter.notifyItemRangeRemoved(0, n) } }
     private fun takeAll(a: JSONArray, from: Long, moved: Boolean) {
         val end = atEnd() || !loaded || moved
-        val got = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("user_id") !in hidden }
+        val got = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("user_id") !in hidden }.takeLast(KEEP)
         val ids = got.mapTo(HashSet()) { it.optString("id") }
         val keys = got.mapNotNullTo(HashSet()) { it.optString("client_key").ifEmpty { null } }
         // kept: what came live while the question was on its way, and my texts still going
@@ -437,14 +439,17 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
 
     private fun paintNew() { newPill.isVisible = unseen > 0; newPill.text = if (unseen == 1) "1 new message" else "$unseen new messages" }
     private val price: Double get() = me?.optDouble("price", 1.0) ?: 1.0
-    private fun needsHint() = !girl && price > 0 && !prefs.getBoolean("told_${myId()}", false)
+    /** a girl's free texts are over for today: from here a text uses coins, as a boy's does */
+    private val freeOver: Boolean get() = girl && me.let { it != null && it.optInt("free_left") <= 0 }
+    private fun wasTold() = prefs.getBoolean("told_${myId()}", false)
+    private fun needsHint() = (!girl || freeOver) && price > 0 && !wasTold()
     private fun told() { prefs.edit { putBoolean("told_${myId()}", true) }; hint.isVisible = false }
     private fun paintFoot() {
         val m = me
         hint.isVisible = needsHint()
-        hintText.text = LK.n(price.toLong()).let { if (it == "1") "Each text uses 1 coin" else "Each text uses $it coins" }
+        hintText.text = LK.n(price.toLong()).let { (if (freeOver) "Free texts are over. " else "") + if (it == "1") "Each text uses 1 coin" else "Each text uses $it coins" }
         foot.isVisible = m != null && girl
-        if (m != null && girl) m.optInt("free_left").let { foot.text = if (it == 1) "1 free text left today" else "$it free texts left today" }
+        if (m != null && girl) m.optInt("free_left").let { foot.text = when { it <= 0 -> "Free texts come back tomorrow"; it == 1 -> "1 free text left today"; else -> "$it free texts left today" } }
     }
     private fun paintCounter() {
         val n = words(input.text.toString())
@@ -507,18 +512,15 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (DIGITS.containsMatchIn(t)) { warn("Numbers can't be shared in Open Chat."); return }
         editing?.let { saveEdit(it, t); return }
         val m = me
-        if (m != null) {
-            if (girl) { if (m.optInt("free_left") <= 0) { warn("Your free texts for today are used. They come back tomorrow."); return } }
-            else {
-                if (price > 0 && m.optDouble("coins", 0.0) < price) { lowCoins(""); return }
-            }
-        }
-        if (list.count { it.state == SENDING } >= 3) { say("One moment, your last texts are still going."); return }
+        if (m != null && (!girl || freeOver) && price > 0 && m.optDouble("coins", 0.0) < price) { lowCoins(""); return }
+        // (a text shows at once and goes by itself; this many waiting means the internet is gone)
+        if (list.count { it.state == SENDING } >= 15) { say("One moment, your last texts are still going."); return }
         val r = replyTo
         val j = JSONObject().put("id", "").put("user_id", myId()).put("text", t).put("girl", girl).put("reactions", JSONObject())
             .put("client_key", "oc" + java.util.UUID.randomUUID().toString().replace("-", ""))
         if (r != null) j.put("reply_to", JSONObject().put("id", r.id).put("user_id", r.j.optString("user_id")).put("name", r.j.optString("name")).put("text", flat(r.j).take(140)))
-        list.add(Msg(j, SENDING).apply { popIn = 0L }); adapter.notifyItemInserted(list.size - 1)
+        // (coins are taken from a girl only for a text written when she knew it: the line over the box, or OK before)
+        list.add(Msg(j, SENDING).apply { popIn = 0L; pay = !girl || freeOver || wasTold() }); adapter.notifyItemInserted(list.size - 1); trim()
         replyTo = null; setInput(""); warn(""); paintBar(); paintCentre(); glide()
         pump()
     }
@@ -531,7 +533,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val m = list.firstOrNull { it.state == SENDING } ?: return
         sending = true
         val acc = account
-        val p = JSONObject().put("action", "send").put("text", m.j.optString("text")).put("client_key", m.key)
+        val p = JSONObject().put("action", "send").put("text", m.j.optString("text")).put("client_key", m.key).put("pay", m.pay)
         m.j.optJSONObject("reply_to")?.let { p.put("reply_to_id", it.optString("id")) }
         Api.invokeSend("openChat", p) { r ->
             if (acc != account) { sending = false; return@invokeSend }
@@ -567,7 +569,9 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         if (input.text.isBlank() && editing == null) setInput(out.joinToString(" ") { it.j.optString("text") }.take(1600))
         paintCentre()
         val say = d.optString("message").takeIf { it.isNotEmpty() && it.length < 200 } ?: "Something went wrong. Please try again."
-        if (err == "coins") lowCoins(if (d.optDouble("free_coins", 0.0) >= 1) say else "") else warn(say)
+        // (free texts just ended: the words are back in the box, the line over it says what the next Send uses)
+        if (err == "free_over" && price > 0) warn("")
+        else if (err == "coins") lowCoins(if (d.optDouble("free_coins", 0.0) >= 1) say else "") else warn(say)
         pump()
     }
     private fun saveEdit(m: Msg, t: String) {
@@ -718,8 +722,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun lowCoins(why: String) = sheet { p, close ->
         p.gravity = Gravity.CENTER_HORIZONTAL
         p.addView(ShineCoin(context), lp(dpi(72f), dpi(72f), b = 10f))
-        p.addView(title("Your coins are finished"), lp(MATCH, WRAP))
-        p.addView(note(why.ifEmpty { "You can keep reading for free. Add coins to write again." }), lp(MATCH, WRAP, t = 8f))
+        p.addView(title(if (girl) "Free texts are over" else "Your coins are finished"), lp(MATCH, WRAP))
+        p.addView(note(why.ifEmpty { if (girl) "Add coins to write now. Your free texts come back tomorrow." else "You can keep reading for free. Add coins to write again." }), lp(MATCH, WRAP, t = 8f))
         p.addView(big("Add coins") { close(); pages.go("/wallet") }, lp(MATCH, dpi(One.BTN), t = 20f))
         p.addView(plain("Keep reading") { close() }, lp(MATCH, dpi(46f), t = 4f))
     }
@@ -878,7 +882,6 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             val tail = dpi(TalkBubble.TAIL)
             if (bigOne) body.setPadding(tail, 0, tail, 0) else body.setPadding(dpi(14f) + (if (left) tail else 0), dpi(11f), dpi(14f) + (if (left) 0 else tail), dpi(14f))
             edited.isVisible = j.optBoolean("edited") && !bigOne
-            body.alpha = if (x.state == SENDING) .6f else 1f
             body.contentDescription = if (my) "You: $text" else "${j.optString("name")}: $text"
             val re = reactionsText(j.optJSONObject("reactions"))
             // (a new ❤️ jumps up)
@@ -948,7 +951,7 @@ object OpenChatDemo {
             .put("name", if (mine) "Ankit" else who).put("avatar", if (mine) "" else who).put("girl", girl).put("text", text).put("reactions", re).put("edited", false)
             .apply { if (reply != null) put("reply_to", JSONObject().put("id", reply.optString("id")).put("user_id", reply.optString("user_id")).put("name", reply.optString("name")).put("text", reply.optString("text"))) }
     }
-    private fun me() = JSONObject().put("girl", Demo.girl).put("free_left", if (Demo.girl) 27 else 0).put("price", if (Demo.girl) 0 else 1).put("coins", if (scene == "nocoins") 0 else 1250)
+    private fun me() = JSONObject().put("girl", Demo.girl).put("free_left", if (Demo.girl && scene != "freeover") 27 else 0).put("price", if (Demo.girl && scene != "freeover") 0 else 1).put("coins", if (scene == "nocoins") 0 else 1250)
     fun talk(): List<JSONObject> {
         val s = msg("Sneha", true, "Hi! Kaun kaun jaag raha hai?", 0)
         return listOf(s, msg("Kabir", false, "Main, aur chai bhi khatam 😅", 0, reply = s), msg("Priya", true, "Koi acchi movie batao", 0), msg("Rohan", false, "Comedy dekho, mood accha rahega", 0),
