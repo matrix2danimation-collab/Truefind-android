@@ -94,7 +94,7 @@ class OwnLine(
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = Ui.dp(2.8f) }
     private val pts = FloatArray(2 * 120)
     private val e = FloatArray(4)
-    var tint: Int get() = p.color; set(v) { p.color = v; invalidateSelf() }
+    fun paint(color: Int) { p.color = color; invalidateSelf() }
     override fun draw(c: Canvas) {
         val far = run()
         if (far < 1f) invalidateSelf()

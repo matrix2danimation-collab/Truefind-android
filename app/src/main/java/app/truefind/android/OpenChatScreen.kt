@@ -931,7 +931,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                 x.lineAt = if (Lite.reducedMotion) 0L else SystemClock.uptimeMillis() + x.popIn + 520L
                 ChatFloat.enter(who, bubble, left, x.popIn); x.popIn = -1L
             } else if (indexOfMsg() != null && was !== x) ChatFloat.rest(who, bubble)
-            own.tint = tintOf(x)
+            own.paint(tintOf(x))
             val again = was === x
             was = x
             val q = j.optJSONObject("reply_to")
