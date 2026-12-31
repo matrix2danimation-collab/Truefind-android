@@ -672,7 +672,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
             for (r in listOf("Abuse", "Spam", "Sexual content", "Sharing contact details", "Other")) p.addView(One.menuRow(context, null, r) {
                 close()
                 Api.invoke("openChat", JSONObject().put("action", "report").put("id", m.id).put("reason", r)) { x ->
-                    if (x.ok || x.status == 404) { hide(m.j.optString("user_id")); say("Thank you. Our team will check it.") } else say("Couldn't send the report. Please try again.")
+                    if (x.ok || x.status == 404) { hide(m.j.optString("user_id")); say("Thank you. You won't see their texts any more.") } else say("Couldn't send the report. Please try again.")
                 }
             }, lp(MATCH, WRAP))
         }
