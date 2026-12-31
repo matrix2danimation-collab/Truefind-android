@@ -206,8 +206,39 @@ ocstill)
   shot oc-sent $O $X sent
   sleep 3; adb exec-out screencap -p > "$OUT/oc-sent-after.png"
   ;;
+avopen)
+  # My avatar opens every time (31 Dec 2026): real taps on Profile's box and on the big face, closed by X and by Back, 6 rounds
+  dump() { for i in 1 2 3 4; do adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml "$OUT/u.xml" > /dev/null 2>&1 && [ -s "$OUT/u.xml" ] && return; sleep 1; done; }
+  tap() { dump; python3 - "$OUT/u.xml" "$1" > /tmp/at <<'PY'
+import re,sys
+import xml.etree.ElementTree as E
+for n in E.parse(sys.argv[1]).iter('node'):
+    if sys.argv[2] in (n.get('content-desc'), n.get('text')):
+        a,b,c,d=map(int,re.findall(r'\d+',n.get('bounds'))); print((a+c)//2,(b+d)//2); break
+PY
+    [ -s /tmp/at ] && adb shell input tap $(cat /tmp/at) || echo "nothing to tap: $1" | tee -a "$OUT/result.txt"; }
+  is() { dump; grep -q 'text="Customise your avatar"' "$OUT/u.xml"; }
+  chk() { if "${@:2}"; then echo "PASS $1"; else echo "FAIL $1"; adb exec-out screencap -p > "$OUT/fail-$(echo $1 | tr ' ' '-').png"; fi | tee -a "$OUT/result.txt"; }
+  no() { ! "$@"; }
+  shot ao-again $P $X avatar-again; adb logcat -d -s TFDBG:I | grep avatar-again | tee "$OUT/ao-again.txt"
+  chk "opens again after it was cleared away" is
+  shot ao-profile $P
+  for k in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $k 1; done
+  adb shell am force-stop $PKG; adb logcat -c; adb shell am start -W -n $PKG/.MainActivity $P > /dev/null; sleep 15
+  for i in 1 2 3 4 5 6; do
+    tap "Customise avatar"; sleep 3; chk "box opens $i" is; [ $i = 1 ] && adb exec-out screencap -p > "$OUT/ao-box.png"
+    tap Hair; sleep 1; tap Background; sleep 1; tap Close; sleep 2; chk "X closes $i" no is
+    tap "Profile photo"; sleep 3; chk "face opens $i" is
+    adb shell input keyevent BACK; sleep 2; chk "Back closes $i" no is
+  done
+  tap "Customise avatar"; sleep 2; tap Hair; sleep 1; tap Curly; sleep 2; adb exec-out screencap -p > "$OUT/ao-hair.png"
+  tap Save; sleep 5; adb exec-out screencap -p > "$OUT/ao-saved.png"; chk "closed after Save" no is
+  tap "Customise avatar"; sleep 3; chk "opens after Save" is
+  adb logcat -d -s AndroidRuntime:E | grep -A40 "Process: $PKG" > "$OUT/ao-crash.txt"; chk "no crash" test ! -s "$OUT/ao-crash.txt"
+  ;;
 avatars)
   shot av-first $P $X avatar
+  shot av-again $P $X avatar-again; adb logcat -d -s TFDBG:I | grep avatar-again | tee "$OUT/av-again.txt"
   for t in Hair Moustache Glasses Clothes Headphones Background; do shot av-b-$t $P $X avatar-tab-$t; done
   for t in Hair Earrings Bindi Glasses Clothes; do shot av-g-$t $P --ez tf_girl true $X avatar-tab-$t; done
   shot av-mix $P $X avatar-mix

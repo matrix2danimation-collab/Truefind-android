@@ -433,7 +433,9 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     private fun addPhoto() = changeAvatar()
     /** My avatar (owner, 30 Dec 2026): the one page to pick one of the app's 3D friends and change hair, moustache, clothes … */
     fun changeAvatar() {
-        if (avatarPage != null) return
+        // Only while it is really on the screen: a tapped notification or link, or another page, clears every pop-up without telling
+        // its owner ([TfLayer.closeAll]); the page then counted as open for good and no tap opened it again (31 Dec 2026).
+        avatarPage?.let { if (pages.layer.has(it)) return }
         var close: () -> Unit = {}
         val page = AvatarPage(context, MyRing.avatar, HomeRules.genderOf(profile ?: me) == "f" || isFemale, { close() }) { name, done -> choosePortrait(name, done) }
         avatarPage = page
@@ -872,7 +874,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         fun pair(a: View, b: View) = Tf.row(ctx).apply { addView(a, Tf.ll(0, Ui.dpi(96f), 1f)); addView(b, Tf.ll(0, Ui.dpi(96f), 1f, l = 10f)) }
         body.addView(pair(tile(Lu.Crown, "Weekly top creators", "#FFF4DC", "#B7791F") { pages.home.sheets.allCreators() },
             tile(Lu.LayoutDashboard, if (GoOnlineMode.earns(ctx)) "My money" else "My dashboard", "#F1EDFF", "#6C4BFF") { pages.go("/dashboard") }), gap(14f))
-        body.addView(pair(tile("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/>", "Customise avatar", "#FFE6F1", "#DB2777") { if (shopPage == null) changeAvatar() },
+        body.addView(pair(tile("<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/>", "Customise avatar", "#FFE6F1", "#DB2777") { if (shopPage?.let { pages.layer.has(it) } != true) changeAvatar() },
             tile(Lu.Share2, "Bring a friend", "#E2F6EA", "#15803D") { openDrawer("refer") }), gap(10f))
 
         // ── at the very bottom: when I joined, True Find + the version, grey, and the rights line (owner, 8 Dec 2026:
@@ -1288,6 +1290,17 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun previewOpen(what: String) {
         when (what) {
             "avatar" -> avatarSheet()
+            // the avatar page cleared away as a tapped notification does, then a tap on the box again: it must open (31 Dec 2026)
+            "avatar-again" -> {
+                avatarSheet()
+                main.postDelayed({ pages.layer.closeAll() }, 1500)
+                main.postDelayed({
+                    val found = ArrayList<View>()
+                    pageCol.findViewsWithText(found, "Customise avatar", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                    found.firstOrNull()?.performClick()
+                    android.util.Log.i("TFDBG", "avatar-again: open=${avatarPage?.let { pages.layer.has(it) }}")
+                }, 3000)
+            }
             in listOf("Hair", "Moustache", "Glasses", "Clothes", "Headphones", "Earrings", "Bindi", "Background").map { "avatar-tab-$it" } -> { avatarSheet(); avatarPage?.previewPick(if (what.endsWith("Background")) 3 else if (what.endsWith("Moustache")) 1 else 2, what.removePrefix("avatar-tab-")) }
             "avatar-pick", "avatar-pick5" -> { avatarSheet(); avatarPage?.previewPick(if (what == "avatar-pick") 2 else 5) }
             // a mixed avatar ("avatar-mix": the page as it is then, "avatar-mix-keep": saved), or one tab ("avatar-tab-Hair")
