@@ -435,7 +435,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     fun changeAvatar() {
         // Only while it is really on the screen: a tapped notification or link, or another page, clears every pop-up without telling
         // its owner ([TfLayer.closeAll]); the page then counted as open for good and no tap opened it again (31 Dec 2026).
-        avatarPage?.let { if (pages.layer.has(it)) return }
+        if (avatarPage != null) return
         var close: () -> Unit = {}
         val page = AvatarPage(context, MyRing.avatar, HomeRules.genderOf(profile ?: me) == "f" || isFemale, { close() }) { name, done -> choosePortrait(name, done) }
         avatarPage = page
