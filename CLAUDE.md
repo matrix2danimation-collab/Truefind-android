@@ -77,7 +77,8 @@
   Expert Talk's place**. Its sign is his pick 1, the **white globe bubble on a purple rounded square** (`OpenChatArt`) — never in a
   circle, never another colour, the **same when the tab is not open**. The page never says the price on Send, how many people read a
   text, or how many are here ("ये मत दिखा, बिल्कुल नहीं"). A tap on a person shows **only Reconnect** (no voice / video call). Every girl
-  sees "N free texts left today". Swipe = reply, one tap = Edit · Copy, two taps = ❤️, long press = emojis + Reply / Copy / **Delete
+  sees "N free texts left today"; when they are over she goes on with **coins right in the chat**, one line over the box says so once (owner, 31 Dec 2026).
+  **No wait between two texts, a text looks sent at once** (never pale, never "still going"); at most **200 texts** are shown and kept, a reported one only for the admin. Swipe = reply, one tap = Edit · Copy, two taps = ❤️, long press = emojis + Reply / Copy / **Delete
   message** (others: Report / Block). 200 words at most; no numbers, no contact details, no abuse in any language (the server checks).
   No pop-up about the price (owner, 23 Dec 2026: "हटा दे इसको"): a boy sees one small line, "Each text uses 1 coin · OK", over the
   box only until OK or his first text. Old /expert-talk links open Open Chat (23 Dec 2026: the server
