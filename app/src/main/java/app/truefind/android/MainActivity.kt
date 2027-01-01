@@ -251,6 +251,9 @@ class MainActivity : ComponentActivity() {
             android.os.Looper.getMainLooper().dump({ if (lines.size < 4) lines.add(it.trim()) }, "")
             sb.append("queue: ").append(lines.drop(1).joinToString(" | ").take(420))
         } catch (e: Throwable) { }
+        // (1 Jan 2027: first the frame signal is asked for again, then the waiting frame is drawn by hand — FrameRescue; the
+        // plain ask that stood here changes nothing while Android believes a frame is on its way)
+        sb.insert(0, (if (round == 1) "asked again ${FrameRescue.ask()}" else "drawn by hand ${FrameRescue.draw()}") + " · ")
         val ch = android.view.Choreographer.getInstance()
         try { ch.postFrameCallback { } } catch (e: Throwable) { }
         try { window.decorView.invalidate() } catch (e: Throwable) { }
@@ -1295,10 +1298,12 @@ class MainActivity : ComponentActivity() {
         // Go Online (क): True Find closed / put away while she is online → offline at once (not during a call)
         if (::goOnline.isInitialized) goOnline.appAway()
         super.onStop()
+        (root as? PageHost)?.away = true   // (nothing asks for a frame while the app is away: PageHost)
         freshWindow()
     }
     override fun onStart() {
         super.onStart()
+        (root as? PageHost)?.away = false
         if (::goOnline.isInitialized) goOnline.appBack()
         AppHealth.foreground(true)
         if (::work.isInitialized) work.onVisible(true)
@@ -1860,9 +1865,30 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.getBooleanExtra("tf_fx_away", false)) {
-            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            root.postDelayed({ say("start"); say("rescue ready ${FrameRescue.ready}"); router.reset("/") }, 1500)
             val room = intent.getStringExtra("tf_fx_room") ?: "/live/v1"
             if (room != "/") root.postDelayed({ navigate(room); say("away room open") }, 4500)
+            return
+        }
+        // (set "stall", 1 Jan 2027) a frame is lost on purpose, as on the owner's phone: Android believes one is on its way and none
+        // comes. First only the ask is lost (asked again must wake it), then the signal is deaf (drawn by hand must wake it).
+        if (intent.getBooleanExtra("tf_fx_stall", false)) {
+            root.postDelayed({ say("start"); router.reset("/") }, 1500)
+            for (round in 1..4) root.postDelayed({
+                FrameRescue.deaf = round >= 3
+                SpeedCheck.still = true
+                val ch = android.view.Choreographer.getInstance()
+                ch.postFrameCallback {
+                    main.sendMessage(android.os.Message.obtain(main) {
+                        val ok = try { android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled").apply { isAccessible = true }.setBoolean(ch, true); "ok" } catch (e: Throwable) { e.javaClass.simpleName }
+                        val t0 = android.os.SystemClock.uptimeMillis()
+                        say("stall $round lost $ok")
+                        window.decorView.invalidate()
+                        root.post { say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+                    }.apply { isAsynchronous = true })
+                }
+            }, 9000L + 9000L * round)
+            root.postDelayed({ FrameRescue.deaf = false; SpeedCheck.still = false; say("stall end") }, 56_000)
             return
         }
         if (intent.getBooleanExtra("tf_fx_scale", false)) {

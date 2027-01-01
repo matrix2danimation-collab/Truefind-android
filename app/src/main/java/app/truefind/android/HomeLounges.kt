@@ -52,7 +52,7 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     }
 
     /** the pictures of the hosts live now, for the bar's Live tab (owner, 29 Dec 2026) */
-    var onHosts: ((List<String>) -> Unit)? = null
+    var onHosts: ((List<String>, Boolean) -> Unit)? = null
     private var dance: JSONObject? = null
     /**
      * The faces under the cards are Open Chat's door (owner, 29 Dec 2026): the red ring as before, "Open Chat" where LIVE was
@@ -94,7 +94,8 @@ class HomeLounges(ctx: Context, private val m: Zm, private val go: (String) -> U
     private fun fillAll() {
         for (k in LiveKind.entries) deck.setCount(k, roomsOf(k).size)
         // the hosts of all three, for the bar's Live tab
-        onHosts?.invoke(LiveKind.entries.flatMap { roomsOf(it) }.mapNotNull { r -> r.optJSONObject("host")?.optString("photo")?.takeIf { it.isNotBlank() } }.distinct().take(6))
+        val rooms = LiveKind.entries.flatMap { roomsOf(it) }
+        onHosts?.invoke(rooms.mapNotNull { r -> r.optJSONObject("host")?.optString("photo")?.takeIf { it.isNotBlank() } }.distinct().take(6), rooms.isNotEmpty())
     }
     /** a card's button: the Live page with that kind's filter on */
     private fun openKind(k: LiveKind) {

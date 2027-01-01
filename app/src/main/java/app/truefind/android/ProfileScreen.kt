@@ -571,7 +571,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
     }
 
     fun doDelete() {
-        PConfirm(pages.layer, "Delete your account?", "Your profile, photos, chats and coins will be removed forever. This cannot be undone.", "Delete",
+        PConfirm(pages.layer, "Delete your account?", "Your profile, avatar, chats and coins will be removed forever. This cannot be undone.", "Delete",
             danger = true, typeToConfirm = "DELETE", onConfirm = { box ->
                 Api.invoke("deleteAccount", JSONObject()) { r ->
                     if (r.ok) pages.logout(presence = false)
@@ -1122,7 +1122,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
         val list = shopItems.filter { it.kind == kind }
         val avatar = kind == "avatar"
         c.addView(PUi.secHead(ctx, if (avatar) Lu.User else Lu.Crown, if (avatar) "Avatar" else "Templates", if (list.isNotEmpty()) ShopUi.seeAll(ctx) { openShopAll(kind) } else null))
-        if (!avatar && list.isEmpty()) c.addView(PUi.para(ctx, "Premium frames for your profile photo will show here.", 12.5f, PC.sub, 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
+        if (!avatar && list.isEmpty()) c.addView(PUi.para(ctx, "Premium rings for your avatar will show here.", 12.5f, PC.sub, 17f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(2f) })
         c.addView(ShopUi.row(ctx, kind, list) { openShopBuy(it) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(if (list.isEmpty()) 10f else 4f) })
     }
     /** the premium templates under "Templates": a sideways row (tap → the Buy sheet), "See all" opens them all */
@@ -1258,7 +1258,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 if (coins != null) shopCoins = coins
                 if (tpl) MyRing.set(got.id)   // Home's photo wears it at once too
                 refreshShop()
-                say(if (ShopData.isRing(got)) (if (got.price == 0) "Your photo on Home now has this ring." else "Bought! Your photo on Home now has this ring.")
+                say(if (ShopData.isRing(got)) (if (got.price == 0) "Your avatar on Home now has this ring." else "Bought! Your avatar on Home now has this ring.")
                     else if (tpl) "Bought! Your card on Home now shows in this style." else "Bought! It's yours now.")
             },
             use = { done ->
@@ -1271,7 +1271,7 @@ class ProfileScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
                 shopItems = shopItems.map { x -> ShopItemV(x.id, x.kind, x.name, x.art, x.price, x.owned, if (x.kind == "template") x.id == got.id else x.active) }
                 MyRing.set(got.id)   // Home's photo wears it at once too
                 refreshShop()
-                say(if (ShopData.isRing(got)) "Your photo on Home now has this ring." else "Your card on Home now shows in this style.")
+                say(if (ShopData.isRing(got)) "Your avatar on Home now has this ring." else "Your card on Home now shows in this style.")
             },
             myName = myCardName(), myFace = myCardFace())
     }

@@ -238,7 +238,7 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
             topMargin = m.pi(16f)
         })
         lounges = HomeLounges(ctx, m) { pages.go(it) }
-        lounges.onHosts = { pages.nav.setLive(it) }
+        lounges.onHosts = { faces, live -> pages.nav.setLive(faces, live) }
         lounges.setFaces(loungeFaces(emptyList()))
         // (owner, 8 Dec 2026: the lounges take the whole width — the Video Lounge box runs edge to edge; they keep their own insets inside)
         // (owner, 8 Dec 2026 20:03: the Live box starts higher — the white gap over it 16 → 6)
@@ -1104,10 +1104,8 @@ class HomeScreen(ctx: Context, private val pages: NativePages) : KeepPage(ctx) {
                 // I am on another call myself (my other call is still on)
                 busy != null -> sheets.dialog(busy.first, busy.second)
                 else -> {
-                    val why = d.optString("detail").take(160)
-                    val code = if (r.ok) "no_call" else if (st > 0) "code $st${if (why.isNotEmpty()) ": $why" else ""}" else "Network Error"
                     val base = if (r.ok) "Something went wrong. Please try again." else Tf.err(r, "Something went wrong. Please try again.")
-                    sheets.dialog("Couldn't connect", "$base ($code)")
+                    sheets.dialog("Couldn't connect", base)   // (no codes in front of a person: 1 Jan 2027)
                 }
             }
         }

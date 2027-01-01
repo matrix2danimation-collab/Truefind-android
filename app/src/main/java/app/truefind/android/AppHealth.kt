@@ -245,6 +245,11 @@ object AppHealth {
                     stuckSeen = 0L
                     // the last question was answered: was it a long wait?
                     if (kicks > 0) issue("hang", "frozen", code = "WOKEN", detail = "The screen had stopped (${String.format(Locale.US, "%.1f", (pongAt - postedAt) / 1000.0)} s) and was woken · $kickNote", now = true)
+                    // (1 Jan 2027) woken only by drawing by hand, three times in 20 s: the signal is gone for good
+                    if (kicks >= 2) {
+                        byHand.add(pongAt); while (byHand.size > 3) byHand.removeAt(0)
+                        if (fg && screenOn() && RecoveryPolicy.signalGone(byHand)) { byHand.clear(); restart?.invoke("the frame signal stayed silent · $kickNote") }
+                    }
                     kicks = 0; kickNote = ""; fastDone = false
                     if (frozenFrom > 0L) { hung(pongAt - frozenFrom, where); frozenFrom = 0L; where = ""; told = false }
                     // away for 20 s and not frozen: the watcher rests until the app shows again
@@ -294,10 +299,12 @@ object AppHealth {
         lines.drop(1).joinToString(" | ")
     } catch (e: Throwable) { "" }
     private const val KICK_MS = 450L
-    private const val KICK2_MS = 1500L
+    private const val KICK2_MS = 900L   // (1500 until 1 Jan 2027: now the second try draws the frame itself)
     /** MainActivity: asks the stopped screen for a new frame (returns what it found and did) — runs on the main thread */
     @Volatile var unstick: ((Int) -> String)? = null
     @Volatile private var kickNote = ""
+    /** when a frame had to be drawn by hand lately (the watcher's own) */
+    private val byHand = ArrayList<Long>()
     /** the main thread waits for work (it is not busy with something long) */
     private fun mainIdle(): Boolean = try {
         Looper.getMainLooper().thread.stackTrace.firstOrNull()?.methodName == "nativePollOnce"

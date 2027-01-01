@@ -476,7 +476,7 @@ class CallView(
             dot.visibility = sub.visibility
             words(line, when {
                 s.practice -> "${if (s.video) "Video" else "Voice"} demo call · nothing billed"
-                s.error.isNotEmpty() -> "${s.error}${if (s.errorDetail.isNotEmpty()) " (${s.errorDetail})" else ""}"
+                s.error.isNotEmpty() -> s.error
                 stg == "ended" && st != null && st.seconds > 0 -> "Duration ${CallKit.fmt(st.seconds)}"
                 stg == "ended" -> who
                 else -> s.otherCity

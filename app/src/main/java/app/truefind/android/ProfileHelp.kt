@@ -226,7 +226,7 @@ class PRefer(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
                 if (i > 0) c.addView(View(ctx).apply { setBackgroundColor(HC.line) }, LinearLayout.LayoutParams(-1, Ui.dpi(1f)))
                 val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(9f), 0, Ui.dpi(9f)) }
                 val nm = PR.s(f, "name")
-                r.addView(Tf.t(ctx, nm.ifEmpty { "F" }.take(1), 14f, HC.purple).apply { gravity = Gravity.CENTER; background = Tf.circle(HC.purpleSoft) }, LinearLayout.LayoutParams(Ui.dpi(32f), Ui.dpi(32f)).apply { rightMargin = Ui.dpi(10f) })
+                r.addView(OpenFace(ctx, 40f).apply { set(PR.s(f, "photo")) }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = Ui.dpi(12f) })   // (their avatar, not a letter: 1 Jan 2027)
                 val sp = android.text.SpannableStringBuilder(nm)
                 val coins = PR.s(f, "coins")
                 if (PR.truthy(f.opt("coins"))) { val a = sp.length; sp.append(" · +$coins"); sp.setSpan(android.text.style.ForegroundColorSpan(HC.green), a, sp.length, 0) }

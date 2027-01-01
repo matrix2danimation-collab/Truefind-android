@@ -271,11 +271,6 @@ object LiveSheets {
             val followingTv = stat("–", "Following", 1)
             stat(LK.k(stats.optLong("gifts")), "Gifts", 2)
             wrap.addView(grid, DK.llp(t = 14f))
-            // their photos (1–2 of the 5 a member can put up)
-            val photosHead = One.section(ctx, "Photos", 17f).apply { visibility = View.GONE }
-            wrap.addView(photosHead, DK.llp(t = 16f))
-            val photosRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE }
-            wrap.addView(photosRow, DK.llp(DK.MATCH, Ui.dpi(176f), t = 8f))
             var prof: JSONObject? = null
             if (uid.isNotEmpty()) LiveApi.other("follow", JSONObject().put("action", "profile").put("user_id", uid)) { pr ->
                 if (!s.isOpen) return@other
@@ -283,16 +278,6 @@ object LiveSheets {
                 prof = p
                 if (p.has("followers")) followersTv.text = LK.k(maxOf(followers.toLong(), p.optLong("followers")))
                 followingTv.text = LK.k(p.optLong("following"))
-                val photos = DK.arr(p.optJSONArray("photos")).map { it.optString("uri") }.filter { it.isNotBlank() }.take(2)
-                if (photos.isEmpty()) return@other
-                photos.forEachIndexed { i, uri ->
-                    val cell = PostGrid.tile(ctx, PostGrid.Post(false, uri, ""), "Photo ${i + 1} of ${host.optString("name")}")
-                    DK.roundClip(cell, 14f)
-                    photosRow.addView(cell, DK.llp(0, DK.MATCH, 1f, l = if (i == 0) 0f else 8f))
-                }
-                if (photos.size == 1) photosRow.addView(View(ctx), DK.llp(0, DK.MATCH, 1f, l = 8f))
-                photosHead.visibility = View.VISIBLE; photosRow.visibility = View.VISIBLE
-                photosRow.alpha = 0f; photosRow.animate().alpha(1f).setDuration(220).start()
             }
             // Follow / Send Gift
             val btns = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }

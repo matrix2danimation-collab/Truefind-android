@@ -416,9 +416,7 @@ class PPeoplePage(ctx: Context, private val ps: ProfileScreen) : FrameLayout(ctx
                 val st = r.status
                 if (st != 400 && st != 401 && st != 403 && attempt < 2) { postDelayed({ if (alive) load(k, quiet, attempt + 1) }, 1200L * (attempt + 1)); return@follow }
                 if (!quiet) {
-                    val why = PR.s(r.data, "detail").take(160)
-                    val code = if (r.ok) PR.s(r.data, "error").take(60) else if (st > 0) "code $st${if (why.isNotEmpty()) ": $why" else ""}" else "Network Error"
-                    error = PR.errText(r, "Could not load this list. Please check your internet and try again.") + (if (code.isNotEmpty()) " ($code)" else "")
+                    error = PR.errText(r, "Could not load this list. Please check your internet and try again.")
                     if (k == kind) render()
                 }
                 return@follow

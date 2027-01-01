@@ -13,7 +13,7 @@ APK="$1"; OUT="$2"; PKG=app.truefind.android
 FROM="${3:-1}"; TO="${4:-11}"; LIVE="${5:-}"
 X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 # LIVE "bar" (set barstress): real finger taps on the bottom bar and Backs, quickly one after another
-[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != awayrecent ] && [ "$LIVE" != auditwalk ] && [ "$LIVE" != liveroom ] && X="$X --ez tf_fx_live true"
+[ -n "$LIVE" ] && [ "$LIVE" != bar ] && [ "$LIVE" != chat ] && [ "$LIVE" != audit ] && [ "$LIVE" != scale ] && [ "$LIVE" != homeidle ] && [ "$LIVE" != awayhome ] && [ "$LIVE" != awayrecent ] && [ "$LIVE" != auditwalk ] && [ "$LIVE" != liveroom ] && [ "$LIVE" != stall ] && X="$X --ez tf_fx_live true"
 # LIVE "awayhome" (owner, 10 Dec 2026: back from Recents the screen froze): Home put away and brought back again and again
 [ "$LIVE" = awayhome ] && X="$X --ez tf_fx_away true --es tf_fx_room /"
 [ "$LIVE" = awayrecent ] && X="$X --ez tf_fx_away true --es tf_fx_room /chats"
@@ -32,6 +32,8 @@ X="--es tf_preview fx --ei tf_fx_from $FROM --ei tf_fx_to $TO"
 [ "$LIVE" = bar ] && X="$X --ez tf_fx_bar true"
 # LIVE "liveroom" (set liveroom, owner 23 Dec 2026): very busy Live rooms with made-up people, watched, swiped, hosted
 [ "$LIVE" = liveroom ] && X="$X --ez tf_fx_live_room true"
+# LIVE "stall" (1 Jan 2027): the screen's next frame is lost on purpose, four times — the app must go on by itself (FrameRescue)
+[ "$LIVE" = stall ] && X="$X --ez tf_fx_stall true"
 mkdir -p "$OUT"
 # every phone command has a time limit (a stopped test phone must never hold the test up)
 ADB="$(command -v adb)"
@@ -50,6 +52,7 @@ adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 adb shell settings put global hide_error_dialogs 1
 if [ "$LIVE" = liveroom ]; then for p in POST_NOTIFICATIONS CAMERA RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p > /dev/null 2>&1; done; fi
 if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ] || [ "$LIVE" = awayrecent ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+[ "$LIVE" = stall ] && adb shell settings put global hidden_api_policy 1   # (only so the test itself can lose a frame)
 adb logcat -c
 # what the app writes, as it happens
 # (8 Dec 2026: on this emulator the phone's log line sometimes breaks off — every "adb logcat" ends at the same moment
@@ -99,7 +102,11 @@ fi
 trap 'kill $KEEP $STREAM $ERRS 2>/dev/null || true' EXIT
 waitlog "fx step start" 90
 sleep 3; shot fx-00-start
-if [ "$LIVE" = appwalk ]; then
+if [ "$LIVE" = stall ]; then
+  before=$(adb shell pidof "$PKG" | tr -d '\r')
+  waitlog "fx step stall end" 120; shot fx-stall-end
+  { grep -E "stall|wake" "$OUT/fx-stream.txt"; echo "process before $before after $(adb shell pidof "$PKG" | tr -d '\r')"; } > "$OUT/stall.txt"
+elif [ "$LIVE" = appwalk ]; then
   for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
   waitlog "fx step appwalk end" 120
 elif [ "$LIVE" = awayrecent ]; then

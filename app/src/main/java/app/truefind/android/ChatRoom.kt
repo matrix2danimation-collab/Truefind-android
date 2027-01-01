@@ -2295,7 +2295,7 @@ class ChatRoom(
         p.addView(One.sheetHead(context, SdRules.s(other, "name").ifEmpty { "Options" }) { close() }, lp(MATCH, WRAP, b = 6f))
         if (blockRow != null) p.addView(One.menuRow(context, { c -> Icon(Lucide.Ban, c, 22f) }, "Unblock", "Let them message you again") { close(); closePage(); unblock() }, lp(MATCH, WRAP))
         else p.addView(One.menuRow(context, { c -> Icon(Lucide.Ban, c, 22f) }, "Block", "They won't be able to message you", danger = true) { close(); closePage(); confirm("block") }, lp(MATCH, WRAP))
-        p.addView(One.menuRow(context, { c -> Icon(Lucide.Flag, c, 22f) }, "Report", "Spam, harassment, inappropriate photos…", danger = true) { close(); closePage(); report() }, lp(MATCH, WRAP))
+        p.addView(One.menuRow(context, { c -> Icon(Lucide.Flag, c, 22f) }, "Report", "Spam, harassment, sexual content…", danger = true) { close(); closePage(); report() }, lp(MATCH, WRAP))
         p.contentDescription = "Profile options"
         close = layer.sheet(p, z = 84f, maxVh = 0.88f)
     }
@@ -2319,7 +2319,7 @@ class ChatRoom(
         if (blockRow != null) row(Lucide.Ban, "Unblock", "Let them message you again", false) { unblock() }
         else row(Lucide.Ban, "Block", "They won't be able to message you", true) { confirm("block") }
         row(Lucide.Trash2, "Delete chat", "Removes this conversation for you", true) { confirm("delete") }
-        row(Lucide.Flag, "Report", "Spam, harassment, inappropriate photos…", true) { report() }
+        row(Lucide.Flag, "Report", "Spam, harassment, sexual content…", true) { report() }
         p.contentDescription = "Chat options"
         close = layer.sheet(p, z = 80f, maxVh = 0.88f)
     }
@@ -2630,7 +2630,7 @@ class ChatRoom(
         val REPORT_REASONS = listOf(
             Triple("spam", "Spam or scam", "Ads, money requests, fake offers"),
             Triple("harassment", "Harassment or abuse", "Rude, threatening or abusive messages"),
-            Triple("inappropriate_photos", "Inappropriate photos", "Nude, sexual or offensive pictures"),
+            Triple("inappropriate_photos", "Sexual content", "Nudity, sexual talk or offensive pictures"),
             Triple("fake_profile", "Fake profile", "Pretending to be someone else"),
             Triple("contact_sharing", "Sharing numbers or links", "Trying to move the chat outside the app"),
             Triple("underage", "Looks under 18", ""),

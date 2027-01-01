@@ -299,7 +299,7 @@ class LiveHomePage(ctx: Context, private val screen: LiveRoomsScreen) : FrameLay
                 c.addView(DK.lineButton(ctx, "Try again", heightDp = 44f).apply { setPadding(Ui.dpi(26f), 0, Ui.dpi(26f), 0); setOnClickListener { if (dance) loadDance(true) else screen.loadHome() } }, DK.llp(DK.WRAP, Ui.dpi(44f), t = 14f))
                 f.addView(c, DK.flp(DK.MATCH, DK.WRAP, l = 16f, r = 16f))
             }
-            // owner, 24 Dec 2026: no one live in a kind of room → "Coming soon", the same for every kind (LiveSoon.kt)
+            // owner, 24 Dec 2026: no one live in a kind of room → its friend and "No one is live right now", the same for every kind (LiveSoon.kt)
             T_EMPTY -> {
                 val c = LiveSoon.view(ctx, when (filter) { "sing" -> LiveKind.SING; "dance" -> LiveKind.DANCE; else -> LiveKind.TALK })
                 c.setPadding(c.paddingLeft, Ui.dpi(70f), c.paddingRight, Ui.dpi(36f))

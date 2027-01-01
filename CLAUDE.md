@@ -261,3 +261,13 @@
   votes, nobody can be added; everyone else watches (one entry, songs, hearts, gifts, chat). The server makes every dance "solo", also for an older app.
   The room is white with one big picture (`rebuildSolo`); the page before it is **3 B**, Home's pink card with one dancer (girl or boy as the host).
   This takes the place of "two dancers unless Edit picks another kind" and of the 1-vs-1 room above (its code stays, no room uses it).
+- **His list of 1 Jan 2027, 19:04 ("उसको ठीक कर … अपडेट डाल देना"; these take the place of what is said above about the same things):**
+  - **No "Coming soon" on an empty page** (`ComingSoon`, `LiveSoon`): the same friend, but it says what is so — "No one is online right now", "No one is
+    live / dancing / singing right now", "No chats yet" — and a line under it. Google Play could take "Coming soon" for an unfinished app.
+  - **The bar's Live tab: the word LIVE only while somebody is really live** (`NavLiveFace.someone`). The faces in the turning red ring stay as they were.
+  - **No codes in front of a person** ("(JOIN_TIMEOUT)", "(429 · getWallet)"): only plain words; the codes go to App Health.
+  - Blocked users and Friends who joined show a face on its soft shape, never a letter. "It is on its way" of Withdraw has the avatar with the hourglass,
+    like the Wallet's. No word "photo" where members have only avatars; old photos on the server are not shown.
+  - **Lost frames** (`FrameRescue`, `PageHost.away`): a screen that stands still because Android lost its next frame is woken in about half a second
+    (asked again, then drawn by hand); only if that fails the app starts afresh. While the app is away nothing on its pages asks for a frame. Set `stall`.
+  - Explore: lines, waves, TF marks and call signs are finished pictures, the drift draws in every other frame (`FeedView.makePictures`). Same look.

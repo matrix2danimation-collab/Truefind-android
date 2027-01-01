@@ -114,7 +114,8 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         val name = d.optString("name").ifEmpty { "Member" }
         val online = d.optBoolean("online")
         val place = listOf(d.optString("city"), d.optString("state")).filter { it.isNotBlank() }.joinToString(", ")
-        val photos = Tf.arr(d.optJSONArray("photos")).map { it.optString("uri") }.filter { it.isNotBlank() }
+        // (profiles carry avatars, no photos: 16 Dec 2026, and so says the Privacy Policy — old ones left on the server are not shown)
+        val photos = emptyList<String>()
         val face = TrueFindArt.selected(d.optString("card_avatar"))?.let { listOf("asset:$it") }
             ?: listOf(d.optString("photo"), d.optString("photo_thumb")).filter { it.isNotBlank() }
         val head = ProfileHead.build(ctx, face, name, d.optBoolean("verified"), online, if (online) "Online" else "Offline", place,

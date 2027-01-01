@@ -12,6 +12,13 @@ class RecoveryPolicyTest {
         assertTrue(RecoveryPolicy.restartDue(3500, 700, 2, true))
     }
 
+    @Test fun signalGoneOnlyWhenDrawnByHandAgainAndAgain() {
+        assertFalse(RecoveryPolicy.signalGone(listOf(1000L, 3000L)))
+        assertTrue(RecoveryPolicy.signalGone(listOf(1000L, 3000L, 21_000L)))
+        assertFalse(RecoveryPolicy.signalGone(listOf(1000L, 3000L, 21_001L)))
+        assertTrue(RecoveryPolicy.signalGone(listOf(1000L, 90_000L, 92_000L, 95_000L)))
+    }
+
     @Test fun refreshLinksBeforeTheyExpireAndBackOffOnlyMissingFiles() {
         var now = 0L
         val cache = PhotoLinkCache { now }

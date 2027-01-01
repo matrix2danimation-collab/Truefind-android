@@ -420,7 +420,7 @@ class ShopAllPage(ctx: Context, private val kind: String, private val items: () 
             setPadding(Ui.dpi(16f), Ui.dpi(28f), Ui.dpi(16f), Ui.dpi(28f))
         }
         empty.addView(ImageView(ctx).apply { setImageDrawable(PUi.lu(Lu.Crown, One.TINT2, 30f, 2f)) }, Tf.ll(Ui.dpi(30f), Ui.dpi(30f)))
-        empty.addView(Tf.t(ctx, "Coming soon", 15f, PC.sub).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
+        empty.addView(Tf.t(ctx, "No rings here yet", 15f, PC.sub).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, t = 8f))
         grid.addView(empty, Tf.ll(Tf.M, Tf.W, t = 14f))
     }
     /** "Buy · 🪙 49" (purple), "Use this" (purple edge) or "✓ In use" (green) */

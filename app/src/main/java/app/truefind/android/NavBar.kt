@@ -174,7 +174,7 @@ class NavBar(ctx: Context, private val onTab: (key: String, path: String) -> Uni
         live.layout((cx - h).toInt(), (cy - h).toInt(), (cx - h).toInt() + live.measuredWidth, (cy - h).toInt() + live.measuredHeight)
     }
     /** who is live now (their pictures); nobody: the app's friends (owner, 29 Dec 2026: a face always shows) */
-    fun setLive(faces: List<String>) = live.set(faces)
+    fun setLive(faces: List<String>, live: Boolean) { this.live.someone = live; this.live.set(faces) }
 
     private fun liftTo(to: Float) {
         liftAnim?.cancel(); liftAnim = null
@@ -417,6 +417,9 @@ internal class NavLiveFace(ctx: Context) : LoopView(ctx, 6000L) {
     }
     private val word = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = Ui.dp(8f); typeface = HD.fredoka(ctx) }
     private val r = RectF()
+    /** somebody is really live: only then the word LIVE stands under the face (owner, 1 Jan 2027) */
+    var someone = false
+        set(v) { if (field != v) { field = v; invalidate() } }
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO; set(emptyList()) }
 
     fun set(list: List<String>) {
@@ -462,6 +465,7 @@ internal class NavLiveFace(ctx: Context) : LoopView(ctx, 6000L) {
             p.style = Paint.Style.STROKE; p.strokeWidth = Ui.dp(1.5f); p.color = RED; p.alpha = (100 * (1f - g)).toInt()
             c.drawCircle(cx, cy, Ui.dp(19.8f + 5f * g), p)
         }
+        if (!someone) return
         // the tag: a white edge, red, LIVE
         p.style = Paint.Style.FILL; p.color = Color.WHITE
         val ty = cy + Ui.dp(16.4f)

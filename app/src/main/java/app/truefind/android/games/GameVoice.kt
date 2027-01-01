@@ -72,7 +72,8 @@ class GameVoice(
 
     private fun fail(r: Int, msg: String, code: String = "") {
         if (r != run) return
-        state = "error"; error = if (code.isNotEmpty()) "$msg ($code)" else msg
+        state = "error"; error = msg   // (the code only in the log: 1 Jan 2027)
+        if (code.isNotEmpty()) android.util.Log.w("TFVOICE", code)
         Engine.leave(this)
         onChange()
     }

@@ -127,6 +127,9 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
 
     /** one frame of the clock: move (unless pages are moving: then the bubbles hold still), then a new picture */
     private fun tick(nowMs: Long) {
+        // (1 Jan 2027: nobody touching it, the drift goes on in every other frame of a 90 or 120 screen, in the same frames as the
+        // bar's face — the faces were painted 90 times a second, and on the owner's hot phone 3 of 10 frames came late)
+        if (!dragging && pressed == null && letGo.isEmpty() && scroller.isFinished && !FrameGate.on(this)) return
         val dt = if (lastTick == 0L) 0f else min(0.05f, (nowMs - lastTick) / 1000f)
         lastTick = nowMs
         // While pages are moving the bubbles hold still: for the move this page is one finished picture, and
@@ -183,7 +186,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         u = min(w / 390f, Ui.dp(1.4f))
         left0 = (w - 390f * u) / 2f
         if (ow > 0 && old != u) y = y / old * u
-        makeLines()
+        makeLines(); if (w != ow || old != u || web == null) makePictures()
         val haze = 60f * u; val foot = h - Ui.dp(20f)      // (the buttons' panel covers the last 20)
         pTop.shader = LinearGradient(0f, 0f, 0f, haze, Ui.ca("#ffffff", HAZE), Ui.ca("#ffffff", 0f), Shader.TileMode.CLAMP)
         pFoot.shader = LinearGradient(0f, foot - haze, 0f, foot, Ui.ca("#ffffff", 0f), Ui.ca("#ffffff", HAZE), Shader.TileMode.CLAMP)
@@ -217,6 +220,48 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
         }.toTypedArray()
     }
     private val WAVE_COL = intArrayOf(1, 3, 2, 0)
+
+    // ── a block's lines and waves, the "TF" marks and the call signs as small finished pictures (1 Jan 2027): about 400 round
+    // dots and a dozen outlines were worked out again in every frame; a picture is only put down ──
+    private var web: Bitmap? = null
+    private val WEB_TOP = 80f; private val WEB_TALL = 624f          // (the part of a block the lines and the waves stand in)
+    private var tfs: Array<Bitmap>? = null                          // place × colour
+    private val TF_BOX = 44f
+    private var picsFor = 0
+    private fun makePictures() {
+        val my = ++picsFor; val w = width; val at = u; val l = lines; val wv = waves
+        web = null; tfs = null; signs.clear()
+        Api.async({ try { paintWeb(w, at, l, wv) to Array(12) { paintTf(it / 4, it % 4, at) } } catch (e: Throwable) { null } }) { x ->
+            if (my == picsFor && x != null) { web = x.first; tfs = x.second; invalidate() }
+        }
+    }
+    private fun paintWeb(w: Int, u: Float, lines: Array<FloatArray>, waves: Array<FloatArray>): Bitmap {
+        val b = Bitmap.createBitmap(w, ceil(WEB_TALL * u).toInt(), Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = 2.4f * u }
+        c.translate(0f, -WEB_TOP * u)
+        for (s in lines.indices) { p.color = COL[s % 4]; c.drawPoints(lines[s], p) }
+        for (i in waves.indices) { p.color = COL[WAVE_COL[i]]; c.drawLines(waves[i], p) }
+        b.prepareToDraw()
+        return b
+    }
+    private fun paintTf(i: Int, col: Int, u: Float): Bitmap {
+        val n = ceil(TF_BOX * u).toInt(); val b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        val p = Paint(pTf).apply { textSize = 21f * u; strokeWidth = 1.5f * u; color = TF_COL[col]; alpha = 204 }
+        c.rotate(TF_TILT[i], n / 2f, n * .68f); c.drawText("TF", n / 2f, n * .68f, p)
+        b.prepareToDraw()
+        return b
+    }
+    /** a call mark's sign (white), [icon] px wide */
+    private val signs = HashMap<Int, Bitmap>()
+    private fun sign(video: Boolean, icon: Float): Bitmap {
+        val n = ceil(icon).toInt()
+        return signs.getOrPut(n * 2 + (if (video) 1 else 0)) {
+            Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888).also { b ->
+                val c = Canvas(b); c.scale(n / 24f, n / 24f)
+                c.drawPath(if (video) camPath else phonePath, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+            }
+        }
+    }
 
     // ── the haze at the top and the bottom (owner, 28 Dec 2026: 60 % of the white taken away, 40 % kept) ──
     private val HAZE = 0.4f
@@ -297,6 +342,19 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
             pTf.textSize = 21f * u; pTf.strokeWidth = 1.5f * u
             for (g in g0..g1) {
                 val dy = g * BLOCK * u - y
+                val made = web; val marks = tfs
+                if (made != null && marks != null) {
+                    val t = WEB_TOP * u + dy
+                    if (t < height && t + made.height > 0f) canvas.drawBitmap(made, 0f, t, pBmp)
+                    for (i in TF_X.indices) {
+                        val ty = (TOPPAD + TF_Y[i]) * u + dy
+                        if (ty < -10f * u || ty > height + 30f * u) continue
+                        val b = marks[i * 4 + Math.floorMod(g * 3 + i + 3, 4)]
+                        canvas.drawBitmap(b, left0 + TF_X[i] * u - b.width / 2f, ty - b.height * .68f, pBmp)
+                    }
+                    continue
+                }
+                // (the first moment, until the pictures are made)
                 canvas.withSave {
                     canvas.translate(0f, dy)
                     for (s in lines.indices) {
@@ -399,10 +457,8 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
                 pFill.color = if (gone) GREY else if (video) One.BLACK else One.PRI
                 c.drawCircle(0f, 0f, r - 2.5f * u, pFill)
                 val icon = r * (if (video) 1.02f else 0.94f)
-                c.translate(-icon / 2f, -icon / 2f)
-                c.scale(icon / 24f, icon / 24f)
-                pFill.color = Color.WHITE
-                c.drawPath(if (video) camPath else phonePath, pFill)
+                tmpRect.set(-icon / 2f, -icon / 2f, icon / 2f, icon / 2f)
+                c.drawBitmap(sign(video, icon), null, tmpRect, pBmp)
             }
 
             // the name with its blinking dot, under it the city

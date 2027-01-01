@@ -93,7 +93,7 @@ class ExploreScreen(
     private var outline: View? = null
     private val emptyText: TextView
     private val emptyBtn: TextView
-    /** nobody online: the app's friend and "Coming soon" (owner, 28 Dec 2026); made when it is first needed */
+    /** nobody online: the app's friend and "No one is online right now" (owner, 1 Jan 2027); made when it is first needed */
     private var soon: View? = null
     private val toast: TextView
     private val stage = CallStageView(ctx).apply { visibility = View.GONE }
@@ -485,7 +485,7 @@ class ExploreScreen(
         if (gotList && list.isNotEmpty()) { empty.visibility = View.GONE; return }
         empty.visibility = View.VISIBLE
         val nobody = gotList && all.isEmpty() && error.isBlank()
-        if (nobody && soon == null) soon = ComingSoon.view(context, R.drawable.tf_live_sing, "No one is online right now.").also { empty.addView(it, 0) }
+        if (nobody && soon == null) soon = ComingSoon.view(context, R.drawable.tf_live_sing, "No one is online right now", "Please look again in a little while.").also { empty.addView(it, 0) }
         soon?.visibility = if (nobody) View.VISIBLE else View.GONE
         emptyText.visibility = if (nobody) View.GONE else View.VISIBLE; emptyBtn.visibility = emptyText.visibility
         if (nobody) return

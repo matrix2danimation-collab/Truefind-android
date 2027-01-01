@@ -76,7 +76,7 @@ object DemoHome {
             "UserProfile" -> JSONArray().put(myProfile)
             "Notification" -> JSONArray().apply {
                 put(JSONObject().put("id", "n1").put("title", "Welcome to True Find").put("message", "Your profile is ready. Say hi to someone new today!").put("read", false).put("created_date", iso(30)))
-                put(JSONObject().put("id", "n2").put("title", "Photo approved").put("read", true).put("created_date", iso(60 * 26)))
+                put(JSONObject().put("id", "n2").put("title", "Avatar saved").put("read", true).put("created_date", iso(60 * 26)))
             }
             "Block" -> JSONArray().put(JSONObject().put("id", "bk1").put("blocked_name", "Rahul"))
             "PremiumAccess" -> JSONArray()
@@ -194,7 +194,7 @@ object DemoHome {
             }
             "referral" -> if (payload.optString("action") == "mine") JSONObject().put("enabled", true).put("code", "TF7K2QX").put("reward", 10).put("min_recharge", 49)
                 .put("stats", JSONObject().put("joined", 3).put("rewarded", 1).put("coins", 50)).put("can_enter_code", true).put("enter_days_left", 5)
-                .put("friends", JSONArray().apply { put(JSONObject().put("name", "Rohit").put("status", "rewarded").put("coins", 50)); put(JSONObject().put("name", "Simran").put("status", "pending")) })
+                .put("friends", JSONArray().apply { put(JSONObject().put("name", "Rohit").put("photo", "asset:" + TrueFindArt.face(false, "rohit")).put("status", "rewarded").put("coins", 50)); put(JSONObject().put("name", "Simran").put("photo", "asset:" + TrueFindArt.face(true, "simran")).put("status", "pending")) })
                 else JSONObject().put("ok", true).put("inviter", "Rohit").put("reward", 10).put("min_recharge", 49)
             "support" -> if (payload.optString("action") == "mine") JSONObject().put("contact", JSONObject().put("email", "help@truefindapp.com").put("whatsapp", "")).put("tickets", JSONArray().apply {
                 put(JSONObject().put("id", "t1").put("category", "payment").put("subject", "Coins not added").put("status", "answered").put("user_unread", true).put("created_date", iso(300))

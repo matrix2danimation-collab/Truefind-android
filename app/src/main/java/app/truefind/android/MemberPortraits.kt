@@ -42,7 +42,7 @@ object MemberPortraits {
     private val rooms = setOf("liveRoom", "liveDance")
     private val routes = rooms + setOf("getOnlineNow", "getDiscoverProfiles", "getChats", "getDashboard",
         "follow", "getRecentActivity", "getInvitations", "getMapProfiles", "openChat", "startChat",
-        "weeklyTop", "reconnect", "claimRandomMatch", "getStories", "sendMessage")
+        "weeklyTop", "reconnect", "claimRandomMatch", "getStories", "sendMessage", "referral")
     private val demoWomen = setOf("Ananya", "Sara", "Mira", "Tara", "Aditi", "Meera", "Zoya", "Priya",
         "Nisha", "Soniya", "Pooja", "Sneha", "Neha", "Ishita", "Kavya", "Simran", "Aarohi", "Riya", "Anjali")
 

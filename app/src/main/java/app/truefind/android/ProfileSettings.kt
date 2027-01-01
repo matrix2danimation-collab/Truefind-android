@@ -575,8 +575,10 @@ class PBlocked(ctx: Context, ps: ProfileScreen) : PPanel(ctx, ps) {
         for (b in ps.blocked) {
             val name = PR.s(b, "blocked_name")
             val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, Ui.dpi(12f), 0, Ui.dpi(12f)) }
-            r.addView(Tf.t(ctx, name.ifEmpty { "U" }.take(1).uppercase(), 16f, PC.plum).apply { gravity = Gravity.CENTER; background = Tf.circle(One.TINT) },
-                LinearLayout.LayoutParams(Ui.dpi(40f), Ui.dpi(40f)).apply { rightMargin = Ui.dpi(12f) })
+            // (1 Jan 2027: a face on the soft shape like everywhere, never a letter; the block keeps only the name, so it is the
+            // plain head and shoulders)
+            r.addView(OpenFace(ctx, 42f).apply { set("", PR.s(b, "blocked_id").ifEmpty { name }.hashCode().and(0xffff) % 4) },
+                LinearLayout.LayoutParams(-2, -2).apply { rightMargin = Ui.dpi(12f) })
             r.addView(Tf.t(ctx, name.ifEmpty { "User" }, 14f, PC.ink).ell(), LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = Ui.dpi(12f) })
             r.addView(Tf.t(ctx, "Unblock", 13f, PC.wine).apply {
                 gravity = Gravity.CENTER; background = One.btnBg("second"); setPadding(Ui.dpi(16f), 0, Ui.dpi(16f), 0)

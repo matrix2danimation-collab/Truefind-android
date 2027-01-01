@@ -454,21 +454,23 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
         addView(col, LayoutParams(-1, -1))
         val p = m.optJSONObject("payout") ?: JSONObject()
         when {
-            upi.isEmpty() -> note(Tf.lu(Lu.Clock, One.PRI, 34f, 2.1f), One.TINT, "Your UPI is being set up", "Our team is setting up your payout UPI. Please check back soon. Your money stays safe here.")
-            p.optString("state") == "pending" -> note(Tf.lu(Lu.Clock, One.AMBER, 34f, 2.1f), One.AMBER_BG, "${GoHistoryPage.rupees(p.optDouble("amount", 0.0))} is on its way",
+            upi.isEmpty() -> note("Your UPI is being set up", "Our team is setting up your payout UPI. Please check back soon. Your money stays safe here.")
+            p.optString("state") == "pending" -> note("${GoHistoryPage.rupees(p.optDouble("amount", 0.0))} is on its way",
                 "To $upi, asked on ${Tf.dateTime(p.optString("at"))}. Usually paid within 2 working days.")
             else -> keys(if (p.optString("state") == "rejected") "Your last request was not paid${p.optString("reason").let { if (it.isNotEmpty()) ": $it" else "." }}" else "")
         }
     }
 
-    /** one message in the page's middle, and the way back */
-    private fun note(icon: android.graphics.drawable.Drawable, bg: Int, title: String, text: String) {
+    /** one message in the page's middle, and the way back: the avatar with the hourglass between two voice waves, like the Wallet's
+     *  "Payment is on its way" (his pick 2 B; here since 1 Jan 2027, it was a plain sign in a circle) */
+    private fun note(title: String, text: String) {
         val ctx = context
         body.removeAllViews()
         body.gravity = Gravity.CENTER_HORIZONTAL
         body.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1f))
-        body.addView(One.dialogIcon(ctx, icon, bg, 84f))
-        body.addView(One.title(ctx, title, 26f).apply { gravity = Gravity.CENTER; maxLines = 3 }, Tf.ll(Tf.M, Tf.W, t = 18f))
+        body.clipChildren = false; body.clipToPadding = false
+        body.addView(PoseHead.view(ctx, Poses.WAIT, 216f), LinearLayout.LayoutParams(resources.displayMetrics.widthPixels, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; leftMargin = -Ui.dpi(One.SIDE); rightMargin = -Ui.dpi(One.SIDE) })
+        body.addView(One.title(ctx, title, 28f).apply { gravity = Gravity.CENTER; maxLines = 3 }, Tf.ll(Tf.M, Tf.W, t = 18f))
         body.addView(Tf.t(ctx, text, 15.5f, One.SUB, false).lineH(22f).apply { gravity = Gravity.CENTER }, Tf.ll(Tf.M, Tf.W, l = 18f, t = 8f, r = 18f))
         body.addView(View(ctx), LinearLayout.LayoutParams(1, 0, 1.4f))
         body.addView(One.btn(ctx, "OK") { onClose() }, Tf.ll(Tf.M, Ui.dpi(One.BTN)))
@@ -571,7 +573,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
             if (r.ok && r.data.optBoolean("ok")) {
                 val net = WData.breakdown(a.toDouble(), m.optString("payout_fy"), m.optDouble("payout_fy_share_paid", 0.0)).net
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(net)} is on its way", "It goes to $upi.\nUsually within 2 working days.")
+                note("₹${wRupees(net)} is on its way", "It goes to $upi.\nUsually within 2 working days.")
                 onSent()
             } else {
                 paint()
@@ -581,7 +583,7 @@ class WithdrawPage(ctx: Context, private val m: JSONObject, private val onClose:
         }
     }
     /** test pictures: "done" · "more" */
-    fun preview(what: String) { when (what) { "done" -> note(Tf.lu(Lu.Check, One.GREEN, 38f, 3f), One.GREEN_BG, "₹${wRupees(amt)} is on its way", "It goes to $upi.\nUsually within 2 working days."); "typed" -> { press("5"); press("00") }; "more" -> { press("9"); press("00"); press("0") } } }
+    fun preview(what: String) { when (what) { "done" -> note("₹${wRupees(amt)} is on its way", "It goes to $upi.\nUsually within 2 working days."); "typed" -> { press("5"); press("00") }; "more" -> { press("9"); press("00"); press("0") } } }
 }
 
 /**

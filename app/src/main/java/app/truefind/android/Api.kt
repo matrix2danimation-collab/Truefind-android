@@ -244,7 +244,7 @@ object Api {
             } catch (e: Exception) { JSONObject() }, text)
             val err = if (code in 200..299) null else
                 (json.optString("error").takeIf { it.isNotBlank() } ?: json.optString("message").takeIf { it.isNotBlank() }
-                    ?: ("Something went wrong. Please try again." + tag(code, path)))
+                    ?: ("Something went wrong. Please try again."))
             if (code !in 200..299) { note(method, code); signal(code, json) }
             AppHealth.http(path, code, android.os.SystemClock.elapsedRealtime() - t0, null, json, slept())
             Result(code, json, err)
@@ -259,10 +259,8 @@ object Api {
     }
 
     // ── what went wrong, for finding problems on a real phone ──
-    // A server answer without its own message used to say only "Something went wrong": the
-    // reason was lost. Now the code and the call's name go with it, e.g. "(429 · getWallet)":
-    // 401 = sign-in not accepted, 429 = too many requests, 5xx = the server failed.
-    private fun tag(code: Int, path: String) = " ($code · ${path.substringBefore('?').substringAfterLast('/')})"
+    // (1 Jan 2027: the code and the call's name are no longer shown to the person, e.g. "(429 · getWallet)"; they stay in
+    // [failures] and in App Health)
     private val log = ArrayDeque<String>()
     /** the last failed server answers (newest last), each "time METHOD path → code: start of the answer" */
     val failures: List<String> get() = synchronized(log) { log.toList() }
@@ -377,7 +375,7 @@ object Api {
                 val text = textOf(res.body?.bytes())
                 res.header("X-TF-Pace")?.toDoubleOrNull()?.let { takePace(it) }
                 val json = markBusy(res.code, try { val t = text.trim(); if (t.startsWith("[")) JSONObject().put("items", org.json.JSONArray(t)) else JSONObject(t) } catch (e: Exception) { JSONObject() }, text)
-                val err = if (res.isSuccessful) null else (json.optString("error").ifBlank { json.optString("message") }.ifBlank { "Something went wrong. Please try again." + tag(res.code, path) })
+                val err = if (res.isSuccessful) null else (json.optString("error").ifBlank { json.optString("message") }.ifBlank { "Something went wrong. Please try again." })
                 if (!res.isSuccessful) { note(method, res.code); signal(res.code, json) }
                 Result(res.code, json, err)
             }

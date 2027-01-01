@@ -198,6 +198,28 @@ class PageHost(ctx: Context) : FrameLayout(ctx) {
         /** Speed check only (10 Dec 2026): one round with the hidden pages not handed to Android's drawing */
         @Volatile var skipKept = false
     }
+    /**
+     * The app is off the screen (1 Jan 2027). The owner's Xiaomi puts an app that lies in Recents to sleep; when it wakes, timers
+     * that came due meanwhile changed something on a page a few ms BEFORE Android's own "you are on the screen again" — so the
+     * app asked for a frame while the phone still counted it as away, the ask got lost, and that message waited behind it for
+     * good (his reports: the wait mark 2-4 ms ahead of ResumeActivityItem). So no change on a page asks for a frame now while
+     * the app is away; all of them are drawn together in the first frame after it is back.
+     */
+    var away = false
+        set(v) {
+            if (field == v) return
+            field = v
+            if (v) return
+            if (layoutWaits) { layoutWaits = false; requestLayout() }
+            if (drawWaits) { drawWaits = false; invalidate() }
+        }
+    private var layoutWaits = false
+    private var drawWaits = false
+    private val held: Boolean get() = away && android.os.Build.VERSION.SDK_INT >= 31   // (older phones get a new window instead: MainActivity.freshWindow)
+    override fun requestLayout() { if (held) layoutWaits = true else super.requestLayout() }
+    override fun onDescendantInvalidated(child: android.view.View, target: android.view.View) {
+        if (held) drawWaits = true else super.onDescendantInvalidated(child, target)
+    }
     private var failed = false
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
