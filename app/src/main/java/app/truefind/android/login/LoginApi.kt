@@ -106,22 +106,22 @@ internal object LoginApi {
         return fallback
     }
     /** axios' own message (err.message of a failed functions call, no "error" in the answer) */
-    fun axiosMsg(r: R): String = if (r.status == 0) "Network Error" else "Request failed with status code ${r.status}"
+    fun axiosMsg(r: R): String = if (r.status == 0) "No internet connection. Please check and try again." else "Something went wrong. Please try again."
     /** err?.response?.data?.error || err.message (BasicProfile, CompleteProfile) */
     fun fnMsg(r: R): String { val e = r.data.opt("error"); return if (e is String && e.isNotEmpty()) e else axiosMsg(r) }
 
     /** a Base44 SDK auth error message (err.message of base44.auth.*) */
     fun sdkErr(r: R): String {
-        if (r.status == 0) return "Network Error"
+        if (r.status == 0) return "No internet connection. Please check and try again."
         val d = r.data
         return d.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
             ?: d.optString("message").takeIf { it.isNotBlank() }
             ?: d.optString("detail").takeIf { it.isNotBlank() }
-            ?: "Request failed with status code ${r.status}"
+            ?: "Something went wrong. Please try again."
     }
-    /** the MFA / password sign-in fetch errors (authMfa.js, authMfaFlow.js); no answer = fetch's own "Failed to fetch" */
+    /** the MFA / password sign-in fetch errors (authMfa.js, authMfaFlow.js); no answer = fetch's own "No internet connection. Please check and try again." */
     fun fetchErr(r: R, fallback: String): String {
-        if (r.status == 0) return "Failed to fetch"
+        if (r.status == 0) return "No internet connection. Please check and try again."
         val d = r.data
         return d.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
             ?: d.optString("detail").takeIf { it.isNotBlank() }

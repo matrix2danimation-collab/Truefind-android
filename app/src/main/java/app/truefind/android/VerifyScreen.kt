@@ -157,7 +157,7 @@ class VerifyScreen(ctx: Context, private val pages: NativePages) : FrameLayout(c
         Api.invoke("updateMyProfile", JSONObject().put("updates", JSONObject().put("age_verification_status", "pending").put("registration_step", "complete"))) { r ->
             submitting = false
             if (r.ok) pages.go(if (alreadyRegistered) "/home" else "/register/complete-profile", null, alreadyRegistered)
-            else error = PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Request failed with status code ${r.status}" else "Network Error" }
+            else error = PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Something went wrong. Please try again." else "Please check your internet and try again." }
             render()
         }
     }
@@ -541,7 +541,7 @@ class VideoUpiForm(private val ctx: Context, private val pages: NativePages, pri
                 if (!alive) return@invoke
                 val saved = r.data.optJSONObject("profile")
                 if (!r.ok || saved == null) {
-                    error = PR.s(r.data, "error").ifEmpty { if (!r.ok && r.status > 0) "Request failed with status code ${r.status}" else if (r.status == 0) "Network Error" else "Could not submit. Please try again." }
+                    error = PR.s(r.data, "error").ifEmpty { if (!r.ok && r.status > 0) "Something went wrong. Please try again." else if (r.status == 0) "Please check your internet and try again." else "Could not submit. Please try again." }
                     submitting = false; render(); return@invoke
                 }
                 val fields = JSONObject()

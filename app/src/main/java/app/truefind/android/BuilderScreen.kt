@@ -353,7 +353,7 @@ class BuilderScreen(ctx: Context, private val pages: NativePages) : FrameLayout(
             saving = false
             if (r.ok) { render(); pages.go("/home"); return@invoke }
             error = if (r.data.opt("error") == "privacy_blocked") "For your safety, sharing external social media handles, links or contact IDs is strictly restricted in your profile bio."
-                else PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Request failed with status code ${r.status}" else "Network Error" }
+                else PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Something went wrong. Please try again." else "Please check your internet and try again." }
             render()
         }
     }

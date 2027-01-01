@@ -646,8 +646,8 @@ class WalletScreen(
         return out
     }
 
-    /** What the web shows for a failed request (axios: "Request failed with status code 500"). */
-    private fun axiosMessage(r: Api.Result): String = if (r.status == 0) "Network Error" else "Request failed with status code ${r.status}"
+    /** the words for a failed request without words of its own (no codes: 1 Jan 2027) */
+    private fun axiosMessage(r: Api.Result): String = if (r.status == 0) "Please check your internet and try again." else "Something went wrong. Please try again."
 
     /** A number the way JavaScript writes it: 5, 5.5 */
     private fun jsNum(v: Double): String = if (v == Math.floor(v) && !v.isInfinite()) v.toLong().toString() else v.toString()

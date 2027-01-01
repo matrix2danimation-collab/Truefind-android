@@ -282,7 +282,7 @@ class PSupport(val ctx: Context, private val ps: ProfileScreen) {
     }
     fun release() { alive = false }
 
-    private fun errOf(r: Api.Result, d: String) = PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Request failed with status code ${r.status}" else "Network Error" }.ifEmpty { d }
+    private fun errOf(r: Api.Result, d: String) = PR.s(r.data, "error").ifEmpty { if (r.status > 0) "Something went wrong. Please try again." else "Please check your internet and try again." }.ifEmpty { d }
 
     private fun load(then: (() -> Unit)? = null) {
         Api.invoke("support", JSONObject().put("action", "mine")) { r ->
