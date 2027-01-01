@@ -105,7 +105,7 @@ sleep 3; shot fx-00-start
 if [ "$LIVE" = stall ]; then
   before=$(adb shell pidof "$PKG" | tr -d '\r')
   waitlog "fx step stall end" 120; shot fx-stall-end
-  { grep -E "stall|wake" "$OUT/fx-stream.txt"; echo "process before $before after $(adb shell pidof "$PKG" | tr -d '\r')"; } > "$OUT/stall.txt"
+  { grep -E "stall|wake|rescue|hand" "$OUT/fx-stream.txt"; echo "process before $before after $(adb shell pidof "$PKG" | tr -d '\r')"; } > "$OUT/stall.txt"
 elif [ "$LIVE" = appwalk ]; then
   for k in 1 2 3 4 5 6 7 8; do sleep 15; shot fx-walk-$k; done
   waitlog "fx step appwalk end" 120

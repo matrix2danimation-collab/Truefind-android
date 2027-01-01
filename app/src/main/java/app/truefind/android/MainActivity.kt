@@ -261,6 +261,7 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
             sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
         } catch (e: Throwable) { }
+        android.util.Log.i("TFDBG", "rescue round $round: ${sb.take(300)}")
         // Only the watchdog decides whether frame recovery has failed.
         return sb.toString()
     }
@@ -1879,12 +1880,20 @@ class MainActivity : ComponentActivity() {
                 SpeedCheck.still = true
                 val ch = android.view.Choreographer.getInstance()
                 ch.postFrameCallback {
-                    main.sendMessage(android.os.Message.obtain(main) {
-                        val ok = try { android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled").apply { isAccessible = true }.setBoolean(ch, true); "ok" } catch (e: Throwable) { e.javaClass.simpleName }
+                    main.sendMessage(android.os.Message.obtain(main) lost@{
+                        // the page asks to be drawn (everything waits behind that), the frame that comes is thrown away unread, and then
+                        // Android is left believing that one is still on its way: just what the owner's phone showed
+                        val field = try { android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled").apply { isAccessible = true } } catch (e: Throwable) { say("stall $round no field ${e.javaClass.simpleName}"); return@lost }
                         val t0 = android.os.SystemClock.uptimeMillis()
-                        say("stall $round lost $ok")
                         window.decorView.invalidate()
+                        root.requestLayout()
                         root.post { say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
+                        field.setBoolean(ch, false)
+                        main.sendMessageDelayed(android.os.Message.obtain(main) {
+                            val quiet = !field.getBoolean(ch)
+                            field.setBoolean(ch, true)
+                            say("stall $round lost, quiet=$quiet")
+                        }.apply { isAsynchronous = true }, 150)
                     }.apply { isAsynchronous = true })
                 }
             }, 9000L + 9000L * round)
