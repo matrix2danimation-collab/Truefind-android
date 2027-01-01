@@ -29,7 +29,7 @@ object Ui {
         if (ready) return
         ready = true
         TrueFindArt.init(ctx)
-        Photos.assets = ctx.applicationContext.assets
+        Photos.assets = ctx.applicationContext.assets; Photos.app = ctx.applicationContext
         regular = load(ctx, "fonts/Lato_400Regular.ttf") ?: Typeface.SANS_SERIF
         medium = regular
         bold = load(ctx, "fonts/Lato_700Bold.ttf") ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)

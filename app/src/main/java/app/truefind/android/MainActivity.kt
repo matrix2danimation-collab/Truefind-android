@@ -314,7 +314,7 @@ class MainActivity : ComponentActivity() {
         Sounds.init(this)           // True Find's own sounds (15 Dec 2026)
         AppHealth.unstick = { r -> (if (isDestroyed) "gone" else unstick(r)).also { android.util.Log.i("TFDBG", "fx step wake $r: $it") } }
         AppHealth.restart = { note -> if (!(::calls.isInitialized && calls.busyWithCall)) restartFresh(note) }
-        Photos.assets = applicationContext.assets
+        Photos.assets = applicationContext.assets; Photos.app = applicationContext
         Lite.init(this)
         Heat.init(this)
         // pages show their last answers at once (ReadCache, 1 Dec 2026)

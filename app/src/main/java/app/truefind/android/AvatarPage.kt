@@ -32,12 +32,12 @@ import android.widget.TextView
 @SuppressLint("ViewConstructor")
 class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private val close: () -> Unit, private val save: (String, (String?) -> Unit) -> Unit) : FrameLayout(ctx) {
     /** one tab: its words, what each picture is called, how a choice is put into the look and read from it */
-    private class Kind(val word: String, val names: List<String>, val now: (AvatarMake.Look) -> Int, val with: (AvatarMake.Look, Int) -> AvatarMake.Look, val zoom: RectF = HEAD, val dots: Int = 0)
+    private class Kind(val word: String, val names: List<String>, val now: (AvatarMake.Look) -> Int, val with: (AvatarMake.Look, Int) -> AvatarMake.Look, val zoom: RectF = ALL, val dots: Int = 0)
 
     private val friends = if (girl) TrueFindArt.women else TrueFindArt.men
     private val kinds: List<Kind> = buildList {
         add(Kind("Avatar", friends, { it.face }, { _, i -> AvatarMake.of(friends[i])!! }))
-        add(Kind("Hair", if (girl) AvatarMake.HAIRS_G else AvatarMake.HAIRS_B, { it.hair }, { l, i -> l.copy(hair = i) }, if (girl) LONG else HEAD, 1))
+        add(Kind("Hair", if (girl) AvatarMake.HAIRS_G else AvatarMake.HAIRS_B, { it.hair }, { l, i -> l.copy(hair = i) }, ALL, 1))
         if (girl) {
             add(Kind("Earrings", AvatarMake.EARS, { it.wear }, { l, i -> l.copy(wear = i) }, FACE))
             add(Kind("Bindi", AvatarMake.BINDIS, { it.bindi }, { l, i -> l.copy(bindi = i) }, FACE))
@@ -45,8 +45,8 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
             add(Kind("Moustache", AvatarMake.MOUS, { it.mous }, { l, i -> l.copy(mous = i) }, FACE, 1))
         }
         add(Kind("Glasses", AvatarMake.GLASSES, { it.glass }, { l, i -> l.copy(glass = i) }, FACE))
-        add(Kind("Clothes", if (girl) AvatarMake.TOPS_G else AvatarMake.TOPS_B, { it.top }, { l, i -> if (i == l.top) l else l.copy(top = i, topTone = 0) }, BODY, 2))
-        if (!girl) add(Kind("Headphones", AvatarMake.PHONES, { it.wear }, { l, i -> l.copy(wear = i) }, BODY))
+        add(Kind("Clothes", if (girl) AvatarMake.TOPS_G else AvatarMake.TOPS_B, { it.top }, { l, i -> if (i == l.top) l else l.copy(top = i, topTone = 0) }, ALL, 2))
+        if (!girl) add(Kind("Headphones", AvatarMake.PHONES, { it.wear }, { l, i -> l.copy(wear = i) }, ALL))
         add(Kind("Background", emptyList(), { it.back }, { l, i -> l.copy(back = i) }))
     }
 
@@ -147,17 +147,22 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
             val want = k.with(l, i)
             // (the colour of a tab's part shows on all of its pictures)
             val seen = if (k.dots == 2) want.copy(topTone = l.topTone) else want
-            Api.async({ if (turn != mine) null else try { cut(AvatarMake.whole(seen, true), k.zoom) } catch (e: Throwable) { null } }) { b -> if (turn == mine && b != null) t.pic(b) }
+            Api.async({ if (turn != mine) null else try { cut(AvatarMake.whole(seen, true), k.zoom, seen) } catch (e: Throwable) { null } }) { b -> if (turn == mine && b != null) t.pic(b) }
         }
         dots.removeAllViews()
         val colours = when (k.dots) { 1 -> AvatarMake.hairDots(); 2 -> AvatarMake.topDots(l); else -> IntArray(0) }
         for ((i, c) in colours.withIndex()) dots.addView(dot(c, 32f) { change(if (k.dots == 1) look.copy(hairTone = i) else look.copy(topTone = i)) }, Tf.ll(0, Tf.M, 1f))
         if (colours.isNotEmpty()) mark(dots, if (k.dots == 1) l.hairTone else l.topTone)
     }
-    private fun cut(b: Bitmap, z: RectF): Bitmap {
-        val w = b.width; val h = b.height
-        val x = (z.left * w).toInt(); val y = (z.top * h).toInt()
-        return Bitmap.createBitmap(b, x, y, minOf(w - x, (z.width() * w).toInt()), minOf(h - y, (z.height() * h).toInt())).also { if (it !== b) b.recycle() }
+    private fun cut(b: Bitmap, z: RectF, l: AvatarMake.Look): Bitmap {
+        val near = z === FACE; val w = b.width; val h = b.height
+        val x = (z.left * w).toInt(); val y = ((z.top + if (near) AvatarMake.lift(l) else 0f) * h).toInt()
+        val cw = minOf(w - x, (z.width() * w).toInt()); val ch = minOf(h - y, (z.height() * h).toInt())
+        val out = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        if (near) { val r = cw * .17f; c.clipPath(android.graphics.Path().apply { addRoundRect(RectF(0f, 0f, cw.toFloat(), ch.toFloat()), r, r, android.graphics.Path.Direction.CW) }); c.drawColor(AvatarMake.BACKS[l.back]) }
+        c.drawBitmap(b, -x.toFloat(), -y.toFloat(), null); b.recycle()
+        return out
     }
 
     private fun dot(color: Int, size: Float, tap: () -> Unit) = FrameLayout(context).apply {
@@ -230,8 +235,7 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
         fun floor(y: Int) { if (y > 0 && y != foot) { foot = y; fill = null; invalidate() } }
         fun show(l: AvatarMake.Look, move: Boolean) {
             key = l; tone = AvatarMake.BACKS[l.back]; invalidate()
-            val app = context.applicationContext
-            Api.async({ if (key !== l) null else try { frame(app, l) } catch (e: Throwable) { null } }) { b ->
+            Api.async({ if (key !== l) null else try { AvatarMake.whole(l) } catch (e: Throwable) { null } }) { b ->
                 if (key !== l || b == null) return@async
                 cur = b; anim?.cancel(); pop = 1f; invalidate()
                 if (move && !Lite.reducedMotion) anim = android.animation.ValueAnimator.ofFloat(.93f, 1f).apply {
@@ -240,19 +244,6 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
                     start()
                 }
             }
-        }
-        /** an untouched friend: the own picture, laid into the same frame so that nothing jumps when a part changes */
-        private fun frame(app: Context, l: AvatarMake.Look): Bitmap? {
-            val n = l.name
-            if (AvatarMake.ok(n)) return AvatarMake.whole(l)
-            val b = Friend.alone(app, n) ?: return null
-            val i = l.face * 2 + if (l.girl) 12 else 0
-            val h = 864; val w = 784; val u = w / 980f
-            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val tall = 940f * AT[i] * u; val wide = tall * b.width / b.height
-            val x = (490f - AT[i] * AT[i + 1]) * u; val y = AvatarMake.FOOT * h - tall
-            Canvas(out).drawBitmap(b, null, RectF(x, y, x + wide, y + tall), pic)
-            return out
         }
         override fun onDetachedFromWindow() { anim?.cancel(); super.onDetachedFromWindow() }
         override fun onDraw(c: Canvas) {
@@ -269,9 +260,9 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
             var i = 0
             while (i < STARS.size) { p.alpha = (255 * STARS[i + 3]).toInt(); c.drawCircle(STARS[i] * w, STARS[i + 1] * f, Ui.dp(STARS[i + 2]), p); i += 4 }
             // (the frame's height with the feet on the sheet's edge)
-            val h = minOf(f - Ui.dp(58f), Ui.dp(350f)) / AvatarMake.FOOT
-            if (h <= 0) return
-            val s = h * .86f
+            val u = minOf(f - Ui.dp(58f), Ui.dp(350f)) / 824.8f   // (the frame without the room over it)
+            if (u <= 0) return
+            val h = u * AvatarMake.H; val s = u * 864f * .86f
             if (shape == null || shapeAt != s) { shape = SoftShape.path(2, s); shapeAt = s }
             c.save(); c.translate((w - s) / 2f, f - s * .93f); p.color = tone; c.drawPath(shape!!, p); c.restore()
             val b = cur ?: return
@@ -282,15 +273,11 @@ class AvatarPage(ctx: Context, now: String?, private val girl: Boolean, private 
         }
         private companion object {
             val STARS = floatArrayOf(.1f, .36f, 2f, .7f, .87f, .29f, 2.4f, .8f, .18f, .72f, 1.6f, .5f, .82f, .79f, 2f, .6f, .77f, .5f, 1.5f, .5f, .28f, .26f, 1.6f, .6f)
-            /** each friend's own picture against the frame: how much bigger, and where the face's middle is (in a picture 940 high) */
-            val AT = floatArrayOf(1.031f, 390.0f, 1.022f, 358.5f, 0.851f, 397.5f, 0.966f, 389.0f, 1.046f, 390.5f, 1.061f, 383.0f, 0.984f, 461.5f, 1.006f, 338.5f, 0.877f, 409.0f, 0.912f, 384.0f, 1.043f, 430.0f, 0.936f, 367.0f)
         }
     }
     private companion object {
-        // what a tab's pictures show of the frame
-        val HEAD = RectF(.10f, .02f, .90f, .72f)
-        val LONG = RectF(.02f, .0f, .98f, .955f)
-        val FACE = RectF(.17f, .22f, .83f, .69f)
-        val BODY = RectF(.06f, .30f, .94f, .955f)
+        // what a tab's pictures show of the frame: the whole person (nothing cut off at an edge), or the face near, in a small portrait
+        val ALL = RectF(0f, 0f, 1f, .965f)
+        val FACE = RectF(.23f, .27f, .77f, .66f)
     }
 }
