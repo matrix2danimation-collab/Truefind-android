@@ -258,11 +258,11 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     }
     /** a failure that passes by itself: no answer, the server busy, or the server failing for a moment */
     private fun passing(r: LiveApi.Res): Boolean = r.status == 0 || r.status == 408 || r.status == 429 || r.status in 500..599 || r.code == "busy"
-    /** what the page says when the list could not be loaded (with the server's short code, to find the cause) */
+    /** what the page says when the list could not be loaded (plain words only, the code goes to App Health: 1 Jan 2027) */
     private fun homeError(r: LiveApi.Res): String = when {
         r.status == 0 -> "Please check your internet and try again."
         r.status == 429 || r.code == "busy" -> "Live Rooms are busy right now. Please try again in a moment."
-        else -> r.text("Could not load live rooms.").let { t -> if (r.status >= 400) "$t (${r.status})" else t }
+        else -> r.text("Could not load live rooms.")
     }
 
     private fun show(v: View, forward: Boolean) {

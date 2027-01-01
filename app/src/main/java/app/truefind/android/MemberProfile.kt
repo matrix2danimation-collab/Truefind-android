@@ -164,7 +164,7 @@ class MemberProfilePage(ctx: Context, private val pages: MemberProfile.Host, pri
         // edge to edge; a tap shows the photo big or plays the reel ──
         val reels = PostGrid.reelsOf(d.optJSONArray("reels"))
         if (photos.isNotEmpty() || reels.isNotEmpty()) {
-            body.addView(secHead(Lu.Image, "Photos"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
+            body.addView(secHead(Lu.Image, if (photos.isEmpty()) "Reels" else "Photos"), LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(18f) })
             val posts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             postsBox = posts
             fillPosts(posts, photos, reels, name)

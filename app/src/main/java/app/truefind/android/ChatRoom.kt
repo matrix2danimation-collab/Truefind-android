@@ -910,8 +910,8 @@ class ChatRoom(
         r.status == 0 -> "Message didn't send. Check your internet and tap to try again."
         r.status == 429 && r.data.optString("error") == "rate_limited" -> "You're sending messages too fast. Tap to send again."
         r.status == 429 || r.data.optString("error") == "busy" -> "Message didn't send — the chat was busy for a moment. Tap to try again."
-        r.status >= 500 -> "Message didn't send — something went wrong on our side. Tap to try again. (${r.status})"
-        else -> "Message didn't send. Tap to try again." + (if (r.status > 0) " (${r.status})" else "")
+        r.status >= 500 -> "Message didn't send — something went wrong on our side. Tap to try again."
+        else -> "Message didn't send. Tap to try again."
     }
     /**
      * Send (owner, 30 Nov: "क्लिक किया सेंड पर तो तभी सेंड हो जाए, इंस्टाग्राम की तरह इतनी फास्ट"): the message shows in
